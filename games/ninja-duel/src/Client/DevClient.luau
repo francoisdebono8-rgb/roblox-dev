@@ -25,6 +25,7 @@ function Dev.install(ctx)
 	local track={};local lastPacket=nil;local packetAt=0;local epoch=nil
 	local control=nil;local busy=false;local profile=false
 	local gui=Instance.new("ScreenGui");gui.Name="NinjaDuelDevPanel";gui.ResetOnSpawn=false;gui.DisplayOrder=110;gui.Enabled=false
+	gui:SetAttribute("CleanKeep",true) -- (H, the clean screen: stays, UI.cleanTargets)
 	gui.Parent=ctx.player:WaitForChild("PlayerGui")
 	-- Right edge: the F8 inspector keeps the top-left corner.
 	local frame=Instance.new("Frame");frame.Size=UDim2.fromOffset(360,530);frame.Position=UDim2.new(1,-376,0,16)

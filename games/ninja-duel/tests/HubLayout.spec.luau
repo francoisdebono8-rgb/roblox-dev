@@ -327,7 +327,7 @@ test("the bar's line and the clean screen (passe commune 4)",function()
 	assert(not string.find(Hub.barText(0,nil,"","touch"),"NEXT",1,true),"no target, no NEXT")
 	local UI=H.load("Client/UI")
 	local kids={{ClassName="ScreenGui",Name="NinjaDuelUI",Enabled=true},{ClassName="BillboardGui",Name="NinjaHubMarker",Enabled=true},
-		{ClassName="ScreenGui",Name="ClipAssistPanel",Enabled=true},{ClassName="ScreenGui",Name="Off",Enabled=false},{ClassName="Folder",Name="X"}}
+		{ClassName="ScreenGui",Name="ClipAssistPanel",Enabled=true,GetAttribute=function(_,k) return k=="CleanKeep" end},{ClassName="ScreenGui",Name="Off",Enabled=false},{ClassName="Folder",Name="X"}}
 	local hidden=UI.cleanTargets(kids)
 	assert(#hidden==2 and hidden[1].Name=="NinjaDuelUI" and hidden[2].Name=="NinjaHubMarker","the clean screen hides the game's screens, not F4's: "..#hidden)
 	-- the duel: the coach and the seals at the bottom, never at the bodies' height

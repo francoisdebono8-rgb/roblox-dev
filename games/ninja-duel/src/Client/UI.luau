@@ -227,12 +227,19 @@ end
 -- game under PlayerGui hides (the HUD, Konoha's bar, the names over the
 -- masters), the filming tool's own (F4) stays; H again brings back what was
 -- shown. A short « H: SCREEN BACK » shows for two seconds on its own layer.
-UI.CLEAN_KEEP={NinjaCleanToast=true,ClipAssistPanel=true,NinjaDuelDevPanel=true}
+-- (27/11, DEV: the release place must not name the dev tools, test_build_isolation)
+-- A tool's screen that stays says so itself: attribute CleanKeep (F4's panel,
+-- the dev panel).
+UI.CLEAN_KEEP={NinjaCleanToast=true}
+local function keeps(g)
+	local ok,v=pcall(function() return g:GetAttribute("CleanKeep") end)
+	return ok and v==true
+end
 function UI.cleanTargets(children,keep)
 	keep=keep or UI.CLEAN_KEEP
 	local out={}
 	for _,g in children do
-		if (g.ClassName=="ScreenGui" or g.ClassName=="BillboardGui") and g.Enabled and not keep[g.Name] then table.insert(out,g) end
+		if (g.ClassName=="ScreenGui" or g.ClassName=="BillboardGui") and g.Enabled and not keep[g.Name] and not keeps(g) then table.insert(out,g) end
 	end
 	return out
 end

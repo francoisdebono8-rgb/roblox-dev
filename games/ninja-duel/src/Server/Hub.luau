@@ -519,8 +519,9 @@ local function faces(f,stairX,stairW)
 	for _,x in {stairX-stairW/2+.5,stairX+stairW/2-.5} do
 		for step=4,24,4 do
 			local z=-140-(step-1)*2.8
-			deco(f,"LanternPost",Vector3.new(.4,2.4,.4),rel(x,step+1.2,z),C.woodDark,Enum.Material.Wood)
-			lantern(f,rel(x,step+3,z),step%8==0)
+			local l=lantern(f,rel(x,step+3,z),step%8==0)
+			-- (in the lantern's unit, kept seen under its mesh)
+			keep(deco(l.Parent,"LanternPost",Vector3.new(.4,2.4,.4),rel(x,step+1.2,z),C.woodDark,Enum.Material.Wood))
 		end
 	end
 end
