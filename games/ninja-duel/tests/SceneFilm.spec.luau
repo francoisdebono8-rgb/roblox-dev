@@ -100,6 +100,8 @@ test("sceneFilm's spec: the streets, the kits, every act a move of the kit, and 
 	assert(lee.avatar=="Leaf" and lee.foe=="Sand" and lee.take==3 and table.find(lee.nodes,"HeavyDrop"),"Lee's weights")
 	assert(lee.site.name=="Hall" and Scene.plan({preset="LeeWeights",street="Plaza"}).site.name=="Plaza","Lee's weights: in the hall, the street if asked")
 	for _,name in {"NejiGround","Bells"} do assert(Scene.plan({preset=name}),name.." is not written") end
+	local looked=assert(Scene.plan({preset="LeeWeights",avatar={look="default"}}))
+	assert(looked.look=="default" and looked.avatar=="Leaf" and table.find(looked.nodes,"HeavyDrop"),"a look given loses the preset's kit or nodes")
 end)
 
 test("sceneFilm Lee vs Gaara: in the exam hall, the sand stops his blows, the weights crater the floor, the Lotus knocks Gaara out, the picture held",function()

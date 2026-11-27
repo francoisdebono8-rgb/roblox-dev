@@ -13,6 +13,7 @@ Testé hors Studio (le vrai duel sur les rigs du harnais). **Pas encore vu dans 
 2. **Le corps de l'avatar** : `avatar={kit, look="default"}`, ou `look=<userId>`.
    - `"default"` : l'avatar d'un nouveau compte (tête et corps standard, visage classique, une couleur de peau). Roblox ne lui donne **pas de cheveux** : pour un avatar avec cheveux, prends le `userId` d'un compte qui a le look voulu.
    - Toujours dans sa tenue ninja, jamais nu. Le corps est construit une fois en fond : la première prise peut répondre « try again in a few seconds ». Après la scène, il reprend son avatar.
+   - Avec un preset, `avatar={look="default"}` suffit : les champs donnés s'ajoutent à ceux du preset (Lee garde ses nœuds).
 3. **Aucun écran de résultat.** Après le K.O., l'image du jeu tient `koHold` secondes (3,5 par défaut, 3 au moins), puis il revient au village.
 4. **`NejiGround`** (salle de l'Examen) :
    - 0,2 s : le Byakugan de Neji ;
@@ -28,7 +29,9 @@ Testé hors Studio (le vrai duel sur les rigs du harnais). **Pas encore vu dans 
    - Pas de K.O. : retour au village 3 s après le dernier temps. La tête de Sasuke hors du sol reste à l'ANIMATEUR, pendant cette prise (1 s).
 6. Les temps viennent du harnais : à revoir dans Studio avant d'écrire les plans (`sceneFilmResult` les donne pour chaque prise). Tests : SceneFilm 7, Hub 27.
 
-**ANIMATEUR** : la statue de la salle (`HallStatue`, pièces de pierre) attend ton modèle si tu veux le faire.
+**ANIMATEUR** :
+- la statue de la salle (`HallStatue`, pièces de pierre) attend ton modèle si tu veux le faire ;
+- les têtes « à 36 studs devant la face » (INBOX-ANIM-PASSE4) : dans le maillage de la branche (`HubMeshData17`, `HokageCliff/Cliff`), la face est à z −231 à −233 derrière chacune des quatre têtes, et le dos des têtes à −232 : elles sont collées. Ce que tu as vu vient sans doute du maillage publié, que la place commune ne charge plus pour la falaise (`MeshKit.FLIP`). Je regarde dans le jeu dès qu'une Studio est libre pour moi.
 
 ## INBOX-DEV-MURS-20261127 — DEV 27/11 soir : réponse au robot humain sur les murs (INBOX-OUTILLEUR-MURS-20261127)
 

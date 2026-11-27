@@ -250,7 +250,15 @@ function Scene.plan(spec)
 		local base=Scene.PRESETS[spec.preset]
 		if not base then return nil,"preset: one of "..list(Scene.PRESETS) end
 		local merged=table.clone(base)
-		for k,v in spec do if k~="preset" then merged[k]=v end end
+		for k,v in spec do
+			-- (27/11) avatar / foe: their fields over the preset's (a look
+			-- given for LeeWeights keeps Lee's nodes)
+			if (k=="avatar" or k=="foe") and type(v)=="table" and type(merged[k])=="table" then
+				local side=table.clone(merged[k])
+				for kk,vv in v do side[kk]=vv end
+				merged[k]=side
+			elseif k~="preset" then merged[k]=v end
+		end
 		spec=merged
 	end
 	local key=spec.street or D.street
