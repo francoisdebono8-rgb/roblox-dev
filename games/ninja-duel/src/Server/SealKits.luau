@@ -80,10 +80,13 @@ function SealKits.install(Techniques)
 				c:pushImpact(at,"look",true,{owner=a.id,kind="clonepop",victim=b.id})
 				if flat(b.root.Position-at).Magnitude>3.5 or b.airborne or math.abs(b.root.Position.Y-at.Y)>3 then return end
 				if families().barrierTakes(c,a,b) then return end
-				c.damageTag=spec.Name
+				c.damageTag=spec.Name;c.koUp=true
 				local hit=c:damage(a,b,spec.Damage or 8,true,false)
-				c.damageTag=nil
-				if c.match.phase~="Duel" or not hit or b.impactStyle=="block" then return end
+				c.damageTag=nil;c.koUp=nil
+				-- (27/11, the CM's Naruto vs Neji: a kick that knocked him out sent
+				-- him up all the same and he hung in the air, the K.O.'s flight
+				-- gone) the K.O. flies the body itself
+				if c.match.phase~="Duel" or not hit or b.impactStyle=="block" or b.health<=0 then return end
 				brawler().react(c,b,"Launched",Vector3.new(0,50,0)+line*4,1.1,a)
 				a.pursuitUntil=math.max(a.pursuitUntil or 0,c.now+1.1)
 				c:cue(a,"SHADOW CLONE • E TO CHASE",.8)

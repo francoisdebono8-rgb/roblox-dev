@@ -704,7 +704,7 @@ Techniques.DesertWave={
 				local hit=c:damage(a,b,pending.spec.Damage,false,false)
 				c.damageTag=nil
 				if c.match.phase~="Duel" then return end
-				if hit then Brawler.react(c,b,"Knockback",(if flat.Magnitude>.1 then flat.Unit else look)*48+Vector3.new(0,16,0),.55,a) end
+				if hit and b.health>0 then Brawler.react(c,b,"Knockback",(if flat.Magnitude>.1 then flat.Unit else look)*48+Vector3.new(0,16,0),.55,a) end
 			end
 		end
 		c:pushImpact(a.root.Position+look*4,"sandwall",true,{owner=a.id,direction=look})

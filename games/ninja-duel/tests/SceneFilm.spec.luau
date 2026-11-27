@@ -44,6 +44,7 @@ local AvatarBody=H.load("Server/AvatarBody")
 -- (the harness has no Roblox avatar: the prodigy's rig stands in for his body)
 AvatarBody.rig=function() return nil end
 local HubMap=H.load("Shared/HubMap")
+local Bodies=H.load("Server/Bodies")
 local passed=0
 local function test(name,fn)
 	local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name)
@@ -60,7 +61,17 @@ test("sceneFilm's spec: the streets, the kits, every act a move of the kit, and 
 	local _,why=Scene.plan({preset="Moon"})
 	assert(why and string.find(why,"LeeWeights",1,true),"the presets are not listed: "..tostring(why))
 	_,why=Scene.plan({street="Moon",avatar={kit="Leaf"},foe={kit="Sand"},beats={{t=0,act="light"}}})
-	assert(why and string.find(why,"Plaza",1,true),"the streets are not listed: "..tostring(why))
+	assert(why and string.find(why,"Plaza",1,true) and string.find(why,"Hall",1,true) and string.find(why,"Training",1,true),"the places are not listed: "..tostring(why))
+	-- (27/11, INBOX-CM-SCENES2) the look, the shift, the picture after the K.O.
+	local one={avatar={kit="Leaf"},foe={kit="Sand"},beats={{t=0,act="light"}}}
+	local function with(k,v) local t=table.clone(one);t[k]=v;return t end
+	assert(Scene.plan({avatar={kit="Leaf",look="default"},foe={kit="Sand"},beats={{t=0,act="light"}}}).look=="default","the default look")
+	assert(Scene.plan({avatar={kit="Leaf",look=12345},foe={kit="Sand"},beats={{t=0,act="light"}}}).look==12345,"a userId's look")
+	_,why=Scene.plan({avatar={kit="Leaf",look="naked"},foe={kit="Sand"},beats={{t=0,act="light"}}})
+	assert(why and string.find(why,"avatar.look",1,true),"a look that is neither: "..tostring(why))
+	assert(Scene.plan(with("koHold",2))==nil and Scene.plan(with("koHold",4)).koHold==4 and Scene.plan(one).koHold>=3,"the hold after the K.O.: at least 3 s")
+	assert(Scene.plan(with("shift",200))==nil and Scene.plan(with("shift",-3)).shift==-3,"the shift along the street")
+	for _,key in {"Hall","Training"} do assert(Scene.plan(with("street",key)),key.." is not a place") end
 	assert(Scene.plan({avatar={kit="Nobody"},foe={kit="Sand"},beats={{t=0,act="light"}}})==nil,"an unknown kit")
 	_,why=Scene.plan({avatar={kit="Leaf"},foe={kit="Sand"},beats={{t=0,act="Rasengan"}}})
 	assert(why and string.find(why,"RemoveWeights",1,true) and string.find(why,"beat 1",1,true),"a move Lee does not have: "..tostring(why))
@@ -80,14 +91,18 @@ test("sceneFilm's spec: the streets, the kits, every act a move of the kit, and 
 	local p=assert(Scene.plan({avatar={kit="Legion"},foe={kit="GentleFist"},beats={{1,"avatar","CloneAmbush"},{0,"foe","guard"},{2,"foe","Rotation"}}}))
 	assert(#p.presses==5 and p.presses[1].who=="foe" and p.presses[1].action=="Guard","in time order")
 	assert(p.presses[2].action=="Seals" and p.presses[3].action:match("^Technique") and p.presses[4].part and p.presses[4].t>p.presses[3].t,"the weave")
-	assert(p.presses[5].action=="Dodge" and p.presses[5].opts.chakra,"Neji's Rotation is his chakra dash")
+	-- (27/11) his Rotation is the technique, the whole Kaiten; the chakra dash is "chakra dash"
+	assert(p.presses[5].action:match("^Technique") and not p.presses[5].opts,"Neji's Rotation is not his Kaiten")
+	r=assert(Scene.resolve("GentleFist","chakra dash"));assert(r.action=="Dodge" and r.opts.chakra,"the chakra dash")
 	assert(p.koAtEnd and p.koAt==2 and p.flash and p.gap==Scene.DEFAULT.gap,"the defaults")
 	-- the preset, and what the spec changes in it
 	local lee=assert(Scene.plan({preset="LeeWeights",take=3}))
 	assert(lee.avatar=="Leaf" and lee.foe=="Sand" and lee.take==3 and table.find(lee.nodes,"HeavyDrop"),"Lee's weights")
+	assert(lee.site.name=="Hall" and Scene.plan({preset="LeeWeights",street="Plaza"}).site.name=="Plaza","Lee's weights: in the hall, the street if asked")
+	for _,name in {"NejiGround","Bells"} do assert(Scene.plan({preset=name}),name.." is not written") end
 end)
 
-test("sceneFilm Lee vs Gaara: in the street, the sand stops his blows, the weights crater the floor, the Lotus knocks Gaara out",function()
+test("sceneFilm Lee vs Gaara: in the exam hall, the sand stops his blows, the weights crater the floor, the Lotus knocks Gaara out, the picture held",function()
 	local m=Matches.new(remote)
 	local player=fakePlayer(9)
 	m:selection(player)
@@ -96,9 +111,15 @@ test("sceneFilm Lee vs Gaara: in the street, the sand stops his blows, the weigh
 	local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,
 		attribute=function(k,v) attrs[k]=v end,flash=function() flashes+=1 end,clock=function() return clock end})
 	local r=scene:start(player,{preset="LeeWeights"},clock)
-	assert(r.ok and r.street=="Plaza" and r.avatar=="Leaf" and r.foe=="Sand","not started: "..tostring(r.error))
+	assert(r.ok and r.street=="Hall" and r.avatar=="Leaf" and r.foe=="Sand","not started: "..tostring(r.error))
 	local s=m.sessions[player]
-	assert(s.phase=="Duel" and s.site and s.site.key=="Plaza" and s.site.street,"not in the street")
+	-- the hall is the final's place, under its key (the Ōtsutsuki steps out, no final meanwhile)
+	local Story=H.load("Shared/Story")
+	assert(s.phase=="Duel" and s.site and s.site.key==Story.BOSS.duel.key and s.site.street,"not in the exam hall")
+	assert(attrs.NDSceneClear==true,"the others are not told to leave the picture")
+	-- across the court, Gaara on its middle line (the statue behind him)
+	local axis=Story.BOSS.duel.axis
+	assert(math.abs((s.bot.root.Position-s.origin):Dot(axis))<.6 and (s.human.root.Position-s.origin):Dot(axis)>6,"Gaara is not before the statue")
 	assert(s.human.fighterId=="Leaf" and s.bot.fighterId=="Sand" and s.scripted and s.botFrozen and s.roundsToWin==1,"the scene's frame")
 	assert(s.introUntil==nil,"the intro plays")
 	-- the prodigy's whole kit his, with the weights' crater
@@ -139,10 +160,134 @@ test("sceneFilm Lee vs Gaara: in the street, the sand stops his blows, the weigh
 	local final
 	for _,h in res.hits do if h.by=="avatar" and h.since<=res.ko.since+.05 then final=h end end
 	assert(final and final.tag=="Slam" and res.ko.since>13,"the K.O. is not the Lotus's slam: "..tostring(final and final.tag))
-	assert(s.phase=="Result" and not s.scripted and not s.botFrozen,"his stick is not back")
-	-- another take, from the result screen
+	-- (27/11, INBOX-CM-SCENES2) no result screen: the picture held, then the village
+	assert(s.phase=="Selection" and not s.scripted and not s.botFrozen,"his stick is not back: "..tostring(s.phase))
+	assert(res.endedAt and res.endedAt-res.ko.at>=3.4,"the picture after the K.O. held "..tostring(res.endedAt and res.endedAt-res.ko.at).." s")
+	assert(attrs.NDSceneClear==false,"the others do not come back")
+	-- another take
 	local again=scene:start(player,{preset="LeeWeights",take=2},clock)
 	assert(again.ok,"another take: "..tostring(again.error))
+end)
+
+-- (27/11, INBOX-CM-SCENES2) a scene played to its end, with what is seen of it
+local function play(spec,id,deps)
+	local m=Matches.new(remote)
+	local player=fakePlayer(id)
+	m:selection(player)
+	local attrs={}
+	local d={matches=m,press=DevHooks.press,avatarState=function() return "ready" end,
+		attribute=function(k,v) attrs[k]=v end,clock=function() return clock end}
+	for k,v in deps or {} do d[k]=v end
+	local scene=Scene.new(d)
+	local r=scene:start(player,spec,clock)
+	assert(r.ok,"not started: "..tostring(r.error))
+	local s=m.sessions[player]
+	local seen={}
+	local t=0
+	while scene:result().state=="playing" and t<30 do
+		for _=1,5 do clock+=.02;m:update(.02,clock);runTimers();scene:step(clock) end
+		t+=.1
+		if s.phase=="Duel" and s.combat then
+			table.insert(seen,{el=scene.el,av=s.human.root.Position-s.origin,foe=s.bot.root.Position-s.origin,
+				reaction=s.bot.reaction,hp=s.bot.health,avHp=s.human.health,bodies=#Bodies.view(s.combat)})
+		end
+	end
+	return scene:result(),s,seen,attrs,player,m
+end
+
+test("sceneFilm Naruto vs Neji (NejiGround): the Kaiten throws the crowd out, a clone out of the floor kicks him up, he falls knocked out",function()
+	local res,s,seen=play({preset="NejiGround"},21)
+	assert(res.street=="Hall","not in the exam hall: "..tostring(res.street))
+	local thrown,spawned=0,0
+	for _,e in res.events do
+		if e.event=="BodyDispelled" and e.who=="foe" then thrown+=1 end
+		if e.event=="BodySpawned" and e.who=="avatar" and e.since<2 then spawned+=1 end
+	end
+	assert(spawned>=8 and thrown>=6,"the crowd out "..spawned..", swept by the Kaiten "..thrown)
+	assert(res.ko and res.ko.by=="avatar" and not res.ko.forced,"no K.O. by a blow")
+	local final
+	for _,h in res.hits do if h.by=="avatar" and h.since<=res.ko.since+.05 then final=h end end
+	assert(final and string.find(final.tag,"Ambush",1,true),"the K.O. is not the clone's kick: "..tostring(final and final.tag))
+	-- up, not back: he falls where he was kicked
+	local kicked,high,landed
+	for _,f in seen do
+		if f.el>=res.ko.since and not kicked then kicked=f.foe end
+		if kicked then high=math.max(high or 0,f.foe.Y);landed=f.foe end
+	end
+	assert(kicked and high-kicked.Y>10,"he is not kicked up: "..tostring(high and kicked and high-kicked.Y))
+	local drift=(landed-kicked)*V.new(1,0,1)
+	assert(drift.Magnitude<10 and landed.Y-kicked.Y<1,"he does not fall where he was kicked: "..drift.Magnitude)
+	assert(s.phase=="Selection" and res.endedAt-res.ko.at>=4.4,"the picture after the K.O.")
+end)
+
+test("sceneFilm the bell test (Bells): the fireball at nobody, out behind Sasuke, the hand out of the floor holds him; no K.O.",function()
+	local res,s,seen=play({preset="Bells"},22)
+	assert(res.street=="Training" and s.site.key=="Training","not on the training ground")
+	local hp,bound=nil,false
+	for _,f in seen do
+		hp=math.min(hp or f.avHp,f.avHp)
+		if f.reaction=="Bound" then bound=true end
+	end
+	assert(hp and hp>=H.load("Shared/Fighters").Copycat.Health-.01,"the fireball found him")
+	local behind=false
+	for _,f in seen do
+		if f.el>.8 and f.el<1.2 then
+			-- the foe faced the avatar's first spot (+axis): he stands at his back now
+			local axis=s.site.axis or V.new(0,0,1)
+			behind=(f.av-f.foe):Dot(axis)<-1
+		end
+	end
+	assert(behind,"he did not come out behind Sasuke")
+	assert(bound,"the hand did not hold his legs")
+	assert(res.ko==nil and res.state=="done" and s.phase=="Selection","the scene does not end without a K.O.")
+end)
+
+test("sceneFilm's look: the default avatar built and worn for the scene, his own after; the others leave the picture and come back",function()
+	local asked,worn={},{}
+	local res,_,_,attrs=play({avatar={kit="Leaf",look="default"},foe={kit="Sand"},koAtEnd=false,tail=.3,flash=false,beats={{t=.2,act="light"}}},23,
+		{avatarState=function(_,look) table.insert(asked,look or "own");return "ready" end,wear=function(_,look) table.insert(worn,look or "own") end})
+	assert(res.look=="default" and asked[1]=="default","the look is not built")
+	assert(worn[1]=="default" and worn[#worn]=="own","worn "..table.concat(worn,", "))
+	assert(attrs.NDSceneClear==false,"the others do not come back")
+	-- (Server/AvatarBody) a look apart from his own, worn then given back
+	local p=fakePlayer(24)
+	assert(AvatarBody.lookKey("default")=="default" and AvatarBody.lookKey(156)=="156" and AvatarBody.lookKey("x")==nil and AvatarBody.lookKey(-3)==nil,"the looks")
+	local own,other={state="ready"},{state="ready"}
+	AvatarBody.cache[p]=own;AvatarBody.looks[p]={default=other}
+	assert(AvatarBody.entry(p)==own,"his own body first")
+	AvatarBody.wear(p,"default");assert(AvatarBody.entry(p)==other and AvatarBody.state(p,"default")=="ready","the look not worn")
+	AvatarBody.wear(p,nil);assert(AvatarBody.entry(p)==own,"his own body not back")
+	AvatarBody.forget(p);assert(AvatarBody.looks[p]==nil and AvatarBody.cache[p]==nil,"forgotten")
+	-- a scene's look not built yet: said, nothing started
+	local m=Matches.new(remote)
+	local q=fakePlayer(25);m:selection(q)
+	local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "loading" end,clock=function() return clock end})
+	local r=scene:start(q,{avatar={kit="Leaf",look=1},foe={kit="Sand"},beats={{t=0,act="light"}}},clock)
+	assert(not r.ok and string.find(r.error,"try again",1,true) and m.sessions[q].phase=="Selection","a look not built yet")
+end)
+
+test("while a scene plays, this screen puts away the walkers, the masters, the proctor, the Ōtsutsuki and the ring's line; all back after",function()
+	local SceneClear=H.load("Client/SceneClear")
+	-- (Lune's own instances: parents and attributes as Roblox keeps them)
+	local new=require("@lune/roblox").Instance.new
+	local root=new("Folder")
+	local folk=new("Folder");folk.Name="KonohaFolk";folk.Parent=root
+	local hub=new("Folder");hub.Name="NinjaDuelHub";hub.Parent=root
+	local holder=new("Folder");holder.Name="Masters";holder.Parent=hub
+	local function model(name,attr)
+		local m=new("Model");m.Name=name;m:SetAttribute(attr,true);m.Parent=holder;return m
+	end
+	local master,proctor,boss,dummy=model("Sand","NinjaMaster"),model("Proctor","NinjaBoard"),model("Otsutsuki","NinjaBoss"),model("Training","NinjaTrain")
+	local ring=new("Folder");ring.Name="DuelRing_Final";ring.Parent=hub
+	local line=new("Part");line.Name="Line";line.LocalTransparencyModifier=0;line.Parent=ring
+	SceneClear.clear(root)
+	assert(folk.Parent==nil and master.Parent==nil and proctor.Parent==nil and boss.Parent==nil,"someone stays in the picture")
+	assert(dummy.Parent==holder,"the training dummy went (a thing, not a person)")
+	assert(line.LocalTransparencyModifier==1,"the ring's red line stays on the floor")
+	SceneClear.clear(root)
+	SceneClear.restore()
+	assert(folk.Parent==root and master.Parent==holder and proctor.Parent==holder and boss.Parent==holder,"not all back")
+	assert(line.LocalTransparencyModifier==0 and next(SceneClear.away)==nil,"the line is not back")
 end)
 
 -- (27/11, Studio: a capture froze the server 2 s, three beats went off together)

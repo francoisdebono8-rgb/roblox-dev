@@ -182,7 +182,14 @@ function DevHooks.install(matches)
 	RunService.Heartbeat:Connect(function() film:step(workspace:GetServerTimeNow()) end)
 	-- (27/11) the CM's written scenes (sceneFilm below)
 	local scene=require(script.Parent.DevSceneFilm).new({matches=matches,press=DevHooks.press,
-		avatarState=function(player) return (require(script.Parent.AvatarBody).state(player)) end,
+		-- (27/11, INBOX-CM-SCENES2) his own body, or the look the scene asks for
+		-- ("default", a userId), built in the background, worn for the scene
+		avatarState=function(player,look)
+			local AvatarBody=require(script.Parent.AvatarBody)
+			AvatarBody.prepare(player,look)
+			return (AvatarBody.state(player,look))
+		end,
+		wear=function(player,look) require(script.Parent.AvatarBody).wear(player,look) end,
 		attribute=function(name,value) workspace:SetAttribute(name,value) end,clock=os.clock,
 		-- the sync flash: the screen white for 0.15 s (as the capture tools' ShotRunner)
 		flash=function()
@@ -277,9 +284,10 @@ function DevHooks.install(matches)
 			return film:result()
 		elseif op=="sceneFilm" then
 			-- (27/11, the CM's series YOUR AVATAR × NARUTO SCENES) arg1 = {preset?,
-			-- street?, avatar={kit, nodes?}, foe={kit}, beats={{t, who, act,
-			-- toward?, hold?}, ...}, gap?, intro?, koAtEnd?, flash?, take?}: a
-			-- written scene in the street, every blow the duel's own (DevSceneFilm)
+			-- street? (a street, Hall, Training), avatar={kit, nodes?, look?},
+			-- foe={kit}, beats={{t, who, act, toward?, hold?}, ...}, gap?, shift?,
+			-- intro?, koAtEnd?, koHold?, flash?, take?}: a written scene, every
+			-- blow the duel's own (DevSceneFilm)
 			return scene:start(player,arg1,workspace:GetServerTimeNow())
 		elseif op=="sceneFilmResult" then
 			return scene:result()

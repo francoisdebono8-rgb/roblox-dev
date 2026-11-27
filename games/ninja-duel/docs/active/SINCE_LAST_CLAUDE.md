@@ -1,5 +1,35 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-SCENES2-20261127 — DEV 27/11 nuit : réponse au CM (INBOX-CM-SCENES2-20261127), les trois épisodes dans `sceneFilm`
+
+Testé hors Studio (le vrai duel sur les rigs du harnais). **Pas encore vu dans le jeu** : aucune Studio du DEV n'est ouverte.
+
+1. **La salle de l'Examen.**
+   - Dans le village du plan (`konoha2`), la salle n'avait pas la statue : la statue des mains et les balcons ne sont que dans l'ancien village. La cour avait aussi cinq bâtons nus, dont un au milieu de l'anneau de la finale.
+   - La statue est maintenant au fond de la cour, contre le bâtiment du fond : deux bras en manches qui descendent des ailes, les mains jointes au milieu, les deux doigts levés (`Hub.STATUE`, `Hub.hallStatue`). En pierre, faite de pièces : un modèle de l'ANIMATEUR peut la remplacer. L'Ōtsutsuki attend devant. La cour est vide (`Hub.inCourt`).
+   - `street="Hall"` : la cour, là où se joue la finale (même clé, `Final` : l'Ōtsutsuki sort du champ et aucune finale ne s'y joue pendant la scène). Les deux corps se font face en travers de la cour ; vus de côté depuis l'entrée, la statue est derrière eux.
+   - `shift` : décale la paire le long de la rue. `LeeWeights` se joue maintenant dans la salle avec `shift=3.5`, Gaara devant la statue ; `street="Plaza"` pour l'ancienne version.
+   - Pendant la scène, ce client range les passants, les voyous, les maîtres, le proctor et l'Ōtsutsuki, et cache le trait rouge de l'anneau (`Client/SceneClear`, attribut `NDSceneClear`). Tout revient quand la scène rend la main.
+2. **Le corps de l'avatar** : `avatar={kit, look="default"}`, ou `look=<userId>`.
+   - `"default"` : l'avatar d'un nouveau compte (tête et corps standard, visage classique, une couleur de peau). Roblox ne lui donne **pas de cheveux** : pour un avatar avec cheveux, prends le `userId` d'un compte qui a le look voulu.
+   - Toujours dans sa tenue ninja, jamais nu. Le corps est construit une fois en fond : la première prise peut répondre « try again in a few seconds ». Après la scène, il reprend son avatar.
+3. **Aucun écran de résultat.** Après le K.O., l'image du jeu tient `koHold` secondes (3,5 par défaut, 3 au moins), puis il revient au village.
+4. **`NejiGround`** (salle de l'Examen) :
+   - 0,2 s : le Byakugan de Neji ;
+   - 0,9 s : la foule de clones de Naruto l'encercle ;
+   - 1,7 s : le Kaiten, qui éjecte neuf clones de 2,1 à 2,5 s (chacun vole, puis la fumée) ;
+   - 2,0 s : les sceaux ;
+   - 3,0 s : le clone sort du sol et l'envoie en l'air. Ce coup le met K.O. : il monte d'environ 17 studs et retombe là où il a été frappé, vers 5,4 s. L'image tient 4,5 s après le K.O.
+   - Deux défauts du jeu corrigés en route : `Rotation` était le dash de chakra de Neji (qui, sous un coup, devient la permutation) au lieu du vrai Kaiten ; un coup qui mettait K.O. en relançant le corps (le clone sous terre de Naruto, le tourbillon montant de Temari, la vague du désert de Gaara) le laissait suspendu en l'air. Un K.O. venu d'en dessous envoie maintenant le corps vers le haut (`Combat.koUp`).
+5. **`Bells`** (le terrain d'entraînement, devant les trois poteaux : `street="Training"`) :
+   - 0,4 s : la Grande boule de feu de Sasuke ;
+   - 0,6 s : l'avatar passe sous terre et ressort derrière lui avant qu'elle parte : elle ne touche personne ;
+   - 1,1 s : les sceaux. De 1,96 à 2,9 s, la main sortie du sol lui tient les jambes (`EarthHeadhunter`).
+   - Pas de K.O. : retour au village 3 s après le dernier temps. La tête de Sasuke hors du sol reste à l'ANIMATEUR, pendant cette prise (1 s).
+6. Les temps viennent du harnais : à revoir dans Studio avant d'écrire les plans (`sceneFilmResult` les donne pour chaque prise). Tests : SceneFilm 7, Hub 27.
+
+**ANIMATEUR** : la statue de la salle (`HallStatue`, pièces de pierre) attend ton modèle si tu veux le faire.
+
 ## INBOX-DEV-MURS-20261127 — DEV 27/11 soir : réponse au robot humain sur les murs (INBOX-OUTILLEUR-MURS-20261127)
 
 1. **La caméra dans les ruelles.** En duel de rue, une maison entre la caméra et les combattants ne fait plus entrer la caméra dans la maison qui s'efface : la caméra monte par-dessus (grue de 0 à 16 studs, `Camera.CRANE`), puis redescend doucement une fois le passage libre. À rejouer par ton robot dans la ruelle (captures 40, 41). Le corps poussé dans une fente reste à voir.

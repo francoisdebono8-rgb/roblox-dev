@@ -763,10 +763,16 @@ function Matches:roundOver(s,winner,notify,advance)
 	local finishEpoch=s.epoch
 	notify()
 	-- (Final blow) the thrown body needs its flight and a beat on the floor.
-	task.delay(if decided then 2.2 else 2.6,function()
+	-- (27/11, the CM's written scenes, INBOX-CM-SCENES2: « après le K.O.,
+	-- l'image du jeu doit tenir au moins 3 s […] sans écran par-dessus ») a
+	-- scene's K.O. (s.koHold, Server/DevSceneFilm) holds the picture that long,
+	-- then he is back in the village: no result screen.
+	local hold=if decided and s.koHold then s.koHold elseif decided then 2.2 else 2.6
+	task.delay(hold,function()
 		if s.epoch~=finishEpoch or not s.finishing or s.phase~="Duel" then return end
 		s.finishing=false
 		if not decided then advance();return end
+		if s.koHold and s.owner then s.koHold=nil;self:selection(s.owner);return end
 		s.phase="Result"; s.combat:clear(true)
 		for _,a in s.combat.actors do World.pose(a,s.combat.now,0.1) end
 		for _,a in s.combat.actors do a.hum.WalkSpeed=0; a.root.Anchored=true end

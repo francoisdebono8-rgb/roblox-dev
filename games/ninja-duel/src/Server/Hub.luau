@@ -513,8 +513,15 @@ local function faces(f,stairX,stairW)
 	for step=1,24 do
 		part(terrace,"Step",Vector3.new(stairW,step,2.8),rel(stairX,step/2,-140-(step-1)*2.8),C.stone,Enum.Material.Slate)
 	end
-	for _,x in {stairX-stairW/2-1,stairX+stairW/2+1} do
-		for step=4,24,4 do lantern(f,rel(x,step+3,-140-(step-1)*2.8),step%8==0) end
+	-- (27/11, passe 4: « des lanternes qui flottent » seen from above) the
+	-- stairs' lanterns stood a stud off the steps, in the air: each on a post
+	-- set on its step's edge now
+	for _,x in {stairX-stairW/2+.5,stairX+stairW/2-.5} do
+		for step=4,24,4 do
+			local z=-140-(step-1)*2.8
+			deco(f,"LanternPost",Vector3.new(.4,2.4,.4),rel(x,step+1.2,z),C.woodDark,Enum.Material.Wood)
+			lantern(f,rel(x,step+3,z),step%8==0)
+		end
 	end
 end
 Hub.FACES_STAIRS={x=38,w=8} -- the plan's: its lamps and lanterns line them (KonohaLayout)
@@ -1015,6 +1022,44 @@ function Hub.horizon(f)
 	end
 	return g
 end
+-- (27/11, the CM's series « If YOUR Roblox avatar fought… », INBOX-CM-SCENES2:
+-- Lee vs Gaara is fought in the preliminaries' hall, before the statue of the
+-- hand sign; the final is fought there too) The plan's exam hall
+-- (KonohaLayout: ExamHallBack, its front at z -88; the wings' inner walls at
+-- x ±37) had no statue, and five bare sticks stood in its court (the plan's
+-- "post" props, one of them in the middle of the final's ring). The court is
+-- left open (Hub.inCourt) and the anime's statue stands at its back, against
+-- the back building: two arms in sleeves come down to it from the wings, the
+-- joined hands rise in the middle, the two fingers up; the Ōtsutsuki
+-- (Story.BOSS, z -84) waits before them. Solid stone, in the village's first
+-- scale (scaled with it): {name, size, centre, tilt about z (deg), shape}.
+Hub.HALL_COURT={x0=-37,x1=37,z0=-88,z1=-46}
+function Hub.inCourt(x,z)
+	local c=Hub.HALL_COURT
+	return x>c.x0 and x<c.x1 and z>c.z0 and z<c.z1
+end
+Hub.STATUE={
+	{"StatuePlinth",Vector3.new(11,1.6,3),Vector3.new(0,.8,-86.5)},
+	{"StatueHands",Vector3.new(7,12.4,2.6),Vector3.new(0,7.8,-86.7)},
+	{"StatueKnuckles",Vector3.new(7.6,1.6,3),Vector3.new(0,13.6,-86.5)},
+	{"StatueFingers",Vector3.new(3.4,7.5,2.2),Vector3.new(0,17.75,-86.8)},
+	{"StatueThumbs",Vector3.new(1.8,3.6,1.4),Vector3.new(0,11,-85.2)},
+	{"StatueSleeve",Vector3.new(34,5.6,5.6),Vector3.new(-20.1,5.5,-85.2),8.4,"Cylinder"},
+	{"StatueSleeve",Vector3.new(34,5.6,5.6),Vector3.new(20.1,5.5,-85.2),-8.4,"Cylinder"},
+	{"StatueCuff",Vector3.new(1.4,6.6,6.6),Vector3.new(-3.6,8,-85.2),8.4,"Cylinder"},
+	{"StatueCuff",Vector3.new(1.4,6.6,6.6),Vector3.new(3.6,8,-85.2),-8.4,"Cylinder"},
+}
+function Hub.hallStatue(f)
+	local m=Instance.new("Model");m.Name="HallStatue";m.Parent=f
+	for _,spec in Hub.STATUE do
+		local name,size,at,tilt,shape=spec[1],spec[2],spec[3],spec[4],spec[5]
+		local fabric=name=="StatueSleeve" or name=="StatueCuff"
+		local p=part(m,name,size,rel(at.X,at.Y,at.Z)*CFrame.Angles(0,0,math.rad(tilt or 0)),if name=="StatueCuff" then C.stoneDark else C.stone,
+			if fabric then Enum.Material.Fabric else Enum.Material.Concrete)
+		if shape then p.Shape=Enum.PartType[shape] end
+	end
+	return m
+end
 function Hub.buildLayout(f)
 	layoutGround(f)
 	Hub.forestOutside(f)
@@ -1079,8 +1124,9 @@ function Hub.buildLayout(f)
 	local st=Hub.FACES_STAIRS
 	local function onStairs(x,z) return math.abs(x-st.x)<=st.w/2+1 and z<=-138 and z>=-206 end
 	for _,p in Layout.Props do
-		if not onLane(p[2],p[3],7) and not onStairs(p[2],p[3]) then prop(f,p) end
+		if not onLane(p[2],p[3],7) and not onStairs(p[2],p[3]) and not Hub.inCourt(p[2],p[3]) then prop(f,p) end
 	end
+	Hub.hallStatue(f)
 	-- kept from the old builder: the Hokage cliff and its faces (their stairs
 	-- beside the residence), Training Ground Three's props
 	faces(f,st.x,st.w);training(f)

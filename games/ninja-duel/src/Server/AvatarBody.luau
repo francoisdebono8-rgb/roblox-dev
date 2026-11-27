@@ -70,14 +70,39 @@ function AvatarBody.description(userId)
 	return desc
 end
 
--- Builds the player's avatar once, in the background.
-function AvatarBody.prepare(player)
-	local entry=AvatarBody.cache[player]
-	if entry and entry.state~="failed" then return entry.state end
-	entry={state="loading"}
-	AvatarBody.cache[player]=entry
+-- (27/11, the CM's series « If YOUR Roblox avatar fought… », INBOX-CM-SCENES2:
+-- the viewer must see an avatar like his own, not the owner's) Another look
+-- than his own, for the written scenes (Server/DevSceneFilm): "default", a
+-- Roblox avatar as a new account has it (the standard head and body, the
+-- classic face, one skin; no hair: Roblox gives none); or a userId, that
+-- account's avatar. Either way his ninja outfit goes on in the duel
+-- (Server/Outfit): never bare. Built once each, kept apart from his own.
+AvatarBody.DEFAULT_SKIN=Color3.fromRGB(234,184,146)
+function AvatarBody.lookKey(look)
+	if look=="default" then return "default" end
+	if type(look)=="number" and look>0 and look%1==0 then return tostring(look) end
+	return nil
+end
+function AvatarBody.descriptionOf(player,look)
+	if look==nil then return AvatarBody.description(player.UserId) end
+	if look=="default" then
+		local ok,desc=pcall(function() return Instance.new("HumanoidDescription") end)
+		if not ok or not desc then return nil,tostring(desc) end
+		for key,value in AvatarBody.SCALES do pcall(function() (desc::any)[key]=value end) end
+		for _,key in {"HeadColor","TorsoColor","LeftArmColor","RightArmColor","LeftLegColor","RightLegColor"} do
+			pcall(function() (desc::any)[key]=AvatarBody.DEFAULT_SKIN end)
+		end
+		return desc
+	end
+	return AvatarBody.description(look)
+end
+AvatarBody.looks=setmetatable({},{__mode="k"})
+AvatarBody.wearing=setmetatable({},{__mode="k"})
+
+-- The body built from a description, in the background, into `entry`.
+local function build(player,entry,look)
 	task.spawn(function()
-		local desc,why=AvatarBody.description(player.UserId)
+		local desc,why=AvatarBody.descriptionOf(player,look)
 		local ok,model=false,why
 		-- (DEC-040) body, face and hair: the clothes come off, the ninja
 		-- outfit he chose goes on in each duel (Server/Outfit)
@@ -93,10 +118,41 @@ function AvatarBody.prepare(player)
 			entry.template=model;entry.state="ready"
 		else
 			entry.state="failed";entry.reason=tostring(model)
-			warn("[AvatarBody] "..player.Name..": "..entry.reason)
+			warn("[AvatarBody] "..player.Name..(if look~=nil then " ("..tostring(look)..")" else "")..": "..entry.reason)
 		end
 	end)
+end
+-- Builds the player's avatar once, in the background; `look` (optional):
+-- another look than his own (AvatarBody.lookKey), built apart.
+function AvatarBody.prepare(player,look)
+	local key=AvatarBody.lookKey(look)
+	if key then
+		local all=AvatarBody.looks[player] or {}
+		AvatarBody.looks[player]=all
+		local entry=all[key]
+		if entry and entry.state~="failed" then return entry.state end
+		entry={state="loading",look=key}
+		all[key]=entry
+		build(player,entry,look)
+		return entry.state
+	end
+	local entry=AvatarBody.cache[player]
+	if entry and entry.state~="failed" then return entry.state end
+	entry={state="loading"}
+	AvatarBody.cache[player]=entry
+	build(player,entry,nil)
 	return entry.state
+end
+-- His duels in that look from now on (nil: his own again).
+function AvatarBody.wear(player,look)
+	AvatarBody.wearing[player]=AvatarBody.lookKey(look)
+end
+-- The body his next duel is built from: the look he wears, else his own.
+function AvatarBody.entry(player)
+	local key=AvatarBody.wearing[player]
+	local other=key and AvatarBody.looks[player] and AvatarBody.looks[player][key]
+	if other then return other end
+	return AvatarBody.cache[player]
 end
 -- (19/11, measured in Studio on the owner's avatar) The avatar stood 5.10
 -- studs tall in Konoha and 5.96 in a duel, while the prodigies stand 6.51: the
@@ -167,17 +223,21 @@ function AvatarBody.grow(model)
 end
 
 function AvatarBody.ready(player)
-	local entry=AvatarBody.cache[player]
+	local entry=AvatarBody.entry(player)
 	return entry~=nil and entry.state=="ready"
 end
-function AvatarBody.state(player)
-	local entry=AvatarBody.cache[player]
+-- `look` (optional): that look's body, not his own.
+function AvatarBody.state(player,look)
+	local key=AvatarBody.lookKey(look)
+	local entry=if key then AvatarBody.looks[player] and AvatarBody.looks[player][key] else AvatarBody.cache[player]
 	return if entry then entry.state else "none",entry and entry.reason
 end
 function AvatarBody.forget(player)
 	local entry=AvatarBody.cache[player]
 	if entry and entry.template then entry.template:Destroy() end
 	AvatarBody.cache[player]=nil
+	for _,other in AvatarBody.looks[player] or {} do if other.template then pcall(function() other.template:Destroy() end) end end
+	AvatarBody.looks[player]=nil;AvatarBody.wearing[player]=nil
 end
 
 -- (14/11, Studio: « [AvatarBody] no joint Root ») Roblox now builds an
@@ -296,7 +356,7 @@ end
 -- `looks` (optional, 13/11): the player's looks (Progression.looks): his
 -- headband goes on the avatar (Server/Headband).
 function AvatarBody.rig(player,parent,kitId,def,cf,name,looks)
-	local entry=AvatarBody.cache[player]
+	local entry=AvatarBody.entry(player)
 	if not entry or entry.state~="ready" then return nil end
 	local W=world()
 	W.fighterGroup()

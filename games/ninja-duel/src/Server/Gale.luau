@@ -139,7 +139,7 @@ local function cyclone(c,a,pending)
 		c.damageTag="Rising Whirlwind";c.hitOrigin=spot+Vector3.new(0,3,0)
 		local hit=c:damage(a,victim,spec.Damage,false,false)
 		c.hitOrigin=nil;c.damageTag=nil
-		if c.match.phase~="Duel" or not hit or victim.impactStyle=="block" then return end
+		if c.match.phase~="Duel" or not hit or victim.impactStyle=="block" or victim.health<=0 then return end
 		Brawler.react(c,victim,"Launched",Vector3.new(0,spec.Lift or 50,0),1.1,a)
 		Brawler.event(c,a,"CycloneHit")
 	end)

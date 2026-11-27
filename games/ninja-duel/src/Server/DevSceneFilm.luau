@@ -9,14 +9,20 @@
 -- game's own. Studio only (DevHooks, build.py DEBUG_SOURCES): the CM runs it
 -- in the game's one place (DEC-052) through the NDDev attribute.
 --
---   sceneFilm {preset?, street?, avatar={kit, nodes?}, foe={kit},
+--   sceneFilm {preset?, street?, avatar={kit, nodes?, look?}, foe={kit},
 --              beats={{t, who, act, toward?, hold?, chakra?}, ...},
---              gap?, intro?, koAtEnd?, koAt?, flash?, take?, tail?}
---     preset   a scene written here (Scene.PRESETS: LeeWeights), its fields
---              taken unless the spec gives them
---     street   a street place's key (HubMap.Streets; Plaza by default)
+--              gap?, shift?, intro?, koAtEnd?, koAt?, koHold?, flash?, take?,
+--              tail?}
+--     preset   a scene written here (Scene.PRESETS: LeeWeights, NejiGround,
+--              Bells), its fields taken unless the spec gives them
+--     street   where (Scene.places: a street's key, HubMap.Streets; Hall,
+--              the exam hall's court before the hand-sign statue, the
+--              final's place; Training, before the training ground's three
+--              posts; Plaza by default)
 --     avatar   kit: the prodigy's kit he wears; nodes: tree nodes added to
---              the whole kit (e.g. HeavyDrop, the weights' crater)
+--              the whole kit (e.g. HeavyDrop, the weights' crater); look:
+--              his own avatar (nil), "default" (a new account's avatar) or a
+--              userId (that account's), always in his ninja outfit
 --     foe      kit: the prodigy of the scene, his whole kit; his automatic
 --              defences (Gaara's sand) stay his
 --     beats    t: seconds from the scene's start; who: avatar or foe; act:
@@ -29,6 +35,8 @@
 --              left, right, none, or a direction; hold: s the key or the
 --              stick stays held
 --     gap      studs between them at the start, along the street (8)
+--     shift    studs the pair stands off the place's centre, along the
+--              street (0): in the hall, 3.5 puts the foe before the statue
 --     intro    the duel's VS intro first (false: the scene starts at once)
 --     koAtEnd  the foe falls to the last beat's blow (true): until then
 --              neither can fall (a body under half its health is made whole
@@ -36,6 +44,8 @@
 --              still stands koWithin s later, he is knocked out
 --     koAt     when the foe's next blow knocks him out (s), instead of the
 --              last beat
+--     koHold   seconds the picture holds after the K.O. (3.5, at least 3):
+--              no result screen, then he is back in the village
 --     flash    the sync flash at t = 0 (true): the screen goes white 0.15 s
 --     take     the take's number, for the cameras (NDTake)
 --   sceneFilmResult: where it is, when each beat was pressed (and whether
@@ -45,17 +55,25 @@
 --
 -- The duel is a real one (Matches:start, one round, the street's ring), but
 -- scripted: the client's stick is ignored and the foe's AI is off. It never
--- counts for his profile (Progression.duelEnded: s.scripted).
+-- counts for his profile (Progression.duelEnded: s.scripted). While it plays,
+-- nobody else is in the picture (workspace NDSceneClear: Client/SceneClear
+-- puts the walkers, the masters, the proctor, the Ōtsutsuki and the ring's
+-- line away).
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local HubMap=require(Shared.HubMap)
 local Fighters=require(Shared.Fighters)
 local SealJutsu=require(Shared.SealJutsu)
 local ChakraMoves=require(Shared.ChakraMoves)
 local BetaRoster=require(Shared.BetaRoster)
+local Story=require(Shared.Story)
 
 local Scene={}
 Scene.__index=Scene
-Scene.DEFAULT={street="Plaza",gap=8,seals=.3,tail=3,koWithin=2.5,lead=.6}
+Scene.DEFAULT={street="Plaza",gap=8,seals=.3,tail=3,koWithin=2.5,lead=.6,koHold=3.5,shift=0}
+-- The picture after the K.O., at least (s): the CM's « l'image du jeu doit
+-- tenir au moins 3 s » (INBOX-CM-SCENES2).
+Scene.MIN_HOLD=3
+Scene.MAX_HOLD_KO=10
 -- A scene's last beat at most this far in (s).
 Scene.MAX_T=60
 Scene.WHO={avatar="avatar",foe="foe"}
@@ -75,14 +93,16 @@ Scene.MAX_HOLD=5
 -- frames, 0.1 to 0.25 s with four places open, are no stall.)
 Scene.MAX_DT=.5
 
--- The scenes written here (the CM's storyboards). Episode 1, « Lee's
--- weights » (doc projet § Épisode 1): his blows stopped by the sand, he
--- takes the weights off, they crater the floor, the AfterImage gets round
--- the sand, the Lotus drives Gaara into the floor.
+-- The scenes written here (the CM's storyboards, doc projet
+-- claude/cm-concept-scenes-naruto-2026-11-27). Episode 1, « Lee's weights »:
+-- his blows stopped by the sand, he takes the weights off, they crater the
+-- floor, the AfterImage gets round the sand, the Lotus drives Gaara into the
+-- floor.
 Scene.PRESETS={
 	-- (the K.O. armed after the Lotus seizes him, 12.46 s in the harness: its
 	-- slam into the floor, 13.2 s, knocks him out)
-	LeeWeights={street="Plaza",avatar={kit="Leaf",nodes={"Weights","HeavyDrop","LearnPrimaryLotus"}},foe={kit="Sand"},gap=7,koAt=12.8,
+	-- (27/11, INBOX-CM-SCENES2) in the exam hall, Gaara before the statue
+	LeeWeights={street="Hall",shift=3.5,avatar={kit="Leaf",nodes={"Weights","HeavyDrop","LearnPrimaryLotus"}},foe={kit="Sand"},gap=7,koAt=12.8,
 		beats={
 			-- 0–2 s: in, a blow that the sand stops
 			{t=0.2,who="avatar",act="walk",hold=.5},
@@ -112,6 +132,34 @@ Scene.PRESETS={
 			-- 12–16 s: the Lotus
 			{t=12.0,who="avatar",act="PrimaryLotus"},
 		}},
+	-- Episode 2, « Naruto vs Neji, the clone under the ground » (the finals'
+	-- stadium is not in the game: the exam hall). Neji's Byakugan; Naruto's
+	-- crowd rings him, his Kaiten throws the clones out of the dome (each
+	-- flies, then smoke: Bodies.throw); while it turns, a clone bursts out of
+	-- the floor under him and kicks him up (CloneAmbush): the kick knocks him
+	-- out, he falls where he was kicked (Combat.koUp). In the harness: the
+	-- crowd out 1.24–1.48 s, the dome 1.70 s, nine clones gone 2.10–2.48 s,
+	-- the kick 3.0 s, his fall 5.4 s (the picture held 4.5 s from the K.O.).
+	NejiGround={street="Hall",avatar={kit="Legion"},foe={kit="GentleFist"},gap=10,koAt=2.9,koHold=4.5,
+		beats={
+			{t=0.2,who="foe",act="ByakuganSight"},
+			{t=0.9,who="avatar",act="MassShadowClone"},
+			{t=1.66,who="foe",act="Rotation"},
+			{t=2.0,who="avatar",act="CloneAmbush"},
+		}},
+	-- Episode 3, « Kakashi's bell test » (the training ground's three posts).
+	-- Sasuke's Great Fireball; the avatar goes under the ground and comes out
+	-- behind him (the Headhunter dash) before it leaves; the hand out of the
+	-- floor holds his legs (EarthHeadhunter, 1 s; the head out of the ground is
+	-- the ANIMATEUR's). No K.O.: he is back in the village 3 s after. In the
+	-- harness: the fireball 0.7 s at the empty spot, behind him 0.6 s, held
+	-- 1.96–2.9 s.
+	Bells={street="Training",avatar={kit="Copycat"},foe={kit="Lion"},gap=9,koAtEnd=false,tail=3,
+		beats={
+			{t=0.4,who="foe",act="FireBloom"},
+			{t=0.6,who="avatar",act="Headhunter"},
+			{t=1.1,who="avatar",act="EarthHeadhunter"},
+		}},
 }
 
 local function list(t)
@@ -120,11 +168,28 @@ local function list(t)
 	table.sort(keys)
 	return table.concat(keys,", ")
 end
-local function streetKeys()
-	local keys={}
-	for _,s in HubMap.Streets do table.insert(keys,s.key) end
-	table.sort(keys)
-	return table.concat(keys,", ")
+-- (27/11, the CM's series, INBOX-CM-SCENES2: « la vraie scène Lee vs Gaara
+-- se passe dans la salle des préliminaires », « le terrain d'entraînement,
+-- les trois poteaux ») Where a scene is shot: {key, name, at, radius, place,
+-- axis, start}, `at` from HubMap.Origin. The streets (HubMap.Streets); Hall,
+-- the exam hall's court, the hand-sign statue at its back (Server/Hub
+-- hallStatue): the final's place, under its key, so the Ōtsutsuki steps out
+-- (Server/StoryPlay) and no final is fought there meanwhile; Training, before
+-- the training ground's three posts (KonohaLayout's posts at (-150, 16),
+-- (-143, 22), (-157, 22)), under the street's key, clear of the target and
+-- the logs.
+Scene.TRAINING={at=Vector3.new(-150,0,33),radius=11}
+function Scene.places()
+	local out={}
+	for _,s in HubMap.Streets do out[s.key]={key=s.key,name=s.key,at=s.at,radius=s.radius,place=s.place,axis=s.axis,start=s.start} end
+	local d=Story.site(HubMap.Scale)
+	out.Hall={key=d.key,name="Hall",at=d.at,radius=d.radius,place=d.place,axis=d.axis,start=d.start}
+	local k=HubMap.Scale or 1
+	out.Training={key="Training",name="Training",at=Scene.TRAINING.at*k,radius=Scene.TRAINING.radius*k,place="TRAINING GROUND THREE",axis=Vector3.xAxis}
+	return out
+end
+local function placeKeys()
+	return list(Scene.places())
 end
 local function isVector(v) return typeof(v)=="Vector3" end
 
@@ -139,12 +204,15 @@ function Scene.resolve(kit,act)
 	if low=="refill" then return {kind="refill",name=low} end
 	local slot=string.match(low,"^chakra[:%s]+(%a+)$")
 	if slot and Scene.SLOT[slot] then return {kind="press",action=Scene.SLOT[slot],opts={chakra=true},name=low} end
-	for s,sig in ChakraMoves.Signature[kit] or {} do
-		if string.lower(sig)==low then return {kind="press",action=Scene.SLOT[s],opts={chakra=true},name=sig} end
-	end
+	-- (27/11, Naruto vs Neji: « Rotation » was his chakra dash, which in a
+	-- hit is his substitution) a technique first: the whole Kaiten; the
+	-- chakra move of the same name is "chakra dash"
 	local def=Fighters[kit]
 	for i,tech in (def and def.Techniques) or {} do
 		if tech.Id and string.lower(tech.Id)==low then return {kind="press",action="Technique"..i,name=tech.Id} end
+	end
+	for s,sig in ChakraMoves.Signature[kit] or {} do
+		if string.lower(sig)==low then return {kind="press",action=Scene.SLOT[s],opts={chakra=true},name=sig} end
 	end
 	for _,spec in SealJutsu[kit] or {} do
 		if type(spec)=="table" and spec.Id and string.lower(spec.Id)==low and spec.Signs then
@@ -186,10 +254,13 @@ function Scene.plan(spec)
 		spec=merged
 	end
 	local key=spec.street or D.street
-	local site=nil
-	for _,s in HubMap.Streets do if s.key==key then site=s end end
-	if not site then return nil,"street: one of "..streetKeys() end
+	local site=if type(key)=="string" then Scene.places()[key] else nil
+	if not site then return nil,"street: one of "..placeKeys() end
 	local avatar=if type(spec.avatar)=="table" then spec.avatar else {kit=spec.avatar}
+	local look=avatar.look
+	if look~=nil and look~="default" and not (type(look)=="number" and look>0 and look%1==0) then
+		return nil,"avatar.look: \"default\" (a new account's avatar) or a userId (that account's)"
+	end
 	local foe=if type(spec.foe)=="table" then spec.foe else {kit=spec.foe}
 	for _,side in {{"avatar",avatar},{"foe",foe}} do
 		local kit=side[2].kit
@@ -200,6 +271,11 @@ function Scene.plan(spec)
 	for _,n in nodes do if type(n)~="string" then return nil,"avatar.nodes: a list of his tree's nodes" end end
 	local gap=spec.gap or D.gap
 	if type(gap)~="number" or gap<3 or gap>site.radius*1.6 then return nil,string.format("gap: 3 to %d studs in %s",math.floor(site.radius*1.6),key) end
+	local shift=spec.shift or D.shift
+	local most=math.floor(site.radius*.6)
+	if type(shift)~="number" or math.abs(shift)>most then return nil,string.format("shift: -%d to %d studs in %s",most,most,key) end
+	local koHold=spec.koHold or D.koHold
+	if type(koHold)~="number" or koHold<Scene.MIN_HOLD or koHold>Scene.MAX_HOLD_KO then return nil,string.format("koHold: %d to %d s",Scene.MIN_HOLD,Scene.MAX_HOLD_KO) end
 	if type(spec.beats)~="table" or #spec.beats==0 then return nil,"beats: at least one {t, who, act}" end
 	local kits={avatar=avatar.kit,foe=foe.kit}
 	local presses,last={},0
@@ -239,7 +315,7 @@ function Scene.plan(spec)
 	local koAtEnd=spec.koAtEnd~=false
 	local koAt=spec.koAt or last
 	if type(koAt)~="number" or koAt<0 or koAt>Scene.MAX_T then return nil,"koAt: from 0 to "..Scene.MAX_T.." s" end
-	return {site=site,avatar=avatar.kit,foe=foe.kit,nodes=table.clone(nodes),gap=gap,presses=presses,last=last,
+	return {site=site,avatar=avatar.kit,foe=foe.kit,nodes=table.clone(nodes),look=look,gap=gap,shift=shift,koHold=koHold,presses=presses,last=last,
 		intro=spec.intro==true,koAtEnd=koAtEnd,koAt=koAt,koWithin=spec.koWithin or D.koWithin,flash=spec.flash~=false,
 		take=spec.take or 1,tail=spec.tail or D.tail,lead=spec.lead or D.lead,preset=spec.preset}
 end
@@ -273,11 +349,13 @@ function Scene:start(player,spec,now)
 	if not plan then return {ok=false,error=err} end
 	local s=m:session(player)
 	self:stop()
-	if not m:siteFree(plan.site.key,s) then return {ok=false,error=plan.site.key.." holds a fight: try another street, or again when it ends"} end
-	-- his own body: built once in the background (Server/AvatarBody)
+	if not m:siteFree(plan.site.key,s) then return {ok=false,error=plan.site.name.." holds a fight: try another street, or again when it ends"} end
+	-- his own body, or the look the scene asks for: built once in the
+	-- background (Server/AvatarBody)
 	s.avatarBody=true
-	local state=self.deps.avatarState and self.deps.avatarState(player) or "ready"
-	if state~="ready" then return {ok=false,error="his avatar's body is not built yet ("..tostring(state).."): try again in a few seconds"} end
+	local state=self.deps.avatarState and self.deps.avatarState(player,plan.look) or "ready"
+	if state~="ready" then return {ok=false,error="the avatar's body is not built yet ("..tostring(state).."): try again in a few seconds"} end
+	if self.deps.wear then self.deps.wear(player,plan.look) end
 	if s.phase~="Selection" then m:selection(player) end
 	s.masterTrial=nil;s.firstStage=nil;s.firstFight=nil;s.coach=nil;s.challenge=nil;s.cup=nil
 	local site=plan.site
@@ -288,12 +366,15 @@ function Scene:start(player,spec,now)
 	s.nextSite=nil
 	if not ok then return {ok=false,error="the duel did not start: "..tostring(why)} end
 	s.roundsToWin=1;s.scripted=true;s.botFrozen=true;s.bot.move=Vector3.zero
+	-- the K.O.'s picture held, no result screen (Matches:roundOver)
+	s.koHold=plan.koHold
 	local c=s.combat
 	if not plan.intro then s.introUntil=nil end
 	-- face to face along the street, `gap` apart
 	local axis=site.axis or Vector3.zAxis
 	local up=Vector3.new(0,3,0)
-	c:relocate(s.human,s.origin+up+axis*plan.gap/2);c:relocate(s.bot,s.origin+up-axis*plan.gap/2)
+	local centre=s.origin+axis*plan.shift
+	c:relocate(s.human,centre+up+axis*plan.gap/2);c:relocate(s.bot,centre+up-axis*plan.gap/2)
 	s.human.root.CFrame=CFrame.lookAt(s.human.root.Position,Vector3.new(s.bot.root.Position.X,s.human.root.Position.Y,s.bot.root.Position.Z))
 	s.bot.root.CFrame=CFrame.lookAt(s.bot.root.Position,Vector3.new(s.human.root.Position.X,s.bot.root.Position.Y,s.human.root.Position.Z))
 	pcall(m.snapshot,m,player,s)
@@ -308,6 +389,7 @@ function Scene:start(player,spec,now)
 	self.stalls={};self.lastNow=c.now
 	self.startedAt=now
 	local attribute=self.deps.attribute or function() end
+	attribute("NDSceneClear",true)
 	attribute("NDTake",plan.take)
 	attribute("NDBeat","ready#0")
 	-- t = 0: after the intro if it plays, a breath after the flash
@@ -321,7 +403,7 @@ function Scene:start(player,spec,now)
 		self.flashDue=c.now+due
 	end
 	self.state="playing"
-	return {ok=true,street=site.key,place=site.place,avatar=plan.avatar,foe=plan.foe,nodes=plan.nodes,presses=#plan.presses,
+	return {ok=true,street=site.name,place=site.place,avatar=plan.avatar,foe=plan.foe,nodes=plan.nodes,look=plan.look,presses=#plan.presses,
 		lastBeat=plan.last,koAtEnd=plan.koAtEnd,startsIn=self.t0-c.now,startedAt=now,preset=plan.preset}
 end
 
@@ -329,8 +411,11 @@ end
 function Scene:stop()
 	local s=self.session
 	if s then
-		s.scripted=nil;s.botFrozen=nil;s.onCombatEvent=nil
+		s.scripted=nil;s.botFrozen=nil;s.onCombatEvent=nil;s.koHold=nil
 		for _,a in {s.human,s.bot} do if a then a.move=Vector3.zero;a.sprinting=false end end
+		-- his own avatar again, everyone back in the village
+		if self.deps.wear and self.player then pcall(self.deps.wear,self.player,nil) end
+		pcall(self.deps.attribute or function() end,"NDSceneClear",false)
 	end
 	self.session=nil;self.combat=nil
 end
@@ -461,7 +546,7 @@ function Scene:result()
 	for _,d in damage do table.insert(hits,{at=d.t,since=since(d.t),by=who(d.by),amount=d.amount,tag=d.tag,hits=d.hits}) end
 	local events={}
 	for _,e in self.events do table.insert(events,{at=e.at,since=since(e.at),who=e.who,event=e.event}) end
-	return {state=self.state,error=self.error,preset=plan and plan.preset,street=plan and plan.site.key,avatar=plan and plan.avatar,foe=plan and plan.foe,
+	return {state=self.state,error=self.error,preset=plan and plan.preset,street=plan and plan.site.name,avatar=plan and plan.avatar,foe=plan and plan.foe,look=plan and plan.look,
 		take=plan and plan.take,startedAt=self.startedAt,t0=self.t0,flashAt=self.flashAt,endedAt=self.endedAt,
 		beats=self.log,hits=hits,events=events,ko=self.ko,stalls=stalls}
 end

@@ -1039,4 +1039,47 @@ test("the land goes on to the horizon: a plain round the village and hills far o
 	end
 end)
 
+-- (27/11, the CM's series, INBOX-CM-SCENES2) the exam hall's court: the
+-- hand-sign statue at its back, against the back building, the Ōtsutsuki
+-- before it; nothing left standing in the court (the plan's bare posts)
+test("the exam hall: the hand-sign statue at the court's back, the Ōtsutsuki before it, the court clear",function()
+	local Hub=H.load("Server/Hub")
+	local Story=H.load("Shared/Story")
+	local HubMap=H.load("Shared/HubMap")
+	local S=HubMap.Scale or 1
+	local C=Hub.HALL_COURT
+	local boss=Story.BOSS.at
+	local top=0
+	for _,spec in Hub.STATUE do
+		local size,at,tilt=spec[2],spec[3],math.rad(spec[4] or 0)
+		local hx=math.abs(math.cos(tilt))*size.X/2+math.abs(math.sin(tilt))*size.Y/2
+		local hy=math.abs(math.sin(tilt))*size.X/2+math.abs(math.cos(tilt))*size.Y/2
+		local hz=size.Z/2
+		assert(at.X-hx>=C.x0-.6 and at.X+hx<=C.x1+.6,spec[1].." out of the court's width")
+		assert(at.Z-hz>=C.z0-.6 and at.Z+hz<=C.z0+7,spec[1].." not against the back building")
+		assert(at.Y-hy>=-.01,spec[1].." under the floor")
+		top=math.max(top,at.Y+hy)
+		-- the Ōtsutsuki's body: 1.2 either side, his height, 0.6 deep
+		local clear=math.abs(at.X-boss.X)>=hx+1.2 or at.Y-hy>=6.6 or math.abs(at.Z-boss.Z)>=hz+.6
+		assert(clear,spec[1].." stands in the Ōtsutsuki")
+	end
+	assert(top>18 and top<26,"the statue's hands do not rise over him, or pass the roof: "..top)
+	assert(boss.Z>C.z0 and boss.Z<C.z1 and math.abs(boss.X)<1,"the Ōtsutsuki is not before the statue")
+	-- the plan's village: the statue built, at the village's scale; no prop left in the court
+	assert(layoutFolder,"the plan's village was not built")
+	local statue=layoutFolder:FindFirstChild("HallStatue")
+	assert(statue and #statue:GetChildren()==#Hub.STATUE,"the statue is not in the village")
+	local hands=statue:FindFirstChild("StatueHands")
+	local want=HubMap.Origin+Vector3.new(0,7.8,-86.7)*S
+	assert(hands and (hands.CFrame.Position-want).Magnitude<.05,"the statue is not scaled with the village")
+	for _,d in layoutFolder:GetDescendants() do
+		if d:IsA("BasePart") and string.sub(d.Name,1,5)=="Prop_" then
+			local rel=(d.CFrame.Position-HubMap.Origin)/S
+			assert(not Hub.inCourt(rel.X,rel.Z),d.Name.." stands in the exam hall's court")
+		end
+	end
+	local d=Story.site(S)
+	assert(Hub.inCourt(d.at.X/S,d.at.Z/S),"the final is not fought in the court")
+end)
+
 print(string.format("NinjaDuel hub Konoha (DEC-038): %d PASS",passed))

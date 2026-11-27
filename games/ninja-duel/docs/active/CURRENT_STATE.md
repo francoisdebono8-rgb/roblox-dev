@@ -11,6 +11,15 @@
   - Konoha et la forêt : 30 au sol au lieu de 36, mesuré 28,8 en course. En l'air, le saut porte toujours à 36 (`HubMove.AIR_RUN`) : les toits que relie le plan du village restent atteints.
   - Le duel : le sprint passe à 42 au lieu de 45 (Lee : 50,4 au lieu de 54). Descendre plus bas casse le réglage des bots : à 40, ils ne feintent plus en entrant (Regression) et Lee n'utilise plus ses routes (Lee) ; à 38, Neji n'atteint plus Naruto pour ses 64 Paumes (AIVariety). Pour aller plus lent, il faut d'abord régler l'IA. Le Chidori formé à distance suit maintenant les règles de variété des autres jutsu (`AI:hogs`), car il sortait 4 fois sur 7 à 38.
   - Avant que son kit ait sa propre course (maîtrise 800), son avatar court la course ninja nette de l'ANIMATEUR (`Lion.Run.F`, `Lion.Sprint`), dans Konoha (`HubBody.NINJA_RUN`) comme en duel (`NinjaRun` sur son corps, `Matches.runOf` → `VelmoraMotionEngine`). Vu en duel : penché, bras en arrière.
+- **Les scènes du CM, épisodes 1 à 3** (INBOX-CM-SCENES2-20261127, réponse INBOX-DEV-SCENES2-20261127) — TECHNICAL, pas vu dans Studio :
+  - la salle de l'Examen a sa statue des mains au fond de la cour, la cour est vide ; `sceneFilm` y joue (`street="Hall"`), et devant les trois poteaux du terrain d'entraînement (`Training`) ;
+  - `avatar.look` : `"default"` (un nouveau compte, sans cheveux) ou un `userId`, toujours en tenue ;
+  - après le K.O., l'image tient 3,5 s, sans écran de résultat ;
+  - pendant la scène, personne d'autre dans le champ (`Client/SceneClear`) ;
+  - presets `NejiGround` et `Bells` ; `LeeWeights` dans la salle ;
+  - corrigés en route : le Kaiten d'une scène était le dash de chakra ; un K.O. qui relançait le corps le laissait en l'air ; un K.O. venu d'en dessous envoie vers le haut ;
+  - les lanternes de l'escalier des têtes sont posées sur des poteaux (elles flottaient).
+  Tests : SceneFilm 7, Hub 27.
 - **Passe 4, les murs après le robot de l'OUTILLEUR** (INBOX-DEV-MURS-20261127) :
   - en duel de rue, la caméra monte au-dessus d'une maison au lieu d'y entrer ;
   - plus de tenue au mur au ras du sol ;

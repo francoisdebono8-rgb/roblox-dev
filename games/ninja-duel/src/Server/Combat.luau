@@ -527,6 +527,10 @@ function Combat:damage(attacker,victim,amount,heavy,readEligible)
 			victim.reaction="Knockback";victim.reactionStartedAt=self.now
 			victim.reactionUntil=self.now+F.Settle
 			victim.reactionVelocity=away*F.Speed*power+Vector3.new(0,F.Lift*(.6+.4*power),0)
+			-- (27/11, the CM's Naruto vs Neji) a blow from under him (Naruto's
+			-- clone out of the floor: self.koUp) throws him UP, not back: he
+			-- falls where he was kicked, the K.O. on the way down
+			if self.koUp then victim.reactionVelocity=away*F.Speed*F.UpCarry+Vector3.new(0,F.UpLift,0) end
 			victim.airborne=true;victim.reactionSource=attacker
 			victim.koFlight={at=self.now+.22}
 			-- (Studio: the slow first part rose 0.15 stud for 2 of lift) a

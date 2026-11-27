@@ -130,6 +130,8 @@ task.delay(3,function()
 	pcall(function() game:GetService("ContentProvider"):PreloadAsync(list) end)
 	for _,s in list do s:Destroy() end
 end)
+-- (27/11, the CM's written scenes) nobody else in the picture while one plays
+pcall(function() require(script.Parent.SceneClear).start() end)
 -- (27/11, passe 3) the street duel's edge, drawn on the ground (Client/StreetRing)
 local streetRing=nil
 pcall(function() streetRing=require(script.Parent.StreetRing).new() end)
