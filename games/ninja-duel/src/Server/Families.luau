@@ -223,14 +223,25 @@ function Families.contact(c,a,b,spec,direction,damaged,guarded,position)
 		end
 	end
 end
+-- (27/11, the CM's episode 1, INBOX-CM-SCENES2: « les plus grands cratères des
+-- poids : c'est l'image 0 ») Each weight its own pit, one under each ankle, as
+-- wide as the body is tall (WEIGHT_PIT), side by side.
+Families.WEIGHT_PIT={Size=9.5,Apart=2.7}
 function Families.dropWeights(c,a,drop)
 	local at=a.root.Position
 	local floor=workspace:Raycast(at+Vector3.new(0,2,0),Vector3.new(0,-30,0),c:rayParams(true))
 	local ground=if floor then floor.Position else at-Vector3.new(0,3,0)
-	c:pushImpact(ground,"slam",true,{owner=a.id,kind="weights",radius=drop.Radius or 5})
+	-- the pits first: the slam's own mark deepens them, it does not swallow them
 	pcall(function()
-		require(script.Parent.WorldReaction).scar(c,"crater",floor and floor.Instance or nil,ground,Vector3.yAxis,40,nil,"earth")
+		local W=require(script.Parent.WorldReaction)
+		local look=a.root.CFrame.LookVector
+		local side=Vector3.new(-look.Z,0,look.X)
+		side=if side.Magnitude>.01 then side.Unit else Vector3.xAxis
+		for _,k in {-1,1} do
+			W.scar(c,"crater",floor and floor.Instance or nil,ground+side*k*Families.WEIGHT_PIT.Apart,Vector3.yAxis,64,nil,"earth",Families.WEIGHT_PIT.Size)
+		end
 	end)
+	c:pushImpact(ground,"slam",true,{owner=a.id,kind="weights",radius=drop.Radius or 5})
 	local b=a.target
 	if b and b.health>0 and c.match.phase=="Duel" then
 		local d=b.root.Position-at

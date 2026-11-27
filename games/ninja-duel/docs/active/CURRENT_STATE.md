@@ -16,7 +16,7 @@
   - `avatar.look` : `"default"` (un nouveau compte, sans cheveux) ou un `userId`, toujours en tenue ;
   - après le K.O., l'image tient 3,5 s, sans écran de résultat ;
   - pendant la scène, personne d'autre dans le champ (`Client/SceneClear`) ;
-  - presets `NejiGround` et `Bells` ; `LeeWeights` dans la salle ;
+  - presets `NejiGround` et `Bells` ; `LeeWeights` dans la salle ; les poids laissent deux grands trous (9,5 studs chacun) ;
   - corrigés en route : le Kaiten d'une scène était le dash de chakra ; un K.O. qui relançait le corps le laissait en l'air ; un K.O. venu d'en dessous envoie vers le haut ;
   - les lanternes de l'escalier des têtes sont posées sur des poteaux (elles flottaient).
   Tests : SceneFilm 7, Hub 27.

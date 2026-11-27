@@ -135,7 +135,18 @@ test("sceneFilm Lee vs Gaara: in the exam hall, the sand stops his blows, the we
 		for _=1,math.max(1,math.ceil(seconds/.02)) do clock+=.02;m:update(.02,clock);runTimers();scene:step(clock) end
 	end
 	local t=0
-	while scene:result().state=="playing" and t<40 do step(.1);t+=.1 end
+	local pits=0
+	while scene:result().state=="playing" and t<40 do
+		step(.1);t+=.1
+		-- (27/11, INBOX-CM-SCENES2) the weights' pits, one under each ankle
+		local w=s.combat and s.combat.world
+		if w then
+			local n=0
+			for _,scar in w.scars do if scar.kind=="crater" and scar.size>=9 then n+=1 end end
+			pits=math.max(pits,n)
+		end
+	end
+	assert(pits>=2,"the weights did not leave their two big pits: "..pits)
 	local res=scene:result()
 	assert(flashes==1 and res.flashAt and res.flashAt<res.t0,"the sync flash")
 	assert(attrs.NDTake==1 and type(attrs.NDBeat)=="string","the cameras are not told the beat")

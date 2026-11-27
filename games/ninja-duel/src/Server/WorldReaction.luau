@@ -406,14 +406,18 @@ WorldReaction.INVISIBLE=.95
 function WorldReaction.visible(part)
 	return not (part and part:IsA("BasePart") and part.Transparency>=WorldReaction.INVISIBLE)
 end
-function WorldReaction.scar(c,kind,surface,position,normal,energy,along,class)
+-- `size` (optional, 27/11): the mark's own width instead of the energy's (at
+-- most SIZE_MAX): Lee's falling weights.
+WorldReaction.SIZE_MAX=14
+function WorldReaction.scar(c,kind,surface,position,normal,energy,along,class,size)
 	if not SHAPES[kind] or not WorldReaction.visible(surface) then return nil end
 	local w=state(c)
 	-- The same mark close to an old one deepens it instead of stacking parts.
 	for k=#w.scars,1,-1 do
 		local old=w.scars[k]
 		if old.kind==kind and old.surface==surface and (old.position-position).Magnitude<math.max(.8,old.size*.45) then
-			old.size=math.min(SHAPES[kind].max,old.size+math.max(.15,scarSize(kind,energy)*.25))
+			-- (a mark made wider than its kind's, Lee's weights, never shrinks)
+			old.size=math.min(math.max(SHAPES[kind].max,old.size),old.size+math.max(.15,scarSize(kind,energy)*.25))
 			old.marks+=1
 			old.energy=math.max(old.energy or 0,energy)
 			old.expires=c.now+WorldReaction.life(old)
@@ -449,9 +453,10 @@ function WorldReaction.scar(c,kind,surface,position,normal,energy,along,class)
 		-- An unaimed crack runs in a direction drawn from where it is.
 		frame=frame*CFrame.Angles(math.pi*2*hash(position),0,0)
 	end
-	local size=scarSize(kind,energy)
+	local own=size
+	size=if type(own)=="number" then math.clamp(own,SHAPES[kind].min,WorldReaction.SIZE_MAX) else scarSize(kind,energy)
 	-- (06/11) craters of one size read as stamps: each its own, within a third
-	if kind=="crater" or kind=="gouge" then size*=.74+hash(position+Vector3.new(3,1,7))*.34 end
+	if (kind=="crater" or kind=="gouge") and type(own)~="number" then size*=.74+hash(position+Vector3.new(3,1,7))*.34 end
 	local entry={kind=kind,surface=surface,position=position,normal=normal,size=size,frame=frame,class=class,marks=1,at=c.now,
 		energy=energy,floor=normal.Y>.6}
 	entry.expires=c.now+WorldReaction.life(entry)

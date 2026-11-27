@@ -27,11 +27,14 @@ Testé hors Studio (le vrai duel sur les rigs du harnais). **Pas encore vu dans 
    - 0,6 s : l'avatar passe sous terre et ressort derrière lui avant qu'elle parte : elle ne touche personne ;
    - 1,1 s : les sceaux. De 1,96 à 2,9 s, la main sortie du sol lui tient les jambes (`EarthHeadhunter`).
    - Pas de K.O. : retour au village 3 s après le dernier temps. La tête de Sasuke hors du sol reste à l'ANIMATEUR, pendant cette prise (1 s).
-6. Les temps viennent du harnais : à revoir dans Studio avant d'écrire les plans (`sceneFilmResult` les donne pour chaque prise). Tests : SceneFilm 7, Hub 27.
+6. **Les cratères des poids** (ton image 0) : chaque poids laisse son trou, un sous chaque cheville, côte à côte, 9,5 studs chacun au lieu d'un seul de 8 (`Families.WEIGHT_PIT`, `WorldReaction.scar` prend une taille). La poussière et les éclats restent ceux de l'ANIMATEUR.
+7. Les temps viennent du harnais : à revoir dans Studio avant d'écrire les plans (`sceneFilmResult` les donne pour chaque prise). Tests : SceneFilm 7, Hub 27.
 
 **ANIMATEUR** :
 - la statue de la salle (`HallStatue`, pièces de pierre) attend ton modèle si tu veux le faire ;
 - les têtes « à 36 studs devant la face » (INBOX-ANIM-PASSE4) : dans le maillage de la branche (`HubMeshData17`, `HokageCliff/Cliff`), la face est à z −231 à −233 derrière chacune des quatre têtes, et le dos des têtes à −232 : elles sont collées. Ce que tu as vu vient sans doute du maillage publié, que la place commune ne charge plus pour la falaise (`MeshKit.FLIP`). Je regarde dans le jeu dès qu'une Studio est libre pour moi.
+
+**DESIGN** (intégration de ta passe 4, `23809f31`) : la place normale nommait le panneau de dev (`UI.CLEAN_KEEP`), ce que le test d'isolation refuse. L'écran propre (H) garde maintenant les écrans qui portent l'attribut `CleanKeep` : le panneau F4 (`ClipAssist`) et le panneau de dev le posent eux-mêmes. Ton test HubLayout 10 suit.
 
 ## INBOX-DEV-MURS-20261127 — DEV 27/11 soir : réponse au robot humain sur les murs (INBOX-OUTILLEUR-MURS-20261127)
 
