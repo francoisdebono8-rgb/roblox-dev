@@ -488,7 +488,10 @@ function Hub:apply()
 	if not walking then self.card.Visible=false end
 	self:showHud()
 	pcall(function()
-		if walking and not panel then self.controls:Enable() else self.controls:Disable() end
+		-- (DESIGN 18/12) on a phone the ink menu sits where the thumbstick is:
+		-- while it is open the walk waits (the scroll closes it)
+		local inkMenu=self.menuOpen==true and self.ink~=nil and self:input()=="touch"
+		if walking and not panel and not inkMenu then self.controls:Enable() else self.controls:Disable() end
 	end)
 	-- (19/11, OUTILLEUR's two-player test: a TALK bubble over a street duel)
 	-- the village's prompts (TALK, the dummy, the market, CHALLENGE) only
@@ -534,6 +537,7 @@ function Hub:toggleMenu(on)
 	self.menuOpen=on==true
 	self:placeTop()
 	self:showHud()
+	if self.ink then self:apply() end
 end
 -- What of the HUD shows (no controls, no camera: Hub:refreshHud calls it
 -- four times a second).
@@ -759,8 +763,9 @@ function Hub:fillInk(goal,kitLine,input,position)
 	local kits=self.kits
 	local c8=kits and kits.challenges8
 	local states=I.eightStates(c8,I.ORDER)
-	local nextName=nil
-	for _,kit in I.ORDER do if states[kit]=="target" then nextName=if nextName then nil else KitTexts.name(kit) end end
+	local targets={}
+	for _,kit in I.ORDER do if states[kit]=="target" then table.insert(targets,kit) end end
+	local nextName=if #targets==1 then KitTexts.name(targets[1]) else nil
 	local daily=kits and kits.daily
 	local qn,qall=0,0
 	if daily then pcall(function() qn,qall=require(script.Parent.QuestPanel).done(daily) end) end
@@ -785,7 +790,8 @@ function Hub:fillInk(goal,kitLine,input,position)
 		menuKey=if input=="pad" then "↓" else "N",
 	})
 	-- a new goal: the band, five seconds
-	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() then
+	-- (not behind a page: the arrival's goal waits for the creation to close)
+	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() then
 		self.inkGoal=goal.head
 		ink:announce(self.chapter.Visible and self.chapter.Text or nil,goal.head,sub,5)
 	end

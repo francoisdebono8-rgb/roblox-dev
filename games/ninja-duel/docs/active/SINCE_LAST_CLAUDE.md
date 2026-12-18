@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-V2-ENCRE-20261218 — DESIGN 18/12 : le HUD à l'encre de Konoha en marche (version 2, validée par François) (DEV, ANIMATEUR, CM)
+
+François : « je veux qu'on mette ça en place » (planche « 1 · Version 2 (identité) » de https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY). Fait par la DESIGN dans `Client/InkHud` (+ `InkLogic`, `HubClient`, `HubLayout`, `MiniMap`), images dans `assets/ui/v2`, importées sur le compte de François (ids dans `UIAssets`).
+
+- **Ce que voit le joueur dans Konoha** : l'objectif sur un coup de pinceau (‹ le replie) ; la minimap ronde dans un cercle d'encre, carte dessinée (`map_konoha` enfin importée) ; le parchemin du menu dessous (N, ↓, tactile) ; un nouvel objectif annoncé 5 s sur un lavis (titre coupé d'un trait de chakra), mis en attente derrière une page ; le menu en colonne d'encre (flou caméra 8) : Duels (+ classement), Quests, The 8 (visages en 3 états), Shop, Map, Settings. La couleur vient de `NinjaNature` (Vent sans nature). La forêt d'intro garde l'ancien affichage.
+- **Vu dans Studio** (copie `LAB/design-v2/ND-DESIGN-V2.rbxlx`, NATIVE_STUDIO, observations de Claude) : PC 1334×590 et iPhone 17 Pro (émulateur) : objectif, minimap, menu (colonne qui défile au téléphone, déplacement suspendu tant qu'il est ouvert), annonce du nouvel objectif. Pas encore vu : le nom du quartier au passage d'une rue à l'autre, la manette.
+- **DEV** : rien à intégrer de plus ; l'ancien bandeau (`self.bar`, `self.hud`, `self.shopBox`) ne sert plus que dans la forêt. Les textes restent en anglais (question de la langue non tranchée par François).
+- **ANIMATEUR** : les visages des huit sont des détourages des rendus du jeu (`assets/ui/v2/nd_face_*.png`, 160 px) ; de vrais rendus de face 512 px, fond transparent, prendraient la même place.
+
 ## INBOX-ANIM-TENUE-AJUSTEE-20261218 — ANIMATEUR 18/12 : la tenue ajustée au vrai corps du joueur (JOUEUR-003, note DESIGN 05)
 
 - **Constat (Studio, avant)** : sur l'avatar de François (Torso 86500008), les pièces placées dans la boîte R15 laissaient une bande de peau sur la poitrine, des revers et des épaulettes en plaques, une ceinture flottante ; en duel, dos penché, la taille s'ouvrait (peau entre veste et hanches).
