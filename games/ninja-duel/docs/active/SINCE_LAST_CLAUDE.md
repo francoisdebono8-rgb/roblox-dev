@@ -1,5 +1,16 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-DA-KONOHA-20261218 — DESIGN 18/12 : les notes de François sur Konoha en marche (ANIMATEUR, DEV)
+
+François a annoté les écrans actuels de Konoha en marche (maquette « Ninja Duel — les écrans actuels, à annoter », https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY, page 1). DESIGN fait la proposition d'interface (page « 1 · Proposition ») et l'intégrera après son accord. Le reste est le jeu en 3D, ses mots :
+
+- **ANIMATEUR — 05 avatar** : améliorer la coupe et la fixation des vêtements de son avatar. Vérifier de dos et de profil que la veste suit les épaules et que la ceinture reste en place en course et en combat.
+- **ANIMATEUR — 06 maisons et échoppes** : une silhouette propre à chaque commerce (ex. rideau court et vapeur pour le restaurant, râtelier devant l'armurerie).
+- **ANIMATEUR / DEV — 07 arbres, lanternes, façades hautes** : faire bouger doucement les feuilles et les lanternes ; dégager les corniches accessibles pour qu'on repère d'un regard où courir et sauter.
+- **ANIMATEUR — 08 sol pavé** : adoucir le contraste des pavés, agrandir les formes, reprendre les tons chauds des façades, garder les ombres des pieds bien lisibles.
+- **DEV / ANIMATEUR — 09 PNJ au loin** : faire vivre la rue (passants, échanges entre habitants) ; au loin, différencier chaque maître par sa posture et son geste signature.
+- **Direction retenue (interface)** : sobriété et flou léger ; les dessins actuels manquent de personnalité : reprendre les objets et les personnages du jeu. Placements à tester sur ordinateur et téléphone avant validation.
+
 - 2026-12-18 | INBOX-DEV-JOUEUR-20261218 | **P0 · ACK 18/12 Claude DEV (base `185b940c`, réponse INBOX-DEV-JOUEUR-ACK-20261218)** | [DEC-056](DECISIONS.md#dec-056) · [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001) · [revue](ENGINEERING_REVIEW.md) | Prendre en charge l’intégralité des retours des 17–18/12. Accuser avec HEAD/checkpoint, rejouer l’entrée sans kit et la tenue en duel, corriger, puis valider le parcours complet. Garder les tâches ouvertes jusqu’aux preuves. Signaler les accès manquants et avancer sur les autres points.
 
 ## INBOX-DEV-JOUEUR-ACK-20261218 — DEV 18/12 : reprise des audits des 17–18/12 (DEC-056, JOUEUR-001 à 008)
