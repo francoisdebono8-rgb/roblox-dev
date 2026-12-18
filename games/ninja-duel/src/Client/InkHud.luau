@@ -151,7 +151,7 @@ function Ink.face(parent,kit,size,state,chakra)
 	local disc=create("Frame",holder,{BackgroundColor3=Color3.fromRGB(29,24,22),BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
 	create("UICorner",disc,{CornerRadius=UDim.new(.5,0)})
 	local asset=id(Ink.FACES[kit] or "")
-	local img=create("ImageLabel",disc,{BackgroundTransparency=1,Size=UDim2.fromScale(1.12,1.12),Position=UDim2.fromScale(-.06,-.02),Image=asset or ""})
+	local img=create("ImageLabel",disc,{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image=asset or "",ScaleType=Enum.ScaleType.Crop})
 	create("UICorner",img,{CornerRadius=UDim.new(.5,0)})
 	local ring
 	if state=="target" then
@@ -259,14 +259,18 @@ Ink.ROWS=ROWS
 function Ink:buildPanel()
 	local panel=create("Frame",self.root,{Name="InkMenu",BackgroundTransparency=1,Size=UDim2.new(0,560,1,0),Visible=false,ZIndex=40,ClipsDescendants=true})
 	self.panel=panel
-	self.panelWash=tinted(panel,"nd_ink_edge",Ink.INK,{Size=UDim2.new(0,760,1,0),ImageTransparency=.34,ZIndex=40},function(p)
+	self.panelWash=tinted(panel,"nd_ink_edge",Ink.INK,{Size=UDim2.fromScale(1,1),ImageTransparency=.34,ZIndex=40},function(p)
 		local f=create("Frame",p,{BackgroundColor3=Ink.INK,BackgroundTransparency=.4,BorderSizePixel=0,Size=UDim2.new(0,560,1,0),ZIndex=40})
 		create("UIGradient",f,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.78,0),NumberSequenceKeypoint.new(1,1)})})
 		return f
 	end)
-	local col=create("Frame",panel,{BackgroundTransparency=1,Size=UDim2.new(0,446,1,-60),Position=UDim2.fromOffset(44,34),ZIndex=41})
+	-- (a short window, a phone: the column scrolls)
+	local scroller=create("ScrollingFrame",panel,{BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,ScrollingDirection=Enum.ScrollingDirection.Y,
+		Position=UDim2.fromOffset(44,34),Size=UDim2.new(0,470,1,-60),CanvasSize=UDim2.new(),ZIndex=41,ElasticBehavior=Enum.ElasticBehavior.WhenScrollable})
+	self.scroller=scroller
+	local col=create("Frame",scroller,{BackgroundTransparency=1,Size=UDim2.fromOffset(446,2000),ZIndex=41})
 	self.panelCol=col;self.panelScale=create("UIScale",col,{})
-	create("UIListLayout",col,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
+	self.colLayout=create("UIListLayout",col,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
 	-- the seal and the name
 	local head=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.new(1,0,0,56),LayoutOrder=1,ZIndex=41})
 	create("UIListLayout",head,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,12)})
@@ -309,16 +313,16 @@ function Ink:buildPanel()
 		AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(22,22),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=44,Visible=false})
 	create("UICorner",self.questsDot,{CornerRadius=UDim.new(.5,0)})
 	create("UIPadding",self.questsDot,{PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)})
-	-- settings, in the bottom corner, and how to close
-	local foot=create("Frame",panel,{BackgroundTransparency=1,AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,44,1,-22),Size=UDim2.fromOffset(330,80),ZIndex=41})
-	self.panelFoot=foot;self.footScale=create("UIScale",foot,{})
-	tinted(foot,"nd_ink_underline",Ink.CREAM,{Size=UDim2.fromOffset(330,10),ImageTransparency=.78})
-	local set=create("TextButton",foot,{BackgroundTransparency=1,Text="",AutoButtonColor=false,Position=UDim2.fromOffset(0,16),Size=UDim2.fromOffset(200,32),ZIndex=42})
+	-- settings, after a line, and how to close: the column's end
+	local foot=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.fromOffset(330,88),LayoutOrder=90,ZIndex=41})
+	self.panelFoot=foot
+	tinted(foot,"nd_ink_underline",Ink.CREAM,{Position=UDim2.fromOffset(0,8),Size=UDim2.fromOffset(330,10),ImageTransparency=.78})
+	local set=create("TextButton",foot,{BackgroundTransparency=1,Text="",AutoButtonColor=false,Position=UDim2.fromOffset(0,24),Size=UDim2.fromOffset(200,32),ZIndex=42})
 	local si=Ink.icon(set,"reglages",24,Color3.fromRGB(190,184,176),self.chakra);si.Position=UDim2.fromOffset(0,4)
 	label(set,"Settings",16,Color3.fromRGB(205,199,190),BODY,{Position=UDim2.fromOffset(34,3)})
 	set.Activated:Connect(function() if self.actions.settings then self.actions.settings() end end)
 	self.settingsButton=set
-	self.closeHint=label(foot,"",13,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,54)})
+	self.closeHint=label(foot,"",13,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,62)})
 end
 function Ink:buildRow(col,r,order)
 	local row=create("TextButton",col,{Name=r.key,BackgroundTransparency=1,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,62),AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=order,ZIndex=42,Selectable=true})
@@ -335,9 +339,10 @@ function Ink:buildRow(col,r,order)
 	create("UIListLayout",words,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
 	create("UIPadding",row,{PaddingBottom=UDim.new(0,8)})
 	local titleRow=create("Frame",words,{BackgroundTransparency=1,Size=UDim2.fromOffset(10,26),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=1})
-	local t=label(titleRow,r.title,21,Ink.CREAM,STRONG)
-	local count=label(titleRow,"",14,Ink.CREAM,BODY,{TextTransparency=.3,Position=UDim2.fromOffset(0,4)})
-	local under=tinted(titleRow,"nd_ink_underline",self.chakra,{Position=UDim2.fromOffset(-4,24),Size=UDim2.fromOffset(110,10),ZIndex=42},function(p,props)
+	create("UIListLayout",titleRow,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Bottom,Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder})
+	local t=label(titleRow,r.title,21,Ink.CREAM,STRONG,{LayoutOrder=1})
+	local count=label(titleRow,"",14,Ink.CREAM,BODY,{TextTransparency=.3,LayoutOrder=2})
+	local under=tinted(row,"nd_ink_underline",self.chakra,{Position=UDim2.fromOffset(42,34),Size=UDim2.fromOffset(110,10),ZIndex=42},function(p,props)
 		return create("Frame",p,{BackgroundColor3=self.chakra,BorderSizePixel=0,Position=props.Position,Size=UDim2.fromOffset(110,2),ZIndex=42})
 	end)
 	table.insert(self.chakraParts,{under,if under:IsA("ImageLabel") then "ImageColor3" else "BackgroundColor3"})
@@ -400,10 +405,24 @@ function Ink:place(L,touch)
 	at(self.band,I.band);self.bandScale.Scale=k;self.band.Size=UDim2.fromOffset(I.band.w/k,330)
 	self.bandWash.Size=UDim2.fromOffset(I.band.w/k,330)
 	self.panel.Size=UDim2.new(0,I.panel.w,1,0)
-	self.panelCol.Position=UDim2.fromOffset(math.floor(44*k),math.floor(I.panel.top+12*k))
-	self.panelScale.Scale=k;self.footScale.Scale=k
+	self.scroller.Position=UDim2.fromOffset(math.floor(44*k),math.floor(I.panel.top+12*k))
+	self.scroller.Size=UDim2.fromOffset(math.floor(470*k+20),math.max(100,I.panel.h-I.panel.top-24*k))
+	self.panelK=k;self.panelH=I.panel.h;self.panelTop=I.panel.top;self.touch=touch==true
+	self:fitPanel()
 	self.menuKey.Visible=not touch
 	self.mapRect=I.map
+end
+-- The menu's column fits the window's height (a short window shrinks it,
+-- the settings stay clear under it).
+function Ink:fitPanel()
+	local k=self.panelK or 1
+	local content=self.colLayout.AbsoluteContentSize.Y/math.max(.01,self.panelScale.Scale)
+	local room=(self.panelH or 720)-(self.panelTop or 0)-24*k
+	local fit=if content>0 then math.min(k,room/content) else k
+	-- (never smaller than readable: past that, the column scrolls)
+	local scale=math.max(if self.touch then .85 else .62,fit)
+	self.panelScale.Scale=scale
+	self.scroller.CanvasSize=UDim2.fromOffset(0,math.ceil(content*scale)+8)
 end
 -- The words: the goal, the place, his Ryō, the rows' lines.
 function Ink:fill(d)
@@ -416,7 +435,6 @@ function Ink:fill(d)
 	r.duels.sub.Text=d.duelsLine or ""
 	r.quests.sub.Text=d.questsLine or ""
 	r.eight.count.Text=d.eightCount or ""
-	r.eight.count.Position=UDim2.fromOffset(r.eight.title.TextBounds.X+8,4)
 	r.eight.sub.Text=d.eightLine or ""
 	r.shop.sub.Text="Outfits, weapons, Ryō"
 	r.map.sub.Text=d.place or "Konoha"
@@ -447,6 +465,7 @@ end
 -- A new goal: the band of ink sweeps in, the halves of the title meet, the
 -- cut lights up; after `hold` seconds it folds back into the brush stroke.
 function Ink:announce(chapter,head,sub,hold)
+	self.lastBand={chapter,head,sub,hold}
 	self.bandChapter.Text=chapter and Text.upper(chapter) or ""
 	self.bandChapter.Visible=(chapter or "")~=""
 	self.bandTitle.set(Text.upper(head or ""))
@@ -474,8 +493,8 @@ function Ink:announce(chapter,head,sub,hold)
 end
 -- The band folds away (into the brush stroke top left).
 function Ink:fold_band()
-	if not self.band.Visible then return end
 	self.announcing=nil
+	if not self.band.Visible then return end
 	local info=TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
 	tween(self.bandClip,info,{Size=UDim2.new(0,0,1,0)})
 	self.bandTitle.fade(1);self.bandSub.TextTransparency=1;self.bandChapter.TextTransparency=1
@@ -510,6 +529,7 @@ function Ink:setOpen(on,village)
 			row.Visible=true
 		end
 		self:select(self.selected or "duels")
+		task.defer(function() pcall(self.fitPanel,self) end)
 		pcall(function()
 			local GS=game:GetService("GuiService")
 			if game:GetService("UserInputService"):GetLastInputType().Name:sub(1,7)=="Gamepad" then GS.SelectedObject=self.rows[self.selected or "duels"].row end
@@ -524,20 +544,30 @@ end
 -- What shows: `s` {village, panel, talking, menu, goal}.
 function Ink:show(s)
 	local walk=s.village and not s.talking
+	local clear=walk and not s.panel and not s.menu
 	self.root.Visible=s.village==true
 	local now=os.clock()
+	-- the new goal's band: its five seconds run even behind a page; over,
+	-- it folds into the brush stroke
 	if self.announcing and now>self.announcing then self:fold_band() end
-	local bandOn=walk and not s.panel and self.band.Visible
-	self.band.Visible=bandOn and self.band.Visible
-	self.pill.Visible=walk and not s.panel and not s.menu and (s.goal or "")~="" and not self.announcing
+	-- (a page over it: the band waits, and plays in full once it closes)
+	if self.announcing and not clear then
+		self.pendingBand=self.lastBand;self.announcing=nil;self.band.Visible=false
+	elseif clear and self.pendingBand and s.village then
+		local b=self.pendingBand;self.pendingBand=nil
+		self:announce(b[1],b[2],b[3],b[4])
+	end
+	if self.announcing then self.band.Visible=clear end
+	self.pill.Visible=clear and (s.goal or "")~="" and not self.announcing
 	self.ring.Visible=walk and not s.panel and s.map==true
 	self.menuButton.Visible=walk and not s.panel
+	-- the district's name: its moment, then it fades
 	if self.placeUntil and now>self.placeUntil then
 		self.placeUntil=nil
 		self.titleCut.fade(1)
 		task.delay(.25,function() if not self.placeUntil then self.title.Visible=false end end)
 	end
-	self.title.Visible=self.title.Visible and walk and not s.panel and not s.menu and not self.announcing
+	if self.placeUntil then self.title.Visible=clear and not self.announcing end
 	self:setOpen(s.menu and not s.panel,walk)
 end
 return Ink

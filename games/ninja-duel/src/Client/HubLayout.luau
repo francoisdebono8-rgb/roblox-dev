@@ -26,7 +26,7 @@ L.WIDE=1100             -- a narrower window centres the master's card
 L.BAR={w=860,h=34}      -- the thin bar, top left
 L.SMALL=.62             -- the minimap's scale while the menu is closed
 -- (DESIGN 18/12, version 2) the ink HUD's pieces, at scale 1
-L.INK={map=176,menu=52,pill={w=470,h=78},title={w=720,h=110},band={w=1460,h=330},panel=560}
+L.INK={map=176,menu=52,pill={w=470,h=78},title={w=720,h=110},band={w=1460,h=330},panel=700}
 
 -- Roblox's touch jump button (PlayerModule, TouchJump): 70 px on a small
 -- screen (its short side 500 or less), 120 otherwise, anchored bottom right.
