@@ -2207,18 +2207,26 @@ function Combat:updateActor(a,dt)
 		local toTarget=Combat.swingAt(a)-a.root.Position
 		local flatTarget=Vector3.new(toTarget.X,0,toTarget.Z)
 		local gap=a.pending.spec.contact or 3.6
-		if flatTarget.Magnitude>gap then
+		-- Combat convergence: the step-in steers during the startup only. Once
+		-- the strike is out it is committed: a body that slipped aside is
+		-- overshot (a whiff that reads), not followed by a magnet.
+		-- (QA 14/11, D1) a chase's arrival strike follows the body it chased
+		-- through its active frames (Brawler.lunge sized its reach).
+		local arrival=a.flashStrike~=nil and a.flashStrike==a.attackSerial
+		local committed=a.state=="Active" and not arrival
+		-- How far the step-in may still go: to the contact with the body.
+		-- (18/12, the CM's pilot P4: the Rasengan dodged by the AfterImage
+		-- stopped dead, its body 3 studs behind him) A committed strike whose
+		-- body is behind it now is overshot: it runs on to the end of its
+		-- travel, into the wall behind if there is one (WorldReaction.strike).
+		local room=flatTarget.Magnitude-gap
+		if committed and a.travelDirection.Magnitude>.5 and flatTarget:Dot(a.travelDirection)<=0 then room=math.huge end
+		if room>0 then
 			local elapsed=now-(a.attackStarted or now)
 			local progress=math.clamp(elapsed/a.pending.spec.travelTime,0,1)
 			local drive=.32+1.18*math.sin(progress*math.pi)
-			-- Combat convergence: the step-in steers during the startup only. Once
-			-- the strike is out it is committed: a body that slipped aside is
-			-- overshot (a whiff that reads), not followed by a magnet.
-			-- (QA 14/11, D1) a chase's arrival strike follows the body it chased
-			-- through its active frames (Brawler.lunge sized its reach).
-			local arrival=a.flashStrike~=nil and a.flashStrike==a.attackSerial
 			if flatTarget.Magnitude>.1 and (a.state=="Startup" or arrival) then a.travelDirection=(a.travelDirection:Lerp(flatTarget.Unit,math.min(1,dt*10))).Unit end
-			local distance=math.min(a.travelRemaining,a.pending.spec.travel*drive*dt/a.pending.spec.travelTime,flatTarget.Magnitude-gap)
+			local distance=math.min(a.travelRemaining,a.pending.spec.travel*drive*dt/a.pending.spec.travelTime,room)
 			a.travelRemaining-=Motor.travel(a,self,a.travelDirection,distance)
 		end
 	end

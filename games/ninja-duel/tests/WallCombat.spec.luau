@@ -278,4 +278,38 @@ test("no stand at the foot of a wall; the bot comes down when its opponent is no
 	assert(t<2.5,"the bot stayed "..t.." s on the wall")
 end)
 
+-- (18/12, the CM's pilot « WATCH THE WALL », P4: « un jutsu raté qui
+-- rencontre un mur le perce ») Naruto's Rasengan released at the avatar, his
+-- back to a house; the AfterImage takes him behind Naruto once the blow is
+-- out: the blow runs on into the house and breaks it (it stopped dead, the
+-- body 3 studs behind it).
+test("a Rasengan the AfterImage dodges runs on into the house behind and breaks it",function()
+	local DevHooks=H.load("Server/DevHooks")
+	local wall=H.addWall(10)
+	wall.attributes.WorldMaterial="house";wall.Material=Enum.Material.Plaster
+	local c,naruto,lee=H.duel("Legion","Leaf")
+	c:relocate(lee,V.new(7,3,0));c:relocate(naruto,V.new(-2,3,0))
+	naruto.root.CFrame=CFrame.lookAt(naruto.root.Position,naruto.root.Position+V.new(1,0,0))
+	lee.root.CFrame=CFrame.lookAt(lee.root.Position,lee.root.Position+V.new(-1,0,0))
+	naruto.chakra=100;lee.chakra=100
+	assert(DevHooks.press(c,naruto,"Technique2",lee.root.Position,nil),"no Rasengan")
+	local t,released,dodged,breached=0,false,false,nil
+	while t<2.5 do
+		H.step(c,.02);t+=.02
+		if not released and naruto.bodyState then
+			released=true
+			assert(DevHooks.press(c,naruto,"Attack",lee.root.Position,nil),"the held Rasengan is not released")
+		end
+		-- the AfterImage once the blow is out (committed)
+		if released and not dodged and naruto.state=="Active" then
+			dodged=true
+			assert(DevHooks.press(c,lee,"Dodge",lee.root.Position,{chakra=true}),"no AfterImage")
+		end
+		if not breached and #WR.state(c).breaches>0 then breached=naruto.root.Position end
+	end
+	assert(dodged,"the blow never came out")
+	assert(lee.health>=lee.def.Health-.01,"the Rasengan found him")
+	assert(breached,"the Rasengan did not break the house (Naruto stopped at x="..naruto.root.Position.X..")")
+	assert(naruto.root.Position.X>6.5,"Naruto did not run on to the wall: x="..naruto.root.Position.X)
+end)
 print(("WallCombat: %d passed"):format(passed))

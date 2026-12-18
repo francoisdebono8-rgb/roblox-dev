@@ -34,7 +34,12 @@
 --              cooldowns and sand, not health), say (line: his words in
 --              the game's manga bubble over his head, hold s, 2.2 by
 --              default); toward: foe (default), away, left, right, none, or a
---              direction; hold: s the key or the stick stays held
+--              direction; hold: s the key or the stick stays held. A
+--              technique held in the hand (CloneRasengan, the Chidori) is
+--              shaped by its beat and released by the next light or heavy
+--              (as a player's key; held 3 s at most, then it fades); a
+--              released blow that misses runs on into the wall behind and
+--              breaks a house's (18/12, P4)
 --     gap      studs between them at the start, along the street (8)
 --     shift    studs the pair stands off the place's centre, along the
 --              street (0): in the hall, 3.5 puts the foe before the statue
