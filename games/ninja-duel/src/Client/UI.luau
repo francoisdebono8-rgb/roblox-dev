@@ -1609,6 +1609,21 @@ end
 -- pops), shown whenever the opponent fights with the Gentle Fist; the chakra
 -- bar dims with the recovery the points cost.
 local HYUGA=Color3.fromRGB(190,208,255)
+-- The substitution charges beside the name: full diamonds for the charges,
+-- the next one filling while it comes back. (18/12, JOUEUR-002, seen in the
+-- forest: « SUB ◆◆ » stood on both bars while a bare fight refuses the
+-- substitution to both fighters) shown=false hides the label and diamonds.
+function UI.subPips(widget,actor,shown:boolean)
+	widget.subLabel.Visible=shown
+	local charges=actor.subCharges or 0
+	for k,pip in widget.pips do
+		pip.pip.Visible=shown
+		local level=if k<=charges then 1 elseif k==charges+1 and (actor.subRegen or 0)>0 then 1-math.clamp((actor.subRegen or 0)/9,0,1) else 0
+		pip.fill.Size=UDim2.fromScale(1,level)
+		pip.fill.BackgroundColor3=if k<=charges then palette.paper else palette.muted
+	end
+end
+
 function UI.network(widget,actor,foe)
 	local count=#(actor.tenketsuPoints or {})
 	if count==0 then count=actor.tenketsu or 0 end
@@ -2026,12 +2041,7 @@ function UI:render(data)
 			m.Visible=(data.roundsToWin or 1)>1 and k<=(data.roundsToWin or 1)
 			m.BackgroundColor3=if k<=won then MANGA.red else MANGA.ink
 		end
-		local charges=actor.subCharges or 0
-		for k,pip in widget.pips do
-			local level=if k<=charges then 1 elseif k==charges+1 and (actor.subRegen or 0)>0 then 1-math.clamp((actor.subRegen or 0)/9,0,1) else 0
-			pip.fill.Size=UDim2.fromScale(1,level)
-			pip.fill.BackgroundColor3=if k<=charges then palette.paper else palette.muted
-		end
+		UI.subPips(widget,actor,not data.bare)
 	end
 	-- Screen grade: the danger edges throb under a quarter of health.
 	pcall(function()

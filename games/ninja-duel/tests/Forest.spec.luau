@@ -150,6 +150,16 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 		local press=T.EXTRA_PRESS[b.Name]
 		assert(b.Visible==(press==nil or not Config.Bare.Refused[press]),b.Name.." shown: "..tostring(b.Visible))
 	end
+	-- (18/12, seen in Studio) no substitution charges on the bars: the bare
+	-- fight refuses the substitution to both fighters
+	if okUI and UI and UI.subPips then
+		local function pip() return {pip={Visible=true},fill={}} end
+		local widget={subLabel={Visible=true},pips={pip(),pip()}}
+		UI.subPips(widget,{subCharges=2},not snap.bare)
+		assert(widget.subLabel.Visible==false and not widget.pips[1].pip.Visible and not widget.pips[2].pip.Visible,"SUB shown bare-handed")
+		UI.subPips(widget,{subCharges=1,subRegen=3},true)
+		assert(widget.subLabel.Visible and widget.pips[2].pip.Visible,"SUB hidden in a ninja's fight")
+	end
 	-- a name cut to a thumb's width never splits a letter
 	assert(T.cut("KONOHA GŌRIKI",8)=="KONOHA G" and T.cut("GŌRIKISENPŪ",9)=="GŌRIKISEN" and T.cut("LEAF",9)=="LEAF","the cut")
 end)
