@@ -4,7 +4,11 @@ L'après-midi, dans la place commune ouverte par François (NATIVE_STUDIO, charg
 - corrigé : pas de combat à l'arrêt ; le combat part à 23 studs, sur place, en BARE HANDS ; plus de losanges SUB (`616f109c`) ;
 - vu ensuite : victoire, chemin, création à la porte (tunique forêt, pantalon sable, vus de face et de dos), scène de l'Ōtsutsuki, Konoha ;
 - corrigés dans `c8b135df`, pas encore revus à l'écran : le tableau de la course des toits en studs, la page VICTORY du bandit à sa hauteur.
-Le Play a été arrêté de l'extérieur avant le choix de l'inspiration.
+Le Play a été arrêté de l'extérieur avant le choix de l'inspiration. Repris avec l'accord de François (jusqu'à `eb8a82f7`) :
+- choix de l'inspiration, chapitre 2 ;
+- premier duel avec kit gagné, page de gains complète ;
+- corrigés et revus : plus de rectangles d'usure sur la tenue modélisée (JOUEUR-003), la carte dit INSPIRATION, les voyous épargnent le nouveau venu sans inspiration ;
+- reste : rival → tournoi, reconnexion (pas en local), les retouches de tenue de l'ANIMATEUR.
 
 **18/12/2026 · Codex · base 17ccddbe · JOUEUR-001 à 008.** Code intégré audité les 17–18/12. Simulations locales sous Lune, 9 tests forêt, 10 tenue et 3 maillages réussis. Sonde supplémentaire avec boutons factices, quatre entrées de sceaux visibles en mode sans kit et combat déclenché même en s’éloignant. LoopBot passe trois parcours de progression distincts, sans valider la continuité depuis la forêt. Les images des 26–27/11 précèdent des correctifs. François signale encore la tenue en combat et l’identité de Lee. Aucun nouveau Play Studio, aucune validation visuelle du HEAD par Codex. Preuves disponibles dans la [revue](ENGINEERING_REVIEW.md).
 

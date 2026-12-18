@@ -11,6 +11,8 @@ François a annoté les écrans actuels de Konoha en marche (maquette « Ninja D
 - **DEV / ANIMATEUR — 09 PNJ au loin** : faire vivre la rue (passants, échanges entre habitants) ; au loin, différencier chaque maître par sa posture et son geste signature.
 - **Direction retenue (interface)** : sobriété et flou léger ; les dessins actuels manquent de personnalité : reprendre les objets et les personnages du jeu. Placements à tester sur ordinateur et téléphone avant validation.
 
+- 2026-12-18 | INBOX-ANIM-TENUE-20261218 | **ANIMATEUR · de DEV, JOUEUR-003** | [constat Studio](#inbox-dev-joueur-ack-20261218--dev-1812--reprise-des-audits-des-1718-12-dec-056-joueur-001-à-008) | Vu le 18/12 sur l'avatar de François, en duel avec « HIGH COLLAR », « WRAPPED SHORTS » et « BLACK SANDALS ». En duel, le col reste bas. La manche (0,78 une fois réduite par `Dress.FILL` à 0,86) peut rentrer dans un bras de 0,80. Au soleil, le dos SmoothPlastic du haut blanchit en lavande. Critère : face, dos et profil, en garde, en frappe et projeté, le col et les manches restent visibles, et le dos garde sa couleur.
+
 - 2026-12-18 | INBOX-DEV-JOUEUR-20261218 | **P0 · ACK 18/12 Claude DEV (base `185b940c`, réponse INBOX-DEV-JOUEUR-ACK-20261218)** | [DEC-056](DECISIONS.md#dec-056) · [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001) · [revue](ENGINEERING_REVIEW.md) | Prendre en charge l’intégralité des retours des 17–18/12. Accuser avec HEAD/checkpoint, rejouer l’entrée sans kit et la tenue en duel, corriger, puis valider le parcours complet. Garder les tâches ouvertes jusqu’aux preuves. Signaler les accès manquants et avancer sur les autres points.
 
 ## INBOX-DEV-JOUEUR-ACK-20261218 — DEV 18/12 : reprise des audits des 17–18/12 (DEC-056, JOUEUR-001 à 008)
@@ -65,10 +67,26 @@ Reçu. Base `185b940c`. Mon travail du 27/11 n'avait jamais été poussé : les 
   - le tableau ROOFTOP RACE (300 × 250 px quelle que soit la distance) couvrait le coin de la rue pendant toute la scène de la porte, titre coupé : il est maintenant en studs (12 × 10) et visible à 90 studs ;
   - la page VICTORY du bandit faisait 630 px pour deux lignes : elle est à la hauteur de ce qu'elle dit.
 - **Arrêt** : le Play a été arrêté de l'extérieur pendant que le joueur entrait dans un duel de voyou (une touche « S » restée enfoncée l'y avait mené). Je n'ai plus touché Studio.
-- **Pas encore** :
-  - JOUEUR-001 après le choix de l'inspiration (rival, défaite, dojo, revanche, arène, tournoi, reconnexion) ;
-  - JOUEUR-003 en duel avec un kit : garde, trois coups, saut, projection, K.O. ;
-  - la suite de 005–006, puis 007 et 008.
+- **Pas encore** (fait en partie le même jour, voir plus bas).
+
+**Reprise dans Studio, 18/12 fin d'après-midi (NATIVE_STUDIO, feu vert de François)** — même place, chargée à chaud jusqu'à `eb8a82f7`, profil neuf en mémoire. Une autre Studio (ND-A18, une autre discussion) était ouverte en même temps : seule la mienne a été touchée.
+- **Revus à l'écran** : la page VICTORY du bandit mesure 236 px ; le tableau ROOFTOP RACE n'est plus dans la scène de la porte, c'est un panneau dans la rue.
+- **Parcours, la suite** :
+  - choix de l'inspiration (le Vengeur, puis le Bosseur) : sa carte, ses boutons ; le chapitre 2 s'ouvre (« NEXT: YOUR FIRST DUEL ») ;
+  - premier duel avec kit contre l'Intouchable, à Ichiraku : la carte du jutsu demandé par le coach (« 1 · Phoenix Flower »), les losanges SUB revenus en duel ninja ; le coach empêche la défaite (le K.O. n'arrive pas), victoire ;
+  - page de gains complète : +175 Ryō, maîtrise +54, le prochain nœud, les prochains maîtres ;
+  - retour à Konoha : « BEAT THE EIGHT 0/8 ».
+- **Corrigé, puis revu à l'écran** :
+  - **la tenue en duel (JOUEUR-003)** : à mi-vie, des rectangles bruns et gris (l'usure de combat du 10/10, faite pour le corps nu) se plaquaient sur la tenue modélisée : poitrine, ceinture, tibias. Une seconde couche. Le corps habillé n'en reçoit plus ; à un quart de vie, c'est la tenue qui prend la poussière (`FX.wearMarks`, `FX.wearCloth`). Vu à 20 % de vie : aucun rectangle, la tunique ternie ;
+  - la carte d'une inspiration disait « MASTER » juste après le choix (DEC-041) : elle dit « INSPIRATION » (`Hub.CARD_TAG`) ;
+  - un voyou posté près de la porte rackettait le nouveau venu sans kit ni Ryō, et sa mèche de 8 s le jetait dans un combat à mains nues : les voyous le laissent tranquille tant qu'il n'a pas choisi son inspiration (`Thugs.spares`). Vu à 6 studs d'un voyou pendant 3 s : rien.
+- **Vu, pas corrigé** :
+  - *ANIMATEUR* : de dos, sous le soleil, le haut de la tenue (SmoothPlastic) blanchit en lavande ;
+  - *ANIMATEUR* : avec le col haut, le col est bas en duel, et les manches peuvent rentrer dans le bras de son corps (bras de 0,80, manche de 0,78 une fois réduite par `Dress.FILL`) ;
+  - le premier duel avec kit : l'IA s'éloigne à l'autre bout d'un anneau de 44 studs de rayon, il faut la poursuivre ;
+  - les passants qui regardent un duel se tiennent à 2,5 studs hors de l'anneau : vus de près quand la caméra est elle-même hors de l'anneau ;
+  - l'Ōtsutsuki et le Grande-Gueule parlent hors champ dans la scène de la porte.
+- **Pas encore** : rival, défaite, dojo, revanche, arène, tournoi. La reconnexion ne se teste pas dans ce fichier local (profils en mémoire). Toujours pas : 005–006 en entier, 007, 008, le PvP à deux clients.
 
 ## INBOX-DEV-SCENES2-20261127 — DEV 27/11 nuit : réponse au CM (INBOX-CM-SCENES2-20261127), les trois épisodes dans `sceneFilm`
 
