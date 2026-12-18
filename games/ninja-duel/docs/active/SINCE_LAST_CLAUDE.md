@@ -41,7 +41,23 @@ Reçu. Base `185b940c`. Mon travail du 27/11 n'avait jamais été poussé : les 
   - un refus, ou une invitation expirée, efface la riposte en attente : une frappe après un non ne lance plus le duel ;
   - test : HubFight.
 
-**Pas encore** : JOUEUR-001 (la partie témoin), JOUEUR-003 (la tenue en combat), la suite de 005–006, 007 et 008. Il faut une Studio sur la place commune, et aucune n'est ouverte.
+**Vu dans Studio, 18/12 après-midi (NATIVE_STUDIO)** — place commune ouverte par François (build `185b940c`, BUILD 6e5f7211, RUNTIME 85e04e0a, capture @17ccddbe), code chargé à chaud jusqu'à `616f109c`, profil neuf en mémoire. Ce sont mes observations, pas l'avis de François.
+- **Prise témoin, avant correction** : le combat du bandit démarrait à 10,7 s, avant toute touche du joueur (entrée à 10,9 s). C'est le duel à distance de JOUEUR-002.
+- **Après correction** :
+  - immobile 30 s à 86 studs du bandit : pas de combat ;
+  - en marchant vers lui : le combat part à 23 studs, là où il est ; « BARE HANDS » sous le nom, aucune technique ;
+  - les losanges « SUB ◆◆ » restaient sur les deux barres alors que la substitution est refusée : corrigé dans `616f109c` (`UI.subPips`) et vérifié à l'écran ;
+  - combat gagné à la souris, puis le chemin « THE GREAT GATE IS AHEAD », la carte WHO ARE YOU? à la porte ;
+  - tunique « forêt » et pantalon « sable » choisis : la tenue suit dans Konoha, de face et de dos ; une seule couche, rien qui flotte ;
+  - la scène de l'Ōtsutsuki se joue (« CHAPTER 1 • THE INVITATION ») et le village s'ouvre sur « CHOOSE YOUR INSPIRATION ».
+- **Défauts vus et corrigés dans `c8b135df`, pas encore revus à l'écran** :
+  - le tableau ROOFTOP RACE (300 × 250 px quelle que soit la distance) couvrait le coin de la rue pendant toute la scène de la porte, titre coupé : il est maintenant en studs (12 × 10) et visible à 90 studs ;
+  - la page VICTORY du bandit faisait 630 px pour deux lignes : elle est à la hauteur de ce qu'elle dit.
+- **Arrêt** : le Play a été arrêté de l'extérieur pendant que le joueur entrait dans un duel de voyou (une touche « S » restée enfoncée l'y avait mené). Je n'ai plus touché Studio.
+- **Pas encore** :
+  - JOUEUR-001 après le choix de l'inspiration (rival, défaite, dojo, revanche, arène, tournoi, reconnexion) ;
+  - JOUEUR-003 en duel avec un kit : garde, trois coups, saut, projection, K.O. ;
+  - la suite de 005–006, puis 007 et 008.
 
 ## INBOX-DEV-SCENES2-20261127 — DEV 27/11 nuit : réponse au CM (INBOX-CM-SCENES2-20261127), les trois épisodes dans `sceneFilm`
 

@@ -1,4 +1,10 @@
 **DEV, 18/12 : reprise des audits des 17–18/12 (DEC-056)** — TECHNICAL, pas de Studio ouvert. Le travail du 27/11 jamais poussé est intégré (`500b9618`) : les trois épisodes du CM, `CleanKeep`, et l'isolation de nouveau au vert. **JOUEUR-002** : plus de duel à distance, le combat là où le bandit arrête le voyageur, « BARE HANDS », le tactile limité à ce que le serveur accepte (Forest 9). **JOUEUR-004** : les 11 cas de l'audit tenus (ProfileSafety 7). Reste : 001, 003, 005–008 en jeu ; reçus durables, défis parallèles.
+L'après-midi, dans la place commune ouverte par François (NATIVE_STUDIO, chargée à chaud) :
+- prise témoin : le combat du bandit partait avant toute touche ;
+- corrigé : pas de combat à l'arrêt ; le combat part à 23 studs, sur place, en BARE HANDS ; plus de losanges SUB (`616f109c`) ;
+- vu ensuite : victoire, chemin, création à la porte (tunique forêt, pantalon sable, vus de face et de dos), scène de l'Ōtsutsuki, Konoha ;
+- corrigés dans `c8b135df`, pas encore revus à l'écran : le tableau de la course des toits en studs, la page VICTORY du bandit à sa hauteur.
+Le Play a été arrêté de l'extérieur avant le choix de l'inspiration.
 
 **18/12/2026 · Codex · base 17ccddbe · JOUEUR-001 à 008.** Code intégré audité les 17–18/12. Simulations locales sous Lune, 9 tests forêt, 10 tenue et 3 maillages réussis. Sonde supplémentaire avec boutons factices, quatre entrées de sceaux visibles en mode sans kit et combat déclenché même en s’éloignant. LoopBot passe trois parcours de progression distincts, sans valider la continuité depuis la forêt. Les images des 26–27/11 précèdent des correctifs. François signale encore la tenue en combat et l’identité de Lee. Aucun nouveau Play Studio, aucune validation visuelle du HEAD par Codex. Preuves disponibles dans la [revue](ENGINEERING_REVIEW.md).
 

@@ -25,8 +25,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: DEV commence par une prise témoin sur profil QA neuf, puis refait le parcours corrigé. Utiliser HumanBot, Studio MCP, OutfitCheck et LoopBot selon leurs capacités. Préserver les données et le travail local.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
 - validation: Conserver commit, profil, empreinte, périphérique, vidéo avec son et repères temporels si possible. Sinon séquences et journaux horodatés, limite explicite. Viser 15–20 min de jeu réel continu sur le même profil, sans forcer kit, victoire ni téléportation. Forêt → création → village → rival → défaite → dojo → revanche → arène → tournoi → reconnexion. Refaire les points sensibles sur téléphone, manette et clavier. Pour chaque anomalie indiquer geste, attendu, observé, correction et preuve avant/après. Séparer PASS logique, natif et humain.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, NATIVE_STUDIO, partiel : forêt → combat → chemin → création → scène de l'Ōtsutsuki → Konoha (« CHOOSE YOUR INSPIRATION »). Le tableau de la course des toits couvrait la rue pendant la scène de la porte : corrigé dans `c8b135df`, pas revu à l'écran. Le Play a été arrêté de l'extérieur avant le choix de l'inspiration ; la suite reste à faire.
+- outcome: PARTIAL (NATIVE_STUDIO)
 
 ## JOUEUR-002 — Comprendre et jouer l’embuscade sans kit
 
@@ -38,8 +38,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Marche cinématique courte, porte visible, agresseur qui surgit et arme son coup, transition fluide vers le contrôle. Mouvements neutres et commandes autorisées partagées.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
 - validation: Tester chargement lent, immobilité, demi-tour, poursuite visible, défaite et victoire. Pas de coup subi sous chargement, de duel inexpliqué à distance, de kit implicite, de sceaux, outil, portrait ou maîtrise de Lee. Première défense lisible. Vérifier création à la porte puis reconnexion.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : déclencheur sans horloge (`Forest.meets`), duel là où il l'arrête, « BARE HANDS », tactile limité à `Config.Bare`, coupe UTF-8 (Forest 9). Studio et ressenti à venir ; marche filmée et mouvements neutres non faits.
-- outcome: PARTIAL (TECHNICAL)
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : déclencheur sans horloge (`Forest.meets`), duel là où il l'arrête, « BARE HANDS », tactile limité à `Config.Bare`, coupe UTF-8 (Forest 9). Studio et ressenti à venir ; marche filmée et mouvements neutres non faits. 18/12 DEV, NATIVE_STUDIO (place commune, chargée à chaud jusqu'à `616f109c`) : la prise témoin montre le combat lancé à 10,7 s, avant toute touche. Après correction : immobile, pas de combat ; en marchant, le combat part à 23 studs, sur place, en BARE HANDS. Les losanges SUB sont retirés (`616f109c`). Victoire, chemin, création à la porte, Konoha. La page VICTORY de 630 px pour deux lignes est corrigée dans `c8b135df`, pas revue à l'écran. Reconnexion et défaite non rejouées.
+- outcome: PARTIAL (TECHNICAL + NATIVE_STUDIO)
 
 ## JOUEUR-003 — Conserver le personnage habillé dans tous les combats
 
@@ -51,8 +51,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Comparer corps de promenade et de duel, local et adversaire. Examiner ajustement, soudures, changement de modèle, vêtements de secours et visibilité pendant les transitions.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
 - validation: Filmer face, dos, profil sur avatar propriétaire et bloc R15 avec tenue de base puis autre tenue. Marche, garde, trois coups, saut, projection, réception, KO et retour. Pas de double couche, membre manquant, décalage, pièce en retard ou traversée visible. Comparer aussi les deux clients en PvP.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, NATIVE_STUDIO : tenue de base vue de dos dans le duel du bandit (marche, garde, coups, chute), puis tunique forêt et pantalon sable choisis à la porte, vus de face et de dos dans Konoha. Une seule couche, rien qui flotte. Pas encore : duel avec kit (garde, trois coups, saut, projection, K.O.), profil, PvP.
+- outcome: PARTIAL (NATIVE_STUDIO)
 
 ## JOUEUR-004 — Fiabiliser les gains et les contrôles avant ouverture
 
