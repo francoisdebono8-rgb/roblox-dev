@@ -1,5 +1,11 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE-SUITE-20261218 — ANIMATEUR 18/12 (suite) : habillé tout de suite, ajusté ensuite ; les marques de combat posées sur la tenue
+
+- **Vu en jeu** (ND-A20, debug de 3f45cb66 + ce commit, mon Studio) : sur un Mac chargé, la lecture des maillages du corps et la construction des pièces ajustées ont pris **70 s** ; le joueur restait sans tenue pendant ce temps. `Dress.wear` habille maintenant aussitôt (placement boîte, sans attente) et `Dress.refit` construit les pièces ajustées à part, puis les échange d'un coup à la position du membre à cet instant. `OutfitFit.piece(…, onlyCached)` rend une pièce déjà construite sans attendre.
+- **Marques de combat** : je les avais reposées sur la tenue réelle (elles flottaient hors du dos ou restaient enfouies) ; le DEV a réglé la même chose en parallèle (`217ef037`, `FX.wearMarks`/`FX.wearCloth`) : sa version est gardée, la mienne abandonnée au rebase.
+- Saut vu en jeu (côté) : veste, ceinture et jambes suivent. Pas encore vu : la chute/KO, le corps bloc. Observation Claude (NATIVE_STUDIO).
+
 ## INBOX-ANIM-TENUE-AJUSTEE-20261218 — ANIMATEUR 18/12 : la tenue ajustée au vrai corps du joueur (JOUEUR-003, note DESIGN 05)
 
 - **Constat (Studio, avant)** : sur l'avatar de François (Torso 86500008), les pièces placées dans la boîte R15 laissaient une bande de peau sur la poitrine, des revers et des épaulettes en plaques, une ceinture flottante ; en duel, dos penché, la taille s'ouvrait (peau entre veste et hanches).
