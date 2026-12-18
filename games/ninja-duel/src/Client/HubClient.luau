@@ -886,6 +886,7 @@ function Hub:hideCard()
 end
 -- What the three buttons do for this master (Shared/MastersView.card).
 function Hub:cardActions(id) return MastersView.card(self.kits,id) end
+Hub.CARD_TAG="INSPIRATION"
 function Hub:fillCard()
 	local id=self.cardId
 	if not id then return end
@@ -893,7 +894,10 @@ function Hub:fillCard()
 	local def=Fighters[id]
 	-- the black tag: « NAME · INSPIRATION », the suffix in soft red
 	local function tag(suffix) self.cardName.Text=nameOf(id)..(if suffix~="" then ' <font color="#FF9C8A">· '..suffix..'</font>' else "") end
-	tag("MASTER")
+	-- (18/12, seen in Studio: the Avenger said « · INSPIRATION » before the
+	-- choice and « · MASTER » the second after; DEC-041: inspirations, not
+	-- masters) the same word on every card
+	tag(Hub.CARD_TAG)
 	self.cardPlace.Text=(if def then KitTexts.tag(id) else "").."  •  "..(spot and spot.place or "")
 	self.cardLine.Text="« "..(spot and spot.line or "").." »"
 	local a=self:cardActions(id)

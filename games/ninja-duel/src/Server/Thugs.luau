@@ -194,6 +194,14 @@ function Thugs.answer(player,id,choice,now)
 	else return false end
 	return true
 end
+-- (18/12, JOUEUR-001, seen in Studio: a rogue stood by the gate, beside the
+-- three inspirations « RIGHT BY THE GATE », and his fuse put a newcomer
+-- without a kit and without a Ryō into a bare-handed fight) The rogues let
+-- alone a walker who has not chosen his first inspiration. `view`: his
+-- Progression.view (nil when the progression is off: everyone is a walker).
+function Thugs.spares(view)
+	return type(view)=="table" and view.needStarter==true
+end
 -- Every few frames: who comes close is stopped; the fuse; the runs.
 local function rootOf(player)
 	local c=player.Character
@@ -269,9 +277,12 @@ function Thugs.start(hubFolder,portraits,matches)
 	remote.Name="Racket";remote.Parent=S
 	Thugs.fill()
 	local Players=game:GetService("Players")
+	local Progression=require(script.Parent.Progression)
 	local function walking(player)
 		local s=matches and matches.sessions and matches.sessions[player]
-		return s~=nil and s.phase=="Selection" and not s.finishing
+		if not (s~=nil and s.phase=="Selection" and not s.finishing) then return false end
+		local okView,view=pcall(Progression.view,player)
+		return not (okView and Thugs.spares(view))
 	end
 	task.spawn(function()
 		while holder.Parent do

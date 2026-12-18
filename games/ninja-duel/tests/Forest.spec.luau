@@ -168,6 +168,30 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 	assert(T.cut("KONOHA GŌRIKI",8)=="KONOHA G" and T.cut("GŌRIKISENPŪ",9)=="GŌRIKISEN" and T.cut("LEAF",9)=="LEAF","the cut")
 end)
 
+-- (18/12, seen in Studio) a rogue by the gate does not rack the newcomer who
+-- has not chosen his inspiration yet; once he has, he is a walker like any
+test("the rogues leave alone the newcomer without an inspiration",function()
+	local Thugs=H.load("Server/Thugs")
+	assert(Thugs.spares({needStarter=true}) and not Thugs.spares({needStarter=false}) and not Thugs.spares(nil),"who is spared")
+	local player=fakePlayer(61)
+	player.Character={FindFirstChild=function(_,n) if n=="HumanoidRootPart" then return {Position=V.new(0,3,0)} end end}
+	local entry={root={Position=V.new(4,3,0)},street={key="GateTest"}}
+	local liveWas,pendingWas,stopWas=Thugs.live,Thugs.pending,Thugs.stop
+	Thugs.live={GateTest=entry};Thugs.pending={}
+	local stopped=0
+	Thugs.stop=function(p) stopped+=1;Thugs.pending[p]={entry=entry,at=0} end
+	local view={needStarter=true}
+	local ok,err=pcall(function()
+		Thugs.tick(1000,{player},function() return not Thugs.spares(view) end)
+		assert(stopped==0,"the newcomer was racked")
+		view={needStarter=false}
+		Thugs.tick(1001,{player},function() return not Thugs.spares(view) end)
+		assert(stopped==1,"a walker with his inspiration was not stopped")
+	end)
+	Thugs.live,Thugs.pending,Thugs.stop=liveWas,pendingWas,stopWas
+	assert(ok,tostring(err))
+end)
+
 -- (26/11, passe 3, seen in the game) a walker without a kit who strikes a
 -- rogue fights him bare-handed, not through the 30 steps of a training
 test("a rogue's fight without a kit: bare hands, no lesson, no technique",function()

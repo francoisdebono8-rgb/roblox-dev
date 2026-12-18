@@ -198,6 +198,10 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		-- his first kit taken: the goal points at the first duel
 		local mine={state="ready",owned={Leaf=true},mastery={Leaf=0},starter="Leaf",selected="Leaf",masters={},trees={Leaf={points=0,free=0}},ryo=0,style={owned={},equipped={}}}
 		hub:render({phase="Selection",kits=mine})
+		-- (18/12, seen in Studio) his inspiration's card says INSPIRATION after
+		-- the choice as before it, never MASTER (DEC-041)
+		hub.kits=mine;hub.cardId="Leaf";hub:fillCard()
+		assert(string.find(hub.cardName.Text,"INSPIRATION",1,true) and not string.find(hub.cardName.Text,"MASTER",1,true),"the card's tag: "..hub.cardName.Text)
 		assert(hub.goalHead.Text=="YOUR FIRST DUEL" and string.find(hub.goalSub.Text,"THE HARD WORKER",1,true),"after the first kit: "..hub.goalHead.Text)
 		mine.selected="Lion";mine.owned.Lion=true
 		hub:train()
