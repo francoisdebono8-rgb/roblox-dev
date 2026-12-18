@@ -163,4 +163,6 @@ run StreetBench python3 tools/streetfight/test_report.py
 run HumanBot python3 tools/humanbot/test_report.py
 # (18/12, CM) the edit list puts the decisive moment first; video_qc counts the distinct images a second
 run Capture  python3 tools/capture/test_capture.py
+# (18/12, CM) the video kit from the DESIGN's identity and the Short renderer
+run VideoKit python3 tools/marketing/video/test_kit.py
 exit $status

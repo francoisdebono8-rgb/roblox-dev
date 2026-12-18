@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Ninja Duel Short renderer (CM, 18/12): cuts the footage, lays the kit
+(nd_kit.py) over it and exports a vertical 1080 x 1920 H.264 file.
+
+    python3 render.py spec.json OUT.mp4
+
+spec.json:
+{
+  "fps": 30,
+  "clips": [                                   # in order; each is already vertical or gets cropped to 9:16
+    {"src": "rush.mp4", "in": 12.4, "out": 15.1},
+    {"src": "rush.mp4", "in": 20.0, "out": 24.0, "wipe": true}   # ink wipe INTO this clip (motivated cuts only)
+  ],
+  "hook": {"text": "Watch the weights", "chakra": "Wind", "until": 2.2},
+  "tag":  {"series": "Naruto scenes", "n": 1, "from": 2.4, "until": 6.0},
+  "end":  {"at": 9.0, "chakra": "Wind", "line": "FREE ON ROBLOX"},   # end card over the moving image
+  "music": {"src": "track.mp3", "gain_db": -12, "start": 0.0},       # optional, under the game sounds
+  "loudness": -14                                                    # integrated LUFS of the export
+}
+Times of hook/tag/end are on the output clock. The game's own sound follows
+the cuts; the music bed is mixed under it and the whole is normalised (EBU
+R128, true peak -1 dB).
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+import cv2
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nd_kit as K  # noqa: E402
+
+W, H = K.W, K.H
+WIPE_FRAMES = 8
+
+
+def to_vertical(frame):
+    """Fill the 9:16 frame: scale to cover, crop the middle."""
+    h, w = frame.shape[:2]
+    if (w, h) == (W, H):
+        return frame
+    s = max(W / w, H / h)
+    frame = cv2.resize(frame, (int(round(w * s)), int(round(h * s))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    h, w = frame.shape[:2]
+    x, y = (w - W) // 2, (h - H) // 2
+    return frame[y:y + H, x:x + W]
+
+
+def read_clip(c, fps):
+    """The clip's frames on the output clock: for each output instant, the last
+    source frame at or before it (a 60 i/s rush gives every other frame)."""
+    cap = cv2.VideoCapture(c['src'])
+    src_fps = cap.get(cv2.CAP_PROP_FPS) or fps
+    n = int(round((c['out'] - c['in']) * fps))
+    start = max(0, int(round(c['in'] * src_fps)))
+    cap.set(cv2.CAP_PROP_POS_FRAMES, start)
+    frames, idx, cur = [], start, None
+    while len(frames) < n:
+        target = c['in'] + len(frames) / fps
+        ok, f = cap.read()
+        if not ok:
+            break
+        t = idx / src_fps
+        idx += 1
+        cur = f
+        while len(frames) < n and t + 0.5 / src_fps >= c['in'] + len(frames) / fps:
+            frames.append(to_vertical(cur))
+    while cur is not None and len(frames) < n:
+        frames.append(frames[-1])
+    cap.release()
+    return frames
+
+
+def rgba_np(img):
+    a = np.asarray(img, dtype=np.uint8)
+    return a
+
+
+def over(base_bgr, layer_rgba):
+    """Alpha-composite an RGBA PIL layer (full frame) over a BGR frame."""
+    lay = rgba_np(layer_rgba)
+    alpha = lay[:, :, 3:4].astype(np.uint16)
+    if not alpha.any():
+        return base_bgr
+    rgb = lay[:, :, 2::-1].astype(np.uint16)   # RGB -> BGR
+    out = (rgb * alpha + base_bgr.astype(np.uint16) * (255 - alpha)) // 255
+    return out.astype(np.uint8)
+
+
+def render(spec, out_path):
+    fps = spec.get('fps', 30)
+    timeline = []        # frames of the output, with the clip index of each
+    cut_at = []
+    overlaps = []        # seconds each clip overlaps the previous one (the ink wipe)
+    for i, c in enumerate(spec['clips']):
+        frames = read_clip(c, fps)
+        n = 0
+        if c.get('wipe') and timeline:
+            # the wipe overlaps the end of the previous clip and the start of this one
+            n = min(WIPE_FRAMES, len(frames), len(timeline))
+            for j in range(n):
+                k = (j + 1) / (n + 1)
+                prev = timeline[len(timeline) - n + j]
+                nxt = frames[j]
+                m = np.asarray(K.ink_wipe_mask(k), dtype=np.uint16)[:, :, None]
+                mixed = ((nxt.astype(np.uint16) * m + prev.astype(np.uint16) * (255 - m)) // 255).astype(np.uint8)
+                timeline[len(timeline) - n + j] = over(mixed, K.ink_wipe_band(k))
+            frames = frames[n:]
+        overlaps.append(n / fps)
+        cut_at.append(len(timeline) / fps)
+        timeline.extend(frames)
+    dur = len(timeline) / fps
+    hook = spec.get('hook')
+    tag = spec.get('tag')
+    end = spec.get('end')
+    hook_full = K.hook(hook['text'], hook.get('chakra', 'Wind')) if hook else None
+    tag_layer = K.episode_tag(tag['series'], tag['n'], tag.get('chakra', hook.get('chakra', 'Wind') if hook else 'Wind')) if tag else None
+    tmp = tempfile.mkdtemp(prefix='ndrender_')
+    silent = os.path.join(tmp, 'video.mp4')
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(fps),
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', silent],
+                           stdin=subprocess.PIPE)
+    for i, f in enumerate(timeline):
+        t = i / fps
+        if hook and t < hook['until']:
+            k = t / 0.2
+            f = over(f, hook_full if k >= 1 else K.hook_in(hook['text'], hook.get('chakra', 'Wind'), k))
+        if tag and tag['from'] <= t < tag['until']:
+            f = over(f, tag_layer)
+        if end and t >= end['at']:
+            dark = f.astype(np.float32) * 0.66
+            f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX')))
+        enc.stdin.write(f.tobytes())
+    enc.stdin.close()
+    enc.wait()
+    # sound: the game's own audio cut like the picture, the music under it, normalised
+    parts, filters = [], []
+    for i, c in enumerate(spec['clips']):
+        parts += ['-ss', str(c['in']), '-t', str(c['out'] - c['in']), '-i', c['src']]
+        filters.append(f'[{i}:a]aresample=48000,asetpts=PTS-STARTPTS[a{i}]')
+    n = len(spec['clips'])
+    has_audio = all(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
+                                    '-of', 'csv=p=0', c['src']], capture_output=True, text=True).stdout.strip() for c in spec['clips'])
+    audio = os.path.join(tmp, 'audio.wav')
+    if has_audio:
+        # the sound follows the picture: a plain cut joins, a wipe crossfades over its frames
+        chain = []
+        cur = '[a0]'
+        for i in range(1, n):
+            nxt = f'[j{i}]'
+            if overlaps[i] > 0:
+                chain.append(f'{cur}[a{i}]acrossfade=d={overlaps[i]:.4f}:c1=tri:c2=tri{nxt}')
+            else:
+                chain.append(f'{cur}[a{i}]concat=n=2:v=0:a=1{nxt}')
+            cur = nxt
+        graph = ';'.join(filters + chain + [f'{cur}anull[game]'])
+        inputs = parts
+        mix = '[game]'
+        if spec.get('music'):
+            m = spec['music']
+            inputs += ['-ss', str(m.get('start', 0)), '-i', m['src']]
+            graph += f';[{n}:a]aresample=48000,volume={m.get("gain_db", -12)}dB,atrim=0:{dur:.3f}[mus];[game][mus]amix=inputs=2:duration=first:normalize=0[mix]'
+            mix = '[mix]'
+        graph += f';{mix}loudnorm=I={spec.get("loudness", -14)}:TP=-1:LRA=11,apad,atrim=0:{dur:.3f}[out]'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', graph, '-map', '[out]', '-ar', '48000', audio], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
+                        '-movflags', '+faststart', out_path], check=True)
+    else:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-c:v', 'copy', '-movflags', '+faststart', out_path], check=True)
+    return {'duration': round(dur, 3), 'frames': len(timeline), 'cuts': [round(c, 3) for c in cut_at], 'out': out_path}
+
+
+def main(argv):
+    if len(argv) != 3:
+        sys.exit(__doc__)
+    spec = json.load(open(argv[1], encoding='utf-8'))
+    base = os.path.dirname(os.path.abspath(argv[1]))
+    for c in spec['clips']:
+        c['src'] = os.path.join(base, c['src']) if not os.path.isabs(c['src']) else c['src']
+    if spec.get('music') and not os.path.isabs(spec['music']['src']):
+        spec['music']['src'] = os.path.join(base, spec['music']['src'])
+    print(json.dumps(render(spec, argv[2])))
+
+
+if __name__ == '__main__':
+    main(sys.argv)
