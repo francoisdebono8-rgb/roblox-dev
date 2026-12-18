@@ -44,6 +44,10 @@ dans la place FILM et que les quatre profils partagent runtime et commit.
 | `ReplicatedStorage.NDFactory.ClipJudge` | ce qu'un spectateur voit d'un perso et ce qui se passe dans un match (moments forts) ; `sound_cues.py` replace les sons d'un rendu au ralenti : même guide |
 
 `edit_list.py` : le meilleur plan de chaque scène à partir de plusieurs prises F4 (même guide).
+18/12 (CM, audit Codex) : le plan choisi est d'abord celui qui montre propres les moments décisifs
+(K.O., gros coups, jutsu lancé, éveil, retournement : poids ClipJudge ≥ 5, l'instant vu de 0,2 s avant
+à 0,3 s après, le combattant pas caché), puis le plus propre. Une scène dont aucune prise ne montre
+le moment décisif sort dans `reshoot`.
 
 C'est la disposition qu'utilisait `make_clip_place.py` de la fabrique CLIPS.
 Les décors se construisent dans Studio : `require(game.ServerStorage.NDFactory.Sets).all()`.
@@ -52,7 +56,8 @@ Les décors se construisent dans Studio : `require(game.ServerStorage.NDFactory.
 un Play (cadrages caméra côté client, prises dirigées côté serveur). Elles ne
 sont dans aucune place.
 
-`video_qc.py` : prévol des vidéos (images noires ou figées possibles, planche
+`video_qc.py` (18/12 : + `distinct_per_second` et `jumpy_seconds`, les secondes sous 28 images
+différentes, et `phone_preview.mp4` à taille de téléphone) : prévol des vidéos (images noires ou figées possibles, planche
 contact ; ne juge ni l'animation ni le combat). Demande ffmpeg/ffprobe.
 
 ## Provenance (copié le 07/11/2026, sans réécriture)
