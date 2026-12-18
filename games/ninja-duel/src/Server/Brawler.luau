@@ -1360,6 +1360,47 @@ function Brawler.splat(c,a,hit)
  end
  c:cue(a,"WALL SPLAT • Q ON IMPACT TO TECH",.6)
 end
+-- (18/12, the CM's pilot « WATCH THE WALL »: the breach opened but « Naruto
+-- reste collé au mur ») A body thrown into a house fast enough goes into the
+-- hole it opened: the hole grows to its size, the body sinks Depth studs into
+-- the wall (its root no longer collides there), the splat's damage and pin
+-- apply, and when the pin ends it falls out in front (Brawler.unembed).
+-- Knocked out, it stays in the wall: the duel's last image.
+function Brawler.through(c,a,hit,hole)
+ local T=Config.Wall.Through
+ local normal=Vector3.new(hit.Normal.X,0,hit.Normal.Z)
+ if normal.Magnitude<.05 then return false end
+ normal=normal.Unit
+ WorldReaction.widen(c,hole,T.Hole,-normal)
+ local face=Vector3.new(hit.Position.X,a.root.Position.Y,hit.Position.Z)
+ local inside=face-normal*T.Depth
+ a.embedded={normal=normal,at=inside,out=face+normal*T.Out,part=hit.Instance,collide=a.root.CanCollide,since=c.now}
+ pcall(function() a.root.CanCollide=false end)
+ Brawler.splat(c,a,hit)
+ a.root.CFrame=CFrame.lookAt(inside,inside+normal)
+ a.root.AssemblyLinearVelocity=Vector3.zero
+ a.reactionVelocity=Vector3.zero
+ if a.reaction=="WallSplat" then a.reactionUntil=c.now+T.Hold end
+ Brawler.event(c,a,"ThroughWall")
+ if a.reactionSource then Brawler.event(c,a.reactionSource,"WorldBreak") end
+ return true
+end
+-- Out of the wall: the root collides again; `drop` (alive, the pin over)
+-- sets the body down in front of the hole, falling to the floor.
+function Brawler.unembed(c,a,drop)
+ local e=a.embedded
+ if not e then return end
+ a.embedded=nil
+ pcall(function() a.root.CanCollide=e.collide~=false end)
+ if drop then
+  a.root.CFrame=CFrame.lookAt(e.out,e.out+e.normal)
+  a.root.AssemblyLinearVelocity=Vector3.zero
+  a.airborne=true
+  a.reaction="Knockdown";a.groundPose="Knockdown";a.reactionUntil=c.now+.7;a.invulnerableUntil=c.now+.95
+  a.reactionVelocity=e.normal*6+Vector3.new(0,-4,0)
+  Brawler.event(c,a,"OutOfWall")
+ end
+end
 -- Wall Palm (skill build): the nearest wall the body can be driven into, within
 -- steer.Range and a cone of +-acos(steer.Cone) around the attacker's facing.
 -- Returns the flat direction toward it, or nil (the strike keeps its own line).
@@ -1789,6 +1830,8 @@ function Brawler.step(c,a,dt)
    a.reaction=nil;a.reactionVelocity=nil;a.groundPose=nil;Brawler.event(c,a,"WatchdogReaction")
   end
  end
+ -- (18/12) never left in a wall without its pin: out, in front of the hole
+ if a.embedded and not a.reaction and a.health>0 then Brawler.unembed(c,a,true) end
  if a.reaction then
   if a.reaction=="Grabbed" then return true end
   -- Bound in sand: held in place until the burial or a substitution.
@@ -1796,8 +1839,12 @@ function Brawler.step(c,a,dt)
    a.hum:Move(Vector3.zero);a.root.AssemblyLinearVelocity=Vector3.zero
    return true
   end
+  if a.embedded and a.reaction~="WallSplat" and a.health>0 then Brawler.unembed(c,a,true) end
   if c.now>=a.reactionUntil then
-   if a.reaction=="WallSplat" and a.airborne and a.root.Position.Y>c.match.origin.Y+5 then
+   if a.reaction=="WallSplat" and a.embedded then
+    -- (18/12) The pin is over: out of the wall, down in front of the hole.
+    if a.health>0 then Brawler.unembed(c,a,true) else a.reactionUntil=c.now+.5 end
+   elseif a.reaction=="WallSplat" and a.airborne and a.root.Position.Y>c.match.origin.Y+5 then
     -- Released high on the wall: drop to the floor, then wake up.
     local normal=a.splatNormal or Vector3.zero
     a.reaction="Knockdown";a.reactionUntil=c.now+.9;a.reactionVelocity=normal*7+Vector3.new(0,-6,0)
@@ -1830,7 +1877,12 @@ function Brawler.step(c,a,dt)
   if a.reaction then
    a.hum:Move(Vector3.zero);a.root.AssemblyLinearVelocity=Vector3.zero
    local velocity=a.reactionVelocity or Vector3.zero
-   if a.reaction=="WallSplat" then
+   if a.reaction=="WallSplat" and a.embedded then
+    -- (18/12) In the hole: held there, facing out, until the pin ends.
+    local e=a.embedded
+    a.root.CFrame=CFrame.lookAt(e.at,e.at+e.normal)
+    velocity=Vector3.zero
+   elseif a.reaction=="WallSplat" then
     -- Pinned: slide slowly down the wall instead of falling off it.
     velocity=Vector3.new(0,math.max(velocity.Y-30*dt,-11),0)
     local hit=Motor.flight(a,c,velocity*dt)
@@ -1907,13 +1959,27 @@ function Brawler.step(c,a,dt)
       a.landedAt=c.now
       -- A body thrown along the floor keeps some of its run as a skid.
       velocity=Vector3.new(velocity.X,0,velocity.Z)*(if a.flung then Config.Flight.Skid else .6)
-     elseif math.abs(hit.Normal.Y)<.3 and WorldReaction.body(c,a,hit,-velocity:Dot(hit.Normal),velocity) and hit.Instance:GetAttribute("WorldState")=="Broken" then
-      -- (EMB-004) The surface gave way under the body: the tree falls, the
-      -- boulder bursts, and the body carries on through with what is left of
-      -- its flight instead of sticking to it.
-      velocity*=Config.World.SmashCarry
-      Brawler.event(c,a,"SmashThrough")
-      if a.reactionSource then Brawler.event(c,a.reactionSource,"WorldBreak") end
+     elseif math.abs(hit.Normal.Y)<.3 and (function()
+      local into=-velocity:Dot(hit.Normal)
+      local result=WorldReaction.body(c,a,hit,into,velocity)
+      if result and result.breach and into>=Config.Wall.Through.Speed and not a.embedded then
+       -- (18/12, the CM's pilot) into the house through the hole it opened
+       Brawler.through(c,a,hit,result.breach)
+       velocity=a.reactionVelocity or Vector3.zero
+       return true
+      end
+      if result and hit.Instance:GetAttribute("WorldState")=="Broken" then
+       -- (EMB-004) The surface gave way under the body: the tree falls, the
+       -- boulder bursts, and the body carries on through with what is left of
+       -- its flight instead of sticking to it.
+       velocity*=Config.World.SmashCarry
+       Brawler.event(c,a,"SmashThrough")
+       if a.reactionSource then Brawler.event(c,a.reactionSource,"WorldBreak") end
+       return true
+      end
+      return false
+     end)() then
+      if a.embedded then a.reactionVelocity=velocity;return true end
      elseif math.abs(hit.Normal.Y)<.3 and Brawler.splatSurface(hit.Instance) and -velocity:Dot(hit.Normal)>=Config.Wall.SplatSpeed and (a.wallSplats or 0)<2 then
       Brawler.splat(c,a,hit)
       if c.match.phase~="Duel" or not a.reaction then return true end

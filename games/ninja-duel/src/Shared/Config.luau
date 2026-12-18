@@ -207,6 +207,13 @@ return {
 		ReboundUp = 61, ReboundAway = 29, ReattachDelay = 0.4,
 		-- Wall combat: splat state, pins, tech window and the dive from a wall run.
 		SplatSpeed = 17, SplatTime = 0.62, SplatDamage = 3, PinTime = 0.42, PinMax = 2,
+		-- (18/12, the CM's pilot « WATCH THE WALL »: « Naruto reste collé au
+		-- mur ») A body thrown into a house at least Speed studs/s into it goes
+		-- into the hole it opens (Server/Brawler.through): the hole grows to
+		-- Hole studs across, the body goes Depth studs into the wall (the head
+		-- and the chest inside, the legs out), stays Hold seconds, then falls
+		-- out Out studs in front of the wall. Knocked out, it stays in.
+		Through = {Speed = 30, Depth = 3.2, Hole = 5.6, Hold = 1.15, Out = 2.4},
 		TechFrom = 0.05, TechUntil = 0.34, TechCost = 12, DiveRange = 50,
 		-- (27/11, François: « une vraie adaptation au mur, qu'on puisse
 		-- combattre sur les murs à la perpendiculaire ») Standing on the wall

@@ -669,6 +669,17 @@ function WorldReaction.breach(c,part,position,normal,energy,direction)
 	return b
 end
 
+-- (18/12, the CM's pilot) A body went into the hole: it opens to the body's
+-- size (`size` studs across at least), the wall bursts again.
+function WorldReaction.widen(c,b,size,direction)
+	if not b or not b.folder then return b end
+	b.size=math.max(b.size,size)
+	b.marks+=1
+	drawBreach(b)
+	c:pushImpact(b.position,"housebreak",true,{normal=b.normal,size=b.size,tint=b.tint,direction=direction or -b.normal,again=true,body=true})
+	return b
+end
+
 -- A tall part (a trunk) falls away from the blow; a squat one (a boulder)
 -- shatters into a low mound. Either way what is left is low: it no longer
 -- hides a body, stops a blade at head height or takes a wall splat.

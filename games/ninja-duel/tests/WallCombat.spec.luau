@@ -12,6 +12,7 @@ local Instance,Enum=roblox.Instance,roblox.Enum
 local V=H.V
 local Motor=H.load("Server/Motor")
 local Config=H.load("Shared/Config")
+local WR=H.load("Server/WorldReaction")
 local passed=0
 local function test(name,fn)
 	H.clearWalls()
@@ -141,6 +142,62 @@ test("a house's wall breaks through under a heavy blow, the hole grows, a light 
 	assert(body and body.breach,"a body thrown into the house did not open it")
 	local huge=WorldReaction.impact(c2,{part=wall,position=Vector3.new(1,4,-7),normal=Vector3.new(1,0,0),energy=Config.World.Breach.StrikeEnergy,contact="blunt",strike=true})
 	assert(huge and huge.breach,"the biggest blow did not open the house")
+end)
+
+-- (18/12, the CM's pilot « WATCH THE WALL », q02: the breach opened, « Naruto
+-- reste collé au mur ») a body thrown fast into a house goes into the hole it
+-- opens, the hole grows to its size, it stays in its pin, then falls out in
+-- front of the wall; thrown slowly, it splats on the wall as before
+local function thrown(speed)
+	local wall=H.addWall(10)
+	wall.attributes.WorldMaterial="house";wall.Material=Enum.Material.Plaster
+	local c,a,b=H.duel("Leaf","Legion")
+	c:relocate(a,V.new(-6,3,0));c:relocate(b,V.new(4,3,0))
+	b.root.CFrame=CFrame.new(V.new(4,5,0))
+	b.reaction="Knockback";b.reactionStartedAt=c.now;b.reactionUntil=c.now+1.2
+	b.reactionVelocity=V.new(speed,10,0);b.airborne=true;b.flung=true;b.reactionSource=a
+	return c,a,b,wall
+end
+test("a body thrown into a house goes into the hole, then falls out in front of it",function()
+	local Through=Config.Wall.Through
+	local c,a,b=thrown(48)
+	local health=b.health
+	for _=1,40 do H.step(c,.01);if b.embedded then break end end
+	assert(b.embedded,"the body stayed on the wall's face")
+	assert(b.reaction=="WallSplat" and b.root.Position.X>10+Through.Depth-.1,"not in the wall: x="..b.root.Position.X)
+	assert(b.root.CanCollide==false,"its root still collides inside the wall")
+	assert(b.health<health,"going through the wall did no damage")
+	local hole=WR.state(c).breaches[1]
+	assert(hole and hole.size>=Through.Hole,"the hole is not the body's size: "..tostring(hole and hole.size))
+	-- held in its pin, then out in front of the hole, colliding again
+	H.step(c,Through.Hold*.5)
+	assert(b.embedded and b.root.Position.X>10,"it left the wall before its pin was over")
+	for _=1,200 do H.step(c,.02);if not b.embedded and not b.airborne then break end end
+	assert(not b.embedded and b.root.CanCollide==true,"still in the wall, or its root does not collide")
+	assert(b.root.Position.X<10-1,"it did not come out in front of the wall: x="..b.root.Position.X)
+	assert(math.abs(b.root.Position.Y-3)<.6,"it is not down on the floor: y="..b.root.Position.Y)
+end)
+test("thrown slowly into a house, the body splats on its face as before",function()
+	local c,a,b=thrown(22)
+	for _=1,60 do H.step(c,.01);if b.reaction=="WallSplat" then break end end
+	assert(b.reaction=="WallSplat" and not b.embedded and b.root.Position.X<10,"a slow body went into the house")
+end)
+test("knocked out into a house, the body stays in the wall",function()
+	local c,a,b=thrown(48)
+	b.health=0;b.state="Defeated";b.koFlight={at=c.now};b.root.Anchored=true
+	for _=1,60 do H.step(c,.01);if b.embedded then break end end
+	assert(b.embedded,"the K.O. did not take the body into the wall")
+	H.step(c,3)
+	assert(b.embedded and b.root.Position.X>10,"the K.O.'d body came out of the wall")
+end)
+test("a new round takes a body out of the wall",function()
+	local c,a,b=thrown(48)
+	for _=1,40 do H.step(c,.01);if b.embedded then break end end
+	assert(b.embedded,"no body in the wall")
+	local Matches=H.load("Server/Matches")
+	local fakeSession={combat=c,epoch=1,round=1,origin=V.zero}
+	pcall(Matches.resetRound,setmetatable({},{__index=Matches}),fakeSession)
+	assert(not b.embedded and b.root.CanCollide==true,"the next round's body is still in the wall")
 end)
 
 test("what flies out of the hole: plaster, boards, tiles from high up, more for a bigger hole",function()
