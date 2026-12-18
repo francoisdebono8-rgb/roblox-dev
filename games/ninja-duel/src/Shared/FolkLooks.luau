@@ -1,0 +1,44 @@
+-- (27/11 late, François: « on reprend tout sur de nouvelles bonnes bases ») The village's
+-- people after his reference sheets N04-N10 (REFERENCES/2026-11-27-modeles-originaux/pnj):
+-- each one a REAL R15 body (a HumanoidDescription, as a player's avatar; Server/FolkBodies
+-- builds it once and puts it in ReplicatedStorage.NinjaDuel.FolkBodies), dressed on each
+-- screen by Client/KonohaFolkFX with the Blender pieces of its set (Shared/OutfitMeshes,
+-- tools/blender/wardrobe_models.py) and its Blender face, never a block mannequin.
+--
+-- Bodies: Roblox's blocky R15 body (the sheets' body) by default; "Robloxian 2.0" (bundle 311)
+-- and "Little Robloxian 2.0" (bundle 77336398006098) are there for those drawn otherwise;
+-- always the classic head (Head 0), so the face drawn in Blender sits on a known shape
+-- (outfit_models.REF.Head). Ids read from the bundles in Studio (AvatarEditorService).
+local FolkLooks={}
+
+-- (27/11, the sheets: every figure is drawn on Roblox's blocky R15 body, its volumes shown on
+-- R00 « volumes R15 ») the blocky body is the default: all its part ids 0
+FolkLooks.ADULT_BLOCK={}
+FolkLooks.ADULT={Torso=27112025,RightArm=27112039,LeftArm=27112052,LeftLeg=27112056,RightLeg=27112068}
+FolkLooks.CHILD={Torso=140674997007803,RightArm=126631147058529,LeftArm=102083731350487,LeftLeg=111045109426386,RightLeg=89173041382808}
+
+-- id -> {body, scales, skin, height (studs, soles to the top of the head, the prodigies
+-- stand 6.5), set (Shared/OutfitMeshes.Catalog), name}
+FolkLooks.ARCHETYPES={
+	N04={name="Ramen Cook",body="ADULT_BLOCK",skin={232,186,140},height=6.4,scales={WidthScale=1.08,DepthScale=1.1},set="PnjN04"},
+}
+FolkLooks.ORDER={"N04"}
+-- (the avatar's base outfit R00: a body to see it on, never a walker; DEV: the starting look)
+FolkLooks.ARCHETYPES.R00={name="Base Outfit",body="ADULT_BLOCK",skin={226,170,120},height=6.5,set="PnjR00"}
+FolkLooks.PREVIEW={"R00"}
+
+-- The description of one archetype (a HumanoidDescription; Server only builds it).
+function FolkLooks.describe(id,make)
+	local a=FolkLooks.ARCHETYPES[id]
+	if not a then return nil end
+	local d=(make or function() return Instance.new("HumanoidDescription") end)()
+	for key,value in FolkLooks[a.body] or {} do d[key]=value end
+	d.Head=0;d.Face=0
+	local skin=Color3.fromRGB(a.skin[1],a.skin[2],a.skin[3])
+	for _,key in {"HeadColor","TorsoColor","LeftArmColor","RightArmColor","LeftLegColor","RightLegColor"} do d[key]=skin end
+	d.HeightScale=1;d.WidthScale=1;d.DepthScale=1;d.HeadScale=1;d.BodyTypeScale=0;d.ProportionScale=0
+	for key,value in a.scales or {} do d[key]=value end
+	return d
+end
+
+return FolkLooks

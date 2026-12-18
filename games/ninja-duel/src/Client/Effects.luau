@@ -2438,7 +2438,9 @@ function FX:fighter(model,actor,dt)
 		-- inside the shell), with bold spinning bands, a ring scored on the floor
 		-- and streaks of wind thrown off its rim, so the bodies flung out of it are
 		-- seen leaving the sphere.
-		local R=ROTATION_R
+		-- (18/12, audit Codex : « WideDome porte le dôme à 8,2 studs, le dessin reste à 7 ») the
+		-- server's reach of this spin, in the snapshot (Matches: rotationReach while it spins)
+		local R=if type(actor.rotationReach)=="number" and actor.rotationReach>0 then actor.rotationReach else ROTATION_R
 		if actor.rotation and not dome then
 			local holder=new("Model",{Name="Rotation"},self.folder)
 			local shell=block(holder,Vector3.one*R*2,root.CFrame,Color3.fromRGB(200,220,255),Enum.Material.Glass);shell.Shape=Enum.PartType.Ball;shell.Transparency=.9

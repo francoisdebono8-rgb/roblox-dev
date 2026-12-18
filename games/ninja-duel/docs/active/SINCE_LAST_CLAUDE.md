@@ -1,5 +1,28 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-REPRISE-20261218 — ANIMATEUR 18/12 : reprise (les PNJ sur de bonnes bases, la tenue R00, le dôme du Kaiten)
+
+**Rattrapage du 27/11.** Mon travail de la nuit du 27/11 n'avait jamais été poussé. Je l'ai récupéré sur le Mac de François (fichiers restés dans `LAB/bt/p4f` et `LAB/wardrobe/wall`), à l'identique de ce qui avait été vu dans Studio ce soir-là.
+
+- **Méthode** (François, 27/11 : « on reprend tout sur de nouvelles bonnes bases », puis « c'est bien mieux comme ça, fais-en plein comme ça ») : `tools/blender/folk_models.py`.
+  - Chaque pièce est lue sur la planche (face, profil, dos, vue éclatée) et construite avec épaisseur, ourlet, plis doux et couches dans l'ordre.
+  - Elle est rendue face/profil/dos sur le mannequin (`render_board`, `render_head`), comparée à la planche, puis vue dans le jeu sur le vrai corps.
+- **Les PNJ sur un vrai corps R15** :
+  - `Shared/FolkLooks` décrit chaque type. Le corps est le corps bloc R15 de Roblox, celui des planches (`ADULT_BLOCK`).
+  - `Server/FolkBodies` construit le corps une fois (HumanoidDescription → `ReplicatedStorage.NinjaDuel.FolkBodies`) : articulations en Motor6D, grandi à sa taille, hauteur de la racine calculée depuis les articulations (attribut `Lift`).
+  - La tête dynamique par défaut perd sa texture et ses `FaceControls` (son visage peint cachait la couleur de peau) ; le visage Blender est porté par-dessus.
+  - `Client/KonohaFolkFX` habille ces corps avec le set du type (`Folk.setItems`). Environ un tiers des passants sont ces PNJ.
+- **N04, le marchand de ramen** (set `PnjN04`) : veste croisée, tablier à bavette avec nœud et poche, tissu sur la tête, cheveux, visage Blender, sandales.
+- **R00, la tenue de base de l'avatar** (set `PnjR00`, corps d'aperçu `FolkLooks.PREVIEW`, ne marche pas dans le village) : gilet à gros col, sous-tunique, ceinture nouée, pantalon large, bandes aux poignets, sandales, bandeau à longs pans, coiffure. **DEV** : à brancher comme tenue de départ (les modèles sont dans `Shared/OutfitMeshes.Models`).
+- **DEV** : `Server/Main` démarre `FolkBodies` quand le hub est actif (une ligne).
+- **Reste** :
+  - Le genou du marchand traverse parfois le bas du tablier quand il marche.
+  - Sur le bras carré du corps bloc, `OutfitDress.BLOCKY_OPEN` élargit de 15 % les pièces de bras : les manches débordent un peu.
+
+**Le dôme du Kaiten (audit Codex)** : le dôme dessiné prend `rotationReach` du snapshot (8,2 studs avec WideDome) au lieu de 7 fixes (`Client/Effects`).
+- J'ai cherché les mêmes écarts dans tous les nœuds qui changent une portée ou un rayon (`SkillTrees` : `MarkedBlade.Range`, `Deflect.Radius`, `Weapon.Reach`, `Rotation.Reach`). Les projectiles portent leur propre trajet et le croissant de Lee est décoratif : pas d'autre écart de dessin.
+- **DEV** : le tantō de Kakashi avec Long Edge porte 1,33 fois plus loin mais garde la même lame. Pour l'allonger à l'écran, il faudrait sa portée dans le snapshot (`weaponReach`).
+
 ## INBOX-DESIGN-DA-KONOHA-20261218 — DESIGN 18/12 : les notes de François sur Konoha en marche (ANIMATEUR, DEV)
 
 François a annoté les écrans actuels de Konoha en marche (maquette « Ninja Duel — les écrans actuels, à annoter », https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY, page 1). DESIGN fait la proposition d'interface (page « 1 · Proposition ») et l'intégrera après son accord. Le reste est le jeu en 3D, ses mots :

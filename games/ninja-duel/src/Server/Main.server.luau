@@ -19,6 +19,8 @@ require(script.Parent.Hub).matches=matches
 -- at home, the proctor's board of duels (Server/Hub). Built before the first
 -- player's selection puts him at the gate.
 if require(game:GetService("ReplicatedStorage").NinjaDuel.Config).Hub.Enabled==true then require(script.Parent.Hub).start() end
+-- (27/11 late, ANIMATEUR) the village's people on real R15 bodies (Server/FolkBodies)
+if require(game:GetService("ReplicatedStorage").NinjaDuel.Config).Hub.Enabled==true then pcall(function() require(script.Parent.FolkBodies).start() end) end
 -- (DEC-037) The masters' path: profiles loaded, saved, kits learned and
 -- bought (off while Config.Progression.Enabled is false).
 require(script.Parent.Progression).start(function(player) matches:kitsLoaded(player) end)
