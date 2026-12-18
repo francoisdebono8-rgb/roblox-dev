@@ -9,15 +9,21 @@ spec.json:
   "fps": 30,
   "clips": [                                   # in order; each is already vertical or gets cropped to 9:16
     {"src": "rush.mp4", "in": 12.4, "out": 15.1},
-    {"src": "rush.mp4", "in": 20.0, "out": 24.0, "wipe": true}   # ink wipe INTO this clip (motivated cuts only)
+    {"src": "rush.mp4", "in": 20.0, "out": 24.0, "wipe": true},  # ink wipe INTO this clip (motivated cuts only)
+    {"src": "obs.mov", "in": 13.1, "out": 15.6, "crop": [1130, 0, 660, 1174],   # the 9:16 band of a landscape capture
+     "hold": 2.4, "push": 0.08}                # then the last image held 2.4 s, pushing in 8 % and easing to a stop
   ],
   "hook": {"text": "Watch the weights", "chakra": "Wind", "until": 2.2},
   "tag":  {"series": "Naruto scenes", "n": 1, "from": 2.4, "until": 6.0},
-  "end":  {"at": 9.0, "chakra": "Wind", "line": "FREE ON ROBLOX"},   # end card over the moving image
+  "end":  {"at": 9.0, "chakra": "Wind", "line": "FREE ON ROBLOX", "y": 0.44},   # end card over the moving image ("y": its centre, 0.31 to clear a low subject)
   "music": {"src": "track.mp3", "gain_db": -12, "start": 0.0},       # optional, under the game sounds
   "loudness": -14                                                    # integrated LUFS of the export
 }
-Times of hook/tag/end are on the output clock. The game's own sound follows
+Times of hook/tag/end are on the output clock. "crop" cuts that rectangle of
+the source (x, y, w, h in source pixels) before filling 9:16: OBS records the
+whole screen, the band where the scripted camera framed the fighters is not
+always in the middle. "hold" never freezes mid-air by itself: put "out" after
+the landing. The sound runs on under the held image. The game's own sound follows
 the cuts; the music bed is mixed under it and the whole is normalised (EBU
 R128, true peak -1 dB).
 """
@@ -38,8 +44,12 @@ W, H = K.W, K.H
 WIPE_FRAMES = 8
 
 
-def to_vertical(frame):
-    """Fill the 9:16 frame: scale to cover, crop the middle."""
+def to_vertical(frame, crop=None):
+    """Fill the 9:16 frame: cut `crop` (x, y, w, h) if given, then scale to
+    cover and crop the middle."""
+    if crop:
+        x, y, cw, ch = (int(v) for v in crop)
+        frame = frame[max(0, y):y + ch, max(0, x):x + cw]
     h, w = frame.shape[:2]
     if (w, h) == (W, H):
         return frame
@@ -68,11 +78,26 @@ def read_clip(c, fps):
         idx += 1
         cur = f
         while len(frames) < n and t + 0.5 / src_fps >= c['in'] + len(frames) / fps:
-            frames.append(to_vertical(cur))
+            frames.append(to_vertical(cur, c.get('crop')))
     while cur is not None and len(frames) < n:
         frames.append(frames[-1])
     cap.release()
+    if frames and c.get('hold'):
+        frames += held(frames[-1], c['hold'], c.get('push', 0.08), fps)
     return frames
+
+
+def held(last, seconds, push, fps):
+    """The last image held `seconds`, pushing in by `push` with an ease-out:
+    the image slows to a stop instead of freezing at once."""
+    n = int(round(seconds * fps))
+    out = []
+    for j in range(n):
+        k = (j + 1) / n
+        z = 1 + push * (1 - (1 - k) ** 3)
+        m = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+        out.append(cv2.warpAffine(last, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT))
+    return out
 
 
 def rgba_np(img):
@@ -133,14 +158,14 @@ def render(spec, out_path):
             f = over(f, tag_layer)
         if end and t >= end['at']:
             dark = f.astype(np.float32) * 0.66
-            f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX')))
+            f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('y', 0.44)))
         enc.stdin.write(f.tobytes())
     enc.stdin.close()
     enc.wait()
     # sound: the game's own audio cut like the picture, the music under it, normalised
     parts, filters = [], []
     for i, c in enumerate(spec['clips']):
-        parts += ['-ss', str(c['in']), '-t', str(c['out'] - c['in']), '-i', c['src']]
+        parts += ['-ss', str(c['in']), '-t', str(c['out'] - c['in'] + c.get('hold', 0)), '-i', c['src']]
         filters.append(f'[{i}:a]aresample=48000,asetpts=PTS-STARTPTS[a{i}]')
     n = len(spec['clips'])
     has_audio = all(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
@@ -165,7 +190,21 @@ def render(spec, out_path):
             inputs += ['-ss', str(m.get('start', 0)), '-i', m['src']]
             graph += f';[{n}:a]aresample=48000,volume={m.get("gain_db", -12)}dB,atrim=0:{dur:.3f}[mus];[game][mus]amix=inputs=2:duration=first:normalize=0[mix]'
             mix = '[mix]'
-        graph += f';{mix}loudnorm=I={spec.get("loudness", -14)}:TP=-1:LRA=11,apad,atrim=0:{dur:.3f}[out]'
+        target = spec.get('loudness', -14)
+        # two passes: measure, then a linear gain (one pass undershoots on a short clip)
+        probe = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-y'] + inputs +
+                               ['-filter_complex', graph + f';{mix}loudnorm=I={target}:TP=-1:LRA=11:print_format=json[m]',
+                                '-map', '[m]', '-f', 'null', '-'], capture_output=True, text=True)
+        norm = f'loudnorm=I={target}:TP=-1:LRA=11'
+        try:
+            js = probe.stderr[probe.stderr.rindex('{'):probe.stderr.rindex('}') + 1]
+            m = json.loads(js)
+            norm += (f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+                     f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+        except (ValueError, KeyError):
+            pass
+        # a limiter after the gain keeps the true peak under -1 dB once encoded in AAC
+        graph += f';{mix}{norm},alimiter=limit=0.84:level=false:attack=2:release=40,apad,atrim=0:{dur:.3f}[out]'
         subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', graph, '-map', '[out]', '-ar', '48000', audio], check=True)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                         '-movflags', '+faststart', out_path], check=True)

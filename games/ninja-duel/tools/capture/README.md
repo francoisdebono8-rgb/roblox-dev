@@ -52,9 +52,14 @@ le moment décisif sort dans `reshoot`.
 C'est la disposition qu'utilisait `make_clip_place.py` de la fabrique CLIPS.
 Les décors se construisent dans Studio : `require(game.ServerStorage.NDFactory.Sets).all()`.
 
-`command-bar/` : les deux aides du CM à coller dans la barre de commande pendant
+`command-bar/` : les aides du CM à coller dans la barre de commande pendant
 un Play (cadrages caméra côté client, prises dirigées côté serveur). Elles ne
-sont dans aucune place.
+sont dans aucune place. 18/12 : `NDCM_SCENEFILM_CAM.client.luau` (la caméra de
+l'épisode 1, `LeeWeights` : quatre plans calés sur l'horloge `NDCamT0` de la scène,
+le dernier pris face à l'avatar au moment de l'écrasement, avec une ligne de vue
+dégagée) et `NDCM_SCENEFILM_TAKE.server.luau` (lance `sceneFilm` et donne
+`NDCamT0`). Au montage, `tools/marketing/video/render.py` coupe la bande 9:16 de
+la capture OBS (`crop`) et tient la dernière image en ralentissant (`hold`).
 
 `video_qc.py` (18/12 : + `distinct_per_second` et `jumpy_seconds`, les secondes sous 28 images
 différentes, et `phone_preview.mp4` à taille de téléphone) : prévol des vidéos (images noires ou figées possibles, planche

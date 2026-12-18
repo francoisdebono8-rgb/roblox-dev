@@ -208,17 +208,19 @@ def ease_out(t):
     return 1 - (1 - t) ** 3
 
 
-def endcard(t, chakra='Wind', line2='FREE ON ROBLOX'):
+def endcard(t, chakra='Wind', line2='FREE ON ROBLOX', at=0.44):
     """The end card at t seconds after it starts (about 3 s): an ink band, the
     emblem's blades turning into place with the spark in the chakra colour, the
     game's name cut by the blade, and where to play. The footage keeps moving
-    under it (darken it by about a third in the edit)."""
+    under it (darken it by about a third in the edit). `at`: the card's centre
+    as a fraction of the height; raise it when the last image's action sits in
+    the middle (the emblem never goes above SAFE_TOP)."""
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     k = ease_out(t / 0.45)
     band = asset('nd_ink_band.png')
     bw, bh = int(W * 1.5), 760
     band = tint(band.resize((bw, bh), Image.LANCZOS), INK, 0.82 * k)
-    cy = int(H * 0.44)
+    cy = max(int(H * at), SAFE_TOP + 330)
     layer.alpha_composite(band, ((W - bw) // 2, cy - bh // 2))
     # the emblem: blades turn 120 degrees into place, the spark pops after them
     blades = tint(asset('nd_emblem_blades.png').resize((300, 300), Image.LANCZOS), CREAM, k)
