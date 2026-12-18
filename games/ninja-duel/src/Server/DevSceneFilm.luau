@@ -441,10 +441,29 @@ function Scene:start(player,spec,now)
 	local botAt=if plan.starts.foe then s.origin+plan.starts.foe+up else centre+up-axis*plan.gap/2
 	-- a place behind a wall (a house's, the street's edge) is no start: the
 	-- scene is refused before it plays
+	-- (18/12, Studio: the player's own body standing at the centre was « a
+	-- wall », LeftLowerArm) only what a body bumps into counts: a part that
+	-- collides, not in a body (a Humanoid's model)
+	local function wallBetween(from,to)
+		local params=c:rayParams(true)
+		pcall(function() params.RespectCanCollide=true end)
+		local ignore=table.clone(params.FilterDescendantsInstances or {})
+		for _=1,8 do
+			local hit=workspace:Raycast(from,to-from,params)
+			if not hit then return nil end
+			local ok,body=pcall(function()
+				local model=hit.Instance:FindFirstAncestorOfClass("Model")
+				return model~=nil and model:FindFirstChildOfClass("Humanoid")~=nil and model or nil
+			end)
+			if not (ok and body) then return hit end
+			table.insert(ignore,body);params.FilterDescendantsInstances=ignore
+		end
+		return nil
+	end
 	for _,start in {{"avatar",humanAt,plan.starts.avatar},{"foe",botAt,plan.starts.foe}} do
 		if start[3] then
 			local from=s.origin+up
-			local hit=workspace:Raycast(from,start[2]-from,c:rayParams(true))
+			local hit=wallBetween(from,start[2])
 			if hit then
 				m:selection(player)
 				return {ok=false,error=string.format("%s.at: behind a wall of %s (%s, %.1f studs from the centre)",start[1],site.name,tostring(hit.Instance and hit.Instance.Name),hit.Distance)}
