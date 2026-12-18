@@ -61,6 +61,16 @@ test("the challenge by a blow: struck, a riposte within the window starts the du
 	assert(Rules.answer({},cooldowns,1,2,25)=="wait","the same two, too soon")
 	assert(Rules.answer({},cooldowns,1,2,20+Rules.CHALLENGE_COOLDOWN+1)=="challenge")
 	assert(Rules.pairKey(5,3)==Rules.pairKey(3,5))
+	-- (18/12, DEC-056, JOUEUR-006) one window: the card on his screen and the
+	-- street invite live as long as the hit back; a no clears the hit back
+	local Mark=H.load("Client/ChallengeMark")
+	local Lobby=H.load("Server/Lobby")
+	assert(Mark.WINDOW==Rules.CHALLENGE_WINDOW and Lobby.quickLife()==Rules.CHALLENGE_WINDOW,"two windows")
+	local HubFight=H.load("Server/HubFight")
+	HubFight.challenges[2]={from=1,at=10}
+	Lobby.forgetStreet(1,2)
+	assert(HubFight.challenges[2]==nil,"a refused challenge still waits for a hit back")
+	assert(Rules.answer(HubFight.challenges,{},2,1,12)=="challenge","his blow after a no started the duel")
 end)
 
 test("the blow's box is in front of him",function()

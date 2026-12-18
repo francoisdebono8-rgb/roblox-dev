@@ -55,6 +55,14 @@ local function slotOf(a,id)
 	for slot,spec in a.def.Techniques do if spec.Id==id then return slot end end
 	return FirstMinute.SignatureSlot
 end
+-- (18/12, DEC-056, JOUEUR-005: Lion's coach asked for Phoenix Flower while his
+-- first duel's HUD kept the Chidori, locked) The slot of the jutsu he is asked
+-- for: decided once, here, sent to every screen (snapshot `firstSlot`). nil:
+-- none he can use.
+function Coach.slotOf(a)
+	local spec=a and a.def and signature(a)
+	return if spec then slotOf(a,spec.Id) else nil
+end
 Coach.Prompts={
 	{id="escape",stay=10,title=PlayTexts.coachTitle("escape"),key=function() return K.Dodge.." as his blow lands" end,pad=function() return P.Dodge.." as his blow lands" end,
 		when=function(c,a) return a.reaction=="HitStun" and (a.comboHits or 0)>=2 end,

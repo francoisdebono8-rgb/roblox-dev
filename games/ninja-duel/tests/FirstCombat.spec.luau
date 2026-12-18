@@ -56,6 +56,9 @@ do
 		local c,a=H.duel(me,FirstMinute.rival(me),{A=kit})
 		local spec=Coach.signature(a)
 		assert(spec and not spec.Locked,me..": the coach names a technique still to learn")
+		-- (18/12, DEC-056, JOUEUR-005) the slot every screen keeps is that one
+		local slot=Coach.slotOf(a)
+		assert(slot and a.def.Techniques[slot] and a.def.Techniques[slot].Id==spec.Id and not a.def.Techniques[slot].Locked,me..": the first duel's slot is not the coached jutsu")
 	end
-	print("PASS the coach's signature is a technique of the reduced start")
+	print("PASS the coach's signature is a technique of the reduced start, and its slot the one the screens keep")
 end

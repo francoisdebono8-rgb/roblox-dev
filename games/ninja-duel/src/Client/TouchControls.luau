@@ -260,7 +260,12 @@ function Touch:labels(h)
 				self.jutsuWord[i].Position=if img.Visible then UDim2.new(0,-2,.66,0) else UDim2.new(0,-2,.2,0)
 				b.Text=""
 			else b.Text=word end
-			local ready=if self.page then true else (spec.remaining or 0)==0 and (h.chakra or 0)>=(spec.cost or 0)
+			-- (18/12, DEC-056, JOUEUR-005: « chaque sceau considéré comme disponible
+			-- sur sa page ») the seal page reads the server's sealReady too
+			local seal=self.page and h.sealReady and h.sealReady[i]
+			local state=if self.page then seal else spec
+			local ready=state~=nil and (state.remaining or 0)==0 and (h.chakra or 0)>=(state.cost or 0)
+			if self.page and not h.sealReady then ready=false end
 			b.BackgroundColor3=if self.page then Color3.fromRGB(70,52,20) else INK
 			b.BackgroundTransparency=if ready then .15 else .45
 			if img then img.ImageTransparency=if ready then 0 else .55;self.jutsuWord[i].TextColor3=if ready then PAPER else MUTED end
@@ -297,7 +302,8 @@ function Touch:render(data)
 	self.buttons.Tool.Visible=not first
 	if first then
 		self.sealsButton.Visible=false
-		for i,b in self.jutsu do if i~=2 then b.Visible=false end end
+		-- (18/12, JOUEUR-005) the jutsu the coach asks for (the server's firstSlot)
+		for i,b in self.jutsu do if i~=data.firstSlot then b.Visible=false end end
 	end
 	-- (18/12, DEC-056, JOUEUR-002: the forest's fight offered Lee's tool and four
 	-- of his seals the server refuses) bare hands: only what answers

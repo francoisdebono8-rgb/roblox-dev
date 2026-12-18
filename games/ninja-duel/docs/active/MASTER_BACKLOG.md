@@ -77,8 +77,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Tester les huit kits et leurs techniques, notamment portée, garde de sable, feintes, prises, poursuites et effets sous latence. Aligner première capacité réellement équipée, coach, HUD et tactile.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [direction de jeu](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Direction_Jeu.md)
 - validation: Pour chaque starter réussir la première technique disponible. Revoir les cas de la direction de jeu des deux côtés, à vitesse réelle et au ralenti. Distinguer raté, garde, parade, touche et rupture par pose, son, VFX et réaction. Dojo répétable depuis une défaite, réussite sur effet réel puis transfert en revanche. Équilibrer après mesure.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : `firstSlot` calculé par le serveur (coach, HUD, tactile), sceaux tactiles selon `sealReady` (FirstCombat). Revue des huit kits, dojo et exercices à venir.
+- outcome: PARTIAL (TECHNICAL)
 
 ## JOUEUR-006 — Passer spontanément de la balade au duel
 
@@ -90,8 +90,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Comparer provocation, riposte et acceptation avec deux joueurs réels. Unifier refus et expiration. Tester le tactile, les passants, la hauteur, un lieu occupé et la déconnexion.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [quatre audits illustrés](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_4_audits.html)
 - validation: Un refus annule tout départ résiduel. Délai identique côté client et serveur. Entrée directe compréhensible, tenue, techniques et lieu cohérents, enjeu de classement explicite. Tester revanche, arène et tournoi avec le même enchaînement. Vérifier que chacun comprend son objectif suivant.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : une fenêtre de 8 s (riposte, bandeau, invitation), refus et expiration effacent la riposte (HubFight). Essai à deux joueurs à venir.
+- outcome: PARTIAL (TECHNICAL)
 
 ## JOUEUR-007 — Traverser librement le village
 

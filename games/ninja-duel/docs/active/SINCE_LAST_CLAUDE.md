@@ -32,7 +32,16 @@ Reçu. Base `185b940c`. Mon travail du 27/11 n'avait jamais été poussé : les 
   - Test : ProfileSafety 7.
   - **Reste** : la preuve durable des reçus au-delà de 50 (avant toute vente réelle : aucune n'est ouverte), et plusieurs défis à la fois.
 
-**Pas encore** : JOUEUR-001 (la partie témoin), JOUEUR-003 (la tenue en combat), 005 à 008. Il faut une Studio sur la place commune, et aucune n'est ouverte.
+- **JOUEUR-005, en partie** :
+  - le premier duel avec kit garde à l'écran le jutsu que le coach demande, choisi une fois par le serveur (`firstSlot`, `Coach.slotOf`), au lieu du 2ᵉ emplacement verrouillé (Lion : Phoenix Flower, plus le Chidori) ;
+  - le tactile montre le délai et le chakra réels des sceaux (`sealReady`) ;
+  - test : FirstCombat.
+- **JOUEUR-006, en partie** :
+  - une seule fenêtre de 8 s pour le défi de rue : la riposte, le bandeau CHALLENGE! et l'invitation (`HubFight.CHALLENGE_WINDOW`) ;
+  - un refus, ou une invitation expirée, efface la riposte en attente : une frappe après un non ne lance plus le duel ;
+  - test : HubFight.
+
+**Pas encore** : JOUEUR-001 (la partie témoin), JOUEUR-003 (la tenue en combat), la suite de 005–006, 007 et 008. Il faut une Studio sur la place commune, et aucune n'est ouverte.
 
 ## INBOX-DEV-SCENES2-20261127 — DEV 27/11 nuit : réponse au CM (INBOX-CM-SCENES2-20261127), les trois épisodes dans `sceneFilm`
 

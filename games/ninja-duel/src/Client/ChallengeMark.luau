@@ -8,7 +8,8 @@ local Players=game:GetService("Players")
 local Text=require(game:GetService("ReplicatedStorage").NinjaDuel.Text)
 
 local C={}
-C.WINDOW=5
+-- (18/12, JOUEUR-006) the server's window (Shared/HubFight)
+C.WINDOW=require(game:GetService("ReplicatedStorage").NinjaDuel.HubFight).CHALLENGE_WINDOW
 
 -- The prompt's words (pure): for the struck one, for the striker.
 function C.words(struck,name,left)

@@ -997,7 +997,7 @@ function Matches:view(s,cursor,mine,theirs)
 		if s.bare then d.techniques={};d.awakenReady=false;d.ultimateReady=false;d.sealReady=nil end
 		return d
 	end
-	return {phase=s.phase,epoch=s.epoch,first=s.firstStage,winner=s.winner and (if s.winner==mine.id then "PlayerFighter" else "AIFighter"),tutorial=Tutorial.snapshot(s) or Coach.snapshot(s),origin=s.origin,human=named(data(mine),mine),bot=named(data(theirs),theirs),impacts=feed,impactSerial=s.combat.impactSerial or 0,bare=s.bare or nil,
+	return {phase=s.phase,epoch=s.epoch,first=s.firstStage,firstSlot=if s.firstStage then Coach.slotOf(mine) else nil,winner=s.winner and (if s.winner==mine.id then "PlayerFighter" else "AIFighter"),tutorial=Tutorial.snapshot(s) or Coach.snapshot(s),origin=s.origin,human=named(data(mine),mine),bot=named(data(theirs),theirs),impacts=feed,impactSerial=s.combat.impactSerial or 0,bare=s.bare or nil,
 		-- Bodies that are not fighters (Naruto's shadow clones), drawn by Client/BodyViews.
 		bodies=Bodies.view(s.combat),
 		-- zones: wind lanes and updrafts (Zones.snapshot), drawn per kind by the client.

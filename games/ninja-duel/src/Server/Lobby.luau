@@ -299,10 +299,13 @@ function Lobby:challenge(p,to,fighter,now,quick)
 	p.lastChallenge=now
 	if fighter then p.fighter=fighter end
 	self:ownKit(p)
+	-- (18/12, JOUEUR-006) a challenge struck in the street lives as long as its
+	-- hit back (Shared/HubFight.CHALLENGE_WINDOW): one delay on every side
+	local life=if quick then Lobby.quickLife() else Protocol.Tune.ChallengeLife
 	local rec={id=string.sub(self.svc.guid(),1,18),from=p.id,name=p.name,fighter=p.fighter,to=to,toName=target.name,
-		fromJob=self.svc.jobId,toJob=target.job,expires=now+Protocol.Tune.ChallengeLife,quick=quick==true}
+		fromJob=self.svc.jobId,toJob=target.job,expires=now+life,quick=quick==true}
 	self.outgoing[rec.id]=rec
-	self:send(p.player,{kind="sent",id=rec.id,to=target.name,remaining=Protocol.Tune.ChallengeLife})
+	self:send(p.player,{kind="sent",id=rec.id,to=target.name,remaining=life})
 	self:deliver({k="ask",id=rec.id,to=to,toJob=target.job,from=p.id,name=p.name,fighter=p.fighter,fromJob=self.svc.jobId,expires=rec.expires})
 	if p.watching then self:list(p) end
 end
@@ -329,6 +332,18 @@ function Lobby:receive(p,msg)
 	self.incoming[rec.id]=rec
 	self:send(p.player,{kind="invite",id=rec.id,from=rec.name,fromId=rec.from,fighter=rec.fighter,remaining=math.max(0,rec.expires-self.svc.now())})
 end
+-- (18/12, JOUEUR-006) The street's hit back (Server/HubFight) and its window.
+function Lobby.quickLife()
+	local ok,Rules=pcall(require,Shared.HubFight)
+	return if ok and Rules and Rules.CHALLENGE_WINDOW then Rules.CHALLENGE_WINDOW else Protocol.Tune.ChallengeLife
+end
+function Lobby.forgetStreet(from,to)
+	pcall(function()
+		local HubFight=require(script.Parent.HubFight)
+		local rec=HubFight.challenges[to]
+		if rec and rec.from==from then HubFight.challenges[to]=nil end
+	end)
+end
 function Lobby:answer(p,id,accept,fighter,now)
 	local rec=self.incoming[id]
 	if not rec or rec.to~=p.id then return end
@@ -337,7 +352,12 @@ function Lobby:answer(p,id,accept,fighter,now)
 	if now>rec.expires then return self:status(p,"THIS CHALLENGE HAS EXPIRED","bad") end
 	if fighter then p.fighter=fighter end
 	self:ownKit(p)
-	if not accept then return self:deliver({k="no",id=id,to=rec.from,toJob=rec.fromJob,reason="declined",name=p.name}) end
+	if not accept then
+		-- (18/12, DEC-056, JOUEUR-006: « duel reproduit après refus suivi d'une
+		-- frappe ») a no is a no: his next blow on him is not a hit back
+		Lobby.forgetStreet(rec.from,p.id)
+		return self:deliver({k="no",id=id,to=rec.from,toJob=rec.fromJob,reason="declined",name=p.name})
+	end
 	if not Lobby.challengeable(self:stateOf(p)) then return self:deliver({k="no",id=id,to=rec.from,toJob=rec.fromJob,reason="busy",name=p.name}) end
 	self:status(p,"ACCEPTED  •  WAITING FOR "..string.upper(rec.name))
 	self:deliver({k="yes",id=id,to=rec.from,toJob=rec.fromJob,from=p.id,name=p.name,fighter=p.fighter,fromJob=self.svc.jobId})
@@ -543,6 +563,7 @@ function Lobby:update(now)
 	for id,rec in table.clone(self.incoming) do
 		if now>rec.expires then
 			self.incoming[id]=nil
+			Lobby.forgetStreet(rec.from,rec.to)
 			local p=self.players[rec.to]
 			if p then self:send(p.player,{kind="closed",id=id}) end
 		end

@@ -38,7 +38,10 @@ HubFight.SLOW_SPEED=5
 HubFight.GUARD_SPEED=7
 -- A player struck: his answer within this long starts the duel; the same two
 -- not again before the cooldown.
-HubFight.CHALLENGE_WINDOW=5
+-- (18/12, DEC-056, JOUEUR-006: « deux registres de provocation, fenêtres de 5 et
+-- 20 s ») one window for the hit back, the street challenge's card on his
+-- screen (Client/ChallengeMark) and its invite (Server/Lobby: quick)
+HubFight.CHALLENGE_WINDOW=8
 HubFight.CHALLENGE_COOLDOWN=10
 -- A broken prop is put back after this long without a new blow nearby.
 HubFight.RESTORE=25

@@ -2183,7 +2183,8 @@ function UI:render(data)
 	-- (B1 lot 2) the first minute and its duel: the signature's slot only,
 	-- no seal page; the rest shows from the next duel on.
 	if data.first then
-		for i,b in self.techniqueButtons do if i~=FirstMinute.SignatureSlot then b.box.Visible=false end end
+		-- (18/12, JOUEUR-005) the jutsu the coach asks for (the server's firstSlot)
+		for i,b in self.techniqueButtons do if i~=data.firstSlot then b.box.Visible=false end end
 		self.sealPanel.Visible=false;self.sealWeave.Text="";self.jutsuRope.Visible=false;self.ultimateScroll.box.Visible=false
 	end
 	-- (26/11, passe 2, seen in the forest: the ultimate's scroll « Y » stood
