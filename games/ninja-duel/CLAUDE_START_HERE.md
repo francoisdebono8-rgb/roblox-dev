@@ -1,5 +1,7 @@
 # Ninja Duel — commencer ici
 
+> **Claude DEV — demande directe de François du 18 décembre.** Dès son prochain message, après vérification de la branche et du HEAD partagé, traiter [INBOX-DEV-JOUEUR-20261218](docs/active/SINCE_LAST_CLAUDE.md) si PENDING. Même une simple relance suffit. Lire DEC-056 et [JOUEUR-001 à 008](docs/active/MASTER_BACKLOG.md#joueur-001) avec leurs preuves, puis commencer la partie témoin, les corrections et le rejeu. Ne pas s’arrêter à un plan. Respecter toute nouvelle instruction explicite de François. Après ACK, poursuivre via le backlog et retirer ce rappel à la rotation.
+
 Do not depend on prior chat history. The repository is the source of truth.
 
 Verify the current HEAD and authoritative Ninja Duel branch before working.

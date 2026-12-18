@@ -10,6 +10,115 @@ Une feature technique peut donc avoir un ticket DONE et un ticket visuel PARTIAL
 
 Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y compris DONE/DEFERRED/REJECTED. Enrichir l’ID existant et ajouter la source ; scinder en sous-ID lié au parent seulement si son périmètre devient trop large. Deux formulations ou deux dates ne justifient jamais deux tickets de même intention.
 
+<a id="joueur-001"></a>
+**Reprise DEV demandée par François le 18/12 · DEC-056.** Commencer par JOUEUR-001, reproduire 002–003 avant modification. Traiter 004 avant ouverture et poursuivre 005–008. Relier les tickets existants et conserver les preuves par lot. Les rapports documentent les observations et hypothèses. Ouvrir les HTML localement pour les images.
+
+[audit code et reproductions](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Audit_2026-12-17.md) · [quatre audits illustrés](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_4_audits.html) · [direction de jeu](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Direction_Jeu.md) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
+
+## JOUEUR-001 — Rejouer une session de bout en bout
+
+- status: OPEN
+- priority: P0
+- dependencies: NONE
+- subsystem: qa
+- character: ALL
+- summary: DEV commence par une prise témoin sur profil QA neuf, puis refait le parcours corrigé. Utiliser HumanBot, Studio MCP, OutfitCheck et LoopBot selon leurs capacités. Préserver les données et le travail local.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
+- validation: Conserver commit, profil, empreinte, périphérique, vidéo avec son et repères temporels si possible. Sinon séquences et journaux horodatés, limite explicite. Viser 15–20 min de jeu réel continu sur le même profil, sans forcer kit, victoire ni téléportation. Forêt → création → village → rival → défaite → dojo → revanche → arène → tournoi → reconnexion. Refaire les points sensibles sur téléphone, manette et clavier. Pour chaque anomalie indiquer geste, attendu, observé, correction et preuve avant/après. Séparer PASS logique, natif et humain.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-002 — Comprendre et jouer l’embuscade sans kit
+
+- status: OPEN
+- priority: P0
+- dependencies: NONE
+- subsystem: forest
+- character: ALL
+- summary: Marche cinématique courte, porte visible, agresseur qui surgit et arme son coup, transition fluide vers le contrôle. Mouvements neutres et commandes autorisées partagées.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
+- validation: Tester chargement lent, immobilité, demi-tour, poursuite visible, défaite et victoire. Pas de coup subi sous chargement, de duel inexpliqué à distance, de kit implicite, de sceaux, outil, portrait ou maîtrise de Lee. Première défense lisible. Vérifier création à la porte puis reconnexion.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-003 — Conserver le personnage habillé dans tous les combats
+
+- status: OPEN
+- priority: P0
+- dependencies: NONE
+- subsystem: avatar
+- character: ALL
+- summary: Comparer corps de promenade et de duel, local et adversaire. Examiner ajustement, soudures, changement de modèle, vêtements de secours et visibilité pendant les transitions.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
+- validation: Filmer face, dos, profil sur avatar propriétaire et bloc R15 avec tenue de base puis autre tenue. Marche, garde, trois coups, saut, projection, réception, KO et retour. Pas de double couche, membre manquant, décalage, pièce en retard ou traversée visible. Comparer aussi les deux clients en PvP.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-004 — Fiabiliser les gains et les contrôles avant ouverture
+
+- status: OPEN
+- priority: P0
+- dependencies: NONE
+- subsystem: progression
+- character: ALL
+- summary: Reprendre tous les cas de l’audit du 17, notamment indisponibilité DataStore, écritures concurrentes, verrou orphelin, résultat classé partiel, création, reçus, quêtes, examen et réservation PNJ.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [audit code et reproductions](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Audit_2026-12-17.md)
+- validation: Sur données isolées injecter panne, sauvegarde suspendue, départ, reconnexion et rejeu tardif du reçu. Aucun faux succès, gain perdu ou doublé. Contrôler les deux profils et la libération des PNJ. Corriger le test d’isolation sans affaiblir son contrôle, exécuter les suites et vérifier la provenance des quatre builds.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-005 — Maîtriser les techniques et apprendre après une défaite
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: combat
+- character: ALL
+- summary: Tester les huit kits et leurs techniques, notamment portée, garde de sable, feintes, prises, poursuites et effets sous latence. Aligner première capacité réellement équipée, coach, HUD et tactile.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [direction de jeu](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Direction_Jeu.md)
+- validation: Pour chaque starter réussir la première technique disponible. Revoir les cas de la direction de jeu des deux côtés, à vitesse réelle et au ralenti. Distinguer raté, garde, parade, touche et rupture par pose, son, VFX et réaction. Dojo répétable depuis une défaite, réussite sur effet réel puis transfert en revanche. Équilibrer après mesure.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-006 — Passer spontanément de la balade au duel
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: village
+- character: ALL
+- summary: Comparer provocation, riposte et acceptation avec deux joueurs réels. Unifier refus et expiration. Tester le tactile, les passants, la hauteur, un lieu occupé et la déconnexion.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [quatre audits illustrés](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_4_audits.html)
+- validation: Un refus annule tout départ résiduel. Délai identique côté client et serveur. Entrée directe compréhensible, tenue, techniques et lieu cohérents, enjeu de classement explicite. Tester revanche, arène et tournoi avec le même enchaînement. Vérifier que chacun comprend son objectif suivant.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-007 — Traverser librement le village
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: map
+- character: ALL
+- summary: Relier marché, auvents, toits, point de vue, dojo et lisière. Vérifier les parcours hors course, le guidage discret et les limites du monde.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [quatre audits illustrés](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_4_audits.html)
+- validation: Parcourir dans les deux sens sans menu obligatoire. Tester murs, coins, réception, caméra en ruelle et combat à hauteur différente après les correctifs du 27/11. Pas de mur invisible surprenant, cible perdue ou IA immobilisée. Mesurer la fluidité aussi sans captures.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-008 — Intégrer la DA approuvée et clarifier les écrans
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: design
+- character: ALL
+- summary: Identifier pour DEV les sources DESIGN, ANIM et OUTILLEUR, branches, commits, composants, assets et maquettes Figma si accessibles. Reprendre les originaux. Si une source manque, nommer précisément laquelle et avancer sur les éléments disponibles.
+- sources: [DEC-056](DECISIONS.md#dec-056) · [direction de jeu](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Direction_Jeu.md)
+- validation: Comparer maquette et rendu côte à côte sur ordinateur et petit écran. Une action principale claire. Vérifier création, menus, journal, carte, boutique, HUD, progression, tournoi et défaite. Aucune superposition, troncature ou action indisponible présentée comme prête. Joindre les écarts restants.
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
 ## DOC-001 — Entrée unique et orchestration cumulative traçable
 
 - status: DONE

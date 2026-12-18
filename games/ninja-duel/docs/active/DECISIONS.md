@@ -633,3 +633,12 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Le son** (choix de François) : une musique douce, japonisante, prise dans la bibliothèque de Roblox, qui change en duel et en finale, plus les sons de la rue par quartier. Chaque coup, chaque technique et chaque ultime a son son.
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
+
+<a id="dec-056"></a>
+## DEC-056 — L’expérience du joueur avant le lancement (François, 17–18 décembre 2026)
+
+Précise DEC-054 et DEC-055. Claude DEV porte l’intégration dès la prochaine relance. Un voyageur déjà habillé marche en forêt. Une courte mise en scène fait comprendre l’embuscade et rend la main avant le premier coup. Le joueur se défend sans kit, sans identité de Lee, jusqu’à son véritable choix. Même personnage et tenue cohérente en mouvement et entre les modes.
+
+Le joueur doit pouvoir découvrir, comprendre et exploiter ses capacités. L’impact visuel, sonore et mécanique reflète le résultat réel du geste. L’entraînement sert à corriger une difficulté vécue. Combat spontané dans le village, arène et tournoi doivent être plaisants chacun à leur manière. Promenade libre, parcours ninja fluides, horizon ouvert. Interface épurée, lisibilité inspirée d’Apple, identité Kina anime/cartoon et DA validée. Intégrer le travail des autres métiers à partir de leurs vrais fichiers.
+
+Les durées, seuils, réglages d’équilibrage et variantes de consentement proposés dans les audits sont des pistes à éprouver. Aucun feu vert de publication ou d’achat réel. Suivi dans [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001).

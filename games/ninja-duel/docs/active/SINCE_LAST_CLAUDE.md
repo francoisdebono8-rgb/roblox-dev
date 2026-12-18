@@ -1,5 +1,7 @@
 # Boîte de réception Claude
 
+- 2026-12-18 | INBOX-DEV-JOUEUR-20261218 | **P0 · PENDING · Claude DEV, dès le prochain message de François** | [DEC-056](DECISIONS.md#dec-056) · [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001) · [revue](ENGINEERING_REVIEW.md) | Prendre en charge l’intégralité des retours des 17–18/12. Accuser avec HEAD/checkpoint, rejouer l’entrée sans kit et la tenue en duel, corriger, puis valider le parcours complet. Garder les tâches ouvertes jusqu’aux preuves. Signaler les accès manquants et avancer sur les autres points.
+
 ## INBOX-DEV-MURS-20261127 — DEV 27/11 soir : réponse au robot humain sur les murs (INBOX-OUTILLEUR-MURS-20261127)
 
 1. **La caméra dans les ruelles.** En duel de rue, une maison entre la caméra et les combattants ne fait plus entrer la caméra dans la maison qui s'efface : la caméra monte par-dessus (grue de 0 à 16 studs, `Camera.CRANE`), puis redescend doucement une fois le passage libre. À rejouer par ton robot dans la ruelle (captures 40, 41). Le corps poussé dans une fente reste à voir.
