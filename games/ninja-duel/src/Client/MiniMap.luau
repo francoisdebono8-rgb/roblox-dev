@@ -247,6 +247,47 @@ function Map:place(x,y,scale)
 	self.miniScale.Scale=scale or 1
 end
 function Map:setVisible(on) self.mini.Visible=on end
+-- (DESIGN 18/12, version 2) The ink HUD's round map: the drawn village in a
+-- circle (a CanvasGroup with a round corner clips it), no paper box, no name
+-- or key under it (Client/InkHud rings it and writes the place), the arrow
+-- in his chakra. `ring` {x,y,w} is the ink ring's square (window px).
+function Map:inkStyle(on,chakra)
+	if on and not self.round then
+		local round=Instance.new("CanvasGroup")
+		round.Name="Round";round.BackgroundColor3=self.window.BackgroundColor3;round.BorderSizePixel=0
+		round.Position=self.window.Position;round.Size=self.window.Size;round.ZIndex=self.window.ZIndex;round.GroupTransparency=.06
+		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=round
+		round.Parent=self.mini
+		self.window.Parent=round;self.window.Position=UDim2.new();self.window.BackgroundTransparency=1
+		self.round=round
+	end
+	if self.round then
+		self.inked=on==true
+		self.window.Parent=if on then self.round else self.mini
+		self.window.Position=if on then UDim2.new() else UDim2.fromOffset(6,6)
+		self.window.BackgroundTransparency=if on then 1 else 0
+		self.round.Visible=on==true
+	end
+	self.mini.BackgroundTransparency=if on then 1 else 0
+	local stroke=self.mini:FindFirstChildOfClass("UIStroke")
+	if stroke then stroke.Enabled=not on end
+	self.placeLabel.Visible=not on;self.mKey.Visible=not on
+	if chakra and self.arrow then
+		for _,d in self.arrow:GetDescendants() do
+			if d:IsA("Frame") and d.Rotation==45 then d.BackgroundColor3=chakra end
+		end
+		for _,d in self.you:GetDescendants() do
+			if d:IsA("Frame") and d.Rotation==45 then d.BackgroundColor3=chakra end
+		end
+	end
+end
+-- Where the round map sits so its circle fills the ink ring's middle.
+function Map:placeRound(ring)
+	local inner=ring.w*.84
+	local s=inner/(Map.SIZE-12)
+	self.mini.Position=UDim2.fromOffset(math.floor(ring.x+(ring.w-inner)/2-6*s+.5),math.floor(ring.y+(ring.w-inner)/2-6*s+.5))
+	self.miniScale.Scale=s
+end
 -- Every frame: the village slides under the arrow; the arrow turns with the
 -- camera; the place under him is written.
 function Map:update(position:Vector3?,look:Vector3?)

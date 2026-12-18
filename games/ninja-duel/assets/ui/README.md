@@ -43,3 +43,20 @@ Import them like the others and put each id in `UIAssets.Ids` under its file nam
 falaise des Hokage, rivière, rues, chaque bâtiment vu du dessus, les arbres, les lieux écrits à la main.
 À mettre sur Roblox puis dans `UIAssets.Ids.map_konoha` : la minicarte et la grande carte la prennent à la place du plan de blocs.
 Si le plan de la ville change, refaire l'image (et la remonter).
+
+## Version 2 de « Konoha en marche » (18/12, DESIGN) — `v2/`
+
+L'identité de l'interface validée par François (« je veux qu'on mette ça en place ») : la toile « Ninja Duel — les écrans actuels, à annoter », page « 1 · Version 2 (identité) ».
+Toutes ces images sont **blanches sur transparent** : le jeu les teinte (encre, crème, ou la couleur du chakra du joueur) avec `ImageColor3`. Elles sont lues par `Client/InkHud` sous leur nom dans `UIAssets.Ids`.
+
+| Fichiers | Usage |
+|---|---|
+| `nd_ink_edge.png` (512×1024) | le bord effiloché de la colonne du menu (encre à gauche, bord vers x 380) |
+| `nd_ink_smear.png`, `nd_ink_band.png` | le coup de pinceau sous l'objectif et la ligne choisie ; le lavis du nouvel objectif |
+| `nd_ink_underline.png`, `nd_ink_ring.png`, `nd_ink_ring_small.png`, `nd_ink_disc.png`, `nd_ink_splat.png` | le trait, le cercle d'encre de la minimap et des cibles, la tache des portraits, les gouttes |
+| `nd_emblem_blades.png`, `nd_emblem_spark.png` | le Sceau du Duel en deux couches (les lames, l'éclat de chakra) |
+| `nd_icon_<nom>.png` + `nd_icon_<nom>_ck.png` | les icônes dessinées : le trait, puis la touche de chakra (duels, missions, huit, boutique, carte, classement, reglages, menu ; objectif n'a que sa couche chakra) |
+| `nd_face_<perso>.png` | les visages des huit, détourés des rendus du jeu (à remplacer par de vrais rendus de face de l'ANIMATEUR) |
+
+Les générateurs (`gen_masks.py`, `gen_hd.py`, `render_svg.py`, `emblem_paths.txt`) sont ceux de la toile ; ils ont tourné depuis le dossier de travail de la DESIGN.
+**Pour qu'elles s'affichent** : les importer sur le compte de François (Asset Manager › Bulk Import, ou l'outil d'envoi de la DESIGN) puis écrire chaque id dans `UIAssets.Ids` ; `map_konoha` (la carte dessinée) est à envoyer avec elles. Tant qu'un id est vide, chaque pièce a sa version de secours.

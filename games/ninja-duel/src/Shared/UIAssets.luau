@@ -21,6 +21,10 @@ UIAssets.Ids={
 	rank_academy="rbxassetid://96672557663526",rank_genin="rbxassetid://76763443822026",rank_chunin="rbxassetid://118229760694098",rank_jonin="rbxassetid://93794886301905",rank_anbu="rbxassetid://118433227657883",rank_kage="rbxassetid://88298397406708",
 	-- (DESIGN 26/11, passe 2) Konoha, the drawn map (assets/ui/map_konoha.png, 1160 x 956): to upload
 	map_konoha="",
+	-- (DESIGN 18/12, version 2 of Konoha en marche) the ink HUD (Client/InkHud): ink
+	-- strokes, the Duel's Seal, the drawn icons and the eight's faces, white
+	-- on transparent, tinted in the game (assets/ui/v2): to upload
+	nd_emblem_blades="",nd_emblem_spark="",nd_face_gaara="",nd_face_itachi="",nd_face_kakashi="",nd_face_lee="",nd_face_minato="",nd_face_naruto="",nd_face_neji="",nd_face_sasuke="",nd_icon_boutique="",nd_icon_boutique_ck="",nd_icon_carte="",nd_icon_carte_ck="",nd_icon_classement="",nd_icon_classement_ck="",nd_icon_duels="",nd_icon_duels_ck="",nd_icon_huit="",nd_icon_huit_ck="",nd_icon_menu="",nd_icon_menu_ck="",nd_icon_missions="",nd_icon_missions_ck="",nd_icon_objectif_ck="",nd_icon_reglages="",nd_icon_reglages_ck="",nd_ink_band="",nd_ink_disc="",nd_ink_edge="",nd_ink_ring="",nd_ink_ring_small="",nd_ink_smear="",nd_ink_splat="",nd_ink_underline="",
 }
 
 -- (DEV 21/11) the shop icons (assets/ui/items, rendered by tools/icons),
