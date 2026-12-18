@@ -105,15 +105,17 @@ function AvatarBody.descriptionOf(player,look)
 	return AvatarBody.description(look)
 end
 -- (P6) A head with no face gets the classic one: a Decal "face" on its
--- front, as Roblox puts it. A face already there, or a dynamic head (its
--- face is its mesh, FaceControls), is left alone. Returns whether it drew one.
-function AvatarBody.ensureFace(model)
+-- front, as Roblox puts it. A face already there is left alone, and so is a
+-- dynamic head (its face is its mesh, FaceControls) unless `always`: (18/12,
+-- Studio) the default look comes out as a dynamic head with FaceControls and
+-- no face on its mesh at all. Returns whether it drew one.
+function AvatarBody.ensureFace(model,always)
 	local head=model and model:FindFirstChild("Head")
 	if not head then return false end
 	for _,child in head:GetChildren() do
 		if child:IsA("Decal") and string.lower(child.Name)=="face" then return false end
 	end
-	if head:FindFirstChildWhichIsA("FaceControls",true) then return false end
+	if not always and head:FindFirstChildWhichIsA("FaceControls",true) then return false end
 	local decal=Instance.new("Decal")
 	decal.Name="face";decal.Face=Enum.NormalId.Front;decal.Texture=AvatarBody.DEFAULT_FACE_TEXTURE
 	decal.Parent=head
@@ -136,7 +138,7 @@ local function build(player,entry,look)
 		-- (14/11) Roblox's joints as AnimationConstraints: the Motor6Ds they are
 		if ok and model then pcall(AvatarBody.motorize,model) end
 		-- (P6) the default look never comes out faceless
-		if ok and model and look=="default" then pcall(AvatarBody.ensureFace,model) end
+		if ok and model and look=="default" then pcall(AvatarBody.ensureFace,model,true) end
 		-- (19/11) the prodigies' height, as in the village (Hub.enter)
 		if ok and model then entry.growth=AvatarBody.grow(model) end
 		if ok and model then

@@ -364,6 +364,10 @@ test("the default look has Roblox's classic face: asked of Roblox, drawn on a he
 	local h2=roblox.Instance.new("MeshPart");h2.Name="Head";h2.Parent=other
 	roblox.Instance.new("FaceControls").Parent=h2
 	assert(AvatarBody.ensureFace(other)==false and h2:FindFirstChild("face")==nil,"a face drawn over a dynamic head")
+	-- (18/12, Studio) the default look's own head is dynamic and has no face on its mesh
+	assert(AvatarBody.ensureFace(other,true)==true and h2:FindFirstChild("face")~=nil,"the default look's dynamic head stays faceless")
+	local fs=require("@lune/fs")
+	assert(string.find(fs.readFile("src/Server/AvatarBody.luau"),'look=="default" then pcall(AvatarBody.ensureFace,model,true)',1,true),"the default look's head is not given its face")
 end)
 
 print(string.format("NinjaDuel avatar body (DEC-036): %d PASS",passed))
