@@ -26,6 +26,22 @@
 -- effect parts, attachments, emitters, beams, lights, highlights, decals, sprites.
 -- Replay = anchored copies ("ghosts") moved to the recorded values; positions are
 -- interpolated between samples (except teleports), so a slow replay is smooth.
+-- 18/12 (OUTILLEUR, INBOX-CM-PILOTE-RUELLE, O2 of cm-ep1-audit: « NDReplay ne
+-- suit pas les corps actuels, R.fighterCF reste fixe »):
+--   * the visible bodies: M.startDuel() records the bodies the player sees
+--     (his Character, the duel's other fighter), and a fighter may be given as
+--     a function that returns his body now: when the body changes during the
+--     recording (the duel's body replaces the village's, a new round, a
+--     respawn), the new one is adopted at that instant and fighterCF /
+--     ghostFighter follow the body of each moment;
+--   * one id per recording (NDRs): an instance tagged by an earlier recording,
+--     or by another copy of this module (the command bar, Studio MCP and the
+--     game's scripts each require their own), gets a fresh id, so two parts can
+--     no longer share one and a fighter's track never reads another part's;
+--   * the street: the duel's place (origin, ring) is recorded with the duel and
+--     given to the director and F4 (workspace NDArenaCenter / NDArenaRadius),
+--     so a replay in a street of Konoha is filmed in that street, not in the
+--     stadium's circle.
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Players = game:GetService("Players")
@@ -42,14 +58,17 @@ M.roots = {}
 M.sounds = {}
 M.emits = {}
 M.duel = {}             -- the duel's states {t, phase, ko, A = fighter, B = fighter}, on change
+M.site = nil            -- where the duel is fought {origin, radius, street, key}, from the game's snapshot
 M.recording = false
-M.version = 3
+M.version = 4
+M.streetMargin = 12     -- studs the camera may stand beyond a street's ring (F4's enclosure in a street)
 M.maxStep = 1 / 30      -- a frozen frame advances the replay by at most this (real seconds)
 M.emitDefault = 12
 M.soundOn = true        -- play the recorded sounds during a replay
 M.soundMinSpeed = 0.9   -- below this speed the replay is silent (the edit uses soundLog)
 
 local nextId = 0
+local session = ""      -- this recording's tag (NDRs): ids of any other recording are not trusted
 local queue, queued = {}, {}
 local conns = {}
 local soundLast = setmetatable({}, {__mode = "k"})
@@ -152,9 +171,10 @@ local function adopt(X, t, isFighter)
 	local all = X:GetDescendants()
 	table.insert(all, 1, X)
 	for _, d in all do
-		if d:GetAttribute("NDR") == nil then
+		if d:GetAttribute("NDR") == nil or d:GetAttribute("NDRs") ~= session then
 			nextId += 1
 			d:SetAttribute("NDR", nextId)
+			d:SetAttribute("NDRs", session)
 		end
 		pcall(function() d.Archivable = true end)
 		if d:IsA("Sound") then watchSound(d) end
@@ -221,6 +241,8 @@ end
 
 local function sample()
 	local t = now()
+	-- a fighter whose body changed: the new body first, so the queue skips it
+	M.followBodies(t)
 	if #queue > 0 then
 		local q = queue
 		queue, queued = {}, {}
@@ -233,7 +255,7 @@ local function sample()
 				if inQ[p] then nested = true break end
 				p = p.Parent
 			end
-			if not nested and x:GetAttribute("NDR") == nil then adopt(x, t, false) end
+			if not nested and x:GetAttribute("NDRs") ~= session then adopt(x, t, false) end
 		end
 	end
 	for _, it in M.list do
@@ -272,6 +294,13 @@ local function same(a, b)
 end
 local function noteDuel(data)
 	if not M.recording or type(data) ~= "table" or type(data.human) ~= "table" then return end
+	-- where the duel is fought: a street's ring, or the stadium (no site)
+	if typeof(data.origin) == "Vector3" then
+		local site = type(data.site) == "table" and data.site or nil
+		M.site = {origin = data.origin, radius = site and tonumber(site.radius) or nil, street = site and site.street == true or false,
+			key = site and site.key or nil, place = site and site.place or nil}
+	end
+	M.botId = type(data.bot) == "table" and data.bot.id or M.botId
 	local s = {t = now(), phase = data.phase, ko = data.ko == true, A = fighterState(data.human), B = fighterState(data.bot)}
 	local last = M.duel[#M.duel]
 	if not last or last.phase ~= s.phase or last.ko ~= s.ko or not same(last.A, s.A) or not same(last.B, s.B) then
@@ -284,25 +313,124 @@ function M.reset()
 	if M.folder then M.folder:Destroy() end
 	M.list, M.ghostOf, M.origOf, M.frames, M.roots, M.sounds, M.emits, M.duel = {}, {}, {}, {}, {}, {}, {}, {}
 	M.lastState = nil
+	M.lastGhosts = {}
+	M.site, M.botId = nil, nil
 	table.clear(soundLast)
 	M.prevT = nil
 	M.prepared = false
 end
 
--- fighters: {human = model, bot = model}; others: instances present at the start
+-- The fighters' bodies --------------------------------------------------------
+-- M.fighters[key] = {source = function or nil, spans = {{t, model, id, hrp, head}}}:
+-- one span per body the fighter had during the recording (the first at t0).
+-- `model`, `id`, `hrp`, `head` of the fighter itself are those of his last body.
+local function bodyOf(model)
+	local hrp = model:FindFirstChild("HumanoidRootPart")
+	local head = model:FindFirstChild("Head")
+	return {model = model, id = model:GetAttribute("NDR"), hrp = hrp and hrp:GetAttribute("NDR"), head = head and head:GetAttribute("NDR")}
+end
+local function adoptBody(key, model, t)
+	local f = M.fighters[key]
+	if not f or not model or not model.Parent or not model:IsDescendantOf(workspace) then return end
+	local last = f.spans[#f.spans]
+	if last and last.model == model then return end
+	if model:GetAttribute("NDRs") ~= session or not M.ghostOf[model:GetAttribute("NDR")] then adopt(model, t, true) end
+	local b = bodyOf(model)
+	if not b.hrp then return end
+	b.t = t
+	table.insert(f.spans, b)
+	f.model, f.id, f.hrp, f.head = b.model, b.id, b.hrp, b.head
+end
+-- The body a fighter has now, for a fighter given as a function.
+local followAt = 0
+function M.followBodies(t)
+	if not M.fighters or os.clock() - followAt < 0.1 then return end
+	followAt = os.clock()
+	for key, f in M.fighters do
+		if f.source then
+			local ok, model = pcall(f.source)
+			if ok and typeof(model) == "Instance" and model:IsA("Model") then adoptBody(key, model, t) end
+		end
+	end
+end
+function M.isFighterBody(x)
+	for _, f in M.fighters or {} do
+		for _, b in f.spans do if b.model == x then return true end end
+	end
+	return false
+end
+-- The body of fighter `key` at recording time t (the span that covers t).
+function M.bodyAt(key, t)
+	local f = M.fighters and M.fighters[key]
+	if not f or #f.spans == 0 then return nil end
+	t = t or M.rt or M.lastApplied or M.t1 or M.t0
+	local pick = f.spans[1]
+	for _, b in f.spans do
+		if b.t <= t + 1e-6 then pick = b else break end
+	end
+	return pick
+end
+
+-- The bodies the player sees in a duel: his Character, and the duel's other
+-- fighter (the body named by the snapshot's bot.id in his duel's folder, else
+-- the other body with a Humanoid there). Functions: a body that changes during
+-- the recording is followed.
+function M.visibleBodies()
+	local player = Players.LocalPlayer
+	local function human()
+		return player and player.Character
+	end
+	local function bot()
+		local me = human()
+		local root = workspace:FindFirstChild("NinjaDuels")
+		if not root then return nil end
+		local folders = {}
+		if me and me.Parent and me.Parent:IsDescendantOf(root) then table.insert(folders, me.Parent) end
+		for _, d in root:GetChildren() do if d ~= folders[1] then table.insert(folders, d) end end
+		for _, folder in folders do
+			local named = M.botId and folder:FindFirstChild(M.botId)
+			if named and named:IsA("Model") and named ~= me then return named end
+			local ai = folder:FindFirstChild("AIFighter")
+			if ai and ai ~= me then return ai end
+			for _, m in folder:GetChildren() do
+				if m:IsA("Model") and m ~= me and m:FindFirstChildOfClass("Humanoid") and m:FindFirstChild("HumanoidRootPart") then return m end
+			end
+		end
+		return nil
+	end
+	return {human = human, bot = bot}
+end
+
+-- The things a duel's replay needs besides the bodies (effects, clones, the
+-- marks on the ground), those present now.
+function M.duelOthers()
+	local out = {}
+	for _, n in {"NinjaDuelFX", "NinjaDuelBodies", "WorldMemory"} do
+		local x = workspace:FindFirstChild(n)
+		if x then table.insert(out, x) end
+	end
+	return out
+end
+
+-- fighters: {human = model or function, bot = model or function}; a function
+-- returns the fighter's body now and is followed during the recording.
+-- others: instances present at the start
 function M.start(fighters, others)
 	M.reset()
+	session = string.sub(game:GetService("HttpService"):GenerateGUID(false), 1, 8)
+	M.session = session
 	M.folder = Instance.new("Folder")
 	M.folder.Name = "NDReplay"
 	M.folder.Parent = nil
 	local t = now()
 	M.t0 = t
 	M.fighters = {}
-	for key, model in fighters do
-		adopt(model, t, true)
-		local hrp = model:FindFirstChild("HumanoidRootPart")
-		M.fighters[key] = {model = model, id = model:GetAttribute("NDR"), hrp = hrp and hrp:GetAttribute("NDR"),
-			head = model:FindFirstChild("Head") and model.Head:GetAttribute("NDR")}
+	for key, x in fighters do
+		local f = {spans = {}}
+		M.fighters[key] = f
+		if type(x) == "function" then f.source = x end
+		local model = if type(x) == "function" then x() else x
+		if typeof(model) == "Instance" then adoptBody(key, model, t) end
 	end
 	for _, x in others or {} do adopt(x, t, false) end
 	table.insert(conns, workspace.DescendantAdded:Connect(function(x)
@@ -333,6 +461,16 @@ function M.start(fighters, others)
 		if M.recording then sample() end
 	end)
 	return t
+end
+
+-- Record the duel the player sees: his body and the other fighter's, followed
+-- if they change (M.visibleBodies), with the effects, clones and marks.
+-- Start it before the scene (sceneFilm) or the match: the bodies of the duel
+-- are adopted the moment they appear.
+function M.startDuel(extra)
+	local others = M.duelOthers()
+	for _, x in extra or {} do table.insert(others, x) end
+	return M.start(M.visibleBodies(), others)
 end
 
 function M.stop()
@@ -380,14 +518,49 @@ function M.cfAt(id, t)
 	if not it or not it.tracks.CFrame then return nil end
 	return valueAt(it.tracks.CFrame, t, "cf")
 end
+-- The fighter's root at recording time t: the body he had at t (a fighter whose
+-- body changed during the recording is followed from one body to the next).
 function M.fighterCF(key, t)
-	local f = M.fighters[key]
-	return f and M.cfAt(f.hrp, t)
+	local b = M.bodyAt(key, t)
+	return b and M.cfAt(b.hrp, t)
 end
--- the ghost model of a fighter ("human" / "bot"), for the filming assistant F4
-function M.ghostFighter(key)
-	local f = M.fighters and M.fighters[key]
-	return f and M.ghostOf[f.id]
+-- the ghost model of a fighter ("human" / "bot") at replay time t (default: the
+-- time last applied), for the filming assistant F4 and the director
+function M.ghostFighter(key, t)
+	local b = M.bodyAt(key, t)
+	return b and M.ghostOf[b.id]
+end
+-- What the recording holds of each fighter: his bodies, and how far each moved.
+function M.bodies()
+	local out = {}
+	for key, f in M.fighters or {} do
+		local list = {}
+		for i, b in f.spans do
+			local it = M.itemById(b.hrp)
+			local tr = it and it.tracks.CFrame
+			local moved, samples = 0, tr and #tr or 0
+			if tr and samples > 1 then
+				for j = 2, samples do moved += (tr[j][2].Position - tr[j - 1][2].Position).Magnitude end
+			end
+			table.insert(list, {n = i, from = M.t0 and math.floor((b.t - M.t0) * 100 + 0.5) / 100 or 0, name = b.model.Name,
+				path = b.model:GetFullName(), samples = samples, moved = math.floor(moved * 10 + 0.5) / 10})
+		end
+		out[key] = list
+	end
+	return out
+end
+
+-- The duel's place for the director and F4: a street's ring (the camera may
+-- stand M.streetMargin beyond it), or nothing (the stadium: ClipJudge's own).
+function M.applySite()
+	local s = M.site
+	if s and s.street and s.radius then
+		workspace:SetAttribute("NDArenaCenter", Vector3.new(s.origin.X, 0, s.origin.Z))
+		workspace:SetAttribute("NDArenaRadius", s.radius + M.streetMargin)
+	else
+		workspace:SetAttribute("NDArenaCenter", nil)
+		workspace:SetAttribute("NDArenaRadius", nil)
+	end
 end
 
 -- live world on/off during the replay (client-local reparent)
@@ -518,10 +691,12 @@ local ATTRS = {{"NDFighter", "name"}, {"NDState", "state"}, {"NDReaction", "reac
 	{"NDAttack", "attack"}, {"NDCast", "cast"}, {"NDParry", "parry"}, {"NDAwaken", "awaken"}, {"NDAir", "airborne"}, {"MovementSprinting", "sprinting"}}
 local function writeState(t)
 	local s = stateAt(t)
-	if s == M.lastState then return end
+	local gh, gb = M.ghostFighter("human", t), M.ghostFighter("bot", t)
+	if s == M.lastState and gh == M.lastGhosts[1] and gb == M.lastGhosts[2] then return end
 	M.lastState = s
+	M.markGhosts(gh, gb)
 	for key, f in {human = "A", bot = "B"} do
-		local g = M.ghostFighter(key)
+		local g = M.ghostFighter(key, t)
 		if g then
 			local fs = s and s[f]
 			for _, a in ATTRS do
@@ -536,6 +711,16 @@ local function writeState(t)
 end
 
 M.lastApplied = nil
+M.lastGhosts = {}
+-- The ghosts of the two fighters' bodies at this moment carry NDGhost = "human"
+-- / "bot": F4 (Report "actors", "replay") follows them when a body changes.
+function M.markGhosts(gh, gb)
+	if gh == M.lastGhosts[1] and gb == M.lastGhosts[2] then return end
+	for _, g in M.lastGhosts do if g and g ~= gh and g ~= gb then pcall(function() g:SetAttribute("NDGhost", nil) end) end end
+	if gh then gh:SetAttribute("NDGhost", "human") end
+	if gb then gb:SetAttribute("NDGhost", "bot") end
+	M.lastGhosts = {gh, gb}
+end
 function M.apply(t)
 	if not M.prepared then M.prepare() end
 	local k = math.floor((t - M.t0) / BIN)
@@ -571,7 +756,7 @@ function M.apply(t)
 	if #parts > 0 then workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged) end
 	if forward then crossings(M.lastApplied, t) end
 	M.lastApplied = t
-	if #M.duel > 0 then writeState(t) end
+	if #M.duel > 0 then writeState(t) else M.markGhosts(M.ghostFighter("human", t), M.ghostFighter("bot", t)) end
 	workspace:SetAttribute("NDClock", math.floor((t - M.t0) * 1000 + 0.5) / 1000)
 end
 
@@ -612,6 +797,7 @@ M.speed = 1
 -- play [a, b] of the recording at `speed`; camFn(t) -> CFrame, fov (optional)
 function M.play(a, b, speed, camFn, onDone)
 	M.halt()
+	M.applySite()
 	M.folder.Parent = workspace
 	for _, it in M.list do it.isPart = it.ghost:IsA("BasePart") end
 	M.setSpeed(speed)
@@ -644,6 +830,7 @@ function M.halt()
 	pcall(function() RunService:UnbindFromRenderStep("NDReplayPlay") end)
 end
 function M.seek(t, camFn)
+	M.applySite()
 	M.folder.Parent = workspace
 	for _, it in M.list do it.isPart = it.ghost:IsA("BasePart") end
 	M.lastApplied = nil
@@ -720,9 +907,12 @@ function M.stats()
 		if it.stamped then stamped += 1 end
 		for _, tr in it.tracks do nTracks += 1; nEntries += #tr end
 	end
+	local bodies = {}
+	for key, f in M.fighters or {} do bodies[key] = #f.spans end
 	return {items = #M.list, parts = nParts, tracks = nTracks, entries = nEntries, frames = #M.frames,
 		dur = M.t1 and M.t0 and (M.t1 - M.t0), roots = #M.roots, sounds = #M.sounds, burstEmitters = bursts,
-		stampedEmitters = stamped, stampedBursts = #M.emits, duelStates = #M.duel}
+		stampedEmitters = stamped, stampedBursts = #M.emits, duelStates = #M.duel, bodies = bodies,
+		site = M.site and {street = M.site.street, radius = M.site.radius, key = M.site.key} or nil, session = M.session}
 end
 
 return M
