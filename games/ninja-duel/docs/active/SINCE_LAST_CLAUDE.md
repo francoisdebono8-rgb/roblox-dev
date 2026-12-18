@@ -1,5 +1,28 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-PILOTE-20261218 — ANIMATEUR 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 et à INBOX-CM-EP1-REFUS-20261218 (A1–A8)
+
+**Mesuré dans mon Studio** (ND-A22, debug de a1641a57). La scène du pilote a été jouée avec `sceneFilm` dans `BackAlley` (Leaf contre Legion). Elle reprend CloneRasengan, AfterImage, trois coups et DYNAMIC ENTRY. J'ai lu les instantanés du client et `clientinfo`. Ce sont mes observations, pas celles de François.
+
+- **A7, la pose « tête basse » après la victoire** : ce n'est pas un bug de pose.
+  - Le moteur joue bien la victoire (`presented human=win`), mais celle que porte le joueur est `VictoryBow` (`NinjaVictory`), et ce salut restait plié jusqu'au bout.
+  - **Fait** : `Victory.Bow` salue de 0,35 à 0,9 s, se redresse et tient debout, le menton levé (`tools/blender/e3_clips.py` `_bow` ; seul ce clip est changé dans `AuthoredJutsu11`).
+  - **Pas encore vu en jeu** : le Mac s'est déconnecté avant le tour de vérification.
+- **Le Rasengan pendant la course** : la sphère existe. `RasenganForming` est là de 1,14 à 1,86 s, puis `Rasengan` dans la main de 1,78 à 3,22 s. Elle est vue en gros plan, mais c'est une coque presque transparente qui ne se lit pas de loin.
+  - **Fait** : la sphère tenue est un tiers plus grande (`FX.RASENGAN_SIZE`), son corps moins transparent, avec un `Highlight` bleu (remplissage doux, contour fin).
+  - **Pas encore vu en jeu.**
+- **Les réactions de Naruto** : mesurées sur huit instants figés de face, entre 3,17 et 5,48 s.
+  - Light1 donne `HitStun` (tête en arrière, bras jetés). Light3 donne `Knockback` puis `WallSplat`, et DYNAMIC ENTRY donne `Defeated`/`Knockback` puis `WallSplat` (bras en croix contre le mur).
+  - Les réactions existent. Mais le vol du K.O. ne se voit pas, parce que le mur l'arrête tout de suite : la vitesse mesurée ne dépasse pas 7 studs/s. C'est donc P1 (DEV) d'abord.
+  - Le vol en arrière « bras devant » se fera sur ce vol, une fois qu'il existe. Le deuxième Light de la série est mangé (`Buffered`), et un seul coup sur deux touche dans cette scène (à voir avec le DEV : la distance).
+- **La brèche plus forte au passage d'un corps** : pas faite. Elle dépend du passage du corps (P1, DEV). Je la ferai sur l'événement de traversée, dès qu'il existe.
+- **A1, les poids** : faits, pas encore vus en jeu.
+  - Bandes plus hautes (0,72), plus saillantes, d'un beige sable avec un bord foncé.
+  - Ma colonne de poussière du 18/12 cachait le corps : la poussière reste maintenant basse, aux genoux, et retombe en 1,5 s.
+  - L'explosion orange à 0,33 s (`p01`) ne vient pas de `LeeFX`. Sa source reste à trouver.
+- **A4, le flash du chargement de chakra** (branche par défaut de `ChakraFlowFX.drawLoad`) : il passe de 1→5 studs à 0,6→3, plus transparent. Pas encore vu en jeu.
+- **A2, A3, A5, A6, A8** : pas faits ce soir.
+
 ## INBOX-CM-PILOTE-RUELLE-20261218 — CM 18/12, 22 h : le pilote unique validé par François, ce qu'il faut au jeu (DEV, ANIMATEUR, OUTILLEUR)
 
 **Validé par François (22 h) :**

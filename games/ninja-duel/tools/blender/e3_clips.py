@@ -231,6 +231,18 @@ def _pose(final, mid=None, L=2.5):
     return {"keys": keys, "length": L, "markers": {}, "loop": False}
 
 
+def _bow(L=2.5):
+    """The bow: a quick bow, then up, standing straight, chin raised, held."""
+    feet = {"LL": {"foot": [-0.35, 0.0], "yaw": 0}, "RL": {"foot": [0.35, 0.0], "yaw": 0}}
+    bowed = merge(feet, {"root": {"pitch": 35}, "Waist": {"pitch": 15}, "Neck": {"pitch": 15},
+                         "RA": {"chest": [1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}, "LA": {"chest": [-1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}})
+    up = merge(feet, {"root": {"pitch": -3}, "Waist": {"pitch": -4}, "Neck": {"pitch": -8},
+                      "RA": {"chest": [1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}, "LA": {"chest": [-1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}})
+    keys = [key(0, STAND, "out"), key(.35, STAND, "out", **bowed), key(.9, STAND, "out", **bowed),
+            key(1.3, STAND, "out", **up), key(1.9, STAND, "smooth", **merge(up, {"Waist": {"pitch": -2}})), key(L, STAND, "smooth", **up)]
+    return {"keys": keys, "length": L, "markers": {}, "loop": False}
+
+
 VICTORY = {
     # (id, name in the shop, the pose)
     "NiceGuy": ("NICE GUY", lambda: _pose(
@@ -249,10 +261,10 @@ VICTORY = {
         {"root": {"sink": .15}, "Waist": {"pitch": -10}, "Neck": {"pitch": -25},
          "RA": {"swing": 175, "spread": 5, "bend": 5}, "LA": {"chest": [-1.0, -0.2, -0.9], "hint": [40, 20, 0, 110]}},
         {"RA": {"swing": 60, "spread": 20, "bend": 120}, "root": {"sink": .5}})),
-    "Bow": ("THE BOW", lambda: _pose(
-        {"root": {"pitch": 35}, "Waist": {"pitch": 15}, "Neck": {"pitch": 15},
-         "LL": {"foot": [-0.35, 0.0], "yaw": 0}, "RL": {"foot": [0.35, 0.0], "yaw": 0},
-         "RA": {"chest": [1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}, "LA": {"chest": [-1.2, -1.3, -0.1], "hint": [5, 10, 0, 15]}})),
+    # (18/12, CM ep. 1 audit A7, « la pose tête basse après le K.O. ») The bow was held to the
+    # end: bent double, the head down, for the whole result. Now he bows (0.35-0.9 s), then
+    # straightens up and stands, chin up, facing the camera: the pose held is a standing one.
+    "Bow": ("THE BOW", lambda: _bow()),
     "NotTired": ("NOT EVEN TIRED", lambda: _pose(
         {"root": {"turn": 160}, "Waist": {"turn": 15}, "Neck": {"turn": 60, "pitch": -4},
          "LL": {"foot": [-0.5, 0.0], "yaw": 160}, "RL": {"foot": [0.5, 0.05], "yaw": 155},
