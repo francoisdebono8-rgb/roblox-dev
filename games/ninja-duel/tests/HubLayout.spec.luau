@@ -349,4 +349,28 @@ test("the paper is an aged one and the boxes have a shadow (François 27/11)",fu
 	assert(select(2,string.gsub(src,"shadow%(",""))>=4,"the boxes have no shadow")
 end)
 
+-- (18/12, JOUEUR-001, seen in Studio) the rooftop race's board is a sign in the
+-- street, sized in studs: from the gate's scene (118 studs) it is gone, near
+-- the post it reads; never a 300 x 250 px card at any distance
+test("the rooftop race's board: in studs, seen near its post, not from the gate",function()
+	local Instance=require("@lune/roblox").Instance
+	local V=H.load("Client/SoloView")
+	local UI=H.load("Client/UI")
+	local hub=Instance.new("Folder");hub.Name="NinjaDuelHub"
+	local race=Instance.new("Model");race.Name="RooftopRace";race.Parent=hub
+	local anchor=Instance.new("Part");anchor.Name="Anchor";anchor.Parent=race
+	local ws=H.workspace
+	local before=ws.FindFirstChild
+	ws.FindFirstChild=function(_,name) if name=="NinjaDuelHub" then return hub end return nil end
+	local self=setmetatable({kit=UI.kit,M=UI.kit.MANGA,bubbles={}},{__index=V})
+	local ok,err=pcall(V.extras,self,3)
+	ws.FindFirstChild=before
+	assert(ok,tostring(err))
+	local bill=self.board
+	assert(bill and bill.Name=="SoloBoard" and bill.Parent==anchor,"no board over the post")
+	assert(bill.Size.X.Offset==0 and bill.Size.Y.Offset==0 and bill.Size.X.Scale>=8 and bill.Size.X.Scale<=16,"the board in pixels: "..tostring(bill.Size))
+	assert(bill.MaxDistance>0 and bill.MaxDistance<118,"seen from the gate's scene: "..bill.MaxDistance)
+	assert(self.boardRows.TextScaled and self.boardMine.TextScaled,"a fixed text size on the board")
+end)
+
 print(string.format("NinjaDuel Konoha HUD layout: %d PASS",passed))

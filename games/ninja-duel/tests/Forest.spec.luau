@@ -159,6 +159,10 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 		assert(widget.subLabel.Visible==false and not widget.pips[1].pip.Visible and not widget.pips[2].pip.Visible,"SUB shown bare-handed")
 		UI.subPips(widget,{subCharges=1,subRegen=3},true)
 		assert(widget.subLabel.Visible and widget.pips[2].pip.Visible,"SUB hidden in a ninja's fight")
+		-- (18/12, seen in Studio) the bandit's result page: no earnings, rank or
+		-- buttons, so no 630 px page under two lines
+		assert(UI.resultHeight(false,false,false)<UI.RESULT_FULL/2,"the bandit's page")
+		assert(UI.resultHeight(true,false,true)==UI.RESULT_FULL and UI.resultHeight(false,false,true)==UI.RESULT_FULL,"a duel's page")
 	end
 	-- a name cut to a thumb's width never splits a letter
 	assert(T.cut("KONOHA GŌRIKI",8)=="KONOHA G" and T.cut("GŌRIKISENPŪ",9)=="GŌRIKISEN" and T.cut("LEAF",9)=="LEAF","the cut")

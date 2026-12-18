@@ -25,6 +25,10 @@ local HubMap=require(Shared.HubMap)
 local PlayTexts=require(Shared.PlayTexts)
 
 local View={}
+-- (18/12) the rooftop race's board: 12 x 10 studs, seen within 90 studs
+-- (the gate's scene looks at the street from 118 studs)
+View.BOARD_STUDS=Vector2.new(12,10)
+View.BOARD_REACH=90
 View.__index=View
 local S=HubMap.Scale or 1
 local GLOW=Color3.fromRGB(255,120,48)
@@ -259,14 +263,22 @@ function View:extras(dt)
 		local post=hub:FindFirstChild("RooftopRace",true)
 		local anchor=post and post:FindFirstChild("Anchor")
 		if anchor and not self.board then
-			local bill=Instance.new("BillboardGui");bill.Name="SoloBoard";bill.Size=UDim2.fromOffset(300,250);bill.StudsOffset=Vector3.new(0,16,0)
-			bill.LightInfluence=0;bill.MaxDistance=160;bill.Parent=anchor
+			-- (18/12, JOUEUR-001, seen in Studio: from the gate, 118 studs away,
+			-- a 300 x 250 px white card stood over the street in the Ōtsutsuki's
+			-- scene, its title cut by the letterbox) a sign sized in studs,
+			-- smaller with the distance like the dare's bubble, seen near the post
+			local bill=Instance.new("BillboardGui");bill.Name="SoloBoard";bill.Size=UDim2.fromScale(View.BOARD_STUDS.X,View.BOARD_STUDS.Y);bill.StudsOffset=Vector3.new(0,16,0)
+			bill.LightInfluence=0;bill.MaxDistance=View.BOARD_REACH;bill.Parent=anchor
 			local page=self.kit.frame(bill,UDim2.fromScale(0,0),UDim2.fromScale(1,1),self.M.paper,0)
-			self.kit.create("UIStroke",page,{Color=self.M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-			self.kit.text(page,"ROOFTOP RACE",UDim2.fromOffset(10,6),UDim2.new(1,-20,0,34),30,self.M.red,self.kit.TITLE_FONT,Enum.TextXAlignment.Center)
-			self.boardRows=self.kit.text(page,"",UDim2.fromOffset(14,44),UDim2.new(1,-28,1,-80),19,self.M.ink,self.kit.BODY_FONT,Enum.TextXAlignment.Left)
+			self.kit.create("UIStroke",page,{Color=self.M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+			local title=self.kit.text(page,"ROOFTOP RACE",UDim2.fromScale(.04,.02),UDim2.fromScale(.92,.14),30,self.M.red,self.kit.TITLE_FONT,Enum.TextXAlignment.Center)
+			self.boardRows=self.kit.text(page,"",UDim2.fromScale(.05,.18),UDim2.fromScale(.9,.64),19,self.M.ink,self.kit.BODY_FONT,Enum.TextXAlignment.Left)
 			self.boardRows.TextYAlignment=Enum.TextYAlignment.Top
-			self.boardMine=self.kit.text(page,"",UDim2.new(0,14,1,-34),UDim2.new(1,-28,0,28),19,self.M.ink,self.kit.STRONG_FONT or self.kit.BODY_FONT,Enum.TextXAlignment.Center)
+			self.boardMine=self.kit.text(page,"",UDim2.fromScale(.05,.85),UDim2.fromScale(.9,.12),19,self.M.ink,self.kit.STRONG_FONT or self.kit.BODY_FONT,Enum.TextXAlignment.Center)
+			for label,most in {[title]=30,[self.boardRows]=19,[self.boardMine]=19} do
+				label.TextScaled=true
+				self.kit.create("UITextSizeConstraint",label,{MaxTextSize=most,MinTextSize=6})
+			end
 			self.board=bill
 		end
 		if self.boardRows then

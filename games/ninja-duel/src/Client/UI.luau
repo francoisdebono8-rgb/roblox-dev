@@ -1014,7 +1014,7 @@ function UI.new(parent,send)
 	-- the next tree point, the masters who want to meet you. Then two big
 	-- buttons (at least 44 px on a phone: the card fits the window).
 	self.result=frame(self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),MANGA.ink,.35)
-	local RW,RH=720,630
+	local RW,RH=720,UI.RESULT_FULL
 	local resultBox=frame(self.result,UDim2.fromScale(.5,.5),UDim2.fromOffset(RW,RH),MANGA.paper,0)
 	resultBox.AnchorPoint=Vector2.new(.5,.5)
 	create("UIStroke",resultBox,{Color=MANGA.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
@@ -1622,6 +1622,14 @@ function UI.subPips(widget,actor,shown:boolean)
 		pip.fill.Size=UDim2.fromScale(1,level)
 		pip.fill.BackgroundColor3=if k<=charges then palette.paper else palette.muted
 	end
+end
+
+-- The result page's height: the full page (earnings, rank, two buttons), or,
+-- with none of them (the forest's bandit), the verdict, the name and his word.
+UI.RESULT_FULL=630
+UI.RESULT_SHORT=236
+function UI.resultHeight(gains:boolean,rank:boolean,buttons:boolean):number
+	return if gains or rank or buttons then UI.RESULT_FULL else UI.RESULT_SHORT
 end
 
 function UI.network(widget,actor,foe)
@@ -2272,6 +2280,9 @@ function UI:render(data)
 	-- the path comes back by itself (Server/Forest.RESULT)
 	local forest=type(data.progress)=="table" and data.progress.forest~=nil
 	self.rematchButton.Visible=not forest;self.rosterButton.Visible=not forest
+	-- (18/12, JOUEUR-002, seen in Studio: the bandit's VICTORY on a 630 px page
+	-- with two lines at its top) the page as tall as what it says
+	self.resultBox.Size=UDim2.fromOffset(self.resultBox.Size.X.Offset,UI.resultHeight(self.resultGains.Visible,self.resultRankRow.Visible,not forest))
 	-- Online: a rematch needs both players; a forfeit says so.
 	local online=data.online
 	self.rematchButton.Text=if not online then "REMATCH" elseif online.opponentLeft then "OPPONENT LEFT" elseif online.rematch then "WAITING FOR OPPONENT…"

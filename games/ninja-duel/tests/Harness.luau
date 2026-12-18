@@ -350,6 +350,7 @@ envBase.game={GetService=function(_,name)
    MouseBehavior=roblox.Enum.MouseBehavior.Default,GetMouseLocation=function() return roblox.Vector2.zero end}
   return uis
  end
+ if name=="ProximityPromptService" then return {PromptTriggered={Connect=function() end},PromptShown={Connect=function() end},PromptHidden={Connect=function() end}} end
  if name=="ContextActionService" then return {BindActionAtPriority=function(_,bindName,callback,_,_,...)
   local bindings=Harness.bindings;bindings[bindName]={callback=callback,keys={...}}
  end} end
