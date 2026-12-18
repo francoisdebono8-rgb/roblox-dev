@@ -86,6 +86,19 @@ end
 -- Dresses a rig in wardrobe models (OutfitDress templates), each slot in the given colour.
 function Folk.dress(model,Dress,list,colors)
 	local n=0
+	-- fitting yields: every piece built first, then placed without a wait (Dress.wear)
+	if Dress.fitted then
+		for _,item in list do
+			local name=if type(item)=="table" then item[1] else item
+			local t=name and Dress.template(name)
+			if t then
+				for _,entry in t do
+					local on=model:FindFirstChild(entry.on)
+					if on and on:IsA("BasePart") then local _=Dress.fitted(entry,on) end
+				end
+			end
+		end
+	end
 	for _,item in list do
 		-- an item is its name, or {name, colours}: its own colours over the walker's
 		local name,own=item,nil
@@ -95,10 +108,12 @@ function Folk.dress(model,Dress,list,colors)
 			for _,entry in t do
 				local on=model:FindFirstChild(entry.on)
 				if on and on:IsA("BasePart") then
-					local size,cf=Dress.place(on,entry.on,entry.part.Size,entry.o,model)
-					if size then
-						local p=entry.part:Clone()
-						p.Size=size;p.CFrame=cf
+					-- (18/12) fitted to the body's own shape when it can be read (Client/OutfitFit)
+					local p=if Dress.fitted then Dress.fitted(entry,on) else nil
+					local size,cf
+					if not p then size,cf=Dress.place(on,entry.on,entry.part.Size,entry.o,model) end
+					if p or size then
+						if not p then p=entry.part:Clone();p.Size=size;p.CFrame=cf end
 						p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false;p.CastShadow=false
 						p.Color=(own and own[entry.slot]) or colors[entry.slot] or colors.Cloth or p.Color
 						p.Material=Dress.material(p.Material)

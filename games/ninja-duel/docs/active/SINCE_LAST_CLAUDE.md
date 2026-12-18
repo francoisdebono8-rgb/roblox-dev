@@ -1,5 +1,13 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE-AJUSTEE-20261218 — ANIMATEUR 18/12 : la tenue ajustée au vrai corps du joueur (JOUEUR-003, note DESIGN 05)
+
+- **Constat (Studio, avant)** : sur l'avatar de François (Torso 86500008), les pièces placées dans la boîte R15 laissaient une bande de peau sur la poitrine, des revers et des épaulettes en plaques, une ceinture flottante ; en duel, dos penché, la taille s'ouvrait (peau entre veste et hanches).
+- **Fait** : `Client/OutfitFit.luau` (nouveau) lit le maillage du corps (`AssetService:CreateEditableMeshAsync`), en tire un profil radial (14 hauteurs × 24 angles, fermeture dilatation+moyenne) et déforme chaque pièce vers cette surface (`MeshKit.buildWarped`), avec : pas de rentrée en haut du torse (épaules), écart mini .035 sur la peau, ceinture/écharpe/revers un peu au-dessus du tissu (`OVER`), ourlet du torse descendu de .3 sur les hanches (`WAIST_DROP`). Cache par pièce et forme de corps. Torse, bras, jambes ; tête, mains, pieds et ce qui pend sous les hanches gardent `Dress.place`.
+- **Deux défauts trouvés en jeu et corrigés** : (1) la première lecture du profil était prise pour un échec par les pièces demandées en même temps → lecture unique avec attente et 3 essais ; (2) l'ajustement attend (construction des maillages) : en duel, les pièces étaient soudées là où le membre n'était plus → **elles tombaient par terre**. `Dress.wear` et `Folk.dress` construisent maintenant tout d'abord, puis placent sans attente. Chaque pièce ajustée porte l'attribut `Fitted` (lisible par les contrôles : le `require` d'un plugin est un autre module).
+- **Vu en jeu (ND-A18, debug, mon Studio)** : forêt puis duel contre Neji, 34 pièces, 24 ajustées, 0 soudure lâche ; épaules arrondies, manches sur les bras, plus de bande de peau, taille fermée dos penché, la tenue suit les coups et le coup lourd.
+- **Reste** : petite encoche sombre dans la ceinture au dos ; peau entre les cuisses en garde basse (déjà là en boîte : pantalon par jambe, DEV/ANIMATEUR à reprendre par une pièce d'entrejambe) ; vérifier sur le corps bloc R15 et en saut/chute ; `OutfitFit.enabled=false` rend l'ancien placement. Observation Claude (NATIVE_STUDIO), pas l'avis de François.
+
 ## INBOX-ANIM-REPRISE-20261218 — ANIMATEUR 18/12 : reprise (les PNJ sur de bonnes bases, la tenue R00, le dôme du Kaiten)
 
 **Rattrapage du 27/11.** Mon travail de la nuit du 27/11 n'avait jamais été poussé. Je l'ai récupéré sur le Mac de François (fichiers restés dans `LAB/bt/p4f` et `LAB/wardrobe/wall`), à l'identique de ce qui avait été vu dans Studio ce soir-là.
