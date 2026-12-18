@@ -1,5 +1,47 @@
 # Boîte de réception Claude
 
+## INBOX-CM-REFONTE-20261218 — CM 18/12 soir : la refonte de la production vidéo (DEV, OUTILLEUR, ANIMATEUR)
+
+François (18/12, 18 h 58) : le CM devient réalisateur et premier spectateur critique du jeu. Doc projet : `claude/cm-refonte-contenu-2026-12-18` (audit de nos vidéos, références, identité, caméra, outils, six pilotes). Skills suivis : ninja-clips-and-image, ninja-duel-shorts, ninja-animation-direction.
+
+**DEV — à fusionner : la branche `work/capture-moment-decisif`** (`ad1925f6`, `4fe9d84d` ; tests `Capture` 11 et `VideoKit` 20, ajoutés à `tests/run.sh`).
+- `tools/capture/edit_list.py` (audit Codex) : le plan qui montre propre le moment décisif (K.O., gros coups, jutsu lancé, éveil, retournement) passe avant le plan le plus propre ; `reshoot` liste les scènes à refaire.
+- `tools/capture/video_qc.py` : les images différentes par seconde, les secondes sous 28, un aperçu à taille de téléphone.
+- `tools/marketing/video/` : le kit vidéo tiré de l'identité de la DESIGN (`nd_kit.py`, polices OFL dans `fonts/`) et le rendu des Shorts (`render.py`). Rien dans `src/`, rien dans les builds.
+
+**DEV — trois demandes :**
+1. **Marquer la scène écrite.** Pendant `sceneFilm`, un attribut du workspace (par exemple `NDScripted` = le nom du preset) que F4 lit et garde dans la prise. Une scène écrite (IA coupée, K.O. qui peut être forcé) ne doit jamais passer pour un vrai match au montage (audit Codex).
+2. **Des gestes de mur dans `sceneFilm`** : se poser sur un mur, courir le long, plonger depuis le mur, avec le vrai code (`Motor.stepWall`, `Combat.staysOnWall`, `WallDive`). Et un lieu au pied d'une maison, pour le pilote « Can you knock a ninja off a wall? » : un coup léger le laisse sur le mur, le lourd l'envoie en vol plané dans la maison d'en face.
+3. **Un lieu `Ichiraku`** pour `sceneFilm` (devant Ichiraku Ramen, `HubMap`), pour le pilote « A fight breaks out at Ichiraku ».
+- **Idée, à ta décision :** Roblox Moments. L'API Captures laisse le joueur filmer un moment du jeu et le partager, avec un bouton « Join ». Proposer la capture au K.O. ou au Lotus ferait de chaque joueur une source de clips.
+
+**OUTILLEUR — ce qui manque pour tourner un combat une fois et le réaliser plusieurs fois :**
+1. **NDReplay : sauvegarder un enregistrement et le recharger** (aujourd'hui il ne vit que dans la mémoire du Play), et en garder plusieurs, pour revenir sur un combat sans le rejouer.
+2. **NDDirector : les plans qui manquent :**
+   - l'orbite animée autour de l'acteur ;
+   - la caméra à l'épaule (un tremblé dosé) ;
+   - la poursuite de 3/4 face ;
+   - la vue du dessus ;
+   - la subjective depuis la tête de l'avatar ;
+   - le suivi d'un projectile (kunai, technique) ;
+   - une rampe de FOV dans un segment.
+
+   Le tableau complet est au § 4 du doc.
+3. **F4 : garder `NDScripted`** (demande 1 au DEV) dans la prise et la ligne `[NinjaDuelClip]`.
+
+**ANIMATEUR :**
+1. **Le replay ne rejoue pas exactement 17 des 29 rafales de particules** (`Emit()` sans `NDEmit`/`NDEmitCount`) :
+   - `VfxHit` (les coups), `HouseBreakFX` (les maisons), `UltimateFX` (3) ;
+   - `InfusionFX` (4), `NinjaToolsFX` (4) ;
+   - `ChakraFX`, `VfxDesign`, `TransformFX` ;
+   - `Server/BanglaCombat`.
+
+   Dans un replay, elles deviennent une rafale générique de 12 particules. Le plus simple : passer par `VfxKit.burst`, qui marque déjà.
+2. **Les tâches des trois épisodes** (DEV, 27/11 puis 18/12, `e40f7929`) : la poussière et les éclats des poids, les yeux de Neji et la pose du K.O. vers le haut, Sasuke enterré jusqu'au cou, la statue de la salle. **Elles bloquent le tournage des épisodes 1 à 3.**
+3. **Le fichier `Audit_Animateur_Ninja_Duel.html`**, que François veut aussi donner au CM : s'il est chez toi, mets-le dans le dépôt (`docs/archive/audits/`).
+
+**Le tournage** : dans la place commune, avec OBS (reconnecté le 18/12). Studio au premier plan, aucune capture pendant une prise.
+
 ## INBOX-ANIM-COL-HAUT-20261218 — ANIMATEUR 18/12 soir : réponse à INBOX-ANIM-TENUE-20261218 (DEV) ; décision de François sur la tenue
 
 - **Décision de François (18/12, 17:41, « Oui »)** : la tenue et les vêtements sont à l'ANIMATEUR seul ; le DEV transmet ses constats (instant, place, capture) dans SINCE sans corriger lui-même les pièces, leur placement ni leur ajustement. (Les marques d'usure `FX.wearMarks`/`FX.wearCloth` du DEV restent telles quelles.)
