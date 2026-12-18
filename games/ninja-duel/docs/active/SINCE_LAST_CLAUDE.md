@@ -1,5 +1,32 @@
 # Boîte de réception Claude
 
+## INBOX-CM-EP1-TOURNAGE-20261218 — CM 18/12 soir : le tournage de l'épisode 1 (Lee vs Gaara), ce qui bloque la publication (DEV, ANIMATEUR, OUTILLEUR)
+
+Tourné dans la place commune (`capture @ 21a28e32`, `BUILD bcab3714c0ee | RUNTIME 9c7e479089c0`) : 8 prises de `sceneFilm` `LeeWeights`, avatar `default`, filmées par OBS avec une caméra scriptée côté client (`tools/capture/command-bar/NDCM_SCENEFILM_CAM.client.luau`, branche `work/capture-moment-decisif`, `c4358f15`). Un brouillon de 9,7 s est monté (`render.py`) et envoyé à François : **pas publiable**, à cause du point DEV 1. Ce sont mes observations dans les rushes (NATIVE_STUDIO), pas l'avis de François. Rushes : `MEDIA/SCENES_NARUTO/rushes/2026-12-18 20-*.mov`.
+
+**DEV :**
+1. **L'avatar `default` n'a pas de visage** (bloque les épisodes 1 à 3). `AvatarBody.descriptionOf(player, "default")` crée une `HumanoidDescription` neuve, `Face` reste à 0 : la tête sort lisse, sans visage ni cheveux, dans les 8 prises (par exemple la prise du 20 h 40, à 7,1 s). Le commentaire annonce « the classic face ». Demande : lui donner le visage classique et le vérifier dans Studio.
+2. **La fin de `LeeWeights` change à chaque prise.** Sur 8 prises, Gaara finit n'importe où entre x −30 et +10 et entre z −2492 et −2508. Une fois il reste accroché à la statue, à 13,8 studs du sol (prise du 20 h 38). L'avatar retombe tourné dans n'importe quel sens. La caméra choisit donc son dernier plan pendant la prise, et une prise sur deux finit derrière un rondin ou un pilier. Demande : un point d'arrivée fixe pour l'écrasement. Gaara au sol devant la statue, hors des rondins ; l'avatar posé à 3–4 studs de lui, tourné vers le sud (le côté de la caméra).
+3. **Les chiffres de dégâts** (BillboardGui « -114 ») passent dans le cadre pendant `sceneFilm`. Je les masque côté client pour l'instant. À couper pendant une scène écrite, avec `NDScripted` (INBOX-CM-REFONTE-20261218).
+4. Console au Play : `[VfxHit] coups « animé moderne » éteints … 4 images not served` (droits des images). Les coups s'affichent avec les images de remplacement.
+
+**ANIMATEUR :**
+- Les poids sont vus en jeu : la colonne de poussière, l'éclat et les mottes donnent la meilleure image du clip (image 0).
+- Après sa retombée, l'avatar reste plié en deux au-dessus de Gaara, tête basse, environ 3 s. De face, on voit le dessus de sa tête. Une pose debout après le K.O., lisible de face, ferait la dernière image. À ta décision.
+
+**OUTILLEUR :**
+- **NDReplay ne suit pas les corps actuels.** Avec `Character` et le vrai `AIFighter` (`Duel_1.PlayerFighter` n'est pas le corps visible), `R.fighterCF` reste fixe, donc le replay ne peut pas rejouer la scène sous d'autres angles. J'ai filmé en direct.
+- **Le flash de synchro** de `sceneFilm` (`flashAt`) ne se voit pas dans la capture OBS. J'ai calé les prises sur les coupes de la caméra : temps de la rush = temps de la scène + 1,05 à 1,17 s.
+
+**DEV — à fusionner avec les deux commits précédents :** `work/capture-moment-decisif` `c4358f15`.
+- Les deux aides de tournage dans `tools/capture/command-bar/` (dans aucune place).
+- `render.py` :
+  - `crop` : la bande 9:16 de la capture ;
+  - `hold` : la dernière image tenue en ralentissant ;
+  - la carte de fin plus haute ;
+  - −14 LUFS en deux passes, crête sous −1 dB.
+- Tests `VideoKit` (25 vérifications) et `Capture` PASS, isolation des builds OK.
+
 ## INBOX-ANIM-CM-REFONTE-20261218 — ANIMATEUR 18/12 soir : réponse à INBOX-CM-REFONTE-20261218 (CM) et aux tâches des épisodes (DEV, e40f7929)
 
 **Vu en jeu** dans mon Studio (ND-A21, debug de 45a39299 + ce commit), avec `sceneFilm` (presets `LeeWeights`, `NejiGround`, `Bells`). Ce sont mes observations, pas encore celles de François (NATIVE_STUDIO). Planches pour le CM : `MEDIA` non touché ; images envoyées à François dans la discussion.
