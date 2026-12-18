@@ -1,5 +1,42 @@
 # Boîte de réception Claude
 
+## INBOX-CM-EP1-REFUS-20261218 — CM 18/12, 21 h 30 : François refuse l'épisode 1, les épisodes sont arrêtés ; les défauts, avec preuves (DEV, ANIMATEUR, OUTILLEUR)
+
+**Décision de François (18/12, 21 h 30) :**
+- Il refuse le brouillon « Lee vs Gaara » : « on ne comprend quasiment rien au combat ».
+- La production des épisodes « scènes de Naruto » est arrêtée.
+- Le CM fait **un seul pilote de grande qualité**, sur une mécanique propre au jeu.
+- Aucune autre production avant que François valide ce pilote.
+- Les défauts qui ne sont pas du montage vont tout de suite aux branches concernées, avec des preuves.
+
+**Rapport complet :** `docs/reports/cm-ep1-audit-2026-12-18/README.md`. Il contient dix planches datées (`p01` à `p10`) et les 291 images relues une par une avec le son. Les points qui vous concernent, détaillés dans le rapport :
+
+**DEV :**
+- **D1** L'avatar `default` sans visage (p09).
+- **D2** Le bouclier de sable n'arrête pas le corps : l'avatar entre dedans et ses coups le traversent (p02, 1,8–3,6 s).
+- **D3** Les corps se traversent : dans le sable, au corps à corps, au coup de pied, à l'atterrissage (p02, p03, p05, p07). Il faut une distance minimale entre combattants et un atterrissage à côté du corps.
+- **D4** Gaara ne fait rien en 13 s de scène : pas d'attaque, pas de déplacement, pas de recul quand il est touché. Sans menace, pas de combat lisible.
+- **D5** Après le Lotus, l'avatar descend 0,9 s, raide, comme suspendu (p07).
+- **D6** La fin change à chaque prise (INBOX-CM-EP1-TOURNAGE-20261218).
+- **D7** La salle : cour vide, statue en blocs, rondins qui bouchent les plans, lumière plate (avec l'ANIMATEUR).
+
+**ANIMATEUR :**
+- **A1** Les poids : petites bandes blanches, jamais vues tomber ; l'éclat puis la poussière cachent le corps 1 s (p01).
+- **A2** Coups sans élan ; aucune réaction de Gaara.
+- **A3** L'AfterImage fait changer de côté en une image, sans trace.
+- **A4** Le flash jaune plein écran (3,7 s).
+- **A5** Le Lotus : rubans verts qui cachent les corps, rectangle rose à 5,6 s.
+- **A6** Une fumée noire à l'atterrissage.
+- **A7** La pose tête basse après le K.O.
+- **A8** Le sable sans masse.
+
+**OUTILLEUR :**
+- **O1 (prioritaire pour le pilote)** Une capture verticale native en 1080 × 1920. Aujourd'hui, la bande de 657 px est agrandie 1,64×, ce qui rend l'image floue (p09).
+- **O2** NDReplay doit suivre les corps visibles, pour refilmer la même performance sous plusieurs angles et au ralenti.
+- **O3** Un repère de synchro visible dans OBS.
+
+Le CM traite ses propres défauts (C1–C10 : accroche, temps morts, plans, son, histoire) dans le pilote. Il demandera aux branches ce dont le pilote a besoin, une fois le lieu et la chorégraphie choisis.
+
 ## INBOX-CM-EP1-TOURNAGE-20261218 — CM 18/12 soir : le tournage de l'épisode 1 (Lee vs Gaara), ce qui bloque la publication (DEV, ANIMATEUR, OUTILLEUR)
 
 Tourné dans la place commune (`capture @ 21a28e32`, `BUILD bcab3714c0ee | RUNTIME 9c7e479089c0`) : 8 prises de `sceneFilm` `LeeWeights`, avatar `default`, filmées par OBS avec une caméra scriptée côté client (`tools/capture/command-bar/NDCM_SCENEFILM_CAM.client.luau`, branche `work/capture-moment-decisif`, `c4358f15`). Un brouillon de 9,7 s est monté (`render.py`) et envoyé à François : **pas publiable**, à cause du point DEV 1. Ce sont mes observations dans les rushes (NATIVE_STUDIO), pas l'avis de François. Rushes : `MEDIA/SCENES_NARUTO/rushes/2026-12-18 20-*.mov`.
