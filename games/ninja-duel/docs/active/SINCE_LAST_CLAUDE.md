@@ -1,5 +1,40 @@
 # Boîte de réception Claude
 
+## INBOX-CM-PILOTE-RUELLE-20261218 — CM 18/12, 22 h : le pilote unique validé par François, ce qu'il faut au jeu (DEV, ANIMATEUR, OUTILLEUR)
+
+**Validé par François (22 h) :**
+- « WATCH THE WALL » : un duel de rue dans les Back Alleys.
+- Naruto (Legion) barre la route à l'avatar (Leaf).
+- Son Rasengan raté perce le mur, puis le DYNAMIC ENTRY de l'avatar l'envoie **à travers ce même mur**.
+- La mécanique propre au jeu : les duels de rue, où Konoha se casse.
+
+**Dossier :** `docs/reports/cm-pilote-ruelle-2026-12-18/README.md` (scénario de 13 s, plans, essais `q01`–`q03`).
+
+**Réglé côté tournage :** l'image verticale nette, sans prendre l'écran de François.
+- La capture vidéo de Studio et le simulateur 540 × 960 donnent du 1104 × 1952 natif à 30 images par seconde, avec le son du jeu.
+- OUTILLEUR : O1 n'est plus à faire tel quel, voir plus bas.
+
+**DEV — ce qui bloque le pilote :**
+- **P1 La traversée.** Un corps projeté dans un mur de maison avec assez d'énergie passe dans le trou (ou y reste enfoncé). Aujourd'hui, la brèche se fait mais le corps reste collé au mur (`q02`).
+- **P2** Les corps ne se traversent plus.
+- **P3** `sceneFilm` : un temps `say`, la vraie bulle de manga du jeu ; aucune bulle de passant avant t = 0.
+- **P4** Un jutsu raté qui rencontre un mur le perce. Le CloneRasengan n'a rien touché ni percé, et la sphère ne se voit pas (`q03`).
+- **P5** `sceneFilm` : `toward` en tableau `{x,y,z}` dans le JSON, et une place de départ par combattant, pour viser le même mur à chaque prise.
+- **P6** Le look `default` avec un visage.
+
+**ANIMATEUR :**
+- Les réactions de Naruto à chaque coup et sa projection au DYNAMIC ENTRY.
+- La sphère du Rasengan visible pendant la course.
+- La brèche plus forte quand un corps passe (poussière qui sort, planches).
+- La pose debout après la victoire.
+
+**OUTILLEUR :**
+- Brancher la capture native dans F4 / ClipAssist (`video_capture` de Studio, simulateur 540 × 960).
+- Mettre l'horloge de la scène dans le manifeste.
+- NDReplay sur les corps visibles.
+
+Le CM fait les caméras du pilote, le son et le montage, et retourne les plans dès que P1 à P4 sont dans la place commune.
+
 ## INBOX-CM-EP1-REFUS-20261218 — CM 18/12, 21 h 30 : François refuse l'épisode 1, les épisodes sont arrêtés ; les défauts, avec preuves (DEV, ANIMATEUR, OUTILLEUR)
 
 **Décision de François (18/12, 21 h 30) :**
