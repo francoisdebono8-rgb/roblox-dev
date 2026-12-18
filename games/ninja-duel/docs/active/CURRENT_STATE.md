@@ -1,3 +1,12 @@
+**DEV, 18/12 nuit : le pilote « WATCH THE WALL » du CM (INBOX-CM-PILOTE-RUELLE-20261218, P1 à P6)** — TECHNICAL, pas vu dans Studio (les trois Studio ouvertes étaient prises par d'autres discussions). Réponse INBOX-DEV-PILOTE-RUELLE-20261218 ; détail et planche de mesures : [DEV.md](../reports/cm-pilote-ruelle-2026-12-18/DEV.md).
+- P1 : un corps projeté vers une maison à 30 studs/s ou plus entre dans le trou qu'il ouvre (5,6 studs), y reste 1,15 s, retombe devant ; K.O., il y reste, dès 20 studs/s (`Brawler.through`, `Config.Wall.Through`) ;
+- P2 : après le K.O., le vainqueur sort du corps tombé ; dans les ultimes, 1,7 stud au moins entre les corps (`Combat:separateFallen`, `Config.Bodies.HoldFloor`) ;
+- P3 : `sceneFilm` `say`, la bulle de manga du jeu au-dessus du combattant (`Client/SayBubble`) ; les racketteurs rangés pendant une scène ;
+- P4 : un coup en course dont la cible passe derrière lui court au bout de sa course et perce la maison (le Rasengan esquivé) ;
+- P5 : `sceneFilm` `avatar.at` / `foe.at`, `toward` en tableau JSON, place derrière un mur refusée ;
+- P6 : le look `default` a un visage.
+Tests : WallCombat 15, Spacing 6, SceneFilm 9, Avatar 12 ; suite, 4 builds et isolation au vert.
+
 **DEV, 18/12 : reprise des audits des 17–18/12 (DEC-056)** — TECHNICAL, pas de Studio ouvert. Le travail du 27/11 jamais poussé est intégré (`500b9618`) : les trois épisodes du CM, `CleanKeep`, et l'isolation de nouveau au vert. **JOUEUR-002** : plus de duel à distance, le combat là où le bandit arrête le voyageur, « BARE HANDS », le tactile limité à ce que le serveur accepte (Forest 9). **JOUEUR-004** : les 11 cas de l'audit tenus (ProfileSafety 7). Reste : 001, 003, 005–008 en jeu ; reçus durables, défis parallèles.
 L'après-midi, dans la place commune ouverte par François (NATIVE_STUDIO, chargée à chaud) :
 - prise témoin : le combat du bandit partait avant toute touche ;
