@@ -2849,6 +2849,11 @@ local function authoredReaction(actor)
 			land.groundAt=nil
 			-- (27/11) a vol plané (snapshot flung, Config.Flight): laid out flat,
 			-- the limbs trailing; it lands on its back (groundTargets)
+			-- (18/12, the CM's episode 2) a K.O. from under the body (Combat.koUp): it rises,
+			-- the head thrown back (the launched pose), then falls where it was kicked
+			if actor.koUp and Authored.has(F..".Launched") then
+				local p=play("Launched",elapsed+3/60,side<0);if p then return p,RATE.authored,"Launched" end
+			end
 			if actor.flung and Authored.has(F..".Knockback.Flung") then
 				local p=play("Knockback.Flung",elapsed+2/60,side<0);if p then return p,RATE.authored,"Knockback.Flung" end
 			end
@@ -2927,6 +2932,8 @@ local function arrivalClip(subject)
 	return if Authored.has(name) then name else nil
 end
 Motion._arrivalClip=arrivalClip
+-- How deep the hand out of the floor buries a body: the neck at the floor (R15 at scale 1)
+local BURY=4.3
 local function reactionTargets(actor,feet)
 	local authoredPose,authoredRate,clip=authoredReaction(actor)
 	if authoredPose then return authoredPose,authoredRate,clip end
@@ -2949,6 +2956,21 @@ local function reactionTargets(actor,feet)
 		return build({root={pitch=-18*fold-14*whip,roll=side*10*fold},torso={pitch=-26*fold-22*whip,yaw=side*16},head={pitch=-22*fold-34*whip},
 			ra={raise=-40*fold+20*whip,out=40*fold,elbow=30},la={raise=-36*fold+16*whip,out=38*fold,elbow=26},
 			rl={lift=34*fold,knee=60*fold},ll={lift=-6,knee=34*fold}}),RATE.recoil
+	end
+	if kind=="Bound" and actor.boundKind=="earthhand" then
+		-- (18/12, ANIMATEUR, the CM's episode 3 « Sasuke enterré jusqu'au cou ») The hand
+		-- out of the floor (Doton: Headhunter) pulls him down into the ground to the
+		-- neck: only the head stays out, it twists and strains, the shoulders under the
+		-- surface wrench against the earth. Pulled in fast, held, and out again at the end.
+		local held=reactionDuration.BoundEarth or 1
+		local down=smooth(math.clamp(elapsed/.18,0,1))
+		local up=smooth(math.clamp((elapsed-(held-.16))/.16,0,1))
+		local sink=BURY*down*(1-up)
+		local w=elapsed*6.4
+		local strain=math.sin(w)*10+math.sin(w*2.1+.8)*4
+		return build({root={y=-sink,yaw=strain*.25,pitch=3},torso={pitch=4,yaw=strain*.6,roll=math.sin(w+.5)*5},
+			head={pitch=-10+math.sin(w*1.3)*6,yaw=-strain*.9,roll=math.sin(w*.9)*6},
+			ra={raise=6,out=-8,twist=-14,elbow=26},la={raise=6,out=-8,twist=-14,elbow=26}}),RATE.defense
 	end
 	if kind=="Bound" then
 		-- Bound by wire, sand or the hounds: arms pinned to the body.

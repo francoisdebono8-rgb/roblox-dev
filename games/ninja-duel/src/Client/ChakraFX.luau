@@ -686,7 +686,7 @@ local function windPast(fx,impact)
 		Lifetime=NumberRange.new(.1,.16),Speed=NumberRange.new(30,46),SpreadAngle=Vector2.new(16,16),
 		Color=ColorSequence.new(if wind then wind.core else STEEL),LightEmission=1,Size=K.num({{0,.45},{1,.1}}),
 		Squash=K.num({{0,-1.4},{1,-1.8}}),Transparency=K.num({{0,0},{1,.6}}),Drag=8},K.new("Attachment",{},holder))
-	e:Emit(8)
+	do local ndCount=8;e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end
 	Debris:AddItem(holder,1)
 end
 -- (06/11) A fire contact: embers scattered off the body.

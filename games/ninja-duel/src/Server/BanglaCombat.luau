@@ -105,7 +105,7 @@ function Bangla.tryHit(c,a,p)
     local basicPunch=assets.VFX[vfx].Attachment:Clone()
     basicPunch.Parent=target.root
     for _,v in basicPunch:GetChildren() do
-     if v:IsA('ParticleEmitter') then v:Emit(v:GetAttribute('EmitCount') or 1) end
+     if v:IsA('ParticleEmitter') then do local ndCount=v:GetAttribute('EmitCount') or 1;v:Emit(ndCount);pcall(v.SetAttribute,v,"NDEmitCount",ndCount);pcall(v.SetAttribute,v,"NDEmit",os.clock()) end end
     end
     Debris:AddItem(basicPunch,.25)
    end

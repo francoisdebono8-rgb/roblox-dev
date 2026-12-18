@@ -1052,6 +1052,14 @@ function FX:impact(impact,folder)
 		end
 	end
 	if CHEER[style] then self:cheer(CHEER[style]) end
+	-- (18/12, ANIMATEUR, the CM's episode 2) a clone bursts out of the floor under him
+	-- (CloneAmbush's "clonepop" with its victim): his eyes fly wide open, held through
+	-- the kick and the rise (FX:expression)
+	if impact.kind=="clonepop" and impact.victim then
+		local model=modelFor(folder,impact.victim)
+		local aura=model and self.auras[model]
+		if aura then aura.surpriseUntil=os.clock()+FX.SURPRISE end
+	end
 	-- (06/11, refonte VFX, choix de François : « animé moderne ») Les coups au
 	-- corps : la cible flashe, éclair rond, sphère et cône de traits de vent dans
 	-- le sens du coup, étincelles, et au sol anneau, poussière et cratère (slam).
@@ -2131,11 +2139,13 @@ local function moodOf(actor)
 	return nil,0
 end
 FX.moodOf=moodOf
+FX.SURPRISE=1.4 -- seconds the eyes stay wide after a surprise (a clone out of the floor)
 function FX:expression(model,actor,aura)
 	local face=aura.face
 	if not face then return end
 	local now=os.clock()
 	local mood,hold=moodOf(actor)
+	if aura.surpriseUntil and now<aura.surpriseUntil then mood,hold="stun",.1 end
 	if mood then
 		aura.mood=mood;aura.moodUntil=now+hold
 	elseif not aura.moodUntil or now>aura.moodUntil then

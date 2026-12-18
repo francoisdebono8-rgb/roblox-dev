@@ -530,7 +530,9 @@ function Combat:damage(attacker,victim,amount,heavy,readEligible)
 			-- (27/11, the CM's Naruto vs Neji) a blow from under him (Naruto's
 			-- clone out of the floor: self.koUp) throws him UP, not back: he
 			-- falls where he was kicked, the K.O. on the way down
-			if self.koUp then victim.reactionVelocity=away*F.Speed*F.UpCarry+Vector3.new(0,F.UpLift,0) end
+			-- (18/12, ANIMATEUR, episode 2) and it reads as UP: the client plays the rising
+			-- launched pose, the head thrown back, not the flight thrown backwards
+			if self.koUp then victim.reactionVelocity=away*F.Speed*F.UpCarry+Vector3.new(0,F.UpLift,0);victim.koUp=true;victim.flung=nil end
 			victim.airborne=true;victim.reactionSource=attacker
 			victim.koFlight={at=self.now+.22}
 			-- (Studio: the slow first part rose 0.15 stud for 2 of lift) a

@@ -1157,14 +1157,14 @@ local function impact(fx,impact,folder)
 			local splash=K.new("ParticleEmitter",{Texture=TEX.splash,FlipbookLayout=Enum.ParticleFlipbookLayout.Grid8x8,FlipbookMode=Enum.ParticleFlipbookMode.OneShot,
 				Rate=0,Lifetime=NumberRange.new(.55,.65),Speed=NumberRange.new(0,0),Color=ColorSequence.new(rgb(190,225,255)),LightEmission=.25,
 				Size=K.num({{0,radius*.6},{1,radius*.9}}),Transparency=K.num({{0,.05},{1,.4}}),Rotation=NumberRange.new(0,360)},at)
-			splash:Emit(2)
+			do local ndCount=2;splash:Emit(ndCount);pcall(splash.SetAttribute,splash,"NDEmitCount",ndCount);pcall(splash.SetAttribute,splash,"NDEmit",os.clock()) end
 		end
 		if TEX.droplets then
 			local drops=K.new("ParticleEmitter",{Texture=TEX.droplets,FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4,FlipbookMode=Enum.ParticleFlipbookMode.OneShot,
 				Rate=0,Lifetime=NumberRange.new(.5,.8),Speed=NumberRange.new(8,16),SpreadAngle=Vector2.new(50,50),EmissionDirection=Enum.NormalId.Top,
 				Acceleration=Vector3.new(0,-40,0),Color=ColorSequence.new(rgb(200,232,255)),LightEmission=.2,Size=K.num({{0,1.2},{1,.8}}),
 				Transparency=K.num({{0,0},{1,.6}})},at)
-			drops:Emit(10)
+			do local ndCount=10;drops:Emit(ndCount);pcall(drops.SetAttribute,drops,"NDEmitCount",ndCount);pcall(drops.SetAttribute,drops,"NDEmit",os.clock()) end
 		end
 		local ripples=TEX.ripple and K.new("ParticleEmitter",{Texture=TEX.ripple,FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4,
 			FlipbookMode=Enum.ParticleFlipbookMode.OneShot,Orientation=Enum.ParticleOrientation.VelocityPerpendicular,EmissionDirection=Enum.NormalId.Top,
@@ -1177,7 +1177,7 @@ local function impact(fx,impact,folder)
 				local spot=Vector3.new(math.cos(a),0,math.sin(a))*radius*rng:NextNumber(0,.6)
 				if ripples then
 					at.Position=spot
-					ripples:Emit(1)
+					do local ndCount=1;ripples:Emit(ndCount);pcall(ripples.SetAttribute,ripples,"NDEmitCount",ndCount);pcall(ripples.SetAttribute,ripples,"NDEmit",os.clock()) end
 				else
 					K.shockRing(fx.folder,ground+spot+Vector3.new(0,.1,0),rgb(190,222,250),.4,2.6,.7)
 				end

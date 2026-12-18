@@ -109,7 +109,7 @@ end
 local function puff(at,tex,spec,count)
 	local e=emit(at,tex,spec)
 	e.Enabled=false
-	pcall(function() e:Emit(count) end)
+	pcall(function() do local ndCount=count;e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end end)
 	return e
 end
 -- A jagged arc from a to b (Lightning): a few short Neon segments thrown aside.
@@ -296,12 +296,12 @@ function InfusionFX.impact(folder,position,nature,strong,direction,normal)
 		splash.Name=name;splash.Texture=SPLASH;splash.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid8x8;splash.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
 		splash.Enabled=false;splash.Lifetime=range(.35,.45);splash.Speed=range(.5,1.5);splash.Color=cols(look.core,look.color);splash.LightInfluence=0
 		splash.LightEmission=.2;splash.Size=seq({{0,2*k},{1,3.2*k}});splash.Rotation=range(-20,20);splash.Parent=at
-		pcall(function() splash:Emit(2) end)
+		pcall(function() do local ndCount=2;splash:Emit(ndCount);pcall(splash.SetAttribute,splash,"NDEmitCount",ndCount);pcall(splash.SetAttribute,splash,"NDEmit",os.clock()) end end)
 		local drops=Instance.new("ParticleEmitter")
 		drops.Name=name;drops.Texture=DROPLETS;drops.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4;drops.Enabled=false
 		drops.Lifetime=range(.4,.7);drops.Speed=range(8,16);drops.SpreadAngle=Vector2.new(70,70);drops.Acceleration=Vector3.new(0,-45,0)
 		drops.Color=cols(look.core,look.color);drops.LightInfluence=0;drops.Size=seq({{0,.45},{1,.2}});drops.Parent=at
-		pcall(function() drops:Emit(math.floor(16*k)) end)
+		pcall(function() do local ndCount=math.floor(16*k);drops:Emit(ndCount);pcall(drops.SetAttribute,drops,"NDEmitCount",ndCount);pcall(drops.SetAttribute,drops,"NDEmit",os.clock()) end end)
 		puff(at,"ring",{Name=name,Lifetime=range(.45),Speed=range(.01),Orientation=Enum.ParticleOrientation.VelocityPerpendicular,
 			EmissionDirection=Enum.NormalId.Top,Color=cols(look.core,look.color),LightEmission=.2,Size=seq({{0,.8},{1,3.6*k}}),Transparency=seq({{0,.25},{1,1}})},1)
 	end
@@ -439,7 +439,7 @@ function InfusionFX.body(model,nature,strong,time)
 			on(n,"debris",{Rate=0,Lifetime=range(.4,.6),Speed=range(4,8),SpreadAngle=Vector2.new(70,70),Acceleration=Vector3.new(0,-40,0),
 				Color=cols(look.color,look.dark),Size=range(.25,.4),Rotation=range(0,360),RotSpeed=range(-200,200)})
 			local e=made[#made]
-			if e and e:IsA("ParticleEmitter") then e.Enabled=false;pcall(function() e:Emit(math.floor(6*k)) end) end
+			if e and e:IsA("ParticleEmitter") then e.Enabled=false;pcall(function() do local ndCount=math.floor(6*k);e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end end) end
 		end
 	else
 		time=time or .5

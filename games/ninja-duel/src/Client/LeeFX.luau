@@ -179,6 +179,38 @@ local function girthAt(model,shin,at)
 	end
 	return girth
 end
+-- (18/12, episode 1) The dust of a weight landing: a column that climbs well above
+-- the body and settles slowly (the weight is heavy, the dust is light), a low skirt
+-- rolling out along the floor, and clods of the floor's own colour thrown out.
+LeeFX.WEIGHT_G=120
+LeeFX.WEIGHT_REST=3.4
+local function heavyDust(fx,at,hit)
+	local colour=DUST
+	if hit and hit.Instance then
+		local ok,c=pcall(function()
+			if hit.Instance==workspace.Terrain then return workspace.Terrain:GetMaterialColor(hit.Material) end
+			return hit.Instance.Color
+		end)
+		-- a hint of the floor only: a grass or a dark mark under it would turn the dust green or grey
+		if ok and c then colour=DUST:Lerp(c,.18) end
+	end
+	local num=function(pts)
+		local k={} for _,q in pts do table.insert(k,NumberSequenceKeypoint.new(q[1],q[2])) end
+		return NumberSequence.new(k)
+	end
+	VfxKit.burst(fx.folder,at+Vector3.new(0,.6,0),"smoke",18,{
+		Lifetime=NumberRange.new(2.2,3.4),Speed=NumberRange.new(16,30),SpreadAngle=Vector2.new(14,14),
+		Acceleration=Vector3.new(0,-3.5,0),Drag=1.4,Color=ColorSequence.new(colour),
+		Size=num({{0,1.6},{.3,3.6},{1,6.5}}),Transparency=num({{0,.05},{.6,.35},{1,1}}),
+		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-25,25),LightInfluence=.6,hold=4})
+	VfxKit.burst(fx.folder,at+Vector3.new(0,.4,0),"smoke",14,{
+		Lifetime=NumberRange.new(1.2,1.9),Speed=NumberRange.new(10,16),SpreadAngle=Vector2.new(85,5),
+		Acceleration=Vector3.new(0,-1,0),Drag=3,Color=ColorSequence.new(colour),
+		Size=num({{0,1.4},{1,4.2}}),Transparency=num({{0,.1},{1,1}}),
+		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-40,40),LightInfluence=.6,hold=3})
+	-- (VfxMesh reaches for Workspace when it loads: asked for here, not at the top)
+	pcall(function() require(script.Parent.VfxMesh).chunks(at,colour,7,.6,36) end)
+end
 local function dropWeights(fx,impact,folder)
 	local model=folder and folder:FindFirstChild(impact.owner or "")
 	local at=impact.position
@@ -206,29 +238,38 @@ local function dropWeights(fx,impact,folder)
 			if d:IsA("BasePart") then d.Anchored=true;table.insert(parts,{part=d,offset=from:ToObjectSpace(d.CFrame)}) end
 		end
 		w.Parent=fx.folder
-		local land=Vector3.new(from.Position.X+(i==1 and -.35 or .35),y+.36,from.Position.Z+.2)
+		-- (27/11 then 18/12, the CM's episode 1, « l'image 0 : on voit que c'est lourd ») each
+		-- weight falls into its own pit (Families.WEIGHT_PIT, cut by the server under each
+		-- ankle) down to the bottom, and the ground answers: a column of dust that climbs
+		-- high and settles slowly, and clods of the floor thrown out of the pit.
+		local lx,lz=from.Position.X+(i==1 and -.35 or .35),from.Position.Z+.2
+		local okB,bottomHit=pcall(K.floorUnder,fx,Vector3.new(lx,from.Position.Y,lz),1,24)
+		local floorY=if okB and bottomHit then bottomHit.Position.Y else y
+		local land=Vector3.new(lx,floorY+.36,lz)
 		local rest=CFrame.new(land)*CFrame.Angles(math.rad(90),math.rad(i*37),0)
 		-- it drops like lead: straight down, accelerating, onto its side
+		local fall=math.clamp(math.sqrt(math.max(.5,from.Position.Y-land.Y)/LeeFX.WEIGHT_G*2),.28,.6)
 		local start=os.clock()
 		local conn
 		conn=game:GetService("RunService").Heartbeat:Connect(function()
-			local t=math.min(1,(os.clock()-start)/.3)
+			local t=math.min(1,(os.clock()-start)/fall)
 			local e=t*t
 			local cf=from:Lerp(rest,e)
 			for _,p in parts do if p.part.Parent then p.part.CFrame=cf*p.offset end end
 			if t>=1 or not w.Parent then conn:Disconnect() end
 		end)
-		task.delay(2.6,function()
+		task.delay(LeeFX.WEIGHT_REST,function()
 			if not w.Parent then return end
-			for _,p in parts do if p.part.Name~="Root" then K.tween(p.part,.5,{Transparency=1}) end end
-			for _,d in w:GetDescendants() do if d:IsA("TextLabel") then K.tween(d,.5,{TextTransparency=1}) end end
+			for _,p in parts do if p.part.Name~="Root" then K.tween(p.part,.6,{Transparency=1}) end end
+			for _,d in w:GetDescendants() do if d:IsA("TextLabel") then K.tween(d,.6,{TextTransparency=1}) end end
 		end)
-		Debris:AddItem(w,3.2)
-		task.delay(.3,function()
-			if not VfxKit.mark(fx.folder,"GroundCrater",Vector3.new(land.X,y,land.Z),Vector3.yAxis,1.9,2.4,.6) then crater(fx,land,2.2) end
-			kickDust(fx,Vector3.new(land.X,y+.5,land.Z),12,1.6)
-			K.shockRing(fx.folder,Vector3.new(land.X,y+.1,land.Z),DUST,1.5,7,.3)
-			K.sound(K.anchorPart(fx.folder,land),K.SOUND.boom,.45,1.5)
+		Debris:AddItem(w,LeeFX.WEIGHT_REST+.7)
+		task.delay(fall,function()
+			local at=Vector3.new(land.X,floorY,land.Z)
+			if not VfxKit.mark(fx.folder,"GroundCrater",at,Vector3.yAxis,1.9,2.4,.6) then crater(fx,land,2.2) end
+			heavyDust(fx,at,bottomHit)
+			K.shockRing(fx.folder,at+Vector3.new(0,.1,0),DUST,1.5,9,.35)
+			K.sound(K.anchorPart(fx.folder,land),K.SOUND.boom,.55,1.3)
 		end)
 	end
 end

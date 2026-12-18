@@ -462,7 +462,7 @@ function Brawler.react(c,a,kind,velocity,duration,source,cause)
  a.reaction=kind;a.reactionUntil=c.now+duration;a.reactionVelocity=velocity;a.reactionStartedAt=c.now
  -- (27/11) a vol plané: a Knockback fast along the floor, from anything but
  -- a light string's blow (Config.Flight); it ends on the back (below, landing)
- a.flung=nil
+ a.flung=nil;a.koUp=nil
  -- (a body pinned to a wall is bounced off it by the heavy: not a flight)
  if kind=="Knockback" and was~="WallSplat" and typeof(velocity)=="Vector3" and Vector3.new(velocity.X,0,velocity.Z).Magnitude>=Config.Flight.Speed then
   local by=if type(source)=="table" then source.attackName else nil

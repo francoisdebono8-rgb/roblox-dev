@@ -376,7 +376,7 @@ function VfxDesign.play(name: string, position: Vector3, opts: PlayOpts?)
 		local at = if layer.ground then groundPos + Vector3.new(0, 0.15, 0) else position
 		local function fire()
 			att.WorldCFrame = CFrame.new(at)
-			pe:Emit(count)
+			do local ndCount=count;pe:Emit(ndCount);pcall(pe.SetAttribute,pe,"NDEmitCount",ndCount);pcall(pe.SetAttribute,pe,"NDEmit",os.clock()) end
 		end
 		local d = layer.delay or 0
 		if d > 0 then

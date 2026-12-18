@@ -820,7 +820,7 @@ function Matches:resetRound(s)
 	for _,a in c.actors do
 		a.health=a.def.Health;a.hum.Health=a.health;a.chakra=a.def.Chakra or Config.Chakra;a.cooldowns={}
 		a.subCharges=Config.Substitution.Charges;a.subCooldown=0;a.subRegenAt=math.huge
-		a.state="Neutral";a.untilTime=0;a.koStyle=nil;a.koAirborne=nil;a.koFlight=nil;a.groundPose=nil;a.reaction=nil;a.reactionVelocity=nil
+		a.state="Neutral";a.untilTime=0;a.koStyle=nil;a.koAirborne=nil;a.koUp=nil;a.koFlight=nil;a.groundPose=nil;a.reaction=nil;a.reactionVelocity=nil
 		a.armed=nil;a.armAt=0;a.chakraLoad=nil
 		-- (18/12, JOUEUR-004, audit du 17: « une intention de garde encore active
 		-- traverse la réinitialisation ») a new round starts out of guard, as
@@ -921,6 +921,7 @@ function Matches:view(s,cursor,mine,theirs)
 			-- Neji: Rotation dome, closed chakra points and sealed techniques.
 			-- (27/11) a vol plané: its flight and its landing on the back (Config.Flight)
 			flung=if a.flung and (a.reaction=="Knockback" or a.reaction=="Knockdown") then true else nil,
+			koUp=if a.koUp and a.reaction=="Knockback" then true else nil,
 			-- (27/11, the ANIMATEUR: the dome drawn at the dome's real reach)
 			rotation=(a.rotationUntil or 0)>now,rotationReach=if (a.rotationUntil or 0)>now then (a.rotationReach or 7) else nil,tenketsu=if (a.tenketsuUntil or 0)>now then a.tenketsu or 0 else 0,
 			sealed=math.max(0,(a.sealedUntil or 0)-now),

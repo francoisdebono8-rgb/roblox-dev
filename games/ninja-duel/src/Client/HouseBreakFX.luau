@@ -122,7 +122,7 @@ local function dust(folder,at,normal,size,color)
 	e.Rate=0
 	e.EmissionDirection=Enum.NormalId.Front
 	e.Parent=a
-	e:Emit(math.clamp(math.floor(10+size*3),12,30))
+	do local ndCount=math.clamp(math.floor(10+size*3),12,30);e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end
 	Debris:AddItem(anchor,2.5)
 end
 

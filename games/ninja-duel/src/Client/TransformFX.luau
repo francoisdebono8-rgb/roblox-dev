@@ -85,7 +85,7 @@ function Transform.scorch(folder,position,normal,from)
 	local at=Instance.new("Attachment");at.Parent=holder
 	local e=emit(at,"spark",{Name="WallChidoriSparks",Lifetime=range(.08,.2),Speed=range(6,14),SpreadAngle=Vector2.new(60,60),
 		Color=cols(BOLT_CORE,BOLT),LightEmission=1,Size=seq({{0,.35},{1,0}})})
-	e.Enabled=false;pcall(function() e:Emit(5) end)
+	e.Enabled=false;pcall(function() do local ndCount=5;e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end end)
 	pcall(function() Debris:AddItem(holder,.5) end)
 	return scar
 end

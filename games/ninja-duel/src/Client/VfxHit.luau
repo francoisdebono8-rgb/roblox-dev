@@ -52,7 +52,7 @@ end
 local function fireAt(pe: ParticleEmitter, cf: CFrame, count: number)
 	local att = pe.Parent :: Attachment
 	att.WorldCFrame = cf
-	pe:Emit(count)
+	do local ndCount=count;pe:Emit(ndCount);pcall(pe.SetAttribute,pe,"NDEmitCount",ndCount);pcall(pe.SetAttribute,pe,"NDEmit",os.clock()) end
 end
 
 -- Repère dont l'axe +Y suit la direction du coup (les émetteurs tirent vers « Top »).

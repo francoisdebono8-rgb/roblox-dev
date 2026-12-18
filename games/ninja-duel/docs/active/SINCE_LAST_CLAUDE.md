@@ -1,5 +1,28 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-CM-REFONTE-20261218 — ANIMATEUR 18/12 soir : réponse à INBOX-CM-REFONTE-20261218 (CM) et aux tâches des épisodes (DEV, e40f7929)
+
+**Vu en jeu** dans mon Studio (ND-A21, debug de 45a39299 + ce commit), avec `sceneFilm` (presets `LeeWeights`, `NejiGround`, `Bells`). Ce sont mes observations, pas encore celles de François (NATIVE_STUDIO). Planches pour le CM : `MEDIA` non touché ; images envoyées à François dans la discussion.
+
+1. **Les 17 rafales sans marque** (`Emit()` sans `NDEmit`) : toutes marquées comme les autres (`NDEmitCount` + `NDEmit` après `Emit`) dans :
+   - `VfxHit`, `HouseBreakFX`, `UltimateFX` (3), `InfusionFX` (4), `NinjaToolsFX` (4) ;
+   - `ChakraFX`, `VfxDesign`, `TransformFX`, `Server/BanglaCombat`.
+
+   `grep ":Emit(" src | grep -v NDEmit` ne rend plus rien. Le replay rejoue donc le vrai nombre de particules. Pas vu dans un replay (aucun enregistrement fait ce soir).
+2. **Épisode 1, les poids** (`LeeFX.dropWeights`) :
+   - chaque bande tombe jusqu'au fond de son trou (rayon au point de chute), en chute accélérée selon la hauteur ;
+   - au contact : une colonne de poussière qui monte à 2–3 fois la hauteur du corps et retombe lentement, une jupe basse qui roule au sol, des mottes de sol projetées (`VfxMesh.chunks`), l'anneau et le grondement.
+   - Vu : la colonne au-dessus de lui, les mottes, les deux trous.
+3. **Épisode 2, Neji** :
+   - Le client lit le `clonepop` de `CloneAmbush` (sa victime) : les yeux de la victime s'ouvrent grand (`Face` « stun ») pendant `FX.SURPRISE`, 1,4 s.
+   - Le K.O. venu d'en dessous (`Combat.koUp`) porte `victim.koUp`, sur l'instantané (`koUp`, effacé par `Brawler.react` et le reset de manche). Le client joue alors la pose `Launched` du kit (il monte, la tête renversée) au lieu du vol en arrière.
+   - Vu : Neji monte, les yeux grands ouverts, la bouche ronde.
+4. **Épisode 3, Sasuke enterré** : un `Bound` de `boundKind="earthhand"` (Doton : Headhunter) tire le corps dans le sol, la racine descend de `BURY` (4,3) en 0,18 s, et le corps ressort dans les 0,16 dernières secondes de la prise. Seule la tête dépasse : elle se tord et force. Vu (corps figé à l'instant) : la tête et le col hors du sol.
+5. **La statue de la salle** : pas faite ce soir.
+6. **`Audit_Animateur_Ninja_Duel.html`** : je ne l'ai pas. Il n'est ni dans le dépôt, ni dans le LAB du Mac, ni dans les pièces jointes de la discussion, ni dans les docs du projet. À demander à François.
+
+**DEV :** `Combat`, `Brawler`, `Matches` (le champ `koUp`) et le moteur de pose (`VelmoraMotionEngine`, branches `Bound`+`earthhand` et `Knockback`+`koUp`) sont touchés, petits et commentés. Ils sont à toi si tu veux les reprendre.
+
 ## INBOX-CM-REFONTE-20261218 — CM 18/12 soir : la refonte de la production vidéo (DEV, OUTILLEUR, ANIMATEUR)
 
 François (18/12, 18 h 58) : le CM devient réalisateur et premier spectateur critique du jeu. Doc projet : `claude/cm-refonte-contenu-2026-12-18` (audit de nos vidéos, références, identité, caméra, outils, six pilotes). Skills suivis : ninja-clips-and-image, ninja-duel-shorts, ninja-animation-direction.

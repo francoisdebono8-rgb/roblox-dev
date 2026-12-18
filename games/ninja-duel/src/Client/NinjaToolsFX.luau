@@ -160,10 +160,10 @@ function Tools.blast(fx,position,normal,radius)
 	local ring=emit(at,"ring",{Name="TagBlastRing",Lifetime=range(.35),Speed=range(.01),Orientation=Enum.ParticleOrientation.VelocityPerpendicular,
 		EmissionDirection=Enum.NormalId.Top,Color=cols(Color3.fromRGB(255,200,140)),LightEmission=.5,Size=seq({{0,1},{1,radius*1.6}}),
 		Transparency=seq({{0,.2},{1,1}})})
-	ring.Enabled=false;pcall(function() ring:Emit(1) end)
+	ring.Enabled=false;pcall(function() do local ndCount=1;ring:Emit(ndCount);pcall(ring.SetAttribute,ring,"NDEmitCount",ndCount);pcall(ring.SetAttribute,ring,"NDEmit",os.clock()) end end)
 	local smoke=emit(at,"smoke",{Name="TagBlastSmoke",Lifetime=range(.6,1),Speed=range(4,9),SpreadAngle=Vector2.new(180,180),
 		Color=cols(Color3.fromRGB(90,80,76)),Size=seq({{0,1.5},{1,4}}),Transparency=seq({{0,.2},{1,1}}),Drag=4,Rotation=range(0,360)})
-	smoke.Enabled=false;pcall(function() smoke:Emit(8) end)
+	smoke.Enabled=false;pcall(function() do local ndCount=8;smoke:Emit(ndCount);pcall(smoke.SetAttribute,smoke,"NDEmitCount",ndCount);pcall(smoke.SetAttribute,smoke,"NDEmit",os.clock()) end end)
 	gone(holder,1.6)
 	return holder
 end
@@ -193,7 +193,7 @@ function Tools.smoke(folder,position,radius,time)
 	local pop=emit(at,"smoke",{Name="SmokePop",Lifetime=range(.5,.8),Speed=range(radius*1.2,radius*2),SpreadAngle=Vector2.new(180,180),
 		Color=cols(SMOKE),Size=seq({{0,radius*.35},{.5,radius*.6},{1,radius*.7}}),Transparency=seq({{0,0},{.8,.1},{1,1}}),
 		Drag=7,Rotation=range(0,360),RotSpeed=range(-30,30)})
-	pop.Enabled=false;pcall(function() pop:Emit(16) end)
+	pop.Enabled=false;pcall(function() do local ndCount=16;pop:Emit(ndCount);pcall(pop.SetAttribute,pop,"NDEmitCount",ndCount);pcall(pop.SetAttribute,pop,"NDEmit",os.clock()) end end)
 	local hold=emit(at,"smoke",{Name="SmokeHold",Rate=26,Lifetime=range(time*.6,time*.9),Speed=range(.5,2),SpreadAngle=Vector2.new(180,180),
 		Shape=Enum.ParticleEmitterShape.Box,ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume,
 		Color=cols(SMOKE,Color3.fromRGB(210,210,216)),Size=seq({{0,radius*.45},{1,radius*.65}}),Transparency=seq({{0,.05},{.7,.15},{1,1}}),
@@ -201,7 +201,7 @@ function Tools.smoke(folder,position,radius,time)
 	hold.Enabled=true
 	local ring=emit(at,"dust",{Name="SmokeRing",Lifetime=range(.5,.8),Speed=range(radius*1.5,radius*2.4),SpreadAngle=Vector2.new(180,4),
 		EmissionDirection=Enum.NormalId.Top,Color=cols(SMOKE),Size=seq({{0,1.2},{1,2.8}}),Transparency=seq({{0,.3},{1,1}}),Drag=5})
-	ring.Enabled=false;pcall(function() ring:Emit(12) end)
+	ring.Enabled=false;pcall(function() do local ndCount=12;ring:Emit(ndCount);pcall(ring.SetAttribute,ring,"NDEmitCount",ndCount);pcall(ring.SetAttribute,ring,"NDEmit",os.clock()) end end)
 	later(time,function() if hold.Parent then hold.Enabled=false end end)
 	gone(holder,time+1.2)
 	return holder
