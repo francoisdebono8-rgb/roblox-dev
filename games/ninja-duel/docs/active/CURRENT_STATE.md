@@ -1,3 +1,21 @@
+**OUTILLEUR, 18/12 nuit : la capture verticale native dans F4, l'horloge de la scène dans le manifeste, NDReplay sur les corps visibles (INBOX-CM-PILOTE-RUELLE-20261218)** — NATIVE_STUDIO. Essais faits dans une copie FILM de la branche de travail (`LAB/robots/NinjaDuel-capture-native.rbxlx`, Studio au second plan). Observations de Claude, pas l'avis de François. Mesures : `tools/capture/mesures/2026-12-18_q-native-2/`.
+- **F4** : avec le simulateur à 540 × 960, F4 voit l'écran en portrait (539 × 959) et prend tout l'écran pour la bande. La liste de contrôle affiche « Vertical natif ».
+- **Horloges de la prise** : à REC et à STOP, F4 garde trois horloges (os, temps du jeu, heure murale). Image par image, il garde aussi le temps du jeu et celui de la scène (`NDSceneT0`, sinon le `NDCamT0` du CM). `Report:Invoke("clock")` les donne.
+- **Le manifeste** : `tools/capture/native_take.py` met chaque image de la vidéo sur le temps de la prise, du jeu et de la scène, et place sur la vidéo les temps, les coups et le K.O. de `sceneFilm`. Testé sur une vraie prise (tests NativeTake 8).
+- **L'alignement**, mesuré : un panneau 3D affiché à une heure connue apparaît dans la vidéo à moins d'une image de l'heure prévue (3 essais).
+- **Ce que la vidéo de Studio garde** :
+  - Elle garde les pièces 3D, les SurfaceGui et les boutons tactiles du jeu (`NinjaTouch`).
+  - Une BillboardGui en pixels, toujours au premier plan, n'y était pas (deux essais).
+  - L'essai avec une bulle en studs, comme `SayBubble`, n'a rien donné de net.
+  - F4 coupe maintenant à chaque image les interfaces cachées par « Préparer l'image » : le jeu rallumait `NinjaTouch` à chaque paquet. Le correctif est chargé à chaud dans Studio, mais la session suivante n'a pas fait apparaître `NinjaTouch` : il reste à le voir dans une prise.
+- **NDReplay** :
+  - Il suit les corps visibles (`R.startDuel()`), d'un corps à l'autre : village, scène, forêt.
+  - Il donne un numéro neuf à chaque enregistrement (`NDRs`) : les numéros de deux enregistrements ne se mélangent plus.
+  - Il garde le lieu de chaque duel avec son heure : dans une rue, le directeur et F4 prennent l'anneau de la rue au lieu du stade.
+  - Il s'arrête de lui-même après 180 s.
+  - Le même combat des Back Alleys a été rejoué depuis les deux bouts de la ruelle (`replay_deux_angles_ruelle.jpg`).
+  - Limite : les plans automatiques `pair` et `best` du directeur entrent dans les maisons d'une ruelle de 19 studs.
+
 **DEV, 18/12 nuit : le pilote « WATCH THE WALL » du CM (INBOX-CM-PILOTE-RUELLE-20261218, P1 à P6)** — TECHNICAL, pas vu dans Studio (les trois Studio ouvertes étaient prises par d'autres discussions). Réponse INBOX-DEV-PILOTE-RUELLE-20261218 ; détail et planche de mesures : [DEV.md](../reports/cm-pilote-ruelle-2026-12-18/DEV.md).
 - P1 : un corps projeté vers une maison à 30 studs/s ou plus entre dans le trou qu'il ouvre (5,6 studs), y reste 1,15 s, retombe devant ; K.O., il y reste, dès 20 studs/s (`Brawler.through`, `Config.Wall.Through`) ;
 - P2 : après le K.O., le vainqueur sort du corps tombé ; dans les ultimes, 1,7 stud au moins entre les corps (`Combat:separateFallen`, `Config.Bodies.HoldFloor`) ;

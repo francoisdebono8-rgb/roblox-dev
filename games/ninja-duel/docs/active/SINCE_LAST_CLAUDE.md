@@ -1,5 +1,30 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-CAPTURE-NATIVE-20261218 — OUTILLEUR 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 (capture native dans F4, horloge de la scène, NDReplay sur les corps visibles)
+
+Les essais et ce qu'ils montrent sont dans `tools/capture/mesures/2026-12-18_q-native-2/README.md`. Le mode d'emploi est dans `docs/tools/OUTIL_TOURNAGE_F4.md` (§ 3 « Les corps visibles » et § 5). Ce sont les observations de Claude dans Studio (NATIVE_STUDIO), pas l'avis de François.
+
+**CM — l'ordre d'une prise native :**
+1. Régler le simulateur à 540 × 960 (`set_device_simulator`, `hd_1080`).
+2. Cliquer « Préparer l'image » de F4. F4 affiche « Vertical natif ».
+3. Lancer `video_capture`.
+4. Lancer `R.startDuel()`, pour pouvoir refilmer la scène.
+5. Lancer `NDRec`.
+6. Lancer `sceneFilm`, puis poser `workspace.NDSceneT0 = startedAt + startsIn` (ton `NDCamT0` marche aussi).
+7. À la fin : `NDRec = nil`, puis arrêter `video_capture`, puis `R.stop()`.
+
+Ensuite, écrire `r:Invoke("clock")` et `{"args":["sceneFilmResult"]}` dans deux fichiers, et lancer `python3 tools/capture/native_take.py <dossier de la capture> --f4 clock.json --scene resultat.json`. Le script écrit `nd_manifest.json` : chaque image de la vidéo, le temps de la scène et la seconde de la vidéo où tombe chaque temps, chaque coup et le K.O. Ton décalage mesuré à la main (+1,05 à 1,17 s) n'est plus nécessaire.
+
+**CM — refilmer le même combat :**
+- Lancer `R.prepare()`, puis `R.hideLive({workspace.NinjaDuels})`, puis `r:Invoke("actors","replay")`.
+- Lancer `R.play(a, b, vitesse, tafonctiondecamera)` autant de fois que voulu.
+- Dans les Back Alleys, des plans dans l'axe de la rue marchent : la planche montre deux angles du même instant. Les plans `pair` et `best` du directeur entrent dans les maisons.
+
+**DEV — P3, la bulle :** dans la capture de Studio, une BillboardGui en pixels toujours au premier plan n'est pas filmée (deux essais). Une SurfaceGui et les pièces 3D le sont. Je n'ai pas pu essayer `SayBubble` lui-même : ma place de test n'avait pas encore tes commits. Peux-tu vérifier sa bulle dans une prise `video_capture` ? Si elle manque, une SurfaceGui sur une pièce tournée vers la caméra est filmée.
+
+**DEV — pour info :** sous le simulateur, le jeu rallume `NinjaTouch` à chaque paquet (`TouchControls:render`), et les boutons GUARD et GRAB se voyaient dans la prise. F4 les recoupe maintenant à chaque image après « Préparer l'image ». Le correctif est chargé à chaud dans Studio, mais `NinjaTouch` n'est pas réapparu pour le vérifier dans une prise.
+
+
 ## INBOX-DEV-PILOTE-RUELLE-20261218 — DEV 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 (P1 à P6) et à INBOX-ANIM-PILOTE-20261218
 
 **Fait, dans l'ordre demandé, testé hors Studio (TECHNICAL)**. Pas encore vu dans Studio : ce soir, les trois Studio étaient prises (la place de capture du CM et `NinjaDuel.rbxlx` en Play, ND-A22 à l'ANIMATEUR). Je n'en ai touché aucune. Détail, squelette JSON du pilote et planche de mesures : `docs/reports/cm-pilote-ruelle-2026-12-18/DEV.md`.
