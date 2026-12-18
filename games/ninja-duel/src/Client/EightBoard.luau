@@ -6,6 +6,8 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local KitTexts=require(Shared.KitTexts)
 local Fighters=require(Shared.Fighters)
 local Text=require(Shared.Text)
+-- (DESIGN 18/12) the prodigies' drawn faces, as in the Konoha menu
+local okInk,InkHud=pcall(function() return require(script.Parent.InkHud) end)
 
 local B={}
 B.__index=B
@@ -68,14 +70,24 @@ function B:draw()
 		local f=kit.frame(self.card,UDim2.fromOffset(28+col*(cw+gap),104+row*(ch+gap)),UDim2.fromOffset(cw,ch),if c.beaten then M.ink else M.paper,0)
 		f.ZIndex=80;f.Rotation=if i%2==0 then .6 else -.6;table.insert(self.drawn,f)
 		kit.create("UIStroke",f,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		-- his colour, as the kit's band
+		-- his colour, a short stroke under his name
 		local def=Fighters[c.kit]
 		local color=def and def.Color and Color3.fromRGB(table.unpack(def.Color)) or M.red
-		kit.frame(f,UDim2.fromOffset(0,0),UDim2.new(1,0,0,14),color,0).ZIndex=81
-		local name=kit.text(f,c.name,UDim2.fromOffset(12,26),UDim2.new(1,-24,0,70),40,if c.beaten then M.cream else M.ink,kit.TITLE_FONT)
+		-- his face (DESIGN 18/12): ringed while he waits, sealed once beaten
+		local tx=12
+		if okInk and InkHud.face then
+			local ok,face=pcall(InkHud.face,f,c.kit,84,if c.beaten then "beaten" else "target",color)
+			if ok and face then face.Position=UDim2.fromOffset(14,18);face.ZIndex=81;tx=112
+				for _,d in face:GetDescendants() do if d:IsA("GuiObject") then d.ZIndex=82 end end
+			end
+		end
+		local name=kit.text(f,c.name,UDim2.fromOffset(tx,18),UDim2.new(1,-tx-10,0,70),40,if c.beaten then M.cream else M.ink,kit.TITLE_FONT)
 		name.ZIndex=81;name.TextScaled=true;name.TextWrapped=true
-		kit.create("UITextSizeConstraint",name,{MaxTextSize=40,MinTextSize=16})
-		kit.text(f,c.title,UDim2.fromOffset(12,100),UDim2.new(1,-24,0,22),15,if c.beaten then M.cream else M.mid or M.ink,kit.STRONG_FONT or kit.BODY_FONT).ZIndex=81
+		kit.create("UITextSizeConstraint",name,{MaxTextSize=34,MinTextSize=16})
+		kit.frame(f,UDim2.fromOffset(tx,92),UDim2.fromOffset(46,4),color,0).ZIndex=81
+		if c.title~="" and c.title~=c.name then
+			kit.text(f,c.title,UDim2.fromOffset(12,112),UDim2.new(1,-24,0,22),15,if c.beaten then M.cream else M.mid or M.ink,kit.STRONG_FONT or kit.BODY_FONT).ZIndex=81
+		end
 		if c.beaten then
 			local stamp=kit.text(f,"BEATEN",UDim2.new(.5,0,1,-34),UDim2.fromOffset(170,50),40,M.cream,kit.TITLE_FONT,Enum.TextXAlignment.Center)
 			stamp.AnchorPoint=Vector2.new(.5,.5);stamp.BackgroundTransparency=0;stamp.BackgroundColor3=M.red;stamp.Rotation=-9;stamp.ZIndex=83
