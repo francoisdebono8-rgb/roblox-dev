@@ -129,6 +129,29 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 	assert(ok==false,"a chakra strike answered")
 	ok,why=c:request(s.human,"Attack",nil,c.now)
 	assert(ok~=false,"the strike: "..tostring(why))
+	-- (18/12, DEC-056, JOUEUR-002) no inspiration's title on him, under his name
+	s.owner.DisplayName="Francois";s.avatarBody=true
+	local mine=m:view(s,s,s.human,s.bot).human
+	s.avatarBody=nil
+	local Config=H.load("Shared/Config")
+	assert(mine.whoSub==Config.Bare.Sub,"under his name: "..tostring(mine.whoSub))
+	-- the touch screen shows only what answers (the same list as the server's)
+	local T=H.load("Client/TouchControls")
+	local function btn(name) return {Name=name,Visible=true,IsA=function(_,c) return c=="GuiObject" end} end
+	local extraList={btn("Substitute"),btn("Arm"),btn("Chakra"),btn("Lock"),btn("Awaken"),btn("Ultimate")}
+	local extras={Visible=true,GetChildren=function() return extraList end}
+	local pad=setmetatable({gui={Enabled=false},input={touch=true},camera={},buttons={Ultimate={},Awaken={},Tool={},Grab={},Lock={},Chakra={}},
+		skipButton={},jutsu={{},{},{},{}},extras=extras,sealsButton={},held={}},{__index=T})
+	pad:render(snap);pad.page=true;pad:render(snap)
+	assert(pad.sealsButton.Visible==false and not pad.page,"the seals offered bare-handed")
+	for i,b in pad.jutsu do assert(not b.Visible,"a jutsu offered bare-handed: "..i) end
+	assert(pad.buttons.Tool.Visible==false and pad.buttons.Grab.Visible~=false,"the tool offered, or the grab hidden")
+	for _,b in extraList do
+		local press=T.EXTRA_PRESS[b.Name]
+		assert(b.Visible==(press==nil or not Config.Bare.Refused[press]),b.Name.." shown: "..tostring(b.Visible))
+	end
+	-- a name cut to a thumb's width never splits a letter
+	assert(T.cut("KONOHA GŌRIKI",8)=="KONOHA G" and T.cut("GŌRIKISENPŪ",9)=="GŌRIKISEN" and T.cut("LEAF",9)=="LEAF","the cut")
 end)
 
 -- (26/11, passe 3, seen in the game) a walker without a kit who strikes a
@@ -161,7 +184,7 @@ test("the way in: the walk, the bandit there and then, a very short fight, the p
 	Forest.tick(1)
 	assert(Forest.of(player)=="forest" and s.phase=="Selection","the bandit came at once")
 	-- (26/11, seen in the game) still where he appeared (the loading screen): he waits
-	Forest.tick(Forest.WAIT+5)
+	Forest.tick(60)
 	assert(Forest.of(player)=="forest" and s.phase=="Selection","the bandit came under the loading screen")
 	-- he walks up the path: the bandit is on him
 	root.Position=HubMap.Origin+HubMap.Forest.bandit+V.new(0,3,Forest.TRIGGER-4)
@@ -224,32 +247,46 @@ test("a lost fight (the coach's floor makes it rare): the bandit waits again on 
 	s.phase="Result";s.forestWon=false
 	Forest.tick(5);Forest.tick(5+Forest.RESULT+.1)
 	assert(Forest.of(player)=="forest","lost, yet on to the gate")
+	-- (18/12, JOUEUR-002) a breath before he stops him again
+	m:selection(player)
+	local back=5+Forest.RESULT+.1
+	Forest.tick(back+Forest.AGAIN-1)
+	assert(s.phase=="Selection","the bandit is on him again at once")
+	Forest.tick(back+Forest.AGAIN+.5)
+	assert(s.phase=="Duel","the bandit never stops him again")
 end)
 
-test("the bandit's wait counts from his first steps; a player who never moves meets him later",function()
-	for _,case in {{moves=true},{moves=false}} do
+-- (18/12, DEC-056, JOUEUR-002: « en reculant de 8 studs le duel démarre encore
+-- après 7,5 s ») no fight from nowhere: walking away, standing still, nothing;
+-- near him or past him (on the gate's side), he stops him where he is
+test("the bandit stops only the walker who comes to him or tries to pass him; walking away or standing still, nothing",function()
+	local F=HubMap.Forest
+	local bandit,gate=HubMap.Origin+F.bandit,HubMap.Origin+F.gate
+	local spawn=HubMap.Origin+HubMap.Spawns.forest.at
+	assert(not Forest.meets(spawn,bandit,gate),"from where he appears")
+	assert(Forest.meets(bandit+V.new(0,0,Forest.TRIGGER-2),bandit,gate),"near him")
+	local side=bandit+V.new(Forest.TRIGGER+10,0,0)
+	assert(not Forest.meets(side,bandit,gate),"beside him, far, not past")
+	assert(Forest.meets(side+(gate-bandit).Unit*(Forest.PASS+3),bandit,gate),"round him toward the gate")
+	for _,case in {{away=true},{away=false}} do
 		local m=Matches.new(remote)
-		local player=fakePlayer(if case.moves then 46 else 47)
+		local player=fakePlayer(if case.away then 46 else 47)
 		m:selection(player)
 		Forest.matches=m
-		local body,root=walker(HubMap.Origin+HubMap.Spawns.forest.at+V.new(0,3,0))
+		local body,root=walker(spawn+V.new(0,3,0))
 		Hub.bodies[player]=body
 		Forest.state[player]={stage="forest",at=100}
 		local s=m.sessions[player]
 		Forest.tick(101)
-		if case.moves then
-			root.Position+=V.new(0,0,-(Forest.MOVED+2))
-			Forest.tick(102)
-			Forest.tick(102+Forest.WAIT-1)
-			assert(s.phase=="Selection","he came before the wait")
-			Forest.tick(102+Forest.WAIT+.5)
-			assert(s.phase=="Duel","the bandit never came to the wanderer")
-		else
-			Forest.tick(100+Forest.IDLE-1)
-			assert(s.phase=="Selection","he came to a player who has not moved")
-			Forest.tick(100+Forest.IDLE+1)
-			assert(s.phase=="Duel","the bandit never came to the idle player")
-		end
+		if case.away then root.Position+=(spawn-gate)*V.new(1,0,1).Unit*8 end
+		for t=102,260,5 do Forest.tick(t) end
+		assert(s.phase=="Selection","a fight from nowhere ("..(if case.away then "walking away" else "standing still")..")")
+		-- he walks up to him: the fight, where they are
+		root.Position=bandit+V.new(0,3,Forest.TRIGGER-4)
+		Forest.tick(261)
+		assert(s.phase=="Duel","no fight near him")
+		local carried=(V.new(s.human.root.Position.X,0,s.human.root.Position.Z)-V.new(root.Position.X,0,root.Position.Z)).Magnitude
+		assert(carried<8,"carried "..carried.." studs to the duel's place")
 		Forest.state[player]=nil;Hub.bodies[player]=nil
 		pcall(function() m:selection(player) end)
 	end

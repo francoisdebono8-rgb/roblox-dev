@@ -163,13 +163,18 @@ function W:close()
 			if id and id>0 then table.insert(top,{id=id,name=self.svc.name(id),score=tonumber(row.value) or 0}) end
 		end
 	end
-	self.week=last.key;self.top=top
+	-- (18/12, JOUEUR-004, audit du 17: « après un échec simulé de publication du
+	-- classement, deux passages de clôture n'ont produit qu'une tentative
+	-- d'écriture ») the week is done once it is written (or found written):
+	-- a failed write is tried again at the next turn
 	if store then
-		pcall(function() store:UpdateAsync(W.WEEK_KEY,function(old)
+		local wrote=pcall(function() store:UpdateAsync(W.WEEK_KEY,function(old)
 			if type(old)=="table" and type(old.week)=="string" and old.week>=last.key then return nil end
 			return {week=last.key,top=top}
 		end) end)
+		if not wrote then self.top=top;return end
 	end
+	self.week=last.key;self.top=top
 	-- nobody passed it: the cliff keeps last week's faces
 	if #top>0 then self.svc.cliff(top) end
 	self:retitleAll()

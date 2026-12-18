@@ -42,7 +42,7 @@ local function boards()
 	return if ok then L else nil
 end
 
-local P={handles=setmetatable({},{__mode="k"}),states=setmetatable({},{__mode="k"}),boost=setmetatable({},{__mode="k"}),repo=nil}
+local P={handles=setmetatable({},{__mode="k"}),states=setmetatable({},{__mode="k"}),boost=setmetatable({},{__mode="k"}),again=setmetatable({},{__mode="k"}),repo=nil}
 P.LoadTries=5
 -- The server's clock (UTC seconds; the suites set their own).
 P.now=function() return os.time() end
@@ -51,7 +51,13 @@ P.LoadRetry=3
 function P.config() return Config.Progression or {} end
 -- On once Config says so AND the profiles' store is up (Server/Main starts it):
 -- a server or a headless suite that never starts it keeps every kit open.
-function P.enabled() return P.config().Enabled==true and P.repo~=nil end
+function P.enabled() return P.config().Enabled==true and (P.repo~=nil or P.offline==true) end
+-- (18/12, JOUEUR-004) what his screen says of his profile (the player
+-- attribute NinjaProfile, Client/ProfileNotice): nil when it saves.
+local function tell(player,state)
+	pcall(function() player:SetAttribute("NinjaProfile",state) end)
+end
+P.LoadAgain=3
 -- (27/11, OUTILLEUR passe 3: « Profile id required » for Studio's test
 -- players at two clients) Studio's local test players are Player1, Player2
 -- with ids -1, -2 (never a live id): each has its own test profile.
@@ -62,28 +68,63 @@ function P.profileId(player)
 end
 
 -- The store: the DataStore when Roblox gives it, else memory for this session.
+-- (18/12, JOUEUR-004, audit du 17: « sans accès au stockage au démarrage, même
+-- avec Live actif, le serveur utilise sa mémoire » — 400 Ryō gone with the
+-- server) Memory only in Studio and the suites. On a live server whose store
+-- does not answer, the session is `offline`: nothing is loaded nor earned,
+-- nothing sold (P.processReceipt), the player is told (P.view state
+-- "offline"), and the store is tried again every RetryStore seconds; when it
+-- answers, the profiles are loaded and play counts again.
+P.RetryStore=30
+P.isStudio=function()
+	local ok,studio=pcall(function() return game:GetService("RunService"):IsStudio() end)
+	return ok and studio==true
+end
+local function openStore()
+	local ok,ds=pcall(Repo.dataStore,{enabled=true,live=P.config().Live==true})
+	if ok and ds then
+		local probe=pcall(function() return ds:read("p_dev_probe") end)
+		if probe then return ds end
+	end
+	return nil
+end
+P.openStore=openStore
 function P.init(store)
 	if P.repo then return P.repo end
 	if not store then
-		local ok,ds=pcall(Repo.dataStore,{enabled=true,live=P.config().Live==true})
-		if ok and ds then
-			local probe=pcall(function() return ds:read("p_dev_probe") end)
-			if probe then store=ds end
-		end
+		store=P.openStore()
 		if not store then
+			if not P.isStudio() and P.config().Live==true then
+				warn("[NinjaDuel] progression: the DataStore does not answer: this server is offline (nothing earned or sold) until it does")
+				P.offline=true
+				return nil
+			end
 			print("[NinjaDuel] progression: no DataStore here, profiles kept in memory for this session")
 			store=Repo.memoryStore()
 		end
 	end
+	P.offline=nil
 	P.repo=Repo.new(store)
 	return P.repo
+end
+-- (18/12) The offline server tries its store again; back, every player in it
+-- is loaded (his session's play before that was not counted: he was told).
+function P.retryStore()
+	if not P.offline or P.repo then return false end
+	local store=P.openStore()
+	if not store then return false end
+	P.init(store)
+	for _,player in Players:GetPlayers() do
+		if P.states[player]=="offline" then P.states[player]=nil;task.spawn(function() P.load(player);if P.onLoaded then pcall(P.onLoaded,player) end end) end
+	end
+	return true
 end
 
 -- Loads a player's profile (yields): a locked one (he just left another
 -- server) is retried a few times.
 function P.load(player)
 	if P.states[player]=="ready" or P.states[player]=="loading" then return P.handles[player] end
-	P.init()
+	if not P.init() then P.states[player]="offline";tell(player,"offline");return nil end
 	P.states[player]="loading"
 	local h,why
 	for attempt=1,P.LoadTries do
@@ -91,11 +132,30 @@ function P.load(player)
 		if h or why~="Session locked" or attempt==P.LoadTries then break end
 		task.wait(P.LoadRetry)
 	end
-	if not h then
-		P.states[player]="failed"
-		warn("[NinjaDuel] progression: "..player.Name.."'s profile not loaded ("..tostring(why).."): every kit open for him this session")
+	-- (18/12, JOUEUR-004: « lors d'un départ en plein chargement, le profil passe
+	-- à prêt après le départ ») he left meanwhile: closed at once
+	if h and (P.states[player]~="loading" or not player.Parent) then
+		pcall(P.repo.close,P.repo,h)
 		return nil
 	end
+	if not h then
+		P.states[player]="failed"
+		tell(player,"failed")
+		warn("[NinjaDuel] progression: "..player.Name.."'s profile not loaded ("..tostring(why).."): every kit open for him this session")
+		-- (18/12, JOUEUR-004: « permettre une nouvelle tentative ») tried again
+		P.again[player]=(P.again[player] or 0)+1
+		if P.again[player]<=P.LoadAgain then
+			task.delay(P.RetryStore,function()
+				if player.Parent and P.states[player]=="failed" then
+					P.states[player]=nil
+					if P.load(player) and P.onLoaded then pcall(P.onLoaded,player) end
+				end
+			end)
+		end
+		return nil
+	end
+	P.again[player]=nil
+	tell(player,nil)
 	P.handles[player]=h;P.states[player]="ready"
 	pcall(P.storyMark,player)
 	P.earnLooks(player)
@@ -108,7 +168,7 @@ function P.load(player)
 	if P.checkVip then task.spawn(P.checkVip,player) end
 	return h
 end
-function P.ready(player) return P.states[player]=="ready" and P.handles[player]~=nil end
+function P.ready(player) return P.states[player]=="ready" and P.handles[player]~=nil and not P.offline end
 
 -- What the roster shows: learned kits, mastery, and for every master whether
 -- he teaches now and what is missing.
@@ -128,7 +188,7 @@ function P.view(player)
 	local out={state=state,owned={},mastery={},masters={}}
 	local h=P.handles[player]
 	if state~="ready" or not h then
-		if state=="failed" then for _,id in Masters.Kits do out.owned[id]=true end end
+		if state=="failed" or state=="offline" then for _,id in Masters.Kits do out.owned[id]=true end end
 		return out
 	end
 	local k=h.data.kits
@@ -272,7 +332,7 @@ end
 function P.owns(player,id)
 	if not P.enabled() then return true end
 	local state=P.states[player]
-	if state=="failed" then return true end
+	if state=="failed" or state=="offline" then return true end
 	local h=P.handles[player]
 	if state~="ready" or not h then return false end
 	return h.data.kits.owned[id]==true
@@ -347,7 +407,11 @@ function P.duelEnded(player,s,won)
 	end
 	-- (19/11, vague 2 DEV 5) the day's quests and the days in a row
 	local lost=s.wins and s.bot and s.wins[s.bot.id] or 0
-	return P.daily(player,out,{duel=1,win=if won then 1 else 0,jutsu=used,flawless=if won and lost==0 then 1 else 0,cup=if won and s.cup then 1 else 0})
+	-- (18/12, JOUEUR-004, audit du 17: « cinq utilisations […] font avancer la
+	-- quête Use 5 jutsu à 1/5 ») the quests count every jutsu cast (the duel's
+	-- "Technique" events); mastery keeps counting the different ones (`used`)
+	local casts=(s.human and s.human.events and s.human.events.Technique) or used
+	return P.daily(player,out,{duel=1,win=if won then 1 else 0,jutsu=casts,flawless=if won and lost==0 then 1 else 0,cup=if won and s.cup then 1 else 0})
 end
 -- (19/11, vague 2 DEV 5) A counted duel's events for the day's quests and
 -- the days in a row (Shared/DailyQuests); what they paid joins the result
@@ -720,8 +784,9 @@ function P.release(player)
 	local h=P.handles[player]
 	P.handles[player]=nil;P.states[player]=nil;P.boost[player]=nil
 	if h and P.repo then
-		local ok,why=P.repo:save(h,true)
-		if not ok then warn("[NinjaDuel] progression: "..player.Name.."'s profile not saved on leaving ("..tostring(why)..")") end
+		-- (18/12, JOUEUR-004) right after a save in flight, never left locked
+		local ok,why=P.repo:close(h)
+		if not ok then warn("[NinjaDuel] progression: "..player.Name.."'s profile not saved on leaving ("..tostring(why).."): retried") end
 	end
 end
 
@@ -740,12 +805,20 @@ function P.start(onLoaded)
 	end
 	Players.PlayerAdded:Connect(join)
 	for _,player in Players:GetPlayers() do join(player) end
-	Players.PlayerRemoving:Connect(P.release)
+	-- (18/12, JOUEUR-004, audit du 17: the profile closed before the forfeit was
+	-- recorded) after every other leaving handler (Matches:remove, Online's
+	-- forfeit and its ranked result)
+	Players.PlayerRemoving:Connect(function(player) task.defer(P.release,player) end)
 	task.spawn(function()
+		local sinceRetry=0
 		while true do
 			task.wait(10)
-			local failures=P.repo:pulse()
-			for id,why in failures do warn("[NinjaDuel] progression: save "..id..": "..tostring(why)) end
+			if P.repo then
+				local failures=P.repo:pulse()
+				for id,why in failures do warn("[NinjaDuel] progression: save "..id..": "..tostring(why)) end
+			end
+			sinceRetry+=10
+			if P.offline and sinceRetry>=P.RetryStore then sinceRetry=0;pcall(P.retryStore) end
 		end
 	end)
 	game:BindToClose(function() if P.repo then P.repo:closeAll() end end)
@@ -806,7 +879,9 @@ function P.createPicks(picks)
 end
 function P.create(player,picks)
 	local h=P.handles[player]
-	if not h or h.data.intro==true then return false end
+	if not h then return false end
+	-- (18/12) made before (a card sent twice): done
+	if h.data.intro==true then return true end
 	local ok=P.run(player,"create",P.createPicks(picks))
 	if ok then
 		pcall(P.badges,player)

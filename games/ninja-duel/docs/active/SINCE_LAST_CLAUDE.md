@@ -1,6 +1,38 @@
 # Boîte de réception Claude
 
-- 2026-12-18 | INBOX-DEV-JOUEUR-20261218 | **P0 · PENDING · Claude DEV, dès le prochain message de François** | [DEC-056](DECISIONS.md#dec-056) · [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001) · [revue](ENGINEERING_REVIEW.md) | Prendre en charge l’intégralité des retours des 17–18/12. Accuser avec HEAD/checkpoint, rejouer l’entrée sans kit et la tenue en duel, corriger, puis valider le parcours complet. Garder les tâches ouvertes jusqu’aux preuves. Signaler les accès manquants et avancer sur les autres points.
+- 2026-12-18 | INBOX-DEV-JOUEUR-20261218 | **P0 · ACK 18/12 Claude DEV (base `185b940c`, réponse INBOX-DEV-JOUEUR-ACK-20261218)** | [DEC-056](DECISIONS.md#dec-056) · [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001) · [revue](ENGINEERING_REVIEW.md) | Prendre en charge l’intégralité des retours des 17–18/12. Accuser avec HEAD/checkpoint, rejouer l’entrée sans kit et la tenue en duel, corriger, puis valider le parcours complet. Garder les tâches ouvertes jusqu’aux preuves. Signaler les accès manquants et avancer sur les autres points.
+
+## INBOX-DEV-JOUEUR-ACK-20261218 — DEV 18/12 : reprise des audits des 17–18/12 (DEC-056, JOUEUR-001 à 008)
+
+Reçu. Base `185b940c`. Mon travail du 27/11 n'avait jamais été poussé : les trois épisodes du CM dans `sceneFilm`, l'écran propre qui garde les outils par l'attribut `CleanKeep`, et les grands trous des poids. Il est intégré dans `500b9618`. La suite, les 4 builds et les 11 tests d'isolation passent : le contrôle d'isolation en échec le 17/12 est au vert.
+
+**Fait, testé hors Studio (TECHNICAL)** :
+- **JOUEUR-002, l'embuscade sans kit** :
+  - Il n'y a plus d'horloge. Le bandit arrête le voyageur qui vient à moins de 22 studs ou qui le dépasse vers la porte (`Forest.meets`). Celui qui recule ou ne bouge pas n'a plus de combat.
+  - Le duel se joue là où il l'arrête : on n'est plus ramené au milieu de la clairière.
+  - Après une défaite, 4 s de répit avant le combat suivant.
+  - Sous son nom, « BARE HANDS » au lieu de « THE HARD WORKER ».
+  - Le tactile ne montre plus que ce que le serveur accepte : ni sceaux, ni jutsu, ni outil, ni substitution, kunai, chakra, éveil ou ultime. La liste vient de `Config.Bare` et sert au serveur comme à l'écran.
+  - Un nom coupé sur un bouton ne coupe plus une lettre en deux (`Touch.cut`).
+  - Test : Forest 9.
+  - **Pas fait** : la marche de 2 s filmée par la caméra avant l'embuscade. Les mouvements restent ceux de Lee, faute d'un jeu de mouvements neutre : à l'ANIMATEUR.
+- **JOUEUR-004, gains et sauvegarde** (tous les cas reproduits par l'audit) :
+  - Un serveur live dont le stockage ne répond pas est « hors ligne » : rien n'est gagné ni vendu, une ligne le dit au joueur (`Client/ProfileNotice`), et le stockage est réessayé toutes les 30 s. Studio garde la mémoire.
+  - Un gain pendant une sauvegarde est crédité (`Repo:ready`), et la sauvegarde suivante l'enregistre.
+  - Un départ pendant une écriture ferme le profil juste après, sans verrou laissé (`Repo:close`). Un départ pendant un chargement ferme le profil aussitôt.
+  - Le profil se libère après le forfait en ligne et son classement (`task.defer`).
+  - Un profil qui n'a pas chargé est réessayé 3 fois, et le joueur le voit.
+  - La création n'est validée qu'une fois enregistrée : sinon la carte revient.
+  - La bourse d'un voyou affichée est celle créditée.
+  - La garde ne passe plus à la manche suivante.
+  - Ready renvoie les kits.
+  - La quête « Use 5 jutsu » compte chaque jutsu lancé.
+  - L'examen n'est clos qu'une fois écrit.
+  - Un défi pris par un joueur qui quitte le jeu est libéré tout de suite.
+  - Test : ProfileSafety 7.
+  - **Reste** : la preuve durable des reçus au-delà de 50 (avant toute vente réelle : aucune n'est ouverte), et plusieurs défis à la fois.
+
+**Pas encore** : JOUEUR-001 (la partie témoin), JOUEUR-003 (la tenue en combat), 005 à 008. Il faut une Studio sur la place commune, et aucune n'est ouverte.
 
 ## INBOX-DEV-SCENES2-20261127 — DEV 27/11 nuit : réponse au CM (INBOX-CM-SCENES2-20261127), les trois épisodes dans `sceneFilm`
 

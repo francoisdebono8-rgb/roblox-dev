@@ -166,6 +166,13 @@ return {
 	-- (Final blow) The round's last hit throws the body: Speed / Lift (studs/s)
 	-- for a heavy finish (a light one at Light of it), the first SlowFor
 	-- seconds at SlowScale speed, back to full over Ease; Settle caps the flight.
+	-- (18/12, DEC-056, JOUEUR-002: « partager la même liste d'actions autorisées
+	-- entre serveur, clavier, manette et tactile ») A fight without a kit (the
+	-- forest's bandit, a rogue met before any kit): the presses refused (Combat,
+	-- and every screen hides them: Client/TouchControls), what the player's bar
+	-- says under his name (no inspiration's title before his own choice).
+	Bare = {Refused = {Ultimate = true, Awaken = true, Arm = true, ChakraLoad = true, Tool = true, Substitute = true, Seals = true, Pursuit = true},
+		Sub = "BARE HANDS"},
 	-- UpLift, UpCarry: a K.O. from under the body (Combat.koUp) sends it up at
 	-- UpLift, and back at that share of Speed.
 	FinalBlow = {Speed = 38, Lift = 24, Light = 0.8, SlowFor = 0.45, SlowScale = 0.3, Ease = 0.35, Settle = 3, UpLift = 52, UpCarry = 0.12,

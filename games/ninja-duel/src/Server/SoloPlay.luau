@@ -293,6 +293,12 @@ function SoloPlay:update(now)
 	self:sample(now)
 	self:challengeStep(now)
 end
+-- (18/12, JOUEUR-004) He left the game: an inspiration's challenge he had taken
+-- is over (not when he only leaves the village: that is how his duel begins).
+function SoloPlay:playerGone(player,now)
+	local c=self.challenge
+	if c and c.taken==player then self:challengeGone(now) end
+end
 -- He leaves the village (a duel, gone): whatever he was doing alone stops.
 function SoloPlay:leave(player)
 	if self.runs[player] then self:stop(player,nil) end

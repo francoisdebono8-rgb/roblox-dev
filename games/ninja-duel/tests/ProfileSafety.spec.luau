@@ -1,0 +1,195 @@
+-- (18/12, DEC-056, JOUEUR-004) The audit of 17/12 (docs/archive/audits/
+-- 2026-12-18-17ccddbe/Ninja_Duel_Audit_2026-12-17.md, its annex): every case it
+-- reproduced, now held. A store that does not answer on a live server; a gain
+-- during a save in flight; a player who leaves while his profile writes or
+-- loads; a ranked result with one side busy; the creation not taken; a rogue's
+-- purse shown but not credited; the guard carried into the next round; the
+-- week's exam closed before it was written; the roster's kits lost on Ready;
+-- the quest of 5 jutsu at 1/5. Simulated stores and players only.
+local H=require("./Harness")
+local old=H.envBase.game.GetService
+H.envBase.game.GetService=function(g,k) if k=="HttpService" then return {GenerateGUID=function() return "srv" end} end return old(g,k) end
+local delayed={}
+H.envBase.task={delay=function(t,fn,...) table.insert(delayed,{t=t,fn=fn,args=table.pack(...)}) end,spawn=function(fn,...) fn(...) end,defer=function(fn,...) fn(...) end,wait=function() return 0 end}
+local P=H.load("Server/Progression")
+local R=H.load("Server/ProfileRepository")
+local C=H.load("Shared/Config")
+local M=H.load("Server/Matches")
+local F=H.load("Server/Forest")
+local passed=0
+local function test(name,fn)
+	local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name)
+end
+local now=1000
+local function newPlayer(i)
+	local p={Name="tester"..i,UserId=i,Parent=H.Players}
+	function p:GetAttribute(k) return self[k] end
+	function p:SetAttribute(k,v) self[k]=v end
+	local h=P.load(p)
+	return p,h
+end
+C.Progression.Enabled=true
+local function fresh(owner)
+	P.repo=nil;P.offline=nil
+	local store=R.memoryStore()
+	P.init(store)
+	P.repo=R.new(store,{owner=owner or "A",clock=function() return now end,sleep=function() end})
+	return store
+end
+
+test("a live server whose store does not answer is offline: nothing earned, nothing sold, the player told; Studio keeps memory",function()
+	local live,studio=C.Progression.Live,P.isStudio
+	C.Progression.Live=true
+	P.openStore=function() return nil end
+	P.isStudio=function() return false end
+	P.repo=nil;P.offline=nil
+	assert(P.init()==nil and P.offline==true,"a live server fell back on its memory")
+	local p=newPlayer(100)
+	assert(not P.ready(p) and p.NinjaProfile=="offline","the player is not told, or his profile is ready")
+	assert(P.run(p,"earnRyo",{amount=400})==false,"Ryō earned on an offline server")
+	local view=P.view(p)
+	assert(view and view.state=="offline" and view.owned.Leaf,"the roster offline: "..tostring(view and view.state))
+	local Decision=H.envBase.Enum.ProductPurchaseDecision
+	local info={ProductId=-1,PlayerId=100,PurchaseId="x"}
+	assert(P.processReceipt(info)==Decision.NotProcessedYet,"a purchase granted offline")
+	-- the store answers again: his profile loads, play counts
+	local store=R.memoryStore()
+	P.openStore=function() return store end
+	H.Players.GetPlayers=function() return {p} end
+	assert(P.retryStore(),"the store tried again")
+	assert(P.ready(p) and p.NinjaProfile==nil,"his profile did not come back")
+	-- Studio: memory is fine (the suites, the test places)
+	P.isStudio=function() return true end
+	P.openStore=function() return nil end
+	P.repo=nil;P.offline=nil
+	assert(P.init()~=nil and not P.offline,"Studio offline")
+	C.Progression.Live=live;P.isStudio=studio
+end)
+
+test("a gain while the profile saves is credited once, and saved by the next save",function()
+	local store=fresh("A")
+	local a,ha=newPlayer(101)
+	assert(P.chooseStarter(a,"Leaf"))
+	local b,hb=newPlayer(102)
+	assert(P.chooseStarter(b,"Leaf"))
+	local update=store.update
+	store.update=function(self,k,fn) if k=="p_u_101" then coroutine.yield() end return update(self,k,fn) end
+	local w=coroutine.create(function() assert(P.repo:save(ha)) end)
+	assert(coroutine.resume(w))
+	assert(ha.busy,"the save is not in flight")
+	local before=ha.data.wallet.ryo
+	local gain=P.duelEnded(a,{playerId="Leaf",human={},aiLevel="easy"},true)
+	assert(gain and gain.ryo and gain.ryo>0 and ha.data.wallet.ryo>=before+gain.ryo,"the win paid nothing during the save")
+	local ranked=P.rankedDuel(a,b)
+	assert(ranked[a] and ranked[b] and ranked[a].after>ranked[a].before and ranked[b].after<ranked[b].before,"a ranked result with one side saving")
+	assert(coroutine.resume(w))
+	store.update=update
+	assert(P.repo:save(ha))
+	assert(store.data.p_u_101.profile.wallet.ryo==ha.data.wallet.ryo,"the gain was not saved after")
+	P.release(a);P.release(b)
+end)
+
+test("a player who leaves while his profile writes or loads: closed after, never left locked",function()
+	local store=fresh("A")
+	local a,ha=newPlayer(103)
+	assert(P.chooseStarter(a,"Leaf"))
+	local update=store.update
+	store.update=function(self,k,fn) if k=="p_u_103" then coroutine.yield() end return update(self,k,fn) end
+	local w=coroutine.create(function() P.repo:save(ha) end)
+	assert(coroutine.resume(w))
+	P.release(a)
+	store.update=update
+	assert(coroutine.resume(w))
+	assert(P.repo.handles.u_103==nil and store.data.p_u_103.lease==nil,"the lease kept after he left")
+	local other=R.new(store,{owner="B",clock=function() return now end,sleep=function() end})
+	assert(other:load("u_103"),"another server cannot load him")
+	-- leaving while it loads
+	local loading=R.memoryStore()
+	local loadUpdate=loading.update
+	loading.update=function(self,k,fn) coroutine.yield() return loadUpdate(self,k,fn) end
+	P.repo=R.new(loading,{owner="C",clock=function() return now end,sleep=function() end})
+	local early={Name="tester105",UserId=105,Parent=H.Players}
+	function early:SetAttribute() end
+	local thread=coroutine.create(function() P.load(early) end)
+	assert(coroutine.resume(thread))
+	P.release(early);early.Parent=nil
+	loading.update=loadUpdate
+	assert(coroutine.resume(thread))
+	assert(not P.ready(early) and P.repo.handles.u_105==nil and loading.data.p_u_105.lease==nil,"ready after he left, or still locked")
+end)
+
+test("the creation is kept until the profile takes it; a rogue's purse shown is the purse credited",function()
+	fresh("A")
+	local c,hc=newPlayer(107)
+	F.state[c]={stage="create"}
+	hc.closeAfter=true
+	assert(F.create(c,{})==false and F.state[c] and F.state[c].stage=="create" and hc.data.intro~=true,"the creation said done, nothing recorded")
+	hc.closeAfter=nil
+	assert(F.create(c,{})==true and F.state[c]==nil and hc.data.intro==true,"the creation not taken when it can be")
+	F.state[c]=nil
+	local q,hq=newPlayer(108)
+	assert(P.chooseStarter(q,"Leaf"))
+	local coins=hq.data.wallet.ryo
+	hq.closeAfter=true
+	local purse=H.load("Server/Thugs").ended(q,true)
+	assert(purse==hq.data.wallet.ryo-coins,"shown "..purse..", credited "..(hq.data.wallet.ryo-coins))
+	hq.closeAfter=nil
+	purse=H.load("Server/Thugs").ended(q,true)
+	assert(purse>0 and purse==hq.data.wallet.ryo-coins,"the purse not credited")
+end)
+
+test("the next round starts out of guard; Ready sends the roster's kits; the quest of 5 jutsu counts each cast",function()
+	fresh("A")
+	local m=M.new({FireClient=function() end})
+	local combat,x=H.duel("Leaf","Lion")
+	local session={round=1,epoch=1,combat=combat,origin=H.V.zero}
+	x.guardWanted=true
+	m:resetRound(session)
+	H.step(combat,.2)
+	assert(not x.guardWanted and not x.guardHeld and x.state~="Guarding","guarding with no key held")
+	local p,hp=newPlayer(109)
+	assert(P.chooseStarter(p,"Leaf"))
+	local received
+	local server=M.new({FireClient=function(_,_,data) received=data end})
+	server:session(p)
+	server:request(p,{action="Ready"})
+	assert(received and received.phase=="Selection" and received.kits and received.kits.selected=="Leaf","Ready without the kits")
+	local D=H.load("Shared/DailyQuests")
+	local day=20000
+	while D.today(day)[1].id~="Jutsu5" do day+=1 end
+	local was=P.now
+	P.now=function() return day*86400 end
+	local actor={usedJutsu={Technique1=true},events={Technique=5}}
+	P.duelEnded(p,{playerId="Leaf",human=actor,aiLevel="easy"},true)
+	assert(hp.data.daily.progress.Jutsu5==5,"five casts count "..tostring(hp.data.daily.progress.Jutsu5))
+	P.now=was
+end)
+
+test("the week's exam is closed once its result is written; a failed write is tried again",function()
+	local W=H.load("Server/WeeklyExam")
+	local writes=0
+	local svc={ordered=function() return {GetSortedAsync=function() return {GetCurrentPage=function() return {{key="1",value=10}} end} end} end,
+		store={GetAsync=function() return nil end,UpdateAsync=function() writes+=1 if writes==1 then error("interruption") end end},
+		now=function() return 1797500000 end,name=function() return "test" end,cliff=function() end,players=function() return {} end}
+	local exam=W.new(svc)
+	exam:close()
+	assert(exam.week==nil,"the week marked done after a failed write")
+	exam:close()
+	assert(writes==2 and exam.week~=nil,"not tried again: "..writes)
+end)
+
+test("an inspiration's challenge taken by a player who leaves the game is free at once",function()
+	fresh("A")
+	local c=newPlayer(110)
+	local m=M.new({FireClient=function() end})
+	m.solo.challenge={taken=c,takenAt=0}
+	H.workspace.GetServerTimeNow=function() return 5 end
+	m:remove(c)
+	assert(m.solo.challenge==nil,"still held after he left")
+	-- leaving the village (his duel starting) keeps it
+	m.solo.challenge={taken=c,takenAt=0}
+	m.solo:leave(c)
+	assert(m.solo.challenge~=nil,"freed when his duel began")
+end)
+
+print(string.format("NinjaDuel profile safety (JOUEUR-004): %d PASS",passed))

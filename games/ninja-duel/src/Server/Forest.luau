@@ -30,15 +30,17 @@ local Forest={}
 Forest.KIT="Leaf"
 Forest.BANDIT_KIT="Leaf"
 Forest.LEVEL="first"
--- He comes when the walker is this near (studs, at the village's scale), or
--- after this long in the forest.
--- (26/11, seen in the game: the fight had begun under the loading screen, the
--- player never saw the forest) The wait counts from his first steps (MOVED
--- studs from where he appeared); a player who never moves meets him after IDLE.
+-- He stops the walker who comes this near (studs, at the village's scale), or
+-- who tries to get past him (PASS studs beyond his line, toward the gate).
+-- (18/12, DEC-056, JOUEUR-002: « en reculant de 8 studs le duel démarre encore
+-- après 7,5 s » — a fight from nowhere, the walker carried back to the
+-- clearing) No clock any more: the fight starts where the bandit is, in front
+-- of the walker, when he comes to him; whoever walks away or stands still is
+-- left alone (the HUD says FOLLOW THE PATH).
 Forest.TRIGGER=22
-Forest.WAIT=7
-Forest.MOVED=6
-Forest.IDLE=45
+Forest.PASS=2
+-- After a lost fight, a breath before he stops him again (s).
+Forest.AGAIN=4
 -- « très court »: the bandit falls in a handful of blows (his blows are the
 -- novice's, the player's health has the coach's floor).
 Forest.PLAYER_DAMAGE=3.2
@@ -126,7 +128,12 @@ function Forest.create(player,picks)
 	local st=Forest.state[player]
 	if not st or st.stage~="create" then return false end
 	local Progression=require(script.Parent.Progression)
-	pcall(Progression.create,player,picks)
+	-- (18/12, JOUEUR-004, audit du 17: « le test renvoie un succès et efface
+	-- l'étape de création alors que le profil occupé n'a enregistré ni
+	-- l'introduction ni la tenue ») not taken: the card again (Client/
+	-- ForestIntro reopens it at the gate), his choices kept on the card
+	local okCall,made=pcall(Progression.create,player,picks)
+	if not (okCall and made) and Progression.enabled() then return false end
 	pcall(function()
 		local Hub=require(script.Parent.Hub)
 		local looks=Progression.looks(player)
@@ -148,6 +155,15 @@ function Forest.created(player)
 	return true
 end
 
+-- (pure) Whether a walker at `at` meets the bandit (at `bandit`, the gate at
+-- `gate`): near him, or past his line toward the gate.
+function Forest.meets(at,bandit,gate)
+	local flat=Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z)
+	if flat.Magnitude<Forest.TRIGGER then return true end
+	local toGate=Vector3.new(gate.X-bandit.X,0,gate.Z-bandit.Z)
+	if toGate.Magnitude<.1 then return false end
+	return flat:Dot(toGate.Unit)>Forest.PASS
+end
 -- Every quarter second.
 function Forest.tick(now)
 	local m=Forest.matches
@@ -160,13 +176,7 @@ function Forest.tick(now)
 		if not player.Parent or not s then Forest.state[player]=nil;continue end
 		local root=Forest.root(player)
 		if st.stage=="forest" and s.phase=="Selection" and not s.finishing then
-			local near=root and (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(bandit.X,0,bandit.Z)).Magnitude<Forest.TRIGGER
-			if root and not st.movedAt then
-				st.from=st.from or root.Position
-				if (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(st.from.X,0,st.from.Z)).Magnitude>Forest.MOVED then st.movedAt=now end
-			end
-			local waited=(st.movedAt~=nil and now-st.movedAt>Forest.WAIT) or now-st.at>Forest.IDLE
-			if near or waited then Forest.fight(player) end
+			if root and now>=(st.againAt or 0) and Forest.meets(root.Position,bandit,gate) then Forest.fight(player) end
 		elseif st.stage=="fight" then
 			if s.phase=="Result" then
 				st.resultAt=st.resultAt or now
@@ -174,7 +184,8 @@ function Forest.tick(now)
 					local won=s.forestWon==true
 					st.resultAt=nil
 					-- lost (the coach's floor makes it rare): he comes again
-					stage(player,if won then "path" else "forest");st.at=now;st.movedAt=nil;st.from=nil
+					stage(player,if won then "path" else "forest");st.at=now
+					if not won then st.againAt=now+Forest.AGAIN end
 					m:selection(player)
 				end
 			elseif s.phase=="Selection" and not s.finishing then

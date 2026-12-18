@@ -16,6 +16,7 @@ local Players=game:GetService("Players")
 local Fighters=require(game:GetService("ReplicatedStorage").NinjaDuel.Fighters)
 -- (QA 12/11) capitals that keep the long vowels and accents.
 local Text=require(game:GetService("ReplicatedStorage").NinjaDuel.Text)
+local Bare=require(game:GetService("ReplicatedStorage").NinjaDuel.Config).Bare
 -- (DESIGN 23/11, the A06: « le bouton RASENGAN illisible ») the jutsu buttons
 -- show the technique's pictogram, its word on an ink strip under it
 local okA,UIAssets=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.UIAssets) end)
@@ -218,11 +219,20 @@ function Touch:releaseAll()
 	if self.camTouch then self.camTouch=nil;self.camera.look=Vector2.zero end
 	self.chakra=false
 end
+-- (pure) `s` cut to `n` letters (UTF-8: never inside a letter).
+function Touch.cut(s,n)
+	local ok,len=pcall(utf8.len,s)
+	if not ok or not len or len<=n then return string.sub(s,1,if ok and len then #s else n) end
+	return string.sub(s,1,utf8.offset(s,n+1)-1)
+end
+-- The extras' buttons and the press each makes (Config.Bare: refused bare-handed).
+Touch.EXTRA_PRESS={Substitute="Substitute",Arm="Arm",Chakra="ChakraLoad",Awaken="Awaken",Ultimate="Ultimate"}
 local function short(name)
 	name=Text.upper(tostring(name or ""))
 	-- the jutsu's own word: its last one, cut to fit a thumb-sized button
 	local last=name:match("([%w%-]+)%s*$") or name
-	return string.sub(last,1,9)
+	-- (18/12, JOUEUR-002: « KONOHA G\xC5 » cut inside a letter) nine letters, not bytes
+	return Touch.cut(last,9)
 end
 function Touch:refreshPage()
 	if not self.gui then return end
@@ -288,6 +298,20 @@ function Touch:render(data)
 	if first then
 		self.sealsButton.Visible=false
 		for i,b in self.jutsu do if i~=2 then b.Visible=false end end
+	end
+	-- (18/12, DEC-056, JOUEUR-002: the forest's fight offered Lee's tool and four
+	-- of his seals the server refuses) bare hands: only what answers
+	local bare=data.bare==true
+	if bare and self.page then self.page=false;self:refreshPage() end
+	if bare then
+		self.sealsButton.Visible=false
+		for _,b in self.jutsu do b.Visible=false end
+		self.buttons.Tool.Visible=not Bare.Refused.Tool
+		self.extras.Visible=true
+	end
+	for _,b in self.extras:GetChildren() do
+		local press=Touch.EXTRA_PRESS[b.Name]
+		if b:IsA("GuiObject") and press then b.Visible=not (bare and Bare.Refused[press]) end
 	end
 end
 return Touch

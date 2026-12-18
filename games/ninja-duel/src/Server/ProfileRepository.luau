@@ -71,8 +71,12 @@ function Repo:load(id)
 	self.handles[id]=h
 	return h
 end
+-- (18/12, JOUEUR-004, audit du 17: « pendant une sauvegarde suspendue […] une
+-- victoire IA donne zéro Ryō ») a save in flight writes its own copy (its
+-- packet): the profile takes commands meanwhile, the next save carries them.
+-- Not once it is closing (the player left: nothing after would be saved).
 function Repo:ready(h)
-	if self.handles[h.id]~=h or h.state~="Ready" or h.busy then return false,"Profile not ready / busy" end
+	if self.handles[h.id]~=h or h.state~="Ready" or h.closeAfter or (h.busy and h.pending and h.pending.release) then return false,"Profile not ready / busy" end
 	if self.clock()>=h.leaseUntil then h.state="Lost";return false,"Lease expired" end
 	return true
 end
@@ -114,13 +118,24 @@ function Repo:save(h,release)
 	if not ok then h.state="SaveUncertain";return false,value end
 	if not value then h.state="Lost";return false,reason or "Save rejected" end
 	h.pending=nil;h.revision=value.revision;h.lastSave=self.clock()
-	if packet.release then h.state="Closed";self.handles[h.id]=nil
+	if packet.release then h.state="Closed";h.closeAfter=nil;self.handles[h.id]=nil
 	else
 		if not value.lease or value.lease.owner~=self.owner or value.lease.expires<=self.clock() then h.state="Lost";return false,"Lease lost after commit" end
 		h.leaseUntil=value.lease.expires;h.state="Ready"
 	end
-	if release and not packet.release then return self:save(h,true) end
+	-- (18/12) he left while it was writing: now the closing save (Repo:close)
+	if (release or h.closeAfter) and not packet.release then return self:save(h,true) end
 	return true
+end
+-- (18/12, JOUEUR-004, audit du 17: « lors du départ en pleine écriture […] le
+-- serveur conserve le profil et renouvelle son verrou ; un second serveur reçoit
+-- Session locked ») Close a profile: at once, or right after the save in
+-- flight; a close that fails is retried by pulse, never renewed as a lease.
+function Repo:close(h)
+	if self.handles[h.id]~=h then return false,"Profile unavailable / busy" end
+	h.closeAfter=true
+	if h.busy then return true,"deferred" end
+	return self:save(h,true)
 end
 -- Read-only check of a stored profile; never creates one.
 function Repo:verify(id)
@@ -137,8 +152,10 @@ end
 function Repo:pulse()
 	local failures={}
 	for id,h in self.handles do
-		if not h.busy and (h.state=="SaveUncertain" or self.clock()-h.lastSave>=self.config.SaveInterval) then
-			local ok,reason=self:save(h)
+		-- a lost lease is not ours to close any more
+		if h.closeAfter and h.state=="Lost" then self.handles[id]=nil;continue end
+		if not h.busy and (h.closeAfter or h.state=="SaveUncertain" or self.clock()-h.lastSave>=self.config.SaveInterval) then
+			local ok,reason=self:save(h,h.closeAfter==true)
 			if not ok then failures[id]=reason end
 		end
 	end

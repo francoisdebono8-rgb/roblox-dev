@@ -250,6 +250,18 @@ function Matches:forestFight(player)
 	s.aiLevel=Forest.LEVEL
 	local c=HubMap.Forest.clearing
 	s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,forest=true,axis=c.axis,start=c.start}
+	-- (18/12, DEC-056, JOUEUR-002) where they stand: the walker stays where the
+	-- bandit stopped him, the bandit in front of him on his side (no carry to
+	-- the clearing's middle)
+	local root=Forest.root(player)
+	if root then
+		local at,bandit=root.Position,HubMap.Origin+HubMap.Forest.bandit
+		local flat=Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z)
+		local axis=if flat.Magnitude>.5 then flat.Unit else c.axis
+		local start=math.clamp(flat.Magnitude/2,5,c.start)
+		local foot=Vector3.new(at.X,HubMap.Origin.Y,at.Z)
+		s.nextSite.origin=foot-axis*start;s.nextSite.axis=axis;s.nextSite.start=start
+	end
 	local ok=self:start(player,Forest.KIT,Forest.BANDIT_KIT,false,{})
 	s.nextSite=nil
 	if ok~=true then s.forest=nil;s.bare=nil;s.techniquesDisabled=nil;s.firstFight=nil;return false end
@@ -810,6 +822,10 @@ function Matches:resetRound(s)
 		a.subCharges=Config.Substitution.Charges;a.subCooldown=0;a.subRegenAt=math.huge
 		a.state="Neutral";a.untilTime=0;a.koStyle=nil;a.koAirborne=nil;a.koFlight=nil;a.groundPose=nil;a.reaction=nil;a.reactionVelocity=nil
 		a.armed=nil;a.armAt=0;a.chakraLoad=nil
+		-- (18/12, JOUEUR-004, audit du 17: « une intention de garde encore active
+		-- traverse la réinitialisation ») a new round starts out of guard, as
+		-- the client starts it (Client/Input:resync clears the held guards)
+		a.guardWanted=false;a.guardHeld=false;a.move=Vector3.zero;a.sprinting=false
 		a.stamina=100;a.hitstopUntil=0;a.root.Anchored=false;a.hum.WalkSpeed=a.def.Speed
 		a.shieldCharges=a.def.SandShield and a.def.SandShield.Charges or 0
 	end
@@ -974,6 +990,9 @@ function Matches:view(s,cursor,mine,theirs)
 			if ok and type(name)=="string" and name~="" then who=Text.upper(name);d.whoSub=Text.upper(KitTexts.name(a.fighterId)) end
 		end
 		d.who=who;d.whoSub=d.whoSub or a.displaySub
+		-- (18/12, JOUEUR-002: « THE HARD WORKER » under the traveller's name) no
+		-- inspiration's title before his own choice
+		if s.bare and a==s.human then d.whoSub=Config.Bare.Sub end
 		-- (26/11, DEC-054) the forest's fight: no technique, no awakening to show
 		if s.bare then d.techniques={};d.awakenReady=false;d.ultimateReady=false;d.sealReady=nil end
 		return d
@@ -1010,7 +1029,9 @@ function Matches:request(player,payload)
 	local action=payload.action
 	if action=="Ready" then
 		if s.online and self.online then self.online:refresh(player,s)
-		elseif s.phase=="Selection" then self:send(player,{phase="Selection",epoch=s.epoch})
+		-- (18/12, JOUEUR-004, audit du 17: « le message Ready renvoie une
+		-- sélection sans kits ; le client écrase alors sa copie ») the whole state
+		elseif s.phase=="Selection" then self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player)})
 		elseif (s.phase=="Bracket" or s.phase=="Champion") and s.cup then self.tournament:send(player,s,s.phase)
 		elseif s.combat then self:snapshot(player,s) end
 		return
@@ -1455,6 +1476,12 @@ function Matches:remove(player)
 		AvatarBody.forget(player)
 		Hub.forget(player)
 	end
-	if self.solo then self.solo:leave(player);self.solo.runs[player]=nil end
+	if self.solo then
+		self.solo:leave(player);self.solo.runs[player]=nil
+		-- (18/12, JOUEUR-004, audit du 17: « le départ de son propriétaire ne le
+		-- libère pas », the inspiration held 600 s) gone from the game: the
+		-- challenge he took is free (the next one comes as after any duel)
+		pcall(self.solo.playerGone,self.solo,player,workspace:GetServerTimeNow())
+	end
 end
 return Matches

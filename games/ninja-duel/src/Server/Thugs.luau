@@ -233,9 +233,13 @@ function Thugs.ended(player,won)
 	local h=P.handles and P.handles[player]
 	local ryo=h and h.data and h.data.wallet and h.data.wallet.ryo or 0
 	local purse=Thugs.purse(won,ryo)
-	if purse>0 then P.run(player,"earnRyo",{amount=purse})
-	elseif purse<0 then P.run(player,"payRyo",{amount=-purse,why="racket"}) end
-	return purse
+	-- (18/12, JOUEUR-004, audit du 17: « le traitement d'un voyou renvoie +60
+	-- alors que le portefeuille ne bouge pas ») what the screen shows is what
+	-- the wallet took
+	local ok=false
+	if purse>0 then ok=P.run(player,"earnRyo",{amount=purse})
+	elseif purse<0 then ok=P.run(player,"payRyo",{amount=-purse,why="racket"}) end
+	return if ok then purse else 0
 end
 
 Thugs.holder=nil

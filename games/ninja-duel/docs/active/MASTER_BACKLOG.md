@@ -38,8 +38,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Marche cinématique courte, porte visible, agresseur qui surgit et arme son coup, transition fluide vers le contrôle. Mouvements neutres et commandes autorisées partagées.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [boucle, captures et sonde tactile](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Boucle_Joueur.html)
 - validation: Tester chargement lent, immobilité, demi-tour, poursuite visible, défaite et victoire. Pas de coup subi sous chargement, de duel inexpliqué à distance, de kit implicite, de sceaux, outil, portrait ou maîtrise de Lee. Première défense lisible. Vérifier création à la porte puis reconnexion.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : déclencheur sans horloge (`Forest.meets`), duel là où il l'arrête, « BARE HANDS », tactile limité à `Config.Bare`, coupe UTF-8 (Forest 9). Studio et ressenti à venir ; marche filmée et mouvements neutres non faits.
+- outcome: PARTIAL (TECHNICAL)
 
 ## JOUEUR-003 — Conserver le personnage habillé dans tous les combats
 
@@ -64,8 +64,8 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Reprendre tous les cas de l’audit du 17, notamment indisponibilité DataStore, écritures concurrentes, verrou orphelin, résultat classé partiel, création, reçus, quêtes, examen et réservation PNJ.
 - sources: [DEC-056](DECISIONS.md#dec-056) · [audit code et reproductions](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Audit_2026-12-17.md)
 - validation: Sur données isolées injecter panne, sauvegarde suspendue, départ, reconnexion et rejeu tardif du reçu. Aucun faux succès, gain perdu ou doublé. Contrôler les deux profils et la libération des PNJ. Corriger le test d’isolation sans affaiblir son contrôle, exécuter les suites et vérifier la provenance des quatre builds.
-- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
-- outcome: PENDING
+- evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter. 18/12 DEV, TECHNICAL : serveur hors ligne sans mémoire en live, gains pendant une sauvegarde, fermeture après écriture ou chargement, profil libéré après le forfait, rechargement, création confirmée, bourse créditée, garde, Ready, quête jutsu, examen, défi libéré (ProfileSafety 7). Reste : reçus durables au-delà de 50, défis parallèles, essai à deux serveurs.
+- outcome: PARTIAL (TECHNICAL)
 
 ## JOUEUR-005 — Maîtriser les techniques et apprendre après une défaite
 

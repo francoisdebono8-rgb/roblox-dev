@@ -914,7 +914,7 @@ function Combat:substitute(a)
 end
 -- Whether a substitution would come out now (Combat:substitute's own checks,
 -- without the escape blocked by a wall that only the attempt finds).
-Combat.BARE_REFUSED={Ultimate=true,Awaken=true,Arm=true,ChakraLoad=true,Tool=true,Substitute=true,Seals=true,Pursuit=true}
+Combat.BARE_REFUSED=Config.Bare.Refused
 function Combat.canSubstitute(c,a)
 	if c.match and c.match.bare then return false end
 	local tune=Config.Substitution
