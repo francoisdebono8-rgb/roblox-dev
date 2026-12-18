@@ -2764,10 +2764,49 @@ local function passing(a) return a.state=="Dodging" or (a.rush~=nil and a.rush.l
 -- push it (Combat:separate) and they land only from a body's reach
 -- (BanglaCombat.reaches).
 Combat.RUNNING={DashAttack=true,FlyingKick=true,HeadDive=true,Tackle=true}
+-- A standing body `up` moved off the length of a lying one `down` (its facing
+-- is its length); the lying body does not slide.
+local function offLying(self,down,up)
+	local B=Config.Bodies
+	local look=down.root.CFrame.LookVector
+	local axis=Vector3.new(look.X,0,look.Z)
+	axis=if axis.Magnitude>.05 then axis.Unit else Vector3.new(0,0,-1)
+	local rel=up.root.Position-down.root.Position
+	rel=Vector3.new(rel.X,0,rel.Z)
+	local along=math.clamp(rel:Dot(axis),-B.LyingHalf,B.LyingHalf)
+	local off=rel-axis*along
+	local dist=off.Magnitude
+	if dist>=B.LyingGap then return end
+	-- Out to the nearer side; dead on the line, to the side he faces away from.
+	local out=if dist>.05 then off.Unit else Vector3.new(-axis.Z,0,axis.X)
+	Motor.travel(up,self,out,B.LyingGap-dist)
+end
+-- (18/12, the CM's D3 / P2: the episode's last 2.7 s, « corps superposés »)
+-- After the K.O. the fallen body is still a body: the winner steps out of
+-- where its flight comes down, and off its length once it lies there.
+function Combat:separateFallen(fallen,standing)
+	local B=Config.Bodies
+	if standing.grabVictim or standing.ultimateRunning then return end
+	local rel=standing.root.Position-fallen.root.Position
+	if math.abs(rel.Y)>B.Above then return end
+	if fallen.airborne then
+		local flatRel=Vector3.new(rel.X,0,rel.Z)
+		local gap=flatRel.Magnitude
+		if gap>=B.Gap then return end
+		local look=standing.root.CFrame.LookVector
+		local out=if gap>.05 then flatRel.Unit else -Vector3.new(look.X,0,look.Z)
+		Motor.travel(standing,self,out,math.min(B.Gap-gap,.6))
+	elseif math.abs(rel.Y)<=4 then
+		offLying(self,fallen,standing)
+	end
+end
 function Combat:separate()
 	local a,b=self.actors[1],self.actors[2]
-	if not a or not b or a.health<=0 or b.health<=0 or a.grabVictim or b.grabVictim then return end
+	if not a or not b or a.grabVictim or b.grabVictim then return end
 	if a.ultimateRunning or b.ultimateRunning then return end
+	if a.health<=0 and b.health<=0 then return end
+	if a.health<=0 then return self:separateFallen(a,b) end
+	if b.health<=0 then return self:separateFallen(b,a) end
 	local B=Config.Bodies
 	local delta=b.root.Position-a.root.Position
 	if math.abs(delta.Y)>4 then return end
@@ -2777,18 +2816,7 @@ function Combat:separate()
 	if la~=lb then
 		local down,up=if la then a else b,if la then b else a
 		if passing(up) then return end
-		local look=down.root.CFrame.LookVector
-		local axis=Vector3.new(look.X,0,look.Z)
-		axis=if axis.Magnitude>.05 then axis.Unit else Vector3.new(0,0,-1)
-		local rel=up.root.Position-down.root.Position
-		rel=Vector3.new(rel.X,0,rel.Z)
-		local along=math.clamp(rel:Dot(axis),-B.LyingHalf,B.LyingHalf)
-		local off=rel-axis*along
-		local dist=off.Magnitude
-		if dist>=B.LyingGap then return end
-		-- Out to the nearer side; dead on the line, to the side he faces away from.
-		local out=if dist>.05 then off.Unit else Vector3.new(-axis.Z,0,axis.X)
-		Motor.travel(up,self,out,B.LyingGap-dist)
+		offLying(self,down,up)
 		return
 	end
 	if la and lb then return end

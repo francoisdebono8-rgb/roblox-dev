@@ -148,7 +148,12 @@ return {
 	-- the floor is LyingHalf studs long each way along its facing; a standing
 	-- body is kept LyingGap studs from that line. Passing through (a dodge, a
 	-- rush line), a hold and an ultimate are left alone.
-	Bodies = {Gap = 3, Floor = 2.5, LyingHalf = 2.8, LyingGap = 2.0},
+	Bodies = {Gap = 3, Floor = 2.5, LyingHalf = 2.8, LyingGap = 2.0,
+		-- (18/12, the CM's D3 / P2: « corps superposés ») after the K.O. the
+		-- winner is moved out of the fallen body's flight (within Above studs)
+		-- and off its length; an ultimate's two bodies stay HoldFloor studs
+		-- apart (their sequences went down to 0.5)
+		Above = 8, HoldFloor = 1.7},
 	-- (12/11) A travel (Combat:travelStart: a teleport jutsu, a signature
 	-- dash) stays in the duel state Show s after its arrival: the arrival pose.
 	Travel = {Show = 1.0},

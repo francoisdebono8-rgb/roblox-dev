@@ -16,6 +16,7 @@
 local Ultimates={}
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Scripts=require(Shared.UltimateScripts)
+local Config=require(Shared.Config)
 Ultimates.Scripts=Scripts
 
 Ultimates.MAX=100
@@ -311,6 +312,25 @@ function Ultimates.step(c)
 			x.model:PivotTo(if dir.Magnitude>.05 then CFrame.lookAt(p,p+dir.Unit) else CFrame.new(p))
 			x.root.AssemblyLinearVelocity=Vector3.zero
 			if p.Y>seq.ground+.4 then x.airborne=true;x.airHold=c.now+.25 end
+		end
+	end
+	-- (18/12, the CM's D3 / P2: « les corps se traversent ») the two bodies of
+	-- a sequence never inside each other: the caught one is kept HoldFloor
+	-- studs from the caster, along the line between them
+	for _,x in c.actors do
+		local run=x.ultimatePath
+		local seq=run and run.seq
+		if seq and x==seq.b and seq.a and seq.a.root and x.root then
+			local d=x.root.Position-seq.a.root.Position
+			local flatD=Vector3.new(d.X,0,d.Z)
+			local floor=Config.Bodies.HoldFloor
+			if math.abs(d.Y)<3 and flatD.Magnitude<floor then
+				local out=if flatD.Magnitude>.05 then flatD.Unit else -flat(x.root.CFrame.LookVector)
+				if out.Magnitude>.05 then
+					x.model:PivotTo(x.root.CFrame+out.Unit*(floor-flatD.Magnitude))
+					x.root.AssemblyLinearVelocity=Vector3.zero
+				end
+			end
 		end
 	end
 end

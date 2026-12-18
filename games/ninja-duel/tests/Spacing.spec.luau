@@ -65,4 +65,54 @@ test("a dodge still passes through the other body",function()
  assert(gapOf(a,b)<B.Floor-.3,string.format("a dodging body was thrown out to %.2f studs (from %.2f)",gapOf(a,b),before))
 end)
 
+-- (18/12, the CM's D3 / P2: « les corps se traversent […] à l'atterrissage »)
+-- a body coming down onto the other lands beside it, never on it
+test("a body coming down onto the other lands beside it",function()
+ local c,a,b=H.duel("Leaf","Legion")
+ c:relocate(a,V.new(0,3,0))
+ b.root.CFrame=H.C.new(V.new(.4,9,.2))
+ b.airborne=true;b.reaction="Knockback";b.reactionUntil=c.now+2;b.reactionVelocity=V.new(0,-2,0);b.reactionSource=a
+ for _=1,150 do H.step(c,.01);if not b.airborne then break end end
+ local d=b.root.Position-a.root.Position
+ local flat=V.new(d.X,0,d.Z).Magnitude
+ assert(not b.airborne,"it never came down")
+ assert(flat>=B.Floor-.05,"it landed on the other body: "..string.format("%.2f",flat))
+end)
+-- after the K.O. (the episode's end: « corps superposés »): the winner steps
+-- out of where the fallen body comes down, and off it once it lies there
+test("after the K.O. the winner is never inside the fallen body",function()
+ local c,a,b=H.duel("Leaf","Legion")
+ c:relocate(a,V.new(0,3,0))
+ b.root.CFrame=H.C.new(V.new(.3,7,.2))
+ b.health=0;b.state="Defeated";b.airborne=true;b.koFlight={at=c.now}
+ b.reaction="Knockback";b.reactionUntil=c.now+2;b.reactionVelocity=V.new(0,-6,0);b.reactionSource=a
+ for _=1,200 do H.step(c,.01);if not b.airborne then break end end
+ H.step(c,.3)
+ local d=a.root.Position-b.root.Position
+ assert(V.new(d.X,0,d.Z).Magnitude>=B.LyingGap-.05,"the winner stands in the fallen body: "..string.format("%.2f",V.new(d.X,0,d.Z).Magnitude))
+end)
+-- an ultimate's two bodies are never inside each other (its sequences went to
+-- 0.5 stud root to root)
+test("in every ultimate the two bodies stay apart",function()
+ local Ultimates=H.load("Server/Ultimates")
+ for _,id in {"Lion","Leaf","Legion","Sand","Flashstep","Mirage","GentleFist","Copycat"} do
+  local c,a,b=H.duel(id,"Mirage")
+  c:relocate(a,V.new(0,3,1.5));c:relocate(b,V.new(0,3,-1.5))
+  a.root.CFrame=H.C.lookAt(a.root.Position,V.new(0,3,-1.5));b.root.CFrame=H.C.lookAt(b.root.Position,V.new(0,3,1.5))
+  a.ultimate=100
+  assert(c:request(a,"Ultimate"),id..": the ultimate was refused")
+  local least,held=99,0
+  for _=1,600 do
+   H.step(c,.01)
+   if a.ultimateRunning and b.ultimateHeld then
+    held+=1
+    local d=b.root.Position-a.root.Position
+    if math.abs(d.Y)<3 then least=math.min(least,V.new(d.X,0,d.Z).Magnitude) end
+   end
+  end
+  assert(held>0,id..": the ultimate never caught")
+  assert(least>=Config.Bodies.HoldFloor-.05,id..": the bodies came "..string.format("%.2f",least).." apart")
+ end
+end)
+
 print(string.format("NinjaDuel spacing (feel audit M2): %d PASS (headless; the look is a Studio check)",passed))
