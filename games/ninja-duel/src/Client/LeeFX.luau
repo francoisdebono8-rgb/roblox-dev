@@ -122,12 +122,14 @@ end
 -- the widest clothing there, each with its 根性 facing out; and it is those
 -- same two belts that come off and crater the floor.
 LeeFX.WEIGHT_LOW=.05 -- below the shin's centre, as a share of its length
-LeeFX.WEIGHT_PROUD=.1 -- studs the belt stands out of the widest clothing round the shin
-LeeFX.WEIGHT_TALL=.5 -- the blocks' height, studs
+LeeFX.WEIGHT_PROUD=.16 -- studs the belt stands out of the widest clothing round the shin
+-- (18/12, CM ep. 1 audit A1: « de petites bandes blanches aux chevilles ») taller, standing
+-- out of the leg, a sand tan that reads against the white leg warmers and the floor
+LeeFX.WEIGHT_TALL=.72 -- the blocks' height, studs
 LeeFX.WEIGHT_BLOCKS=8
 LeeFX.WEIGHT_DEPTH=.07 -- the blocks' thickness
-LeeFX.WEIGHT_BLOCK=Color3.fromRGB(228,220,192)
-LeeFX.WEIGHT_EDGE=Color3.fromRGB(150,140,112)
+LeeFX.WEIGHT_BLOCK=Color3.fromRGB(205,178,122)
+LeeFX.WEIGHT_EDGE=Color3.fromRGB(92,74,48)
 LeeFX.WEIGHT_INK=Color3.fromRGB(20,18,16)
 LeeFX.WEIGHT_WORD="根性"
 local function weightPart(parent,size,cf,color,material)
@@ -198,16 +200,18 @@ local function heavyDust(fx,at,hit)
 		local k={} for _,q in pts do table.insert(k,NumberSequenceKeypoint.new(q[1],q[2])) end
 		return NumberSequence.new(k)
 	end
-	VfxKit.burst(fx.folder,at+Vector3.new(0,.6,0),"smoke",18,{
-		Lifetime=NumberRange.new(2.2,3.4),Speed=NumberRange.new(16,30),SpreadAngle=Vector2.new(14,14),
-		Acceleration=Vector3.new(0,-3.5,0),Drag=1.4,Color=ColorSequence.new(colour),
-		Size=num({{0,1.6},{.3,3.6},{1,6.5}}),Transparency=num({{0,.05},{.6,.35},{1,1}}),
-		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-25,25),LightInfluence=.6,hold=4})
-	VfxKit.burst(fx.folder,at+Vector3.new(0,.4,0),"smoke",14,{
-		Lifetime=NumberRange.new(1.2,1.9),Speed=NumberRange.new(10,16),SpreadAngle=Vector2.new(85,5),
+	-- (18/12, CM ep. 1 audit A1: the column hid him for a second) the dust stays low, round
+	-- his shins: it rises to the knees, rolls out and settles; the body stays in sight
+	VfxKit.burst(fx.folder,at+Vector3.new(0,.3,0),"smoke",10,{
+		Lifetime=NumberRange.new(.9,1.5),Speed=NumberRange.new(5,9),SpreadAngle=Vector2.new(30,30),
+		Acceleration=Vector3.new(0,-7,0),Drag=2.6,Color=ColorSequence.new(colour),
+		Size=num({{0,1.2},{.4,2.4},{1,3.4}}),Transparency=num({{0,.35},{.5,.55},{1,1}}),
+		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-25,25),LightInfluence=.6,hold=2})
+	VfxKit.burst(fx.folder,at+Vector3.new(0,.25,0),"smoke",12,{
+		Lifetime=NumberRange.new(1.0,1.6),Speed=NumberRange.new(9,14),SpreadAngle=Vector2.new(85,4),
 		Acceleration=Vector3.new(0,-1,0),Drag=3,Color=ColorSequence.new(colour),
-		Size=num({{0,1.4},{1,4.2}}),Transparency=num({{0,.1},{1,1}}),
-		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-40,40),LightInfluence=.6,hold=3})
+		Size=num({{0,1.2},{1,3.6}}),Transparency=num({{0,.3},{1,1}}),
+		Rotation=NumberRange.new(0,360),RotSpeed=NumberRange.new(-40,40),LightInfluence=.6,hold=2})
 	-- (VfxMesh reaches for Workspace when it loads: asked for here, not at the top)
 	pcall(function() require(script.Parent.VfxMesh).chunks(at,colour,7,.6,36) end)
 end

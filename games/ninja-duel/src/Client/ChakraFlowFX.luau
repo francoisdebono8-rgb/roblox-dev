@@ -665,8 +665,10 @@ local function drawLoad(fx,i,look,color,model)
 		K.shockRing(fx.folder,feet+Vector3.new(0,.1,0),Color3.fromRGB(255,240,214),2,12,.22)
 	else
 		-- the chakra comes up out of the ground round the feet
+		-- (18/12, CM ep. 1 audit A4: the flash filled a close vertical shot and burnt it)
+		-- a glow round the body, not a ball that swallows the camera
 		K.shockRing(fx.folder,feet,color,2,9,.3)
-		K.flash(fx.folder,p,color,1,5,.18,.35)
+		K.flash(fx.folder,p,color,.6,3,.14,.55)
 	end
 	local root=model and model:FindFirstChild("HumanoidRootPart")
 	if root then play(root,cueOf(look,"load")) else playAt(fx,p,cueOf(look,"load")) end

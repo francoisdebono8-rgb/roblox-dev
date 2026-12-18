@@ -2139,6 +2139,7 @@ local function moodOf(actor)
 	return nil,0
 end
 FX.moodOf=moodOf
+FX.RASENGAN_SIZE=1.35 -- the held Rasengan's scale (18/12: it did not read from the street's camera)
 FX.SURPRISE=1.4 -- seconds the eyes stay wide after a surprise (a clone out of the floor)
 function FX:expression(model,actor,aura)
 	local face=aura.face
@@ -2576,12 +2577,19 @@ function FX:fighter(model,actor,dt)
 				Color=ColorSequence.new(Color3.fromRGB(215,240,255)),LightEmission=.9,LightInfluence=0,Size=num({{0,.7},{1,.9}}),
 				Transparency=num({{0,.3},{1,1}}),Rotation=NumberRange.new(0,360),LockedToPart=true,ZOffset=.8},at)
 			new("PointLight",{Color=Color3.fromRGB(80,150,255),Brightness=1.1,Range=7,Shadows=false},core)
+			-- (18/12, the CM's pilot q03, « la sphère ne se voit pas » from the street's
+			-- camera) a soft blue fill and a fine outline: the ball reads as a ball of
+			-- chakra at any distance, in the shade of the alleys too
+			new("Highlight",{FillColor=Color3.fromRGB(70,150,255),FillTransparency=.55,OutlineColor=Color3.fromRGB(190,230,255),
+				OutlineTransparency=.15,DepthMode=Enum.HighlightDepthMode.Occluded,Adornee=holder},holder)
 			orb={holder=holder,core=core,glow=glow,shell=shell,pivot=pivot,streaks=streaks,emitter=e,born=os.clock()}
 			self.rasengan[model]=orb
 			sound(core,SOUND.whoosh,.3,.5)
 		end
-		local grow=math.clamp((os.clock()-orb.born)/.25,.2,1)
-		local center=hand.CFrame*CFrame.new(0,-.75,-.35)
+		-- the body of the sphere a third bigger and less glassy than at first (FX.RASENGAN_SIZE)
+		local grow=math.clamp((os.clock()-orb.born)/.25,.2,1)*FX.RASENGAN_SIZE
+		local center=hand.CFrame*CFrame.new(0,-.75*FX.RASENGAN_SIZE,-.35)
+		orb.glow.Transparency=.18
 		local t=os.clock()
 		orb.core.CFrame=center;orb.core.Size=Vector3.one*.3*grow*(1+math.sin(t*50)*.08)
 		orb.glow.CFrame=center*CFrame.Angles(0,t*14,t*5);orb.glow.Size=Vector3.one*1.05*grow
