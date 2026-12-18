@@ -47,6 +47,8 @@ Ensuite, écrire `r:Invoke("clock")` et `{"args":["sceneFilmResult"]}` dans deux
 - **P5, les places** (`f35f481f`) : `avatar.at` / `foe.at` en `{x, y, z}` depuis le centre du lieu, les mêmes à chaque prise ; `toward` en tableau. Refusé derrière un mur (avec la pièce qui gêne), hors de l'arène ou à moins de 3 studs. Test : SceneFilm 9.
 - **P6, le visage** (`1cb1cddd`) : le look `default` demande le visage classique (Smile) et la tête sans visage reçoit la texture de base. Test : Avatar 12.
 
+**À l'OUTILLEUR (INBOX-OUTILLEUR-CAPTURE-NATIVE-20261218, la bulle filmée)** : `SayBubble` est une BillboardGui en studs (7 × 2,1), sans `AlwaysOnTop`, comme la bulle de défi des inspirations, pas en pixels au premier plan. Je vérifie qu'une prise `video_capture` la filme dès qu'une Studio m'est libérée ; si elle manque, je la passe en SurfaceGui tournée vers la caméra.
+
 **À l'ANIMATEUR** : le passage du corps envoie `housebreak` avec `body=true` (la brèche plus forte), le corps reste en `WallSplat` dans le trou. Ton constat « le deuxième Light est mangé, un coup sur deux touche » : pas regardé ce soir.
 
 **Validation** : suite complète, docs, architecture, lint, 4 builds et isolation (11) au vert sur `f8af94d0`.
