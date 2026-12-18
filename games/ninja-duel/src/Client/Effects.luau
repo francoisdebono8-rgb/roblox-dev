@@ -2054,6 +2054,28 @@ local function tintLayer(p,layer,value)
 	recolor(p)
 end
 FX.baseColor=baseColor;FX.recolor=recolor;FX.tintLayer=tintLayer
+-- (18/12, JOUEUR-003, seen in Studio: « HIGH COLLAR » in a street duel) The
+-- marks are flat blocks placed against the bare body's box: on an avatar
+-- wearing the modelled outfit (Client/OutfitDress, the folder NinjaOutfitMesh)
+-- they stood as brown and grey rectangles across the tunic, the belt and the
+-- shins, a second layer over the clothes. Such a body takes the dust on its
+-- outfit at a quarter of health, without blocks.
+function FX.wearMarks(model)
+	return model:FindFirstChild("NinjaOutfitMesh")==nil
+end
+-- The pieces that take the dust: the body's own parts and, when dressed, the
+-- outfit's pieces.
+function FX.wearCloth(model)
+	local out={}
+	for _,p in model:GetChildren() do
+		if p:IsA("BasePart") and p.Name~="HumanoidRootPart" and p.Name~="BattleWear" and p.Transparency<1 and p.Material~=Enum.Material.Neon then table.insert(out,p) end
+	end
+	local outfit=model:FindFirstChild("NinjaOutfitMesh")
+	for _,p in (outfit and outfit:GetChildren()) or {} do
+		if p:IsA("BasePart") and p.Transparency<1 and p.Material~=Enum.Material.Neon then table.insert(out,p) end
+	end
+	return out
+end
 function FX:wear(model,actor,aura)
 	local ratio=(actor.health or 1)/math.max(1,actor.maxHealth or 1)
 	local level=if ratio<=.25 then 3 elseif ratio<=.5 then 2 elseif ratio<=.75 then 1 else 0
@@ -2067,7 +2089,7 @@ function FX:wear(model,actor,aura)
 	end
 	while aura.wear<level do
 		aura.wear+=1
-		for _,spec in WEAR[aura.wear] do
+		for _,spec in (if FX.wearMarks(model) then WEAR[aura.wear] else {}) do
 			local body=model:FindFirstChild(spec[1])
 			if body and body:IsA("BasePart") then
 				local look=WEAR_LOOK[spec[4]]
@@ -2078,11 +2100,9 @@ function FX:wear(model,actor,aura)
 		end
 		if aura.wear==3 then
 			-- Low health: cloth looks dusty and darker.
-			for _,p in model:GetChildren() do
-				if p:IsA("BasePart") and p.Name~="HumanoidRootPart" and p.Name~="BattleWear" and p.Transparency<1 and p.Material~=Enum.Material.Neon then
-					aura.cloth=aura.cloth or {};aura.cloth[p]=true
-					tintLayer(p,"wear",true)
-				end
+			for _,p in FX.wearCloth(model) do
+				aura.cloth=aura.cloth or {};aura.cloth[p]=true
+				tintLayer(p,"wear",true)
 			end
 		end
 	end

@@ -321,4 +321,29 @@ test("an armour torso and arms (Korblox) are swapped for the standard ones; an R
 	assert(not AvatarBody.plainTorso(rthro,function() return body(V.new(2.3,2.1,1.2)) end) and rthro.Torso==678,"Rthro's torso swapped")
 end)
 
+-- (18/12, JOUEUR-003, seen in Studio) the battle wear on a dressed avatar: no
+-- flat blocks over the modelled outfit; at a quarter of health the outfit
+-- itself takes the dust
+test("the battle wear on the modelled outfit: dust, never blocks across the clothes",function()
+	local I=H.roblox.Instance
+	local FX=H.load("Client/Effects")
+	local model=I.new("Model")
+	for _,n in {"UpperTorso","LowerTorso","Head","RightUpperLeg","LeftUpperLeg","LeftLowerArm","RightUpperArm","RightLowerArm","LeftLowerLeg"} do
+		local p=I.new("Part");p.Name=n;p.Parent=model
+	end
+	assert(FX.wearMarks(model),"the bare body keeps its marks")
+	local outfit=I.new("Folder");outfit.Name="NinjaOutfitMesh";outfit.Parent=model
+	local tunic=I.new("Part");tunic.Name="UpperTorso_Cloth_0";tunic.Color=H.roblox.Color3.fromRGB(34,44,92);tunic.Parent=outfit
+	local before=tunic.Color
+	assert(not FX.wearMarks(model),"marks over the outfit")
+	local aura={}
+	FX.wear({},model,{health=20,maxHealth=100},aura)
+	assert(aura.wear==3,"the wear's level: "..tostring(aura.wear))
+	for _,p in model:GetDescendants() do assert(p.Name~="BattleWear","a block across the clothes") end
+	assert(aura.cloth and aura.cloth[tunic] and tunic.Color~=before,"the outfit without dust")
+	-- a new round: the dust goes
+	FX.wear({},model,{health=100,maxHealth=100},aura)
+	assert(aura.wear==0 and tunic.Color==before,"the dust kept into the next round")
+end)
+
 print(string.format("NinjaDuel avatar body (DEC-036): %d PASS",passed))
