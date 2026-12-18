@@ -1962,7 +1962,7 @@ function Brawler.step(c,a,dt)
      elseif math.abs(hit.Normal.Y)<.3 and (function()
       local into=-velocity:Dot(hit.Normal)
       local result=WorldReaction.body(c,a,hit,into,velocity)
-      if result and result.breach and into>=Config.Wall.Through.Speed and not a.embedded then
+      if result and result.breach and into>=(if a.health<=0 then Config.Wall.Through.KOSpeed else Config.Wall.Through.Speed) and not a.embedded then
        -- (18/12, the CM's pilot) into the house through the hole it opened
        Brawler.through(c,a,hit,result.breach)
        velocity=a.reactionVelocity or Vector3.zero

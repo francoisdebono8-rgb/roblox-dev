@@ -190,6 +190,18 @@ test("knocked out into a house, the body stays in the wall",function()
 	H.step(c,3)
 	assert(b.embedded and b.root.Position.X>10,"the K.O.'d body came out of the wall")
 end)
+-- (18/12, the ANIMATEUR's pilot measures: the DYNAMIC ENTRY knocks Naruto
+-- out into the wall) The final blow flies at 30 to 38 studs/s: at an angle to
+-- the house it went under Through.Speed and splatted on the hole it opened.
+test("the final blow's flight at an angle into a house still goes through the hole",function()
+	local c,a,b=thrown(30.4)
+	local ang=math.rad(30)
+	b.health=0;b.state="Defeated";b.koFlight={at=c.now};b.root.Anchored=true
+	b.reactionVelocity=V.new(math.cos(ang)*30.4,22,math.sin(ang)*30.4)
+	for _=1,80 do H.step(c,.01);if b.embedded then break end end
+	assert(b.embedded,"the K.O.'d body splatted on the hole it opened")
+	assert(#WR.state(c).breaches==1,"no hole")
+end)
 test("a new round takes a body out of the wall",function()
 	local c,a,b=thrown(48)
 	for _=1,40 do H.step(c,.01);if b.embedded then break end end

@@ -218,7 +218,9 @@ return {
 		-- Hole studs across, the body goes Depth studs into the wall (the head
 		-- and the chest inside, the legs out), stays Hold seconds, then falls
 		-- out Out studs in front of the wall. Knocked out, it stays in.
-		Through = {Speed = 30, Depth = 3.2, Hole = 5.6, Hold = 1.15, Out = 2.4},
+		-- KOSpeed: the final blow's flight goes through from this speed into the
+		-- wall (its flight is 30 to 38 studs/s: at an angle it fell under Speed)
+		Through = {Speed = 30, KOSpeed = 20, Depth = 3.2, Hole = 5.6, Hold = 1.15, Out = 2.4},
 		TechFrom = 0.05, TechUntil = 0.34, TechCost = 12, DiveRange = 50,
 		-- (27/11, François: « une vraie adaptation au mur, qu'on puisse
 		-- combattre sur les murs à la perpendiculaire ») Standing on the wall
