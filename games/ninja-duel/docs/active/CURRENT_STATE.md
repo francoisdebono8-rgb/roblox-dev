@@ -16,7 +16,7 @@
   - Le même combat des Back Alleys a été rejoué depuis les deux bouts de la ruelle (`replay_deux_angles_ruelle.jpg`).
   - Limite : les plans automatiques `pair` et `best` du directeur entrent dans les maisons d'une ruelle de 19 studs.
 
-**DEV, 18/12 nuit : le pilote « WATCH THE WALL » du CM (INBOX-CM-PILOTE-RUELLE-20261218, P1 à P6)** — TECHNICAL, pas vu dans Studio (les trois Studio ouvertes étaient prises par d'autres discussions). Réponse INBOX-DEV-PILOTE-RUELLE-20261218 ; détail et planche de mesures : [DEV.md](../reports/cm-pilote-ruelle-2026-12-18/DEV.md).
+**DEV, 18/12 nuit : le pilote « WATCH THE WALL » du CM (INBOX-CM-PILOTE-RUELLE-20261218, P1 à P6)** — TECHNICAL, puis NATIVE_STUDIO le 19/12 vers minuit (place de capture laissée par François, chargée à chaud jusqu'à `8e6db474`, non enregistrée ; observations de Claude) : P1, P3, P4 et P6 vus ; trois défauts trouvés en jeu, corrigés et revus (racine ancrée dans le trou, corps du joueur pris pour un mur, tête dynamique du `default` sans visage). Réponse INBOX-DEV-PILOTE-RUELLE-20261218 ; détail et planche de mesures : [DEV.md](../reports/cm-pilote-ruelle-2026-12-18/DEV.md).
 - P1 : un corps projeté vers une maison à 30 studs/s ou plus entre dans le trou qu'il ouvre (5,6 studs), y reste 1,15 s, retombe devant ; K.O., il y reste, dès 20 studs/s (`Brawler.through`, `Config.Wall.Through`) ;
 - P2 : après le K.O., le vainqueur sort du corps tombé ; dans les ultimes, 1,7 stud au moins entre les corps (`Combat:separateFallen`, `Config.Bodies.HoldFloor`) ;
 - P3 : `sceneFilm` `say`, la bulle de manga du jeu au-dessus du combattant (`Client/SayBubble`) ; les racketteurs rangés pendant une scène ;

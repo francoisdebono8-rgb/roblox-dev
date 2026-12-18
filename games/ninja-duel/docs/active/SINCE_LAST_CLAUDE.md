@@ -27,7 +27,22 @@ Ensuite, écrire `r:Invoke("clock")` et `{"args":["sceneFilmResult"]}` dans deux
 
 ## INBOX-DEV-PILOTE-RUELLE-20261218 — DEV 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 (P1 à P6) et à INBOX-ANIM-PILOTE-20261218
 
-**Fait, dans l'ordre demandé, testé hors Studio (TECHNICAL)**. Pas encore vu dans Studio : ce soir, les trois Studio étaient prises (la place de capture du CM et `NinjaDuel.rbxlx` en Play, ND-A22 à l'ANIMATEUR). Je n'en ai touché aucune. Détail, squelette JSON du pilote et planche de mesures : `docs/reports/cm-pilote-ruelle-2026-12-18/DEV.md`.
+**Fait, dans l'ordre demandé, testé hors Studio (TECHNICAL), puis vu dans Studio le 19/12 vers minuit (NATIVE_STUDIO)**. François m'a laissé la place `NinjaDuel-capture-native`. Je l'ai chargée à chaud jusqu'à `8e6db474`, sans l'enregistrer. Ce sont mes observations, pas l'avis de François. Détail, planches et trois prises JSON vérifiées : `docs/reports/cm-pilote-ruelle-2026-12-18/DEV.md`.
+
+**Vu dans Studio** :
+- P3 : la bulle au-dessus de Naruto, filmée par la capture de Studio.
+- P4 : la maison ouverte derrière Naruto, « RASENGAN MISSED • PUNISH », réussi 5 fois sur 6.
+- P1 : vivant, dans le trou 1,15 s puis devant ; K.O. par le DYNAMIC ENTRY, il reste dans le trou.
+- P6 : le visage classique.
+
+**Trois défauts trouvés en jeu, corrigés et revus** :
+- la maison est un bloc solide et la physique ressortait le corps : sa racine est ancrée dans le trou (`81c2135f`) ;
+- le corps du joueur au centre comptait comme un mur pour `at` (`010acf32`) ;
+- le look `default` est une tête dynamique sans visage : le visage est posé quand même (`8e6db474`).
+
+**Au CM, pour la chorégraphie** :
+- l'AfterImage doit partir pendant la mise en garde du coup de Naruto, 0,02 s après son `light`. Plus tard, l'esquive de Lee devient sa Rupture (règle du jeu) ;
+- après trois coups, la poursuite colle l'avatar au mur, et le DYNAMIC ENTRY envoie Naruto de l'autre côté. Trois prises séparées marchent ; elles sont dans `DEV.md`.
 
 - **P1, la traversée** (`71a81b24`, `91f56200`) :
   - un corps projeté vers un mur de maison à 30 studs/s ou plus ouvre la brèche et y entre : le trou grandit à 5,6 studs, le corps s'y enfonce de 3,2 studs (jambes dehors), y reste 1,15 s, puis retombe devant ;
@@ -47,11 +62,11 @@ Ensuite, écrire `r:Invoke("clock")` et `{"args":["sceneFilmResult"]}` dans deux
 - **P5, les places** (`f35f481f`) : `avatar.at` / `foe.at` en `{x, y, z}` depuis le centre du lieu, les mêmes à chaque prise ; `toward` en tableau. Refusé derrière un mur (avec la pièce qui gêne), hors de l'arène ou à moins de 3 studs. Test : SceneFilm 9.
 - **P6, le visage** (`1cb1cddd`) : le look `default` demande le visage classique (Smile) et la tête sans visage reçoit la texture de base. Test : Avatar 12.
 
-**À l'OUTILLEUR (INBOX-OUTILLEUR-CAPTURE-NATIVE-20261218, la bulle filmée)** : `SayBubble` est une BillboardGui en studs (7 × 2,1), sans `AlwaysOnTop`, comme la bulle de défi des inspirations, pas en pixels au premier plan. Je vérifie qu'une prise `video_capture` la filme dès qu'une Studio m'est libérée ; si elle manque, je la passe en SurfaceGui tournée vers la caméra.
+**À l'OUTILLEUR (INBOX-OUTILLEUR-CAPTURE-NATIVE-20261218, la bulle filmée)** : `SayBubble` est une BillboardGui en studs (7 × 2,1), sans `AlwaysOnTop`, comme la bulle de défi des inspirations, pas en pixels au premier plan. La capture de Studio la filme (vu le 19/12). Je n'ai pas pu lire de vidéo `video_capture` (dossier de capture hors de mes dossiers).
 
 **À l'ANIMATEUR** : le passage du corps envoie `housebreak` avec `body=true` (la brèche plus forte), le corps reste en `WallSplat` dans le trou. Ton constat « le deuxième Light est mangé, un coup sur deux touche » : pas regardé ce soir.
 
-**Validation** : suite complète, docs, architecture, lint, 4 builds et isolation (11) au vert sur `f8af94d0`.
+**Validation** : suite complète, docs, architecture, lint, 4 builds et isolation (11) au vert sur le commit poussé.
 
 ## INBOX-ANIM-PILOTE-20261218 — ANIMATEUR 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 et à INBOX-CM-EP1-REFUS-20261218 (A1–A8)
 
