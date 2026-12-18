@@ -121,18 +121,48 @@ end
 -- placed on the body, or nil (the box placement then, Dress.place). Not for what hangs below
 -- the hips (its legs' scale, Dress.place) nor the head, the hands and the feet.
 local okFit,OutfitFit=pcall(require,script.Parent.OutfitFit)
-function Dress.fitted(entry,body)
+function Dress.fitted(entry,body,onlyCached)
 	if not okFit or not entry.spec or not okMeshes then return nil end
 	local ref=OutfitMeshes.Ref[entry.on]
 	if not ref then return nil end
 	local size=entry.part.Size
 	if entry.on=="LowerTorso" and entry.o.Y-size.Y/2+ref.Y/2<-.05 then return nil end
-	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index))
+	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index),onlyCached)
 	if not ok or not made then return nil end
 	local p=made.part:Clone()
 	p.CFrame=body.CFrame*made.offset
 	p:SetAttribute("Fitted",true)  -- (read by the checks: a plugin's require is another module)
 	return p
+end
+
+-- (seen in a duel, 18/12) Fitting a piece yields (the limb's mesh is read, the piece
+-- built: seconds on a loaded machine, once 70 s): he stood undressed meanwhile, and a
+-- piece placed from a CFrame read before that wait lay on the ground beside him. He is
+-- dressed at once on the box; each piece is then built fitted here, out of the way, and
+-- put in its place in one step, at its limb's CFrame of that instant, without a wait.
+function Dress.refit(folder,body,later)
+	for _,it in later do
+		local part=it.p.Parent==folder and it.p:FindFirstChildOfClass("WeldConstraint")
+		part=part and part.Part0
+		if part and part.Parent==body then pcall(Dress.fitted,it.entry,part) end
+	end
+	if folder.Parent~=body then return end
+	for _,it in later do
+		local old=it.p
+		local w=old.Parent==folder and old:FindFirstChildOfClass("WeldConstraint")
+		local part=w and w.Part0
+		if part and part.Parent==body then
+			local p=Dress.fitted(it.entry,part,true)
+			if p then
+				p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
+				p.Color=old.Color;p.Material=old.Material
+				p.LocalTransparencyModifier=old.LocalTransparencyModifier;p.Transparency=old.Transparency
+				local nw=Instance.new("WeldConstraint");nw.Part0=part;nw.Part1=p;nw.Parent=p
+				p.Parent=folder
+				old:Destroy()
+			end
+		end
+	end
 end
 
 -- The templates of a model, built once (yields): {part, on, slot, o}, or nil.
@@ -186,22 +216,7 @@ function Dress.wear(holder)
 	local folder=Instance.new("Folder");folder.Name="NinjaOutfitMesh"
 	local n=0
 	local modelled={}
-	-- (seen in a duel, 18/12: the fitted pieces lay on the ground beside him) Fitting a
-	-- piece yields (its mesh is read and built); a piece placed from a CFrame read before
-	-- that wait was welded where the limb no longer was, or to a limb replaced meanwhile.
-	-- Every template and fitted piece is built first; the placing below then runs without
-	-- a wait, each piece at its limb's CFrame of that instant.
-	for _,id in ids do
-		local model=OutfitMeshes.Items[id]
-		local t=model and Dress.template(model)
-		if t then
-			for _,entry in t do
-				local part=body:FindFirstChild(entry.on)
-				if part and part:IsA("BasePart") then local _=Dress.fitted(entry,part) end
-			end
-		end
-	end
-	if holder.Parent~=body then folder:Destroy() return 0 end
+	local later={}  -- pieces on the box for now, fitted once built (Dress.refit)
 	for _,id in ids do
 		local model=OutfitMeshes.Items[id]
 		local item=Shop.item(id)
@@ -211,7 +226,7 @@ function Dress.wear(holder)
 			for _,entry in t do
 				local part=body:FindFirstChild(entry.on)
 				if part and part:IsA("BasePart") then
-					local p=Dress.fitted(entry,part)
+					local p=Dress.fitted(entry,part,true)
 					local size,cf
 					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body) end
 					if p or size then
@@ -224,6 +239,7 @@ function Dress.wear(holder)
 						p.Material=Dress.material(p.Material)
 						local w=Instance.new("WeldConstraint");w.Part0=part;w.Part1=p;w.Parent=p
 						p.Parent=folder
+						if not p:GetAttribute("Fitted") then table.insert(later,{p=p,entry=entry}) end
 						n+=1
 					end
 				end
@@ -250,6 +266,7 @@ function Dress.wear(holder)
 	for _,piece in holder:GetChildren() do hide(piece) end
 	holder.ChildAdded:Connect(hide)
 	Dress.dressed[holder]=folder
+	if #later>0 and okFit and OutfitFit.enabled then task.spawn(Dress.refit,folder,body,later) end
 	-- re-dressed by the server (the old holder goes): this one goes too
 	holder.Destroying:Connect(function() if folder.Parent then folder:Destroy() end end)
 	holder.AncestryChanged:Connect(function(_,parent) if parent==nil and folder.Parent then folder:Destroy() end end)

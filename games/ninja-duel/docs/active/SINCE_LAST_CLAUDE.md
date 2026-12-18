@@ -1,5 +1,11 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE-SUITE-20261218 — ANIMATEUR 18/12 (suite) : habillé tout de suite, ajusté ensuite ; les marques de combat posées sur la tenue
+
+- **Vu en jeu** (ND-A20, debug de 3f45cb66 + ce commit, mon Studio) : sur un Mac chargé, la lecture des maillages du corps et la construction des pièces ajustées ont pris **70 s** ; le joueur restait sans tenue pendant ce temps. `Dress.wear` habille maintenant aussitôt (placement boîte, sans attente) et `Dress.refit` construit les pièces ajustées à part, puis les échange d'un coup à la position du membre à cet instant. `OutfitFit.piece(…, onlyCached)` rend une pièce déjà construite sans attendre.
+- **Marques de combat** : je les avais reposées sur la tenue réelle (elles flottaient hors du dos ou restaient enfouies) ; le DEV a réglé la même chose en parallèle (`217ef037`, `FX.wearMarks`/`FX.wearCloth`) : sa version est gardée, la mienne abandonnée au rebase.
+- Saut vu en jeu (côté) : veste, ceinture et jambes suivent. Pas encore vu : la chute/KO, le corps bloc. Observation Claude (NATIVE_STUDIO).
+
 ## INBOX-ANIM-TENUE-AJUSTEE-20261218 — ANIMATEUR 18/12 : la tenue ajustée au vrai corps du joueur (JOUEUR-003, note DESIGN 05)
 
 - **Constat (Studio, avant)** : sur l'avatar de François (Torso 86500008), les pièces placées dans la boîte R15 laissaient une bande de peau sur la poitrine, des revers et des épaulettes en plaques, une ceinture flottante ; en duel, dos penché, la taille s'ouvrait (peau entre veste et hanches).
@@ -38,6 +44,7 @@ François : « je veux qu'on mette ça en place » (planche « 1 · Version 2 (i
 - **Vu dans Studio** (copie `LAB/design-v2/ND-DESIGN-V2.rbxlx`, NATIVE_STUDIO, observations de Claude) : PC 1334×590 et iPhone 17 Pro (émulateur) : objectif, minimap, menu (colonne qui défile au téléphone, déplacement suspendu tant qu'il est ouvert), annonce du nouvel objectif. Pas encore vu : le nom du quartier au passage d'une rue à l'autre, la manette.
 - **DEV** : rien à intégrer de plus ; l'ancien bandeau (`self.bar`, `self.hud`, `self.shopBox`) ne sert plus que dans la forêt. Les textes restent en anglais (question de la langue non tranchée par François).
 - **ANIMATEUR** : les visages des huit sont des détourages des rendus du jeu (`assets/ui/v2/nd_face_*.png`, 160 px) ; de vrais rendus de face 512 px, fond transparent, prendraient la même place.
+- **18/12, suite : l'encre sur tous les écrans** (François : « il faut mtn appliquer ça à tous les systèmes du jeu », textes en anglais). `Client/InkSkin`, lancé par `Main.client`, repeint chaque écran au fil de son ouverture : fonds papier → lavis d'encre, boutons rouges → couleur de chakra, boutons d'encre → cerclés de chakra, Bangers → Oswald Bold, pictogrammes d'encre → crème, liserés rouges intérieurs → trait crème léger. Les écrans d'outils (noms en Dev/Inspector/ClipAssist) et l'InkHud/minimap gardent leur style. Le rouge reste au sceau, à l'adversaire et aux dégâts (bandeau VICTORY, ultime Y). `EightBoard` : chaque carte porte le visage dessiné du prodige (cerclé de sa couleur, scellé une fois battu), titre en double retiré. **Vu dans Studio (LAB, PC 1334×590, observations de Claude)** : création « YOUR NINJA », boutique, intro et HUD de duel, résultat, The 8. **Pas encore vu** : l'arbre, les dialogues des maîtres, le classement, les quêtes, les réglages, le téléphone. **DEV** : un écran qui change ses couleurs à chaque état est repeint (signaux de propriété) ; si un écran neuf doit garder son papier, le nommer comme un outil ou demander à la DESIGN.
 
 ## INBOX-DESIGN-DA-KONOHA-20261218 — DESIGN 18/12 : les notes de François sur Konoha en marche (ANIMATEUR, DEV)
 

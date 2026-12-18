@@ -92,6 +92,7 @@ run PlayTexts  "$LUNE" run tests/PlayTexts.spec.luau
 run Banter     "$LUNE" run tests/Banter.spec.luau
 run HubLayout "$LUNE" run tests/HubLayout.spec.luau
 run InkHud   "$LUNE" run tests/InkHud.spec.luau
+run InkSkin  "$LUNE" run tests/InkSkin.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 run MeritAura "$LUNE" run tests/MeritAuraFX.spec.luau
 run Infusions "$LUNE" run tests/InfusionFX.spec.luau

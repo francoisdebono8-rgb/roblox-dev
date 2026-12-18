@@ -88,6 +88,8 @@ local function send(action,extra)
 	if current.phase=="Duel" and not current.spectate and (action=="Dodge" or action=="Jump" or action=="PadJump") then presentation:predictMove(action,current) end
 end
 ui=UI.new(player:WaitForChild("PlayerGui"),send)
+-- (DESIGN 18/12) the ink identity over every screen (Client/InkSkin)
+pcall(function() require(script.Parent.InkSkin).start() end)
 -- (04/11) Players online and challenges between them (Server/Lobby).
 local lobbyPanel=nil
 pcall(function() lobbyPanel=require(script.Parent.LobbyPanel).new(ui,shared:WaitForChild("Lobby",20),UI.kit) end)
