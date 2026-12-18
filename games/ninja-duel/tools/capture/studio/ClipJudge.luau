@@ -217,9 +217,14 @@ end
 
 -- The enclosure: centre and radius of the arena wall (World.WALL_RADIUS = 145).
 J.WALL = 145
+-- (18/12) A duel in a street of Konoha: its ring's centre and radius, written
+-- by F4 from the game's snapshot (live) or by NDReplay (a replay), as
+-- workspace NDArenaCenter / NDArenaRadius; the houses themselves are F4's
+-- `insidecam` and the director's line of sight.
 function J.arena()
 	local c = workspace:GetAttribute("NDArenaCenter")
-	if typeof(c) == "Vector3" then return c, J.WALL end
+	local r = workspace:GetAttribute("NDArenaRadius")
+	if typeof(c) == "Vector3" then return c, (type(r) == "number" and r > 0) and r or J.WALL end
 	local cy = workspace:FindFirstChild("Courtyard")
 	if cy then
 		local ok, cf = pcall(function() return cy:GetPivot() end)

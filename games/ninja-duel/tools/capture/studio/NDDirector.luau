@@ -40,7 +40,9 @@ local J = require(script.Parent.ClipJudge)
 shared.NDR = R
 local RunService = game:GetService("RunService")
 local UP = Vector3.yAxis
-local CENTER = Vector3.new(0, 3, 0)
+-- The middle of the place: the stadium's, or the street's ring in a street
+-- duel (18/12, NDReplay.applySite: workspace NDArenaCenter).
+local function centre() local c = J.arena(); return Vector3.new(c.X, 3, c.Z) end
 local D = {}
 shared.NDD = D
 D.cfg = {
@@ -78,7 +80,7 @@ local function settle(cf, fov, A, t)
 	local pos, look = cf.Position, cf.LookVector
 	local aim = pos + look * math.max(1, (ca.Position - pos):Dot(look))
 	if (D.cfg.minShare or 0) > 0 then
-		local g = R.ghostFighter(A)
+		local g = R.ghostFighter(A, t)
 		local h = g and J.height(g) or 5.5
 		local dmax = h / (2 * math.tan(math.rad(fov / 2)) * D.cfg.minShare) * 0.97
 		local depth = (ca.Position - pos):Dot(look)
@@ -131,7 +133,7 @@ function rawShot(kind, t, p)
 		if p.swing then off = CFrame.fromAxisAngle(UP, math.rad(p.swing * s)) * off end
 		return CFrame.lookAt(mid + off + UP * (p.h or 1.5), mid + UP * (p.lookh or 0)), fov
 	elseif kind == "center" then
-		local mid = (pa + pb) / 2; local toC = flat(CENTER - mid); local r = toC:Cross(UP); local yw = math.rad(p.yaw or 0)
+		local mid = (pa + pb) / 2; local toC = flat(centre() - mid); local r = toC:Cross(UP); local yw = math.rad(p.yaw or 0)
 		local pos = mid + (toC * math.cos(yw) + r * math.sin(yw)) * (p.d or 15)
 		pos = Vector3.new(pos.X, math.min(pa.Y, pb.Y) + (p.h or 2), pos.Z)
 		return CFrame.lookAt(pos, mid + UP * (p.lookh or 0)), p.fov or 60
@@ -148,7 +150,7 @@ function D.pick(t, p)
 		local headA = A + UP * 1.5
 		if not clear(pos, headA) then score += 1000 end
 		if not clear(pos, B + UP) then score += 60 end
-		if Vector2.new(pos.X, pos.Z).Magnitude > 150 then score += 500 end
+		if not J.inside(pos, 0) then score += 500 end
 		if blockedLens(pos) then score += 1000 end
 		local toA, toB = headA - pos, B + UP - pos
 		if toB.Magnitude < toA.Magnitude and math.deg(math.acos(math.clamp(toA.Unit:Dot(toB.Unit), -1, 1))) < 12 then score += 200 end
@@ -164,7 +166,7 @@ function D.pickSide(kind, t, p)
 		local cf = D.shot(kind, t, q)
 		if cf then
 			local pos = cf.Position
-			local score = (pos - CENTER).Magnitude * 0.05
+			local score = (pos - centre()).Magnitude * 0.05
 			for _, k in {"human", "bot"} do if not clear(pos, R.fighterCF(k, t).Position + UP) then score += 1000 end end
 			if blockedLens(pos) then score += 1000 end
 			if not bestScore or score < bestScore then best, bestScore = s, score end
@@ -184,7 +186,7 @@ local function sceneAt(t, Ak)
 	R.apply(t)
 	R.lastApplied = nil
 	local Bk = if Ak == "human" then "bot" else "human"
-	local actor, other = R.ghostFighter(Ak), R.ghostFighter(Bk)
+	local actor, other = R.ghostFighter(Ak, t), R.ghostFighter(Bk, t)
 	if not actor or not actor.Parent then return nil end
 	local r = J.rig(actor)
 	local center = r.root and r.root.Position or actor:GetPivot().Position
