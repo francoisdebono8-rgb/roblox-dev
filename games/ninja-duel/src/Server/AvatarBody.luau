@@ -78,6 +78,13 @@ end
 -- account's avatar. Either way his ninja outfit goes on in the duel
 -- (Server/Outfit): never bare. Built once each, kept apart from his own.
 AvatarBody.DEFAULT_SKIN=Color3.fromRGB(234,184,146)
+-- (18/12, the CM's D1 / pilot P6: « la tête sort lisse, sans visage ni
+-- cheveux, dans les 8 prises ») A new HumanoidDescription has no face (Face
+-- 0): the default look asks for Roblox's classic face, its catalog item
+-- (Smile), and the head gets the face texture every client ships with when
+-- the item did not come (AvatarBody.ensureFace).
+AvatarBody.DEFAULT_FACE=144075659
+AvatarBody.DEFAULT_FACE_TEXTURE="rbxasset://textures/face.png"
 function AvatarBody.lookKey(look)
 	if look=="default" then return "default" end
 	if type(look)=="number" and look>0 and look%1==0 then return tostring(look) end
@@ -92,9 +99,25 @@ function AvatarBody.descriptionOf(player,look)
 		for _,key in {"HeadColor","TorsoColor","LeftArmColor","RightArmColor","LeftLegColor","RightLegColor"} do
 			pcall(function() (desc::any)[key]=AvatarBody.DEFAULT_SKIN end)
 		end
+		pcall(function() (desc::any).Face=AvatarBody.DEFAULT_FACE end)
 		return desc
 	end
 	return AvatarBody.description(look)
+end
+-- (P6) A head with no face gets the classic one: a Decal "face" on its
+-- front, as Roblox puts it. A face already there, or a dynamic head (its
+-- face is its mesh, FaceControls), is left alone. Returns whether it drew one.
+function AvatarBody.ensureFace(model)
+	local head=model and model:FindFirstChild("Head")
+	if not head then return false end
+	for _,child in head:GetChildren() do
+		if child:IsA("Decal") and string.lower(child.Name)=="face" then return false end
+	end
+	if head:FindFirstChildWhichIsA("FaceControls",true) then return false end
+	local decal=Instance.new("Decal")
+	decal.Name="face";decal.Face=Enum.NormalId.Front;decal.Texture=AvatarBody.DEFAULT_FACE_TEXTURE
+	decal.Parent=head
+	return true
 end
 AvatarBody.looks=setmetatable({},{__mode="k"})
 AvatarBody.wearing=setmetatable({},{__mode="k"})
@@ -112,6 +135,8 @@ local function build(player,entry,look)
 		end
 		-- (14/11) Roblox's joints as AnimationConstraints: the Motor6Ds they are
 		if ok and model then pcall(AvatarBody.motorize,model) end
+		-- (P6) the default look never comes out faceless
+		if ok and model and look=="default" then pcall(AvatarBody.ensureFace,model) end
 		-- (19/11) the prodigies' height, as in the village (Hub.enter)
 		if ok and model then entry.growth=AvatarBody.grow(model) end
 		if ok and model then

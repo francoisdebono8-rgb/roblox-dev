@@ -346,4 +346,24 @@ test("the battle wear on the modelled outfit: dust, never blocks across the clot
 	assert(aura.wear==0 and tunic.Color==before,"the dust kept into the next round")
 end)
 
+-- (18/12, the CM's D1 / pilot P6: the default look came out with a smooth head)
+test("the default look has Roblox's classic face: asked of Roblox, drawn on a head that came without one",function()
+	local roblox=require("@lune/roblox")
+	local AvatarBody=H.load("Server/AvatarBody")
+	local desc=AvatarBody.descriptionOf({UserId=1},"default")
+	assert(desc,"no description for the default look")
+	assert(desc.Face==AvatarBody.DEFAULT_FACE and AvatarBody.DEFAULT_FACE>0,"the default look asks for no face: "..tostring(desc.Face))
+	local model=roblox.Instance.new("Model")
+	local head=roblox.Instance.new("Part");head.Name="Head";head.Parent=model
+	assert(AvatarBody.ensureFace(model)==true,"no face drawn on a smooth head")
+	local face=head:FindFirstChild("face")
+	assert(face and face:IsA("Decal") and face.Texture==AvatarBody.DEFAULT_FACE_TEXTURE and face.Face==roblox.Enum.NormalId.Front,"the face is not the classic one, on the front")
+	assert(AvatarBody.ensureFace(model)==false and #head:GetChildren()==1,"a second face drawn over the first")
+	-- his own face, or a dynamic head's, is his
+	local other=roblox.Instance.new("Model")
+	local h2=roblox.Instance.new("MeshPart");h2.Name="Head";h2.Parent=other
+	roblox.Instance.new("FaceControls").Parent=h2
+	assert(AvatarBody.ensureFace(other)==false and h2:FindFirstChild("face")==nil,"a face drawn over a dynamic head")
+end)
+
 print(string.format("NinjaDuel avatar body (DEC-036): %d PASS",passed))
