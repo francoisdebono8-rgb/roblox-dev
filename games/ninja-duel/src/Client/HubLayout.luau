@@ -25,6 +25,8 @@ L.WIDE=1100             -- a narrower window centres the master's card
 -- boxes above come back behind the MENU key or button.
 L.BAR={w=860,h=34}      -- the thin bar, top left
 L.SMALL=.62             -- the minimap's scale while the menu is closed
+-- (DESIGN 18/12, version 2) the ink HUD's pieces, at scale 1
+L.INK={map=176,menu=52,pill={w=470,h=78},title={w=720,h=110},band={w=1460,h=330},panel=560}
 
 -- Roblox's touch jump button (PlayerModule, TouchJump): 70 px on a small
 -- screen (its short side 500 or less), 120 otherwise, anchored bottom right.
@@ -103,6 +105,35 @@ function L.compute(viewport,insetY,touch)
 			local jump=L.jump(viewport)
 			if out.mapSmall.y+out.mapSmall.h>jump.y-8 then out.mapSmall=nil end
 		end
+	end
+	-- (DESIGN 18/12, version 2 validated by François: « je veux qu'on mette ça
+	-- en place ») The ink HUD (Client/InkHud): the goal on a brush stroke top
+	-- left, the place's name in the middle for a moment, the round minimap top
+	-- right with the scroll (menu) under it, the new goal on a band of ink
+	-- across the top, the menu a column of ink on the left.
+	do
+		local k=s*(if touch then .9 else 1)
+		local ink={scale=k}
+		local mapSize=L.INK.map*k
+		ink.map={x=X-m-mapSize,y=top,w=mapSize,h=mapSize}
+		ink.menu={x=ink.map.x+mapSize/2-L.INK.menu*k/2,y=ink.map.y+mapSize+24*k,w=L.INK.menu*k,h=L.INK.menu*k}
+		local pw=math.min(L.INK.pill.w*k,ink.map.x-m-12)
+		ink.pill={x=m,y=top,w=pw,h=L.INK.pill.h*k}
+		-- the place's name: centred, between the goal and the minimap
+		ink.title={x=X/2-L.INK.title.w*k/2,y=top+34*k,w=L.INK.title.w*k,h=L.INK.title.h*k}
+		-- the new goal: a band across the top, never wider than the window
+		local bw=math.min(L.INK.band.w*k,X-2*m)
+		ink.band={x=X/2-bw/2,y=math.max(0,top-14*k),w=bw,h=L.INK.band.h*k}
+		-- the menu: a column on the left, the whole height, at most 60 % wide
+		ink.panel={x=0,y=0,w=math.min(L.INK.panel*k,X*.6),h=Y,top=top}
+		if touch then
+			-- (the jump button owns the bottom right: the scroll stays above it)
+			local jump=L.jump(viewport)
+			if ink.menu.y+ink.menu.h>jump.y-8 then
+				ink.menu.x=ink.map.x-ink.menu.w-10;ink.menu.y=ink.map.y+mapSize-ink.menu.h
+			end
+		end
+		out.ink=ink
 	end
 	-- The master's card: on the right of a wide window (the village stays in
 	-- view), centred on a narrow one or with touch controls (clear of the

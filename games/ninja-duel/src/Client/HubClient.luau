@@ -139,7 +139,7 @@ function Hub.new(ui,camera,send,controls)
 	ranks.TextSize=24;ranks.TextColor3=M.ink;ranks.Font=STRONG;inkRing(ranks,3)
 	self.ranksButton=ranks
 	-- (DESIGN 23/11, step 5) SETTINGS, left of QUESTS
-	local gear=K.button(self.shopBox,"SETTINGS",UDim2.fromOffset(0,68),UDim2.fromOffset(120,48),function()
+	local function openSettings()
 		self:closePanels()
 		self:hideCard()
 		if self.ui.settings then
@@ -147,7 +147,9 @@ function Hub.new(ui,camera,send,controls)
 			self.ui.settings:show("KONOHA")
 		end
 		self:apply()
-	end,M.paper)
+	end
+	self.openSettings=openSettings
+	local gear=K.button(self.shopBox,"SETTINGS",UDim2.fromOffset(0,68),UDim2.fromOffset(120,48),openSettings,M.paper)
 	gear.TextSize=18;gear.TextColor3=M.ink;gear.Font=STRONG;inkRing(gear,3)
 	self.settingsButton=gear
 	-- (DESIGN 26/11, DEC-053) THE 8: the prodigies beaten in the street
@@ -203,6 +205,36 @@ function Hub.new(ui,camera,send,controls)
 		if ok and QuestPanel then
 			local made,panel=pcall(QuestPanel.new,ui.kit or K,ui.gui)
 			if made then self.quests=panel;panel.onHide=function() self:apply() end end
+		end
+	end
+	-- (DESIGN 18/12, version 2, François: « je veux qu'on mette ça en place »)
+	-- the walk's ink HUD (Client/InkHud): the goal on a brush stroke, the round
+	-- map, the scroll, the new goal on a band of ink, the menu a column of
+	-- ink; the boxes above stay for the way in (the forest) only.
+	do
+		local ok,InkHud=pcall(function() return require(script.Parent.InkHud) end)
+		if ok and InkHud then
+			local made,ink=pcall(InkHud.new,ui.gui,{
+				toggle=function() self:toggleMenu() end,
+				duels=function() self:toggleMenu(false);self:openBoard() end,
+				ranks=function() self:openRanks() end,
+				quests=function() self:openQuests() end,
+				eight=function()
+					self:closePanels();self:hideCard()
+					if self.eight then self.eight.onHide=function() self:apply() end;self.eight:show(self.kits and self.kits.challenges8) end
+					self:apply()
+				end,
+				shop=function() self:openShop() end,
+				map=function() if self.map then self.map:openBig() end end,
+				settings=function() self.openSettings() end,
+			})
+			if made then
+				self.ink=ink;self.Ink=InkHud
+				ink.root.ZIndex=21
+				if self.map then pcall(self.map.inkStyle,self.map,true,ink.chakra) end
+			else
+				warn("[NinjaDuel] InkHud: "..tostring(ink))
+			end
 		end
 	end
 	self.keys=K.text(ui.gui,"",UDim2.new(.5,-360,1,-34),UDim2.fromOffset(720,22),16,M.cream,K.BODY_FONT,Enum.TextXAlignment.Center)
@@ -339,6 +371,7 @@ function Hub:layout()
 		at(self.bar,L.bar);self.barScale.Scale=L.scale
 		self.bar.Size=UDim2.fromOffset(L.bar.w/L.scale,L.bar.h/L.scale)
 	end
+	if self.ink then pcall(self.ink.place,self.ink,L,touch) end
 	self:placeTop()
 	at(self.card,L.card);self.cardScale.Scale=L.card.scale
 	if L.keys then
@@ -432,7 +465,7 @@ function Hub:journal()
 	-- (passe commune 4: the walk shows the thin bar, the goal only for a moment)
 	local scene=player:GetAttribute("NinjaStoryScene")
 	if scene and scene~="" and self.story and not self.story:shown() and self.story.done~=scene
-		and (self.goal.Visible or self.bar.Visible) and not self:anyPanel() then
+		and (self.goal.Visible or self.bar.Visible or (self.ink~=nil and self.ink.root.Visible)) and not self:anyPanel() then
 		self.story.onHide=function() self:apply() end
 		self.story:play(scene,j and j.tab)
 	end
@@ -482,8 +515,19 @@ function Hub:placeTop()
 	self.goal.Size=UDim2.fromOffset(g.w/L.scale,g.h/L.scale)
 	local m=if open or not L.mapSmall then L.map else L.mapSmall
 	self.mapRoom=m~=nil
+	if self:inked() and L.ink then
+		-- (version 2) the round map inside its ink ring, menu open or not
+		self.mapRoom=true
+		if self.map then pcall(self.map.inkStyle,self.map,true,self.ink.chakra);self.map:placeRound(L.ink.map) end
+		return
+	end
+	if self.map then pcall(self.map.inkStyle,self.map,false) end
 	if self.map and m then self.map:place(m.x,m.y,m.scale or L.scale) end
 	if self.mapButton then self.mapButton.Visible=open and L.map==nil end
+end
+-- (DESIGN 18/12) the ink HUD runs the village; the way in keeps the boxes
+function Hub:inked()
+	return self.ink~=nil and not Hub.inIntro()
 end
 function Hub:toggleMenu(on)
 	if on==nil then on=not self.menuOpen end
@@ -508,11 +552,15 @@ function Hub:showHud()
 	-- (DESIGN 27/11, passe commune 4) the boxes behind the menu; the thin bar
 	-- otherwise; the goal while the menu is open or for a few seconds when new
 	local menu=self.menuOpen==true
-	self.hud.Visible=village and not talking and menu;self.keys.Visible=walking and not touch and (menu or intro)
-	self.bar.Visible=village and not talking and not panel and not menu
-	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0))
+	local inked=self.ink~=nil and not intro
+	self.hud.Visible=village and not talking and menu and not inked;self.keys.Visible=walking and not touch and (intro or (menu and not inked))
+	self.bar.Visible=village and not talking and not panel and not menu and not inked
+	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
+	if self.ink then
+		pcall(self.ink.show,self.ink,{village=village and inked,talking=talking,panel=panel,menu=menu,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+	end
 	self.runButton.Visible=walking and touch and not panel
-	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil
+	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
 	if self.map then self.map:setVisible(village and not talking and not panel and self.mapRoom~=false) end
 	local c8=self.kits and self.kits.challenges8
 	self.eightButton.Text=if c8 then string.format("THE 8   %d / %d BEATEN",c8.count or 0,c8.need or 8) else "THE 8"
@@ -697,9 +745,59 @@ function Hub:refreshHud(position)
 	self.menuButton.Text=if input=="pad" then "MENU  ↓" elseif input=="touch" then "MENU" else "MENU  N"
 	self:showHud()
 	self.keys.Text=Hub.keysText(input,Hub.inIntro())
+	if self.ink then pcall(self.fillInk,self,goal,kitLine,input,position) end
 	self.cardFoot.Text=if input=="pad" then "B: CLOSE" elseif input=="touch" then "✕ OR WALK AWAY TO CLOSE" else "E: TALK  •  WALK AWAY TO CLOSE"
 end
 
+-- (DESIGN 18/12, version 2) The ink HUD's words, its chakra, a new goal
+-- announced on the band, the district's name when he enters it.
+function Hub:fillInk(goal,kitLine,input,position)
+	local ink,I=self.ink,self.Ink
+	local player=Players.LocalPlayer
+	ink:paint(player and player:GetAttribute("NinjaNature"))
+	if self.map then pcall(self.map.inkStyle,self.map,not Hub.inIntro(),ink.chakra) end
+	local kits=self.kits
+	local c8=kits and kits.challenges8
+	local states=I.eightStates(c8,I.ORDER)
+	local nextName=nil
+	for _,kit in I.ORDER do if states[kit]=="target" then nextName=if nextName then nil else KitTexts.name(kit) end end
+	local daily=kits and kits.daily
+	local qn,qall=0,0
+	if daily then pcall(function() qn,qall=require(script.Parent.QuestPanel).done(daily) end) end
+	local place=nil
+	if position then
+		local p=HubMap.placeAt(position)
+		place=p and p.name
+	end
+	place=place or self.inkPlace
+	self.inkPlace=place
+	local sub=goal.sub
+	if sub and #sub>48 then sub=nil end
+	ink:fill({
+		head=goal.head,sub=sub,ryo=kits and kits.ryo or 0,place=place and Hub.title(place) or "Konoha",
+		duelsLine=kitLine,
+		questsLine=if qall>0 then string.format("%d of %d done today",qn,qall) else "Today's quests",
+		questsDot=if qall>0 and qn<qall then string.format("%d/%d",qn,qall) else nil,
+		eightCount=string.format("%d / %d",(c8 and c8.count) or 0,(c8 and c8.need) or 8),
+		eightLine=if nextName then "Next: "..nextName else (if ((c8 and c8.count) or 0)==0 then "Next: one of the three, at the gate" else ""),
+		eight=states,
+		closeHint=if input=="pad" then "↓ to close" elseif input=="touch" then "Tap the scroll to close" else "N to close",
+		menuKey=if input=="pad" then "↓" else "N",
+	})
+	-- a new goal: the band, five seconds
+	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() then
+		self.inkGoal=goal.head
+		ink:announce(self.chapter.Visible and self.chapter.Text or nil,goal.head,sub,5)
+	end
+	if place and not Hub.inIntro() then ink:showPlace(place) end
+end
+-- (pure) A district's name in sentence case for the map's caption
+-- (« MAIN STREET » reads « Main street »; the cut titles stay in capitals).
+function Hub.title(t)
+	if type(t)~="string" or t=="" then return t end
+	local lower=string.lower(t)
+	return Text.upper(string.sub(lower,1,1))..string.sub(lower,2)
+end
 -- (pure, passe commune 4) The thin bar's line: the Ryō, the chapter, the next
 -- target; with keys, how to clear the screen.
 function Hub.barText(ryo,chapter,head,input)

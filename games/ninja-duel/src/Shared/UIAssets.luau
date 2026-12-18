@@ -19,8 +19,12 @@ UIAssets.Ids={
 	icon_fist="rbxassetid://85528747736674",icon_weights="rbxassetid://98116083608228",icon_hound="rbxassetid://114057950243756",icon_wire="rbxassetid://107945352265218",icon_scroll="rbxassetid://126004677920473",
 	-- (DESIGN 20/11, step 1) the six ranks' emblems
 	rank_academy="rbxassetid://96672557663526",rank_genin="rbxassetid://76763443822026",rank_chunin="rbxassetid://118229760694098",rank_jonin="rbxassetid://93794886301905",rank_anbu="rbxassetid://118433227657883",rank_kage="rbxassetid://88298397406708",
-	-- (DESIGN 26/11, passe 2) Konoha, the drawn map (assets/ui/map_konoha.png, 1160 x 956): to upload
-	map_konoha="",
+	-- (DESIGN 26/11, passe 2) Konoha, the drawn map (assets/ui/map_konoha.png, 1160 x 956), imported 18/12
+	map_konoha="rbxassetid://109227059596524",
+	-- (DESIGN 18/12, version 2 of Konoha en marche) the ink HUD (Client/InkHud): ink
+	-- strokes, the Duel's Seal, the drawn icons and the eight's faces, white
+	-- on transparent, tinted in the game (assets/ui/v2), imported 18/12 16:04 (Asset Manager, Bulk Import, DESIGN)
+	nd_emblem_blades="rbxassetid://105965315832099",nd_emblem_spark="rbxassetid://99837981717546",nd_face_gaara="rbxassetid://135578415897363",nd_face_itachi="rbxassetid://104756459987772",nd_face_kakashi="rbxassetid://120145704466506",nd_face_lee="rbxassetid://79281286960518",nd_face_minato="rbxassetid://133993615504303",nd_face_naruto="rbxassetid://114270304357824",nd_face_neji="rbxassetid://122434543763060",nd_face_sasuke="rbxassetid://81647528279201",nd_icon_boutique="rbxassetid://114883387552214",nd_icon_boutique_ck="rbxassetid://86877851781440",nd_icon_carte="rbxassetid://92665943593901",nd_icon_carte_ck="rbxassetid://129716052807578",nd_icon_classement="rbxassetid://113149324306719",nd_icon_classement_ck="rbxassetid://109279816407584",nd_icon_duels="rbxassetid://99808512430361",nd_icon_duels_ck="rbxassetid://83961662959607",nd_icon_huit="rbxassetid://110634238764372",nd_icon_huit_ck="rbxassetid://140104264195049",nd_icon_menu="rbxassetid://106441812429560",nd_icon_menu_ck="rbxassetid://109381641720950",nd_icon_missions="rbxassetid://94068593663942",nd_icon_missions_ck="rbxassetid://117911598935536",nd_icon_objectif_ck="rbxassetid://123075543373723",nd_icon_reglages="rbxassetid://118778474684085",nd_icon_reglages_ck="rbxassetid://85302521742725",nd_ink_band="rbxassetid://101490457952305",nd_ink_disc="rbxassetid://139884678147159",nd_ink_edge="rbxassetid://82380392882693",nd_ink_ring="rbxassetid://124726363681844",nd_ink_ring_small="rbxassetid://74957772928436",nd_ink_smear="rbxassetid://108508555506838",nd_ink_splat="rbxassetid://103523861862662",nd_ink_underline="rbxassetid://92888831980238",
 }
 
 -- (DEV 21/11) the shop icons (assets/ui/items, rendered by tools/icons),
