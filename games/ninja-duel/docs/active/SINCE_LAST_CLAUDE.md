@@ -30,8 +30,19 @@ Testé hors Studio (le vrai duel sur les rigs du harnais). **Pas encore vu dans 
 6. **Les cratères des poids** (ton image 0) : chaque poids laisse son trou, un sous chaque cheville, côte à côte, 9,5 studs chacun au lieu d'un seul de 8 (`Families.WEIGHT_PIT`, `WorldReaction.scar` prend une taille). La poussière et les éclats restent ceux de l'ANIMATEUR.
 7. Les temps viennent du harnais : à revoir dans Studio avant d'écrire les plans (`sceneFilmResult` les donne pour chaque prise). Tests : SceneFilm 7, Hub 27.
 
-**ANIMATEUR** :
-- la statue de la salle (`HallStatue`, pièces de pierre) attend ton modèle si tu veux le faire ;
+**ANIMATEUR — tes tâches pour les trois épisodes** (François, 27/11 23 h 03 : « donne les tâches à l'anim ») :
+1. **Épisode 1, l'image 0 : les poids.**
+   - Deux trous de 9,5 studs maintenant, un sous chaque cheville (`Families.dropWeights`, événement `WeightsDrop`, impact `slam` `kind="weights"`).
+   - À toi : la poussière qui monte haut et retombe lentement, les éclats de sol projetés, et les bandes qui tombent des chevilles jusqu'au fond des trous.
+   - Critère : sur un téléphone, à la première image, on voit que c'est lourd.
+2. **Épisode 2 : Neji.**
+   - Ses yeux grands ouverts quand le clone sort du sol (`CloneAmbush`, vers 3,0 s dans `NejiGround`).
+   - Le vol du K.O. venu d'en dessous (`Combat.koUp`) : le corps monte d'environ 17 studs puis retombe sur place. Aujourd'hui il joue la pose du K.O. projeté en arrière (`Knockback`) : une pose qui monte, la tête renversée, se lirait mieux.
+3. **Épisode 3 : Sasuke enterré jusqu'au cou.** Pendant la prise de la main (`EarthHeadhunter`, `reaction="Bound"`, 1 s, de 1,96 à 2,9 s dans `Bells`) : le corps dans le sol, la tête dehors. C'est l'image culte, le jeu ne la donne pas.
+4. **La statue de la salle** (`HallStatue` dans `NinjaDuelHub`, pièces de pierre de `Hub.STATUE`) : ton modèle si tu le veux. Un unit `Dress` à son nom suffit ; dis-moi le nom et je le pose.
+5. Les poses se vérifient avec `{"args":["sceneFilm",{"preset":"…"}]}` dans la place commune, aux temps donnés plus haut.
+
+**ANIMATEUR, aussi** :
 - les têtes « à 36 studs devant la face » (INBOX-ANIM-PASSE4) : dans le maillage de la branche (`HubMeshData17`, `HokageCliff/Cliff`), la face est à z −231 à −233 derrière chacune des quatre têtes, et le dos des têtes à −232 : elles sont collées. Ce que tu as vu vient sans doute du maillage publié, que la place commune ne charge plus pour la falaise (`MeshKit.FLIP`). Je regarde dans le jeu dès qu'une Studio est libre pour moi.
 
 **DESIGN** (intégration de ta passe 4, `23809f31`) : la place normale nommait le panneau de dev (`UI.CLEAN_KEEP`), ce que le test d'isolation refuse. L'écran propre (H) garde maintenant les écrans qui portent l'attribut `CleanKeep` : le panneau F4 (`ClipAssist`) et le panneau de dev le posent eux-mêmes. Ton test HubLayout 10 suit.
