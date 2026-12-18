@@ -49,6 +49,19 @@
 --   r:Invoke("frames",{from=1,count=600}) le journal image par image de la dernière prise
 --   r:Invoke("prepare") / r:Invoke("restore")
 --   r:Invoke("actors",{a,b},{"Sasuke","Kakashi"})  les deux corps (replay) et leurs noms ; nil = le duel
+--   r:Invoke("actors","replay")          les corps du replay, suivis d'un corps à l'autre (NDGhost)
+--   r:Invoke("clock",{from=1,count=2000}) les horloges de la prise et, image par image,
+--                                        [image F4, temps de la prise, temps du jeu, temps de la scène, scène]
+--
+-- 18/12 (INBOX-CM-PILOTE-RUELLE) : la capture verticale native. Avec le
+-- simulateur d'appareil de Studio à 540 x 960 et la capture vidéo de Studio
+-- (video_capture), l'écran est en portrait : F4 le voit (largeur / hauteur
+-- <= 0,6) et prend tout l'écran pour la bande. Chaque prise garde ses
+-- horloges (clock : os, temps du jeu, heure murale, au début et à la fin),
+-- l'image par image garde le temps du jeu (sv) et celui de la scène (sc,
+-- depuis NDSceneT0 ou NDCamT0) ; tools/capture/native_take.py en fait le
+-- manifeste de la vidéo. Dans une rue, l'enceinte est l'anneau du duel
+-- (NDArenaCenter / NDArenaRadius).
 --   r:Invoke("quality",12)               le niveau de qualité réglé (si la lecture se trompe)
 --   r:Invoke("set",{clean=0.5,back=120}) régler un seuil (voir T)
 --   r:Invoke("ignore",{"A:inside","sun"}) ne plus signaler ces défauts (préfixes d'id)
@@ -75,6 +88,12 @@ local V=Vector3.new
 local rgb=Color3.fromRGB
 -- The kept band, as ClipKit frames it: 9:16, full height, centred.
 local CROPW=830/1480
+-- A screen this narrow (width / height) is filmed whole: the native vertical
+-- capture (the device simulator at 540 x 960 is 0.5625).
+local NATIVE_RATIO=0.6
+-- In a street duel the camera may stand this far beyond the ring (studs):
+-- the same as NDReplay.streetMargin.
+local STREET_MARGIN=12
 local ERR,WARN,INFO=3,2,1
 local SEVNAME={[3]="ERREUR",[2]="À VOIR",[1]="INFO"}
 local SEVCOLOR={[3]=rgb(235,80,80),[2]=rgb(240,170,60),[1]=rgb(150,170,190)}
@@ -261,6 +280,17 @@ function Assist.install(ctx,dev)
 
 	-- Which two bodies, who they are, who is acting.
 	local function actors()
+		if self.actorsOverride=="replay" then
+			-- (18/12) the replay's fighters, followed from body to body: the
+			-- ghosts NDReplay marks NDGhost = "human" / "bot" at this moment
+			local f=workspace:FindFirstChild("NDReplay")
+			local a,b=nil,nil
+			for _,g in f and f:GetChildren() or {} do
+				local k=g:GetAttribute("NDGhost")
+				if k=="human" then a=g elseif k=="bot" then b=g end
+			end
+			return a,b
+		end
 		if self.actorsOverride then
 			local a,b=self.actorsOverride[1],self.actorsOverride[2]
 			if a and a.Parent and b and b.Parent then return a,b end
@@ -671,28 +701,49 @@ function Assist.install(ctx,dev)
 			for _,e in tk.timeline do if e.t then table.insert(evs,{t=e.t,w=e.w or 1,text=e.text}) end end
 			moments=Judge.moments(evs,{t0=0,t1=dur})
 		end
-		return {label=tk.label,duration=r3(dur),build=tk.build,slow=tk.slow,clean=clean(bad,0,dur),cleanStrict=clean(soft,0,dur),counts=counts,
+		return {label=tk.label,duration=r3(dur),build=tk.build,slow=tk.slow,clock=tk.clock,capture=tk.capture,sceneT0=tk.sceneT0,clean=clean(bad,0,dur),cleanStrict=clean(soft,0,dur),counts=counts,
 			faults=faults,scenes=scenes,cuts=tk.cuts,hitches=tk.hitches,spans=tk.spans,events=tk.events,frames=tk.frames,
 			timeline=tk.timeline,moments=moments,counter={first=tk.firstFrame,last=frameNo,bits=BITS}}
 	end
 	local applyVisibility -- set below: nothing of F4 on screen during a take
 	local syncLeft=0
+	-- (18/12, INBOX-CM-PILOTE-RUELLE) The clocks, read at the same instant:
+	-- this client's (os), the game's (server time, the clock of sceneFilm and of
+	-- the duel) and the wall clock (Studio's video_capture dates its recording
+	-- with it). tools/capture/native_take.py puts the video's frames on the
+	-- take's, the game's and the scene's clock with them.
+	local function clocks()
+		return {os=os.clock(),server=workspace:GetServerTimeNow(),wall=DateTime.now().UnixTimestampMillis/1000}
+	end
+	-- The server time of the scene's t = 0: NDSceneT0, or the CM's NDCamT0
+	-- (command-bar/NDCM_SCENEFILM_TAKE: sceneFilm's startedAt + startsIn).
+	local function sceneT0()
+		local t0=workspace:GetAttribute("NDSceneT0")
+		if type(t0)~="number" then t0=workspace:GetAttribute("NDCamT0") end
+		return if type(t0)=="number" then t0 else nil
+	end
+	local function captureMode()
+		return {mode=self.native and "native" or "band",viewport=self.viewport}
+	end
 	local function startTake(name)
 		if take then return end
-		take={label=name or ("prise "..os.date("%H:%M:%S")),start=os.clock(),spans={},events={},cuts={},hitches=0,frames={},timeline={},
-			firstFrame=frameNo+1,build=buildLine(),slow=workspace:GetAttribute("NDSlow")}
+		local c=clocks()
+		take={label=name or ("prise "..os.date("%H:%M:%S")),start=c.os,spans={},events={},cuts={},hitches=0,frames={},timeline={},
+			firstFrame=frameNo+1,build=buildLine(),slow=workspace:GetAttribute("NDSlow"),clock={start=c},capture=captureMode()}
 		if self.syncFlash then syncLeft=2 end
 		if applyVisibility then applyVisibility() end
 		print("[NinjaDuelClip] REC "..take.label.." | frame "..(frameNo+1).." | "..take.build)
 	end
 	local function public(s)
 		if not s then return nil end
-		return {label=s.label,duration=s.duration,build=s.build,slow=s.slow,clean=s.clean,cleanStrict=s.cleanStrict,counts=s.counts,faults=s.faults,
+		return {label=s.label,duration=s.duration,build=s.build,slow=s.slow,clock=s.clock,capture=s.capture,sceneT0=s.sceneT0,clean=s.clean,cleanStrict=s.cleanStrict,counts=s.counts,faults=s.faults,
 			scenes=s.scenes,cuts=s.cuts,hitches=s.hitches,spans=s.spans,events=s.events,timeline=s.timeline,moments=s.moments,counter=s.counter,frames=#s.frames}
 	end
 	local function stopTake()
 		if not take then return last end
-		local now=os.clock()
+		local c=clocks()
+		take.clock.stop=c
+		local now=c.os
 		for _,c in live do closeSpan(c,now) end
 		last=summarize(take,now)
 		take=nil
@@ -1176,6 +1227,22 @@ function Assist.install(ctx,dev)
 		table.clear(highlights)
 		local A,B=actors()
 		check.duel=A~=nil and B~=nil
+		-- informative: the native vertical capture, or the band OBS cuts out
+		check.native=if self.native then true else nil
+		-- (18/12) a duel in a street of Konoha: its ring is the enclosure
+		-- (ClipJudge.arena reads NDArenaCenter / NDArenaRadius); the stadium
+		-- keeps its own. A replay writes them itself (NDReplay.applySite).
+		if self.actorsOverride==nil then
+			local okState,d=pcall(function() return ctx and ctx.state and ctx.state() end)
+			local site=okState and type(d)=="table" and type(d.site)=="table" and d.site or nil
+			if site and site.street and typeof(d.origin)=="Vector3" and tonumber(site.radius) then
+				workspace:SetAttribute("NDArenaCenter",V(d.origin.X,0,d.origin.Z))
+				workspace:SetAttribute("NDArenaRadius",tonumber(site.radius)+STREET_MARGIN)
+			elseif okState and type(d)=="table" and d.phase=="Duel" then
+				workspace:SetAttribute("NDArenaCenter",nil)
+				workspace:SetAttribute("NDArenaRadius",nil)
+			end
+		end
 		local roots={}
 		for _,n in FX_ROOTS do local r=workspace:FindFirstChild(n);if r then table.insert(roots,r) end end
 		if A then table.insert(roots,A) end
@@ -1226,7 +1293,13 @@ function Assist.install(ctx,dev)
 	end
 	local function layoutBand()
 		local vp=workspace.CurrentCamera.ViewportSize
-		local w=math.min(vp.X,vp.Y*CROPW)
+		-- (18/12, INBOX-CM-PILOTE-RUELLE) the native vertical capture: Studio's
+		-- device simulator at 540 x 960 and its video capture (video_capture)
+		-- film a portrait screen, all of it the band; OBS films a wide screen
+		-- and keeps its middle 9:16
+		self.native=vp.X/math.max(1,vp.Y)<=NATIVE_RATIO
+		self.viewport={math.floor(vp.X+0.5),math.floor(vp.Y+0.5)}
+		local w=if self.native then vp.X else math.min(vp.X,vp.Y*CROPW)
 		band.x0=(vp.X-w)/2;band.x1=band.x0+w;band.w=w;band.h=vp.Y
 		lineL.Position=UDim2.fromOffset(band.x0-T.lines-3,0)
 		lineR.Position=UDim2.fromOffset(band.x1+T.lines,0)
@@ -1300,7 +1373,8 @@ function Assist.install(ctx,dev)
 		local color=w>=ERR and SEVCOLOR[ERR] or w>=WARN and SEVCOLOR[WARN] or OK_COLOR
 		lineL.BackgroundColor3=color;lineR.BackgroundColor3=color
 		if not self.shown then return end
-		warnNarrow.Text=self.narrow and '<font color="#F0AA3C">Fenêtre étroite : le panneau couvre la bande 9:16 ; il se cache pendant une prise.</font>' or ""
+		warnNarrow.Text=self.native and '<font color="#F0AA3C">Vertical natif : tout l\'écran est l\'image, le panneau la couvre ; il se cache pendant une prise.</font>'
+			or self.narrow and '<font color="#F0AA3C">Fenêtre étroite : le panneau couvre la bande 9:16 ; il se cache pendant une prise.</font>' or ""
 		warnNarrow.Visible=self.narrow==true
 		local scene,shot,act=attr("NDScene") or attr("NDBeat"),attr("NDShot") or attr("NDTake"),attr("NDAct")
 		sceneText.Text=string.format('<font color="#8A94A3">scène</font> %s  <font color="#8A94A3">caméra</font> %s  <font color="#8A94A3">qui agit</font> %s',
@@ -1314,7 +1388,8 @@ function Assist.install(ctx,dev)
 			return mark.." "..text..(detail and (' <font color="#8A94A3">'..detail.."</font>") or "")
 		end
 		checkText.Text=table.concat({
-			item(ck.duel,"Combat trouvé",self.actorsOverride and "(corps choisis à la main)" or nil),
+			item(ck.duel,"Combat trouvé",self.actorsOverride=="replay" and "(les corps du replay)" or self.actorsOverride and "(corps choisis à la main)" or nil),
+			item(ck.native,"Vertical natif (simulateur 540 × 960)",self.native and "(la bande = tout l'écran)" or "(bande 9:16 découpée par OBS)"),
 			item(ck.quality,"Qualité graphique fixe",self.quality and ("("..tostring(self.quality)..(self.declaredQuality and ", déclarée" or "")..")") or nil),
 			item(ck.fps,"Image fluide (≥ "..T.fpsWarn.." i/s)",self.fps and ("("..math.floor(self.fps).." i/s)") or nil),
 			item(ck.dof,"Profondeur de champ coupée"),
@@ -1384,6 +1459,14 @@ function Assist.install(ctx,dev)
 		if attr("NDCut")==true then f.black=true end
 		local st=attr("NDClock")
 		if type(st)=="number" then f.st=r3(st) end
+		-- the game's clock, and the scene's (seconds from its t = 0) when a scene runs
+		local sv=workspace:GetServerTimeNow()
+		f.sv=r3(sv)
+		local t0=sceneT0()
+		if t0 then
+			f.sc=r3(sv-t0)
+			if take.sceneT0~=t0 then take.sceneT0=t0 end
+		end
 		f.scene=attr("NDScene") or attr("NDBeat");f.shot=attr("NDShot") or attr("NDTake");f.act=attr("NDAct")
 		local cf=cam.CFrame
 		f.cam={r3(cf.Position.X),r3(cf.Position.Y),r3(cf.Position.Z),r3(cf.LookVector.X),r3(cf.LookVector.Y),r3(cf.LookVector.Z),r3(cam.FieldOfView)}
@@ -1415,6 +1498,10 @@ function Assist.install(ctx,dev)
 		table.insert(fpsWin,{now,dt})
 		while fpsWin[1] and now-fpsWin[1][1]>2 do table.remove(fpsWin,1) end
 		applyVisibility()
+		-- (18/12) a HUD the game turns back on with every packet (the touch
+		-- buttons NinjaTouch under the device simulator: seen in the native
+		-- capture) stays off on every frame once « Préparer l'image » hid it
+		if saved then for g in saved.guis do if g.Enabled then g.Enabled=false end end end
 		if counter.Visible then drawCounter() end
 		if syncLeft>0 then syncLeft-=1 end
 		-- A frozen image: a frame much longer than the ones around it.
@@ -1508,10 +1595,24 @@ function Assist.install(ctx,dev)
 			local out={}
 			for i=from,math.min(#list,from+count-1) do table.insert(out,list[i]) end
 			return HttpService:JSONEncode({total=#list,from=from,frames=out,counter=self.counterGeometry})
+		elseif op=="clock" then
+			-- (18/12) for tools/capture/native_take.py: the take's clocks and, frame
+			-- by frame, [F4 frame, take time, server time, scene time or false, scene or false]
+			local src=take or last
+			local list=src and src.frames or {}
+			local from=type(arg)=="table" and tonumber(arg.from) or 1
+			local count=type(arg)=="table" and tonumber(arg.count) or 2000
+			local out={}
+			for i=from,math.min(#list,from+count-1) do
+				local f=list[i]
+				table.insert(out,{f.f,f.w,f.sv or false,f.sc or false,f.scene or false})
+			end
+			return HttpService:JSONEncode({label=src and src.label,build=src and src.build,clock=src and src.clock,capture=src and src.capture,
+				sceneT0=src and src.sceneT0,duration=src and src.duration,total=#list,from=from,frames=out})
 		elseif op=="prepare" then prepare()
 		elseif op=="restore" then restore()
 		elseif op=="actors" then
-			self.actorsOverride=(type(arg)=="table" and arg[1] and arg[2]) and {arg[1],arg[2]} or nil
+			self.actorsOverride=(arg=="replay" and "replay") or ((type(arg)=="table" and arg[1] and arg[2]) and {arg[1],arg[2]}) or nil
 			self.actorNames=type(extra)=="table" and extra or nil
 		elseif op=="quality" then self.declaredQuality=tonumber(arg)
 		elseif op=="set" and type(arg)=="table" then for k,v in arg do if T[k]~=nil and type(v)=="number" then T[k]=v end end

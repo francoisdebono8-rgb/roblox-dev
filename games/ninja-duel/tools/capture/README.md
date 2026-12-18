@@ -49,6 +49,12 @@ dans la place FILM et que les quatre profils partagent runtime et commit.
 à 0,3 s après, le combattant pas caché), puis le plus propre. Une scène dont aucune prise ne montre
 le moment décisif sort dans `reshoot`.
 
+`native_take.py` (18/12) : le manifeste d'une prise verticale native (simulateur
+540 × 960 + `video_capture` de Studio). Chaque image de la vidéo y est placée
+sur le temps de la prise F4, celui du jeu et celui de la scène ; les temps, les
+coups et le K.O. de `sceneFilm` y sont placés sur la vidéo. Tests :
+`test_native_take.py`. Même guide, § 5.
+
 C'est la disposition qu'utilisait `make_clip_place.py` de la fabrique CLIPS.
 Les décors se construisent dans Studio : `require(game.ServerStorage.NDFactory.Sets).all()`.
 
