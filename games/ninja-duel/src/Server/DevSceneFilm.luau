@@ -31,9 +31,10 @@
 --              its name: AfterImage, Lotus, Rotation...), a technique by its
 --              Id (RemoveWeights, PrimaryLotus...), a seal jutsu by its Id
 --              (CloneAmbush...), walk / run (hold s), stop, refill (chakra,
---              cooldowns and sand, not health); toward: foe (default), away,
---              left, right, none, or a direction; hold: s the key or the
---              stick stays held
+--              cooldowns and sand, not health), say (line: his words in
+--              the game's manga bubble over his head, hold s, 2.2 by
+--              default); toward: foe (default), away, left, right, none, or a
+--              direction; hold: s the key or the stick stays held
 --     gap      studs between them at the start, along the street (8)
 --     shift    studs the pair stands off the place's centre, along the
 --              street (0): in the hall, 3.5 puts the foe before the statue
@@ -83,6 +84,11 @@ Scene.PLAIN={light="Attack",heavy="Heavy",leap="Jump",jump="Jump",dash="Dodge",t
 -- The presses the chakra button infuses (Shared/ChakraMoves.Slots).
 Scene.SLOT={light="Attack",heavy="Heavy",leap="Jump",dash="Dodge",tool="Tool"}
 Scene.MOVES={walk=true,run=true}
+-- (18/12, the CM's pilot « WATCH THE WALL », P3) a line said: its bubble
+-- (Client/SayBubble) stays SAY_HOLD s unless the beat's hold says otherwise;
+-- a line at most MAX_LINE characters (a phone reads 48 at a glance, Banter).
+Scene.SAY_HOLD=2.2
+Scene.MAX_LINE=60
 Scene.TOWARD={foe=true,away=true,left=true,right=true,none=true}
 -- A key or a stick held at most this long (s).
 Scene.MAX_HOLD=5
@@ -202,6 +208,7 @@ function Scene.resolve(kit,act)
 	if Scene.MOVES[low] then return {kind="move",run=low=="run",name=low} end
 	if low=="stop" then return {kind="stop",name=low} end
 	if low=="refill" then return {kind="refill",name=low} end
+	if low=="say" then return {kind="say",name=low} end
 	local slot=string.match(low,"^chakra[:%s]+(%a+)$")
 	if slot and Scene.SLOT[slot] then return {kind="press",action=Scene.SLOT[slot],opts={chakra=true},name=low} end
 	-- (27/11, Naruto vs Neji: « Rotation » was his chakra dash, which in a
@@ -226,7 +233,7 @@ function Scene.moves(kit)
 	local words={}
 	for w in Scene.PLAIN do table.insert(words,w) end
 	for w in Scene.MOVES do table.insert(words,w) end
-	table.insert(words,"stop");table.insert(words,"refill")
+	table.insert(words,"stop");table.insert(words,"refill");table.insert(words,"say")
 	for _,sig in ChakraMoves.Signature[kit] or {} do table.insert(words,sig) end
 	local def=Fighters[kit]
 	for _,tech in (def and def.Techniques) or {} do if tech.Id then table.insert(words,tech.Id) end end
@@ -238,7 +245,7 @@ end
 -- A beat given as {t, who, act, toward?} or with its keys.
 local function beatOf(b)
 	if type(b)~="table" then return nil end
-	return {t=b.t or b[1],who=b.who or b[2],act=b.act or b[3],toward=b.toward or b[4],hold=b.hold,chakra=b.chakra}
+	return {t=b.t or b[1],who=b.who or b[2],act=b.act or b[3],toward=b.toward or b[4],hold=b.hold,chakra=b.chakra,line=b.line}
 end
 
 -- The spec checked and the presses it makes, in time order; or nil and what
@@ -303,6 +310,11 @@ function Scene.plan(spec)
 		if b.chakra==true then opts={chakra=true} end
 		if r.kind=="press" and r.action:match("^Technique") and b.hold then opts=table.clone(opts or {});opts.hold=b.hold end
 		local base={beat=n,who=who,name=r.name,toward=toward,hold=b.hold}
+		if r.kind=="say" then
+			local len=type(b.line)=="string" and utf8.len(b.line) or nil
+			if not len or len<1 or len>Scene.MAX_LINE then return nil,where..": say takes a line, 1 to "..Scene.MAX_LINE.." characters" end
+			base.line=b.line
+		end
 		if r.kind=="seals" then
 			-- the weave: open, then the two seals (the jutsu goes on the second)
 			local g=spec.seals or D.seals
@@ -394,7 +406,7 @@ function Scene:start(player,spec,now)
 	end
 	self.plan=plan;self.player=player;self.session=s;self.combat=c
 	self.log={};self.next=1;self.stops={};self.ko=nil;self.koArmed=false;self.forcing=nil;self.error=nil;self.endedAt=nil;self.lastDamage=nil
-	self.stalls={};self.lastNow=c.now
+	self.stalls={};self.lastNow=c.now;self.says={}
 	self.startedAt=now
 	local attribute=self.deps.attribute or function() end
 	attribute("NDSceneClear",true)
@@ -421,6 +433,7 @@ function Scene:stop()
 	if s then
 		s.scripted=nil;s.botFrozen=nil;s.onCombatEvent=nil;s.koHold=nil
 		for _,a in {s.human,s.bot} do if a then a.move=Vector3.zero;a.sprinting=false end end
+		self:unsay(true)
 		-- his own avatar again, everyone back in the village
 		if self.deps.wear and self.player then pcall(self.deps.wear,self.player,nil) end
 		pcall(self.deps.attribute or function() end,"NDSceneClear",false)
@@ -431,6 +444,34 @@ end
 function Scene:fail(why)
 	self.state="failed";self.error=why
 	self:stop()
+end
+
+-- (P3) His line over his head: the model tagged NinjaSay, the line in its
+-- NinjaSay attribute (nil when said), its number in NinjaSayAt; Client/
+-- SayBubble draws the game's manga bubble from them. Taken down at `untilEl`
+-- (the scene's clock) unless a new line came, and when the scene stops.
+function Scene:say(a,line,untilEl)
+	local model=a.model
+	if not model then return false,"no body to speak" end
+	self.saySerial=(self.saySerial or 0)+1
+	local serial=self.saySerial
+	pcall(function() game:GetService("CollectionService"):AddTag(model,"NinjaSay") end)
+	model:SetAttribute("NinjaSay",line)
+	model:SetAttribute("NinjaSayAt",serial)
+	self.says=self.says or {}
+	table.insert(self.says,{at=untilEl,model=model,serial=serial})
+	return true
+end
+function Scene:unsay(all)
+	for i=#(self.says or {}),1,-1 do
+		local say=self.says[i]
+		if all or (self.el or 0)>=say.at then
+			table.remove(self.says,i)
+			pcall(function()
+				if all or say.model:GetAttribute("NinjaSayAt")==say.serial then say.model:SetAttribute("NinjaSay",nil) end
+			end)
+		end
+	end
 end
 
 function Scene:press(p,el)
@@ -444,6 +485,8 @@ function Scene:press(p,el)
 		if a.def.SandShield then a.shieldCharges=a.def.SandShield.Charges end
 	elseif p.kind=="stop" then
 		a.move=Vector3.zero;a.sprinting=false
+	elseif p.kind=="say" then
+		res,why=self:say(a,p.line,el+(p.hold or Scene.SAY_HOLD))
 	elseif p.kind=="move" then
 		local hold=p.hold or .3
 		a.move=Scene.direction(a,b,p.toward);a.lastMove=clock()+hold;a.sprinting=p.run==true
@@ -523,6 +566,8 @@ function Scene:step(now)
 		local stop=self.stops[i]
 		if el>=stop.at then stop.a.move=Vector3.zero;stop.a.sprinting=false;table.remove(self.stops,i) end
 	end
+	-- the lines said
+	self:unsay(false)
 	-- the presses due
 	while self.next<=#plan.presses and plan.presses[self.next].t<=el do
 		local p=plan.presses[self.next]

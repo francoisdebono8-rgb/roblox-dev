@@ -8,11 +8,15 @@
 -- the training dummy and the market stay, they are things), and the duel
 -- ring's red line on the floor. All back when the scene hands back. On this
 -- client only: the server's world does not change. (The street duel's glowing
--- edge, NinjaStreetRing, goes too.)
+-- edge, NinjaStreetRing, goes too.) (18/12, the CM's pilot P3: « aucune
+-- bulle de passant avant t = 0 ») The racket's rogues standing at the street
+-- places (NinjaDuelHub.Thugs, Server/Thugs) and their red tags go too.
 local SceneClear={}
 SceneClear.ATTRIBUTE="NDSceneClear"
 SceneClear.FOLDERS={"KonohaFolk","KonohaRogues","NinjaStreetRing"}
 SceneClear.PEOPLE={"NinjaMaster","NinjaBoard","NinjaBoss"}
+-- the hub's folders of people
+SceneClear.HUB_FOLDERS={"Thugs"}
 
 -- (pure) Whether a model of the hub's Masters folder is a person.
 function SceneClear.isPerson(model)
@@ -33,6 +37,10 @@ function SceneClear.clear(root)
 		if folder then SceneClear.away[folder]=folder.Parent;folder.Parent=nil end
 	end
 	local hub=root:FindFirstChild("NinjaDuelHub")
+	for _,name in SceneClear.HUB_FOLDERS do
+		local folder=hub and hub:FindFirstChild(name)
+		if folder then SceneClear.away[folder]=hub;folder.Parent=nil end
+	end
 	local holder=hub and hub:FindFirstChild("Masters")
 	if holder then
 		for _,model in holder:GetChildren() do

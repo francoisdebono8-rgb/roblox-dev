@@ -134,6 +134,8 @@ task.delay(3,function()
 end)
 -- (27/11, the CM's written scenes) nobody else in the picture while one plays
 pcall(function() require(script.Parent.SceneClear).start() end)
+-- (18/12, the CM's pilot, P3) a fighter's line in the game's manga bubble
+pcall(function() require(script.Parent.SayBubble).start(UI.kit) end)
 -- (18/12, JOUEUR-004) his profile does not save: one line says so
 pcall(function() require(script.Parent.ProfileNotice).start() end)
 -- (27/11, passe 3) the street duel's edge, drawn on the ground (Client/StreetRing)

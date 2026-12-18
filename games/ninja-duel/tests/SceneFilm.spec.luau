@@ -292,14 +292,16 @@ test("while a scene plays, this screen puts away the walkers, the masters, the p
 	end
 	local master,proctor,boss,dummy=model("Sand","NinjaMaster"),model("Proctor","NinjaBoard"),model("Otsutsuki","NinjaBoss"),model("Training","NinjaTrain")
 	local ring=new("Folder");ring.Name="DuelRing_Final";ring.Parent=hub
+	-- (18/12, P3) the racket's rogues at the street places
+	local thugs=new("Folder");thugs.Name="Thugs";thugs.Parent=hub
 	local line=new("Part");line.Name="Line";line.LocalTransparencyModifier=0;line.Parent=ring
 	SceneClear.clear(root)
-	assert(folk.Parent==nil and master.Parent==nil and proctor.Parent==nil and boss.Parent==nil,"someone stays in the picture")
+	assert(folk.Parent==nil and master.Parent==nil and proctor.Parent==nil and boss.Parent==nil and thugs.Parent==nil,"someone stays in the picture")
 	assert(dummy.Parent==holder,"the training dummy went (a thing, not a person)")
 	assert(line.LocalTransparencyModifier==1,"the ring's red line stays on the floor")
 	SceneClear.clear(root)
 	SceneClear.restore()
-	assert(folk.Parent==root and master.Parent==holder and proctor.Parent==holder and boss.Parent==holder,"not all back")
+	assert(folk.Parent==root and master.Parent==holder and proctor.Parent==holder and boss.Parent==holder and thugs.Parent==hub,"not all back")
 	assert(line.LocalTransparencyModifier==0 and next(SceneClear.away)==nil,"the line is not back")
 end)
 
@@ -323,6 +325,47 @@ test("sceneFilm: a stall of the server delays the scene, it does not pile its be
 	assert(b.at-a.at>2.4 and c.at-b.at>.95,string.format("the beats piled up after the stall: %.2f %.2f %.2f (%.2f %.2f %.2f)",a.at-a.at,b.at-a.at,c.at-a.at,a.since,b.since,c.since))
 	assert(#res.stalls==1 and math.abs(res.stalls[1].lost-(2-Scene.MAX_DT))<.01,"the stall is not told")
 	assert(res.state=="done" and m.sessions[player].phase=="Selection","the scene without K.O. does not end")
+end)
+
+-- (18/12, the CM's pilot « WATCH THE WALL », INBOX-CM-PILOTE-RUELLE P3)
+test("sceneFilm say: the line in the game's manga bubble over the speaker, taken down after its hold and when the scene ends",function()
+	local _,why=Scene.plan({avatar={kit="Leaf"},foe={kit="Legion"},beats={{t=0,who="foe",act="say"}}})
+	assert(why and string.find(why,"line",1,true) and string.find(why,"beat 1",1,true),"a say without its line: "..tostring(why))
+	_,why=Scene.plan({avatar={kit="Leaf"},foe={kit="Legion"},beats={{t=0,who="foe",act="say",line=string.rep("a",61)}}})
+	assert(why and string.find(why,"60",1,true),"a line too long for a phone: "..tostring(why))
+	assert(string.find(Scene.moves("Legion"),"say",1,true),"say is not in the moves")
+	local m=Matches.new(remote)
+	local player=fakePlayer(31)
+	m:selection(player)
+	local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+	local r=scene:start(player,{street="BackAlley",avatar={kit="Leaf"},foe={kit="Legion"},flash=false,koAtEnd=false,tail=1.5,
+		beats={{t=.1,who="foe",act="say",line="You're in my way."},{t=1.6,who="avatar",act="say",line="Then move.",hold=1}}},clock)
+	assert(r.ok,"not started: "..tostring(r.error))
+	local s=m.sessions[player]
+	local foe,me=s.bot.model,s.human.model
+	local seen={}
+	local function frame() clock+=.02;m:update(.02,clock);runTimers();scene:step(clock) end
+	while scene:result().state=="playing" do
+		frame()
+		table.insert(seen,{el=scene.el,foe=foe:GetAttribute("NinjaSay"),me=me:GetAttribute("NinjaSay")})
+		assert(#seen<1000,"the scene does not end")
+	end
+	local function said(who,from,to,line)
+		for _,f in seen do
+			if f.el>=from and f.el<=to and f[who]~=line then return false,f.el end
+		end
+		return true
+	end
+	assert(said("foe",-.5,.08,nil),"a word before t = 0")
+	assert(said("foe",.15,2.25,"You're in my way."),"Naruto's line not over him for its 2.2 s")
+	assert(said("foe",2.4,2.7,nil),"Naruto's line not taken down after its hold")
+	assert(said("me",1.65,2.55,"Then move.") and said("me",2.7,2.9,nil),"the avatar's line, 1 s")
+	assert(foe:GetAttribute("NinjaSayAt")==1 and me:GetAttribute("NinjaSayAt")==2,"each line its number")
+	local res=scene:result()
+	local beats=0
+	for _,b in res.beats do if b.act=="say" then beats+=1;assert(b.ok,"a say refused: "..tostring(b.why)) end end
+	assert(beats==2,"the says are not in the result")
+	assert(foe:GetAttribute("NinjaSay")==nil and me:GetAttribute("NinjaSay")==nil,"a line stays after the scene")
 end)
 
 print(string.format("NinjaDuel sceneFilm (the CM's Naruto scenes): %d PASS",passed))

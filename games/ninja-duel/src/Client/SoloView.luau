@@ -23,6 +23,7 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Solo=require(Shared.Solo)
 local HubMap=require(Shared.HubMap)
 local PlayTexts=require(Shared.PlayTexts)
+local SayBubble=require(script.Parent.SayBubble)
 
 local View={}
 -- (18/12) the rooftop race's board: 12 x 10 studs, seen within 90 studs
@@ -308,18 +309,8 @@ function View:extras(dt)
 			if line and not bill then
 				local head=model:FindFirstChild("Head") or model.PrimaryPart
 				if head then
-					bill=Instance.new("BillboardGui");bill.Name="Dare";bill.Size=UDim2.fromScale(7,2.1);bill.StudsOffset=Vector3.new(0,3.4,0)
-					bill.LightInfluence=0;bill.MaxDistance=70;bill:SetAttribute("Line",line)
-					bill.Parent=head
-					local page=self.kit.frame(bill,UDim2.fromScale(0,0),UDim2.fromScale(1,.8),self.M.paper,0)
-					self.kit.corner(page,12)
-					self.kit.create("UIStroke",page,{Color=self.M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-					local tail=self.kit.frame(bill,UDim2.fromScale(.5,.8),UDim2.fromScale(.07,.22),self.M.paper,0)
-					tail.AnchorPoint=Vector2.new(.5,.5);tail.Rotation=45
-					self.kit.create("UIStroke",tail,{Color=self.M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-					local words=self.kit.text(page,line,UDim2.fromScale(.05,.08),UDim2.fromScale(.9,.84),20,self.M.ink,self.kit.VOICE_FONT or self.kit.BODY_FONT,Enum.TextXAlignment.Center)
-					words.TextScaled=true;words.ZIndex=3;page.ZIndex=2;tail.ZIndex=1
-					self.kit.create("UITextSizeConstraint",words,{MaxTextSize=22,MinTextSize=8})
+					-- (18/12) the game's manga bubble, one builder (Client/SayBubble)
+					bill=SayBubble.make(self.kit,head,line,{name="Dare"})
 					self.bubbles[model]=bill
 				end
 			end
