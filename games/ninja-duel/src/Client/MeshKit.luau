@@ -160,8 +160,9 @@ local function finish(part,spec)
 	return part
 end
 -- The packed vertices, colours and normals into an EditableMesh.
-local function fill(em,spec)
+local function fill(em,spec,override)
 	local pos,col,tri=MeshKit.unpack(spec)
+	if override then pos=override end
 	local ids,cols=table.create(#pos),table.create(#pos)
 	for i,p in pos do
 		ids[i]=em:AddVertex(p)
@@ -236,6 +237,45 @@ local function build(spec)
 	MeshKit.busy-=1
 	if not ok then error(part,0) end
 	return finish(part,spec)
+end
+
+-- (18/12, the outfits fitted to each body, Client/OutfitFit) One packed piece with its
+-- vertices moved by `warp(position) -> position` (in the space it will be placed in): the
+-- mesh is recentred on its new bounds. Returns the MeshPart template (Size = the new bounds)
+-- and the centre of those bounds in the warp's space, or an error.
+function MeshKit.buildWarped(spec,warp)
+	local pos=MeshKit.unpack(spec)
+	local moved=table.create(#pos)
+	local lo,hi=Vector3.new(math.huge,math.huge,math.huge),Vector3.new(-math.huge,-math.huge,-math.huge)
+	for i,q in pos do
+		local w=warp(q)
+		moved[i]=w;lo=lo:Min(w);hi=hi:Max(w)
+	end
+	local centre=(lo+hi)/2
+	for i,w in moved do moved[i]=w-centre end
+	local AssetService=game:GetService("AssetService")
+	slot()
+	local ok,part=pcall(function()
+		local em=MeshKit.editable(function() return AssetService:CreateEditableMesh({}) end)
+		if not em then error("EditableMesh refused (memory budget): "..tostring(spec.name),0) end
+		local okFill,made=pcall(function()
+			fill(em,spec,moved)
+			local okBake,result,content=pcall(function() return AssetService:CreateDataModelContentAsync(Content.fromObject(em)) end)
+			if okBake and result==Enum.CreateContentResult.Success and content then
+				local baked=AssetService:CreateMeshPartAsync(content)
+				em:Destroy()
+				return baked
+			end
+			return AssetService:CreateMeshPartAsync(Content.fromObject(em))
+		end)
+		if not okFill then pcall(function() em:Destroy() end);error(made,0) end
+		return made
+	end)
+	MeshKit.busy-=1
+	if not ok then error(part,0) end
+	finish(part,spec)
+	part.Size=Vector3.new(math.max(hi.X-lo.X,.01),math.max(hi.Y-lo.Y,.01),math.max(hi.Z-lo.Z,.01))
+	return part,centre
 end
 
 -- (DEC-040) One packed piece built on its own (the ninja outfit's pieces,

@@ -829,13 +829,19 @@ CATALOG = wardrobe_models.CATALOG
 for _id, (_kind, _model, _name, _cols) in CATALOG.items():
     NEW_SLOTS.setdefault(_model, dict(_cols))
 
+# (27/11 late) the village's people, redone on new bases (tools/blender/folk_models.py): their
+# pieces join the models, their sets the wardrobe's sets (never in the shop: NPC_SETS)
+import folk_models  # noqa: E402
+MODELS.update(folk_models.MODELS)
+wardrobe_models.SETS.update(folk_models.SETS)
+
 
 # (20/11) the wardrobe's catalogue ids -> models; ids the catalogue already had keep their id
 # (their cloth stand-in is replaced by the model: CapeTravel, BackScroll, MaskCloth)
 WARDROBE_ITEMS = {k: v[1] for k, v in CATALOG.items()}
 WARDROBE_ITEMS["CapeTravel"] = "CapeShort"
 # (24/11) the village people's looks are models only, never Shop items (NPC_SETS below)
-WARDROBE_ITEMS.update({k: k for k in wardrobe_models.SETS if k not in ("SetRogue",)})
+WARDROBE_ITEMS.update({k: k for k in wardrobe_models.SETS if k not in ("SetRogue",) and not k.startswith("Pnj")})
 # (the icon tool, tools/icons, reads ITEMS: every look with a model is there)
 ITEMS.update(WARDROBE_ITEMS)
 
@@ -859,7 +865,7 @@ SET_KIT = {"SetEmberMonk": "Leaf", "SetMistHunter": "Mirage", "SetStormCourier":
            "SetLeafMedic": "GentleFist", "SetSandNomad": "Sand", "SetRogue": "Lion"}
 # (24/11) the looks of the village's people, never in the shop (Shop.spec: every set is sold in
 # Robux): modelled and exported (OutfitMeshes), left out of the Catalog
-NPC_SETS = {"SetRogue"}
+NPC_SETS = {"SetRogue"} | {k for k in wardrobe_models.SETS if k.startswith("Pnj")}
 # Server/Outfit's cloth stand-ins (Shared/Catalog `pieces`), until the client has drawn the model
 FALLBACK = {
     "top": lambda c: ['{on="UpperTorso",c="%s"}' % c, '{on="LowerTorso",c="%s",h=.6}' % c, '{on="UpperArm",c="%s",h=.55}' % c],

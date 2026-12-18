@@ -91,9 +91,11 @@ OutfitMeshes.Catalog={
 	SetLeafMedic={kind="set",name="Leaf Medic",parts={{model="ChuninVest",colors={Cloth={64,70,92},Vest={110,150,92}}},{model="Leggings",colors={Cloth={64,70,92},Weights={236,232,222}}},{model="ElbowPads",colors={Pad={236,232,222},Strap={40,42,50}}},{model="OpenBoots",colors={Leather={64,70,92}}},{model="HeadbandNeck",colors={Band={64,70,92},Plate={200,204,210}}}}},
 	SetSandNomad={kind="set",name="Sand Nomad",parts={{model="Haori",colors={Cloth={196,150,90},Under={110,60,46},Trim={230,200,120}}},{model="WrapSkirt",colors={Cloth={196,150,90},Under={110,60,46},Belt={230,200,120}}},{model="ShinGuards",colors={Sandal={90,64,44},Metal={176,160,130},Strap={90,64,44}}},{model="CloakHooded",colors={Cape={214,186,140}}},{model="BackScroll",colors={Paper={240,230,200},Wood={120,80,50},Strap={90,64,44}}}}},
 	SetRogue={kind="set",name="Rogue Ninja",parts={{model="Haori",colors={Cloth={34,34,40},Under={110,30,32},Trim={150,146,140}}},{model="WrapPants",colors={Cloth={40,40,48},Wrap={128,122,112}}},{model="ArmWarmers",colors={Cloth={52,50,56}}},{model="WrappedFeet",colors={Wrap={128,122,112}}},{model="MaskCloth",colors={Cloth={26,26,30}}},{model="HeadbandScratched",colors={Band={26,26,30},Plate={170,172,178}}}}},
+	PnjR00={kind="set",name="Base Outfit",parts={{model="R00Under",colors={Under={232,226,210}}},{model="R00Vest",colors={Cloth={40,58,62},Collar={34,50,54}}},{model="R00Sash",colors={Sash={188,92,46}}},{model="R00Trousers",colors={Pants={52,50,52},Band={40,38,40}}},{model="R00Wraps",colors={Wrap={40,40,44}}},{model="R00Sandals",colors={Sole={34,34,38},Strap={40,40,44}}},{model="R00Headband",colors={Band={44,70,74}}},{model="HairR00",colors={Hair={34,30,32}}}}},
+	PnjN04={kind="set",name="Ramen Cook",parts={{model="CookJacket",colors={Cloth={40,46,78},Band={30,34,58}}},{model="CookTrousers",colors={Cloth={44,42,44}}},{model="CookApron",colors={Apron={236,228,206},Tie={230,222,200}}},{model="CookHeadCloth",colors={Cloth={244,242,236}}},{model="CookHair",colors={Hair={30,28,30}}},{model="CookFace",colors={Ink={40,30,28},Line={150,96,66},Stubble={96,72,58}}},{model="CookSandals",colors={Wood={118,82,54},Strap={38,32,30}}}}},
 }
 OutfitMeshes.Models={}
-for i=1,30 do
+for i=1,33 do
 	for _,row in require(script.Parent["OutfitMeshData"..i]) do
 		local list=OutfitMeshes.Models[row[1]]
 		if not list then list={};OutfitMeshes.Models[row[1]]=list end
@@ -105,7 +107,7 @@ end
 -- (20/11) The invented outfits: bundles of the pieces above, no mesh of their own. Each
 -- piece is shared (a shallow copy), its colour slot prefixed by its model (Catalog colours
 -- them: GiCloth, HakamaCloth...).
-OutfitMeshes.Sets={SetEmberMonk={"Gi","Hakama","Bracers","Geta","Hachimaki"},SetMistHunter={"Turtleneck","CargoPants","Gauntlets","Boots","MaskCat","Scarf"},SetStormCourier={"TrackJacket","LongShorts","Fingerless","Tabi","BackPouch","HeadbandClassic"},SetShadowScout={"MeshShirt","SashTop","WrapPants","ArmWarmers","WrappedFeet","MaskCloth","BackSword"},SetLeafMedic={"ChuninVest","Leggings","ElbowPads","OpenBoots","HeadbandNeck"},SetSandNomad={"Haori","WrapSkirt","ShinGuards","CloakHooded","BackScroll"},SetRogue={"Haori","WrapPants","ArmWarmers","WrappedFeet","MaskCloth","HeadbandScratched"}}
+OutfitMeshes.Sets={SetEmberMonk={"Gi","Hakama","Bracers","Geta","Hachimaki"},SetMistHunter={"Turtleneck","CargoPants","Gauntlets","Boots","MaskCat","Scarf"},SetStormCourier={"TrackJacket","LongShorts","Fingerless","Tabi","BackPouch","HeadbandClassic"},SetShadowScout={"MeshShirt","SashTop","WrapPants","ArmWarmers","WrappedFeet","MaskCloth","BackSword"},SetLeafMedic={"ChuninVest","Leggings","ElbowPads","OpenBoots","HeadbandNeck"},SetSandNomad={"Haori","WrapSkirt","ShinGuards","CloakHooded","BackScroll"},SetRogue={"Haori","WrapPants","ArmWarmers","WrappedFeet","MaskCloth","HeadbandScratched"},PnjR00={"R00Under","R00Vest","R00Sash","R00Trousers","R00Wraps","R00Sandals","R00Headband","HairR00"},PnjN04={"CookJacket","CookTrousers","CookApron","CookHeadCloth","CookHair","CookFace","CookSandals"}}
 for set,models in OutfitMeshes.Sets do
 	local list={}
 	for _,model in models do

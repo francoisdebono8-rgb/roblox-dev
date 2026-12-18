@@ -86,18 +86,36 @@ end
 -- Dresses a rig in wardrobe models (OutfitDress templates), each slot in the given colour.
 function Folk.dress(model,Dress,list,colors)
 	local n=0
-	for _,name in list do
+	-- fitting yields: every piece built first, then placed without a wait (Dress.wear)
+	if Dress.fitted then
+		for _,item in list do
+			local name=if type(item)=="table" then item[1] else item
+			local t=name and Dress.template(name)
+			if t then
+				for _,entry in t do
+					local on=model:FindFirstChild(entry.on)
+					if on and on:IsA("BasePart") then local _=Dress.fitted(entry,on) end
+				end
+			end
+		end
+	end
+	for _,item in list do
+		-- an item is its name, or {name, colours}: its own colours over the walker's
+		local name,own=item,nil
+		if type(item)=="table" then name,own=item[1],item[2] end
 		local t=name and Dress.template(name)
 		if t then
 			for _,entry in t do
 				local on=model:FindFirstChild(entry.on)
 				if on and on:IsA("BasePart") then
-					local size,cf=Dress.place(on,entry.on,entry.part.Size,entry.o,model)
-					if size then
-						local p=entry.part:Clone()
-						p.Size=size;p.CFrame=cf
+					-- (18/12) fitted to the body's own shape when it can be read (Client/OutfitFit)
+					local p=if Dress.fitted then Dress.fitted(entry,on) else nil
+					local size,cf
+					if not p then size,cf=Dress.place(on,entry.on,entry.part.Size,entry.o,model) end
+					if p or size then
+						if not p then p=entry.part:Clone();p.Size=size;p.CFrame=cf end
 						p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false;p.CastShadow=false
-						p.Color=colors[entry.slot] or colors.Cloth or p.Color
+						p.Color=(own and own[entry.slot]) or colors[entry.slot] or colors.Cloth or p.Color
 						p.Material=Dress.material(p.Material)
 						local w=Instance.new("WeldConstraint");w.Part0=on;w.Part1=p;w.Parent=p
 						p.Parent=model
@@ -180,6 +198,42 @@ local function pose(j,p)
 	end
 end
 
+-- (27/11 late, François: « on reprend tout sur de nouvelles bonnes bases ») The village's own
+-- people (Shared/FolkLooks: his sheets N04-N10), one at a time as each is finished: a real R15
+-- body built by the server (ReplicatedStorage.NinjaDuel.FolkBodies), dressed with its set's
+-- Blender pieces and its Blender face (Shared/OutfitMeshes.Catalog[set]). A share of the walkers
+-- are them; the others stay the mixed villagers until their turn comes.
+Folk.PEOPLE_SHARE=.35
+function Folk.setItems(OutfitMeshes,setId)
+	local set=OutfitMeshes and OutfitMeshes.Catalog and OutfitMeshes.Catalog[setId]
+	if type(set)~="table" or type(set.parts)~="table" then return nil end
+	local out={}
+	for _,part in set.parts do
+		local own={}
+		for slot,c in part.colors or {} do own[slot]=Color3.fromRGB(c[1],c[2],c[3]) end
+		table.insert(out,{part.model,own})
+	end
+	return out
+end
+-- A body from its template: anchored at the root, no Humanoid (the joints are posed here);
+-- `lift`, the root's height over the soles.
+function Folk.person(template)
+	local model=template:Clone()
+	local hum=model:FindFirstChildOfClass("Humanoid")
+	if hum then hum:Destroy() end
+	local root=model:FindFirstChild("HumanoidRootPart")
+	if not root then return nil end
+	model.PrimaryPart=root
+	root.Anchored=true;root.Transparency=1
+	local low
+	for _,name in {"LeftFoot","RightFoot"} do
+		local f=model:FindFirstChild(name)
+		if f then local b=f.Position.Y-f.Size.Y/2;low=if low then math.min(low,b) else b end
+	end
+	local lift=template:GetAttribute("Lift")
+	return model,(if type(lift)=="number" and lift>0 then lift elseif low then root.Position.Y-low else 3)
+end
+
 function Folk.start()
 	if Folk.started then return end
 	Folk.started=true
@@ -198,18 +252,44 @@ function Folk.start()
 		local okA,Authored=pcall(require,script.Parent.AuthoredMotion)
 		if not (okD and okA) then return end
 		local folder=Instance.new("Folder");folder.Name="KonohaFolk";folder.Parent=workspace
+		local okF,FolkLooks=pcall(require,shared:WaitForChild("FolkLooks",10))
+		local okM,OutfitMeshes=pcall(require,shared:WaitForChild("OutfitMeshes",10))
+		local bodies=shared:WaitForChild("FolkBodies",10)
+		if bodies and not bodies:GetAttribute("Ready") then
+			local t0=os.clock()
+			while not bodies:GetAttribute("Ready") and os.clock()-t0<15 do task.wait(.2) end
+		end
+		local people=0
 		local O,S=HubMap.Origin,HubMap.Scale or 1
 		local routes=Folk.routes(Layout,O,S,Folk.WALKERS)
 		local walkers={}
 		for _,route in routes do
 			local r=Folk.rng(route.seed)
 			local cloth,pants=pick(r,Folk.CLOTH),pick(r,Folk.CLOTH)
-			local model=Folk.rig(pick(r,Folk.SKIN),cloth,pants)
+			local model,lift=nil,3
+			local list,colors
+			-- one of the village's own people, when its body and its pieces are there
+			if okF and okM and bodies and r()<Folk.PEOPLE_SHARE and #FolkLooks.ORDER>0 then
+				people+=1
+				local id=FolkLooks.ORDER[(people-1)%#FolkLooks.ORDER+1]
+				local template=bodies:FindFirstChild(id)
+				local items=Folk.setItems(OutfitMeshes,FolkLooks.ARCHETYPES[id].set)
+				if template and items then
+					model,lift=Folk.person(template)
+					if model then
+						model:SetAttribute("FolkArchetype",id)
+						list,colors=items,{}
+					end
+				end
+			end
+			if not model then
+				model=Folk.rig(pick(r,Folk.SKIN),cloth,pants)
+				local hair=pick(r,Folk.HAIRS)
+				list={pick(r,Folk.TOPS),pick(r,Folk.BOTTOMS),hair or nil}
+				colors={Cloth=cloth,Trim=pick(r,Folk.CLOTH),Under=pants,Belt=pick(r,Folk.CLOTH),Sash=pick(r,Folk.CLOTH),
+					Vest=C(110,150,92),Hair=pick(r,Folk.HAIR),Tie=pick(r,Folk.CLOTH),Wrap=C(226,222,212)}
+			end
 			model.Parent=folder
-			local hair=pick(r,Folk.HAIRS)
-			local list={pick(r,Folk.TOPS),pick(r,Folk.BOTTOMS),hair or nil}
-			local colors={Cloth=cloth,Trim=pick(r,Folk.CLOTH),Under=pants,Belt=pick(r,Folk.CLOTH),Sash=pick(r,Folk.CLOTH),
-				Vest=C(110,150,92),Hair=pick(r,Folk.HAIR),Tie=pick(r,Folk.CLOTH),Wrap=C(226,222,212)}
 			task.spawn(function() pcall(Folk.dress,model,Dress,list,colors) end)
 			local walk=route.kit..".Walk.F"
 			local idle=route.kit..".Idle"
@@ -222,7 +302,7 @@ function Folk.start()
 				len=Authored.length(walk) or 1
 			end)
 			table.insert(walkers,{model=model,root=model.PrimaryPart,j=joints(model),route=route,clipT=r()*len,rate=len/math.max(stride,1),
-				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3})
+				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift})
 		end
 		local acc=0
 		local rings,ringsAt={},0
@@ -248,7 +328,8 @@ function Folk.start()
 				end
 				if (at-eye).Magnitude<Folk.NEAR or not w.placed then
 					w.placed=true
-					w.root.CFrame=CFrame.lookAt(at+Vector3.new(0,3,0),at+Vector3.new(0,3,0)+Vector3.new(dir.X,0,dir.Z))
+					local up=Vector3.new(0,w.lift or 3,0)
+					w.root.CFrame=CFrame.lookAt(at+up,at+up+Vector3.new(dir.X,0,dir.Z))
 					if moving then w.clipT+=step*Folk.SPEED*S*w.rate end
 					local clip=if moving then w.walk else w.idle
 					local ct=if moving then w.clipT else t+w.phase

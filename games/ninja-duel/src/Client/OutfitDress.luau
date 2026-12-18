@@ -117,6 +117,24 @@ function Dress.place(body,on,size,o,character)
 	return Vector3.new(size.X*k.X,height,size.Z*k.Z),body.CFrame*CFrame.new(o.X*k.X,y,o.Z*k.Z)
 end
 
+-- (18/12) A piece fitted to this body's own shape (Client/OutfitFit): its part, a clone
+-- placed on the body, or nil (the box placement then, Dress.place). Not for what hangs below
+-- the hips (its legs' scale, Dress.place) nor the head, the hands and the feet.
+local okFit,OutfitFit=pcall(require,script.Parent.OutfitFit)
+function Dress.fitted(entry,body)
+	if not okFit or not entry.spec or not okMeshes then return nil end
+	local ref=OutfitMeshes.Ref[entry.on]
+	if not ref then return nil end
+	local size=entry.part.Size
+	if entry.on=="LowerTorso" and entry.o.Y-size.Y/2+ref.Y/2<-.05 then return nil end
+	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index))
+	if not ok or not made then return nil end
+	local p=made.part:Clone()
+	p.CFrame=body.CFrame*made.offset
+	p:SetAttribute("Fitted",true)  -- (read by the checks: a plugin's require is another module)
+	return p
+end
+
 -- The templates of a model, built once (yields): {part, on, slot, o}, or nil.
 function Dress.template(model)
 	local t=Dress.templates[model]
@@ -130,7 +148,7 @@ function Dress.template(model)
 	local ok=pcall(function()
 		for _,spec in OutfitMeshes.Models[model] do
 			local part=MeshKit.build(spec)
-			table.insert(made,{part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3])})
+			table.insert(made,{part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=#made+1})
 		end
 	end)
 	Dress.templates[model]=if ok and #made>0 then made else false
@@ -168,6 +186,22 @@ function Dress.wear(holder)
 	local folder=Instance.new("Folder");folder.Name="NinjaOutfitMesh"
 	local n=0
 	local modelled={}
+	-- (seen in a duel, 18/12: the fitted pieces lay on the ground beside him) Fitting a
+	-- piece yields (its mesh is read and built); a piece placed from a CFrame read before
+	-- that wait was welded where the limb no longer was, or to a limb replaced meanwhile.
+	-- Every template and fitted piece is built first; the placing below then runs without
+	-- a wait, each piece at its limb's CFrame of that instant.
+	for _,id in ids do
+		local model=OutfitMeshes.Items[id]
+		local t=model and Dress.template(model)
+		if t then
+			for _,entry in t do
+				local part=body:FindFirstChild(entry.on)
+				if part and part:IsA("BasePart") then local _=Dress.fitted(entry,part) end
+			end
+		end
+	end
+	if holder.Parent~=body then folder:Destroy() return 0 end
 	for _,id in ids do
 		local model=OutfitMeshes.Items[id]
 		local item=Shop.item(id)
@@ -177,10 +211,11 @@ function Dress.wear(holder)
 			for _,entry in t do
 				local part=body:FindFirstChild(entry.on)
 				if part and part:IsA("BasePart") then
-					local size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body)
-					if size then
-						local p=entry.part:Clone()
-						p.Size=size;p.CFrame=cf
+					local p=Dress.fitted(entry,part)
+					local size,cf
+					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body) end
+					if p or size then
+						if not p then p=entry.part:Clone();p.Size=size;p.CFrame=cf end
 						p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
 						p.Color=Dress.color(item,model,entry.slot)
 						-- (22/11) a hair style in his chosen hair colour (Server/Outfit)
