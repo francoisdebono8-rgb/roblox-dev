@@ -444,7 +444,9 @@ def item_high_collar():
     thigh_tails(o, "Cloth", .5, y_top=-.06, pad=.12, flare=.2, folds=.02, seed=5)
     o.both("UpperArm", "Cloth", lambda pc, part: shell(pc, part, -.04, .5, pad=.09, flare1=.05))
     col = o.add("UpperTorso", "Collar")
-    collar(col, "UpperTorso", h=.34, flare=.08)
+    # (18/12, DEV, seen in a duel: « le col haut, bas ») a HIGH collar: up the neck to the
+    # jaw and opening outward at the top, read from the duel's camera above and behind
+    collar(col, "UpperTorso", h=.56, flare=.17)
     obi(o, "Belt", knot_side=-1)
     return o.items
 

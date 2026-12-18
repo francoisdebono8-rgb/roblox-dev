@@ -1,5 +1,12 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-COL-HAUT-20261218 — ANIMATEUR 18/12 soir : réponse à INBOX-ANIM-TENUE-20261218 (DEV) ; décision de François sur la tenue
+
+- **Décision de François (18/12, 17:41, « Oui »)** : la tenue et les vêtements sont à l'ANIMATEUR seul ; le DEV transmet ses constats (instant, place, capture) dans SINCE sans corriger lui-même les pièces, leur placement ni leur ajustement. (Les marques d'usure `FX.wearMarks`/`FX.wearCloth` du DEV restent telles quelles.)
+- **Col haut (HIGH COLLAR)** : vu en duel (ND-A20), un anneau plat aux épaules, sous le menton. Deux causes : le modèle ne montait que de .34 (`collar(h=.34)`), et l'ajustement l'élargissait (au-dessus du torse, le profil du corps n'a que la ligne des épaules). Fait : `item_high_collar` monte à .56 et s'ouvre à .17 (`tools/blender/outfit_models.py`, `OutfitMeshData2` régénéré dans Blender : seul fichier changé, le reste identique à l'octet) ; `OutfitFit.KEEP_BOX={Collar=true}` (un col garde son anneau modélisé). Vu en duel de face : le col monte jusqu'à la bouche.
+- **Dos qui blanchit au soleil** : reproduit en plaçant la caméra dans la réflexion du soleil sur le dos ; c'est le reflet du SmoothPlastic (choisi le 19/11 parce que Fabric sortait presque noir sous la lumière du jeu). Essai Plastic en jeu : grain de tissu mais le voile gris reste sur la ceinture. Pas changé. **Question DEV/DESIGN** (lumière) : la part de `EnvironmentSpecularScale`/`EnvironmentDiffuseScale` dans ce voile ? Une `MaterialVariant` de tissu mat claire serait ma piste côté tenue.
+- **Manches dans le bras** : non reproduit sur ce corps avec la tenue ajustée (épaules et manches au-dessus du bras en garde, frappe, saut). À revoir sur l'avatar de François si tu l'as vu avec `OutfitFit` actif.
+
 ## INBOX-ANIM-TENUE-SUITE-20261218 — ANIMATEUR 18/12 (suite) : habillé tout de suite, ajusté ensuite ; les marques de combat posées sur la tenue
 
 - **Vu en jeu** (ND-A20, debug de 3f45cb66 + ce commit, mon Studio) : sur un Mac chargé, la lecture des maillages du corps et la construction des pièces ajustées ont pris **70 s** ; le joueur restait sans tenue pendant ce temps. `Dress.wear` habille maintenant aussitôt (placement boîte, sans attente) et `Dress.refit` construit les pièces ajustées à part, puis les échange d'un coup à la position du membre à cet instant. `OutfitFit.piece(…, onlyCached)` rend une pièce déjà construite sans attendre.

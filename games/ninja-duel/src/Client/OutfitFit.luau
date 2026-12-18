@@ -193,8 +193,12 @@ OutfitFit.WAIST_DROP=.3
 OutfitFit.HEM_OUT=.05
 
 -- onlyCached: what is already built, without a wait (nil otherwise)
+-- (seen on HIGH COLLAR, 18/12) a collar stands round the neck, above the torso: the body
+-- has no surface there to fit it to (the profile's top row is the shoulders, which spread it
+-- into a flat ring); it keeps its modelled ring
+OutfitFit.KEEP_BOX={Collar=true}
 function OutfitFit.piece(spec,o,body,ref,cacheName,onlyCached)
-	if not OutfitFit.enabled or not OutfitFit.PARTS[body.Name] then return nil end
+	if not OutfitFit.enabled or not OutfitFit.PARTS[body.Name] or OutfitFit.KEEP_BOX[spec.slot or ""] then return nil end
 	local bk=key(body)
 	if not bk then return nil end
 	local id=(cacheName or spec.name or "?").."|"..bk
