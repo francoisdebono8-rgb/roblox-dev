@@ -81,6 +81,24 @@ class Line:
         return self.y0 + (x - self.x0) * self.k
 
 
+def as_list(x):
+    """A Luau array as Roblox's JSONEncode may give it: a list, or an object
+    keyed "1", "2", ... (sceneFilmResult through NDDev gives the latter)."""
+    if isinstance(x, dict):
+        keys = [k for k in x if str(k).isdigit()]
+        return [x[k] for k in sorted(keys, key=int)]
+    return list(x or [])
+
+
+def normalise_result(result):
+    if not result:
+        return result
+    out = dict(result)
+    for key in ("beats", "hits", "events", "stalls"):
+        out[key] = as_list(result.get(key))
+    return out
+
+
 def scene_clock(result):
     """sceneFilmResult -> (t0 server time, stalls) and the function server -> scene time."""
     t0 = result.get("t0")
@@ -103,6 +121,7 @@ def build(manifest, video_times, f4, result=None, offset=0.0, capture_dir=None):
     wall_to_take = Line(start["wall"], 0.0, stop["wall"], stop["os"] - start["os"])
     created = manifest["creation_timestamp_ms"] / 1000.0 + offset
 
+    result = normalise_result(result)
     t0_scene, stalls, since = (None, [], None)
     if result and result.get("t0") is not None:
         t0_scene, stalls, since = scene_clock(result)

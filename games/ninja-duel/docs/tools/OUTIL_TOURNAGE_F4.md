@@ -228,6 +228,22 @@ Exemple de scène (FILM08) :
        {from=11.6,to=99,kind="best",p={a="bot",d=10,h=1.8,want=40,lookh=0.8,fov=52}}}}
 ```
 
+### Les corps visibles (18/12, O2 de `cm-ep1-audit`)
+
+Le replay enregistre maintenant **les corps que le joueur voit**, et les suit s'ils changent pendant l'enregistrement :
+
+```lua
+local R=require(game.ReplicatedStorage.NDFactory.NDReplay)
+R.startDuel()          -- avant la scène : son Character, l'autre combattant du duel, les effets, les clones, les marques
+-- ... sceneFilm ou le vrai match ...
+R.stop(); print(game:GetService("HttpService"):JSONEncode(R.bodies()))   -- chaque corps, depuis quand, combien il a bougé
+```
+
+- **Un combattant peut être une fonction** qui rend son corps du moment (`R.start({human=function() return player.Character end, bot=...})`). Quand le corps change (le corps du duel remplace celui du village, une nouvelle manche), le nouveau est adopté à cet instant. `fighterCF(key, t)` et `ghostFighter(key, t)` donnent le corps de l'instant `t`.
+- **Un identifiant par enregistrement** (`NDRs`). Avant, une pièce marquée par un enregistrement précédent, ou par une autre copie du module, gardait son ancien numéro. La barre de commande, Studio MCP et les scripts du jeu ont chacun leur propre copie du module : deux pièces pouvaient donc avoir le même numéro, et la piste d'un combattant lisait celle d'une autre pièce.
+- **F4 suit les corps du replay** : `r:Invoke("actors","replay")`. Les fantômes du moment portent `NDGhost = "human"` / `"bot"`.
+- **La rue.** Le replay garde le lieu du duel (centre et anneau de la rue). Au rejeu, il l'écrit dans `workspace.NDArenaCenter` et `NDArenaRadius` : l'anneau plus 12 studs (`R.streetMargin`). Dans une rue de Konoha, le directeur et F4 prennent cette enceinte au lieu du cercle du stade (145 studs autour de l'origine). Avant, une rue à 2 400 studs de l'origine renvoyait toutes les caméras du directeur près du stade. En direct, F4 écrit ces mêmes attributs depuis l'instantané du duel.
+
 ## 4. Le meilleur plan de chaque scène
 
 ```sh
@@ -235,6 +251,54 @@ python3 tools/capture/edit_list.py prise_T1.json prise_T2.json prise_T3.json > m
 ```
 
 Chaque fichier contient le résumé d'une prise : la ligne `[NinjaDuelClip]` d'Output, ou `Report:Invoke()` → `last`. Pour chaque scène, dans l'ordre du programme, le script garde la prise qui en a le plus de temps propre, avec la ligne de temps de ce qu'on y voit. Il note aussi les autres prises, et signale les scènes propres à moins de 60 %.
+
+## 5. La capture verticale native (18/12, INBOX-CM-PILOTE-RUELLE)
+
+Studio filme lui-même l'image verticale, sans OBS et sans prendre l'écran de François. Deux réglages suffisent :
+- le simulateur d'appareil du client à 540 × 960 ;
+- la capture vidéo de Studio (`video_capture` du MCP Roblox Studio).
+
+Le CM l'a mesuré le 18/12 : 1104 × 1952, 30 images par seconde, avec le son du jeu, même Studio en arrière-plan.
+
+**F4 le voit.** Un écran en portrait (largeur / hauteur ≤ 0,6) est filmé en entier : la bande est tout l'écran. La liste de contrôle affiche « Vertical natif ».
+
+**Les horloges de la prise.** À REC et à STOP, F4 lit au même instant trois horloges :
+- la sienne (`os`) ;
+- celle du jeu (`server`, celle du duel et de `sceneFilm`) ;
+- l'heure murale (`wall`). Studio date sa vidéo avec cette heure (`creation_timestamp_ms`).
+
+Image par image, le journal garde aussi :
+- `sv`, le temps du jeu ;
+- `sc`, le temps de la scène, quand `workspace.NDSceneT0` est posé (ou le `NDCamT0` du CM : le temps du jeu au t = 0 de `sceneFilm`, soit `startedAt + startsIn`).
+
+**Le manifeste de la vidéo.** Le manifeste de Studio dit `game_clock_alignment: not_configured`. `native_take.py` le complète :
+
+```sh
+python3 tools/capture/native_take.py <dossier de la capture> --f4 clock.json [--scene resultat.json] [--offset 0.0]
+```
+
+- `<dossier de la capture>` : le dossier donné par `video_capture`, qui contient `manifest.json`, `pts.json` et la vidéo.
+- `clock.json` : `r:Invoke("clock")` après STOP. Pour une longue prise, en plusieurs pages `{from, count}` : donner chaque fichier dans l'ordre.
+- `resultat.json` : `{"args":["sceneFilmResult"]}` par `NDDev`.
+
+Le script écrit `nd_manifest.json` à côté de la vidéo :
+- **`game_clock_alignment`** : configuré. Il dit à quelle seconde de la vidéo tombent REC, STOP et le t = 0 de la scène.
+- **une ligne par image de la vidéo** : `[image, temps vidéo, temps du jeu, temps de la prise, temps de la scène, image F4, temps de la scène écrite (NDBeat)]`. Le temps de la scène ne compte pas les gels du serveur (`stalls` du résultat), comme `sceneFilm`.
+- **les temps, les coups, les évènements et le K.O. de la scène**, chacun à sa seconde de la vidéo.
+
+Il dit aussi en texte où tombe chaque temps.
+
+**Ordre d'une prise :**
+1. Régler le simulateur (540 × 960).
+2. Lancer `video_capture`.
+3. Lancer REC de F4 (`NDRec`).
+4. Lancer `sceneFilm`, puis poser `NDSceneT0`.
+5. Arrêter avec STOP de F4.
+6. Arrêter `video_capture`.
+
+La prise doit tenir dans la vidéo : le résumé le signale sinon.
+
+**Aucune capture d'écran pendant la prise** : chacune gèle le Play environ 0,5 s (mesuré le 27/11).
 
 ## Pour les agents
 

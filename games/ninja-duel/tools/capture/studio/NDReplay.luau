@@ -58,10 +58,15 @@ M.roots = {}
 M.sounds = {}
 M.emits = {}
 M.duel = {}             -- the duel's states {t, phase, ko, A = fighter, B = fighter}, on change
-M.site = nil            -- where the duel is fought {origin, radius, street, key}, from the game's snapshot
+M.site = nil            -- where the duel is fought {origin, radius, street, key}, from the game's snapshot (the last one)
+M.sites = {}            -- each place a duel of the recording was fought in, {t, site}, in order
 M.recording = false
 M.version = 4
 M.streetMargin = 12     -- studs the camera may stand beyond a street's ring (F4's enclosure in a street)
+-- (18/12) A recording stops itself after this long (s): one left running for
+-- 30 min in a Studio of the Mac (thousands of parts read every frame) weighed
+-- on the whole machine. Set it before start() for a longer match.
+M.maxSeconds = 180
 M.maxStep = 1 / 30      -- a frozen frame advances the replay by at most this (real seconds)
 M.emitDefault = 12
 M.soundOn = true        -- play the recorded sounds during a replay
@@ -297,8 +302,13 @@ local function noteDuel(data)
 	-- where the duel is fought: a street's ring, or the stadium (no site)
 	if typeof(data.origin) == "Vector3" then
 		local site = type(data.site) == "table" and data.site or nil
-		M.site = {origin = data.origin, radius = site and tonumber(site.radius) or nil, street = site and site.street == true or false,
-			key = site and site.key or nil, place = site and site.place or nil}
+		local last = M.site
+		local key = site and site.key or nil
+		if not last or last.key ~= key or (last.origin - data.origin).Magnitude > 1 then
+			M.site = {origin = data.origin, radius = site and tonumber(site.radius) or nil, street = site and site.street == true or false,
+				key = key, place = site and site.place or nil}
+			table.insert(M.sites, {t = now(), site = M.site})
+		end
 	end
 	M.botId = type(data.bot) == "table" and data.bot.id or M.botId
 	local s = {t = now(), phase = data.phase, ko = data.ko == true, A = fighterState(data.human), B = fighterState(data.bot)}
@@ -314,7 +324,7 @@ function M.reset()
 	M.list, M.ghostOf, M.origOf, M.frames, M.roots, M.sounds, M.emits, M.duel = {}, {}, {}, {}, {}, {}, {}, {}
 	M.lastState = nil
 	M.lastGhosts = {}
-	M.site, M.botId = nil, nil
+	M.site, M.botId, M.sites, M.lastSite = nil, nil, {}, false
 	table.clear(soundLast)
 	M.prevT = nil
 	M.prepared = false
@@ -458,7 +468,12 @@ function M.start(fighters, others)
 	end
 	M.recording = true
 	RunService:BindToRenderStep("NDReplayRec", Enum.RenderPriority.Last.Value + 50, function()
-		if M.recording then sample() end
+		if not M.recording then return end
+		sample()
+		if M.maxSeconds and now() - M.t0 > M.maxSeconds then
+			M.stop()
+			warn(string.format("[NDReplay] enregistrement arrêté seul après %d s (NDReplay.maxSeconds)", M.maxSeconds))
+		end
 	end)
 	return t
 end
@@ -552,8 +567,19 @@ end
 
 -- The duel's place for the director and F4: a street's ring (the camera may
 -- stand M.streetMargin beyond it), or nothing (the stadium: ClipJudge's own).
-function M.applySite()
-	local s = M.site
+-- The place of the duel at recording time t (a recording may hold several
+-- duels: the scene's street, then the forest's fight that follows).
+function M.siteAt(t)
+	t = t or M.rt or M.lastApplied or M.t0
+	local pick = M.sites[1] and M.sites[1].site or nil
+	for _, e in M.sites do
+		if e.t <= t + 1e-6 then pick = e.site else break end
+	end
+	return pick
+end
+function M.applySite(t)
+	local s = M.siteAt(t)
+	M.lastSite = s or false
 	if s and s.street and s.radius then
 		workspace:SetAttribute("NDArenaCenter", Vector3.new(s.origin.X, 0, s.origin.Z))
 		workspace:SetAttribute("NDArenaRadius", s.radius + M.streetMargin)
@@ -757,6 +783,7 @@ function M.apply(t)
 	if forward then crossings(M.lastApplied, t) end
 	M.lastApplied = t
 	if #M.duel > 0 then writeState(t) else M.markGhosts(M.ghostFighter("human", t), M.ghostFighter("bot", t)) end
+	if (M.siteAt(t) or false) ~= M.lastSite then M.applySite(t) end
 	workspace:SetAttribute("NDClock", math.floor((t - M.t0) * 1000 + 0.5) / 1000)
 end
 
@@ -797,7 +824,7 @@ M.speed = 1
 -- play [a, b] of the recording at `speed`; camFn(t) -> CFrame, fov (optional)
 function M.play(a, b, speed, camFn, onDone)
 	M.halt()
-	M.applySite()
+	M.applySite(a)
 	M.folder.Parent = workspace
 	for _, it in M.list do it.isPart = it.ghost:IsA("BasePart") end
 	M.setSpeed(speed)
@@ -830,7 +857,7 @@ function M.halt()
 	pcall(function() RunService:UnbindFromRenderStep("NDReplayPlay") end)
 end
 function M.seek(t, camFn)
-	M.applySite()
+	M.applySite(t)
 	M.folder.Parent = workspace
 	for _, it in M.list do it.isPart = it.ghost:IsA("BasePart") end
 	M.lastApplied = nil
@@ -912,7 +939,11 @@ function M.stats()
 	return {items = #M.list, parts = nParts, tracks = nTracks, entries = nEntries, frames = #M.frames,
 		dur = M.t1 and M.t0 and (M.t1 - M.t0), roots = #M.roots, sounds = #M.sounds, burstEmitters = bursts,
 		stampedEmitters = stamped, stampedBursts = #M.emits, duelStates = #M.duel, bodies = bodies,
-		site = M.site and {street = M.site.street, radius = M.site.radius, key = M.site.key} or nil, session = M.session}
+		sites = (function()
+			local out = {}
+			for _, e in M.sites do table.insert(out, {from = math.floor((e.t - (M.t0 or e.t)) * 100 + 0.5) / 100, key = e.site.key, street = e.site.street, radius = e.site.radius}) end
+			return out
+		end)(), session = M.session}
 end
 
 return M
