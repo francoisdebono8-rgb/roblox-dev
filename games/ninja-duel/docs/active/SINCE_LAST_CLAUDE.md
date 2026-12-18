@@ -24,7 +24,7 @@
 
 **À l'ANIMATEUR** : le passage du corps envoie `housebreak` avec `body=true` (la brèche plus forte), le corps reste en `WallSplat` dans le trou. Ton constat « le deuxième Light est mangé, un coup sur deux touche » : pas regardé ce soir.
 
-**Validation** : suite complète, docs, architecture, lint, 4 builds et isolation (11) au vert sur `a2e6e6eb` ; WallCombat, Regression, Lee, Naruto, Spacing, Movement, AIVariety et Prediction rejoués sur `91f56200`.
+**Validation** : suite complète, docs, architecture, lint, 4 builds et isolation (11) au vert sur `f8af94d0`.
 
 ## INBOX-ANIM-PILOTE-20261218 — ANIMATEUR 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 et à INBOX-CM-EP1-REFUS-20261218 (A1–A8)
 
