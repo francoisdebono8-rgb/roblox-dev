@@ -368,4 +368,52 @@ test("sceneFilm say: the line in the game's manga bubble over the speaker, taken
 	assert(foe:GetAttribute("NinjaSay")==nil and me:GetAttribute("NinjaSay")==nil,"a line stays after the scene")
 end)
 
+-- (18/12, the CM's pilot « WATCH THE WALL », P5: « huit prises, huit fins »)
+test("sceneFilm start places: each fighter where the scene says from the place's centre, every take; toward from NDDev's JSON array; a place behind a wall refused",function()
+	-- NDDev's JSON: arrays, not Vector3s
+	local spec={street="BackAlley",avatar={kit="Leaf",at={-4,0,6}},foe={kit="Legion",at={3,5,-2}},flash=false,koAtEnd=false,tail=.3,
+		beats={{t=.1,who="foe",act="walk",toward={0,0,1},hold=.3},{t=.2,who="avatar",act="dash",toward={1,0,0}}}}
+	local p=assert(Scene.plan(spec))
+	assert(p.starts.avatar==V.new(-4,0,6) and p.starts.foe==V.new(3,0,-2),"the start places")
+	assert(p.presses[1].toward==V.new(0,0,1) and p.presses[2].toward==V.new(1,0,0),"toward from an array")
+	assert(Scene.plan({street="BackAlley",avatar={kit="Leaf"},foe={kit="Legion"},beats={{t=0,act="dash",toward={x=0,y=0,z=-1}}}}).presses[1].toward==V.new(0,0,-1),"toward with its keys")
+	local _,why=Scene.plan({street="BackAlley",avatar={kit="Leaf"},foe={kit="Legion"},beats={{t=0,act="dash",toward={0,1,0}}}})
+	assert(why and string.find(why,"floor",1,true),"straight up is no direction: "..tostring(why))
+	_,why=Scene.plan({street="BackAlley",avatar={kit="Leaf",at={"a",0,0}},foe={kit="Legion"},beats={{t=0,act="light"}}})
+	assert(why and string.find(why,"avatar.at",1,true),"a place not a vector: "..tostring(why))
+	_,why=Scene.plan({street="BackAlley",avatar={kit="Leaf",at={90,0,0}},foe={kit="Legion"},beats={{t=0,act="light"}}})
+	assert(why and string.find(why,"at most",1,true),"a place out of the ring: "..tostring(why))
+	_,why=Scene.plan({street="BackAlley",avatar={kit="Leaf",at={1,0,0}},foe={kit="Legion",at={2,0,0}},beats={{t=0,act="light"}}})
+	assert(why and string.find(why,"3 studs",1,true),"the two in one place: "..tostring(why))
+	-- two takes: the same places, facing each other
+	local origins={}
+	for take=1,2 do
+		local m=Matches.new(remote)
+		local player=fakePlayer(40+take)
+		m:selection(player)
+		local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+		local r=scene:start(player,spec,clock)
+		assert(r.ok,"not started: "..tostring(r.error))
+		local s=m.sessions[player]
+		local av,foe=s.human.root.Position-s.origin,s.bot.root.Position-s.origin
+		assert((V.new(av.X,0,av.Z)-V.new(-4,0,6)).Magnitude<.05 and (V.new(foe.X,0,foe.Z)-V.new(3,0,-2)).Magnitude<.05,
+			string.format("take %d: not where the scene says: (%.1f, %.1f) (%.1f, %.1f)",take,av.X,av.Z,foe.X,foe.Z))
+		local look=s.human.root.CFrame.LookVector
+		local want=(s.bot.root.Position-s.human.root.Position)*V.new(1,0,1)
+		assert(look:Dot(want.Unit)>.99,"he does not face the foe")
+		origins[take]=s.origin
+		scene:stop();m:selection(player)
+	end
+	-- a house between the centre and his place: refused, no duel left running
+	H.addWall(origins[1].X+5)
+	local m=Matches.new(remote)
+	local player=fakePlayer(43)
+	m:selection(player)
+	local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+	local r=scene:start(player,{street="BackAlley",avatar={kit="Leaf",at={8,0,0}},foe={kit="Legion"},beats={{t=0,act="light"}}},clock)
+	H.clearWalls()
+	assert(not r.ok and string.find(r.error,"behind a wall",1,true),"a place behind a wall: "..tostring(r.error))
+	assert(m.sessions[player].phase=="Selection","the refused scene left a duel running")
+end)
+
 print(string.format("NinjaDuel sceneFilm (the CM's Naruto scenes): %d PASS",passed))

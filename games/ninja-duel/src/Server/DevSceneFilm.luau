@@ -22,9 +22,15 @@
 --     avatar   kit: the prodigy's kit he wears; nodes: tree nodes added to
 --              the whole kit (e.g. HeavyDrop, the weights' crater); look:
 --              his own avatar (nil), "default" (a new account's avatar) or a
---              userId (that account's), always in his ninja outfit
+--              userId (that account's), always in his ninja outfit; at: where
+--              he starts (below)
 --     foe      kit: the prodigy of the scene, his whole kit; his automatic
---              defences (Gaara's sand) stay his
+--              defences (Gaara's sand) stay his; at: where he starts
+--     at       (18/12, P5) {x, y, z} studs from the place's centre, the
+--              world's axes (y not read: on the floor), the same every take;
+--              a place behind a wall, or out of the duel's ring (its radius), is
+--              refused. Without it: `gap` apart along the street. They face
+--              each other.
 --     beats    t: seconds from the scene's start; who: avatar or foe; act:
 --              light, heavy, leap, dash, tool, guard, unguard, grab,
 --              substitute, ultimate, awaken, a chakra move (chakra=true, or
@@ -34,7 +40,8 @@
 --              cooldowns and sand, not health), say (line: his words in
 --              the game's manga bubble over his head, hold s, 2.2 by
 --              default); toward: foe (default), away, left, right, none, or a
---              direction; hold: s the key or the stick stays held. A
+--              direction in the world's axes ({x, y, z}, NDDev's JSON array,
+--              y not read; P5); hold: s the key or the stick stays held. A
 --              technique held in the hand (CloneRasengan, the Chidori) is
 --              shaped by its beat and released by the next light or heavy
 --              (as a player's key; held 3 s at most, then it fades); a
@@ -203,6 +210,16 @@ local function placeKeys()
 	return list(Scene.places())
 end
 local function isVector(v) return typeof(v)=="Vector3" end
+-- (18/12, the CM's pilot « WATCH THE WALL », P5) A vector of the spec: a
+-- Vector3, or what NDDev's JSON gives, {x, y, z} or {x=, y=, z=}; nil if not.
+function Scene.vector(v)
+	if isVector(v) then return v end
+	if type(v)~="table" then return nil end
+	local x,y,z=v[1] or v.x or v.X,v[2] or v.y or v.Y,v[3] or v.z or v.Z
+	if type(x)~="number" or type(y)~="number" or type(z)~="number" then return nil end
+	if x~=x or y~=y or z~=z then return nil end
+	return Vector3.new(x,y,z)
+end
 
 -- What `act` is for a kit: {kind, action, opts, seals, name} or nil and the
 -- kit's moves, in words.
@@ -286,6 +303,20 @@ function Scene.plan(spec)
 		local kit=side[2].kit
 		if type(kit)~="string" or not table.find(BetaRoster,kit) or not Fighters[kit] then return nil,side[1]..".kit: one of "..table.concat(BetaRoster,", ") end
 	end
+	-- (P5) where each starts, from the place's centre
+	local starts={}
+	for _,side in {{"avatar",avatar},{"foe",foe}} do
+		local at=side[2].at
+		if at~=nil then
+			local v=Scene.vector(at)
+			local most=math.floor(site.radius)
+			if not v then return nil,side[1]..".at: {x, y, z} studs from "..key.."'s centre" end
+			v=Vector3.new(v.X,0,v.Z)
+			if v.Magnitude>most then return nil,string.format("%s.at: at most %d studs from %s's centre",side[1],most,key) end
+			starts[side[1]]=v
+		end
+	end
+	if starts.avatar and starts.foe and (starts.avatar-starts.foe).Magnitude<3 then return nil,"avatar.at and foe.at: at least 3 studs apart" end
 	local nodes=avatar.nodes or {}
 	if type(nodes)~="table" then return nil,"avatar.nodes: a list of his tree's nodes" end
 	for _,n in nodes do if type(n)~="string" then return nil,"avatar.nodes: a list of his tree's nodes" end end
@@ -309,6 +340,12 @@ function Scene.plan(spec)
 		local r,why=Scene.resolve(kits[who],b.act)
 		if not r then return nil,where..": "..why end
 		local toward=b.toward
+		if type(toward)=="table" then
+			-- (P5) a direction from NDDev's JSON
+			local v=Scene.vector(toward)
+			if not v or Vector3.new(v.X,0,v.Z).Magnitude<.01 then return nil,where..": toward {x, y, z} is a direction along the floor" end
+			toward=v
+		end
 		if toward~=nil and not isVector(toward) and not Scene.TOWARD[toward] then return nil,where..": toward is foe, away, left, right, none or a direction" end
 		if b.hold~=nil and (type(b.hold)~="number" or b.hold<0 or b.hold>Scene.MAX_HOLD) then return nil,where..": hold from 0 to "..Scene.MAX_HOLD.." s" end
 		local opts=r.opts
@@ -340,7 +377,7 @@ function Scene.plan(spec)
 	local koAtEnd=spec.koAtEnd~=false
 	local koAt=spec.koAt or last
 	if type(koAt)~="number" or koAt<0 or koAt>Scene.MAX_T then return nil,"koAt: from 0 to "..Scene.MAX_T.." s" end
-	return {site=site,avatar=avatar.kit,foe=foe.kit,nodes=table.clone(nodes),look=look,gap=gap,shift=shift,koHold=koHold,presses=presses,last=last,
+	return {site=site,avatar=avatar.kit,foe=foe.kit,nodes=table.clone(nodes),look=look,gap=gap,shift=shift,koHold=koHold,presses=presses,last=last,starts=starts,
 		intro=spec.intro==true,koAtEnd=koAtEnd,koAt=koAt,koWithin=spec.koWithin or D.koWithin,flash=spec.flash~=false,
 		take=spec.take or 1,tail=spec.tail or D.tail,lead=spec.lead or D.lead,preset=spec.preset}
 end
@@ -399,7 +436,22 @@ function Scene:start(player,spec,now)
 	local axis=site.axis or Vector3.zAxis
 	local up=Vector3.new(0,3,0)
 	local centre=s.origin+axis*plan.shift
-	c:relocate(s.human,centre+up+axis*plan.gap/2);c:relocate(s.bot,centre+up-axis*plan.gap/2)
+	-- (P5) or each where the scene says, from the place's centre
+	local humanAt=if plan.starts.avatar then s.origin+plan.starts.avatar+up else centre+up+axis*plan.gap/2
+	local botAt=if plan.starts.foe then s.origin+plan.starts.foe+up else centre+up-axis*plan.gap/2
+	-- a place behind a wall (a house's, the street's edge) is no start: the
+	-- scene is refused before it plays
+	for _,start in {{"avatar",humanAt,plan.starts.avatar},{"foe",botAt,plan.starts.foe}} do
+		if start[3] then
+			local from=s.origin+up
+			local hit=workspace:Raycast(from,start[2]-from,c:rayParams(true))
+			if hit then
+				m:selection(player)
+				return {ok=false,error=string.format("%s.at: behind a wall of %s (%s, %.1f studs from the centre)",start[1],site.name,tostring(hit.Instance and hit.Instance.Name),hit.Distance)}
+			end
+		end
+	end
+	c:relocate(s.human,humanAt);c:relocate(s.bot,botAt)
 	s.human.root.CFrame=CFrame.lookAt(s.human.root.Position,Vector3.new(s.bot.root.Position.X,s.human.root.Position.Y,s.bot.root.Position.Z))
 	s.bot.root.CFrame=CFrame.lookAt(s.bot.root.Position,Vector3.new(s.human.root.Position.X,s.bot.root.Position.Y,s.human.root.Position.Z))
 	pcall(m.snapshot,m,player,s)
