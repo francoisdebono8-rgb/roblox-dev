@@ -2216,11 +2216,15 @@ function Combat:updateActor(a,dt)
 		local committed=a.state=="Active" and not arrival
 		-- How far the step-in may still go: to the contact with the body.
 		-- (18/12, the CM's pilot P4: the Rasengan dodged by the AfterImage
-		-- stopped dead, its body 3 studs behind him) A committed strike whose
-		-- body is behind it now is overshot: it runs on to the end of its
-		-- travel, into the wall behind if there is one (WorldReaction.strike).
+		-- stopped dead, its body 3 studs behind him) A committed running blow
+		-- (a dash strike, a flying kick, a held jutsu let go: Combat.RUNNING,
+		-- spec.world) whose body is behind it now is overshot: its momentum
+		-- runs on to the end of its travel, into the wall behind if there is
+		-- one (WorldReaction.strike). A string's jab still stops short.
 		local room=flatTarget.Magnitude-gap
-		if committed and a.travelDirection.Magnitude>.5 and flatTarget:Dot(a.travelDirection)<=0 then room=math.huge end
+		local p=a.pending
+		local running=p.rasengan==true or p.spec.world~=nil or Combat.RUNNING[p.name]==true
+		if committed and running and a.travelDirection.Magnitude>.5 and flatTarget:Dot(a.travelDirection)<=0 then room=math.huge end
 		if room>0 then
 			local elapsed=now-(a.attackStarted or now)
 			local progress=math.clamp(elapsed/a.pending.spec.travelTime,0,1)
