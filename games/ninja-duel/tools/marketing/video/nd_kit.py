@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Ninja Duel video kit (CM, 18/12): the on-screen look of every Short, built
+from the DESIGN's real resources so a video reads as Ninja Duel in a second.
+
+Source of truth (do not invent another look):
+  * palette: Client/InkLogic (INK, CREAM, GOLD, SEAL, the five chakra natures);
+  * titles: Big Shoulders Display 900, capitals, cut by a blade (the upper half
+    shifted, a slit in the chakra colour); body text: Figtree (DESIGN V2, 18/12);
+  * ink: assets/ui/v2 (nd_ink_smear under a title, nd_ink_edge for the wipe,
+    nd_ink_band behind the end card, nd_emblem_blades + nd_emblem_spark).
+
+Rules kept here, from François's notes and the CM's lessons:
+  * one text at a time, 3 to 7 words, in the upper safe zone (TikTok and
+    Shorts cover the bottom fifth and the right edge);
+  * the end card appears while the game image still moves (never a frozen
+    frame, never a black screen), about 3 s;
+  * the wipe is for a motivated cut only (a change of place or of time), never
+    between two shots of the same action.
+
+Layers are RGBA PIL images of the full frame (1080 x 1920). `render.py`
+composites them over the footage.
+
+    python3 nd_kit.py demo OUT_DIR        # every element on a grey frame, to look at
+"""
+import math
+import os
+import sys
+from functools import lru_cache
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GAME = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ASSETS = os.path.join(GAME, 'assets', 'ui', 'v2')
+FONTS = os.environ.get('ND_FONTS', os.path.join(HERE, 'fonts'))
+W, H = 1080, 1920
+
+# Client/InkLogic
+INK = (20, 16, 17)
+CREAM = (242, 237, 228)
+GOLD = (227, 181, 102)
+SEAL = (184, 32, 42)
+CHAKRA = {'Fire': (255, 122, 69), 'Wind': (111, 227, 193), 'Lightning': (185, 168, 255),
+          'Earth': (217, 163, 95), 'Water': (91, 176, 255)}
+# the prodigy's chakra for an episode's slit (a choice of the CM, from their natures)
+PRODIGY = {'Lee': 'Wind', 'Gaara': 'Earth', 'Naruto': 'Wind', 'Neji': 'Water', 'Sasuke': 'Lightning',
+           'Kakashi': 'Lightning', 'Itachi': 'Fire', 'Minato': 'Lightning'}
+
+SAFE_TOP = 250        # below the platforms' top bar
+TITLE_Y = 330         # the hook's baseline area
+
+
+def font(name, size):
+    files = {'title': 'BigShouldersDisplay-Black.ttf', 'body': 'Figtree-SemiBold.ttf',
+             'body_bold': 'Figtree-ExtraBold.ttf'}
+    return ImageFont.truetype(os.path.join(FONTS, files[name]), size)
+
+
+@lru_cache(maxsize=None)
+def asset(name):
+    return Image.open(os.path.join(ASSETS, name)).convert('RGBA')
+
+
+def tint(mask_img, color, alpha=1.0):
+    """The DESIGN's ink images are white shapes: keep their alpha, paint them."""
+    a = mask_img.getchannel('A')
+    if alpha < 1:
+        a = a.point(lambda v: int(v * alpha))
+    out = Image.new('RGBA', mask_img.size, color + (0,))
+    out.putalpha(a)
+    return out
+
+
+def blade_title(text, size, color=CREAM, slit=GOLD, shift=None, tracking=2):
+    """Big Shoulders 900 in capitals, cut across by a blade: the upper half moves
+    right, and the cut shows a thin line of the chakra colour."""
+    text = text.upper()
+    f = font('title', size)
+    shift = shift if shift is not None else max(3, size // 24)
+    widths = [f.getbbox(ch)[2] - f.getbbox(ch)[0] if ch != ' ' else size * 0.28 for ch in text]
+    tw = int(sum(widths) + tracking * (len(text) - 1)) + 4 * shift
+    asc, desc = f.getmetrics()
+    th = asc + desc
+    glyphs = Image.new('L', (tw, th), 0)
+    d = ImageDraw.Draw(glyphs)
+    x = 2 * shift
+    for ch, wch in zip(text, widths):
+        if ch != ' ':
+            d.text((x - f.getbbox(ch)[0], 0), ch, font=f, fill=255)
+        x += wch + tracking
+    bbox = glyphs.getbbox() or (0, 0, tw, th)
+    cut = bbox[1] + int((bbox[3] - bbox[1]) * 0.52)
+    top = glyphs.crop((0, 0, tw, cut))
+    bottom = glyphs.crop((0, cut, tw, th))
+    cutmask = Image.new('L', (tw + shift, th), 0)
+    cutmask.paste(top, (shift, 0))
+    cutmask.paste(bottom, (0, cut))
+    out = Image.new('RGBA', cutmask.size, color + (0,))
+    out.putalpha(cutmask)
+    # the slit: a line of chakra along the cut, inside the letters only
+    line = Image.new('L', cutmask.size, 0)
+    ImageDraw.Draw(line).rectangle((0, cut - max(1, size // 60), cutmask.size[0], cut + max(1, size // 60)), fill=255)
+    letters = cutmask.filter(ImageFilter.MaxFilter(3))
+    slit_mask = ImageChops.multiply(line, letters)
+    slit_layer = Image.new('RGBA', cutmask.size, slit + (0,))
+    slit_layer.putalpha(slit_mask)
+    out = Image.alpha_composite(out, slit_layer)
+    return out.crop(out.getbbox())
+
+
+def shadowed(img, radius=10, alpha=0.55, offset=(0, 6)):
+    """A soft ink shadow so a cream title stays readable on a bright sky."""
+    pad = radius * 3
+    canvas = Image.new('RGBA', (img.width + 2 * pad, img.height + 2 * pad), (0, 0, 0, 0))
+    sh = tint(img, INK, alpha)
+    canvas.alpha_composite(sh, (pad + offset[0], pad + offset[1]))
+    canvas = canvas.filter(ImageFilter.GaussianBlur(radius))
+    canvas.alpha_composite(img, (pad, pad))
+    return canvas
+
+
+def split_lines(text, max_chars=12):
+    """One line up to 12 characters, otherwise two lines as even as possible."""
+    words = text.split()
+    if len(text) <= max_chars or len(words) < 2:
+        return [text]
+    best = None
+    for i in range(1, len(words)):
+        a, b = ' '.join(words[:i]), ' '.join(words[i:])
+        score = max(len(a), len(b))
+        if best is None or score < best[0]:
+            best = (score, [a, b])
+    return best[1]
+
+
+MAX_TEXT_W = int(W * 0.84)   # clear of the platforms' right rail
+
+
+def hook(text, chakra='Wind', size=None, y=TITLE_Y):
+    """The one text of the opening: a blade title (one or two lines) on a
+    brush stroke of ink, inside 84 % of the width."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    lines = split_lines(text)
+    size = size or (190 if len(lines) == 1 and len(text) <= 9 else 170)
+    slit = CHAKRA.get(chakra, GOLD)
+    titles = [blade_title(line, size, slit=slit) for line in lines]
+    widest = max(t.width for t in titles)
+    if widest > MAX_TEXT_W:
+        s = MAX_TEXT_W / widest
+        titles = [t.resize((int(t.width * s), int(t.height * s)), Image.LANCZOS) for t in titles]
+    gap = int(titles[0].height * 0.18)
+    # one brush stroke under each line, a little off-centre like a real brush
+    cy = y
+    for i, t in enumerate(titles):
+        sw, sh = int(t.width * 1.22), int(t.height * 1.5)
+        stroke = tint(asset('nd_ink_smear.png').resize((sw, sh), Image.LANCZOS), INK, 0.92)
+        if i % 2:
+            stroke = stroke.transpose(Image.FLIP_LEFT_RIGHT)
+        dx = -int(t.width * 0.04) if i % 2 == 0 else int(t.width * 0.04)
+        layer.alpha_composite(stroke, ((W - sw) // 2 + dx, cy + t.height // 2 - sh // 2))
+        cy += t.height + gap
+    cy = y
+    for t in titles:
+        ts = shadowed(t, radius=8, alpha=0.5)
+        layer.alpha_composite(ts, ((W - ts.width) // 2, cy - (ts.height - t.height) // 2))
+        cy += t.height + gap
+    return layer
+
+
+def hook_in(text, chakra, k):
+    """The hook's arrival, k from 0 to 1 over 0.2 s: the stroke is brushed in
+    from the left, then the title is cut in. At k >= 1 it stands still."""
+    full = hook(text, chakra)
+    if k >= 1:
+        return full
+    reveal = Image.new('L', (W, H), 0)
+    x = int(W * min(1, k * 1.25))
+    ImageDraw.Draw(reveal).rectangle((0, 0, x, H), fill=255)
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    out.paste(full, (0, 0), ImageChops.multiply(full.getchannel('A'), reveal))
+    return out
+
+
+def ink_wipe_mask(k):
+    """A transition from one shot to the next, k from 0 to 1 (8 frames is
+    enough): a front of ink with the torn edge of nd_ink_edge sweeps across;
+    behind it the next shot. Returns the mask of the NEXT shot (L, 255 = next)."""
+    edge = asset('nd_ink_edge.png').getchannel('A').resize((300, H), Image.LANCZOS)
+    m = Image.new('L', (W, H), 0)
+    front = int(-300 + (W + 600) * k)
+    if front > 0:
+        ImageDraw.Draw(m).rectangle((0, 0, min(W, front), H), fill=255)
+    m.paste(edge, (front, 0), edge)
+    return m
+
+
+def ink_wipe_band(k):
+    """The ink itself at the front of the wipe (a dark band on the edge)."""
+    band = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    edge = asset('nd_ink_edge.png').resize((300, H), Image.LANCZOS)
+    front = int(-300 + (W + 600) * k)
+    band.alpha_composite(tint(edge, INK, 0.95), (front - 120, 0)) if -300 < front - 120 < W else None
+    return band
+
+
+def ease_out(t):
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
+
+
+def endcard(t, chakra='Wind', line2='FREE ON ROBLOX', at=0.44):
+    """The end card at t seconds after it starts (about 3 s): an ink band, the
+    emblem's blades turning into place with the spark in the chakra colour, the
+    game's name cut by the blade, and where to play. The footage keeps moving
+    under it (darken it by about a third in the edit). `at`: the card's centre
+    as a fraction of the height; raise it when the last image's action sits in
+    the middle (the emblem never goes above SAFE_TOP)."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    k = ease_out(t / 0.45)
+    band = asset('nd_ink_band.png')
+    bw, bh = int(W * 1.5), 760
+    band = tint(band.resize((bw, bh), Image.LANCZOS), INK, 0.82 * k)
+    cy = max(int(H * at), SAFE_TOP + 330)
+    layer.alpha_composite(band, ((W - bw) // 2, cy - bh // 2))
+    # the emblem: blades turn 120 degrees into place, the spark pops after them
+    blades = tint(asset('nd_emblem_blades.png').resize((300, 300), Image.LANCZOS), CREAM, k)
+    blades = blades.rotate(-120 * (1 - k), resample=Image.BICUBIC)
+    layer.alpha_composite(blades, ((W - 300) // 2, cy - 330))
+    ks = ease_out((t - 0.3) / 0.25)
+    if ks > 0:
+        s = int(300 * (0.6 + 0.4 * ks))
+        spark = tint(asset('nd_emblem_spark.png').resize((s, s), Image.LANCZOS), CHAKRA.get(chakra, GOLD), ks)
+        layer.alpha_composite(spark, ((W - s) // 2, cy - 330 + (300 - s) // 2))
+    kt = ease_out((t - 0.2) / 0.35)
+    if kt > 0:
+        title = shadowed(blade_title('NINJA DUEL', 170, slit=GOLD), radius=8, alpha=0.5)
+        title.putalpha(title.getchannel('A').point(lambda v: int(v * kt)))
+        layer.alpha_composite(title, ((W - title.width) // 2 + int(40 * (1 - kt)), cy + 10))
+    kl = ease_out((t - 0.45) / 0.35)
+    if kl > 0:
+        f = font('body_bold', 54)
+        d = Image.new('RGBA', (W, 90), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(d)
+        tw = dd.textlength(line2, font=f)
+        dd.text(((W - tw) / 2, 10), line2, font=f, fill=CREAM + (int(255 * kl),))
+        under = tint(asset('nd_ink_underline.png').resize((int(tw * 1.1), 18), Image.LANCZOS), CHAKRA.get(chakra, GOLD), kl)
+        layer.alpha_composite(d, (0, cy + 230))
+        layer.alpha_composite(under, (int((W - tw * 1.1) / 2), cy + 315))
+    return layer
+
+
+def episode_tag(series, n, chakra='Wind'):
+    """A small series mark (after the hook, never with it): '#1' in an ink
+    ring, the series name beside it, top left under the safe zone."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ring = tint(asset('nd_ink_ring.png').resize((120, 120), Image.LANCZOS), CHAKRA.get(chakra, GOLD))
+    disc = tint(asset('nd_ink_disc.png').resize((112, 112), Image.LANCZOS), INK, 0.85)
+    x, y = 60, SAFE_TOP - 40
+    layer.alpha_composite(disc, (x + 4, y + 4))
+    layer.alpha_composite(ring, (x, y))
+    num = blade_title(f'#{n}', 64, slit=CHAKRA.get(chakra, GOLD))
+    layer.alpha_composite(num, (x + 60 - num.width // 2, y + 60 - num.height // 2))
+    f = font('body_bold', 34)
+    d = ImageDraw.Draw(layer)
+    d.text((x + 140, y + 38), series.upper(), font=f, fill=CREAM, stroke_width=3, stroke_fill=INK)
+    return layer
+
+
+def cover(background, title, face=None, chakra='Wind', series=None, n=None):
+    """The 1080 x 1920 cover (Shorts and TikTok cover frame): a strong frame of
+    the episode, the opponent's face from the game (assets/ui/v2/nd_face_*.png)
+    in a ring of chakra, and the hook."""
+    bg = Image.open(background).convert('RGBA').resize((W, H), Image.LANCZOS)
+    out = bg.copy()
+    if face:
+        fimg = asset(f'nd_face_{face}.png').resize((300, 300), Image.LANCZOS)
+        disc = tint(asset('nd_ink_disc.png').resize((330, 330), Image.LANCZOS), INK, 0.9)
+        ring = tint(asset('nd_ink_ring.png').resize((350, 350), Image.LANCZOS), CHAKRA.get(chakra, GOLD))
+        cx, cy = W - 360, 760
+        out.alpha_composite(disc, (cx + 10, cy + 10))
+        mask = Image.new('L', (300, 300), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, 299, 299), fill=255)
+        fimg.putalpha(ImageChops.multiply(fimg.getchannel('A'), mask))
+        out.alpha_composite(fimg, (cx + 25, cy + 25))
+        out.alpha_composite(ring, (cx, cy))
+    out.alpha_composite(hook(title, chakra))
+    if series and n:
+        out.alpha_composite(episode_tag(series, n, chakra))
+    return out.convert('RGB')
+
+
+def demo(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    bg = Image.new('RGBA', (W, H), (96, 110, 120, 255))
+    hook_l = Image.alpha_composite(bg, hook('Watch the weights', 'Wind'))
+    hook_l.convert('RGB').save(os.path.join(out_dir, 'hook.jpg'), quality=90)
+    Image.alpha_composite(bg, endcard(3.0, 'Wind')).convert('RGB').save(os.path.join(out_dir, 'endcard.jpg'), quality=90)
+    Image.alpha_composite(bg, episode_tag('Naruto scenes', 1, 'Wind')).convert('RGB').save(os.path.join(out_dir, 'tag.jpg'), quality=90)
+    print('demo in', out_dir)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == 'demo':
+        demo(sys.argv[2])
+    else:
+        sys.exit(__doc__)
