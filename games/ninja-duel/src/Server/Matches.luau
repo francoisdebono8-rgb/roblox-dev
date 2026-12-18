@@ -829,7 +829,7 @@ function Matches:resetRound(s)
 		a.stamina=100;a.hitstopUntil=0;a.root.Anchored=false;a.hum.WalkSpeed=a.def.Speed
 		-- (18/12) a body left in a house's wall at the K.O. (Brawler.through)
 		-- comes out whole, colliding again
-		if a.embedded then pcall(function() a.root.CanCollide=a.embedded.collide~=false end);a.embedded=nil end
+		if a.embedded then pcall(function() a.root.CanCollide=a.embedded.collide~=false;a.root.Anchored=false end);a.embedded=nil end
 		a.shieldCharges=a.def.SandShield and a.def.SandShield.Charges or 0
 	end
 	local off=Matches.startOffset(s)

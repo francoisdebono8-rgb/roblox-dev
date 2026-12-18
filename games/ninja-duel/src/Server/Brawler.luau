@@ -1374,8 +1374,11 @@ function Brawler.through(c,a,hit,hole)
  WorldReaction.widen(c,hole,T.Hole,-normal)
  local face=Vector3.new(hit.Position.X,a.root.Position.Y,hit.Position.Z)
  local inside=face-normal*T.Depth
- a.embedded={normal=normal,at=inside,out=face+normal*T.Out,part=hit.Instance,collide=a.root.CanCollide,since=c.now}
- pcall(function() a.root.CanCollide=false end)
+ a.embedded={normal=normal,at=inside,out=face+normal*T.Out,part=hit.Instance,collide=a.root.CanCollide,anchored=a.root.Anchored,since=c.now}
+ -- (18/12, Studio: the house is one solid block; the physics pushed the body
+ -- back out to its face and down to the floor) held by hand in the hole:
+ -- the root does not collide and is anchored until it comes out
+ pcall(function() a.root.CanCollide=false;a.root.Anchored=true end)
  Brawler.splat(c,a,hit)
  a.root.CFrame=CFrame.lookAt(inside,inside+normal)
  a.root.AssemblyLinearVelocity=Vector3.zero
@@ -1391,7 +1394,7 @@ function Brawler.unembed(c,a,drop)
  local e=a.embedded
  if not e then return end
  a.embedded=nil
- pcall(function() a.root.CanCollide=e.collide~=false end)
+ pcall(function() a.root.CanCollide=e.collide~=false;a.root.Anchored=e.anchored==true end)
  if drop then
   a.root.CFrame=CFrame.lookAt(e.out,e.out+e.normal)
   a.root.AssemblyLinearVelocity=Vector3.zero

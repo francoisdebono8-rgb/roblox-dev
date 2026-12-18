@@ -165,7 +165,7 @@ test("a body thrown into a house goes into the hole, then falls out in front of 
 	for _=1,40 do H.step(c,.01);if b.embedded then break end end
 	assert(b.embedded,"the body stayed on the wall's face")
 	assert(b.reaction=="WallSplat" and b.root.Position.X>10+Through.Depth-.1,"not in the wall: x="..b.root.Position.X)
-	assert(b.root.CanCollide==false,"its root still collides inside the wall")
+	assert(b.root.CanCollide==false and b.root.Anchored==true,"its root still collides, or is not held, inside the wall")
 	assert(b.health<health,"going through the wall did no damage")
 	local hole=WR.state(c).breaches[1]
 	assert(hole and hole.size>=Through.Hole,"the hole is not the body's size: "..tostring(hole and hole.size))
@@ -173,7 +173,7 @@ test("a body thrown into a house goes into the hole, then falls out in front of 
 	H.step(c,Through.Hold*.5)
 	assert(b.embedded and b.root.Position.X>10,"it left the wall before its pin was over")
 	for _=1,200 do H.step(c,.02);if not b.embedded and not b.airborne then break end end
-	assert(not b.embedded and b.root.CanCollide==true,"still in the wall, or its root does not collide")
+	assert(not b.embedded and b.root.CanCollide==true and b.root.Anchored==false,"still in the wall, or its root does not collide, or stays anchored")
 	assert(b.root.Position.X<10-1,"it did not come out in front of the wall: x="..b.root.Position.X)
 	assert(math.abs(b.root.Position.Y-3)<.6,"it is not down on the floor: y="..b.root.Position.Y)
 end)
