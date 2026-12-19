@@ -166,6 +166,10 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 	if not s then return end
 	local ignore = { ch, bot }
 	if P.Character and P.Character ~= ch then table.insert(ignore, P.Character) end -- (UP_4) the hub body parked in the place
+	-- (UP_13) the client's dressing of the houses (timber frames, trims: NinjaDuelHubDress)
+	-- stands 1 stud off a façade: every lens on a body against it was pulled onto it
+	local dress = workspace:FindFirstChild("NinjaDuelHubDress")
+	if dress then table.insert(ignore, dress) end
 	local eye, look, fov
 	if s.lock and locked[i] then
 		eye, look = locked[i].eye, locked[i].look

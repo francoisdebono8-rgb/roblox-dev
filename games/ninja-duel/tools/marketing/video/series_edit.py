@@ -127,32 +127,31 @@ CLIPS = {
     # wall then the click, at the charge. The hook at the top: Lee leaps at
     # the lens low in the frame. Timings: first guesses until the first take.
     'up': {
-        # (21 h 51) a cold open: the avatar on the front, the Chidori crackling,
-        # looking down at Lee (the end's image, 0.4 s), under « Lee was too
-        # fast », then the story; the clip loops onto it (« Always look up. »)
-        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 5.4, 'line_read': 1.5,
-        'cold_open': {'from': 3.55, 'to': 3.95, 'event': 'TechniqueResolved', 'before': -0.1, 'after': 0.3},
-        'hook_y': 200, 'hook_until': 1.1, 'keys_y': 330,
+        # (22 h 30, takes UP_7 to UP_15) after an exchange of blows the game keeps
+        # the avatar from running up the front (INBOX-CM-LOOKUP3, DEV): François
+        # chose the version where Lee's flurry misses, the avatar dodges and runs
+        # for the Hyuga hall (« Too slow! », « Running away? »), climbs, stands on
+        # it, the Chidori forms in 0.3 s, the dive (WallDive), the K.O. (UP_15)
+        # (21 h 51) a cold open: the avatar on the front, the Chidori forming,
+        # under « Lee was too fast », then the story; it loops onto it
+        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 4.2, 'line_read': 1.5,
+        'cold_open': {'from': 2.43, 'to': 2.78, 'event': 'TechniqueResolved', 'before': -0.3, 'after': 0.05},
+        'hook_y': 200, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,  # (UP_15) the hook only over the cold open (Lee's bubble after); the card low, under « Always look up. »
         'keys': [
-            {'scene': 3.3, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
+            {'scene': 2.41, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
         ],
-        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [0.7, 1.5, 2.6, 3.4, 4.0, 4.45, 5.2],
-        # v3 (21 h): the exchange first; first guesses, set on the take's events
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
+        'shot_cuts': [0.9, 1.2, 2.4, 2.8, 3.15, 3.95],
         'fx': [
-            {'scene': 0.8, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2}, {'scene': 1.05, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2},
-            {'scene': 1.3, 'kind': 'punch', 'amp': 0.04, 'dur': 0.25},
-            {'scene': 1.75, 'kind': 'punch', 'amp': 0.06, 'dur': 0.3}, {'scene': 1.75, 'kind': 'shake', 'amp': 12, 'dur': 0.3},
-            {'scene': 4.45, 'kind': 'flash', 'dur': 0.1}, {'scene': 4.45, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
-            {'scene': 4.45, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+            {'scene': 3.09, 'kind': 'flash', 'dur': 0.1}, {'scene': 3.09, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 3.09, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
         ],
         'sfx': [
-            {'scene': 0.2, 'kind': 'hit'}, {'scene': 0.5, 'kind': 'hit'}, {'scene': 0.8, 'kind': 'hit'}, {'scene': 1.05, 'kind': 'hit'},
-            {'scene': 1.3, 'kind': 'hit'}, {'scene': 1.5, 'kind': 'whoosh'}, {'scene': 1.75, 'kind': 'boom'},
-            {'scene': 2.6, 'kind': 'whoosh'}, {'scene': 3.3, 'kind': 'chidori', 'dur': 0.75}, {'scene': 4.05, 'kind': 'whoosh'},
-            {'scene': 4.45, 'kind': 'ko'},
+            {'scene': 0.11, 'kind': 'whoosh'}, {'scene': 0.6, 'kind': 'whoosh'}, {'scene': 2.41, 'kind': 'chidori', 'dur': 0.6},
+            {'scene': 2.79, 'kind': 'whoosh'}, {'scene': 3.09, 'kind': 'ko'},
         ],
     },
+
 
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
