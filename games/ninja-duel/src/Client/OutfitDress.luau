@@ -12,7 +12,7 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
 local okMeshes,OutfitMeshes=pcall(require,Shared.OutfitMeshes)
 local MeshKit=require(script.Parent.MeshKit)
-local Dress={templates={},building={},dressed=setmetatable({},{__mode="k"})}
+local Dress={templates={},building={},dressed=setmetatable({},{__mode="k"}),geo=setmetatable({},{__mode="k"})}
 
 local function rgb(c) return Color3.fromRGB(c[1],c[2],c[3]) end
 
@@ -132,6 +132,7 @@ function Dress.fitted(entry,body,onlyCached)
 	local p=made.part:Clone()
 	p.CFrame=body.CFrame*made.offset
 	p:SetAttribute("Fitted",true)  -- (read by the checks: a plugin's require is another module)
+	if made.pos then Dress.geo[p]={spec=entry.spec,pos=made.pos} end
 	return p
 end
 
@@ -248,7 +249,11 @@ function Dress.wear(holder)
 					local size,cf
 					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body) end
 					if p or size then
-						if not p then p=entry.part:Clone();p.Size=size;p.CFrame=cf end
+						if not p then
+							p=entry.part:Clone();p.Size=size;p.CFrame=cf
+							local ps=entry.part.Size
+							Dress.geo[p]={spec=entry.spec,scale=Vector3.new(size.X/ps.X,size.Y/ps.Y,size.Z/ps.Z)}
+						end
 						p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
 						p.Color=Dress.color(item,model,entry.slot)
 						-- (22/11) a hair style in his chosen hair colour (Server/Outfit)
@@ -284,10 +289,232 @@ function Dress.wear(holder)
 	for _,piece in holder:GetChildren() do hide(piece) end
 	holder.ChildAdded:Connect(hide)
 	Dress.dressed[holder]=folder
-	if #later>0 and okFit and OutfitFit.enabled then task.spawn(Dress.refit,folder,body,later) end
+	if #later>0 and okFit and OutfitFit.enabled then
+		task.spawn(function() Dress.refit(folder,body,later);pcall(Dress.skin,folder,body) end)
+	else
+		task.spawn(function() pcall(Dress.skin,folder,body) end)
+	end
 	-- re-dressed by the server (the old holder goes): this one goes too
 	holder.Destroying:Connect(function() if folder.Parent then folder:Destroy() end end)
 	holder.AncestryChanged:Connect(function(_,parent) if parent==nil and folder.Parent then folder:Destroy() end end)
+	return n
+end
+
+-- (19/12, François, after the CM's « les bras bizarres » : « Vraie correction : un bras d'un
+-- seul tenant qui se déforme au pli (maillage skinné) ; ça touche tous les avatars ».) A
+-- sleeve was two rigid pieces, one on the upper arm, one on the forearm: at the elbow they
+-- parted or crossed, at the shoulder the sleeve's top stood out over the arm like a fin when
+-- the arm moved. Once the body is dressed (and its pieces fitted), the pieces of each arm
+-- and each leg become ONE skinned mesh per material: an EditableMesh with bones named after
+-- the body's parts (the engine drives a bone by the part of the same name in the model, any
+-- avatar, any rig), each vertex weighted between the limb it sat on and the next one, in a
+-- band round the joint; the sleeve's top shares the torso's weight (the hips' for the
+-- trousers), so it stays on the shoulder. The vertices are the pieces' own (the Blender
+-- models of tools/blender/outfit_models.py, fitted to this body): only how they bend changes.
+-- Seen in the game (ND-A28 to A32, 19/12): a sleeve made this way bends with the elbow when its
+-- EditableMesh stays live (not baked) and the part is a child of the body's model itself.
+Dress.CHAINS={
+	{root="LeftUpperArm",low="LeftLowerArm",up="UpperTorso",upAtt="LeftShoulderRigAttachment",midAtt="LeftElbowRigAttachment",name="LeftArm"},
+	{root="RightUpperArm",low="RightLowerArm",up="UpperTorso",upAtt="RightShoulderRigAttachment",midAtt="RightElbowRigAttachment",name="RightArm"},
+	{root="LeftUpperLeg",low="LeftLowerLeg",up="LowerTorso",upAtt="LeftHipRigAttachment",midAtt="LeftKneeRigAttachment",name="LeftLeg"},
+	{root="RightUpperLeg",low="RightLowerLeg",up="LowerTorso",upAtt="RightHipRigAttachment",midAtt="RightKneeRigAttachment",name="RightLeg"},
+}
+-- the blend round a joint: over this fraction of the limb's length on each side, the weight
+-- goes from the limb's alone to half each at the joint.
+-- (seen in a duel, ND-A34, Kakashi's long sleeve on an upper arm of 1.1 stud with its elbow
+-- 0.27 above its end: at .3 the sleeve's lower half followed the forearm and the arm's top
+-- came out of it) a narrow band, like a real elbow's fold
+Dress.SKIN_BAND=.1
+-- the shoulder (the hips): the sleeve's top takes up to this much of the torso's motion.
+-- (seen in a duel, ND-A31, Kakashi's set: at .2 the sleeve's top stayed behind when the arm
+-- swung forward and the arm's top showed bare) none: the sleeve stays whole on the arm
+Dress.SKIN_UP=0
+Dress.SKIN_UP_BAND=.15
+Dress.skinEnabled=true
+local unpacked={}
+local function geometryOf(spec)
+	local g=unpacked[spec]
+	if g==nil then
+		local ok,pos,col,tri=pcall(MeshKit.unpack,spec)
+		g=if ok and pos and #pos>0 then {pos=pos,col=col,tri=tri} else false
+		unpacked[spec]=g
+	end
+	return g or nil
+end
+-- A limb's rest pose in another's space, through their shared joint's attachments.
+local function rest(from,to,attName)
+	local a=from:FindFirstChild(attName);local b=to:FindFirstChild(attName)
+	if not (a and b and a:IsA("Attachment") and b:IsA("Attachment")) then return nil end
+	return a.CFrame*b.CFrame:Inverse()
+end
+local function clamp01(x) return if x<0 then 0 elseif x>1 then 1 else x end
+local function smooth(x) x=clamp01(x) return x*x*(3-2*x) end
+
+function Dress.skinChain(folder,body,chain)
+	local root=body:FindFirstChild(chain.root);local low=body:FindFirstChild(chain.low);local up=body:FindFirstChild(chain.up)
+	if not (root and low and up and root:IsA("BasePart") and low:IsA("BasePart") and up:IsA("BasePart")) then return 0 end
+	local lowRest=rest(root,low,chain.midAtt)
+	local upRest=rest(root,up,chain.upAtt)
+	if not (lowRest and upRest) then return 0 end
+	local yMid=root[chain.midAtt].Position.Y        -- the elbow (knee) on the upper limb
+	local yTop=root[chain.upAtt].Position.Y         -- the shoulder (hip)
+	local yMidLow=low[chain.midAtt].Position.Y      -- the elbow on the forearm
+	local band=math.max(Dress.SKIN_BAND*root.Size.Y,.08)
+	local bandLow=math.max(Dress.SKIN_BAND*low.Size.Y,.08)
+	local bandUp=math.max(Dress.SKIN_UP_BAND*root.Size.Y,.15)
+	-- the pieces, by look (one mesh per material: the colours go into the vertices)
+	local groups,order={},{}
+	for _,p in folder:GetChildren() do
+		local g=p:IsA("MeshPart") and not p:GetAttribute("Skinned") and Dress.geo[p]
+		local limb=g and Dress.limbOf(p)
+		if g and (limb==root or limb==low) then
+			local geom=geometryOf(g.spec)
+			local w=p:FindFirstChild("NinjaOutfitWeld")
+			if geom and w and (not g.pos or #g.pos==#geom.pos) then
+				local k=string.format("%s|%.2f|%.2f",p.Material.Name,p.Transparency,p.Reflectance)
+				if not groups[k] then groups[k]={};table.insert(order,k) end
+				table.insert(groups[k],{p=p,g=g,geom=geom,limb=limb,c0=w.C0})
+			end
+		end
+	end
+	local AssetService=game:GetService("AssetService")
+	local made=0
+	for gi,k in order do
+		local list=groups[k]
+		local em=MeshKit.editable(function() return AssetService:CreateEditableMesh({}) end)
+		if not em then break end
+		local ok,err=pcall(function()
+			-- (seen in a duel, ND-A33: the sleeve hung beside the arm, offset by its bounds'
+			-- centre) the mesh is re-centred on its bounds by the engine, its bones are not: the
+			-- vertices and the bones are both written round the bounds' centre
+			local lo,hi=Vector3.new(math.huge,math.huge,math.huge),Vector3.new(-math.huge,-math.huge,-math.huge)
+			for _,it in list do
+				local toMesh=(if it.limb==low then lowRest else CFrame.identity)*it.c0
+				for i=1,#it.geom.pos do
+					local q=if it.g.pos then it.g.pos[i] else it.geom.pos[i]*it.g.scale
+					local m=toMesh*q
+					lo=lo:Min(m);hi=hi:Max(m)
+				end
+			end
+			local centre=(lo+hi)/2
+			local shift=CFrame.new(-centre)
+			local bRoot=em:AddBone({Name=chain.root,CFrame=shift,Virtual=false})
+			local bLow=em:AddBone({Name=chain.low,CFrame=shift*lowRest,Virtual=false})
+			local bUp=em:AddBone({Name=chain.up,CFrame=shift*upRest,Virtual=false})
+			for _,it in list do
+				local geom,g=it.geom,it.g
+				local onLow=it.limb==low
+				local toMesh=(if onLow then lowRest else CFrame.identity)*it.c0
+				local tint=it.p.Color
+				local n=#geom.pos
+				local ids,cols,mpos=table.create(n),table.create(n),table.create(n)
+				for i=1,n do
+					local q=if g.pos then g.pos[i] else geom.pos[i]*g.scale
+					local inLimb=it.c0*q               -- the vertex in its own limb's space
+					local m=toMesh*q-centre
+					mpos[i]=m
+					local v=em:AddVertex(m)
+					ids[i]=v
+					local wRoot,wLow,wUp
+					if onLow then
+						-- below the elbow: the forearm's, blending to half-half at the joint; what
+						-- of the forearm's cloth rises above the joint goes with the upper arm
+						local d=yMidLow-inLimb.Y
+						wRoot=if d>=0 then .5*(1-smooth(d/bandLow)) else .5+.5*smooth(-d/bandLow)
+						wLow=1-wRoot;wUp=0
+					else
+						local d=inLimb.Y-yMid          -- above the elbow
+						wLow=if d>=0 then .5*(1-smooth(d/band)) else .5+.5*smooth(-d/band)
+						local u=yTop-inLimb.Y           -- below the shoulder
+						wUp=Dress.SKIN_UP*(1-smooth(u/bandUp))
+						if wLow+wUp>.95 then wUp=math.max(0,.95-wLow) end
+						wRoot=1-wLow-wUp
+					end
+					em:SetVertexBones(v,{bRoot,bLow,bUp})
+					em:SetVertexBoneWeights(v,{wRoot,wLow,wUp})
+					local c=geom.col[i]
+					cols[i]=em:AddColor(Color3.new(c.R*tint.R,c.G*tint.G,c.B*tint.B),1)
+				end
+				local spec=g.spec
+				local tri=geom.tri
+				local acc
+				if not spec.flat then
+					acc=table.create(n,Vector3.zero)
+					for t=1,#tri,3 do
+						local a,b,c=tri[t],tri[t+1],tri[t+2]
+						if spec.flip then b,c=c,b end
+						local nrm=(mpos[b]-mpos[a]):Cross(mpos[c]-mpos[a])
+						acc[a]+=nrm;acc[b]+=nrm;acc[c]+=nrm
+					end
+				end
+				local nid={}
+				for t=1,#tri,3 do
+					local a,b,c=tri[t],tri[t+1],tri[t+2]
+					if spec.flip then b,c=c,b end
+					local f=em:AddTriangle(ids[a],ids[b],ids[c])
+					em:SetFaceColors(f,{cols[a],cols[b],cols[c]})
+					if spec.flat then
+						local nrm=(mpos[b]-mpos[a]):Cross(mpos[c]-mpos[a])
+						local id=em:AddNormal(if nrm.Magnitude>1e-9 then nrm.Unit else Vector3.yAxis)
+						em:SetFaceNormals(f,{id,id,id})
+					else
+						local l={}
+						for j,i in {a,b,c} do
+							if not nid[i] then
+								local nrm=acc[i]
+								nid[i]=em:AddNormal(if nrm.Magnitude>1e-9 then nrm.Unit else Vector3.yAxis)
+							end
+							l[j]=nid[i]
+						end
+						em:SetFaceNormals(f,l)
+					end
+				end
+			end
+			-- the bounds' centre: where the MeshPart stands on the upper limb
+			-- (seen in a duel, ND-A30) baked into static content (CreateDataModelContentAsync) the
+			-- mesh kept its bones but they were no longer driven: the sleeve hung in its rest pose
+			-- while the arm punched. The skinned piece keeps its live EditableMesh (freed with
+			-- the piece).
+			local part=AssetService:CreateMeshPartAsync(Content.fromObject(em))
+			local live=em;em=nil
+			part.Destroying:Connect(function() pcall(function() live:Destroy() end) end)
+			if folder.Parent~=body or root.Parent~=body then part:Destroy();return end
+			local first=list[1].p
+			part.Name=chain.name.."_Skin_"..gi
+			part.Material=first.Material;part.Transparency=first.Transparency;part.Reflectance=first.Reflectance
+			part.Color=Color3.new(1,1,1);part.CastShadow=first.CastShadow
+			part.Anchored=false;part.Massless=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false
+			part.LocalTransparencyModifier=first.LocalTransparencyModifier
+			part:SetAttribute("Skinned",true)
+			part.CFrame=root.CFrame*CFrame.new(centre)
+			local w=Instance.new("Weld");w.Name="NinjaOutfitWeld"
+			w.Part0=root;w.Part1=part;w.C0=CFrame.new(centre);w.C1=CFrame.identity
+			w.Parent=part
+			-- (seen in a duel, ND-A32: a skinned sleeve inside the outfit's Folder stayed in its rest
+			-- pose, the same one straight in the body's model bent with the arm) the engine drives
+			-- its bones only from the model it is a child of: it goes in the body itself, and goes
+			-- with the outfit's folder
+			part.Parent=body
+			local function gone() if part.Parent then part:Destroy() end end
+			folder.Destroying:Connect(gone)
+			folder.AncestryChanged:Connect(function(_,parent) if parent==nil then gone() end end)
+			for _,it in list do it.p:Destroy() end
+			made+=1
+		end)
+		if em then pcall(function() em:Destroy() end) end
+		if not ok then Dress.skinError=tostring(err) end
+	end
+	return made
+end
+
+function Dress.skin(folder,body)
+	if not Dress.skinEnabled or not folder.Parent then return 0 end
+	local n=0
+	for _,chain in Dress.CHAINS do
+		local ok,m=pcall(Dress.skinChain,folder,body,chain)
+		if ok then n+=m else Dress.skinError=tostring(m) end
+	end
+	folder:SetAttribute("Skinned",n)
 	return n
 end
 

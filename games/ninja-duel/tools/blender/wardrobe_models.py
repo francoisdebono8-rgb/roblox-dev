@@ -783,6 +783,24 @@ def item_shin_guards():
     return o.items
 
 
+def item_sandal_weights():
+    """(19/12, François: « Pk il a la tenue de lee en dessous » ; his 19/12 decision: « je garde
+    les poids de Lee dès le début ») Lee's ankle weights as a piece of their own, with the
+    sandals, worn over any trousers (the starter's: Shop.STARTER). Until now the starter got
+    the whole « Leggings & Weights » bottom: Lee's green leggings showed under the tunic."""
+    o = O().Out()
+    for side in ("Right", "Left"):
+        def pcs(slot, side=side):
+            return o.add(side + "Foot", "Sandal")
+        O().sandal(pcs, side + "Foot")
+    o.both("LowerLeg", "Sandal", lambda pc, part: O().ribbed(pc, part, .86, 1.0, pad=.06, ribs=1, depth=.015, rings_per=4))
+    # the padded blocks strapped round the shin, wide enough to sit over the trousers' wraps
+    o.both("LowerLeg", "Weights", lambda pc, part: O().ribbed(pc, part, .55, .82, pad=.27, ribs=3, depth=.05, rings_per=3))
+    o.both("LowerLeg", "Strap", lambda pc, part: (O().ribbed(pc, part, .53, .57, pad=.33, ribs=1, depth=.01, rings_per=3),
+                                                 O().ribbed(pc, part, .8, .84, pad=.33, ribs=1, depth=.01, rings_per=3)))
+    return o.items
+
+
 def item_wrapped_feet():
     o = O().Out()
     for side in ("Right", "Left"):
@@ -1321,7 +1339,7 @@ MODELS = {
     "TrackJacket": item_track_jacket, "MeshShirt": item_mesh_shirt, "Haori": item_haori, "ChuninVest": item_chunin_vest,
     "Gi": item_gi, "Turtleneck": item_turtleneck, "SashTop": item_sash_top,
     # bottoms
-    "Hakama": item_hakama, "CargoPants": item_cargo_pants, "Leggings": item_leggings, "WrapPants": item_wrap_pants,
+    "Hakama": item_hakama, "CargoPants": item_cargo_pants, "Leggings": item_leggings, "SandalWeights": item_sandal_weights, "WrapPants": item_wrap_pants,
     "WrapSkirt": item_wrap_skirt, "LongShorts": item_long_shorts,
     # arms
     "ArmWarmers": item_arm_warmers, "Gauntlets": item_gauntlets, "Bracers": item_bracers, "Fingerless": item_fingerless,
@@ -1366,6 +1384,7 @@ CATALOG = {
     "FeetBoots": ("feet", "Boots", "High Boots", {"Leather": C(60, 50, 44), "Strap": C(150, 110, 70)}),
     "FeetTabi": ("feet", "Tabi", "Tabi", {"Cloth": C(236, 232, 222), "Sole": C(60, 60, 64)}),
     "FeetGeta": ("feet", "Geta", "Geta", {"Wood": C(164, 120, 80), "Strap": C(196, 44, 44)}),
+    "FeetLegWeights": ("feet", "SandalWeights", "Leg Weights", {"Sandal": C(40, 48, 78), "Weights": C(236, 120, 30), "Strap": C(36, 36, 40)}),
     "FeetShinGuards": ("feet", "ShinGuards", "Shin Guards", {"Sandal": C(46, 54, 96), "Metal": C(190, 194, 200), "Strap": C(36, 36, 40)}),
     "FeetWrapped": ("feet", "WrappedFeet", "Wrapped Feet", {"Wrap": C(226, 222, 212)}),
     "FeetOpenBoots": ("feet", "OpenBoots", "Open-Toe Boots", {"Leather": C(40, 44, 70)}),

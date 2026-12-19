@@ -177,6 +177,8 @@ Catalog.Items={
 		pieces={{on="Foot",c="Cloth",pad=.05},{on="LowerLeg",kind="band",c="Cloth",y0=.82,h=.18}}},
 	{id="FeetGeta",slot="feet",name="GETA",ryo=350,colors={Wood={164,120,80},Strap={196,44,44}},
 		pieces={{on="Foot",c="Wood",pad=.05},{on="LowerLeg",kind="band",c="Wood",y0=.82,h=.18}}},
+	{id="FeetLegWeights",slot="feet",name="LEG WEIGHTS",ryo=350,colors={Sandal={40,48,78},Weights={236,120,30},Strap={36,36,40}},
+		pieces={{on="Foot",c="Sandal",pad=.05},{on="LowerLeg",kind="band",c="Sandal",y0=.82,h=.18}}},
 	{id="FeetShinGuards",slot="feet",name="SHIN GUARDS",ryo=350,colors={Sandal={46,54,96},Metal={190,194,200},Strap={36,36,40}},
 		pieces={{on="Foot",c="Sandal",pad=.05},{on="LowerLeg",kind="band",c="Sandal",y0=.82,h=.18}}},
 	{id="FeetWrapped",slot="feet",name="WRAPPED FEET",ryo=350,colors={Wrap={226,222,212}},

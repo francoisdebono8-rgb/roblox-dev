@@ -275,7 +275,9 @@ function MeshKit.buildWarped(spec,warp)
 	if not ok then error(part,0) end
 	finish(part,spec)
 	part.Size=Vector3.new(math.max(hi.X-lo.X,.01),math.max(hi.Y-lo.Y,.01),math.max(hi.Z-lo.Z,.01))
-	return part,centre
+	-- (19/12) the moved vertices too, round the part's centre: the skinned sleeves are built
+	-- from them (Client/OutfitDress.skin)
+	return part,centre,moved
 end
 
 -- (DEC-040) One packed piece built on its own (the ninja outfit's pieces,

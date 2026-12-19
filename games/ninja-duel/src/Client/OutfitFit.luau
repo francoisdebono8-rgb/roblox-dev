@@ -213,7 +213,7 @@ function OutfitFit.piece(spec,o,body,ref,cacheName,onlyCached)
 	OutfitFit.building[id]=true
 	local ax,az=body.Size.X/2,body.Size.Z/2
 	local MeshKit=require(script.Parent.MeshKit)
-	local ok,part,centre=pcall(MeshKit.buildWarped,spec,function(q)
+	local ok,part,centre,moved=pcall(MeshKit.buildWarped,spec,function(q)
 		local p=Vector3.new((o.X+q.X)*k.X,(o.Y+q.Y)*k.Y,(o.Z+q.Z)*k.Z)
 		local d=math.sqrt(p.X*p.X+p.Z*p.Z)
 		if d<1e-4 then return p end
@@ -245,7 +245,7 @@ function OutfitFit.piece(spec,o,body,ref,cacheName,onlyCached)
 	end)
 	OutfitFit.building[id]=nil
 	if not ok or not part then OutfitFit.pieces[id]=false;return nil end
-	local made={part=part,offset=CFrame.new(centre)}
+	local made={part=part,offset=CFrame.new(centre),pos=moved}
 	OutfitFit.pieces[id]=made
 	return made
 end

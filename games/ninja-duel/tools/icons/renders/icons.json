@@ -315,6 +315,39 @@
    "counter": "vip",
    "model": "outfit_models.py · cape (ANIMATEUR, 23/11)",
    "icon": "CapeVIP.png"
+  },
+  {
+   "id": "MaskNone",
+   "slot": "mask",
+   "name": "NO MASK",
+   "counter": "free",
+   "icon": null,
+   "note": "aucun objet (case vide à l'écran)"
+  },
+  {
+   "id": "CapeNone",
+   "slot": "cape",
+   "name": "NO CAPE",
+   "counter": "free",
+   "icon": null,
+   "note": "aucun objet (case vide à l'écran)"
+  },
+  {
+   "id": "BackNone",
+   "slot": "back",
+   "name": "NOTHING ON THE BACK",
+   "counter": "free",
+   "icon": null,
+   "note": "aucun objet (case vide à l'écran)"
+  },
+  {
+   "id": "FeetLegWeights",
+   "slot": "feet",
+   "name": "LEG WEIGHTS",
+   "counter": "market",
+   "ryo": 350,
+   "model": "outfit_models.py · SandalWeights",
+   "icon": "FeetLegWeights.png"
   }
  ]
 }
