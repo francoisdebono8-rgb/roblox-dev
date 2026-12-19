@@ -14,6 +14,8 @@ Intro.__index=Intro
 
 Intro.HINT={
 	forest="FOLLOW THE PATH",
+	-- (19/12) the bandit drops in front of him (Server/Forest.ambush)
+	ambush="WATCH OUT!",
 	path="THE GREAT GATE IS AHEAD",
 	create="MAKE YOUR NINJA, THEN ENTER KONOHA",
 }

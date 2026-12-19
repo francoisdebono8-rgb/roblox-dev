@@ -227,6 +227,9 @@ test("the way in: the walk, the bandit there and then, a very short fight, the p
 	-- he walks up the path: the bandit is on him
 	root.Position=HubMap.Origin+HubMap.Forest.bandit+V.new(0,3,Forest.TRIGGER-4)
 	Forest.tick(2)
+	-- (19/12) he drops in front of him first, says his line: not a fight yet
+	assert(Forest.of(player)=="ambush" and s.phase=="Selection" and player:GetAttribute("NinjaIntro")=="ambush","no entrance: the fight at once")
+	clock+=Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD+.01;runTimers()
 	assert(Forest.of(player)=="fight" and s.phase=="Duel" and player:GetAttribute("NinjaIntro")=="fight","no fight near him")
 	-- both at the stick (the player's an AI here), to the K.O.
 	local pilot=AI.new(s.combat,s.human,7,"normal"):withStrategy()
@@ -280,6 +283,7 @@ test("a lost fight (the coach's floor makes it rare): the bandit waits again on 
 	Hub.bodies[player]=body
 	Forest.state[player]={stage="forest",at=0}
 	Forest.tick(1)
+	clock+=Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD+.01;runTimers()
 	local s=m.sessions[player]
 	assert(s.phase=="Duel","no fight")
 	s.phase="Result";s.forestWon=false
@@ -291,6 +295,8 @@ test("a lost fight (the coach's floor makes it rare): the bandit waits again on 
 	Forest.tick(back+Forest.AGAIN-1)
 	assert(s.phase=="Selection","the bandit is on him again at once")
 	Forest.tick(back+Forest.AGAIN+.5)
+	assert(Forest.of(player)=="ambush","the bandit never drops on him again")
+	clock+=Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD+.01;runTimers()
 	assert(s.phase=="Duel","the bandit never stops him again")
 end)
 
@@ -322,12 +328,54 @@ test("the bandit stops only the walker who comes to him or tries to pass him; wa
 		-- he walks up to him: the fight, where they are
 		root.Position=bandit+V.new(0,3,Forest.TRIGGER-4)
 		Forest.tick(261)
+		clock+=Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD+.01;runTimers()
 		assert(s.phase=="Duel","no fight near him")
 		local carried=(V.new(s.human.root.Position.X,0,s.human.root.Position.Z)-V.new(root.Position.X,0,root.Position.Z)).Magnitude
 		assert(carried<8,"carried "..carried.." studs to the duel's place")
 		Forest.state[player]=nil;Hub.bodies[player]=nil
 		pcall(function() m:selection(player) end)
 	end
+end)
+
+-- (19/12, François: « on n'a pas d'animation, d'introduction ») the bandit's
+-- entrance: up a tree by the path, he drops in front of the walker
+test("the bandit's entrance: up a tree by the path, he drops on the path in front of the walker, then the fight",function()
+	local S=HubMap.Scale or 1
+	local spot=HubMap.Origin+HubMap.Forest.bandit
+	-- the tree: the perch nearest his spot, not on it, not far
+	local tops={spot+V.new(2,20,0),spot+V.new(14*S,22,3),spot+V.new(60*S,20,0),spot+V.new(-20*S,21,0)}
+	local perch=Forest.perchFrom(tops,spot)
+	assert(perch==tops[2],"not the nearest tree off the path")
+	assert(Forest.perchFrom({spot+V.new(1,20,0)},spot)==nil,"a tree on the path itself")
+	-- the forest built: a tree for him
+	-- the forest's trees (Server/Hub: their perch at the crown's top, scaled with the village)
+	local treeTops={}
+	for _,t in Hub.forestTrees() do table.insert(treeTops,HubMap.Origin+V.new(t[1]*S,t[3]*Hub.PERCH_TOP*S,t[2]*S)) end
+	local tree=Forest.perchFrom(treeTops,spot)
+	assert(tree,"no tree by the bandit's spot")
+	print(("     he waits %.0f studs up a tree %.0f studs from the path"):format(tree.Y-spot.Y,(V.new(tree.X,0,tree.Z)-V.new(spot.X,0,spot.Z)).Magnitude))
+	-- where he lands: in front of the walker, toward his spot, on the ground
+	local walker=spot+V.new(0,3,Forest.TRIGGER-4)
+	local landing=Forest.landingFor(walker,spot,perch,HubMap.Origin.Y+3)
+	local d=V.new(landing.X-walker.X,0,landing.Z-walker.Z)
+	assert(math.abs(d.Magnitude-math.min(Forest.AMBUSH_IN*S,(Forest.TRIGGER-4)))<.01,"not in front of him")
+	assert(d.Unit:Dot(V.new(spot.X-walker.X,0,spot.Z-walker.Z).Unit)>.99,"not toward the path")
+	assert(math.abs(landing.Y-(HubMap.Origin.Y+3))<1e-6,"not on the ground")
+	-- the arc: from the tree to the path, over both
+	local from=perch+V.new(0,3,0)
+	assert((Forest.arc(from,landing,0,1)-from).Magnitude<1e-6 and (Forest.arc(from,landing,1,1)-landing).Magnitude<1e-6,"the arc's ends")
+	assert(Forest.arc(from,landing,.5,1).Y>math.max(from.Y,landing.Y),"the arc is not a leap")
+	-- what each screen plays: the leap over the drop, the hard landing, the taunt
+	local Rogue=H.load("Client/KonohaRogueFX")
+	local lens={["Parkour.Leap"]=.5,["Parkour.LandHard"]=.4}
+	local function len(n) return lens[n] or 0 end
+	local clip,t=Rogue.clipAt("ambush",10,10.3,.75,len)
+	assert(clip=="Parkour.Leap" and math.abs(t-.2)<1e-6,"in the air: "..tostring(clip))
+	clip=Rogue.clipAt("ambush",10,10.9,.75,len)
+	assert(clip=="Parkour.LandHard","landing: "..tostring(clip))
+	clip=Rogue.clipAt("ambush",10,11.5,.75,len)
+	assert(clip=="Rogue.Taunt","after: "..tostring(clip))
+	assert(Rogue.clipAt("idle",1,2)=="Rogue.Idle","waiting up his tree")
 end)
 
 test("the profile: a new player needs the way in, once; a player from before (a kit chosen) never",function()

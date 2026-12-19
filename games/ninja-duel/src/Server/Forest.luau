@@ -15,7 +15,8 @@
 -- for good (the profile's `intro`).
 --
 -- Stages (the player attribute NinjaIntro, read by the client):
---   forest   walking to the clearing (the bandit waits there)
+--   forest   walking to the clearing (the bandit waits there, up a tree)
+--   ambush   (19/12) he drops in front of the walker, his line, then:
 --   fight    the duel with the bandit
 --   path     the bandit down: the path to the gate
 --   create   at the gate: his ninja (the creation card)
@@ -46,6 +47,19 @@ Forest.AGAIN=4
 Forest.PLAYER_DAMAGE=3.2
 -- On the K.O., the duel's result shows this long, then back on the path.
 Forest.RESULT=2.6
+-- (19/12, François after the forest: « le premier bandit […] on n'a pas
+-- d'animation, d'introduction ») His entrance: he waits up on a tree's top by
+-- the path (Server/Hub's Perch), arms crossed; the walker near, he drops in
+-- one arc onto the path AMBUSH_IN studs in front of him, lands hard, says his
+-- line (his tag), and the fight starts there, AMBUSH_HOLD after he landed
+-- (Client/KonohaRogueFX plays the leap, the landing, the taunt).
+Forest.AMBUSH_TIME=.9
+Forest.AMBUSH_HOLD=1.0
+Forest.AMBUSH_IN=9
+Forest.AMBUSH_APEX=6
+Forest.PERCH_NEAR={6,34}   -- the tree he waits on: this far from his spot on the path (flat studs)
+Forest.perch=nil           -- the statue's root where he waits (CFrame)
+Forest.landing={}          -- player -> where he landed in front of him (Matches.forestFight)
 -- (26/11) The CM's words (Shared/Banter.Bandit): his name, the toll on his tag,
 -- his line in a bubble before the fight (Matches:forestFight, the duel's dare).
 local okBanter,Banter=pcall(require,Shared.Banter)
@@ -176,7 +190,7 @@ function Forest.tick(now)
 		if not player.Parent or not s then Forest.state[player]=nil;continue end
 		local root=Forest.root(player)
 		if st.stage=="forest" and s.phase=="Selection" and not s.finishing then
-			if root and now>=(st.againAt or 0) and Forest.meets(root.Position,bandit,gate) then Forest.fight(player) end
+			if root and now>=(st.againAt or 0) and Forest.meets(root.Position,bandit,gate) then Forest.ambush(player,root.Position) end
 		elseif st.stage=="fight" then
 			if s.phase=="Result" then
 				st.resultAt=st.resultAt or now
@@ -194,6 +208,99 @@ function Forest.tick(now)
 			end
 		elseif st.stage=="path" and root then
 			if (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(gate.X,0,gate.Z)).Magnitude<F.gateRadius then Forest.atGate(player) end
+		end
+	end
+end
+
+-- (pure) The top of the tree he waits on: the Perch (NinjaPerch) whose top is
+-- nearest his spot on the path `at`, PERCH_NEAR flat studs from it; nil.
+function Forest.perchFrom(perches,at)
+	local best,bestD=nil,math.huge
+	local S=HubMap.Scale or 1
+	for _,top in perches do
+		local d=Vector3.new(top.X-at.X,0,top.Z-at.Z).Magnitude
+		if d>=Forest.PERCH_NEAR[1]*S and d<=Forest.PERCH_NEAR[2]*S and d<bestD then best,bestD=top,d end
+	end
+	return best
+end
+function Forest.perchNear(folder,at)
+	local tops={}
+	if folder then
+		for _,d in folder:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("NinjaPerch")~=nil then table.insert(tops,d.CFrame.Position+Vector3.new(0,d.Size.Y/2,0)) end
+		end
+	end
+	return Forest.perchFrom(tops,at)
+end
+-- (pure) Where the bandit lands: AMBUSH_IN in front of the walker at `walker`,
+-- toward his spot on the path `spot` (else toward `from`), on the ground `y`.
+function Forest.landingFor(walker,spot,from,y)
+	local d=Vector3.new(spot.X-walker.X,0,spot.Z-walker.Z)
+	if d.Magnitude<1 then d=Vector3.new(from.X-walker.X,0,from.Z-walker.Z) end
+	if d.Magnitude<.1 then d=Vector3.new(0,0,-1) end
+	local reach=math.min(Forest.AMBUSH_IN*(HubMap.Scale or 1),math.max(4,d.Magnitude))
+	local at=walker+d.Unit*reach
+	return Vector3.new(at.X,y,at.Z)
+end
+-- (pure) His arc at `t` of `time`: from `a` to `b`, APEX over the higher.
+function Forest.arc(a,b,t,time)
+	local u=math.clamp(t/time,0,1)
+	local top=math.max(a.Y,b.Y)+Forest.AMBUSH_APEX
+	-- a parabola through a (u=0), b (u=1), with its top near top
+	local mid=(a.Y+b.Y)/2
+	local h=4*(top-mid)
+	local y=a.Y+(b.Y-a.Y)*u+h*u*(1-u)
+	return Vector3.new(a.X+(b.X-a.X)*u,y,a.Z+(b.Z-a.Z)*u)
+end
+-- The walker near: the bandit drops in front of him, then the fight.
+function Forest.ambush(player,walker)
+	local st=Forest.state[player]
+	if not st or st.stage~="forest" then return false end
+	stage(player,"ambush")
+	local entry=Forest.bandit
+	local root=entry and entry.root
+	local spot=HubMap.Origin+HubMap.Forest.bandit
+	local landing=Forest.landingFor(walker,spot,root and root.Position or spot,HubMap.Origin.Y+3)
+	Forest.landing[player]=landing
+	if root and entry.model.Parent and not Forest.dropping then
+		Forest.dropping=player
+		task.spawn(Forest.drop,entry,landing,walker)
+	end
+	task.delay(Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD,Forest.afterAmbush,player)
+	return true
+end
+-- His drop (the statue, drawn by each client: Client/KonohaRogueFX).
+function Forest.drop(entry,landing,walker)
+	local model,root=entry.model,entry.root
+	local from=root.Position
+	model:SetAttribute("NinjaAmbushAt",workspace:GetServerTimeNow())
+	model:SetAttribute("NinjaAmbushTime",Forest.AMBUSH_TIME)
+	local function put(at)
+		local look=Vector3.new(walker.X,at.Y,walker.Z)
+		if (look-at).Magnitude<.5 then look=at+Vector3.new(0,0,1) end
+		pcall(function() model:PivotTo(CFrame.lookAt(at,look)*(root.CFrame:Inverse()*model:GetPivot())) end)
+	end
+	local t0=os.clock()
+	local RunService=game:GetService("RunService")
+	while os.clock()-t0<Forest.AMBUSH_TIME and model.Parent do
+		put(Forest.arc(from,landing,os.clock()-t0,Forest.AMBUSH_TIME))
+		RunService.Heartbeat:Wait()
+	end
+	put(landing)
+end
+-- Landed, his line said: the fight; then he is back up his tree.
+function Forest.afterAmbush(player)
+	local st=Forest.state[player]
+	if st and st.stage=="ambush" and player.Parent then
+		if not Forest.fight(player) then stage(player,"forest") end
+	end
+	Forest.landing[player]=nil
+	local entry=Forest.bandit
+	if Forest.dropping==player then
+		Forest.dropping=nil
+		if entry and entry.root and entry.model.Parent and Forest.perch then
+			pcall(function() entry.model:PivotTo(Forest.perch*(entry.root.CFrame:Inverse()*entry.model:GetPivot())) end)
+			entry.model:SetAttribute("NinjaAmbushAt",nil)
 		end
 	end
 end
@@ -216,6 +323,16 @@ function Forest.spawnBandit(holder,portraits)
 	end
 	entry.model.Name="ForestBandit"
 	entry.model:SetAttribute("NinjaForestBandit",true)
+	-- (19/12) up the nearest tree by the path, facing it: his entrance
+	local perch=Forest.perchNear(holder,at)
+	if perch then
+		local up=CFrame.lookAt(perch+Vector3.new(0,3,0),Vector3.new(at.X,perch.Y+3,at.Z))
+		local lift=up*root.CFrame:Inverse()
+		for _,piece in entry.model:GetDescendants() do
+			if piece:IsA("BasePart") then piece.CFrame=lift*piece.CFrame end
+		end
+	end
+	Forest.perch=root.CFrame
 	-- his own tag: no racket here (Thugs' label says « YOUR RYŌ OR A FIGHT »)
 	local tag=root:FindFirstChild("ThugTag")
 	if tag then

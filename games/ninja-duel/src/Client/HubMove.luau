@@ -140,7 +140,7 @@ function Move.kick(m,now)
 end
 -- On the ground: the wall run is his again.
 function Move.landed(m)
-	m.climb=nil;m.climbUsed=false;m.leapUsed=false;m.side=nil;m.sideUsed=false
+	m.climb=nil;m.climbUsed=false;m.leapUsed=false;m.side=nil;m.sideUsed=false;m.queued=nil
 end
 
 -- ------------------------------------------------------------ along the wall
@@ -284,23 +284,51 @@ function Move:jump()
 	local kick=Move.standKick(self,os.clock()) or Move.sideKick(self,os.clock()) or Move.kick(self,os.clock())
 	if wasStanding then self:leaveWall(hum,root) end
 	if kick then
+		-- (19/12) a kick off the wall is a press: let go before the second jump
+		self.released=false;self.jumpedAt=os.clock()
 		root.AssemblyLinearVelocity=kick
 		root.CFrame=CFrame.lookAt(root.Position,root.Position+Vector3.new(kick.X,0,kick.Z))
 		hum:ChangeState(Enum.HumanoidStateType.Jumping)
 		return true
 	end
 	local state=hum:GetState()
-	if (state==Enum.HumanoidStateType.Freefall or state==Enum.HumanoidStateType.Jumping) and not self.leapUsed and os.clock()-(self.jumpedAt or 0)>Move.LEAP_AFTER then
-		self.leapUsed=true
-		self.leapAt=os.clock()
-		local v=root.AssemblyLinearVelocity
-		root.AssemblyLinearVelocity=Vector3.new(v.X,Move.LEAP,v.Z)
-		hum:ChangeState(Enum.HumanoidStateType.Jumping)
-		return true
-	elseif state~=Enum.HumanoidStateType.Freefall then
+	local air=state==Enum.HumanoidStateType.Freefall or state==Enum.HumanoidStateType.Jumping
+	local what=Move.secondJump(self,os.clock(),air)
+	if what=="now" then
+		return self:bound(hum,root)
+	elseif what=="queue" then
+		return false
+	elseif not air then
+		-- (19/12) a press from the ground: the jump; the key must be let go
+		-- before a second one (Move.secondJump)
 		self.jumpedAt=os.clock()
+		self.released=false
 	end
 	return false
+end
+-- (19/12, François after the forest: « plus de double saut ni de salto en
+-- balade »; seen in Studio, NATIVE_STUDIO: Roblox asks the jump again every
+-- frame the key is held, so a first jump held a fifth of a second spent the
+-- second one in the climb, unseen, and the real second press did nothing; a
+-- quick double tap, under LEAP_AFTER, was dropped.) The second jump wants a
+-- new press, the key let go in between (`released`, Move:step); a press too
+-- early waits for LEAP_AFTER (`queued`). (pure) "now", "queue", or nil.
+function Move.secondJump(m,now,air)
+	if not air or m.leapUsed then return nil end
+	if m.released==false then return nil end
+	local since=now-(m.jumpedAt or 0)
+	if since>Move.LEAP_AFTER then return "now" end
+	m.queued=(m.jumpedAt or now)+Move.LEAP_AFTER
+	return "queue"
+end
+-- The second jump: chakra under the feet, the bound.
+function Move:bound(hum,root)
+	self.leapUsed=true;self.queued=nil
+	self.leapAt=os.clock()
+	local v=root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity=Vector3.new(v.X,Move.LEAP,v.Z)
+	hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	return true
 end
 
 -- Off the wall he stood on: upright again, his own physics back.
@@ -388,13 +416,21 @@ function Move:step(dt)
 	local what=nil
 	local wallSpeed=nil
 	local busy=self.fight and self.fight.busy and self.fight:busy()
+	-- (19/12) the jump key held or let go: a second jump wants a new press
+	-- (Move.secondJump); one pressed too early goes now (`queued`)
+	local held=UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsGamepadButtonDown(Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
+	-- (the touch jump button: the Humanoid's Jump, which Roblox's controls hold true while it is pressed)
+	if UIS:GetLastInputType()==Enum.UserInputType.Touch then held=held or hum.Jump end
+	if UIS:GetFocusedTextBox() then held=false end
+	if not held then self.released=true end
+	if self.queued and now>=self.queued then
+		if not grounded and not self.leapUsed then self:bound(hum,root) else self.queued=nil end
+	end
 	-- (19/12, passe 5, DEC-057, JOUEUR-007) the chakra leap: the jump held, the
 	-- target where he looks, released: the flight onto it (Client/HubLeap)
 	local leap=self:leaper()
 	local flying=false
 	if leap then
-		local held=hum.Jump or UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsGamepadButtonDown(Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
-		if UIS:GetFocusedTextBox() then held=false end
 		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
 			dashing=self.fight~=nil and self.fight.dashVelocity~=nil})
 		if ok and (happened=="start" or happened=="fly") then

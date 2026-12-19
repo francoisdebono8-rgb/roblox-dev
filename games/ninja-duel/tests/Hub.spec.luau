@@ -1082,4 +1082,29 @@ test("the exam hall: the hand-sign statue at the court's back, the Ōtsutsuki be
 	assert(Hub.inCourt(d.at.X/S,d.at.Z/S),"the final is not fought in the court")
 end)
 
+-- (19/12, François after the forest: « plus de double saut ni de salto en
+-- balade ») the second jump wants a new press: the first one held does not
+-- spend it in the climb; a quick double tap waits for LEAP_AFTER
+test("the second jump: a new press, not the first one held; a quick double tap kept",function()
+	local Move=H.load("Client/HubMove")
+	local m=Move.new()
+	-- the first press, from the ground, still held: Roblox asks the jump again each frame
+	m.jumpedAt=0;m.released=false
+	assert(Move.secondJump(m,.05,true)==nil and Move.secondJump(m,.3,true)==nil,"the held first press spends the second jump")
+	-- let go, pressed again in the air
+	m.released=true
+	assert(Move.secondJump(m,.35,true)=="now","the second press does nothing")
+	-- a quick double tap: let go and pressed again before LEAP_AFTER
+	local q=Move.new();q.jumpedAt=0;q.released=true
+	assert(Move.secondJump(q,.08,true)=="queue" and math.abs(q.queued-Move.LEAP_AFTER)<1e-9,"a quick double tap is dropped")
+	-- used, or on the ground: nothing; landing clears the queue
+	q.leapUsed=true
+	assert(Move.secondJump(q,.5,true)==nil,"a third jump")
+	assert(Move.secondJump(Move.new(),1,false)==nil,"a second jump from the ground")
+	Move.landed(q)
+	assert(q.queued==nil and q.leapUsed==false,"landing does not give it back")
+	-- off a ledge without jumping: the second jump is there
+	assert(Move.secondJump(Move.new(),5,true)=="now","no second jump in a fall")
+end)
+
 print(string.format("NinjaDuel hub Konoha (DEC-038): %d PASS",passed))

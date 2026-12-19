@@ -35,7 +35,23 @@ local function hide(model)
 end
 
 -- (pure) Which clip he plays and from when: the state, the time it began, now.
-function Rogue.clipAt(state,since,now)
+-- (19/12) "ambush" (the forest's bandit, Server/Forest.ambush): the leap
+-- stretched over his drop of `drop` seconds, the hard landing, then the
+-- taunt; `len` gives a clip's length.
+function Rogue.clipAt(state,since,now,drop,len)
+	if state=="ambush" then
+		local t=now-since
+		drop=drop or .75
+		local function length(name) local l=len and len(name) or 0;return if type(l)=="number" then l else 0 end
+		if t<drop then
+			local leap=length("Parkour.Leap")
+			if leap>0 then return "Parkour.Leap",math.min(.999,t/drop)*leap end
+			return "Rogue.Taunt",0
+		end
+		local land=length("Parkour.LandHard")
+		if land>0 and t<drop+land then return "Parkour.LandHard",t-drop end
+		return "Rogue.Taunt",t-drop-land
+	end
 	if state=="racket" then return "Rogue.Racket",now-since end
 	if state=="taunt" then return "Rogue.Taunt",now-since end
 	if state=="leave" then return "Rogue.Leave",now-since end
@@ -207,7 +223,8 @@ function Rogue.start()
 			local stage=Players.LocalPlayer and Players.LocalPlayer:GetAttribute("NinjaIntro")
 			for model,e in Rogue.live do
 				if model:GetAttribute("NinjaForestBandit") then
-					local gone=stage~="forest"
+					-- (19/12) his drop in front of the walker (Server/Forest.ambush) too
+					local gone=stage~="forest" and stage~="ambush"
 					if gone~=e.gone then
 						e.gone=gone
 						fade(e,if gone then 1 else 0)
@@ -219,6 +236,15 @@ function Rogue.start()
 				if e.state~="leave" and model.Parent then
 					local r=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 					if r then e.at=r.CFrame end
+					-- (19/12, Server/Forest.ambush) the forest's bandit drops from his tree
+					local dropAt=model:GetAttribute("NinjaAmbushAt")
+					if type(dropAt)=="number" then
+						local since=os.clock()-(workspace:GetServerTimeNow()-dropAt)
+						if e.state~="ambush" or math.abs((e.since or 0)-since)>.5 then e.state,e.since="ambush",since end
+						e.dropTime=tonumber(model:GetAttribute("NinjaAmbushTime")) or .75
+					elseif e.state=="ambush" then
+						e.state,e.since="idle",math.random()*3
+					end
 				end
 				if (e.at.Position-eye).Magnitude<Rogue.NEAR or not e.placed then
 					e.placed=true
@@ -229,7 +255,7 @@ function Rogue.start()
 					end
 					e.root.CFrame=cf
 					if e.state=="taunt" and now-e.since>(Authored.length("Rogue.Taunt") or 1.1)+1.5 then e.state,e.since="idle",math.random()*3 end
-					local clip,t=Rogue.clipAt(e.state,e.since,now)
+					local clip,t=Rogue.clipAt(e.state,e.since,now,e.dropTime,function(name) return Authored.length(name) end)
 					pcall(function() pose(e.j,Authored.sample(clip,t)) end)
 					if e.state=="leave" then
 						local puff=.6

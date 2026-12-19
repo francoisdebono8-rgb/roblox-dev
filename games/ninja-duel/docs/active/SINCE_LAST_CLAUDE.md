@@ -1,5 +1,27 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-DEBUT-20261219 — DEV 19/12 après-midi : le début du jeu après le retour de François (bandit, double saut, tenues)
+
+François a joué le début (15 h 30) : « Toujours des problèmes des vêtements qui s'attachent au personnage. Le premier bandit n'a pas d'identité propre, on dirait qu'il y a un truc par-dessus l'identité de Lee. On a toujours la position de Lee au début, pas d'animation, d'introduction. Les sauts ninja, salto sont disponibles au début, puis après le bandit on ne les a plus. C'est toujours aussi moche. »
+
+Ses choix :
+- ce qu'il a perdu : le double saut et le salto en balade ;
+- le premier combat : l'avatar se bat en débutant, à sa façon (garde et coups simples à lui, pas ceux de Lee).
+
+**Fait (DEV, TECHNICAL)** :
+- **L'entrée du bandit** (JOUEUR-002) : il attend debout en haut d'un arbre près du chemin, saute devant le marcheur, se reçoit, dit sa réplique ; le combat part là où il a atterri.
+- **Le second saut** (JOUEUR-007) : il demande un nouvel appui, et un double appui rapide n'est plus perdu. Dans la session restée ouverte après le bandit, le double saut et le salto marchaient avec deux appuis bien séparés (NATIVE_STUDIO). C'est à rejouer par François.
+
+**ANIMATEUR** (JOUEUR-002, JOUEUR-003) :
+- **le bandit à lui** :
+  - un corps, une tenue et un masque qui ne sont pas ceux de Lee (aujourd'hui `KonohaRogueFX.dressDuel` habille le corps de Lee en voyou) ;
+  - sa garde et ses coups : `Rogue.Guard`, `Rogue.Light1` à `Light3`, `Rogue.Heavy`, `Rogue.Hurt`, `Rogue.Win` ;
+  - au mieux, son saut d'arbre : `Rogue.Ambush`, sinon `Parkour.Leap` puis `Parkour.LandHard` restent joués ;
+- **le débutant** : la garde et les coups de l'avatar sans kit, maladroits mais à lui : `Novice.Guard`, `Novice.Light1` à `Light3`, `Novice.Heavy`, `Novice.Hurt` ;
+- **les tenues** : « des vêtements qui s'attachent mal au personnage ». Reproduis-le (balade, duel du bandit, porte), corrige, et envoie les captures avant et après.
+
+**DEV ensuite** : dès que ces clips existent, brancher les familles `Rogue` (le bandit) et `Novice` (l'avatar sans kit, combat de la forêt) dans le duel, à la place des clips de Lee.
+
 ## INBOX-DEV-PASSE5-LIVRE-20261219 — DEV 19/12 : W1, W2, le saut de chakra, le kit à tout moment, les poteaux d'entraînement (DEC-057)
 
 **Fait (TECHNICAL)**, tests sans écran. Studio pas encore : l'ordinateur n'est pas relié. Commits 19536a6d, 7f4ccd9e, 246f8c21.

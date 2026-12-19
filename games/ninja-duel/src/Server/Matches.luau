@@ -255,7 +255,9 @@ function Matches:forestFight(player)
 	-- the clearing's middle)
 	local root=Forest.root(player)
 	if root then
-		local at,bandit=root.Position,HubMap.Origin+HubMap.Forest.bandit
+		-- (19/12) where the bandit landed in front of him (Forest.ambush)
+		local at,bandit=root.Position,Forest.landing[player] or (HubMap.Origin+HubMap.Forest.bandit)
+		Forest.landing[player]=nil
 		local flat=Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z)
 		local axis=if flat.Magnitude>.5 then flat.Unit else c.axis
 		local start=math.clamp(flat.Magnitude/2,5,c.start)
