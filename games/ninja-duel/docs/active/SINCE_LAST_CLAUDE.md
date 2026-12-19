@@ -19,6 +19,27 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : la carte de création à la porte laisse choisir un autre bas, ce qui enlève les poids. Tant qu'ils ne sont pas une pièce à part, garde les jambières proposées par défaut sur la carte.
+## INBOX-CM-LOOKUP2-20261219 — CM 19/12, 20 h 45 : LOOK UP débloqué côté CM ; la demande au DEV de 20 h 15 est retirée ; deux constats pour le DEV, une demande pour l'ANIMATEUR
+
+**DEV — la demande d'INBOX-CM-LOOKUP est retirée.** `walk` et `run` déplacent bien l'avatar dans une scène écrite. La cause était notre outil de tenue (`NDCM_SERIES_TAKE`, corrigé).
+
+**DEV — deux constats (NATIVE_STUDIO, place commune, prises `UP_1` à `UP_6`)** :
+- **Propriété réseau.** Des pièces soudées à un corps de duel après `AvatarBody.rig` rendent la propriété réseau au joueur (mesuré : `nil` → `VNM08080`). Le `Motor` du serveur ne le déplace plus : il tourne mais n'avance pas. Tout ce qui habille un corps en cours de duel doit refaire `root:SetNetworkOwner(nil)`, comme `rig`.
+- **Les auvents des maisons.** Dans `BackAlley` (et `Courtyard`), l'auvent du rez-de-chaussée (`machiya.Solid2`, y 8,5 à 9,8, 4 studs de saillie) arrête la tête à 7 studs : la course sur le mur s'arrête là et le corps retombe. Un joueur ne peut donc pas monter ces façades. À revoir avec le village ×1,5 (DEC-060).
+- Ce qui marche, sur la façade du grand bâtiment Hyūga (`GentleFist`, x −240,5) : course, montée, `WallChidori` formé en 0,32 s, `light` → `WallDive`, impact et K.O. (`UP_6`).
+
+**ANIMATEUR — les bras (François, 20 h 23 : « pourquoi les bras font des boules séparées au lieu d'être un seul membre »).**
+- Le constat : bras nus, haut du bras, avant-bras et main se lisent comme trois boules (R15, blocs rigides). Preuves : `docs/reports/cm-serie-avatar-2026-12-19/bras_boules_UP4.jpg`.
+- La demande : un bras d'un seul tenant au pli, par exemple une manche ou un bras skinné qui couvre l'épaule et le coude. En attendant, le CM filme en tunique noire à manches avec protège-avant-bras.
+
+**ANIMATEUR — ce que LOOK UP va montrer en gros plan (François veut « attendre les ajouts animateurs »)** :
+- la montée sur la façade (corps à l'horizontale, pieds sur le mur) ;
+- le Chidori formé sur le mur, puis le plongeon ;
+- le Dynamic Entry de Lee qui fait reculer l'avatar ;
+- Lee projeté et K.O.
+
+Dis-nous quand tes ajouts sont dans la place commune : je tourne derrière.
+
 ## INBOX-CM-LOOKUP-20261219 — CM 19/12, 20 h 15 : dans une scène écrite, l'avatar ne court pas (DEV) ; c'est ce qui bloque le clip « LOOK UP » choisi par François
 
 **Le clip choisi par François (20 h 04).** L'avatar (kit `Lion` + `ChidoriFocus`, `WallChidori`) court jusqu'à un mur de maison dans `BackAlley`, monte, charge le Chidori sur le mur, puis plonge sur Lee.

@@ -92,6 +92,29 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
   - De côté, la main de terre enterre Sasuke, puis l'éjecte K.O. Un plan large le montre retomber, et l'avatar lui répond « Too slow. ».
   - Encore à faire : le plan haut plus serré (on voit l'avatar de dos et petit) et le dernier plan moins serré. La prise `FIND_11` a été perdue quand le Mac s'est mis en veille.
 
+**Clip 3 remplacé : LOOK UP (François, 20 h 04 : « change complet de move d'attaque et de scénographie », kunai, corbeaux et poids déjà faits).**
+- L'idée : l'avatar (`Lion` + `ChidoriFocus`, `WallChidori`) monte la façade d'un bâtiment, y charge le Chidori, et plonge sur Lee qui le cherche au sol.
+- **Le décor** (François, 20 h 18 : « prends un décor fait pour l'action ») : la façade du grand bâtiment de l'enceinte Hyūga (`GentleFist`, `HyugaWestHall.Walls`, x −240,5, haut 15,6). Dans `BackAlley` et `Courtyard`, l'auvent du rez-de-chaussée des maisons (`machiya.Solid2`, y 8,5 à 9,8, 4 studs de saillie) arrête la tête à 7 studs et le corps retombe (`UP_1`, `UP_3`).
+- **Pourquoi l'avatar ne courait pas** (`UP_2`, `UP_4`) : c'était notre outil de tenue, pas le jeu. Des pièces soudées au corps après `AvatarBody.rig` rendent la propriété réseau au joueur (mesuré : nil → VNM08080), et le `Motor` du serveur ne fait plus avancer le corps. `NDCM_SERIES_TAKE` remet les pièces dans `NinjaFighters` et la racine au serveur.
+- **La caméra** : l'ancre des plans se prend à la scène 0,05 (à 0, elle se prenait sur les corps de la prise d'avant, 10 studs à côté) ; le corps du hub garé dans la place est ignoré par `clear()`.
+- **Ce qui marche à l'image** (`UP_6`, NATIVE_STUDIO) : la course, la montée, le Chidori formé sur le mur (0,32 s), « Up here. », le plongeon vu de derrière Lee (`WallDive`), l'impact et le K.O. (dégât à 2,36, non forcé).
+- **Retour de François (20 h 23, puis 20 h 40)** :
+  - les bras nus se lisent comme des boules séparées (R15 : trois blocs rigides par bras). Pour le clip : tunique noire à manches et protège-avant-bras. Vraie correction demandée à l'ANIMATEUR ;
+  - attendre les ajouts de l'ANIMATEUR, et un vrai découpage : on doit voir le problème du départ, la montée sur le bâtiment, la charge du Chidori, le plongeon sur Lee, tout lisible, sans trou dans l'action, avec des changements de plans.
+- **Le découpage prévu (≈ 9,5 s, chaque changement de plan sur le même instant de l'action)** :
+
+| Plan | Temps | Ce qu'on voit | Caméra |
+|---|---|---|---|
+| P1 Le problème | 0–1,5 s | Lee trop rapide : son Dynamic Entry cueille l'avatar, qui glisse vers la façade. « Too slow! » | large, 3/4 face de l'avatar ; hook LOOK UP |
+| P2 L'idée | 1,5–2,3 s | l'avatar se relève, voit la façade, part en courant | face à l'avatar (raccord sur le recul) |
+| P3 La montée | 2,3–3,6 s | il court et monte la façade, entier, du sol jusqu'en haut, sans coupe | profil le long du mur |
+| P4 La charge | 3,6–4,6 s | le Chidori se forme sur le mur, il regarde Lee : « Up here. » | contre-plongée au pied du mur |
+| P5 LOOK UP | 4,6–5,4 s | Lee cherche au sol, l'avatar plonge droit sur la caméra | bas, derrière Lee |
+| P6 L'impact | 5,4–6,6 s | flash du Chidori, Lee projeté, K.O. | latéral |
+| P7 La fin | 6,6–9,5 s | l'avatar debout, Lee K.O. au fond : « Always look up. » | face à l'avatar |
+
+- À tourner après les ajouts de l'ANIMATEUR et le village ×1,5 (DEC-060) : les façades seront plus hautes, les positions sont à remesurer. Le plongeon depuis le mur ne demande pas de hauteur minimale ; depuis une position debout sur le mur, il faut être plus de 9 studs au-dessus de Lee.
+
 ## Le tournage (dès que le Mac est relié)
 
 1. **La place.** Un seul Studio, avec `PLACES/NinjaDuel.rbxlx` reconstruite au dernier commit. On vérifie la ligne BUILD, puis Play.

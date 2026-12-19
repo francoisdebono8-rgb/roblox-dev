@@ -150,13 +150,16 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 	if not (ch and bot and ch:FindFirstChild("HumanoidRootPart") and bot:FindFirstChild("HumanoidRootPart")) then return end
 	local A, B = ch.HumanoidRootPart, bot.HumanoidRootPart
 	local Ah, Bh = head(ch), head(bot)
-	if not anchor and t >= 0 then
+	-- (UP_4) not before scene 0.05 either: an anchor taken on the last take's
+	-- bodies put every anchor shot 10 studs off (the lens on empty ground)
+	if not anchor and t >= 0.05 then
 		local z = flat(B.Position - A.Position)
 		anchor = { o = (A.Position + B.Position) / 2 * Vector3.new(1, 0, 1) + Vector3.new(0, A.Position.Y - 3, 0), z = z, x = Vector3.new(-z.Z, 0, z.X) }
 	end
 	local s, i = shotAt(math.max(t, 0))
 	if not s then return end
 	local ignore = { ch, bot }
+	if P.Character and P.Character ~= ch then table.insert(ignore, P.Character) end -- (UP_4) the hub body parked in the place
 	local eye, look, fov
 	if s.lock and locked[i] then
 		eye, look = locked[i].eye, locked[i].look
