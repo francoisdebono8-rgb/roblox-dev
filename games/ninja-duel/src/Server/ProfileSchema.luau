@@ -767,17 +767,6 @@ function S.Commands.create(p,args)
 	return {intro=true,hair=st.equipped.hair,hairColor=st.equipped.hairColor}
 end
 -- Wear a look the player owns (or a base one) in its slot.
--- (19/12) A starter's piece (Shop.STARTER: Lee's weights) given once, his for good.
-function S.Commands.giveStarter(p,args)
-	local item=Shop.item(args.item)
-	assert(item,"Unknown look")
-	local starter=false
-	for _,id in Shop.STARTER or {} do if id==item.id then starter=true end end
-	assert(starter,"Not a starter's piece")
-	if p.style.owned[item.id] then return {item=item.id,already=true} end
-	p.style.owned[item.id]=true
-	return {item=item.id}
-end
 function S.Commands.equipItem(p,args)
 	local item=Shop.item(args.item)
 	assert(item,"Unknown look")

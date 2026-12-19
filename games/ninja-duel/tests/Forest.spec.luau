@@ -398,10 +398,10 @@ test("the profile: a new player needs the way in, once; a player from before (a 
 	assert(not P.needsIntro(player),"no profile: no forest")
 end)
 
--- (19/12, François: « je garde les poids de Lee dès le début », « il les
--- porte dans la forêt au tout début ») Lee's weights, given and worn from his
--- first steps; given once; nothing else given that way
-test("the forest's first steps: Lee's weights given and worn, the base top and feet; once; only them",function()
+-- (19/12, François, 21 h 07: « non justement il doit pas les avoir, pourquoi
+-- il les aurait ») a new player's first steps: the base pieces, Lee's weights
+-- neither given nor worn
+test("the forest's first steps: the base pieces worn, Lee's weights not his",function()
 	local S=H.load("Server/ProfileSchema")
 	local Shop=H.load("Shared/Shop")
 	local profile=S.new("dev_weights")
@@ -422,11 +422,9 @@ test("the forest's first steps: Lee's weights given and worn, the base top and f
 	P.run=run
 	assert(ok,err)
 	local e=profile.style.equipped
-	assert(e.bottom==Shop.STARTER.bottom and profile.style.owned[Shop.STARTER.bottom],"the weights: "..tostring(e.bottom))
-	assert(e.top==Shop.BASE.top and e.feet==Shop.BASE.feet,"the base top and feet")
-	local again=S.apply(profile,seq+1,"giveStarter",{item=Shop.STARTER.bottom})
-	assert(again.style.owned[Shop.STARTER.bottom],"given twice broke it")
-	assert(not pcall(S.apply,profile,seq+2,"giveStarter",{item="TopTrackJacketOrange"}),"a market piece given as a starter's")
+	assert(e.top==Shop.BASE.top and e.bottom==Shop.BASE.bottom and e.feet==Shop.BASE.feet,"not the base pieces: "..tostring(e.top).." / "..tostring(e.bottom).." / "..tostring(e.feet))
+	assert(not profile.style.owned.BottomLeggings,"Lee's weights given to a new player")
+	assert(S.Commands.giveStarter==nil,"a command still gives pieces away")
 	P.handles[player]=nil
 end)
 

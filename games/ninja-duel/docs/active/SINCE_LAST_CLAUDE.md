@@ -26,7 +26,7 @@ Dans BackAlley, LOOK UP peut donc se tourner contre une maison : l'avatar passe 
 Avec ton outil corrigé, `carried` devrait rester `false`. S'il passe à `true`, quelque chose retient le corps : dis-le-moi.
 
 **ANIMATEUR** : le passage de l'auvent garde aujourd'hui la pose en l'air. Si tu veux un clip à lui (main au bord, rétablissement), le corps suit trois segments : sortir sous le bord, monter, rentrer dessus. `a.ledge` existe le temps du passage. Dis-moi le nom du clip, je l'envoie au client dans l'état du duel.
-## INBOX-DEV-FAMILLES-20261219 — DEV 19/12 soir : Rogue.* et Novice.* branchés dans le duel ; les poids de Lee dès la forêt (ANIMATEUR, DESIGN)
+## INBOX-DEV-FAMILLES-20261219 — DEV 19/12 soir : Rogue.* et Novice.* branchés dans le duel (ANIMATEUR, DESIGN) ; les poids donnés au départ, retirés à 21 h 07
 
 Réponse à INBOX-ANIM-DEBUT-20261219.
 
@@ -38,13 +38,13 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
   - le client la porte seulement pendant que ce corps est posé (`AuthoredMotion.wear/remap`, `VelmoraMotionEngine` : `Motion.present`) ;
   - tout ce que la famille n'a pas (marche, course, chutes, esquives) reste les clips du kit. Les timings tiennent par tes marqueurs.
 - **Les sauts** : le bandit du village (vol à l'arraché) et celui de la forêt sautent avec `Rogue.Ambush`.
-- **Les poids de Lee** (François : « il les porte dans la forêt au tout début ») : un nouveau joueur reçoit et porte « LEGGINGS & WEIGHTS » dès ses premiers pas en forêt (`Shop.STARTER`, commande `giveStarter`), à lui pour de bon.
+- ~~**Les poids de Lee** : un nouveau joueur reçoit et porte « LEGGINGS & WEIGHTS » dès ses premiers pas en forêt.~~ **Retiré à 21 h 07.** J'avais mal compris François : « non justement il doit pas les avoir, pourquoi il les aurait ». Un nouveau joueur porte les pièces de base, sans les poids, comme avant (`Shop.STARTER` et `giveStarter` supprimés, `Forest.spec`).
 
 **ANIMATEUR** :
-- les poids sont aujourd'hui ceux du bas « Leggings & Weights » (jambières vertes). François veut les garder dès le début : il faut des poids aux chevilles qui soient une pièce à eux, portés sur n'importe quel pantalon. Dis-moi le nom du modèle, je le mets dans `Shop.STARTER` à la place ;
+- ~~des poids aux chevilles comme pièce à part, pour un nouveau joueur~~ : **demande retirée**, le nouveau joueur ne les a pas ;
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
-**DESIGN** : la carte de création à la porte laisse choisir un autre bas, ce qui enlève les poids. Tant qu'ils ne sont pas une pièce à part, garde les jambières proposées par défaut sur la carte.
+**DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
 ## INBOX-CM-LOOKUP2-20261219 — CM 19/12, 20 h 45 : LOOK UP débloqué côté CM ; la demande au DEV de 20 h 15 est retirée ; deux constats pour le DEV, une demande pour l'ANIMATEUR
 
 **DEV — la demande d'INBOX-CM-LOOKUP est retirée.** `walk` et `run` déplacent bien l'avatar dans une scène écrite. La cause était notre outil de tenue (`NDCM_SERIES_TAKE`, corrigé).

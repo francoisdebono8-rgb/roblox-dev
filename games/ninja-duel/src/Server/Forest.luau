@@ -106,15 +106,10 @@ function Forest.dress(player)
 	local Shop=require(Shared.Shop)
 	local h=Progression.handles and Progression.handles[player]
 	if not h or Shop.dressed(h.data.style) then return end
-	-- (19/12, François: « il les porte dans la forêt au tout début ») Lee's
-	-- weights, his from his first steps (Shop.STARTER), worn instead of the base piece
-	local wear={top=Forest.BASE.top,bottom=Forest.BASE.bottom,feet=Forest.BASE.feet}
-	for slot,id in Shop.STARTER or {} do
-		local okCall,given=pcall(Progression.run,player,"giveStarter",{item=id})
-		if okCall and given then wear[slot]=id end
-	end
-	for _,slot in {"top","bottom","feet"} do
-		pcall(Progression.run,player,"equipItem",{item=wear[slot]})
+	-- (19/12, François, 21 h 07: Lee's weights are not his, « pourquoi il les
+	-- aurait ») the base pieces only, nothing given
+	for _,id in {Forest.BASE.top,Forest.BASE.bottom,Forest.BASE.feet} do
+		pcall(Progression.run,player,"equipItem",{item=id})
 	end
 end
 -- Where he appears (Matches.selection): the forest's far end, its clearing
