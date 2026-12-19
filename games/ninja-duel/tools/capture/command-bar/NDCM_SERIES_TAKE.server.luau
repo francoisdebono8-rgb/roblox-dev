@@ -13,8 +13,8 @@
 -- R1 + △) = Chidori; the substitution is Q (pad ○) while hit or bound.
 -- The last line's lens looks at the head + 1.9 so the bubble sits under the
 -- edit's call to play.
-local CLIP = "floor" -- "floor" | "sand" | "find"
-local TAKE = 1
+local CLIP = "up" -- "floor" | "sand" | "find" | "up"
+local TAKE = 5
 local HS = game:GetService("HttpService")
 
 local CLIPS = {
@@ -130,10 +130,45 @@ local CLIPS = {
 		},
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
+	-- 3 (replaces « WATCH HIS FEET », François 20 h 04: « change complet de
+	-- move d'attaque et de scénographie », he chose LOOK UP). The avatar
+	-- (Lion + ChidoriFocus, WallChidori) sprints away from Lee, « Running
+	-- away? », runs up the front of the Hyūga hall, the Chidori forms on the
+	-- wall in 0.3 s (WallCharge), « Up here. », and a light from the wall dives
+	-- at Lee (Server/Brawler: a strike off a climb dives, DiveRange 50).
+	-- (UP_1/UP_3, the courtyard and the back alleys: the houses' eaves stop
+	-- the head 7 studs up, the body falls off; the Hyūga hall's front, x
+	-- -240.5, rises clear to its top at 15.6.) Anchor: z = +X world, x = +Z.
+	-- Measured run: anchor (-1.4, -11.1) at 0.28, (-5.3, -22.2) at 0.55, on
+	-- the wall about 0.65 at (-6.7, -26.2). The edit starts at 0.3 (before,
+	-- he turns from Lee: his back to S1's lens).
+	up = {
+		spec = { street = "GentleFist", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" }, at = { -22, 0, 0 } },
+			foe = { kit = "Leaf", at = { -8, 0, 0 } },
+			koAtEnd = true, koAt = 1.45, koHold = 5,
+			beats = {
+				{ t = 0.1, who = "avatar", act = "run", toward = { -1, 0, -0.35 }, hold = 1.4 }, -- shift + W toward the wall
+				{ t = 0.25, who = "foe", act = "say", line = "Running away?", hold = 0.9 },
+				{ t = 1.0, who = "avatar", act = "Chidori" }, -- keys 2 / R1 + △, on the wall: 0.3 s
+				{ t = 1.05, who = "avatar", act = "say", line = "Up here.", hold = 0.75 },
+				{ t = 1.45, who = "avatar", act = "light" }, -- the dive
+				{ t = 3.3, who = "avatar", act = "say", line = "Always look up.", hold = 1.5 },
+			} },
+		shots = {
+			{ name = "S1_run", from = 0, to = 0.65, kind = "anchor", eye = { 2.5, 2.8, -22.5 }, look = { -3, 3.5, -12 }, fov = 58 },
+			{ name = "S2_wall", from = 0.65, to = 1.5, kind = "anchor", eye = { 4, 6.5, -24.6 }, look = { -6.7, 9.5, -26 }, fov = 64 },
+			{ name = "S3_dive", from = 1.5, to = 2.1, kind = "anchor", eye = { 3.5, 3, 14 }, look = { -6, 8, -24 }, fov = 45 },
+			{ name = "S4_hit", from = 2.1, to = 3.25, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
+			{ name = "S5_line", from = 3.25, to = 5.6, kind = "front", who = "avatar", d = 8, off = 2, h = 0, lh = 1.2, fov = 58, rate = 3 },
+		},
+		-- (20 h 23, François: the bare arms read as separate balls, R15's three
+		-- rigid pieces) a top with sleeves and forearm guards
+		outfit = { top = "TopTunicBlack", bottom = "BottomPantsDark", arms = "ArmsGuards", feet = "FeetSandals", headband = "HeadbandBlue" },
+	},
 }
 
 local clip = CLIPS[CLIP]
-assert(clip, "CLIP: floor, sand or find")
+assert(clip, "CLIP: floor, sand, find or up")
 clip.spec.take = 400 + TAKE
 workspace:SetAttribute("NDShots", HS:JSONEncode(clip.shots))
 workspace:SetAttribute("NDRec", string.upper(CLIP) .. "_" .. TAKE)
@@ -150,7 +185,21 @@ if clip.outfit then
 			local nd = workspace:FindFirstChild("NinjaDuels")
 			local pf = nd and nd:FindFirstChild("PlayerFighter", true)
 			local worn = pf and pf:FindFirstChild("NinjaOutfit")
-			if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then Outfit.wear(pf, clip.outfit) end
+			if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then
+				local holder = Outfit.wear(pf, clip.outfit)
+				-- (19/12 20 h 25, takes UP_2 and UP_4: the avatar turned but never
+				-- ran) Parts welded on after AvatarBody.rig hand the body's network
+				-- ownership back to the player (measured: nil -> VNM08080), and the
+				-- server's Motor no longer moves it. As the rig does: the pieces in
+				-- the fighters' group, the root the server's again.
+				if holder then
+					for _, p in holder:GetDescendants() do
+						if p:IsA("BasePart") then p.CollisionGroup = "NinjaFighters" end
+					end
+				end
+				local root = pf:FindFirstChild("HumanoidRootPart")
+				if root then pcall(function() root:SetNetworkOwner(nil) end) end
+			end
 			task.wait()
 		end
 	end)
