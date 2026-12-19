@@ -113,17 +113,19 @@ local function dust(folder,at,normal,size,color)
 	e.Texture="rbxasset://textures/particles/smoke_main.dds"
 	e.Color=ColorSequence.new(color:Lerp(Color3.new(1,1,1),.35),color:Lerp(Color3.fromRGB(120,110,100),.5))
 	e.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,size*.5),NumberSequenceKeypoint.new(1,size*1.6)})
-	e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.25),NumberSequenceKeypoint.new(1,1)})
-	e.Lifetime=NumberRange.new(1.1,2)
-	e.Speed=NumberRange.new(6,16)
+	-- (19/12, the CM's pilot W3: « la poussière couvre l'écran environ 1,2 s ») a puff that
+	-- bursts out and is gone in about 0.3 s, thin at once: the hole and the body in it show
+	e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.3),NumberSequenceKeypoint.new(.5,.75),NumberSequenceKeypoint.new(1,1)})
+	e.Lifetime=NumberRange.new(.25,.45)
+	e.Speed=NumberRange.new(14,26)
 	e.SpreadAngle=Vector2.new(55,55)
 	e.Acceleration=Vector3.new(0,-3,0)
-	e.Drag=3
+	e.Drag=6
 	e.Rate=0
 	e.EmissionDirection=Enum.NormalId.Front
 	e.Parent=a
-	do local ndCount=math.clamp(math.floor(10+size*3),12,30);e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end
-	Debris:AddItem(anchor,2.5)
+	do local ndCount=math.clamp(math.floor(8+size*2),10,20);e:Emit(ndCount);pcall(e.SetAttribute,e,"NDEmitCount",ndCount);pcall(e.SetAttribute,e,"NDEmit",os.clock()) end
+	Debris:AddItem(anchor,1)
 end
 
 local function sound(folder,at,id,volume,speed)

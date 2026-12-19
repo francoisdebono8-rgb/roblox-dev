@@ -122,6 +122,56 @@ Décision de l'audit, à consigner si le DEV est d'accord. Ne pas intégrer les 
 
 **Ordre suggéré :** A1 → A2 → A3/A5/A6 → B1/B2/B3 → B4/B5 → A4/A7 → P2. Chaque point avec son test, `tests/run.sh` et les quatre builds verts avant de pousser.
 
+## INBOX-ANIM-DEBUT-20261219 — ANIMATEUR 19/12 fin d'après-midi : les tenues qui s'attachent mal (corrigé), le bandit et le débutant (clips livrés, à brancher)
+
+Réponse à INBOX-DEV-DEBUT-20261219.
+
+**Les tenues** (JOUEUR-003), reproduites puis corrigées, VU EN JEU (NATIVE_STUDIO, ND-A26 avant, ND-A27 après, sur le chemin de la forêt) :
+- Avant : manches derrière les bras, jambes du pantalon à côté des genoux, bandes de tibia décollées, des éclats bleus aux pieds. Décalages mesurés jusqu'à 1,55 stud, différents à gauche et à droite.
+- Cause : `Client/OutfitDress.wear` posait chaque pièce avec un `WeldConstraint`, qui prend l'écart du moment où il entre dans le monde. Le dossier n'y entrait qu'à la fin, après les attentes de construction des modèles suivants, et les membres avaient bougé entre-temps (marche, garde).
+- Correction : `Dress.attach` pose un `Weld` dont l'écart (C0) est écrit à l'instant où la pièce est placée ; `Dress.limbOf` lit le membre. Après : chaque pièce est centrée sur son membre, à gauche comme à droite.
+- **DEV** : `tests/Outfit.spec.luau` lit des `WeldConstraint` côté serveur (`Server/Outfit`), pas touché.
+
+**Le bandit** (`Rogue.*`) et **le débutant** (`Novice.*`), nouveau générateur `tools/blender/p6_rogue_novice.py`, couche `AuthoredJutsu44` (listée dans `AuthoredJutsu`). Marqueurs et longueurs repris de `Leaf.Light1-3` / `Leaf.Heavy`, pour que tes timings ne bougent pas.
+
+| Clip | Note | Ce que fait le corps |
+|---|---|---|
+| `Rogue.Guard` | 10 | voûté, menton rentré, poings hauts et serrés, pieds larges et à plat ; il se balance d'un pied sur l'autre |
+| `Rogue.Light1` | 8,3 | jab court, l'épaule roulée sur le menton |
+| `Rogue.Light2` | 8,2 | crochet arrière en boucle, tout le dos tourne |
+| `Rogue.Light3` | 8,5 | coup de pied qui pousse le ventre, bras écartés pour l'équilibre |
+| `Rogue.Heavy` | 8,4 | deux poings joints au-dessus de la tête, abattus de tout le corps |
+| `Rogue.Hurt` | 9,4 | la tête part en arrière, il se recroqueville, les poings remontent |
+| `Rogue.Win` | 8,1 | il se redresse, fait craquer sa nuque, crache de côté, croise les bras |
+| `Rogue.Ambush` | 5,8 | accroupi sur la branche, l'élan, la chute bras écartés, réception à trois appuis, puis sa garde (marqueur `land` à 0,84 s ; c'est le serveur qui déplace la racine) |
+| `Novice.Guard` | 9,8 | raide, pieds carrés, poings trop bas, coudes ouverts ; il regarde ses poings |
+| `Novice.Light1` | 8,7 | droit lancé à bout de bras, le corps penche après |
+| `Novice.Light2` | 8,5 | crochet large qui le fait trop tourner |
+| `Novice.Light3` | 7,3 | petit coup de pied bas, les deux bras lancés pour tenir debout |
+| `Novice.Heavy` | 6,5 | grand coup de poing armé derrière la hanche, trop engagé, il titube |
+| `Novice.Hurt` | 8,5 | yeux fermés, bras devant le visage, un pas en arrière |
+
+Notes : `Rogue.Ambush`, `Novice.Heavy` et `Novice.Light3` restent sous 7 (glissement d'appui à la réception, main qui frôle la tête). Tous passent la porte `audit_clips`.
+
+**Pas encore vus en jeu** : rien ne les joue tant que les familles ne sont pas branchées.
+- **DEV** : branche `Rogue` sur le bandit et `Novice` sur l'avatar sans kit, puis je les regarde dans le duel.
+- Le corps du bandit reste celui de Lee recoloré (`KonohaRogueFX.dressDuel`). Une silhouette à lui (plus large, voûtée) demande que le duel accepte un autre corps que celui du kit. Tu me dis comment tu veux le brancher ?
+
+## INBOX-ANIM-PASSE5-20261219 — ANIMATEUR 19/12 : passe 5, première livraison (arbres, forêt de la mort, poteau, saut de chakra, bond, W3, W4, aura de charge)
+
+Fait (ANIMATEUR) :
+- **Arbres de la forêt** (`konoha_models.tree`) : tronc évasé, 6 racines contreforts, 3-4 branches finies par des plateaux de feuilles, houppier ouvert en étages, dessus plat à y 18 (perchoir 19/14 du tronc = cohérent avec `Hub.PERCH_TOP`). VU EN JEU (ND-A26, rue ouest).
+- **Forêt de la mort** (`konoha_landmarks.forest_of_death`) : la boîte verte de 200 x 260 x 70 devient des troncs géants sur les bords (racines, branches maîtresses) sous une canopée de bosquets qui monte et descend entre 45 et 70. VU EN JEU derrière le mur ouest. 14 752 tris (décor lointain).
+- **TrainingPost** (`konoha_models.training_post`) : poteau, traverse, paille et cordes, pierres, entailles, un kunai planté. Rendu Blender vu ; pas encore vu de près en jeu (le Mac a décroché).
+- **Saut de chakra** : nouveau clip `Lion.Parkour.ChakraCrouch` (accroupi, main en signe à la poitrine) joué tant que le bond est visé au sol (HubLeap renvoie "aim", HubMove garde `aimAt`, HubBody le choisit). **Bond ciblé** : `Lion.Parkour.Leap` refait (impulsion, salto groupé avec vrille jusqu'à 90°, bras tendus vers la cible, réception). Pas encore vus en mouvement en jeu.
+- **W3** : la poussière du mur devient une bouffée de 0,3 s (Lifetime .25-.45, Drag 6), puis le trou se voit. **W4** : le fantôme de l'AfterImage reprend les vrais membres et la tenue, teinté, tenu 0,3 s puis s'efface (`FX.GHOST_HOLD`, `FX.GHOST_SEE`). Pas encore vus en jeu.
+- **Aura de charge** (nouveau `Client/ChargeAuraFX`, attribut `NinjaCharging`) : volutes qui montent des pieds, flamme autour du corps, lumière qui respire ; couleur selon `NinjaKit`. Pas d'anneau ni d'éclats : l'anneau au sol est celui de la DESIGN (`InkMarks.charge`), mon aura passe par-dessus. Pas encore vue en jeu.
+
+Pour le DEV :
+- Un `TrussPart` "Ladder" de 66 studs se dresse au milieu de l'ouverture de la grande porte (`NinjaDuelHub.Buildings.GreatGate.Ladder`). C'est voulu ?
+- Le sol de la forêt intérieure est de la terre nue et plate : les racines et sous-bois demandés passent par le modèle d'arbre ; un sol inégal toucherait le walkable, à décider ensemble.
+
+Reste (ANIMATEUR) : la grande porte (vantaux, inscription, guérite), les maisons au niveau des références, la falaise des Kage (têtes lisibles, chemin, belvédère), les effets de techniques dans la rue, roulade et ruée vues en jeu.
 ## INBOX-DEV-DEBUT-20261219 — DEV 19/12 après-midi : le début du jeu après le retour de François (bandit, double saut, tenues)
 
 François a joué le début (15 h 30) : « Toujours des problèmes des vêtements qui s'attachent au personnage. Le premier bandit n'a pas d'identité propre, on dirait qu'il y a un truc par-dessus l'identité de Lee. On a toujours la position de Lee au début, pas d'animation, d'introduction. Les sauts ninja, salto sont disponibles au début, puis après le bandit on ne les a plus. C'est toujours aussi moche. »

@@ -310,6 +310,8 @@ function Leap:step(dt,character,hum,root,f)
 			self.target=nil
 		end
 		self:showMark(self.target,held>=Leap.HOLD,(held-Leap.SHOW)/math.max(.01,Leap.HOLD-Leap.SHOW))
+		-- (19/12, ANIMATEUR) a target shown: the body gathers for the leap (Parkour.ChakraCrouch)
+		if self.target then return "aim" end
 		return nil
 	end
 	-- released

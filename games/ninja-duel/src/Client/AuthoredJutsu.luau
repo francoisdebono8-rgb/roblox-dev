@@ -54,4 +54,6 @@ for name,clip in require(script.Parent.AuthoredJutsu41) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu42) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu43) do all[name]=clip end
 -- END passe 3
+-- (19/12, INBOX-DEV-DEBUT) the bandit (Rogue.*) and the beginner (Novice.*), tools/blender/p6_rogue_novice.py
+for name,clip in require(script.Parent.AuthoredJutsu44) do all[name]=clip end
 return all

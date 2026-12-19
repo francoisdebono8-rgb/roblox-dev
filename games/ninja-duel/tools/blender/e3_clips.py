@@ -109,17 +109,44 @@ def air_jump(kit):
 
 # ------------------------------------------------------------------ the parkour (shared)
 def parkour_leap():
-    """A long jump between roofs (the take-off has been pushed): stretched, the lead knee up,
-    the arms reaching, then gathered for the landing."""
+    """(19/12, passe 5, the chakra leap and the aimed bound: « vrille, réception sur une branche ou
+    un bord de toit ») Stretched by the engine over a 0.42-0.85 s flight (Client/HubBody). The
+    push off the chakra under the feet (body long, arms thrown up), a tucked forward flip with
+    a quarter twist, then the body opens, the feet reach for the target and the knees gather
+    for the landing on a branch or a roof's edge."""
     L, a = .6, {"air": True}
-    reach = {"root": {"pitch": 18}, "Waist": {"pitch": 6}, "Neck": {"pitch": -14},
-             "LL": {"swing": 75, "spread": 6, "bend": 95}, "RL": {"swing": -35, "spread": 6, "bend": 40, "ankle": -30},
-             "LA": {"swing": 150, "spread": 25, "bend": 10}, "RA": {"swing": -40, "spread": 30, "bend": 20}}
-    gather = {"root": {"pitch": 4}, "Waist": {"pitch": 10},
-              "LL": {"swing": 70, "spread": 8, "bend": 90}, "RL": {"swing": 55, "spread": 8, "bend": 100},
-              "LA": {"swing": 70, "spread": 40, "bend": 30}, "RA": {"swing": 60, "spread": 40, "bend": 30}}
-    return {"keys": [key(0, reach, "out", **a), key(L * .5, merge(reach, {"root": {"pitch": 12}}), "smooth", **a),
-                     key(L, gather, "smooth", **a)], "length": L, "markers": {}, "loop": False}
+    push = {"root": {"pitch": -6}, "Waist": {"pitch": -6}, "Neck": {"pitch": -12},
+            "LL": {"swing": -8, "spread": 5, "bend": 8, "ankle": -35}, "RL": {"swing": -18, "spread": 5, "bend": 14, "ankle": -40},
+            "LA": {"swing": 160, "spread": 20, "bend": 10}, "RA": {"swing": 150, "spread": 25, "bend": 15}}
+    tuck = {"Waist": {"pitch": 22}, "Neck": {"pitch": 25},
+            "LL": {"swing": 125, "spread": 8, "bend": 140}, "RL": {"swing": 120, "spread": 8, "bend": 140},
+            "LA": {"swing": 55, "spread": 35, "bend": 75}, "RA": {"swing": 55, "spread": 35, "bend": 75}}
+    reach = {"Waist": {"pitch": 4}, "Neck": {"pitch": -10},
+             "LL": {"swing": 40, "spread": 8, "bend": 35}, "RL": {"swing": 25, "spread": 8, "bend": 25},
+             "LA": {"swing": 60, "spread": 70, "bend": 20}, "RA": {"swing": 40, "spread": 75, "bend": 20}}
+    gather = {"root": {"pitch": 6}, "Waist": {"pitch": 12},
+              "LL": {"swing": 70, "spread": 10, "bend": 95}, "RL": {"swing": 60, "spread": 10, "bend": 90},
+              "LA": {"swing": 50, "spread": 60, "bend": 30}, "RA": {"swing": 40, "spread": 60, "bend": 30}}
+    keys = [key(0, push, "out", **a),
+            key(L * .17, merge(tuck, {"root": {"pitch": 60, "turn": 10}}), "linear", **a),
+            key(L * .36, merge(tuck, {"root": {"pitch": 190, "turn": 45, "lean": 10}}), "linear", **a),
+            key(L * .55, merge(tuck, {"root": {"pitch": 315, "turn": 80, "lean": 5}}), "out", **a),
+            key(L * .78, merge(reach, {"root": {"pitch": 360, "turn": 90}}), "smooth", **a),
+            key(L, merge(gather, {"root": {"pitch": 366, "turn": 90}}), "smooth", **a)]
+    return {"keys": keys, "length": L, "markers": {}, "loop": False}
+
+
+def parkour_chakra_crouch():
+    """(19/12, passe 5) The chakra leap held (Client/HubLeap, the jump held 0.35 s): sunk low on
+    bent knees, the weight forward, one hand in a seal at the chest, the other swept back; the
+    chakra gathers under the feet. Held on its last key while the jump is held."""
+    L = .35
+    crouch = {"root": {"pitch": 20, "sink": .85}, "Waist": {"pitch": 14}, "Neck": {"pitch": -18},
+              "LL": {"foot": [-0.6, 0.35], "yaw": 10}, "RL": {"foot": [0.6, -0.45], "yaw": -12, "toe": -20},
+              "RA": {"chest": [0.2, 0.15, -1.25], "hint": [70, 10, -30, 100]},
+              "LA": {"swing": -55, "spread": 25, "bend": 20}}
+    return {"keys": [key(0, STAND, "out"), key(L * .6, merge(crouch, {"root": {"sink": .95}}), "out"),
+                     key(L, crouch, "smooth")], "length": L, "markers": {}, "loop": False}
 
 
 def parkour_land_roll():
@@ -324,6 +351,7 @@ def all_specs(clips):
         out[kit + ".Getup.Quick"] = getup_quick(kit, clips)
         out[kit + ".AirJump"] = air_jump(kit)
     out["Lion.Parkour.Leap"] = parkour_leap()
+    out["Lion.Parkour.ChakraCrouch"] = parkour_chakra_crouch()
     out["Lion.Parkour.LandRoll"] = parkour_land_roll()
     out["Lion.Parkour.LandHard"] = parkour_land_hard()
     out["Lion.Parkour.Vault"] = parkour_vault()

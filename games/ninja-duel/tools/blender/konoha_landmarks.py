@@ -42,7 +42,7 @@ T, Ry, Rx = KH.T, KH.Ry, KH.Rx
 REF = {
     "hokage_residence": (44, 44, 40), "hospital": (36, 30, 24), "academy_annex": (36, 30, 24),
     "exam_hall": (90, 12, 26), "exam_hall_wing": (8, 42, 18), "ichiraku": (16, 12, 9),
-    "great_gate": (48, 8, 50), "hyuga_hall": (60, 22, 14), "hyuga_gate": (8, 20, 10),
+    "great_gate": (48, 8, 50), "forest_of_death": (200, 260, 70), "hyuga_hall": (60, 22, 14), "hyuga_gate": (8, 20, 10),
     "uchiha_police": (24, 18, 16), "naka_shrine": (26, 22, 16), "torii": (4, 18, 15),
     "pier": (18, 12, 2), "water_tower": (16, 16, 34), "market_hall": (26, 14, 12),
     "memorial_stone": (4, 2, 6), "academy_tree": (6, 6, 18), "final_arena": (64, 64, 3),
@@ -597,6 +597,62 @@ def barrel():
     return KH.done(walls, timber, glass, tiles, cloth, metal)
 
 
+
+def forest_of_death():
+    """(19/12, passe commune 5: « la forêt ») The Forest of Death beyond the west wall, seen from
+    the village, never walked (KonohaLayout.OUTSIDE): it was a plain green box 200 x 260 x 70.
+    Now giant trees as in the anime: a wall of huge trunks on its edges with buttress roots
+    and thick limbs, and over them a broken canopy of dark clumps, rising and falling between
+    45 and 70, lit on top, near black underneath. Origin at the centre of its foot."""
+    import random as R
+    from nd_mesh import Piece, ellipsoid, tube, lerp, smooth
+    from mathutils import Vector, noise
+    km = K(); C = km.C
+    rng = R.Random(70)
+    w, d, h = REF["forest_of_death"]
+    bark = Piece("Trunks", "Wood", flat=True)
+    leaves = Piece("Canopy", "Grass", flat=True)
+    dark, mid, lit = rgb(30, 52, 32), rgb(44, 76, 42), rgb(70, 104, 56)
+    def bark_col(p, k=0):
+        c = km.jitter(rgb(74, 54, 40), p, .16, .4)
+        return lerp(c, (c[0] * .5, c[1] * .45, c[2] * .4), .6 * smooth((30 - p.y) / 30))
+    # the trunks on the edges (and a few inside, seen through gaps)
+    spots = []
+    for k in range(18):   # east edge (+x), the one the village sees
+        spots.append((w / 2 - rng.uniform(2, 14), -d / 2 + 8 + k * (d - 16) / 17 + rng.uniform(-4, 4)))
+    for k in range(8):    # north and south edges
+        spots.append((-w / 2 + 12 + k * (w - 24) / 7, d / 2 - rng.uniform(3, 12)))
+        spots.append((-w / 2 + 12 + k * (w - 24) / 7, -d / 2 + rng.uniform(3, 12)))
+    for x, z in spots:
+        top = rng.uniform(44, 56)
+        r = rng.uniform(2.6, 4.2)
+        lean = Vector((rng.uniform(-2, 2), 0, rng.uniform(-2, 2)))
+        pts = [Vector((x, 0, z)) + lean * (u * u) + Vector((0, top * u, 0)) for u in (0, .25, .5, .75, 1)]
+        tube(bark, pts, lambda kk, r=r: r * (1 - .45 * kk) + r * .6 * max(0, .15 - kk) / .15, bark_col, sides=8)
+        for j in range(4):   # buttress roots
+            a = j / 4 * math.tau + rng.uniform(0, .6)
+            tube(bark, [Vector((x + math.cos(a) * r * .6, r * 2.2, z + math.sin(a) * r * .6)),
+                        Vector((x + math.cos(a) * r * 2.6, -.5, z + math.sin(a) * r * 2.6))], lambda kk, r=r: r * .55 * (1 - kk) + .3, bark_col, sides=5)
+        for j in range(2):   # two thick limbs into the canopy
+            a = rng.uniform(0, math.tau)
+            b0 = pts[3]
+            tube(bark, [b0, b0 + Vector((math.cos(a) * 12, 7, math.sin(a) * 12))], lambda kk, r=r: r * .5 * (1 - kk) + .4, bark_col, sides=6)
+    # the canopy: clumps on a jittered grid, their height rolling (a hill of leaves)
+    step = 22
+    n = 0
+    for i in range(int(w / step) + 1):
+        for j in range(int(d / step) + 1):
+            x = -w / 2 + i * step + rng.uniform(-6, 6)
+            z = -d / 2 + j * step + rng.uniform(-6, 6)
+            x = max(-w / 2 + 8, min(w / 2 - 8, x)); z = max(-d / 2 + 8, min(d / 2 - 8, z))
+            y = 52 + 8 * noise.noise(Vector((x * .02, z * .02, 3))) + rng.uniform(-3, 3)
+            s = rng.uniform(13, 17)
+            ellipsoid(leaves, (x, y, z), (s, s * .55, s),
+                      lambda p, kk: lerp(km.jitter(lerp(mid, lit, smooth((p.y - 50) / 14)), p, .1, .15), dark, .7 * smooth((48 - p.y) / 8)),
+                      seg=8, rings=5, bump=lambda dd, n=n: .25 * noise.noise(dd * 1.8 + Vector((n, n * .3, 2))))
+            n += 1
+    return [bark, leaves]
+
 # (training_dummy and kunai_target go into konoha_models' TrainingProps)
 # Placed by the client (Client/KonohaLifeFX), not tagged by Server/Hub: written apart
 # (Client/PropMeshData) so HubMeshData keeps only what HubDress names.
@@ -604,7 +660,7 @@ PROPS_OUT = ["kunai_board", "market_stall", "barrel"]
 
 MODELS = {
     "hokage_residence": hokage_residence, "hospital": hospital, "academy_annex": academy_annex,
-    "exam_hall": exam_hall, "exam_hall_wing": exam_hall_wing, "ichiraku": ichiraku, "great_gate": great_gate,
+    "exam_hall": exam_hall, "exam_hall_wing": exam_hall_wing, "ichiraku": ichiraku, "great_gate": great_gate, "forest_of_death": forest_of_death,
     "hyuga_hall": hyuga_hall, "hyuga_gate": hyuga_gate, "uchiha_police": uchiha_police, "naka_shrine": naka_shrine,
     "torii": torii, "pier": pier, "water_tower": water_tower, "market_hall": market_hall,
     "memorial_stone": memorial_stone, "academy_tree": academy_tree, "final_arena": final_arena,

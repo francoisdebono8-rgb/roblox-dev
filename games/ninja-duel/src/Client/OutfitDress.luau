@@ -135,6 +135,26 @@ function Dress.fitted(entry,body,onlyCached)
 	return p
 end
 
+-- (19/12, INBOX-DEV-DEBUT, François: « des vêtements qui s'attachent mal au
+-- personnage ») A WeldConstraint keeps the offset its parts have when it comes
+-- into the world, not when it is made. The pieces were placed one item after
+-- another, the next item's templates built in between (yields), and the folder
+-- went into the body at the end: by then the limbs had moved on (walking,
+-- the guard), and each piece kept the wrong offset for good (a sleeve behind
+-- the arm, a trouser leg beside the knee). A Weld with its offset written at
+-- the instant the piece is placed holds it whenever it comes in.
+function Dress.attach(part,p)
+	local w=Instance.new("Weld");w.Name="NinjaOutfitWeld"
+	w.Part0=part;w.Part1=p
+	w.C0=part.CFrame:ToObjectSpace(p.CFrame);w.C1=CFrame.identity
+	w.Parent=p
+	return w
+end
+function Dress.limbOf(p)
+	local w=p:FindFirstChild("NinjaOutfitWeld") or p:FindFirstChildOfClass("WeldConstraint")
+	return w and w.Part0
+end
+
 -- (seen in a duel, 18/12) Fitting a piece yields (the limb's mesh is read, the piece
 -- built: seconds on a loaded machine, once 70 s): he stood undressed meanwhile, and a
 -- piece placed from a CFrame read before that wait lay on the ground beside him. He is
@@ -142,22 +162,20 @@ end
 -- put in its place in one step, at its limb's CFrame of that instant, without a wait.
 function Dress.refit(folder,body,later)
 	for _,it in later do
-		local part=it.p.Parent==folder and it.p:FindFirstChildOfClass("WeldConstraint")
-		part=part and part.Part0
+		local part=it.p.Parent==folder and Dress.limbOf(it.p)
 		if part and part.Parent==body then pcall(Dress.fitted,it.entry,part) end
 	end
 	if folder.Parent~=body then return end
 	for _,it in later do
 		local old=it.p
-		local w=old.Parent==folder and old:FindFirstChildOfClass("WeldConstraint")
-		local part=w and w.Part0
+		local part=old.Parent==folder and Dress.limbOf(old)
 		if part and part.Parent==body then
 			local p=Dress.fitted(it.entry,part,true)
 			if p then
 				p.Anchored=false;p.Massless=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
 				p.Color=old.Color;p.Material=old.Material
 				p.LocalTransparencyModifier=old.LocalTransparencyModifier;p.Transparency=old.Transparency
-				local nw=Instance.new("WeldConstraint");nw.Part0=part;nw.Part1=p;nw.Parent=p
+				Dress.attach(part,p)
 				p.Parent=folder
 				old:Destroy()
 			end
@@ -237,7 +255,7 @@ function Dress.wear(holder)
 						local paint=entry.slot=="Hair" and holder:GetAttribute("NinjaHairPaint")
 						if typeof(paint)=="Color3" then p.Color=paint end
 						p.Material=Dress.material(p.Material)
-						local w=Instance.new("WeldConstraint");w.Part0=part;w.Part1=p;w.Parent=p
+						Dress.attach(part,p)
 						p.Parent=folder
 						if not p:GetAttribute("Fitted") then table.insert(later,{p=p,entry=entry}) end
 						n+=1
