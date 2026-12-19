@@ -113,6 +113,7 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 | P6 L'impact | 5,4–6,6 s | flash du Chidori, Lee projeté, K.O. | latéral |
 | P7 La fin | 6,6–9,5 s | l'avatar debout, Lee K.O. au fond : « Always look up. » | face à l'avatar |
 
+- **Clip 2 aussi** (François, 20 h 43 puis 20 h 45) : WATCH THE SAND v4 était prêt à publier, mais il a été tourné bras nus. Il sera retourné après la correction des bras par l'ANIMATEUR, et publié ensuite (pas ce soir).
 - À tourner après les ajouts de l'ANIMATEUR et le village ×1,5 (DEC-060) : les façades seront plus hautes, les positions sont à remesurer. Le plongeon depuis le mur ne demande pas de hauteur minimale ; depuis une position debout sur le mur, il faut être plus de 9 studs au-dessus de Lee.
 
 ## Le tournage (dès que le Mac est relié)
