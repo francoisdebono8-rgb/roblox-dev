@@ -217,6 +217,29 @@ end
 -- His dare is the CM's (Shared/PlayTexts.ChallengeLines, 21/11).
 Solo.Challenge={every=70,stay=150,level="normal",lines=PlayTexts.ChallengeLines}
 
+-- ------------------------------------------------------------ the posts
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « rien à faire » in the
+-- village, « le kit à tout moment ») By each master's home, his training
+-- post: his kit's four techniques landed on it (Server/HubFight: keys 1 to 4
+-- in the street), each a first time, within `time` seconds: the drill is
+-- done and pays Gain.Drill to his chosen kit (within the day's share).
+Solo.Drill={need=4,time=25}
+-- (pure) A technique `move` ("Tech1".."Tech4") landed on the post `post` at
+-- `now`, the drill so far `d` ({post, at, hits}, or nil): the drill after it
+-- and what happened ("start", "hit", "again" the same one, "done").
+function Solo.drillHit(d,post,move,now)
+	if not d or d.post~=post or now-d.at>Solo.Drill.time then d={post=post,at=now,hits={},count=0} end
+	if d.hits[move] then return d,"again" end
+	d.hits[move]=true;d.count+=1
+	if d.count>=Solo.Drill.need then return nil,"done" end
+	return d,if d.count==1 then "start" else "hit"
+end
+-- (pure) How long the drill `d` has left at `now` (s).
+function Solo.drillLeft(d,now)
+	if not d then return 0 end
+	return math.max(0,Solo.Drill.time-(now-d.at))
+end
+
 -- ------------------------------------------------------------------ what it pays
 -- Mastery to his chosen kit; Ryō for nothing here (the duels pay those).
 Solo.Gain={
@@ -226,6 +249,7 @@ Solo.Gain={
 	TargetsFirst=40,TargetsBest=25,TargetsDone=10,
 	Step=4,            -- a step of his kit done with the dummy
 	ChallengeWon=60,ChallengeLost=10,
+	Drill=30,          -- (19/12) a master's training post: his four techniques on it
 }
 Solo.DayCap=300        -- the day's share of mastery from the things done alone
 Solo.MAX=100000000
@@ -296,6 +320,9 @@ function Solo.record(r,day,kind,args)
 			if type(args.kit)=="string" then r.beaten=r.beaten or {};r.beaten[args.kit]=true end
 		end
 		return {paid=Solo.pay(r,day,if args.won then G.ChallengeWon else G.ChallengeLost),challenges=r.challenges}
+	elseif kind=="drill" then
+		-- (19/12, passe 5) a master's training post: paid within the day's share
+		return {paid=Solo.pay(r,day,G.Drill)}
 	elseif kind=="feat" then
 		-- a round of note: nothing paid, it counts for a title
 		if Solo.FEATS[args.feat] then r.feats=r.feats or {};r.feats[args.feat]=true end

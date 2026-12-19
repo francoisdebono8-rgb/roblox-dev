@@ -1327,6 +1327,87 @@ function Hub.placeMasters(source)
 	Hub.placeTraining(holder)
 	Hub.placeMarket(holder)
 	Hub.placeSolo(holder)
+	Hub.placePosts(holder)
+end
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « rien à faire », « le
+-- kit à tout moment ») By each master, his training post (Shared/Solo.Drill):
+-- a log to land his four techniques on. Its place: beside the master, on the
+-- floor he stands on, in nothing solid, out of the street duels' rings when
+-- it can be.
+Hub.POST_AROUND={90,-90,135,-135,180,45,-45}
+Hub.POST_RADII={7,9.5}
+Hub.POST_GROUND={7,10,13,16}
+-- (pure) Where a post goes by the master standing at `spot` ({at, face}, base
+-- units), given the village's solid parts: the world point of its foot, or nil.
+function Hub.postSpot(solids,spot,radii)
+	local S=HubMap.Scale or 1
+	local at=O+spot.at
+	local face=Vector3.new(spot.face.X,0,spot.face.Z)
+	face=if face.Magnitude>.1 then face.Unit else Vector3.new(0,0,-1)
+	local function free(c)
+		local floor=false
+		for _,p in solids do
+			local l=p.CFrame:PointToObjectSpace(c+Vector3.new(0,3,0))
+			if math.abs(l.X)<=p.Size.X/2+1.4 and math.abs(l.Y)<=p.Size.Y/2+.4 and math.abs(l.Z)<=p.Size.Z/2+1.4 then return false end
+			local f=p.CFrame:PointToObjectSpace(c)
+			if math.abs(f.X)<=p.Size.X/2 and math.abs(f.Z)<=p.Size.Z/2 and math.abs(f.Y-p.Size.Y/2)<=.6 then floor=true end
+		end
+		return floor
+	end
+	local fallback=nil
+	for _,r in radii or Hub.POST_RADII do
+		for _,deg in Hub.POST_AROUND do
+			local a=math.rad(deg)
+			local dir=Vector3.new(face.X*math.cos(a)-face.Z*math.sin(a),0,face.X*math.sin(a)+face.Z*math.cos(a))
+			local c=at+dir*r*S
+			if free(c) then
+				local ring=false
+				for _,street in HubMap.Streets do
+					local d=c-(O+street.at)
+					if Vector3.new(d.X,0,d.Z).Magnitude<street.radius then ring=true end
+				end
+				if not ring then return c end
+				fallback=fallback or c
+			end
+		end
+	end
+	return fallback
+end
+function Hub.placePosts(holder)
+	local f=Hub.folder
+	if not f or holder:FindFirstChild("Posts") then return 0 end
+	local solids={}
+	for _,d in f:GetDescendants() do
+		if d:IsA("BasePart") and d.CanCollide and d.Size.Magnitude>1 then table.insert(solids,d) end
+	end
+	local posts=Instance.new("Folder");posts.Name="Posts";posts.Parent=holder
+	local n=0
+	for id,spot in HubMap.Masters do
+		local foot=Hub.postSpot(solids,spot)
+		-- a master up on a deck (Itachi, Gaara): his post at the foot of it
+		if not foot and spot.at.Y>4 then
+			foot=Hub.postSpot(solids,{at=Vector3.new(spot.at.X,0,spot.at.Z),face=spot.face},Hub.POST_GROUND)
+		end
+		if foot then
+			local S=HubMap.Scale or 1
+			local model=Instance.new("Model");model.Name="TrainingPost_"..id
+			model:SetAttribute("NinjaPost",id)
+			-- a unit of the dressing (docs/systems/HUB_DRESS.md): the ANIMATEUR's
+			-- post when he models it, these parts until then
+			model:SetAttribute("Dress","TrainingPost")
+			model:SetAttribute("DressAt",CFrame.new(foot)*CFrame.Angles(0,math.atan2(spot.face.X,spot.face.Z),0))
+			model:SetAttribute("DressScale",Vector3.one*S)
+			local log=part(model,"Dummy",Vector3.new(1.6,6,1.6)*S,CFrame.new(foot+Vector3.new(0,3*S,0)),C.wood,Enum.Material.Wood)
+			log:SetAttribute("NinjaPost",id)
+			deco(model,"DummyArms",Vector3.new(5,.8,.8)*S,CFrame.new(foot+Vector3.new(0,4.4*S,0))*CFrame.Angles(0,math.atan2(spot.face.X,spot.face.Z),0),C.woodLight,Enum.Material.Wood)
+			local wrap=deco(model,"Straw",Vector3.new(1.6,1.9,1.9)*S,CFrame.new(foot+Vector3.new(0,3.4*S,0)),C.earth,Enum.Material.Fabric)
+			wrap.Shape=Enum.PartType.Cylinder;wrap.CFrame=wrap.CFrame*CFrame.Angles(0,0,math.pi/2)
+			model.Parent=posts
+			n+=1
+		end
+	end
+	posts:SetAttribute("Posts",n)
+	return n
 end
 -- (21/11, étape 3 DEV 4, DEC-047) The things to do alone in the plan's
 -- village (Shared/Solo): the rooftop race's start post at THE ROOFTOPS, the

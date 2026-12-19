@@ -157,7 +157,136 @@ function Fight:step(dt,hum,root)
 		self.dashVelocity=nil
 	end
 	if self.guard then return "Guard",nil end
+	if self.charging then
+		if not self:live() then self:charge(false) else
+			if hum then hum.WalkSpeed=math.min(hum.WalkSpeed,Rules.CHARGE_SPEED) end
+			self:chargeMark(root)
+			return "Charge",nil
+		end
+	end
+	if self.techAt and self.techMoves and now-self.techAt<Fight.TECH_SHOW then return self.techMoves,self.techAt end
 	return self.act,self.actAt
+end
+
+-- ------------------------------------------------------- his techniques
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « le kit à tout
+-- moment ») Keys 1 to 4: his kit's four techniques (Shared/HubFight.tech);
+-- Z held (the pad's L2): his chakra charged. His body plays the technique at
+-- once (its clips, Client/HubBody), the server grants it at its cooldown and
+-- for its chakra (Server/HubFight.technique). A rush ("dash") carries him
+-- onto what he aims at. The DESIGN's buttons call Fight.current:technique(i)
+-- and :charge(on); their state is Fight.current:techs().
+Fight.TECH_KEYS={[Enum.KeyCode.One]=1,[Enum.KeyCode.Two]=2,[Enum.KeyCode.Three]=3,[Enum.KeyCode.Four]=4}
+Fight.TECH_SHOW=3          -- a technique's clips play this long at most
+Fight.TECH_AIM=26          -- a rush turns to a body within this reach
+
+local function kitDef()
+	local kit=Players.LocalPlayer:GetAttribute("NinjaKit")
+	if type(kit)~="string" then return nil end
+	local ok,Fighters=pcall(function() return require(Shared.Fighters) end)
+	local def=ok and Fighters[kit]
+	return if type(def)=="table" then def else nil
+end
+-- (pure) What a technique shows on his screen: ready, or how long until, and
+-- whether his chakra pays it. `cools`: {[move]=when it was used}.
+function Fight.techState(spec,cools,now,chakra)
+	if not spec then return nil end
+	local used=cools[spec.move]
+	local left=if used then math.max(0,spec.gap-(now-used)) else 0
+	return {move=spec.move,id=spec.id,name=spec.name,kind=spec.kind,cost=spec.cost,left=left,paid=(chakra or 0)>=spec.cost,ready=left<=0 and (chakra or 0)>=spec.cost}
+end
+-- His four techniques now (for the DESIGN's slots).
+function Fight:techs()
+	local def=kitDef()
+	local out={}
+	if not def then return out end
+	local chakra=Players.LocalPlayer:GetAttribute("NinjaStreetChakra")
+	for i=1,4 do
+		local spec=Rules.tech(def,i)
+		if spec then out[i]=Fight.techState(spec,self.grants or {},os.clock(),if chakra==nil then math.huge else chakra) end
+	end
+	return out
+end
+-- A word on his screen when a technique cannot go (no chakra yet, cooling down).
+function Fight:tell(text)
+	local now=os.clock()
+	if now-(self.toldAt or -10)<1.5 then return end
+	self.toldAt=now
+	pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="CHAKRA",Text=text,Duration=2}) end)
+end
+function Fight:technique(i)
+	if not self:live() then return false end
+	local def=kitDef()
+	local spec=def and Rules.tech(def,i)
+	if not spec then return false end
+	local character=Players.LocalPlayer.Character
+	local hum=character and character:FindFirstChildOfClass("Humanoid")
+	local root=character and character:FindFirstChild("HumanoidRootPart")
+	if not hum or not root then return false end
+	local now=os.clock()
+	local chakra=Players.LocalPlayer:GetAttribute("NinjaStreetChakra")
+	if chakra~=nil and chakra<spec.cost then self:tell("Not enough chakra: hold Z to charge it");return false end
+	self.grants=self.grants or {}
+	if not Rules.grant(self.grants,spec.move,now,spec) then return false end
+	if self.charging then self:charge(false) end
+	-- where he looks; a rush turns to the body in its reach
+	local look=workspace.CurrentCamera.CFrame.LookVector
+	local reach=if spec.kind=="dash" then math.max(spec.dash or 0,Fight.TECH_AIM) else Rules.AIM_REACH
+	local targets=Fight.targets(character,root.Position)
+	if spec.kind=="dash" then
+		local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={character}
+		targets={}
+		for _,part in workspace:GetPartBoundsInRadius(root.Position,reach,params) do
+			local model=part:FindFirstAncestorOfClass("Model")
+			local h=model and model:FindFirstChildOfClass("Humanoid")
+			local r=h and model:FindFirstChild("HumanoidRootPart")
+			if part.Name=="Dummy" then table.insert(targets,part.Position) elseif r then table.insert(targets,r.Position) end
+		end
+	end
+	local saved=Rules.AIM_REACH
+	Rules.AIM_REACH=reach
+	local dir=Rules.aim(root.Position,look,targets)
+	Rules.AIM_REACH=saved
+	if dir then root.CFrame=CFrame.lookAt(root.Position,root.Position+dir) end
+	if spec.kind=="dash" and dir then
+		self.dashVelocity=dir*(spec.dash/spec.dashTime)
+		self.dashUntil=now+spec.dashTime
+	end
+	self.slowUntil=now+(spec.slow or 0)
+	self.techMoves,self.techAt=spec.moves,now
+	local r=remote("HubAct")
+	if r then r:FireServer(spec.move,root.CFrame.LookVector) end
+	return true
+end
+-- Z held: his chakra charged (Server/HubFight.charge).
+function Fight:charge(on)
+	if on and not self:live() then return end
+	if (self.charging==true)==(on==true) then return end
+	self.charging=on==true
+	if not self.charging then self:chargeMark(nil) end
+	local r=remote("HubAct")
+	if r then r:FireServer(if self.charging then "ChargeOn" else "ChargeOff") end
+end
+-- The chakra rising round his feet while he charges (this screen; the
+-- others see his pose; the ANIMATEUR's aura to come).
+function Fight:chargeMark(root)
+	if not root then
+		if self.ring then self.ring.Parent=nil end
+		return
+	end
+	if not self.ring then
+		local ring=Instance.new("Part")
+		ring.Name="NinjaChargeRing";ring.Shape=Enum.PartType.Cylinder;ring.Material=Enum.Material.Neon
+		ring.Anchored=true;ring.CanCollide=false;ring.CanQuery=false;ring.CanTouch=false;ring.CastShadow=false
+		ring.Color=Color3.fromRGB(110,200,255)
+		self.ring=ring
+	end
+	local t=os.clock()
+	local pulse=1+.15*math.sin(t*14)
+	self.ring.Size=Vector3.new(.12,5.5*pulse,5.5*pulse)
+	self.ring.Transparency=.35+.2*math.sin(t*7)
+	self.ring.CFrame=CFrame.new(root.Position-Vector3.new(0,2.9,0))*CFrame.Angles(0,0,math.pi/2)
+	self.ring.Parent=workspace.CurrentCamera
 end
 
 -- The blows that land, for everyone near: the flash and the sound.
@@ -189,9 +318,16 @@ end
 -- in the ground under it (seen by the OUTILLEUR 26/11: green slabs of the
 -- plaza's grass around a broken crate).
 function Fight.weightOf(kind,heavy)
+	if kind=="tech" then return if heavy then "heavy" else "medium" end
 	if kind=="worldbreak" or heavy then return "heavy" end
 	if kind=="challenge" then return "medium" end
 	return "light"
+end
+-- (19/12) a technique's flash takes its element's colour (chakra blue else)
+Fight.TINTS={Fire=Color3.fromRGB(255,140,60),Lightning=Color3.fromRGB(170,215,255),Wind=Color3.fromRGB(200,245,220),
+	Water=Color3.fromRGB(90,160,255),Earth=Color3.fromRGB(214,180,120)}
+function Fight.tint(element)
+	return Fight.TINTS[element or ""] or Color3.fromRGB(110,200,255)
 end
 -- A prop's break: its pieces fly off it (wood: planks; stone: chips).
 local function splinters(at,material)
@@ -230,7 +366,7 @@ function Fight.impact(payload)
 	pcall(function()
 		local VfxHit=require(script.Parent.VfxHit)
 		local me=Players.LocalPlayer.Character
-		VfxHit.hit(Fight.weightOf(kind,heavy),at,{dir=Vector3.xAxis,ignore={me}})
+		VfxHit.hit(Fight.weightOf(kind,heavy),at,{dir=Vector3.xAxis,ignore={me},tint=if kind=="tech" then Fight.tint(payload.element) else nil})
 	end)
 	if kind=="worldbreak" then pcall(splinters,at,payload.material) end
 	pcall(function()
@@ -270,6 +406,8 @@ function Fight:bind()
 		elseif k==Enum.KeyCode.Q or k==Enum.KeyCode.ButtonB then self:press("Dodge")
 		elseif k==Enum.KeyCode.F or k==Enum.KeyCode.ButtonL1 then
 			if self:live() then self.guard=true;self.act,self.actAt="Guard",os.clock();local r=remote("HubAct");if r then r:FireServer("Guard") end end
+		elseif Fight.TECH_KEYS[k] then self:technique(Fight.TECH_KEYS[k])
+		elseif k==Enum.KeyCode.Z or k==Enum.KeyCode.ButtonL2 then self:charge(true)
 		end
 	end)
 	UIS.InputEnded:Connect(function(input)
@@ -282,6 +420,7 @@ function Fight:bind()
 		elseif k==Enum.KeyCode.F or k==Enum.KeyCode.ButtonL1 then
 			self.guard=false
 			if self.act=="Guard" then self.act=nil end
+		elseif k==Enum.KeyCode.Z or k==Enum.KeyCode.ButtonL2 then self:charge(false)
 		end
 	end)
 	task.spawn(function()

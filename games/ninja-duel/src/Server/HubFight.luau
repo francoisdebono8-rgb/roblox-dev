@@ -133,8 +133,8 @@ end
 -- A blow's contact: what is in front of him takes it. Returns what it met.
 -- `dir`: the way he turned for it (his client turned his body at the press:
 -- the turn may not have reached the server by the contact).
-function HubFight.land(player,character,move,now,dir)
-	local spec=Rules.Moves[move]
+function HubFight.land(player,character,move,now,dir,tech)
+	local spec=tech or Rules.Moves[move]
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	if not spec or not root or not character.Parent then return nil end
 	local frame=if dir then CFrame.lookAt(root.Position,root.Position+dir) else root.CFrame
@@ -142,7 +142,7 @@ function HubFight.land(player,character,move,now,dir)
 	local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances={character,context().match.folder}
 	local parts=workspace:GetPartBoundsInBox(cf,size,params)
-	local heavy=spec.kind=="Heavy" or move=="Light3"
+	local heavy=spec.kind=="Heavy" or move=="Light3" or tech~=nil
 	-- the nearest thing first: a body before the world
 	local best,bestD,bestModel=nil,math.huge,nil
 	local worldPart,worldD=nil,math.huge
@@ -204,10 +204,21 @@ function HubFight.land(player,character,move,now,dir)
 		return "body"
 	end
 	if best then
-		tell(best.Position,"hit",heavy,{dummy=true})
+		tell(best.Position,if tech then "tech" else "hit",heavy,{dummy=true,element=tech and spec.element})
+		-- (19/12) a master's training post: his techniques on it make the drill
+		local post=best:GetAttribute("NinjaPost")
+		if tech and type(post)=="string" then pcall(HubFight.drill,player,post,move,now,best.Position)
+		elseif type(post)=="string" and now-(HubFight.hinted[player] or -10)>6 then
+			HubFight.hinted[player]=now
+			HubFight.say(player,best.Position,"TRAINING POST","Land your four techniques on it (keys 1 to 4)")
+		end
 		return "dummy"
 	end
 	if worldPart then
+		if tech then
+			-- (19/12) a technique: its flash where it meets the wall, the crate
+			tell(worldPart:GetClosestPointOnSurface(root.Position+frame.LookVector*(spec.reach or 4)*.5),"tech",true,{element=spec.element})
+		end
 		local c=context()
 		c.now=now
 		local look=Vector3.new(frame.LookVector.X,0,frame.LookVector.Z)
@@ -224,15 +235,114 @@ function HubFight.land(player,character,move,now,dir)
 		tell(at,"world",heavy)
 		return "world"
 	end
+	if tech then
+		-- (19/12) a technique that meets nothing still shows where it went
+		tell(cf.Position+frame.LookVector*(size.Z*.5),"tech",true,{element=spec.element})
+		return "air"
+	end
 	return nil
+end
+
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « rien à faire ») A
+-- master's training post (Server/Hub.placePosts, Shared/Solo.Drill): his
+-- four techniques landed on it within the drill's time pay his kit.
+HubFight.drills=setmetatable({},{__mode="k"})
+HubFight.hinted=setmetatable({},{__mode="k"})
+function HubFight.drill(player,post,move,now,at)
+	local Solo=require(Shared.Solo)
+	local d,what=Solo.drillHit(HubFight.drills[player],post,move,now)
+	HubFight.drills[player]=d
+	if what=="done" then
+		local paid=0
+		pcall(function()
+			local result=require(script.Parent.Progression).solo(player,"drill",{kit=player:GetAttribute("NinjaKit")})
+			paid=result and result.amount or 0
+		end)
+		HubFight.say(player,at,"TRAINING POST",if paid>0 then string.format("Drill done! +%d mastery",paid) else "Drill done! (the day's mastery is earned)")
+	elseif what=="start" or what=="hit" then
+		HubFight.say(player,at,"TRAINING POST",string.format("%d/%d techniques — %d s left",d.count,Solo.Drill.need,math.ceil(Solo.drillLeft(d,now))))
+	elseif what=="again" then
+		HubFight.say(player,at,"TRAINING POST","Another technique: all four, each once")
+	end
+	return what
+end
+
+-- (19/12, passe commune 5, DEC-057, HUB-002) his chakra in the street: the
+-- kit's pool (Shared/Fighters Chakra, ChakraRegen), on his player's
+-- attributes for his screen (NinjaStreetChakra, NinjaStreetChakraMax).
+HubFight.pools=setmetatable({},{__mode="k"})
+function HubFight.kitDef(player)
+	local kit=player:GetAttribute("NinjaKit")
+	if type(kit)~="string" then return nil,nil end
+	local ok,Fighters=pcall(require,Shared.Fighters)
+	local def=ok and Fighters[kit]
+	if type(def)~="table" then return nil,kit end
+	return def,kit
+end
+function HubFight.pool(player,def,now)
+	local max=tonumber(def and def.Chakra) or Rules.CHAKRA
+	local pool=HubFight.pools[player]
+	if not pool or pool.max~=max then pool={value=max,at=now,max=max,regen=tonumber(def and def.ChakraRegen) or Rules.REGEN};HubFight.pools[player]=pool end
+	return pool
+end
+function HubFight.showPool(player,pool,now)
+	Rules.chakraAt(pool,now,pool.max,pool.regen)
+	local shown=math.floor(pool.value+.5)
+	if player:GetAttribute("NinjaStreetChakra")~=shown then player:SetAttribute("NinjaStreetChakra",shown) end
+	if player:GetAttribute("NinjaStreetChakraMax")~=pool.max then player:SetAttribute("NinjaStreetChakraMax",pool.max) end
+end
+-- A technique asked: his kit's, granted at its cooldown, paid in chakra.
+function HubFight.technique(player,move,now,dir)
+	local i=tonumber(string.match(move,"^Tech(%d)$"))
+	local def=HubFight.kitDef(player)
+	local spec=i and def and Rules.tech(def,i)
+	if not spec then return false end
+	local last=HubFight.last[player]
+	if not last then last={};HubFight.last[player]=last end
+	local pool=HubFight.pool(player,def,now)
+	if Rules.chakraAt(pool,now,pool.max,pool.regen)<spec.cost then return false end
+	if not Rules.grant(last,move,now,spec) then return false end
+	Rules.spend(pool,now,pool.max,pool.regen,spec.cost)
+	HubFight.showPool(player,pool,now)
+	local character=player.Character
+	character:SetAttribute("NinjaAct",move)
+	character:SetAttribute("NinjaActSeq",(character:GetAttribute("NinjaActSeq") or 0)+1)
+	local facing=HubFight.facing(dir)
+	task.delay(spec.contact or .2,function()
+		if not (player.Parent and player.Character==character and walking(player)) then return end
+		if spec.kind=="self" then
+			local root=character:FindFirstChild("HumanoidRootPart")
+			if root then tell(root.Position,"tech",false,{element=spec.element,self=true}) end
+			return
+		end
+		pcall(HubFight.land,player,character,move,workspace:GetServerTimeNow(),facing,spec)
+	end)
+	return true
+end
+-- Charging his chakra (Z held): it comes back Rules.CHARGE times faster.
+function HubFight.charge(player,on,now)
+	local def=HubFight.kitDef(player)
+	if not def then return false end
+	local pool=HubFight.pool(player,def,now)
+	Rules.chakraAt(pool,now,pool.max,pool.regen)
+	pool.charging=on==true
+	local character=player.Character
+	if character then character:SetAttribute("NinjaCharging",if pool.charging then true else nil) end
+	HubFight.showPool(player,pool,now)
+	return true
 end
 
 -- A walker asks for `move` (the remote HubAct), turned `dir`.
 function HubFight.act(player,move,now,dir)
-	if type(move)~="string" or not Rules.Moves[move] then return false end
+	if type(move)~="string" then return false end
+	local tech=string.match(move,"^Tech%d$")~=nil
+	if not tech and move~="ChargeOn" and move~="ChargeOff" and not Rules.Moves[move] then return false end
+	if move=="ChargeOff" then return HubFight.charge(player,false,now) end
 	if not walking(player) then return false end
 	local intro=player:GetAttribute("NinjaIntro")
 	if intro=="fight" or intro=="create" then return false end
+	if move=="ChargeOn" then return HubFight.charge(player,true,now) end
+	if tech then return HubFight.technique(player,move,now,dir) end
 	local last=HubFight.last[player]
 	if not last then last={};HubFight.last[player]=last end
 	if not Rules.grant(last,move,now) then return false end
@@ -262,6 +372,19 @@ function HubFight.start(matches)
 	Players.PlayerRemoving:Connect(function(player)
 		HubFight.last[player]=nil
 		HubFight.challenges[player.UserId]=nil
+		HubFight.pools[player]=nil
+	end)
+	-- (19/12) his chakra on his screen as it comes back
+	task.spawn(function()
+		while true do
+			task.wait(.25)
+			local now=workspace:GetServerTimeNow()
+			for player,pool in HubFight.pools do
+				if player.Parent and (pool.value<pool.max or pool.charging) then pcall(HubFight.showPool,player,pool,now) end
+				-- out of the street (a duel, a menu): no longer charging
+				if pool.charging and not walking(player) then pcall(HubFight.charge,player,false,now) end
+			end
+		end
 	end)
 	-- the broken props come back once the street is calm again
 	task.spawn(function()

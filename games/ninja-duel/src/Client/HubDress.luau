@@ -25,6 +25,8 @@ HubDress.NAMES={
 	HouseFlat_24x20x2=true,HouseFlat_22x18x3=true,WaterTank=true,TreeA=true,TreeB=true,TreeC=true,
 	PaperLantern=true,LampPost=true,StoneLantern=true,Bench=true,Crate=true,Stump=true,FenceSegment=true,
 	VillageWall=true,CompoundWall=true,Ladder=true,
+	-- (19/12, passe 5) a master's training post (Server/Hub.placePosts)
+	TrainingPost=true,
 }
 -- (21/11, DEC-047) the new Konoha's plan (Shared/KonohaLayout): every
 -- building and backdrop of the plan is dressed by the model of its name (the

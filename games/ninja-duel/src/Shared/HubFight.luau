@@ -57,8 +57,9 @@ end
 
 -- (pure) Whether the server grants `move` to a walker whose last grants are
 -- `last` ({[move]=time, all={times}}) at `now`; records it when granted.
-function HubFight.grant(last,move,now)
-	local spec=HubFight.Moves[move]
+-- `spec` (a technique's, HubFight.tech) stands for a move of the table.
+function HubFight.grant(last,move,now,spec)
+	spec=spec or HubFight.Moves[move]
 	if not spec then return false,"unknown" end
 	if last[move] and now-last[move]<spec.gap then return false,"too soon" end
 	last.all=last.all or {}
@@ -112,6 +113,88 @@ function HubFight.answer(challenges,cooldowns,from,to,now)
 	local key=HubFight.pairKey(from,to)
 	if cooldowns[key] and now-cooldowns[key]<HubFight.CHALLENGE_COOLDOWN then return "wait" end
 	return "challenge"
+end
+
+-- ---------------------------------------------------------- his techniques
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « le kit à tout
+-- moment ») His kit's four techniques in the street too (keys 1 to 4, as in
+-- the duel), and his chakra: they cost it, it comes back by itself, faster
+-- while he charges it (Z held, the pad's L2). The ultimate stays the duel's.
+-- Each technique of the kit (Shared/Fighters) is played in the street as
+-- what it is to the eye: thrown far ("throw": a fireball, a kunai, a
+-- shuriken, the vacuum palm), a rush onto what he aims at ("dash": the
+-- dynamic entry, the lightning cut, the Chidori's charge), a blow right in
+-- front of him ("blast": the Rasengan, the whirlwind, the rotation, a
+-- sequence), or on himself ("self": the weights off, the sand armour, the
+-- Byakugan, the clones). What it meets is what a blow meets (above).
+HubFight.TECHS={"Tech1","Tech2","Tech3","Tech4"}
+HubFight.TECH={ThrowReach=40,ThrowWidth=3.4,DashReach=24,DashSpeed=96,BlastReach=9,BlastWidth=7,
+	CooldownMin=2,CooldownMax=10,Slow=.3,Energy={30,95}}
+HubFight.CHARGE=4          -- charging, the chakra comes back this many times faster
+HubFight.CHARGE_SPEED=6    -- and he walks this slowly
+HubFight.CHAKRA=100        -- a kit without its own pool
+HubFight.REGEN=7
+
+-- (pure) What a technique of the kit is in the street (see above).
+function HubFight.techKind(t)
+	if type(t)~="table" then return nil end
+	if t.Family=="Buff" then return "self" end
+	if t.Family=="Teleport" or t.Requires=="Anchor" or (t.Element=="Lightning" and (t.Range or 0)>=18 and (t.Damage or 0)>=18) then return "dash" end
+	if t.Throw or t.Family=="Projectile" or t.Requires=="Target" or ((t.Range or 0)>=28 and (t.Damage or 0)>0) then return "throw" end
+	if (t.Damage or 0)>0 or t.Family=="Sequence" then return "blast" end
+	return "self"
+end
+-- (pure) The moves his body plays for it, by groups: the first group the
+-- kit has a clip of is played (its channel, release and recovery; its own
+-- clip; its throw; the move it borrows; the heavy blow).
+function HubFight.techMoves(t)
+	if type(t)~="table" or type(t.Id)~="string" then return {{"Heavy"}} end
+	local groups={{t.Id..".Channel",t.Id..".Release",t.Id..".Recover"},{t.Id}}
+	if type(t.Throw)=="string" then table.insert(groups,{"Throw."..t.Throw}) end
+	if type(t.Move)=="string" then table.insert(groups,{t.Move}) end
+	table.insert(groups,{"Heavy"})
+	return groups
+end
+-- (pure) The street's spec of technique `i` of the kit `def` (Shared/Fighters),
+-- or nil: {move, id, name, kind, reach, width, contact, gap (its cooldown),
+-- cost, energy, element, dash (studs), dashTime, slow, moves}.
+function HubFight.tech(def,i)
+	local t=type(def)=="table" and type(def.Techniques)=="table" and def.Techniques[i]
+	if type(t)~="table" or i<1 or i>4 then return nil end
+	local T=HubFight.TECH
+	local kind=HubFight.techKind(t)
+	local spec={move="Tech"..i,id=t.Id,name=t.Name,kind=kind,element=t.Element,moves=HubFight.techMoves(t),
+		gap=math.clamp(tonumber(t.Cooldown) or 4,T.CooldownMin,T.CooldownMax),cost=math.max(0,tonumber(t.Cost) or 12),
+		energy=math.clamp(T.Energy[1]+(tonumber(t.Damage) or 8)*3,T.Energy[1],T.Energy[2]),slow=if t.Mobile then 0 else T.Slow}
+	local channel=math.clamp((tonumber(t.Channel) or .1)+(tonumber(t.Active) or .04),.1,.7)
+	if kind=="throw" then
+		spec.reach=math.min(tonumber(t.Range) or 30,T.ThrowReach);spec.width=T.ThrowWidth;spec.contact=channel
+	elseif kind=="dash" then
+		local far=tonumber(t.Distance) or 0
+		if far<10 then far=tonumber(t.Range) or 16 end
+		spec.dash=math.min(far,T.DashReach);spec.dashTime=math.clamp(spec.dash/T.DashSpeed,.12,.3)
+		spec.reach=5;spec.width=4.6;spec.contact=channel+spec.dashTime
+	elseif kind=="blast" then
+		spec.reach=math.clamp(tonumber(t.Range) or 6,4.5,T.BlastReach);spec.width=T.BlastWidth;spec.contact=channel
+	else
+		spec.contact=channel
+	end
+	return spec
+end
+-- (pure) His chakra at `now`: `pool` = {value, at, charging}, `max`, `regen`
+-- a second (CHARGE times that while charging). Moves the pool to `now`.
+function HubFight.chakraAt(pool,now,max,regen)
+	local dt=math.max(0,now-(pool.at or now))
+	local rate=(regen or HubFight.REGEN)*(if pool.charging then HubFight.CHARGE else 1)
+	pool.value=math.min(max or HubFight.CHAKRA,(pool.value or max or HubFight.CHAKRA)+rate*dt)
+	pool.at=now
+	return pool.value
+end
+-- (pure) Spends `cost` if he has it. Returns whether it was spent.
+function HubFight.spend(pool,now,max,regen,cost)
+	if HubFight.chakraAt(pool,now,max,regen)<cost then return false end
+	pool.value-=cost
+	return true
 end
 
 return HubFight

@@ -150,7 +150,18 @@ function Body.choose(b,f)
 	if f.act=="Guard" and len("Guard")>0 and (f.actAt==nil or f.now-f.actAt<len("Guard")) then
 		return {move="Guard",t=math.min(len("Guard")*.5,.25),tilt=0}
 	end
-	if f.act and f.actAt and f.act~="Guard" then
+	-- (19/12, passe 5) charging his chakra: the awakening's gathering, held
+	if f.act=="Charge" then
+		for _,move in {"Awaken","Guard"} do
+			local l=len(move)
+			if l>0 then return {move=move,t=l*Body.CHARGE_AT,tilt=0} end
+		end
+	end
+	-- (19/12, passe 5) a technique of his kit: its clips one after the other
+	if type(f.act)=="table" and f.actAt then
+		local move,t=Body.sequence(len,f.act,f.now-f.actAt)
+		if move then return {move=move,t=t,tilt=0} end
+	elseif f.act and f.actAt and f.act~="Guard" and f.act~="Charge" then
 		local length=len(f.act)
 		if length>0 and f.now-f.actAt<length then return {move=f.act,t=f.now-f.actAt,tilt=0} end
 	end
@@ -201,6 +212,29 @@ function Body.choose(b,f)
 	local stride=b.strideOf and b:strideOf(move) or 7
 	b.phase+=(f.dt or 0)*f.speed/math.max(stride*Body.STRIDE,1)
 	return {move=move,t=(b.phase%1)*len(move),tilt=0}
+end
+
+-- (pure) A technique's clips (Shared/HubFight.techMoves: groups of moves):
+-- the first group the kit has a clip of, played one after the other. The
+-- move and its time `t` seconds in, or nil once played through.
+Body.CHARGE_AT=.4
+function Body.sequence(len,groups,t)
+	for _,group in groups do
+		local moves,total={},0
+		for _,move in group do
+			local l=len(move)
+			if l>0 then table.insert(moves,{move,l});total+=l end
+		end
+		if #moves>0 then
+			if t>=total then return nil,0 end
+			for _,m in moves do
+				if t<m[2] then return m[1],t end
+				t-=m[2]
+			end
+			return nil,0
+		end
+	end
+	return nil,0
 end
 
 -- A gait clip's stride (world studs: its meta, else 7).
@@ -328,7 +362,7 @@ Body.CROWD_RANGE=160
 Body.crowd=setmetatable({},{__mode="k"})
 -- (pure) a walker's frame from what this screen sees of him; `w` keeps what
 -- the previous frames saw (the pose's sequence and when each move began).
-function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,act,actSeq)
+function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,act,actSeq,charging)
 	if seq~=w.seq then
 		w.seq=seq
 		if pose=="leap" then w.leapAt=now elseif pose=="kick" then w.kickAt=now elseif pose=="vault" then w.mantleAt=now
@@ -340,11 +374,21 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 		if w.actSeq~=nil and type(act)=="string" then w.act,w.actAt=act,now end
 		w.actSeq=actSeq
 	end
-	local clip=w.act and (require(game:GetService("ReplicatedStorage").NinjaDuel.HubFight).Moves[w.act] or {}).clip
+	local Rules=require(game:GetService("ReplicatedStorage").NinjaDuel.HubFight)
+	local clip=w.act and (Rules.Moves[w.act] or {}).clip
+	-- (19/12, passe 5) a technique of his kit: its clips' groups (Shared/HubFight.techMoves)
+	local i=w.act and tonumber(string.match(w.act,"^Tech(%d)$"))
+	if i and type(kit)=="string" then
+		local ok,Fighters=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.Fighters) end)
+		local def=ok and Fighters[kit]
+		local t=def and def.Techniques and def.Techniques[i]
+		if t then clip=Rules.techMoves(t) end
+	end
+	if charging then clip="Charge" end
 	local side=if pose=="siderunR" then 1 elseif pose=="siderunL" then -1 else nil
 	return {now=now,dt=dt,speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude,vy=velocity.Y,grounded=(grounded and pose~="climb" and side==nil) or pose=="wallstand",
 		climbing=pose=="climb",climbSpeed=38,sideRun=side,sideSpeed=40,onWall=pose=="wallstand",leapAt=w.leapAt,kickAt=w.kickAt,mantleAt=w.mantleAt,lungeAt=w.lungeAt,kit=kit,mastery=mastery or 0,
-		emote=if pose=="emote" then emote else nil,emoteAt=w.emoteAt,act=clip,actAt=if clip then w.actAt else nil}
+		emote=if pose=="emote" then emote else nil,emoteAt=w.emoteAt,act=clip,actAt=if clip and clip~="Charge" then w.actAt else nil}
 end
 function Body.poseOthers(Authored,dt,here)
 	local me=Players.LocalPlayer
@@ -363,7 +407,7 @@ function Body.poseOthers(Authored,dt,here)
 		local grounded=workspace:Raycast(root.Position,Vector3.new(0,-(hum.HipHeight+root.Size.Y/2+.6),0),params)~=nil
 		local kit=player:GetAttribute("NinjaKit")
 		local f=Body.crowdFacts(w,now,dt,root.AssemblyLinearVelocity,grounded,character:GetAttribute("NinjaPose"),character:GetAttribute("NinjaPoseSeq"),if type(kit)=="string" then kit else nil,character:GetAttribute("NinjaEmote"),player:GetAttribute("NinjaMastery"),
-			character:GetAttribute("NinjaAct"),character:GetAttribute("NinjaActSeq"))
+			character:GetAttribute("NinjaAct"),character:GetAttribute("NinjaActSeq"),character:GetAttribute("NinjaCharging")==true)
 		pcall(w.body.step,w.body,character,hum,f)
 	end
 	for character,w in Body.crowd do

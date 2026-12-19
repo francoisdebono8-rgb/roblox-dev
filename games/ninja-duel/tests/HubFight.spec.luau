@@ -204,6 +204,91 @@ test("the dash: on the ground each time, in the air once until he lands",functio
 	assert(Fight.dashAllowed(f,true),"given back on landing")
 end)
 
+-- (19/12, passe commune 5, DEC-057, HUB-002; François: « le kit à tout
+-- moment ») his kit's four techniques in the street, and his chakra
+test("every kit's four techniques in the street: what each is, its reach, its cooldown, its price, its clips on his body",function()
+	local Fighters=H.load("Shared/Fighters")
+	local kinds={}
+	for _,kit in BetaRoster do
+		local def=Fighters[kit]
+		local b=Body.new(Authored);b.kit=kit
+		local function len(move)
+			local name=Body.clipName(Authored,kit,move)
+			return name and Authored.length(name) or 0
+		end
+		for i=1,4 do
+			local spec=Rules.tech(def,i)
+			assert(spec and spec.move=="Tech"..i and spec.id==def.Techniques[i].Id,kit.." "..i..": no technique")
+			assert(spec.kind=="throw" or spec.kind=="dash" or spec.kind=="blast" or spec.kind=="self",kit.." "..spec.id..": "..tostring(spec.kind))
+			kinds[spec.kind]=(kinds[spec.kind] or 0)+1
+			assert(spec.gap>=Rules.TECH.CooldownMin and spec.gap<=Rules.TECH.CooldownMax and spec.cost>0,kit.." "..spec.id..": cooldown, price")
+			assert(spec.contact>0 and spec.contact<1.1,kit.." "..spec.id..": its contact "..spec.contact)
+			if spec.kind=="throw" then assert(spec.reach>=20 and spec.reach<=Rules.TECH.ThrowReach,kit.." "..spec.id..": its reach") end
+			if spec.kind=="dash" then assert(spec.dash>=10 and spec.dash<=Rules.TECH.DashReach and spec.dashTime<=.3,kit.." "..spec.id..": its rush") end
+			if spec.kind=="blast" then assert(spec.reach>=4.5 and spec.reach<=Rules.TECH.BlastReach,kit.." "..spec.id..": its reach") end
+			-- his body plays something for it, and stops
+			local move=Body.sequence(len,spec.moves,0)
+			assert(move,kit.." "..spec.id..": no clip on his body")
+			assert(Body.sequence(len,spec.moves,30)==nil,kit.." "..spec.id..": its clips never end")
+		end
+		assert(Rules.tech(def,5)==nil and Rules.tech(def,0)==nil,"a fifth technique (the ultimate stays the duel's)")
+	end
+	assert(kinds.throw and kinds.dash and kinds.blast and kinds.self,"the four kinds")
+	-- the ones everyone knows
+	local function kindOf(kit,id) for i=1,4 do local s2=Rules.tech(Fighters[kit],i) if s2.id==id then return s2.kind end end end
+	assert(kindOf("Lion","FireBloom")=="throw" and kindOf("Lion","Chidori")=="dash","Sasuke's fireball, his Chidori")
+	assert(kindOf("Legion","CloneRasengan")=="blast" and kindOf("Leaf","DynamicEntry")=="dash" and kindOf("Leaf","RemoveWeights")=="self","Naruto's Rasengan, Lee's entry, his weights")
+	assert(kindOf("Flashstep","MarkedBlade")=="throw" and kindOf("Flashstep","Flashstep")=="dash","Minato's kunai, his flash")
+end)
+
+test("his chakra in the street: it comes back, faster charged; a technique is paid or refused; one at its cooldown",function()
+	local pool={value=40,at=0}
+	assert(math.abs(Rules.chakraAt(pool,2,100,8)-56)<1e-6,"it does not come back at its pace")
+	pool.charging=true
+	assert(math.abs(Rules.chakraAt(pool,3,100,8)-(56+8*Rules.CHARGE))<1e-6,"charged, not faster")
+	assert(Rules.chakraAt(pool,60,100,8)==100,"over its pool")
+	pool.charging=false
+	assert(Rules.spend(pool,60,100,8,70) and math.abs(pool.value-30)<1e-6,"not paid")
+	assert(not Rules.spend(pool,60,100,8,34) and pool.value==30,"paid without the chakra")
+	-- one at its cooldown, granted by the same rule as the blows
+	local spec=Rules.tech(H.load("Shared/Fighters").Lion,4)
+	local last={}
+	assert(Rules.grant(last,"Tech4",0,spec),"the first")
+	assert(not Rules.grant(last,"Tech4",spec.gap-.1,spec),"again before its cooldown")
+	assert(Rules.grant(last,"Tech4",spec.gap+.1,spec),"after it")
+	-- the client: what its slot shows
+	local Fight=H.load("Client/HubFightClient")
+	local st=Fight.techState(spec,{Tech4=10},10+spec.gap/2,100)
+	assert(not st.ready and math.abs(st.left-spec.gap/2)<1e-6 and st.paid,"its slot cooling")
+	st=Fight.techState(spec,{},20,spec.cost-1)
+	assert(not st.ready and not st.paid and st.left==0,"its slot without the chakra")
+	assert(Fight.weightOf("tech",true)=="heavy" and Fight.weightOf("tech",false)=="medium","a technique's flash")
+	assert(Fight.tint("Fire")~=Fight.tint(nil),"a fireball's flash is chakra blue")
+end)
+
+test("the server: the techniques and the charge on the same remote, for a walker only, paid by his kit's pool; the others see them",function()
+	local server=fs.readFile("src/Server/HubFight.luau")
+	assert(string.find(server,'if tech then return HubFight.technique(player,move,now,dir) end',1,true),"the techniques are not taken")
+	assert(string.find(server,'if move=="ChargeOn" then return HubFight.charge(player,true,now) end',1,true),"the charge is not taken")
+	local walkerFirst=string.find(server,"if not walking(player) then return false end",1,true)
+	assert(walkerFirst and walkerFirst<string.find(server,'if tech then return HubFight.technique',1,true),"a technique before the walker's check")
+	assert(string.find(server,"Rules.chakraAt(pool,now,pool.max,pool.regen)<spec.cost",1,true),"a technique not paid")
+	local client=fs.readFile("src/Client/HubFightClient.luau")
+	assert(string.find(client,"[Enum.KeyCode.One]=1",1,true) and string.find(client,"k==Enum.KeyCode.Z",1,true),"the keys")
+	-- the others: his technique's clips by his kit, his charge
+	local w={}
+	Body.crowdFacts(w,1,1/60,Vector3.zero,true,"none",1,"Lion",nil,0,"Light1",1)
+	local f=Body.crowdFacts(w,2,1/60,Vector3.zero,true,"none",1,"Lion",nil,0,"Tech4",2)
+	assert(type(f.act)=="table" and f.actAt==2,"the others do not see his technique")
+	f=Body.crowdFacts(w,3,1/60,Vector3.zero,true,"none",1,"Lion",nil,0,"Tech4",2,true)
+	assert(f.act=="Charge","the others do not see him charge")
+	local b=Body.new(Authored)
+	local choice=Body.choose(b,{now=3,dt=1/60,kit="Lion",vy=0,grounded=true,speed=0,act="Charge"})
+	assert(choice.move=="Awaken" or choice.move=="Guard","charging: "..tostring(choice.move))
+	choice=Body.choose(b,{now=2.05,dt=1/60,kit="Lion",vy=0,grounded=true,speed=0,act=Rules.tech(H.load("Shared/Fighters").Lion,4).moves,actAt=2})
+	assert(choice.move=="FireBloom.Channel","the fireball's channel: "..tostring(choice.move))
+end)
+
 -- (27/11, the OUTILLEUR's sounds and the crate's image) what a landed blow
 -- sounds and looks like in the street
 test("a street blow's sound and flash: the challenge is heard, a crate snaps like wood, no crater for a prop",function()

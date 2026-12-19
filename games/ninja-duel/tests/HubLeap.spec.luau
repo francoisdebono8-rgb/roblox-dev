@@ -225,4 +225,55 @@ test("by the leap: across Konoha from the gate to the Hokage faces on its roofs,
 		joined,roofs,seen[faces],woods[last],S))
 end)
 
+-- (19/12, passe 5, HUB-002; François: « rien à faire ») by each master, his
+-- training post: his four techniques on it in the drill's time pay his kit
+test("a training post by each master, on his floor, in nothing solid; the drill: four techniques, each once, in time",function()
+	local holder=Instance.new("Folder");holder.Name="Masters";holder.Parent=folder
+	Hub.folder=folder
+	local n=Hub.placePosts(holder)
+	local masters=0
+	for _ in HubMap.Masters do masters+=1 end
+	assert(n==masters,"posts "..n.." for "..masters.." masters")
+	local solids={}
+	for _,d in folder:GetDescendants() do
+		if d:IsA("BasePart") and d.CanCollide and d.Size.Magnitude>1 and d.Name~="Dummy" then table.insert(solids,d) end
+	end
+	local S=HubMap.Scale or 1
+	for id,spot in HubMap.Masters do
+		local model=holder.Posts:FindFirstChild("TrainingPost_"..id)
+		local log=model and model:FindFirstChild("Dummy")
+		assert(log and log:GetAttribute("NinjaPost")==id and log.CanCollide,id..": no post to strike")
+		local foot=log.CFrame.Position-Vector3.new(0,log.Size.Y/2,0)
+		local from=O+spot.at
+		local high=math.abs(foot.Y-from.Y)>=.7
+		-- a master up on a deck: his post at its foot
+		if high then assert(spot.at.Y>4 and math.abs(foot.Y-O.Y)<.7,id..": the post is not on his floor nor at its foot") end
+		assert(Vector3.new(foot.X-from.X,0,foot.Z-from.Z).Magnitude<=(if high then 17 else 10)*S,id..": the post is far from him")
+		for _,p in solids do
+			local l=p.CFrame:PointToObjectSpace(foot+Vector3.new(0,3,0))
+			assert(not (math.abs(l.X)<p.Size.X/2 and math.abs(l.Y)<p.Size.Y/2 and math.abs(l.Z)<p.Size.Z/2),id..": the post stands in "..p:GetFullName())
+		end
+	end
+	-- the drill
+	local Solo=H.load("Shared/Solo")
+	local d,what=Solo.drillHit(nil,"Leaf","Tech1",0)
+	assert(what=="start" and d.count==1,"the first")
+	d,what=Solo.drillHit(d,"Leaf","Tech1",1);assert(what=="again" and d.count==1,"the same twice counts")
+	d,what=Solo.drillHit(d,"Leaf","Tech2",2);assert(what=="hit" and d.count==2,"the second")
+	d,what=Solo.drillHit(d,"Lion","Tech3",3);assert(what=="start" and d.count==1,"another post goes on with this one's")
+	d=Solo.drillHit(nil,"Leaf","Tech1",0);d=Solo.drillHit(d,"Leaf","Tech2",1);d=Solo.drillHit(d,"Leaf","Tech3",2)
+	assert(Solo.drillLeft(d,2)==Solo.Drill.time-2,"its time")
+	local late
+	late,what=Solo.drillHit(d,"Leaf","Tech4",Solo.Drill.time+1);assert(what=="start" and late.count==1,"done after its time")
+	local done
+	done,what=Solo.drillHit(d,"Leaf","Tech4",3);assert(what=="done" and done==nil,"four in time are not the drill")
+	local r=Solo.new()
+	local out=Solo.record(r,10,"drill",{})
+	assert(out.paid==Solo.Gain.Drill and r.earned==Solo.Gain.Drill,"the drill does not pay")
+	assert(Solo.valid(r),"the record after a drill")
+	local Schema=H.load("Server/ProfileSchema")
+	local profile={}
+	assert(pcall(Schema.Commands.soloRecord,profile,{day=10,kind="drill"}),"the profile refuses a drill")
+end)
+
 print(string.format("NinjaDuel chakra leap in Konoha: %d PASS",passed))

@@ -102,6 +102,7 @@ Elles sont modélisées dans leur propre repère, que le poseur place et met à 
 | VillageWall | centre au sol, le long de z | segment de 10 de long, 2 d'épais, 26 de haut, plus un chaperon de 3 × 0,8 |
 | CompoundWall | même repère | segment de 10 de long, 2 d'épais, 10 de haut, plus le chaperon |
 | Ladder | centre | échelle de 2 × 16 × 2 (la TrussPart reste pour grimper) |
+| TrainingPost | pied, face au maître (+z) | poteau d'entraînement près de chaque maître (passe 5, 19/12) : rondin de 1,6 × 6, traverse de 5 à y = 4,4, paille à y = 3,4 ; la pièce « Dummy » reste solide (les techniques s'y posent) |
 
 ## Voir le village assemblé sans Studio
 Depuis `games/ninja-duel` :
