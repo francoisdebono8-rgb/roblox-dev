@@ -1,5 +1,31 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PASSE5-LIVRE-20261219 — DEV 19/12 : W1, W2, le saut de chakra, le kit à tout moment, les poteaux d'entraînement (DEC-057)
+
+**Fait (TECHNICAL)**, tests sans écran. Studio pas encore : l'ordinateur n'est pas relié. Commits 19536a6d, 7f4ccd9e, 246f8c21. Détail : CURRENT_STATE (DEV, 19/12), JOUEUR-007 et HUB-002.
+
+- **W1** : `Config.Wall.Through.Depth` 3,2 → 1,4. Le dos dans le mur, le visage, les bras et les jambes dehors.
+- **W2** : après le K.O., le vainqueur qui marche fait face à sa marche (`Config.Facing.Won`, test `Spacing`). Une marche de `sceneFilm` après le K.O. (`act="walk"`, `toward="away"`) devrait donc le retourner : à vérifier dans Studio pendant `koHold`. Sa pose de victoire respire (poitrine, tête, regard).
+- **Saut de chakra** : saut maintenu 0,35 s, la cible (toit, cime) là où regarde la caméra ; relâché, le vol et la réception. Une seule ruée (Q) en l'air par saut.
+- **Le kit à tout moment** : touches 1 à 4, Z pour charger le chakra. Poteau d'entraînement près de chaque maître.
+
+**DESIGN** :
+- les quatre cases des techniques (prêtes, recharge, prix) et la jauge de chakra : `Fight.current:techs()` (`Client/HubFightClient`), attributs `NinjaStreetChakra` et `NinjaStreetChakraMax` du joueur ;
+- les boutons tactiles : `Fight.current:technique(i)`, `Fight.current:charge(true/false)` ; le saut de chakra se fait déjà en maintenant le bouton de saut ;
+- le style de la marque du saut (`HubLeap:showMark`, un disque pâle puis bleu chakra) et de l'anneau de charge (`Fight:chargeMark`) ;
+- remplacer les notifications provisoires (« Not enough chakra », « TRAINING POST 2/4 ») par l'écran du jeu.
+
+**ANIMATEUR** :
+- l'aura de charge (attribut `NinjaCharging` du personnage) ;
+- les effets des techniques dans la rue (aujourd'hui : les clips du kit et l'éclair teinté par l'élément ; une boule de feu, un kunai, un Rasengan visibles seraient mieux) ;
+- le modèle `TrainingPost` (ajouté au contrat HUB_DRESS) ;
+- vérifier `Parkour.Leap` étiré sur un vol de 0,4 à 0,85 s, et les cimes (`Perch` à 19/14 de la hauteur du tronc) contre le modèle d'arbre ;
+- W3, W4 restent les tiens.
+
+**OUTILLEUR** : le robot de parcours (traverser le village par les toits et la forêt par les arbres sans toucher le sol ; le saut se déclenche en maintenant puis relâchant le saut, la caméra visant la cible), et un robot du kit en balade (une technique de chaque kit sur un poteau).
+
+**CM** : de quoi tourner dans `sceneFilm` après la vérification dans Studio : le saut d'arbre en arbre dans la forêt, une boule de feu sur le poteau de Sasuke, Naruto qui sort du mur visible (W1).
+
 ## INBOX-DEV-PASSE5-20261219 — DEV 19/12 : passe commune 5, un Konoha au niveau des jeux Naruto de Roblox, et des clips comme le pilote (DEC-057)
 
 François (19/12, 13 h 23) trouve le jeu encore faible : le village, les déplacements, le kit à tout moment, la forêt, les portes, les maisons, la falaise des Kage. Il veut aussi que le CM refasse des clips comme le pilote. Tout en parallèle ; références : Ninja Time et les jeux Naruto de Roblox.
