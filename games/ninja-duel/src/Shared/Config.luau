@@ -119,7 +119,8 @@ return {
 	-- degrees/s: in its startup, and once it is out (was 900 / 420); the
 	-- lock's own turn in neutral, and while moving away or sprinting (was
 	-- 760 / 540).
-	Facing = {Startup = 480, Active = 160, Neutral = 520, Committed = 420},
+	-- Won (19/12, W2): the winner walking after the K.O. turns to his way
+	Facing = {Startup = 480, Active = 160, Neutral = 520, Committed = 420, Won = 420},
 	-- Free lens: a blow starting this close turns to the opponent at Rate (deg/s).
 	-- (900: the startup's bounded turn, CombatFeel; standing near him the free
 	-- body already faces him, Combat.updateActor)
@@ -220,7 +221,10 @@ return {
 		-- out Out studs in front of the wall. Knocked out, it stays in.
 		-- KOSpeed: the final blow's flight goes through from this speed into the
 		-- wall (its flight is 30 to 38 studs/s: at an angle it fell under Speed)
-		Through = {Speed = 30, KOSpeed = 20, Depth = 3.2, Hole = 5.6, Hold = 1.15, Out = 2.4},
+		-- Depth (19/12, the CM's W1: « Naruto dans le mur reste invisible depuis
+		-- la ruelle », the hole black at 3.2) 1.4: the back in the wall, the
+		-- face, arms and legs out, read from the street
+		Through = {Speed = 30, KOSpeed = 20, Depth = 1.4, Hole = 5.6, Hold = 1.15, Out = 2.4},
 		TechFrom = 0.05, TechUntil = 0.34, TechCost = 12, DiveRange = 50,
 		-- (27/11, François: « une vraie adaptation au mur, qu'on puisse
 		-- combattre sur les murs à la perpendiculaire ») Standing on the wall

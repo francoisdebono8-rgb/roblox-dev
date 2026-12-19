@@ -202,6 +202,15 @@ test("the final blow's flight at an angle into a house still goes through the ho
 	assert(b.embedded,"the K.O.'d body splatted on the hole it opened")
 	assert(#WR.state(c).breaches==1,"no hole")
 end)
+-- (19/12, the CM's W1) The body in the hole shows from the street: the back
+-- in the wall, not the whole body behind it (3.2 studs: a black hole).
+test("the body in the hole stays in sight from the street",function()
+	local c,a,b=thrown(48)
+	for _=1,60 do H.step(c,.01);if b.embedded then break end end
+	assert(b.embedded,"not in the wall")
+	local inside=b.root.Position.X-10
+	assert(inside>.8 and inside<2,"the body's centre "..inside.." studs into the wall: out of sight from the street")
+end)
 test("a new round takes a body out of the wall",function()
 	local c,a,b=thrown(48)
 	for _=1,40 do H.step(c,.01);if b.embedded then break end end

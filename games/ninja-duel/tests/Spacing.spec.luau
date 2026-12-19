@@ -115,4 +115,18 @@ test("in every ultimate the two bodies stay apart",function()
  end
 end)
 
+-- (19/12, the CM's W2: « toujours tourné vers le vaincu, même en marchant »)
+test("after the K.O. the winner walking away turns his back on the fallen body",function()
+	local c,a,b=H.duel("Leaf","Legion")
+	c:relocate(a,V.new(0,3,0));c:relocate(b,V.new(-4,3,0))
+	a.root.CFrame=H.C.lookAt(a.root.Position,V.new(-4,3,0))
+	a.locked=true;a.target=b
+	b.health=0
+	a.move=V.new(1,0,0)
+	-- within 10 studs a fighter backpedals with his chest on the other: not on a fallen one
+	for _=1,20 do a.move=V.new(1,0,0);H.step(c,.02) end
+	local look=a.root.CFrame.LookVector
+	assert(look.X>.8,string.format("still facing the fallen body: look (%.2f, %.2f)",look.X,look.Z))
+end)
+
 print(string.format("NinjaDuel spacing (feel audit M2): %d PASS (headless; the look is a Studio check)",passed))

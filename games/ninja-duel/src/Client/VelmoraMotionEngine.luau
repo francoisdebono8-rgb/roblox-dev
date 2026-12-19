@@ -35,6 +35,14 @@ local rad=math.rad
 local CF=CFrame.new
 local ANG=CFrame.Angles
 local IDENTITY=CFrame.identity
+-- (19/12, W2) the winner's held pose breathes: rate (rad/s), chest and head
+-- (degrees), a slow look about (degrees), the body's rise (studs), the fade in
+local WIN_BREATH_TEMPO=3.4
+local WIN_BREATH_CHEST=2.2
+local WIN_BREATH_HEAD=1.2
+local WIN_BREATH_LOOK=4
+local WIN_BREATH_RISE=.025
+local WIN_BREATH_IN=.5
 
 local JOINTS={
 	Root={"HumanoidRootPart","Root"},Waist={"LowerTorso","Waist"},Neck={"UpperTorso","Neck"},
@@ -3735,7 +3743,20 @@ function Motion.present(char,actor,clock,dt)
 	end
 	if subject.victory and Authored and Authored.has(win) and not subject.reaction and not finishing then
 		memo.winAt=memo.winAt or elapsedTime
-		local targets=table.clone(Authored.sample(win,math.min(elapsedTime-memo.winAt,Authored.length(win))))
+		local length=Authored.length(win)
+		local t=elapsedTime-memo.winAt
+		local targets=table.clone(Authored.sample(win,math.min(t,length)))
+		-- (19/12, the CM's W2: « le vainqueur est figé », freezedetect 0.7 s
+		-- the same frame) Held on its last frame, the pose still breathes: the
+		-- chest rises and falls, the head settles, coming in over WIN_BREATH_IN.
+		local held=t-length
+		if held>0 then
+			local w=math.min(1,held/WIN_BREATH_IN)
+			local breath=math.sin(held*WIN_BREATH_TEMPO)
+			targets.Waist=(targets.Waist or IDENTITY)*ANG(rad(-WIN_BREATH_CHEST*breath*w),0,0)
+			targets.Neck=(targets.Neck or IDENTITY)*ANG(rad(WIN_BREATH_HEAD*breath*w),rad(WIN_BREATH_LOOK*math.sin(held*.7)*w),0)
+			targets.Root=(targets.Root or IDENTITY)*CFrame.new(0,WIN_BREATH_RISE*breath*w,0)
+		end
 		targets.__feet=authoredFeet(char,targets,dt)
 		mark(char,"win",.18)
 		apply(char,targets,RATE.authored,dt)

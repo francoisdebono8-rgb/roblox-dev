@@ -2035,7 +2035,15 @@ function Combat:updateActor(a,dt)
 	-- (07/11, game feel) In an exchange: one's own blow or a reaction keeps the
 	-- free body engaged on the opponent a moment after it (Combat.engaged).
 	if a.reaction or (a.pending and a.pending.kind=="Brawl") then a.engagedUntil=now+Config.Engaged.Hold end
-	if a.locked and (a.state=="Neutral" or a.state=="Guarding") then
+	if a.target and a.target.health<=0 and (a.state=="Neutral" or a.state=="Guarding") then
+		-- (19/12, the CM's W2: « toujours tourné vers le vaincu, même en
+		-- marchant ») The fight is over: the winner's chest leaves the fallen
+		-- body; walking, he faces where he walks (a scene's walk away turns
+		-- his back on the hole), standing, he stays as he is.
+		a.hum.AutoRotate=false
+		local m=Vector3.new(a.move.X,0,a.move.Z)
+		if m.Magnitude>.3 then self:turnToward(a,m,dt,Config.Facing.Won) end
+	elseif a.locked and (a.state=="Neutral" or a.state=="Guarding") then
 		a.hum.AutoRotate=false
 		self:faceLocked(a,dt)
 	elseif not a.locked and a.look and (a.state=="Neutral" or a.state=="Guarding") and not a.airborne then
