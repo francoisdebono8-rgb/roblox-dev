@@ -114,6 +114,17 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 | P7 La fin | 6,6–9,5 s | l'avatar debout, Lee K.O. au fond : « Always look up. » | face à l'avatar |
 
 - **Clip 2 aussi** (François, 20 h 43 puis 20 h 45) : WATCH THE SAND v4 était prêt à publier, mais il a été tourné bras nus. Il sera retourné après la correction des bras par l'ANIMATEUR, et publié ensuite (pas ce soir).
+- **Les planches de tournage (François, 20 h 47 : « fais les planches parfaites pour que tu n'aies plus qu'à tourner rapidement » ; publication du clip 2 ce soir, après la correction des bras)** :
+  - `PLANCHE_WATCH_THE_SAND.jpg` : la reprise du clip 2, même scène que `SAND_9`, une prise ;
+  - `PLANCHE_LOOK_UP.jpg` : LOOK UP v2 en sept plans (P3 à P7 vus dans `UP_6`, P1-P2 à régler à la première prise) ;
+  - la scène LOOK UP v2 est dans `NDCM_SERIES_TAKE` (`CLIP = "up"`) : les positions se calculent depuis la façade Hyūga à chaque prise ;
+  - **montage en une commande** : `tools/marketing/video/series_retake.py CLIP PRISE.mp4 SORTIE`. Il trouve la scène 0 en calant les coupes de la liste de plans sur la prise, puis fait le montage, le rendu, le QC, la planche, la miniature 9:16 et la couverture 3:4. Vérifié sur `SAND_9` : il refait la v4 (7,57 s) en 35 s.
+- **Les combats repensés (François, 20 h 58 et 21 h 00 : « tu ne prends pas ce temps libre pour vraiment améliorer les scènes, le visuel et le rendu », « pas que dans la musicalité, mais aussi dans la vision globale des plans, des échanges, des combats »)** :
+  - `PLANCHE_WATCH_THE_SAND_v2.jpg` (`CLIP = "sand2"`) : le problème dans un vrai échange (trois coups arrêtés par le sable : une charge du bouclier par coup), la réponse de Gaara, la bûche, le Chidori qui traverse le sable, le coup de pied ;
+  - `PLANCHE_LOOK_UP_v3.jpg` (`CLIP = "up"`) : l'avatar attaque, Lee pare, la série de Lee touche (« Too slow! »), le Dynamic Entry l'envoie vers la façade, puis la montée, la charge, le plongeon ;
+  - la grammaire : celui qui agit est filmé de face, par-dessus l'épaule de l'autre ; serré sur les coups, large sur les projections ;
+  - le rendu (`render.py` `look`, `fx` ; `series_edit` `fx`, `sfx`) : agrandissement Lanczos et netteté, contraste et couleur, vignette ; zoom, secousse et flash sur les coups ; une nappe sonore originale (`series_sound.py`, taiko, impacts, crépitement du Chidori) sous le son du jeu, à −14 LUFS. WATCH THE SAND v5 en est le premier rendu.
+  - Pas encore tourné : l'ANIMATEUR est en Play sur ND-A29 (un seul Studio en Play).
 - À tourner après les ajouts de l'ANIMATEUR et le village ×1,5 (DEC-060) : les façades seront plus hautes, les positions sont à remesurer. Le plongeon depuis le mur ne demande pas de hauteur minimale ; depuis une position debout sur le mur, il faut être plus de 9 studs au-dessus de Lee.
 
 ## Le tournage (dès que le Mac est relié)

@@ -58,6 +58,7 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - Le constat : bras nus, haut du bras, avant-bras et main se lisent comme trois boules (R15, blocs rigides). Preuves : `docs/reports/cm-serie-avatar-2026-12-19/bras_boules_UP4.jpg`.
 - La demande : un bras d'un seul tenant au pli, par exemple une manche ou un bras skinné qui couvre l'épaule et le coude. En attendant, le CM filme en tunique noire à manches avec protège-avant-bras.
 - **Priorité (François, 20 h 45)** : WATCH THE SAND (clip 2, tourné bras nus) ne sera publié qu'une fois retourné avec cette correction, et LOOK UP se tourne après elle. Dis-nous quand elle est dans la place commune.
+- **Pour ce soir (François, 20 h 47)** : il veut publier WATCH THE SAND ce soir. Le CM est prêt : une prise et une commande de montage (`PLANCHE_WATCH_THE_SAND.jpg`). Dès que la correction des bras est dans la place commune, écris-le ici.
 
 **ANIMATEUR — ce que LOOK UP va montrer en gros plan (François veut « attendre les ajouts animateurs »)** :
 - la montée sur la façade (corps à l'horizontale, pieds sur le mur) ;
