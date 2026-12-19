@@ -864,7 +864,9 @@ for _sid in wardrobe_models.SETS:
 PRICE = {"top": 600, "bottom": 500, "arms": 350, "feet": 350, "headband": 800, "mask": 600, "cape": 900, "back": 700, "hair": 700}
 # A set belongs to a kit (Shop.spec): the inspiration whose spirit it carries (my proposal, the DEV's call)
 SET_KIT = {"SetEmberMonk": "Leaf", "SetMistHunter": "Mirage", "SetStormCourier": "Legion", "SetShadowScout": "Copycat",
-           "SetLeafMedic": "GentleFist", "SetSandNomad": "Sand", "SetRogue": "Lion"}
+           "SetLeafMedic": "GentleFist", "SetSandNomad": "Sand", "SetRogue": "Lion", "SetSeriesHero": "Lion"}
+# (19/12) in the catalogue (a look the CM names in NDCM_SERIES_TAKE's outfit) but never shown
+HIDDEN_SETS = {"SetSeriesHero"}
 # (24/11) the looks of the village's people, never in the shop (Shop.spec: every set is sold in
 # Robux): modelled and exported (OutfitMeshes), left out of the Catalog
 NPC_SETS = {"SetRogue"} | {k for k in wardrobe_models.SETS if k.startswith("Pnj")}
@@ -910,7 +912,10 @@ def write_catalog(path):
         if k in NPC_SETS:
             continue
         sale = 'robux="%s"' % k
-        rows.append('\t{id="%s",slot="set",kit="%s",name="%s",%s,colors={%s},\n\t\tpieces={%s}},' % (k, SET_KIT[k], nm.upper(), sale, c(cols), ",".join(pcs)))
+        hid = ",hidden=true" if k in HIDDEN_SETS else ""
+        if k in HIDDEN_SETS:
+            sale = 'earned="series",how="the CM series avatar"'   # (never sold: worn by name)
+        rows.append('\t{id="%s",slot="set",kit="%s",name="%s",%s%s,colors={%s},\n\t\tpieces={%s}},' % (k, SET_KIT[k], nm.upper(), sale, hid, c(cols), ",".join(pcs)))
     block = BEGIN + "\n" + "\n".join(rows) + "\n" + END
     if BEGIN in src:
         src = src.split(BEGIN)[0] + block + src.split(END)[1]

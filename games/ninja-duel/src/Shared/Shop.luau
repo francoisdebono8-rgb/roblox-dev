@@ -134,7 +134,9 @@ function Shop.dressed(style)
 end
 function Shop.inSlot(slot)
 	local out={}
-	for _,item in Shop.Items do if item.slot==slot then table.insert(out,item) end end
+	-- (19/12, ANIMATEUR) a hidden look (the series' avatar's outfit, SetSeriesHero) is worn by
+	-- name, never listed
+	for _,item in Shop.Items do if item.slot==slot and not item.hidden then table.insert(out,item) end end
 	return out
 end
 

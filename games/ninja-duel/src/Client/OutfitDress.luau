@@ -328,8 +328,8 @@ Dress.SKIN_BAND=.1
 -- the shoulder (the hips): the sleeve's top takes up to this much of the torso's motion.
 -- (seen in a duel, ND-A31, Kakashi's set: at .2 the sleeve's top stayed behind when the arm
 -- swung forward and the arm's top showed bare) none: the sleeve stays whole on the arm
-Dress.SKIN_UP=0
-Dress.SKIN_UP_BAND=.15
+Dress.SKIN_UP=.3
+Dress.SKIN_UP_BAND=.1
 Dress.skinEnabled=true
 local unpacked={}
 local function geometryOf(spec)

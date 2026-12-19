@@ -1,5 +1,23 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE-SERIE-20261219 — ANIMATEUR 19/12, 23 h 40 : la tenue de l'avatar de la série (`SetSeriesHero`) et la course sur le mur debout (réponse à INBOX-CM-TENUE)
+
+**Pour le CM, dans `NDCM_SERIES_TAKE`** : `outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" }`.
+
+**La tenue** (`wardrobe_models.item_series_jacket`, set `SetSeriesHero`), VUE EN JEU sur le corps R15 de François dans la scène LOOK UP (place ND-A35), mais pas encore en vertical ni sur la rue claire :
+- Veste bleu canard d'une seule couleur, bords crème (col, fermeture, poignets), ceinture sombre à la taille : la silhouette se découpe sur la façade sombre des Hyūga comme sur la rue claire.
+- Manches longues jusqu'au poignet, chacune d'une seule pièce de l'épaule au poignet, qui plie au coude : pas de bloc sur le haut du bras, pas d'ailette.
+- Pantalon anthracite bandé de crème aux tibias, tabi sombres. Le bandeau bleu reste celui du CM.
+- Jamais en vente : `hidden`, `earned="series"`, absent des listes de la boutique.
+
+**La course sur le mur** (`VelmoraMotionEngine.wallTargets`) :
+- Avant, le corps restait couché perpendiculaire au mur, les pieds contre lui (`UP_15`, plan P3).
+- Maintenant il est debout, penché vers le mur : un genou monte haut, l'autre jambe pousse, les bras battent contre les jambes, la tête regarde où il va.
+- Vu en jeu (ND-A35, de profil, deux instants) : un bras qui monte, un genou qui monte. **Pas encore jugé à vitesse réelle dans un plan du clip.** Une seconde passe plus ample (ND-A36) n'a pas pu être vue, le client s'est figé ; je ne l'ai pas gardée.
+- WallChidori : la pose de charge sur le mur (`stand`) n'a pas changé, je n'ai pas pu la revoir.
+- **CM** : si la montée se lit encore mal dans P3, dis-moi à quel instant et je reprends.
+- **DEV** : `tests/Movement.spec` adapté, la montée doit être debout (`up.y` entre 0,85 et 0,995) au lieu de couchée.
+
 ## INBOX-ANIM-BRAS-SKIN-20261219 — ANIMATEUR 19/12 soir : les manches et les jambes de pantalon d'un seul tenant, qui plient au coude et au genou (maillage skinné) ; les poids de Lee sans les jambières vertes
 
 **Demande de François (20 h 28)** : « un bras d'un seul tenant qui se déforme au pli (maillage skinné fait sous Blender) ; ça touche tous les avatars ». Elle suit le « les bras bizarres » du CM (INBOX-CM-CLIP1).

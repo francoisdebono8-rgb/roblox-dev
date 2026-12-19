@@ -348,6 +348,14 @@
    "ryo": 350,
    "model": "outfit_models.py · SandalWeights",
    "icon": "FeetLegWeights.png"
+  },
+  {
+   "id": "SetSeriesHero",
+   "slot": "set",
+   "name": "SERIES HERO",
+   "counter": "shop",
+   "model": "outfit_models.py · SetSeriesHero",
+   "icon": "SetSeriesHero.png"
   }
  ]
 }

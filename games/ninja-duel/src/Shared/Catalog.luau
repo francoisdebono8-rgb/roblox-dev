@@ -260,6 +260,8 @@ Catalog.Items={
 		pieces={{on="UpperTorso",c="ChuninVestCloth"},{on="LowerTorso",c="ChuninVestCloth",h=.6},{on="UpperArm",c="ChuninVestCloth",h=.55},{on="UpperLeg",c="LeggingsCloth"},{on="LowerLeg",c="LeggingsCloth"}}},
 	{id="SetSandNomad",slot="set",kit="Sand",name="SAND NOMAD",robux="SetSandNomad",colors={HaoriCloth={196,150,90},HaoriUnder={110,60,46},HaoriTrim={230,200,120},WrapSkirtCloth={196,150,90},WrapSkirtUnder={110,60,46},WrapSkirtBelt={230,200,120},ShinGuardsSandal={90,64,44},ShinGuardsMetal={176,160,130},ShinGuardsStrap={90,64,44},CloakHoodedCape={214,186,140},BackScrollPaper={240,230,200},BackScrollWood={120,80,50},BackScrollStrap={90,64,44}},
 		pieces={{on="UpperTorso",c="HaoriCloth"},{on="LowerTorso",c="HaoriCloth",h=.6},{on="UpperArm",c="HaoriCloth",h=.55},{on="UpperLeg",c="WrapSkirtCloth"},{on="LowerLeg",c="WrapSkirtCloth"}}},
+	{id="SetSeriesHero",slot="set",kit="Lion",name="SERIES HERO",earned="series",how="the CM series avatar",hidden=true,colors={SeriesJacketCloth={38,132,146},SeriesJacketTrim={236,228,210},SeriesJacketBelt={34,36,44},WrapPantsCloth={40,44,54},WrapPantsWrap={236,228,210},TabiCloth={34,36,44},TabiSole={24,24,28}},
+		pieces={{on="UpperTorso",c="SeriesJacketCloth"},{on="LowerTorso",c="SeriesJacketCloth",h=.6},{on="UpperArm",c="SeriesJacketCloth",h=.55},{on="UpperLeg",c="WrapPantsCloth"},{on="LowerLeg",c="WrapPantsCloth"}}},
 	-- END wardrobe
 }
 

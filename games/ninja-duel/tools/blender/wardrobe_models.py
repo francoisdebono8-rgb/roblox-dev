@@ -545,6 +545,32 @@ def item_gi():
     return o.items
 
 
+def item_series_jacket():
+    """(19/12 evening, INBOX-CM-TENUE; François: « la tenue est trop bizarre », « une tenue faite
+    exprès ») The jacket of the avatar of the series « YOUR AVATAR CAN DO THIS ». Made to be read
+    in a vertical phone frame, on the bright street as on the Hyuga hall's dark front: one colour
+    for the whole jacket (no black tunic lost on a dark wall), cream edges (collar, front, cuffs)
+    that draw its outline, a dark belt that cuts the figure at the waist. Long sleeves down to the
+    wrist, each sleeve ONE piece from the shoulder to the cuff once worn (Client/OutfitDress.skin
+    bends it at the elbow): no block on the upper arm, none on the forearm, no fin."""
+    o = O().Out()
+    up = o.add("UpperTorso", "Cloth")
+    O().shell(up, "UpperTorso", 0, 1, pad=.09, folds=.02, hem=False)
+    O().zipper(o, "UpperTorso", "Trim", 0, 1, pad=.095)
+    col = o.add("UpperTorso", "Trim", name="Collar")
+    O().collar(col, "UpperTorso", h=.26, flare=.08, thick=.06, neck=(.63, .59))
+    bu = o.add("UpperTorso", "Belt", name="BeltUp")
+    O().ribbed(bu, "UpperTorso", .86, 1.03, pad=.12, ribs=1, depth=.01, rings_per=3)
+    lo = o.add("LowerTorso", "Cloth")
+    O().shell(lo, "LowerTorso", -.15, .85, pad=.11, hem=True, folds=.02)
+    belt = o.add("LowerTorso", "Belt")
+    O().ribbed(belt, "LowerTorso", -.1, .4, pad=.15, ribs=1, depth=.015, rings_per=4)
+    o.both("UpperArm", "Cloth", lambda pc, part: O().shell(pc, part, -.05, 1.02, pad=.08, folds=.02, hem=False))
+    o.both("LowerArm", "Cloth", lambda pc, part: O().shell(pc, part, -.04, .9, pad=.08, folds=.02, hem=False))
+    o.both("LowerArm", "Trim", lambda pc, part: O().ribbed(pc, part, .76, .93, pad=.11, ribs=1, depth=.012, rings_per=3))
+    return o.items
+
+
 def item_turtleneck():
     o = O().Out()
     up = o.add("UpperTorso", "Cloth")
@@ -855,6 +881,13 @@ SETS = {
     # (24/11, passe commune 1) the rogue ninjas of Konoha (Server/Thugs): a dark coat open on a
     # blood-red under-robe, the cloth mask, the struck-through headband of a missing-nin. Never
     # in the shop (outfit_models.NPC_SETS): Client/KonohaRogueFX dresses them.
+    # (19/12 evening, INBOX-CM-TENUE) the avatar of the series « YOUR AVATAR CAN DO THIS »: the
+    # teal jacket with cream edges and long one-piece sleeves, charcoal trousers wrapped in cream at
+    # the shins, dark tabi; the CM adds the blue headband. Never in the shop (HIDDEN_SETS).
+    "SetSeriesHero": ("Series Hero", [
+        ("SeriesJacket", {"Cloth": (38, 132, 146), "Trim": (236, 228, 210), "Belt": (34, 36, 44)}),
+        ("WrapPants", {"Cloth": (40, 44, 54), "Wrap": (236, 228, 210)}),
+        ("Tabi", {"Cloth": (34, 36, 44), "Sole": (24, 24, 28)})]),
     "SetRogue": ("Rogue Ninja", [
         ("Haori", {"Cloth": (34, 34, 40), "Under": (110, 30, 32), "Trim": (150, 146, 140)}),
         ("WrapPants", {"Cloth": (40, 40, 48), "Wrap": (128, 122, 112)}),
@@ -1339,7 +1372,7 @@ MODELS = {
     "TrackJacket": item_track_jacket, "MeshShirt": item_mesh_shirt, "Haori": item_haori, "ChuninVest": item_chunin_vest,
     "Gi": item_gi, "Turtleneck": item_turtleneck, "SashTop": item_sash_top,
     # bottoms
-    "Hakama": item_hakama, "CargoPants": item_cargo_pants, "Leggings": item_leggings, "SandalWeights": item_sandal_weights, "WrapPants": item_wrap_pants,
+    "Hakama": item_hakama, "CargoPants": item_cargo_pants, "Leggings": item_leggings, "SeriesJacket": item_series_jacket, "SandalWeights": item_sandal_weights, "WrapPants": item_wrap_pants,
     "WrapSkirt": item_wrap_skirt, "LongShorts": item_long_shorts,
     # arms
     "ArmWarmers": item_arm_warmers, "Gauntlets": item_gauntlets, "Bracers": item_bracers, "Fingerless": item_fingerless,
