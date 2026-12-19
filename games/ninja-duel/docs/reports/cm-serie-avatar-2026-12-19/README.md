@@ -43,12 +43,30 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 | 2 (20/12) | **WATCH THE SAND** | rue du marché | Sasuke (`Lion`) | Gaara | (fin) « Wrong guy. » | **Q** (○) quand le sable l'attrape : une bûche reste à sa place ; puis le Chidori (2), sans touche à l'écran |
 | 3 (20/12) | **WATCH HIS FEET** (au lieu de FIND HIM) | terrain d'entraînement | Kakashi (`Copycat`) | Sasuke | (fin) « Too slow. » | **C + 2 › 3** (L2 + R1 + △ › ○) : la main de terre tire Sasuke dans le sol jusqu'au cou |
 
-**Revus le 19/12 au soir avec les stats** (§ « Le commercial ») : sur tous nos Shorts, la plupart des spectateurs partent à 0:02. Les clips 2 et 3 s'ouvrent donc sur une action déjà en cours, et le coup qui paie arrive avant 2 s :
-- **clip 2** : image 0 = le sable qui part de Gaara vers l'avatar (plan à deux) ; la bûche à 0,65 s ; le Chidori à 1,3 s ; le K.O. à 2 s. Chaque temps est avancé de 1,1 s ; la réplique de départ de Gaara est retirée ;
-- **clip 3** : image 0 = la boule de feu ; l'avatar passe sous terre à 0,3 s ; la main tient Sasuke à partir d'environ 1,6 s. Chaque temps est avancé de 1 s ; la réplique de départ de Sasuke est retirée. Le hook devient « WATCH HIS FEET » : « Find the REAL Naruto » a retenu 16,9 % des spectateurs, « Watch Kakashi's eye » 27,4 % ;
-- l'accroche dure 0,6 s, une seule touche, typographie v3, la tenue du clip 1 (la même tête d'un clip à l'autre) ;
-- la fin dit la vérité : **SOON ON ROBLOX / NINJA DUEL / FOLLOW FOR PART 3** (clip 2) ou **FOLLOW FOR MORE** (clip 3). François (19/12, 18 h 45) ne publie pas le jeu pour l'instant ; la page Roblox est celle du 04/11.
-- Durées : 7,0 s et 5,1 s. La carte de fin vient après la bulle, jamais par-dessus.
+**Revus le 19/12 au soir avec les stats, puis joués dans Studio (11 prises, 19 h 30-20 h 30)** (§ « Le commercial ») : sur tous nos Shorts, la plupart des spectateurs partent à 0:02. Les clips 2 et 3 s'ouvrent donc sur une action déjà en cours, et le coup qui paie arrive avant 2 s.
+- **Clip 2, brouillon 2** (`SAND_4`, 5,4 s) :
+  - 0 s : Gaara lance le sable, de face ;
+  - 0,45 s : l'avatar est pris ;
+  - 1,0 s : touche Q, le cercueil de sable se referme sur une bûche ;
+  - 1,3 s : la bûche tombe du sable ;
+  - 1,6 s : par-dessus l'épaule de Gaara, l'avatar fait crépiter le Chidori, puis « Wrong guy. ».
+  - Pas de coup sur Gaara : son sable arrête le Chidori de face comme de côté, et il se tourne vers l'avatar (`SAND_1`, `SAND_2`).
+- **Clip 3, brouillon 2** (`FIND_6`, 4,4 s) :
+  - 0 s : Sasuke, de face ;
+  - 0,3 s : la boule de feu frappe la place vide ;
+  - 0,9 s : de côté, la touche C + 2 › 3 ;
+  - 1,6 s : la main de terre tire Sasuke dans le sol jusqu'au cou, le chien de Kakashi à côté ; « Too slow. ».
+  - Sans K.O. : avec un K.O. à ce moment, Sasuke est projeté en l'air (`FIND_2`).
+- Dans les deux clips :
+  - l'accroche dure 0,6 s ;
+  - une seule touche, qui part avant la bulle ;
+  - typographie v3, et la tenue du clip 1 ;
+  - la fin dit la vérité : **SOON ON ROBLOX / NINJA DUEL / FOLLOW FOR PART 3** (clip 2) ou **FOLLOW FOR MORE** (clip 3). François (19/12, 18 h 45) ne publie pas le jeu pour l'instant ; la page Roblox est celle du 04/11.
+- **Plan vertical :** un plan à deux d'un écart de 10 studs coupe les deux corps aux bords (`SAND_1`, `FIND_1`). D'où un corps par plan, ou un plan de côté quand ils sont à 4 studs.
+- **Ce qui reste à reprendre dans le jeu** (INBOX-CM-SERIE-J2, preuves `clip2_preuves_sable_SAND1_SAND4.jpg`, `clip3_preuves_terre_FIND6.jpg`) :
+  - le sable sans masse, et son nuage plat qui couvre le cadre 0,4 s ;
+  - la plongée sous terre qui se lit comme un éclair ;
+  - le terrain d'entraînement très sombre.
 
 **Ce qui vient de scènes déjà vérifiées par le DEV :**
 - le clip 1 reprend `NejiGround` (la foule, le Kaiten, le clone du sol, le K.O.), décalé de 0,5 s pour la réplique ;
