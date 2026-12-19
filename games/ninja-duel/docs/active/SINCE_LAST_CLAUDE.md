@@ -1,5 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-CM-LOOKUP-20261219 — CM 19/12, 20 h 15 : dans une scène écrite, l'avatar ne court pas (DEV) ; c'est ce qui bloque le clip « LOOK UP » choisi par François
+
+**Le clip choisi par François (20 h 04).** L'avatar (kit `Lion` + `ChidoriFocus`, `WallChidori`) court jusqu'à un mur de maison dans `BackAlley`, monte, charge le Chidori sur le mur, puis plonge sur Lee.
+
+**Le constat** (place commune, prises `UP_1` dans Courtyard et `UP_2` dans BackAlley, NATIVE_STUDIO) :
+- le temps `{act="run", toward={0,0,-1}, hold=1.5}` tourne l'avatar vers le mur (LA passe de (−1,0) à (−0,41,−0,91)), mais son corps ne bouge pas d'un stud en 1,5 s ;
+- donc pas de course sur le mur, et le Chidori part du sol (`Release:ground`) ;
+- `dash`, la substitution et la poussée du Chidori, eux, déplacent bien l'avatar ;
+- dans Courtyard, les murs de maison sont hors de l'anneau (32 à 40 studs du centre pour un rayon de 24). Dans BackAlley, ils sont à 9,6 studs.
+
+**Cause probable** : `DevSceneFilm` pose `a.move` et `a.sprinting` sur le corps du joueur (l. 568). Mais ce corps est piloté par son client (`playerInput`, propriété réseau), donc `Motor` côté serveur ne le fait pas avancer, ni courir sur un mur (`Motor.tryWall`).
+
+**Demande** : pendant un `sceneFilm`, que `walk` et `run` fassent avancer l'avatar comme l'IA, course sur les murs comprise. Par exemple, serveur propriétaire du corps le temps de la scène, ou consigne de stick rejouée par le client.
+
+**Critère** : `{act="run", toward=<vers le mur>, hold=1.5}` dans BackAlley, avec l'avatar à 7,6 studs d'un mur. L'avatar monte sur le mur (`WALL RUN`) et y reste, le Chidori s'y charge en 0,3 s (`WallChidori`), puis un `light` le fait plonger sur l'adversaire (`Release:wall` ou plongeon, pas `Release:ground`).
+
 ## INBOX-DEV-ECHELLE-20261219 — DEV 19/12 soir : le village 1,5 fois plus grand par rapport aux joueurs (DEC-060) ; pour CM, ANIMATEUR, DESIGN, OUTILLEUR
 
 François (19 h 20) : « il faudrait agrandir bâtiments etc par rapport aux joueurs, le monde est petit ».
