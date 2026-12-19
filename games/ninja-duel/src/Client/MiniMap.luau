@@ -176,7 +176,7 @@ function Map.new(kit,gui)
 	local window=kit.frame(mini,UDim2.fromOffset(6,6),UDim2.fromOffset(Map.SIZE-12,Map.SIZE-12),M.back or M.paper,0)
 	window.ClipsDescendants=true;window.ZIndex=21
 	self.window=window
-	self.village=drawVillage(kit,window,Map.ZOOM,2,false)
+	self.village,self.miniSeals=drawVillage(kit,window,Map.ZOOM,2,false)
 	self.arrow=arrow(kit,window,22)
 	self.placeLabel=kit.text(mini,"",UDim2.fromOffset(6,Map.SIZE-2),UDim2.new(1,-50,0,26),15,M.ink,STRONG)
 	self.placeLabel.TextScaled=true
@@ -272,6 +272,13 @@ function Map:inkStyle(on,chakra)
 	local stroke=self.mini:FindFirstChildOfClass("UIStroke")
 	if stroke then stroke.Enabled=not on end
 	self.placeLabel.Visible=not on;self.mKey.Visible=not on
+	if on and chakra then pcall(self.inkSeals,self,chakra) end
+	if not on and self.inkGlyphs then
+		for _,seal in self.miniSeals or {} do seal.Visible=true end
+		for _,g in self.inkGlyphs do g.frame:Destroy() end
+		self.inkGlyphs=nil
+		if self.goalRing then self.goalRing.Visible=false end
+	end
 	if chakra and self.arrow then
 		for _,d in self.arrow:GetDescendants() do
 			if d:IsA("Frame") and d.Rotation==45 then d.BackgroundColor3=chakra end
@@ -280,6 +287,105 @@ function Map:inkStyle(on,chakra)
 			if d:IsA("Frame") and d.Rotation==45 then d.BackgroundColor3=chakra end
 		end
 	end
+end
+-- (DESIGN 19/12, passe commune 5) The round map's places, illustrated: the
+-- masters by their drawn faces (Client/InkLogic.FACES), the things to do by
+-- a seal of his chakra on an ink disc, the plain places left out (the drawn
+-- map names them); the place his goal points at ringed with his chakra,
+-- breathing (Map:setGoal). The big map keeps its seals and their names.
+Map.FACE_PX=22         -- a master's face on the round map (px at its zoom)
+Map.TODO_PX=13         -- a thing to do
+function Map:inkSeals(chakra)
+	if self.inkGlyphs then
+		self.inkChakra=chakra
+		for _,g in self.inkGlyphs do if g.dot then g.dot.BackgroundColor3=chakra end end
+		if self.goalRing then self:setGoal(self.goalId) end
+		return
+	end
+	self.inkGlyphs={}
+	local okL,Logic=pcall(function() return require(script.Parent.InkLogic) end)
+	if not okL then return end
+	for poiId,seal in self.miniSeals or {} do
+		local poi
+		for _,p in Layout.Pois do if p.id==poiId then poi=p end end
+		local kind=poi and Map.kind(poi)
+		seal.Visible=false
+		if kind=="master" then
+			local size=Map.FACE_PX
+			local g=Instance.new("Frame");g.Name="Face_"..poiId;g.BackgroundColor3=Logic.INK;g.BorderSizePixel=0
+			g.AnchorPoint=Vector2.new(.5,.5);g.Position=seal.Position;g.Size=UDim2.fromOffset(size,size);g.ZIndex=24
+			local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=g
+			local st=Instance.new("UIStroke");st.Color=Logic.CREAM;st.Thickness=1.5;st.Transparency=.15;st.Parent=g
+			local face=okA and UIAssets.id and UIAssets.id(Logic.FACES[poi.master] or "") or nil
+			if face then
+				local img=Instance.new("ImageLabel");img.BackgroundTransparency=1;img.Image=face;img.ScaleType=Enum.ScaleType.Crop
+				img.Size=UDim2.fromScale(1,1);img.ZIndex=25;img.Parent=g
+				local ic=Instance.new("UICorner");ic.CornerRadius=UDim.new(.5,0);ic.Parent=img
+			end
+			g.Parent=seal.Parent
+			self.inkGlyphs[poiId]={frame=g}
+		elseif kind=="todo" then
+			local size=Map.TODO_PX
+			local g=Instance.new("Frame");g.Name="Todo_"..poiId;g.BackgroundColor3=Logic.INK;g.BackgroundTransparency=.1;g.BorderSizePixel=0
+			g.AnchorPoint=Vector2.new(.5,.5);g.Position=seal.Position;g.Size=UDim2.fromOffset(size,size);g.ZIndex=24
+			local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=g
+			local dot=Instance.new("Frame");dot.BackgroundColor3=chakra;dot.BorderSizePixel=0;dot.AnchorPoint=Vector2.new(.5,.5)
+			dot.Position=UDim2.fromScale(.5,.5);dot.Size=UDim2.fromScale(.46,.46);dot.Rotation=45;dot.ZIndex=25;dot.Parent=g
+			g.Parent=seal.Parent
+			self.inkGlyphs[poiId]={frame=g,dot=dot}
+		end
+	end
+	self.inkChakra=chakra
+end
+-- (pure) The place the goal points at (a Pois id), from his kits
+-- (Progression.view, as Shared/MastersView.goal reads them), or nil.
+function Map.goalSpot(kits)
+	if type(kits)~="table" or kits.state~="ready" then return nil end
+	local function home(master)
+		for _,p in Layout.Pois do if p.master==master then return p.id end end
+		return nil
+	end
+	if kits.needStarter then return "Gate" end
+	local okV,MastersView=pcall(function() return require(Shared.MastersView) end)
+	local first=okV and MastersView.firstDuel and MastersView.firstDuel(kits) or nil
+	if first then return home(first) end
+	local story=type(kits.story)=="table" and kits.story or nil
+	local kind=story and story.next and story.next.kind
+	if kind=="exam" or kind=="final" or kind=="weekly" then return "Hall" end
+	local okM,Masters=pcall(function() return require(Shared.Masters) end)
+	for _,id in (okM and Masters.Kits) or {} do
+		local m=kits.masters and kits.masters[id]
+		if m and m.ready and not (kits.owned and kits.owned[id]) then return home(id) end
+	end
+	if kind=="challenge" then return nil end
+	return "Hall"
+end
+-- His goal's place ringed with his chakra on the round map (nil: none).
+function Map:setGoal(poiId)
+	self.goalId=poiId
+	local seal=poiId and self.miniSeals and self.miniSeals[poiId]
+	if not seal then
+		if self.goalRing then self.goalRing.Visible=false end
+		return
+	end
+	if not self.goalRing then
+		local r=Instance.new("Frame");r.Name="GoalRing";r.BackgroundTransparency=1;r.AnchorPoint=Vector2.new(.5,.5);r.ZIndex=23
+		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=r
+		local st=Instance.new("UIStroke");st.Thickness=2.5;st.Parent=r
+		self.goalRing=r
+	end
+	local r=self.goalRing
+	r.Parent=seal.Parent;r.Position=seal.Position;r.Visible=self.inked==true
+	r:FindFirstChildOfClass("UIStroke").Color=self.inkChakra or Color3.new(1,1,1)
+end
+-- (every frame) the goal's ring breathes
+function Map:breathe(now)
+	local r=self.goalRing
+	if not r or not r.Visible then return end
+	local k=(now*1.4)%1
+	local size=(Map.FACE_PX+8)+k*14
+	r.Size=UDim2.fromOffset(size,size)
+	r:FindFirstChildOfClass("UIStroke").Transparency=.1+.85*k
 end
 -- Where the round map sits so its circle fills the ink ring's middle.
 function Map:placeRound(ring)
@@ -299,6 +405,7 @@ function Map:update(position:Vector3?,look:Vector3?)
 	local heading=0
 	if look and (look.X~=0 or look.Z~=0) then heading=math.deg(math.atan2(look.X,-look.Z)) end
 	self.arrow.Rotation=heading
+	pcall(self.breathe,self,os.clock())
 	local bx,by=Map.toPixels(x,z,Map.BIG)
 	self.you.Position=UDim2.fromOffset(bx,by);self.you.Rotation=heading
 	local near=Map.nearest(x,z,70)

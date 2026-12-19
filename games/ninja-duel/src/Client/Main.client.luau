@@ -154,6 +154,8 @@ pcall(function()
 		ui.onBoardClose=function() hubClient:closeBoard() end
 		-- (14/11) the village in its Blender models, as they get built
 		pcall(function() require(script.Parent.HubDress).start() end)
+		-- (DESIGN 19/12, passe 5) Konoha's own marks: signs, noren, lanterns
+		pcall(function() require(script.Parent.KonohaInk).start() end)
 		-- (20/11) the merit aura on the duel bodies too
 		pcall(function() require(script.Parent.DuelAuras).start() end)
 		-- (DEC-040) the ninja outfit's modelled pieces on every avatar

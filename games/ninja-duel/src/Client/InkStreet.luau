@@ -1,0 +1,272 @@
+-- (DESIGN 19/12, passe commune 5, DEC-057, HUB-002) His kit in the street,
+-- in the ink identity, without a HUD that stays (consigne du 18/12: no
+-- permanent information):
+--   * four seals, his kit's techniques (Client/HubFightClient's
+--     Fight.current:techs()): an ink disc, the technique's drawn pictogram
+--     in cream, a thin ring of his chakra when it is ready; cooling, the ink
+--     fills it from the bottom with the seconds left; not paid, the drawing
+--     fades and a red tick says so;
+--   * above them, his chakra: a thin brush line of his colour
+--     (NinjaStreetChakra / NinjaStreetChakraMax);
+--   * a short note over them (« Not enough chakra », the training post's
+--     count) in place of Roblox's notifications.
+-- On a computer they come when he uses them (a key 1-4, Z, a cooldown, his
+-- chakra not full) and go three seconds after. On a phone they are his
+-- buttons: an arc above the jump button, light while unused, and a fifth
+-- seal to hold for the charge.
+-- Pure parts headless: tests/InkStreet.spec.luau.
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local Shared=game:GetService("ReplicatedStorage").NinjaDuel
+local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
+local Logic=require(script.Parent.InkLogic)
+local Text=require(Shared.Text)
+
+local Street={}
+Street.__index=Street
+Street.SEAL=46          -- a seal (px, computer)
+Street.GAP=10
+Street.LINGER=3         -- after the last use (s): then they fade
+Street.NOTE=2.6         -- a note's time on screen (s)
+Street.IDLE_TOUCH=.4    -- a phone's seals at rest (transparency)
+
+local function id(name) return okA and UIAssets.id and UIAssets.id(name) or nil end
+local function create(class,parent,props)
+	local x=Instance.new(class)
+	for k,v in props do x[k]=v end
+	x.Parent=parent
+	return x
+end
+local TITLE=Font.new("rbxasset://fonts/families/Oswald.json",Enum.FontWeight.Bold)
+local BODY=Font.new("rbxasset://fonts/families/BuilderSans.json",Enum.FontWeight.Bold)
+
+-- ------------------------------------------------------------------ pure
+-- A seal's look from a technique's state (Fight.techState): {shade (0..1,
+-- the cooling's ink from the bottom), seconds (text), faded, ready, tick}.
+function Street.seal(t:any)
+	if not t then return {shade=0,seconds="",faded=true,ready=false,tick=false} end
+	local gap=math.max(.01,t.gap or 1)
+	local cooling=(t.left or 0)>0
+	return {
+		shade=if cooling then math.clamp(t.left/gap,0,1) else 0,
+		seconds=if cooling then (if t.left>=1 then string.format("%d",math.ceil(t.left)) else string.format("%.1f",t.left)) else "",
+		faded=cooling or not t.paid,ready=t.ready==true,tick=not t.paid and not cooling,
+	}
+end
+-- Whether the seals show (computer): something is going on, or he used them
+-- within LINGER seconds. `s`: {now, usedAt, charging, chakra, max, techs}.
+function Street.wanted(s:any):boolean
+	if s.charging then return true end
+	if s.usedAt and s.now-s.usedAt<Street.LINGER then return true end
+	if s.chakra and s.max and s.chakra<s.max-.5 then return true end
+	for _,t in s.techs or {} do if (t.left or 0)>0 then return true end end
+	return false
+end
+-- The phone's arc: the four seals and the charge round the jump button
+-- (`jump` {x,y,w,h}, window px). Returns {[1..4]={x,y}, charge={x,y}, size}
+-- (centres), clear of the RUN button on the jump's left (Client/HubLayout).
+Street.ARC={90,110,130,150}
+Street.ARC_CHARGE=75
+function Street.arc(jump)
+	local cx,cy=jump.x+jump.w/2,jump.y+jump.h/2
+	local r=jump.w*1.6
+	local size=math.floor(jump.w*.5)
+	local out={size=size}
+	for i,a in Street.ARC do
+		local rad=math.rad(a)
+		out[i]={x=cx+math.cos(rad)*r,y=cy-math.sin(rad)*r}
+	end
+	local rad=math.rad(Street.ARC_CHARGE)
+	out.charge={x=cx+math.cos(rad)*jump.w,y=cy-math.sin(rad)*jump.w}
+	return out
+end
+
+-- ------------------------------------------------------------------ build
+local function sealFrame(parent,size,chakra)
+	local holder=create("Frame",parent,{BackgroundTransparency=1,Size=UDim2.fromOffset(size,size),AnchorPoint=Vector2.new(.5,.5)})
+	local discId=id("nd_ink_disc")
+	local disc
+	if discId then
+		disc=create("ImageLabel",holder,{Image=discId,ImageColor3=Logic.INK,ImageTransparency=.12,BackgroundTransparency=1,Size=UDim2.fromScale(1.08,1.08),Position=UDim2.fromScale(-.04,-.04)})
+	else
+		disc=create("Frame",holder,{BackgroundColor3=Logic.INK,BackgroundTransparency=.15,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+		create("UICorner",disc,{CornerRadius=UDim.new(.5,0)})
+	end
+	-- the cooling's ink: it fills from the bottom inside a round clip
+	local clip=create("CanvasGroup",holder,{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=3})
+	create("UICorner",clip,{CornerRadius=UDim.new(.5,0)})
+	local shade=create("Frame",clip,{BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=.35,BorderSizePixel=0,AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1),Size=UDim2.fromScale(1,0)})
+	local pic=create("ImageLabel",holder,{BackgroundTransparency=1,ImageColor3=Logic.CREAM,Size=UDim2.fromScale(.62,.62),Position=UDim2.fromScale(.19,.19),ZIndex=2})
+	local word=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextScaled=true,Size=UDim2.fromScale(.8,.36),Position=UDim2.fromScale(.1,.32),ZIndex=2,Visible=false})
+	local secs=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextSize=math.floor(size*.42),Size=UDim2.fromScale(1,1),ZIndex=4})
+	create("UIStroke",secs,{Color=Logic.INK,Thickness=2,Transparency=.2})
+	local ringId=id("nd_ink_ring_small")
+	local ring
+	if ringId then
+		ring=create("ImageLabel",holder,{Image=ringId,ImageColor3=chakra,BackgroundTransparency=1,Size=UDim2.fromScale(1.22,1.22),Position=UDim2.fromScale(-.11,-.11),ZIndex=5})
+	else
+		ring=create("Frame",holder,{BackgroundTransparency=1,Size=UDim2.fromScale(1.12,1.12),Position=UDim2.fromScale(-.06,-.06),ZIndex=5})
+		create("UICorner",ring,{CornerRadius=UDim.new(.5,0)});create("UIStroke",ring,{Color=chakra,Thickness=2})
+	end
+	local key=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=BODY,TextSize=13,Size=UDim2.fromOffset(16,16),Position=UDim2.new(0,-4,0,-4),ZIndex=6})
+	create("UIStroke",key,{Color=Logic.INK,Thickness=2})
+	local tick=create("Frame",holder,{BackgroundColor3=Logic.SEAL,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,1,3),Size=UDim2.new(.42,0,0,3),ZIndex=6,Visible=false})
+	create("UICorner",tick,{CornerRadius=UDim.new(.5,0)})
+	return {holder=holder,disc=disc,shade=shade,pic=pic,word=word,secs=secs,ring=ring,key=key,tick=tick,wasReady=false}
+end
+local function setRing(ring,color,alpha)
+	if ring:IsA("ImageLabel") then ring.ImageColor3=color;ring.ImageTransparency=alpha
+	else local s=ring:FindFirstChildOfClass("UIStroke");if s then s.Color=color;s.Transparency=alpha end end
+end
+
+function Street.new(parent,getFight)
+	local self=setmetatable({getFight=getFight,chakra=Logic.chakraOf(nil),usedAt=nil,touch=false,shown=0,noteUntil=0},Street)
+	local root=create("CanvasGroup",parent,{Name="InkStreet",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),GroupTransparency=1,ZIndex=22})
+	self.root=root
+	self.seals={}
+	for i=1,4 do
+		local s=sealFrame(root,Street.SEAL,self.chakra)
+		s.key.Text=tostring(i)
+		s.button=create("TextButton",s.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8,Active=false})
+		s.button.MouseButton1Down:Connect(function()
+			if not self.touch then return end
+			local f=self.getFight();if f then self.usedAt=os.clock();pcall(f.technique,f,i) end
+		end)
+		self.seals[i]=s
+	end
+	-- the charge (phone): hold it
+	local c=sealFrame(root,Street.SEAL,self.chakra)
+	c.key.Visible=false
+	local sp=id("nd_emblem_spark")
+	if sp then c.pic.Image=sp;c.pic.ImageColor3=self.chakra else c.word.Visible=true;c.word.Text="CHAKRA" end
+	c.button=create("TextButton",c.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8})
+	c.button.MouseButton1Down:Connect(function() local f=self.getFight();if f then self.usedAt=os.clock();pcall(f.charge,f,true) end end)
+	c.button.MouseButton1Up:Connect(function() local f=self.getFight();if f then pcall(f.charge,f,false) end end)
+	c.button.MouseLeave:Connect(function() local f=self.getFight();if f and self.touch then pcall(f.charge,f,false) end end)
+	c.holder.Visible=false
+	self.chargeSeal=c
+	-- his chakra: a brush line over the seals
+	local track=create("Frame",root,{Name="Chakra",BackgroundColor3=Logic.INK,BackgroundTransparency=.35,BorderSizePixel=0,Size=UDim2.fromOffset(200,5)})
+	create("UICorner",track,{CornerRadius=UDim.new(.5,0)})
+	local fill=create("Frame",track,{BackgroundColor3=self.chakra,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+	create("UICorner",fill,{CornerRadius=UDim.new(.5,0)})
+	self.track,self.fill=track,fill
+	-- the note: two lines on a smear of ink
+	local note=create("Frame",root,{Name="Note",BackgroundTransparency=1,Size=UDim2.fromOffset(300,46),AnchorPoint=Vector2.new(1,1),Visible=false})
+	local smearId=id("nd_ink_smear")
+	if smearId then create("ImageLabel",note,{Image=smearId,ImageColor3=Logic.INK,ImageTransparency=.18,BackgroundTransparency=1,Size=UDim2.new(1,40,1,14),Position=UDim2.fromOffset(-20,-7),ScaleType=Enum.ScaleType.Stretch})
+	else local w=create("Frame",note,{BackgroundColor3=Logic.INK,BackgroundTransparency=.25,BorderSizePixel=0,Size=UDim2.fromScale(1,1)});create("UICorner",w,{CornerRadius=UDim.new(0,10)}) end
+	self.noteTitle=create("TextLabel",note,{BackgroundTransparency=1,Text="",TextColor3=self.chakra,FontFace=TITLE,TextSize=17,TextXAlignment=Enum.TextXAlignment.Right,Size=UDim2.new(1,-16,0,20),Position=UDim2.fromOffset(0,3),ZIndex=2})
+	self.noteText=create("TextLabel",note,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=BODY,TextSize=14,TextXAlignment=Enum.TextXAlignment.Right,Size=UDim2.new(1,-16,0,20),Position=UDim2.fromOffset(0,23),ZIndex=2,TextTruncate=Enum.TextTruncate.AtEnd})
+	self.note=note
+	Street.current=self
+	self.conn=RunService.Heartbeat:Connect(function() pcall(self.step,self) end)
+	return self
+end
+
+-- Placement: the window `viewport`, Client/HubLayout's `jump` on a phone.
+function Street:place(viewport,touch,jump,scale)
+	self.touch=touch==true
+	local k=scale or 1
+	if self.touch and jump then
+		local arc=Street.arc(jump)
+		for i,s in self.seals do
+			s.holder.Size=UDim2.fromOffset(arc.size,arc.size);s.holder.Position=UDim2.fromOffset(arc[i].x,arc[i].y)
+			s.button.Active=true;s.key.Visible=false
+		end
+		local c=self.chargeSeal
+		c.holder.Visible=true;c.holder.Size=UDim2.fromOffset(arc.size,arc.size);c.holder.Position=UDim2.fromOffset(arc.charge.x,arc.charge.y)
+		-- his chakra: a short line over the arc's top
+		local top=arc[1]
+		self.track.Size=UDim2.fromOffset(arc.size*2.4,4);self.track.Position=UDim2.fromOffset(top.x-arc.size*1.2,top.y-arc.size*.5-14)
+		self.note.Position=UDim2.fromOffset(top.x+arc.size*1.2,top.y-arc.size*.5-24)
+	else
+		local size=math.floor(Street.SEAL*k)
+		local gap=math.floor(Street.GAP*k)
+		local right=viewport.X-28*k
+		local y=viewport.Y-34*k-size/2
+		for i,s in self.seals do
+			s.holder.Size=UDim2.fromOffset(size,size)
+			s.holder.Position=UDim2.fromOffset(right-size/2-(4-i)*(size+gap),y)
+			s.button.Active=false;s.key.Visible=true
+		end
+		self.chargeSeal.holder.Visible=false
+		local width=4*size+3*gap
+		self.track.Size=UDim2.fromOffset(width,5);self.track.Position=UDim2.fromOffset(right-width,y-size/2-16*k)
+		self.note.Position=UDim2.fromOffset(right,y-size/2-26*k)
+	end
+end
+-- His chakra's colour (NinjaNature).
+function Street:paint(nature)
+	local ck=Logic.chakraOf(nature)
+	if ck==self.chakra then return end
+	self.chakra=ck
+	self.fill.BackgroundColor3=ck;self.noteTitle.TextColor3=ck
+	for _,s in self.seals do setRing(s.ring,ck,1) end
+	if self.chargeSeal.pic.Image~="" then self.chargeSeal.pic.ImageColor3=ck end
+end
+-- A short word over the seals, in place of a notification.
+function Street:say(title,text,hold)
+	self.noteTitle.Text=Text.upper(tostring(title or ""))
+	self.noteText.Text=tostring(text or "")
+	self.noteUntil=os.clock()+(hold or Street.NOTE)
+	self.usedAt=os.clock()
+end
+-- He used one (a key, Z): the seals come.
+function Street:used() self.usedAt=os.clock() end
+-- Whether the street's walk is on (set by Client/HubClient's showHud).
+function Street:setWalking(on) self.walking=on==true end
+
+function Street:step()
+	local me=Players.LocalPlayer
+	local f=self.getFight()
+	local now=os.clock()
+	local techs=(f and f.techs and f:techs()) or {}
+	local chakra=me:GetAttribute("NinjaStreetChakra")
+	local max=me:GetAttribute("NinjaStreetChakraMax")
+	self:paint(me:GetAttribute("NinjaNature"))
+	local hasKit=techs[1]~=nil
+	local note=now<self.noteUntil
+	local want=self.walking and (hasKit or note) and (self.touch or note or Street.wanted({now=now,usedAt=self.usedAt,charging=f and f.charging,chakra=chakra,max=max,techs=techs}))
+	-- fade in fast, out slowly
+	local target=if want then (if self.touch and not note and not (f and f.charging) and not (self.usedAt and now-self.usedAt<Street.LINGER) then Street.IDLE_TOUCH else 0) else 1
+	local cur=self.root.GroupTransparency
+	local d=target-cur
+	cur+=d*(if d<0 then .25 else .06)
+	if math.abs(target-cur)<.02 then cur=target end
+	self.root.GroupTransparency=cur
+	self.root.Visible=self.root.GroupTransparency<.99
+	if not self.root.Visible then return end
+	for i,s in self.seals do
+		local t=techs[i]
+		s.holder.Visible=t~=nil
+		if t then
+			local look=Street.seal(t)
+			local picto=okA and UIAssets.iconName and id(UIAssets.iconName(t.id)) or nil
+			s.pic.Image=picto or "";s.pic.Visible=picto~=nil
+			s.word.Visible=picto==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
+			s.pic.ImageTransparency=if look.faded then .55 else 0
+			s.word.TextTransparency=if look.faded then .55 else 0
+			s.shade.Size=UDim2.fromScale(1,look.shade)
+			s.secs.Text=look.seconds
+			s.tick.Visible=look.tick
+			-- ready: his chakra's thin ring; the moment it comes back, a pop
+			if look.ready and not s.wasReady then
+				s.popAt=now
+			end
+			s.wasReady=look.ready
+			local pop=s.popAt and now-s.popAt<.18
+			setRing(s.ring,self.chakra,if look.ready then (if pop then 0 else .3) else 1)
+			s.ring.Size=UDim2.fromScale(if pop then 1.34 else 1.22,if pop then 1.34 else 1.22)
+			s.ring.Position=UDim2.fromScale(if pop then -.17 else -.11,if pop then -.17 else -.11)
+		end
+	end
+	local c=self.chargeSeal
+	if c.holder.Visible then setRing(c.ring,self.chakra,if f and f.charging then 0 else .7) end
+	local frac=if chakra and max and max>0 then math.clamp(chakra/max,0,1) else 1
+	self.fill.Size=UDim2.fromScale(frac,1)
+	self.track.Visible=hasKit and chakra~=nil
+	self.note.Visible=note
+end
+
+return Street
