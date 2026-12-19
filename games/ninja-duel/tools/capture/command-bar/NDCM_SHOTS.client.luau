@@ -16,6 +16,8 @@
 --         "anchor": eye / look {x, y, z} in the frame of the starting line
 --                  (origin: the pair's midpoint at scene 0; x: to the side,
 --                  y: up, z: along avatar → foe).
+--         "watch": eye as an anchor's, the lens turned on `who` (avatar, foe,
+--                  both) + lh: one shot that follows a run, a climb, a dive
 --   d2, fov2  the dolly / zoom at the shot's end (eased); fov (default 60)
 --   lock  true: the lens is set on the shot's first frame and stays (a gold
 --         flash or a stall then never reads as a jump; P12 of the pilot)
@@ -39,14 +41,18 @@ local Y = Vector3.yAxis
 -- village avatar, bare, standing in the street (filmed naked, no Chidori). The
 -- duel bodies are searched anywhere under NinjaDuels and the last ones kept.
 local lastCh, lastBot
-local function bodies()
+-- (20/12, take UP_17) the last take's bodies can still stand under NinjaDuels:
+-- NDCM_SERIES_TAKE marks them NDStale before each take, and they are skipped.
+local function fresh(name)
 	local nd = workspace:FindFirstChild("NinjaDuels")
-	if not (lastCh and lastCh.Parent and lastCh:IsDescendantOf(workspace)) then
-		lastCh = nd and nd:FindFirstChild("PlayerFighter", true)
+	if not nd then return nil end
+	for _, d in nd:GetDescendants() do
+		if d.Name == name and d:IsA("Model") and not d:GetAttribute("NDStale") then return d end
 	end
-	if not (lastBot and lastBot.Parent and lastBot:IsDescendantOf(workspace)) then
-		lastBot = nd and nd:FindFirstChild("AIFighter", true)
-	end
+end
+local function bodies()
+	if not (lastCh and lastCh:IsDescendantOf(workspace) and not lastCh:GetAttribute("NDStale")) then lastCh = fresh("PlayerFighter") end
+	if not (lastBot and lastBot:IsDescendantOf(workspace) and not lastBot:GetAttribute("NDStale")) then lastBot = fresh("AIFighter") end
 	return lastCh, lastBot
 end
 local function ease(k) k = math.clamp(k, 0, 1) return k * k * (3 - 2 * k) end
@@ -132,6 +138,16 @@ local function compute(s, t, A, B, Ah, Bh, ignore)
 		local e = vec(s.eye)
 		if s.eye2 then e = e:Lerp(vec(s.eye2), k) end
 		return at(e), at(vec(s.look)), fov
+	elseif s.kind == "watch" and anchor then
+		-- (20/12, LOOK UP in HallAlley, François: « tout doit être bien visible
+		-- sans coupure ») a lens set in the starting line's frame like an anchor,
+		-- that turns to keep `who` (avatar / foe / both) in sight: the run, the
+		-- whole climb and the dive in one shot
+		local o, x, z = anchor.o, anchor.x, anchor.z
+		local e = vec(s.eye)
+		if s.eye2 then e = e:Lerp(vec(s.eye2), k) end
+		local subject = if s.who == "foe" then Bh elseif s.who == "both" then (Ah + Bh) / 2 else Ah
+		return o + x * e.X + Y * e.Y + z * e.Z, subject + Y * lh, fov
 	end
 	return nil
 end

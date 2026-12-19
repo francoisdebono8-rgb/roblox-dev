@@ -127,28 +127,29 @@ CLIPS = {
     # wall then the click, at the charge. The hook at the top: Lee leaps at
     # the lens low in the frame. Timings: first guesses until the first take.
     'up': {
-        # (22 h 30, takes UP_7 to UP_15) after an exchange of blows the game keeps
-        # the avatar from running up the front (INBOX-CM-LOOKUP3, DEV): François
-        # chose the version where Lee's flurry misses, the avatar dodges and runs
-        # for the Hyuga hall (« Too slow! », « Running away? »), climbs, stands on
-        # it, the Chidori forms in 0.3 s, the dive (WallDive), the K.O. (UP_15)
-        # (21 h 51) a cold open: the avatar on the front, the Chidori forming,
-        # under « Lee was too fast », then the story; it loops onto it
-        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 4.2, 'line_read': 1.5,
-        'cold_open': {'from': 2.43, 'to': 2.78, 'event': 'TechniqueResolved', 'before': -0.3, 'after': 0.05},
-        'hook_y': 200, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,  # (UP_15) the hook only over the cold open (Lee's bubble after); the card low, under « Always look up. »
+        # v5 (20/12, takes UP_16 to UP_21, HallAlley): François, 22 h 51 « pas très
+        # compréhensible », 23 h 02 « le mur est trop petit ». The exam hall's
+        # back (51 studs), the series outfit, about 10 s: Lee hits him three times
+        # (« Too slow! »), he sprints into the wall and runs up it in one shot,
+        # stands high, Lee looks for him at its foot (« Where'd he go? »), the
+        # Chidori, « Up here. », the dive in one wide shot, K.O., « Always look up. »
+        # A cold open on the Chidori forming over Lee's head, under the hook.
+        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 7.8, 'line_read': 1.8,
+        'cold_open': {'from': 5.4, 'to': 5.8, 'event': 'TechniqueResolved', 'before': -0.3, 'after': 0.05},
+        'hook_y': 200, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,
         'keys': [
-            {'scene': 2.41, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
+            {'scene': 1.45, 'kb': ['CTRL', '+', 'W'], 'pad': ['L3', '+', 'L'], 'label': 'WALL RUN'},
+            {'scene': 5.41, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
-        'shot_cuts': [0.9, 1.2, 2.4, 2.8, 3.15, 3.95],
+        'shot_cuts': [1.4, 4.2, 5.4, 5.8, 6.9],
         'fx': [
-            {'scene': 3.09, 'kind': 'flash', 'dur': 0.1}, {'scene': 3.09, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
-            {'scene': 3.09, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+            {'scene': 6.11, 'kind': 'flash', 'dur': 0.1}, {'scene': 6.11, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 6.11, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
         ],
         'sfx': [
-            {'scene': 0.11, 'kind': 'whoosh'}, {'scene': 0.6, 'kind': 'whoosh'}, {'scene': 2.41, 'kind': 'chidori', 'dur': 0.6},
-            {'scene': 2.79, 'kind': 'whoosh'}, {'scene': 3.09, 'kind': 'ko'},
+            {'scene': 1.42, 'kind': 'whoosh'}, {'scene': 5.41, 'kind': 'chidori', 'dur': 0.6},
+            {'scene': 5.76, 'kind': 'whoosh'}, {'scene': 6.11, 'kind': 'ko'},
         ],
     },
 

@@ -121,6 +121,21 @@ Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNIC
 - Place construite par la place commune à 23 h 42, au commit `793328ffc24a`. Elle attend dans `PLACES/_prochaine` (journal : « prêtes dans PLACES/_prochaine, ouvertes : NinjaDuel »), parce que `NinjaDuel.rbxlx` est ouvert dans Studio (verrou depuis 21 h 54).
 - Pour la poser : ferme NinjaDuel dans Studio. Elle se pose seule au passage suivant de l'agent, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, la sortie doit afficher `@ 793328ff` (ou le commit de cette note, qui ne change que la doc).
 
+## CM-SERIE-TOURNEE-20261220 — CM 20/12, 0 h 50 : LOOK UP v2 et WATCH THE SAND v11 tournés dans la tenue de la série (réponse à INBOX-ANIM-TENUE-SERIE et INBOX-DEV-MUR-LOOKUP3)
+
+**Place** : `NinjaDuel.rbxlx` au commit `79543324` (BUILD 6ba0fad9, RUNTIME eae2135c) ; Studio en Play, hd_1080 540×960 FitToWindow. Catégorie NATIVE_STUDIO : prises vues par le CM, l'avis de François reste à venir.
+
+**Vu en jeu (le CM, prises UP_16 à UP_22, SAND2_5 à SAND2_8)** :
+- `HallAlley` (DEV) : l'avatar sprinte dans le mur de 51 studs. Il le monte debout (la course de l'ANIMATEUR se lit, genou haut, bras qui battent), marche dessus jusqu'à 32 studs et y tient. Chidori en 0,3 s, `WallDive`, K.O. non forcé à 6,1 s. Mêmes chiffres sur 6 prises.
+- INBOX-CM-LOOKUP3 : touché 3 fois par Lee (`Damage` à 0,24, 0,56 et 0,85 s), il monte quand même au mur. Corrigé.
+- `SetSeriesHero` (ANIMATEUR) : la veste se lit sur la façade claire comme sur la rue. Les manches sont d'un seul tenant.
+- **Prise UP_17** : le corps de la prise précédente, nu, était encore sous `NinjaDuels`. L'objectif l'a filmé et la tenue est partie sur lui. Les corps de la prise d'avant sont maintenant marqués `NDStale` et ignorés par `NDCM_SERIES_TAKE` et `NDCM_SHOTS` (outil CM).
+- **Prises UP_19 et UP_20** : Studio en arrière-plan, la capture est tombée à 2 puis 17 images par seconde. Prises jetées.
+
+**Outil CM** : `NDCM_SHOTS` a un nouveau type de plan, `watch` : l'œil fixé dans le repère de départ, l'objectif qui suit `who` (la course, la montée et le plongeon en un seul plan). La scène `up` v5 et le plan S5 de `sand2` (de face, pour que la bulle tienne en entier) sont reportés dans `NDCM_SERIES_TAKE`. Montage : `series_edit` `up` v5.
+
+**Livré à François** : `MEDIA/SERIE_AVATAR/NinjaDuel_clip3_LOOK_UP_v2.mp4` (10,2 s) et `NinjaDuel_clip2_WATCH_THE_SAND_v11.mp4` (8,2 s), avec miniatures et couvertures. Planches : `docs/reports/cm-serie-avatar-2026-12-19/`. Rien n'est publié.
+
 ## INBOX-CM-MUR-20261219 — CM 19/12, 23 h 10 : un lieu de tournage devant un grand mur, la ruelle derrière le hall des examens (DEV)
 
 **Réponse DEV** : INBOX-DEV-MUR-LOOKUP3-20261219 (`HallAlley` ajouté).

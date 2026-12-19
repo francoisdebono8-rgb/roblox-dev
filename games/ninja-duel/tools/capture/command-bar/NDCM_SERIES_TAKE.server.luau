@@ -135,7 +135,7 @@ local CLIPS = {
 			-- the log where he stood, the avatar 8 studs back
 			{ name = "S4_log", from = 2.55, to = 3.3, kind = "anchor", eye = { 2.8, 4, 5.5 }, look = { 0, 2.2, -3.5 }, fov = 58 },
 			-- over Gaara's shoulder, long lens: the Chidori, « Wrong guy. »
-			{ name = "S5_wrong", from = 3.3, to = 5.02, kind = "anchor", eye = { 4.5, 5.0, 14.5 }, look = { 0, 5.5, -10.5 }, fov = 30, fov2 = 27 }, -- (SAND2_3) x 4.5: Gaara's hair no longer over the bubble; on to the contact
+			{ name = "S5_wrong", from = 3.3, to = 5.02, kind = "front", who = "avatar", d = 11, off = 7, h = 1.2, lh = 1.0, fov = 55, fov2 = 46, lock = true }, -- (SAND2_5 to 7: the anchor at fov 30 cut « Wrong guy. » or put Gaara over it) in front of him, 7 to the side: the bubble whole
 			-- tight side on: the Chidori into the sand, the shield breaks
 			{ name = "S6_break", from = 5.02, to = 5.35, kind = "two", side = 0, d = 8, h = 1, lh = 0.5, fov = 55, rate = 8 }, -- from the contact: at the release the pair is 8 studs apart (the log in an empty frame)
 			-- wider: the spinning kick, Gaara thrown
@@ -143,7 +143,7 @@ local CLIPS = {
 			-- behind where he lands: he flies at the lens, the avatar standing
 			{ name = "S8_end", from = 6.6, to = 8.6, kind = "anchor", eye = { 1.5, 5.2, 32.5 }, look = { 0, 2.8, 3.5 }, fov = 40, fov2 = 30 },
 		},
-		outfit = { top = "TopTunicBlack", bottom = "BottomPantsDark", arms = "ArmsGuards", feet = "FeetSandals", headband = "HeadbandBlue" },
+		outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" }, -- 23 h 40, the ANIMATEUR: the series outfit
 	},
 	-- 3. « WATCH HIS FEET » (take FIND_10, 19/12 evening; François 19 h 49:
 	-- « tout est à revoir », the fireball, the context, the end and the
@@ -201,58 +201,48 @@ local CLIPS = {
 	-- timings after them are first guesses: first take, then set run /
 	-- Chidori / light on what the sceneFilmResult events say.
 	up = {
-		-- v4 (22 h 30, UP_15, shot): after an exchange of blows the game keeps the
-		-- avatar off the wall (INBOX-CM-LOOKUP3, DEV); François chose this version:
-		-- Lee's flurry misses, the avatar dodges and runs for the hall, climbs and
-		-- stands on it (the stick held until the stand), the Chidori forms in 0.3 s,
-		-- the light at once (the body slides off during the channel), WallDive, K.O.
-		-- The client's dressing of the façade (NinjaDuelHubDress) is out of the
-		-- lens's clearance test (NDCM_SHOTS), else every lens was pulled onto it.
-		spec = { street = "GentleFist", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" } },
-			foe = { kit = "Leaf" },
-			koAtEnd = true, koAt = 2.75, koHold = 5,
+		-- v5 (20/12, 0 h 10): François, 22 h 51 « pas très compréhensible », 23 h 02
+		-- « le mur est trop petit » (the Hyūga front, 23 studs: the run was over
+		-- before it read). Here the exam hall's back, 51 studs (DEV: HallAlley,
+		-- INBOX-CM-MUR), the run up the wall standing (ANIMATEUR), the series' own
+		-- outfit (SetSeriesHero). About 10 s, each moment the time to read:
+		-- Lee hits him (the problem seen; INBOX-CM-LOOKUP3 lets him run up the wall
+		-- after it), he sprints into the wall and up it in one shot, stands high,
+		-- Lee looks for him at its foot, the Chidori, « Up here. », the dive in one
+		-- wide shot, K.O., « Always look up. ». The wall: world +z of the alley.
+		spec = { street = "HallAlley", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" }, at = { 0, 0, 7.3 } },
+			foe = { kit = "Leaf", at = { 0, 0, 1.3 } },
+			koAtEnd = true, koAt = 5.6, koHold = 5,
 			beats = {
-				{ t = 0.0, who = "foe", act = "say", line = "Too slow!", hold = 0.9 },
-				{ t = 0.1, who = "foe", act = "light" },
-				{ t = 0.15, who = "avatar", act = "dash", toward = "away" }, -- Q / ○
-				{ t = 0.35, who = "foe", act = "light" },
-				{ t = 0.6, who = "foe", act = "light" },
-				{ t = 0.75, who = "avatar", act = "run", toward = { -1, 0, 0 }, hold = 1.6 }, -- CTRL + W into the front
-				{ t = 1.0, who = "foe", act = "say", line = "Running away?", hold = 0.9 },
-				{ t = 2.4, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the wall: 0.3 s
-				{ t = 2.45, who = "avatar", act = "say", line = "Up here.", hold = 0.9 },
-				{ t = 2.45, who = "foe", act = "walk", toward = "left", hold = 0.2 }, -- Lee looks for him on the ground
-				{ t = 2.62, who = "foe", act = "walk", toward = "right", hold = 0.15 },
-				{ t = 2.78, who = "avatar", act = "light" }, -- LMB / □ from the wall: the dive
-				{ t = 4.2, who = "avatar", act = "say", line = "Always look up.", hold = 1.6 },
+				{ t = 0.0, who = "foe", act = "say", line = "Too slow!", hold = 1.0 },
+				{ t = 0.15, who = "foe", act = "light" },
+				{ t = 0.45, who = "foe", act = "light" },
+				{ t = 0.75, who = "foe", act = "light" },
+				{ t = 1.4, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 2.4 }, -- CTRL + W into the wall
+				{ t = 1.8, who = "foe", act = "say", line = "Running away?", hold = 1.0 },
+				{ t = 3.8, who = "avatar", act = "stop" }, -- he stands on the wall, high
+				{ t = 3.9, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 0.7 }, -- to its foot
+				{ t = 4.65, who = "foe", act = "say", line = "Where'd he go?", hold = 1.0 },
+				{ t = 4.7, who = "foe", act = "walk", toward = "left", hold = 0.25 },
+				{ t = 5.0, who = "foe", act = "walk", toward = "right", hold = 0.25 },
+				{ t = 5.4, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the wall: 0.3 s
+				{ t = 5.45, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },
+				{ t = 5.75, who = "avatar", act = "light" }, -- LMB / □ from the wall: the dive
+				{ t = 7.8, who = "avatar", act = "say", line = "Always look up.", hold = 1.8 },
 			} },
+		-- anchor frame: origin between them at the start, z avatar → foe (world -z,
+		-- away from the wall: its face at about z -18.6), x world +x. Tuned on
+		-- UP_16 to UP_22 (UP_17: the last take's bare body filmed, the stale bodies
+		-- now skipped; UP_19/20: Studio in the background, 2 and 17 images a second)
 		shots = {
-			{ name = "P1_flurry", from = 0, to = 0.9, kind = "two", side = 0, d = 13, h = 1.5, lh = 0.5, fov = 60, lock = true },
-			{ name = "P2_run", from = 0.9, to = 1.2, kind = "anchor", eye = { 5, 2.8, -27.5 }, look = { -1, 4, -18 }, fov = 60 }, -- cut in the edit (his back)
-			{ name = "P3_climb", from = 1.2, to = 2.4, kind = "anchor", eye = { 12, 6, -22 }, look = { 0, 12, -30.5 }, fov = 62 },
-			{ name = "P4_charge", from = 2.4, to = 2.8, kind = "anchor", eye = { 6, 2, -24 }, look = { 0, 17, -31 }, fov = 70, fov2 = 64 },
-			{ name = "P5_lookup", from = 2.8, to = 3.15, kind = "anchor", eye = { 2.5, 3, 9 }, look = { 0, 13, -31 }, fov = 45 },
-			{ name = "P6_impact", from = 3.15, to = 3.95, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
-			{ name = "P7_end", from = 3.95, to = 6.1, kind = "front", who = "avatar", d = 11, off = 4, h = 0, lh = 1.2, fov = 62, rate = 3 },
+			{ name = "P1_hits", from = 0, to = 1.4, kind = "anchor", eye = { 16, 4, -3 }, look = { 0, 3, -1 }, fov = 60 }, -- both in the lens, Lee 3/4 front
+			{ name = "P2_wall", from = 1.4, to = 4.2, kind = "watch", who = "avatar", eye = { 28, 9, -16 }, lh = 0, fov = 60, fov2 = 42, rate = 8 }, -- the run, the climb, the stand: one shot
+			{ name = "P3_where", from = 4.2, to = 5.4, kind = "front", who = "foe", d = 15, off = 0, h = 1.5, lh = 1, fov = 62, rate = 4 }, -- (UP_21) d 12: « Where'd he go? » cut
+			{ name = "P4_uphere", from = 5.4, to = 5.8, kind = "anchor", eye = { 6, 1.5, -3 }, look = { 0, 30, -16 }, fov = 55 }, -- from Lee's feet, up to the Chidori
+			{ name = "P5_dive", from = 5.8, to = 6.9, kind = "watch", who = "both", eye = { 22, 10, -6 }, lh = 1, fov = 66, rate = 6 }, -- the dive in one wide shot
+			{ name = "P6_end", from = 6.9, to = 10.0, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 }, -- (UP_16/18) a front lens had Lee flung through it
 		},
-		place = function(c)
-			local HubMap = require(game.ReplicatedStorage:FindFirstChild("HubMap", true))
-			local site
-			for _, s in HubMap.Streets do if s.key == c.spec.street then site = s end end
-			local o = HubMap.Origin + site.at
-			local rp = RaycastParams.new()
-			rp.FilterType = Enum.RaycastFilterType.Exclude
-			rp.FilterDescendantsInstances = { workspace:FindFirstChild("NinjaDuels") }
-			local hit = workspace:Raycast(o + Vector3.new(0, 8, 0), Vector3.new(-site.radius - 4, 0, 0), rp)
-			assert(hit and hit.Instance:GetAttribute("NinjaWall"), "no climbable front west of the Hyūga centre")
-			local face = hit.Position.X - o.X
-			c.spec.avatar.at = { face + 30, 0, 0 }
-			c.spec.foe.at = { face + 35, 0, 0 }
-			return string.format("front %.1f studs west of the centre (%s)", -face, hit.Instance:GetFullName())
-		end,
-		-- (20 h 23, François: the bare arms read as separate balls, R15's three
-		-- rigid pieces) sleeves and forearm guards, until the ANIMATEUR's fix
-		outfit = { top = "TopTunicBlack", bottom = "BottomPantsDark", arms = "ArmsGuards", feet = "FeetSandals", headband = "HeadbandBlue" },
+		outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" },
 	},
 }
 
@@ -260,11 +250,28 @@ local CLIPS = {
 -- file once per Play: it keeps the takes in _G.NDCM_TAKE; then each take is
 -- one line in the server command bar: return _G.NDCM_TAKE("sand2", 1)
 _G.NDCM_CLIPS = CLIPS
+-- (20/12, take UP_17) the last take's duel bodies can still stand under
+-- NinjaDuels when the next scene starts: the first PlayerFighter found was the
+-- old one, stripped bare; the lens filmed it and the outfit went on it. They are
+-- marked NDStale before each take; the lens (NDCM_SHOTS) and the outfit skip them.
+local function fresh(name)
+	local nd = workspace:FindFirstChild("NinjaDuels")
+	if not nd then return nil end
+	for _, d in nd:GetDescendants() do
+		if d.Name == name and d:IsA("Model") and not d:GetAttribute("NDStale") then return d end
+	end
+end
 _G.NDCM_TAKE = function(CLIP, TAKE)
 	local clip = CLIPS[CLIP]
 	assert(clip, "CLIP: floor, sand, sand2, find or up")
 	local placed = clip.place and clip.place(clip)
 	if placed then print("[NDCM] " .. placed) end
+	local duels = workspace:FindFirstChild("NinjaDuels")
+	if duels then
+		for _, d in duels:GetDescendants() do
+			if d:IsA("Model") and (d.Name == "PlayerFighter" or d.Name == "AIFighter") then d:SetAttribute("NDStale", true) end
+		end
+	end
 	clip.spec.take = 400 + TAKE
 	workspace:SetAttribute("NDShots", HS:JSONEncode(clip.shots))
 	workspace:SetAttribute("NDRec", string.upper(CLIP) .. "_" .. TAKE)
@@ -278,8 +285,7 @@ _G.NDCM_TAKE = function(CLIP, TAKE)
 			local want = table.concat(Outfit.items(clip.outfit), ",")
 			local t1 = os.clock()
 			while os.clock() - t1 < 3 do -- the body may be the last take's, then a new one
-				local nd = workspace:FindFirstChild("NinjaDuels")
-				local pf = nd and nd:FindFirstChild("PlayerFighter", true)
+				local pf = fresh("PlayerFighter")
 				local worn = pf and pf:FindFirstChild("NinjaOutfit")
 				if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then
 					local holder = Outfit.wear(pf, clip.outfit)
