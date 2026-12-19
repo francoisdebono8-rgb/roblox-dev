@@ -320,10 +320,29 @@ function HubFight.technique(player,move,now,dir)
 	return true
 end
 -- Charging his chakra (Z held): it comes back Rules.CHARGE times faster.
+-- (19/12, audit du code A5: « ChargeOn/ChargeOff passent avant Rules.grant et
+-- n'ont aucune limite de débit ; chaque appel écrit des attributs répliqués »)
+-- a change only (the same state again does nothing), at most CHARGE_RATE a
+-- second (a bucket of CHARGE_BURST).
+HubFight.CHARGE_RATE=10
+HubFight.CHARGE_BURST=10
+HubFight.chargeBuckets=setmetatable({},{__mode="k"})
+-- (pure) Takes one from the bucket `b` ({tokens, at}) at `now`; whether it had one.
+function HubFight.take(b,now,rate,burst)
+	b.tokens=math.min(burst,(b.tokens or burst)+math.max(0,now-(b.at or now))*rate)
+	b.at=now
+	if b.tokens<1 then return false end
+	b.tokens-=1
+	return true
+end
 function HubFight.charge(player,on,now)
 	local def=HubFight.kitDef(player)
 	if not def then return false end
 	local pool=HubFight.pool(player,def,now)
+	if (pool.charging==true)==(on==true) then return true end
+	local bucket=HubFight.chargeBuckets[player]
+	if not bucket then bucket={};HubFight.chargeBuckets[player]=bucket end
+	if on and not HubFight.take(bucket,now,HubFight.CHARGE_RATE,HubFight.CHARGE_BURST) then return false end
 	Rules.chakraAt(pool,now,pool.max,pool.regen)
 	pool.charging=on==true
 	local character=player.Character

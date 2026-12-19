@@ -448,7 +448,7 @@ end)
 test("a client resync (Ready) gets the packet of its current online phase",function()
 	local m=fresh()
 	local a,b=join(m,"Alpha","Bravo")
-	local function ready(p) m.sessions[p].bucket.tokens=100;m:request(p,{action="Ready"});return last(p) end
+	local function ready(p) m.sessions[p].bucket.tokens=100;m.sessions[p].lastReady=nil;m:request(p,{action="Ready"});return last(p) end
 	lifecycle(m,a,"Host",{player="Lion"})
 	local code=last(a).online.code
 	local packet=ready(a)

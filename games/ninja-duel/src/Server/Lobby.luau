@@ -51,7 +51,9 @@ function Lobby.defaultServices()
 	-- client names is checked against his profile, else his chosen kit goes.
 	svc.owns=function(player,id)
 		local ok,yes=pcall(function() return require(script.Parent.Progression).owns(player,id) end)
-		return not ok or yes==true
+		-- (19/12, audit du code A3) the progression failing: the starters only
+		if not ok then return require(game:GetService("ReplicatedStorage").NinjaDuel.Masters).isStarter(id) end
+		return yes==true
 	end
 	svc.kitOf=function(player)
 		local ok,view=pcall(function() return require(script.Parent.Progression).view(player) end)

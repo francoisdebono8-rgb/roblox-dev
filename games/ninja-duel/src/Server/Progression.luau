@@ -188,7 +188,9 @@ function P.view(player)
 	local out={state=state,owned={},mastery={},masters={}}
 	local h=P.handles[player]
 	if state~="ready" or not h then
-		if state=="failed" or state=="offline" then for _,id in Masters.Kits do out.owned[id]=true end end
+		-- (19/12, audit du code A3) a profile that could not load: the
+		-- starters only (never a paid kit he may not own)
+		if state=="failed" or state=="offline" then for _,id in Masters.Starters do out.owned[id]=true end end
 		return out
 	end
 	local k=h.data.kits
@@ -332,7 +334,10 @@ end
 function P.owns(player,id)
 	if not P.enabled() then return true end
 	local state=P.states[player]
-	if state=="failed" or state=="offline" then return true end
+	-- (19/12, audit du code A3: « en état failed/offline, owns() renvoie vrai
+	-- pour tous les kits, y compris payants », playable in PvP) a profile that
+	-- could not load plays the starters only
+	if state=="failed" or state=="offline" then return Masters.isStarter(id) end
 	local h=P.handles[player]
 	if state~="ready" or not h then return false end
 	return h.data.kits.owned[id]==true

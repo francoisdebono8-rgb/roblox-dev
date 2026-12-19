@@ -1023,6 +1023,7 @@ function Matches:view(s,cursor,mine,theirs)
 		finalBlow=if s.finishing and s.finalBlow then {at=s.finalBlow.at,pos=s.finalBlow.pos,decisive=s.finalBlow.decisive,slowFor=s.finalBlow.slowFor,
 			by=if s.finalBlow.by==mine.id then "PlayerFighter" else "AIFighter"} else nil}
 end
+Matches.READY_GAP=.5
 function Matches:request(player,payload)
 	local s=self:session(player); local clock=os.clock()
 	-- (Audit 29/10) The stick has its own budget: a pad in motion sends up to
@@ -1034,6 +1035,11 @@ function Matches:request(player,payload)
 	if type(payload)~="table" or type(payload.action)~="string" or #payload.action>24 then return end
 	local action=payload.action
 	if action=="Ready" then
+		-- (19/12, audit du code A6: « chaque Ready reconstruit Progression.view
+		-- et envoie un gros FireClient, jusqu'à 40/s ») one answer every
+		-- READY_GAP at most: the client asks again when it needs to
+		if clock-(s.lastReady or -10)<Matches.READY_GAP then return end
+		s.lastReady=clock
 		if s.online and self.online then self.online:refresh(player,s)
 		-- (18/12, JOUEUR-004, audit du 17: « le message Ready renvoie une
 		-- sélection sans kits ; le client écrase alors sa copie ») the whole state

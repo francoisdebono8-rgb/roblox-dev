@@ -11,6 +11,7 @@ local old=H.envBase.game.GetService
 H.envBase.game.GetService=function(g,k) if k=="HttpService" then return {GenerateGUID=function() return "srv" end} end return old(g,k) end
 local delayed={}
 H.envBase.task={delay=function(t,fn,...) table.insert(delayed,{t=t,fn=fn,args=table.pack(...)}) end,spawn=function(fn,...) fn(...) end,defer=function(fn,...) fn(...) end,wait=function() return 0 end}
+local fs=require("@lune/fs")
 local P=H.load("Server/Progression")
 local R=H.load("Server/ProfileRepository")
 local C=H.load("Shared/Config")
@@ -156,6 +157,39 @@ test("the server closing during a save in flight: it waits, then every profile i
 	-- another server takes them at once (no « Session locked »)
 	local other=R.new(store,{owner="B",clock=function() return now end,sleep=function() end})
 	assert(other:load("u_111") and other:load("u_112"),"locked after the closing")
+end)
+
+-- (19/12, audit du code A3, A5, A6) a profile that could not load plays the
+-- starters only; the charge's flood is cut; Ready answers twice a second at most
+test("a failed profile plays the starters only; the charge cannot flood; Ready is spaced",function()
+	fresh("A")
+	local Masters=H.load("Shared/Masters")
+	local p={Name="tester121",UserId=121,Parent=H.Players}
+	function p:GetAttribute(k) return self[k] end
+	function p:SetAttribute(k,v) self[k]=v end
+	P.states[p]="failed"
+	assert(P.owns(p,"Leaf") and P.owns(p,"Lion") and P.owns(p,"Legion"),"a starter refused")
+	assert(not P.owns(p,"Flashstep") and not P.owns(p,"GentleFist"),"a paid kit open to a failed profile")
+	local view=P.view(p)
+	local n=0;for id in view.owned do n+=1;assert(Masters.isStarter(id),"the roster shows "..id) end
+	assert(n==#Masters.Starters,"the starters not shown")
+	P.states[p]="offline"
+	assert(not P.owns(p,"Flashstep"),"a paid kit open offline")
+	P.states[p]=nil
+	-- the charge: a change only, ten a second at most
+	local HubFight=H.load("Server/HubFight")
+	local bucket={}
+	local taken=0
+	for _=1,100 do if HubFight.take(bucket,0,HubFight.CHARGE_RATE,HubFight.CHARGE_BURST) then taken+=1 end end
+	assert(taken==HubFight.CHARGE_BURST,"a burst of "..taken.." charges")
+	assert(HubFight.take(bucket,.15,HubFight.CHARGE_RATE,HubFight.CHARGE_BURST) and not HubFight.take(bucket,.15,HubFight.CHARGE_RATE,HubFight.CHARGE_BURST),"the bucket does not refill at its rate")
+	local server=fs.readFile("src/Server/HubFight.luau")
+	assert(string.find(server,"if (pool.charging==true)==(on==true) then return true end",1,true),"the same charge state is written again")
+	-- Ready
+	local text=fs.readFile("src/Server/Matches.luau")
+	local at=string.find(text,'if action=="Ready" then',1,true)
+	assert(at and string.find(string.sub(text,at,at+400),"Matches.READY_GAP",1,true),"Ready is not spaced")
+	assert(M.READY_GAP>=.25,"Ready's gap")
 end)
 
 test("the creation is kept until the profile takes it; a rogue's purse shown is the purse credited",function()
