@@ -312,18 +312,41 @@ def inked(text, size, fill=CREAM, stroke=None, tracking=3, name='title'):
     return img.crop(img.getbbox())
 
 
+_BLADE_INKED = {}
+
+
+def blade_inked(text, size, fill=CREAM, slit=GOLD, stroke=None):
+    """(19/12 17 h 33, François: « le titre garde les barres coupées ») the blade
+    title (cut across, the upper half shifted, a line of colour in the cut) with
+    the thick ink outline of v3. Cached: the call to play asks for it every frame."""
+    key = (text, size, fill, slit, stroke)
+    if key not in _BLADE_INKED:
+        bt = blade_title(text, size, color=fill, slit=slit)
+        st = stroke if stroke is not None else max(6, size // 14)
+        padded = Image.new('RGBA', (bt.width + 2 * st + 4, bt.height + 2 * st + 4), (0, 0, 0, 0))
+        padded.alpha_composite(bt, (st + 2, st + 2))
+        a = padded.getchannel('A')
+        for _ in range(max(1, st // 4)):  # grow the outline by steps of 4 px (MaxFilter 9)
+            a = a.filter(ImageFilter.MaxFilter(9))
+        ink = Image.new('RGBA', padded.size, INK + (0,))
+        ink.putalpha(a)
+        ink.alpha_composite(padded)
+        _BLADE_INKED[key] = ink
+    return _BLADE_INKED[key]
+
+
 def hook3(text, chakra='Wind', y=TITLE_Y):
     """The opening order in two sizes: « WATCH THE » small, the place where the
     blow comes from big, in the chakra colour."""
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     words = text.split()
     small_txt = ' '.join(words[:-1]) if len(words) > 1 else ''
-    big = inked(words[-1], 220, fill=CHAKRA.get(chakra, GOLD), stroke=15, tracking=6)
+    big = blade_inked(words[-1], 220, fill=CHAKRA.get(chakra, GOLD), slit=CREAM, stroke=15)
     if big.width > MAX_TEXT_W:
         big = big.resize((MAX_TEXT_W, int(big.height * MAX_TEXT_W / big.width)), Image.LANCZOS)
     cy = int(y)
     if small_txt:
-        small = shadowed(inked(small_txt, 104, stroke=10, tracking=8), radius=8, alpha=0.5)
+        small = shadowed(blade_inked(small_txt, 104, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=10), radius=8, alpha=0.5)
         layer.alpha_composite(small, ((W - small.width) // 2, cy - 24))
         cy += small.height - 60
     bigs = shadowed(big, radius=10, alpha=0.55)
@@ -402,7 +425,7 @@ def cta3(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
     parts = []
     if kicker:
         parts.append(shadowed(inked(kicker, 70, stroke=8, tracking=4), radius=6, alpha=0.5))
-    parts.append(shadowed(inked('NINJA DUEL', 190, stroke=14, tracking=6), radius=10, alpha=0.55))
+    parts.append(shadowed(blade_inked('NINJA DUEL', 190, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=14), radius=10, alpha=0.55))
     f = font('title', 64)
     probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
     tw = int(probe.textlength(line2.upper(), font=f)) + 6 * len(line2)
