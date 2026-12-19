@@ -73,6 +73,20 @@ CLIPS = {
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.6,
     },
+    # (19/12 20 h 40, LOOK UP v2, board PLANCHE_LOOK_UP; replaces « find ») Lee's
+    # Dynamic Entry on image 0 (the problem: too fast), the avatar thrown toward
+    # the Hyūga hall, the climb, the Chidori on the wall, the dive, the K.O.,
+    # « Always look up. ». One combo (François, 17 h 26): the Chidori on the
+    # wall then the click, at the charge. The hook at the top: Lee leaps at
+    # the lens low in the frame. Timings: first guesses until the first take.
+    'up': {
+        'hook': 'Look up', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 4.4, 'line_read': 1.5,
+        'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
+        'keys': [
+            {'scene': 2.3, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
+        ],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
+    },
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
 CTA_FOR = 1.6      # the series' call to play: the last seconds, over the moving image
