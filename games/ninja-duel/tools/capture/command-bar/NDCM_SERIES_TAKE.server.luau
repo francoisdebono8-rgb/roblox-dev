@@ -127,7 +127,7 @@ local CLIPS = {
 			} },
 		shots = {
 			-- over Gaara's shoulder: the avatar's three blows, the sand bursting between them
-			{ name = "S1_string", from = 0, to = 1.1, kind = "front", who = "avatar", d = 6.5, off = 2, h = 0.5, lh = 0, fov = 60, lock = true },
+			{ name = "S1_string", from = 0, to = 1.1, kind = "front", who = "avatar", d = 5.5, off = 1.6, h = 0.3, lh = -0.3, fov = 50, fov2 = 40, lock = true }, -- (21 h 51) the first image: the fist on the sand, close, pushing in
 			-- reverse, over the avatar's shoulder: Gaara has not moved; his hand out, the coffin
 			{ name = "S2_gaara", from = 1.1, to = 1.7, kind = "front", who = "foe", d = 6, off = -1.5, h = 0.3, lh = 0.3, fov = 55, lock = true },
 			-- the capture, held, a slow push in
@@ -235,7 +235,7 @@ local CLIPS = {
 			-- along the front: he runs in and climbs it, whole, no cut
 			{ name = "P4_climb", from = 2.6, to = 3.4, kind = "anchor", eye = { 8, 7, -19.4 }, look = { 0, 9, -22.7 }, fov = 66 },
 			-- from below, beside him: the Chidori forms, « Up here. »
-			{ name = "P5_charge", from = 3.4, to = 4.0, kind = "anchor", eye = { 5.5, 1.2, -21.5 }, look = { 0, 10.5, -22.8 }, fov = 72 },
+			{ name = "P5_charge", from = 3.4, to = 4.0, kind = "anchor", eye = { 5.5, 1.2, -21.5 }, look = { 0, 10.5, -22.8 }, fov = 72, fov2 = 62 }, -- (21 h 51) also the cold open of the edit
 			-- LOOK UP: low behind Lee, the avatar up the front, the dive at the lens (UP_6 S3)
 			{ name = "P6_lookup", from = 4.0, to = 4.45, kind = "anchor", eye = { 3.5, 3, 9.5 }, look = { 0, 8.5, -21.5 }, fov = 42 },
 			-- the impact, side on (UP_6 S4)

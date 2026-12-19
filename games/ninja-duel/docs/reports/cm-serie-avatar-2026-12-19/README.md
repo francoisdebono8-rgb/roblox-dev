@@ -125,6 +125,11 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
   - la grammaire : celui qui agit est filmé de face, par-dessus l'épaule de l'autre ; serré sur les coups, large sur les projections ;
   - le rendu (`render.py` `look`, `fx` ; `series_edit` `fx`, `sfx`) : agrandissement Lanczos et netteté, contraste et couleur, vignette ; zoom, secousse et flash sur les coups ; une nappe sonore originale (`series_sound.py`, taiko, impacts, crépitement du Chidori) sous le son du jeu, à −14 LUFS. WATCH THE SAND v5 en est le premier rendu.
   - Pas encore tourné : l'ANIMATEUR est en Play sur ND-A29 (un seul Studio en Play).
+- **Contre le départ à 0:02 (François, 21 h 50 : « comment on fait pour que les 2 prochains clips n'aient pas ce même cas au bout de 2 secondes ? » ; 21 h 51 : « intègre au plan »)** :
+  - l'image la plus forte d'abord : WATCH THE SAND s'ouvre sur le poing écrasé sur le sable en gros plan (le clip commence au premier `SandShield`) ; LOOK UP sur 0,4 s de l'image de la fin (sur la façade, le Chidori formé, `cold_open` calé sur `TechniqueResolved`), puis l'histoire ;
+  - un texte qui pose un problème au lieu d'un ordre : « His sand stops everything », « Lee was too fast » ;
+  - du mouvement (zoom qui avance) et un impact sonore dès l'image 0 ; la fin de LOOK UP reboucle sur son ouverture ;
+  - le test : 2 h après chaque sortie, comparer dans TikTok Studio la part encore là à 0:02 (le pilote et le clip 1 : la plupart partent à 0:02).
 - À tourner après les ajouts de l'ANIMATEUR et le village ×1,5 (DEC-060) : les façades seront plus hautes, les positions sont à remesurer. Le plongeon depuis le mur ne demande pas de hauteur minimale ; depuis une position debout sur le mur, il faut être plus de 9 studs au-dessus de Lee.
 
 ## Le tournage rapide (19/12, 21 h 10 : « on met en place pour que ça soit rapide »)

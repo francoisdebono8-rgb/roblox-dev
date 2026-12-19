@@ -80,8 +80,12 @@ CLIPS = {
     # sand, the kick. NDCM_SERIES_TAKE « sand2 ». Not yet shot: times to set on
     # the take's events (SandShield, Bound, Substitute, Damage).
     'sand2': {
-        'hook': 'Watch the sand', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 3.5, 'line_read': 4.6,
-        'hook_y': 200, 'hook_until': 0.7, 'keys_y': 330,
+        # (21 h 51, François: the 0:02 drop; « intègre au plan ») the problem as
+        # the first image: the fist on the sand, close, already pushing in; a
+        # hook that states the problem, not an order; a blow on image 0
+        'hook': 'His sand stops everything', 'chakra': 'Lightning', 'start': 0.12, 'start_at_event': 'SandShield',
+        'end_line': 3.5, 'line_read': 4.6,
+        'hook_y': 200, 'hook_until': 1.0, 'keys_y': 330,
         'keys': [
             {'scene': 2.47, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
         ],
@@ -123,8 +127,12 @@ CLIPS = {
     # wall then the click, at the charge. The hook at the top: Lee leaps at
     # the lens low in the frame. Timings: first guesses until the first take.
     'up': {
-        'hook': 'Look up', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 5.4, 'line_read': 1.5,
-        'hook_y': 200, 'hook_until': 0.7, 'keys_y': 330,
+        # (21 h 51) a cold open: the avatar on the front, the Chidori crackling,
+        # looking down at Lee (the end's image, 0.4 s), under « Lee was too
+        # fast », then the story; the clip loops onto it (« Always look up. »)
+        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 5.4, 'line_read': 1.5,
+        'cold_open': {'from': 3.55, 'to': 3.95, 'event': 'TechniqueResolved', 'before': -0.1, 'after': 0.3},
+        'hook_y': 200, 'hook_until': 1.1, 'keys_y': 330,
         'keys': [
             {'scene': 3.3, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
         ],
@@ -164,6 +172,9 @@ def sound_bed(path, total, cuts_out, sfx_out, seed=7):
 
     def at(t, snd, g=1.0):
         V.add(buf, snd * g, max(0, int(t * V.SR)))
+    # (21 h 51) a blow on image 0: the sound says something happens before the eye does
+    at(0.0, V.impact(0.9), 0.9)
+    at(0.0, V.taiko(0.5, 60), 0.8)
     for c in cuts_out:
         at(c - 0.14, V.whoosh(0.22), 0.35)
     for e in sfx_out:
@@ -222,7 +233,18 @@ def from_events(c, result):
         fx += [{'scene': ko, 'kind': 'flash', 'dur': 0.1}, {'scene': ko, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
                {'scene': ko, 'kind': 'shake', 'amp': 16, 'dur': 0.35}]
         sfx.append({'scene': ko, 'kind': 'ko'})
-    return {**c, 'fx': fx or c.get('fx'), 'sfx': sfx or c.get('sfx')}
+    out = {**c, 'fx': fx or c.get('fx'), 'sfx': sfx or c.get('sfx')}
+    # (21 h 51) the opening placed on the take: the first blow, or the image of the end
+    first = {}
+    for e in ev:
+        first.setdefault(e.get('event', ''), e.get('since', 0))
+    if c.get('start_at_event') in first:
+        out['start'] = max(0.0, first[c['start_at_event']] - 0.08)
+    co = c.get('cold_open')
+    if co and co.get('event') in first:
+        t = first[co['event']]
+        out['cold_open'] = {**co, 'from': t + co.get('before', -0.1), 'to': t + co.get('after', 0.3)}
+    return out
 
 
 def build(name, src, scene0, cuts, result=None):
@@ -231,6 +253,10 @@ def build(name, src, scene0, cuts, result=None):
         c = from_events(c, result)
     end = c['end_line'] + POP + c['line_read']
     cuts = sorted(cuts)
+    # (21 h 51, François: the 0:02 drop) a cold open: the clip's strongest image
+    # first (scene `from` to `to`), then the story from its start
+    co = c.get('cold_open')
+    co_dur = (co['to'] - co['from']) if co else 0.0
 
     def out_time(s):  # scene second -> output second, the cut spans removed
         t = s
@@ -239,7 +265,7 @@ def build(name, src, scene0, cuts, result=None):
                 t -= b - a
             elif s > a:
                 t -= s - a
-        return t
+        return t + co_dur
 
     first = c.get('start', 0.0)  # the scene second the clip opens on
     cuts = [(0.0, first)] + cuts if first > 0 else cuts
@@ -249,6 +275,8 @@ def build(name, src, scene0, cuts, result=None):
         start = b
     spans.append((start, end))
     clips = [{'src': src, 'in': round(scene0 + 0.03 + a, 3), 'out': round(scene0 + b, 3)} for a, b in spans if b - a > 0.05]
+    if co:
+        clips.insert(0, {'src': src, 'in': round(scene0 + co['from'], 3), 'out': round(scene0 + co['to'], 3)})
     total = out_time(end)
     extra = {}
     if c.get('fx'):
