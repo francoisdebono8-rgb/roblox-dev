@@ -76,6 +76,24 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
+## INBOX-CM-TENUE-20261219 — CM 19/12, 22 h 55 : une tenue faite exprès pour l'avatar de la série, et une course sur le mur lisible (ANIMATEUR) ; les deux clips attendent
+
+**François (22 h 51), après WATCH THE SAND v7 et LOOK UP v1 tournés en tunique noire à manches et protège-avant-bras** : « pas très compréhensible, et la tenue est trop bizarre ». Il choisit « une tenue faite exprès ». Les deux clips ne sortent pas avant. Preuves : `docs/reports/cm-serie-avatar-2026-12-19/` (planches `WATCH_THE_SAND_v7`, `LOOK_UP_v1`).
+
+**ANIMATEUR — la tenue de l'avatar de la série « YOUR AVATAR CAN DO THIS »** :
+- portée sur le corps R15 de François (`AvatarBody`), avec le bandeau bleu ;
+- des bras d'un seul tenant au coude et à l'épaule : manches ou bras qui plient, pas trois blocs ni des « ailettes » ;
+- une silhouette lisible en vertical, sur la rue claire comme sur la façade sombre des Hyūga ;
+- un nom de look (`Shop`/`Catalog`) que le CM met dans `outfit` de `NDCM_SERIES_TAKE`.
+
+**ANIMATEUR — la course sur le mur** : le corps à l'horizontale sur la façade (pieds au mur) ne se lit pas comme « il court sur le mur » dans le clip (`UP_15`, plan P3). Il faut une course qui se comprenne en une demi-seconde, vue de profil.
+
+**Suite côté CM** : LOOK UP sera repris plus lent, environ 10 s, chaque moment le temps d'être lu :
+- Lee qui touche vraiment, ce qui attend `INBOX-CM-LOOKUP3` (DEV) ;
+- la montée en entier ;
+- la charge tenue sur le mur ;
+- le plongeon dans un seul plan large, du mur jusqu'à Lee.
+
 ## INBOX-CM-LOOKUP3-20261219 — CM 19/12, 22 h 15 : après un échange de coups, l'avatar ne monte plus au mur (DEV)
 
 **Le constat (NATIVE_STUDIO, place commune @05c48cb9, enceinte Hyūga, prises `UP_7` à `UP_11`)** :
