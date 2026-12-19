@@ -118,6 +118,46 @@ test("a player who leaves while his profile writes or loads: closed after, never
 	assert(not P.ready(early) and P.repo.handles.u_105==nil and loading.data.p_u_105.lease==nil,"ready after he left, or still locked")
 end)
 
+-- (19/12, audit du code A1) the server closing while a profile saves: the
+-- closing waits for it and releases every profile, all at once
+test("the server closing during a save in flight: it waits, then every profile is saved and released",function()
+	local store=fresh("A")
+	-- the closing's waits hand the hand back (the save in flight goes on)
+	P.repo.sleep=function() coroutine.yield() end
+	local a,ha=newPlayer(111)
+	assert(P.chooseStarter(a,"Leaf"))
+	local b=newPlayer(112)
+	assert(P.chooseStarter(b,"Leaf"))
+	local c=newPlayer(113)
+	assert(P.chooseStarter(c,"Leaf"))
+	local update=store.update
+	store.update=function(self,k,fn) if k=="p_u_111" then coroutine.yield() end return update(self,k,fn) end
+	local inFlight=coroutine.create(function() assert(P.repo:save(ha)) end)
+	assert(coroutine.resume(inFlight))
+	assert(ha.busy,"the save is not in flight")
+	-- a gain during it: the closing must carry it
+	local gain=P.duelEnded(a,{playerId="Leaf",human={},aiLevel="easy"},true)
+	assert(gain and gain.ryo and gain.ryo>0,"no gain")
+	local closing=coroutine.create(function() return P.repo:closeAll(25) end)
+	local ok,failures=coroutine.resume(closing)
+	assert(ok,tostring(failures))
+	assert(coroutine.status(closing)=="suspended","the closing gave up before the save in flight ended")
+	-- the two others are already closed, released
+	assert(P.repo.handles.u_112==nil and P.repo.handles.u_113==nil,"the other profiles waited for the busy one")
+	assert(store.data.p_u_112.lease==nil and store.data.p_u_113.lease==nil,"another profile kept its lease")
+	-- the save in flight ends: it closes after itself
+	store.update=update
+	assert(coroutine.resume(inFlight))
+	ok,failures=coroutine.resume(closing)
+	assert(ok and coroutine.status(closing)=="dead","the closing did not end")
+	assert(next(failures)==nil,"profiles not closed")
+	assert(P.repo.handles.u_111==nil and store.data.p_u_111.lease==nil,"the busy profile kept its lease")
+	assert(store.data.p_u_111.profile.wallet.ryo==ha.data.wallet.ryo,"the gain during the save was lost")
+	-- another server takes them at once (no « Session locked »)
+	local other=R.new(store,{owner="B",clock=function() return now end,sleep=function() end})
+	assert(other:load("u_111") and other:load("u_112"),"locked after the closing")
+end)
+
 test("the creation is kept until the profile takes it; a rogue's purse shown is the purse credited",function()
 	fresh("A")
 	local c,hc=newPlayer(107)

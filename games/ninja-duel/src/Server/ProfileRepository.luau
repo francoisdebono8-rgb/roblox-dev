@@ -161,12 +161,46 @@ function Repo:pulse()
 	end
 	return failures
 end
-function Repo:closeAll()
+-- (19/12, audit du code A1: « si une sauvegarde est déjà en cours […]
+-- closeAll ne l'attend pas, et BindToClose rend la main alors que
+-- l'UpdateAsync n'a pas fini » ; « les sauvegardes passent l'une après
+-- l'autre […] on peut dépasser les 30 s ») The server closing: every profile
+-- marked closing; their closing saves all at once, each in its own thread (a
+-- slow key does not hold the others back); a save already in flight closes
+-- after itself (Repo:save). Then it waits until none is left, up to
+-- `timeout` seconds (Roblox gives BindToClose 30), a closing save that failed
+-- tried again every second. Returns the profiles not closed, and why.
+Repo.CloseTimeout=25
+function Repo:closeAll(timeout)
+	timeout=timeout or Repo.CloseTimeout
 	local failures={}
-	for id,h in self.handles do
-		local ok,reason=self:save(h,true)
-		if not ok then failures[id]=reason end
+	-- each closing save its own thread (a store's wait suspends it alone)
+	local spawn=self.spawn or function(fn)
+		local ok,err=coroutine.resume(coroutine.create(fn))
+		if not ok then warn("[NinjaDuel] closing save: "..tostring(err)) end
 	end
+	local start=os.clock()
+	local function launch()
+		for id,h in self.handles do
+			h.closeAfter=true
+			-- a lost lease is not ours to close any more
+			if h.state=="Lost" or h.state=="Closed" then self.handles[id]=nil;continue end
+			if h.busy or h.closing then continue end
+			h.closing=true
+			spawn(function()
+				local ok,reason=self:save(h,true)
+				h.closing=nil
+				failures[id]=if ok then nil else reason
+			end)
+		end
+	end
+	launch()
+	local retried=os.clock()
+	while next(self.handles)~=nil and os.clock()-start<timeout do
+		self.sleep(.1)
+		if os.clock()-retried>=1 then retried=os.clock();launch() end
+	end
+	for id in self.handles do failures[id]=failures[id] or "Close timed out" end
 	return failures
 end
 
