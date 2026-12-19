@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # chakra lab (docs/tools/DEVTOOLS.md). build.py's DEBUG_SOURCES must list them.
 INSPECTOR = {'DevHooks', 'CombatInspector', 'CombatDebug'}
 DEV_TOOLS = {'DevTools', 'DevCommands', 'DevScenarios', 'DevProfiler', 'DevReport', 'DevQA', 'DevMetrics',
-             'DevClient', 'DevVolumes', 'DevVisual', 'ChakraLab', 'ChakraDev', 'ChakraStudioView', 'ChakraStudioQA', 'DevRosterCheck', 'DevGateCheck', 'TutorialBot', 'TutorialProbe', 'Repro', 'DevChallengeFilm'}
+             'DevClient', 'DevVolumes', 'DevVisual', 'ChakraLab', 'ChakraDev', 'ChakraStudioView', 'ChakraStudioQA', 'DevRosterCheck', 'DevGateCheck', 'TutorialBot', 'TutorialProbe', 'Repro', 'DevChallengeFilm',
+             # (19/12, audit du code B4: « il manque DevFlight et DevSceneFilm »)
+             'DevFlight', 'DevSceneFilm'}
 DEBUG_ONLY = INSPECTOR | DEV_TOOLS
 # The filming place's tools (tools/capture/studio), in the capture place only.
 CAPTURE_TOOLS = {'ClipKit', 'HiraishinKunai', 'ShotRunner', 'Sets', 'SetSnapshot', 'NDFactoryBoot', 'ClipAssist', 'ClipSight', 'NDReplay', 'NDDirector', 'ClipJudge'}
@@ -78,6 +80,34 @@ class BuildIsolation(unittest.TestCase):
         present = {p.name for p in (ROOT / 'src').rglob('*.luau')}
         for name in debug_sources():
             self.assertIn(name, present, name + ' is listed in DEBUG_SOURCES but missing from src')
+
+    # (19/12, audit du code B4) every Dev* source is Studio-only by
+    # convention, listed or not: none in the release
+    def test_every_dev_source_stays_out_of_the_release(self):
+        code = scripts('NinjaDuel.rbxlx')
+        devs = {p.name.split('.')[0] for p in (ROOT / 'src').rglob('Dev*.luau')}
+        self.assertTrue(devs, 'no Dev source found')
+        self.assertEqual(devs & set(code), set(), 'a Dev source in the release')
+
+    # (19/12, audit du code B4: « Ultimates, Interactions et Prediction ne sont
+    # pas dans run.sh ») every suite of the build's gate is in the full run
+    def test_the_build_gate_suites_are_in_the_full_run(self):
+        build = (ROOT / 'build.py').read_text(encoding='utf-8')
+        run = (ROOT / 'tests/run.sh').read_text(encoding='utf-8')
+        gate = set(re.findall(r"'(tests/[\w]+\.spec\.luau)'", build))
+        self.assertTrue(len(gate) > 40, len(gate))
+        missing = {spec for spec in gate if spec not in run}
+        self.assertEqual(missing, set(), 'in the build gate, not in tests/run.sh')
+
+    # (19/12, audit du code B5: « AuthoredJutsu annonce 1..5 mais fait 43
+    # require ») until the ANIMATEUR's aggregators find their chunks by
+    # themselves: each one lists every chunk on disk, once, in order
+    def test_the_clip_aggregators_list_every_chunk_in_order(self):
+        for base in ('AuthoredJutsu', 'AuthoredClips'):
+            source = (ROOT / 'src/Client' / (base + '.luau')).read_text(encoding='utf-8')
+            listed = [int(n) for n in re.findall(r'require\(script\.Parent\.' + base + r'(\d+)\)', source)]
+            on_disk = sorted(int(p.stem[len(base):]) for p in (ROOT / 'src/Client').glob(base + '*.luau') if p.stem[len(base):].isdigit())
+            self.assertEqual(listed, on_disk, base + ': chunks on disk and chunks merged differ')
 
     def test_no_shipped_module_requires_a_debug_only_module(self):
         # Only Main.server may name one, inside its Studio + NinjaDuelDebug/QA guards;

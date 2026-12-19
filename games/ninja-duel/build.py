@@ -12,7 +12,15 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--qa', action='store_true')
 parser.add_argument('--debug', action='store_true', help='Separate Studio-only inspector place; no automatic native QA')
 parser.add_argument('--capture', action='store_true', help='Filming place: the Debug place plus the capture tools (tools/capture/studio); never the release')
+# (19/12, audit du code B1) a release whose suites could not run is refused unless asked
+parser.add_argument('--allow-untested', action='store_true', help='Release only: write it even when the automated suites are SKIPPED (luau/lune missing)')
 args = parser.parse_args()
+import sys
+# (19/12, audit du code B3: « les contrôles de build.py reposent sur des
+# assert, désactivés par python -O ») a check that stops the build whatever
+# the interpreter's flags.
+def check(condition,message):
+    if not condition: sys.exit('Build refused: '+message)
 if args.qa+args.debug+args.capture>1: parser.error('choose one profile: --debug, --qa or --capture')
 # One source, four variants of the same commit (issue #45): release (GAME),
 # debug (DEV), qa (QA) and capture (FILM). They all embed the same runtime
@@ -24,13 +32,18 @@ STUDIO_ONLY=PROFILE!='release'
 # (tests/test_build_isolation.py). Inspector: DevHooks, CombatInspector,
 # CombatDebug. Codex's dev tools (docs/tools/DEVTOOLS.md): F6 panel, setups,
 # profiler, report, self-test, and the optional chakra lab (Chakra*).
+# (19/12, audit du code B4: « un nouveau DevXxx.luau oublié part en release »)
+# besides this list, every source whose name starts with Dev is Studio-only
+# by convention (dev_tool below).
 DEBUG_SOURCES={'DevHooks.luau','CombatInspector.luau','CombatDebug.client.luau',
     'DevTools.luau','DevCommands.luau','DevScenarios.luau','DevProfiler.luau','DevReport.luau','DevQA.luau','DevMetrics.luau',
     'DevClient.luau','DevVolumes.luau','DevVisual.luau','ChakraLab.luau','ChakraDev.luau','ChakraStudioView.luau','ChakraStudioQA.luau','DevRosterCheck.luau','DevGateCheck.luau','DevFlight.luau','TutorialBot.luau','TutorialProbe.luau','Repro.luau','DevChallengeFilm.luau','DevSceneFilm.luau'}
+def dev_tool(p):
+    return p.name in DEBUG_SOURCES or p.name.startswith('Dev')
 def included(p):
-    return (args.qa or p.stem!='NativeQA') and (STUDIO_ONLY or p.name not in DEBUG_SOURCES)
+    return (args.qa or p.stem!='NativeQA') and (STUDIO_ONLY or not dev_tool(p))
 def runtime(p):
-    return p.stem!='NativeQA' and p.name not in DEBUG_SOURCES
+    return p.stem!='NativeQA' and not dev_tool(p)
 # The capture tools (ported 07/11 from claude/ninja-duel-tutorial-v2
 # tools/marketing/factory/studio, see tools/capture/README.md): where each one
 # lives in the filming place, as the CLIPS factory's make_clip_place.py put them.
@@ -89,7 +102,7 @@ sources(shared,ROOT/'src/Shared')
 asset_files=sorted((ROOT/'assets').glob('*.rbxmx'))
 for asset_file in asset_files:
     donor_xml=ET.parse(asset_file).getroot()
-    assert not any(n.get('class') in ('Script','LocalScript','ModuleScript') for n in donor_xml.iter('Item'))
+    check(not any(n.get('class') in ('Script','LocalScript','ModuleScript') for n in donor_xml.iter('Item')),f'{asset_file.name} carries a script')
     references={n.get('referent'):f'DONOR_{asset_file.stem}_{i}' for i,n in enumerate(donor_xml.iter('Item'))}
     for n in donor_xml.iter('Item'):
         n.set('referent',references[n.get('referent')])
@@ -137,18 +150,23 @@ output=ROOT/'dist'/name
 # (20/11, DEC-044) dist/ is no longer in Git: a fresh checkout has none
 output.parent.mkdir(parents=True,exist_ok=True)
 ET.indent(xml)
+# (19/12, audit du code B2: « le .rbxlx est écrit avant la porte de tests ;
+# si les tests échouent, dist/ contient un artefact neuf non testé ») written
+# beside it first; it takes the place's name only once the suites passed.
+staged=output.with_name(output.name+'.staged')
 # Binary handle: identical LF bytes on macOS and Windows (text mode would emit CRLF).
-with open(output,'wb') as handle: ET.ElementTree(xml).write(handle,encoding='utf-8',xml_declaration=True)
+with open(staged,'wb') as handle: ET.ElementTree(xml).write(handle,encoding='utf-8',xml_declaration=True)
 expected = [p.read_text(encoding='utf-8') for p in (ROOT/'src').rglob('*.luau') if included(p)]+[p.read_text(encoding='utf-8') for p in capture_files]
 if STUDIO_ONLY:
     main_source=(ROOT/'src/Server/Main.server.luau').read_text(encoding='utf-8')
     expected[expected.index(main_source)]=prefix+main_source
 embedded=[p.findtext("ProtectedString[@name='Source']") for p in xml.iter('Properties') if p.find("ProtectedString[@name='Source']") is not None]
-assert sorted(embedded)==sorted(expected), 'Embedded sources differ from reviewed files'
+if sorted(embedded)!=sorted(expected):
+    staged.unlink(missing_ok=True)
+    check(False,'Embedded sources differ from reviewed files')
 external_ids={1778999,18342131933,18342045122,18341956985,18341905406,5835032207,8595980577,9117969717,656117400,656118852,656121766,656117878,656115606,656114359}
 for asset_file in asset_files:
     external_ids.update(map(int,re.findall(r'rbxassetid://(\d+)',asset_file.read_text(encoding='utf-8'))))
-import sys
 # Automated gate: every headless spec must pass on the exact sources built here.
 TEST_RUNNERS=[('lune','tests/Input.spec.luau'),('luau','tests/Rules.spec.luau'),('lune','tests/Combat.spec.luau'),('lune','tests/Sequences.spec.luau'),('lune','tests/Regression.spec.luau'),('lune','tests/Feedback.spec.luau'),('lune','tests/Animation.spec.luau'),('lune','tests/Branches.spec.luau'),('lune','tests/Phase4.spec.luau'),('lune','tests/Neji.spec.luau'),('lune','tests/Systems.spec.luau'),('lune','tests/Tools.spec.luau'),('lune','tests/Sasuke.spec.luau'),('lune','tests/Gaara.spec.luau'),('lune','tests/Lee.spec.luau'),('lune','tests/Online.spec.luau'),('lune','tests/Progression.spec.luau'),('lune','tests/Profiles.spec.luau'),('lune','tests/Preparation.spec.luau'),('lune','tests/DevInfra.spec.luau'),('lune','tests/ComboModel.spec.luau'),('lune','tests/Chakra.spec.luau'),('lune','tests/ChakraFlow.spec.luau'),('lune','tests/AirCombat.spec.luau')]
 # CORE4 identity pass (Mirage, Read, Wind Cut, tenketsu, awakenings, jutsu flow).
@@ -203,7 +221,8 @@ def run_automated():
     import os
     # Tool locations: explicit env (LUAU / LUNE), a shared tools folder
     # (NINJA_DUEL_TOOLS, macOS /private/tmp default, Windows %LOCALAPPDATA%), then PATH.
-    folders=[os.environ.get('NINJA_DUEL_TOOLS',''),'/private/tmp/ninja-duel-tools',os.path.join(os.environ.get('LOCALAPPDATA',''),'ninja-duel-tools')]
+    # (19/12, audit du code B1) and ~/.ninja-duel-tools, where tests/install_tools.sh puts them
+    folders=[os.environ.get('NINJA_DUEL_TOOLS',''),os.path.join(os.path.expanduser('~'),'.ninja-duel-tools'),'/private/tmp/ninja-duel-tools',os.path.join(os.environ.get('LOCALAPPDATA',''),'ninja-duel-tools')]
     for probe in ('luau','lune'):
         candidates=[os.environ.get(probe.upper(),'')]
         for folder in folders:
@@ -228,7 +247,13 @@ print('Automated suites:',automated['status'])
 for spec,data in automated['suites'].items():
     print('  ',spec,data['exit'],data['summary'])
 if automated['status']=='FAIL':
+    staged.unlink(missing_ok=True)
     sys.exit('Automated suites failed: '+', '.join(automated['failed']))
+# (19/12, audit du code B1: « il produit quand même la release, avec le code de sortie 0 »)
+if automated['status']=='SKIPPED' and PROFILE=='release' and not args.allow_untested:
+    staged.unlink(missing_ok=True)
+    sys.exit('Automated suites SKIPPED: no release without them (install luau/lune: tests/install_tools.sh, or --allow-untested)')
+staged.replace(output)
 
 manifest={'version':'0.13.0-arena-combo','artifact':name,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'sources':{p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'src').rglob('*.luau')) if included(p)},'sourceEquality':'PASS','debugOnly':STUDIO_ONLY,'buildFingerprint':fingerprint,
  'profile':PROFILE,'runtimeFingerprint':runtime_fingerprint,'sourceCommit':SOURCE_COMMIT,'headCommit':HEAD_COMMIT,'sourceDirty':SOURCE_DIRTY,

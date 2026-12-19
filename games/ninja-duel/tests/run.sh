@@ -60,6 +60,10 @@ run HudText "$LUNE" run tests/HudText.spec.luau
 run Soundscape "$LUNE" run tests/Soundscape.spec.luau
 run HubFight "$LUNE" run tests/HubFight.spec.luau
 run HubLeap "$LUNE" run tests/HubLeap.spec.luau
+# (19/12, audit du code B4) in the build's gate, missing here
+run Ultimates "$LUNE" run tests/Ultimates.spec.luau
+run Interactions "$LUNE" run tests/Interactions.spec.luau
+run Prediction "$LUNE" run tests/Prediction.spec.luau
 run WallCombat "$LUNE" run tests/WallCombat.spec.luau
 run Flight "$LUNE" run tests/Flight.spec.luau
 run Story    "$LUNE" run tests/Story.spec.luau
