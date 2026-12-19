@@ -45,23 +45,26 @@ CLIPS = {
     # 17 h 26); the game is not on Roblox in this version yet (François, 18 h 45:
     # no publication for now), so the end says SOON and asks to follow.
     'sand': {
-        # (SAND_4) Gaara's cast on image 0, the swap at scene 1.15
-        'hook': 'Watch the sand', 'chakra': 'Lightning', 'start': 0.1, 'end_line': 2.4, 'line_read': 2.85,
+        # (SAND_9, 10 s: François 19 h 29, « on va rallonger les 2 clips à 10
+        # secondes ») Gaara's cast on image 0, the capture held, the swap at
+        # scene 1.5, the K.O. at 5.3, the avatar standing to the end
+        'hook': 'Watch the sand', 'chakra': 'Lightning', 'start': 0.1, 'end_line': 2.7, 'line_read': 7.15,
         'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
         'keys': [
-            {'scene': 1.12, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
+            {'scene': 1.47, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
         ],
-        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR PART 3', 'key_dur': 1.3,
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR PART 3', 'key_dur': 1.2,
     },
     'find': {
-        # (FIND_6) the bubble lasts 0.9 s; the end card comes after it
-        'hook': 'Watch his feet', 'chakra': 'Earth', 'start': 0.0, 'end_line': 1.9, 'line_read': 2.3,
+        # (FIND_9, 10 s) the line once Sasuke lies there (scene 4.6). The take
+        # is lifted before the edit (ffmpeg eq=gamma=1.3:saturation=1.08): the
+        # training ground is too dark on a phone (INBOX-CM-SERIE-J2)
+        'hook': 'Watch his feet', 'chakra': 'Earth', 'start': 0.0, 'end_line': 4.6, 'line_read': 5.15,
         'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
         'keys': [
             {'scene': 0.8, 'kb': ['C', '+', '2', '>', '3'], 'pad': ['L2', '+', 'R1', '+', '△', '>', '○'], 'label': 'DOTON: HEADHUNTER'},
         ],
-        # the key leaves before the bubble (FIND_6 draft 1: both at the top)
-        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.0,
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.3,
     },
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action

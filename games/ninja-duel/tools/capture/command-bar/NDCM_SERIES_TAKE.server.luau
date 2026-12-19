@@ -63,57 +63,70 @@ local CLIPS = {
 		-- François chose in Konoha, the sleeveless one
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
-	-- 2. « WATCH THE SAND »: Gaara's Sand Coffin binds the avatar; Q: a log is
-	-- left in the sand; the avatar's Chidori (Sasuke's kit) crackles, « Wrong
-	-- guy. » The market street. (19/12 evening, takes SAND_1 to SAND_5, the
-	-- stats: most viewers leave at 0:02.) Gaara casting on image 0, the avatar
-	-- held in the sand 0.6 s, the log out of the sand at 1.2 s. No Chidori
-	-- blow: Gaara's sand stops every blow from the front (SAND_1, SAND_2: hits
-	-- [], his sand turns with the avatar), so the clip ends on the Chidori
-	-- in the hand. Vertical frame: a two-shot of a 10-stud gap cuts both
-	-- bodies (SAND_1), so one body per shot, and Gaara's shoulder in the last.
+	-- 2. « WATCH THE SAND » (10 s, take SAND_9, 19/12 evening): Gaara's Sand
+	-- Coffin binds the avatar and holds him (François, 19 h 29: « insister sur
+	-- le moment où mon personnage est capturé »: bound from 0.56 to 1.5, the
+	-- lens zooms in); Q: a log is left in the sand; « Wrong guy. »; the
+	-- Chidori breaks his sand shield (22 damage, over its Break of 17: no
+	-- hit, Gaara stunned 0.5 s, no charge left) and the heavy that follows
+	-- knocks him out (François: « le coup final à la fin »). He flies at the
+	-- lens and the last shot holds the avatar standing in the street.
+	-- (SAND_1/SAND_2: the Chidori alone never lands, the sand covers his front
+	-- and flanks and he turns to the avatar.) Vertical frame: a two-shot of a
+	-- 10-stud gap cuts both bodies (SAND_1), so one body per shot until the
+	-- blow; the last lens stands before the crate at 31 studs (SAND_7).
 	sand = {
 		spec = { street = "MarketLane", avatar = { kit = "Lion" }, foe = { kit = "Sand" }, gap = 10,
-			koAtEnd = false, tail = 3.5,
+			koAtEnd = true, koAt = 4.1, koHold = 6.5,
 			beats = {
 				{ t = 0.1, who = "foe", act = "SandCoffin" },
-				{ t = 1.15, who = "avatar", act = "substitute" }, -- keys Q / ○ (bound from 0.56 to 1.81)
-				{ t = 1.8, who = "avatar", act = "Chidori" }, -- keys 2 / R1 + △, held to the end
-				{ t = 2.4, who = "avatar", act = "say", line = "Wrong guy.", hold = 1.3 },
+				{ t = 1.5, who = "avatar", act = "substitute" }, -- keys Q / ○ (bound from 0.56; the burial would come at 1.61)
+				{ t = 2.4, who = "avatar", act = "Chidori" }, -- keys 2 / R1 + △, formed at 3.05
+				{ t = 2.7, who = "avatar", act = "say", line = "Wrong guy.", hold = 1.2 },
+				{ t = 4.0, who = "avatar", act = "light" }, -- the Chidori released: the sand shield breaks (4.2)
+				{ t = 4.35, who = "avatar", act = "heavy" }, -- lands at 5.28: the K.O.
 			} },
 		shots = {
 			{ name = "S1_gaara", from = 0, to = 0.55, kind = "front", who = "foe", d = 8, off = -2.5, h = 0, lh = 0, fov = 60, lock = true },
-			{ name = "S2_bound", from = 0.55, to = 1.15, kind = "front", who = "avatar", d = 8, off = 2.5, h = 0, lh = -1, fov = 62, lock = true },
+			{ name = "S2_bound", from = 0.55, to = 1.5, kind = "front", who = "avatar", d = 8, off = 2, h = 0, lh = -0.5, fov = 62, fov2 = 42, lock = true },
 			-- the log where the avatar stood (anchor: it stays when he hops away)
-			{ name = "S3_log", from = 1.15, to = 1.75, kind = "anchor", eye = { 2.8, 4, 3 }, look = { 0, 2.2, -6 }, fov = 58 },
-			-- over Gaara's shoulder, the avatar 8 studs back after his hop
-			{ name = "S4_ots", from = 1.75, to = 5.6, kind = "anchor", eye = { 2.5, 5.5, 12 }, look = { 0, 5.5, -13 }, fov = 30, fov2 = 26 },
+			{ name = "S3_log", from = 1.5, to = 2.3, kind = "anchor", eye = { 2.8, 4, 3 }, look = { 0, 2.2, -6 }, fov = 58 },
+			-- over Gaara's shoulder, the log between them, the avatar 8 studs back
+			{ name = "S4_ots", from = 2.3, to = 4.15, kind = "anchor", eye = { 2.5, 5.5, 12 }, look = { 0, 5.5, -13 }, fov = 30, fov2 = 27 },
+			{ name = "S5_hit", from = 4.15, to = 6.3, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
+			-- behind where Gaara lands (z 24): he flies at the lens, the avatar stands
+			{ name = "S6_end", from = 6.3, to = 10.5, kind = "anchor", eye = { 1.5, 5.2, 30 }, look = { 0, 2.8, 1 }, fov = 40, fov2 = 30 },
 		},
 		-- the same outfit as clip 1: the series' face stays the same from clip to clip
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
-	-- 3. « WATCH HIS FEET » (was « FIND HIM »: the « find the real Naruto » hook
-	-- kept 16.9 % of viewers, « watch Kakashi's eye » 27.4 %): Sasuke's Great
-	-- Fireball hits an empty place; the avatar (Kakashi's kit) went under the
-	-- ground and the earth hand pulls Sasuke in up to the neck (from 1.68 s,
-	-- about 1 s; a K.O. there throws him up instead: FIND_2). The training
-	-- ground. From DevSceneFilm's Bells, every beat 0.3 s later. Takes FIND_1
-	-- to FIND_6 (19/12 evening).
+	-- 3. « WATCH HIS FEET » (10 s, take FIND_9, 19/12 evening; was « FIND
+	-- HIM »: the « find the real Naruto » hook kept 16.9 % of viewers, « watch
+	-- Kakashi's eye » 27.4 %): Sasuke's Great Fireball hits an empty place;
+	-- the avatar (Kakashi's kit) went under the ground and the earth hand
+	-- pulls Sasuke in up to the neck (1.68 to 2.63) and its
+	-- last blow throws him out of the ground, knocked out (koAt 2.5; a koAt
+	-- before 1.68 throws him at once: FIND_2). He flies at the lens, as Gaara
+	-- in clip 2; « Too slow. » over him. The training ground (dark: the edit
+	-- lifts it, gamma 1.3). From DevSceneFilm's Bells, every beat 0.3 s later.
 	find = {
 		spec = { street = "Training", avatar = { kit = "Copycat" }, foe = { kit = "Lion" }, gap = 9,
-			koAtEnd = false, tail = 3.5,
+			koAtEnd = true, koAt = 2.5, koHold = 7.5,
 			beats = {
 				{ t = 0.1, who = "foe", act = "FireBloom" },
 				{ t = 0.3, who = "avatar", act = "Headhunter" }, -- keys Z + Q / L2 + ○
 				{ t = 0.8, who = "avatar", act = "EarthHeadhunter" }, -- keys C + 2 / L2 + R1 + △
-				{ t = 1.9, who = "avatar", act = "say", line = "Too slow.", hold = 0.9 },
+				-- (FIND_9) his line once Sasuke lies there: the end has something to read
+				{ t = 4.6, who = "avatar", act = "say", line = "Too slow.", hold = 1.6 },
 			} },
 		shots = {
 			{ name = "S1_fire", from = 0, to = 0.3, kind = "front", who = "foe", d = 8, off = -3.5, h = 0.5, lh = 0, fov = 60, lock = true },
 			-- the fireball on the place the avatar left
 			{ name = "S2_empty", from = 0.3, to = 0.9, kind = "anchor", eye = { 3, 3, -1 }, look = { 0, 1.5, -5 }, fov = 62 },
 			-- side on: Sasuke buried, the avatar over him (a wall pulls the lens in)
-			{ name = "S3_bury", from = 0.9, to = 5.4, kind = "two", side = 0, d = 15, h = 2.5, lh = 1.3, fov = 50, rate = 3 },
+			{ name = "S3_bury", from = 0.9, to = 3.0, kind = "two", side = 0, d = 15, h = 2.5, lh = 1.3, fov = 50, rate = 3 },
+			-- behind where Sasuke lands (z -22): he flies at the lens, the avatar stands
+			{ name = "S4_end", from = 3.0, to = 10.5, kind = "anchor", eye = { 1.5, 5.2, -27.5 }, look = { 0, 3.6, 7.9 }, fov = 40, fov2 = 20 },
 		},
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},

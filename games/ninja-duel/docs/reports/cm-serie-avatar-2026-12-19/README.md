@@ -44,19 +44,24 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 | 3 (20/12) | **WATCH HIS FEET** (au lieu de FIND HIM) | terrain d'entraînement | Kakashi (`Copycat`) | Sasuke | (fin) « Too slow. » | **C + 2 › 3** (L2 + R1 + △ › ○) : la main de terre tire Sasuke dans le sol jusqu'au cou |
 
 **Revus le 19/12 au soir avec les stats, puis joués dans Studio (11 prises, 19 h 30-20 h 30)** (§ « Le commercial ») : sur tous nos Shorts, la plupart des spectateurs partent à 0:02. Les clips 2 et 3 s'ouvrent donc sur une action déjà en cours, et le coup qui paie arrive avant 2 s.
-- **Clip 2, brouillon 2** (`SAND_4`, 5,4 s) :
+- **À 10 s** (François, 19 h 29 : « on va rallonger les 2 clips à 10 secondes », appuyer sur le moment où l'avatar est capturé, un coup final). Fichiers : `MEDIA/SERIE_AVATAR/NinjaDuel_clip2_WATCH_THE_SAND_v3.mp4` et `NinjaDuel_clip3_WATCH_HIS_FEET_v4.mp4`, avec la miniature 9:16 et la couverture TikTok 3:4 de chacun.
+- **Clip 2** (prise `SAND_9`, 10 s) :
   - 0 s : Gaara lance le sable, de face ;
-  - 0,45 s : l'avatar est pris ;
-  - 1,0 s : touche Q, le cercueil de sable se referme sur une bûche ;
-  - 1,3 s : la bûche tombe du sable ;
-  - 1,6 s : par-dessus l'épaule de Gaara, l'avatar fait crépiter le Chidori, puis « Wrong guy. ».
-  - Pas de coup sur Gaara : son sable arrête le Chidori de face comme de côté, et il se tourne vers l'avatar (`SAND_1`, `SAND_2`).
-- **Clip 3, brouillon 2** (`FIND_6`, 4,4 s) :
+  - 0,45 à 1,4 s : l'avatar est pris, le sable monte jusqu'au cou, l'objectif se resserre (capture appuyée) ;
+  - 1,4 s : touche Q, le cercueil de sable se referme sur une bûche, qui tombe ;
+  - 2,6 s : par-dessus l'épaule de Gaara, la bûche devant, l'avatar forme le Chidori, puis « Wrong guy. » ;
+  - 4,1 s : le Chidori brise le bouclier de sable (22 de dégâts, au-dessus de son seuil de 17 : Gaara reste sonné 0,5 s, sans charge) ;
+  - 5,2 s : le coup de pied tournoyant porte, K.O. ;
+  - 6,2 s : Gaara vole vers l'objectif, l'avatar reste debout dans la rue jusqu'à la fin.
+- **Clip 3** (prise `FIND_9`, 10 s, éclaircie au montage : gamma 1,3, le terrain est trop sombre) :
   - 0 s : Sasuke, de face ;
   - 0,3 s : la boule de feu frappe la place vide ;
   - 0,9 s : de côté, la touche C + 2 › 3 ;
-  - 1,6 s : la main de terre tire Sasuke dans le sol jusqu'au cou, le chien de Kakashi à côté ; « Too slow. ».
-  - Sans K.O. : avec un K.O. à ce moment, Sasuke est projeté en l'air (`FIND_2`).
+  - 1,6 s : la main de terre tire Sasuke dans le sol jusqu'au cou, avec le chien de Kakashi ;
+  - 2,6 s : le dernier coup de la technique le sort de terre, K.O. ;
+  - 3,2 s : il vole vers l'objectif, comme Gaara dans le clip 2 ;
+  - 4,6 s : « Too slow. » au-dessus de lui ; lente avancée sur l'avatar.
+- Avant ces versions, les brouillons de 5 s (`SAND_4`, `FIND_6`) finissaient sans coup : le Chidori seul ne passe jamais le sable (`SAND_1`, `SAND_2`), et un K.O. avant la main de terre projette Sasuke trop tôt (`FIND_2`).
 - Dans les deux clips :
   - l'accroche dure 0,6 s ;
   - une seule touche, qui part avant la bulle ;
