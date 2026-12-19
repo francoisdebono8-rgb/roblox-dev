@@ -189,8 +189,46 @@ def sound_bed(path, total, cuts_out, sfx_out, seed=7):
     V.write_wav(path, buf)
 
 
-def build(name, src, scene0, cuts):
+def from_events(c, result):
+    """(19/12 21 h 20, « que ça soit rapide ») The blows felt where the take says
+    they happened: sceneFilmResult's events and K.O. replace the clip's guessed
+    fx/sfx. Sand that stops a blow and a blow that lands: a small punch and a
+    hit; a bind: a punch; the Chidori cast: its crackle until it is formed; a
+    dive or a substitution: their sound; the K.O.: flash, punch, shake, boom."""
+    ev = sorted((e for e in (result.get('events') or {}).values()), key=lambda e: e.get('since', 0))
+    ko = (result.get('ko') or {}).get('since')
+    fx, sfx = [], []
+    cast = None
+    for e in ev:
+        t, k = e.get('since', 0), e.get('event', '')
+        if ko is not None and abs(t - ko) < 0.05 and k == 'Damage':
+            continue
+        if k in ('SandShield', 'Damage', 'GuardHit'):
+            fx.append({'scene': t, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2})
+            sfx.append({'scene': t, 'kind': 'hit'})
+        elif k.startswith('Bound') or k == 'Bind':
+            fx.append({'scene': t, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3})
+            sfx.append({'scene': t, 'kind': 'hit'})
+        elif k == 'Cast:Chidori':
+            cast = t
+        elif k == 'TechniqueResolved' and cast is not None:
+            sfx.append({'scene': cast, 'kind': 'chidori', 'dur': max(0.3, t - cast + 0.3)})
+            cast = None
+        elif k in ('WallDive', 'Release:Chidori'):
+            sfx.append({'scene': t, 'kind': 'whoosh'})
+        elif k == 'Substitute' or k.startswith('Substitut'):
+            sfx.append({'scene': t, 'kind': 'pop'})
+    if ko is not None:
+        fx += [{'scene': ko, 'kind': 'flash', 'dur': 0.1}, {'scene': ko, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+               {'scene': ko, 'kind': 'shake', 'amp': 16, 'dur': 0.35}]
+        sfx.append({'scene': ko, 'kind': 'ko'})
+    return {**c, 'fx': fx or c.get('fx'), 'sfx': sfx or c.get('sfx')}
+
+
+def build(name, src, scene0, cuts, result=None):
     c = CLIPS[name]
+    if result:
+        c = from_events(c, result)
     end = c['end_line'] + POP + c['line_read']
     cuts = sorted(cuts)
 
@@ -241,8 +279,10 @@ def main(argv):
     p.add_argument('src')
     p.add_argument('scene0', type=float)
     p.add_argument('--cut', nargs=2, type=float, action='append', default=[], metavar=('A', 'B'))
+    p.add_argument('--events', help="the take's sceneFilmResult JSON: the blows felt where they happened")
     a = p.parse_args(argv)
-    json.dump(build(a.clip, a.src, a.scene0, [tuple(x) for x in a.cut]), sys.stdout, ensure_ascii=False, indent=1)
+    result = json.load(open(a.events)) if a.events else None
+    json.dump(build(a.clip, a.src, a.scene0, [tuple(x) for x in a.cut], result), sys.stdout, ensure_ascii=False, indent=1)
     print()
 
 

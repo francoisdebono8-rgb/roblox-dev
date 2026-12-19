@@ -266,57 +266,64 @@ local CLIPS = {
 	},
 }
 
-local clip = CLIPS[CLIP]
-assert(clip, "CLIP: floor, sand, sand2, find or up")
-local placed = clip.place and clip.place(clip)
-if placed then print("[NDCM] " .. placed) end
-clip.spec.take = 400 + TAKE
-workspace:SetAttribute("NDShots", HS:JSONEncode(clip.shots))
-workspace:SetAttribute("NDRec", string.upper(CLIP) .. "_" .. TAKE)
-workspace:SetAttribute("NDDevResult", "ready")
-workspace:SetAttribute("NDDev", HS:JSONEncode({ args = { "sceneFilm", clip.spec } }))
-if clip.outfit then
-	-- the duel body comes with the base outfit (Progression off in Studio): his own,
-	-- as soon as the body stands, before the first beat (the clones copy it)
-	task.spawn(function()
-		local Outfit = require(game.ServerScriptService.NinjaDuelServer.Outfit)
-		local want = table.concat(Outfit.items(clip.outfit), ",")
-		local t1 = os.clock()
-		while os.clock() - t1 < 3 do -- the body may be the last take's, then a new one
-			local nd = workspace:FindFirstChild("NinjaDuels")
-			local pf = nd and nd:FindFirstChild("PlayerFighter", true)
-			local worn = pf and pf:FindFirstChild("NinjaOutfit")
-			if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then
-				local holder = Outfit.wear(pf, clip.outfit)
-				-- (19/12 20 h 25, takes UP_2 and UP_4: the avatar turned but never
-				-- ran) Parts welded on after AvatarBody.rig hand the body's network
-				-- ownership back to the player (measured: nil -> VNM08080), and the
-				-- server's Motor no longer moves it. As the rig does: the pieces in
-				-- the fighters' group, the root the server's again.
-				if holder then
-					for _, p in holder:GetDescendants() do
-						if p:IsA("BasePart") then p.CollisionGroup = "NinjaFighters" end
+-- (19/12 21 h 10, François: « on met en place pour que ça soit rapide ») Run this
+-- file once per Play: it keeps the takes in _G.NDCM_TAKE; then each take is
+-- one line in the server command bar: return _G.NDCM_TAKE("sand2", 1)
+_G.NDCM_CLIPS = CLIPS
+_G.NDCM_TAKE = function(CLIP, TAKE)
+	local clip = CLIPS[CLIP]
+	assert(clip, "CLIP: floor, sand, sand2, find or up")
+	local placed = clip.place and clip.place(clip)
+	if placed then print("[NDCM] " .. placed) end
+	clip.spec.take = 400 + TAKE
+	workspace:SetAttribute("NDShots", HS:JSONEncode(clip.shots))
+	workspace:SetAttribute("NDRec", string.upper(CLIP) .. "_" .. TAKE)
+	workspace:SetAttribute("NDDevResult", "ready")
+	workspace:SetAttribute("NDDev", HS:JSONEncode({ args = { "sceneFilm", clip.spec } }))
+	if clip.outfit then
+		-- the duel body comes with the base outfit (Progression off in Studio): his own,
+		-- as soon as the body stands, before the first beat (the clones copy it)
+		task.spawn(function()
+			local Outfit = require(game.ServerScriptService.NinjaDuelServer.Outfit)
+			local want = table.concat(Outfit.items(clip.outfit), ",")
+			local t1 = os.clock()
+			while os.clock() - t1 < 3 do -- the body may be the last take's, then a new one
+				local nd = workspace:FindFirstChild("NinjaDuels")
+				local pf = nd and nd:FindFirstChild("PlayerFighter", true)
+				local worn = pf and pf:FindFirstChild("NinjaOutfit")
+				if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then
+					local holder = Outfit.wear(pf, clip.outfit)
+					-- (19/12 20 h 25, takes UP_2 and UP_4: the avatar turned but never
+					-- ran) Parts welded on after AvatarBody.rig hand the body's network
+					-- ownership back to the player (measured: nil -> VNM08080), and the
+					-- server's Motor no longer moves it. As the rig does: the pieces in
+					-- the fighters' group, the root the server's again.
+					if holder then
+						for _, p in holder:GetDescendants() do
+							if p:IsA("BasePart") then p.CollisionGroup = "NinjaFighters" end
+						end
 					end
+					local root = pf:FindFirstChild("HumanoidRootPart")
+					if root then pcall(function() root:SetNetworkOwner(nil) end) end
 				end
-				local root = pf:FindFirstChild("HumanoidRootPart")
-				if root then pcall(function() root:SetNetworkOwner(nil) end) end
+				task.wait()
 			end
-			task.wait()
-		end
-	end)
-end
-local t = os.clock()
-while os.clock() - t < 6 do
-	local r = workspace:GetAttribute("NDDevResult")
-	if r and r ~= "ready" and r ~= "" then
-		local ok, d = pcall(HS.JSONDecode, HS, r)
-		if ok and d.startedAt then
-			local t0 = d.startedAt + (d.startsIn or 0.6)
-			workspace:SetAttribute("NDCamT0", t0)
-			workspace:SetAttribute("NDSceneT0", t0)
-		end
-		return r
+		end)
 	end
-	task.wait(0.05)
+	local t = os.clock()
+	while os.clock() - t < 6 do
+		local r = workspace:GetAttribute("NDDevResult")
+		if r and r ~= "ready" and r ~= "" then
+			local ok, d = pcall(HS.JSONDecode, HS, r)
+			if ok and d.startedAt then
+				local t0 = d.startedAt + (d.startsIn or 0.6)
+				workspace:SetAttribute("NDCamT0", t0)
+				workspace:SetAttribute("NDSceneT0", t0)
+			end
+			return r
+		end
+		task.wait(0.05)
+	end
+	return "no answer"
 end
-return "no answer"
+return _G.NDCM_TAKE(CLIP, TAKE)
