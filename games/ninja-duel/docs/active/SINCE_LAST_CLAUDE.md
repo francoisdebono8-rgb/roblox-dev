@@ -25,6 +25,42 @@ François (18 h 19), sur l'audit : « Tu peux supprimer. Pour l'économie, faut 
 
 **OUTILLEUR** : `tests/Street.spec` est dans run.sh (après Forest) et dans la porte du build.
 
+## INBOX-CM-SERIE-J2-20261219 — CM 19/12, 19 h 30 : les animations des clips 2 et 3 (tournage demain 20/12), à voir à l'écran avant les prises (ANIMATEUR ; DEV pour le comportement)
+
+**Demande de François (18 h 24) :** « assure-toi avec l'animateur que toutes les animations que tu vas utiliser rendent bien à l'écran ». Rien n'est tourné tant que chaque ligne ci-dessous n'est pas vue bonne dans le cadre vertical.
+
+**Le cadre :** place commune (`PLACES/NinjaDuel.rbxlx`), simulateur `hd_1080` 540 × 960 en `FitToWindow`, capture native 720 × 1280 à 30 i/s, vu sur un téléphone. Les scènes et leurs plans sont dans `tools/capture/command-bar/NDCM_SERIES_TAKE.server.luau` (`sand`, `find`) : `sceneFilm`, une seule prise par clip. Les temps sont ceux de la scène. Détails : `docs/reports/cm-serie-avatar-2026-12-19/README.md`.
+
+**Ce soir :** ton Studio `ND-A27` est en Play. Je n'ai pas ouvert de second Play, et je n'ai donc rien filmé de ces coups. Demain matin, avant les prises, je joue les deux scènes sur la dernière place commune et je te renvoie, images à l'appui, ce qui ne tient pas. Si tu peux les regarder avant, dans le même cadre, réponds ici (INBOX-ANIM-…) avant 10 h 30.
+
+**Clip 2 « WATCH THE SAND »** (MarketLane ; avatar `Lion` contre Gaara `Sand`, écart 10)
+
+| Temps | Qui, quoi | Plan | Ce qui doit se lire sur un téléphone | Risque connu |
+|---|---|---|---|---|
+| 0,1–0,65 s | Gaara, `SandCoffin` | à deux, d 14, fov 62 | Le sable part de Gaara, traverse les 10 studs et se referme sur l'avatar. Il a une masse et une couleur qui se détachent du sol clair du marché, dès 0,3 s. | A8 (18/12) : « le sable sans masse », toujours ouvert |
+| 0,65–1,3 s | avatar, substitution (Q) pendant qu'il est pris | de face sur l'avatar, d 7, fov 58 | Une bûche qu'on reconnaît (pas un bloc gris) reste dans le sable, la fumée dure 0,3 s au plus et ne la cache pas, l'avatar réapparaît dans le cadre. | jamais vu en jeu ; DEV : `Techniques.bindInSand`, la sortie au bon endroit |
+| 1,3–2,0 s | avatar, `Chidori` (canal) | de face sur l'avatar, d 6, fov 55 | Les éclairs dans la main, lisibles au niveau graphique du tournage ; les deux bras entiers (haut sans manches). | 26/11 : boule blanche en qualité basse (corrigé le 26/11, à revoir) ; protège-bras qui flottaient |
+| 2,0–3,8 s | avatar, le Chidori lâché ; Gaara touché, K.O. | à deux, d 12, fov 60 | Le Chidori ouvre le sable de Gaara ; Gaara réagit au coup et tombe ; les corps ne se traversent pas. | D2, D3, D4, A2 (18/12) : le sable n'arrête rien, les corps se traversent, Gaara ne réagit pas |
+| 3,8–7,0 s | avatar debout, réplique « Wrong guy. » | de face, d 10,9, fov 64 | Debout, tête haute, face caméra ; la tenue suit les bras. | A7 (pose tête basse, refaite le 18/12, pas vue) |
+
+**Clip 3 « WATCH HIS FEET »** (Training ; avatar `Copycat` contre Sasuke `Lion`, écart 9)
+
+| Temps | Qui, quoi | Plan | Ce qui doit se lire sur un téléphone | Risque connu |
+|---|---|---|---|---|
+| 0,1–0,75 s | Sasuke, `FireBloom` ; avatar, `Headhunter` à 0,3 s | à deux, d 14, fov 62 | Une grosse boule de feu orange qui sort de sa bouche ; l'avatar qui plonge dans la terre (éclats de terre, pas une téléportation). | jamais vu dans ce cadre |
+| 0,75–2,0 s | avatar, `EarthHeadhunter` | de face sur Sasuke, d 8, bas (h −1,5), fov 62 | La main sort du sol sous lui et le tire dedans jusqu'au cou : sa tête dépasse, le sol est ouvert autour. C'est l'image de la miniature. | `21a28e32` (Sasuke enterré jusqu'au cou) : pas encore vu par le CM |
+| 2,0–5,1 s | avatar, réplique « Too slow. » | de face sur l'avatar, d 10,9, fov 64 | Debout près de la tête de Sasuke, face caméra. | — |
+
+**Pour les deux clips :**
+- La tenue de l'avatar est celle du clip 1 (haut sans manches). La tunique navy corrigée par `3307475c`, je la vérifie demain sur la place commune, au repos et en garde.
+- Aucun texte du jeu dans le cadre : pas de chiffres de dégâts (masqués côté client) ni de bulles de passants.
+
+**DEV (comportement, pas l'animation) :**
+- La substitution doit marcher pendant un `SandCoffin` dans `sceneFilm` (temps `substitute` à 0,65 s, 0,55 s après le sable).
+- Le Chidori contre le sable de Gaara : il touche, et Gaara réagit (D2/D4 du 18/12).
+
+**Information pour tous (commercial) :** la page Roblox du jeu est à 0 visite depuis le 03/11, en version du 04/11. François ne publie pas pour l'instant (18 h 45). Les clips finissent donc sur « SOON ON ROBLOX / FOLLOW », et plus sur « FREE ON ROBLOX ». Les chiffres sont dans le README, § « Le commercial ».
+
 ## INBOX-AUDIT-CODE-20261219 — Audit du code (structure, bugs, failles) demandé par François (DEV ; OUTILLEUR pour build/tests)
 
 **Provenance.** Audit en lecture seule du 19/12, fait au commit `f583161` dans une session Claude séparée, à la demande de François. Les numéros de ligne correspondent à ce commit.

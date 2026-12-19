@@ -39,19 +39,26 @@ CLIPS = {
         ],
         'typo': 'v3',
     },
+    # (19/12 evening) clips 2 and 3 from the stats of the first two: most
+    # viewers leave at 0:02, so the hook lasts 0.6 s over an action already
+    # under way and the blow that pays comes before 2 s; one key (François,
+    # 17 h 26); the game is not on Roblox in this version yet (François, 18 h 45:
+    # no publication for now), so the end says SOON and asks to follow.
     'sand': {
-        'hook': 'Watch the sand', 'chakra': 'Lightning', 'end_line': 5.0, 'line_read': 1.6,
+        'hook': 'Watch the sand', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 3.9, 'line_read': 2.85,
+        'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
         'keys': [
-            {'scene': 1.72, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
-            {'scene': 2.4, 'kb': ['2'], 'pad': ['R1', '△'], 'label': 'CHIDORI'},
+            {'scene': 0.62, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
         ],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR PART 3',
     },
     'find': {
-        'hook': 'Find him', 'chakra': 'Wind', 'end_line': 3.0, 'line_read': 1.4,
+        'hook': 'Watch his feet', 'chakra': 'Earth', 'start': 0.0, 'end_line': 2.0, 'line_read': 2.85,
+        'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
         'keys': [
-            {'scene': 1.3, 'kb': ['Z', '+', 'Q'], 'pad': ['L2', '+', '○'], 'label': 'HEADHUNTER DASH'},
-            {'scene': 1.8, 'kb': ['C', '+', '2', '>', '3'], 'pad': ['L2', '+', 'R1', '+', '△', '>', '○'], 'label': 'DOTON: HEADHUNTER'},
+            {'scene': 0.8, 'kb': ['C', '+', '2', '>', '3'], 'pad': ['L2', '+', 'R1', '+', '△', '>', '○'], 'label': 'DOTON: HEADHUNTER'},
         ],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE',
     },
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
@@ -89,8 +96,8 @@ def build(name, src, scene0, cuts):
         'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': c.get('hook_until', HOOK_UNTIL), 'animate': False, 'y': c.get('hook_y', 1300)},
         'keys': [{'at': round(out_time(k['scene']), 3), 'kb': k['kb'], 'pad': k['pad'], 'label': k['label'], 'dur': 1.5,
                   'chakra': c['chakra'], 'y': c.get('keys_y', 1250)} for k in c['keys']],
-        'end': {'at': round(max(0.0, total - CTA_FOR), 3), 'style': 'cta', 'chakra': c['chakra'], 'line': 'FREE ON ROBLOX',
-                'kicker': 'YOUR AVATAR CAN DO THIS', **({'top': c['cta_top']} if 'cta_top' in c else {})},
+        'end': {'at': round(max(0.0, total - CTA_FOR), 3), 'style': 'cta', 'chakra': c['chakra'], 'line': c.get('cta_line', 'FREE ON ROBLOX'),
+                'kicker': c.get('cta_kicker', 'YOUR AVATAR CAN DO THIS'), **({'top': c['cta_top']} if 'cta_top' in c else {})},
         'loudness': -14,
     }
 

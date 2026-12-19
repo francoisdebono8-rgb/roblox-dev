@@ -65,48 +65,54 @@ local CLIPS = {
 	},
 	-- 2. « WATCH THE SAND »: Gaara's Sand Coffin binds the avatar; Q: a log is
 	-- left in the sand; the avatar's Chidori (Sasuke's kit) answers. The
-	-- market street. To try first: the swap out of the coffin (BOUND • Q TO
-	-- ESCAPE is the game's own cue) and the Chidori against Gaara's sand.
+	-- market street. (19/12 evening, the stats: on every Short most viewers
+	-- leave at 0:02, so the clip opens with the sand already on its way and
+	-- the log is seen before 2 s: every beat 1.1 s earlier than the first
+	-- plan, Gaara's opening line dropped, the two-shot first so both fighters
+	-- are seen from image 0.) To check in Studio before the takes: the swap
+	-- out of the coffin (BOUND • Q TO ESCAPE is the game's own cue) and the
+	-- Chidori against Gaara's sand.
 	sand = {
 		spec = { street = "MarketLane", avatar = { kit = "Lion" }, foe = { kit = "Sand" }, gap = 10,
-			koAtEnd = true, koAt = 3.15, koHold = 5,
+			koAtEnd = true, koAt = 2.05, koHold = 5,
 			beats = {
-				{ t = 0.1, who = "foe", act = "say", line = "You can't run.", hold = 1.8 },
-				{ t = 1.2, who = "foe", act = "SandCoffin" },
-				{ t = 1.75, who = "avatar", act = "substitute" }, -- keys Q / ○ (while bound)
-				{ t = 2.4, who = "avatar", act = "Chidori" }, -- keys 2 / R1 + △
-				{ t = 3.1, who = "avatar", act = "light" }, -- the Chidori released
-				{ t = 5.0, who = "avatar", act = "say", line = "Didn't need to.", hold = 2.6 },
+				{ t = 0.1, who = "foe", act = "SandCoffin" },
+				{ t = 0.65, who = "avatar", act = "substitute" }, -- keys Q / ○ (while bound)
+				{ t = 1.3, who = "avatar", act = "Chidori" }, -- keys 2 / R1 + △
+				{ t = 2.0, who = "avatar", act = "light" }, -- the Chidori released
+				{ t = 3.9, who = "avatar", act = "say", line = "Wrong guy.", hold = 1.3 }, -- gone before the end card (as FLOOR v2)
 			} },
 		shots = {
-			{ name = "S1_line", from = 0, to = 1.2, kind = "front", who = "foe", d = 10.9, off = -4.2, h = -0.4, lh = 1.2, fov = 64 },
-			{ name = "S2_wave", from = 1.2, to = 1.75, kind = "two", side = 0, d = 14, h = 2, lh = -0.5, fov = 62, lock = true },
-			{ name = "S3_log", from = 1.75, to = 2.4, kind = "front", who = "avatar", d = 7, off = 2.5, h = -0.6, lh = -0.6, fov = 58, lock = true },
-			{ name = "S4_chidori", from = 2.4, to = 3.1, kind = "front", who = "avatar", d = 6, off = 2.2, h = -0.6, lh = -0.4, fov = 55, rate = 6 },
-			{ name = "S5_thrust", from = 3.1, to = 4.9, kind = "two", side = 0, d = 12, h = 1.5, lh = 0.5, fov = 60, rate = 7 },
-			{ name = "S6_line", from = 4.9, to = 8.0, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
+			{ name = "S1_wave", from = 0, to = 0.65, kind = "two", side = 0, d = 14, h = 2, lh = -0.5, fov = 62, lock = true },
+			{ name = "S2_log", from = 0.65, to = 1.3, kind = "front", who = "avatar", d = 7, off = 2.5, h = -0.6, lh = -0.6, fov = 58, lock = true },
+			{ name = "S3_chidori", from = 1.3, to = 2.0, kind = "front", who = "avatar", d = 6, off = 2.2, h = -0.6, lh = -0.4, fov = 55, rate = 6 },
+			{ name = "S4_thrust", from = 2.0, to = 3.8, kind = "two", side = 0, d = 12, h = 1.5, lh = 0.5, fov = 60, rate = 7 },
+			{ name = "S5_line", from = 3.8, to = 7.3, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
 		},
+		-- the same outfit as clip 1: the series' face stays the same from clip to clip
+		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
-	-- 3. « FIND HIM »: Sasuke's Great Fireball hits an empty place; the avatar
-	-- (Kakashi's kit) went under the ground, comes out behind him, and the
-	-- earth hand holds his feet. The training ground. From DevSceneFilm's
-	-- Bells, every beat 0.7 s later for Sasuke's line.
+	-- 3. « WATCH HIS FEET » (was « FIND HIM »: the « find the real Naruto » hook
+	-- kept 16.9 % of viewers, « watch Kakashi's eye » 27.4 %): Sasuke's Great
+	-- Fireball hits an empty place; the avatar (Kakashi's kit) went under the
+	-- ground and the earth hand pulls Sasuke in up to the neck. The training
+	-- ground. From DevSceneFilm's Bells, every beat 0.3 s later (1 s earlier
+	-- than the first plan): the fire on image 0, the hand before 2 s.
 	find = {
 		spec = { street = "Training", avatar = { kit = "Copycat" }, foe = { kit = "Lion" }, gap = 9,
-			koAtEnd = false, tail = 3,
+			koAtEnd = false, tail = 3.5,
 			beats = {
-				{ t = 0.1, who = "foe", act = "say", line = "Too slow.", hold = 1.3 },
-				{ t = 1.1, who = "foe", act = "FireBloom" },
-				{ t = 1.3, who = "avatar", act = "Headhunter" }, -- keys Z + Q / L2 + ○
-				{ t = 1.8, who = "avatar", act = "EarthHeadhunter" }, -- keys C + 2 / L2 + R1 + △
-				{ t = 3.0, who = "avatar", act = "say", line = "Too slow.", hold = 2.4 },
+				{ t = 0.1, who = "foe", act = "FireBloom" },
+				{ t = 0.3, who = "avatar", act = "Headhunter" }, -- keys Z + Q / L2 + ○
+				{ t = 0.8, who = "avatar", act = "EarthHeadhunter" }, -- keys C + 2 / L2 + R1 + △
+				{ t = 2.0, who = "avatar", act = "say", line = "Too slow.", hold = 1.3 },
 			} },
 		shots = {
-			{ name = "S1_both", from = 0, to = 1.1, kind = "two", side = 0, d = 13, h = 0.5, lh = 1.6, fov = 64 },
-			{ name = "S2_gone", from = 1.1, to = 1.75, kind = "two", side = 0, d = 14, h = 1.5, lh = 0, fov = 62, lock = true },
-			{ name = "S3_behind", from = 1.75, to = 3.0, kind = "front", who = "foe", d = 8, off = 2, h = -1.5, lh = -0.8, fov = 62, rate = 5 },
-			{ name = "S4_line", from = 3.0, to = 6.0, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
+			{ name = "S1_fire", from = 0, to = 0.75, kind = "two", side = 0, d = 14, h = 1.5, lh = 0, fov = 62, lock = true },
+			{ name = "S2_feet", from = 0.75, to = 2.0, kind = "front", who = "foe", d = 8, off = 2, h = -1.5, lh = -0.8, fov = 62, rate = 5 },
+			{ name = "S3_line", from = 2.0, to = 5.4, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
 		},
+		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
 }
 
