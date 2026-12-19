@@ -55,7 +55,10 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 ## Le tournage (dès que le Mac est relié)
 
 1. **La place.** Un seul Studio, avec `PLACES/NinjaDuel.rbxlx` reconstruite au dernier commit. On vérifie la ligne BUILD, puis Play.
-2. **L'image.** Simulateur `hd_1080` en 540 × 960. F4 : `preset false`, `prepare`, `show false`. Les chiffres de dégâts sont coupés (`_G.NDDmgConn`).
+2. **L'image.** Simulateur `hd_1080` en 540 × 960, **mode `FitToWindow` seulement**. F4 : `preset false`, `prepare`, `show false`. Les chiffres de dégâts sont coupés (`_G.NDDmgConn`).
+   - **La vue de Studio (François, 19/12, 15 h 57) :** l'image doit toujours être entière, au plus grand possible, en jeu comme en tournage. Studio en plein écran, le ruban et la barre de commande repliés. En jeu : simulateur coupé (`stopSimulation`). En tournage : `hd_1080` 540 × 960 en `FitToWindow`, centré, sur toute la hauteur. La capture fait alors 720 × 1280 à 30 images/s, sur le MacBook de François.
+   - **Jamais `ScaleToPhysicalSize` ni `pixelDensity`.** Le 19/12, ces réglages ont laissé Studio bloqué dans un zoom de ×1,5, même simulateur coupé : `ViewportSize` valait 2196 × 1233 pour une fenêtre de 1464 points de large, et seul le coin haut gauche du jeu restait visible. Pour le voir : un ScreenGui à quatre bords colorés, comparé à la fenêtre. Pour en sortir : fermer et rouvrir la place (`close_place`, `open_place`).
+   - Un second Studio en Play, ou OBS qui capture la fenêtre, fait tomber la capture native sous 28 images/s. Studio doit aussi rester l'appli active.
 3. **La caméra.** Lancer `NDCM_SHOTS` côté client.
 4. **Chaque prise :**
    - `video_capture` start ;
@@ -75,9 +78,23 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 
 À recaler sur les images une fois tournées : la description doit dire exactement ce qu'on voit.
 
-**1. WATCH THE FLOOR**
+**1. WATCH THE FLOOR** (livré le 19/12 à 17 h 40 : `MEDIA/SERIE_AVATAR/NinjaDuel_clip1_WATCH_THE_FLOOR_v11.mp4`, 9 s, prise FLOOR_20, build `f583161c`, planche `clip1_planche_v7.jpg`)
+- Ce que François a dit de la démo (16 h 59) : au début on ne voyait pas nos personnages, les bras de l'avatar étaient bizarres à la fin, il fallait retravailler le cadrage des bulles ; le Kaiten et la scène en l'air étaient bien.
+- Appliqué :
+  - on ouvre sur l'avatar, de face et de haut, qui fait le multiclonage (touche 3) ;
+  - Neji de face, de haut, dit sa réplique pendant que les clones lui foncent dessus ; sa bulle part avant le dôme du Kaiten ;
+  - plan bas et fixe sur sa garde, puis le clone qui sort du sol ;
+  - plan fixe au ras du sol pendant le vol ;
+  - la réplique de l'avatar filmée du sol, derrière Neji K.O., avec une lente avancée ; l'appel à jouer prend la place de la bulle quand elle disparaît.
+- (17 h 26, François : « trop de touches, choisir une seule ; travaille les typos ») v10 :
+  - une seule touche, celle du clone qui sort du sol (C + 1 › 2, au clavier), en haut, dans le ciel, pour ne pas cacher le coup ;
+  - typographie v3 (`nd_kit.hook3`, `keys3`, `cta3` ; `"typo": "v3"` dans le montage) : une seule famille de police, lettres crème cernées d'encre, le mot qui compte dans la couleur du chakra ; (17 h 33, François) le titre et « NINJA DUEL » gardent la coupe de la lame (`blade_inked`) ;
+  - « FREE ON ROBLOX » dans une pastille, comme un bouton ;
+  - miniature et couverture refaites avec la même typo.
+- La tenue : l'avatar porte le haut sans manches (`outfit` du clip). Les manches de la tunique navy de base cachaient ses bras (`tunique_navy_bras_prise9_7s5.png`). L'ANIMATEUR a corrigé l'attache des tenues le même jour (`3307475c`) : à revoir sur la prochaine place.
+- Les plans qui partent de l'orientation en direct ratent les fins de rotation. Les plans fixes (`anchor`) sur la ligne de départ tiennent.
 - Titre : `He sees everything… 👀 #roblox #naruto`
-- Description : `Neji's Byakugan sees everything around him. My avatar makes ten shadow clones (key 3), his Rotation throws them all away… and one more clone comes out of the floor under him (hand signs C + 1 → 2) and kicks him into the air. 🎮 Your own Roblox avatar can do all of this in Ninja Duel, free on Roblox (search "Ninja Duel"). Part 2 tomorrow. Which jutsu should my avatar try next? 👇 Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #anime #ninjaduel #robloxanime #shorts`
+- Description : `Neji's Byakugan sees everything around him. My avatar makes a crowd of shadow clones (key 3), his Rotation throws them all away… but one more clone comes out of the floor under him (hand signs C + 1 → 2) and kicks him into the air. 🎮 Your own Roblox avatar can do all of this in Ninja Duel, free on Roblox (search "Ninja Duel"). Part 2 tomorrow. Which jutsu should my avatar try next? 👇 Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #anime #ninjaduel #robloxanime #shorts`
 - Tags : `roblox, naruto, ninja duel, roblox naruto, naruto roblox game, roblox anime, anime fighting game, neji, byakugan, shadow clone, rotation, hand signs`
 - TikTok : `He sees everything… except the floor 👀 Your Roblox avatar can do this in Ninja Duel, free on Roblox #roblox #naruto #robloxanime #anime #ninjaduel #fyp`
 - Commentaire épinglé : `Which jutsu should my avatar try next? 👇`

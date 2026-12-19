@@ -145,7 +145,8 @@ def render(spec, out_path):
     hook = spec.get('hook')
     tag = spec.get('tag')
     end = spec.get('end')
-    hook_full = K.hook(hook['text'], hook.get('chakra', 'Wind'), y=hook.get('y', K.TITLE_Y)) if hook else None  # (19/12) "y": low, over the floor the hook points at
+    v3 = spec.get('typo') == 'v3'  # (19/12 17 h 26) typography v3: K.hook3 / K.keys3 / K.cta3
+    hook_full = ((K.hook3 if v3 else K.hook)(hook['text'], hook.get('chakra', 'Wind'), y=hook.get('y', K.TITLE_Y))) if hook else None  # (19/12) "y": low, over the floor the hook points at
     tag_layer = K.episode_tag(tag['series'], tag['n'], tag.get('chakra', hook.get('chakra', 'Wind') if hook else 'Wind')) if tag else None
     tmp = tempfile.mkdtemp(prefix='ndrender_')
     silent = os.path.join(tmp, 'video.mp4')
@@ -168,10 +169,13 @@ def render(spec, out_path):
             if n_k + 1 < len(keys_list):
                 dur_k = min(dur_k, keys_list[n_k + 1]['at'] - kk['at'] - 1 / fps)
             if kk['at'] <= t <= kk['at'] + dur_k:
-                f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), dur_k,
-                                   kk.get('y', 1250), kk.get('chakra', 'Wind')))
+                if v3:
+                    f = over(f, K.keys3(t - kk['at'], kk['kb'], kk.get('label'), dur_k, kk.get('y', 1250), kk.get('chakra', 'Wind')))
+                else:
+                    f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), dur_k,
+                                       kk.get('y', 1250), kk.get('chakra', 'Wind')))
         if end and t >= end['at'] and end.get('style') == 'cta':
-            f = over(f, K.cta(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top'), end.get('kicker')))
+            f = over(f, (K.cta3 if v3 else K.cta)(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top'), end.get('kicker')))
         elif end and t >= end['at']:
             dark = f.astype(np.float32) * 0.66
             f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('y', 0.44)))

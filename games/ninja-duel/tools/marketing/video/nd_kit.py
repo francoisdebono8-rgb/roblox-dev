@@ -268,7 +268,13 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
                 stroke_width=4, stroke_fill=INK + (int(230 * k),))
         layer.alpha_composite(kimg, (0, top))
         top += 66
-    title = shadowed(blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
+    bt = blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD))
+    # (19/12, clip 1 over a light wall) an ink outline, as the two lines round it have
+    ring = bt.getchannel('A').filter(ImageFilter.MaxFilter(9))
+    inked = Image.new('RGBA', bt.size, INK + (0,))
+    inked.putalpha(ring.point(lambda v: int(v * 0.9)))
+    inked.alpha_composite(bt)
+    title = shadowed(inked, radius=8, alpha=0.6)
     title.putalpha(title.getchannel('A').point(lambda v: int(v * k)))
     layer.alpha_composite(title, ((W - title.width) // 2 + int(30 * (1 - k)), top))
     f = font('body_bold', 46)
@@ -279,6 +285,165 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
     layer.alpha_composite(d, (0, top + title.height - 6))
     return layer
 
+
+
+# --- (19/12 17 h 26, François on clip 1: « peut-être trop de touches, choisir
+# une seule ; travaille les typos ») Typography v3 for the series: one font
+# family (Big Shoulders) in two weights of size, cream letters with a thick ink
+# outline and a soft shadow, the one word that matters in the chakra colour, no
+# blade slit (it read as a strike-through), and a single keyboard combo in
+# light caps. render.py uses these when the edit says "typo": "v3".
+
+def inked(text, size, fill=CREAM, stroke=None, tracking=3, name='title'):
+    """A word in capitals, its letters spaced, a thick ink outline round them."""
+    f = font(name, size)
+    text = text.upper() if name == 'title' else text
+    stroke = stroke if stroke is not None else max(6, size // 14)
+    probe = ImageDraw.Draw(Image.new('L', (1, 1)))
+    widths = [probe.textlength(ch, font=f) for ch in text]
+    tw = int(sum(widths) + tracking * (len(text) - 1)) + 2 * stroke + 8
+    asc, desc = f.getmetrics()
+    img = Image.new('RGBA', (tw, asc + desc + 2 * stroke + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x = stroke + 4
+    for ch, wch in zip(text, widths):
+        d.text((x, stroke + 4), ch, font=f, fill=fill + (255,), stroke_width=stroke, stroke_fill=INK + (255,))
+        x += wch + tracking
+    return img.crop(img.getbbox())
+
+
+_BLADE_INKED = {}
+
+
+def blade_inked(text, size, fill=CREAM, slit=GOLD, stroke=None):
+    """(19/12 17 h 33, François: « le titre garde les barres coupées ») the blade
+    title (cut across, the upper half shifted, a line of colour in the cut) with
+    the thick ink outline of v3. Cached: the call to play asks for it every frame."""
+    key = (text, size, fill, slit, stroke)
+    if key not in _BLADE_INKED:
+        bt = blade_title(text, size, color=fill, slit=slit)
+        st = stroke if stroke is not None else max(6, size // 14)
+        padded = Image.new('RGBA', (bt.width + 2 * st + 4, bt.height + 2 * st + 4), (0, 0, 0, 0))
+        padded.alpha_composite(bt, (st + 2, st + 2))
+        a = padded.getchannel('A')
+        for _ in range(max(1, st // 4)):  # grow the outline by steps of 4 px (MaxFilter 9)
+            a = a.filter(ImageFilter.MaxFilter(9))
+        ink = Image.new('RGBA', padded.size, INK + (0,))
+        ink.putalpha(a)
+        ink.alpha_composite(padded)
+        _BLADE_INKED[key] = ink
+    return _BLADE_INKED[key]
+
+
+def hook3(text, chakra='Wind', y=TITLE_Y):
+    """The opening order in two sizes: « WATCH THE » small, the place where the
+    blow comes from big, in the chakra colour."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    words = text.split()
+    small_txt = ' '.join(words[:-1]) if len(words) > 1 else ''
+    big = blade_inked(words[-1], 220, fill=CHAKRA.get(chakra, GOLD), slit=CREAM, stroke=15)
+    if big.width > MAX_TEXT_W:
+        big = big.resize((MAX_TEXT_W, int(big.height * MAX_TEXT_W / big.width)), Image.LANCZOS)
+    cy = int(y)
+    if small_txt:
+        small = shadowed(blade_inked(small_txt, 104, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=10), radius=8, alpha=0.5)
+        layer.alpha_composite(small, ((W - small.width) // 2, cy - 24))
+        cy += small.height - 60
+    bigs = shadowed(big, radius=10, alpha=0.55)
+    layer.alpha_composite(bigs, ((W - bigs.width) // 2, cy - 30))
+    return layer
+
+
+def _cap3(label, size=118, pressed=0.0):
+    """A light keyboard cap: cream face, the letter in ink, an ink rim and side."""
+    f = font('title', 84 if len(label) <= 2 else 62)
+    probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    w = max(size, int(probe.textlength(label, font=f)) + 48)
+    side = 12
+    img = Image.new('RGBA', (w + 12, size + side + 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    drop = int(side * (1 - pressed))
+    d.rounded_rectangle((6, 6 + side, 6 + w, 6 + size + side), 22, fill=INK + (255,))  # the side
+    top = 6 + (side - drop)
+    d.rounded_rectangle((6, top, 6 + w, top + size), 22, fill=CREAM + (255,), outline=INK + (255,), width=6)
+    tw = d.textlength(label, font=f)
+    asc, desc = f.getmetrics()
+    d.text((6 + (w - tw) / 2, top + (size - asc - desc) / 2 + 4), label, font=f, fill=INK)
+    return img
+
+
+def keys3(t, kb, label=None, dur=1.6, y=1250, chakra='Wind'):
+    """One keyboard combo, big, the move's name under it in the chakra colour.
+    Pops in 0.12 s, the caps go down at 0.1 s, leaves in 0.2 s."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if t < 0 or t > dur:
+        return layer
+    k_in = ease_out(min(1.0, t / 0.12))
+    alpha = k_in * (1.0 if t < dur - 0.2 else max(0.0, (dur - t) / 0.2))
+    pressed = 1.0 if 0.1 <= t <= 0.45 else 0.0
+    parts = []
+    for key in kb:
+        if key == '+':
+            parts.append(('img', shadowed(inked('+', 80, stroke=8), radius=4, alpha=0.4)))
+        elif key == '>':
+            ch = Image.new('RGBA', (60, 130), (0, 0, 0, 0))
+            dc = ImageDraw.Draw(ch)
+            dc.line([(14, 34), (44, 64), (14, 94)], fill=INK, width=20, joint='curve')
+            dc.line([(14, 34), (44, 64), (14, 94)], fill=CREAM, width=10, joint='curve')
+            parts.append(('img', ch))
+        else:
+            parts.append(('img', _cap3(key, pressed=pressed)))
+    gap = 14
+    rw = sum(p[1].width for p in parts) + gap * (len(parts) - 1)
+    rh = max(p[1].height for p in parts)
+    row = Image.new('RGBA', (rw, rh), (0, 0, 0, 0))
+    x = 0
+    for _, im in parts:
+        row.alpha_composite(im, (x, (rh - im.height) // 2))
+        x += im.width + gap
+    sc = 0.86 + 0.14 * k_in
+    row = row.resize((max(1, int(row.width * sc)), max(1, int(row.height * sc))), Image.LANCZOS)
+    row.putalpha(row.getchannel('A').point(lambda v: int(v * alpha)))
+    layer.alpha_composite(row, ((W - row.width) // 2, int(y)))
+    if label:
+        lab = shadowed(inked(label, 78, fill=CHAKRA.get(chakra, GOLD), stroke=9, tracking=4), radius=6, alpha=0.5)
+        if lab.width > MAX_TEXT_W:
+            lab = lab.resize((MAX_TEXT_W, int(lab.height * MAX_TEXT_W / lab.width)), Image.LANCZOS)
+        lab.putalpha(lab.getchannel('A').point(lambda v: int(v * alpha)))
+        layer.alpha_composite(lab, ((W - lab.width) // 2, int(y) + row.height - 6))
+    return layer
+
+
+def cta3(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
+    """The call to play: the promise small, the game's name big, where to play
+    in a pill of the chakra colour, like a button. Fades in over 0.3 s."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    k = ease_out(t / 0.3)
+    if k <= 0:
+        return layer
+    top = SAFE_TOP + 10 if y is None else int(y)
+    parts = []
+    if kicker:
+        parts.append(shadowed(inked(kicker, 70, stroke=8, tracking=4), radius=6, alpha=0.5))
+    parts.append(shadowed(blade_inked('NINJA DUEL', 190, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=14), radius=10, alpha=0.55))
+    f = font('title', 64)
+    probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    tw = int(probe.textlength(line2.upper(), font=f)) + 6 * len(line2)
+    pill = Image.new('RGBA', (tw + 80, 100), (0, 0, 0, 0))
+    dp = ImageDraw.Draw(pill)
+    dp.rounded_rectangle((4, 4, tw + 76, 96), 46, fill=CHAKRA.get(chakra, GOLD) + (255,), outline=INK + (255,), width=6)
+    x = 40
+    for ch in line2.upper():
+        dp.text((x, 14), ch, font=f, fill=INK)
+        x += probe.textlength(ch, font=f) + 6
+    parts.append(shadowed(pill, radius=6, alpha=0.45))
+    cy = top
+    for i, im in enumerate(parts):
+        im = im.copy()
+        im.putalpha(im.getchannel('A').point(lambda v: int(v * k)))
+        layer.alpha_composite(im, ((W - im.width) // 2 + int(24 * (1 - k)) * (1 if i % 2 else -1), cy))
+        cy += im.height - (40 if i < len(parts) - 1 else 0)
+    return layer
 
 PAD_COLORS = {'□': (236, 140, 200), '△': (98, 214, 172), '○': (240, 96, 92), '×': (120, 170, 255)}
 

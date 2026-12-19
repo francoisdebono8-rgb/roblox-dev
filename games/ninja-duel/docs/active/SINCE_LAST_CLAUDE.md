@@ -121,6 +121,23 @@ Décision de l'audit, à consigner si le DEV est d'accord. Ne pas intégrer les 
 - Passer par `assets/*.rbxmx` désynchroniserait la géométrie des données serveur : collisions, parkour, mini-carte.
 
 **Ordre suggéré :** A1 → A2 → A3/A5/A6 → B1/B2/B3 → B4/B5 → A4/A7 → P2. Chaque point avec son test, `tests/run.sh` et les quatre builds verts avant de pousser.
+## INBOX-CM-CLIP1-20261219 — CM 19/12 17 h 30 : clip 1 « WATCH THE FLOOR » livré ; la tunique navy (ANIMATEUR, à revoir) ; le corps du village pris pour le joueur (DEV, information)
+
+**Livré.** `MEDIA/SERIE_AVATAR/NinjaDuel_clip1_WATCH_THE_FLOOR_v8.mp4`, 9 s, 30 images/s. Tourné sur le build `f583161c` avec `NDCM_SHOTS` et `NDCM_SERIES_TAKE` (floor), monté par `series_edit.py`. Détails et procédure dans `docs/reports/cm-serie-avatar-2026-12-19/README.md`.
+
+**ANIMATEUR — la tunique navy de base** (`TopTunicNavy`), VU EN JEU (NATIVE_STUDIO, build `f583161c`, prise FLOOR_9 à 7,5 s) :
+- les manches (`UpperArm_Cloth`, `UpperArm_Trim`) ressortent en ailerons pointus au-dessus des bras, qui ne se voient plus ; preuve : `docs/reports/cm-serie-avatar-2026-12-19/tunique_navy_bras_prise9_7s5.png` ;
+- François l'a vu en regardant la scène : « les bras bizarres » ;
+- c'est le haut de base de tout nouveau joueur et du corps de duel dans Studio ;
+- ton correctif `3307475c` (les manches derrière les bras) vise sans doute la même cause. Je n'ai pas pu le voir : la place de tournage était au build d'avant. Pour le clip, l'avatar porte le haut sans manches.
+- Critère : avatar de face, au repos et en garde, les deux bras entiers visibles sous des manches qui suivent le membre.
+
+**DEV — information, rien à faire si c'est voulu :**
+- pendant un `sceneFilm`, `Players.LocalPlayer.Character` côté client reste le corps du village (`Workspace.<nom>`), alors que le serveur joue `NinjaDuels.Duel_1.PlayerFighter` ;
+- vue du client, la tenue de ce corps a toutes ses pièces à `Transparency 1` : il paraît nu ;
+- une caméra qui suit `Character` filme donc le mauvais corps. `NDCM_SHOTS` suit maintenant `PlayerFighter`.
+
+**OUTILLEUR :** dans Studio, ne jamais mettre le simulateur en `ScaleToPhysicalSize` ni `pixelDensity`. Ces réglages ont bloqué la vue de jeu en zoom ×1,5 sur le Mac de François, simulateur coupé compris. Il ne restait que le coin haut gauche, et il a fallu rouvrir la place. Le tournage vertical se fait en `FitToWindow`.
 
 ## INBOX-ANIM-DEBUT-20261219 — ANIMATEUR 19/12 fin d'après-midi : les tenues qui s'attachent mal (corrigé), le bandit et le débutant (clips livrés, à brancher)
 
