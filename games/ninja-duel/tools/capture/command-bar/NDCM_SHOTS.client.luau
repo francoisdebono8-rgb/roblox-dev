@@ -34,18 +34,20 @@ local Y = Vector3.yAxis
 -- The avatar is the duel's PlayerFighter, not P.Character: on the client
 -- P.Character can stay the hub body (19/12, take FLOOR_2 filmed it, outfit
 -- invisible) while the server already plays the duel body.
+-- (19/12 21 h 58, take SAND2_2) never the hub body: when the duel body was
+-- not found for a moment, the lens fell back on P.Character, the player's
+-- village avatar, bare, standing in the street (filmed naked, no Chidori). The
+-- duel bodies are searched anywhere under NinjaDuels and the last ones kept.
+local lastCh, lastBot
 local function bodies()
 	local nd = workspace:FindFirstChild("NinjaDuels")
-	local ch, bot
-	if nd then
-		for _, d in nd:GetChildren() do
-			local a = d:FindFirstChild("AIFighter")
-			if a then bot = a end
-			local p = d:FindFirstChild("PlayerFighter")
-			if p then ch = p end
-		end
+	if not (lastCh and lastCh.Parent and lastCh:IsDescendantOf(workspace)) then
+		lastCh = nd and nd:FindFirstChild("PlayerFighter", true)
 	end
-	return ch or P.Character, bot
+	if not (lastBot and lastBot.Parent and lastBot:IsDescendantOf(workspace)) then
+		lastBot = nd and nd:FindFirstChild("AIFighter", true)
+	end
+	return lastCh, lastBot
 end
 local function ease(k) k = math.clamp(k, 0, 1) return k * k * (3 - 2 * k) end
 local function flat(v)
@@ -140,6 +142,7 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 	loadShots()
 	if t0 ~= lastT0 then
 		lastT0, smooth, lastName, anchor, locked = t0, nil, nil, nil, {}
+		lastCh, lastBot = nil, nil
 		_G.NDShotLog = {}
 	end
 	local t = workspace:GetServerTimeNow() - t0
@@ -147,7 +150,10 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 	if not last or t > last.to then return end
 	local ch, bot = bodies()
 	opaque(ch)
-	if not (ch and bot and ch:FindFirstChild("HumanoidRootPart") and bot:FindFirstChild("HumanoidRootPart")) then return end
+	if not (ch and bot and ch:FindFirstChild("HumanoidRootPart") and bot:FindFirstChild("HumanoidRootPart")) then
+		if #_G.NDShotLog == 0 or _G.NDShotLog[#_G.NDShotLog].lost == nil then table.insert(_G.NDShotLog, { t = t, lost = true }) end
+		return
+	end
 	local A, B = ch.HumanoidRootPart, bot.HumanoidRootPart
 	local Ah, Bh = head(ch), head(bot)
 	-- (UP_4) not before scene 0.05 either: an anchor taken on the last take's

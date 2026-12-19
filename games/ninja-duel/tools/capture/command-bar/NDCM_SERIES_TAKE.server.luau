@@ -127,19 +127,19 @@ local CLIPS = {
 			} },
 		shots = {
 			-- over Gaara's shoulder: the avatar's three blows, the sand bursting between them
-			{ name = "S1_string", from = 0, to = 1.1, kind = "front", who = "avatar", d = 5.5, off = 1.6, h = 0.3, lh = -0.3, fov = 50, fov2 = 40, lock = true }, -- (21 h 51) the first image: the fist on the sand, close, pushing in
+			{ name = "S1_string", from = 0, to = 1.1, kind = "two", side = 0, d = 10, h = 1.2, lh = 0.2, fov = 52, fov2 = 45, lock = true }, -- (SAND2_1/2: over his shoulder, the sand wall filled the lens) side on, pushing in
 			-- reverse, over the avatar's shoulder: Gaara has not moved; his hand out, the coffin
-			{ name = "S2_gaara", from = 1.1, to = 1.7, kind = "front", who = "foe", d = 6, off = -1.5, h = 0.3, lh = 0.3, fov = 55, lock = true },
+			{ name = "S2_gaara", from = 1.1, to = 1.7, kind = "front", who = "foe", d = 6.5, off = -3.5, h = 1, lh = 0.3, fov = 55, lock = true },
 			-- the capture, held, a slow push in
-			{ name = "S3_bound", from = 1.7, to = 2.55, kind = "front", who = "avatar", d = 8, off = 2, h = 0, lh = -0.5, fov = 62, fov2 = 42, lock = true },
+			{ name = "S3_bound", from = 1.7, to = 2.55, kind = "front", who = "avatar", d = 7, off = 4, h = 0.3, lh = -0.5, fov = 60, fov2 = 44, lock = true }, -- off 4: Gaara out of the lens (gap 5)
 			-- the log where he stood, the avatar 8 studs back
 			{ name = "S4_log", from = 2.55, to = 3.3, kind = "anchor", eye = { 2.8, 4, 5.5 }, look = { 0, 2.2, -3.5 }, fov = 58 },
 			-- over Gaara's shoulder, long lens: the Chidori, « Wrong guy. »
-			{ name = "S5_wrong", from = 3.3, to = 4.9, kind = "anchor", eye = { 2.5, 5.5, 14.5 }, look = { 0, 5.5, -10.5 }, fov = 30, fov2 = 27 },
+			{ name = "S5_wrong", from = 3.3, to = 5.02, kind = "anchor", eye = { 4.5, 5.0, 14.5 }, look = { 0, 5.5, -10.5 }, fov = 30, fov2 = 27 }, -- (SAND2_3) x 4.5: Gaara's hair no longer over the bubble; on to the contact
 			-- tight side on: the Chidori into the sand, the shield breaks
-			{ name = "S6_break", from = 4.9, to = 5.3, kind = "two", side = 0, d = 8, h = 1, lh = 0.5, fov = 55, rate = 8 },
+			{ name = "S6_break", from = 5.02, to = 5.35, kind = "two", side = 0, d = 8, h = 1, lh = 0.5, fov = 55, rate = 8 }, -- from the contact: at the release the pair is 8 studs apart (the log in an empty frame)
 			-- wider: the spinning kick, Gaara thrown
-			{ name = "S7_kick", from = 5.3, to = 6.6, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
+			{ name = "S7_kick", from = 5.35, to = 6.6, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
 			-- behind where he lands: he flies at the lens, the avatar standing
 			{ name = "S8_end", from = 6.6, to = 8.6, kind = "anchor", eye = { 1.5, 5.2, 32.5 }, look = { 0, 2.8, 3.5 }, fov = 40, fov2 = 30 },
 		},

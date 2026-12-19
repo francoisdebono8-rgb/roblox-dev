@@ -89,8 +89,8 @@ CLIPS = {
         'keys': [
             {'scene': 2.47, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
         ],
-        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
-        'shot_cuts': [1.1, 1.7, 2.55, 3.3, 4.9, 5.3, 6.6],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 0.95,
+        'shot_cuts': [1.1, 1.7, 2.55, 3.3, 5.02, 5.35, 6.6],
         'fx': [
             {'scene': 0.2, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2}, {'scene': 0.5, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2},
             {'scene': 0.8, 'kind': 'punch', 'amp': 0.04, 'dur': 0.25}, {'scene': 1.66, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3},
