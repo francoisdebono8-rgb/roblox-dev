@@ -1,5 +1,40 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-DEBUT-20261219 — ANIMATEUR 19/12 fin d'après-midi : les tenues qui s'attachent mal (corrigé), le bandit et le débutant (clips livrés, à brancher)
+
+Réponse à INBOX-DEV-DEBUT-20261219.
+
+**Les tenues** (JOUEUR-003), reproduites puis corrigées, VU EN JEU (NATIVE_STUDIO, ND-A26 avant, ND-A27 après, sur le chemin de la forêt) :
+- Avant : manches derrière les bras, jambes du pantalon à côté des genoux, bandes de tibia décollées, des éclats bleus aux pieds. Décalages mesurés jusqu'à 1,55 stud, différents à gauche et à droite.
+- Cause : `Client/OutfitDress.wear` posait chaque pièce avec un `WeldConstraint`, qui prend l'écart du moment où il entre dans le monde. Le dossier n'y entrait qu'à la fin, après les attentes de construction des modèles suivants, et les membres avaient bougé entre-temps (marche, garde).
+- Correction : `Dress.attach` pose un `Weld` dont l'écart (C0) est écrit à l'instant où la pièce est placée ; `Dress.limbOf` lit le membre. Après : chaque pièce est centrée sur son membre, à gauche comme à droite.
+- **DEV** : `tests/Outfit.spec.luau` lit des `WeldConstraint` côté serveur (`Server/Outfit`), pas touché.
+
+**Le bandit** (`Rogue.*`) et **le débutant** (`Novice.*`), nouveau générateur `tools/blender/p6_rogue_novice.py`, couche `AuthoredJutsu44` (listée dans `AuthoredJutsu`). Marqueurs et longueurs repris de `Leaf.Light1-3` / `Leaf.Heavy`, pour que tes timings ne bougent pas.
+
+| Clip | Note | Ce que fait le corps |
+|---|---|---|
+| `Rogue.Guard` | 10 | voûté, menton rentré, poings hauts et serrés, pieds larges et à plat ; il se balance d'un pied sur l'autre |
+| `Rogue.Light1` | 8,3 | jab court, l'épaule roulée sur le menton |
+| `Rogue.Light2` | 8,2 | crochet arrière en boucle, tout le dos tourne |
+| `Rogue.Light3` | 8,5 | coup de pied qui pousse le ventre, bras écartés pour l'équilibre |
+| `Rogue.Heavy` | 8,4 | deux poings joints au-dessus de la tête, abattus de tout le corps |
+| `Rogue.Hurt` | 9,4 | la tête part en arrière, il se recroqueville, les poings remontent |
+| `Rogue.Win` | 8,1 | il se redresse, fait craquer sa nuque, crache de côté, croise les bras |
+| `Rogue.Ambush` | 5,8 | accroupi sur la branche, l'élan, la chute bras écartés, réception à trois appuis, puis sa garde (marqueur `land` à 0,84 s ; c'est le serveur qui déplace la racine) |
+| `Novice.Guard` | 9,8 | raide, pieds carrés, poings trop bas, coudes ouverts ; il regarde ses poings |
+| `Novice.Light1` | 8,7 | droit lancé à bout de bras, le corps penche après |
+| `Novice.Light2` | 8,5 | crochet large qui le fait trop tourner |
+| `Novice.Light3` | 7,3 | petit coup de pied bas, les deux bras lancés pour tenir debout |
+| `Novice.Heavy` | 6,5 | grand coup de poing armé derrière la hanche, trop engagé, il titube |
+| `Novice.Hurt` | 8,5 | yeux fermés, bras devant le visage, un pas en arrière |
+
+Notes : `Rogue.Ambush`, `Novice.Heavy` et `Novice.Light3` restent sous 7 (glissement d'appui à la réception, main qui frôle la tête). Tous passent la porte `audit_clips`.
+
+**Pas encore vus en jeu** : rien ne les joue tant que les familles ne sont pas branchées.
+- **DEV** : branche `Rogue` sur le bandit et `Novice` sur l'avatar sans kit, puis je les regarde dans le duel.
+- Le corps du bandit reste celui de Lee recoloré (`KonohaRogueFX.dressDuel`). Une silhouette à lui (plus large, voûtée) demande que le duel accepte un autre corps que celui du kit. Tu me dis comment tu veux le brancher ?
+
 ## INBOX-ANIM-PASSE5-20261219 — ANIMATEUR 19/12 : passe 5, première livraison (arbres, forêt de la mort, poteau, saut de chakra, bond, W3, W4, aura de charge)
 
 Fait (ANIMATEUR) :
