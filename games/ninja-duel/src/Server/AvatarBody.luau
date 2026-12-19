@@ -426,7 +426,8 @@ function AvatarBody.rig(player,parent,kitId,def,cf,name,looks)
 	model:SetAttribute("Avatar",player.UserId)
 	model.PrimaryPart=root
 	model.Parent=parent
-	pcall(function() root:SetNetworkOwner(nil) end)
+	-- (19/12, INBOX-CM-LOOKUP2) the server's body, even once dressed again later
+	pcall(function() world().keepServerOwned(model,root) end)
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.CollisionGroup="NinjaFighters" end end
 	return model,hum,root,joints
 end

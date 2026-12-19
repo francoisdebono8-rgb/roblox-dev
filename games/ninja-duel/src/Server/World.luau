@@ -652,8 +652,29 @@ function World.rig(parent, def, cf, name, worn)
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.CollisionGroup="NinjaFighters" end end
 	model.Parent=parent
 	-- (the network owner is set once the body is in the world: Roblox refuses it before)
-	root:SetNetworkOwner(nil)
+	World.keepServerOwned(model,root)
 	return model,hum,root,joints
+end
+-- (19/12, INBOX-CM-LOOKUP2, measured by the CM in Studio: a piece welded to a
+-- duel body after it was built handed the body back to the player's client,
+-- owner nil → the player; the server's Motor then turned it but no longer
+-- moved it) The body is the server's, and stays so: whatever is added to it
+-- later (a costume, a weapon, a filming tool's outfit), its owner is put back
+-- to the server once the adding is done.
+function World.keepServerOwned(model,root)
+	pcall(function() root:SetNetworkOwner(nil) end)
+	local pending=false
+	local ok,connection=pcall(function()
+		return model.DescendantAdded:Connect(function(d)
+			if pending or not (d:IsA("BasePart") or d:IsA("JointInstance") or d:IsA("WeldConstraint")) then return end
+			pending=true
+			task.defer(function()
+				pending=false
+				if root.Parent and not root.Anchored then pcall(function() root:SetNetworkOwner(nil) end) end
+			end)
+		end)
+	end)
+	return if ok then connection else nil
 end
 -- --------------------------------------------------------------- costumes
 -- Cosmetic layers welded onto the R15 body parts: silhouettes that read as the

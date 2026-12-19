@@ -129,6 +129,7 @@ function Combat:relocate(a,p)
 	-- A real teleport (seal, substitution, setup): the client snaps on it and
 	-- smooths everything else.
 	a.warpSerial=(a.warpSerial or 0)+1
+	a.ledge=nil -- (a teleport ends a climb onto a ledge: Motor.stepLedge)
 	local look=a.root.CFrame.LookVector
 	a.model:PivotTo(CFrame.lookAt(self:clamp(p),self:clamp(p)+Vector3.new(look.X,0,look.Z)))
 	a.root.AssemblyLinearVelocity=Vector3.zero

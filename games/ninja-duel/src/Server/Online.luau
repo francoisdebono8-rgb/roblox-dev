@@ -206,6 +206,7 @@ function Online:fight(d)
 			if seat.session then m.measure(seat.player,seat.session,"started") end
 			seat.player.Character=seat.actor.model
 			-- The body stays server-simulated even as the player's character.
+			-- (its builder keeps it so when something is welded to it later: World.keepServerOwned)
 			pcall(function() seat.actor.root:SetNetworkOwner(nil) end)
 		end
 	end

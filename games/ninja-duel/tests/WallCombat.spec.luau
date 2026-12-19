@@ -333,4 +333,72 @@ test("a Rasengan the AfterImage dodges runs on into the house behind and breaks 
 	assert(breached,"the Rasengan did not break the house (Naruto stopped at x="..naruto.root.Position.X..")")
 	assert(naruto.root.Position.X>6.5,"Naruto did not run on to the wall: x="..naruto.root.Position.X)
 end)
+-- (19/12, INBOX-CM-LOOKUP2, the CM's takes UP_1 to UP_6 in BackAlley: the
+-- ground floor's awning of a house, y 8.5 to 9.8 and 4 studs out of its
+-- front, stopped the climb at the head; the body fell, nobody could go up)
+-- he swings out round its edge, up onto it, never through it; on top, the
+-- stick still into the house, he runs on up the front above it
+test("a house's awning over a climb: round its edge and onto it, then on up the front",function()
+	H.addWall(10)
+	H.clearBoxes()
+	local awning=H.addBox(V.new(8,9.15,0),V.new(4,1.3,400),"Solid2")
+	local ok,err=pcall(function()
+		local c,a,b=H.duel("Leaf","Mirage")
+		c:relocate(a,V.new(8,3,0));c:relocate(b,V.new(-60,3,60))
+		a.playerInput=true
+		a.move=V.zero;H.step(c,.01)
+		a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+V.new(1,0,0))
+		a.locomotion=V.new(30,0,0);a.move=V.new(1,0,0)
+		H.step(c,.01)
+		assert(a.wall and a.wall.mode=="climb","no climb up the house: "..tostring(a.wall and a.wall.mode))
+		local function inAwning(p)
+			local lo,hi=p.Y-Motor.standHeight(a)+.1,p.Y+Motor.HEAD-.1
+			return p.X+Motor.BODY_W*.5>6+.05 and p.X-Motor.BODY_W*.5<10 and hi>8.5 and lo<9.8
+		end
+		local ledged,fell=false,false
+		for _=1,200 do
+			H.step(c,.01)
+			if a.ledge then ledged=true end
+			assert(not inAwning(a.root.Position),"the body went into the awning at "..tostring(a.root.Position))
+			if ledged and not a.ledge then break end
+			if not a.wall and not a.ledge and a.root.Position.Y<6 then fell=true;break end
+		end
+		assert(ledged and not fell,"it did not get onto the awning (fell: "..tostring(fell)..")")
+		local stand=Motor.standHeight(a)
+		assert(math.abs(a.root.Position.Y-(9.8+stand))<.3,"not standing on the awning: y="..a.root.Position.Y)
+		assert(a.root.Position.X>6 and a.root.Position.X<10,"not on the awning: x="..a.root.Position.X)
+		-- the stick still into the house: standing on the awning, or already on
+		-- up its front from there
+		assert(a.airborne==false or a.wall~=nil,"on the awning and falling")
+		local y=a.root.Position.Y
+		local climbed=false
+		for _=1,60 do H.step(c,.01);if a.wall and a.root.Position.Y>y+1 then climbed=true;break end end
+		assert(climbed,"it did not run on up the house from the awning")
+		-- the stick let go on the way: he stays standing on the awning
+		a.wall=nil;a.wallNext=0
+		c:relocate(a,V.new(8,3,0))
+		a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+V.new(1,0,0))
+		a.locomotion=V.new(30,0,0);a.move=V.new(1,0,0)
+		H.step(c,.01)
+		for _=1,200 do H.step(c,.01);if a.ledge then a.move=V.zero end;if a.root.Position.Y>9.8 and not a.ledge and not a.wall then break end end
+		for _=1,40 do H.step(c,.01) end
+		assert(math.abs(a.root.Position.Y-(9.8+stand))<.3 and a.airborne==false,"let go, he did not stand on the awning: y="..a.root.Position.Y.." airborne="..tostring(a.airborne))
+		-- a ceiling with no top to stand on (a deep porch): no vault, a fall
+		H.clearBoxes()
+		local deep=H.addBox(V.new(4,9.15,0),V.new(12,1.3,400),"Porch")
+		c:relocate(a,V.new(8,3,0));a.wall=nil;a.wallNext=0
+		a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+V.new(1,0,0))
+		a.locomotion=V.new(30,0,0);a.move=V.new(1,0,0)
+		H.step(c,.01)
+		local got=false
+		for _=1,120 do H.step(c,.01);if a.ledge then got=true end end
+		assert(not got,"it got round a porch 12 studs deep")
+		assert(not inAwning(a.root.Position) and a.root.Position.Y<8.5,"it went into the porch")
+		local _=deep
+	end)
+	H.clearBoxes()
+	local _=awning
+	assert(ok,err)
+end)
+
 print(("WallCombat: %d passed"):format(passed))

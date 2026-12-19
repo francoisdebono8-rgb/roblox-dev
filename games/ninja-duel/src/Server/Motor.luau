@@ -13,6 +13,7 @@ local function donor(a,c)
  return a.movementDonor,a.parkourDonor
 end
 function Motor.reset(a)
+ a.ledge=nil
  if a.parkourDonor then a.parkourDonor.reset() end
  a.movementDonor=nil;a.parkourDonor=nil
 end
@@ -331,6 +332,14 @@ function Motor.stepWall(a,c,dt,now)
 		motion=side*Config.Wall.SideSpeed*.5+UP*rise
 	end
 	wall.motion=motion
+	-- (19/12, INBOX-CM-LOOKUP2, the CM's takes UP_1 to UP_6 in BackAlley: a
+	-- house's awning, 4 studs out of its front, stopped the climb at the head
+	-- and the body fell; nobody could go up those houses) an overhang over the
+	-- climber: he swings out round its edge and up onto it (Motor.ledge)
+	if wall.mode=="climb" and motion.Y>0 then
+		local path=Motor.overhang(a,c,wall.normal,p)
+		if path then Motor.startLedge(a,c,now,path);return true end
+	end
 	local target=hit.Position+wall.normal*Config.Wall.Clearance+motion*dt
 	if target.Y>wall.part.Position.Y+wall.part.Size.Y*0.5+1 then Motor.detach(a,now,true);return false end
 	local obstacle=workspace:Raycast(a.root.Position,target-a.root.Position,p)
@@ -346,6 +355,84 @@ function Motor.stepWall(a,c,dt,now)
 	a.root.AssemblyLinearVelocity=Vector3.zero
 	a.hum.AutoRotate=false;a.hum:Move(Vector3.zero,false)
 	a.locomotion=Vector3.new(motion.X,0,motion.Z)
+	return true
+end
+-- ---------------------------------------------------------------- the ledge
+-- (19/12, INBOX-CM-LOOKUP2) What is over the climber's head and how he gets on
+-- top of it: nil when nothing is there, or when it is not a ledge he can
+-- stand on (a ceiling, a roof too deep to reach round, no room on top).
+-- Otherwise the path: out under its edge, up past it, in onto its top.
+Motor.LEDGE_REACH=.5      -- how far over the head an overhang is caught
+Motor.LEDGE_DEPTH=7       -- the deepest overhang a hand reaches round
+Motor.LEDGE_SPEED=36      -- studs a second along the path
+function Motor.overhang(a,c,normal,p)
+	local root=a.root.Position
+	local over=workspace:Raycast(root,UP*(Motor.HEAD+Motor.LEDGE_REACH),p)
+	if not over or over.Normal.Y>-.5 then return nil end
+	local n=flat(normal)
+	if n.Magnitude<.5 then return nil end
+	n=n.Unit
+	local stand=Motor.standHeight(a)
+	-- its top, straight over the body: a floor he can stand on, room above it
+	local room=stand+Motor.HEAD+.5
+	local from=Vector3.new(root.X,over.Position.Y+4+room,root.Z)
+	local top=workspace:Raycast(from,Vector3.new(0,-(4+room+.2),0),p)
+	if not top or top.Normal.Y<.72 or top.Position.Y<over.Position.Y-.05 or top.Position.Y-over.Position.Y>4 then return nil end
+	-- its edge: the first step out from the wall with nothing over the head
+	local half=Motor.BODY_W*.5+.3
+	local edge
+	for d=1,Motor.LEDGE_DEPTH do
+		local probe=root+n*d
+		if not workspace:Raycast(probe,UP*(top.Position.Y-root.Y+stand+.6),p) then edge=d;break end
+	end
+	if not edge then return nil end
+	local out=root+n*(edge+half)
+	local up=Vector3.new(out.X,top.Position.Y+stand+.6,out.Z)
+	local on=Vector3.new(root.X,top.Position.Y+stand,root.Z)
+	-- the way is free: out, up, in
+	if workspace:Raycast(root,out-root,p) or workspace:Raycast(out,up-out,p) or workspace:Raycast(up,on-up,p) then return nil end
+	return {points={root,out,up,on},face=-n,top=top}
+end
+function Motor.startLedge(a,c,now,path)
+	local length=0
+	for i=2,#path.points do length+=(path.points[i]-path.points[i-1]).Magnitude end
+	a.wall=nil;a.wallNext=now+Config.Wall.ReattachDelay
+	a.ledge={points=path.points,face=path.face,length=length,startAt=now,duration=math.clamp(length/Motor.LEDGE_SPEED,.3,.6)}
+	a.airborne=true;a.locomotion=Vector3.zero
+	pcall(function() a.hum.PlatformStand=false end)
+	c:cue(a,"LEDGE",0.5)
+end
+-- Where the ledge is at `u` (0 to 1 of its length).
+function Motor.ledgeAt(v,u)
+	local left=u*v.length
+	for i=2,#v.points do
+		local from,to=v.points[i-1],v.points[i]
+		local leg=(to-from).Magnitude
+		if left<=leg or i==#v.points then return from:Lerp(to,if leg>0 then math.clamp(left/leg,0,1) else 1) end
+		left-=leg
+	end
+	return v.points[#v.points]
+end
+-- One frame of the ledge; false once it is over (on top, or let go).
+function Motor.stepLedge(a,c,now)
+	local v=a.ledge
+	if not v then return false end
+	-- a blow, a K.O., a frame the duel did not step: he lets go and falls
+	if a.state~="Neutral" or a.health<=0 or a.reaction or now-v.startAt>v.duration+.15 then
+		a.ledge=nil;a.airborne=true;return false
+	end
+	local t=math.clamp((now-v.startAt)/v.duration,0,1)
+	local at=Motor.ledgeAt(v,t*t*(3-2*t))
+	a.root.CFrame=CFrame.lookAt(at,at+v.face)
+	a.root.AssemblyLinearVelocity=Vector3.zero
+	a.hum.AutoRotate=false;a.hum:Move(Vector3.zero,false)
+	if t>=1 then
+		-- on top: standing, the wall in front of him to run up again
+		a.ledge=nil;a.airborne=false;a.airSince=nil;a.fallSpeed=0
+		a.wallNext=math.min(a.wallNext or now,now+.15)
+		pcall(function() a.hum:ChangeState(Enum.HumanoidStateType.Running) end)
+		return false
+	end
 	return true
 end
 local function paramsFor(a,c)
@@ -566,6 +653,7 @@ end
 function Motor.step(a,c,dt,now)
 	local profile=Config.Movement
  donor(a,c)
+	if a.ledge and Motor.stepLedge(a,c,now) then return false end
 	if not a.wall then Motor.tryWall(a,c,now) end
 	if Motor.stepWall(a,c,dt,now) then return false end
 	-- (27/11) a body that left a wall it stood on any other way (a reset, a

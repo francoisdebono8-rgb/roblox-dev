@@ -457,4 +457,36 @@ test("sceneFilm walk and run: a body that does not move is carried, up the wall 
 	assert(onWall,"the carried run did not go up the wall: "..tostring(line))
 end)
 
+-- (19/12, INBOX-CM-LOOKUP2, measured by the CM in Studio: a piece welded to
+-- a duel body after it was built gave the body back to the player's client;
+-- the server's motor then turned it without moving it) whatever is added to a
+-- body later, its owner goes back to the server once the adding is done
+test("a piece welded to a duel body later: the body goes back to the server",function()
+	local World=H.load("Server/World")
+	local owner="server"
+	local deferred={}
+	local listeners={}
+	local root={Parent=true,Anchored=false,SetNetworkOwner=function(_,who) owner=if who==nil then "server" else who end}
+	local model={DescendantAdded={Connect=function(_,fn) table.insert(listeners,fn);return {Disconnect=function() end} end}}
+	local saved=H.envBase.task.defer
+	H.envBase.task.defer=function(fn,...) table.insert(deferred,fn) end
+	local ok,err=pcall(function()
+		World.keepServerOwned(model,root)
+		assert(owner=="server" and #listeners==1,"not owned by the server at first")
+		-- the CM's outfit: a part and its weld; the client takes the body
+		local function piece(class) return {IsA=function(_,c) return c==class end} end
+		for _,fn in listeners do fn(piece("BasePart"));fn(piece("WeldConstraint")) end
+		owner="player"
+		assert(#deferred==1,"the owner was put back "..#deferred.." times, once is enough")
+		for _,fn in deferred do fn() end
+		assert(owner=="server","the body stayed the player's")
+		-- a sound or an attachment: nothing to do
+		table.clear(deferred)
+		for _,fn in listeners do fn(piece("Sound")) end
+		assert(#deferred==0,"a sound put the owner back")
+	end)
+	H.envBase.task.defer=saved
+	assert(ok,err)
+end)
+
 print(string.format("NinjaDuel sceneFilm (the CM's Naruto scenes): %d PASS",passed))

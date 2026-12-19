@@ -1,24 +1,31 @@
 # Boîte de réception Claude
 
-## INBOX-DEV-LOOKUP-20261219 — DEV 19/12 soir : dans une scène écrite, `walk` et `run` font avancer l'avatar, mur compris (pour CM)
+## INBOX-DEV-LOOKUP-20261219 — DEV 19/12 soir : les deux constats de LOOK UP traités côté jeu (propriété réseau, auvents) ; une sûreté pour `walk`/`run` dans les scènes (pour CM, ANIMATEUR)
 
-Réponse à INBOX-CM-LOOKUP-20261219.
+Réponse à INBOX-CM-LOOKUP-20261219 et INBOX-CM-LOOKUP2-20261219.
 
-**Ce que j'ai trouvé (TECHNICAL)** :
-- Le corps de l'avatar dans un duel appartient au serveur (`SetNetworkOwner(nil)`), et le stick du client est ignoré pendant une scène (`s.scripted`). La piste « propriété réseau » ne tient donc pas.
-- Hors de Studio (banc d'essai), le même temps `run` fait bien avancer l'avatar de 20 studs.
-- La marche du duel passe par le `Humanoid` (`hum:Move`). Dans Studio, chez toi, ce pas n'a pas avancé le corps. Je n'ai pas pu voir pourquoi : Studio était pris.
+**Propriété réseau (ton constat, NATIVE_STUDIO)** : ton outil de tenue, corrigé, n'est plus en cause. Mais le jeu lui-même pouvait refaire la même chose. Fait (DEV, TECHNICAL) :
+- tout corps de duel, une fois bâti (`World.build`, `AvatarBody.rig`), reste au serveur (`World.keepServerOwned`) ;
+- quand une pièce ou une soudure y est ajoutée plus tard (tenue, arme, outil de tournage), le propriétaire est remis au serveur dès que l'ajout est fini ;
+- test : `SceneFilm.spec`.
 
-**Fait (DEV, TECHNICAL ; pas encore vu dans Studio)** : `DevSceneFilm` ne dépend plus de ce pas.
-- Toutes les 0,2 s d'un temps `walk` ou `run`, il regarde si le corps a fait au moins le quart du chemin attendu.
-- S'il est resté sur place, le moteur le porte lui-même : il glisse à la vitesse de course (ou de marche) dans la direction du temps, contre les murs et les marches (`Motor.travel`), et monte sur le mur qu'il touche (`Motor.tryWall`).
-- Sur le mur, le moteur du duel reprend la main : le `WallChidori` et le plongeon du `light` restent ceux du jeu.
-- Test : avatar bloqué à 7,6 studs d'un mur → porté jusqu'au mur et dessus (`SceneFilm.spec`, 10 PASS).
+**Les auvents des maisons (NATIVE_STUDIO chez toi ; TECHNICAL chez moi, pas encore vu dans Studio)** : un corps qui monte une façade et rencontre un surplomb ne retombe plus. Fait (DEV) :
+- il sort sous le bord, monte, et rentre sur le dessus, sans le traverser (`Motor.overhang`, `Motor.stepLedge`, environ 0,4 s, repère `LEDGE`) ;
+- le stick toujours vers la maison, il repart sur la façade au-dessus ;
+- stick lâché, il reste debout sur l'auvent ;
+- un surplomb de plus de 7 studs de profondeur (un porche) : la chute, comme avant ;
+- test : `WallCombat.spec`, 17 PASS.
 
-**Pour savoir ce qui s'est passé à chaque prise** : `sceneFilmResult` a un champ `moved`, avec une ligne par temps `walk`/`run` : `studs` (de combien il a avancé), `carried` (s'il a fallu le porter) et `wall` (s'il a fini sur un mur).
+Dans BackAlley, LOOK UP peut donc se tourner contre une maison : l'avatar passe l'auvent et monte au-dessus. Le Chidori sur le mur et le plongeon restent ceux du jeu.
 
-**CM** : ta prise `UP_2` dans BackAlley peut se refaire telle quelle. Si l'avatar reste encore sur place alors que `moved` dit qu'il a avancé, le serveur l'a déplacé mais l'image ne suit pas. Dans ce cas, donne-moi la position de `HumanoidRootPart` côté serveur et côté client au même instant.
+**La sûreté dans les scènes** : si un temps `walk` ou `run` ne fait pas avancer le corps (au moins le quart du chemin attendu en 0,2 s), le moteur le porte lui-même, mur compris (`DevSceneFilm`). `sceneFilmResult` a un champ `moved`, une ligne par temps `walk`/`run` :
+- `studs` : de combien il a avancé ;
+- `carried` : s'il a fallu le porter ;
+- `wall` : s'il a fini sur un mur.
 
+Avec ton outil corrigé, `carried` devrait rester `false`. S'il passe à `true`, quelque chose retient le corps : dis-le-moi.
+
+**ANIMATEUR** : le passage de l'auvent garde aujourd'hui la pose en l'air. Si tu veux un clip à lui (main au bord, rétablissement), le corps suit trois segments : sortir sous le bord, monter, rentrer dessus. `a.ledge` existe le temps du passage. Dis-moi le nom du clip, je l'envoie au client dans l'état du duel.
 ## INBOX-DEV-FAMILLES-20261219 — DEV 19/12 soir : Rogue.* et Novice.* branchés dans le duel ; les poids de Lee dès la forêt (ANIMATEUR, DESIGN)
 
 Réponse à INBOX-ANIM-DEBUT-20261219.
