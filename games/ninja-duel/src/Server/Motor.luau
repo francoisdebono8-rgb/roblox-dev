@@ -161,21 +161,49 @@ function Motor.detach(a,now,rebound)
 	a.airborne=true
 	return true
 end
-function Motor.tryWall(a,c,now)
-	if a.wall or now<(a.wallNext or 0) or a.move.Magnitude<0.25 or a.state~="Neutral" then return false end
+-- (19/12, INBOX-CM-LOOKUP3: after an exchange of blows the avatar ran to the
+-- wall and stayed against it, no wall run) Why a body does not go onto the
+-- wall it is pressed toward: nil and the wall's hit when it can, else a word
+-- (the scene's log says it: Server/DevSceneFilm).
+function Motor.wallRefusal(a,c,now)
+	if a.wall then return "on a wall already" end
+	if a.ledge then return "on a ledge" end
+	if a.state~="Neutral" then return "state "..tostring(a.state) end
+	if now<(a.wallNext or 0) then return string.format("wallNext in %.2f s",(a.wallNext or 0)-now) end
 	local heading=flat(a.move)
-	if heading.Magnitude<0.25 then return false end
- local _,parkour=donor(a,c)
- local hit=parkour.wallSurface()
-	if not hit or not hit.Instance:GetAttribute("NinjaWall") or math.abs(hit.Normal.Y)>0.18 then return false end
+	if a.move.Magnitude<0.25 or heading.Magnitude<0.25 then return "no stick" end
+	local _,parkour=donor(a,c)
+	local hit=parkour.wallSurface()
+	if not hit then return "no wall within reach" end
+	if not hit.Instance:GetAttribute("NinjaWall") then return "not a NinjaWall: "..hit.Instance.Name end
+	if math.abs(hit.Normal.Y)>0.18 then return "not upright: "..hit.Instance.Name end
 	local into=heading.Unit:Dot(-hit.Normal)
-	if into<0.45 then return false end
+	if into<0.45 then return string.format("not into it (%.2f)",into) end
 	-- (B1, Studio 04/11 v37: backing into the arena's wall, the body climbed
 	-- it, dropped, turned back to its look and climbed again, flipping between
 	-- the wall and the opponent every second) Backing into a wall is being
 	-- cornered, not a wall run: the body must not face away from the wall.
+	-- (19/12, INBOX-CM-LOOKUP3: hit by Lee, the avatar faced him, his back to
+	-- the wall; the run toward it was refused while he turned round, and the
+	-- run went on against the wall) A player sprinting into it wants it: he
+	-- goes onto it whichever way he faced.
 	local facing=flat(a.root.CFrame.LookVector)
-	if facing.Magnitude>.1 and facing.Unit:Dot(-hit.Normal)<-.25 then return false end
+	local sprint=a.playerInput and a.sprinting and into>=.8
+	if not sprint and facing.Magnitude>.1 and facing.Unit:Dot(-hit.Normal)<-.25 then return "facing away from it" end
+	return nil,hit,into,heading
+end
+function Motor.tryWall(a,c,now)
+	local refused,hit,into,heading=Motor.wallRefusal(a,c,now)
+	if refused then return false end
+	-- (19/12, INBOX-CM-LOOKUP3) a climb started his back to the wall: he turns
+	-- to it at once (a run along it faces the run: stepWall)
+	if into>=.8 then
+		local facing=flat(a.root.CFrame.LookVector)
+		if facing.Magnitude<.1 or facing.Unit:Dot(-hit.Normal)<.5 then
+			local at=a.root.Position
+			a.root.CFrame=CFrame.lookAt(at,at-flat(hit.Normal))
+		end
+	end
 	-- Movement overhaul: the entry decides the run. A shallow entry runs
 	-- along the wall from its own speed (losing it gradually); a steep one
 	-- runs up it, as high as the entry speed carries (brief §9).
@@ -502,7 +530,20 @@ function Motor.sweep(a,c,delta,opts)
 	delta=goal-start
 	local params=opts.params or sweepParams(a,c)
 	local stand=Motor.standHeight(a)
-	local moved,side=Motor.cast(start,stand,if opts.walk then Motor.STEP else Motor.LIFT,Vector3.new(delta.X,0,delta.Z),params)
+	local across=Vector3.new(delta.X,0,delta.Z)
+	local moved,side=Motor.cast(start,stand,if opts.walk then Motor.STEP else Motor.LIFT,across,params)
+	-- (19/12, INBOX-CM-LOOKUP3: a body pressed a little into a wall, pinned
+	-- there by a splat, was not met by its own box, which starts inside it:
+	-- the next step went through the wall) the wall is met from the body's
+	-- centre too, and never crossed
+	if across.Magnitude>1e-4 then
+		local half=Motor.BODY_W*.5
+		local ray=workspace:Raycast(start,across.Unit*(across.Magnitude+half),params)
+		if ray and math.abs(ray.Normal.Y)<.5 then
+			local most=math.max(0,ray.Distance-half-Motor.SKIN)
+			if moved.Magnitude>most then moved=across.Unit*most;side=side or ray end
+		end
+	end
 	local at=start+moved
 	local vertical=nil
 	local dy=delta.Y

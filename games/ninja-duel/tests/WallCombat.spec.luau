@@ -401,4 +401,50 @@ test("a house's awning over a climb: round its edge and onto it, then on up the 
 	assert(ok,err)
 end)
 
+-- (19/12, INBOX-CM-LOOKUP3: hit by Lee's string, the avatar faced him, his
+-- back to the wall; his run to it was refused while he turned round) backing
+-- into a wall is still no wall run (B1); a player sprinting into it goes up
+-- it whichever way he faced, turned to it; the motor says why it refuses
+test("backing into a wall: no wall run; a player sprinting into it: up it, turned to it; the refusal named",function()
+	H.addWall(10)
+	local c,a,b=H.duel("Lion","Leaf")
+	c:relocate(b,V.new(-60,3,60))
+	local function backTo(sprint)
+		a.wall=nil;a.wallNext=0
+		c:relocate(a,V.new(8.2,3,0))
+		a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position-V.new(1,0,0))
+		a.playerInput=true;a.sprinting=sprint;a.move=V.new(1,0,0);a.locomotion=V.new(20,0,0)
+	end
+	backTo(false)
+	assert(Motor.wallRefusal(a,c,c.now)=="facing away from it","the refusal: "..tostring(Motor.wallRefusal(a,c,c.now)))
+	assert(not Motor.tryWall(a,c,c.now) and not a.wall,"backing into the wall ran up it")
+	backTo(true)
+	assert(Motor.wallRefusal(a,c,c.now)==nil,"a sprint into it refused: "..tostring(Motor.wallRefusal(a,c,c.now)))
+	assert(Motor.tryWall(a,c,c.now) and a.wall and a.wall.mode=="climb","the sprint did not go up it")
+	assert(a.root.CFrame.LookVector.X>.9,"he climbs it his back to it: "..tostring(a.root.CFrame.LookVector))
+	-- the other refusals, in words
+	backTo(true);a.wallNext=c.now+.3
+	assert(string.find(Motor.wallRefusal(a,c,c.now) or "","wallNext",1,true),"the wait is not named")
+	backTo(true);a.move=V.zero
+	assert(Motor.wallRefusal(a,c,c.now)=="no stick","no stick")
+	a.wall=nil
+end)
+
+-- (19/12, INBOX-CM-LOOKUP3: in the harness, a body pressed a little into a
+-- wall walked through it on its next step; its own box starts inside the
+-- wall and does not meet it) the wall is met from the body's centre too
+test("a body a little inside a wall: its next step does not cross it",function()
+	H.addWall(10)
+	local c,a,b=H.duel("Leaf","Mirage")
+	c:relocate(b,V.new(-60,3,60))
+	for _,x in {8.9,9,9.05,9.2} do
+		for _,air in {false,true} do
+			c:relocate(a,V.new(x,if air then 4.8 else 3,0));a.airborne=air
+			Motor.travel(a,c,V.new(1,0,0),1.2)
+			assert(a.root.Position.X<=math.max(x,9)+1e-3,string.format("from x=%.2f (in the air: %s) it went to %.2f",x,tostring(air),a.root.Position.X))
+		end
+	end
+	a.airborne=false
+end)
+
 print(("WallCombat: %d passed"):format(passed))

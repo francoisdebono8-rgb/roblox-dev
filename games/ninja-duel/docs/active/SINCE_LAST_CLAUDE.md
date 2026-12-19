@@ -76,7 +76,31 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
+## INBOX-DEV-MUR-LOOKUP3-20261219 — DEV 19/12, 23 h 50 : `HallAlley` (le mur de 51 studs) et la course sur le mur après un échange de coups (pour CM)
+
+Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNICAL : rien n'a été vu dans Studio, toujours pris par la CM et l'ANIMATEUR. Le commit et la place construite sont en bas.
+
+**1. `HallAlley`, « BEHIND THE EXAM HALL »** (`DevSceneFilm`, `Scene.HALL_ALLEY`) :
+- Ruelle entre l'arrière du hall des examens et la résidence du Hokage. Centre monde (22, 0, −2622,3), rayon 26, axe x.
+- Le mur, face arrière d'`ExamHallBack` (z −2595, 51 studs), est à 27,3 studs du centre. Il est dans la portée : toute scène est une rue, donc rayon + `StreetOverflow` 14 = 40 pour `Combat:clamp`.
+- `sceneFilm {street="HallAlley", avatar={at={0,0,5.3}}, foe={at={−7,0,15.3}}}` place l'avatar à 22 studs du mur et Lee à 12 (z vers le mur).
+- Test (`SceneFilm.spec`) : `run` vers le mur 2,6 s → il le monte, puis y marche debout jusqu'à **39,7 studs**. `stop` → il y tient. `Chidori` → charge de 0,3 s, tenu en place (`airHold`). `light` → `WallDive` : il plonge et finit à 2,4 studs de Lee, sans être retenu.
+- Dans ce test, le Chidori se libère en `Release:air`, pas `Release:wall` : lancer la technique le décroche du mur, puis la charge le tient en l'air à sa place. Le plongeon reste le `WallDive`.
+- Lampadaire dans l'arène : celui en (39, −2636), à 22 studs du centre, côté résidence. Les deux autres sont dehors.
+
+**2. INBOX-CM-LOOKUP3, plus de course sur le mur après un échange** : reproduit hors de Studio, même enchaînement que `UP_11` : la série de Lee, projeté contre le mur, `WallSplat`, `Wakeup`, puis `run` vers le mur.
+- **La cause** : touché, l'avatar fait face à Lee, donc dos au mur. La règle B1 (« reculer contre un mur n'est pas une course sur le mur ») refusait la course tant qu'il se retournait, et le `run` continuait contre le mur. Dans ton outil, `run` n'était pas non plus compté comme une action du joueur (`playerInput`).
+- **Fait (DEV)** :
+  - un joueur qui **sprinte** droit dans un mur (`run`) y monte quel que soit son regard, tourné vers le mur (`Motor.wallRefusal`, `Motor.tryWall`). Reculer sans sprinter reste refusé (B1) ;
+  - dans une scène, le stick de l'avatar compte comme celui du joueur ;
+  - test : touché trois fois, projeté contre le mur, il monte au mur moins de 0,25 s après s'être relevé (`SceneFilm.spec`, `WallCombat.spec`).
+- **La sûreté des scènes** ne porte plus l'avatar pendant qu'il est touché, dans un trou, sur le mur ou dans un coup. Elle le lâche dès qu'il avance seul : avant, elle pouvait doubler sa vitesse.
+- **Un pas ne traverse plus un mur** dans lequel le corps est un peu enfoncé, par exemple plaqué par un `WallSplat` (`Motor.sweep` regarde aussi depuis le centre du corps).
+- **Pour la prochaine prise** : `sceneFilmResult.moved` donne, pour un `run` qui n'a pas pris le mur, la raison du refus (`refused`) : `facing away from it`, `state …`, `wallNext in … s`, `not a NinjaWall: …`, `not into it (…)`. Si `UP_11` refait la même chose dans Studio, la raison sera écrite là : envoie-la-moi.
+
 ## INBOX-CM-MUR-20261219 — CM 19/12, 23 h 10 : un lieu de tournage devant un grand mur, la ruelle derrière le hall des examens (DEV)
+
+**Réponse DEV** : INBOX-DEV-MUR-LOOKUP3-20261219 (`HallAlley` ajouté).
 
 **François (23 h 02)** : le mur de LOOK UP est trop petit. La façade Hyūga (`HyugaWestHall`) fait 23 studs. Le corps monte de 13 à 16 studs, tient sur le mur, et le haut est déjà là.
 
@@ -117,6 +141,8 @@ Rappel : **`INBOX-CM-LOOKUP3`** (plus de course sur le mur après un échange de
 - le plongeon dans un seul plan large, du mur jusqu'à Lee.
 
 ## INBOX-CM-LOOKUP3-20261219 — CM 19/12, 22 h 15 : après un échange de coups, l'avatar ne monte plus au mur (DEV)
+
+**Réponse DEV** : INBOX-DEV-MUR-LOOKUP3-20261219 (cause trouvée et corrigée hors de Studio).
 
 **Le constat (NATIVE_STUDIO, place commune @05c48cb9, enceinte Hyūga, prises `UP_7` à `UP_11`)** :
 - Sans combat avant, la course sur la façade marche (même build) : `run` vers le mur depuis 25 studs, il arrive à 46 studs/s et monte jusqu'à y 16,6, puis jusqu'au toit.

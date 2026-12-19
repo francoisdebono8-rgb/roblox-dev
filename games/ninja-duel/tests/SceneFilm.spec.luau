@@ -489,4 +489,104 @@ test("a piece welded to a duel body later: the body goes back to the server",fun
 	assert(ok,err)
 end)
 
+-- (19/12, INBOX-CM-LOOKUP3, the CM's takes UP_7 to UP_11: after Lee's string
+-- the avatar ran to the wall and stayed against it, no wall run) hit three
+-- times, thrown against the wall, back on his feet: his run goes up it at once;
+-- a wall that will not take him says why on the result
+test("sceneFilm after Lee's string: the run goes up the wall once he is free; a refusal says why",function()
+	local function take(ninjaWall)
+		local m=Matches.new(remote)
+		local player=fakePlayer(92)
+		m:selection(player)
+		local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+		local spec={street="BackAlley",avatar={kit="Lion",nodes={"ChidoriFocus","WallChidori"},at={0,0,0}},foe={kit="Leaf",at={-3.5,0,0}},flash=false,koAtEnd=false,tail=.5,
+			beats={{t=.1,who="foe",act="light"},{t=.35,who="foe",act="light"},{t=.6,who="foe",act="light"},
+				{t=1.2,who="avatar",act="run",toward={1,0,0},hold=3},{t=4.5,who="avatar",act="stop"}}}
+		local r=scene:start(player,spec,clock)
+		assert(r.ok,"not started: "..tostring(r.error))
+		local s=m.sessions[player]
+		local h=s.human
+		H.clearWalls()
+		local wall=H.addWall(h.root.Position.X+14)
+		wall.attributes.NinjaWall=ninjaWall
+		local hit,free,up=false,nil,nil
+		for _=1,400 do
+			clock+=.02;m:update(.02,clock);runTimers();scene:step(clock)
+			if h.reaction then hit=true;free=nil elseif hit and not free then free=clock end
+			if h.wall and not up then up=clock end
+			if s.phase~="Duel" then break end
+		end
+		local line
+		for _,e in scene.moved do if e.act=="run" then line=e end end
+		scene:stop();m:selection(player)
+		H.clearWalls()
+		return hit,free,up,line
+	end
+	local hit,free,up,line=take(true)
+	assert(hit,"Lee's string did not touch him")
+	assert(up and free and up-free<.25,string.format("not up the wall once free (free at %s, up at %s)",tostring(free),tostring(up)))
+	assert(line and line.wall,"the result does not say he got onto the wall: "..tostring(line and line.line))
+	hit,free,up,line=take(false)
+	assert(not up,"up a wall that is no NinjaWall")
+	assert(line and line.refused and string.find(line.refused,"NinjaWall",1,true) and string.find(line.line,"refused",1,true),"the refusal is not on the result: "..tostring(line and line.line))
+end)
+
+-- (19/12, INBOX-CM-MUR, François 23 h 02: « le mur est trop petit ») HallAlley,
+-- the lane behind the exam hall: the avatar 22 studs from its back wall (51
+-- studs high), Lee 12; he runs to it, up it past 25 studs, holds there,
+-- forms the Chidori on it and dives on Lee, the arena's edge never in his way
+test("sceneFilm HallAlley: up the exam hall's back wall past 25 studs, the Chidori there, the dive on Lee",function()
+	local site=Scene.places().HallAlley
+	assert(site and site.place=="BEHIND THE EXAM HALL","no HallAlley place")
+	local k=HubMap.Scale or 1
+	assert(math.abs(site.radius-26)<.2 or k~=1.95,"HallAlley's radius: "..site.radius)
+	-- the hall's back face (KonohaLayout ExamHallBack: z -94, 12 deep, 26 high)
+	local face=HubMap.Origin.Z+(-94-6)*k
+	local centre=HubMap.Origin+site.at
+	local toWall=face-centre.Z
+	assert(toWall>site.radius-1 and toWall<site.radius+10,"the wall is not just past the place's edge: "..toWall)
+	H.clearWalls();H.clearBoxes()
+	local wall=H.addBox(V.new(centre.X,26*k/2,face+6*k),V.new(90*k,26*k,12*k),"ExamHallBack")
+	wall.attributes.NinjaWall=true
+	local ok,err=pcall(function()
+		local m=Matches.new(remote)
+		local player=fakePlayer(91)
+		m:selection(player)
+		local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+		local spec={street="HallAlley",avatar={kit="Lion",nodes={"ChidoriFocus","WallChidori"},at={0,0,toWall-22}},foe={kit="Leaf",at={-7,0,toWall-12}},
+			flash=false,koAtEnd=false,tail=1.5,beats={
+				{t=.1,who="avatar",act="run",toward={0,0,1},hold=2.6},
+				{t=2.8,who="avatar",act="stop"},
+				{t=3.0,who="avatar",act="Chidori"},
+				{t=3.4,who="avatar",act="light"},
+			}}
+		local r=scene:start(player,spec,clock)
+		assert(r.ok,"not started: "..tostring(r.error))
+		local s=m.sessions[player]
+		local h,b=s.human,s.bot
+		local high,onWall,dove,nearLee=-math.huge,false,false,math.huge
+		for _=1,300 do
+			clock+=.02;m:update(.02,clock);runTimers();scene:step(clock)
+			if h.wall then onWall=true;high=math.max(high,h.root.Position.Y-centre.Y) end
+			if h.attackName=="WallDive" then dove=true end
+			if dove then nearLee=math.min(nearLee,(h.root.Position-b.root.Position).Magnitude) end
+			if s.phase~="Duel" then break end
+		end
+		local log={}
+		for _,e in scene.log do table.insert(log,tostring(e.act)..":"..tostring(e.ok)..":"..tostring(e.why)) end
+		for _,e in scene.moved do table.insert(log,"moved: "..e.line) end
+		scene:stop();m:selection(player)
+		local said=table.concat(log," | ")
+		assert(onWall,"he never got onto the wall: "..said)
+		assert(high>25,string.format("only %.1f studs up the wall: %s",high,said))
+		local formed=false
+		for _,e in scene.events or {} do if e.who=="avatar" and tostring(e.event):find("WallChidori") then formed=true end end
+		assert(dove,"no dive from the wall: "..said)
+		assert(nearLee<5,string.format("the dive stopped %.1f studs from Lee: %s",nearLee,said))
+		local _=formed
+	end)
+	H.clearBoxes()
+	assert(ok,err)
+end)
+
 print(string.format("NinjaDuel sceneFilm (the CM's Naruto scenes): %d PASS",passed))

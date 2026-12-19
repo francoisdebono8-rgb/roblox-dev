@@ -18,7 +18,8 @@
 --     street   where (Scene.places: a street's key, HubMap.Streets; Hall,
 --              the exam hall's court before the hand-sign statue, the
 --              final's place; Training, before the training ground's three
---              posts; Plaza by default)
+--              posts; HallAlley, the lane behind the exam hall, under its
+--              51-stud back wall; Plaza by default)
 --     avatar   kit: the prodigy's kit he wears; nodes: tree nodes added to
 --              the whole kit (e.g. HeavyDrop, the weights' crater); look:
 --              his own avatar (nil), "default" (a new account's avatar) or a
@@ -102,6 +103,17 @@ Scene.MOVES={walk=true,run=true}
 -- it runs into); every one says on the log how far it went
 Scene.DRIVE_AFTER=.2
 Scene.DRIVE_MIN=1
+-- What the result says of a walk or run (sceneFilmResult's `moved`): how far
+-- the body went, whether it had to be carried, whether it got onto a wall,
+-- and when it did not, why the wall it ran at refused it (Motor.wallRefusal).
+function Scene.walked(d,a,now,el)
+	local studs=(a.root.Position-d.from).Magnitude
+	local onWall=a.wall~=nil or d.walled==true
+	local refused=if onWall then nil else d.refused
+	return {beat=d.beat,at=now,since=el,who=d.who,act=d.name,studs=studs,carried=d.carried==true,wall=onWall,refused=refused,
+		line=string.format("moved %.1f studs%s%s%s",studs,if d.carried then ", carried by the motor" else "",if onWall then ", on a wall" else "",
+			if refused then ", the wall refused him: "..refused else "")}
+end
 -- (18/12, the CM's pilot « WATCH THE WALL », P3) a line said: its bubble
 -- (Client/SayBubble) stays SAY_HOLD s unless the beat's hold says otherwise;
 -- a line at most MAX_LINE characters (a phone reads 48 at a glance, Banter).
@@ -203,6 +215,14 @@ end
 -- (-143, 22), (-157, 22)), under the street's key, clear of the target and
 -- the logs.
 Scene.TRAINING={at=Vector3.new(-150,0,33),radius=11}
+-- (19/12, INBOX-CM-MUR, François 23 h 02: « le mur est trop petit ») HallAlley:
+-- the lane between the exam hall's back (KonohaLayout's ExamHallBack, its back
+-- face at z -100, 26 high: 51 studs at the village's scale) and the Hokage's
+-- residence (its front at z -128): the one place a body can run up a wall
+-- higher than 30 studs. Its centre half-way across the lane, the wall 13.95
+-- (27 studs) north of it: in reach with a street's overflow
+-- (Config.World.StreetOverflow, every scene's site is a street's).
+Scene.HALL_ALLEY={at=Vector3.new(11.3,0,-114),radius=13.35}
 function Scene.places()
 	local out={}
 	for _,s in HubMap.Streets do out[s.key]={key=s.key,name=s.key,at=s.at,radius=s.radius,place=s.place,axis=s.axis,start=s.start} end
@@ -210,6 +230,7 @@ function Scene.places()
 	out.Hall={key=d.key,name="Hall",at=d.at,radius=d.radius,place=d.place,axis=d.axis,start=d.start}
 	local k=HubMap.Scale or 1
 	out.Training={key="Training",name="Training",at=Scene.TRAINING.at*k,radius=Scene.TRAINING.radius*k,place="TRAINING GROUND THREE",axis=Vector3.xAxis}
+	out.HallAlley={key="HallAlley",name="HallAlley",at=Scene.HALL_ALLEY.at*k,radius=Scene.HALL_ALLEY.radius*k,place="BEHIND THE EXAM HALL",axis=Vector3.xAxis}
 	return out
 end
 local function placeKeys()
@@ -515,10 +536,7 @@ function Scene:stop()
 	-- the walks still running: how far they went
 	for _,d in self.drives or {} do
 		local a=d.a
-		if a and a.root then
-			table.insert(self.moved,{beat=d.beat,who=d.who,act=d.name,studs=(a.root.Position-d.from).Magnitude,carried=d.driven==true,wall=a.wall~=nil,
-				line=string.format("moved %.1f studs%s%s",(a.root.Position-d.from).Magnitude,if d.driven then ", carried by the motor" else "",if a.wall then ", on a wall" else "")})
-		end
+		if a and a.root then table.insert(self.moved,Scene.walked(d,a)) end
 	end
 	self.drives={}
 	if s then
@@ -581,6 +599,8 @@ function Scene:press(p,el)
 	elseif p.kind=="move" then
 		local hold=p.hold or .3
 		a.move=Scene.direction(a,b,p.toward);a.lastMove=clock()+hold;a.sprinting=p.run==true
+		-- (19/12, INBOX-CM-LOOKUP3) the avatar's stick is the player's, as his presses
+		if p.who=="avatar" then a.playerInput=true end
 		table.insert(self.stops,{at=el+hold,a=a})
 		table.insert(self.drives,{a=a,from=a.root.Position,at=el,untilEl=el+hold,dir=a.move,run=p.run==true,beat=p.beat,who=p.who,name=p.name})
 	else
@@ -659,21 +679,32 @@ function Scene:step(now)
 	for i=#(self.drives or {}),1,-1 do
 		local d=self.drives[i]
 		local a=d.a
+		if a.wall then d.walled=true end
 		if el>=d.untilEl then
-			table.insert(self.moved,{beat=d.beat,at=c.now,since=el,who=d.who,act=d.name,studs=(a.root.Position-d.from).Magnitude,carried=d.driven==true,wall=a.wall~=nil,
-				line=string.format("moved %.1f studs%s%s",(a.root.Position-d.from).Magnitude,if d.driven then ", carried by the motor" else "",if a.wall then ", on a wall" else "")})
+			table.insert(self.moved,Scene.walked(d,a,c.now,el))
 			table.remove(self.drives,i)
-		elseif not a.wall and a.state=="Neutral" then
+		elseif a.reaction or a.embedded or a.wall or a.ledge or a.state~="Neutral" then
+			-- (19/12, INBOX-CM-LOOKUP3) hit, in a hole, on the wall, in a blow:
+			-- nothing to judge and nothing to carry; the count starts again after
+			d.checkAt,d.checkPos,d.carriedBy=nil,nil,nil
+		else
+			-- why a wall he runs at does not take him (Motor.wallRefusal), for the log
+			local okWhy,why=pcall(Motor.wallRefusal,a,c,c.now)
+			if okWhy and why and why~="no wall within reach" and why~="no stick" then d.refused=why end
 			local speed=if d.run then Config.Movement.SprintSpeed else (a.def.Speed or 16)
-			-- every DRIVE_AFTER s: has it gone a quarter of the way it should?
-			d.checkAt=d.checkAt or d.at;d.checkPos=d.checkPos or d.from
-			if not d.driven and el-d.checkAt>=Scene.DRIVE_AFTER then
-				local went=(a.root.Position-d.checkPos)*Vector3.new(1,0,1)
-				if went.Magnitude<math.max(Scene.DRIVE_MIN,.25*speed*(el-d.checkAt)) then d.driven=true end
-				d.checkAt,d.checkPos=el,a.root.Position
+			-- every DRIVE_AFTER s: has it gone, by itself, a quarter of the way it
+			-- should? carried while it has not; let go once it walks again
+			d.checkAt=d.checkAt or el;d.checkPos=d.checkPos or a.root.Position
+			if el-d.checkAt>=Scene.DRIVE_AFTER then
+				local own=(a.root.Position-d.checkPos)*Vector3.new(1,0,1)-(d.carriedBy or Vector3.zero)
+				d.driven=own.Magnitude<math.max(Scene.DRIVE_MIN,.25*speed*(el-d.checkAt))
+				d.checkAt,d.checkPos,d.carriedBy=el,a.root.Position,Vector3.zero
 			end
 			if d.driven then
+				local before=a.root.Position
 				Motor.travel(a,c,d.dir,speed*dt)
+				d.carriedBy=(d.carriedBy or Vector3.zero)+(a.root.Position-before)*Vector3.new(1,0,1)
+				d.carried=true
 				pcall(Motor.tryWall,a,c,c.now)
 			end
 		end
