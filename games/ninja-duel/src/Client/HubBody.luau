@@ -34,6 +34,7 @@ Body.SIDE_SHIFT=.6             -- and the hips moved toward it (studs)
 Body.BLEND=.12                 -- seconds to ease from one clip into the next
 Body.VAULT=.35                 -- the hop over a roof's edge
 Body.KICK=.45                  -- the leap after a kick off a wall
+Body.LUNGE=.65                 -- (19/12) a chakra leap's flight, when it is not told (the others)
 local MOTOR={Right="RightShoulder",Left="LeftShoulder"}
 
 -- (26/11, passe 2, DEC-054: François, « des animations faites pour le
@@ -124,7 +125,11 @@ function Body.choose(b,f)
 	-- the landing: a fall from high is a roll (still running) or a hard landing
 	if f.grounded and b.airborne then
 		local fall=-(b.lastVy or 0)
-		if f.kickAt and f.now-f.kickAt<Body.SPIN_ROLL and fall>=Body.SPIN_FALL then
+		if f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE)+.3 then
+			-- (19/12) the chakra leap's landing: the roll on a roof he runs on,
+			-- the crouch on a tree's top
+			b.landing={move=if f.speed>=Body.ROLL_MOVING then "Parkour.LandRoll" else "Parkour.LandHard",at=f.now}
+		elseif f.kickAt and f.now-f.kickAt<Body.SPIN_ROLL and fall>=Body.SPIN_FALL then
 			b.landing={move="Parkour.LandRoll",at=f.now}
 		elseif fall>=Body.ROLL_FALL then
 			b.landing={move=if f.speed>=Body.ROLL_MOVING then "Parkour.LandRoll" else "Parkour.LandHard",at=f.now}
@@ -174,6 +179,12 @@ function Body.choose(b,f)
 		if length>0 and f.now-f.emoteAt<length then return {move=f.emote,t=f.now-f.emoteAt,tilt=0} end
 	end
 	if not f.grounded then
+		-- (19/12, passe 5, Client/HubLeap) the chakra leap: the parkour leap
+		-- stretched over the flight, pushed off, tucked, reaching for the target
+		if f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE) then
+			local l=len("Parkour.Leap")
+			if l>0 then return {move="Parkour.Leap",t=math.min(.999,(f.now-f.lungeAt)/(f.lungeTime or Body.LUNGE))*l,tilt=0} end
+		end
 		if f.kickAt then
 			local spin=len("Parkour.WallSpin")
 			if spin>0 and f.now-f.kickAt<spin then return {move="Parkour.WallSpin",t=f.now-f.kickAt,tilt=0} end
@@ -321,6 +332,7 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 	if seq~=w.seq then
 		w.seq=seq
 		if pose=="leap" then w.leapAt=now elseif pose=="kick" then w.kickAt=now elseif pose=="vault" then w.mantleAt=now
+		elseif pose=="lunge" then w.lungeAt=now
 		elseif pose=="emote" then w.emoteAt=now end
 	end
 	-- (26/11, passe 3) his kit's move in the street (Server/HubFight: NinjaAct, NinjaActSeq)
@@ -331,7 +343,7 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 	local clip=w.act and (require(game:GetService("ReplicatedStorage").NinjaDuel.HubFight).Moves[w.act] or {}).clip
 	local side=if pose=="siderunR" then 1 elseif pose=="siderunL" then -1 else nil
 	return {now=now,dt=dt,speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude,vy=velocity.Y,grounded=(grounded and pose~="climb" and side==nil) or pose=="wallstand",
-		climbing=pose=="climb",climbSpeed=38,sideRun=side,sideSpeed=40,onWall=pose=="wallstand",leapAt=w.leapAt,kickAt=w.kickAt,mantleAt=w.mantleAt,kit=kit,mastery=mastery or 0,
+		climbing=pose=="climb",climbSpeed=38,sideRun=side,sideSpeed=40,onWall=pose=="wallstand",leapAt=w.leapAt,kickAt=w.kickAt,mantleAt=w.mantleAt,lungeAt=w.lungeAt,kit=kit,mastery=mastery or 0,
 		emote=if pose=="emote" then emote else nil,emoteAt=w.emoteAt,act=clip,actAt=if clip then w.actAt else nil}
 end
 function Body.poseOthers(Authored,dt,here)

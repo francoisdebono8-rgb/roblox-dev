@@ -85,11 +85,22 @@ local function sign(target,face,text,color,background)
 	t.BackgroundColor3=background or Color3.new();t.Text=text;t.TextColor3=color;t.Font=Enum.Font.Bangers;t.TextScaled=true;t.Parent=gui
 	return gui
 end
+-- A tree's top: the crown's top over the trunk's height, the perch's width
+-- over the crown's spread (19/12, Client/HubLeap).
+Hub.PERCH_TOP=19/14
+Hub.PERCH_WIDE=1.2
 local function tree(parent,x,z,height,spread)
 	height=height or 14;spread=spread or 6
 	local seed=(x*7+z*13)%5
 	parent=unit(parent,"Tree",if seed<2 then "TreeA" elseif seed<4 then "TreeB" else "TreeC",rel(x,0,z),Vector3.new(spread/6,height/14,spread/6))
 	part(parent,"Tree",Vector3.new(2.2,height,2.2),rel(x,height/2,z),C.bark,Enum.Material.Wood)
+	-- (19/12, passe 5, DEC-057, JOUEUR-007: « les déplacements » in the village
+	-- and the forest) the top of its crown, where a leap lands (Client/HubLeap):
+	-- unseen, solid, at the leaves' top (the ANIMATEUR's tree: the crown's top
+	-- about 19 studs over a 14-stud trunk, tools/blender/konoha_models.py tree)
+	local perch=part(parent,"Perch",Vector3.new(spread*Hub.PERCH_WIDE,.6,spread*Hub.PERCH_WIDE),rel(x,height*Hub.PERCH_TOP-.3,z),C.leaf)
+	perch.Transparency=1;perch.CastShadow=false
+	perch:SetAttribute("NinjaPerch","tree")
 	local top=rel(x,height+spread*.2,z)
 	local crown=deco(parent,"Crown",Vector3.one*spread*1.9,top,if seed<2 then C.leafDark else C.leaf,Enum.Material.Grass)
 	crown.Shape=Enum.PartType.Ball
@@ -1549,7 +1560,8 @@ end
 -- which every client reads: NinjaPose (the state) and NinjaPoseSeq (+1 at
 -- each, so the same move twice is seen twice). Only those words, at most
 -- POSE_RATE a second.
-Hub.POSES={climb=true,leap=true,kick=true,vault=true,none=true,siderunL=true,siderunR=true,wallstand=true}
+-- (19/12, passe 5) lunge: the chakra leap to a roof or a tree's top (Client/HubLeap)
+Hub.POSES={climb=true,leap=true,kick=true,vault=true,none=true,siderunL=true,siderunR=true,wallstand=true,lunge=true}
 Hub.POSE_RATE=12
 -- (23/11, step 5) an emote in the street: "emote:<look id>", a look of the
 -- emote slot he owns (or a base one); its clip goes on NinjaEmote.

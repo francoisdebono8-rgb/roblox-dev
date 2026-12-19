@@ -81,6 +81,14 @@ function Move:emote(id)
 	if remote then remote:FireServer("emote:"..id) end
 end
 
+-- (19/12, passe 5) the chakra leap (Client/HubLeap); nil where it cannot load.
+function Move:leaper()
+	if self.leapTried then return self.leap end
+	self.leapTried=true
+	pcall(function() self.leap=require(script.Parent.HubLeap).new() end)
+	return self.leap
+end
+
 -- (23/11, step 4, DEC-048) his body posed like a ninja by the kit's clips
 -- (Client/HubBody), in the village only; nil where the clips cannot load.
 function Move:body()
@@ -380,7 +388,27 @@ function Move:step(dt)
 	local what=nil
 	local wallSpeed=nil
 	local busy=self.fight and self.fight.busy and self.fight:busy()
-	if self.stand then
+	-- (19/12, passe 5, DEC-057, JOUEUR-007) the chakra leap: the jump held, the
+	-- target where he looks, released: the flight onto it (Client/HubLeap)
+	local leap=self:leaper()
+	local flying=false
+	if leap then
+		local held=hum.Jump or UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsGamepadButtonDown(Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonA)
+		if UIS:GetFocusedTextBox() then held=false end
+		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
+			dashing=self.fight~=nil and self.fight.dashVelocity~=nil})
+		if ok and (happened=="start" or happened=="fly") then
+			flying=true
+			if happened=="start" then
+				self.lungeAt,self.lungeTime=now,time
+				if self.stand then self:leaveWall(hum,root) end
+				self.climb=nil;self.side=nil;self.stand=nil
+			end
+		end
+	end
+	if flying then
+		-- carried on the arc: no wall to run on until he lands
+	elseif self.stand then
 		-- standing on the wall (27/11)
 		local happened,speed=self:standFrame(character,hum,root,dt,busy)
 		what=if happened=="top" then "top" else nil
@@ -452,10 +480,11 @@ function Move:step(dt)
 	-- (23/11, step 5) what the others need to pose him: his move, sent on change
 	local pose=if self.climb then "climb" elseif self.stand then "wallstand"
 		elseif self.side then (if self.side.side>0 then "siderunR" else "siderunL") else "none"
-	if self.leapAt and self.leapAt>(self.sentLeap or 0) then pose="leap";self.sentLeap=self.leapAt
+	if self.lungeAt and self.lungeAt>(self.sentLunge or 0) then pose="lunge";self.sentLunge=self.lungeAt
+	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose="leap";self.sentLeap=self.leapAt
 	elseif self.kickedAt and self.kickedAt>0 and self.kickedAt>(self.sentKick or 0) then pose="kick";self.sentKick=self.kickedAt
 	elseif what=="top" then pose="vault" end
-	if pose~=self.sentPose or pose=="leap" or pose=="kick" or pose=="vault" then
+	if pose~=self.sentPose or pose=="leap" or pose=="kick" or pose=="vault" or pose=="lunge" then
 		self.sentPose=pose
 		local remote=self.poseRemote or game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuel") and game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("HubPose")
 		self.poseRemote=remote
@@ -481,6 +510,7 @@ function Move:step(dt)
 			grounded=(grounded and not self.climb and not self.side) or self.stand~=nil,climbing=self.climb~=nil,climbSpeed=Move.CLIMB,
 			sideRun=self.side and self.side.side,sideSpeed=self.side and self.side.speed,onWall=self.stand~=nil,
 			leapAt=self.leapAt,kickAt=if self.kickedAt and self.kickedAt>0 then self.kickedAt else nil,mantleAt=self.mantleAt,
+			lungeAt=self.lungeAt,lungeTime=self.lungeTime,
 			emote=self.emoteClip,emoteAt=self.emoteAt,act=act,actAt=actAt})
 	end
 	-- Fell out of the village (into the lake's floor, off the cliff): the gate.

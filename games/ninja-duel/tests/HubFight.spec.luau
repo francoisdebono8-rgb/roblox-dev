@@ -191,6 +191,19 @@ test("no kit borrows another's strike in the street while it has one of its own"
 	assert(Body.clipName(Authored,"Sand","Heavy")~="Lion.Heavy","Gaara's heavy is still Sasuke's kick")
 end)
 
+-- (19/12, passe 5) the dash: on the ground within its gap, in the air once
+-- until he lands (Ninja Time's dash), so the leap is the way across
+test("the dash: on the ground each time, in the air once until he lands",function()
+	local Fight=H.load("Client/HubFightClient")
+	local f={}
+	assert(Fight.dashAllowed(f,false) and Fight.dashAllowed(f,false),"on the ground")
+	assert(Fight.dashAllowed(f,true),"the first in the air")
+	assert(not Fight.dashAllowed(f,true),"a second dash in the air")
+	assert(Fight.dashAllowed(f,false),"on the ground after")
+	f.airDashUsed=false
+	assert(Fight.dashAllowed(f,true),"given back on landing")
+end)
+
 -- (27/11, the OUTILLEUR's sounds and the crate's image) what a landed blow
 -- sounds and looks like in the street
 test("a street blow's sound and flash: the challenge is heard, a crate snaps like wood, no crater for a prop",function()

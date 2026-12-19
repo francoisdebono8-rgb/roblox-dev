@@ -1,0 +1,228 @@
+-- The chakra leap in Konoha (19/12, passe commune 5, DEC-057, JOUEUR-007;
+-- François: « le jeu en lui même, je le trouve encore faible au niveau du
+-- village des déplacements en son sein »). Client/HubLeap: the target where
+-- he looks (a roof's point along the aim, a tree's top), its flight; the
+-- village (Server/Hub) has a perch on every tree's top; the leap's reach
+-- crosses the village by its roofs and the forest by its trees, never over
+-- an edge. Headless (Lune's Roblox instances): the feel and the camera are
+-- Studio checks.
+local H=require("./Harness")
+local roblox=require("@lune/roblox")
+H.envBase.Instance=roblox.Instance
+H.envBase.UDim2=roblox.UDim2;H.envBase.UDim=roblox.UDim;H.envBase.Vector2=roblox.Vector2
+local Vector3=roblox.Vector3
+local Instance=roblox.Instance
+local HubMap=H.load("Shared/HubMap")
+local Config=H.load("Shared/Config")
+local Leap=H.load("Client/HubLeap")
+local passed=0
+local function test(name,fn)
+	local ok,err=pcall(fn)
+	if ok then passed+=1;print("PASS "..name) else print("FAIL "..name..": "..tostring(err));error(name..": "..tostring(err),0) end
+end
+local O=HubMap.Origin
+local function near(a,b,e) return (a-b).Magnitude<=(e or 1e-3) end
+
+test("a roof's target: the aim's first point inside its edges; a roof passed close by; not the roof he stands on",function()
+	local roof={kind="roof",at=O+Vector3.new(20,10,0),right=Vector3.xAxis,back=Vector3.zAxis,hx=5,hz=5}
+	local p=Leap.roofPoint(roof,O,Vector3.xAxis)
+	assert(p and near(p,O+Vector3.new(15+Leap.INSET,10,0),.6),"not the roof's near edge along the aim: "..tostring(p))
+	-- the aim passes beside it, within ASSIST: its nearest point
+	local beside={kind="roof",at=O+Vector3.new(20,10,6),right=Vector3.xAxis,back=Vector3.zAxis,hx=5,hz=3}
+	p=Leap.roofPoint(beside,O,Vector3.xAxis)
+	assert(p and math.abs(p.Z-O.Z-(6-3+Leap.INSET))<.01,"a roof passed close by is not a target")
+	local far={kind="roof",at=O+Vector3.new(20,10,14),right=Vector3.xAxis,back=Vector3.zAxis,hx=5,hz=3}
+	assert(Leap.roofPoint(far,O,Vector3.xAxis)==nil,"a roof well off the aim is a target")
+	-- standing on it: no target on it
+	assert(Leap.roofPoint(roof,O+Vector3.new(18,11,0),Vector3.xAxis)==nil,"the roof he stands on is a target")
+	-- out of reach
+	local beyond={kind="roof",at=O+Vector3.new(80,10,0),right=Vector3.xAxis,back=Vector3.zAxis,hx=5,hz=5}
+	assert(Leap.roofPoint(beyond,O,Vector3.xAxis)==nil,"a roof out of reach is a target")
+end)
+
+test("the targets ranked: in reach, in the cone, not too high, the same side of the edges; the nearest the aim first",function()
+	local from=O+Vector3.new(0,0,100)
+	local pts={
+		{kind="tree",at=from+Vector3.new(30,18,0)},  -- ahead
+		{kind="tree",at=from+Vector3.new(20,18,9)},  -- ahead, 24° off
+		{kind="tree",at=from+Vector3.new(-30,18,0)}, -- behind
+		{kind="tree",at=from+Vector3.new(30,Leap.UP+5,0)}, -- too high
+		{kind="tree",at=from+Vector3.new(Leap.REACH+4,10,0)}, -- too far
+		{kind="tree",at=from+Vector3.new(3,4,0)}, -- too near
+	}
+	local r=Leap.rank(pts,from,Vector3.xAxis)
+	assert(#r==2,"ranked: "..#r)
+	assert(near(r[1].at,pts[1].at) and near(r[2].at,pts[2].at),"the one on the aim is not first")
+	-- a tree of the forest is not a target from the village
+	local village=O+HubMap.Spawns.gate.at
+	local forest=O+HubMap.Spawns.forest.at
+	assert(Leap.zone(village)=="village" and Leap.zone(forest)=="forest","the zones")
+	local over=Leap.rank({{kind="tree",at=village+Vector3.new(0,10,30)}},village,Vector3.zAxis)
+	assert(Leap.zone(village+Vector3.new(0,10,30))=="village" or #over==0,"a leap crosses the village's edge")
+end)
+
+test("the flight: on the arc from where he is to the target in its time, higher than both ends",function()
+	local g=196.2
+	for _,case in {{Vector3.new(0,0,0),Vector3.new(40,20,10)},{Vector3.new(0,20,0),Vector3.new(30,0,-20)},{Vector3.new(0,0,0),Vector3.new(8,1,0)}} do
+		local from,to=O+case[1],O+case[2]
+		local v0,time=Leap.flight(from,to,g)
+		assert(time>=Leap.TIME[1]-1e-9 and time<=Leap.TIME[2]+1e-9,"its time "..time)
+		local at=Leap.along(from,v0,g,time)
+		assert(near(at,to,1e-3),"the flight does not end on the target")
+		local top=math.max(from.Y,to.Y)
+		local apex=-math.huge
+		for k=0,20 do apex=math.max(apex,(Leap.along(from,v0,g,time*k/20)).Y) end
+		assert(apex>top,"the arc is not over its ends")
+	end
+	-- the longest flight: about a second, the shortest a long blink
+	assert(Leap.TIME[2]<=1 and Leap.TIME[1]>=.35,"the flight's times")
+	-- a three-storey roof of the plan is in reach upward
+	assert(Leap.UP>=8*3*(HubMap.Scale or 1)-1,"three storeys are out of reach")
+end)
+
+-- (Client/HubBody) the flight is the parkour leap stretched over it; the
+-- landing a crouch on a tree's top, a roll on a roof he runs on; the others
+-- see it by his pose (Server/Hub: lunge)
+test("the body in the flight: the leap over its time, the crouch or the roll on landing, the others see it",function()
+	local Authored=H.load("Client/AuthoredMotion")
+	local Body=H.load("Client/HubBody")
+	local b=Body.new(Authored);b.kit="Leaf"
+	local function frame(f)
+		f.dt=f.dt or 1/60;f.kit="Leaf";f.vy=f.vy or 0
+		if f.grounded==nil then f.grounded=true end
+		return Body.choose(b,f)
+	end
+	frame({now=1,speed=0})
+	local mid=frame({now=1.4,speed=40,vy=10,grounded=false,lungeAt=1,lungeTime=.8})
+	assert(mid.move=="Parkour.Leap","in the flight: "..tostring(mid.move))
+	assert(math.abs(mid.t-.5*Authored.length(Body.clipName(Authored,"Leaf","Parkour.Leap")))<.05,"the leap is not stretched over the flight")
+	local land=frame({now=1.81,speed=0,vy=-2,grounded=true,lungeAt=1,lungeTime=.8})
+	assert(land.move=="Parkour.LandHard","on a tree's top: "..tostring(land.move))
+	frame({now=3,speed=0});frame({now=3.4,speed=40,vy=5,grounded=false,lungeAt=3,lungeTime=.6})
+	assert(frame({now=3.61,speed=Body.ROLL_MOVING+2,vy=-2,grounded=true,lungeAt=3,lungeTime=.6}).move=="Parkour.LandRoll","on a roof, running: no roll")
+	local w={}
+	local facts=Body.crowdFacts(w,5,1/60,Vector3.new(30,8,0),false,"lunge",1,"Leaf")
+	assert(facts.lungeAt==5,"the others do not see the leap")
+	local Hub=H.load("Server/Hub")
+	assert(Hub.POSES.lunge,"the server does not pass the leap on")
+end)
+
+-- The village of the plan, built headless (Server/Hub), and the targets the
+-- leap finds in it.
+local Hub=H.load("Server/Hub")
+local folder
+test("every tree has a perch at its crown's top, unseen and solid; the leap finds every roof and every tree's top",function()
+	local mode=Config.Hub.Layout
+	Config.Hub.Layout="konoha2"
+	Hub.folder=nil;Hub.built=false
+	local root=Instance.new("Folder")
+	folder=Hub.build(root)
+	Config.Hub.Layout=mode
+	local trees,perches=0,0
+	for _,d in folder:GetDescendants() do
+		if d:IsA("BasePart") and d.Name=="Tree" then
+			trees+=1
+			local perch=d.Parent:FindFirstChild("Perch")
+			assert(perch and perch:GetAttribute("NinjaPerch")=="tree","a tree without its perch")
+			assert(perch.Transparency==1 and perch.CanCollide and perch.CanQuery,"the perch is seen or not solid")
+			local trunkTop=d.CFrame.Position.Y+d.Size.Y/2
+			local perchTop=perch.CFrame.Position.Y+perch.Size.Y/2
+			-- the crown's top: a little over a third higher than the trunk
+			assert(math.abs(perchTop-(d.CFrame.Position.Y-d.Size.Y/2+d.Size.Y*Hub.PERCH_TOP))<.3*(HubMap.Scale or 1)+.01,"the perch is not at the crown's top")
+			assert(perchTop>trunkTop,"the perch under the trunk's top")
+		end
+		if d:GetAttribute("NinjaPerch")~=nil then perches+=1 end
+	end
+	assert(trees>100 and perches==trees,"trees "..trees..", perches "..perches)
+	local targets=Leap.collect(folder)
+	local roofs,tops=0,0
+	for _,t in targets do if t.kind=="roof" then roofs+=1 else tops+=1 end end
+	local buildings=#folder:FindFirstChild("Buildings"):GetChildren()
+	assert(roofs>=buildings,"roofs "..roofs.." of "..buildings.." buildings")
+	assert(tops==trees,"tree tops "..tops)
+	print(string.format("  %d roofs, %d tree tops",roofs,tops))
+end)
+
+-- (pure) a roof's corners and the gap between two targets (flat studs).
+local function corners(r)
+	local out={}
+	for _,s in {{1,1},{1,-1},{-1,-1},{-1,1}} do table.insert(out,r.at+r.right*(s[1]*r.hx)+r.back*(s[2]*r.hz)) end
+	return out
+end
+local function toRect(p,r)
+	local d=p-r.at
+	local x,z=d:Dot(r.right),d:Dot(r.back)
+	local cx,cz=math.clamp(x,-r.hx,r.hx),math.clamp(z,-r.hz,r.hz)
+	return math.sqrt((x-cx)^2+(z-cz)^2)
+end
+local function gap(a,b)
+	if a.kind~="roof" and b.kind~="roof" then return Vector3.new(a.at.X-b.at.X,0,a.at.Z-b.at.Z).Magnitude end
+	if a.kind~="roof" then return toRect(a.at,b) end
+	if b.kind~="roof" then return toRect(b.at,a) end
+	local best=math.huge
+	for _,c in corners(a) do best=math.min(best,toRect(c,b)) end
+	for _,c in corners(b) do best=math.min(best,toRect(c,a)) end
+	return best
+end
+-- The targets joined by a leap: in reach (landing INSET inside a roof), not
+-- higher than UP, not lower than DOWN, the same side of the edges.
+local function graph(targets)
+	local links={}
+	for i,a in targets do
+		links[i]={}
+		for j,b in targets do
+			if i~=j and Leap.zone(a.at)==Leap.zone(b.at) then
+				local up=b.at.Y-a.at.Y
+				local need=gap(a,b)+(if b.kind=="roof" then Leap.INSET else 0)
+				if need<=Leap.REACH and up<=Leap.UP and up>=-Leap.DOWN then table.insert(links[i],j) end
+			end
+		end
+	end
+	return links
+end
+local function reach(links,from)
+	local seen={[from]=0}
+	local queue={from}
+	while #queue>0 do
+		local i=table.remove(queue,1)
+		for _,j in links[i] do if seen[j]==nil then seen[j]=seen[i]+1;table.insert(queue,j) end end
+	end
+	return seen
+end
+local function nearest(targets,at,kind)
+	local best,bestD=nil,math.huge
+	for i,t in targets do
+		if (kind==nil or t.kind==kind) then
+			local d=Vector3.new(t.at.X-at.X,0,t.at.Z-at.Z).Magnitude
+			if d<bestD then best,bestD=i,d end
+		end
+	end
+	return best,bestD
+end
+
+test("by the leap: across Konoha from the gate to the Hokage faces on its roofs, through the forest on its trees, without the ground",function()
+	local targets=Leap.collect(folder)
+	local links=graph(targets)
+	local S=HubMap.Scale or 1
+	-- the village: the roof nearest the gate, to the roof nearest the faces
+	local gate=nearest(targets,O+HubMap.Spawns.gate.at,"roof")
+	local facesAt
+	for _,p in HubMap.Places do if p.id=="Faces" then facesAt=O+p.at end end
+	local faces=nearest(targets,facesAt,"roof")
+	local seen=reach(links,gate)
+	assert(seen[faces],"no way by the roofs from the gate to the Hokage faces")
+	-- most of the village's roofs are on the way
+	local roofs,joined=0,0
+	for i,t in targets do if t.kind=="roof" and Leap.zone(t.at)=="village" then roofs+=1;if seen[i] then joined+=1 end end end
+	assert(joined>=roofs*.85,string.format("the leaps join %d of the village's %d roofs",joined,roofs))
+	-- the forest: from the tree nearest where a new player appears to the one nearest the gate
+	local first=nearest(targets,O+HubMap.Spawns.forest.at,"tree")
+	local last=nearest(targets,O+HubMap.Forest.gate,"tree")
+	local woods=reach(links,first)
+	assert(Leap.zone(targets[first].at)=="forest" and seen[first]==nil,"the forest's trees joined to the village's roofs")
+	assert(woods[last],"no way through the forest on its trees")
+	print(string.format("  village: %d of %d roofs joined, %d leaps from the gate to the faces; forest: %d leaps through the trees (scale %.1f)",
+		joined,roofs,seen[faces],woods[last],S))
+end)
+
+print(string.format("NinjaDuel chakra leap in Konoha: %d PASS",passed))

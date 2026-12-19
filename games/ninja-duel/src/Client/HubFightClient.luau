@@ -98,6 +98,7 @@ function Fight:press(name)
 	end
 	local spec=Rules.Moves[move]
 	if not spec then return end
+	if spec.dash and airborne and self.airDashUsed then return end
 	-- (the client keeps the server's gap: a press too soon is not shown either)
 	self.grants=self.grants or {}
 	if not Rules.grant(self.grants,move,now) then return end
@@ -110,6 +111,9 @@ function Fight:press(name)
 		self.slowUntil=now+(spec.slow or 0)
 	end
 	if spec.dash then
+		-- (19/12, passe 5, Ninja Time's dash: one in the air) in the air, one
+		-- dash until he lands (Fight.dashAllowed)
+		if not Fight.dashAllowed(self,airborne) then return end
 		local dir=hum.MoveDirection
 		if dir.Magnitude<.1 then dir=root.CFrame.LookVector end
 		dir=Vector3.new(dir.X,0,dir.Z)
@@ -127,11 +131,21 @@ function Fight:press(name)
 	if r then r:FireServer(move,root.CFrame.LookVector) end
 end
 
+-- (pure) Whether a dash may start: on the ground always (within its gap), in
+-- the air once until he lands (HubFight.step gives it back on the ground).
+function Fight.dashAllowed(self,airborne)
+	if not airborne then return true end
+	if self.airDashUsed then return false end
+	self.airDashUsed=true
+	return true
+end
+
 -- One frame (Client/HubMove, after the walk set his speed): the slow of a
 -- blow, the guard's walk, the dash. Returns the clip to play and when it
 -- began (Client/HubBody), or nil.
 function Fight:step(dt,hum,root)
 	local now=os.clock()
+	if hum and hum.FloorMaterial~=Enum.Material.Air then self.airDashUsed=false end
 	if hum then
 		if self.guard then hum.WalkSpeed=math.min(hum.WalkSpeed,Rules.GUARD_SPEED)
 		elseif now<self.slowUntil then hum.WalkSpeed=math.min(hum.WalkSpeed,Rules.SLOW_SPEED) end
