@@ -100,33 +100,33 @@ local CLIPS = {
 		-- the same outfit as clip 1: the series' face stays the same from clip to clip
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
-	-- 3. « WATCH HIS FEET » (10 s, take FIND_9, 19/12 evening; was « FIND
-	-- HIM »: the « find the real Naruto » hook kept 16.9 % of viewers, « watch
-	-- Kakashi's eye » 27.4 %): Sasuke's Great Fireball hits an empty place;
-	-- the avatar (Kakashi's kit) went under the ground and the earth hand
-	-- pulls Sasuke in up to the neck (1.68 to 2.63) and its
-	-- last blow throws him out of the ground, knocked out (koAt 2.5; a koAt
-	-- before 1.68 throws him at once: FIND_2). He flies at the lens, as Gaara
-	-- in clip 2; « Too slow. » over him. The training ground (dark: the edit
-	-- lifts it, gamma 1.3). From DevSceneFilm's Bells, every beat 0.3 s later.
+	-- 3. « WATCH HIS FEET » (take FIND_10, 19/12 evening; François 19 h 49:
+	-- « tout est à revoir », the fireball, the context, the end and the
+	-- finish were not understood). The Plaza (the training ground is too
+	-- dark on a phone). A high shot from the avatar's side puts both in the
+	-- vertical frame: Sasuke's « Too slow. », his Great Fireball down the
+	-- frame, the avatar gone in a flash, the fire on the empty place, the
+	-- avatar already behind Sasuke. Side on: the earth hand pulls Sasuke in
+	-- up to the neck (2.88 to 3.83) and throws him out, knocked out (koAt
+	-- 3.7). A wide shot where he lands; the avatar answers « Too slow. ».
+	-- Next take (FIND_11, lost when the Mac slept): the high shot closer
+	-- (eye {0, 10.5, -11.5}, look {0, 1.8, 2.5}, fov 56), the last shot d 11.
 	find = {
-		spec = { street = "Training", avatar = { kit = "Copycat" }, foe = { kit = "Lion" }, gap = 9,
-			koAtEnd = true, koAt = 2.5, koHold = 7.5,
+		spec = { street = "Plaza", avatar = { kit = "Copycat" }, foe = { kit = "Lion" }, gap = 9,
+			koAtEnd = true, koAt = 3.7, koHold = 6,
 			beats = {
-				{ t = 0.1, who = "foe", act = "FireBloom" },
-				{ t = 0.3, who = "avatar", act = "Headhunter" }, -- keys Z + Q / L2 + ○
-				{ t = 0.8, who = "avatar", act = "EarthHeadhunter" }, -- keys C + 2 / L2 + R1 + △
-				-- (FIND_9) his line once Sasuke lies there: the end has something to read
-				{ t = 4.6, who = "avatar", act = "say", line = "Too slow.", hold = 1.6 },
+				{ t = 0.6, who = "foe", act = "say", line = "Too slow.", hold = 1.0 },
+				{ t = 1.3, who = "foe", act = "FireBloom" },
+				{ t = 1.5, who = "avatar", act = "Headhunter" }, -- keys Z + Q / L2 + ○
+				{ t = 2.0, who = "avatar", act = "EarthHeadhunter" }, -- keys C + 2 / L2 + R1 + △
+				{ t = 5.9, who = "avatar", act = "say", line = "Too slow.", hold = 1.3 },
 			} },
 		shots = {
-			{ name = "S1_fire", from = 0, to = 0.3, kind = "front", who = "foe", d = 8, off = -3.5, h = 0.5, lh = 0, fov = 60, lock = true },
-			-- the fireball on the place the avatar left
-			{ name = "S2_empty", from = 0.3, to = 0.9, kind = "anchor", eye = { 3, 3, -1 }, look = { 0, 1.5, -5 }, fov = 62 },
-			-- side on: Sasuke buried, the avatar over him (a wall pulls the lens in)
-			{ name = "S3_bury", from = 0.9, to = 3.0, kind = "two", side = 0, d = 15, h = 2.5, lh = 1.3, fov = 50, rate = 3 },
-			-- behind where Sasuke lands (z -22): he flies at the lens, the avatar stands
-			{ name = "S4_end", from = 3.0, to = 10.5, kind = "anchor", eye = { 1.5, 5.2, -27.5 }, look = { 0, 3.6, 7.9 }, fov = 40, fov2 = 20 },
+			{ name = "S1_top", from = 0, to = 2.3, kind = "anchor", eye = { 0, 15, -15 }, look = { 0, 1, 1.5 }, fov = 58 },
+			{ name = "S2_feet", from = 2.3, to = 4.1, kind = "two", side = 0, d = 13, h = 2, lh = 1, fov = 52, rate = 3 },
+			-- where he lands (z about -22)
+			{ name = "S3_land", from = 4.1, to = 5.8, kind = "anchor", eye = { -6, 3.5, -30 }, look = { 0, 1.5, -18 }, fov = 55 },
+			{ name = "S4_line", from = 5.8, to = 9.2, kind = "front", who = "avatar", d = 8, off = 2, h = 0, lh = 1.2, fov = 58, rate = 3 },
 		},
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},

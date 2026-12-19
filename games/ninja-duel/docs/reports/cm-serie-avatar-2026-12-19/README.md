@@ -82,6 +82,16 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 - **Le Chidori :** il faut vérifier qu'il traverse la défense de sable de Gaara.
 - Si l'un des deux ne rend pas bien, je remplace le clip et je le dis à François.
 
+
+**Retour de François (19/12, 19 h 49) sur les versions de 10 s :**
+- WATCH THE SAND : la substitution est mieux, mais la fin où l'avatar ne fait rien est trop longue, et « PART 3 » n'a pas de sens.
+  - Version 4 (7,6 s) : le clip finit pendant que Gaara vole et retombe, et la carte de fin dit FOLLOW FOR MORE.
+- WATCH HIS FEET : tout est à revoir. La boule de feu, le contexte, la fin et le final ne se comprenaient pas.
+  - Version 5 (9,1 s, prise `FIND_10`) : la place (le terrain d'entraînement est trop sombre). Un plan haut met les deux combattants dans le cadre vertical.
+  - Sasuke dit « Too slow. » et lance la boule de feu, qui descend le cadre vers l'avatar. L'avatar disparaît, le feu frappe la place vide, et l'avatar est déjà derrière Sasuke.
+  - De côté, la main de terre enterre Sasuke, puis l'éjecte K.O. Un plan large le montre retomber, et l'avatar lui répond « Too slow. ».
+  - Encore à faire : le plan haut plus serré (on voit l'avatar de dos et petit) et le dernier plan moins serré. La prise `FIND_11` a été perdue quand le Mac s'est mis en veille.
+
 ## Le tournage (dès que le Mac est relié)
 
 1. **La place.** Un seul Studio, avec `PLACES/NinjaDuel.rbxlx` reconstruite au dernier commit. On vérifie la ligne BUILD, puis Play.
@@ -131,15 +141,15 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 
 **2. WATCH THE SAND** (textes refaits le 19/12 au soir : les noms dans le titre pour la recherche, et plus de « free on Roblox » tant que le jeu n'y est pas)
 - Titre : `Gaara's Sand Coffin vs YOUR Roblox avatar 🏜️ (Naruto Roblox game)`
-- Description : `Gaara's Sand Coffin grabs my avatar… one press of Q (substitution) and a log takes my place. Then the Chidori breaks his sand shield and a spinning kick finishes him. ⚡ Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for Part 3 and for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #gaara #anime #robloxanime #ninjaduel #shorts`
+- Description : `Gaara's Sand Coffin grabs my avatar… one press of Q (substitution) and a log takes my place. Then the Chidori breaks his sand shield and a spinning kick finishes him. ⚡ Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #gaara #anime #robloxanime #ninjaduel #shorts`
 - Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, gaara, sand coffin, substitution jutsu, chidori, sasuke, roblox anime, anime fighting game`
-- TikTok : `Gaara's sand caught… a log 🪵 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for part 3 #roblox #naruto #gaara #robloxanime #ninjaduel #fyp`
+- TikTok : `Gaara's sand caught… a log 🪵 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #gaara #robloxanime #ninjaduel #fyp`
 - Commentaire épinglé : `Be honest: would you have pressed Q in time? 👇`
 - Miniature / couverture : la bûche dans le sable, Gaara derrière ; « IT WAS A LOG ».
 
 **3. WATCH HIS FEET**
 - Titre : `Sasuke's Fireball vs YOUR Roblox avatar 🔥 (Naruto Roblox game)`
-- Description : `Sasuke's Great Fireball hits an empty spot: my avatar (Kakashi's kit) went under the ground, an earth hand pulled Sasuke in up to his neck (hand signs C + 2 → 3)… and threw him back out, knocked out. Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #sasuke #kakashi #anime #robloxanime #ninjaduel #shorts`
+- Description : `Sasuke says I'm too slow and throws a Great Fireball… my avatar (Kakashi's kit) vanishes, comes out behind him, and an earth hand pulls him into the ground up to his neck (hand signs C + 2 → 3), then throws him out, knocked out. Too slow. Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #sasuke #kakashi #anime #robloxanime #ninjaduel #shorts`
 - Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, sasuke, kakashi, bell test, headhunter jutsu, earth style, great fireball, roblox anime, anime fighting game`
 - TikTok : `Sasuke never saw it coming 🔥 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #sasuke #kakashi #robloxanime #ninjaduel #fyp`
 - Commentaire épinglé : `Which jutsu should your avatar learn next? Reply with one name 👇`
