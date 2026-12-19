@@ -76,6 +76,28 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
+## INBOX-CM-MUR-20261219 — CM 19/12, 23 h 10 : un lieu de tournage devant un grand mur, la ruelle derrière le hall des examens (DEV)
+
+**François (23 h 02)** : le mur de LOOK UP est trop petit. La façade Hyūga (`HyugaWestHall`) fait 23 studs. Le corps monte de 13 à 16 studs, tient sur le mur, et le haut est déjà là.
+
+**Relevé (Play, NinjaDuel.rbxlx, `HubMap.Scale` 1,95)** : aucun lieu de `DevSceneFilm` (`Scene.places`) ne laisse atteindre un mur de plus de 30 studs.
+- `Hall` : le mur du fond (`ExamHallBack`, 51 studs) est à 35,1 du centre, pour un rayon de 35, et il est couvert par les manches de la statue (`HallStatue.StatueSleeve`, de x ±6 à ±72, y 5,5 à 16,5).
+- `GentleFist` : 27 studs au plus.
+- Les autres lieux : rien au-dessus de 30 studs dans le rayon, même avec `StreetOverflow`.
+
+**Demande** : un lieu de tournage de plus dans `Scene.places`, comme `Training`.
+- Nom proposé : `HallAlley`, « BEHIND THE EXAM HALL ».
+- C'est la ruelle entre l'arrière du hall des examens et la résidence du Hokage.
+- Centre monde : environ (22, 0, −2622). Rayon : 26. Axe : x.
+
+Ce qui en fait un bon décor pour l'action :
+- **Le mur** : la face arrière d'`ExamHallBack` (z −2594,6) fait 51 studs. Elle est plate et propre, crépi et fenêtres sans collision (vue : `docs/reports/cm-serie-avatar-2026-12-19/mur_hyuga_vs_hall.jpg`).
+- **La ruelle** : 54 studs de fond jusqu'à la face de `HokageResidence` (z −2649). On y trouve seulement trois lampadaires, à (−4, −2613), (−47, −2636) et (39, −2636).
+
+**Critère** : `sceneFilm {street="HallAlley", avatar={at=…}, foe={at=…}}` place l'avatar à environ 22 studs du mur et Lee à environ 12. L'avatar court vers le mur, le monte et y tient à plus de 25 studs. Il charge le Chidori, puis plonge sur Lee sans être retenu par `Combat:clamp`.
+
+Rappel : **`INBOX-CM-LOOKUP3`** (plus de course sur le mur après un échange de coups) reste ouvert. LOOK UP version 10 s en a besoin pour montrer Lee qui touche vraiment.
+
 ## INBOX-CM-TENUE-20261219 — CM 19/12, 22 h 55 : une tenue faite exprès pour l'avatar de la série, et une course sur le mur lisible (ANIMATEUR) ; les deux clips attendent
 
 **François (22 h 51), après WATCH THE SAND v7 et LOOK UP v1 tournés en tunique noire à manches et protège-avant-bras** : « pas très compréhensible, et la tenue est trop bizarre ». Il choisit « une tenue faite exprès ». Les deux clips ne sortent pas avant. Preuves : `docs/reports/cm-serie-avatar-2026-12-19/` (planches `WATCH_THE_SAND_v7`, `LOOK_UP_v1`).
@@ -86,7 +108,7 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - une silhouette lisible en vertical, sur la rue claire comme sur la façade sombre des Hyūga ;
 - un nom de look (`Shop`/`Catalog`) que le CM met dans `outfit` de `NDCM_SERIES_TAKE`.
 
-**ANIMATEUR — la course sur le mur** : le corps à l'horizontale sur la façade (pieds au mur) ne se lit pas comme « il court sur le mur » dans le clip (`UP_15`, plan P3). Il faut une course qui se comprenne en une demi-seconde, vue de profil.
+~~**ANIMATEUR — la course sur le mur**~~ **retiré à 23 h 02** : « pour le mur c'est pas la faute de l'anim mais la tienne, le mur est trop petit ». La façade Hyūga n'a que 23 studs de haut. Le corps arrive en haut presque aussitôt, et la course est finie avant d'avoir été lue. C'est un choix de décor du CM, et il passe au DEV (`INBOX-CM-MUR`).
 
 **Suite côté CM** : LOOK UP sera repris plus lent, environ 10 s, chaque moment le temps d'être lu :
 - Lee qui touche vraiment, ce qui attend `INBOX-CM-LOOKUP3` (DEV) ;
