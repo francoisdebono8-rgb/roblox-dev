@@ -92,6 +92,12 @@ Shop.Items=table.clone(require(script.Parent.Catalog).Items)
 for _,item in require(script.Parent.CatalogStyle).Items do table.insert(Shop.Items,item) end
 local byId={}
 for _,item in Shop.Items do assert(not byId[item.id],"look listed twice: "..item.id);byId[item.id]=item end
+-- (19/12, audit du code A2) A look taken out of the shop or renamed: its
+-- old id here, so the profiles that own it load (Server/ProfileSchema.repair).
+-- Renamed: old id -> new id. Retired: old id -> {ryo = its Ryō price, given
+-- back}. A Robux look cannot be paid back: rename it rather than remove it.
+Shop.Renamed={}
+Shop.Retired={}
 function Shop.item(id) return byId[id] end
 -- Where a look is sold: "shop" (Robux), "market" (Ryō), nil (free or earned).
 function Shop.counter(item)

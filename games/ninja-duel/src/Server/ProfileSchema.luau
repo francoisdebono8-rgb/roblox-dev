@@ -211,9 +211,110 @@ function S.migrate(raw)
 	end
 	if raw.schemaVersion~=S.Version then return nil,"Unknown/future schema" end
 	local p=S.copy(raw)
+	-- (19/12, audit du code A2) content taken out or changed since he saved:
+	-- put right, never his whole profile refused for it (S.repair)
+	if S.structural(p) then S.repair(p) end
 	local ok,reason=S.validate(p)
 	if not ok then return nil,reason end
 	return p
+end
+
+-- (19/12, audit du code A2: « retirer ou renommer un contenu bloque les
+-- profils des joueurs qui le possèdent » : a look gone from the shop, a node
+-- gone from a tree, a kit no longer known, a node that costs more — the whole
+-- profile refused, its owner stuck in `failed`.) The refusal stays for a
+-- broken record (S.structural: the shapes); what the game took away or
+-- changed is put right here:
+--   * a look renamed (Shop.Renamed) is his under its new name; one gone
+--     leaves his owned looks, its Ryō price back when the shop still knows it
+--     (Shop.Retired), and what he wears there goes back to the slot's default;
+--   * a kit no longer known leaves his kits (owned, mastery, starter, choice);
+--   * a skill node gone leaves his tree; when his nodes then cost more than
+--     he earned (a cost raised), the kit's nodes and builds are taken back and
+--     all its points are his to spend again; a build no longer valid goes;
+--   * a ninja node gone leaves the ninja tree; overspent, it is cleared;
+--   * a record of the day (quests, exam, codes, solo, story) that no longer
+--     holds is started again (the day's things, not his progress).
+-- Each change leaves a line in p.repairs (at most S.MaxRepairs), for support.
+S.MaxRepairs=20
+function S.structural(p)
+	return type(p)=="table" and type(p.fighters)=="table" and type(p.kits)=="table" and type(p.kits.owned)=="table"
+		and type(p.kits.mastery)=="table" and type(p.style)=="table" and type(p.style.owned)=="table"
+		and type(p.style.equipped)=="table" and type(p.wallet)=="table"
+end
+local function note(p,line)
+	p.repairs=if type(p.repairs)=="table" then p.repairs else {}
+	if #p.repairs<S.MaxRepairs then table.insert(p.repairs,string.sub(line,1,120)) end
+end
+function S.repair(p)
+	local changed=false
+	-- looks
+	local renamed=Shop.Renamed or {}
+	local retired=Shop.Retired or {}
+	for id in table.clone(p.style.owned) do
+		if not Shop.item(id) then
+			p.style.owned[id]=nil
+			local to=renamed[id]
+			if to and Shop.item(to) then p.style.owned[to]=true;note(p,"look "..tostring(id).." -> "..to)
+			else
+				local back=retired[id] and retired[id].ryo or 0
+				if back>0 and type(p.wallet.ryo)=="number" then p.wallet.ryo=math.min(Shop.MaxRyo,p.wallet.ryo+back) end
+				note(p,"look "..tostring(id).." gone"..(if back>0 then ", "..back.." ryo back" else ""))
+			end
+			changed=true
+		end
+	end
+	for slot,id in table.clone(p.style.equipped) do
+		local to=renamed[id]
+		if to and Shop.item(to) then p.style.equipped[slot]=to;id=to end
+		local item=Shop.item(id)
+		if not Shop.Slots[slot] or not item or item.slot~=slot or not (item.base or p.style.owned[id]) then
+			p.style.equipped[slot]=nil;note(p,"worn "..tostring(slot).." reset");changed=true
+		end
+	end
+	-- kits
+	local k=p.kits
+	for id in table.clone(k.owned) do if not Masters.isKit(id) then k.owned[id]=nil;note(p,"kit "..tostring(id).." gone");changed=true end end
+	for id in table.clone(k.mastery) do if not Masters.isKit(id) then k.mastery[id]=nil;changed=true end end
+	if k.starter~=nil and not (Masters.isStarter(k.starter) and k.owned[k.starter]) then k.starter=nil;note(p,"starter reset");changed=true end
+	if k.selected~=nil and not k.owned[k.selected] then k.selected=nil;changed=true end
+	-- skill trees
+	for fighterId,record in table.clone(p.fighters) do
+		if not SkillBuilds.tree(fighterId) then p.fighters[fighterId]=nil;note(p,"tree "..tostring(fighterId).." gone");changed=true;continue end
+		if type(record)~="table" or type(record.unlocked)~="table" or type(record.builds)~="table" then continue end
+		for id in table.clone(record.unlocked) do
+			if not SkillBuilds.node(fighterId,id) then record.unlocked[id]=nil;note(p,fighterId.." node "..tostring(id).." gone");changed=true end
+		end
+		local ready=true
+		for id in record.unlocked do
+			local ok=unlockReady(fighterId,SkillBuilds.node(fighterId,id),record.unlocked)
+			if not ok then ready=false end
+		end
+		if not ready or (S.integer(record.earned,S.MaxPoints) and S.spent(fighterId,record)>record.earned) then
+			record.unlocked={};record.builds={};record.selected=nil
+			note(p,fighterId.." nodes taken back, points to spend again");changed=true
+		end
+		for name,build in table.clone(record.builds) do
+			local ok=type(build)=="table" and type(build.nodes)=="table" and SkillBuilds.validate(fighterId,build.nodes,{unlocked=record.unlocked})
+			if not ok then record.builds[name]=nil;changed=true end
+		end
+		if record.selected~=nil and record.builds[record.selected]==nil then record.selected=nil;changed=true end
+	end
+	-- the ninja tree
+	if type(p.ninja)=="table" and type(p.ninja.learned)=="table" and type(p.ninja.active)=="table" then
+		local keep,seen={},{}
+		for _,id in p.ninja.learned do if type(id)=="string" and NinjaTree.ById[id] and not seen[id] then seen[id]=true;table.insert(keep,id) end end
+		if #keep~=#p.ninja.learned then p.ninja.learned=keep;note(p,"ninja nodes gone");changed=true end
+		local active={}
+		for _,id in p.ninja.active do if seen[id] then table.insert(active,id) end end
+		if #active~=#p.ninja.active then p.ninja.active=active;changed=true end
+		if not NinjaTree.valid(p.ninja,NinjaTree.points(p.kits.mastery)) then p.ninja=NinjaTree.new();note(p,"ninja tree cleared");changed=true end
+	end
+	-- the day's records
+	for key,module in {daily=Daily,exam=Exam,codes=Codes,solo=Solo,story=Story} do
+		if p[key]~=nil and module.valid and not module.valid(p[key]) then p[key]=nil;note(p,key.." started again");changed=true end
+	end
+	return changed
 end
 -- Commands: server-side mutations, run on a copy by S.apply (an error aborts
 -- the whole command). Refusals are errors with a readable reason.

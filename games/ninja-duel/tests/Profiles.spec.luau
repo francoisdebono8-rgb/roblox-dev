@@ -105,6 +105,76 @@ test("validation refuses tampered or future profiles instead of repairing them",
  assert(S.migrate(p),"a valid profile was refused")
 end)
 
+-- (19/12, audit du code A2) content taken out or changed after he saved: his
+-- profile loads, put right (S.repair), never refused whole; a broken record
+-- is still refused
+test("a profile owning content the game took out or changed still loads, put right; a broken one is still refused",function()
+ local Shop=H.load("Shared/Shop")
+ local p=S.new("dev_retired")
+ p=run(p,"grant",{fighter="GentleFist",amount=10})
+ p=run(p,"unlock",{fighter="GentleFist",node="PrecisePalms"})
+ p=run(p,"grant",{fighter="Flashstep",amount=20})
+ p=run(p,"unlock",{fighter="Flashstep",node="SealInk"})
+ p=run(p,"saveBuild",{fighter="Flashstep",name="Seal",nodes={"SealInk"}})
+ p=run(p,"selectBuild",{fighter="Flashstep",name="Seal"})
+ local base=S.copy(p)
+ -- a look gone (its price given back), a look renamed, worn ones
+ local q=S.copy(base)
+ q.wallet.ryo=100
+ q.style.owned.OldMask=true;q.style.owned.OldBand=true
+ Shop.Retired.OldMask={ryo=40}
+ local newName
+ for _,item in Shop.Items or {} do if not item.base then newName=item.id;break end end
+ if newName then Shop.Renamed.OldBand=newName end
+ local slot=next(Shop.Slots)
+ q.style.equipped[slot]="OldMask"
+ -- a kit gone, its mastery; a node gone; a node that costs more (earned below spent)
+ q.kits.owned.Ghost=true;q.kits.mastery.Ghost=50
+ q.fighters.GentleFist.unlocked.Removed=true
+ q.fighters.Flashstep.earned=1
+ assert(not S.validate(q),"the changed profile is valid as it is: the test proves nothing")
+ local loaded,why=S.migrate(q)
+ Shop.Retired.OldMask=nil;Shop.Renamed.OldBand=nil
+ assert(loaded,"refused whole: "..tostring(why))
+ assert(S.validate(loaded),"put right but not valid")
+ assert(loaded.style.owned.OldMask==nil and loaded.wallet.ryo==140,"the gone look's Ryō not given back")
+ if newName then assert(loaded.style.owned[newName] and loaded.style.owned.OldBand==nil,"the renamed look lost") end
+ assert(loaded.style.equipped[slot]==nil,"a gone look still worn")
+ assert(loaded.kits.owned.Ghost==nil and loaded.kits.mastery.Ghost==nil,"a gone kit kept")
+ assert(loaded.fighters.GentleFist.unlocked.Removed==nil and loaded.fighters.GentleFist.unlocked.PrecisePalms,"the tree not put right, or too much taken")
+ assert(next(loaded.fighters.Flashstep.unlocked)==nil and loaded.fighters.Flashstep.selected==nil and next(loaded.fighters.Flashstep.builds)==nil,"overspent nodes kept")
+ assert(type(loaded.repairs)=="table" and #loaded.repairs>=4 and #loaded.repairs<=S.MaxRepairs,"no trace of the repairs")
+ assert(S.serializable(loaded),"not storable")
+ -- the profiles of today's content load as they are (no repair)
+ local today=S.copy(base)
+ assert(S.migrate(today) and S.migrate(today).repairs==nil,"a profile of today's content was changed")
+ -- a profile owning all of today's content (every look, kit, node) loads untouched
+ local Masters=H.load("Shared/Masters")
+ local all=S.new("dev_everything")
+ for _,item in Shop.Items do all.style.owned[item.id]=true end
+ for id in pairs(H.load("Shared/Fighters")) do if Masters.isKit(id) then all.kits.owned[id]=true;all.kits.mastery[id]=10 end end
+ local trees=0
+ for id in pairs(H.load("Shared/Fighters")) do
+  local tree=SkillBuilds.tree(id)
+  if tree then
+   trees+=1
+   local r=S.fighter();r.earned=S.MaxPoints
+   for _,node in tree.Nodes or tree do if type(node)=="table" and node.Id then r.unlocked[node.Id]=true end end
+   all.fighters[id]=r
+  end
+ end
+ local ok,why=S.validate(all)
+ assert(ok,"today's content does not make a valid profile: "..tostring(why))
+ assert(trees>0 and S.migrate(all).repairs==nil,"today's content was repaired")
+ -- a broken record is still refused
+ local broken=S.copy(base);broken.kits=nil
+ assert(S.migrate(broken)==nil,"a broken record loaded")
+ broken=S.copy(base);broken.wallet.ryo=-5
+ assert(S.migrate(broken)==nil,"a negative wallet loaded")
+ broken=S.copy(base);broken.fighters.GentleFist.earned=0/0
+ assert(S.migrate(broken)==nil,"an unsafe number loaded")
+end)
+
 test("commands are idempotent: a replayed sequence never applies twice; stale or gapped ones are refused",function()
  local p=S.new("dev_replay")
  local first,result=S.apply(p,1,"grant",{fighter="Mirage",amount=30})
