@@ -127,6 +127,17 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
   - Pas encore tourné : l'ANIMATEUR est en Play sur ND-A29 (un seul Studio en Play).
 - À tourner après les ajouts de l'ANIMATEUR et le village ×1,5 (DEC-060) : les façades seront plus hautes, les positions sont à remesurer. Le plongeon depuis le mur ne demande pas de hauteur minimale ; depuis une position debout sur le mur, il faut être plus de 9 studs au-dessus de Lee.
 
+## Le tournage rapide (19/12, 21 h 10 : « on met en place pour que ça soit rapide »)
+
+1. **La place** : `PLACES/NinjaDuel.rbxlx` posée au dernier commit (ligne BUILD au Play). Un `.lock` resté après une fermeture bloque la pose : le déplacer dans `_maintenance/place-commune/` (fait le 19/12 à 21 h 12).
+2. **Une fois par Play** :
+   - simulateur `hd_1080` 540 × 960 `FitToWindow` ;
+   - client : `NDCM_SETUP` (F4 + chiffres de dégâts coupés), puis `NDCM_SHOTS` ;
+   - serveur : `NDCM_SERIES_TAKE` une fois (il garde les scènes dans `_G.NDCM_TAKE`).
+3. **Chaque prise** : `video_capture` start ; serveur `return _G.NDCM_TAKE("sand2", 1)` ; attendre la fin ; `video_capture` stop ; `sceneFilmResult`.
+4. **Le clip** : `series_retake.py sand2 PRISE.mp4 SORTIE` (scène 0, montage, rendu, QC, planche, miniature, couverture).
+5. Le DEV a répondu le même soir : le corps reste au serveur quand on y soude une pièce, une course sur le mur contourne l'auvent d'une maison et monte dessus (`40485f3d`), un `walk`/`run` est porté par le moteur (`031d312a`). Le village est ×1,5 (`HubMap.Scale` 1,95) : les plans `anchor` sont à revoir à la première prise.
+
 ## Le tournage (dès que le Mac est relié)
 
 1. **La place.** Un seul Studio, avec `PLACES/NinjaDuel.rbxlx` reconstruite au dernier commit. On vérifie la ligne BUILD, puis Play.
