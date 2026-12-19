@@ -17,6 +17,8 @@ spec.json:
   "tag":  {"series": "Naruto scenes", "n": 1, "from": 2.4, "until": 6.0},
   "end":  {"at": 9.0, "chakra": "Wind", "line": "FREE ON ROBLOX", "y": 0.44},   # end card over the moving image ("y": its centre, 0.31 to clear a low subject)
                                                                      # "style": "cta": only the small name + line at the top, image not darkened ("top": px)
+                                                                     # "kicker": a line over the name, e.g. "YOUR AVATAR CAN DO THIS"
+  "keys": [{"at": 3.0, "kb": ["Z", "Q"], "pad": ["L2", "○"], "label": "CHAKRA DASH", "dur": 1.6, "y": 1250}],   # the real keys of a move (Shared/Controls, the kit)
   "music": {"src": "track.mp3", "gain_db": -12, "start": 0.0},       # optional, under the game sounds
   "loudness": -14                                                    # integrated LUFS of the export
 }
@@ -158,8 +160,13 @@ def render(spec, out_path):
             f = over(f, hook_full if k >= 1 else K.hook_in(hook['text'], hook.get('chakra', 'Wind'), k))
         if tag and tag['from'] <= t < tag['until']:
             f = over(f, tag_layer)
+        # (19/12) the real keys at the moment the avatar uses them (K.keys)
+        for kk in spec.get('keys', []):
+            if kk['at'] <= t <= kk['at'] + kk.get('dur', 1.6):
+                f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), kk.get('dur', 1.6),
+                                   kk.get('y', 1250), kk.get('chakra', 'Wind')))
         if end and t >= end['at'] and end.get('style') == 'cta':
-            f = over(f, K.cta(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top')))
+            f = over(f, K.cta(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top'), end.get('kicker')))
         elif end and t >= end['at']:
             dark = f.astype(np.float32) * 0.66
             f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('y', 0.44)))
