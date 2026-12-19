@@ -260,15 +260,15 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
         return layer
     top = SAFE_TOP + 20 if y is None else int(y)
     if kicker:  # (19/12) the series' promise over the name: what the viewer can do himself
-        fk = font('body_bold', 54)
+        fk = font('body_bold', 46)
         kimg = Image.new('RGBA', (W, 84), (0, 0, 0, 0))
         dk = ImageDraw.Draw(kimg)
         kw = dk.textlength(kicker, font=fk)
         dk.text(((W - kw) / 2, 8), kicker, font=fk, fill=CHAKRA.get(chakra, GOLD) + (int(255 * k),),
                 stroke_width=4, stroke_fill=INK + (int(230 * k),))
         layer.alpha_composite(kimg, (0, top))
-        top += 78
-    title = shadowed(blade_title('NINJA DUEL', 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
+        top += 66
+    title = shadowed(blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
     title.putalpha(title.getchannel('A').point(lambda v: int(v * k)))
     layer.alpha_composite(title, ((W - title.width) // 2 + int(30 * (1 - k)), top))
     f = font('body_bold', 46)
@@ -329,30 +329,50 @@ def keys(t, kb, pad=None, label=None, dur=1.6, y=1250, chakra='Wind'):
     alpha = k_in * k_out
     pressed = 1.0 if 0.1 <= t <= 0.45 else 0.0
     plus = font('body_bold', 44)
-    parts = []
-    for group in [kb] + ([pad] if pad else []):
-        if parts:
-            parts.append(('sep', None))
-        for i, key in enumerate(group):
-            if i:
-                parts.append(('plus', None))
-            parts.append(('cap', _cap(key, pressed=pressed)))
-    widths = [p[1].width if p[0] == 'cap' else (34 if p[0] == 'plus' else 46) for p in parts]
-    row = Image.new('RGBA', (sum(widths) + 8 * len(parts), 104), (0, 0, 0, 0))
-    d = ImageDraw.Draw(row)
-    x = 0
-    for (kind, img), w in zip(parts, widths):
-        if kind == 'cap':
-            row.alpha_composite(img, (x, 0))
-        elif kind == 'plus':
-            d.text((x + 4, 24), '+', font=plus, fill=CREAM, stroke_width=3, stroke_fill=INK)
-        else:
-            d.line((x + 23, 16, x + 23, 82), fill=CREAM + (150,), width=3)
-        x += w + 8
+
+    def group_parts(group):
+        # held keys join with '+'; a '>' token means "then" (the seal jutsu: C + 1 > 2)
+        out, prev_key = [], False
+        for key in group:
+            if key in ('+', '>'):
+                out.append(('plus' if key == '+' else 'then', None)); prev_key = False
+                continue
+            if prev_key:
+                out.append(('plus', None))
+            out.append(('cap', _cap(key, pressed=pressed))); prev_key = True
+        return out
+
+    def draw_row(parts):
+        widths = [p[1].width if p[0] == 'cap' else (34 if p[0] == 'plus' else 40 if p[0] == 'then' else 46) for p in parts]
+        row = Image.new('RGBA', (sum(widths) + 8 * len(parts), 104), (0, 0, 0, 0))
+        d = ImageDraw.Draw(row)
+        x = 0
+        for (kind, img), w in zip(parts, widths):
+            if kind == 'cap':
+                row.alpha_composite(img, (x, 0))
+            elif kind == 'plus':
+                d.text((x + 4, 24), '+', font=plus, fill=CREAM, stroke_width=3, stroke_fill=INK)
+            elif kind == 'then':  # a drawn chevron: the fonts have no arrow
+                d.line([(x + 10, 30), (x + 28, 48), (x + 10, 66)], fill=CREAM, width=7, joint='curve')
+            else:
+                d.line((x + 23, 16, x + 23, 82), fill=CREAM + (150,), width=3)
+            x += w + 8
+        return row
+
+    kb_parts = group_parts(kb)
+    pad_parts = group_parts(pad) if pad else []
+    one = kb_parts + ([('sep', None)] + pad_parts if pad_parts else [])
+    rows = [draw_row(one)]
+    if rows[0].width > 900 and pad_parts:  # too wide for one line: the pad under the keyboard
+        rows = [draw_row(kb_parts), draw_row(pad_parts)]
     s = 0.86 + 0.14 * k_in
-    row = row.resize((max(1, int(row.width * s)), max(1, int(row.height * s))), Image.LANCZOS)
-    row.putalpha(row.getchannel('A').point(lambda v: int(v * alpha)))
-    layer.alpha_composite(row, ((W - row.width) // 2, int(y)))
+    yy = int(y)
+    for row in rows:
+        row = row.resize((max(1, int(row.width * s)), max(1, int(row.height * s))), Image.LANCZOS)
+        row.putalpha(row.getchannel('A').point(lambda v: int(v * alpha)))
+        layer.alpha_composite(row, ((W - row.width) // 2, yy))
+        yy += row.height + 6
+    y = yy - 112
     if label:
         f = font('body_bold', 42)
         t_img = Image.new('RGBA', (W, 70), (0, 0, 0, 0))

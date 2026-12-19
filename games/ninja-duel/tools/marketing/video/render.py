@@ -145,7 +145,7 @@ def render(spec, out_path):
     hook = spec.get('hook')
     tag = spec.get('tag')
     end = spec.get('end')
-    hook_full = K.hook(hook['text'], hook.get('chakra', 'Wind')) if hook else None
+    hook_full = K.hook(hook['text'], hook.get('chakra', 'Wind'), y=hook.get('y', K.TITLE_Y)) if hook else None  # (19/12) "y": low, over the floor the hook points at
     tag_layer = K.episode_tag(tag['series'], tag['n'], tag.get('chakra', hook.get('chakra', 'Wind') if hook else 'Wind')) if tag else None
     tmp = tempfile.mkdtemp(prefix='ndrender_')
     silent = os.path.join(tmp, 'video.mp4')
@@ -161,9 +161,14 @@ def render(spec, out_path):
         if tag and tag['from'] <= t < tag['until']:
             f = over(f, tag_layer)
         # (19/12) the real keys at the moment the avatar uses them (K.keys)
-        for kk in spec.get('keys', []):
-            if kk['at'] <= t <= kk['at'] + kk.get('dur', 1.6):
-                f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), kk.get('dur', 1.6),
+        # one at a time: a key overlay leaves when the next one comes
+        keys_list = sorted(spec.get('keys', []), key=lambda e: e['at'])
+        for n_k, kk in enumerate(keys_list):
+            dur_k = kk.get('dur', 1.6)
+            if n_k + 1 < len(keys_list):
+                dur_k = min(dur_k, keys_list[n_k + 1]['at'] - kk['at'] - 1 / fps)
+            if kk['at'] <= t <= kk['at'] + dur_k:
+                f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), dur_k,
                                    kk.get('y', 1250), kk.get('chakra', 'Wind')))
         if end and t >= end['at'] and end.get('style') == 'cta':
             f = over(f, K.cta(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top'), end.get('kicker')))

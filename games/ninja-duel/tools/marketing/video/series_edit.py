@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""(19/12, CM) The edit of one clip of the series « YOUR AVATAR CAN DO THIS »
+(docs/reports/cm-serie-avatar-2026-12-19), written from the scene's own clock.
+
+A take of NDCM_SERIES_TAKE is one continuous native capture whose shots are cut
+by NDCM_SHOTS on the scene's clock. So the edit is the take from scene 0 to the
+end of the avatar's line, with no hold (the clip loops: its last line answers
+its first), the hook on image 0, the real keys at the moments the avatar uses
+them, and the series' call to play over the last seconds.
+
+    python3 series_edit.py floor TAKE.mp4 SCENE0 [--cut A B ...] > edit.json
+    python3 render.py edit.json out.mp4
+
+SCENE0: the video second where scene 0 is (the first cut of the take, after the
+sync flash: tools/capture cut detection, or the frame where S1 starts).
+--cut A B: drop scene seconds A to B (e.g. dust that fills the lens); keys and
+the end move with it.
+"""
+import argparse
+import json
+import sys
+
+# Keys: Shared/Controls (keyboard / pad labels) and the kits (Fighters,
+# SealJutsu, ChakraMoves). A seal jutsu is C held then two signs of 1-4; on the
+# pad L2 + R1 held then two of □ △ ○ ×. '>' reads "then".
+CLIPS = {
+    'floor': {
+        'hook': 'Watch the floor', 'chakra': 'Wind', 'end_line': 6.3, 'line_read': 1.6,
+        'keys': [
+            {'scene': 1.4, 'kb': ['3'], 'pad': ['R1', '○'], 'label': 'MULTI SHADOW CLONE'},
+            {'scene': 2.5, 'kb': ['C', '+', '1', '>', '2'], 'pad': ['L2', '+', 'R1', '+', '□', '>', '△'], 'label': 'SHADOW CLONE: AMBUSH'},
+        ],
+    },
+    'sand': {
+        'hook': 'Watch the sand', 'chakra': 'Lightning', 'end_line': 5.0, 'line_read': 1.6,
+        'keys': [
+            {'scene': 1.72, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
+            {'scene': 2.4, 'kb': ['2'], 'pad': ['R1', '△'], 'label': 'CHIDORI'},
+        ],
+    },
+    'find': {
+        'hook': 'Find him', 'chakra': 'Wind', 'end_line': 3.0, 'line_read': 1.4,
+        'keys': [
+            {'scene': 1.3, 'kb': ['Z', '+', 'Q'], 'pad': ['L2', '+', '○'], 'label': 'HEADHUNTER DASH'},
+            {'scene': 1.8, 'kb': ['C', '+', '2', '>', '3'], 'pad': ['L2', '+', 'R1', '+', '△', '>', '○'], 'label': 'DOTON: HEADHUNTER'},
+        ],
+    },
+}
+HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
+CTA_FOR = 1.6      # the series' call to play: the last seconds, over the moving image
+POP = 0.25         # the bubble's pop, before its words can be read
+
+
+def build(name, src, scene0, cuts):
+    c = CLIPS[name]
+    end = c['end_line'] + POP + c['line_read']
+    cuts = sorted(cuts)
+
+    def out_time(s):  # scene second -> output second, the cut spans removed
+        t = s
+        for a, b in cuts:
+            if s >= b:
+                t -= b - a
+            elif s > a:
+                t -= s - a
+        return t
+
+    spans, start = [], 0.0
+    for a, b in cuts:
+        spans.append((start, a))
+        start = b
+    spans.append((start, end))
+    clips = [{'src': src, 'in': round(scene0 + 0.03 + a, 3), 'out': round(scene0 + b, 3)} for a, b in spans if b - a > 0.05]
+    total = out_time(end)
+    return {
+        'fps': 30,
+        'clips': clips,
+        'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': HOOK_UNTIL, 'animate': False, 'y': 1300},
+        'keys': [{'at': round(out_time(k['scene']), 3), 'kb': k['kb'], 'pad': k['pad'], 'label': k['label'], 'dur': 1.5,
+                  'chakra': c['chakra'], 'y': 1250} for k in c['keys']],
+        'end': {'at': round(max(0.0, total - CTA_FOR), 3), 'style': 'cta', 'chakra': c['chakra'], 'line': 'FREE ON ROBLOX',
+                'kicker': 'YOUR AVATAR CAN DO THIS'},
+        'loudness': -14,
+    }
+
+
+def main(argv):
+    p = argparse.ArgumentParser()
+    p.add_argument('clip', choices=sorted(CLIPS))
+    p.add_argument('src')
+    p.add_argument('scene0', type=float)
+    p.add_argument('--cut', nargs=2, type=float, action='append', default=[], metavar=('A', 'B'))
+    a = p.parse_args(argv)
+    json.dump(build(a.clip, a.src, a.scene0, [tuple(x) for x in a.cut]), sys.stdout, ensure_ascii=False, indent=1)
+    print()
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

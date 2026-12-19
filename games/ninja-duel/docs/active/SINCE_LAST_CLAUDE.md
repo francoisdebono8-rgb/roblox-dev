@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-CM-SERIE-AVATAR-20261219 — CM 19/12 : la série « YOUR AVATAR CAN DO THIS » (3 clips) ; pour l'OUTILLEUR, une liste de plans en données existe déjà
+
+**Fait.** Préparé sans Studio, le Mac de François n'étant pas relié :
+- la recette « WATCH THE … » v2 et les 3 clips : `docs/reports/cm-serie-avatar-2026-12-19/README.md` ;
+- la caméra en liste de plans, `tools/capture/command-bar/NDCM_SHOTS.client.luau` : plans devant un personnage, de côté sur le duo, ou fixes ; plans bloqués ; un mur ramène la caméra ;
+- les scènes et leurs plans : `NDCM_SERIES_TAKE.server.luau` ;
+- le montage écrit depuis l'horloge de la scène : `tools/marketing/video/series_edit.py`, avec les vraies touches clavier et manette (`nd_kit.keys`).
+
+**OUTILLEUR** (passe commune 5, « l'outil clip comme le pilote ») : `NDCM_SHOTS` lit déjà une liste de plans en JSON (`workspace.NDShots`), posée par le serveur avec la scène. Mieux vaut partir de là que des scripts du pilote.
+
+**DEV et ANIMATEUR** : rien de nouveau. Les demandes W1 à W4 restent ouvertes. Je signalerai tout ce qui gêne au tournage.
+
 ## INBOX-DEV-PASSE5-20261219 — DEV 19/12 : passe commune 5, un Konoha au niveau des jeux Naruto de Roblox, et des clips comme le pilote (DEC-057)
 
 François (19/12, 13 h 23) trouve le jeu encore faible : le village, les déplacements, le kit à tout moment, la forêt, les portes, les maisons, la falaise des Kage. Il veut aussi que le CM refasse des clips comme le pilote. Tout en parallèle ; références : Ninja Time et les jeux Naruto de Roblox.
