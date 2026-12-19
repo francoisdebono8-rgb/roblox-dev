@@ -31,17 +31,21 @@ local P = game.Players.LocalPlayer
 local cam = workspace.CurrentCamera
 local Y = Vector3.yAxis
 
+-- The avatar is the duel's PlayerFighter, not P.Character: on the client
+-- P.Character can stay the hub body (19/12, take FLOOR_2 filmed it, outfit
+-- invisible) while the server already plays the duel body.
 local function bodies()
-	local ch = P.Character
 	local nd = workspace:FindFirstChild("NinjaDuels")
-	local bot
+	local ch, bot
 	if nd then
 		for _, d in nd:GetChildren() do
 			local a = d:FindFirstChild("AIFighter")
 			if a then bot = a end
+			local p = d:FindFirstChild("PlayerFighter")
+			if p then ch = p end
 		end
 	end
-	return ch, bot
+	return ch or P.Character, bot
 end
 local function ease(k) k = math.clamp(k, 0, 1) return k * k * (3 - 2 * k) end
 local function flat(v)
@@ -163,7 +167,9 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 		if not eye then return end
 		local pulled
 		eye, pulled = clear(look, eye, ignore)
-		if s.lock then locked[i] = { eye = eye, look = look } end
+		-- (FLOOR_4) not before scene 0.05: until the scene places the fighters
+		-- the bodies still stand where the last take left them
+		if s.lock and t >= 0.05 then locked[i] = { eye = eye, look = look } end
 		if pulled and (#_G.NDShotLog == 0 or _G.NDShotLog[#_G.NDShotLog].pulled ~= s.name) then
 			table.insert(_G.NDShotLog, { t = t, pulled = s.name })
 		end
@@ -173,7 +179,7 @@ RS:BindToRenderStep("NDShotsCam", Enum.RenderPriority.Last.Value + 10, function(
 	if lastName ~= (s.name or i) or not smooth or rate == 0 then smooth = target else smooth = smooth:Lerp(target, math.clamp(dt * rate, 0, 1)) end
 	lastName = s.name or i
 	if #_G.NDShotLog == 0 or t - (_G.NDShotLog[#_G.NDShotLog].t or -1) > 0.15 then
-		table.insert(_G.NDShotLog, { t = t, shot = s.name, A = A.Position, B = B.Position, LA = A.CFrame.LookVector, LB = B.CFrame.LookVector })
+		table.insert(_G.NDShotLog, { t = t, shot = s.name, by = ch:GetFullName(), A = A.Position, B = B.Position, LA = A.CFrame.LookVector, LB = B.CFrame.LookVector })
 	end
 	cam.CameraType = Enum.CameraType.Scriptable
 	cam.CFrame = smooth

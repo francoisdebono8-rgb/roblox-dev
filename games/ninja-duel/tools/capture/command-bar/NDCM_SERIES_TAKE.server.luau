@@ -28,23 +28,40 @@ local CLIPS = {
 		-- clip opens on its strongest image: the ten clones popping round Neji.
 		-- The edit starts at scene 0.45, when the first clones appear.
 		spec = { street = "Hall", avatar = { kit = "Legion" }, foe = { kit = "GentleFist" }, gap = 10,
-			koAt = 2.9, koHold = 5.0,
+			koAt = 2.9, koHold = 6.5, -- (FLOOR_18) the duel ended at 8.0, before the call to play's end
 			beats = {
 				{ t = 0.1, who = "avatar", act = "MassShadowClone" }, -- keys 3 / R1 + ○ (in the description: frame 0 holds the hook)
+				-- (FLOOR_10) Byakugan later than 0.5: the clones reached Neji before his
+				-- Rotation and stayed in every later shot; his line shows from S1 on
 				{ t = 0.5, who = "foe", act = "ByakuganSight" },
-				{ t = 0.6, who = "foe", act = "say", line = "I see everything.", hold = 1.6 },
+				-- (FLOOR_11) his line at 1.0, on his shot: at 0.6 the empty top of his
+				-- bubble showed over the avatar's shot
+				{ t = 0.85, who = "foe", act = "say", line = "I see everything.", hold = 0.95 }, -- (FLOOR_16) gone before his Rotation's dome hides it (from 1.8)
 				{ t = 1.6, who = "foe", act = "Rotation" },
 				{ t = 1.95, who = "avatar", act = "CloneAmbush" }, -- keys C + 1 > 2 / L2 + R1 + □ > △
-				{ t = 5.6, who = "avatar", act = "say", line = "Except the floor.", hold = 2.4 },
+				{ t = 5.95, who = "avatar", act = "say", line = "Except the floor.", hold = 1.3 }, -- (v2) gone before the call to play takes its place
 			} },
 		shots = {
-			-- side on to Neji (the lens slid along the axis to him), high enough to see the ring
-			{ name = "S1_crowd", from = 0, to = 1.6, kind = "two", side = 0, d = 14, h = 4, off = 5, lookOff = 5, lh = 0.5, fov = 66, lock = true },
-			{ name = "S2_kaiten", from = 1.6, to = 1.95, kind = "front", who = "foe", d = 13, off = 3, h = 1.5, lh = -0.5, fov = 66, lock = true },
-			{ name = "S3_floor", from = 1.95, to = 3.3, kind = "front", who = "foe", d = 9, off = 3, h = -2.4, lh = 0.5, fov = 70, lock = true },
-			{ name = "S4_fly", from = 3.3, to = 5.5, kind = "two", side = 0, d = 16, h = 2.5, lh = 2, fov = 66, rate = 4 },
-			{ name = "S5_line", from = 5.5, to = 8.6, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
+			-- the avatar from the front, high enough to see the clones pop round him
+			-- (19/12 16 h 59, François: « au début on voit pas bien nos personnages ») the
+			-- avatar from the front, over the clones' heads (at h 1.2 one popped in the lens)
+			{ name = "S0_avatar", from = 0, to = 0.85, kind = "front", who = "avatar", d = 8, off = 3, h = 5, lh = -2, fov = 62, lock = true }, -- d 8: at 9.5 the lens stood by Neji, his arm in the corner
+			-- (FLOOR_5/6) Neji from the front, high: the clones run under the lens
+			{ name = "S1_neji", from = 0.85, to = 2.4, kind = "front", who = "foe", d = 11, off = 3, h = 6, lh = 0.5, fov = 66, lock = true },
+			-- (FLOOR_11) from 2.4: his Rotation spins on to about 2.3 and showed his back
+			{ name = "S3_floor", from = 2.4, to = 3.3, kind = "anchor", eye = { -5, 2.5, 0 }, look = { 0, 5.4, 5.5 }, fov = 70 }, -- (FLOOR_14) off the clone's path: at { -3, 2.2, -4 } it rose by the lens
+			-- (FLOOR_3) a fixed lens low on Neji's side looking up: he goes 16 studs up
+			-- at line 8 and lands at 12 (the two-shot lost him over the frame)
+			{ name = "S4_fly", from = 3.3, to = 5.9, kind = "anchor", eye = { -15, 2, 7 }, look = { 0, 9.5, 9 }, fov = 74 },
+			-- (François: « le cadrage des bulles est à retravailler ») the line from the
+			-- ground behind Neji K.O. (he lands near line 12): Neji in the foreground,
+			-- the avatar facing us with his bubble
+			{ name = "S5_line", from = 5.9, to = 9.3, kind = "anchor", eye = { 2.5, 1.6, 24 }, look = { 0, 5.2, -5 }, fov = 26, fov2 = 21.5 }, -- (v6) a slow push-in: his idle alone read as a freeze under the call to play
 		},
+		-- (19/12) the base Genin tunic's sleeves (UpperArm_Cloth/Trim) stand out like
+		-- fins over the arms (sent to the ANIMATEUR): the avatar wears the top
+		-- François chose in Konoha, the sleeveless one
+		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
 	-- 2. « WATCH THE SAND »: Gaara's Sand Coffin binds the avatar; Q: a log is
 	-- left in the sand; the avatar's Chidori (Sasuke's kit) answers. The
@@ -100,6 +117,22 @@ workspace:SetAttribute("NDShots", HS:JSONEncode(clip.shots))
 workspace:SetAttribute("NDRec", string.upper(CLIP) .. "_" .. TAKE)
 workspace:SetAttribute("NDDevResult", "ready")
 workspace:SetAttribute("NDDev", HS:JSONEncode({ args = { "sceneFilm", clip.spec } }))
+if clip.outfit then
+	-- the duel body comes with the base outfit (Progression off in Studio): his own,
+	-- as soon as the body stands, before the first beat (the clones copy it)
+	task.spawn(function()
+		local Outfit = require(game.ServerScriptService.NinjaDuelServer.Outfit)
+		local want = table.concat(Outfit.items(clip.outfit), ",")
+		local t1 = os.clock()
+		while os.clock() - t1 < 3 do -- the body may be the last take's, then a new one
+			local nd = workspace:FindFirstChild("NinjaDuels")
+			local pf = nd and nd:FindFirstChild("PlayerFighter", true)
+			local worn = pf and pf:FindFirstChild("NinjaOutfit")
+			if pf and not (worn and worn:GetAttribute("NinjaOutfit") == want) then Outfit.wear(pf, clip.outfit) end
+			task.wait()
+		end
+	end)
+end
 local t = os.clock()
 while os.clock() - t < 6 do
 	local r = workspace:GetAttribute("NDDevResult")

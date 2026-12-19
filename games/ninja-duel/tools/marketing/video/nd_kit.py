@@ -268,7 +268,13 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
                 stroke_width=4, stroke_fill=INK + (int(230 * k),))
         layer.alpha_composite(kimg, (0, top))
         top += 66
-    title = shadowed(blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
+    bt = blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD))
+    # (19/12, clip 1 over a light wall) an ink outline, as the two lines round it have
+    ring = bt.getchannel('A').filter(ImageFilter.MaxFilter(9))
+    inked = Image.new('RGBA', bt.size, INK + (0,))
+    inked.putalpha(ring.point(lambda v: int(v * 0.9)))
+    inked.alpha_composite(bt)
+    title = shadowed(inked, radius=8, alpha=0.6)
     title.putalpha(title.getchannel('A').point(lambda v: int(v * k)))
     layer.alpha_composite(title, ((W - title.width) // 2 + int(30 * (1 - k)), top))
     f = font('body_bold', 46)

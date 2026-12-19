@@ -25,10 +25,15 @@ import sys
 # pad L2 + R1 held then two of □ △ ○ ×. '>' reads "then".
 CLIPS = {
     'floor': {
-        # (19/12, the pilot's stats: 88 % swiped at its still opening) it opens at
-        # scene 0.45 on the clones popping round Neji; image 0 holds only the hook
-        'hook': 'Watch the floor', 'chakra': 'Wind', 'start': 0.45, 'end_line': 5.6, 'line_read': 1.6,
+        # (19/12 17 h, FLOOR_15, François: « au début on voit pas bien nos
+        # personnages ») it opens on the avatar making his clones (scene 0.1),
+        # the hook at the top over the ground, the keys at the bottom
+        'hook': 'Watch the floor', 'chakra': 'Wind', 'start': 0.0, 'end_line': 5.95, 'line_read': 2.85,
+        # (v1) the hook ends with the avatar's shot (S1's bubble is at the top); (v2)
+        # his bubble lasts 1.3 s (FLOOR_16), then the call to play takes its place
+        'hook_y': 170, 'hook_until': 0.85, 'keys_y': 1380,
         'keys': [
+            {'scene': 0.1, 'kb': ['3'], 'pad': ['R1', '+', '○'], 'label': 'MULTI SHADOW CLONE'},
             {'scene': 1.95, 'kb': ['C', '+', '1', '>', '2'], 'pad': ['L2', '+', 'R1', '+', '□', '>', '△'], 'label': 'SHADOW CLONE: AMBUSH'},
         ],
     },
@@ -78,11 +83,11 @@ def build(name, src, scene0, cuts):
     return {
         'fps': 30,
         'clips': clips,
-        'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': HOOK_UNTIL, 'animate': False, 'y': 1300},
+        'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': c.get('hook_until', HOOK_UNTIL), 'animate': False, 'y': c.get('hook_y', 1300)},
         'keys': [{'at': round(out_time(k['scene']), 3), 'kb': k['kb'], 'pad': k['pad'], 'label': k['label'], 'dur': 1.5,
-                  'chakra': c['chakra'], 'y': 1250} for k in c['keys']],
+                  'chakra': c['chakra'], 'y': c.get('keys_y', 1250)} for k in c['keys']],
         'end': {'at': round(max(0.0, total - CTA_FOR), 3), 'style': 'cta', 'chakra': c['chakra'], 'line': 'FREE ON ROBLOX',
-                'kicker': 'YOUR AVATAR CAN DO THIS'},
+                'kicker': 'YOUR AVATAR CAN DO THIS', **({'top': c['cta_top']} if 'cta_top' in c else {})},
         'loudness': -14,
     }
 
