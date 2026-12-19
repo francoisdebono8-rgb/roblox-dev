@@ -416,4 +416,45 @@ test("sceneFilm start places: each fighter where the scene says from the place's
 	assert(m.sessions[player].phase=="Selection","the refused scene left a duel running")
 end)
 
+-- (19/12, the CM's INBOX-CM-LOOKUP: in Studio a run beat turned the avatar
+-- but did not move him, no run up the wall) a walk or run whose body does not
+-- move is carried by the motor, onto the wall it runs into; the log says how far
+test("sceneFilm walk and run: a body that does not move is carried, up the wall it runs into; the log says how far",function()
+	H.clearWalls()
+	local function play(stuck,wallAt)
+		local m=Matches.new(remote)
+		local player=fakePlayer(80+(if stuck then 1 else 0)+(if wallAt then 2 else 0))
+		m:selection(player)
+		local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+		local spec={street="BackAlley",avatar={kit="Lion",at={-4,0,0}},foe={kit="Leaf",at=if wallAt then {-4,0,9} else {6,0,0}},flash=false,koAtEnd=false,tail=.3,
+			beats={{t=.1,who="avatar",act="run",toward=if wallAt then {1,0,0} else {0,0,-1},hold=1},{t=1.2,who="avatar",act="stop"}}}
+		local r=scene:start(player,spec,clock)
+		assert(r.ok,"not started: "..tostring(r.error))
+		local s=m.sessions[player]
+		local h=s.human
+		if stuck then h.hum.Move=function(self,d) self.MoveDirection=d end end
+		local from=h.root.Position
+		if wallAt then H.addWall(h.root.Position.X+wallAt) end
+		local onWall=false
+		for _=1,120 do
+			clock+=.02;m:update(.02,clock);runTimers();scene:step(clock)
+			if h.wall then onWall=true end
+			if s.phase~="Duel" then break end
+		end
+		local line
+		for _,e in scene.moved do if e.act=="run" then line=e.line end end
+		scene:stop();m:selection(player)
+		H.clearWalls()
+		return (h.root.Position-from)*V.new(1,0,1),line,onWall
+	end
+	local moved,line=play(false)
+	assert(moved.Magnitude>8 and line and not string.find(line,"carried",1,true),"a free run: "..tostring(moved.Magnitude).." / "..tostring(line))
+	moved,line=play(true)
+	assert(moved.Magnitude>8 and line and string.find(line,"carried",1,true),"a stuck body was not carried: "..tostring(moved.Magnitude).." / "..tostring(line))
+	-- a house's wall 7.6 studs ahead (the CM's BackAlley): carried up it
+	local onWall
+	moved,line,onWall=play(true,7.6)
+	assert(onWall,"the carried run did not go up the wall: "..tostring(line))
+end)
+
 print(string.format("NinjaDuel sceneFilm (the CM's Naruto scenes): %d PASS",passed))

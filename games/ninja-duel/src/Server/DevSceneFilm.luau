@@ -96,6 +96,12 @@ Scene.PLAIN={light="Attack",heavy="Heavy",leap="Jump",jump="Jump",dash="Dodge",t
 -- The presses the chakra button infuses (Shared/ChakraMoves.Slots).
 Scene.SLOT={light="Attack",heavy="Heavy",leap="Jump",dash="Dodge",tool="Tool"}
 Scene.MOVES={walk=true,run=true}
+-- (19/12, the CM's INBOX-CM-LOOKUP: « walk/run ne déplacent pas l'avatar »,
+-- seen in Studio) a walk or run beat whose body has not moved DRIVE_MIN studs
+-- DRIVE_AFTER s into it is carried by the motor itself (swept, onto a wall
+-- it runs into); every one says on the log how far it went
+Scene.DRIVE_AFTER=.2
+Scene.DRIVE_MIN=1
 -- (18/12, the CM's pilot « WATCH THE WALL », P3) a line said: its bubble
 -- (Client/SayBubble) stays SAY_HOLD s unless the beat's hold says otherwise;
 -- a line at most MAX_LINE characters (a phone reads 48 at a glance, Banter).
@@ -481,7 +487,7 @@ function Scene:start(player,spec,now)
 		table.insert(self.events,{at=c.now,who=if a==s.human then "avatar" else "foe",event=event})
 	end
 	self.plan=plan;self.player=player;self.session=s;self.combat=c
-	self.log={};self.next=1;self.stops={};self.ko=nil;self.koArmed=false;self.forcing=nil;self.error=nil;self.endedAt=nil;self.lastDamage=nil
+	self.log={};self.next=1;self.stops={};self.drives={};self.moved={};self.ko=nil;self.koArmed=false;self.forcing=nil;self.error=nil;self.endedAt=nil;self.lastDamage=nil
 	self.stalls={};self.lastNow=c.now;self.says={}
 	self.startedAt=now
 	local attribute=self.deps.attribute or function() end
@@ -506,6 +512,15 @@ end
 -- His stick back to him, the foe's AI back.
 function Scene:stop()
 	local s=self.session
+	-- the walks still running: how far they went
+	for _,d in self.drives or {} do
+		local a=d.a
+		if a and a.root then
+			table.insert(self.moved,{beat=d.beat,who=d.who,act=d.name,studs=(a.root.Position-d.from).Magnitude,carried=d.driven==true,wall=a.wall~=nil,
+				line=string.format("moved %.1f studs%s%s",(a.root.Position-d.from).Magnitude,if d.driven then ", carried by the motor" else "",if a.wall then ", on a wall" else "")})
+		end
+	end
+	self.drives={}
 	if s then
 		s.scripted=nil;s.botFrozen=nil;s.onCombatEvent=nil;s.koHold=nil
 		for _,a in {s.human,s.bot} do if a then a.move=Vector3.zero;a.sprinting=false end end
@@ -567,6 +582,7 @@ function Scene:press(p,el)
 		local hold=p.hold or .3
 		a.move=Scene.direction(a,b,p.toward);a.lastMove=clock()+hold;a.sprinting=p.run==true
 		table.insert(self.stops,{at=el+hold,a=a})
+		table.insert(self.drives,{a=a,from=a.root.Position,at=el,untilEl=el+hold,dir=a.move,run=p.run==true,beat=p.beat,who=p.who,name=p.name})
 	else
 		-- the stick, for the presses a direction steers (a dash, a turn)
 		if p.toward~=nil or p.action=="Dodge" then
@@ -637,6 +653,31 @@ function Scene:step(now)
 		self.deps.matches:selection(self.player)
 		return
 	end
+	-- the walks and runs: carried when the body did not move (Scene.DRIVE_AFTER)
+	local Motor=require(script.Parent.Motor)
+	local Config=require(Shared.Config)
+	for i=#(self.drives or {}),1,-1 do
+		local d=self.drives[i]
+		local a=d.a
+		if el>=d.untilEl then
+			table.insert(self.moved,{beat=d.beat,at=c.now,since=el,who=d.who,act=d.name,studs=(a.root.Position-d.from).Magnitude,carried=d.driven==true,wall=a.wall~=nil,
+				line=string.format("moved %.1f studs%s%s",(a.root.Position-d.from).Magnitude,if d.driven then ", carried by the motor" else "",if a.wall then ", on a wall" else "")})
+			table.remove(self.drives,i)
+		elseif not a.wall and a.state=="Neutral" then
+			local speed=if d.run then Config.Movement.SprintSpeed else (a.def.Speed or 16)
+			-- every DRIVE_AFTER s: has it gone a quarter of the way it should?
+			d.checkAt=d.checkAt or d.at;d.checkPos=d.checkPos or d.from
+			if not d.driven and el-d.checkAt>=Scene.DRIVE_AFTER then
+				local went=(a.root.Position-d.checkPos)*Vector3.new(1,0,1)
+				if went.Magnitude<math.max(Scene.DRIVE_MIN,.25*speed*(el-d.checkAt)) then d.driven=true end
+				d.checkAt,d.checkPos=el,a.root.Position
+			end
+			if d.driven then
+				Motor.travel(a,c,d.dir,speed*dt)
+				pcall(Motor.tryWall,a,c,c.now)
+			end
+		end
+	end
 	-- the sticks let go
 	for i=#self.stops,1,-1 do
 		local stop=self.stops[i]
@@ -675,7 +716,7 @@ function Scene:result()
 	for _,d in damage do table.insert(hits,{at=d.t,since=since(d.t),by=who(d.by),amount=d.amount,tag=d.tag,hits=d.hits}) end
 	local events={}
 	for _,e in self.events do table.insert(events,{at=e.at,since=since(e.at),who=e.who,event=e.event}) end
-	return {state=self.state,error=self.error,preset=plan and plan.preset,street=plan and plan.site.name,avatar=plan and plan.avatar,foe=plan and plan.foe,look=plan and plan.look,
+	return {moved=self.moved,state=self.state,error=self.error,preset=plan and plan.preset,street=plan and plan.site.name,avatar=plan and plan.avatar,foe=plan and plan.foe,look=plan and plan.look,
 		take=plan and plan.take,startedAt=self.startedAt,t0=self.t0,flashAt=self.flashAt,endedAt=self.endedAt,
 		beats=self.log,hits=hits,events=events,ko=self.ko,stalls=stalls}
 end

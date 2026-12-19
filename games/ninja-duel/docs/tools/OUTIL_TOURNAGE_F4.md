@@ -289,7 +289,7 @@ python3 tools/capture/native_take.py <dossier de la capture> --f4 clock.json [--
 
 - `<dossier de la capture>` : le dossier donné par `video_capture`, qui contient `manifest.json`, `pts.json` et la vidéo.
 - `clock.json` : `r:Invoke("clock")` après STOP. Pour une longue prise, en plusieurs pages `{from, count}` : donner chaque fichier dans l'ordre.
-- `resultat.json` : `{"args":["sceneFilmResult"]}` par `NDDev`.
+- `resultat.json` : `{"args":["sceneFilmResult"]}` par `NDDev`. Son champ `moved` dit, pour chaque temps `walk` ou `run`, de combien de studs le corps a avancé (`studs`), s'il a fallu le porter (`carried`) et s'il a fini sur un mur (`wall`).
 
 Le script écrit `nd_manifest.json` à côté de la vidéo :
 - **`game_clock_alignment`** : configuré. Il dit à quelle seconde de la vidéo tombent REC, STOP et le t = 0 de la scène.
