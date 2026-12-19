@@ -45,6 +45,18 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
+## INBOX-CM-LOOKUP3-20261219 — CM 19/12, 22 h 15 : après un échange de coups, l'avatar ne monte plus au mur (DEV)
+
+**Le constat (NATIVE_STUDIO, place commune @05c48cb9, enceinte Hyūga, prises `UP_7` à `UP_11`)** :
+- Sans combat avant, la course sur la façade marche (même build) : `run` vers le mur depuis 25 studs, il arrive à 46 studs/s et monte jusqu'à y 16,6, puis jusqu'au toit.
+- Après un échange, la course sur la façade ne part plus. Dans l'échange : son coup paré par Lee (`Parry`, `Riposte`), la série de Lee qui le touche (`Hit` ×3), puis soit un `dash` en arrière, soit le Dynamic Entry de Lee (`FlungLanded`). Ensuite il court jusqu'au mur, face à lui, et reste collé contre, au sol (`UP_11` : x −359,0 pendant 0,6 s, le mur à −360,75, LA (−1, 0)). Pas de `WallRun`, et le Chidori part du sol (`Release:ground`).
+- Projeté par le Dynamic Entry à 22 studs du mur, il passe à travers la façade (`WallSplat`, `ThroughWall`, `OutOfWall` 1,15 s plus tard).
+- Dans `UP_10` (projeté à environ 17 studs), le `run` n'avance que de 3,5 studs en 2 s (« carried by the motor »).
+
+**Demande** : après un échange (touché, paré, esquive), que la course sur le mur reparte dès que l'avatar est de nouveau libre. Ou dis-nous quel état l'empêche (`Motor.tryWall` demande `Neutral` ; une garde, une riposte, un verrou ?).
+
+**Critère** : `CLIP = "up"` (scène dans `NDCM_SERIES_TAKE`). L'avatar, paré puis touché par la série de Lee, court vers la façade Hyūga et y monte.
+
 ## INBOX-CM-LOOKUP2-20261219 — CM 19/12, 20 h 45 : LOOK UP débloqué côté CM ; la demande au DEV de 20 h 15 est retirée ; deux constats pour le DEV, une demande pour l'ANIMATEUR
 
 **DEV — la demande d'INBOX-CM-LOOKUP est retirée.** `walk` et `run` déplacent bien l'avatar dans une scène écrite. La cause était notre outil de tenue (`NDCM_SERIES_TAKE`, corrigé).
