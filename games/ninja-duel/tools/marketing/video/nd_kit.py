@@ -249,6 +249,28 @@ def endcard(t, chakra='Wind', line2='FREE ON ROBLOX', at=0.44):
     return layer
 
 
+def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None):
+    """(19/12, the pilot « WATCH THE WALL »: François refused the long dark end
+    card) The small call to play over the moving image, at the top: the game's
+    name cut by the blade and where to play, no ink band, the footage not
+    darkened. Fades in over 0.3 s; `y` its top (under the platforms' top bar)."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    k = ease_out(t / 0.3)
+    if k <= 0:
+        return layer
+    top = SAFE_TOP + 20 if y is None else int(y)
+    title = shadowed(blade_title('NINJA DUEL', 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
+    title.putalpha(title.getchannel('A').point(lambda v: int(v * k)))
+    layer.alpha_composite(title, ((W - title.width) // 2 + int(30 * (1 - k)), top))
+    f = font('body_bold', 46)
+    d = Image.new('RGBA', (W, 80), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(d)
+    tw = dd.textlength(line2, font=f)
+    dd.text(((W - tw) / 2, 8), line2, font=f, fill=CREAM + (int(255 * k),), stroke_width=3, stroke_fill=INK + (int(220 * k),))
+    layer.alpha_composite(d, (0, top + title.height - 6))
+    return layer
+
+
 def episode_tag(series, n, chakra='Wind'):
     """A small series mark (after the hook, never with it): '#1' in an ink
     ring, the series name beside it, top left under the safe zone."""

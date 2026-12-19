@@ -13,9 +13,10 @@ spec.json:
     {"src": "obs.mov", "in": 13.1, "out": 15.6, "crop": [1130, 0, 660, 1174],   # the 9:16 band of a landscape capture
      "hold": 2.4, "push": 0.08}                # then the last image held 2.4 s, pushing in 8 % and easing to a stop
   ],
-  "hook": {"text": "Watch the weights", "chakra": "Wind", "until": 2.2},
+  "hook": {"text": "Watch the weights", "chakra": "Wind", "until": 2.2},   # "animate": false: whole on image 0
   "tag":  {"series": "Naruto scenes", "n": 1, "from": 2.4, "until": 6.0},
   "end":  {"at": 9.0, "chakra": "Wind", "line": "FREE ON ROBLOX", "y": 0.44},   # end card over the moving image ("y": its centre, 0.31 to clear a low subject)
+                                                                     # "style": "cta": only the small name + line at the top, image not darkened ("top": px)
   "music": {"src": "track.mp3", "gain_db": -12, "start": 0.0},       # optional, under the game sounds
   "loudness": -14                                                    # integrated LUFS of the export
 }
@@ -152,11 +153,14 @@ def render(spec, out_path):
     for i, f in enumerate(timeline):
         t = i / fps
         if hook and t < hook['until']:
-            k = t / 0.2
+            # (19/12) "animate": false puts the whole hook on image 0 (a scroller decides on it)
+            k = t / 0.2 if hook.get('animate', True) else 1
             f = over(f, hook_full if k >= 1 else K.hook_in(hook['text'], hook.get('chakra', 'Wind'), k))
         if tag and tag['from'] <= t < tag['until']:
             f = over(f, tag_layer)
-        if end and t >= end['at']:
+        if end and t >= end['at'] and end.get('style') == 'cta':
+            f = over(f, K.cta(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top')))
+        elif end and t >= end['at']:
             dark = f.astype(np.float32) * 0.66
             f = over(dark.astype(np.uint8), K.endcard(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('y', 0.44)))
         enc.stdin.write(f.tobytes())

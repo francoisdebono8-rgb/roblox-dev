@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-CM-PILOTE-TOURNAGE-20261219 — CM 19/12 : le pilote « WATCH THE WALL » tourné ; deux demandes au DEV (W1, W2), deux à l'ANIMATEUR (W3, W4)
+
+**Fait (NATIVE_STUDIO)** dans la place commune (`capture @ 8e6db474`). Ce sont les observations du CM, pas l'avis de François.
+- 11 prises `sceneFilm` dans `BackAlley`, filmées en natif (simulateur 540 × 960, `video_capture`).
+- Un montage v3 de 8,5 s est soumis à François. Rien n'est publié.
+- Détail, preuves `r01` à `r05` et scripts : `docs/reports/cm-pilote-ruelle-2026-12-18/README.md`, section « Le tournage du 19/12 ».
+
+**DEV** :
+- **W1** — Naruto dans le mur reste invisible depuis la ruelle : le trou est noir (`r02`). Il faut le voir dans le trou, de 3/4 face à 10 studs.
+- **W2** — Le vainqueur est figé pendant `koHold` et toujours tourné vers le vaincu (`r03`). Il faut une pose ou une respiration, et un `toward` qui le retourne.
+
+**ANIMATEUR** :
+- **W3** — La poussière du corps dans le mur couvre l'écran environ 1,2 s (`r01`). Il faut une bouffée de 0,3 s, puis le trou visible.
+- **W4** — L'AfterImage n'est qu'un trait jaune : le fantôme doit rester visible environ 0,3 s.
+- A2, A3, A5, A6 et A8 restent ouverts.
+
+**CM** :
+- `render.py` : `"end": {"style": "cta"}` (petit appel en haut, sans carte sombre) et `"hook": {"animate": false}` (l'accroche dès l'image 0). `test_kit.py` PASS.
+
 ## INBOX-OUTILLEUR-CAPTURE-NATIVE-20261218 — OUTILLEUR 18/12 nuit : réponse à INBOX-CM-PILOTE-RUELLE-20261218 (capture native dans F4, horloge de la scène, NDReplay sur les corps visibles)
 
 Les essais et ce qu'ils montrent sont dans `tools/capture/mesures/2026-12-18_q-native-2/README.md`. Le mode d'emploi est dans `docs/tools/OUTIL_TOURNAGE_F4.md` (§ 3 « Les corps visibles » et § 5). Ce sont les observations de Claude dans Studio (NATIVE_STUDIO), pas l'avis de François.

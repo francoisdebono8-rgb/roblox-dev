@@ -74,3 +74,66 @@ Tout se comprend sans le son et sans lire.
 - **Le son** : les sons du jeu d'abord ; un gros choc sur chaque brèche ; une musique à proposer à François.
 - **Le montage** (`render.py`) : aucune carte de fin sombre, le texte d'accroche seulement.
 - **Avant de livrer** : les six questions de François, et la relecture image par image.
+
+## Le tournage du 19/12 (CM, NATIVE_STUDIO)
+
+**Où et comment.**
+- Place commune `PLACES/NinjaDuel.rbxlx`, ligne `capture @ 8e6db474`, Studio `6d0e815a`.
+- Simulateur 540 × 960, capture vidéo de Studio (1104 × 1952, 30 i/s, son du jeu).
+- Une prise = une scène `sceneFilm` continue, filmée par une caméra en huit plans calée sur l'horloge de la scène.
+- Les scripts sont dans le dépôt :
+  - `tools/capture/command-bar/NDCM_PILOT_WALL_CAM.client.luau` (la caméra) ;
+  - `NDCM_PILOT_WALL_TAKE.server.luau` (la prise).
+- Onze prises (`PILOT_1` à `PILOT_11`) et une prise d'essai d'angles (`PILOT_T6`).
+- Toutes ont `stalls = 0`. Le K.O. tombe vers 5,0 s, `ThroughWall` vers 5,5 s.
+
+**Ce que les prises ont corrigé, prise par prise.**
+
+| Prise | Défaut vu image par image | Correction |
+|---|---|---|
+| 3 → 4 | la bulle de Naruto coupée, un poteau devant, l'avatar qui entre dans le plan | S2 de 3/4 face, plus large (fov 64) : la bulle entière |
+| 4 → 5 | la fin : 1,3 s de poussière, puis un mur avec un trou noir, aucun des deux combattants | fin refaite (voir plus bas) |
+| 5 → 7 | S3 : Naruto filmé de dos pendant sa course | S3a : il fonce vers l'objectif (3/4 face), coupe dans le choc contre le mur |
+| T6 | angles d'essai : depuis l'intérieur de la maison, le trou de biais, en plongée | **aucun ne montre Naruto dans le mur** (r02) |
+| 7 → 9 | la réplique de l'avatar coupée en haut, puis trop petite pour un téléphone | il recule de 7 studs hors de la poussière ; plan de 3/4 face à 11 studs, fov 64 |
+| 9 → 10 | « Now you're in the wall. » : 23 lettres, illisibles à la taille de l'écran | « Not anymore. » : réponse à « You're in my way. », lisible comme la bulle de Naruto |
+| 10 → 11 | l'avatar immobile pendant toute la réplique | un lent arc de caméra autour de lui |
+
+**Le montage v3** (`montage_v3.json`, `render.py`) : 8,5 s, trois morceaux de la prise 11.
+- « WATCH THE WALL » est là dès l'image 0.
+- Rien entre le choc et la réplique : la poussière est coupée.
+- Petit « NINJA DUEL · FREE ON ROBLOX » en haut, sur l'image qui bouge, sans assombrir. C'est un nouveau mode de `render.py` : `"end": {"style": "cta"}`.
+- −14 LUFS, crête −1 dB.
+- `video_qc` : aucun noir ; un seul gel, les 0,2 premières secondes (l'avatar immobile).
+- Planches : `r04` et `r05`.
+
+**Les six questions** (avis du CM, pas celui de François) :
+1. **Beau ?** Plutôt oui : la ruelle au soleil, les éclats, le Rasengan. Les plans de l'avatar sont plus sombres, sur les portes de la boutique.
+2. **Lisible ?** Oui : menace, sphère, course, le mur qui éclate, le visage calme, le coup de pied, Naruto dans le mur, la réplique. L'esquive n'est qu'un trait jaune.
+3. **Vivant ?** Naruto oui. L'avatar a le visage neutre de François et reste figé après le K.O. (r03).
+4. **Impacts ?** Oui pour les deux brèches. Le gag manque : on ne voit pas Naruto dans le mur.
+5. **Envie de jouer ?** Probable : « les murs cassent » se comprend.
+6. **Envie de la suite ?** Pas sûr. La chute est une réplique, pas une image.
+
+## Ce que le jeu ne permet pas encore (demandes du CM, 19/12)
+
+### DEV
+
+- **W1 — Le corps dans le mur reste invisible** (r02, prise T6). P1 enfonce Naruto de 3,2 studs, mais l'intérieur du trou est noir. De la ruelle, on voit un trou noir et rien d'autre. Vu de l'intérieur de la maison, il est bien là (orange).
+  - Le gag « il est dans le mur » ne peut donc pas être filmé.
+  - Il faudrait qu'il reste visible depuis la rue : enfoncé d'environ 1,2 à 1,6 stud seulement (dos, jambes et bras dehors), ou l'intérieur du trou éclairé ou plâtré.
+  - Critère : de 3/4 face, à 10 studs, en plein jour, on reconnaît Naruto dans le trou.
+- **W2 — Après le K.O., le vainqueur est figé** (r03). `freezedetect` relève 0,7 s quasi identiques sur la réplique de la prise 10. Il garde aussi le visage tourné vers le vaincu, même en marchant : la marche du temps 5,6 s le fait reculer à reculons.
+  - Une pose de victoire ou de la respiration pendant `koHold` le rendrait vivant.
+  - Un `toward` qui le retourne vers la caméra permettrait le plan « il s'éloigne, le trou derrière lui ».
+
+### ANIMATEUR
+
+- **W3 — La poussière du corps dans le mur couvre tout l'écran pendant environ 1,2 s** (r01, prise 11, vidéo 6,9 à 8,1 s, scène 5,8 à 7,0). Toute caméra à moins de 8 studs du trou est dedans.
+  - Il faudrait une bouffée forte de 0,3 s, puis une poussière qui retombe au sol et laisse voir le trou.
+  - Rappel : A2, A3, A5, A6 et A8 de `cm-ep1-audit` restent ouverts.
+- **W4 — L'AfterImage se lit comme un trait jaune** (r04, image 3,25). L'image fantôme, à l'endroit quitté, devrait rester visible environ 0,3 s, pour que le Rasengan la traverse.
+
+### OUTILLEUR
+
+Rien de bloquant. La capture native de Studio et le simulateur ont fonctionné pour les 12 prises, sans prendre l'écran.
