@@ -17,6 +17,7 @@ sync flash: tools/capture cut detection, or the frame where S1 starts).
 the end move with it.
 """
 import argparse
+import os
 import json
 import sys
 
@@ -57,6 +58,48 @@ CLIPS = {
             {'scene': 1.47, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
+        # (19/12 21 h, François: « vraiment améliorer les scènes, le visuel et le
+        # rendu ») the blows felt (SAND_9's events: bound 0.66, the shield breaks
+        # 4.2, the heavy lands 5.28) and a sound bed under the game's own
+        'shot_cuts': [0.55, 1.5, 2.3, 4.15, 6.3],
+        'fx': [
+            {'scene': 0.66, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3},
+            {'scene': 4.2, 'kind': 'punch', 'amp': 0.05, 'dur': 0.3}, {'scene': 4.2, 'kind': 'shake', 'amp': 10, 'dur': 0.25},
+            {'scene': 5.28, 'kind': 'flash', 'dur': 0.1}, {'scene': 5.28, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 5.28, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+        ],
+        'sfx': [
+            {'scene': 0.1, 'kind': 'whoosh'}, {'scene': 0.66, 'kind': 'hit'}, {'scene': 1.5, 'kind': 'pop'},
+            {'scene': 2.4, 'kind': 'chidori', 'dur': 0.9}, {'scene': 4.0, 'kind': 'whoosh'}, {'scene': 4.2, 'kind': 'boom'},
+            {'scene': 5.28, 'kind': 'ko'},
+        ],
+    },
+    # (21 h, François: « la vision globale des plans, des échanges, des
+    # combats ») WATCH THE SAND v2: the problem in a real exchange first (three
+    # blows into the sand), then the coffin, the log, the Chidori through the
+    # sand, the kick. NDCM_SERIES_TAKE « sand2 ». Not yet shot: times to set on
+    # the take's events (SandShield, Bound, Substitute, Damage).
+    'sand2': {
+        'hook': 'Watch the sand', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 3.5, 'line_read': 4.6,
+        'hook_y': 200, 'hook_until': 0.7, 'keys_y': 330,
+        'keys': [
+            {'scene': 2.47, 'kb': ['Q'], 'pad': ['○'], 'label': 'SUBSTITUTION'},
+        ],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
+        'shot_cuts': [1.1, 1.7, 2.55, 3.3, 4.9, 5.3, 6.6],
+        'fx': [
+            {'scene': 0.2, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2}, {'scene': 0.5, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2},
+            {'scene': 0.8, 'kind': 'punch', 'amp': 0.04, 'dur': 0.25}, {'scene': 1.66, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3},
+            {'scene': 5.1, 'kind': 'punch', 'amp': 0.05, 'dur': 0.3}, {'scene': 5.1, 'kind': 'shake', 'amp': 10, 'dur': 0.25},
+            {'scene': 6.2, 'kind': 'flash', 'dur': 0.1}, {'scene': 6.2, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 6.2, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+        ],
+        'sfx': [
+            {'scene': 0.2, 'kind': 'hit'}, {'scene': 0.5, 'kind': 'hit'}, {'scene': 0.8, 'kind': 'hit'},
+            {'scene': 1.1, 'kind': 'whoosh'}, {'scene': 1.66, 'kind': 'hit'}, {'scene': 2.5, 'kind': 'pop'},
+            {'scene': 3.3, 'kind': 'chidori', 'dur': 0.9}, {'scene': 4.9, 'kind': 'whoosh'}, {'scene': 5.1, 'kind': 'boom'},
+            {'scene': 6.2, 'kind': 'ko'},
+        ],
     },
     'find': {
         # (FIND_10, 19 h 49, François: « tout est à revoir » : the fireball, the
@@ -80,17 +123,70 @@ CLIPS = {
     # wall then the click, at the charge. The hook at the top: Lee leaps at
     # the lens low in the frame. Timings: first guesses until the first take.
     'up': {
-        'hook': 'Look up', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 4.4, 'line_read': 1.5,
-        'hook_y': 200, 'hook_until': 0.6, 'keys_y': 330,
+        'hook': 'Look up', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 5.4, 'line_read': 1.5,
+        'hook_y': 200, 'hook_until': 0.7, 'keys_y': 330,
         'keys': [
-            {'scene': 2.3, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
+            {'scene': 3.3, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'WALL CHIDORI'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
+        'shot_cuts': [0.7, 1.5, 2.6, 3.4, 4.0, 4.45, 5.2],
+        # v3 (21 h): the exchange first; first guesses, set on the take's events
+        'fx': [
+            {'scene': 0.8, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2}, {'scene': 1.05, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2},
+            {'scene': 1.3, 'kind': 'punch', 'amp': 0.04, 'dur': 0.25},
+            {'scene': 1.75, 'kind': 'punch', 'amp': 0.06, 'dur': 0.3}, {'scene': 1.75, 'kind': 'shake', 'amp': 12, 'dur': 0.3},
+            {'scene': 4.45, 'kind': 'flash', 'dur': 0.1}, {'scene': 4.45, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 4.45, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+        ],
+        'sfx': [
+            {'scene': 0.2, 'kind': 'hit'}, {'scene': 0.5, 'kind': 'hit'}, {'scene': 0.8, 'kind': 'hit'}, {'scene': 1.05, 'kind': 'hit'},
+            {'scene': 1.3, 'kind': 'hit'}, {'scene': 1.5, 'kind': 'whoosh'}, {'scene': 1.75, 'kind': 'boom'},
+            {'scene': 2.6, 'kind': 'whoosh'}, {'scene': 3.3, 'kind': 'chidori', 'dur': 0.75}, {'scene': 4.05, 'kind': 'whoosh'},
+            {'scene': 4.45, 'kind': 'ko'},
+        ],
     },
+
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
 CTA_FOR = 1.6      # the series' call to play: the last seconds, over the moving image
 POP = 0.25         # the bubble's pop, before its words can be read
+
+
+def sound_bed(path, total, cuts_out, sfx_out, seed=7):
+    """(19/12 21 h) An original bed under the game's own sound (no licence to
+    check): a light taiko pulse at 150 bpm, a whoosh into each cut, and the
+    clip's accents (video.py's synth: taiko, impact, whoosh, zap)."""
+    import numpy as np
+    import series_sound as V
+    np.random.seed(seed)
+    buf = np.zeros(int(V.SR * (total + 0.5)))
+    buf += V.beat_track(total + 0.5, bpm=150, start=0.0, stop=total) * 0.35
+
+    def at(t, snd, g=1.0):
+        V.add(buf, snd * g, max(0, int(t * V.SR)))
+    for c in cuts_out:
+        at(c - 0.14, V.whoosh(0.22), 0.35)
+    for e in sfx_out:
+        t, k = e['at'], e['kind']
+        if k == 'whoosh':
+            at(t, V.whoosh(0.4), 0.6)
+        elif k == 'hit':
+            at(t, V.taiko(0.45, 75), 0.9)
+        elif k == 'pop':
+            at(t, V.taiko(0.25, 160), 0.7)
+            at(t, V.whoosh(0.3, up=False), 0.4)
+        elif k == 'chidori':
+            n = 0.0
+            while n < e.get('dur', 0.8):
+                at(t + n, V.zap(0.35), 0.45)
+                n += 0.12
+        elif k == 'boom':
+            at(t, V.impact(1.0), 0.9)
+        elif k == 'ko':
+            at(t, V.impact(1.6), 1.2)
+            at(t, V.taiko(1.0, 45), 1.0)
+    at(total - 1.6, V.taiko(0.8, 55), 0.6)   # the end card lands
+    V.write_wav(path, buf)
 
 
 def build(name, src, scene0, cuts):
@@ -116,8 +212,18 @@ def build(name, src, scene0, cuts):
     spans.append((start, end))
     clips = [{'src': src, 'in': round(scene0 + 0.03 + a, 3), 'out': round(scene0 + b, 3)} for a, b in spans if b - a > 0.05]
     total = out_time(end)
+    extra = {}
+    if c.get('fx'):
+        extra['fx'] = [{**{k: v for k, v in e.items() if k != 'scene'}, 'at': round(out_time(e['scene']), 3)} for e in c['fx']]
+        extra['look'] = {'sharpen': 0.55, 'contrast': 0.12, 'saturation': 0.15, 'vignette': 0.22}
+    if c.get('sfx'):
+        wav = os.path.splitext(os.path.abspath(src))[0] + f'_{name}_bed.wav'
+        sound_bed(wav, total, [out_time(x) for x in c.get('shot_cuts', [])],
+                  [{**e, 'at': out_time(e['scene'])} for e in c['sfx']])
+        extra['music'] = {'src': wav, 'gain_db': -9, 'start': 0.0}
     return {
         'fps': 30,
+        **extra,
         **({'typo': c['typo']} if 'typo' in c else {}),
         'clips': clips,
         'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': c.get('hook_until', HOOK_UNTIL), 'animate': False, 'y': c.get('hook_y', 1300)},

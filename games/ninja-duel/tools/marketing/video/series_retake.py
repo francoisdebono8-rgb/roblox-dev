@@ -24,12 +24,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 QC = os.path.join(HERE, '..', '..', 'capture', 'video_qc.py')
 
-# The scene seconds where each take's shot list cuts (NDCM_SERIES_TAKE).
-SHOT_CUTS = {
-    'floor': [0.85, 2.4, 3.3, 5.9],
-    'sand': [0.55, 1.5, 2.3, 4.15, 6.3],
-    'up': [0.45, 1.5, 2.4, 3.0, 3.45, 4.2],
-}
+# The scene seconds where each take's shot list cuts (NDCM_SERIES_TAKE): the
+# edit's own configs (series_edit.CLIPS[clip]['shot_cuts']).
+sys.path.insert(0, HERE)
+from series_edit import CLIPS  # noqa: E402
+SHOT_CUTS = {k: v['shot_cuts'] for k, v in CLIPS.items() if v.get('shot_cuts')}
+SHOT_CUTS.setdefault('floor', [0.85, 2.4, 3.3, 5.9])
 
 
 def frames(path, w=96, h=174):

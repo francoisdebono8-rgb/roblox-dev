@@ -100,6 +100,51 @@ local CLIPS = {
 		-- the same outfit as clip 1: the series' face stays the same from clip to clip
 		outfit = { top = "TopSleeveless", bottom = "BottomPantsDark", feet = "FeetSandals", headband = "HeadbandBlue" },
 	},
+	-- 2 bis. « WATCH THE SAND » v2 (19/12 21 h, François: « pas que dans la
+	-- musicalité, mais aussi dans la vision globale des plans, des échanges,
+	-- des combats »). The problem first, in a real exchange: the avatar's
+	-- string, three blows, each stopped by the sand (Combat: the shield takes
+	-- a charge per blow, 3 charges, it covers his front and flanks, he faces
+	-- the attacker); Gaara answers with the Sand Coffin; the log; « Wrong
+	-- guy. »; the Chidori breaks the sand (22 over its Break 17: Gaara stunned
+	-- 0.5 s; one charge is back by then, regen 3.5 s); the spinning kick.
+	-- Shot grammar: the one who acts from the front, over the other's
+	-- shoulder (never his back); tight on the blows; wide on the flight.
+	-- Anchor (gap 5): the avatar at z -2.5, Gaara at z +2.5. NOT YET SHOT.
+	sand2 = {
+		spec = { street = "MarketLane", avatar = { kit = "Lion" }, foe = { kit = "Sand" }, gap = 5,
+			koAtEnd = true, koAt = 5.2, koHold = 6,
+			beats = {
+				{ t = 0.1, who = "avatar", act = "light" }, -- the sand stops it
+				{ t = 0.4, who = "avatar", act = "light" }, -- and this one
+				{ t = 0.7, who = "avatar", act = "light" }, -- and the third: the problem
+				{ t = 1.1, who = "foe", act = "SandCoffin" }, -- his answer (binds about 0.56 s later)
+				{ t = 2.5, who = "avatar", act = "substitute" }, -- Q / ○, before the burial (about 2.7)
+				{ t = 3.3, who = "avatar", act = "Chidori" }, -- 2 / R1 + △
+				{ t = 3.5, who = "avatar", act = "say", line = "Wrong guy.", hold = 1.2 },
+				{ t = 4.9, who = "avatar", act = "light" }, -- the Chidori breaks the sand
+				{ t = 5.25, who = "avatar", act = "heavy" }, -- the spinning kick: the K.O.
+			} },
+		shots = {
+			-- over Gaara's shoulder: the avatar's three blows, the sand bursting between them
+			{ name = "S1_string", from = 0, to = 1.1, kind = "front", who = "avatar", d = 6.5, off = 2, h = 0.5, lh = 0, fov = 60, lock = true },
+			-- reverse, over the avatar's shoulder: Gaara has not moved; his hand out, the coffin
+			{ name = "S2_gaara", from = 1.1, to = 1.7, kind = "front", who = "foe", d = 6, off = -1.5, h = 0.3, lh = 0.3, fov = 55, lock = true },
+			-- the capture, held, a slow push in
+			{ name = "S3_bound", from = 1.7, to = 2.55, kind = "front", who = "avatar", d = 8, off = 2, h = 0, lh = -0.5, fov = 62, fov2 = 42, lock = true },
+			-- the log where he stood, the avatar 8 studs back
+			{ name = "S4_log", from = 2.55, to = 3.3, kind = "anchor", eye = { 2.8, 4, 5.5 }, look = { 0, 2.2, -3.5 }, fov = 58 },
+			-- over Gaara's shoulder, long lens: the Chidori, « Wrong guy. »
+			{ name = "S5_wrong", from = 3.3, to = 4.9, kind = "anchor", eye = { 2.5, 5.5, 14.5 }, look = { 0, 5.5, -10.5 }, fov = 30, fov2 = 27 },
+			-- tight side on: the Chidori into the sand, the shield breaks
+			{ name = "S6_break", from = 4.9, to = 5.3, kind = "two", side = 0, d = 8, h = 1, lh = 0.5, fov = 55, rate = 8 },
+			-- wider: the spinning kick, Gaara thrown
+			{ name = "S7_kick", from = 5.3, to = 6.6, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
+			-- behind where he lands: he flies at the lens, the avatar standing
+			{ name = "S8_end", from = 6.6, to = 8.6, kind = "anchor", eye = { 1.5, 5.2, 32.5 }, look = { 0, 2.8, 3.5 }, fov = 40, fov2 = 30 },
+		},
+		outfit = { top = "TopTunicBlack", bottom = "BottomPantsDark", arms = "ArmsGuards", feet = "FeetSandals", headband = "HeadbandBlue" },
+	},
 	-- 3. « WATCH HIS FEET » (take FIND_10, 19/12 evening; François 19 h 49:
 	-- « tout est à revoir », the fireball, the context, the end and the
 	-- finish were not understood). The Plaza (the training ground is too
@@ -145,42 +190,58 @@ local CLIPS = {
 	-- toward the hall; he gets up, sprints at the front, climbs it, the
 	-- Chidori on the wall, Lee looks for him on the ground, the dive, the
 	-- K.O., « Always look up. ». Positions from the hall's front (`place`
-	-- below, so the village ×1.5 of DEC-060 changes nothing): the avatar 24
-	-- studs from it, Lee 12 further. Anchor: z = avatar -> Lee (away from the
-	-- front, +X world), the front at z -30, the climb about (0, y, -28.3).
-	-- NOT YET SHOT: P1 (does the Dynamic Entry throw him toward the front,
-	-- how far?) and the timings after it are first guesses: first take, then
-	-- set run / Chidori / light on what the sceneFilmResult events say.
+	-- below, so the village ×1.5 of DEC-060 changes nothing).
+	-- v3 (21 h, François: « la vision globale des plans, des échanges, des
+	-- combats »): the problem in a real exchange (the avatar's blows on Lee's
+	-- guard, Lee's string that lands, « Too slow! », his Dynamic Entry), shot
+	-- over the shoulder of the one who does not act. The avatar 22 studs from
+	-- the front, Lee 5 further. Anchor: z = avatar -> Lee (+X world), the
+	-- front at z -24.5, the climb about (0, y, -22.8).
+	-- NOT YET SHOT: P1-P3 (how far does the Dynamic Entry throw him?) and the
+	-- timings after them are first guesses: first take, then set run /
+	-- Chidori / light on what the sceneFilmResult events say.
 	up = {
 		spec = { street = "GentleFist", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" } },
 			foe = { kit = "Leaf" },
-			koAtEnd = true, koAt = 3.0, koHold = 5,
+			koAtEnd = true, koAt = 4.0, koHold = 5,
+			-- v3 (21 h): the exchange first. The avatar attacks, Lee guards; Lee's
+			-- string lands (too fast); his Dynamic Entry throws him toward the
+			-- hall (about 10 studs left to sprint: 46 studs/s within 6, a high climb)
 			beats = {
-				{ t = 0.1, who = "foe", act = "DynamicEntry" }, -- the problem: too fast
-				{ t = 0.15, who = "foe", act = "say", line = "Too slow!", hold = 1.0 },
-				{ t = 1.3, who = "avatar", act = "run", toward = { -1, 0, 0 }, hold = 1.5 }, -- CTRL + W into the front
-				{ t = 2.3, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the wall: 0.3 s
-				{ t = 2.35, who = "avatar", act = "say", line = "Up here.", hold = 0.9 },
-				{ t = 2.5, who = "foe", act = "walk", toward = "left", hold = 0.2 }, -- Lee looks for him on the ground
-				{ t = 2.8, who = "foe", act = "walk", toward = "right", hold = 0.2 },
-				{ t = 3.05, who = "avatar", act = "light" }, -- LMB / □ from the wall: the dive
-				{ t = 4.4, who = "avatar", act = "say", line = "Always look up.", hold = 1.6 },
+				{ t = 0.0, who = "foe", act = "guard" },
+				{ t = 0.1, who = "avatar", act = "light" }, -- blocked
+				{ t = 0.4, who = "avatar", act = "light" }, -- blocked
+				{ t = 0.65, who = "foe", act = "unguard" },
+				{ t = 0.7, who = "foe", act = "light" }, -- Lee's string: too fast
+				{ t = 0.75, who = "foe", act = "say", line = "Too slow!", hold = 1.0 },
+				{ t = 0.95, who = "foe", act = "light" },
+				{ t = 1.2, who = "foe", act = "light" },
+				{ t = 1.5, who = "foe", act = "DynamicEntry" }, -- thrown toward the hall
+				{ t = 2.6, who = "avatar", act = "run", toward = { -1, 0, 0 }, hold = 1.4 }, -- CTRL + W into the front
+				{ t = 3.3, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the wall: 0.3 s
+				{ t = 3.35, who = "avatar", act = "say", line = "Up here.", hold = 0.9 },
+				{ t = 3.5, who = "foe", act = "walk", toward = "left", hold = 0.2 }, -- Lee looks for him on the ground
+				{ t = 3.8, who = "foe", act = "walk", toward = "right", hold = 0.2 },
+				{ t = 4.05, who = "avatar", act = "light" }, -- LMB / □ from the wall: the dive
+				{ t = 5.4, who = "avatar", act = "say", line = "Always look up.", hold = 1.6 },
 			} },
 		shots = {
-			-- P1 the problem: Lee leaps at the lens (in front of him, the avatar behind it)
-			{ name = "P1_lee", from = 0, to = 0.45, kind = "front", who = "foe", d = 7, off = -1.5, h = 0.6, lh = 0.2, fov = 64, lock = true },
-			-- P2 cut on the impact: the avatar from the front, thrown back, the hall behind him
-			{ name = "P2_hit", from = 0.45, to = 1.5, kind = "front", who = "avatar", d = 9, off = 3, h = 1, lh = 0.3, fov = 62, rate = 5 },
-			-- P3 along the front: he runs in and climbs it, whole, no cut
-			{ name = "P3_climb", from = 1.5, to = 2.4, kind = "anchor", eye = { 8, 7, -24.9 }, look = { 0, 9, -28.2 }, fov = 66 },
-			-- P4 from below, beside him: the Chidori forms, « Up here. »
-			{ name = "P4_charge", from = 2.4, to = 3.0, kind = "anchor", eye = { 5.5, 1.2, -27 }, look = { 0, 10.5, -28.3 }, fov = 72 },
-			-- P5 LOOK UP: low behind Lee, the avatar up the front, the dive at the lens (UP_6 S3)
-			{ name = "P5_lookup", from = 3.0, to = 3.45, kind = "anchor", eye = { 3.5, 3, 13 }, look = { 0, 8.5, -27 }, fov = 42 },
-			-- P6 the impact, side on (UP_6 S4)
-			{ name = "P6_impact", from = 3.45, to = 4.2, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
-			-- P7 the line; off 4: Lee flies along his facing (UP_6: over the lens until 0.7 s after)
-			{ name = "P7_end", from = 4.2, to = 6.6, kind = "front", who = "avatar", d = 11, off = 4, h = 0, lh = 1.2, fov = 62, rate = 3 },
+			-- over Lee's shoulder: the avatar attacks, Lee's guard takes it
+			{ name = "P1_attack", from = 0, to = 0.7, kind = "front", who = "avatar", d = 6.5, off = 2, h = 0.5, lh = 0, fov = 60, lock = true },
+			-- reverse, over the avatar's shoulder: Lee's string, « Too slow! »
+			{ name = "P2_lee", from = 0.7, to = 1.5, kind = "front", who = "foe", d = 6.5, off = -2, h = 0.5, lh = 0, fov = 60, lock = true },
+			-- side on, wide: the Dynamic Entry, the avatar thrown toward the hall
+			{ name = "P3_thrown", from = 1.5, to = 2.6, kind = "two", side = 0, d = 14, h = 2, lh = 1, fov = 64, rate = 4 },
+			-- along the front: he runs in and climbs it, whole, no cut
+			{ name = "P4_climb", from = 2.6, to = 3.4, kind = "anchor", eye = { 8, 7, -19.4 }, look = { 0, 9, -22.7 }, fov = 66 },
+			-- from below, beside him: the Chidori forms, « Up here. »
+			{ name = "P5_charge", from = 3.4, to = 4.0, kind = "anchor", eye = { 5.5, 1.2, -21.5 }, look = { 0, 10.5, -22.8 }, fov = 72 },
+			-- LOOK UP: low behind Lee, the avatar up the front, the dive at the lens (UP_6 S3)
+			{ name = "P6_lookup", from = 4.0, to = 4.45, kind = "anchor", eye = { 3.5, 3, 9.5 }, look = { 0, 8.5, -21.5 }, fov = 42 },
+			-- the impact, side on (UP_6 S4)
+			{ name = "P7_impact", from = 4.45, to = 5.2, kind = "two", side = 0, d = 11, h = 1.5, lh = 0.5, fov = 60, rate = 6 },
+			-- the line; off 4: Lee flies along his facing (UP_6: over the lens until 0.7 s after)
+			{ name = "P8_end", from = 5.2, to = 7.4, kind = "front", who = "avatar", d = 11, off = 4, h = 0, lh = 1.2, fov = 62, rate = 3 },
 		},
 		-- the hall's front, found from the place's centre: the avatar 24 studs
 		-- from it, Lee 12 further, on the line out of it
@@ -195,8 +256,8 @@ local CLIPS = {
 			local hit = workspace:Raycast(o + Vector3.new(0, 8, 0), Vector3.new(-site.radius - 4, 0, 0), rp)
 			assert(hit and hit.Instance:GetAttribute("NinjaWall"), "no climbable front west of the Hyūga centre")
 			local face = hit.Position.X - o.X
-			c.spec.avatar.at = { face + 24, 0, 0 }
-			c.spec.foe.at = { face + 36, 0, 0 }
+			c.spec.avatar.at = { face + 22, 0, 0 }
+			c.spec.foe.at = { face + 27, 0, 0 }
 			return string.format("front %.1f studs west of the centre (%s)", -face, hit.Instance:GetFullName())
 		end,
 		-- (20 h 23, François: the bare arms read as separate balls, R15's three
@@ -206,7 +267,7 @@ local CLIPS = {
 }
 
 local clip = CLIPS[CLIP]
-assert(clip, "CLIP: floor, sand, find or up")
+assert(clip, "CLIP: floor, sand, sand2, find or up")
 local placed = clip.place and clip.place(clip)
 if placed then print("[NDCM] " .. placed) end
 clip.spec.take = 400 + TAKE
