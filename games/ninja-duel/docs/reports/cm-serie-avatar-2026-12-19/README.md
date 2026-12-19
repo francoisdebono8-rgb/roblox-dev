@@ -78,7 +78,7 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 
 À recaler sur les images une fois tournées : la description doit dire exactement ce qu'on voit.
 
-**1. WATCH THE FLOOR** (livré le 19/12 à 17 h 30 : `MEDIA/SERIE_AVATAR/NinjaDuel_clip1_WATCH_THE_FLOOR_v8.mp4`, 9 s, prise FLOOR_20, build `f583161c`, planche `clip1_planche_v7.jpg`)
+**1. WATCH THE FLOOR** (livré le 19/12 à 17 h 40 : `MEDIA/SERIE_AVATAR/NinjaDuel_clip1_WATCH_THE_FLOOR_v10.mp4`, 9 s, prise FLOOR_20, build `f583161c`, planche `clip1_planche_v7.jpg`)
 - Ce que François a dit de la démo (16 h 59) : au début on ne voyait pas nos personnages, les bras de l'avatar étaient bizarres à la fin, il fallait retravailler le cadrage des bulles ; le Kaiten et la scène en l'air étaient bien.
 - Appliqué :
   - on ouvre sur l'avatar, de face et de haut, qui fait le multiclonage (touche 3) ;
@@ -86,6 +86,11 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
   - plan bas et fixe sur sa garde, puis le clone qui sort du sol ;
   - plan fixe au ras du sol pendant le vol ;
   - la réplique de l'avatar filmée du sol, derrière Neji K.O., avec une lente avancée ; l'appel à jouer prend la place de la bulle quand elle disparaît.
+- (17 h 26, François : « trop de touches, choisir une seule ; travaille les typos ») v10 :
+  - une seule touche, celle du clone qui sort du sol (C + 1 › 2, au clavier), en haut, dans le ciel, pour ne pas cacher le coup ;
+  - typographie v3 (`nd_kit.hook3`, `keys3`, `cta3` ; `"typo": "v3"` dans le montage) : une seule famille de police, lettres crème cernées d'encre, le mot qui compte dans la couleur du chakra, plus de lame en travers ;
+  - « FREE ON ROBLOX » dans une pastille, comme un bouton ;
+  - miniature et couverture refaites avec la même typo.
 - La tenue : l'avatar porte le haut sans manches (`outfit` du clip). Les manches de la tunique navy de base cachaient ses bras (`tunique_navy_bras_prise9_7s5.png`). L'ANIMATEUR a corrigé l'attache des tenues le même jour (`3307475c`) : à revoir sur la prochaine place.
 - Les plans qui partent de l'orientation en direct ratent les fins de rotation. Les plans fixes (`anchor`) sur la ligne de départ tiennent.
 - Titre : `He sees everything… 👀 #roblox #naruto`

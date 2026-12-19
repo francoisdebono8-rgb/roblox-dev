@@ -31,11 +31,13 @@ CLIPS = {
         'hook': 'Watch the floor', 'chakra': 'Wind', 'start': 0.0, 'end_line': 5.95, 'line_read': 2.85,
         # (v1) the hook ends with the avatar's shot (S1's bubble is at the top); (v2)
         # his bubble lasts 1.3 s (FLOOR_16), then the call to play takes its place
-        'hook_y': 170, 'hook_until': 0.85, 'keys_y': 1380,
+        'hook_y': 200, 'hook_until': 0.85, 'keys_y': 330,
+        # (17 h 26, François: « trop de touches, choisir une seule ») one combo: the
+        # floor clone, on the keyboard
         'keys': [
-            {'scene': 0.1, 'kb': ['3'], 'pad': ['R1', '+', '○'], 'label': 'MULTI SHADOW CLONE'},
             {'scene': 1.95, 'kb': ['C', '+', '1', '>', '2'], 'pad': ['L2', '+', 'R1', '+', '□', '>', '△'], 'label': 'SHADOW CLONE: AMBUSH'},
         ],
+        'typo': 'v3',
     },
     'sand': {
         'hook': 'Watch the sand', 'chakra': 'Lightning', 'end_line': 5.0, 'line_read': 1.6,
@@ -82,6 +84,7 @@ def build(name, src, scene0, cuts):
     total = out_time(end)
     return {
         'fps': 30,
+        **({'typo': c['typo']} if 'typo' in c else {}),
         'clips': clips,
         'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': c.get('hook_until', HOOK_UNTIL), 'animate': False, 'y': c.get('hook_y', 1300)},
         'keys': [{'at': round(out_time(k['scene']), 3), 'kb': k['kb'], 'pad': k['pad'], 'label': k['label'], 'dur': 1.5,
