@@ -40,8 +40,15 @@ function TestLog.tick(s,dt)
 	local log=s.log
 	if not log then return end
 	local name=TestLog.screenOf(s)
+	-- (19/12, audit du code P2) a client naming screens without end: 32 at most
+	if log.screens[name]==nil then
+		local n=0
+		for _ in log.screens do n+=1 end
+		if n>=TestLog.MAX_SCREENS then return end
+	end
 	log.screens[name]=(log.screens[name] or 0)+dt
 end
+TestLog.MAX_SCREENS=32
 -- The client names his screen (action "Screen" {name}): letters only, 16 at
 -- most; empty, the server's phase again.
 function TestLog.clientScreen(s,name)

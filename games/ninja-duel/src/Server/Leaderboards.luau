@@ -94,6 +94,19 @@ function L.new(svc)
 	return setmetatable({svc=svc or L.defaultServices(),here={},names={},tops={}},L)
 end
 
+-- (19/12, audit du code P2: « here/names, anciennes périodes, jamais purgés »)
+-- the boards of a period gone (a day, a week ago) leave memory; so do the
+-- names nobody of the current periods has.
+function L:prune()
+	local now=self.svc.now()
+	local current={}
+	for _,b in L.Boards do current[L.storeName(b,now)]=true end
+	for key in self.here do if not current[key] then self.here[key]=nil end end
+	local keep={}
+	for _,rows in self.here do for id in rows do keep[id]=true end end
+	for _,top in self.tops do if type(top)=="table" then for _,row in top do if type(row)=="table" and row.id then keep[row.id]=true end end end end
+	for id in self.names do if not keep[id] then self.names[id]=nil end end
+end
 local function remember(self,b,player,value,how)
 	local key=L.storeName(b,self.svc.now())
 	self.here[key]=self.here[key] or {}
@@ -158,6 +171,7 @@ function L:top(id)
 	return {id=b.id,title=b.title,rows=rows,at=self.svc.now()}
 end
 function L:refresh()
+	pcall(self.prune,self)
 	for _,b in L.Boards do
 		local ok,top=pcall(function() return self:top(b.id) end)
 		if ok and top then

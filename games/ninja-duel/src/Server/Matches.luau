@@ -366,8 +366,16 @@ end
 function Matches:send(player,data)
 	if player.Parent==Players then self.remote:FireClient(player,data) end
 end
+Matches.LEFT_SESSION=setmetatable({},{__mode="k"})
 function Matches:session(player)
 	if self.sessions[player] then return self.sessions[player] end
+	-- (19/12, audit du code P2: « une session peut être recréée pour un joueur
+	-- déjà parti ») a player who left gets a session of the moment, never kept
+	if typeof(player)=="Instance" and player.Parent~=Players then
+		local gone=Matches.LEFT_SESSION[player] or {phase="Gone",lane=0,bucket={tokens=0,time=os.clock()},lastLifecycle=-10,epoch=0,metrics={},owner=player}
+		Matches.LEFT_SESSION[player]=gone
+		return gone
+	end
 	self.nextLane+=1
 	local s={phase="Selection",lane=self.nextLane,bucket={tokens=Config.RequestBurst,time=os.clock()},lastLifecycle=-10,epoch=0,
 		metrics={joined=os.clock()},owner=player}

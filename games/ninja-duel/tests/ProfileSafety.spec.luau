@@ -192,6 +192,61 @@ test("a failed profile plays the starters only; the charge cannot flood; Ready i
 	assert(M.READY_GAP>=.25,"Ready's gap")
 end)
 
+-- (19/12, audit du code A4) a profile whose lease was lost: he is told, his
+-- profile is loaded again
+test("a lost profile lease: the player is told and his profile loaded again",function()
+	fresh("A")
+	local a,ha=newPlayer(131)
+	assert(P.chooseStarter(a,"Leaf"))
+	assert(P.repo:save(ha))
+	ha.state="Lost"
+	local told={}
+	local set=a.SetAttribute
+	function a:SetAttribute(k,v) if k=="NinjaProfile" then table.insert(told,tostring(v)) end set(self,k,v) end
+	P.checkLost()
+	assert(told[1]=="lost","the player was not told")
+	assert(P.states[a]=="ready" and P.handles[a] and P.handles[a]~=ha,"his profile was not loaded again")
+	assert(P.handles[a].data.kits.owned.Leaf,"the reloaded profile lost what was saved")
+	assert(told[#told]=="nil","the notice stays after the reload")
+	P.release(a)
+end)
+
+-- (19/12, audit du code P2) the small leaks: a departed player's session,
+-- his challenges, old pauses, a client's screen names, old board periods
+test("no memory kept for what is gone: a departed player's session, his challenges, old pauses, endless screen names, old boards",function()
+	-- a session asked for a player who left is not kept
+	local m=M.new({FireClient=function() end})
+	local gone=H.roblox.Instance.new("Folder")
+	local s=m:session(gone)
+	assert(s and m.sessions[gone]==nil,"a session kept for a player who left")
+	-- his challenges and the old pauses
+	local HubFight=H.load("Server/HubFight")
+	HubFight.challenges={[2]={from=1,at=0},[3]={from=4,at=0}}
+	HubFight.cooldowns={["1:2"]=0,["3:4"]=500}
+	HubFight.forget(1,600)
+	assert(HubFight.challenges[2]==nil and HubFight.challenges[3]~=nil,"his challenge kept, or another's taken")
+	assert(HubFight.cooldowns["1:2"]==nil and HubFight.cooldowns["3:4"]==500,"an old pause kept, or a recent one taken")
+	-- screen names: bounded
+	local TestLog=H.load("Server/TestLog")
+	local session={log={screens={}},phase="Selection"}
+	for i=1,200 do session.clientScreen="Screen"..string.rep("x",i%16);session.clientScreen=string.sub("ABCDEFGHIJKLMNOP",1,1+i%16)..string.char(65+i%26);TestLog.tick(session,.1) end
+	local n=0;for _ in session.log.screens do n+=1 end
+	assert(n<=TestLog.MAX_SCREENS,"screen names without end: "..n)
+	-- the boards of a week gone leave memory
+	local L=H.load("Server/Leaderboards")
+	local t=1800000000
+	local boards=L.new({now=function() return t end})
+	local week=L.ById.WeekWins
+	local old=L.storeName(week,t-14*86400)
+	local current=L.storeName(week,t)
+	boards.here[old]={[7]={name="old",value=3}}
+	boards.here[current]={[8]={name="now",value=1}}
+	boards.names[7]="old";boards.names[8]="now"
+	boards:prune()
+	assert(boards.here[old]==nil and boards.here[current]~=nil,"an old week kept, or this week's taken")
+	assert(boards.names[7]==nil and boards.names[8]=="now","an old name kept, or a current one taken")
+end)
+
 test("the creation is kept until the profile takes it; a rogue's purse shown is the purse credited",function()
 	fresh("A")
 	local c,hc=newPlayer(107)

@@ -141,7 +141,7 @@ function P.load(player)
 	if not h then
 		P.states[player]="failed"
 		tell(player,"failed")
-		warn("[NinjaDuel] progression: "..player.Name.."'s profile not loaded ("..tostring(why).."): every kit open for him this session")
+		warn("[NinjaDuel] progression: "..player.Name.."'s profile not loaded ("..tostring(why).."): the starters only for him until it loads")
 		-- (18/12, JOUEUR-004: « permettre une nouvelle tentative ») tried again
 		P.again[player]=(P.again[player] or 0)+1
 		if P.again[player]<=P.LoadAgain then
@@ -328,6 +328,24 @@ function P.kitSpec(player,kit)
 	local set={}
 	for _,id in nodes or {} do set[id]=true end
 	return {nodes=nodes or {},unlocked=unlocked or set,gated=true,ninja=NinjaTree.def(h.data.ninja)}
+end
+
+-- (19/12, audit du code A4: « en Lost, c'est pour toute la session, et le
+-- joueur n'est pas prévenu ») a profile whose lease was lost (another server
+-- took it, or the store refused our writer) saves nothing any more: he is
+-- told (NinjaProfile "lost") and his profile is loaded again from the store.
+function P.checkLost()
+	for player,h in table.clone(P.handles) do
+		if h.state=="Lost" and player.Parent then
+			warn("[NinjaDuel] progression: "..player.Name.."'s profile lease lost: loading it again")
+			tell(player,"lost")
+			P.handles[player]=nil;P.states[player]=nil
+			if P.repo and P.repo.handles[h.id]==h then P.repo.handles[h.id]=nil end
+			task.spawn(function()
+				if P.load(player) and P.onLoaded then pcall(P.onLoaded,player) end
+			end)
+		end
+	end
 end
 
 -- Whether a player may fight a duel that counts with this kit.
@@ -821,6 +839,7 @@ function P.start(onLoaded)
 			if P.repo then
 				local failures=P.repo:pulse()
 				for id,why in failures do warn("[NinjaDuel] progression: save "..id..": "..tostring(why)) end
+				pcall(P.checkLost)
 			end
 			sinceRetry+=10
 			if P.offline and sinceRetry>=P.RetryStore then sinceRetry=0;pcall(P.retryStore) end

@@ -25,6 +25,18 @@ HubFight.challenges={}                            -- userId -> {from=userId, at}
 HubFight.cooldowns={}                             -- pairKey -> time
 HubFight.matches=nil
 HubFight.lastBreak=0
+-- (19/12, audit du code P2: « cooldowns, et challenges dont l'entrée from d'un
+-- joueur parti n'est pas retirée ») a player gone: the challenges he made
+-- leave, and every pause between two players older than COOLDOWN_KEEP.
+HubFight.COOLDOWN_KEEP=120
+function HubFight.forget(userId,now)
+	for to,rec in HubFight.challenges do
+		if type(rec)=="table" and rec.from==userId then HubFight.challenges[to]=nil end
+	end
+	for key,at in HubFight.cooldowns do
+		if type(at)~="number" or now-at>HubFight.COOLDOWN_KEEP then HubFight.cooldowns[key]=nil end
+	end
+end
 -- The clients this far from a blow hear and see it.
 HubFight.NEAR=200
 
@@ -392,6 +404,8 @@ function HubFight.start(matches)
 		HubFight.last[player]=nil
 		HubFight.challenges[player.UserId]=nil
 		HubFight.pools[player]=nil
+		-- (19/12, audit du code P2) the challenges he made, the pauses he was in
+		HubFight.forget(player.UserId,workspace:GetServerTimeNow())
 	end)
 	-- (19/12) his chakra on his screen as it comes back
 	task.spawn(function()

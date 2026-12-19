@@ -75,8 +75,13 @@ end
 -- victoire IA donne zéro Ryō ») a save in flight writes its own copy (its
 -- packet): the profile takes commands meanwhile, the next save carries them.
 -- Not once it is closing (the player left: nothing after would be saved).
+-- (19/12, audit du code A4: « en SaveUncertain, les P.run (récompenses de
+-- duel, achats en Ryō) échouent sans bruit jusqu'au prochain pulse ») a save
+-- that did not get through keeps its own packet and is tried again: the
+-- profile takes commands meanwhile, the save after carries them.
 function Repo:ready(h)
-	if self.handles[h.id]~=h or h.state~="Ready" or h.closeAfter or (h.busy and h.pending and h.pending.release) then return false,"Profile not ready / busy" end
+	local open=h.state=="Ready" or h.state=="SaveUncertain"
+	if self.handles[h.id]~=h or not open or h.closeAfter or (h.busy and h.pending and h.pending.release) then return false,"Profile not ready / busy" end
 	if self.clock()>=h.leaseUntil then h.state="Lost";return false,"Lease expired" end
 	return true
 end

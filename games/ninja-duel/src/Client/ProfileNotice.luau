@@ -9,6 +9,8 @@ local Notice={}
 Notice.TEXT={
 	offline="ROBLOX SAVES ARE DOWN  •  PLAY ON, NOTHING IS KEPT FOR NOW",
 	failed="YOUR PROFILE DID NOT LOAD  •  TRYING AGAIN, NOTHING IS KEPT FOR NOW",
+	-- (19/12, audit du code A4) his profile's lease lost: loaded again
+	lost="YOUR PROFILE WAS TAKEN BACK  •  RELOADING IT, THE LAST GAINS MAY BE LOST",
 }
 -- (pure) The line for a state, or nil.
 function Notice.line(state) return Notice.TEXT[state or ""] end

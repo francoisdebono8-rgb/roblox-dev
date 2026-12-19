@@ -238,9 +238,13 @@ test("repository: save uncertainty blocks mutations; stale writers and revision 
  grant(r,h,10)
  store.failBefore=3
  assert(not r:save(h) and h.state=="SaveUncertain")
- assert(not r:apply(h,2,"grant",{fighter="Flashstep",amount=5}),"a mutation passed during save uncertainty")
+ -- (19/12, audit du code A4) a gain during the uncertainty is kept in
+ -- memory: the uncertain packet goes first (as it was), the save after carries it
+ assert(r:apply(h,h.data.sequence+1,"grant",{fighter="Flashstep",amount=5}),"a gain refused during save uncertainty")
+ assert(r:save(h) and h.state=="Ready","the uncertain packet not saved")
+ assert(r:verify(h.id).profile.fighters.Flashstep.earned==10,"the uncertain packet did not carry its own snapshot")
  assert(r:save(h,true) and h.state=="Closed")
- assert(r:verify(h.id).profile.fighters.Flashstep.earned==10)
+ assert(r:verify(h.id).profile.fighters.Flashstep.earned==15,"the gain made during the uncertainty was lost")
  -- Lease expiry: a newer owner takes over, the old writer is fenced.
  local a=repo(store,"A");local b=repo(store,"B")
  local old=a:load("dev_fence");grant(a,old,99)
