@@ -249,7 +249,7 @@ def endcard(t, chakra='Wind', line2='FREE ON ROBLOX', at=0.44):
     return layer
 
 
-def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None):
+def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None, kicker=None):
     """(19/12, the pilot « WATCH THE WALL »: François refused the long dark end
     card) The small call to play over the moving image, at the top: the game's
     name cut by the blade and where to play, no ink band, the footage not
@@ -259,7 +259,16 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None):
     if k <= 0:
         return layer
     top = SAFE_TOP + 20 if y is None else int(y)
-    title = shadowed(blade_title('NINJA DUEL', 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
+    if kicker:  # (19/12) the series' promise over the name: what the viewer can do himself
+        fk = font('body_bold', 46)
+        kimg = Image.new('RGBA', (W, 84), (0, 0, 0, 0))
+        dk = ImageDraw.Draw(kimg)
+        kw = dk.textlength(kicker, font=fk)
+        dk.text(((W - kw) / 2, 8), kicker, font=fk, fill=CHAKRA.get(chakra, GOLD) + (int(255 * k),),
+                stroke_width=4, stroke_fill=INK + (int(230 * k),))
+        layer.alpha_composite(kimg, (0, top))
+        top += 66
+    title = shadowed(blade_title('NINJA DUEL', 104 if kicker else 120, slit=CHAKRA.get(chakra, GOLD)), radius=8, alpha=0.6)
     title.putalpha(title.getchannel('A').point(lambda v: int(v * k)))
     layer.alpha_composite(title, ((W - title.width) // 2 + int(30 * (1 - k)), top))
     f = font('body_bold', 46)
@@ -268,6 +277,110 @@ def cta(t, chakra='Wind', line2='FREE ON ROBLOX', y=None):
     tw = dd.textlength(line2, font=f)
     dd.text(((W - tw) / 2, 8), line2, font=f, fill=CREAM + (int(255 * k),), stroke_width=3, stroke_fill=INK + (int(220 * k),))
     layer.alpha_composite(d, (0, top + title.height - 6))
+    return layer
+
+
+PAD_COLORS = {'□': (236, 140, 200), '△': (98, 214, 172), '○': (240, 96, 92), '×': (120, 170, 255)}
+
+
+def _cap(label, size=84, pressed=0.0):
+    """One key: a keyboard cap (rounded square, the letter) or a pad face
+    button (a disc with its drawn symbol: the fonts have no □ △ ○)."""
+    pad = label in PAD_COLORS
+    f = font('body_bold', 50 if len(label) <= 2 else 40)
+    probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    w = size if pad else max(size, int(probe.textlength(label, font=f)) + 40)
+    img = Image.new('RGBA', (w + 8, size + 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    drop = int(6 * (1 - pressed))  # the cap's side shows until it is pressed
+    box = (4, 4 + (6 - drop), 4 + w, 4 + size + (6 - drop))
+    if pad:
+        d.ellipse((4, 10, 4 + w, 10 + size), fill=(0, 0, 0, 150))
+        d.ellipse(box, fill=INK + (225,), outline=CREAM + (235,), width=3)
+        c = PAD_COLORS[label]; cx = (box[0] + box[2]) / 2; cy = (box[1] + box[3]) / 2; r = size * 0.24
+        if label == '□':
+            d.rectangle((cx - r, cy - r, cx + r, cy + r), outline=c, width=6)
+        elif label == '△':
+            d.polygon([(cx, cy - r * 1.1), (cx + r * 1.05, cy + r * 0.75), (cx - r * 1.05, cy + r * 0.75)], outline=c, width=6)
+        elif label == '○':
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=c, width=6)
+        else:
+            d.line((cx - r, cy - r, cx + r, cy + r), fill=c, width=7); d.line((cx - r, cy + r, cx + r, cy - r), fill=c, width=7)
+    else:
+        d.rounded_rectangle((4, 10, 4 + w, 10 + size), 16, fill=(0, 0, 0, 150))
+        d.rounded_rectangle(box, 16, fill=INK + (225,), outline=CREAM + (235,), width=3)
+        tw = d.textlength(label, font=f)
+        d.text((box[0] + (w - tw) / 2, box[1] + size * 0.17), label, font=f, fill=CREAM)
+    return img
+
+
+def keys(t, kb, pad=None, label=None, dur=1.6, y=1250, chakra='Wind'):
+    """(19/12, François: « intéresser les joueurs au fait qu'ils peuvent
+    jouer ») The real keys of the move, at the moment the avatar uses it:
+    keyboard caps, then the pad's buttons, the move's name under them. They pop
+    in 0.12 s, are pressed at 0.1 s, and leave after `dur` (0.2 s fade). Read
+    the keys from Shared/Controls and the kit (Fighters, SealJutsu): never
+    invented."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if t < 0 or t > dur:
+        return layer
+    k_in = ease_out(min(1.0, t / 0.12))
+    k_out = 1.0 if t < dur - 0.2 else max(0.0, (dur - t) / 0.2)
+    alpha = k_in * k_out
+    pressed = 1.0 if 0.1 <= t <= 0.45 else 0.0
+    plus = font('body_bold', 44)
+
+    def group_parts(group):
+        # held keys join with '+'; a '>' token means "then" (the seal jutsu: C + 1 > 2)
+        out, prev_key = [], False
+        for key in group:
+            if key in ('+', '>'):
+                out.append(('plus' if key == '+' else 'then', None)); prev_key = False
+                continue
+            if prev_key:
+                out.append(('plus', None))
+            out.append(('cap', _cap(key, pressed=pressed))); prev_key = True
+        return out
+
+    def draw_row(parts):
+        widths = [p[1].width if p[0] == 'cap' else (34 if p[0] == 'plus' else 40 if p[0] == 'then' else 46) for p in parts]
+        row = Image.new('RGBA', (sum(widths) + 8 * len(parts), 104), (0, 0, 0, 0))
+        d = ImageDraw.Draw(row)
+        x = 0
+        for (kind, img), w in zip(parts, widths):
+            if kind == 'cap':
+                row.alpha_composite(img, (x, 0))
+            elif kind == 'plus':
+                d.text((x + 4, 24), '+', font=plus, fill=CREAM, stroke_width=3, stroke_fill=INK)
+            elif kind == 'then':  # a drawn chevron: the fonts have no arrow
+                d.line([(x + 10, 30), (x + 28, 48), (x + 10, 66)], fill=CREAM, width=7, joint='curve')
+            else:
+                d.line((x + 23, 16, x + 23, 82), fill=CREAM + (150,), width=3)
+            x += w + 8
+        return row
+
+    kb_parts = group_parts(kb)
+    pad_parts = group_parts(pad) if pad else []
+    one = kb_parts + ([('sep', None)] + pad_parts if pad_parts else [])
+    rows = [draw_row(one)]
+    if rows[0].width > 900 and pad_parts:  # too wide for one line: the pad under the keyboard
+        rows = [draw_row(kb_parts), draw_row(pad_parts)]
+    s = 0.86 + 0.14 * k_in
+    yy = int(y)
+    for row in rows:
+        row = row.resize((max(1, int(row.width * s)), max(1, int(row.height * s))), Image.LANCZOS)
+        row.putalpha(row.getchannel('A').point(lambda v: int(v * alpha)))
+        layer.alpha_composite(row, ((W - row.width) // 2, yy))
+        yy += row.height + 6
+    y = yy - 112
+    if label:
+        f = font('body_bold', 42)
+        t_img = Image.new('RGBA', (W, 70), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(t_img)
+        tw = dd.textlength(label, font=f)
+        dd.text(((W - tw) / 2, 6), label, font=f, fill=CHAKRA.get(chakra, GOLD) + (int(255 * alpha),),
+                stroke_width=4, stroke_fill=INK + (int(230 * alpha),))
+        layer.alpha_composite(t_img, (0, int(y) + 112))
     return layer
 
 

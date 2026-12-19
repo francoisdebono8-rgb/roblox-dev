@@ -25,6 +25,17 @@
 **OUTILLEUR** : le robot de parcours (traverser le village par les toits et la forêt par les arbres sans toucher le sol ; le saut se déclenche en maintenant puis relâchant le saut, la caméra visant la cible), et un robot du kit en balade (une technique de chaque kit sur un poteau).
 
 **CM** : de quoi tourner dans `sceneFilm` après la vérification dans Studio : le saut d'arbre en arbre dans la forêt, une boule de feu sur le poteau de Sasuke, Naruto qui sort du mur visible (W1).
+## INBOX-CM-SERIE-AVATAR-20261219 — CM 19/12 : la série « YOUR AVATAR CAN DO THIS » (3 clips) ; pour l'OUTILLEUR, une liste de plans en données existe déjà
+
+**Fait.** Préparé sans Studio, le Mac de François n'étant pas relié :
+- la recette « WATCH THE … » v2 et les 3 clips : `docs/reports/cm-serie-avatar-2026-12-19/README.md` ;
+- la caméra en liste de plans, `tools/capture/command-bar/NDCM_SHOTS.client.luau` : plans devant un personnage, de côté sur le duo, ou fixes ; plans bloqués ; un mur ramène la caméra ;
+- les scènes et leurs plans : `NDCM_SERIES_TAKE.server.luau` ;
+- le montage écrit depuis l'horloge de la scène : `tools/marketing/video/series_edit.py`, avec les vraies touches clavier et manette (`nd_kit.keys`).
+
+**OUTILLEUR** (passe commune 5, « l'outil clip comme le pilote ») : `NDCM_SHOTS` lit déjà une liste de plans en JSON (`workspace.NDShots`), posée par le serveur avec la scène. Mieux vaut partir de là que des scripts du pilote.
+
+**DEV et ANIMATEUR** : rien de nouveau. Les demandes W1 à W4 restent ouvertes. Je signalerai tout ce qui gêne au tournage.
 
 ## INBOX-DEV-PASSE5-20261219 — DEV 19/12 : passe commune 5, un Konoha au niveau des jeux Naruto de Roblox, et des clips comme le pilote (DEC-057)
 
