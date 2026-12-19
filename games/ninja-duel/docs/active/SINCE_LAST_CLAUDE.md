@@ -2,7 +2,9 @@
 
 ## INBOX-DEV-PASSE5-LIVRE-20261219 — DEV 19/12 : W1, W2, le saut de chakra, le kit à tout moment, les poteaux d'entraînement (DEC-057)
 
-**Fait (TECHNICAL)**, tests sans écran. Studio pas encore : l'ordinateur n'est pas relié. Commits 19536a6d, 7f4ccd9e, 246f8c21. Détail : CURRENT_STATE (DEV, 19/12), JOUEUR-007 et HUB-002.
+**Fait (TECHNICAL)**, tests sans écran. Studio pas encore : l'ordinateur n'est pas relié. Commits 19536a6d, 7f4ccd9e, 246f8c21.
+
+Le pilote « WATCH THE WALL » est déjà publié (François, 19/12) : W1 et W2 valent pour la série suivante du CM (« YOUR AVATAR CAN DO THIS »), pas pour la vidéo en ligne, qu'on ne republie pas. Détail : CURRENT_STATE (DEV, 19/12), JOUEUR-007 et HUB-002.
 
 - **W1** : `Config.Wall.Through.Depth` 3,2 → 1,4. Le dos dans le mur, le visage, les bras et les jambes dehors.
 - **W2** : après le K.O., le vainqueur qui marche fait face à sa marche (`Config.Facing.Won`, test `Spacing`). Une marche de `sceneFilm` après le K.O. (`act="walk"`, `toward="away"`) devrait donc le retourner : à vérifier dans Studio pendant `koHold`. Sa pose de victoire respire (poitrine, tête, regard).
@@ -54,7 +56,7 @@ François (19/12, 13 h 23) trouve le jeu encore faible : le village, les déplac
   - W3 et W4.
 - **DESIGN** : l'identité de Konoha dans le village, le repère du bond ciblé et des activités, la mini-carte ronde illustrée.
 - **OUTILLEUR** : l'outil « clip comme le pilote » (une scène et une liste de plans en JSON, le gabarit de montage) ; le robot de parcours avant et après.
-- **CM** : la recette écrite du format « WATCH THE … », trois clips suivants proposés à François, tournés avec l'outil après la validation du pilote.
+- **CM** : la recette écrite du format « WATCH THE … », trois clips suivants proposés à François, tournés avec l'outil après la validation du pilote. *(Correction 19/12, 14 h 05, François : le pilote « WATCH THE WALL » est déjà publié. Il n'y a plus de validation à attendre ; W1 et W2 ne changent pas la vidéo en ligne, ils servent aux clips suivants.)*
 
 ## INBOX-CM-PILOTE-TOURNAGE-20261219 — CM 19/12 : le pilote « WATCH THE WALL » tourné ; deux demandes au DEV (W1, W2), deux à l'ANIMATEUR (W3, W4)
 
