@@ -19,8 +19,17 @@ Move.REST=.35
 -- everywhere) The run on the ground 30, no longer 36; in the air the leap
 -- still carries at 36 (AIR_RUN), so every roof the village's plan joins
 -- (tools/village: run 36) is still reached.
-Move.WALK,Move.RUN,Move.JUMP,Move.LEAP=16,30,56,54
-Move.AIR_RUN=36
+-- (19/12, François: « le monde est petit ») the village 1.5 times bigger
+-- (HubMap.Grow): what reaches (a run up a wall, a run along it, a kick, the
+-- run in the air) reaches 1.5 times further, its speed and its time each
+-- the square root of it, so crossing the village is not 1.5 times longer;
+-- the jump a little higher only (the bodies keep their size)
+local G=HubMap.Grow or 1
+local R=math.sqrt(G)
+-- (in eighths of a stud: exact as the engine's 32-bit vectors hold them)
+local function q(x) return math.floor(x*8+.5)/8 end
+Move.WALK,Move.RUN,Move.JUMP,Move.LEAP=q(16*R),q(30*R),q(56*math.sqrt(R)),q(54*R)
+Move.AIR_RUN=q(36*R)
 -- The second jump: not before this long after leaving the ground.
 Move.LEAP_AFTER=.18
 -- (23/11, step 4, DEC-048) the second jump is a bound: for this long after it
@@ -35,12 +44,12 @@ Move.BOUND,Move.BOUND_TIME=1.15,.6
 -- alley). Once per wall touch, given back on the ground and by a kick. The
 -- ninja tree's Wall Runner (DEC-045) makes it longer here too (the player's
 -- attribute NinjaWallRun, Server/Progression.badges).
-Move.CLIMB=38              -- studs a second up the wall
-Move.CLIMB_TIME=.95        -- about 36 studs: a three-storey house of the plan
+Move.CLIMB=q(38*R)         -- studs a second up the wall
+Move.CLIMB_TIME=.95*R      -- about 36 x Grow studs: a three-storey house of the plan
 Move.CLIMB_REACH=2.8       -- the wall ahead, from the body's centre
 Move.CLIMB_INTO=.55        -- how straight into the wall he must be moving
-Move.MANTLE=Vector2.new(18,42) -- the hop over the top: forward, up (feet over the edge)
-Move.KICK=Vector2.new(34,50)   -- the kick off the wall: away, up
+Move.MANTLE=Vector2.new(q(18*R),q(42*R)) -- the hop over the top: forward, up (feet over the edge)
+Move.KICK=Vector2.new(q(34*R),q(50*R))   -- the kick off the wall: away, up
 Move.REGRAB=.3             -- after a kick, the same wall again not before
 
 -- (27/11, François: « course latérale sur les murs, une vraie adaptation au
@@ -55,15 +64,15 @@ Move.REGRAB=.3             -- after a kick, the same wall again not before
 --     along); his kit's blows and guard are played there (HubFightClient:
 --     the root itself is turned); jump: the kick; at the top: onto the roof;
 --     at the foot: back on the ground. The duel does the same (Server/Motor).
-Move.SIDE_SPEED=40         -- studs a second along the wall
-Move.SIDE_TIME=.9          -- how long the run along a wall lasts
+Move.SIDE_SPEED=q(40*R)    -- studs a second along the wall
+Move.SIDE_TIME=.9*R        -- how long the run along a wall lasts
 Move.SIDE_RISE=16          -- the arc: up at first, falling SIDE_FALL a second after
 Move.SIDE_FALL=34
 Move.SIDE_INTO=.62         -- moving less straight into the wall than this: along it
 Move.SIDE_REACH=2.9        -- the wall beside him, from the body's centre
 Move.SIDE_MIN=14           -- the speed it takes (horizontal)
 Move.SIDE_GAP=1.6          -- the body's centre off the wall while running on it
-Move.STAND_SPEED=16        -- studs a second walking on the wall
+Move.STAND_SPEED=q(16*R)   -- studs a second walking on the wall
 Move.STAND_TIME=6          -- how long he holds on a wall
 Move.STAND_INTO=.3         -- how straight into the wall the stick must be to stick
 

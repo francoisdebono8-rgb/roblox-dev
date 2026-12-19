@@ -791,7 +791,9 @@ test("the plan's village after the robots: the faces' stairs clear, a ladder up 
 		end
 	end
 	-- every building taller than a run up its wall has its ladder
-	local climb=36
+	-- (19/12) the run up as Client/HubMove makes it (it grew with the village)
+	local MoveRules=H.load("Client/HubMove")
+	local climb=MoveRules.CLIMB*MoveRules.CLIMB_TIME
 	for _,unit in layoutFolder.Buildings:GetChildren() do
 		local w=unit:FindFirstChild("Walls")
 		if w and w.Size.Y>climb then assert(unit:FindFirstChild("Ladder"),unit.Name.." is too high to run up and has no ladder") end
@@ -1000,8 +1002,11 @@ test("the walker grows: novice, trained, then his kit's own way; standing, his k
 	-- slower; in the air the leap carries as far as before (the village's
 	-- plan: tools/village, run 36); the duel's sprint too
 	local Move=H.load("Client/HubMove")
-	assert(Move.speed(true,true)==30 and Move.speed(true,false)==36 and Move.speed(false,true)==Move.WALK,"the walker's speeds")
-	assert(Move.AIR_RUN==36,"the leap no longer reaches the village's roofs")
+	-- (19/12) the village 1.5 times bigger (HubMap.Grow): each the root of it faster
+	local R=math.sqrt(HubMap.Grow or 1)
+	assert(math.abs(Move.speed(true,true)-30*R)<.07 and math.abs(Move.speed(true,false)-36*R)<.07 and Move.speed(false,true)==Move.WALK,"the walker's speeds")
+	assert(Move.AIR_RUN>=36*R-.07,"the leap no longer reaches the village's roofs")
+	assert(Move.WALK<H.load("Client/HubBody").WALK_BELOW and Move.RUN>H.load("Client/HubBody").SPRINT_ABOVE,"the gait no longer follows the walk and the run")
 	assert(H.load("Shared/Config").Movement.SprintSpeed==42,"the duel's sprint")
 	local Matches=H.load("Server/Matches")
 	assert(Matches.runOf("Leaf",0)=="Lion" and Matches.runOf("Leaf",799)=="Lion","a duel: not the ninja run before mastery")

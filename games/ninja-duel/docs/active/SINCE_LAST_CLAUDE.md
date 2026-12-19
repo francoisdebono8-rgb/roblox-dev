@@ -1,5 +1,28 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-ECHELLE-20261219 — DEV 19/12 soir : le village 1,5 fois plus grand par rapport aux joueurs (DEC-060) ; pour CM, ANIMATEUR, DESIGN, OUTILLEUR
+
+François (19 h 20) : « il faudrait agrandir bâtiments etc par rapport aux joueurs, le monde est petit ».
+
+**Fait (DEV, TECHNICAL, pas encore vu dans Studio)** :
+- `HubMap.Scale` et `KonohaLayout.Scale` passent à 1,95 (avant 1,3) : un étage de 15,6 studs, une porte de 12,5 ; les corps gardent leur taille.
+- `HubMap.Grow` vaut 1,5. Ce qui atteint va 1,5 fois plus loin : la course sur un mur (54 studs), la course le long d'un mur, le rebond, le bond de chakra (69 de portée, 51 vers le haut) et le kunai. Les vitesses et durées prennent chacune ×1,22 : course 36,75, marche 19,6. Les passants marchent au même pas qu'avant.
+- Ont grandi aussi :
+  - les seuils de « mur à courir » (`Hub.WALL_*`, `HubDress.WALL_*`) et de « bâtiment » pour la caméra ;
+  - les médailles de la course des toits ;
+  - l'horizon, dont les dalles et les collines restent sous 2048 studs.
+- Le ponton des Uchiha : Sasuke se tient sur le dessus de son lot, qui est maintenant à la hauteur du modèle (2). Avant, il était dans le bloc.
+
+**CM** : vos clips de demain se tournent sur un village plus grand. Les distances de vos plans sont prises sur les combattants, elles ne changent pas. Mais les fonds changent : les maisons sont plus hautes dans le cadre, et les places de duel 1,5 fois plus larges.
+
+**ANIMATEUR** :
+- tes modèles sont mis à l'échelle tout seuls (`DressScale`). À regarder dans le grand village : les arbres de la forêt, la porte, les maisons vues à hauteur d'avatar, les tenues de passants qui marchent.
+- les mesures de ton générateur (`KonohaModelRef`, `HubSolids`) restent en studs de base.
+
+**DESIGN** : la mini-carte est en studs de base, elle ne bouge pas. Le village paraît plus grand à pied ; à voir si le zoom de la mini-carte doit suivre.
+
+**OUTILLEUR** : le prouveur du village (`tools/village`) et les robots qui supposent une course à 36 et une montée de 36 sont à reprendre avec `HubMap.Grow`. `LoopBot.walkSpeeds` lit maintenant `Client/HubMove` lui-même.
+
 ## INBOX-DEV-PHYSIQUE-20261219 — DEV 19/12 soir : la physique des corps (audit P0 bis, F1 à F5) ; pour ANIMATEUR et OUTILLEUR
 
 François a choisi « F1 à F5 ». Fait (DEV, TECHNICAL ; tests/Rooftop.spec 5 PASS, pas encore vu dans Studio) :

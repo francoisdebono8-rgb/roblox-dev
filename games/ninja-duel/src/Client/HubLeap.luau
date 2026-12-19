@@ -27,20 +27,24 @@ local Leap={}
 Leap.__index=Leap
 Leap.HOLD=.35          -- the jump held this long: the leap is ready
 Leap.SHOW=.12          -- held this long: the mark shows (a tap shows nothing)
-Leap.REACH=46          -- flat studs to the target, at most
+-- (19/12, François: « le monde est petit ») the village 1.5 times bigger
+-- (HubMap.Grow): the leap reaches as much further, its pace the root of it
+local G=HubMap.Grow or 1
+local R=math.sqrt(G)
+Leap.REACH=46*G        -- flat studs to the target, at most
 Leap.NEAR=7            -- and at least
-Leap.UP=34             -- at most this much higher (three storeys of the plan, scaled)
-Leap.DOWN=44           -- at most this much lower
+Leap.UP=34*G           -- at most this much higher (three storeys of the plan, scaled)
+Leap.DOWN=44*G         -- at most this much lower
 Leap.CONE=30           -- degrees off where he looks (flat)
 Leap.INSET=2.5         -- a roof's target this far inside its edges
-Leap.ASSIST=6          -- a roof the aim passes this close by still counts
-Leap.TIME={.42,.85}    -- the flight's shortest and longest (seconds)
-Leap.PACE=95           -- the flight's time grows by its length over PACE
-Leap.CARRY=16          -- landing on a roof: the run kept (studs/s)
-Leap.ROOF_BELOW=14     -- a roof's surface found this far under its box's top...
+Leap.ASSIST=6*R        -- a roof the aim passes this close by still counts
+Leap.TIME={.42,math.min(1,.85*R)} -- the flight's shortest and longest (seconds): a second at most
+Leap.PACE=95*R         -- the flight's time grows by its length over PACE
+Leap.CARRY=16*R        -- landing on a roof: the run kept (studs/s)
+Leap.ROOF_BELOW=14*G   -- a roof's surface found this far under its box's top...
 -- (19/12, audit F5: the ridge of a small house stands 6.8 over its box: its
 -- roof was refused) ...or this far above: else not a roof (a court, a void)
-Leap.ROOF_ABOVE=8
+Leap.ROOF_ABOVE=8*G
 -- (19/12, audit F5) the body as the flight sweeps it: a box this wide, from
 -- the feet (`lift` under the root) to the head (HEAD over it)
 Leap.BODY_W=2

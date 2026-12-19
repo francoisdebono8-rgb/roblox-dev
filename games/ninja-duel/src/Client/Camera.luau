@@ -48,7 +48,11 @@ end
 -- roofs stop the lens as the stadium's wall does: it comes in front of them
 -- and swings along them (Camera:steerAroundWall) instead of sitting behind a
 -- house. Smaller things (a crate, a lamp, a bench) fade, with their mesh.
-Camera.BUILDING=18
+-- (19/12) the props grew with the village (HubMap.Grow): so does the threshold
+Camera.BUILDING=18*((function()
+	local ok,HubMap=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap) end)
+	return if ok and type(HubMap)=="table" and HubMap.Grow then HubMap.Grow else 1
+end)())
 -- (26/11, passe 3) The dare's shot (an inspiration's line, the Ōtsutsuki's,
 -- the bandit's): the lens this far in front of him, looking this high over
 -- his root, so his bubble (the top of the screen) leaves his head clear.

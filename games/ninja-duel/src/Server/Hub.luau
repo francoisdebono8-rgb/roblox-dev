@@ -481,7 +481,8 @@ local function uchiha(f)
 	end
 	-- The pier into the lake.
 	local pier=unit(f,"UchihaPier","UchihaPier",CFrame.new(O))
-	part(pier,"Pier",Vector3.new(30,.8,5),rel(165,1.2,-60),C.woodLight,Enum.Material.WoodPlanks)
+	-- (19/12) its deck at 2, the plan's pier lot (Sasuke stands on it, HubMap.Masters.Lion)
+	part(pier,"Pier",Vector3.new(30,.8,5),rel(165,1.6,-60),C.woodLight,Enum.Material.WoodPlanks)
 	for x=152,178,6 do for _,z in {-62.2,-57.8} do part(pier,"PierPost",Vector3.new(.8,4,.8),rel(x,-1,z),C.woodDark,Enum.Material.Wood) end end
 	-- The Naka shrine and its torii.
 	local shrineUnit=unit(f,"NakaShrineUnit","NakaShrine",CFrame.new(O))
@@ -650,8 +651,10 @@ end
 -- (WorldBreakable, Server/WorldReaction) with a toughness of their own; the
 -- duel's end puts them back (WorldReaction.restore).
 Hub.BREAKABLE={Crate=40,Bench=60,FenceSegment=50,LampPost=45,StoneLantern=140,Stump=90}
-Hub.WALL_HEIGHT=7
-Hub.WALL_WIDTH=2
+-- (19/12) in the village's own growth since these were set (HubMap.Grow): a
+-- crate of the grown village is still a crate, not a wall to run on
+Hub.WALL_HEIGHT=7*(HubMap.Grow or 1)
+Hub.WALL_WIDTH=2*(HubMap.Grow or 1)
 function Hub.forFights(f)
 	local walls,breakables=0,0
 	for _,d in f:GetDescendants() do
@@ -791,6 +794,7 @@ end
 -- were the two roofs nobody reached) A building taller than a run up its wall
 -- (Client/HubMove: about 36 studs) has a ladder up its back.
 Hub.LADDER_ABOVE=26
+Hub.DECK_BELOW=3
 -- (pure, 19/12, the ANIMATEUR's note of the passe 5: « un TrussPart Ladder de
 -- 66 studs au milieu de l'ouverture de la grande porte ») Where a tall
 -- building's ladder stands, in its foot's frame: the middle of its back; a
@@ -838,10 +842,15 @@ function Hub.layoutBuilding(parent,b)
 		deco(m,"Walls",Vector3.new(w,h,d),foot*CFrame.new(0,h/2,0),tint,Enum.Material.Plaster)
 		deco(m,"Roof",Vector3.new(w,1,d),foot*CFrame.new(0,h+.5,0),C.roofDark,Enum.Material.Slate)
 	else
+	-- (19/12, the village grown to 1.95: Sasuke on the Uchiha pier stood
+	-- inside its lot) a deck (Hub.DECK_BELOW studs high or less: the pier) is
+	-- walked on at its drawn height: its top is the model's, not one over it
+	local deck=h<=Hub.DECK_BELOW
 	part(m,"Walls",Vector3.new(w,h,d),foot*CFrame.new(0,h/2,0),tint,Enum.Material.Plaster)
 	-- a flat roof to walk on, flush with the walls (an eave would catch the
-	-- head at the top of a run up the wall, Client/HubMove; the model draws it)
-	part(m,"Roof",Vector3.new(w,1,d),foot*CFrame.new(0,h+.5,0),C.roofDark,Enum.Material.Slate)
+	-- head at the top of a run up the wall, Client/HubMove; the model draws it);
+	-- a deck's in its walls' top, its top the walls'
+	part(m,"Roof",Vector3.new(w,1,d),foot*CFrame.new(0,if deck then h-.5 else h+.5,0),C.roofDark,Enum.Material.Slate)
 	end
 	deco(m,"Base",Vector3.new(w+.3,1,d+.3),foot*CFrame.new(0,.5,0),C.woodDark,Enum.Material.Wood)
 	if h>Hub.LADDER_ABOVE and d>4 then
@@ -997,7 +1006,9 @@ end
 -- under the village's own ground, and a ring of low wooded hills far out that
 -- the haze (Shared/Look.ATMOSPHERE) melts into the sky. Unscaled units (Hub.
 -- scaleVillage multiplies them, and a part stays under 2048 studs).
-Hub.HORIZON={Tile=1500,Tiles=3,HillRing={1150,1450},Hills=26}
+-- (19/12, the village at 1.95: tiles of 900 x 5 for the same square, hills up
+-- to 900 across, each still under 2048 once scaled)
+Hub.HORIZON={Tile=900,Tiles=5,HillRing={1150,1450},Hills=26,HillSize={600,100}}
 -- (pure) The hills: {x, z, diameter, sink} in the village's frame.
 function Hub.hills()
 	local H=Hub.HORIZON
@@ -1005,7 +1016,7 @@ function Hub.hills()
 	for i=0,H.Hills-1 do
 		local a=math.rad(i*360/H.Hills+(i%3)*4)
 		local r=H.HillRing[1]+((i*7)%5)/4*(H.HillRing[2]-H.HillRing[1])
-		local d=900+((i*5)%4)*160
+		local d=H.HillSize[1]+((i*5)%4)*H.HillSize[2]
 		table.insert(out,{math.cos(a)*r,math.sin(a)*r,d,d*(.36+((i*3)%4)*.025)})
 	end
 	return out

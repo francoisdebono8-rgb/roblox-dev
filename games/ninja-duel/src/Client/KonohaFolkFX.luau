@@ -12,7 +12,9 @@ local RunService=game:GetService("RunService")
 local Folk={}
 Folk.WALKERS=26
 Folk.NEAR=260           -- studs from the camera within which they move
-Folk.SPEED=5.2          -- studs a second (base units x HubMap.Scale)
+-- studs a second (base units x HubMap.Scale); (19/12) the village grew, the
+-- bodies did not: their pace stays a walk's (divided by HubMap.Grow)
+Folk.SPEED=5.2
 local C=Color3.fromRGB
 
 -- Plain village colours (no prodigy's colour): cloth, then trim.
@@ -321,7 +323,7 @@ function Folk.start()
 				end
 			end
 			for _,w in walkers do
-				local at,dir,moving=Folk.at(w.route,t,Folk.SPEED*S)
+				local at,dir,moving=Folk.at(w.route,t,Folk.SPEED*S/(HubMap.Grow or 1))
 				if #rings>0 then
 					local edge,face=Folk.watch(at,rings)
 					if edge then at,dir,moving=edge,face,false end
@@ -330,7 +332,7 @@ function Folk.start()
 					w.placed=true
 					local up=Vector3.new(0,w.lift or 3,0)
 					w.root.CFrame=CFrame.lookAt(at+up,at+up+Vector3.new(dir.X,0,dir.Z))
-					if moving then w.clipT+=step*Folk.SPEED*S*w.rate end
+					if moving then w.clipT+=step*Folk.SPEED*S/(HubMap.Grow or 1)*w.rate end
 					local clip=if moving then w.walk else w.idle
 					local ct=if moving then w.clipT else t+w.phase
 					if clip then pcall(function() pose(w.j,Authored.sample(clip,ct)) end) end

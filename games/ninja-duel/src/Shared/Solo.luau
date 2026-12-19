@@ -37,9 +37,11 @@ Solo.Race={
 	countdown=3,               -- 3, 2, 1, GO (s)
 	-- (22/11) the medals, from the OUTILLEUR's robot (22.3 and 23.5 s, a run
 	-- that knows the route and misses nothing): gold asks for nearly that
-	medals={{id="gold",name="GOLD",time=27},{id="silver",name="SILVER",time=34},{id="bronze",name="BRONZE",time=45}},
+	-- (19/12) the village 1.5 times bigger, the runs the root of it faster: the times x the root
+	medals={{id="gold",name="GOLD",time=math.floor(27*math.sqrt(HubMap.Grow or 1)+.5)},{id="silver",name="SILVER",time=math.floor(34*math.sqrt(HubMap.Grow or 1)+.5)},
+		{id="bronze",name="BRONZE",time=math.floor(45*math.sqrt(HubMap.Grow or 1)+.5)}},
 	limit=240,                 -- given up after (s)
-	maxAcross=90,              -- world studs a second across, at most (more: a teleport)
+	maxAcross=90*math.sqrt(HubMap.Grow or 1), -- world studs a second across, at most (more: a teleport)
 	rings={
 		{60,10,104},           -- the rooftops' deck
 		{71.6,15,74},          -- the townhouse over the market lane
@@ -91,7 +93,7 @@ function Solo.raceLength()
 	return total
 end
 -- The fastest a run can honestly be (s): the route at a speed no walker has.
-function Solo.raceFloor() return Solo.raceLength()/60 end
+function Solo.raceFloor() return Solo.raceLength()/(60*math.sqrt(HubMap.Grow or 1)) end
 -- The medal of a race time (seconds), or nil: {id, name, time}.
 function Solo.medal(seconds)
 	for _,m in Solo.Race.medals do if seconds<=m.time then return m end end
@@ -148,8 +150,9 @@ end
 Solo.Targets={
 	mark={30,0,56},            -- the throw mark, at the market lane's mouth
 	reach=36,                  -- he throws from within this of the mark
-	radius=1.6,                -- a board is hit within this of its centre (world)
-	range=90,                  -- a kunai flies this far (world)
+	-- (19/12) the boards and their distances grew with the village (HubMap.Grow)
+	radius=1.6*(HubMap.Grow or 1), -- a board is hit within this of its centre (world)
+	range=90*(HubMap.Grow or 1),   -- a kunai flies this far (world)
 	gap=.3,                    -- one throw every
 	miss=1,                    -- a miss costs (s)
 	limit=60,                  -- given up after (s)

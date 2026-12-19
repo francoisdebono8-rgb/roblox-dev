@@ -150,7 +150,13 @@ end
 -- nothing is drawn. Only for a building or a wall (a unit with a part to run
 -- on, NinjaWall): the props keep their pieces (they break in a duel).
 -- On this client only: the server's boxes stay for the duels it runs.
+-- (19/12) grown with the village (HubMap.Grow), as Server/Hub's
 HubDress.WALL_HEIGHT,HubDress.WALL_WIDTH=7,4
+do
+	local ok,HubMap=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap) end)
+	local grow=if ok and type(HubMap)=="table" and HubMap.Grow then HubMap.Grow else 1
+	HubDress.WALL_HEIGHT*=grow;HubDress.WALL_WIDTH*=grow
+end
 function HubDress.solid(unit)
 	for _,part in HubDress.parts(unit) do
 		if part:GetAttribute("NinjaWall") and not part:GetAttribute("WorldBreakable") then return part end

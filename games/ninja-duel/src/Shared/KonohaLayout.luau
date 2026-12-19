@@ -7,7 +7,7 @@
 -- relative to HubMap.Origin; north = -Z (the Hokage faces), the great gate at +Z.
 local M={}
 M.HalfX=290;M.MinZ=-262;M.MaxZ=216
-M.Scale=1.3 -- = HubMap.Scale (the builder multiplies every position and size)
+M.Scale=1.95 -- = HubMap.Scale (the builder multiplies every position and size; 19/12: 1.3 -> 1.95)
 -- Districts: rectangles (x0,z0,x1,z1) and their minimap tint; the smallest one wins.
 M.Districts={
 	{id="Rock",name="THE HOKAGE ROCK",x0=-290,z0=-262,x1=290,z1=-196,color=Color3.fromRGB(120,104,88)},

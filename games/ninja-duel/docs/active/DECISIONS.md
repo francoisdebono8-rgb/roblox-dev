@@ -634,6 +634,18 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-060"></a>
+## DEC-060 — Le village agrandi par rapport aux joueurs : échelle 1,95 (François, 19/12 19 h 20)
+
+François : « je pense qu'il faudrait agrandir bâtiments etc par rapport aux joueurs, le monde est petit ».
+
+- `HubMap.Scale` et `KonohaLayout.Scale` passent de 1,3 à 1,95 (×1,5) : un étage de 15,6 studs, une porte de 12,5, pour des corps qui gardent leur taille (avant : 10,4 et 8,3). Maisons, rues, monuments, arbres, accessoires, places de duel et forêt grandissent ensemble.
+- `HubMap.Grow` (= 1,5) dit de combien le village a grandi depuis le réglage du déplacement. Ce qui atteint (course sur les murs, course le long d'un mur, rebond, bond de chakra, portée du kunai) va 1,5 fois plus loin. La vitesse et la durée prennent chacune la racine (×1,22), pour que traverser le village ne prenne pas 1,5 fois plus de temps. Le saut est à peine plus haut. Les passants gardent un pas de marche.
+- Les seuils qui dépendent de la taille des choses grandissent aussi : ce qui est un mur à courir, ce qu'est un bâtiment pour la caméra, les médailles de la course des toits.
+- Un seul réglage, à affiner après que François a joué.
+
+Suivi : [HUB-003](MASTER_BACKLOG.md#hub-003).
+
 <a id="dec-059"></a>
 ## DEC-059 — L'économie de la rue : défaites plafonnées, racket qui coûte, vols, traque du voleur (François, 19/12 18 h 19)
 

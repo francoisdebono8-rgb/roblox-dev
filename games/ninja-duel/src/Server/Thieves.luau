@@ -21,10 +21,12 @@
 -- while. Close to the one he hunts (STOP), the fight starts, a street duel at
 -- that place (Matches:thugFight {hunt}): won, his Ryō back and a bounty; lost,
 -- the thief keeps it and hides somewhere else. One hunt at a time.
+local HubMap=require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap)
 local Thieves={}
 Thieves.HUNT_TIME=600
 Thieves.STOP=12
-Thieves.FAR=140          -- studs: a hideout at least this far from where he struck, when one is
+-- studs (base x the village's scale): a hideout at least this far from where he struck, when one is
+Thieves.FAR=108*HubMap.Scale
 Thieves.LEVEL="easy"
 Thieves.BOUNTY=20        -- on top of his Ryō back: a share of it, at least this
 Thieves.BOUNTY_SHARE=.5
@@ -129,7 +131,6 @@ Thieves.walking=function() return false end
 Thieves.roll=function() return math.random() end
 Thieves.now=function() return os.clock() end
 
-local HubMap=require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap)
 local function map() return HubMap end
 local function Thugs() return require(script.Parent.Thugs) end
 local function Progression() return require(script.Parent.Progression) end

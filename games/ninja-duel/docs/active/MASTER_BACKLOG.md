@@ -163,6 +163,19 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+## HUB-003 — Le village agrandi par rapport aux joueurs (échelle 1,95)
+
+- status: IN_PROGRESS
+- priority: P1
+- dependencies: NONE
+- subsystem: map
+- character: ALL
+- summary: DEC-060 (François, 19/12) : « agrandir bâtiments etc par rapport aux joueurs, le monde est petit ». HubMap.Scale et KonohaLayout.Scale de 1,3 à 1,95 ; ce qui atteint grandit de HubMap.Grow, les vitesses et durées de sa racine.
+- sources: [DEC-060](DECISIONS.md#dec-060)
+- validation: tests (Hub, HubLeap, Solo, Loop, Online, toute la suite) ; puis dans Studio : la porte, une rue, une maison vues à hauteur d'avatar ; une course sur un mur jusqu'au toit d'une maison à trois étages ; un bond de chakra d'un toit à l'autre ; la traversée de la porte chez un maître (environ 25 s à pied) ; puis le ressenti de François (taille, vitesse).
+- evidence: 19/12 DEV, TECHNICAL : HubMap.Grow ; HubMove (marche, course, saut, murs, rebond) ; HubLeap (portée, temps, toits) ; Solo (médailles, kunai) ; Hub (seuils des murs, quai à hauteur du ponton, horizon sous 2048) ; HubDress, Camera (seuils), KonohaFolkFX (pas des passants) ; Thieves.FAR. Pas encore vu dans Studio.
+- outcome: PENDING
+
 ## ECO-001 — L'économie de la rue : défaites plafonnées, racket, vol, traque du voleur
 
 - status: IN_PROGRESS

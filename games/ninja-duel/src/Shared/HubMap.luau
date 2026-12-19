@@ -20,7 +20,13 @@ M.Origin=Vector3.new(0,0,-2400)
 -- is `Scale` times bigger: the positions and the places here (M.applyScale,
 -- at the end of this file), the buildings, props and dressing in Server/Hub
 -- (Hub.scaleVillage). The bodies keep their size.
-M.Scale=1.3
+-- (19/12, François: « il faudrait agrandir bâtiments etc par rapport aux
+-- joueurs, le monde est petit ») 1.95: a floor of 15.6, a door of 12.5 for the
+-- same bodies (it was 1.3: 10.4 and 8.3). `Grow`: how much bigger it is than
+-- the village the walk, the runs up walls and the chakra leap were tuned on
+-- (1.3); Client/HubMove and Client/HubLeap scale their reach by it.
+M.Scale=1.95
+M.Grow=M.Scale/1.3
 -- The walkable square (half sizes on x and z); invisible walls beyond.
 M.HalfX=290
 M.MinZ=-262
@@ -89,7 +95,8 @@ M.Masters={
 	Legion={place="ICHIRAKU RAMEN",at=Vector3.new(-15,0,110),face=Vector3.new(.45,0,.9),
 		duel={at=Vector3.new(0,0,140),radius=34},
 		line="A bowl first, then the clones. Nobody beats me at either!"},
-	Lion={place="THE UCHIHA PIER",at=Vector3.new(176,1.6,-60),face=Vector3.new(-1,0,0),
+	-- (19/12) on the pier's deck as it is drawn (its lot's top: Hub.DECK_BELOW)
+	Lion={place="THE UCHIHA PIER",at=Vector3.new(176,2,-60),face=Vector3.new(-1,0,0),
 		line="Fire starts in the chest, not in the hands. Show me yours."},
 	Leaf={place="TRAINING GROUND THREE",at=Vector3.new(-118,0,28),face=Vector3.new(.85,0,.53),
 		duel={at=Vector3.new(-136,0,10),radius=34},

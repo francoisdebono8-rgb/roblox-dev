@@ -56,6 +56,10 @@ Bot.FirstSession=20 -- (vague 2) the first purchase should come in the first ses
 -- (19/11, vague 2 DEV 1: `Move.WALK,Move.RUN,... = 16,36,...`), else HubClient
 -- (`Hub.WALK,Hub.RUN,... = 16,36,...`).
 function Bot.walkSpeeds()
+	-- (19/12, DEV: the walk scaled by the village's growth, HubMap.Grow) the
+	-- module itself first, as the game reads it
+	local okM,Move=pcall(H.load,"Client/HubMove")
+	if okM and type(Move)=="table" and type(Move.WALK)=="number" and type(Move.RUN)=="number" then return Move.WALK,Move.RUN end
 	for _,source in {{"src/Client/HubMove.luau","Move"},{"src/Client/HubClient.luau","Hub"}} do
 		if fs.isFile(source[1]) then
 			local name=source[2]

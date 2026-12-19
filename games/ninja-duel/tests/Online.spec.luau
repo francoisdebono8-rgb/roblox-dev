@@ -763,7 +763,9 @@ test("a 1v1 between two walkers is fought in Konoha's street, one fight per plac
 		assert(math.abs(ra.Z-rb.Z)<1e-3 and math.abs(ra.X-rb.X)>20,"the two start across the lane, into its houses")
 		-- far from every place: the stadium
 		local x,y=join(m,"Xray","Yankee")
-		walkAt(x,HubMap.Origin+V.new(0,3,700));walkAt(y,HubMap.Origin+V.new(4,3,700))
+		-- (19/12) as far out as the village grew (HubMap.Grow)
+		local out=700*(HubMap.Grow or 1)
+		walkAt(x,HubMap.Origin+V.new(0,3,out));walkAt(y,HubMap.Origin+V.new(4,3,out))
 		assert(m:streetSite({x,y})==nil,"a street duel far from the village's places")
 		-- one of them not walking: the stadium
 		Hub.bodies[y]=nil;walkAt(x,centre)
