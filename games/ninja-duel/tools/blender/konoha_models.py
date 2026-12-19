@@ -516,40 +516,117 @@ def water_tank():
 
 
 def tree(variant):
-    """Origin at the foot of the trunk: height 14, trunk ~2.2 across, the crown
-    centred near y 15, radius 6..9. Leaves are clusters of faceted clumps
-    (no balls): an anime tree, its trunk curving, roots on the ground."""
+    """(19/12, passe commune 5: « de vrais arbres, hauts et larges, avec des branches et des cimes
+    où se poser ») Origin at the foot of the trunk, made for a 14-stud trunk (Server/Hub scales
+    it by DressScale): a trunk that flares into buttress roots at its foot and leans a little,
+    three or four strong limbs leaving it between 8 and 12 studs and reaching out, and a crown
+    of faceted clumps in layers, dark under, lit on top, whose top is a broad, flattened cap at
+    about y 19 (Server/Hub's Perch, where a leap lands: Hub.PERCH_TOP 19/14). Three kinds:
+    1 a broad oak (wide, low cap), 2 a tall round one, 3 the forest's: taller, tiered
+    foliage like the Forest of Death's (the anime's), its limbs carrying their own pads."""
     rng = random.Random(variant * 13 + 5)
     bark = Piece("Trunk", "Wood", flat=True)
     leaves = Piece("Leaves", "Grass", flat=True)
-    lean = Vector((rng.uniform(-.8, .8), 0, rng.uniform(-.8, .8)))
-    pts = [Vector((0, 0, 0)) + lean * (u * u) + Vector((0, 14 * u, 0)) for u in [i / 8 for i in range(9)]]
-    tube(bark, pts, lambda k: 1.15 * (1 - .45 * k) + .1, lambda p, k: jitter(C["bark"], p, .14, 2.5), sides=9)
-    for k in range(5):
-        a = k / 5 * math.tau + rng.uniform(0, .6)
-        tube(bark, [Vector((math.cos(a) * .6, .8, math.sin(a) * .6)), Vector((math.cos(a) * 1.6, .2, math.sin(a) * 1.6)), Vector((math.cos(a) * 2.4, -.1, math.sin(a) * 2.4))],
-             lambda kk: .45 * (1 - kk) + .05, C["bark"], sides=5)
+    lean = Vector((rng.uniform(-.9, .9), 0, rng.uniform(-.9, .9)))
+    H = 14.0
+    pts = [lean * (u * u) + Vector((rng.uniform(-.15, .15) * u, H * u, rng.uniform(-.15, .15) * u)) for u in [i / 10 for i in range(11)]]
+    def bark_col(p, k=0):
+        c = jitter(C["bark"], p, .16, 2.6)
+        return lerp(c, (c[0] * .6, c[1] * .55, c[2] * .5), .5 * smooth((2.5 - p.y) / 2.5))
+    tube(bark, pts, lambda k: 1.55 * (1 - .5 * k) + .12 + .55 * max(0, .2 - k) * 5, bark_col, sides=11)
+    # buttress roots: out along the ground and down into it
+    nroot = 6
+    for k in range(nroot):
+        a = k / nroot * math.tau + rng.uniform(0, .5)
+        reach = rng.uniform(2.6, 3.4)
+        tube(bark, [Vector((math.cos(a) * .7, 1.8, math.sin(a) * .7)), Vector((math.cos(a) * 1.9, .55, math.sin(a) * 1.9)),
+                    Vector((math.cos(a) * reach, -.25, math.sin(a) * reach))],
+             lambda kk: 1.0 * (1 - kk) ** 1.4 + .12, bark_col, sides=7)
     top = pts[-1]
-    for k in range(4):
-        a = k / 4 * math.tau + rng.uniform(0, 1)
-        b0 = pts[5 + k % 3]
-        tube(bark, [b0, b0 + Vector((math.cos(a) * 2.5, 2.2, math.sin(a) * 2.5)), b0 + Vector((math.cos(a) * 4.5, 3.4, math.sin(a) * 4.5))],
-             lambda kk: .45 * (1 - kk) + .08, C["bark"], sides=5)
+    # the strong limbs, out and up, each ending in its own pad of leaves
+    limbs = []
+    nlimb = {1: 4, 2: 3, 3: 4}[variant]
+    for k in range(nlimb):
+        a = k / nlimb * math.tau + rng.uniform(-.3, .3)
+        b0 = pts[6 + k % 3]
+        out = rng.uniform(5.5, 7.0) * (1.15 if variant == 1 else 1)
+        rise = rng.uniform(1.6, 2.8)
+        mid = b0 + Vector((math.cos(a) * out * .55, rise * .45, math.sin(a) * out * .55))
+        tip = b0 + Vector((math.cos(a) * out, rise, math.sin(a) * out))
+        tube(bark, [b0, mid, tip], lambda kk: .7 * (1 - kk) + .16, bark_col, sides=7)
+        # a twig fork near the tip
+        side = a + rng.choice((-1, 1)) * .9
+        tube(bark, [mid, mid + Vector((math.cos(side) * 2.2, 1.6, math.sin(side) * 2.2))], lambda kk: .28 * (1 - kk) + .06, bark_col, sides=5)
+        limbs.append(tip)
     shades = (C["leafDark"], C["leaf"], C["leafLight"])
-    n = {1: 15, 2: 12, 3: 18}[variant]
-    for k in range(n):
-        u = rng.random()
-        a = rng.uniform(0, math.tau)
-        r = rng.uniform(0, 1) ** .5
-        cx = top.x + math.cos(a) * r * 5.6
-        cz = top.z + math.sin(a) * r * 5.6
-        cy = 15 + rng.uniform(-2.2, 2.8) - r * 1.6 + (1.5 if variant == 3 else 0)
-        s = rng.uniform(2.2, 3.6) * (1.15 if variant == 2 else 1)
-        tone = shades[min(2, int((cy - 12) / 3 + rng.random()))]
-        ellipsoid(leaves, (cx, cy, cz), (s, s * .72, s), lambda p, kk, tone=tone: lerp(jitter(tone, p, .12, .9), C["leafDark"], .35 * smooth((15 - p.y) / 4)),
-                  seg=8, rings=5, bump=lambda d, k=k: .3 * noise.noise(d * 2.2 + Vector((k, k * .3, 1))))
+    def clump(cx, cy, cz, s, flat, tone_k, k):
+        tone = shades[max(0, min(2, tone_k))]
+        ellipsoid(leaves, (cx, cy, cz), (s, s * flat, s),
+                  lambda p, kk, tone=tone: lerp(jitter(tone, p, .12, .9), C["leafDark"], .45 * smooth((16 - p.y) / 4.5)),
+                  seg=9, rings=5, bump=lambda d, k=k: .32 * noise.noise(d * 2.1 + Vector((k, k * .37, 1))))
+    n = 0
+    # pads on the limbs' tips
+    for t in limbs:
+        clump(t.x, t.y + .9, t.z, rng.uniform(2.4, 3.0), .5, 1, n); n += 1
+        if variant == 3:
+            clump(t.x * .9, t.y - 1.0, t.z * .9, rng.uniform(2.0, 2.6), .5, 0, n); n += 1
+    # the crown in layers: under (dark), middle, and the cap (lit, flattened, its top ~19)
+    # (open: the limbs show between the pads, the light goes through)
+    layers = {1: ((15.6, 3.6, 5, 2.6), (17.4, 1.8, 3, 2.8)),
+              2: ((15.8, 3.0, 4, 2.6), (17.6, 1.6, 3, 2.6)),
+              3: ((15.2, 3.4, 5, 2.4), (17.4, 1.7, 3, 2.6))}[variant]
+    for li, (y, r, count, size) in enumerate(layers):
+        for k in range(count):
+            a = k / count * math.tau + rng.uniform(-.25, .25) + li * .4
+            rr = r * rng.uniform(.75, 1.05)
+            clump(top.x + math.cos(a) * rr, y + rng.uniform(-.5, .5), top.z + math.sin(a) * rr,
+                  size * rng.uniform(.9, 1.15), .6 if li < 2 else .5, li, n); n += 1
+    # the cap's middle: broad and flat, the perch
+    clump(top.x, 18.0, top.z, {1: 3.8, 2: 3.2, 3: 3.4}[variant], .36, 2, n)
     return [bark, leaves]
 
+
+def training_post():
+    """(19/12, passe 5, HUB_DRESS TrainingPost) A master's training post: origin at its foot,
+    facing +z. A log 1.6 across and 6 high (its top cut, rings showing), set in a ring of
+    stones; a crossbar 5 long at y 4.4 through it; straw bound round it at y 2.6-4.2 with
+    rope; nicks of strikes in the wood and a kunai stuck in the straw."""
+    rng = random.Random(19)
+    wood_ = Piece("Log", "Wood", flat=True)
+    straw = Piece("Straw", "Fabric", flat=True)
+    rope = Piece("Rope", "Fabric", flat=True)
+    stone = Piece("Stones", "Slate", flat=True)
+    iron = Piece("Kunai", "Metal", flat=True)
+    def wood_col(p, f=None):
+        c = jitter(C["woodLight"], p, .14, 2.2)
+        return lerp(c, C["woodDark"], .35 * smooth((1.2 - p.y) / 1.2))
+    cyl(wood_, T(0, 0, 0), .8, 6, wood_col, sides=12)
+    cyl(wood_, T(0, 6, 0), .74, .06, C["paper"], sides=12)                  # the cut top, pale
+    box(wood_, T(0, 4.4, 0), (5, .8, .8), wood_col)                          # the crossbar
+    for x in (-2.5, 2.5):
+        box(wood_, T(x, 4.4, 0), (.08, .82, .82), C["paper"])                # its cut ends
+    for k in range(5):                                                       # nicks of strikes
+        y = 1.2 + k * .5
+        a = rng.uniform(-.6, .6)
+        box(wood_, T(math.sin(a) * .79, y, math.cos(a) * .79) @ Ry(a), (.5, .05, .06), C["woodDark"])
+    straw_c = rgb(204, 176, 112)
+    cyl(straw, T(0, 2.4, 0), 1.0, 1.9, lambda p, f: jitter(straw_c, p, .2, 5), sides=14)
+    for k in range(16):                                                      # loose stalks
+        a = k / 16 * math.tau
+        box(straw, T(math.cos(a) * 1.02, 3.4 + rng.uniform(-.6, .6), math.sin(a) * 1.02) @ Ry(-a) @ Rz(rng.uniform(-.3, .3)),
+            (.05, rng.uniform(.6, 1.1), .05), straw_c)
+    for y in (2.75, 3.4, 4.05):
+        cyl(rope, T(0, y, 0), 1.05, .12, C["rope"], sides=14)
+    for k in range(9):                                                       # the stones round its foot
+        a = k / 9 * math.tau + rng.uniform(0, .3)
+        box(stone, T(math.cos(a) * 1.35, .15, math.sin(a) * 1.35) @ Ry(rng.uniform(0, 3)), (rng.uniform(.6, .9), .45, rng.uniform(.5, .8)),
+            lambda p, f: jitter(C["stoneDark"], p, .12, 1.5))
+    # a kunai stuck in the straw (front, +z)
+    m = T(.35, 3.3, 1.0) @ Rx(math.radians(-70))
+    box(iron, m @ T(0, .45, 0), (.14, .9, .04), C["iron"])
+    box(iron, m @ T(0, -.25, 0), (.08, .5, .08), C["black"])
+    cyl(iron, m @ T(0, -.55, 0), .12, .06, C["iron"], sides=8)
+    return [wood_, straw, rope, stone, iron]
 
 
 # ---------------------------------------------------------------- unique pieces (Hub.luau coordinates, origin = HubMap.Origin)
@@ -1477,6 +1554,7 @@ MODELS = {
     "HouseFlat_24x20x2": lambda: house("Flat", 24, 20, 2),
     "HouseFlat_22x18x3": lambda: house("Flat", 22, 18, 3),
     "WaterTank": water_tank,
+    "TrainingPost": training_post,
     "TreeA": lambda: tree(1),
     "TreeB": lambda: tree(2),
     "TreeC": lambda: tree(3),

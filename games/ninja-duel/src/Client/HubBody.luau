@@ -183,6 +183,12 @@ function Body.choose(b,f)
 		b.phase+=(f.dt or 0)*(f.sideSpeed or 40)/math.max(stride*Body.STRIDE,1)
 		return {move=move,t=(b.phase%1)*len(move),tilt=0,roll=if move=="Sprint" then f.sideRun else 0}
 	end
+	-- (19/12, passe 5, ANIMATEUR) the chakra leap held on the ground, a target shown: sunk
+	-- on bent knees, a hand in a seal, held on its last key until the release
+	if f.aimAt and f.grounded then
+		local l=len("Parkour.ChakraCrouch")
+		if l>0 then return {move="Parkour.ChakraCrouch",t=math.min(l*.999,f.now-f.aimAt),tilt=0} end
+	end
 	if f.mantleAt and f.now-f.mantleAt<Body.VAULT then return {move="Parkour.Vault",t=f.now-f.mantleAt,tilt=0} end
 	-- (23/11, step 5) an emote in the street: played while he stands, once
 	if f.emote and f.emoteAt and f.grounded and f.speed<Body.STILL then

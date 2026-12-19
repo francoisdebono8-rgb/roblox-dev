@@ -433,6 +433,7 @@ function Move:step(dt)
 	if leap then
 		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
 			dashing=self.fight~=nil and self.fight.dashVelocity~=nil})
+		self.aimAt=if ok and happened=="aim" then (self.aimAt or now) else nil
 		if ok and (happened=="start" or happened=="fly") then
 			flying=true
 			if happened=="start" then
@@ -546,7 +547,7 @@ function Move:step(dt)
 			grounded=(grounded and not self.climb and not self.side) or self.stand~=nil,climbing=self.climb~=nil,climbSpeed=Move.CLIMB,
 			sideRun=self.side and self.side.side,sideSpeed=self.side and self.side.speed,onWall=self.stand~=nil,
 			leapAt=self.leapAt,kickAt=if self.kickedAt and self.kickedAt>0 then self.kickedAt else nil,mantleAt=self.mantleAt,
-			lungeAt=self.lungeAt,lungeTime=self.lungeTime,
+			lungeAt=self.lungeAt,lungeTime=self.lungeTime,aimAt=self.aimAt,
 			emote=self.emoteClip,emoteAt=self.emoteAt,act=act,actAt=actAt})
 	end
 	-- Fell out of the village (into the lake's floor, off the cliff): the gate.

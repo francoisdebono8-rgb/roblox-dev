@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-PASSE5-20261219 — ANIMATEUR 19/12 : passe 5, première livraison (arbres, forêt de la mort, poteau, saut de chakra, bond, W3, W4, aura de charge)
+
+Fait (ANIMATEUR) :
+- **Arbres de la forêt** (`konoha_models.tree`) : tronc évasé, 6 racines contreforts, 3-4 branches finies par des plateaux de feuilles, houppier ouvert en étages, dessus plat à y 18 (perchoir 19/14 du tronc = cohérent avec `Hub.PERCH_TOP`). VU EN JEU (ND-A26, rue ouest).
+- **Forêt de la mort** (`konoha_landmarks.forest_of_death`) : la boîte verte de 200 x 260 x 70 devient des troncs géants sur les bords (racines, branches maîtresses) sous une canopée de bosquets qui monte et descend entre 45 et 70. VU EN JEU derrière le mur ouest. 14 752 tris (décor lointain).
+- **TrainingPost** (`konoha_models.training_post`) : poteau, traverse, paille et cordes, pierres, entailles, un kunai planté. Rendu Blender vu ; pas encore vu de près en jeu (le Mac a décroché).
+- **Saut de chakra** : nouveau clip `Lion.Parkour.ChakraCrouch` (accroupi, main en signe à la poitrine) joué tant que le bond est visé au sol (HubLeap renvoie "aim", HubMove garde `aimAt`, HubBody le choisit). **Bond ciblé** : `Lion.Parkour.Leap` refait (impulsion, salto groupé avec vrille jusqu'à 90°, bras tendus vers la cible, réception). Pas encore vus en mouvement en jeu.
+- **W3** : la poussière du mur devient une bouffée de 0,3 s (Lifetime .25-.45, Drag 6), puis le trou se voit. **W4** : le fantôme de l'AfterImage reprend les vrais membres et la tenue, teinté, tenu 0,3 s puis s'efface (`FX.GHOST_HOLD`, `FX.GHOST_SEE`). Pas encore vus en jeu.
+- **Aura de charge** (nouveau `Client/ChargeAuraFX`, attribut `NinjaCharging`) : volutes qui montent des pieds, flamme autour du corps, lumière qui respire ; couleur selon `NinjaKit`. Pas d'anneau ni d'éclats : l'anneau au sol est celui de la DESIGN (`InkMarks.charge`), mon aura passe par-dessus. Pas encore vue en jeu.
+
+Pour le DEV :
+- Un `TrussPart` "Ladder" de 66 studs se dresse au milieu de l'ouverture de la grande porte (`NinjaDuelHub.Buildings.GreatGate.Ladder`). C'est voulu ?
+- Le sol de la forêt intérieure est de la terre nue et plate : les racines et sous-bois demandés passent par le modèle d'arbre ; un sol inégal toucherait le walkable, à décider ensemble.
+
+Reste (ANIMATEUR) : la grande porte (vantaux, inscription, guérite), les maisons au niveau des références, la falaise des Kage (têtes lisibles, chemin, belvédère), les effets de techniques dans la rue, roulade et ruée vues en jeu.
 ## INBOX-DEV-DEBUT-20261219 — DEV 19/12 après-midi : le début du jeu après le retour de François (bandit, double saut, tenues)
 
 François a joué le début (15 h 30) : « Toujours des problèmes des vêtements qui s'attachent au personnage. Le premier bandit n'a pas d'identité propre, on dirait qu'il y a un truc par-dessus l'identité de Lee. On a toujours la position de Lee au début, pas d'animation, d'introduction. Les sauts ninja, salto sont disponibles au début, puis après le bandit on ne les a plus. C'est toujours aussi moche. »

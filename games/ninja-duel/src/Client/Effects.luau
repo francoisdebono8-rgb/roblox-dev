@@ -744,20 +744,37 @@ FX.GHOST_FILL=.82
 FX.GHOST_LIMBS={Head=true,UpperTorso=true,LowerTorso=true,LeftUpperArm=true,RightUpperArm=true,LeftLowerArm=true,RightLowerArm=true,
 	LeftHand=true,RightHand=true,LeftUpperLeg=true,RightUpperLeg=true,LeftLowerLeg=true,RightLowerLeg=true,LeftFoot=true,RightFoot=true,
 	Torso=true,["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true}
+-- (19/12, the CM's pilot W4: « l'AfterImage n'est qu'un trait jaune ») The copy left where
+-- he stood is his real shape (the limbs' meshes and the clothes worn on them, not boxes),
+-- tinted and see-through, held FX.GHOST_HOLD (0.3 s) so the eye catches it, then gone in
+-- `time`.
+FX.GHOST_HOLD=.3
+FX.GHOST_SEE=.45 -- its transparency while held
 function FX:ghost(model,color,time,transparency)
 	if not model then return end
 	local holder=new("Model",{Name="Afterimage"},self.folder)
-	local start=math.clamp((transparency or .45)+.2,.6,.85)
-	for _,d in model:GetChildren() do
-		if d:IsA("BasePart") and FX.GHOST_LIMBS[d.Name] and d.Transparency<.9 then
-			local class=if d:IsA("WedgePart") then "WedgePart" else "Part"
-			local g=block(holder,d.Size,d.CFrame,color,Enum.Material.SmoothPlastic,class)
-			if d:IsA("Part") then g.Shape=d.Shape end
-			g.Transparency=start
-			tween(g,time,{Transparency=1,Size=d.Size*.92},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-		end
+	local see=math.clamp(math.min(transparency or FX.GHOST_SEE,FX.GHOST_SEE),.3,.7)
+	local function copy(d)
+		local ok,g=pcall(function()
+			local c=d:Clone()
+			for _,ch in c:GetChildren() do if not ch:IsA("SpecialMesh") then ch:Destroy() end end
+			return c
+		end)
+		if not ok or not g then return end
+		g.Anchored=true;g.CanCollide=false;g.CanQuery=false;g.CanTouch=false;g.CastShadow=false
+		g.Color=color;g.Material=Enum.Material.SmoothPlastic;g.Transparency=see
+		if g:IsA("MeshPart") then pcall(function() g.TextureID="" end) end
+		g.CFrame=d.CFrame;g.Parent=holder
+		task.delay(FX.GHOST_HOLD,function()
+			if g.Parent then tween(g,time or .3,{Transparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In) end
+		end)
 	end
-	Debris:AddItem(holder,time+.1)
+	for _,d in model:GetChildren() do
+		if d:IsA("BasePart") and FX.GHOST_LIMBS[d.Name] and d.Transparency<.9 then copy(d) end
+	end
+	local cloth=model:FindFirstChild("NinjaOutfitMesh")
+	if cloth then for _,d in cloth:GetChildren() do if d:IsA("BasePart") and d.Transparency<.9 then copy(d) end end end
+	Debris:AddItem(holder,FX.GHOST_HOLD+(time or .3)+.1)
 	return holder
 end
 local function crows(parent,position,count,spread)
@@ -2799,6 +2816,8 @@ require(script.Parent.AwakenFX).install(FX,{new=new,floorUnder=floorUnder})
 require(script.Parent.LightBudgetFX).start()
 -- (20/11, DEC-043) The merit auras (Shared/Merit) on every player's character, from NinjaAura.
 pcall(function() require(script.Parent.MeritAuraFX).start() end)
+-- (19/12, passe 5) the aura of a player charging his chakra in the street
+pcall(function() require(script.Parent.ChargeAuraFX).start() end)
 -- (Feel audit 07/11) The path of a one-frame relocation (Lightning Strike, Lightning Cut), before FamilyFX's puffs.
 require(script.Parent.DashTrailFX).install(FX,{new=new,flash=flash,shockRing=shockRing,burst=burst,floorUnder=floorUnder,sound=sound,anchorPart=anchorPart,TEX=TEX,SOUND=SOUND})
 -- (12/11) Real bolts for the Chidori and the Raikiri (LightningBoltFX, from SamyBlue/Lightning-Beams, MIT).
