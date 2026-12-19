@@ -40,12 +40,37 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 | | Clip | Où | Avatar (kit) | Adversaire | Répliques (la boucle) | Touches |
 |---|---|---|---|---|---|---|
 | 1 (19/12) | **WATCH THE FLOOR** | salle de l'examen | Naruto (`Legion`) | Neji | « I see everything. » → « Except the floor. » | **3** (R1 + ○) : dix clones ; **C + 1 › 2** (L2 + R1 + □ › △) : un clone sort du sol et l'envoie en l'air |
-| 2 (20/12) | **WATCH THE SAND** | rue du marché | Sasuke (`Lion`) | Gaara | « You can't run. » → « Didn't need to. » | **Q** (○) quand le sable l'attrape : une bûche reste à sa place ; **2** (R1 + △) : le Chidori |
-| 3 (20/12) | **FIND HIM** | terrain d'entraînement | Kakashi (`Copycat`) | Sasuke | « Too slow. » → « Too slow. » | **Z + Q** (L2 + ○) : sous terre, puis derrière lui ; **C + 2 › 3** (L2 + R1 + △ › ○) : une main de terre lui tient les pieds |
+| 2 (20/12) | **WATCH THE SAND** | rue du marché | Sasuke (`Lion`) | Gaara | (fin) « Wrong guy. » | **Q** (○) quand le sable l'attrape : une bûche reste à sa place ; puis le Chidori (2), sans touche à l'écran |
+| 3 (20/12) | **WATCH HIS FEET** (au lieu de FIND HIM) | terrain d'entraînement | Kakashi (`Copycat`) | Sasuke | (fin) « Too slow. » | **C + 2 › 3** (L2 + R1 + △ › ○) : la main de terre tire Sasuke dans le sol jusqu'au cou |
+
+**Revus le 19/12 au soir avec les stats, puis joués dans Studio (11 prises, 19 h 30-20 h 30)** (§ « Le commercial ») : sur tous nos Shorts, la plupart des spectateurs partent à 0:02. Les clips 2 et 3 s'ouvrent donc sur une action déjà en cours, et le coup qui paie arrive avant 2 s.
+- **Clip 2, brouillon 2** (`SAND_4`, 5,4 s) :
+  - 0 s : Gaara lance le sable, de face ;
+  - 0,45 s : l'avatar est pris ;
+  - 1,0 s : touche Q, le cercueil de sable se referme sur une bûche ;
+  - 1,3 s : la bûche tombe du sable ;
+  - 1,6 s : par-dessus l'épaule de Gaara, l'avatar fait crépiter le Chidori, puis « Wrong guy. ».
+  - Pas de coup sur Gaara : son sable arrête le Chidori de face comme de côté, et il se tourne vers l'avatar (`SAND_1`, `SAND_2`).
+- **Clip 3, brouillon 2** (`FIND_6`, 4,4 s) :
+  - 0 s : Sasuke, de face ;
+  - 0,3 s : la boule de feu frappe la place vide ;
+  - 0,9 s : de côté, la touche C + 2 › 3 ;
+  - 1,6 s : la main de terre tire Sasuke dans le sol jusqu'au cou, le chien de Kakashi à côté ; « Too slow. ».
+  - Sans K.O. : avec un K.O. à ce moment, Sasuke est projeté en l'air (`FIND_2`).
+- Dans les deux clips :
+  - l'accroche dure 0,6 s ;
+  - une seule touche, qui part avant la bulle ;
+  - typographie v3, et la tenue du clip 1 ;
+  - la fin dit la vérité : **SOON ON ROBLOX / NINJA DUEL / FOLLOW FOR PART 3** (clip 2) ou **FOLLOW FOR MORE** (clip 3). François (19/12, 18 h 45) ne publie pas le jeu pour l'instant ; la page Roblox est celle du 04/11.
+- **Plan vertical :** un plan à deux d'un écart de 10 studs coupe les deux corps aux bords (`SAND_1`, `FIND_1`). D'où un corps par plan, ou un plan de côté quand ils sont à 4 studs.
+- **Ce qui reste à reprendre dans le jeu** (INBOX-CM-SERIE-J2, preuves `clip2_preuves_sable_SAND1_SAND4.jpg`, `clip3_preuves_terre_FIND6.jpg`) :
+  - le sable sans masse, et son nuage plat qui couvre le cadre 0,4 s ;
+  - la plongée sous terre qui se lit comme un éclair ;
+  - le terrain d'entraînement très sombre.
 
 **Ce qui vient de scènes déjà vérifiées par le DEV :**
 - le clip 1 reprend `NejiGround` (la foule, le Kaiten, le clone du sol, le K.O.), décalé de 0,5 s pour la réplique ;
-- le clip 3 reprend `Bells` (la boule de feu dans le vide, la sortie derrière, la main), décalé de 0,7 s.
+- le clip 3 reprend `Bells` (la boule de feu dans le vide, la sortie derrière, la main), décalé de 0,3 s.
 
 **À essayer d'abord dans Studio (clip 2) :**
 - **La bûche :** le jeu affiche « BOUND • Q TO ESCAPE », et l'enterrement n'a pas lieu si on s'échange à temps (`Techniques.bindInSand`). Je n'ai pas encore vu à quoi ça ressemble.
@@ -99,23 +124,72 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 - TikTok : `He sees everything… except the floor 👀 Your Roblox avatar can do this in Ninja Duel, free on Roblox #roblox #naruto #robloxanime #anime #ninjaduel #fyp`
 - Commentaire épinglé : `Which jutsu should my avatar try next? 👇`
 
-**2. WATCH THE SAND**
-- Titre : `Gaara's sand caught… a log 🪵 #roblox #naruto`
-- Description : `Gaara's Sand Coffin grabs my avatar… one press of Q and a log takes my place in the sand. Then the Chidori (key 2). 🎮 Your own Roblox avatar can do this in Ninja Duel, free on Roblox (search "Ninja Duel"). Part 3 tomorrow. Which jutsu next? 👇 Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #gaara #anime #ninjaduel #shorts`
-- Tags : `roblox, naruto, ninja duel, roblox naruto, gaara, sand coffin, substitution jutsu, chidori, roblox anime, anime fighting game`
-- TikTok : `It was a log 🪵 Your Roblox avatar can do this in Ninja Duel, free on Roblox #roblox #naruto #gaara #robloxanime #ninjaduel #fyp`
-- Commentaire épinglé : `Which jutsu should my avatar try next? 👇`
+**2. WATCH THE SAND** (textes refaits le 19/12 au soir : les noms dans le titre pour la recherche, et plus de « free on Roblox » tant que le jeu n'y est pas)
+- Titre : `Gaara's Sand Coffin vs YOUR Roblox avatar 🏜️ (Naruto Roblox game)`
+- Description : `Gaara's sand grabs my avatar… one press of Q (substitution) and a log takes my place. Then the Chidori. ⚡ Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for Part 3 and for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #gaara #anime #robloxanime #ninjaduel #shorts`
+- Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, gaara, sand coffin, substitution jutsu, chidori, sasuke, roblox anime, anime fighting game`
+- TikTok : `Gaara's sand caught… a log 🪵 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for part 3 #roblox #naruto #gaara #robloxanime #ninjaduel #fyp`
+- Commentaire épinglé : `Be honest: would you have pressed Q in time? 👇`
+- Miniature / couverture : la bûche dans le sable, Gaara derrière ; « IT WAS A LOG ».
 
-**3. FIND HIM**
-- Titre : `Too slow. 🔥 #roblox #naruto`
-- Description : `Sasuke's Great Fireball hits an empty spot: my avatar went under the ground (Z + Q with Kakashi's kit), came out behind him, and an earth hand grabbed his feet (C + 2 → 3). 🎮 Your own Roblox avatar can do this in Ninja Duel, free on Roblox (search "Ninja Duel"). Which jutsu next? 👇 Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #sasuke #kakashi #ninjaduel #shorts`
-- Tags : `roblox, naruto, ninja duel, roblox naruto, sasuke, kakashi, doton, headhunter, fireball, roblox anime, anime fighting game`
-- TikTok : `Find him 👀 Your Roblox avatar can do this in Ninja Duel, free on Roblox #roblox #naruto #sasuke #kakashi #robloxanime #ninjaduel #fyp`
-- Commentaire épinglé : `Which jutsu should my avatar try next? 👇`
+**3. WATCH HIS FEET**
+- Titre : `Sasuke's Fireball vs YOUR Roblox avatar 🔥 (Naruto Roblox game)`
+- Description : `Sasuke's Great Fireball hits an empty spot: my avatar (Kakashi's kit) went under the ground, and an earth hand pulled Sasuke in up to his neck (hand signs C + 2 → 3). Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #sasuke #kakashi #anime #robloxanime #ninjaduel #shorts`
+- Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, sasuke, kakashi, bell test, headhunter jutsu, earth style, great fireball, roblox anime, anime fighting game`
+- TikTok : `Sasuke never saw it coming 🔥 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #sasuke #kakashi #robloxanime #ninjaduel #fyp`
+- Commentaire épinglé : `Which jutsu should your avatar learn next? Reply with one name 👇`
+- Miniature / couverture : Sasuke enterré jusqu'au cou, l'avatar debout à côté ; « TOO SLOW ».
+
+**Horaires proposés (dimanche 20/12, heure de Paris) :** clip 2 vers 13 h, clip 3 vers 18 h 30, à la même heure sur YouTube et TikTok. Le pilote, posté à 13 h 26, est le meilleur TikTok du compte (742 vues). C'est un seul point de mesure : c'est un essai, pas une règle.
 
 **Musique :** une musique phonk de la bibliothèque de l'appli, entre 15 et 20 % du volume. Son temps fort doit tomber sur la touche du coup principal.
 
-**Avant de publier :** les Shorts promettent que tout cela se joue. La version en ligne du jeu doit donc contenir ces coups, publiée avec l'accord de François.
+**Avant de publier :** les Shorts promettent que tout cela se joue. La version en ligne du jeu doit donc contenir ces coups, publiée avec l'accord de François. **Pas vérifié avant le pilote et le clip 1** (19/12) : la page Roblox est restée à la version du 04/11. Les clips 2 et 3 disent donc SOON ON ROBLOX.
+
+## Le commercial (19/12, 19 h 30) : ce que disent les chiffres
+
+Demande de François (18 h 24) : « travaille le côté commercial de tout ça en ayant en tête les stats ». Relevés dans YouTube Studio, TikTok Studio et le Creator Dashboard de Roblox.
+
+**1. La fin du parcours est cassée : le jeu n'a aucun joueur.**
+- Page Roblox `77738369296521`, « Ninja Duel: Prodigy Tournament [BETA] » : **0 visite, 0 favori, 0 joueur actif** depuis le 03/11. Dernière mise à jour : 04/11. Public : 16 ans et plus.
+- Sa description annonce encore « Coming next: fight as YOUR OWN Roblox avatar ». Nos Shorts disent « Your avatar can do this, free on Roblox ». Celui qui cherche le jeu ne trouve pas ce qu'on lui a montré.
+- Décision de François (18 h 45) : pas de publication pour l'instant. Les clips 2 et 3 finissent donc sur SOON ON ROBLOX et demandent de s'abonner. Aujourd'hui, l'abonnement est la seule conversion possible : 0 abonné gagné sur les quelque 1 900 vues du pilote et du clip 1 (YouTube et TikTok).
+
+**2. YouTube : ce qui retient (« ont continué de regarder », depuis la publication)**
+
+| Short | Retenus | Vues | Part de la recherche |
+|---|---|---|---|
+| Naruto vs Minato — WHO WINS? Father vs Son | **41,7 %** | 1 328 | 3 % |
+| I turned YOUR Roblox avatar into a ninja (devlog #2) | 33,2 % | 458 | — |
+| Same attack. 8 answers. | 33,1 % | 1 239 | — |
+| Naruto in Ninja Duel — he never fights alone (Roblox) | 29,5 % | 286 | **36 %** |
+| Itachi Was Losing… Itachi vs Kakashi | 28,1 % | 777 | 20 % |
+| Sasuke vs Kakashi — watch Kakashi's eye (Roblox) | 27,4 % | 282 | 25 % |
+| Noob Sasuke vs Pro Sasuke | 26,5 % | 441 | — |
+| WHO WINS? Rock Lee vs Gaara | 25,4 % | 1 341 | 4 % |
+| The Kunai Was Bait | 24,7 % | 1 112 | 7 % |
+| **Clip 1 « He sees everything… »** (19/12) | 20,8 % | 479 | ~2 % |
+| Neji vs Naruto — Find the REAL Naruto | 16,9 % | 429 | 2 % |
+| **Pilote « He said I was in his way… »** (19/12) | **12,3 %** | 431 | 3 % |
+
+- Ce qui retient le mieux : un duel de personnages connus avec un enjeu que tout le monde comprend (« Father vs Son », « easy win, right? »), et une phrase qui parle au spectateur (« YOUR Roblox avatar »).
+- Les titres qui nomment les personnages et « Roblox » tirent 20 à 36 % de leurs vues de la recherche, et en gagnent encore des semaines après. Ceux d'aujourd'hui (« He said I was in his way… », « He sees everything… ») n'en tirent que 2 à 3 %.
+- Presque aucun commentaire sur 23 Shorts.
+
+**3. TikTok**
+- Le pilote : 742 vues, le meilleur post du compte (le précédent record : 501). Visionnage moyen 3,8 s, 7,9 % jusqu'au bout. Le clip 1 : 2,7 s, 3,6 %. Sur les deux, la plupart partent à 0:02.
+- Le public du pilote : 74 % en France, environ 90 % francophone (Belgique, Antilles, Réunion, Suisse) ; 18-34 ans pour 83 % ; 83 % d'hommes. François (18 h 45) garde tout en anglais.
+
+**4. Ce qui change pour les clips 2 et 3** (scènes, montage et textes ci-dessus)
+- Le coup qui paie arrive avant 2 s, sur une action déjà en cours à l'image 0.
+- Les titres nomment le personnage et son pouvoir, avec « YOUR Roblox avatar » et « Naruto Roblox game ».
+- La fin et les textes ne promettent plus un jeu jouable sur Roblox : SOON ON ROBLOX, FOLLOW.
+- Les questions épinglées appellent une réponse d'un mot : oui/non (clip 2), un nom de jutsu (clip 3). C'est un petit test entre les deux.
+- À juger après 24 à 48 h, sur la part de spectateurs retenus, pas sur les vues de la première heure.
+
+**5. À corriger sur ce qui est déjà en ligne** (en attente de l'accord de François, ce sont des contenus publics) : les descriptions YouTube du pilote et du clip 1 disent « free on Roblox ». Texte de remplacement :
+`🎮 Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns these jutsu. Follow for the release.`
+Sur TikTok, la légende ne se modifie pas : un commentaire épinglé dit la même chose.
 
 ## Les stats du pilote « WATCH THE WALL » (YouTube Studio, 47 min après la publication, captures de François à 14 h 17)
 
