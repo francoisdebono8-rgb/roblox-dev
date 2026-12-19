@@ -153,3 +153,18 @@ L'AfterImage n'est pas un pas de côté. À 2,70 s, l'avatar est emmené de z �
 - Pour faire de la place, S2 est raccourci à 0,9 s et S2b à 0,3 s.
 
 **Montage v5** (`montage_v5.json`, prise 14) : 8,3 s. `video_qc` ne relève ni noir, ni gel, ni seconde saccadée. Planche de l'esquive : `r06`.
+
+## Publication (19/12, préparée par le CM ; François publie lui-même)
+
+**Images.**
+- `miniature_9x16.jpg` (1080 × 1920) : miniature YouTube Shorts, à téléverser depuis YouTube Studio → Contenu → Shorts → Miniature → Importer un fichier. Il faut un compte validé.
+- `couverture_tiktok_3x4.jpg` (1080 × 1440) : couverture TikTok, via « Modifier la couverture » → « Importer ».
+- L'image est la vraie image du montage à 4,95 s : le coup de pied part, Naruto grimace devant le mur déjà percé. Le titre « WATCH THE WALL » reprend l'accroche de l'image 0.
+
+**Textes (anglais).**
+- Titre YouTube : `He said I was in his way… 🧱 #roblox #naruto`
+- Description : ce qui se passe à l'écran (Rasengan, AfterImage derrière lui, le mur percé, DYNAMIC ENTRY dans le même mur), puis le jeu, la question, Discord et TikTok.
+- Tags, légende TikTok et commentaire épinglé : voir `claude/cm-pilote-ruelle-2026-12-18.md` (projet).
+
+**À vérifier avant de publier.** Le Short promet que les murs cassent. Les murs cassables (P1 à P4) sont dans la place commune depuis le 18/12. Aucune trace d'une mise à jour du jeu en ligne depuis.
+Si la version Roblox en ligne ne les a pas, un joueur venu du Short ne les trouvera pas. Il faut publier la place, avec l'accord de François.
