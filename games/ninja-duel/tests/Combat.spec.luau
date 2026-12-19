@@ -355,11 +355,16 @@ test("Bangla evade remains directional, bounded by collision and finite",functio
  Evade.begin(a,c);c.now+=.16;Evade.step(a,c,Motor.travel)
  assert(a.root.Position.X>start.X+3 and a.root.Position.X<start.X+20)
  c.now+=.2;Evade.step(a,c,Motor.travel);assert(not a.evade)
- local old=workspace.Raycast
+ local old,oldBlock=workspace.Raycast,workspace.Blockcast
  workspace.Raycast=function(_,origin,delta) return {Distance=2,Position=origin+delta.Unit*2,Normal=-delta.Unit,Instance=ground} end
+ -- (19/12, audit F3) the motor sweeps the body's box: a wall against its side
+ workspace.Blockcast=function(_,cf,size,delta)
+  if math.abs(delta.Y)>.5*delta.Magnitude then return nil end
+  return {Distance=.05,Position=cf.Position+delta.Unit*(size.X/2),Normal=-delta.Unit,Instance=ground}
+ end
  local before=a.root.Position;Evade.begin(a,c);c.now+=.1;Evade.step(a,c,Motor.travel)
  assert((a.root.Position-before).Magnitude<.01,"Evade crossed blocking geometry")
- workspace.Raycast=old
+ workspace.Raycast,workspace.Blockcast=old,oldBlock
 end)
 test("R6 donor retarget preserves timing, neutral limb bases and R15 hierarchy",function()
  local factory=envBase.Instance;envBase.Instance=roblox.Instance

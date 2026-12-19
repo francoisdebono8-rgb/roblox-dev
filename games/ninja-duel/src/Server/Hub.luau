@@ -791,6 +791,15 @@ end
 -- were the two roofs nobody reached) A building taller than a run up its wall
 -- (Client/HubMove: about 36 studs) has a ladder up its back.
 Hub.LADDER_ABOVE=26
+-- (pure, 19/12, the ANIMATEUR's note of the passe 5: « un TrussPart Ladder de
+-- 66 studs au milieu de l'ouverture de la grande porte ») Where a tall
+-- building's ladder stands, in its foot's frame: the middle of its back; a
+-- gate is passed through there, so its ladder goes up the outer side of a pillar.
+Hub.SIDE_LADDER={GreatGate=true}
+function Hub.ladderAt(landmark,w,h,d)
+	if landmark and Hub.SIDE_LADDER[landmark] then return CFrame.new(w/2+1,(h+1)/2,0) end
+	return CFrame.new(0,(h+1)/2,-d/2-1)
+end
 function Hub.layoutBuilding(parent,b)
 	local model,x,z,w,d,h,yaw,district,landmark=b[1],b[2],b[3],b[4],b[5],b[6],b[7] or 0,b[8],b[9]
 	local foot=rel(x,0,z)*CFrame.Angles(0,math.rad(yaw),0)
@@ -837,7 +846,7 @@ function Hub.layoutBuilding(parent,b)
 	deco(m,"Base",Vector3.new(w+.3,1,d+.3),foot*CFrame.new(0,.5,0),C.woodDark,Enum.Material.Wood)
 	if h>Hub.LADDER_ABOVE and d>4 then
 		local ladder=Instance.new("TrussPart");ladder.Name="Ladder"
-		ladder.Size=Vector3.new(2,h+1,2);ladder.CFrame=foot*CFrame.new(0,(h+1)/2,-d/2-1)
+		ladder.Size=Vector3.new(2,h+1,2);ladder.CFrame=foot*Hub.ladderAt(landmark,w,h,d)
 		ladder.Anchored=true;ladder.Color=C.woodDark;ladder.Material=Enum.Material.Wood;ladder.Parent=m
 		keep(ladder)
 	end

@@ -197,6 +197,8 @@ TEST_RUNNERS.append(('lune','tests/Loop.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/DailyQuests.spec.luau'))
 # (19/12) The street's economy: the day's paid defeats, the racket, the snatch, the hunt.
 TEST_RUNNERS.append(('lune','tests/Street.spec.luau'))
+# (19/12, audit F1-F3) The duel's bodies against the world: the swept box, a duel on a roof.
+TEST_RUNNERS.append(('lune','tests/Rooftop.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Exam.spec.luau'))
 # (19/11) The CM's codes: checked, once per player, between their dates.
 TEST_RUNNERS.append(('lune','tests/Codes.spec.luau'))

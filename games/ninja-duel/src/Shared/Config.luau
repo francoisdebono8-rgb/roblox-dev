@@ -149,7 +149,8 @@ return {
 	-- the floor is LyingHalf studs long each way along its facing; a standing
 	-- body is kept LyingGap studs from that line. Passing through (a dodge, a
 	-- rush line), a hold and an ultimate are left alone.
-	Bodies = {Gap = 3, Floor = 2.5, LyingHalf = 2.8, LyingGap = 2.0,
+	-- (19/12, audit F1) a body on top of the other slides off at least MinPush a frame
+	Bodies = {Gap = 3, Floor = 2.5, LyingHalf = 2.8, LyingGap = 2.0, MinPush = .25,
 		-- (18/12, the CM's D3 / P2: « corps superposés ») after the K.O. the
 		-- winner is moved out of the fallen body's flight (within Above studs)
 		-- and off its length; an ultimate's two bodies stay HoldFloor studs

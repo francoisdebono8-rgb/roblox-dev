@@ -1107,4 +1107,13 @@ test("the second jump: a new press, not the first one held; a quick double tap k
 	assert(Move.secondJump(Move.new(),5,true)=="now","no second jump in a fall")
 end)
 
+-- (19/12, the ANIMATEUR's note of the passe 5) the great gate's ladder: up a
+-- pillar's outer side, not in the opening the path goes through
+test("a tall building's ladder stands at its back; the great gate's up the side of a pillar",function()
+	local back=Hub.ladderAt("HokageResidence",44,40,44)
+	assert(math.abs(back.Position.X)<1e-6 and back.Position.Z<-22,"a building's back")
+	local gate=Hub.ladderAt("GreatGate",48,50,8)
+	assert(gate.Position.X>=24 and math.abs(gate.Position.Z)<1e-6,"the gate's opening: "..tostring(gate.Position))
+end)
+
 print(string.format("NinjaDuel hub Konoha (DEC-038): %d PASS",passed))

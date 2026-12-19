@@ -82,9 +82,85 @@ function Harness.addWall(x)
  return part
 end
 function Harness.clearWalls() table.clear(Harness.walls) end
+-- (19/12, audit F2/F3) Boxes standing in the world (a roof, a crate, a
+-- bench): axis-aligned, met by the rays and by the motor's swept body box
+-- (workspace:Blockcast, Server/Motor.sweep).
+Harness.boxes={}
+function Harness.addBox(centre,size,name)
+ local part=fakePart(centre);part.Name=name or "Box";part.Size=size;part.Anchored=true
+ part.Parent={Name="Roofs",GetAttribute=function() return nil end}
+ table.insert(Harness.boxes,part)
+ return part
+end
+function Harness.clearBoxes() table.clear(Harness.boxes) end
+-- A ray from `origin` along `delta` (a box of half size `e` swept, as its
+-- centre against the box grown by `e`) into an axis-aligned part: the share
+-- of `delta` travelled and the face's normal; nil when it misses, or when it
+-- starts inside (Roblox's shape casts ignore what they start in).
+local AXES={"X","Y","Z"}
+local NORMALS={X=V.xAxis,Y=V.yAxis,Z=V.zAxis}
+local function slab(origin,delta,part,e)
+ local c=part.CFrame.Position
+ local h=part.Size/2+e
+ local lo,hi=c-h,c+h
+ local inside=true
+ for _,k in AXES do if not (origin[k]>lo[k]+1e-6 and origin[k]<hi[k]-1e-6) then inside=false end end
+ if inside then return nil end
+ local tmin,tmax,normal=0,1,nil
+ for _,k in AXES do
+  local o,d=origin[k],delta[k]
+  if math.abs(d)<1e-9 then
+   if o<lo[k] or o>hi[k] then return nil end
+  else
+   local t1,t2=(lo[k]-o)/d,(hi[k]-o)/d
+   if t1>t2 then t1,t2=t2,t1 end
+   if t1>=tmin then tmin=t1;normal=NORMALS[k]*(if d>0 then -1 else 1) end
+   if t2<tmax then tmax=t2 end
+   if tmin>tmax then return nil end
+  end
+ end
+ if not normal then return nil end
+ return tmin,normal
+end
+local function boxHit(origin,delta,e,best)
+ for _,part in Harness.boxes do
+  if part.Parent then
+   local t,normal=slab(origin,delta,part,e)
+   if t and (not best or delta.Magnitude*t<best.Distance) then
+    best={Position=origin+delta*t-normal*V.new(math.abs(normal.X)*e.X,math.abs(normal.Y)*e.Y,math.abs(normal.Z)*e.Z),
+     Normal=normal,Distance=delta.Magnitude*t,Instance=part}
+   end
+  end
+ end
+ return best
+end
+-- The motor's swept box: the floor plane, the spec's walls and boxes.
+function workspace:Blockcast(cf,size,delta,params)
+ local c=cf.Position
+ local e=size/2
+ local best=nil
+ local bottom=c.Y-e.Y
+ if delta.Y<0 and bottom>=FLOOR_REACH and bottom+delta.Y<FLOOR_REACH then
+  local t=(bottom-FLOOR_REACH)/-delta.Y
+  best={Position=V.new(c.X+delta.X*t,FLOOR_REACH,c.Z+delta.Z*t),Normal=V.yAxis,Distance=delta.Magnitude*t,Instance=newGround()}
+ end
+ for _,w in Harness.walls do
+  local face=c.X+e.X
+  if delta.X>0 and face<=w.x and face+delta.X>=w.x and w.part.Parent then
+   local t=(w.x-face)/delta.X
+   local top=w.part.CFrame.Position.Y+w.part.Size.Y/2
+   local low=w.part.CFrame.Position.Y-w.part.Size.Y/2
+   local y=c.Y+delta.Y*t
+   if y-e.Y<=top and y+e.Y>=low and (not best or delta.Magnitude*t<best.Distance) then
+    best={Position=V.new(w.x,y,c.Z+delta.Z*t),Normal=-V.xAxis,Distance=delta.Magnitude*t,Instance=w.part}
+   end
+  end
+ end
+ return boxHit(c,delta,e,best)
+end
 local floorRaycast
 function workspace:Raycast(origin,delta,params)
- local floor=floorRaycast(origin,delta,params)
+ local floor=boxHit(origin,delta,V.zero,floorRaycast(origin,delta,params))
  for _,w in Harness.walls do
   if delta.X>0 and origin.X<=w.x and origin.X+delta.X>=w.x and w.part.Parent then
    local t=(w.x-origin.X)/delta.X
@@ -258,7 +334,10 @@ local function buildRig(folder,def,cf,name)
   end
   local speed=self.WalkSpeed or 0
   local target=start
-  if speed>0 and self.MoveDirection.Magnitude>0.01 then target=start+self.MoveDirection.Unit*speed*dt end
+  -- (19/12) as the Humanoid's: the walk is flat (a direction with a height
+  -- walked the rigs into the floor of a roof, tests/Rooftop.spec)
+  local flatMove=V.new(self.MoveDirection.X,0,self.MoveDirection.Z)
+  if speed>0 and flatMove.Magnitude>0.01 then target=start+flatMove.Unit*speed*dt end
   rootPart.CFrame=roblox.CFrame.new(target)*rootPart.CFrame.Rotation
   self.frameEnd=target
  end

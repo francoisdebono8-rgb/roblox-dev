@@ -348,37 +348,6 @@ function Motor.stepWall(a,c,dt,now)
 	a.locomotion=Vector3.new(motion.X,0,motion.Z)
 	return true
 end
-function Motor.travel(a,c,direction,distance)
-	local v=flat(direction)
-	if v.Magnitude<0.01 or distance<=0 then return 0 end
-	local start=a.root.Position
-	local vector=v.Unit*distance
-	local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances={a.model,c.match.effects};DuelQuery.apply(params)
-	params.RespectCanCollide=true
-	local hit=workspace:Raycast(start,vector,params)
-	local advance=if hit then math.max(0,hit.Distance-2.1) else vector.Magnitude
-	local target=c:clamp(start+v.Unit*advance)
-	a.root.CFrame=CFrame.new(target)*a.root.CFrame.Rotation
-	return (target-start).Magnitude
-end
--- Full 3D swept travel used by chase and controlled victim trajectories.
-function Motor.flight(a,c,delta)
- if delta.Magnitude<.001 then return nil end
- local params=c:rayParams(true);params.RespectCanCollide=true
- local hit=workspace:Raycast(a.root.Position,delta.Unit*(delta.Magnitude+1.4),params)
- local movement=if hit then delta.Unit*math.max(0,hit.Distance-1.4) else delta
- local target=c:clamp(a.root.Position+movement)
- -- Root centre stays above the floor; actor body geometry is cosmetic.
- a.root.CFrame=CFrame.new(target)*a.root.CFrame.Rotation
- a.root.AssemblyLinearVelocity=Vector3.zero
- return hit
-end
--- Continuous aimed motion in three dimensions. The swept helper above teleports
--- the root along a line, which made chase and slam read as
--- advance -> correction -> advance. Kinetic motion instead accelerates a real
--- velocity towards the target and integrates it, so the server position and the
--- replicated velocity never disagree.
 local function paramsFor(a,c)
 	local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances={a.model,c.match.effects};params.RespectCanCollide=true;DuelQuery.apply(params)
@@ -388,6 +357,121 @@ local function approach(current,target,delta)
 	if target>current then return math.min(target,current+delta) end
 	return math.max(target,current-delta)
 end
+-- ----------------------------------------------------------------- the sweep
+-- (19/12, audit of the code F2/F3, François: « des corps qui se rentrent
+-- dedans ») A duel's body was teleported along ONE thin ray from its centre:
+-- the feet, the head and the shoulders were never tested. The feet went 1.6
+-- stud into a roof or a step (the centre stopped 1.4 short of it, the feet are
+-- 3 under the centre), a corner crossed on a diagonal or anything lower than
+-- the centre (a bench, a lantern) was passed through, and the arena's clamp
+-- was applied after the ray. Every move now sweeps the body's box (BODY_W wide
+-- and deep, from its feet to the top of its head) along the move made inside
+-- the arena first: across, then up or down. A wall or a corner stops it at its
+-- side, a floor or a roof stops its feet ON the surface (the root at the
+-- surface + standHeight), a ceiling stops its head. The duel's bodies are not
+-- obstacles to it (Combat:separate keeps them apart).
+Motor.BODY_W=2        -- the box's width and depth
+Motor.HEAD=2.4        -- the top of the head over the root
+Motor.STEP=1.1        -- a walk steps onto what is lower than this (a kerb, a stair)
+Motor.LIFT=.3         -- otherwise the box's foot rides this high over the feet
+Motor.SKIN=.1         -- stopped this short of what it meets
+Motor.SNAP=.6         -- a walk follows the ground down this far (a step); deeper is a fall
+-- (pure) The box of a body whose root is at `at` (its feet `stand` under it),
+-- its foot `lift` over the feet: centre and size.
+function Motor.box(at,stand,lift)
+	local bottom=at.Y-stand+(lift or 0)
+	local top=at.Y+Motor.HEAD
+	if top-bottom<.5 then bottom=top-.5 end
+	return Vector3.new(at.X,(bottom+top)/2,at.Z),Vector3.new(Motor.BODY_W,top-bottom,Motor.BODY_W)
+end
+local function blockcast(centre,size,delta,params)
+	local ok,hit=pcall(function() return workspace:Blockcast(CFrame.new(centre),size,delta,params) end)
+	if ok then return hit end
+	return workspace:Raycast(centre,delta,params)
+end
+-- One leg of a sweep: the box from the root `at` along `delta`. Returns how
+-- far it went (a vector) and what it met.
+function Motor.cast(at,stand,lift,delta,params)
+	if delta.Magnitude<1e-4 then return Vector3.zero,nil end
+	local centre,size=Motor.box(at,stand,lift)
+	local hit=blockcast(centre,size,delta,params)
+	if not hit then return delta,nil end
+	return delta.Unit*math.max(0,hit.Distance-Motor.SKIN),hit
+end
+local function sweepParams(a,c)
+	if c.rayParams then
+		local p=c:rayParams(true);p.RespectCanCollide=true
+		return p
+	end
+	return paramsFor(a,c)
+end
+-- The body moved by `delta`, swept (see above). opts.walk: a walk on the
+-- ground: it steps over STEP and follows the ground down SNAP. Returns the
+-- root's new position, what stopped it across, what stopped it up or down.
+function Motor.sweep(a,c,delta,opts)
+	opts=opts or {}
+	local start=a.root.Position
+	local goal=c:clamp(start+delta)
+	delta=goal-start
+	local params=opts.params or sweepParams(a,c)
+	local stand=Motor.standHeight(a)
+	local moved,side=Motor.cast(start,stand,if opts.walk then Motor.STEP else Motor.LIFT,Vector3.new(delta.X,0,delta.Z),params)
+	local at=start+moved
+	local vertical=nil
+	local dy=delta.Y
+	if dy<-1e-4 then
+		-- down: the box's foot from LIFT over the feet, the feet stop on what is under them
+		local _,hit=Motor.cast(at,stand,Motor.LIFT,Vector3.new(0,dy-Motor.LIFT,0),params)
+		if hit then at=Vector3.new(at.X,at.Y+Motor.LIFT-hit.Distance,at.Z);vertical=hit
+		else at+=Vector3.new(0,dy,0) end
+	elseif dy>1e-4 then
+		local went,hit=Motor.cast(at,stand,Motor.LIFT,Vector3.new(0,dy,0),params)
+		at+=went;vertical=hit
+	elseif opts.walk and math.abs(a.root.AssemblyLinearVelocity.Y)<2 then
+		-- a walk on its feet (not rising, not falling): onto a step, or down a
+		-- small one; deeper is a fall its physics makes
+		local _,hit=Motor.cast(at,stand,Motor.STEP,Vector3.new(0,-(Motor.STEP+Motor.SNAP),0),params)
+		local rise=if hit and hit.Normal.Y>.5 then Motor.STEP-hit.Distance else nil
+		if rise and rise>-Motor.SNAP then at=Vector3.new(at.X,at.Y+rise,at.Z) end
+	end
+	at=c:clamp(at)
+	a.root.CFrame=CFrame.new(at)*a.root.CFrame.Rotation
+	return at,side,vertical
+end
+-- (19/12) Where a body stands under `at` (a roof, a step, the floor): the
+-- root's height on the surface found down from `at`, at least the arena's
+-- floor (origin + 3).
+function Motor.standY(a,c,at)
+	local floor=c.match and c.match.origin and c.match.origin.Y+3 or at.Y
+	local params=sweepParams(a,c)
+	local stand=Motor.standHeight(a)
+	local _,hit=Motor.cast(at+Vector3.new(0,1,0),stand,Motor.LIFT,Vector3.new(0,-(at.Y+1-floor+stand+4),0),params)
+	if hit and hit.Normal.Y>.5 then return math.max(floor,at.Y+1+Motor.LIFT-hit.Distance) end
+	return floor
+end
+function Motor.travel(a,c,direction,distance)
+	local v=flat(direction)
+	if v.Magnitude<0.01 or distance<=0 then return 0 end
+	local start=a.root.Position
+	-- (19/12, F3) the body's box, not a ray from its centre; on the ground, a walk
+	local at=Motor.sweep(a,c,v.Unit*distance,{walk=not a.airborne})
+	return flat(at-start).Magnitude
+end
+-- Full 3D swept travel used by chase and controlled victim trajectories.
+-- (19/12, F2) The feet stop on a floor or a roof; a floor met on the way
+-- down is what it returns before a wall beside it (the body lands).
+function Motor.flight(a,c,delta)
+	if delta.Magnitude<.001 then return nil end
+	local _,side,vertical=Motor.sweep(a,c,delta)
+	a.root.AssemblyLinearVelocity=Vector3.zero
+	if vertical and vertical.Normal.Y>.5 then return vertical end
+	return side or vertical
+end
+-- Continuous aimed motion in three dimensions. The swept helper above teleports
+-- the root along a line, which made chase and slam read as
+-- advance -> correction -> advance. Kinetic motion instead accelerates a real
+-- velocity towards the target and integrates it, so the server position and the
+-- replicated velocity never disagree.
 function Motor.move(a,c,aim,dt)
 	local velocity=a.root.AssemblyLinearVelocity
 	local offset=aim.target-a.root.Position
@@ -416,34 +500,29 @@ function Motor.move(a,c,aim,dt)
 	-- Integrate the horizontal part by hand: server-owned actors must move even
 	-- when no physics solver is stepping them. Vertical follows the same velocity
 	-- unless the floor stops it, which also keeps grounded actors on the ground.
-	local deltaPos=Vector3.new(target.X*dt,0,target.Z*dt)
-	local advance=deltaPos
-	if deltaPos.Magnitude>.0001 then
-		local hit=workspace:Raycast(a.root.Position,deltaPos,paramsFor(a,c))
-		if hit then advance=deltaPos.Unit*math.max(0,hit.Distance-1.9) end
-	end
-	local nextY=a.root.Position.Y+target.Y*dt
-	local blockedFloor=nextY<floor
-	local y=if blockedFloor then floor else nextY
-	local nextPosition=c:clamp(Vector3.new(a.root.Position.X+advance.X,y,a.root.Position.Z+advance.Z))
-	a.root.CFrame=CFrame.new(nextPosition)*a.root.CFrame.Rotation
+	-- (19/12, F3) swept with the body's box: walls, corners, low props, roofs
+	local before=a.root.Position
+	local nextY=before.Y+target.Y*dt
+	local nextPosition,_,vertical=Motor.sweep(a,c,Vector3.new(target.X*dt,target.Y*dt,target.Z*dt),
+		{params=paramsFor(a,c),walk=not a.airborne and math.abs(target.Y)<1e-3})
+	local blockedFloor=nextY<floor or (vertical~=nil and target.Y<0)
+	local advance=Vector3.new(nextPosition.X-before.X,0,nextPosition.Z-before.Z)
 	a.root.AssemblyLinearVelocity=Vector3.new(target.X,if blockedFloor then 0 else target.Y,target.Z)
 	a.fallSpeed=if target.Y<0 then math.max(a.fallSpeed or 0,-target.Y) else 0
 	a.kineticLast={at=c.now,position=nextPosition,speed=target.Magnitude}
 	return advance.Magnitude
 end
 -- Vertical partner of Motor.move, used by the slam plunge.
+-- (19/12, F2) The feet stop on the floor or the roof under them (the centre
+-- used to stop 1.9 over what a ray from it met: the feet 1.1 into it).
 function Motor.descend(a,c,speed,dt)
 	local velocity=a.root.AssemblyLinearVelocity
 	local vertical=approach(velocity.Y,-math.abs(speed),320*dt)
-	local delta=Vector3.new(0,vertical*dt,0)
-	local hit=workspace:Raycast(a.root.Position,delta,paramsFor(a,c))
+	local _,_,hit=Motor.sweep(a,c,Vector3.new(0,vertical*dt,0),{params=paramsFor(a,c)})
 	if hit then
-		a.root.CFrame=CFrame.new(c:clamp(hit.Position+hit.Normal*1.9))*a.root.CFrame.Rotation
 		a.root.AssemblyLinearVelocity=Vector3.new(velocity.X,0,velocity.Z)
 		return true
 	end
-	a.root.CFrame=CFrame.new(c:clamp(a.root.Position+delta))*a.root.CFrame.Rotation
 	a.root.AssemblyLinearVelocity=Vector3.new(velocity.X,vertical,velocity.Z)
 	return false
 end
@@ -526,8 +605,9 @@ function Motor.step(a,c,dt,now)
   local stalled=a.fallbackAirY~=nil and math.abs(airY-a.fallbackAirY)<math.max(.005,math.abs(a.fallbackAirVY or 0)*dt*.25)
   if stalled then
    local fall=math.min(70,velocity.Y-Config.Movement.FallbackGravity*dt)
-   a.root.CFrame=CFrame.new(c:clamp(a.root.Position+Vector3.new(0,fall*dt,0)))*a.root.CFrame.Rotation
-   a.root.AssemblyLinearVelocity=Vector3.new(velocity.X,fall,velocity.Z)
+   -- (19/12, F2) swept: the feet stop on a roof as on the floor
+   local _,_,under=Motor.sweep(a,c,Vector3.new(0,fall*dt,0),{params=paramsFor(a,c)})
+   a.root.AssemblyLinearVelocity=Vector3.new(velocity.X,if under and fall<0 then 0 else fall,velocity.Z)
   end
   a.fallbackAirY=a.root.Position.Y;a.fallbackAirVY=a.root.AssemblyLinearVelocity.Y
  else

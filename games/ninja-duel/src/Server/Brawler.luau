@@ -1920,7 +1920,8 @@ function Brawler.step(c,a,dt)
      local floor=workspace:Raycast(a.root.Position,Vector3.new(0,-3.6,0),params)
      if floor and floor.Normal.Y>.5 then
       -- Set down on the floor itself, not left hanging where the probe caught it.
-      a.root.CFrame=CFrame.new(Vector3.new(a.root.Position.X,floor.Position.Y+3,a.root.Position.Z))*a.root.CFrame.Rotation
+      -- (19/12, audit F2) the feet on it, whatever the body's height
+      a.root.CFrame=CFrame.new(Vector3.new(a.root.Position.X,floor.Position.Y+Motor.standHeight(a),a.root.Position.Z))*a.root.CFrame.Rotation
       hit=floor
      end
     end

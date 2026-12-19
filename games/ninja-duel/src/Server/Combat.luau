@@ -2820,6 +2820,14 @@ function Combat:separateFallen(fallen,standing)
 		offLying(self,fallen,standing)
 	end
 end
+-- (pure, 19/12, audit F1) How much two bodies overlap in height: their boxes
+-- from the feet (standHeight under the root) to the top of the head
+-- (Motor.HEAD over it); 0 or less when one is clear over the other.
+function Combat.overlapY(ya,standA,yb,standB)
+	local top=math.min(ya,yb)+Motor.HEAD
+	local bottom=math.max(ya-standA,yb-standB)
+	return top-bottom
+end
 function Combat:separate()
 	local a,b=self.actors[1],self.actors[2]
 	if not a or not b or a.grabVictim or b.grabVictim then return end
@@ -2829,7 +2837,12 @@ function Combat:separate()
 	if b.health<=0 then return self:separateFallen(b,a) end
 	local B=Config.Bodies
 	local delta=b.root.Position-a.root.Position
-	if math.abs(delta.Y)>4 then return end
+	-- (19/12, audit F1: « un corps qui retombe sur l'autre reste dedans ») the
+	-- bodies are apart only when their boxes are; past 4 studs over the other
+	-- (coming down on him), the one above is the one moved off
+	local over=Combat.overlapY(a.root.Position.Y,Motor.standHeight(a),b.root.Position.Y,Motor.standHeight(b))
+	if over<=.1 then return end
+	local above=if delta.Y>4 then b elseif delta.Y<-4 then a else nil
 	-- (12/11, M2: Sasuke standing in Naruto on the floor) A standing body is
 	-- moved off the length of a lying one; the lying body does not slide.
 	local la,lb=Combat.lying(a),Combat.lying(b)
@@ -2864,6 +2877,12 @@ function Combat:separate()
 	local da,db=driving(a),driving(b)
 	local shareA,shareB=1,1
 	if da and not db then shareA,shareB=2,0 elseif db and not da then shareA,shareB=0,2 end
+	-- (19/12, F1) one on top of the other: the one above slides off, at least
+	-- MinPush a frame even through a dodge or a rush line
+	if above then
+		shareA,shareB=if above==a then 2 else 0,if above==b then 2 else 0
+		hard=math.max(hard,(B.MinPush or .25)*.5)
+	end
 	local movedA=Motor.travel(a,self,-dir,(push+hard)*shareA)
 	local movedB=Motor.travel(b,self,dir,(push+hard)*shareB)
 	local short=(push+hard)*2-movedA-movedB

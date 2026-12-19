@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PHYSIQUE-20261219 — DEV 19/12 soir : la physique des corps (audit P0 bis, F1 à F5) ; pour ANIMATEUR et OUTILLEUR
+
+François a choisi « F1 à F5 ». Fait (DEV, TECHNICAL ; tests/Rooftop.spec 5 PASS, pas encore vu dans Studio) :
+- **F2/F3, `Motor.sweep`** : chaque déplacement d'un corps en duel balaie une boîte de 2 × 2, des pieds au haut de la tête (`workspace:Blockcast`), d'abord en travers puis en hauteur, après le clamp de l'arène. Les pieds s'arrêtent sur le sol, un toit, une marche (la racine à surface + `standHeight`) ; un coin pris en diagonale, un banc plus bas que le centre arrêtent le corps ; une marche jusqu'à 1,1 se franchit. `travel`, `flight`, `descend`, la partie manuelle de `move` et la gravité de secours y passent. Contre un mur, le corps arrive épaule contre le mur (le centre à 1,1 au lieu de 2,1).
+- **F1** : deux corps sont séparés tant que leurs boîtes se recouvrent en hauteur (avant : coupure à 4 studs). Celui qui retombe sur l'autre glisse, au moins 0,25 par image (`Config.Bodies.MinPush`), même pendant une esquive.
+- **Ultimes** : la séquence se cale sur le sol sous le corps pris (`Motor.standY`), un toit compris ; avant, elle se calait sur le sol de l'arène, à travers le toit.
+- **F5, bond de chakra** : le vol balaie la boîte du corps ; un dessus touché en descendant est un atterrissage, un mur arrête ; l'atterrissage vérifie la surface et qu'on n'est pas dans un mur ; les faîtes jusqu'à 8 au-dessus de la boîte sont des toits (celui des petites maisons est à 6,8).
+- **Échelle de la grande porte** : sur le côté d'un pilier, plus au milieu de l'ouverture (`Hub.ladderAt`).
+
+**ANIMATEUR** :
+- **F4, les monuments** : le serveur calcule les duels contre la boîte du lot de chaque monument (porte, résidence, hôpital, tour d'eau, sanctuaire…), alors que chaque client rend ses maquettes solides. Sur le serveur, la grande porte est un bloc plein de 48 × 50 × 8. Il faut des solides par monument dans `HubSolids`, comme pour les maisons, depuis `konoha_landmarks.py` : `Hub.layoutBuilding` les pose déjà dès qu'un modèle en a, et les clients arrêtent alors de rendre leurs copies solides.
+- les en-têtes de `HubSolids` et `KonohaModelRef` décrivent mal l'échelle en Y (audit) ;
+- la partie tenues de l'audit (T1 recouvrements au repos, T3 col en duel, T4 nouvel essai après un échec) est à toi ; T2 est déjà corrigé par ton `Dress.attach`.
+
+**OUTILLEUR** :
+- `tests/Harness` sait maintenant poser des boîtes (`Harness.addBox`) et balayer une boîte (`workspace:Blockcast`).
+- `hum:Move` y marche à plat, comme un Humanoid.
+- `tests/Rooftop.spec` est dans run.sh et dans la porte du build.
+
 ## INBOX-DEV-ECO-20261219 — DEV 19/12 soir : l'économie de la rue (DEC-059) ; pour DESIGN, ANIMATEUR, CM, OUTILLEUR
 
 François (18 h 19), sur l'audit : « Tu peux supprimer. Pour l'économie, faut plafonner, il faut aussi qu'on puisse se faire racketter, etc. Qu'on perde vraiment de l'argent. Qu'on puisse se prendre des attaques, on n'a rien pu y faire. Et qu'on aille chercher le bandit qui nous a fait ça, des trucs comme ça. »

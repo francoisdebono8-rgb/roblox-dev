@@ -149,7 +149,10 @@ function Ultimates.sequence(c,a,b,u)
 	local Brawler=require(script.Parent.Brawler)
 	local spec=Scripts.KINDS[u.Kind]
 	local t0=c.now
+	-- (19/12, audit F2) the ground under the caught body: a roof as the floor
 	local ground=(c.match.origin and c.match.origin.Y+3) or b.root.Position.Y
+	local okG,standY=pcall(function() return require(script.Parent.Motor).standY(b,c,b.root.Position) end)
+	if okG and type(standY)=="number" then ground=math.max(ground,standY) end
 	local line=flat(b.root.Position-a.root.Position)
 	if line.Magnitude<.1 then line=flat(a.root.CFrame.LookVector) end
 	local frame=Scripts.frame(Vector3.new(b.root.Position.X,ground,b.root.Position.Z),line)

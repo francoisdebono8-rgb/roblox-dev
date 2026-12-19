@@ -38,7 +38,13 @@ Leap.TIME={.42,.85}    -- the flight's shortest and longest (seconds)
 Leap.PACE=95           -- the flight's time grows by its length over PACE
 Leap.CARRY=16          -- landing on a roof: the run kept (studs/s)
 Leap.ROOF_BELOW=14     -- a roof's surface found this far under its box's top...
-Leap.ROOF_ABOVE=6      -- ...or this far above: else not a roof (a court, a void)
+-- (19/12, audit F5: the ridge of a small house stands 6.8 over its box: its
+-- roof was refused) ...or this far above: else not a roof (a court, a void)
+Leap.ROOF_ABOVE=8
+-- (19/12, audit F5) the body as the flight sweeps it: a box this wide, from
+-- the feet (`lift` under the root) to the head (HEAD over it)
+Leap.BODY_W=2
+Leap.HEAD=2.4
 Leap.REFRESH=20        -- the targets looked for again after this long (streaming)
 Leap.MARK_SIZE=4.2
 
@@ -199,6 +205,53 @@ function Leap.surface(character,c)
 	if model and model:FindFirstChildOfClass("Humanoid") then return nil end
 	return hit.Position
 end
+-- (pure, 19/12, audit F5) What the body's box met on its flight means: a
+-- surface facing up met coming down ("land" there, the feet on it), else
+-- something in the way ("stop": he falls from there). `vy`: his speed up.
+function Leap.contact(hit,vy)
+	if not hit then return nil end
+	if hit.Normal.Y>=.55 and vy<=0 then return "land" end
+	return "stop"
+end
+-- (pure) The body's box for a root at `at`, its feet `lift` under it: centre, size.
+function Leap.box(at,lift)
+	local bottom,top=at.Y-lift+.3,at.Y+Leap.HEAD
+	return Vector3.new(at.X,(bottom+top)/2,at.Z),Vector3.new(Leap.BODY_W,top-bottom,Leap.BODY_W)
+end
+-- The body's box swept from the root `at` along `delta` (a ray from the centre
+-- where shape casts are missing).
+function Leap.sweep(character,at,lift,delta)
+	local p=rays(character)
+	local centre,size=Leap.box(at,lift)
+	local ok,hit=pcall(function() return workspace:Blockcast(CFrame.new(centre),size,delta,p) end)
+	if ok then return hit end
+	return workspace:Raycast(at,delta,p)
+end
+-- (19/12, audit F5) Where he stands on landing: the feet on the surface under
+-- `to` (swept down from over it), or nil when his box there would be inside
+-- something (a wall, a chimney): then he is left to fall.
+function Leap.standAt(character,to,lift)
+	local from=to+Vector3.new(0,lift+2,0)
+	local hit=Leap.sweep(character,from,lift,Vector3.new(0,-6,0))
+	local stand=if hit and hit.Normal.Y>=.55 then Vector3.new(to.X,from.Y-hit.Distance,to.Z) else to+Vector3.new(0,lift,0)
+	local centre,size=Leap.box(stand,lift)
+	local ok,parts=pcall(function() return workspace:GetPartBoundsInBox(CFrame.new(centre+Vector3.new(0,.2,0)),size-Vector3.new(.4,.6,.4),Leap.overlap(character)) end)
+	if ok and type(parts)=="table" then
+		for _,part in parts do if part.CanCollide then return nil end end
+	end
+	return stand
+end
+local overlap=nil
+function Leap.overlap(character)
+	if not overlap then
+		overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude
+		pcall(function() overlap.RespectCanCollide=true end)
+	end
+	local ignore={character}
+	if workspace.CurrentCamera then table.insert(ignore,workspace.CurrentCamera) end
+	overlap.FilterDescendantsInstances=ignore
+	return overlap
+end
 -- Whether the arc from `from` to `to` is clear (a few chords along it).
 function Leap.clear(character,from,to,g)
 	local p=rays(character)
@@ -277,7 +330,13 @@ function Leap:step(dt,character,hum,root,f)
 		local t=now-fl.at
 		if t>=fl.time then
 			self.flight=nil
-			local stand=fl.to+Vector3.new(0,hum.HipHeight+root.Size.Y/2,0)
+			-- (19/12, audit F5) the feet on the surface found there, never inside a wall
+			local lift=hum.HipHeight+root.Size.Y/2
+			local stand=Leap.standAt(character,fl.to,lift)
+			if not stand then
+				root.AssemblyLinearVelocity=Vector3.new(0,-4,0)
+				return nil
+			end
 			root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
 			root.AssemblyLinearVelocity=if fl.kind=="tree" then Vector3.new(0,-2,0) else fl.dir*Leap.CARRY+Vector3.new(0,-2,0)
 			pcall(function() hum:ChangeState(Enum.HumanoidStateType.Landed) end)
@@ -285,10 +344,39 @@ function Leap:step(dt,character,hum,root,f)
 			return "land",fl.time
 		end
 		local at,v=Leap.along(fl.from,fl.v0,g,t)
-		local hit=workspace:Raycast(root.Position,at-root.Position,rays(character))
-		if hit and (hit.Position-fl.to).Magnitude>3 then
+		-- (19/12, audit F5: one thin ray from the centre, what stood within 3
+		-- studs of the target ignored) the body's box swept to its next place:
+		-- a roof or a top met coming down is landed on, anything else stops him
+		local lift=hum.HipHeight+root.Size.Y/2
+		local step=at-root.Position
+		local hit=Leap.sweep(character,root.Position,lift,step)
+		local what=Leap.contact(hit,v.Y)
+		-- the edge of the roof he lands on, met by his box's side just before
+		-- its top: the landing, if he can stand there
+		if what=="stop" and (hit.Position-fl.to).Magnitude<=3 and hit.Position.Y>=fl.to.Y-1.2 then
+			local stand=Leap.standAt(character,fl.to,lift)
+			if stand then
+				self.flight=nil
+				root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
+				root.AssemblyLinearVelocity=Vector3.new(0,-2,0)
+				pcall(function() hum:ChangeState(Enum.HumanoidStateType.Landed) end)
+				self.used=false
+				return "land",fl.time
+			end
+		end
+		if what=="land" then
+			self.flight=nil
+			local stand=root.Position+step.Unit*math.max(0,hit.Distance-.05)
+			root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
+			root.AssemblyLinearVelocity=Vector3.new(0,-2,0)
+			pcall(function() hum:ChangeState(Enum.HumanoidStateType.Landed) end)
+			self.used=false
+			return "land",fl.time
+		elseif what=="stop" then
 			-- something solid on the way: the flight ends there, he falls
 			self.flight=nil
+			local stand=root.Position+step.Unit*math.max(0,hit.Distance-.1)
+			root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
 			root.AssemblyLinearVelocity=v*.3
 			return nil
 		end

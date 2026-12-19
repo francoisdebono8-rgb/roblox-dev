@@ -276,4 +276,19 @@ test("a training post by each master, on his floor, in nothing solid; the drill:
 	assert(pcall(Schema.Commands.soloRecord,profile,{day=10,kind="drill"}),"the profile refuses a drill")
 end)
 
+-- (19/12, audit F5) the flight swept with the body's box: a top met coming
+-- down is landed on, a side stops him; a small house's ridge (6.8 over its
+-- box) is a roof; the box is the body's, feet to head
+test("the flight's contacts: a top coming down is a landing, a side or a top going up stops him; the ridge counts",function()
+	local up={Normal=Vector3.new(0,1,0)}
+	local side={Normal=Vector3.new(1,0,0)}
+	assert(Leap.contact(nil,-5)==nil,"nothing met")
+	assert(Leap.contact(up,-3)=="land","a roof coming down")
+	assert(Leap.contact(up,4)=="stop","a top met going up (under an eave)")
+	assert(Leap.contact(side,-3)=="stop","a wall")
+	assert(Leap.ROOF_ABOVE>=6.8+.5,"a small house's ridge is refused: "..Leap.ROOF_ABOVE)
+	local centre,size=Leap.box(Vector3.new(0,13,0),3)
+	assert(math.abs(centre.Y-size.Y/2-10.3)<1e-6 and math.abs(centre.Y+size.Y/2-(13+Leap.HEAD))<1e-6,"feet to head")
+end)
+
 print(string.format("NinjaDuel chakra leap in Konoha: %d PASS",passed))
