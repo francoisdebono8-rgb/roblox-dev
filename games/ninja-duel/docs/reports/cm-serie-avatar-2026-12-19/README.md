@@ -99,3 +99,21 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 **Musique :** une musique phonk de la bibliothèque de l'appli, entre 15 et 20 % du volume. Son temps fort doit tomber sur la touche du coup principal.
 
 **Avant de publier :** les Shorts promettent que tout cela se joue. La version en ligne du jeu doit donc contenir ces coups, publiée avec l'accord de François.
+
+## Les stats du pilote « WATCH THE WALL » (YouTube Studio, 47 min après la publication, captures de François à 14 h 17)
+
+| | Pilote | Repères de la chaîne |
+|---|---|---|
+| Vues | **452**, « 6,5 fois plus que vos autres Shorts » | |
+| Sources | flux Shorts 437, recherche 9, autres 5, chaîne 1 | |
+| Ont continué de regarder | **11,6 %** (88,4 % ont balayé) | 13 à 25 % ; 41 % pour Naruto vs Minato, qui s'ouvrait sur une vague de clones |
+| Durée moyenne | 0:10 pour 8,3 s, donc revu en boucle | « à peu près comme d'habitude » |
+| Abonnés | 0 | |
+| Appareils (durée) | TV 48 %, mobile 38 %, tablette 12 % | |
+
+**Lecture :**
+- YouTube a donné au pilote un lot de test plus gros que d'habitude.
+- Mais c'est la pire entrée de la chaîne. La première image (l'avatar immobile devant des portes sombres) n'arrête pas le défilement. Le constat de François sur le hook est confirmé.
+- Ceux qui restent revoient la vidéo : la boucle marche.
+
+**Appliqué au clip 1 :** il s'ouvre sur son image la plus forte, les dix clones qui apparaissent autour de Neji. L'image 0 ne porte que le hook. La réplique de Neji vient pendant qu'il est encerclé.

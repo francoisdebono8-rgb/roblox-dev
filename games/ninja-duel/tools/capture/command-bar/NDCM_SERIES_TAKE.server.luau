@@ -23,23 +23,27 @@ local CLIPS = {
 	-- (crowd out, Kaiten, the clone from the floor kicks him up), every beat
 	-- 0.5 s later for Neji's line.
 	floor = {
+		-- (19/12, 14 h 18, the pilot's stats at 47 min: 88,4 % swiped, the worst
+		-- entry of the channel; the best ever, 41 %, opened on a clone wave) The
+		-- clip opens on its strongest image: the ten clones popping round Neji.
+		-- The edit starts at scene 0.45, when the first clones appear.
 		spec = { street = "Hall", avatar = { kit = "Legion" }, foe = { kit = "GentleFist" }, gap = 10,
-			koAt = 3.4, koHold = 5.4,
+			koAt = 2.9, koHold = 5.0,
 			beats = {
-				{ t = 0.1, who = "foe", act = "say", line = "I see everything.", hold = 1.9 },
-				{ t = 0.2, who = "foe", act = "ByakuganSight" },
-				{ t = 1.4, who = "avatar", act = "MassShadowClone" }, -- keys 3 / R1 + ○
-				{ t = 2.16, who = "foe", act = "Rotation" },
-				{ t = 2.5, who = "avatar", act = "CloneAmbush" }, -- keys C + 1 / L2 + R1 + □
-				{ t = 6.3, who = "avatar", act = "say", line = "Except the floor.", hold = 2.6 },
+				{ t = 0.1, who = "avatar", act = "MassShadowClone" }, -- keys 3 / R1 + ○ (in the description: frame 0 holds the hook)
+				{ t = 0.5, who = "foe", act = "ByakuganSight" },
+				{ t = 0.6, who = "foe", act = "say", line = "I see everything.", hold = 1.6 },
+				{ t = 1.6, who = "foe", act = "Rotation" },
+				{ t = 1.95, who = "avatar", act = "CloneAmbush" }, -- keys C + 1 > 2 / L2 + R1 + □ > △
+				{ t = 5.6, who = "avatar", act = "say", line = "Except the floor.", hold = 2.4 },
 			} },
 		shots = {
-			{ name = "S1_line", from = 0, to = 1.4, kind = "front", who = "foe", d = 10.9, off = 4.2, h = -0.4, lh = 1.2, fov = 64 },
-			{ name = "S2_crowd", from = 1.4, to = 2.12, kind = "two", side = 0, d = 15, h = 4.5, lh = 0, fov = 62, lock = true },
-			{ name = "S3_kaiten", from = 2.12, to = 2.5, kind = "front", who = "foe", d = 13, off = 3, h = 1.5, lh = -0.5, fov = 66, lock = true },
-			{ name = "S4_floor", from = 2.5, to = 3.7, kind = "front", who = "foe", d = 9, off = 3, h = -2.4, lh = 0.5, fov = 70, lock = true },
-			{ name = "S5_fly", from = 3.7, to = 6.2, kind = "two", side = 0, d = 16, h = 2.5, lh = 1.5, fov = 64, rate = 5 },
-			{ name = "S6_line", from = 6.2, to = 9.2, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
+			-- side on to Neji (the lens slid along the axis to him), high enough to see the ring
+			{ name = "S1_crowd", from = 0, to = 1.6, kind = "two", side = 0, d = 14, h = 4, off = 5, lookOff = 5, lh = 0.5, fov = 66, lock = true },
+			{ name = "S2_kaiten", from = 1.6, to = 1.95, kind = "front", who = "foe", d = 13, off = 3, h = 1.5, lh = -0.5, fov = 66, lock = true },
+			{ name = "S3_floor", from = 1.95, to = 3.3, kind = "front", who = "foe", d = 9, off = 3, h = -2.4, lh = 0.5, fov = 70, lock = true },
+			{ name = "S4_fly", from = 3.3, to = 5.5, kind = "two", side = 0, d = 16, h = 2.5, lh = 2, fov = 66, rate = 4 },
+			{ name = "S5_line", from = 5.5, to = 8.6, kind = "front", who = "avatar", d = 10.9, off = 3.6, h = -0.4, lh = 1.9, fov = 64, rate = 4 },
 		},
 	},
 	-- 2. « WATCH THE SAND »: Gaara's Sand Coffin binds the avatar; Q: a log is

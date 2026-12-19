@@ -25,10 +25,11 @@ import sys
 # pad L2 + R1 held then two of □ △ ○ ×. '>' reads "then".
 CLIPS = {
     'floor': {
-        'hook': 'Watch the floor', 'chakra': 'Wind', 'end_line': 6.3, 'line_read': 1.6,
+        # (19/12, the pilot's stats: 88 % swiped at its still opening) it opens at
+        # scene 0.45 on the clones popping round Neji; image 0 holds only the hook
+        'hook': 'Watch the floor', 'chakra': 'Wind', 'start': 0.45, 'end_line': 5.6, 'line_read': 1.6,
         'keys': [
-            {'scene': 1.4, 'kb': ['3'], 'pad': ['R1', '○'], 'label': 'MULTI SHADOW CLONE'},
-            {'scene': 2.5, 'kb': ['C', '+', '1', '>', '2'], 'pad': ['L2', '+', 'R1', '+', '□', '>', '△'], 'label': 'SHADOW CLONE: AMBUSH'},
+            {'scene': 1.95, 'kb': ['C', '+', '1', '>', '2'], 'pad': ['L2', '+', 'R1', '+', '□', '>', '△'], 'label': 'SHADOW CLONE: AMBUSH'},
         ],
     },
     'sand': {
@@ -65,6 +66,8 @@ def build(name, src, scene0, cuts):
                 t -= s - a
         return t
 
+    first = c.get('start', 0.0)  # the scene second the clip opens on
+    cuts = [(0.0, first)] + cuts if first > 0 else cuts
     spans, start = [], 0.0
     for a, b in cuts:
         spans.append((start, a))
