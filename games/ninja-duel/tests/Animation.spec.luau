@@ -1069,4 +1069,39 @@ test("fluidity audit 05/11: a planted leg is never handed a new pose in one fram
  if not ok then error(err,0) end
 end)
 
+-- (19/12, the ANIMATEUR's Rogue.* and Novice.* wired; François: « le premier
+-- bandit n'a pas d'identité propre », « en débutant, à sa façon ») a body whose
+-- actor names its family plays the family's stance, blows, hurt and win over
+-- its kit's, only while it is posed; the rest stays its kit's
+test("the bandit's and the novice's own clips: worn while posed, over the kit's, the rest the kit's",function()
+ local Authored=H.load("Client/AuthoredMotion")
+ for _,n in {"Rogue.Guard","Rogue.Light1","Rogue.Light2","Rogue.Light3","Rogue.Heavy","Rogue.Hurt","Rogue.Win",
+   "Novice.Guard","Novice.Light1","Novice.Light2","Novice.Light3","Novice.Heavy","Novice.Hurt"} do
+  assert(Authored.has(n),"the ANIMATEUR's clip "..n.." is missing")
+ end
+ Authored.wear("Leaf","Rogue")
+ assert(Authored.remap("Leaf.Light1")=="Rogue.Light1" and Authored.remap("Leaf.Heavy")=="Rogue.Heavy","his blows")
+ assert(Authored.remap("Leaf.Idle")=="Rogue.Guard" and Authored.remap("Leaf.Guard")=="Rogue.Guard","his stance")
+ assert(Authored.remap("Leaf.Hit.Body.L")=="Rogue.Hurt" and Authored.remap("Leaf.Win")=="Rogue.Win","his hurt, his win")
+ assert(Authored.remap("Leaf.Walk.F")=="Leaf.Walk.F" and Authored.remap("Lion.Light1")=="Lion.Light1","the rest, another kit")
+ assert(Authored.length("Leaf.Light1")==Authored.length("Rogue.Light1"),"the clip played")
+ Authored.wear("Leaf","Novice")
+ assert(Authored.remap("Leaf.Light2")=="Novice.Light2" and Authored.remap("Leaf.Win")=="Leaf.Win","the novice: his blows, no win of his own")
+ Authored.wear(nil)
+ assert(Authored.remap("Leaf.Light1")=="Leaf.Light1","still worn")
+ -- presented: the bandit's blow is not Lee's, and nothing is left worn after
+ local c,a=H.duel("Leaf","Lion")
+ local function pose(clips)
+  local model=a.model
+  local actor=body(a,{state="Active",attackName="Light1",clips=clips})
+  for _=1,8 do frame(model,actor,{attackElapsed=.12},1/60) end
+  return snapshot(model)
+ end
+ local lee=pose(nil)
+ local rogue=pose("Rogue")
+ assert(maxDelta(lee,rogue)>.05,"the bandit's blow looks like Lee's")
+ assert(Authored.remap("Leaf.Light1")=="Leaf.Light1","the family stayed worn after the body was posed")
+ local _=c
+end)
+
 print(string.format("NinjaDuel animation presentation: %d PASS",passed))

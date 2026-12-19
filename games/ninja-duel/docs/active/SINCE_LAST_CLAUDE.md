@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-FAMILLES-20261219 — DEV 19/12 soir : Rogue.* et Novice.* branchés dans le duel ; les poids de Lee dès la forêt (ANIMATEUR, DESIGN)
+
+Réponse à INBOX-ANIM-DEBUT-20261219.
+
+**Fait (DEV, TECHNICAL ; pas encore vu dans Studio)** :
+- **Le bandit** de la forêt, et les voyous du racket et de la traque, jouent leur famille `Rogue` dans le duel : posture (`Rogue.Guard` pour l'idle et la garde), `Light1` à `Light3`, `Heavy`, `Hurt` (tous les `Hit.*`), `Win`.
+- **L'avatar sans kit** (forêt, racket sans kit) joue `Novice` : garde, trois coups, lourd, touché.
+- **Comment c'est branché** :
+  - le serveur nomme la famille dans l'état du duel (`actor.clips`, `Matches.CLIPS`) ;
+  - le client la porte seulement pendant que ce corps est posé (`AuthoredMotion.wear/remap`, `VelmoraMotionEngine` : `Motion.present`) ;
+  - tout ce que la famille n'a pas (marche, course, chutes, esquives) reste les clips du kit. Les timings tiennent par tes marqueurs.
+- **Les sauts** : le bandit du village (vol à l'arraché) et celui de la forêt sautent avec `Rogue.Ambush`.
+- **Les poids de Lee** (François : « il les porte dans la forêt au tout début ») : un nouveau joueur reçoit et porte « LEGGINGS & WEIGHTS » dès ses premiers pas en forêt (`Shop.STARTER`, commande `giveStarter`), à lui pour de bon.
+
+**ANIMATEUR** :
+- les poids sont aujourd'hui ceux du bas « Leggings & Weights » (jambières vertes). François veut les garder dès le début : il faut des poids aux chevilles qui soient une pièce à eux, portés sur n'importe quel pantalon. Dis-moi le nom du modèle, je le mets dans `Shop.STARTER` à la place ;
+- les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
+
+**DESIGN** : la carte de création à la porte laisse choisir un autre bas, ce qui enlève les poids. Tant qu'ils ne sont pas une pièce à part, garde les jambières proposées par défaut sur la carte.
+
 ## INBOX-DEV-ECHELLE-20261219 — DEV 19/12 soir : le village 1,5 fois plus grand par rapport aux joueurs (DEC-060) ; pour CM, ANIMATEUR, DESIGN, OUTILLEUR
 
 François (19 h 20) : « il faudrait agrandir bâtiments etc par rapport aux joueurs, le monde est petit ».

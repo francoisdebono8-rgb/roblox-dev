@@ -40,7 +40,39 @@ local SHARED={Hit=true,Guard=true,Down=true,Getup=true,Knockback=true,Knockdown=
 	-- (21/11, étape 3) the ninja parkour, authored once on Lion (Lion.Parkour.Leap/LandRoll/LandHard/Vault)
 	Parkour=true}
 Authored.ALIAS=ALIAS
+-- (19/12, the ANIMATEUR's Rogue.* and Novice.*, AuthoredJutsu44; François: « le
+-- premier bandit n'a pas d'identité propre », « en débutant, à sa façon ») A
+-- duel's body that plays its own family's clips over its kit's: the forest's
+-- bandit and the rogues (Rogue), the player's avatar fighting without a kit
+-- (Novice); the server names it (the actor's `clips`, Server/Matches). While
+-- such a body is posed (Authored.wear(fighter, family), then Authored.wear()),
+-- a clip of its kit the family has its own of is the family's: its stance and
+-- guard, its three blows and its heavy one, its hurt, its win. The clips were
+-- made on the kit's markers (contact, recover): the blows' timings hold.
+local HURT="Hurt"
+Authored.FAMILIES={
+	Rogue={Idle="Guard",Guard="Guard",Light1="Light1",Light2="Light2",Light3="Light3",Heavy="Heavy",Win="Win"},
+	Novice={Idle="Guard",Guard="Guard",Light1="Light1",Light2="Light2",Light3="Light3",Heavy="Heavy"},
+}
+for _,map in Authored.FAMILIES do
+	for _,hit in {"Hit.Body","Hit.Head","Hit.Legs","Hit.Back"} do map[hit]=HURT;map[hit..".L"]=HURT end
+end
+local worn=nil
+function Authored.wear(fighter,family)
+	local map=family and Authored.FAMILIES[family]
+	worn=if map and fighter then {prefix=tostring(fighter)..".",family=family,map=map} else nil
+end
+-- (pure) The clip a name plays while a family is worn.
+local function remap(name)
+	local w=worn
+	if not w or type(name)~="string" or string.sub(name,1,#w.prefix)~=w.prefix then return name end
+	local own=w.map[string.sub(name,#w.prefix+1)]
+	local real=own and w.family.."."..own
+	return if real and DATA[real] then real else name
+end
+Authored.remap=remap
 local function resolve(name)
+	name=remap(name)
 	if DATA[name] then return name end
 	local fighter,rest=string.match(name,"^([^%.]+)%.(.+)$")
 	local donor=fighter and (ALIAS[fighter] or (if fighter~=DONOR then DONOR else nil))
@@ -52,6 +84,7 @@ Authored.resolve=resolve
 -- Decoded once: per clip, per joint, an array of CFrames (one per sample).
 local decoded={}
 local function decode(name)
+	name=remap(name)
 	local cached=decoded[name]
 	if cached~=nil then return cached or nil end
 	local real=resolve(name)

@@ -112,6 +112,11 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 	-- snapshot says bare (the screen shows no jutsu, no ultimate's scroll)
 	local snap=m:view(s,s,s.human,s.bot)
 	assert(snap.bare==true and snap.site and snap.site.forest==true and #snap.human.techniques==0 and not snap.human.ultimateReady,"the forest's snapshot")
+	-- (19/12, François: « le premier bandit n'a pas d'identité propre », « en
+	-- débutant, à sa façon ») the bandit's own clips and the novice's, named
+	-- for every screen
+	assert(s.bot.clips=="Rogue" and s.human.clips=="Novice","the bodies' own clips: "..tostring(s.bot.clips).." / "..tostring(s.human.clips))
+	assert(snap.bot.clips=="Rogue" and snap.human.clips=="Novice","the snapshot does not say whose clips")
 	assert(s.site.forest==true,"the forest's site")
 	local okUI,UI=pcall(H.load,"Client/UI")
 	if okUI and UI and UI.stageName then
@@ -391,6 +396,38 @@ test("the profile: a new player needs the way in, once; a player from before (a 
 	assert(not P.needsIntro(player),"the way in done")
 	P.handles[player]=nil
 	assert(not P.needsIntro(player),"no profile: no forest")
+end)
+
+-- (19/12, François: « je garde les poids de Lee dès le début », « il les
+-- porte dans la forêt au tout début ») Lee's weights, given and worn from his
+-- first steps; given once; nothing else given that way
+test("the forest's first steps: Lee's weights given and worn, the base top and feet; once; only them",function()
+	local S=H.load("Server/ProfileSchema")
+	local Shop=H.load("Shared/Shop")
+	local profile=S.new("dev_weights")
+	local seq=0
+	local P=Progression
+	local player=fakePlayer(46)
+	P.handles=P.handles or {}
+	P.handles[player]={data=profile}
+	local run=P.run
+	P.run=function(_,kind,args)
+		seq+=1
+		local ok,np,result=pcall(S.apply,profile,seq,kind,args)
+		if not ok then return false,np end
+		profile=np;P.handles[player].data=np
+		return true,result
+	end
+	local ok,err=pcall(Forest.dress,player)
+	P.run=run
+	assert(ok,err)
+	local e=profile.style.equipped
+	assert(e.bottom==Shop.STARTER.bottom and profile.style.owned[Shop.STARTER.bottom],"the weights: "..tostring(e.bottom))
+	assert(e.top==Shop.BASE.top and e.feet==Shop.BASE.feet,"the base top and feet")
+	local again=S.apply(profile,seq+1,"giveStarter",{item=Shop.STARTER.bottom})
+	assert(again.style.owned[Shop.STARTER.bottom],"given twice broke it")
+	assert(not pcall(S.apply,profile,seq+2,"giveStarter",{item="TopTrackJacketOrange"}),"a market piece given as a starter's")
+	P.handles[player]=nil
 end)
 
 -- (26/11, DESIGN passe 2) the gate's card (Client/CreatorPanel) sends "Create"

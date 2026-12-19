@@ -73,6 +73,11 @@ Shop.OutfitSlots={"top","bottom","arms","feet"}
 -- left empty when he has no top and no master's outfit (Server/Outfit), and
 -- what the shop's avatar (Client/StylePreview) wears in its place.
 Shop.BASE={top="TopTunicNavy",bottom="BottomPantsDark",feet="FeetSandals"}
+-- (19/12, François: « je garde les poids de Lee dès le début », « il les porte
+-- dans la forêt au tout début ») What a new player is given and wears from
+-- his first steps in the forest, his for good: Lee's ankle weights (on their
+-- leggings until the ANIMATEUR's weights are a piece of their own).
+Shop.STARTER={bottom="BottomLeggings"}
 Shop.AccessorySlots={"mask","cape","back"}
 
 -- (14/11, François: « tout ce qu'il y a dans la boutique, c'est des Robux. Et

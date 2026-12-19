@@ -3611,7 +3611,19 @@ local function brakePosture(targets,w)
 	return out
 end
 Motion.PIVOT_MIN=60 -- degrees a standing body turns before it steps round
+-- (19/12) A body that plays its family's clips (the bandit's, the novice's:
+-- the server's actor.clips, Client/AuthoredMotion.FAMILIES) wears them while
+-- it is posed, and only then.
+local presentBody
 function Motion.present(char,actor,clock,dt)
+	local wearing=Authored~=nil and type(actor)=="table" and actor.clips~=nil
+	if wearing then Authored.wear(actor.fighterId,actor.clips) end
+	local out=table.pack(pcall(presentBody,char,actor,clock,dt))
+	if wearing then Authored.wear(nil) end
+	if not out[1] then error(out[2],0) end
+	return table.unpack(out,2,out.n)
+end
+function presentBody(char,actor,clock,dt)
 	local elapsed=clock or {}
 	local subject=actor
 	if elapsed.reactionElapsed or elapsed.attackElapsed then

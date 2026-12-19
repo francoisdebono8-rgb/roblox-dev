@@ -164,9 +164,13 @@ function Matches:thugFight(player,kit,key,level,opts)
 	local ok=self:start(player,own or "Leaf",kit,false,if own==nil then {} else nil)
 	s.nextSite=nil
 	if ok==false then s.thug=nil;s.bare=nil;s.techniquesDisabled=nil;return false end
+	-- (19/12) without a kit, he fights as the beginner he is (Novice.*)
+	if own==nil and s.human then s.human.clips=Matches.CLIPS.novice end
 	-- (26/11, passe 2) a rogue, not the prodigy whose moves he stole
 	if s.bot then
 		s.bot.displayName=s.thug.name or "ROGUE NINJA";s.bot.displaySub=if s.thug.hunt then "HE HAS YOUR RYŌ" else Text.upper(KitTexts.name(kit)).."'S MOVES";s.bot.rogue=true
+		-- (19/12) his own stance, blows, hurt and win (the ANIMATEUR's Rogue.*)
+		s.bot.clips=Matches.CLIPS.rogue
 		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
 	end
 	return true
@@ -273,8 +277,14 @@ function Matches:forestFight(player)
 	s.roundsToWin=1
 	-- « très court »: his blows fell the bandit fast (the coach set .6)
 	if s.human then s.human.outScale=Forest.PLAYER_DAMAGE end
+	-- (19/12, François: « en débutant, à sa façon ») his avatar's own beginner's
+	-- guard and blows (the ANIMATEUR's Novice.*), not Lee's
+	if s.human then s.human.clips=Matches.CLIPS.novice end
 	if s.bot then
 		s.bot.displayName=Forest.NAME;s.bot.displaySub="TAIJUTSU ONLY";s.bot.rogue=true
+		-- (19/12, François: « le premier bandit n'a pas d'identité propre »)
+		-- the bandit's own stance, blows, hurt and win (the ANIMATEUR's Rogue.*)
+		s.bot.clips=Matches.CLIPS.rogue
 		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
 	end
 	-- (26/11, the CM's Banter.Bandit) his line in the dare's bubble, under his
@@ -283,6 +293,9 @@ function Matches:forestFight(player)
 	self:snapshot(player,s)
 	return true
 end
+-- (19/12) The clip families a duel's body plays over its kit's
+-- (Client/AuthoredMotion.FAMILIES; the actor's `clips` in the duel's state).
+Matches.CLIPS={rogue="Rogue",novice="Novice"}
 function Matches:freeVillageSite(player,key,except)
 	local site=Matches.villageSite(player,key)
 	if site and not self:siteFree(site.key,except) then return nil end
@@ -906,7 +919,7 @@ function Matches:view(s,cursor,mine,theirs)
 		end
 		local weave=a.sealing
 		local sealing=if weave and weave.untilT>s.combat.now then {seq=table.clone(weave.seq),remaining=weave.untilT-s.combat.now} else nil
-		return {id=a.id,fighterId=a.fighterId,fighter=a.def.Name,sealReady=sealReady,sealing=sealing,health=a.health,maxHealth=a.def.Health,chakra=a.chakra,maxChakra=a.def.Chakra or Config.Chakra,stamina=a.stamina or 100,state=a.state,
+		return {id=a.id,fighterId=a.fighterId,fighter=a.def.Name,clips=a.clips,sealReady=sealReady,sealing=sealing,health=a.health,maxHealth=a.def.Health,chakra=a.chakra,maxChakra=a.def.Chakra or Config.Chakra,stamina=a.stamina or 100,state=a.state,
 			techniques=ready,position=a.root.Position,channel=if a.state=="TechniqueChannel" then math.max(0,a.untilTime-s.combat.now) else 0,
 			anchor=a.anchor and a.anchor.position,illusion=math.max(0,a.illusionUntil-s.combat.now),decoy=a.decoyPosition,
 			-- (21/11, DEC-047) the AI's plan of the fight (Server/AI.Strategy): "pressure",
