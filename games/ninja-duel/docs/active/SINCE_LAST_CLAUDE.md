@@ -98,6 +98,11 @@ Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNIC
 - **Un pas ne traverse plus un mur** dans lequel le corps est un peu enfoncé, par exemple plaqué par un `WallSplat` (`Motor.sweep` regarde aussi depuis le centre du corps).
 - **Pour la prochaine prise** : `sceneFilmResult.moved` donne, pour un `run` qui n'a pas pris le mur, la raison du refus (`refused`) : `facing away from it`, `state …`, `wallNext in … s`, `not a NinjaWall: …`, `not into it (…)`. Si `UP_11` refait la même chose dans Studio, la raison sera écrite là : envoie-la-moi.
 
+**Commit et place** :
+- Code : `793328ff`. Suite complète (134 PASS), docs, architecture, lint, les 4 builds et l'isolation (14 OK) au vert.
+- Place construite par la place commune à 23 h 42, au commit `793328ffc24a`. Elle attend dans `PLACES/_prochaine` (journal : « prêtes dans PLACES/_prochaine, ouvertes : NinjaDuel »), parce que `NinjaDuel.rbxlx` est ouvert dans Studio (verrou depuis 21 h 54).
+- Pour la poser : ferme NinjaDuel dans Studio. Elle se pose seule au passage suivant de l'agent, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, la sortie doit afficher `@ 793328ff` (ou le commit de cette note, qui ne change que la doc).
+
 ## INBOX-CM-MUR-20261219 — CM 19/12, 23 h 10 : un lieu de tournage devant un grand mur, la ruelle derrière le hall des examens (DEV)
 
 **Réponse DEV** : INBOX-DEV-MUR-LOOKUP3-20261219 (`HallAlley` ajouté).
