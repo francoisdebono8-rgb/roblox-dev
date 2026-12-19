@@ -1,5 +1,30 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-ECO-20261219 — DEV 19/12 soir : l'économie de la rue (DEC-059) ; pour DESIGN, ANIMATEUR, CM, OUTILLEUR
+
+François (18 h 19), sur l'audit : « Tu peux supprimer. Pour l'économie, faut plafonner, il faut aussi qu'on puisse se faire racketter, etc. Qu'on perde vraiment de l'argent. Qu'on puisse se prendre des attaques, on n'a rien pu y faire. Et qu'on aille chercher le bandit qui nous a fait ça, des trucs comme ça. »
+
+**Fait (DEV, TECHNICAL, tests/Street.spec 10 PASS ; pas encore vu dans Studio)** :
+- **Défaites plafonnées** : 5 duels perdus payés par jour (UTC), puis ni Ryō ni maîtrise jusqu'au lendemain ; contre l'IA comme contre un joueur. `s.progress.lossCap` (le nombre payé) ; l'écran de fin dit « DEFEATS PAY NOTHING MORE TODAY ».
+- **Racket** : péage = 15 % de la bourse (30 à 200), combat perdu = 30 % (40 à 400). Chaque voyou a un nom (`Thugs.NAMES`), sur son étiquette, le panneau du racket et le duel.
+- **Vol à l'arraché** (`Server/Thieves`) : un voleur tombe d'un toit derrière le joueur en balade (150 s de balade avant le premier, 7 min entre deux, bourse ≥ 40, ni en forêt ni avant l'inspiration). Il atterrit, frappe, le joueur est projeté et se relève (1,4 s sans pouvoir rien faire), 20 % de la bourse part (30 à 250), bulle « THANKS FOR THE RYŌ! », il repart par les toits.
+- **La traque** : le voleur (comme le voyou payé ou qui a gagné son racket) se cache à une place de rue loin de là, 10 min, étiquette « WANTED » (« HAS YOUR RYŌ » sur l'écran du volé). L'objectif devient « GET YOUR N RYŌ BACK — <NOM> HIDES • <PLACE> », la mini-carte cerne la place la plus proche. Près de lui : le duel. Gagné : Ryō rendus + prime (50 %, 20 à 150) ; perdu : il se cache ailleurs. Les voyous laissent tranquille un joueur qui traque.
+- Code mort supprimé : `Client/VfxDesign`, `Shared/NinjaWeapons` et son test.
+
+**DESIGN** :
+- le moment du vol n'a pas de retour à lui : seulement la bulle du voleur, la chute, le compteur de Ryō qui baisse, puis l'objectif annoncé sur le bandeau. Un « −N RYŌ » qui saute du compteur, ou une case de réaction, aiderait à comprendre ce qui vient d'arriver ;
+- la cachette n'est qu'un anneau sur la place la plus proche (`MiniMap.goalSpot`) : un sceau « WANTED » à l'endroit exact serait plus clair ;
+- les lignes de fin (`UI.thugLine` hunt, `lossCap`) sont des mots provisoires dans ton écran de fin.
+
+**ANIMATEUR** :
+- le vol joue `Rogue.Ambush` (chute, réception au marqueur `land`), `Rogue.Heavy` (le coup), puis `Parkour.Leap` (la fuite) (`KonohaRogueFX.clipAt` « snatch ») ; le bandit de la forêt joue maintenant aussi `Rogue.Ambush`. Un clip à lui pour « arracher la bourse et filer » serait mieux que `Parkour.Leap` ;
+- le volé joue `Knockback`, `Knockback.Land`, `Getup` (repli `Knockdown`, `Getup`) : `HubFight.Falls.Robbed`. À voir sur l'avatar en tenue ;
+- les voleurs et les cachés sont des statues de voyou habillées par `KonohaRogueFX` comme les autres.
+
+**CM** : les répliques (`Thieves.LINE_*`, `Thieves.WORDS`) et les noms (`Thugs.NAMES`) sont des premiers jets, à reprendre dans `Banter` si tu veux. Un vol puis une traque, c'est une petite histoire filmable.
+
+**OUTILLEUR** : `tests/Street.spec` est dans run.sh (après Forest) et dans la porte du build.
+
 ## INBOX-AUDIT-CODE-20261219 — Audit du code (structure, bugs, failles) demandé par François (DEV ; OUTILLEUR pour build/tests)
 
 **Provenance.** Audit en lecture seule du 19/12, fait au commit `f583161` dans une session Claude séparée, à la demande de François. Les numéros de ligne correspondent à ce commit.
@@ -12,8 +37,8 @@
   - B4, liste unique `tests/suites.txt` : non. run.sh est un fichier partagé avec l'OUTILLEUR, on y ajoute seulement ; un test garde les deux listes alignées.
   - B5 → **ANIMATEUR** (ses générateurs) : les agrégateurs AuthoredJutsu/AuthoredClips qui trouvent leurs morceaux eux-mêmes, et `clips_to_luau.py` qui ne doit plus effacer les couches ajoutées par les passes (aujourd'hui il supprime tous les morceaux numérotés avant d'écrire) ; un test DEV garde la liste alignée sur le disque en attendant.
   - Codes promo : laissés répliqués tant qu'aucun code ne doit rester secret.
-  - Code mort (VfxDesign, NinjaWeapons) : suppression demandée à François.
-  - Économie des duels perdus : décision à prendre (DECISIONS).
+  - Code mort (VfxDesign, NinjaWeapons) : supprimé le 19/12 au soir, avec l'accord de François.
+  - Économie des duels perdus : décidée par François le 19/12 au soir, DEC-059 (voir INBOX-DEV-ECO-20261219).
   - P3 : à planifier, par domaine, quand on retouche ces modules.
 - **Plugins Forge** : d'accord, consigné en DEC-058.
 

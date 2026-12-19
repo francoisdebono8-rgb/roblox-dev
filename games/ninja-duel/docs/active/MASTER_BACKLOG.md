@@ -163,6 +163,19 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+## ECO-001 — L'économie de la rue : défaites plafonnées, racket, vol, traque du voleur
+
+- status: IN_PROGRESS
+- priority: P1
+- dependencies: NONE
+- subsystem: progression
+- character: ALL
+- summary: DEC-059 (François, 19/12) : un duel perdu ne paie que 5 fois par jour ; le racket prend une part de la bourse ; un voleur peut tomber sur le joueur en balade et lui prendre de l'argent ; celui qui a volé se cache en ville, le battre rend l'argent plus une prime.
+- sources: [DEC-059](DECISIONS.md#dec-059) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md)
+- validation: tests/Street.spec (plafond, parts, vol, traque gagnée et perdue, duel quitté, fin du temps, vol annulé, anneau de la carte) ; puis dans Studio : un vol vu de la caméra du joueur (chute, bulle, fuite), l'objectif et l'anneau de la carte, le combat à la cachette, l'écran de fin ; enfin le ressenti de François (fréquence, sommes).
+- evidence: 19/12 DEV, TECHNICAL : Shop.LossesPaid, ProfileSchema countLoss et réparation, Progression.duelEnded/versusEnded ; Thugs (parts, noms, figure) ; nouveau Server/Thieves ; Matches.thugFight {name, hunt} ; MastersView.goal, MiniMap.goalSpot ; KonohaRogueFX (états snatch et Rogue.Ambush), HubMove (chute « Robbed »), HubBody/HubFight.Falls ; UI (lignes de fin). tests/Street.spec 10 PASS. Pas encore vu dans Studio.
+- outcome: PENDING
+
 ## AUDIT-001 — Audit du code du 19/12 : sauvegardes, failles, build
 
 - status: OPEN
@@ -173,7 +186,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: Audit en lecture seule au commit f583161 (session séparée, demande de François) : perte de progression à l'arrêt, profils bloqués par un contenu retiré, kits payants ouverts en mode dégradé, inondation d'attributs, build qui livre sans tests, listes divergentes, petites fuites. Détail : SINCE_LAST_CLAUDE, INBOX-AUDIT-CODE-20261219.
 - sources: [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) · [DEC-058](DECISIONS.md#dec-058)
 - validation: Chaque point avec son test, tests/run.sh, les quatre builds et l'isolation verts. Sur un vrai serveur : arrêt pendant une sauvegarde (BindToClose), reprise du profil sur un autre serveur sans « Session locked ».
-- evidence: 19/12 DEV, TECHNICAL : A1 (closeAll attend, sauvegardes parallèles, 25 s), A2 (S.repair : contenu retiré ou changé remis d'aplomb, p.repairs ; Shop.Renamed/Retired), A3 (kits de départ seulement en failed/offline), A4 (commandes gardées en SaveUncertain, Lost prévenu et rechargé), A5 (charge : changement seulement, 10/s), A6 (Ready 2/s), A7 (démarrages journalisés), B1 (~/.ninja-duel-tools, release refusée si SKIPPED sauf --allow-untested), B2 (artefact écrit après la porte), B3 (check() au lieu d'assert), B4 (Dev* hors release par convention, DEV_TOOLS, 3 suites dans run.sh, test d'alignement), B5 (test d'alignement des agrégateurs), P2 (session d'un parti, défis, pauses, écrans, classements). Commits b08d713c, c03344b8, 289dc4af, 0b8b5d2e, 8c7ad064. Reste : B5 dynamique et générateur (ANIMATEUR), code mort (accord de François), économie des duels perdus (décision), P3 (structure, à planifier), rotation des entrées ACK des docs actives.
+- evidence: 19/12 DEV, TECHNICAL : A1 (closeAll attend, sauvegardes parallèles, 25 s), A2 (S.repair : contenu retiré ou changé remis d'aplomb, p.repairs ; Shop.Renamed/Retired), A3 (kits de départ seulement en failed/offline), A4 (commandes gardées en SaveUncertain, Lost prévenu et rechargé), A5 (charge : changement seulement, 10/s), A6 (Ready 2/s), A7 (démarrages journalisés), B1 (~/.ninja-duel-tools, release refusée si SKIPPED sauf --allow-untested), B2 (artefact écrit après la porte), B3 (check() au lieu d'assert), B4 (Dev* hors release par convention, DEV_TOOLS, 3 suites dans run.sh, test d'alignement), B5 (test d'alignement des agrégateurs), P2 (session d'un parti, défis, pauses, écrans, classements). Commits b08d713c, c03344b8, 289dc4af, 0b8b5d2e, 8c7ad064. Reste : B5 dynamique et générateur (ANIMATEUR), P3 (structure, à planifier), rotation des entrées ACK des docs actives. Code mort supprimé et économie décidée le 19/12 au soir (DEC-059, ECO-001).
 - outcome: PARTIAL (TECHNICAL)
 
 ## QA-001 — Validation Studio — artefact courant, roster réel et manette

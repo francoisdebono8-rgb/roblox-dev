@@ -634,6 +634,20 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-059"></a>
+## DEC-059 — L'économie de la rue : défaites plafonnées, racket qui coûte, vols, traque du voleur (François, 19/12 18 h 19)
+
+François, en réponse à l'audit (« économie des duels perdus ») : « Tu peux supprimer. Pour l'économie, faut plafonner, il faut aussi qu'on puisse se faire racketter, etc. Qu'on perde vraiment de l'argent. Qu'on puisse se prendre des attaques, on n'a rien pu y faire. Et qu'on aille chercher le bandit qui nous a fait ça, des trucs comme ça. »
+
+- **Les défaites plafonnées** : un duel perdu (contre l'IA ou un joueur) paie ses Ryō et sa maîtrise 5 fois par jour (UTC), puis plus rien jusqu'au lendemain (`Shop.LossesPaid`, `wallet.lossDay/losses`, commande `countLoss`). Les victoires paient toujours. L'écran de fin le dit.
+- **Le racket coûte** : le péage est une part de la bourse (15 %, au moins 30, au plus 200) ; un combat de racket perdu en prend une plus grosse (30 %, au moins 40, au plus 400). Chaque voyou a un nom.
+- **Le vol à l'arraché** : en balade dans le village, avec une bourse d'au moins 40 Ryō, un voleur tombe parfois d'un toit derrière le joueur, frappe, le joueur tombe sans rien pouvoir faire, 20 % de sa bourse part (au moins 30, au plus 250), le voleur s'enfuit par les toits. Pas avant 150 s de balade, puis pas plus d'une fois toutes les 7 minutes. Ni en forêt, ni avant le choix de l'inspiration.
+- **La traque** : quiconque a pris des Ryō au joueur (vol, péage payé, racket perdu) se cache à une place de rue loin de là, 10 minutes. L'objectif du joueur et la mini-carte montrent où. Arrivé près de lui, le combat part : gagné, les Ryō reviennent plus une prime (50 %, au moins 20, au plus 150) ; perdu, il se cache ailleurs. Une traque à la fois ; les voyous laissent tranquille un joueur qui traque.
+- Les chiffres sont des premiers réglages à éprouver en jeu, pas des valeurs définitives.
+- Le code mort de l'audit est supprimé (VfxDesign, NinjaWeapons et son test), avec l'accord de François.
+
+Suivi : [ECO-001](MASTER_BACKLOG.md#eco-001).
+
 <a id="dec-058"></a>
 ## DEC-058 — Pas de plugins Forge dans Ninja Duel (audit du code, 19/12 ; DEV d'accord)
 

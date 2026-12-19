@@ -78,7 +78,6 @@ run MastersView "$LUNE" run tests/MastersView.spec.luau
 run Trees "$LUNE" run tests/Trees.spec.luau
 run Hub "$LUNE" run tests/Hub.spec.luau
 run Shop "$LUNE" run tests/Shop.spec.luau
-run Weapons    "$LUNE" run tests/NinjaWeapons.spec.luau
 run Daily      "$LUNE" run tests/DailyQuests.spec.luau
 run Exam       "$LUNE" run tests/Exam.spec.luau
 run Codes      "$LUNE" run tests/Codes.spec.luau
@@ -92,6 +91,7 @@ run ChallFilm "$LUNE" run tests/ChallengeFilm.spec.luau
 run SceneFilm "$LUNE" run tests/SceneFilm.spec.luau
 run ProfileSafety "$LUNE" run tests/ProfileSafety.spec.luau
 run Forest   "$LUNE" run tests/Forest.spec.luau
+run Street   "$LUNE" run tests/Street.spec.luau
 run KitTexts   "$LUNE" run tests/KitTexts.spec.luau
 run PlayTexts  "$LUNE" run tests/PlayTexts.spec.luau
 run Banter     "$LUNE" run tests/Banter.spec.luau

@@ -382,6 +382,8 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 	end
 	local Rules=require(game:GetService("ReplicatedStorage").NinjaDuel.HubFight)
 	local clip=w.act and (Rules.Moves[w.act] or {}).clip
+	-- (19/12, Server/Thieves) robbed: thrown down and up again, as he sees it himself
+	if w.act and Rules.Falls and Rules.Falls[w.act] then clip=Rules.Falls[w.act] end
 	-- (19/12, passe 5) a technique of his kit: its clips' groups (Shared/HubFight.techMoves)
 	local i=w.act and tonumber(string.match(w.act,"^Tech(%d)$"))
 	if i and type(kit)=="string" then

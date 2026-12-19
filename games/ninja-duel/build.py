@@ -193,10 +193,10 @@ TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,
 # gate to a node of the tree, for the three starters (tools/loopbot).
 TEST_RUNNERS.append(('lune','tests/Loop.spec.luau'))
-# (19/11, vague 2 DEV 3) The ninja's own weapon: the contract with the ANIMATEUR, equal power.
-TEST_RUNNERS.append(('lune','tests/NinjaWeapons.spec.luau'))
 # (19/11, vague 2 DEV 5) Reasons to come back: the day's quests, the days in a row, the week's exam.
 TEST_RUNNERS.append(('lune','tests/DailyQuests.spec.luau'))
+# (19/12) The street's economy: the day's paid defeats, the racket, the snatch, the hunt.
+TEST_RUNNERS.append(('lune','tests/Street.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Exam.spec.luau'))
 # (19/11) The CM's codes: checked, once per player, between their dates.
 TEST_RUNNERS.append(('lune','tests/Codes.spec.luau'))

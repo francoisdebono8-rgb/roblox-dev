@@ -144,13 +144,16 @@ end
 -- street duel against the AI at his place (or the nearest free one), with
 -- the walker's own kit (a practice with Lee's while he has none). The purse
 -- is paid when it is decided. Returns whether it started.
-function Matches:thugFight(player,kit,key,level)
+-- (19/12) `opts`: {name = the rogue's name, hunt = true for the one who robbed
+-- him and was found where he hides (Server/Thieves: his Ryō back, or not)}.
+function Matches:thugFight(player,kit,key,level,opts)
 	local s=self.sessions[player]
 	if not s or s.phase~="Selection" or s.finishing then return false end
 	local view=Progression.view(player)
 	local own=view and view.selected and Progression.owns(player,view.selected) and view.selected or nil
 	s.masterTrial=nil;s.firstStage=nil;s.challenge=nil
-	s.thug={kit=kit,key=key}
+	opts=type(opts)=="table" and opts or {}
+	s.thug={kit=kit,key=key,name=type(opts.name)=="string" and opts.name or nil,hunt=opts.hunt==true}
 	if type(level)=="string" and Matches.LEVELS[level] then s.aiLevel=level end
 	s.nextSite=self:freeVillageSite(player,key,s) or self:nearSite(player,s)
 	-- (26/11, passe 3, seen in the game: a walker without a kit struck a rogue
@@ -163,7 +166,7 @@ function Matches:thugFight(player,kit,key,level)
 	if ok==false then s.thug=nil;s.bare=nil;s.techniquesDisabled=nil;return false end
 	-- (26/11, passe 2) a rogue, not the prodigy whose moves he stole
 	if s.bot then
-		s.bot.displayName="ROGUE NINJA";s.bot.displaySub=Text.upper(KitTexts.name(kit)).."'S MOVES";s.bot.rogue=true
+		s.bot.displayName=s.thug.name or "ROGUE NINJA";s.bot.displaySub=if s.thug.hunt then "HE HAS YOUR RYŌ" else Text.upper(KitTexts.name(kit)).."'S MOVES";s.bot.rogue=true
 		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
 	end
 	return true
@@ -718,15 +721,26 @@ function Matches:roundOver(s,winner,notify,advance)
 		s.progress={mastery=gained and gained.mastery,gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=s.playerId,need=Masters.Need,
 			points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
 			-- (19/11, vague 2 DEV 5) the day's quests done, the days in a row
-			daily=gained and gained.daily}
+			daily=gained and gained.daily,
+			-- (19/12) past the day's paid defeats: this one paid nothing (how many pay)
+			lossCap=gained and gained.lossCap}
 		if s.masterTrial and won then
 			local ok=Progression.learnFromMaster(s.owner,s.masterTrial)
 			if ok then s.progress.learned=s.masterTrial end
 		end
 		-- (23/11, passe 1) a rogue's racket fought: his purse, or some of ours
-		if s.thug then
+		if s.thug and s.thug.hunt then
+			-- (19/12) the one who robbed him, found: his Ryō back and the bounty, or he runs again
+			local okT,back=pcall(require(script.Parent.Thieves).settle,s.owner,won)
+			local Thieves=require(script.Parent.Thieves)
+			s.progress.thug={kit=s.thug.kit,won=won,ryo=okT and back or 0,hunt=true,name=s.thug.name,
+				say={who=s.thug.name or "ROGUE NINJA",line=Thieves.lastWord(won)}}
+			s.thug=nil
+		elseif s.thug then
 			local okT,purse=pcall(require(script.Parent.Thugs).ended,s.owner,won)
-			s.progress.thug={kit=s.thug.kit,won=won,ryo=okT and purse or 0,say=Matches.lastWord("thug",s.thug.kit,won)}
+			local say=Matches.lastWord("thug",s.thug.kit,won)
+			if say and s.thug.name then say.who=s.thug.name end
+			s.progress.thug={kit=s.thug.kit,won=won,ryo=okT and purse or 0,say=say}
 			s.thug=nil
 		end
 		-- (26/11, STORY-001) the Ōtsutsuki's final, decided
@@ -777,7 +791,7 @@ function Matches:roundOver(s,winner,notify,advance)
 				seat.progress={mastery=gained and gained.mastery,gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
 					points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
 					ahead=Progression.ahead(seat.player,seat.fighter),daily=gained and gained.daily,
-					ranked=ranked[seat.player],merit=gained and gained.merit}
+					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap}
 			end
 		end
 	end
@@ -1404,7 +1418,8 @@ function Matches:clearRings(now)
 	if not folder then return end
 	local sites=self:activeSites()
 	self.ringOut=self.ringOut or {}
-	for _,name in {"Masters","Thugs"} do
+	-- (19/12) and the thieves hiding at a street place (Server/Thieves)
+	for _,name in {"Masters","Thugs","Thieves"} do
 		local holder=folder:FindFirstChild(name)
 		if holder and #sites>0 then
 			for _,m in holder:GetChildren() do

@@ -1707,6 +1707,8 @@ function Hub.start()
 			Hub.placeMasters(source)
 			-- (23/11, passe 1) the rogue ninjas who rack the walkers
 			if Hub.matches then pcall(require(script.Parent.Thugs).start,Hub.folder,source,Hub.matches) end
+			-- (19/12) the thieves who snatch a purse, and the one he goes after
+			if Hub.matches then pcall(require(script.Parent.Thieves).start,Hub.folder,source,Hub.matches) end
 			-- (26/11, DEC-054) the forest's bandit, and the way in
 			if Hub.matches then pcall(require(script.Parent.Forest).start,Hub.folder,source,Hub.matches) end
 		end

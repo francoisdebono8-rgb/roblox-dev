@@ -74,6 +74,21 @@ end
 -- (Shared/Shop id), played by his body for all to see (Server/Hub.pose). G on
 -- a keyboard; the DESIGN's emote wheel calls Move:emote(id) too.
 Move.EMOTE_KEY=Enum.KeyCode.G
+-- (19/12, Server/Thieves.strike, François: « qu'on puisse se prendre des
+-- attaques, on n'a rien pu y faire ») robbed: thrown away from the thief,
+-- down and up again (Shared/HubFight.Falls.Robbed), no step, jump nor blow
+Move.FALL=1.4
+Move.FALL_PUSH=26
+Move.FALL_UP=16
+-- (pure) Whether the server's NinjaActSeq changed to a robbery this frame:
+-- m.robbedSeen/m.robbedSeq remember what the last frame saw.
+function Move.robbed(m,seq,act)
+	if not m.robbedSeen then m.robbedSeen=true;m.robbedSeq=seq;return false end
+	if seq==m.robbedSeq then return false end
+	m.robbedSeq=seq
+	return act=="Robbed"
+end
+function Move.falling(m,now) return m.fallAt~=nil and now-m.fallAt<Move.FALL end
 function Move:emote(id)
 	if type(id)~="string" then return end
 	local remote=self.poseRemote or game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuel") and game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("HubPose")
@@ -279,6 +294,7 @@ end
 function Move:jump()
 	local _,hum,root=body()
 	if not hum or not root then return false end
+	if Move.falling(self,os.clock()) then return false end
 	-- on a wall: the kick off it (standing on it, running along it, up it)
 	local wasStanding=self.stand~=nil
 	local kick=Move.standKick(self,os.clock()) or Move.sideKick(self,os.clock()) or Move.kick(self,os.clock())
@@ -410,6 +426,21 @@ function Move:step(dt)
 	-- the bound of the second jump carries him further
 	if self.leapAt and os.clock()-self.leapAt<Move.BOUND_TIME and hum.MoveDirection.Magnitude>.1 then hum.WalkSpeed=Move.AIR_RUN*Move.BOUND end
 	hum.UseJumpPower=true;hum.JumpPower=Move.JUMP
+	-- (19/12, Server/Thieves.strike) robbed: thrown down, nothing to do until he is up
+	if Move.robbed(self,character:GetAttribute("NinjaActSeq"),character:GetAttribute("NinjaAct")) then
+		self.fallAt=os.clock()
+		local from=character:GetAttribute("NinjaRobbedFrom")
+		local away=if typeof(from)=="Vector3" then Vector3.new(root.Position.X-from.X,0,root.Position.Z-from.Z) else -root.CFrame.LookVector
+		away=Vector3.new(away.X,0,away.Z)
+		if away.Magnitude<.1 then away=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z) end
+		if away.Magnitude>.01 then away=away.Unit end
+		if self.stand then self:leaveWall(hum,root) end
+		self.climb=nil;self.side=nil;self.stand=nil;self.queued=nil
+		root.AssemblyLinearVelocity=away*Move.FALL_PUSH+Vector3.new(0,Move.FALL_UP,0)
+		pcall(function() hum:ChangeState(Enum.HumanoidStateType.Freefall) end)
+	end
+	local falling=Move.falling(self,os.clock())
+	if falling then hum.WalkSpeed=0;hum.JumpPower=0 end
 	if grounded and not self.climb and not self.stand then Move.landed(self) end
 	local share=tonumber(Players.LocalPlayer:GetAttribute("NinjaWallRun")) or 1
 	local now=os.clock()
@@ -423,12 +454,12 @@ function Move:step(dt)
 	if UIS:GetLastInputType()==Enum.UserInputType.Touch then held=held or hum.Jump end
 	if UIS:GetFocusedTextBox() then held=false end
 	if not held then self.released=true end
-	if self.queued and now>=self.queued then
+	if self.queued and now>=self.queued and not falling then
 		if not grounded and not self.leapUsed then self:bound(hum,root) else self.queued=nil end
 	end
 	-- (19/12, passe 5, DEC-057, JOUEUR-007) the chakra leap: the jump held, the
 	-- target where he looks, released: the flight onto it (Client/HubLeap)
-	local leap=self:leaper()
+	local leap=if falling then nil else self:leaper()
 	local flying=false
 	if leap then
 		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
@@ -445,6 +476,8 @@ function Move:step(dt)
 	end
 	if flying then
 		-- carried on the arc: no wall to run on until he lands
+	elseif falling then
+		-- (19/12) down: no wall either
 	elseif self.stand then
 		-- standing on the wall (27/11)
 		local happened,speed=self:standFrame(character,hum,root,dt,busy)
@@ -534,9 +567,13 @@ function Move:step(dt)
 		if ok then self.fight=Fight.new(self);self.fight:bind() end
 	end
 	local act,actAt=nil,nil
-	if self.fight then
+	if self.fight and not falling then
 		local ok,a,at=pcall(self.fight.step,self.fight,dt,hum,root)
 		if ok then act,actAt=a,at end
+	end
+	if falling then
+		local okR,Rules=pcall(function() return require(Shared.HubFight) end)
+		act,actAt=okR and Rules.Falls and Rules.Falls.Robbed or nil,self.fallAt
 	end
 	-- the body, posed by the kit's clips (Client/HubBody); the other walkers too
 	local poser=self:body()

@@ -346,6 +346,13 @@ function Map.goalSpot(kits)
 		return nil
 	end
 	if kits.needStarter then return "Gate" end
+	-- (19/12, Server/Thieves) the place nearest to where the one who robbed him hides
+	local hunt=type(kits.hunt)=="table" and kits.hunt or nil
+	if hunt and type(hunt.at)=="table" and not hunt.fighting then
+		local s=Layout.Scale or 1
+		local near=Map.nearest((tonumber(hunt.at[1]) or 0)/s,(tonumber(hunt.at[2]) or 0)/s,400)
+		if near then return near.id end
+	end
 	local okV,MastersView=pcall(function() return require(Shared.MastersView) end)
 	local first=okV and MastersView.firstDuel and MastersView.firstDuel(kits) or nil
 	if first then return home(first) end

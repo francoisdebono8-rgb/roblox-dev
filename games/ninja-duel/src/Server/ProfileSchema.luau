@@ -133,6 +133,9 @@ end
 local function walletValid(w)
 	if type(w)~="table" or not S.integer(w.ryo,Shop.MaxRyo) then return false,"ryo" end
 	if w.winDay~=nil and (type(w.winDay)~="string" or #w.winDay>10) then return false,"win day" end
+	-- (19/12, François: « Faut plafonner ») the day's lost duels already paid
+	if w.lossDay~=nil and (type(w.lossDay)~="string" or #w.lossDay>10) then return false,"loss day" end
+	if w.losses~=nil and not S.integer(w.losses,1000) then return false,"losses" end
 	return true
 end
 local function styleValid(st)
@@ -271,6 +274,11 @@ function S.repair(p)
 		if not Shop.Slots[slot] or not item or item.slot~=slot or not (item.base or p.style.owned[id]) then
 			p.style.equipped[slot]=nil;note(p,"worn "..tostring(slot).." reset");changed=true
 		end
+	end
+	-- (19/12) the day's lost duels: a count that no longer holds starts again
+	local w=p.wallet
+	if (w.lossDay~=nil and (type(w.lossDay)~="string" or #w.lossDay>10)) or (w.losses~=nil and not S.integer(w.losses,1000)) then
+		w.lossDay=nil;w.losses=nil;changed=true
 	end
 	-- kits
 	local k=p.kits
@@ -512,8 +520,18 @@ function S.Commands.earnRyo(p,args)
 	if args.day~=nil then assert(type(args.day)=="string" and #args.day<=10,"Invalid day");w.winDay=args.day end
 	return {ryo=w.ryo,amount=args.amount}
 end
+-- (19/12, François: « pour l'économie, faut plafonner ») A lost duel paid
+-- (Ryō and mastery): the day's count, started again on a new day. Returns
+-- how many were paid today, this one included.
+function S.Commands.countLoss(p,args)
+	assert(type(args.day)=="string" and #args.day<=10,"Invalid day")
+	local w=p.wallet
+	if w.lossDay~=args.day then w.lossDay=args.day;w.losses=0 end
+	w.losses=math.min(1000,(w.losses or 0)+1)
+	return {losses=w.losses,day=w.lossDay}
+end
 -- (23/11, passe 1, Server/Thugs) Ryō handed over: a rogue's toll, a fight
--- lost to one. Never below nothing.
+-- lost to one, a purse snatched (19/12). Never below nothing.
 function S.Commands.payRyo(p,args)
 	assert(S.integer(args.amount,10000) and args.amount>0,"Invalid amount")
 	local w=p.wallet

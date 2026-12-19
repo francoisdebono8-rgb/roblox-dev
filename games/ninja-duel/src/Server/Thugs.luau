@@ -15,35 +15,73 @@
 -- racked, a walker is left alone for a while (COOLDOWN).
 -- The rogue's model is a duel rig in a dark coat until the ANIMATEUR's own
 -- (Passe 1, ANIMATEUR: les voyous) replaces it.
+-- (19/12, François: « il faut aussi qu'on puisse se faire racketter, qu'on
+-- perde vraiment de l'argent », « qu'on aille chercher le bandit qui nous a
+-- fait ça ») What a rogue takes grows with the purse he finds (a share, between
+-- a floor and a ceiling), each rogue has a name, and whoever took Ryō off a
+-- walker hides somewhere in the village, wanted by him (Server/Thieves).
 local Thugs={}
 Thugs.COUNT=3
-Thugs.TOLL=30
+Thugs.TOLL=30          -- the toll: at least this
+Thugs.TOLL_SHARE=.15   -- a share of his purse
+Thugs.TOLL_MAX=200
 Thugs.REWARD=60
-Thugs.LOSS=20
+Thugs.LOSS=40          -- a fight lost: at least this
+Thugs.LOSS_SHARE=.3
+Thugs.LOSS_MAX=400
 Thugs.COOLDOWN=90
 Thugs.RETURN=45
 Thugs.KITS={"Lion","Leaf","Mirage","Sand"}
 Thugs.LEVEL="easy"
 Thugs.NAME="ROGUE NINJA"
 Thugs.LINE="YOUR RYŌ OR A FIGHT"
+-- (19/12) their names: the one who robbed you is someone you go and find
+Thugs.NAMES={"KAZU THE CROW","ONE-EYE GENBA","SLY TANUKI","JIRO THE RAT","SCARRED HYOGA","MAD DOG RYU","SILENT KUMO","BIG TOBEI"}
 Thugs.STOP=14          -- studs: he is stopped this close
 Thugs.FUSE=8           -- seconds to answer before the rogue swings
 Thugs.RUN_TIME=4       -- a run: this long to get away
 Thugs.ESCAPE=34        -- studs from the rogue: away
 
--- (pure) What a racket costs him: the toll, or all he has.
-function Thugs.toll(ryo)
-	return math.clamp(math.floor(ryo or 0),0,Thugs.TOLL)
+-- (pure, 19/12) A share of a purse: `share` of it, at least `floor`, at
+-- most `ceiling`, never more than he has.
+function Thugs.share(ryo,floor,share,ceiling)
+	local r=math.max(0,math.floor(ryo or 0))
+	return math.min(r,math.clamp(math.floor(r*share),floor,ceiling))
 end
--- (pure) The fight's purse: won, the rogue's purse; lost, some of his.
+-- (pure) What a racket costs him: a share of his purse (all he has when it
+-- is less than the floor).
+function Thugs.toll(ryo)
+	return Thugs.share(ryo,Thugs.TOLL,Thugs.TOLL_SHARE,Thugs.TOLL_MAX)
+end
+-- (pure) The fight's purse: won, the rogue's purse; lost, a bigger share of his.
 function Thugs.purse(won,ryo)
 	if won then return Thugs.REWARD end
-	return -math.clamp(math.floor(ryo or 0),0,Thugs.LOSS)
+	return -Thugs.share(ryo,Thugs.LOSS,Thugs.LOSS_SHARE,Thugs.LOSS_MAX)
 end
--- (pure) What the racket panel shows (Client/RacketPanel's contract).
-function Thugs.offer(id,ryo)
-	return {id=id,name=Thugs.NAME,line=Thugs.LINE,ask=Thugs.TOLL,purse=Thugs.REWARD,win=Thugs.REWARD,
-		lose=math.clamp(math.floor(ryo or 0),0,Thugs.LOSS),ryo=math.floor(ryo or 0),seconds=Thugs.FUSE}
+-- (pure) What the racket panel shows (Client/RacketPanel's contract): what he
+-- asks (never less than the floor, so the panel says when the purse is short).
+function Thugs.offer(id,ryo,name)
+	return {id=id,name=name or Thugs.NAME,line=Thugs.LINE,ask=math.max(Thugs.TOLL,Thugs.toll(ryo)),purse=Thugs.REWARD,win=Thugs.REWARD,
+		lose=-Thugs.purse(false,ryo),ryo=math.floor(ryo or 0),seconds=Thugs.FUSE}
+end
+-- (pure, 19/12) A name for a new rogue: the first of NAMES nobody wears, from
+-- `start` on (the list wraps).
+function Thugs.nameFor(used,start)
+	local n=#Thugs.NAMES
+	start=math.clamp(math.floor(start or 1),1,n)
+	for i=0,n-1 do
+		local name=Thugs.NAMES[(start-1+i)%n+1]
+		if not (used and used[name]) then return name end
+	end
+	return Thugs.NAMES[start]
+end
+-- The names worn now: the rogues by the duel places and the wanted ones.
+function Thugs.namesUsed()
+	local used={}
+	for _,e in Thugs.live do if e.name then used[e.name]=true end end
+	local okT,Thieves=pcall(require,script.Parent.Thieves)
+	if okT and Thieves.names then for name in Thieves.names() do used[name]=true end end
+	return used
 end
 -- (pure) A run decided: escaped when he is far enough from the rogue.
 function Thugs.escaped(distance) return distance>=Thugs.ESCAPE end
@@ -84,47 +122,60 @@ local function darken(model)
 		if d:IsA("BasePart") and d.Transparency<1 then d.Color=d.Color:Lerp(Color3.fromRGB(24,22,30),.62) end
 	end
 end
-local function label(root)
+local function label(root,who,line)
 	local gui=Instance.new("BillboardGui")
 	gui.Name="ThugTag";gui.Size=UDim2.fromOffset(220,46);gui.StudsOffset=Vector3.new(0,4.2,0)
 	gui.MaxDistance=60;gui.AlwaysOnTop=false;gui.LightInfluence=0
 	local name=Instance.new("TextLabel")
 	name.Size=UDim2.new(1,0,.5,0);name.BackgroundTransparency=1;name.Font=Enum.Font.GothamBlack
-	name.TextScaled=true;name.Text=Thugs.NAME;name.TextColor3=Color3.fromRGB(226,64,52)
+	name.TextScaled=true;name.Text=who or Thugs.NAME;name.TextColor3=Color3.fromRGB(226,64,52)
 	name.TextStrokeTransparency=.2;name.Parent=gui
-	local line=Instance.new("TextLabel")
-	line.Position=UDim2.fromScale(0,.5);line.Size=UDim2.new(1,0,.5,0);line.BackgroundTransparency=1
-	line.Font=Enum.Font.GothamBold;line.TextScaled=true;line.Text=Thugs.LINE
-	line.TextColor3=Color3.fromRGB(245,238,224);line.TextStrokeTransparency=.2;line.Parent=gui
+	local said=Instance.new("TextLabel")
+	said.Position=UDim2.fromScale(0,.5);said.Size=UDim2.new(1,0,.5,0);said.BackgroundTransparency=1
+	said.Font=Enum.Font.GothamBold;said.TextScaled=true;said.Text=line or Thugs.LINE
+	said.TextColor3=Color3.fromRGB(245,238,224);said.TextStrokeTransparency=.2;said.Parent=gui
 	gui.Parent=root
 	return gui
 end
+Thugs.label=label
 
--- One rogue at a street place: a copy of a kit's portrait, darkened.
-function Thugs.spawn(holder,street,kit,portraits,matches)
+-- (19/12) A rogue's statue anywhere: a copy of a kit's portrait, darkened,
+-- named, standing at `cf` (his root's frame). Returns {model, root} or nil.
+function Thugs.figure(holder,kit,portraits,cf,modelName,who,line)
 	local portrait=portraits and portraits:FindFirstChild(kit)
 	if not portrait then
 		for _,m in (portraits and portraits:GetChildren() or {}) do if m:GetAttribute("Fighter")==kit then portrait=m end end
 	end
 	if not portrait then return nil end
-	shared()
 	local model=portrait:Clone()
-	model.Name="Thug_"..street.key
+	model.Name=modelName
 	model:SetAttribute("NinjaThug",kit)
+	model:SetAttribute("NinjaThugName",who)
 	darken(model)
 	local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if not root then model:Destroy() return nil end
-	-- beside the place, facing its centre
-	local centre=HubMap.Origin+street.at
-	local side=Vector3.new(street.radius or 10,0,0)
-	local at=centre+side
-	local delta=CFrame.lookAt(at+Vector3.new(0,3,0),centre+Vector3.new(0,3,0))*root.CFrame:Inverse()
+	local delta=cf*root.CFrame:Inverse()
 	for _,piece in model:GetDescendants() do
 		if piece:IsA("BasePart") then piece.CFrame=delta*piece.CFrame;piece.Anchored=true end
 	end
 	model.Parent=holder
-	label(root)
-	local entry={model=model,root=root,street=street,kit=kit}
+	label(root,who,line)
+	return {model=model,root=root,kit=kit,name=who}
+end
+-- (pure, 19/12) Where a rogue stands at a street place: beside it, facing its centre.
+function Thugs.standAt(street)
+	HubMap=HubMap or require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap)
+	local centre=HubMap.Origin+street.at
+	local at=centre+Vector3.new(street.radius or 10,0,0)
+	return CFrame.lookAt(at+Vector3.new(0,3,0),centre+Vector3.new(0,3,0))
+end
+-- One rogue at a street place.
+function Thugs.spawn(holder,street,kit,portraits,matches)
+	shared()
+	local who=Thugs.nameFor(Thugs.namesUsed(),math.random(1,#Thugs.NAMES))
+	local entry=Thugs.figure(holder,kit,portraits,Thugs.standAt(street),"Thug_"..street.key,who,Thugs.LINE)
+	if not entry then return nil end
+	entry.street=street
 	Thugs.live[street.key]=entry
 	return entry
 end
@@ -145,22 +196,38 @@ function Thugs.pay(player,entry)
 	local h=P.handles and P.handles[player]
 	local ryo=h and h.data and h.data.wallet and h.data.wallet.ryo or 0
 	local toll=Thugs.toll(ryo)
+	local paid=0
 	if toll>0 then
-		local ok=P.run(player,"payRyo",{amount=toll,why="racket"})
+		local ok,result=P.run(player,"payRyo",{amount=toll,why="racket"})
 		if not ok then return end
-		if Thugs.matches then pcall(Thugs.matches.kitsLoaded,Thugs.matches,player) end
+		paid=type(result)=="table" and result.paid or toll
 	end
 	Thugs.racked[player]=os.clock()
 	Thugs.close(player)
 	Thugs.leave(entry)
+	-- (19/12) he goes and hides with it: wanted by this walker (Server/Thieves)
+	Thugs.robbed(player,entry,paid)
+end
+-- (19/12) A rogue who took Ryō off a walker hides in the village with it,
+-- wanted by him (Server/Thieves); his view follows (the goal, the map).
+function Thugs.robbed(player,entry,ryo)
+	if (ryo or 0)>0 then
+		local okT,Thieves=pcall(require,script.Parent.Thieves)
+		if okT then pcall(Thieves.wanted,player,{name=entry.name or Thugs.NAME,kit=entry.kit,ryo=ryo,
+			from=entry.street and entry.street.key or nil}) end
+	end
+	if Thugs.matches then pcall(Thugs.matches.kitsLoaded,Thugs.matches,player) end
 end
 -- He fights: a street duel against the AI, right there.
 function Thugs.fight(player,entry,matches)
 	matches=matches or Thugs.matches
 	Thugs.close(player)
 	if not matches or not matches.thugFight then return end
-	if matches:thugFight(player,entry.kit,entry.street.key,Thugs.LEVEL) then
+	if matches:thugFight(player,entry.kit,entry.street.key,Thugs.LEVEL,{name=entry.name}) then
 		Thugs.racked[player]=os.clock()
+		-- (19/12) won by him, the rogue hides with the purse (Thugs.ended)
+		Thugs.fought=Thugs.fought or setmetatable({},{__mode="k"})
+		Thugs.fought[player]={name=entry.name,kit=entry.kit,from=entry.street.key}
 		Thugs.leave(entry)
 	end
 end
@@ -182,7 +249,7 @@ end
 -- He is stopped: the panel, the fuse running.
 function Thugs.stop(player,entry,now)
 	Thugs.pending[player]={entry=entry,at=now}
-	panel(player,Thugs.offer(entry.street.key,ryoOf(player)))
+	panel(player,Thugs.offer(entry.street.key,ryoOf(player),entry.name))
 end
 -- His answer (the action "Racket" {id, choice}).
 function Thugs.answer(player,id,choice,now)
@@ -223,8 +290,11 @@ function Thugs.tick(now,players,walking)
 			Thugs.fight(player,entry)
 		end
 	end
+	local okT,Thieves=pcall(require,script.Parent.Thieves)
 	for _,player in players do
 		if Thugs.pending[player] or not Thugs.ready(Thugs.racked[player],now) or not walking(player) then continue end
+		-- (19/12) a walker after the one who robbed him is left alone
+		if okT and Thieves.hunting(player) then continue end
 		local root=rootOf(player)
 		if not root then continue end
 		for _,entry in Thugs.live do
@@ -244,9 +314,17 @@ function Thugs.ended(player,won)
 	-- (18/12, JOUEUR-004, audit du 17: « le traitement d'un voyou renvoie +60
 	-- alors que le portefeuille ne bouge pas ») what the screen shows is what
 	-- the wallet took
-	local ok=false
+	local ok,result=false,nil
 	if purse>0 then ok=P.run(player,"earnRyo",{amount=purse})
-	elseif purse<0 then ok=P.run(player,"payRyo",{amount=-purse,why="racket"}) end
+	elseif purse<0 then ok,result=P.run(player,"payRyo",{amount=-purse,why="racket"}) end
+	-- (19/12) the fight lost: the rogue hides with what he took (Server/Thieves)
+	local fought=Thugs.fought and Thugs.fought[player]
+	if Thugs.fought then Thugs.fought[player]=nil end
+	if ok and purse<0 then
+		local took=type(result)=="table" and result.paid or -purse
+		purse=-took
+		if fought then Thugs.robbed(player,fought,took) end
+	end
 	return if ok then purse else 0
 end
 

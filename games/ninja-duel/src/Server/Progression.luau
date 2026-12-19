@@ -244,6 +244,12 @@ function P.view(player)
 	out.challenges8=P.challenges8(h.data.solo)
 	-- (26/11, passe 3, STORY-001) his chapter of the Ōtsutsuki's tournament
 	out.story=P.storyOf(h.data,P.now())
+	-- (19/12) the one who robbed him, where he hides (Server/Thieves)
+	local okT,Thieves=pcall(require,script.Parent.Thieves)
+	if okT and Thieves.view then
+		local okH,hunt=pcall(Thieves.view,player)
+		if okH then out.hunt=hunt end
+	end
 	return out
 end
 -- (19/11, plan § 2 « la séance » and DEV 6; OUTILLEUR in Studio: the result
@@ -399,6 +405,12 @@ function P.duelEnded(player,s,won)
 	-- Ryō ») a kit he does not own yet (his first duels, with Lee's) earns no
 	-- mastery, but the duel's Ryō and the day's quests count all the same
 	local owned=P.owns(player,id)
+	-- (19/12, François: « Faut plafonner ») past the day's paid defeats
+	-- (Shop.LossesPaid), a lost duel pays neither Ryō nor mastery; a rogue's
+	-- fight pays its purse only, as before
+	local h0=P.handles[player]
+	local lossDay=os.date("!%Y-%m-%d")
+	local capped=not won and not s.thug and not Shop.lossPays(h0 and h0.data.wallet,lossDay)
 	local used=0
 	for _ in (s.human and s.human.usedJutsu) or {} do used+=1 end
 	local amount=if owned then Masters.duelGain({won=won,techniques=used,level=s.aiLevel or "easy"}) else 0
@@ -407,6 +419,7 @@ function P.duelEnded(player,s,won)
 	-- a duel's; lost, nothing
 	amount=Masters.thugGain(amount,won,s.thug~=nil)
 	if P.boosted(player) then amount=math.min(Masters.Gain.Max,amount*2) end
+	if capped then amount=0 end
 	local out=nil
 	if amount>0 then
 		local ok,result=P.run(player,"gainMastery",{fighter=id,amount=amount})
@@ -421,6 +434,9 @@ function P.duelEnded(player,s,won)
 	-- (24/11, the OUTILLEUR: a racket lost paid +20 like any duel, the rogue's
 	-- toll gone) a rogue's fight pays its purse only (Server/Thugs.ended)
 	if s.thug then ryo=0;first=false end
+	if capped then ryo=0 end
+	if not won and not s.thug and not capped then P.run(player,"countLoss",{day=lossDay}) end
+	if capped then out=out or {};out.lossCap=Shop.LossesPaid end
 	if ryo>0 then
 		local ok,result=P.run(player,"earnRyo",{amount=ryo,day=if first then today else nil})
 		if ok and type(result)=="table" then
@@ -715,7 +731,11 @@ function P.versusEnded(player,kit,won,techniques,lost)
 	local first=won and h.data.wallet and h.data.wallet.winDay~=today
 	local amount=Masters.versusGain({won=won,techniques=techniques})
 	local ryo=Shop.duelRyo({won=won,firstWinToday=first})
+	-- (19/12) the day's paid defeats count against a player too (Shop.LossesPaid)
+	local capped=not won and not Shop.lossPays(h.data.wallet,today)
+	if capped then amount=0;ryo=0 elseif not won then P.run(player,"countLoss",{day=today}) end
 	local out=reward(player,kit,amount,ryo,if first then today else nil)
+	if capped then out=out or {};out.lossCap=Shop.LossesPaid end
 	return P.daily(player,out,{duel=1,win=if won then 1 else 0,jutsu=techniques or 0,flawless=if won and (lost or 0)==0 then 1 else 0,pvp=true})
 end
 -- (DEC-040) The tournament's end for him: the champion's kit gets its bonus

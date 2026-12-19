@@ -34,15 +34,49 @@ local function hide(model)
 	end
 end
 
+-- (19/12) Rogue.Ambush (the ANIMATEUR, AuthoredJutsu44): crouched on the
+-- branch, the spring, the fall, lands at this marker, then his guard.
+Rogue.AMBUSH_LAND=.84
+-- (pure) Rogue.Ambush timed on a drop of `drop` seconds: the clip's time at
+-- `t` (its landing when the server lands him), or nil once it has played.
+function Rogue.ambushTime(t,drop,length)
+	if length<=0 then return nil end
+	if t<drop then return math.clamp(t/drop,0,1)*Rogue.AMBUSH_LAND end
+	local after=Rogue.AMBUSH_LAND+(t-drop)
+	return if after<length then after else nil
+end
 -- (pure) Which clip he plays and from when: the state, the time it began, now.
 -- (19/12) "ambush" (the forest's bandit, Server/Forest.ambush): the leap
 -- stretched over his drop of `drop` seconds, the hard landing, then the
 -- taunt; `len` gives a clip's length.
+-- (19/12) "snatch" (a thief, Server/Thieves.snatch): the drop on the walker,
+-- the blow (`hit` s), the leap off over the roofs (`flee` s): `drop` is then
+-- the table {drop, hit, flee}.
 function Rogue.clipAt(state,since,now,drop,len)
+	local function length(name) local l=len and len(name) or 0;return if type(l)=="number" then l else 0 end
+	if state=="snatch" then
+		local t=now-since
+		local d=type(drop)=="table" and drop or {}
+		local fall,hit,flee=d.drop or .84,d.hit or .67,d.flee or .8
+		if t<fall then
+			local at=Rogue.ambushTime(t,fall,length("Rogue.Ambush"))
+			if at then return "Rogue.Ambush",at end
+			local leap=length("Parkour.Leap")
+			return if leap>0 then "Parkour.Leap" else "Rogue.Taunt",math.min(.999,t/fall)*math.max(leap,0)
+		end
+		if t<fall+hit then
+			return if length("Rogue.Heavy")>0 then "Rogue.Heavy" else "Rogue.Taunt",t-fall
+		end
+		local leap=length("Parkour.Leap")
+		return "Parkour.Leap",math.min(.999,(t-fall-hit)/flee)*leap
+	end
 	if state=="ambush" then
 		local t=now-since
 		drop=drop or .75
-		local function length(name) local l=len and len(name) or 0;return if type(l)=="number" then l else 0 end
+		-- (19/12) his own drop from the branch, when the ANIMATEUR's clip is there
+		local at=Rogue.ambushTime(t,drop,length("Rogue.Ambush"))
+		if at then return "Rogue.Ambush",at end
+		if length("Rogue.Ambush")>0 then return "Rogue.Taunt",t-drop-(length("Rogue.Ambush")-Rogue.AMBUSH_LAND) end
 		if t<drop then
 			local leap=length("Parkour.Leap")
 			if leap>0 then return "Parkour.Leap",math.min(.999,t/drop)*leap end
@@ -114,6 +148,11 @@ function Rogue.start()
 				at=root.CFrame,state="idle",since=math.random()*3}
 			Rogue.live[model]=entry
 			hide(model)
+			-- (19/12, Server/Thieves) the one who robbed THIS walker, where he hides
+			if model:GetAttribute("NinjaWanted")==(Players.LocalPlayer and Players.LocalPlayer.UserId) then
+				local tag=root:FindFirstChild("ThugTag")
+				for _,l in (tag and tag:GetChildren() or {}) do if l:IsA("TextLabel") and l.Text=="WANTED" then l.Text="HAS YOUR RYŌ" end end
+			end
 			model.DescendantAdded:Connect(function(d)
 				if d:IsA("BasePart") then d.LocalTransparencyModifier=1 end
 				if d:IsA("SurfaceGui") then d.Enabled=false end
@@ -121,8 +160,11 @@ function Rogue.start()
 			model.AncestryChanged:Connect(function(_,parent)
 				if parent then return end
 				-- the server took him away: a leap back, then gone
+				-- (19/12) a thief at the end of his flight is just gone
+				local flying=entry.state=="snatch"
 				entry.state,entry.since="leave",os.clock()
-				task.delay((Authored.length("Rogue.Leave") or .9)+.35,function()
+				entry.vanish=flying
+				task.delay(if flying then .3 else (Authored.length("Rogue.Leave") or .9)+.35,function()
 					Rogue.live[model]=nil
 					rig:Destroy()
 				end)
@@ -238,7 +280,14 @@ function Rogue.start()
 					if r then e.at=r.CFrame end
 					-- (19/12, Server/Forest.ambush) the forest's bandit drops from his tree
 					local dropAt=model:GetAttribute("NinjaAmbushAt")
-					if type(dropAt)=="number" then
+					-- (19/12, Server/Thieves.snatch) a thief on a walker
+					local snatchAt=model:GetAttribute("NinjaSnatchAt")
+					if type(snatchAt)=="number" then
+						local since=os.clock()-(workspace:GetServerTimeNow()-snatchAt)
+						if e.state~="snatch" or math.abs((e.since or 0)-since)>.5 then e.state,e.since="snatch",since end
+						e.dropTime={drop=tonumber(model:GetAttribute("NinjaSnatchDrop")) or .84,hit=tonumber(model:GetAttribute("NinjaSnatchHit")) or .67,
+							flee=tonumber(model:GetAttribute("NinjaSnatchFlee")) or .8}
+					elseif type(dropAt)=="number" then
 						local since=os.clock()-(workspace:GetServerTimeNow()-dropAt)
 						if e.state~="ambush" or math.abs((e.since or 0)-since)>.5 then e.state,e.since="ambush",since end
 						e.dropTime=tonumber(model:GetAttribute("NinjaAmbushTime")) or .75
@@ -257,7 +306,9 @@ function Rogue.start()
 					if e.state=="taunt" and now-e.since>(Authored.length("Rogue.Taunt") or 1.1)+1.5 then e.state,e.since="idle",math.random()*3 end
 					local clip,t=Rogue.clipAt(e.state,e.since,now,e.dropTime,function(name) return Authored.length(name) end)
 					pcall(function() pose(e.j,Authored.sample(clip,t)) end)
-					if e.state=="leave" then
+					if e.state=="leave" and e.vanish then
+						fade(e,math.clamp((now-e.since)/.25,0,1))
+					elseif e.state=="leave" then
 						local puff=.6
 						fade(e,math.clamp((now-e.since-puff)/.3,0,1))
 					end

@@ -147,6 +147,16 @@ Shop.Passes={
 }
 
 -- Ryō for a decided duel. r = {won, firstWinToday, master}.
+-- (19/12, François: « pour l'économie, faut plafonner », the audit: lost
+-- duels paid Ryō and mastery with no limit, the AI's level chosen by the
+-- client: a macro losing on purpose farmed both) The day's lost duels that
+-- pay; past them, a defeat pays nothing until the next day (UTC).
+Shop.LossesPaid=5
+-- (pure) Whether a lost duel still pays today: the wallet's count, today.
+function Shop.lossPays(wallet,day)
+	if type(wallet)~="table" or wallet.lossDay~=day then return true end
+	return (tonumber(wallet.losses) or 0)<Shop.LossesPaid
+end
 function Shop.duelRyo(r)
 	local R=Shop.Ryo
 	local n=R.Finished+(if r.won then R.Won else 0)

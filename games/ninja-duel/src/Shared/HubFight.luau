@@ -30,6 +30,12 @@ HubFight.Moves={
 	Dodge={clip="Dash.F",dash=58,dashTime=.17,slow=0,gap=.55,kind="Dodge"},
 	Guard={clip="Guard",hold=true,slow=0,gap=.1,kind="Guard"},
 }
+-- (19/12, Server/Thieves) Not moves a walker sends: what happens to him. The
+-- clips in groups (the first group whose clips exist plays them in turn,
+-- Client/HubBody.sequence): robbed, thrown back, down, up again.
+HubFight.Falls={
+	Robbed={{"Knockback","Knockback.Land","Getup"},{"Knockdown","Getup"},{"Hit.Body"}},
+}
 -- The light chain: the next light within this long after the last one began
 -- (its clip played through and a little more) goes on; later, it starts over.
 HubFight.CHAIN=.75

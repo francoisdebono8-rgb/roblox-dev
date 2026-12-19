@@ -216,6 +216,11 @@ UI.rankBadge=rankBadge
 -- (DESIGN 26/11) The street fight's line on the result (pure).
 function UI.thugLine(thug)
 	local r=thug.ryo or 0
+	-- (19/12, Server/Thieves) the one who robbed him, found
+	if thug.hunt then
+		if thug.won then return string.format("YOUR RYŌ BACK, AND HIS BOUNTY: +%d RYŌ",math.max(0,r)) end
+		return "HE GOT AWAY AGAIN, WITH YOUR RYŌ"
+	end
 	if thug.won then return string.format("YOU TOOK HIS PURSE: +%d RYŌ",math.max(0,r)) end
 	return string.format("HE TOOK %d RYŌ OFF YOU",math.abs(math.min(0,r)))
 end
@@ -2332,10 +2337,12 @@ function UI:resultEarned(progress)
 	local p=if type(progress)=="table" then progress else nil
 	local daily=p and type(p.daily)=="table" and (p.daily.ryo or 0) or 0
 	local thug=p and type(p.thug)=="table" and p.thug or nil
-	self.resultGains.Visible=p~=nil and (p.gained or p.learned or (p.ryo or 0)>0 or daily>0 or thug~=nil)
+	self.resultGains.Visible=p~=nil and (p.gained or p.learned or (p.ryo or 0)>0 or daily>0 or thug~=nil or p.lossCap~=nil)
 	if not self.resultGains.Visible then return end
 	local ryo=(p.ryo or 0)+daily
 	self.resultRyo.Text=if ryo>0 then string.format("+%d RYŌ",ryo) else "NO RYŌ THIS TIME"
+	-- (19/12, Shop.LossesPaid) past the day's paid defeats
+	if p.lossCap and ryo<=0 then self.resultRyo.Text=string.format("DEFEATS PAY NOTHING MORE TODAY (%d PAID)",p.lossCap) end
 	-- (DESIGN 26/11, passe 1) a thug's fight: his purse taken, or Ryō left behind
 	-- (OUTILLEUR 27/11: « WHAT YOU EARNED » over « HE TOOK 20 RYŌ OFF ») a lost
 	-- street fight says what it cost, the loss in red

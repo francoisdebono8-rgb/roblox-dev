@@ -116,6 +116,12 @@ function V.goal(kits)
 		for _,id in Masters.Starters do table.insert(who,name(id)) end
 		return goal("CHOOSE YOUR INSPIRATION",{table.concat(who,", ").." • RIGHT BY THE GATE"})
 	end
+	-- (19/12, François: « qu'on aille chercher le bandit qui nous a fait ça »)
+	-- the one who robbed him, where he hides (Server/Thieves; Progression.view's `hunt`)
+	local hunt=type(kits.hunt)=="table" and kits.hunt or nil
+	if hunt and not hunt.fighting then
+		return goal(string.format("GET YOUR %d RYŌ BACK",tonumber(hunt.ryo) or 0),{tostring(hunt.name or "THE THIEF").." HIDES  •  "..tostring(hunt.place or "IN KONOHA")})
+	end
 	local first=V.firstDuel(kits)
 	if first then return goal("YOUR FIRST DUEL",{"TALK TO "..name(first).."  •  "..place(first)}) end
 	-- (26/11, passe 3, STORY-001) the Ōtsutsuki's tournament (Shared/Story,
