@@ -163,6 +163,19 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+## AUDIT-001 — Audit du code du 19/12 : sauvegardes, failles, build
+
+- status: OPEN
+- priority: P0
+- dependencies: NONE
+- subsystem: qa
+- character: ALL
+- summary: Audit en lecture seule au commit f583161 (session séparée, demande de François) : perte de progression à l'arrêt, profils bloqués par un contenu retiré, kits payants ouverts en mode dégradé, inondation d'attributs, build qui livre sans tests, listes divergentes, petites fuites. Détail : SINCE_LAST_CLAUDE, INBOX-AUDIT-CODE-20261219.
+- sources: [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) · [DEC-058](DECISIONS.md#dec-058)
+- validation: Chaque point avec son test, tests/run.sh, les quatre builds et l'isolation verts. Sur un vrai serveur : arrêt pendant une sauvegarde (BindToClose), reprise du profil sur un autre serveur sans « Session locked ».
+- evidence: 19/12 DEV, TECHNICAL : A1 (closeAll attend, sauvegardes parallèles, 25 s), A2 (S.repair : contenu retiré ou changé remis d'aplomb, p.repairs ; Shop.Renamed/Retired), A3 (kits de départ seulement en failed/offline), A4 (commandes gardées en SaveUncertain, Lost prévenu et rechargé), A5 (charge : changement seulement, 10/s), A6 (Ready 2/s), A7 (démarrages journalisés), B1 (~/.ninja-duel-tools, release refusée si SKIPPED sauf --allow-untested), B2 (artefact écrit après la porte), B3 (check() au lieu d'assert), B4 (Dev* hors release par convention, DEV_TOOLS, 3 suites dans run.sh, test d'alignement), B5 (test d'alignement des agrégateurs), P2 (session d'un parti, défis, pauses, écrans, classements). Commits b08d713c, c03344b8, 289dc4af, 0b8b5d2e, 8c7ad064. Reste : B5 dynamique et générateur (ANIMATEUR), code mort (accord de François), économie des duels perdus (décision), P3 (structure, à planifier), rotation des entrées ACK des docs actives.
+- outcome: PARTIAL (TECHNICAL)
+
 ## QA-001 — Validation Studio — artefact courant, roster réel et manette
 
 - status: IN_PROGRESS

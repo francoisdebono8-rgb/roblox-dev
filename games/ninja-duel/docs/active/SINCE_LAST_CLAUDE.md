@@ -1,5 +1,127 @@
 # Boîte de réception Claude
 
+## INBOX-AUDIT-CODE-20261219 — Audit du code (structure, bugs, failles) demandé par François (DEV ; OUTILLEUR pour build/tests)
+
+**Provenance.** Audit en lecture seule du 19/12, fait au commit `f583161` dans une session Claude séparée, à la demande de François. Les numéros de ligne correspondent à ce commit.
+
+**Statut.** Ce sont des constats de lecture de code, sauf les points marqués *vérifié*. Selon EXECUTION_RULES, il faut reproduire avant de corriger et ajouter un test à chaque correction. Rien n'a été modifié dans le dépôt.
+
+**Accusé :** DEV, 19/12 (16 h 50 → soir), fait sauf ce qui est marqué ci-dessous. Commits b08d713c (A1), c03344b8 (A2), 289dc4af (A3, A5, A6), 0b8b5d2e (B1 à B5), 8c7ad064 (A4, A7, P2). Suivi : [AUDIT-001](MASTER_BACKLOG.md#audit-001--audit-du-code-du-1912--sauvegardes-failles-build).
+- **Fait, avec un test chacun** : A1, A2, A3, A4, A5, A6, A7 ; B1, B2, B3 ; B4 (convention Dev*, DevFlight et DevSceneFilm, trois suites ajoutées à run.sh, test que la porte du build ⊂ run.sh) ; P2 (sessions, défis, pauses, noms d'écran, périodes de classement).
+- **Pas fait** :
+  - B4, liste unique `tests/suites.txt` : non. run.sh est un fichier partagé avec l'OUTILLEUR, on y ajoute seulement ; un test garde les deux listes alignées.
+  - B5 → **ANIMATEUR** (ses générateurs) : les agrégateurs AuthoredJutsu/AuthoredClips qui trouvent leurs morceaux eux-mêmes, et `clips_to_luau.py` qui ne doit plus effacer les couches ajoutées par les passes (aujourd'hui il supprime tous les morceaux numérotés avant d'écrire) ; un test DEV garde la liste alignée sur le disque en attendant.
+  - Codes promo : laissés répliqués tant qu'aucun code ne doit rester secret.
+  - Code mort (VfxDesign, NinjaWeapons) : suppression demandée à François.
+  - Économie des duels perdus : décision à prendre (DECISIONS).
+  - P3 : à planifier, par domaine, quand on retouche ces modules.
+- **Plugins Forge** : d'accord, consigné en DEC-058.
+
+### Ce qui a été exécuté
+
+| Commande | Résultat |
+|---|---|
+| `bash tests/run.sh` | 129 PASS / 1 FAIL : VideoKit, module Python `cv2` absent de la machine, donc pas un problème du jeu |
+| Les quatre `build.py` | OK, déterministes (même sha256 sur deux builds release) |
+| `test_build_isolation` | 11 OK |
+| `check_architecture.py` | PASS |
+
+### P0 — Sauvegardes des joueurs (à traiter en premier)
+
+**A1. Perte de progression à l'arrêt du serveur** *(vérifié dans le code)*
+
+- **Où :** `src/Server/ProfileRepository.luau:164-171` (`closeAll`) et `:94` (`save`), appelés depuis `Progression.luau:824` (`BindToClose`).
+- **Problème :**
+  - Si une sauvegarde est déjà en cours (le `pulse`, un achat, ou `P.release` au départ d'un joueur), `save()` répond tout de suite « busy ». `closeAll` ne l'attend pas, et `BindToClose` rend la main alors que l'`UpdateAsync` n'a pas fini.
+  - Les sauvegardes passent l'une après l'autre, avec retries. Avec ~20 joueurs et du throttling, on peut dépasser les 30 s autorisées.
+- **Effet :**
+  - jusqu'à environ 30 s de progression perdue ;
+  - le bail reste posé : en revenant, le joueur reçoit « Session locked » (120 s), alors que `P.load` ne réessaie que 15 s, donc il tombe en état `failed`.
+- **Correctif proposé :** dans `closeAll`, mettre `closeAfter=true` sur tous les profils, lancer les sauvegardes en parallèle (`task.spawn`), puis attendre que `self.handles` soit vide, avec une limite d'environ 25 s.
+- **Test attendu :** dans le magasin en mémoire, lancer un arrêt pendant une sauvegarde en cours ; le profil doit être relâché et sauvegardé.
+
+**A2. Retirer ou renommer un contenu bloque les profils des joueurs qui le possèdent** *(vérifié dans le code)*
+
+- **Où :** `src/Server/ProfileSchema.luau:106-146`. `S.migrate` appelle `S.validate` (vers la ligne 214), et `envelope()` dans `ProfileRepository.luau:37-48` fait `assert` sur le résultat.
+- **Problème :** le profil entier est refusé (« Corrupt/future envelope ») dans ces cas :
+  - un look possédé n'existe plus dans `Shop.item` ;
+  - un nœud débloqué n'existe plus dans `SkillBuilds` ;
+  - un kit n'est plus reconnu par `Masters.isKit` ;
+  - le coût d'un nœud a augmenté (`spent > earned`).
+- **Effet :** après une mise à jour de contenu, tous les propriétaires concernés restent en `failed`, sans sauvegarde, indéfiniment. Les données ne sont pas écrasées, mais elles sont inaccessibles.
+- **Correctif proposé :**
+  - une migration tolérante, qui retire les identifiants inconnus en remboursant (Ryō ou points) et recalcule `earned` ;
+  - garder le refus seulement pour la corruption structurelle ;
+  - ajouter un test qui charge des profils d'exemple après chaque changement de Shop, SkillBuilds ou Masters.
+
+### P1 — Failles et robustesse
+
+| ID | Où | Problème | Correctif proposé |
+|---|---|---|---|
+| A3 | `Progression.luau:191,335`, `Lobby.luau:52-55` | En état `failed`/`offline` (panne du DataStore, bail bloqué), `owns()` renvoie vrai pour **tous les kits, y compris payants**. Ils deviennent jouables en PvP (Online, Lobby, Tournament). | En mode dégradé, refuser par défaut : kits de départ et entraînement seulement. |
+| A4 | `ProfileRepository.luau:79-80,118-119` | En `SaveUncertain`, les `P.run` (récompenses de duel, achats en Ryō) échouent sans bruit jusqu'au prochain `pulse`. En `Lost`, c'est pour toute la session, et le joueur n'est pas prévenu. | Accepter les commandes en mémoire en `SaveUncertain`. En `Lost`, prévenir le joueur (`NinjaProfile="lost"`) et retenter `repo:load`. |
+| A5 | `HubFight.luau:323-344` | `ChargeOn`/`ChargeOff` passent avant `Rules.grant` et n'ont **aucune limite de débit**. Chaque appel écrit des attributs répliqués : un tricheur peut inonder tous les clients. | Token bucket par joueur (~10/s), et ignorer un état identique à l'état courant. |
+| A6 | `Matches.luau:1036-1043` | Chaque `Ready` reconstruit `Progression.view` et envoie un gros `FireClient`, jusqu'à 40/s (budget global, `Config:241`). | Écart minimal d'environ 0,5 s, comme `lastLifecycle`. |
+| A7 | `Main.server.luau:11-30` | `Hub.start`, `Progression.start`, `Leaderboards.begin` et `Portraits.start` ne sont pas sous `pcall`, et le handler `Action` n'est connecté qu'à la ligne 43 : une erreur au démarrage donne un serveur sans entrée. À l'inverse, plusieurs `pcall` (l. 7, 23, 33, 35, 40, 42) avalent les erreurs sans journal. | Connecter les handlers tôt, et journaliser (`warn`) chaque `start` qui échoue. |
+
+### P1 — Build et tests (DEV + OUTILLEUR ; fichiers partagés, on y ajoute seulement)
+
+- **B1** *(vérifié)* `build.py:188-195` ne cherche pas les outils dans `~/.ninja-duel-tools`, là où `tests/install_tools.sh` les installe (contrairement à `run.sh`). Après une installation standard :
+  - `python3 build.py` affiche « Automated suites: SKIPPED » ;
+  - il produit **quand même** la release, avec le code de sortie 0.
+
+  Correctif : ajouter ce dossier aux recherches, et faire échouer un build release quand les suites sont SKIPPED (avec une option explicite pour passer outre).
+- **B2** *(vérifié)* Le `.rbxlx` est écrit (`build.py:141`) **avant** la porte de tests. Si les tests échouent, `dist/` contient un artefact neuf non testé. Correctif : écrire dans un fichier temporaire, puis renommer après PASS.
+- **B3** Les contrôles de `build.py` reposent sur des `assert`, désactivés par `python -O`. Correctif : `if ...: sys.exit(...)`.
+- **B4** Trois listes tenues à la main ont déjà divergé :
+  - `DEBUG_SOURCES` (`build.py:26-28`) ;
+  - `DEV_TOOLS` dans `tests/test_build_isolation.py`, auquel il manque `DevFlight` et `DevSceneFilm` ;
+  - les suites : 54 dans `build.py`, 130 dans `run.sh`. `Ultimates`, `Interactions` et `Prediction` ne sont **pas** dans `run.sh` ; elles passent quand on les lance à part.
+
+  Correctifs proposés :
+  - une seule liste de suites (par exemple `tests/suites.txt`), lue par `run.sh` et `build.py` ;
+  - exclure les outils de dev par convention (dossier `src/Dev/` ou règle « tout `Dev*` »), plutôt que par liste. Sinon, un nouveau `DevXxx.luau` oublié part en release.
+- **B5** *(vérifié)* Les fichiers qui regroupent les clips sont édités à la main :
+  - `src/Client/AuthoredJutsu.luau` annonce « AuthoredJutsu1..5 » mais fait 43 `require` ;
+  - `AuthoredClips.luau` annonce « 1..49 » mais en fait 63.
+
+  Rien ne prouve qu'une régénération par `tools/blender/clips_to_luau.py` redonne l'état actuel. Correctif : découvrir les morceaux dynamiquement (comme `OutfitMeshes.luau:99`), puis régénérer depuis `tools/blender/exports` et comparer.
+
+### P2 — Petites fuites et points mineurs
+
+- **Fuites mémoire lentes, jamais purgées :**
+  - `Leaderboards.luau:97-105` (`here`/`names`, anciennes périodes) ;
+  - `HubFight.luau:25,106` (`cooldowns`, et `challenges` dont l'entrée « from » d'un joueur parti n'est pas retirée) ;
+  - `Matches.luau:369` : une session peut être recréée pour un joueur déjà parti. Ajouter `if player.Parent~=Players then return nil end`.
+- **Codes promo :** `Shared/Codes.luau:61-63` est répliqué à tous les clients, donc les codes futurs sont lisibles. Ils restent inutilisables avant leur date (`Codes.active` côté serveur). Les déplacer côté serveur si un code doit rester secret.
+- **`TestLog.luau:43,47-51` :** `log.screens` accepte un nombre illimité de noms envoyés par le client. Place de test seulement.
+- **Code mort livré en release :**
+  - `src/Client/VfxDesign.luau` (414 l., aucune référence) ;
+  - `src/Shared/NinjaWeapons.luau` (utilisé seulement par son test).
+
+  À confirmer avant suppression.
+- **Économie, à arbitrer (DECISIONS, pas un bug) :** les duels perdus rapportent Ryō et maîtrise sans plafond journalier, et le niveau d'IA est choisi par le client. Un farm par macro est possible.
+
+### P3 — Structure (pas urgent, à planifier)
+
+- **Données en Luau :** environ 26 Mo des 31 Mo de `src` sont des données générées (AuthoredClips ~10,6 Mo, AuthoredJutsu ~6,4 Mo, HubMeshData ~4,2 Mo, OutfitMeshData ~3,5 Mo dans Shared, donc chargé serveur **et** client). Elles sont envoyées à chaque joueur et exécutées.
+  - Risque : temps de chargement et mémoire, surtout sur mobile.
+  - Piste : meshes téléversés comme assets, clips compactés (`buffer`).
+- **Très gros modules et cycle :** VelmoraMotionEngine (250 Ko), Combat (170 Ko), Effects (164 Ko), UI (148 Ko), Matches (46 dépendances). 21 modules serveur forment un cycle, cassé par des `require` différés. Aucun crash, mais le cœur du combat est difficile à découper. À faire progressivement, par domaine, quand on retouche ces modules.
+- **Noms en double entre `Server/` et `Shared/` :** `Looks`, `SkillTrees`, `HubFight`.
+- **Docs actives :** `docs/active` pèse ~836 Ko (SINCE_LAST_CLAUDE 2 843 lignes). Lire ces sources au démarrage coûte ~200 000 tokens à chaque discussion. Faire la rotation des entrées ACK, comme le prévoit déjà EXECUTION_RULES § 4.
+- **Dépôt :** le pack git pèse 161 Mo ; `graphify-out/graph.json` (6 Mo, généré) et `lab/vfx/ND-VFX-Coups.rbxlx` (11,7 Mo) sont suivis. Toute réécriture d'historique demande l'accord de François.
+
+### Plugins Forge dans Ninja Duel : non
+
+Décision de l'audit, à consigner si le DEV est d'accord. Ne pas intégrer les plugins Forge (PresetForge, JointForge, CurveForge, AccessForge, SchemaForge) dans Ninja Duel :
+
+- AGENTS.md et `docs/ARCHITECTURE.md` interdisent d'importer ou d'embarquer du code de `plugins/` dans le jeu.
+- Ce sont des outils d'édition Studio. Or le monde de Ninja Duel est entièrement généré par le code (`KonohaLayout`, `HubSolids`, `HubMap`, générateurs Python), et la place est reconstruite à chaque build (RUNBOOK § 1 : « rien ne se corrige dans une place »). Ce qu'un plugin construirait dans Studio serait perdu au build suivant.
+- Passer par `assets/*.rbxmx` désynchroniserait la géométrie des données serveur : collisions, parkour, mini-carte.
+
+**Ordre suggéré :** A1 → A2 → A3/A5/A6 → B1/B2/B3 → B4/B5 → A4/A7 → P2. Chaque point avec son test, `tests/run.sh` et les quatre builds verts avant de pousser.
+
 ## INBOX-DEV-DEBUT-20261219 — DEV 19/12 après-midi : le début du jeu après le retour de François (bandit, double saut, tenues)
 
 François a joué le début (15 h 30) : « Toujours des problèmes des vêtements qui s'attachent au personnage. Le premier bandit n'a pas d'identité propre, on dirait qu'il y a un truc par-dessus l'identité de Lee. On a toujours la position de Lee au début, pas d'animation, d'introduction. Les sauts ninja, salto sont disponibles au début, puis après le bandit on ne les a plus. C'est toujours aussi moche. »

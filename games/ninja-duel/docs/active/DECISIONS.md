@@ -634,6 +634,14 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-058"></a>
+## DEC-058 — Pas de plugins Forge dans Ninja Duel (audit du code, 19/12 ; DEV d'accord)
+
+Ne pas intégrer les plugins Forge (PresetForge, JointForge, CurveForge, AccessForge, SchemaForge) dans Ninja Duel :
+- AGENTS.md et `docs/ARCHITECTURE.md` interdisent d'importer ou d'embarquer du code de `plugins/` dans le jeu ;
+- ce sont des outils d'édition Studio, alors que le monde de Ninja Duel est généré par le code et la place reconstruite à chaque build (RUNBOOK § 1 : « rien ne se corrige dans une place ») ;
+- passer par `assets/*.rbxmx` désynchroniserait la géométrie des données serveur (collisions, parkour, mini-carte).
+
 <a id="dec-056"></a>
 ## DEC-056 — L’expérience du joueur avant le lancement (François, 17–18 décembre 2026)
 
