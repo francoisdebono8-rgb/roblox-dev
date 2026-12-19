@@ -70,6 +70,7 @@ def main(argv):
     p.add_argument('out', help='OUT_DIR/NAME, without extension')
     p.add_argument('--scene0', type=float)
     p.add_argument('--cut', nargs=2, type=float, action='append', default=[], metavar=('A', 'B'))
+    p.add_argument('--events', help="the take's sceneFilmResult JSON (series_edit --events)")
     a = p.parse_args(argv)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     if a.scene0 is None:
@@ -83,6 +84,8 @@ def main(argv):
     cmd = [sys.executable, os.path.join(HERE, 'series_edit.py'), a.clip, os.path.abspath(a.take), str(s0)]
     for c in a.cut:
         cmd += ['--cut', str(c[0]), str(c[1])]
+    if a.events:
+        cmd += ['--events', os.path.abspath(a.events)]
     with open(edit, 'w') as f:
         run(cmd, stdout=f)
     mp4 = a.out + '.mp4'
