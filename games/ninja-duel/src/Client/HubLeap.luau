@@ -235,7 +235,15 @@ function Leap:pick(character,root,aim,g)
 end
 
 -- The mark on the target (this screen only, under the camera).
-function Leap:showMark(target,ready)
+-- (DESIGN 19/12, passe 5) drawn by Client/InkMarks: an ink ring closing in
+-- while the jump is held (`progress`, held over HOLD), his chakra once ready;
+-- the plain disc below only if InkMarks cannot load.
+local okMarks,InkMarks=pcall(function() return require(script.Parent.InkMarks) end)
+function Leap:showMark(target,ready,progress)
+	if okMarks and InkMarks then
+		local ok=pcall(InkMarks.leap,target,progress or (if ready then 1 else 0))
+		if ok then return end
+	end
 	if not target then
 		if self.mark then self.mark.Parent=nil end
 		return
@@ -301,7 +309,7 @@ function Leap:step(dt,character,hum,root,f)
 		else
 			self.target=nil
 		end
-		self:showMark(self.target,held>=Leap.HOLD)
+		self:showMark(self.target,held>=Leap.HOLD,(held-Leap.SHOW)/math.max(.01,Leap.HOLD-Leap.SHOW))
 		return nil
 	end
 	-- released

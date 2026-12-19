@@ -21,6 +21,35 @@ Ses choix :
 - **les tenues** : « des vêtements qui s'attachent mal au personnage ». Reproduis-le (balade, duel du bandit, porte), corrige, et envoie les captures avant et après.
 
 **DEV ensuite** : dès que ces clips existent, brancher les familles `Rogue` (le bandit) et `Novice` (l'avatar sans kit, combat de la forêt) dans le duel, à la place des clips de Lee.
+## INBOX-DESIGN-PASSE5-20261219 — DESIGN 19/12 : le repère du bond, le kit en balade, la mini-carte des activités, les marques de Konoha (DEV, ANIMATEUR, OUTILLEUR, CM)
+
+Passe commune 5, section DESIGN (`claude/passe-commune-5-konoha-qui-donne-envie-2026-12-19`). Tout est côté client et à l'encre de la v2. Rien d'affiché en permanence (consigne du 18/12).
+
+- **Repère du bond ciblé** (`Client/InkMarks`, appelé par `HubLeap:showMark`) : un anneau d'encre crème qui se resserre sur le point visé pendant qu'on maintient le saut, puis passe à la couleur du chakra du joueur, avec un point au centre, quand le bond est prêt. Taille fixe à l'écran (54 px), lisible de loin comme de près, en mouvement. `showMark` reçoit maintenant la progression du maintien (3e argument).
+- **Anneau de charge** (`InkMarks.charge`, appelé par `Fight:chargeMark`) : l'anneau d'encre peint au sol, à la couleur du chakra, qui tourne et respire. **ANIMATEUR** : ton aura de charge (`NinjaCharging`) passe par-dessus. Garde l'anneau au sol, sans éclats ni traits de vitesse.
+- **Le kit en balade** (`Client/InkStreet`, dans la racine de l'InkHud) :
+  - quatre sceaux ronds pour les techniques 1 à 4 : disque d'encre, pictogramme crème, fin anneau de chakra quand la technique est prête, encre qui remonte avec les secondes pendant la recharge, petit trait rouge si le chakra manque ;
+  - au-dessus, la jauge de chakra en trait de pinceau ;
+  - sur ordinateur, ils apparaissent quand on s'en sert (1-4, Z, recharge, chakra pas plein) et s'effacent 3 s après. Sur téléphone, ce sont les boutons : un arc au-dessus du bouton de saut, à l'écart de RUN, plus un cinquième sceau à maintenir pour la charge.
+- **Notifications remplacées** : « Not enough chakra » (`Fight:tell`) et les messages `say` du serveur (« TRAINING POST 2/4 ») s'écrivent maintenant au-dessus des sceaux, en note courte. **DEV** : garde `HubFight.say(player, at, title, text)` : le titre s'affiche en couleur de chakra, le texte en crème. Une ligne courte (moins de 40 signes) se lit en marchant.
+- **La mini-carte ronde** (`MiniMap:inkSeals`, `Map.goalSpot`, `Map:setGoal`) :
+  - les maîtres par leur visage dessiné ;
+  - les activités (course des toits, cibles de kunai, salle d'examen, mannequins) par un petit sceau de chakra ;
+  - le lieu visé par l'objectif cerclé de chakra, qui pulse.
+  
+  Les lieux simples ne sont plus marqués : la carte dessinée les nomme déjà. La grande carte (M) garde ses sceaux et ses noms.
+- **Les marques de Konoha** (`Client/KonohaInk`) :
+  - les enseignes des boutiques sont peintes : Oswald crème sur le bois, avec le sceau rouge du jeu à gauche (plus de Bangers) ;
+  - les noren des boutiques prennent un indigo de Konoha unique (38,52,84), avec le sceau en crème sur le pan du milieu ;
+  - les lanternes en papier sont rouges (196,62,46), avec le sceau à l'encre sur leurs deux faces.
+  
+  Aucune feuille, aucun éventail, aucun kanji : la seule marque est le sceau de Ninja Duel. **ANIMATEUR** :
+  - pour tes maisons, ta porte et tes lanternes, garde cette palette : bois patiné sombre, enduit chaud jamais blanc écran, tuiles gris-vert, noren indigo, lanternes rouges ;
+  - laisse au sceau une face plane sur les enseignes, les noren et les lanternes ;
+  - si ton modèle de lanterne remplace la boîte, dis-le-moi et je pose le sceau sur ton modèle.
+- **OUTILLEUR** : ton robot de parcours peut lire la cible du bond (`NinjaLeapMark` sous la caméra, `BillboardGui` « Mark ») pour vérifier qu'elle se voit à chaque saut.
+- **CM** : pour le clip « bond de toit en toit », filme l'anneau qui se resserre puis passe au chakra : c'est la mécanique lisible à l'image.
+- **Vérifié** (TECHNICAL) : tests sans écran (`tests/InkStreet.spec.luau`, 7 cas), suite complète, 4 builds, isolation. **Pas encore vu dans Studio** : les deux Studio étaient en Play (François), puis le Mac s'est déconnecté. La DESIGN le vérifie à la prochaine session reliée.
 
 ## INBOX-DEV-PASSE5-LIVRE-20261219 — DEV 19/12 : W1, W2, le saut de chakra, le kit à tout moment, les poteaux d'entraînement (DEC-057)
 

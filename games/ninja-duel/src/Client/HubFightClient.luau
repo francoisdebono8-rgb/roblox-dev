@@ -212,10 +212,14 @@ function Fight:tell(text)
 	local now=os.clock()
 	if now-(self.toldAt or -10)<1.5 then return end
 	self.toldAt=now
+	-- (DESIGN 19/12, passe 5) over his seals (Client/InkStreet), not a notification
+	local okS,InkStreet=pcall(function() return require(script.Parent.InkStreet) end)
+	if okS and InkStreet.current then InkStreet.current:say("CHAKRA",text);return end
 	pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="CHAKRA",Text=text,Duration=2}) end)
 end
 function Fight:technique(i)
 	if not self:live() then return false end
+	pcall(function() local S=require(script.Parent.InkStreet);if S.current then S.current:used() end end)
 	local def=kitDef()
 	local spec=def and Rules.tech(def,i)
 	if not spec then return false end
@@ -263,13 +267,18 @@ function Fight:charge(on)
 	if on and not self:live() then return end
 	if (self.charging==true)==(on==true) then return end
 	self.charging=on==true
+	pcall(function() local S=require(script.Parent.InkStreet);if S.current then S.current:used() end end)
 	if not self.charging then self:chargeMark(nil) end
 	local r=remote("HubAct")
 	if r then r:FireServer(if self.charging then "ChargeOn" else "ChargeOff") end
 end
 -- The chakra rising round his feet while he charges (this screen; the
 -- others see his pose; the ANIMATEUR's aura to come).
+-- (DESIGN 19/12, passe 5) drawn by Client/InkMarks: his chakra's ring
+-- painted on the ground; the plain disc below only if it cannot load.
+local okMarks,InkMarks=pcall(function() return require(script.Parent.InkMarks) end)
 function Fight:chargeMark(root)
+	if okMarks and InkMarks and pcall(InkMarks.charge,root) then return end
 	if not root then
 		if self.ring then self.ring.Parent=nil end
 		return
@@ -357,6 +366,13 @@ function Fight.impact(payload)
 	-- (STORY-001) a word to him alone (the Ōtsutsuki not open yet, his place
 	-- taken): no flash, no sound
 	if kind=="say" then
+		-- (DESIGN 19/12, passe 5) the street's words (a training post's count)
+		-- over his seals (Client/InkStreet), not a notification
+		local okS,InkStreet=pcall(function() return require(script.Parent.InkStreet) end)
+		if okS and InkStreet.current and type(payload.text)=="string" then
+			InkStreet.current:say(tostring(payload.title or ""),payload.text,4)
+			return
+		end
 		if type(payload.text)=="string" then
 			pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title=tostring(payload.title or ""),Text=payload.text,Duration=5}) end)
 		end

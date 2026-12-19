@@ -232,6 +232,15 @@ function Hub.new(ui,camera,send,controls)
 				self.ink=ink;self.Ink=InkHud
 				ink.root.ZIndex=21
 				if self.map then pcall(self.map.inkStyle,self.map,true,ink.chakra) end
+				-- (DESIGN 19/12, passe 5) his kit in the street: four seals and
+				-- his chakra (Client/InkStreet), in the ink HUD's root
+				pcall(function()
+					local Street=require(script.Parent.InkStreet)
+					self.street=Street.new(ink.root,function()
+						local okF,F=pcall(function() return require(script.Parent.HubFightClient) end)
+						return okF and F.current or nil
+					end)
+				end)
 			else
 				warn("[NinjaDuel] InkHud: "..tostring(ink))
 			end
@@ -372,6 +381,10 @@ function Hub:layout()
 		self.bar.Size=UDim2.fromOffset(L.bar.w/L.scale,L.bar.h/L.scale)
 	end
 	if self.ink then pcall(self.ink.place,self.ink,L,touch) end
+	if self.street then pcall(function()
+		local v=workspace.CurrentCamera.ViewportSize
+		self.street:place(v,touch,if touch then require(script.Parent.HubLayout).jump(v) else nil,L.ink and L.ink.scale or 1)
+	end) end
 	self:placeTop()
 	at(self.card,L.card);self.cardScale.Scale=L.card.scale
 	if L.keys then
@@ -562,6 +575,7 @@ function Hub:showHud()
 	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
 	if self.ink then
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=talking,panel=panel,menu=menu,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+		if self.street then self.street:setWalking(village and inked and not talking and not panel and not menu) end
 	end
 	self.runButton.Visible=walking and touch and not panel
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
@@ -750,6 +764,10 @@ function Hub:refreshHud(position)
 	self:showHud()
 	self.keys.Text=Hub.keysText(input,Hub.inIntro())
 	if self.ink then pcall(self.fillInk,self,goal,kitLine,input,position) end
+	-- (DESIGN 19/12, passe 5) the round map rings the place the goal points at
+	if self.ink and self.map and self.map.setGoal then
+		pcall(function() self.map:setGoal(require(script.Parent.MiniMap).goalSpot(kits)) end)
+	end
 	self.cardFoot.Text=if input=="pad" then "B: CLOSE" elseif input=="touch" then "✕ OR WALK AWAY TO CLOSE" else "E: TALK  •  WALK AWAY TO CLOSE"
 end
 
