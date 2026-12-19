@@ -137,3 +137,19 @@ Tout se comprend sans le son et sans lire.
 ### OUTILLEUR
 
 Rien de bloquant. La capture native de Studio et le simulateur ont fonctionné pour les 12 prises, sans prendre l'écran.
+
+### Retour de François (19/12, 1 h 17) et montage v5
+
+> « juste on voit pas que j'esquive le trou quand naruto casse le mur sinon c'est mieux »
+
+**Pourquoi l'esquive ne se voyait pas.** Le plan S3a filmait Naruto qui fonce. La place de l'avatar était hors champ : on ne voyait qu'un trait jaune.
+
+L'AfterImage n'est pas un pas de côté. À 2,70 s, l'avatar est emmené de z −6,4 à z +6,1, derrière Naruto, dans un éclair doré. Le Rasengan arrive ensuite sur la place vide, puis dans le mur.
+
+**Le plan qui le montre** (prises 12 à 14) :
+- S3p, de profil et immobile, de 2,15 à 2,97 s. Naruto et sa sphère à gauche, l'avatar devant le mur à droite.
+- 0,45 s de face-à-face, puis l'éclair doré. La sphère frappe la place vide et la coupe se fait dans le choc.
+- La caméra ne bouge pas : l'éclair doré teinte toute l'image, et une caméra qui bouge à ce moment-là donne l'impression d'un saut (prise 12).
+- Pour faire de la place, S2 est raccourci à 0,9 s et S2b à 0,3 s.
+
+**Montage v5** (`montage_v5.json`, prise 14) : 8,3 s. `video_qc` ne relève ni noir, ni gel, ni seconde saccadée. Planche de l'esquive : `r06`.

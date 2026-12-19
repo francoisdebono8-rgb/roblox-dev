@@ -28,15 +28,18 @@ local shots={
 		local f=flat(A.CFrame.LookVector).Unit; local r=flat(A.CFrame.RightVector).Unit
 		local k=ease(t/0.95)
 		return Ah+f*(7.2-0.8*k)+r*2.6+Vector3.new(0,-1.6,0), Ah+Vector3.new(0,-0.4,0)-f*1.0, 58, 0 end},
-	{0.95,2.25,"S2_say",function(t,A,B,Ah,Bh) -- Naruto and his whole bubble
-		local k=ease((t-0.95)/1.3)
+	{0.95,1.85,"S2_say",function(t,A,B,Ah,Bh) -- Naruto and his whole bubble
+		local k=ease((t-0.95)/0.9)
 		return W(5.4,3.6,-5.6+0.6*k), Bh+Vector3.new(0,1.3,0), 64, 0 end},
-	{2.25,2.62,"S2b_rasengan",function(t,A,B,Ah,Bh) -- the sphere, close
+	{1.85,2.15,"S2b_rasengan",function(t,A,B,Ah,Bh) -- the sphere, close
 		local f=flat(B.CFrame.LookVector).Unit; local r=flat(B.CFrame.RightVector).Unit
 		return Bh+f*5.2+r*1.6+Vector3.new(0,-0.9,0), Bh+Vector3.new(0,-1.0,0), 50, 0 end},
-	{2.62,2.95,"S3a_charge",function() -- he comes at us (3/4 front, never his back)
-		return W(8.5,3.8,-5.5), W(-0.4,3.6,-1.0), 60, 0 end},
-	{2.95,4.25,"S3b_wall",function(t,A,B,Ah,Bh) -- cut in the impact: the wall breaks, he turns
+	{2.15,2.97,"S3p_dodge",function() -- (19/12, François: « on voit pas que j'esquive ») locked, side on:
+		-- Naruto and his sphere on the left, the avatar before the wall on the right; at 2.70 the
+		-- AfterImage takes him behind Naruto in a gold flash and the sphere hits the empty place.
+		-- Locked: the gold flash tints the frame, a moving lens there reads as a jump.
+		return W(18,4.0,4), W(-0.4,3.4,-2.6), 68, 0 end},
+	{2.97,4.25,"S3b_wall",function(t,A,B,Ah,Bh) -- cut in the impact: the wall breaks, he turns
 		return W(9.5,4.6,1.5), (B.Position:Lerp(W(0,3.2,-8),0.35))+Vector3.new(0,0.6,0), 60, 9 end},
 	{4.25,4.8,"S4_ready",function(t,A,B,Ah,Bh) -- the avatar's face
 		local f=flat(A.CFrame.LookVector).Unit; local r=flat(A.CFrame.RightVector).Unit

@@ -4,9 +4,9 @@
 -- NDCM_PILOT_WALL_CAM. Order: arm the camera (client), video_capture start,
 -- this, wait 11 s, workspace NDRec nil, video_capture stop, then
 -- {"args":["sceneFilmResult"]} (stalls must be 0; ThroughWall about 5.5).
--- The final cut came from take PILOT_11 (scene 0 = video 1.08 s).
+-- The final cut (v5) came from take PILOT_14 (scene 0 = video about 1.1 s).
 local H=game:GetService("HttpService")
-local TAKE=12 -- the take's number (NDTake); change it each take
+local TAKE=15 -- the take's number (NDTake); change it each take
 workspace:SetAttribute("NDRec","PILOT_"..TAKE)
 workspace:SetAttribute("NDDevResult","ready")
 local spec={street="BackAlley",avatar={kit="Leaf",at={0,0,-6.5}},foe={kit="Legion",at={0,0,3}},

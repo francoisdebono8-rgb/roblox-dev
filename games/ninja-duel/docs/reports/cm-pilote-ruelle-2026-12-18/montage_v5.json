@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "clips": [
+    {"src": "/home/claude/cm/pilot/p14.mp4", "in": 0.80, "out": 3.24},
+    {"src": "/home/claude/cm/pilot/p14.mp4", "in": 3.35, "out": 5.02},
+    {"src": "/home/claude/cm/pilot/p14.mp4", "in": 5.37, "out": 7.03},
+    {"src": "/home/claude/cm/pilot/p14.mp4", "in": 8.14, "out": 10.0, "hold": 0.7, "push": 0.03}
+  ],
+  "hook": {"text": "Watch the wall", "chakra": "Wind", "until": 1.25, "animate": false},
+  "end": {"at": 6.74, "style": "cta", "chakra": "Wind", "line": "FREE ON ROBLOX"},
+  "loudness": -14
+}
