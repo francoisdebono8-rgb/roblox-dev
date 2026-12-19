@@ -642,3 +642,16 @@ Précise DEC-054 et DEC-055. Claude DEV porte l’intégration dès la prochaine
 Le joueur doit pouvoir découvrir, comprendre et exploiter ses capacités. L’impact visuel, sonore et mécanique reflète le résultat réel du geste. L’entraînement sert à corriger une difficulté vécue. Combat spontané dans le village, arène et tournoi doivent être plaisants chacun à leur manière. Promenade libre, parcours ninja fluides, horizon ouvert. Interface épurée, lisibilité inspirée d’Apple, identité Kina anime/cartoon et DA validée. Intégrer le travail des autres métiers à partir de leurs vrais fichiers.
 
 Les durées, seuils, réglages d’équilibrage et variantes de consentement proposés dans les audits sont des pistes à éprouver. Aucun feu vert de publication ou d’achat réel. Suivi dans [JOUEUR-001 à 008](MASTER_BACKLOG.md#joueur-001).
+
+## DEC-057 — Passe commune 5 : un Konoha au niveau des jeux Naruto de Roblox, et des clips comme le pilote (François, 19/12, 13 h 23)
+
+François : « en dehors des clips, le jeu en lui-même, je le trouve encore faible au niveau du village, des déplacements en son sein, du kit à tout moment, la forêt, les portes, les maisons, les pierres de Kage etc. » ; et « je veux que le CM soit capable de produire des clips similaires à celui-là » (le pilote WATCH THE WALL). Ses réponses : tout est faible (décor, déplacement, kit en balade, rien à faire) ; tout en parallèle ; références Ninja Time et les jeux Naruto de Roblox.
+
+Décidé (DEV, DEC-043) :
+- **DEV** : saut de chakra, bond ciblé (toits, arbres, poteaux), roulade et ruée partout ; techniques 1 à 4 et charge de chakra en balade sur des cibles autorisées, l'ultime restant au duel ; des activités qui s'enchaînent (postes d'entraînement chez les maîtres, route de toits nord, bandes de racketteurs, sommet de la falaise) ; W1 et W2 du CM.
+- **ANIMATEUR** : maisons, grande porte, forêt, falaise des Kage, d'après l'anime ; animations des nouveaux mouvements ; W3 et W4.
+- **DESIGN** : identité de Konoha dans le village, repère du bond ciblé, mini-carte illustrée.
+- **OUTILLEUR** : l'outil « clip comme le pilote » (scène et plans en JSON, gabarit de montage) ; le robot de parcours.
+- **CM** : la recette écrite du pilote, trois clips suivants proposés, tournés après validation du pilote.
+
+Plan complet : document du projet `claude/passe-commune-5-konoha-qui-donne-envie-2026-12-19`. Suivi : [JOUEUR-007](MASTER_BACKLOG.md#joueur-007--traverser-librement-le-village), [HUB-002](MASTER_BACKLOG.md#hub-002--konoha-vivante--combattre-et-apprendre-dans-le-village), [JOUEUR-009](MASTER_BACKLOG.md#joueur-009--un-konoha-reconnaissable--maisons-porte-forêt-falaise), [JOUEUR-010](MASTER_BACKLOG.md#joueur-010--des-clips-comme-le-pilote-à-la-demande). Aucune publication.

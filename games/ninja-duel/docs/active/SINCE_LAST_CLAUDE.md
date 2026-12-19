@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PASSE5-20261219 — DEV 19/12 : passe commune 5, un Konoha au niveau des jeux Naruto de Roblox, et des clips comme le pilote (DEC-057)
+
+François (19/12, 13 h 23) trouve le jeu encore faible : le village, les déplacements, le kit à tout moment, la forêt, les portes, les maisons, la falaise des Kage. Il veut aussi que le CM refasse des clips comme le pilote. Tout en parallèle ; références : Ninja Time et les jeux Naruto de Roblox.
+
+**Plan complet, par discussion, avec ce qui dira que c'est fini** : document du projet `claude/passe-commune-5-konoha-qui-donne-envie-2026-12-19`. Suivi : JOUEUR-007, HUB-002, JOUEUR-009, JOUEUR-010.
+
+- **DEV** :
+  - saut de chakra, bond ciblé (toits, arbres, poteaux), roulade et ruée partout ;
+  - les techniques 1 à 4 et la charge de chakra en balade ;
+  - des activités qui s'enchaînent ;
+  - W1 et W2 du CM.
+- **ANIMATEUR** :
+  - les maisons, la grande porte, la forêt, la falaise des Kage ;
+  - les animations du saut de chakra, du bond ciblé, de la roulade et de la ruée ;
+  - W3 et W4.
+- **DESIGN** : l'identité de Konoha dans le village, le repère du bond ciblé et des activités, la mini-carte ronde illustrée.
+- **OUTILLEUR** : l'outil « clip comme le pilote » (une scène et une liste de plans en JSON, le gabarit de montage) ; le robot de parcours avant et après.
+- **CM** : la recette écrite du format « WATCH THE … », trois clips suivants proposés à François, tournés avec l'outil après la validation du pilote.
+
 ## INBOX-CM-PILOTE-TOURNAGE-20261219 — CM 19/12 : le pilote « WATCH THE WALL » tourné ; deux demandes au DEV (W1, W2), deux à l'ANIMATEUR (W3, W4)
 
 **Fait (NATIVE_STUDIO)** dans la place commune (`capture @ 8e6db474`). Ce sont les observations du CM, pas l'avis de François.

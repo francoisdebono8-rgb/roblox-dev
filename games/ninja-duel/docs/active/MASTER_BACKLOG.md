@@ -104,6 +104,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - sources: [DEC-056](DECISIONS.md#dec-056) · [quatre audits illustrés](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_4_audits.html)
 - validation: Parcourir dans les deux sens sans menu obligatoire. Tester murs, coins, réception, caméra en ruelle et combat à hauteur différente après les correctifs du 27/11. Pas de mur invisible surprenant, cible perdue ou IA immobilisée. Mesurer la fluidité aussi sans captures.
 - evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- evidence_addendum: 19/12 (DEC-057, passe commune 5 ; références Ninja Time, Shindo Life, Shinto) : DEV, saut de chakra (saut maintenu puis relâché), bond ciblé vers bord de toit, cime d'arbre ou poteau avec repère (DESIGN), roulade au sol et ruée en l'air partout, réception roulée après une longue chute ; critère : traverser le village par les toits et la forêt par les arbres sans toucher le sol, mesuré par le robot de l'OUTILLEUR avant et après.
 - outcome: PENDING
 
 ## JOUEUR-008 — Intégrer la DA approuvée et clarifier les écrans
@@ -117,6 +118,32 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - sources: [DEC-056](DECISIONS.md#dec-056) · [direction de jeu](../archive/audits/2026-12-18-17ccddbe/Ninja_Duel_Direction_Jeu.md)
 - validation: Comparer maquette et rendu côte à côte sur ordinateur et petit écran. Une action principale claire. Vérifier création, menus, journal, carte, boutique, HUD, progression, tournoi et défaite. Aucune superposition, troncature ou action indisponible présentée comme prête. Joindre les écarts restants.
 - evidence: Base 17ccddbe, diagnostic des 17–18/12 dans ENGINEERING_REVIEW. Correction, NATIVE_STUDIO et HUMAN_VISUAL à documenter.
+- outcome: PENDING
+
+## JOUEUR-009 — Un Konoha reconnaissable : maisons, porte, forêt, falaise
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: map
+- character: ALL
+- summary: (François, 19/12 : « faible au niveau du village […] la forêt, les portes, les maisons, les pierres de Kage ») ANIMATEUR : maisons de Konoha (toits arrondis, enseignes, noren, châteaux d'eau, 3–4 types et variantes, vrais murs et portes à l'échelle), grande porte rouge et sa guérite, forêt de vrais arbres où se poser (cibles du bond ciblé), falaise des Kage taillée avec têtes lisibles de loin et chemin au sommet. DESIGN : identité de Konoha (DA v2 encre) avec ces modèles.
+- sources: [DEC-057](DECISIONS.md#dec-057) · document du projet `claude/passe-commune-5-konoha-qui-donne-envie-2026-12-19`
+- validation: Vu dans la place commune, depuis la rue, les toits et la forêt, de jour, en mouvement. Références de l'anime consultées avant de modéliser (règle du 14/11). Façades cassables conservées (WorldReaction). Pas de chute de fluidité mesurable (OUTILLEUR).
+- evidence: 19/12, ouverture (DEC-057).
+- outcome: PENDING
+
+## JOUEUR-010 — Des clips comme le pilote, à la demande
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: capture
+- character: ALL
+- summary: (François, 19/12 : « je veux que le CM soit capable de produire des clips similaires à celui-là ») OUTILLEUR : généraliser les scripts du pilote (`NDCM_PILOT_WALL_CAM`, `NDCM_PILOT_WALL_TAKE`) en un format unique, une scène `sceneFilm` et une liste de plans calés sur l'horloge de la scène, en JSON, avec le gabarit de montage. CM : la recette écrite du format « WATCH THE … » et trois clips suivants proposés. DEV : ce que `sceneFilm` doit savoir faire pour eux (W1, W2…).
+- sources: [DEC-057](DECISIONS.md#dec-057) · [rapport du pilote](../reports/cm-pilote-ruelle-2026-12-18/README.md)
+- validation: Un deuxième clip au niveau du pilote, fait avec l'outil en deux heures au plus, sur la place commune, sans prendre l'écran. Les six questions du CM répondues avant livraison. Rien de publié sans François.
+- evidence: 19/12, ouverture (DEC-057).
 - outcome: PENDING
 
 ## DOC-001 — Entrée unique et orchestration cumulative traçable
@@ -1404,6 +1431,7 @@ Sortie commune : trois Lights/Heavy physiques distincts, branche seulement aprè
 - evidence_addendum_5: 26/11, DEC-055 (François : « qu'on puisse utiliser nos attaques et tout quand on se balade, ça y est pas » ; choix : « le coup lance le duel ») : la suite de ce ticket est **un seul corps**. Le corps qui se promène est celui qui se bat. Coups, techniques et outils marchent partout dans Konoha, l'ultime seulement en combat. Mannequins, objets, voyous et prodiges se frappent, et le premier coup sur un joueur est un défi sans dégâts : s'il riposte ou accepte dans les 5 s, le 1v1 démarre sur place sans écran. Doc projet `claude/passe-commune-3-tournoi-otsutsuki-2026-11-26`.
 - evidence_addendum_6: 26/11 nuit (DEV) : phase 1 faite. `Shared/HubFight` (coups : enchaînement de 3, lourd, en l'air, esquive, garde ; débit borné par le serveur ; défi : riposte dans les 5 s, 10 s entre deux défis des mêmes), `Server/HubFight` (le coup arrive sur ce qu'il y a devant lui : joueur → défi ou riposte qui lance le 1v1 sur place par le salon, voyou, prodige, bandit, Ōtsutsuki, mannequin, objets du village qui cassent et reviennent), `Client/HubFightClient` (touches clavier et manette, le clic droit glissé reste la caméra), `HubBody` (le corps joue le clip du kit, vu par tous) ; `HubFight.spec` 8 PASS. Vu en jeu : enchaînement de Lee, caisse cassée, voyou frappé → son combat (sans kit : à mains nues, corrigé). Pas vu : défi entre deux clients, esquive et garde. Reste (phase 2) : techniques et outils dans la rue, duel par le coup sans écran de choix, passants autour de l'anneau.
 - evidence_addendum_7: 18/12 nuit (DEV, pilote du CM « WATCH THE WALL », INBOX-CM-PILOTE-RUELLE-20261218, [DEV.md](../reports/cm-pilote-ruelle-2026-12-18/DEV.md)) : P1, un corps projeté vers une maison à 30 studs/s ou plus (K.O. : 20) entre dans le trou qu'il ouvre, le trou grandit à 5,6 studs, le corps y reste 1,15 s puis retombe devant, un K.O. y reste (`Brawler.through`, `WorldReaction.widen`) ; P4, un coup en course dont la cible passe derrière lui (AfterImage) court au bout de sa course et perce la maison devant ; P3/P5, `sceneFilm` `say` (la bulle de manga du jeu) et places de départ `at`, `toward` en tableau JSON. TECHNICAL PASS (WallCombat 15, SceneFilm 9, planche de mesures) ; NATIVE_STUDIO PASS 19/12 (Claude, `BackAlley` : P3 bulle filmée, P4 mur percé 5/6, P1 vivant et K.O. dans le trou après ancrage de la racine `81c2135f`, P5 après `010acf32`) ; HUMAN_VISUAL PENDING.
+- evidence_addendum_8: 19/12 (DEC-057, passe commune 5 ; François : « le kit à tout moment », « rien à faire ») : DEV, les techniques 1 à 4 et la charge de chakra en balade sur des cibles autorisées (mannequins, racketteurs, cibles des défis ; un joueur touché, c'est une provocation), l'ultime réservé au duel ; des activités qui s'enchaînent : poste d'entraînement chez chaque maître, route de toits nord vers un rival, bandes de racketteurs, sommet de la falaise. Références : Ninja Time (attaques, garde et jutsus partout).
 - outcome: PENDING
 
 ## INSPI-001 — Les inspirations : le premier choisi comme un starter
