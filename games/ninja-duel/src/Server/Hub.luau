@@ -1712,6 +1712,9 @@ end
 
 function Hub.start()
 	Hub.build(workspace)
+	-- (20/12, DEC-061) the districts built from the modular kit, in place of
+	-- the generated houses there (Server/District; none until their yes)
+	pcall(function() require(script.Parent.District).start(Hub.folder) end)
 	Hub.startPoses()
 	-- (14/11) the creator and the champions carved on the cliff. Its own
 	-- thread: (14/11, seen in Studio) MessagingService:SubscribeAsync never

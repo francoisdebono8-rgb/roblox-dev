@@ -259,6 +259,13 @@ function Outfit.wear(model,looks)
 			-- its cloth band, hidden by the client once the model is on
 			require(script.Parent.Headband).build(holder,model,item)
 			for _,p in holder:GetChildren() do if p:GetAttribute("NinjaItem")==nil then p:SetAttribute("NinjaItem",id) end end
+		elseif item and require(script.Parent.Garment).ready(id) then
+			-- (20/12, DEC-061) its layered garments, fitted to this body by
+			-- Roblox (Server/Garment); the old pieces only for what has none
+			-- yet. The client's OutfitDress puts no rigid model over them.
+			require(script.Parent.Garment).wear(model,id,item.colors)
+			local layered=holder:GetAttribute("NinjaLayered")
+			holder:SetAttribute("NinjaLayered",if layered then layered..","..id else id)
 		elseif item and item.pieces and not item.none then
 			local colors=item.colors
 			if item.slot=="hair" and hairPaint then colors=table.clone(colors or {});colors.Hair=hairPaint end

@@ -20,6 +20,8 @@ local Matches=require(script.Parent.Matches)
 -- Blender-made costume meshes load in the background (Server/LookMeshes).
 start("LookMeshes",function() require(script.Parent.LookMeshes).preload() end)
 start("ArenaMeshes",function() require(script.Parent.ArenaMeshes).preload() end)
+-- (20/12, DEC-061) the layered garments, built once in the background (Server/Garment)
+start("Garment",function() task.spawn(function() require(script.Parent.Garment).preload() end) end)
 -- The select screen's fighters, built once with the duel's rig (Server/Portraits).
 start("Portraits",function() require(script.Parent.Portraits).start() end)
 local matches=Matches.new(remote)

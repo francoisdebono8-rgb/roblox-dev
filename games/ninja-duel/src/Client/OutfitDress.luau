@@ -236,8 +236,11 @@ function Dress.wear(holder)
 	local n=0
 	local modelled={}
 	local later={}  -- pieces on the box for now, fitted once built (Dress.refit)
+	-- (20/12, DEC-061) an item worn as layered clothing (Server/Garment) is on
+	-- the body already, fitted by Roblox: no rigid model over it
+	local layered=string.split(holder:GetAttribute("NinjaLayered") or "",",")
 	for _,id in ids do
-		local model=OutfitMeshes.Items[id]
+		local model=if table.find(layered,id) then nil else OutfitMeshes.Items[id]
 		local item=Shop.item(id)
 		local t=model and Dress.template(model)
 		if t and holder.Parent==body then

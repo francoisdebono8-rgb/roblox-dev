@@ -1,0 +1,132 @@
+-- (20/12, DEC-061, KONOHA-002) A district of the village built from the
+-- ANIMATEUR's modular kit (Shared/DistrictKit) in place of what the
+-- generator put there (Server/Hub). Each piece is made once from its
+-- uploaded mesh, its collision from that mesh (what is drawn is what stops a
+-- body: no box beside the drawing), and placed by hand; the kit says which
+-- pieces are walls to run on and which break in a street duel.
+--
+-- District.start(f) after the village is built (Server/Hub): the pieces load
+-- in the background; a district whose pieces all loaded replaces its area,
+-- one that did not keeps the generated houses (and says why).
+local District={}
+local DistrictKit=require(game:GetService("ReplicatedStorage").NinjaDuel.DistrictKit)
+
+District.templates={} -- [piece name] = MeshPart, or false
+District.reasons={}
+District.built={}     -- [district id] = its folder
+
+-- What stays in a district's area: the ground under it (Server/Hub's ground,
+-- paths, lake bed, the map's edges, the spawn).
+District.KEEP={Ground=true,Path=true,LakeBed=true,Edge=true,HubSpawn=true}
+
+District.deps={
+	meshPart=function(uri,solid)
+		local AssetService=game:GetService("AssetService")
+		local options=nil
+		pcall(function()
+			options={RenderFidelity=Enum.RenderFidelity.Automatic,
+				CollisionFidelity=if solid=="mesh" then Enum.CollisionFidelity.PreciseConvexDecomposition else Enum.CollisionFidelity.Box}
+		end)
+		local ok,part=pcall(function() return AssetService:CreateMeshPartAsync(Content.fromUri(uri),options) end)
+		if ok and part then return part end
+		return AssetService:CreateMeshPartAsync(uri,options)
+	end,
+}
+
+function District.make(name)
+	local piece=DistrictKit.piece(name)
+	if not DistrictKit.complete(piece) then return nil,"no such piece, or incomplete" end
+	local ok,part=pcall(District.deps.meshPart,piece.mesh,piece.solid or "mesh")
+	if not ok or not part then return nil,"mesh "..tostring(piece.mesh)..": "..tostring(part) end
+	part.Name=name;part.Anchored=true
+	local solid=piece.solid or "mesh"
+	part.CanCollide=solid~="none";part.CanQuery=solid~="none";part.CanTouch=false
+	if piece.texture then pcall(function() (part::any).TextureID=piece.texture end) end
+	if piece.wall then part:SetAttribute("NinjaWall",true) end
+	if piece.breakable then part:SetAttribute("WorldBreakable",true);part:SetAttribute("WorldToughness",piece.breakable) end
+	part:SetAttribute("KitPiece",name)
+	return part
+end
+
+-- Every piece a district places, once (yields).
+function District.preload(district)
+	local missing={}
+	for _,p in district.placed or {} do
+		if District.templates[p.piece]==nil then
+			local part,why=District.make(p.piece)
+			District.templates[p.piece]=part or false
+			if not part then District.reasons[p.piece]=why;warn("[District] "..p.piece..": "..tostring(why)) end
+		end
+		if not District.templates[p.piece] then table.insert(missing,p.piece) end
+	end
+	return #missing==0,missing
+end
+
+local function centre(x)
+	if x:IsA("BasePart") then return x.CFrame.Position end
+	if x:IsA("Model") then
+		local ok,cf=pcall(function() return x:GetPivot() end)
+		if ok and cf then return cf.Position end
+		local p=x.PrimaryPart or x:FindFirstChildWhichIsA("BasePart",true)
+		if p then return p.CFrame.Position end
+	end
+	return nil
+end
+-- What the generator put in the district's area comes off: the houses
+-- (Buildings), the village's walls, fills, roof decks, bridges and props.
+-- Returns how many things went.
+function District.clear(f,district)
+	local gone=0
+	local function sweep(holder)
+		for _,x in holder:GetChildren() do
+			if District.KEEP[x.Name] or x:GetAttribute("KitPiece") or x:IsA("Folder") then continue end
+			local at=centre(x)
+			if at and DistrictKit.inside(district,at.X,at.Z) then x:Destroy();gone+=1 end
+		end
+	end
+	sweep(f)
+	local buildings=f:FindFirstChild("Buildings")
+	if buildings then sweep(buildings) end
+	return gone
+end
+
+function District.build(f,district)
+	local folder=Instance.new("Folder");folder.Name="District_"..district.id
+	folder:SetAttribute("District",district.id)
+	for _,p in district.placed or {} do
+		local template=District.templates[p.piece]
+		if template then
+			local part=template:Clone()
+			part.CFrame=p.at
+			part.Parent=folder
+		end
+	end
+	folder.Parent=f
+	District.built[district.id]=folder
+	return folder
+end
+
+-- Loads and builds every district François said yes to. Returns the ids built.
+function District.apply(f)
+	local done={}
+	for _,district in DistrictKit.Districts do
+		if district.enabled and not District.built[district.id] then
+			local ok,missing=District.preload(district)
+			if ok then
+				District.clear(f,district)
+				District.build(f,district)
+				table.insert(done,district.id)
+			else
+				warn("[District] "..district.id.." keeps the generated village: "..table.concat(missing,", "))
+			end
+		end
+	end
+	return done
+end
+
+function District.start(f)
+	if #DistrictKit.Districts==0 then return end
+	task.spawn(function() pcall(District.apply,f) end)
+end
+
+return District

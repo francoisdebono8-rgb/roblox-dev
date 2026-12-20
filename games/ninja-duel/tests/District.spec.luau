@@ -1,0 +1,124 @@
+-- (20/12, DEC-061, KONOHA-002) A district of the village from the
+-- ANIMATEUR's modular kit (Shared/DistrictKit), built by Server/District in
+-- place of the generated houses: the pieces from their uploaded meshes,
+-- their collision from the mesh, the walls a fighter runs on and the props
+-- that break as the kit says; built only once François said yes on its
+-- planches; a district missing a piece keeps the generated village.
+-- Headless (Lune's Roblox instances, the mesh service faked); the look is
+-- the planches and the Studio check.
+local H=require("./Harness")
+local roblox=require("@lune/roblox")
+H.envBase.Instance=roblox.Instance
+local Instance=roblox.Instance
+local Vector3=roblox.Vector3
+local CFrame=roblox.CFrame
+local DistrictKit=H.load("Shared/DistrictKit")
+local District=H.load("Server/District")
+local passed=0
+local function test(name,fn)
+	local ok,err=pcall(fn)
+	if ok then passed+=1;print("PASS "..name) else print("FAIL "..name..": "..tostring(err));error(name..": "..tostring(err),0) end
+end
+local asked={}
+District.deps.meshPart=function(uri,solid)
+	table.insert(asked,{uri=uri,solid=solid})
+	if uri=="rbxassetid://999" then error("not your asset") end
+	return Instance.new("MeshPart")
+end
+-- A village: ground, a path, a house in the area and one outside, a prop, a wall.
+local function village()
+	local f=Instance.new("Folder")
+	local function part(name,at,size,parent)
+		local p=Instance.new("Part");p.Name=name;p.Size=size or Vector3.new(4,4,4);p.CFrame=CFrame.new(at);p.Parent=parent or f
+		return p
+	end
+	part("Ground",Vector3.new(0,-4,0),Vector3.new(400,8,400))
+	part("Path",Vector3.new(10,0,10),Vector3.new(6,.12,40))
+	local buildings=Instance.new("Folder");buildings.Name="Buildings";buildings.Parent=f
+	for _,spec in {{"InHouse",Vector3.new(20,7,20)},{"OutHouse",Vector3.new(120,7,0)}} do
+		local m=Instance.new("Model");m.Name=spec[1];m.Parent=buildings
+		local p=part("Wall",spec[2],Vector3.new(14,14,1),m);m.PrimaryPart=p
+	end
+	local crate=Instance.new("Model");crate.Name="Crate";crate.Parent=f
+	part("Box",Vector3.new(5,1,25),Vector3.new(2,2,2),crate).Parent=crate;crate.PrimaryPart=crate:FindFirstChild("Box")
+	part("VillageWall",Vector3.new(-200,8,0),Vector3.new(1,16,60))
+	return f
+end
+local PIECES={
+	AlleyWall={mesh="rbxassetid://11",wall=true},
+	Crate={mesh="rbxassetid://12",solid="box",breakable=40},
+	Noren={mesh="rbxassetid://13",texture="rbxassetid://14",solid="none"},
+}
+local ALLEY={id="BackAlley",name="THE BACK ALLEYS",area={0,-30,60,30},enabled=true,
+	placed={{piece="AlleyWall",at=CFrame.new(30,7,-10)},{piece="Crate",at=CFrame.new(12,1,4)},{piece="Noren",at=CFrame.new(40,9,0)}}}
+
+test("data: every piece is whole (its mesh, a known solid, a toughness that is a number) and every placed piece exists",function()
+	for name,piece in DistrictKit.Pieces do assert(DistrictKit.complete(piece),name.." incomplete") end
+	for _,d in DistrictKit.Districts do
+		assert(type(d.id)=="string" and d.area and #d.area==4,"a district without id or area")
+		for _,p in d.placed or {} do
+			assert(DistrictKit.Pieces[p.piece],d.id.." places "..tostring(p.piece).." which is not in the kit")
+			assert(typeof(p.at)=="CFrame",d.id.." "..p.piece..": no CFrame")
+			assert(DistrictKit.inside(d,p.at.Position.X,p.at.Position.Z),d.id.." "..p.piece.." outside its own area")
+		end
+	end
+	assert(not DistrictKit.complete({mesh="rbxassetid://1",solid="glass"}),"an unknown solid passed")
+	assert(not DistrictKit.complete({mesh="12"}),"a bare number passed as a mesh")
+end)
+
+test("a piece: its mesh, collision from its shape, a wall to run on, a prop that breaks, a curtain walked through",function()
+	for k,v in PIECES do DistrictKit.Pieces[k]=v end
+	District.templates={}
+	local wall=District.make("AlleyWall")
+	assert(wall.Anchored and wall.CanCollide and wall.CanQuery and not wall.CanTouch,"the wall does not stop a body")
+	assert(wall:GetAttribute("NinjaWall")==true,"a fighter cannot run on the kit's wall")
+	assert(asked[#asked].uri=="rbxassetid://11" and asked[#asked].solid=="mesh","not its own shape")
+	local crate=District.make("Crate")
+	assert(crate:GetAttribute("WorldBreakable")==true and crate:GetAttribute("WorldToughness")==40,"the crate does not break")
+	assert(asked[#asked].solid=="box","the crate's collision")
+	local noren=District.make("Noren")
+	assert(not noren.CanCollide and not noren.CanQuery,"the curtain stops a body")
+	assert(noren.TextureID=="rbxassetid://14","its colour map")
+end)
+
+test("built: what the generator put in the area goes (houses, props), the ground and what is outside stay, the pieces stand",function()
+	District.templates={};District.built={}
+	local f=village()
+	local done=District.apply(f)
+	-- (no district in the game's data yet: the test's own)
+	assert(#done==0,"a district of the game's data was built")
+	table.insert(DistrictKit.Districts,ALLEY)
+	done=District.apply(f)
+	assert(#done==1 and done[1]=="BackAlley","not built: "..table.concat(done,","))
+	assert(f.Buildings:FindFirstChild("InHouse")==nil,"the generated house stayed under the kit")
+	assert(f.Buildings:FindFirstChild("OutHouse"),"a house outside the district went")
+	assert(f:FindFirstChild("Crate")==nil,"the generated prop stayed")
+	assert(f:FindFirstChild("Ground") and f:FindFirstChild("Path") and f:FindFirstChild("VillageWall"),"the ground, the path or the far wall went")
+	local folder=f:FindFirstChild("District_BackAlley")
+	assert(folder and #folder:GetChildren()==3,"the pieces")
+	assert(folder.AlleyWall.CFrame.Position==Vector3.new(30,7,-10),"a piece not where it was placed")
+	-- built once
+	assert(#District.apply(f)==0,"built twice")
+	table.remove(DistrictKit.Districts)
+end)
+
+test("not yet: a district without François's yes is not built; one missing a piece keeps the generated village",function()
+	District.templates={};District.built={}
+	local f=village()
+	local waiting=table.clone(ALLEY);waiting.enabled=false
+	table.insert(DistrictKit.Districts,waiting)
+	assert(#District.apply(f)==0 and f.Buildings:FindFirstChild("InHouse"),"built without its yes")
+	table.remove(DistrictKit.Districts)
+	DistrictKit.Pieces.Broken={mesh="rbxassetid://999"}
+	local broken=table.clone(ALLEY);broken.placed=table.clone(ALLEY.placed)
+	table.insert(broken.placed,{piece="Broken",at=CFrame.new(50,0,0)})
+	table.insert(DistrictKit.Districts,broken)
+	assert(#District.apply(f)==0,"built with a piece missing")
+	assert(f.Buildings:FindFirstChild("InHouse") and f:FindFirstChild("District_BackAlley")==nil,"half a district")
+	assert(string.find(District.reasons.Broken,"not your asset",1,true),"no reason: "..tostring(District.reasons.Broken))
+	table.remove(DistrictKit.Districts)
+	DistrictKit.Pieces.Broken=nil
+	for k in PIECES do DistrictKit.Pieces[k]=nil end
+end)
+
+print(("District: %d PASS"):format(passed))
