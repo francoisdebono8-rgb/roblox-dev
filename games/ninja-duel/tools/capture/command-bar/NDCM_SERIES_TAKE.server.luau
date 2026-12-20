@@ -217,34 +217,40 @@ local CLIPS = {
 		-- dived from 64 studs and missed (UP_24 to UP_27).
 		spec = { street = "HallAlley", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" }, at = { 0, 0, 7.3 } },
 			foe = { kit = "Leaf", at = { 0, 0, 1.3 } },
-			koAtEnd = true, koAt = 7.1, koHold = 5,
+			koAtEnd = true, koAt = 8.1, koHold = 5,
+			-- v7 (20/12, 14 h 20, to shoot once INBOX-CM-WALLRUN is on the place):
+			-- François 14 h 05 « on voit pas assez que Lee me met la misère » : he
+			-- strikes, Lee parries, three hits and the Leaf Hurricane (tested : a
+			-- fourth hit at 1.63 s, RouteDown), « Too slow! » over him on the
+			-- ground; then the v6 run, everything 1.0 s later.
 			beats = {
-				{ t = 0.0, who = "foe", act = "guard" }, -- he strikes, Lee parries
+				{ t = 0.0, who = "foe", act = "guard" },
 				{ t = 0.1, who = "avatar", act = "light" },
 				{ t = 0.35, who = "avatar", act = "light" },
 				{ t = 0.6, who = "foe", act = "unguard" },
-				{ t = 0.65, who = "foe", act = "say", line = "Too slow!", hold = 1.0 },
-				{ t = 0.75, who = "foe", act = "light" }, -- Lee's string: three hits
-				{ t = 1.0, who = "foe", act = "light" },
-				{ t = 1.25, who = "foe", act = "light" },
-				{ t = 1.6, who = "foe", act = "dash", toward = "away" }, -- Leaf Whirlwind: a fourth hit, then away
-				{ t = 1.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.95 }, -- CTRL + W into the wall, up it facing it, over onto the roof
-				{ t = 1.95, who = "foe", act = "walk", toward = { 0, 0, -1 }, hold = 1.25 }, -- past 40 studs off
-				{ t = 5.0, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 1.7 }, -- back to the wall's foot
-				{ t = 6.0, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the roof, turned to Lee
-				{ t = 6.05, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },
-				{ t = 6.55, who = "avatar", act = "walk", toward = { 0, 0, -1 }, hold = 0.25 }, -- off the roof's edge
-				{ t = 7.0, who = "avatar", act = "light" }, -- LMB / □ in the air: the dive onto Lee
-				{ t = 8.4, who = "avatar", act = "say", line = "Always look up.", hold = 1.8 },
+				{ t = 0.7, who = "foe", act = "light" },
+				{ t = 0.95, who = "foe", act = "light" },
+				{ t = 1.2, who = "foe", act = "light" },
+				{ t = 1.5, who = "foe", act = "heavy" }, -- Leaf Hurricane: down
+				{ t = 1.7, who = "foe", act = "say", line = "Too slow!", hold = 1.2 },
+				{ t = 2.4, who = "foe", act = "walk", toward = { 0, 0, -1 }, hold = 1.5 }, -- past 40 studs off (StandFace)
+				{ t = 2.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.95 }, -- CTRL + W into the wall, up it, over onto the roof
+				{ t = 6.0, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 1.7 }, -- back to the wall's foot
+				{ t = 7.0, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the roof, turned to Lee
+				{ t = 7.05, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },
+				{ t = 7.55, who = "avatar", act = "walk", toward = { 0, 0, -1 }, hold = 0.25 }, -- off the roof's edge
+				{ t = 8.0, who = "avatar", act = "light" }, -- LMB / □ in the air: the dive onto Lee
+				{ t = 9.4, who = "avatar", act = "say", line = "Always look up.", hold = 1.8 },
 			} },
 		-- anchor frame: origin between them at the start, z avatar → foe (world -z,
 		-- away from the wall: its face at about z -18.6, the roof 51 up), x world +x
 		shots = {
-			{ name = "P1_clash", from = 0, to = 1.8, kind = "anchor", eye = { 17, 4, -1 }, look = { 0, 3.5, 1 }, fov = 60 },
-			{ name = "P2_wall", from = 1.8, to = 5.6, kind = "watch", who = "avatar", eye = { 34, 14, -14 }, lh = 0, fov = 64, fov2 = 46, rate = 8 }, -- the run, the whole climb, over the top
-			{ name = "P3_roof", from = 5.6, to = 7.0, kind = "anchor", eye = { 4, 50, -8 }, look = { 0, 54, -20 }, fov = 55 }, -- in front of him up there: the Chidori, « Up here. »
-			{ name = "P4_dive", from = 7.0, to = 8.0, kind = "watch", who = "avatar", eye = { 7, 3, -2 }, lh = 0, fov = 55, fov2 = 66, rate = 10 }, -- from beside Lee: he dives at the lens
-			{ name = "P5_end", from = 8.0, to = 10.4, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 },
+			{ name = "P1_hits", from = 0, to = 1.6, kind = "anchor", eye = { 12, 3, -1 }, look = { 0, 3, 0.5 }, fov = 55 }, -- closer: each hit lands
+			{ name = "P1_down", from = 1.6, to = 2.8, kind = "two", side = 0, d = 11, h = 3, lh = -0.5, fov = 58, lock = true }, -- him down, Lee over him
+			{ name = "P2_wall", from = 2.8, to = 6.6, kind = "watch", who = "avatar", eye = { 24, 10, -17.5 }, lh = 0, fov = 60, fov2 = 44, rate = 8 }, -- from the side along the wall: the stride
+			{ name = "P3_roof", from = 6.6, to = 8.0, kind = "anchor", eye = { 4, 50, -8 }, look = { 0, 54, -20 }, fov = 55 },
+			{ name = "P4_dive", from = 8.0, to = 9.0, kind = "watch", who = "avatar", eye = { 7, 3, -2 }, lh = 0, fov = 55, fov2 = 66, rate = 10 },
+			{ name = "P5_end", from = 9.0, to = 11.4, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 },
 		},
 		outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" },
 	},

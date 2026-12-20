@@ -136,22 +136,24 @@ CLIPS = {
         # onto the roof, he turns to Lee, the Chidori up there (« Up here. »), he
         # steps off and dives onto Lee (released under 44 studs: the dive's
         # window is 0.5 s at 88 studs/s), K.O., « Always look up. »
-        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 8.4, 'line_read': 1.8,
-        'cold_open': {'from': 6.3, 'to': 6.8, 'event': 'TechniqueResolved', 'before': -0.25, 'after': 0.2},
-        'hook_y': 200, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,
+        # v7 (14 h 20, to shoot after INBOX-CM-WALLRUN): Lee's beating on 2.8 s, the
+        # hook low in the cold open (14 h 05: « le titre masque la bulle »)
+        'hook': 'Lee was too fast', 'chakra': 'Lightning', 'start': 0.0, 'end_line': 9.4, 'line_read': 1.8,
+        'cold_open': {'from': 7.3, 'to': 7.8, 'event': 'TechniqueResolved', 'before': -0.25, 'after': 0.2},
+        'hook_y': 1150, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,
         'keys': [
-            {'scene': 1.85, 'kb': ['CTRL', '+', 'W'], 'pad': ['L3', '+', 'L'], 'label': 'WALL RUN'},
-            {'scene': 6.0, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'CHIDORI DIVE'},
+            {'scene': 2.85, 'kb': ['CTRL', '+', 'W'], 'pad': ['L3', '+', 'L'], 'label': 'WALL RUN'},
+            {'scene': 7.0, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'CHIDORI DIVE'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
-        'shot_cuts': [1.8, 5.6, 7.0, 8.0],
+        'shot_cuts': [1.6, 2.8, 6.6, 8.0, 9.0],
         'fx': [
-            {'scene': 7.55, 'kind': 'flash', 'dur': 0.1}, {'scene': 7.55, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
-            {'scene': 7.55, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
+            {'scene': 8.55, 'kind': 'flash', 'dur': 0.1}, {'scene': 8.55, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
+            {'scene': 8.55, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
         ],
         'sfx': [
-            {'scene': 1.82, 'kind': 'whoosh'}, {'scene': 6.0, 'kind': 'chidori', 'dur': 0.6},
-            {'scene': 7.0, 'kind': 'whoosh'}, {'scene': 7.55, 'kind': 'ko'},
+            {'scene': 2.82, 'kind': 'whoosh'}, {'scene': 7.0, 'kind': 'chidori', 'dur': 0.6},
+            {'scene': 8.0, 'kind': 'whoosh'}, {'scene': 8.55, 'kind': 'ko'},
         ],
     },
 
