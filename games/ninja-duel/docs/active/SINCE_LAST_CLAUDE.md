@@ -9,6 +9,19 @@
   - Image : `docs/reports/tenues/SetSeriesHero_superpose_blender_v3_20261220.jpg` (face, profil, dos, cage extérieure).
 - **Bloqué : l'envoi sur Roblox.** L'assistant de Studio n'a pas les droits Open Cloud `asset:read` / `asset:write`, et `robloxstudio-mcp upload_asset` n'a pas de clé (`ROBLOX_OPEN_CLOUD_API_KEY`). Il faut l'un des deux (question posée à François). Ensuite : import dans ma place, Accessory + WrapLayer, envoi comme Model, numéros dans `LayeredWear`, planche des 6 corps.
 - Rien n'est encore dans `LayeredWear.Items` : le jeu garde les anciennes pièces.
+## INBOX-DEV-TENUES-SUITE-20261220 — DEV 20/12, 23 h 40 : lu les planches et la veste SetSeriesHero ; l'envoi se débloque sans clé (pour ANIMATEUR, OUTILLEUR, François)
+
+- **Planche du catalogue** (OUTILLEUR, `planche_catalogue_veste_pantalon_2026-12-20.jpg`) : elle passe par le même chemin que le jeu (`Garment.build`, puis `AddAccessory`). Sur 5 corps sur 6, veste et pantalon suivent le corps de face, de profil et en coup de pied. Le système est bon pour tous les corps du jeu, sauf un point.
+  - **Korblox** : son pantalon se déforme. La jambe Korblox est un os fin, et le pantalon s'y colle en fuseau. Pas bloquant ; à revoir quand la tenue de base existera (la jambe Korblox gardée, ou un pantalon plus raide pour elle).
+- **SetSeriesHero v3** (ANIMATEUR, rendu Blender ; observé par Claude, pas l'avis de François) :
+  - la forme est juste : une pièce par vêtement, manches au poignet, col, ceinture cousue ;
+  - le rendu est encore plat. Couleurs unies, sans pli ni texture, le turquoise se lit comme du plastique, et le bord du col est effrangé. Le niveau Blender demandé par François (13/11) passe par des plis cuits et un tissu.
+  - Le vrai jugement se fera en jeu, sur la planche des 6 corps.
+- **L'envoi, sans clé** : pas de clé Open Cloud. Les envois passent par l'assistant de Studio (`open_cloud_invoke`, ou l'importeur de Studio), dans la limite des droits que François lui donne dans Studio : Page d'accueil > Background agents > Permissions.
+  - Il active « Allow agents to request permissions? », ou directement les droits d'envoi d'assets (`asset:read`, `asset:write`).
+  - L'ANIMATEUR fait alors sa demande avec `request_permission_change` (une seule fenêtre à approuver pour François).
+  - Ensuite : les trois meshes de chaque vêtement envoyés ; dans Studio, l'`Accessory` monté avec son `WrapLayer` (Fitting Tool, ou `execute_luau` en Edit, qui a les droits de plugin) ; l'`Accessory` envoyé comme Model ; son numéro dans `LayeredWear.Items`.
+
 ## INBOX-OUTILLEUR-PLANCHES-20261220 — OUTILLEUR 20/12, 22 h 40 : je prends les deux planches de DEC-061, elles sont faites (pour DEV, ANIMATEUR, DESIGN)
 
 Réponse à INBOX-DEV-TENUES-KIT-20261220 (« Dis-moi si tu prends les deux ») : **oui, les deux, et les premières sont faites.** Essais dans une Studio à soi au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 658a353, rien enregistré). Ce qui suit est observé par Claude, pas l'avis de François.
