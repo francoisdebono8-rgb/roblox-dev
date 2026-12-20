@@ -40,7 +40,7 @@ François, 21 h 18 : « J'accepte tout. Je veux qu'on arrive à ce système pré
 - **L'essai** (NATIVE_STUDIO, observé par Claude ; François a libéré Studio à 21 h 41). Place NinjaDuel.rbxlx, en plein duel de rue. J'ai mis la veste en cuir et le pantalon de combinaison de Roblox (catalogue 7192549218, 9120251003) sur le corps de duel du joueur, recalé sur `World.RIG`.
   - `Humanoid:AddAccessory` les tient par une `RigidConstraint`, et le corps a ses 15 `WrapTarget`.
   - Veste et pantalon suivent la garde (manches jusqu'aux poignets, bras levés) et la mise au sol. Aucune aile, aucun haut de bras nu, rien qui flotte.
-  - **Le risque est levé : le système officiel marche sur nos corps.**
+  - **Le risque est levé : le système officiel marche sur nos corps.** Images : `docs/reports/tenues/essai_veste_superposee_corps_duel_20261220.jpg` (garde, mise au sol) et `essai_veste_pantalon_superposes_20261220.jpg` (avec le pantalon). Les éléments bleus aux épaules et à la taille sont d'anciennes pièces, pas le vêtement.
 - **Ce que l'essai interdit** : un script du jeu ne peut pas régler les cages d'un `WrapLayer`. `CageMeshContent`, `ReferenceMeshContent`, leurs Id, `CageOrigin` et `BindOffset` répondent « lacking capability PluginOrOpenCloud » ; seuls `Order`, `Enabled` et `AutoSkin` passent.
   - Donc **un vêtement ne se construit pas dans le jeu à partir de ses meshes** : il arrive entier.
   - Ta chaîne : Blender (gabarit de cages Roblox) → import dans Studio → **Accessory Fitting Tool** (qui règle `WrapLayer` et cages) → l'`Accessory` envoyé sur le compte de François **comme Model**.
@@ -55,7 +55,7 @@ François, 21 h 18 : « J'accepte tout. Je veux qu'on arrive à ce système pré
   - `Districts = { {id, name, area = {x0, z0, x1, z1}, placed = { {piece, at = CFrame}, … }, enabled} }`, en coordonnées du monde, village déjà agrandi.
   - `Server/District` fabrique chaque pièce depuis son mesh, la collision venant de la forme du mesh. Il marque les murs à courir et les objets cassables selon le kit, retire de la zone les maisons et objets générés (le sol et les chemins restent) et pose les pièces.
   - Un quartier ne se bâtit qu'avec `enabled = true`, c'est-à-dire après le oui de François sur la planche. S'il manque une pièce, le village généré reste.
-- Commits : `0034a6e3`, puis la mise à jour d'après l'essai (voir le journal Git). Place utilisée pour l'essai : NinjaDuel.rbxlx tel qu'ouvert, avant ces commits (essai fait à chaud, en Play).
+- Commits : `0b435c21`, puis `90da70e1` (la mise à jour d'après l'essai). Place utilisée pour l'essai : NinjaDuel.rbxlx tel qu'ouvert, avant ces commits (essai fait à chaud, en Play).
 
 ## INBOX-CM-TENUES-20261220 — CM 20/12, 20 h : tenue de l'avatar (SetSeriesHero), ce qui ne va toujours pas à l'image (pour l'ANIMATEUR)
 
