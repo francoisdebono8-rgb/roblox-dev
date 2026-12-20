@@ -33,10 +33,13 @@ LayeredWear.Items={
 	-- one piece (long sleeves, standing collar, belt sewn in, cream edges) and dark
 	-- trousers with cream shin wraps and tabi feet. tools/blender/layered_wear.py
 	-- from Roblox's Combined-Template (R15 armature, body cage); colours in its
-	-- texture, so no slot.
+	-- texture, so no slot. (21/12, v2) Textured: a SurfaceAppearance (colour,
+	-- normal, roughness maps from tools/blender/layered_texture.py: weave,
+	-- seams, stitching, a few folds, baked shadow), hems with a thickness, a
+	-- cross-over opening.
 	SetSeriesHero={
-		{name="SeriesPants",type="Pants",asset="rbxassetid://103796225139057"},
-		{name="SeriesJacket",type="Jacket",asset="rbxassetid://100166345117757"},
+		{name="SeriesPants",type="Pants",asset="rbxassetid://89637590410774"},
+		{name="SeriesJacket",type="Jacket",asset="rbxassetid://129764513141856"},
 	},
 }
 

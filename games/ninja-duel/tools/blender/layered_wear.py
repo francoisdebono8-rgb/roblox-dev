@@ -96,6 +96,15 @@ def shell(name,inner,arm,spec):
 	apply_all(ob)
 	# the template's cage is split along its UV seams (duplicate vertices):
 	# weld the garment's copy, or each piece is lifted its own way (cracks, crumple)
+	# the template's custom split normals and sharp edges (from its Maya file)
+	# shade the garment face by face: smooth it whole
+	try:
+		bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob
+		bpy.ops.mesh.customdata_custom_splitnormals_clear()
+	except Exception: pass
+	for nm in ("sharp_edge","sharp_face"):
+		a=ob.data.attributes.get(nm)
+		if a: ob.data.attributes.remove(a)
 	bm=bmesh.new(); bm.from_mesh(ob.data)
 	bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4)
 	bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
@@ -123,12 +132,12 @@ def cut(bm,planes):
 		geom=bm.verts[:]+bm.edges[:]+bm.faces[:]
 		bmesh.ops.bisect_plane(bm,geom=geom,plane_co=co,plane_no=no)
 
-def front_line(z): return -.06+(z-.13)*.10   # the cross-over opening, x at height z
+def front_line(z): return .12-.22*(z-.13)   # the cross-over opening (kimono-style, left collar to right waist), x at height z
 def JACKET_CUTS(arm):
 	pl=[(Vector((0,0,z)),Vector((0,0,1))) for z in (-.11,-.01,.13,.16)]
 	for side,_ in ARM_SIDES:
-		a,b=bone_line(arm,side+"LowerArm"); pl.append((a+(b-a)*.76,(b-a).normalized()))
-	d=Vector((.10,0,1)).normalized(); nx=Vector((d.z,0,-d.x))
+		a,b=bone_line(arm,side+"LowerArm"); pl.append((a+(b-a)*.71,(b-a).normalized()))
+	d=Vector((-.22,0,1)).normalized(); nx=Vector((d.z,0,-d.x))
 	for off in (-.045,.045): pl.append((Vector((front_line(.13)+off,0,.13)),nx))
 	return pl
 
@@ -139,7 +148,7 @@ def cut_jacket(ob,arm):
 	bisect(bm,Vector((0,0,1.56)),-up,True)             # neck
 	for side,s in ARM_SIDES:                           # the wrists
 		a,b=bone_line(arm,side+"LowerArm")
-		d=(b-a).normalized(); w=a+(b-a)*.93
+		d=(b-a).normalized(); w=a+(b-a)*.87
 		bisect(bm,w,-d,True,select=lambda c,a=a,b=b:along(c,a,b)>.5 and (c-b).length<.9)
 	n=keep_largest(bm)
 	# the standing collar: the neck rim, raised and opened a little
@@ -159,6 +168,20 @@ def cut_jacket(ob,arm):
 	bm.to_mesh(ob.data); bm.free()
 	return n,len(collar)
 
+def hem(ob,depth):
+	"""Every open edge of the garment folded inward by `depth`: its thickness."""
+	bm=bmesh.new(); bm.from_mesh(ob.data); bm.normal_update()
+	rim=[e for e in bm.edges if e.is_boundary]
+	vn={v:v.normal.copy() for e in rim for v in e.verts}
+	ret=bmesh.ops.extrude_edge_only(bm,edges=rim)
+	for g in ret["geom"]:
+		if isinstance(g,bmesh.types.BMVert):
+			src=[e.other_vert(g) for e in g.link_edges if e.other_vert(g) in vn]
+			n=sum((vn[v] for v in src),Vector()) if src else g.normal
+			if n.length>0: g.co=g.co-n.normalized()*depth
+	bm.normal_update()
+	bm.to_mesh(ob.data); bm.free()
+
 def cut_pants(ob,arm):
 	bm=bmesh.new(); bm.from_mesh(ob.data)
 	bisect(bm,Vector((0,0,.22)),Vector((0,0,-1)),True)  # waist, under the jacket
@@ -172,7 +195,7 @@ def zone_jacket(c,no,arm):
 	for s,_ in ARM_SIDES:
 		a,b=lines[s]
 		t=along(c,a,b)
-		if abs(c.x)>.55 and c.z<1.3 and t>.76: return "trim"      # cuffs
+		if abs(c.x)>.55 and c.z<1.3 and t>.71: return "trim"      # cuffs
 	if c.z>1.55: return "trim"                                   # collar
 	if c.z<-.11: return "trim"                                   # hem band
 	if abs(c.x)<.62 and -.01<c.z<.13: return "belt"              # the belt, in the jacket
@@ -210,6 +233,7 @@ def paint(ob,spec,zone,arm,out,name):
 	while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
 	uv=me.uv_layers.new(name="UVMap")
 	for p in me.polygons: p.use_smooth=True
+	for e in me.edges: e.use_edge_sharp=False
 	count={k:0 for k in keys}
 	for p in me.polygons:
 		k=zone(p.center,p.normal,arm); count[k]+=1
@@ -349,6 +373,97 @@ def inside_report(garment,cage):
 		if s>0: out+=1; worst=max(worst,s)
 	return out,round(worst,4)
 
+
+# ------------------------------------------------------------------ textures
+# (21/12) The garment's textures (tools/blender/layered_texture.py): zones as
+# numpy functions of the template-space point and normal, its seams (signed
+# distance, a coordinate along it, the trim side for the stitching, where it
+# applies, the thread), its folds (a height in studs).
+import numpy as np
+
+def _arm(arm):
+	out={}
+	for side,_ in ARM_SIDES:
+		a,b=bone_line(arm,side+"LowerArm"); ua,ub=bone_line(arm,side+"UpperArm")
+		out[side]=(np.array(a),np.array(b),np.array(ua))
+	return out
+
+def _t(P,a,b):
+	d=b-a; return ((P-a)@d)/(d@d)
+
+def _armmask(P):
+	return (np.abs(P[:,0])>.55)&(P[:,2]<1.3)
+
+def jacket_tex(spec,arm):
+	A=_arm(arm)
+	C=spec["colors"]; names=["cloth","trim","belt","seam"]
+	def tl(P):   # lower-arm parameter of the nearer arm
+		t=np.where(P[:,0]>0,_t(P,A["Left"][0],A["Left"][1]),_t(P,A["Right"][0],A["Right"][1]))
+		return t
+	def zones(P,N):
+		z=np.zeros(len(P),int)
+		x,y,h=P[:,0],P[:,1],P[:,2]
+		arm_=_armmask(P); t=tl(P)
+		trim=(arm_&(t>.71))|(h>1.55)|(h<-.11)
+		xl=front_line(h)
+		trim|=(N[:,1]<-.35)&(h>.13)&(xl-.045<x)&(x<xl+.045)&~arm_
+		belt=(~arm_)&(np.abs(x)<.62)&(h>-.01)&(h<.13)
+		z[belt]=2; z[trim]=1
+		return z
+	L=float(np.linalg.norm(A["Left"][1]-A["Left"][0]))
+	ang=lambda P,N: np.arctan2(P[:,1],P[:,0])*.35
+	seams=[
+		(lambda P,N: P[:,2]+.11, lambda P,N: P[:,0]+P[:,1], -1, lambda P,N: (~_armmask(P)).astype(np.float32), None),
+		(lambda P,N: P[:,2]+.01, lambda P,N: P[:,0]+P[:,1], +1, lambda P,N: ((~_armmask(P))&(np.abs(P[:,0])<.62)).astype(np.float32), None),
+		(lambda P,N: P[:,2]-.13, lambda P,N: P[:,0]+P[:,1], -1, lambda P,N: ((~_armmask(P))&(np.abs(P[:,0])<.62)).astype(np.float32), None),
+		(lambda P,N: (tl(P)-.71)*L, lambda P,N: P[:,1]+P[:,2]*.6, +1, lambda P,N: _armmask(P).astype(np.float32), None),
+		(lambda P,N: P[:,2]-1.55, lambda P,N: P[:,0]+P[:,1], +1, lambda P,N: np.ones(len(P),np.float32), None),
+		(lambda P,N: P[:,0]-(front_line(P[:,2])-.045), lambda P,N: P[:,2], +1, lambda P,N: ((N[:,1]<-.35)&(P[:,2]>.13)&~_armmask(P)).astype(np.float32), None),
+		(lambda P,N: P[:,0]-(front_line(P[:,2])+.045), lambda P,N: P[:,2], -1, lambda P,N: ((N[:,1]<-.35)&(P[:,2]>.13)&~_armmask(P)).astype(np.float32), None),
+	]
+	def folds(P,N):
+		# few creases, placed where a fitted sleeve bends: on the inside of the
+		# elbow, diagonal, uneven; a soft gather above the belt at the sides
+		h=np.zeros(len(P),np.float32)
+		t=tl(P); arm_=_armmask(P)
+		inner=np.clip(-(P[:,1]+.05)*6,0,1)   # the front/inside of the arm
+		e=np.exp(-((t-.03)/.12)**2)*arm_*(.35+.65*inner)
+		ph=2*np.pi*((t*L)+.35*P[:,1]+.2*np.sin(P[:,0]*13))/.09
+		h+=.004*e*np.sin(ph)**3
+		side=np.clip((np.abs(P[:,0])-.25)*4,0,1)
+		w=np.exp(-((P[:,2]-.2)/.07)**2)*(~arm_)*side
+		h+=.003*w*np.sin(2*np.pi*(P[:,2]+.25*np.abs(P[:,0]))/.07)**3
+		return h
+	return {"zones":zones,"colors":[C[k] for k in names],"rough":[.88,.82,.6,.9],
+		"seams":seams,"folds":folds,"thread":(60,52,44),"ao":.5}
+
+def pants_tex(spec,arm):
+	C=spec["colors"]; names=["cloth","trim","belt","seam"]
+	def zones(P,N):
+		z=np.zeros(len(P),int); h=P[:,2]
+		z[(h>-2.62)&(h<-1.98)]=1
+		z[h<-2.72]=2
+		return z
+	ring=lambda P,N: np.arctan2(P[:,1],P[:,0]-np.sign(P[:,0])*.45)*.25
+	seams=[
+		(lambda P,N: P[:,2]+1.98, ring, -1, lambda P,N: np.ones(len(P),np.float32), None),
+		(lambda P,N: P[:,2]+2.62, ring, +1, lambda P,N: np.ones(len(P),np.float32), None),
+		(lambda P,N: P[:,2]+2.72, ring, -1, lambda P,N: np.ones(len(P),np.float32), None),
+	]
+	def folds(P,N):
+		h=np.zeros(len(P),np.float32); z=P[:,2]
+		ang=np.arctan2(P[:,1],P[:,0]-np.sign(P[:,0])*.45)
+		# the wraps: bands of cloth wound round the shin, overlapping
+		wr=((z>-2.62)&(z<-1.98)).astype(np.float32)
+		h+=.003*wr*np.abs(np.sin(2*np.pi*(z+.08*ang/np.pi)/.12))
+		# behind the knee and the gather into the wraps: two or three creases
+		back=np.clip((P[:,1]+.0)*6,0,1)
+		h+=.0035*np.exp(-((z+1.45)/.1)**2)*back*np.sin(2*np.pi*(z+.06*np.sin(ang*2))/.08)**3
+		h+=.004*np.exp(-((z+1.9)/.07)**2)*np.sin(2*np.pi*(z+.05*np.sin(ang*3))/.06)**3
+		return h
+	return {"zones":zones,"colors":[C[k] for k in names],"rough":[.9,.85,.7,.9],
+		"seams":seams,"folds":folds,"thread":(150,140,125),"ao":.5}
+
 def build(name,out):
 	spec=GARMENTS[name]
 	arm=bpy.data.objects["Armature"]
@@ -356,8 +471,25 @@ def build(name,out):
 	outer_src=bpy.data.objects["YourClothingName_OuterCage"]
 	g=shell(name,inner_src,arm,spec)
 	n,collar=(cut_jacket if spec["type"]=="Jacket" else cut_pants)(g,arm)
+	# (21/12, François's photo: the cuffs and the hem read as paper) the cloth
+	# gets a thickness, inward, with its rim: an edge that reads as fabric
+	# (a whole inner layer came through the armpits: only the edges are folded
+	# inward, a hem, as a garment is sewn)
+	hem(g,spec.get("thick",.018))
 	count=paint(g,spec,zone_jacket if spec["type"]=="Jacket" else zone_pants,arm,out,name)
 	empty,groups=skin(g,arm)
+	tex=None
+	if spec.get("textured",True):
+		import importlib, sys as _s
+		here=os.path.dirname(os.path.abspath(__file__))
+		if here not in _s.path: _s.path.insert(0,here)
+		import layered_texture as LT
+		tspec=(jacket_tex if spec["type"]=="Jacket" else pants_tex)(spec,arm)
+		tex=LT.make(g,tspec,out,name)
+		img=bpy.data.images.load(tex["color"])
+		for m in g.data.materials:
+			for nd in m.node_tree.nodes:
+				if nd.type=='TEX_IMAGE': nd.image=img
 	ic=world_cage_copy(inner_src,name+"_InnerCage"); ic.data.materials.clear()
 	oc=outer_cage(name+"_OuterCage",outer_src,g,spec["lift"],inner=inner_src)
 	_,nout,worst=cage_breach(g,inner_src,oc,0.0); outside=[nout,round(worst,4)]
@@ -375,7 +507,7 @@ def build(name,out):
 		add_leaf_bones=False,bake_anim=False,use_mesh_modifiers=True)
 	rep={"name":name,"type":spec["type"],"islands_before_keep":n,"collar_faces":collar,"zones":count,
 		"tris":tris,"verts":len(g.data.vertices),"unweighted":empty,"groups":groups,
-		"outside_outer_cage":outside,"fbx":fbx}
+		"outside_outer_cage":outside,"fbx":fbx,"tex":tex}
 	# hide this garment's objects for the next one
 	for o in (g,ic,oc): o.hide_set(True); o.select_set(False)
 	return rep

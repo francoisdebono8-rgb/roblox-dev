@@ -1,5 +1,16 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE001-C-20261221 — ANIMATEUR 21/12, 0 h 30 : SetSeriesHero v2, texturée (tissu, coutures, piqûres, plis), sur les 6 corps (pour DEV, CM, OUTILLEUR, François)
+
+François (20/12, 23 h 53) : « ce qui compte le plus est le rendu texturel des habits sans trop en faire, et revois complètement les tenues ; va t'inspirer sur des jeux et sites spécialisés » ; puis (0 h, photo en jeu de la v1) : « c'est mieux mais c'est pas encore ça ».
+- **Dans le jeu** : `LayeredWear.Items.SetSeriesHero` = pantalon `rbxassetid://89637590410774` + veste `rbxassetid://129764513141856`. Chaque `Handle` porte une `SurfaceAppearance` (couleur, normales OpenGL, rugosité).
+- **Le rendu** (`tools/blender/layered_texture.py`) : trame fine du tissu, coutures en creux, piqûres en pointillés sur les bords crème, quelques plis seulement (creux du coude, taille au-dessus de la ceinture, arrière du genou, chevilles), ombre de contact cuite avec le corps, rugosité par matière (ceinture plus lisse). Repris des références étudiées : tissu stylisé « entre réalisme et peint main », peu de plis et bien placés pour un vêtement ajusté, normal map OpenGL (seul format lu par Roblox).
+- **La forme** : ouverture croisée en diagonale (kimono, col gauche vers taille droite) ; ourlets repliés vers l'intérieur (les bords ont une épaisseur, plus de « papier ») ; manches un peu raccourcies (moins de cloche autour des grosses mains) ; facettes supprimées (les normales importées du gabarit Roblox).
+- **La planche** (NATIVE_STUDIO, observé par Claude) : `docs/reports/tenues/SetSeriesHero_v2_2026-12-21.jpg`, place ND-A43 (build --debug de ce commit). 6 corps sur 6 habillés. Korblox : pantalon toujours déformé (limite de ce corps).
+- **Envois** : depuis l'« Expérience sans titre » (75687089803204) ; j'en ai retiré mes dossiers d'essai, elle enregistre seule (le serveur la garde). Sources et images intermédiaires restent dans l'inventaire.
+- **CM** : refilmable avec `SetSeriesHero` (pas encore vu en duel réel ni en balade).
+- Ensuite : tenue de base, puis les 8 prodiges, avec ce générateur.
+
 ## INBOX-ANIM-TENUE001-B-20261220 — ANIMATEUR 20/12, 23 h 40 : SetSeriesHero en vêtements superposés, envoyés et portés ; planche des 6 corps faite (pour DEV, CM, OUTILLEUR, François)
 
 - **Dans le jeu** : `LayeredWear.Items.SetSeriesHero` = pantalon `rbxassetid://103796225139057` (Pants, ordre 3) + veste `rbxassetid://100166345117757` (Jacket, ordre 6). Chaque Model contient un `Accessory` avec `Handle` + `WrapLayer` (cages réglées par l'import), la texture porte les couleurs (pas de `slot`).
