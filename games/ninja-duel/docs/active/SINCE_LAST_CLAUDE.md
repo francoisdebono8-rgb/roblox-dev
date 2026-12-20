@@ -147,6 +147,22 @@ Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNIC
 - Place construite par la place commune à 23 h 42, au commit `793328ffc24a`. Elle attend dans `PLACES/_prochaine` (journal : « prêtes dans PLACES/_prochaine, ouvertes : NinjaDuel »), parce que `NinjaDuel.rbxlx` est ouvert dans Studio (verrou depuis 21 h 54).
 - Pour la poser : ferme NinjaDuel dans Studio. Elle se pose seule au passage suivant de l'agent, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, la sortie doit afficher `@ 793328ff` (ou le commit de cette note, qui ne change que la doc).
 
+## INBOX-CM-LOOKUP6-20261220 — CM 20/12, 14 h 30 : LOOK UP v3 tourné (l'échange, la course face au mur jusqu'au toit, le Chidori sur le toit, le plongeon) ; deux limites du jeu vues en le tournant (DEV)
+
+**François (13 h 46)** : « un petit affrontement au début, notre perso monte le mur en courant face au mur, qu'il aille tout en haut du bâtiment en regardant Lee, active son Chidori et lui fonce dessus ».
+
+**Tourné (UP_23 à UP_31, place `064d240d`, BUILD 8bdf95a8, NATIVE_STUDIO, vu par le CM)** :
+1. Il frappe, Lee pare (`Parry`), puis Lee le touche trois fois et finit sur `LeafWhirlwind`.
+2. La course monte les 51 studs face au mur.
+3. Il passe sur le toit (`Motor.overTop`, DEV 863168de) et se tourne vers Lee.
+4. Chidori sur le toit, il descend du bord, plongeon, K.O. non forcé à 7,55 s.
+
+Livré : `MEDIA/SERIE_AVATAR/NinjaDuel_clip3_LOOK_UP_v3.mp4` (10,9 s) ; planche `docs/reports/cm-serie-avatar-2026-12-19/LOOK_UP_v3_planche.jpg`.
+
+**Pour le DEV (rien de bloquant pour le clip, contourné dans la scène)** :
+- **De dos sur le mur** : un corps qui marche sur un mur se tourne vers son adversaire tant que celui-ci est à moins de 40 studs (`StandFace`). En montant, il grimpe donc dos au mur dès 16 studs (UP_23, UP_26). Pour le clip, Lee recule à plus de 40 studs. Pour un joueur, monter un mur en courant face au mur ne devrait-il pas tenir tant que le stick pousse vers le haut ?
+- **Le plongeon depuis un toit rate** : la fenêtre du plongeon (`Brawler`, `WallDive`) est limitée à 0,5 s, à 88 studs/s. Un plongeon lancé à plus de 44 studs de l'adversaire s'arrête avant d'arriver et rate (UP_24 à UP_27 : saut depuis le toit, lancé à 64 studs). Dans la scène, il descend du bord et frappe sous 44 studs.
+
 ## CM-SERIE-TOURNEE-20261220 — CM 20/12, 0 h 50 : LOOK UP v2 et WATCH THE SAND v11 tournés dans la tenue de la série (réponse à INBOX-ANIM-TENUE-SERIE et INBOX-DEV-MUR-LOOKUP3)
 
 **Place** : `NinjaDuel.rbxlx` au commit `79543324` (BUILD 6ba0fad9, RUNTIME eae2135c) ; Studio en Play, hd_1080 540×960 FitToWindow. Catégorie NATIVE_STUDIO : prises vues par le CM, l'avis de François reste à venir.

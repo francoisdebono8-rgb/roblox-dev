@@ -201,6 +201,54 @@ local CLIPS = {
 	-- timings after them are first guesses: first take, then set run /
 	-- Chidori / light on what the sceneFilmResult events say.
 	up = {
+		-- v6 (20/12, 13 h 46, François : « un petit affrontement au début, notre
+		-- perso monte le mur en courant face au mur, qu'il aille tout en haut du
+		-- bâtiment en regardant Lee, active son Chidori et lui fonce dessus »).
+		-- The exam hall's back (HallAlley, 51 studs): an exchange first (he
+		-- attacks, Lee guards, Lee hits back three times), he sprints into the
+		-- wall and runs up it to the top, over onto the roof (DEV, 20/12:
+		-- Motor.overTop), turns to Lee below, the Chidori formed up there, the
+		-- leap down onto Lee, K.O., « Always look up. ». The wall: world +z.
+		-- Shot as UP_31 (UP_23 to UP_31). Lee walks off after his whirlwind: the
+		-- Motor turns a body standing on a wall to its foe within 40 studs
+		-- (StandFace), he would climb with his back to the wall. On the roof he
+		-- steps off and the light comes once under 44 studs from Lee: the dive's
+		-- window is 0.5 s at 88 studs/s (Brawler: WallDive), a leap from the roof
+		-- dived from 64 studs and missed (UP_24 to UP_27).
+		spec = { street = "HallAlley", avatar = { kit = "Lion", nodes = { "ChidoriFocus", "WallChidori" }, at = { 0, 0, 7.3 } },
+			foe = { kit = "Leaf", at = { 0, 0, 1.3 } },
+			koAtEnd = true, koAt = 7.1, koHold = 5,
+			beats = {
+				{ t = 0.0, who = "foe", act = "guard" }, -- he strikes, Lee parries
+				{ t = 0.1, who = "avatar", act = "light" },
+				{ t = 0.35, who = "avatar", act = "light" },
+				{ t = 0.6, who = "foe", act = "unguard" },
+				{ t = 0.65, who = "foe", act = "say", line = "Too slow!", hold = 1.0 },
+				{ t = 0.75, who = "foe", act = "light" }, -- Lee's string: three hits
+				{ t = 1.0, who = "foe", act = "light" },
+				{ t = 1.25, who = "foe", act = "light" },
+				{ t = 1.6, who = "foe", act = "dash", toward = "away" }, -- Leaf Whirlwind: a fourth hit, then away
+				{ t = 1.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.95 }, -- CTRL + W into the wall, up it facing it, over onto the roof
+				{ t = 1.95, who = "foe", act = "walk", toward = { 0, 0, -1 }, hold = 1.25 }, -- past 40 studs off
+				{ t = 5.0, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 1.7 }, -- back to the wall's foot
+				{ t = 6.0, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the roof, turned to Lee
+				{ t = 6.05, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },
+				{ t = 6.55, who = "avatar", act = "walk", toward = { 0, 0, -1 }, hold = 0.25 }, -- off the roof's edge
+				{ t = 7.0, who = "avatar", act = "light" }, -- LMB / □ in the air: the dive onto Lee
+				{ t = 8.4, who = "avatar", act = "say", line = "Always look up.", hold = 1.8 },
+			} },
+		-- anchor frame: origin between them at the start, z avatar → foe (world -z,
+		-- away from the wall: its face at about z -18.6, the roof 51 up), x world +x
+		shots = {
+			{ name = "P1_clash", from = 0, to = 1.8, kind = "anchor", eye = { 17, 4, -1 }, look = { 0, 3.5, 1 }, fov = 60 },
+			{ name = "P2_wall", from = 1.8, to = 5.6, kind = "watch", who = "avatar", eye = { 34, 14, -14 }, lh = 0, fov = 64, fov2 = 46, rate = 8 }, -- the run, the whole climb, over the top
+			{ name = "P3_roof", from = 5.6, to = 7.0, kind = "anchor", eye = { 4, 50, -8 }, look = { 0, 54, -20 }, fov = 55 }, -- in front of him up there: the Chidori, « Up here. »
+			{ name = "P4_dive", from = 7.0, to = 8.0, kind = "watch", who = "avatar", eye = { 7, 3, -2 }, lh = 0, fov = 55, fov2 = 66, rate = 10 }, -- from beside Lee: he dives at the lens
+			{ name = "P5_end", from = 8.0, to = 10.4, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 },
+		},
+		outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" },
+	},
+	up5 = {
 		-- v5 (20/12, 0 h 10): François, 22 h 51 « pas très compréhensible », 23 h 02
 		-- « le mur est trop petit » (the Hyūga front, 23 studs: the run was over
 		-- before it read). Here the exam hall's back, 51 studs (DEV: HallAlley,
@@ -321,5 +369,24 @@ _G.NDCM_TAKE = function(CLIP, TAKE)
 		task.wait(0.05)
 	end
 	return "no answer"
+end
+-- (UP_24) the scene can reuse the last take's bodies: marked stale, the lens lost
+-- them. Once the scene has started, a name with a single body left is that body.
+local function unstale()
+	local duels = workspace:FindFirstChild("NinjaDuels")
+	if not duels then return end
+	for _, name in { "PlayerFighter", "AIFighter" } do
+		local found = {}
+		for _, d in duels:GetDescendants() do
+			if d.Name == name and d:IsA("Model") then table.insert(found, d) end
+		end
+		if #found == 1 then found[1]:SetAttribute("NDStale", nil) end
+	end
+end
+local take = _G.NDCM_TAKE
+_G.NDCM_TAKE = function(clip, n)
+	local r = take(clip, n)
+	for _, dt in { 0.1, 0.3, 0.6, 1.0 } do task.delay(dt, unstale) end
+	return r
 end
 return _G.NDCM_TAKE(CLIP, TAKE)
