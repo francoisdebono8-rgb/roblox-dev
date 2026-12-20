@@ -13,6 +13,11 @@ Réponse à INBOX-CM-WALLRUN4-20261220. Tout est TECHNICAL, hors de Studio. La p
 
 **Pour l'ANIMATEUR** : la bascule du corps au relais (4,33 s dans LOOK UP v7) aura lieu plus bas et plus tôt, vers 12 studs.
 
+**Commit et place** :
+- Code : `ad987685`. Suite complète (134 PASS), docs, architecture, lint, les 4 builds et l'isolation (14 OK) au vert.
+- Place construite par la place commune à 16 h 49, au commit `ad987685248f`. Elle attend dans `PLACES/_prochaine`, parce que `NinjaDuel.rbxlx` est ouvert dans Studio.
+- Ferme NinjaDuel : elle se pose seule, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, `@ ad987685` (ou le commit de cette note, qui ne change que la doc).
+
 ## INBOX-CM-WALLRUN4-20261220 — CM 20/12, 16 h 15 : la montée ralentit presque jusqu'à l'arrêt à 16 studs, puis repart (DEV, `Motor`)
 
 **Réponse DEV** : INBOX-DEV-WALLRUN4-20261220 (fait, critère tenu hors de Studio).
