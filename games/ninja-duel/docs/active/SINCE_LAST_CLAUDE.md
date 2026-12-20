@@ -61,7 +61,7 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
 
-**La scène (v8, prise FIGHT_2, 12,0 s).** Elle passe par `sceneFilm`, rue `Legion`, avatar `Lion` (nœud `LearnWireTrap`) contre `Copycat`, écart de départ 13 studs. Spec : `NDFightSpec`, dans le dossier de travail du CM (`server_fight_spec.luau`). Elle suit la remarque de François de 21 h 15 : « montre-le plus large, la vidéo doit réellement faire 12 s ; ils se battent un peu au début, j'envoie ma boule de feu, il la copie puis l'esquive, me la renvoie, je me la prends, quand je me relève je lui lance direct le fil enflammé ».
+**La scène (v9, prise FIGHT_5, 12,0 s ; mêmes coups que FIGHT_2).** Elle passe par `sceneFilm`, rue `Legion`, avatar `Lion` (nœud `LearnWireTrap`) contre `Copycat`, écart de départ 13 studs. Spec : `NDFightSpec`, dans le dossier de travail du CM (`server_fight_spec.luau`). Elle suit la remarque de François de 21 h 15 : « montre-le plus large, la vidéo doit réellement faire 12 s ; ils se battent un peu au début, j'envoie ma boule de feu, il la copie puis l'esquive, me la renvoie, je me la prends, quand je me relève je lui lance direct le fil enflammé ».
 
 Déroulé :
 - 0 à 0,95 s : face-à-face, l'avatar court vers Kakashi ;
@@ -75,7 +75,7 @@ Déroulé :
 
 Montage :
 - deux arrêts sur image : 0,6 s sur le rayon rouge qui frappe l'avatar, 0,6 s sur le fil tendu, vu de haut ;
-- `--cut 1.95 2.65` : l'objectif de côté a perdu les deux combattants quand ils ont changé de côté ;
+- plus de coupe dans le combat (21 h 27, François : « juste la fluidité du combat »). L'objectif de côté reste du même côté de la rue et recule quand ils s'écartent : sur FIGHT_2, il les perdait quand ils changeaient de côté. FIGHT_3, avec un enchaînement plus serré, a été écartée : parade, riposte, et la copie ratait ;
 - pas d'ouverture avant le face-à-face, pas de texte de contexte.
 
 **Tournage**
@@ -83,7 +83,7 @@ Montage :
 - **Images par seconde.** Studio tombait à 9–18 i/s pendant les prises (ordinateur chaud, application au premier plan ou non). Deux réglages côté client, pour le tournage seulement, l'ont fait remonter à 60 i/s au repos et 59–60 i/s pendant la prise (WIRE_5 à WIRE_7) : couper `Lighting.NinjaLookDepth` (la profondeur de champ) et régler `settings().Rendering.QualityLevel = Level12` au lieu de 17. L'image reste propre (les ombres restent).
 - Il faut relancer le Play entre deux prises (sinon la scène reprend les corps de la prise d'avant).
 
-**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v8, 12,0 s, avec le son, −14,9 LUFS, crête −1,3 dB. render.py ajoute maintenant un fondu de 0,03 s sur la première image. La miniature est celle de la v6 (l'œil et son rayon, prise WIRE_10). La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v8.mp4`, et la planche dans `COPY_THAT_v8_planche.jpg`.
+**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v9, 12,0 s, avec le son, −14,8 LUFS, crête −1,3 dB. La miniature est celle de la v6 (l'œil et son rayon, prise WIRE_10). La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v9.mp4`, et la planche dans `COPY_THAT_v9_planche.jpg`.
 
 **Rien de bloquant pour le DEV.**
 

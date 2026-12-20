@@ -180,9 +180,10 @@ CLIPS = {
         # dodge), the copy breathed back seen over the avatar's shoulder (« Thanks
         # for the jutsu. », the hit), the avatar gets up and wires him out of his
         # eye's reach, the fire runs the wire, K.O., « Copy that. ». Two holds: the
-        # beam on the avatar, the wire taut. --cut 1.95 2.65 (the pair lens lost
-        # them when they swapped sides). 12.0 s.
-        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 8.88, 'line_read': 2.52,
+        # beam on the avatar, the wire taut. (21 h 27, « juste la fluidité du
+        # combat ») take FIGHT_5: the fight's lens stays on its side of the street
+        # and steps back as they part (fixedSide, fit): no cut in the fight. 12.0 s.
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 8.88, 'line_read': 1.82,
         'hook_y': 330, 'hook_until': 0.85, 'keys_y': 222, 'cta_top': 1480,
         'keys': [
             {'scene': 5.83, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
