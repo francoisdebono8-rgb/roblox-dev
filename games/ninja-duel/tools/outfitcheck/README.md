@@ -52,3 +52,8 @@ Pour les captures : `_G.NDOutfitCheck.camera("front")`, `"back"` ou `"side"`, pu
 - **Une boîte est plus large qu'un bras rond.** Un bracelet serré sur un bras rond peut être compté « dans le bras » aux coins de la boîte. Les chiffres disent où regarder ; les captures confirment.
 - **Les poses sont celles des clips de Sasuke (Lion)**, prises à des instants fixes. Le contrôle ne parcourt pas tous les clips de tous les kits.
 - **Un défaut mesuré n'est pas un avis.** Les chiffres disent où regarder ; les captures disent ce qu'on voit. L'avis est celui de François (HUMAN_VISUAL_FEEL).
+
+## La planche des tenues superposées (20/12, DEC-061)
+
+`outfit_bodies.luau` sait aussi poser les six corps de la planche d'une tenue superposée (`NDOutfitBodies.board`, `Bodies.BOARD`) : voir `tools/tenues/README.md`, section « La planche d'une tenue superposée ». Le contrôle ci-dessus mesure les anciennes pièces modelées ; un vêtement superposé, Roblox l'ajuste lui-même au corps, et c'est la planche qui le montre.
+

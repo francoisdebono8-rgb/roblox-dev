@@ -22,6 +22,8 @@ into the place, and Edit is never touched.
   audit      NDDuelAudit     the duel watcher: what does not hold in a duel (tools/duelaudit)
   training   NDTrainingBot   the training robot: every step of the practice, played (tools/training; brings duel)
   outfit     NDOutfitCheck   the outfit check: which piece goes through or stands off, on which body (tools/outfitcheck)
+  tenueboard NDTenueBoard    the layered outfit's board: six bodies, face, profile, kick, full sun (tools/tenues)
+  quartier   NDDistrictBoard the district's board: fixed angles on the ground and from the roofs (tools/quartiers)
 On the server (--server):
   serverlog     NDServerLog      the server's red lines, the tutorial's verdicts, its frames (tools/duelaudit)
   outfitbodies  NDOutfitBodies   the row of Roblox avatars in their duel bodies (tools/outfitcheck)
@@ -57,6 +59,9 @@ ROBOTS = {
     "bench": ("NDKitBench", "kitbench/kit_bench.luau", []),
     # (27/11) the human robot's witness: what goes wrong while the hands click, walk and fight
     "human": ("NDHumanWatch", "humanbot/human_watch.luau", []),
+    # (20/12, DEC-061) the boards: a layered outfit on six bodies, a district before / after
+    "tenueboard": ("NDTenueBoard", "tenues/planche_tenue.luau", []),
+    "quartier": ("NDDistrictBoard", "quartiers/planche_quartier.luau", []),
 }
 # (26/11, passe 2) the robots of the server: injected with eval_server_runtime
 SERVER = {

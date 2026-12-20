@@ -1,0 +1,66 @@
+[
+ {
+  "id": "BackAlley",
+  "label": "LES RUELLES (BackAlley)",
+  "state": "figé",
+  "angles": [
+   {
+    "id": "sol_enfilade_a",
+    "label": "au sol, l'enfilade de la ruelle",
+    "kind": "sol"
+   },
+   {
+    "id": "sol_enfilade_b",
+    "label": "au sol, l'enfilade dans l'autre sens",
+    "kind": "sol"
+   },
+   {
+    "id": "sol_facades",
+    "label": "au sol, les façades et les toits vus d'en bas",
+    "kind": "sol"
+   },
+   {
+    "id": "toit_enfilade",
+    "label": "depuis les toits, le long de la ruelle",
+    "kind": "toit"
+   },
+   {
+    "id": "toit_plongee",
+    "label": "depuis les toits, le quartier de trois quarts",
+    "kind": "toit"
+   }
+  ]
+ },
+ {
+  "id": "Ichiraku",
+  "label": "LA RUE D'ICHIRAKU",
+  "state": "figé",
+  "angles": [
+   {
+    "id": "sol_face",
+    "label": "au sol, Ichiraku de face depuis l'autre trottoir",
+    "kind": "sol"
+   },
+   {
+    "id": "sol_enfilade_nord",
+    "label": "au sol, l'enfilade de la rue vers le sud",
+    "kind": "sol"
+   },
+   {
+    "id": "sol_enfilade_sud",
+    "label": "au sol, l'enfilade de la rue vers le nord",
+    "kind": "sol"
+   },
+   {
+    "id": "toit_face",
+    "label": "depuis les toits d'en face, Ichiraku et sa rue",
+    "kind": "toit"
+   },
+   {
+    "id": "toit_haut",
+    "label": "depuis les toits, la rue en plongée",
+    "kind": "toit"
+   }
+  ]
+ }
+]

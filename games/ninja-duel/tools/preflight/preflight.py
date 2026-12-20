@@ -72,7 +72,9 @@ TEST_NAMES = {"NDDuelBot", "NDVillageBot", "NDCabineTool", "NDNewPlayerBot", "ND
               "NDDuelAudit", "NDTrainingBot", "NDOutfitCheck", "NDServerLog", "NDOutfitBodies", "NDAuditShow",
               # (26/11, passe commune 3) the street's blows, the sound check, the kits' bench
               "NDStreetBot", "NDStreetLog", "NDSoundCheck", "NDKitBench", "NDKitSheet", "NDSilent",
-              "NDHumanWatch", "NDHumanServer"}
+              "NDHumanWatch", "NDHumanServer",
+              # (20/12, DEC-061) the boards of a layered outfit and of a district
+              "NDTenueBoard", "NDDistrictBoard"}
 TEST_MARKERS = ("@lune/", "require(\"../../tests", "tests/Harness", "NDBotLog", "NDVillageLog", "NDNewPlayerLog", "NDTrainingLog")
 
 

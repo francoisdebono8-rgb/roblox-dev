@@ -1,4 +1,6 @@
-# La cabine d'essayage (OUTILLEUR, 20/11 ; repassée le 21/11)
+# La cabine d'essayage (OUTILLEUR, 20/11 ; repassée le 21/11), et la planche des tenues superposées (20/12, DEC-061)
+
+> **Depuis le 20/12 (DEC-061), le contrôle d'une tenue, c'est la planche des vêtements superposés** : voir [la section en bas](#la-planche-dune-tenue-superposée-20122026-dec-061). La cabine ci-dessous reste l'outil des anciennes tenues en pièces.
 
 La cabine montre les tenues du jeu sur des avatars Roblox types, de face et de dos. C'est le contrôle des tenues de l'étape 1 (DEC-043, OUTILLEUR 3). L'ANIMATEUR s'en sert pour comparer les tenues et les bandeaux aux vraies références, puis les corriger sur l'avatar (ANIMATEUR 4) : ses planches Blender montrent la pièce, la cabine montre ce que le jeu en fait dans Studio.
 
@@ -163,3 +165,45 @@ Rendu : `rendus/2026-11-21_554f1dec/couleurs-cheveux.jpg`. Place LAB ND-JEU `554
 | À regarder | Korblox, Garçon Roblox et Bloc R15 n'ont pas de cheveux : la couleur ne se voit pas sur eux. Un joueur chauve peut acheter une couleur pour rien. |
 | | ANBU SILVER (Robux) et SNOW WHITE (800 Ryō) sont presque pareils à la taille du jeu. |
 | | Les cheveux de Big Bill (Snowfall Hair) portent un nuage au-dessus de la tête, qui prend la couleur aussi. |
+
+## La planche d'une tenue superposée (20/12/2026, DEC-061)
+
+La demande du DEV : « 6 corps : bloc classique, Rthro, féminin, mince, Korblox, et l'avatar de François ; chacun de face, de profil et en plein coup de pied, de près, en plein soleil ; une image par tenue dans `docs/reports/tenues/` ». L'ANIMATEUR la passe avant de livrer chaque vêtement.
+
+| Fichier | Rôle |
+|---|---|
+| `tools/outfitcheck/outfit_bodies.luau` | Le serveur du Play, `NDOutfitBodies.board` : les six corps de duel (`AvatarBody.rig`), chacun à 30 studs du voisin sur une ligne à 45° (de près, aucun autre corps dans le champ), habillés des vêtements superposés comme le jeu le fait (`Garment.build`, puis `Humanoid:AddAccessory`), sans rien des anciennes tenues (« My own pieces », `SetNone`). Un corps qui n'a pas reçu tous ses vêtements est retiré : jamais un corps nu sur la planche |
+| `planche_tenue.luau` | Le client du Play, `NDTenueBoard` : le soleil de midi (le réglage « Midi » de F7), l'interface cachée, la pose (repos, ou `Lion.LionKick` à 0,167 s : la hanche levée à 101°, le genou presque tendu), la caméra de près sur un corps (objectif 30°, cadrée sur le corps et ses vêtements, sans les chapeaux) |
+| `planche_superposee.py` | Monte la planche : une colonne par corps, une ligne par vue, le nombre de vêtements portés sous chaque nom |
+| `test_planche_superposee.py` | Ses tests, sans Studio |
+
+Les corps : bloc R15 (bloc classique), Rthro Big Bill (Rthro), Femme 239 (féminin), Garçon Roblox 109 (mince), Korblox 192, l'avatar de François. Ils sont dans `Bodies.BOARD` ; la planche les lit là.
+
+### Refaire la planche (dans une Studio à soi, `tools/robots/README.md`)
+
+```sh
+python3 tools/robots/inject.py --server outfitbodies   # Serveur : puis _G.NDOutfitBodies.board({item="<id de la Boutique>"})
+                                                       #   (sans item : la veste et le pantalon du catalogue, Bodies.CATALOG)
+                                                       #   attendre boardState() "prêt" : 6 corps, chacun ses vêtements
+python3 tools/robots/inject.py tenueboard              # Client : _G.NDTenueBoard.sun()
+# pour chaque corps et chaque vue : _G.NDTenueBoard.shot("<corps>","face"|"profil"|"coup"),
+# puis Roblox_Studio screen_capture (Client) ; garder l'image sous <corps>_<vue>.jpg dans un dossier
+# avec planche.json = {"board": <boardState()>} ; à la fin _G.NDTenueBoard.done()
+python3 tools/tenues/planche_superposee.py <dossier> <tenue> --commit <sha>   # -> docs/reports/tenues/<tenue>_<date>.jpg
+```
+
+Deux pièges vus le 20/12 : la caméra du jeu remet sa vue à chaque image (la planche reprend la sienne en dernier, `BindToRenderStep`), et Studio ne dessine en détail qu'autour du `Focus` de la caméra (laissé sur le joueur, à 10 000 studs, la planche ne montrait que le ciel) : la planche le met sur le corps.
+
+### La première planche (20/12, la veste et le pantalon du catalogue)
+
+[`docs/reports/tenues/planche_catalogue_veste_pantalon_2026-12-20.jpg`](../../docs/reports/tenues/planche_catalogue_veste_pantalon_2026-12-20.jpg) : la veste en cuir 7192549218 et le pantalon 9120251003 du catalogue, ceux de l'essai du DEV, place LAB construite au commit 658a353. Observé par Claude, pas l'avis de François :
+
+- **TECHNICAL** : les six corps portent les deux vêtements, avec 15 `WrapTarget` chacun.
+- **NATIVE_STUDIO** :
+  - sur cinq corps, veste et pantalon suivent le corps de face, de profil et dans le coup de pied ;
+  - sur **Korblox**, le pantalon se déforme (un pan qui sort au genou de face, une jambe en fuseau de profil) : c'est le genre de défaut que la planche doit montrer avant une livraison ;
+  - la veste du catalogue est ouverte : on voit le torse du corps dessous (un vêtement de l'ANIMATEUR aura son dessous).
+- **Limites** :
+  - le sol d'essai paraît bleu-vert derrière certains corps et crème derrière François, selon l'endroit (un effet de la lumière de Studio, pas du vêtement) ;
+  - les chapeaux et cheveux hauts peuvent être coupés en haut de case : le cadrage ne tient compte que du corps et des vêtements.
+
