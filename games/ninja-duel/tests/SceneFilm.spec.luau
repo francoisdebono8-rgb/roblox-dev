@@ -461,13 +461,15 @@ end)
 -- a duel body after it was built gave the body back to the player's client;
 -- the server's motor then turned it without moving it) whatever is added to a
 -- body later, its owner goes back to the server once the adding is done
-test("a piece welded to a duel body later: the body goes back to the server",function()
+test("a piece welded to a duel body later, or taken off: the body goes back to the server",function()
 	local World=H.load("Server/World")
 	local owner="server"
 	local deferred={}
 	local listeners={}
 	local root={Parent=true,Anchored=false,SetNetworkOwner=function(_,who) owner=if who==nil then "server" else who end}
-	local model={DescendantAdded={Connect=function(_,fn) table.insert(listeners,fn);return {Disconnect=function() end} end}}
+	local removers={}
+	local model={DescendantAdded={Connect=function(_,fn) table.insert(listeners,fn);return {Disconnect=function() end} end},
+		DescendantRemoving={Connect=function(_,fn) table.insert(removers,fn);return {Disconnect=function() end} end}}
 	local saved=H.envBase.task.defer
 	H.envBase.task.defer=function(fn,...) table.insert(deferred,fn) end
 	local ok,err=pcall(function()
@@ -484,6 +486,14 @@ test("a piece welded to a duel body later: the body goes back to the server",fun
 		table.clear(deferred)
 		for _,fn in listeners do fn(piece("Sound")) end
 		assert(#deferred==0,"a sound put the owner back")
+		-- (20/12, seen in Studio) the piece taken off: the player took the body
+		-- back (owner auto); it goes back to the server
+		assert(#removers==1,"nothing listens to a piece taken off")
+		for _,fn in removers do fn(piece("BasePart")) end
+		owner="player"
+		assert(#deferred==1,"a piece taken off did not put the owner back")
+		for _,fn in deferred do fn() end
+		assert(owner=="server","the body stayed the player's after a piece came off")
 	end)
 	H.envBase.task.defer=saved
 	assert(ok,err)

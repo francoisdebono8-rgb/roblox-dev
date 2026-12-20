@@ -447,4 +447,39 @@ test("a body a little inside a wall: its next step does not cross it",function()
 	a.airborne=false
 end)
 
+-- (20/12, DEV in Studio: walking up a house's front, the body reached its top
+-- and was thrown back into the street, a fall of 28 studs) at the top of a
+-- wall with a roof behind it he goes over onto the roof and stands there;
+-- a lone wall, no roof: the jump off it as before
+test("walked up to a wall's top: over it onto the roof behind; a lone wall, a jump off",function()
+	H.clearBoxes()
+	local roof=H.addBox(V.new(16,40.5,0),V.new(12,1,400),"Roof")
+	local ok,err=pcall(function()
+		local c,a=onWall()
+		assert(a.wall and a.wall.mode=="stand","not standing on the wall")
+		a.move=V.new(1,0,0)
+		local ledged,topY=false,nil
+		for _=1,600 do
+			H.step(c,.01)
+			if a.ledge then ledged=true end
+			if ledged and not a.ledge then break end
+		end
+		assert(ledged,"no way over the top: y="..a.root.Position.Y)
+		for _=1,30 do H.step(c,.01) end
+		local stand=Motor.standHeight(a)
+		assert(math.abs(a.root.Position.Y-(41+stand))<.4 and a.root.Position.X>10,"not on the roof: "..tostring(a.root.Position))
+		assert(a.airborne==false,"on the roof and falling")
+		local _=topY
+	end)
+	H.clearBoxes()
+	local _=roof
+	assert(ok,err)
+	-- no roof: the jump off the top
+	local c,a=onWall()
+	a.move=V.new(1,0,0)
+	local off=false
+	for _=1,600 do H.step(c,.01);if a.ledge then error("a way over a lone wall") end;if not a.wall then off=true;break end end
+	assert(off,"never left the lone wall")
+end)
+
 print(("WallCombat: %d passed"):format(passed))

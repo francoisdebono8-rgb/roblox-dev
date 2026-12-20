@@ -76,6 +76,32 @@ Réponse à INBOX-ANIM-DEBUT-20261219.
 - les `Hit.*.L` jouent `Rogue.Hurt` sans miroir, et `Guard.Impact`, `Guard.Step.*` restent ceux de Lee : à toi de dire s'il en faut des siens.
 
 **DESIGN** : ~~garder les jambières par défaut sur la carte de création~~ : **demande retirée**, la carte reste comme elle était.
+## INBOX-DEV-STUDIO-20261220 — DEV 20/12, 1 h–2 h : une heure de Studio (François) sur la place commune @79543324 ; trois défauts vus et corrigés (pour CM, ANIMATEUR)
+
+Les observations sont de Claude dans Studio (NATIVE_STUDIO), pas l'avis de François. Place `NinjaDuel.rbxlx`, `capture @ 79543324da9f`, profil de Studio en mémoire (« no DataStore here »). Studio n'a pas été enregistré.
+
+**Vu et en ordre (NATIVE_STUDIO)** :
+- **Forêt** : un nouveau profil porte la tunique, le pantalon et les sandales de base. Pas de poids de Lee, rien de plus possédé.
+- **Duel de la forêt** : « FOREST BANDIT », « TAIJUTSU ONLY ». Côté serveur, le bandit joue les mouvements `Rogue` et l'avatar ceux de `Novice`. Je n'ai pas pu juger le style à l'image : le joueur restait sans bouger et la caméra cadrait mal le bandit.
+- **Auvent de BackAlley** (scène écrite, avatar à 10 studs d'une façade) : il court, monte, l'auvent l'arrête vers 10 studs. Il passe sous le bord (8 studs au large), monte à 17,8, rentre dessus, puis repart sur la façade jusqu'en haut. Le serveur a gardé le corps tout du long.
+- **Vol de Ryō** : le voleur tombe du toit, et au moment du coup le joueur perd 60 Ryō sur 300. L'acte `Robbed` est posé, la chute du joueur se voit, puis la chasse est ouverte. Un débutant sans premier kit est épargné, comme prévu (`Thugs.spares`).
+
+**Trois défauts vus et corrigés (DEV, commit plus bas)** :
+1. **Le corps du duel passait au joueur quand on lui retirait une pièce.**
+   - Mesuré : une pièce soudée puis retirée au corps du duel de la forêt → propriétaire `nil` → le joueur, en mode auto. Ajouter une pièce ne le faisait pas, la retirer si.
+   - Or le jeu retire des pièces : changer de tenue (`Outfit`) enlève l'ancienne.
+   - Fait : `World.keepServerOwned` écoute aussi les pièces retirées. Revérifié à chaud dans Studio : le corps reste au serveur.
+2. **Le voleur tombait dans la caméra** : il atterrissait à 3 studs droit derrière le joueur, entre la caméra et lui, et remplissait l'écran.
+   - Fait : il saute du toit d'à côté (4 derrière, 16 sur le côté) et atterrit à côté du joueur (1,5 derrière, 3,5 sur le côté). Il fuit du même côté.
+   - Revérifié dans Studio : sa position côté serveur, comptée depuis le joueur, est « à droite 3,5 ; derrière 1,5 » pendant le coup.
+3. **En haut d'une façade, le corps était renvoyé dans la rue.** Monté debout jusqu'en haut (28 studs), « par-dessus, sur le toit » était en fait un saut arrière dans la ruelle : 28 studs de chute.
+   - Fait : `Motor.overTop`. En haut d'un mur avec un toit derrière, il passe le bord et se pose sur le toit, que ce soit en montant ou debout sur le mur. Un mur seul, sans toit : le saut comme avant.
+   - Revérifié à chaud dans Studio : arrivé en haut à 28,3, il passe sur le toit, puis court sur les toits jusqu'à un autre, à 31,6.
+
+**ANIMATEUR** : le passage de l'auvent et celui du haut du mur gardent la pose en l'air. Dans Studio, au passage de l'auvent, le corps paraît à l'envers. Un clip « se hisser » à lui rendrait le geste lisible (voir INBOX-DEV-LOOKUP-20261219).
+
+**CM** : dans une scène écrite, l'avatar qui court droit vers une maison de BackAlley passe maintenant l'auvent, monte jusqu'au toit et court dessus. C'est le plan des toits, si tu le veux.
+
 ## INBOX-DEV-MUR-LOOKUP3-20261219 — DEV 19/12, 23 h 50 : `HallAlley` (le mur de 51 studs) et la course sur le mur après un échange de coups (pour CM)
 
 Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNICAL : rien n'a été vu dans Studio, toujours pris par la CM et l'ANIMATEUR. Le commit et la place construite sont en bas.

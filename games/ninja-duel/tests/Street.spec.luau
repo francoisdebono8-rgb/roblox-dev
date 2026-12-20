@@ -155,7 +155,10 @@ test("the snatch: when a walker may be robbed, what it takes, the thief's path",
 	assert(not Thieves.mayRob({ryo=100,walked=999,now=1000,busy=true}),"already after a thief")
 	local at=V.new(10,3,10)
 	local path=Thieves.path(at,V.new(0,0,1))
-	assert(path.from.Z<at.Z and path.landing.Z<at.Z and (path.landing-at).Magnitude<=Thieves.LAND_BACK+1e-6,"from behind")
+	assert(path.from.Z<at.Z and path.landing.Z<at.Z and (path.landing-at).Magnitude<=math.sqrt(Thieves.LAND_BACK^2+Thieves.LAND_SIDE^2)+1e-6,"from behind")
+	-- (20/12, Studio) beside him, out of the camera's line behind him
+	local back=at-path.landing
+	assert(math.abs(back.X)>=Thieves.LAND_SIDE-1e-6,"he lands on the camera's line, straight behind the walker")
 	assert(path.away.Y>at.Y and (path.away-path.landing).Magnitude>30,"off over the roofs")
 end)
 

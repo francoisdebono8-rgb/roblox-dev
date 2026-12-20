@@ -661,20 +661,23 @@ end
 -- moved it) The body is the server's, and stays so: whatever is added to it
 -- later (a costume, a weapon, a filming tool's outfit), its owner is put back
 -- to the server once the adding is done.
+-- (20/12, DEV in Studio, NATIVE_STUDIO: a part welded to the forest duel's
+-- body kept it the server's, but the same part taken off gave it to the
+-- player, owner auto) so a piece taken off counts as much as one put on.
 function World.keepServerOwned(model,root)
 	pcall(function() root:SetNetworkOwner(nil) end)
 	local pending=false
-	local ok,connection=pcall(function()
-		return model.DescendantAdded:Connect(function(d)
-			if pending or not (d:IsA("BasePart") or d:IsA("JointInstance") or d:IsA("WeldConstraint")) then return end
-			pending=true
-			task.defer(function()
-				pending=false
-				if root.Parent and not root.Anchored then pcall(function() root:SetNetworkOwner(nil) end) end
-			end)
+	local function changed(d)
+		if pending or not (d:IsA("BasePart") or d:IsA("JointInstance") or d:IsA("WeldConstraint")) then return end
+		pending=true
+		task.defer(function()
+			pending=false
+			if root.Parent and not root.Anchored then pcall(function() root:SetNetworkOwner(nil) end) end
 		end)
-	end)
-	return if ok then connection else nil
+	end
+	local ok,added=pcall(function() return model.DescendantAdded:Connect(changed) end)
+	local okGone,removed=pcall(function() return model.DescendantRemoving:Connect(changed) end)
+	return if ok then added else nil,if okGone then removed else nil
 end
 -- --------------------------------------------------------------- costumes
 -- Cosmetic layers welded onto the R15 body parts: silhouettes that read as the

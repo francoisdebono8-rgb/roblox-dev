@@ -44,8 +44,13 @@ Thieves.DROP=.84
 Thieves.CONTACT=.27
 Thieves.HIT=.67
 Thieves.FLEE=.8
-Thieves.FROM_BACK=16     -- studs behind the walker he leaps from
-Thieves.LAND_BACK=3      -- studs behind the walker he lands
+Thieves.FROM_BACK=4      -- studs behind the walker he leaps from
+Thieves.FROM_SIDE=16     -- and to his side (20/12, Studio: from straight behind, his leap went through the camera)
+Thieves.LAND_BACK=1.5    -- studs behind the walker he lands
+-- (20/12, DEV in Studio, NATIVE_STUDIO: landing 3 studs straight behind him,
+-- the thief fell between the camera and the walker and filled the screen)
+-- beside him, a little behind: in sight, his blow seen
+Thieves.LAND_SIDE=3.5
 Thieves.FLEE_DIST=42
 Thieves.FLEE_UP=14
 Thieves.LINE_SNATCH="THANKS FOR THE RYŌ!"
@@ -85,9 +90,9 @@ function Thieves.path(at,look)
 	flat=flat.Unit
 	local side=Vector3.new(-flat.Z,0,flat.X)
 	return {
-		from=at-flat*Thieves.FROM_BACK+side*4,
-		landing=at-flat*Thieves.LAND_BACK,
-		away=at-flat*Thieves.LAND_BACK-side*Thieves.FLEE_DIST+Vector3.new(0,Thieves.FLEE_UP,0),
+		from=at-flat*Thieves.FROM_BACK+side*Thieves.FROM_SIDE,
+		landing=at-flat*Thieves.LAND_BACK+side*Thieves.LAND_SIDE,
+		away=at-flat*Thieves.LAND_BACK+side*Thieves.FLEE_DIST+Vector3.new(0,Thieves.FLEE_UP,0),
 	}
 end
 -- Where the thief hides: a street place (HubMap.Streets) not `taken`, at

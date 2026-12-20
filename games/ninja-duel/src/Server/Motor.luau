@@ -282,9 +282,17 @@ function Motor.stepStand(a,c,dt,now,p)
 		a.root.AssemblyLinearVelocity=Vector3.zero
 		return false
 	end
-	-- the top of the wall: over it, onto the roof
+	-- the top of the wall: over it, onto the roof (Motor.overTop); a wall with
+	-- no roof behind it, a jump off it
 	local top=wall.part.Position.Y+wall.part.Size.Y*.5
-	if foot.Y>top-.4 then Motor.detach(a,now,true);return false end
+	if foot.Y>top-.4 then
+		local path=Motor.overTop(a,c,n,top,p)
+		if path then
+			pcall(function() a.hum.PlatformStand=false end)
+			Motor.startLedge(a,c,now,path);return false
+		end
+		Motor.detach(a,now,true);return false
+	end
 	if now>=wall.untilTime then Motor.detach(a,now,false);return false end
 	local at=c:clamp(foot+n*height)
 	-- nothing else in the way of the body along the wall
@@ -369,7 +377,12 @@ function Motor.stepWall(a,c,dt,now)
 		if path then Motor.startLedge(a,c,now,path);return true end
 	end
 	local target=hit.Position+wall.normal*Config.Wall.Clearance+motion*dt
-	if target.Y>wall.part.Position.Y+wall.part.Size.Y*0.5+1 then Motor.detach(a,now,true);return false end
+	if target.Y>wall.part.Position.Y+wall.part.Size.Y*0.5+1 then
+		-- (20/12) over the top onto the roof when there is one (Motor.overTop)
+		local path=if wall.mode=="climb" then Motor.overTop(a,c,wall.normal,wall.part.Position.Y+wall.part.Size.Y*.5,p) else nil
+		if path then Motor.startLedge(a,c,now,path);return true end
+		Motor.detach(a,now,true);return false
+	end
 	local obstacle=workspace:Raycast(a.root.Position,target-a.root.Position,p)
 	if obstacle and obstacle.Instance~=wall.part and not obstacle.Instance:GetAttribute("NinjaWall") then Motor.detach(a,now,false);return false end
 	if wall.mode=="run" and wall.tangent then
@@ -429,6 +442,29 @@ function Motor.startLedge(a,c,now,path)
 	a.airborne=true;a.locomotion=Vector3.zero
 	pcall(function() a.hum.PlatformStand=false end)
 	c:cue(a,"LEDGE",0.5)
+end
+-- (20/12, DEV in Studio, NATIVE_STUDIO: walking up a house's front in
+-- BackAlley, the body reached its top at 28 studs and the « over it, onto the
+-- roof » was a wall jump back into the street, a fall of 28 studs) The top of
+-- the wall a body has reached: up past its edge, in over the roof, standing
+-- on it; nil when there is no roof to stand on (a lone wall, a fence).
+Motor.OVER_IN=1.8 -- studs in over the roof, past the wall's face
+function Motor.overTop(a,c,normal,top,p)
+	local n=flat(normal)
+	if n.Magnitude<.5 then return nil end
+	n=n.Unit
+	local root=a.root.Position
+	local stand=Motor.standHeight(a)
+	local face=root-n*(Config.Wall.Clearance)
+	local over=Vector3.new(face.X,0,face.Z)-n*Motor.OVER_IN
+	local span=stand+Motor.HEAD+4
+	local roof=workspace:Raycast(Vector3.new(over.X,top+span,over.Z),Vector3.new(0,-(span+1.5),0),p)
+	if not roof or roof.Normal.Y<.6 or roof.Position.Y<top-1.2 or roof.Position.Y>top+3 then return nil end
+	local up=Vector3.new(root.X,roof.Position.Y+stand+.6,root.Z)
+	local on=Vector3.new(over.X,roof.Position.Y+stand,over.Z)
+	if up.Y<root.Y then up=Vector3.new(root.X,root.Y,root.Z) end
+	if workspace:Raycast(root,up-root,p) or workspace:Raycast(up,on-up,p) then return nil end
+	return {points={root,up,on},face=-n,top=roof}
 end
 -- Where the ledge is at `u` (0 to 1 of its length).
 function Motor.ledgeAt(v,u)
