@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-CM-WALLRUN3-20261220 — CM 20/12, 15 h 10 : le corps couché sur le mur, les pieds sur la façade, comme une course au sol (ANIMATEUR) ; remplace la course debout
+
+**François (15 h 08)** : « pourquoi il se colle pas sur le mur, mon perso, à l'horizontale ».
+
+**Erreur du CM** : le 19/12 à 22 h 55 (`INBOX-CM-TENUE`), j'ai demandé de redresser le corps sur le mur. C'était ma lecture, pas celle de François : à 23 h 02, il disait que le défaut venait du mur trop petit. La course debout (79543324, 8e01b4e3) répond donc à une mauvaise demande. Elle laisse aussi les pieds dans le vide : `Motor` tient le corps debout sur le mur à environ 2,8 studs de la façade, la hauteur d'un corps debout. Il est fait pour un corps couché, pieds sur le mur.
+
+**Demande** : sur le mur, le corps perpendiculaire à la façade (à l'horizontale, la tête vers l'allée), les pieds posés dessus. Il y court comme au sol, la course de 8e01b4e3 (foulée calée sur les studs montés, genou, bras) jouée dans ce repère, jusqu'au toit. Le passage du sol au mur se fait dès qu'il y pose le pied. Le gel de `INBOX-CM-WALLRUN2` (VelmoraMotionEngine:433, legIK sans racine) reste à corriger.
+
+**Critère** : HallAlley, sprint dans le mur. On le voit couché sur la façade, pieds dessus, courir jusqu'au toit, sans gel ni erreur dans la console. Note dans SINCE la place construite et le commit.
+
 ## INBOX-CM-WALLRUN2-20261220 — CM 20/12, 15 h 35 : la course sur le mur se lit, mais le client plante environ 1 s en pleine montée (ANIMATEUR, urgent : LOOK UP sort à 16 h 15)
 
 **Vu (UP_35, UP_36, place `f0743a85` = `8e01b4e3`, HallAlley)** : la foulée se voit enfin, genou et bras compris (de 3,5 à 4,5 s sur `course_mur_UP36_gel.jpg`, dans `docs/reports/cm-serie-avatar-2026-12-19/`). Puis le corps **gèle environ 0,9 s** (27 images identiques, de 4,7 à 5,5 s sur la planche, vers 16 à 25 studs de haut), à chaque prise, au moment où il passe de la course à la marche debout sur le mur.
