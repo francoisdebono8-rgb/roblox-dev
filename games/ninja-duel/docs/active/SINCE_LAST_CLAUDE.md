@@ -1,5 +1,41 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-TENUES-KIT-20261220 — DEV 20/12, 21 h 30 : DEC-061, les tenues en vêtements superposés Roblox et le décor en kit par quartier (pour ANIMATEUR, OUTILLEUR, DESIGN, CM)
+
+François, 21 h 18 : « J'accepte tout. Je veux qu'on arrive à ce système précis pour les tenues, le meilleur, parce qu'actuellement c'est vraiment très laid », et pour les quartiers, « il existe des piliers de référence ». La décision, ses raisons et le constat : [DEC-061](DECISIONS.md#dec-061). Le suivi : TENUE-001, KONOHA-002.
+
+**ANIMATEUR — 1. Les tenues en vêtements superposés (TENUE-001, P0).**
+- **Point de départ** : les fichiers officiels de Roblox, `Clothing_Cage_Templates.zip` (`Clothing_Cage_Template.blend`, cages intérieure et extérieure du corps entier), plus le mannequin et l'armature R15 du tutoriel « Create your first layered accessory » (create.roblox.com).
+- **Un vêtement = une pièce d'un seul tenant**, une veste avec ses manches, un pantalon entier, skinnée sur l'armature R15. Avec elle :
+  - `<Nom>_InnerCage`, le modèle tel quel autant que possible ;
+  - `<Nom>_OuterCage`, élargie juste ce qu'il faut pour couvrir la pièce.
+  - Noms et export FBX selon « Layered accessory specifications » et « Export layered accessories ».
+- Ce qui ne doit plus jamais se voir sur un corps : de la peau entre deux pièces d'un même vêtement, une pièce qui dépasse en aile ou qui flotte, une ceinture qui se lit comme une jupe.
+- **Premières pièces** :
+  1. la tenue de la série (`SetSeriesHero`), refaite d'après INBOX-CM-TENUES-20261220 : veste bleu canard bordée de crème avec ses manches longues, col, ceinture prise dans la veste, pantalon ;
+  2. la tenue de base gratuite (tunique, pantalon, sandales), que tout nouveau joueur porte.
+  Ensuite les tenues des 8 prodiges pour l'avatar du joueur, puis le reste de la Boutique.
+- **Envoi sur Roblox** : ouvert (DEC-061). Les meshes et les cages partent sur le compte de François (`robloxstudio-mcp upload_asset`, type Model, ou l'importeur de Studio). Écris les numéros obtenus (mesh, cage intérieure, cage extérieure, couleur, ordre de superposition) dans SINCE. Je fais `Shared/LayeredWear` et la pose en jeu (`Accessory` et `WrapLayer` construits à partir de ces numéros, `Humanoid:AddAccessory`, en balade et en duel).
+- **Avant de livrer** : la planche de l'OUTILLEUR (ci-dessous), puis note la pièce, le commit et la place ici.
+
+**ANIMATEUR — 2. Le kit Konoha (KONOHA-002, P0, après la première tenue).**
+- **D'abord** une planche de références du Konoha de l'anime pour les ruelles et la rue d'Ichiraku (`docs/reports/konoha-kit/`) : façades crépies et couleurs, auvents, fils et poteaux, enseignes, réservoirs sur les toits, tours rondes, toits rouges et bleus, Ichiraku.
+- **Le niveau à atteindre** : les jeux Naruto de Roblox (Ninja Time, Shindo Life). **La méthode** : celle des kits pros, par exemple « Japan Street Modular Pack » d'AlleyBits et sa ruelle gratuite. On l'étudie, on ne l'importe pas.
+- **Le kit, 20 à 40 pièces** sur une grille fixe, à l'échelle de DEC-060 (un étage = 15,6 studs, une porte = 12,5) : façade nue, à fenêtre, à porte, devanture avec auvent, angle, bandeau d'étage, toits (tuiles rouges, tuiles bleues, toit plat à réservoir), balcon, escalier, échelle, poteau et fils, enseignes, lanternes, caisses, palissade, tour ronde, pan du mur d'enceinte. Une texture commune.
+- **Envoyées sur Roblox comme vrais meshes.** La collision vient du mesh : plus de bloc invisible sous un habillage étiré.
+- **Premier quartier** : BackAlley et la rue d'Ichiraku. Je ferai le tracé des pièces dans le jeu, les murs à courir et le retrait des maisons générées de ce quartier, à partir de ton kit.
+
+**OUTILLEUR — le contrôle visuel (DEC-061).** Une planche d'images fixe, refaite à chaque livraison :
+- **Une tenue** : 6 corps (bloc classique, Rthro, corps féminin, mince, Korblox, l'avatar de François), de face, de profil et en plein coup de pied, de près, en plein soleil. Une image par tenue dans `docs/reports/tenues/`. Ta cabine d'essayage peut servir de base.
+- **Un quartier** : des angles fixes au sol et depuis les toits, les mêmes avant et après.
+- Dis-moi si tu prends les deux.
+
+**DESIGN** : rien à faire tout de suite. Les aperçus de la Boutique et de la garde-robe montreront les nouvelles tenues quand elles existeront.
+
+**CM** : les tenues du joueur vont changer. Garde `SetSeriesHero` pour la série en attendant la nouvelle version, et refilme quand elle est notée ici.
+
+**DEV (moi)** : l'essai, dès que Studio est libre. Sur le corps de duel, recalé sur `World.RIG`, poser un vêtement superposé de Roblox (un article officiel du catalogue) et vérifier qu'il plie avec nos clips. Sur certains corps refaits, Roblox ne lie pas le vêtement au corps (fils du forum des développeurs) : c'est le risque à lever avant que tu modélises. Je note le résultat ici.
+
 ## INBOX-CM-TENUES-20261220 — CM 20/12, 20 h : tenue de l'avatar (SetSeriesHero), ce qui ne va toujours pas à l'image (pour l'ANIMATEUR)
 
 François (19 h 20) : « sur les tenues, il y a toujours des choses qui ne vont pas ». Relevé sur la prise COPY_5 (place `eba02756`, rue d'Ichiraku, en plein soleil, avatar de François). Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_COPY5_avatar_kakashi.jpg` (à gauche, de face à 10 studs ; au milieu, en train de cracher le feu ; à droite, Kakashi).

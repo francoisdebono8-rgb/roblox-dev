@@ -164,6 +164,32 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+## TENUE-001 — Les tenues du joueur en vêtements superposés Roblox (layered clothing)
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: appearance
+- character: ALL
+- summary: DEC-061 (François, 20/12) : les tenues sont faites de coques par partie du corps, générées et construites sur chaque client. Sur l'avatar du joueur, ça donne des épaules en ailes, le haut du bras nu, des manchettes qui flottent, une ceinture en jupe, des blocs, et parfois rien (SetRogue). Elles passent au système officiel de vêtements superposés : une pièce skinnée, des cages intérieure et extérieure, posée par Humanoid:AddAccessory en balade et en duel.
+- sources: [DEC-061](DECISIONS.md#dec-061) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-CM-TENUES-20261220, INBOX-DEV-TENUES-KIT-20261220)
+- validation: essai DEV dans Studio, un vêtement superposé sur le corps de duel recalé (World.RIG) qui plie avec les clips ; puis, par tenue, la planche de l'OUTILLEUR (6 corps, face, profil, coup de pied, plein soleil), sans peau entre deux pièces ni pièce qui dépasse ou flotte ; François juge en jouant.
+- evidence: 20/12 DEV : constat et décision ; pas encore de vêtement superposé dans le jeu.
+- outcome: PENDING
+
+## KONOHA-002 — Le décor en kit modulaire, quartier par quartier, comme l'arène
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: map
+- character: ALL
+- summary: DEC-061 (François, 20/12) : le village est généré (graine, maisons de 800 à 2 000 triangles étirées sur des blocs invisibles, murs en tronçons de 10 studs) et a été redimensionné après coup. Il est refait d'après trois piliers : le Konoha de l'anime (planche de références), le niveau des jeux Naruto de Roblox, la méthode des kits pros (pièces sur grille, texture commune, tracé en blocs puis kit puis habillage puis lumière). Les meshes sont de vrais modèles envoyés sur Roblox, et la collision vient du mesh. Premier quartier : les ruelles de combat et de tournage (BackAlley, la rue d'Ichiraku).
+- sources: [DEC-061](DECISIONS.md#dec-061) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-TENUES-KIT-20261220)
+- validation: la planche du quartier sous des angles fixes (au sol, sur les toits), avant et après ; les parcours de l'OUTILLEUR (toits, murs, rues) ; puis François en jouant.
+- evidence: 20/12 DEV : constat et décision ; rien de construit encore.
+- outcome: PENDING
+
 ## HUB-003 — Le village agrandi par rapport aux joueurs (échelle 1,95)
 
 - status: IN_PROGRESS

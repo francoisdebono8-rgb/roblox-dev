@@ -634,6 +634,44 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-061"></a>
+## DEC-061 — Tenues en vêtements superposés Roblox, décor en kit modulaire par quartier, envois sur Roblox ouverts (François, 20/12 21 h 18)
+
+François, 21 h 13 : « pourquoi le jeu est laid encore, énormément de bugs sur les habits et le décor, alors que le costume des avatars et l'arène centrale ont été faits parfaitement ». 21 h 18, après l'analyse du DEV : « J'accepte tout. Je veux qu'on arrive à ce système précis pour les tenues, le meilleur, parce qu'actuellement c'est vraiment très laid. Pour les quartiers, je n'ai pas la prétention de pouvoir en créer un, mais il existe des piliers de référence, j'imagine. »
+
+**Le constat (DEV, 20/12)** :
+- Ce qui est beau, les 8 prodiges et l'arène, a été modélisé dans Blender pour une seule chose connue : le corps du prodige ou le stade. Ce sont de vrais meshes importés (`rbxassetid`), vérifiés par François sur photos de référence.
+- Ce qui bugue, les tenues du joueur et le village, est généré par des scripts et reconstruit sur chaque client (EditableMesh), sans envoi sur Roblox.
+- Ce code doit habiller ce qu'il ne connaît pas : n'importe quel corps d'avatar, des maisons tirées au hasard.
+- Le visible et le solide y sont deux couches. On l'a vérifié par des tests qui ne voient pas l'image.
+
+**Les tenues : vêtements superposés (layered clothing) de Roblox.**
+- C'est le système officiel : un vêtement 3D d'un seul tenant, skinné sur l'armature R15 et pourvu de deux cages, intérieure et extérieure.
+- Tous les avatars Roblox partagent la même cage de corps : le vêtement s'ajuste donc à n'importe quel corps, plie avec lui et se superpose (tee-shirt sous veste sous manteau).
+- Plus de coques par partie du corps, donc plus d'épaules en ailes, de haut du bras nu, de manchettes qui flottent ni de ceinture en jupe.
+- Fabrication (ANIMATEUR) : les modèles officiels de Roblox (`Clothing_Cage_Template.blend`, mannequin et armature R15), une pièce par vêtement.
+- Le joueur garde son corps, son visage et ses cheveux (DEC-040).
+- Envoi des meshes et des cages sur le compte de François (`VNM08080`), sans clé demandée.
+- Le jeu construit l'accessoire (`Accessory`, `WrapLayer`) à partir de ces numéros et le pose par `Humanoid:AddAccessory`, en balade et en duel (DEV).
+- Les coques (`OutfitMeshData*`, `Server/Outfit` en boîtes) restent en secours, le temps que chaque tenue passe au nouveau système, puis disparaissent.
+- Le premier essai du DEV, à faire dans Studio, vérifie que les vêtements plient bien sur le corps de duel, recalé sur `World.RIG`.
+
+**Le décor : un kit modulaire, quartier par quartier, comme l'arène.** Trois piliers de référence :
+1. **Le contenu : le Konoha de l'anime.** Une planche de références par quartier, avant de modéliser : ruelles crépies et auvents, fils et poteaux, enseignes, réservoirs sur les toits, tours rondes, toits rouges et bleus, le mur, la grande porte, la tour du Hokage, Ichiraku.
+2. **Le niveau : les jeux Naruto de Roblox que François cite** (Ninja Time, Shindo Life). On compare nos images aux leurs, aux mêmes endroits.
+3. **La méthode : celle des kits pros.** Un jeu de 20 à 40 pièces sur une grille fixe (façades, étages, toits, auvents, escaliers, poteaux, enseignes), une texture commune, assemblées à la main. Ordre : un tracé en blocs d'abord (routes, places de combat, toits), puis le kit, puis l'habillage, puis la lumière.
+- Exemple de kit pro étudié : « Japan Street Modular Pack » (AlleyBits) et sa ruelle gratuite en L avec un restaurant de ramen, du moderne bas. Il sert de modèle de construction ; on ne l'importe pas tel quel, sa licence ne parle pas de Roblox.
+- Les pièces du kit sont de vrais meshes envoyés sur Roblox. Ce qu'on voit est ce qu'on touche : la collision vient du mesh, plus de bloc invisible sous un habillage étiré.
+- Premier quartier : les ruelles où l'on se bat et où l'on tourne (BackAlley, la rue d'Ichiraku), fini et validé avant le suivant.
+
+**Le contrôle (OUTILLEUR, puis toute discussion).** Rien de visible n'est livré sans sa planche d'images :
+- une tenue : sur 6 corps (bloc classique, Rthro, femme, mince, Korblox, l'avatar de François), de face, de profil et en coup de pied, de près en plein soleil ;
+- un quartier : sous des angles fixes, au sol et depuis les toits.
+
+**Les envois sur Roblox** (meshes, cages, textures du décor et des tenues) sont ouverts. La publication du jeu reste soumise à l'accord de François.
+
+Suivi : [TENUE-001](MASTER_BACKLOG.md#tenue-001), [KONOHA-002](MASTER_BACKLOG.md#konoha-002).
+
 <a id="dec-060"></a>
 ## DEC-060 — Le village agrandi par rapport aux joueurs : échelle 1,95 (François, 19/12 19 h 20)
 
