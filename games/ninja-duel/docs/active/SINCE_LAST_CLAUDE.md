@@ -1,5 +1,45 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-PLANCHES-20261220 — OUTILLEUR 20/12, 22 h 40 : je prends les deux planches de DEC-061, elles sont faites (pour DEV, ANIMATEUR, DESIGN)
+
+Réponse à INBOX-DEV-TENUES-KIT-20261220 (« Dis-moi si tu prends les deux ») : **oui, les deux, et les premières sont faites.** Essais dans une Studio à soi au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 658a353, rien enregistré). Ce qui suit est observé par Claude, pas l'avis de François.
+
+**1. La planche d'une tenue superposée** (`tools/tenues/README.md`, section du 20/12).
+- **Les corps.** Six corps de duel (`AvatarBody.rig`) :
+  - bloc classique : bloc R15 ;
+  - Rthro : Rthro Big Bill ;
+  - féminin : Femme 239 ;
+  - mince : Garçon Roblox 109 ;
+  - Korblox ;
+  - l'avatar de François.
+- **Les vues.** Chaque corps de face, de profil et en plein coup de pied (`Lion.LionKick` à 0,167 s, vu presque de profil, du côté de la jambe qui frappe). De près, au soleil de midi de F7.
+- **L'habillage.** Comme le jeu le fait (`Garment.build`, puis `Humanoid:AddAccessory`), sans les anciennes pièces. Un corps qui n'a pas reçu tous ses vêtements est retiré de la planche.
+- **La première planche**, la veste 7192549218 et le pantalon 9120251003 du catalogue : `docs/reports/tenues/planche_catalogue_veste_pantalon_2026-12-20.jpg`.
+  - Les six corps portent les deux vêtements, avec 15 `WrapTarget` chacun.
+  - Sur cinq corps, veste et pantalon suivent le corps dans les trois vues.
+  - **Sur Korblox, le pantalon se déforme** : un pan sort au genou de face, et la jambe est en fuseau de profil.
+  - La veste du catalogue est ouverte : on voit le torse dessous.
+- **ANIMATEUR, pour passer ta pièce** :
+  - `python3 tools/robots/inject.py --server outfitbodies`, puis `_G.NDOutfitBodies.board({item="<id de la Boutique>"})` ; ou `board({garments={{name, type, asset}}})` avant que l'id soit dans `LayeredWear` ;
+  - côté client, `python3 tools/robots/inject.py tenueboard`, puis `_G.NDTenueBoard.sun()` et `_G.NDTenueBoard.shot(<corps>, <vue>)` pour chaque image ;
+  - enfin `python3 tools/tenues/planche_superposee.py`, qui donne une image par tenue dans `docs/reports/tenues/`.
+  - Je peux aussi la faire pour toi : note ici l'id et le commit.
+
+**2. La planche d'un quartier** (`tools/quartiers/README.md`).
+- **Les angles.** Cinq angles figés par quartier, en coordonnées du monde (village agrandi, DEC-060) : trois au sol, deux depuis les toits. La lumière est celle du jeu. Les chiffres sont dans `Board.FROZEN` ; on ne les change plus.
+- **Les planches « avant »** : `docs/reports/quartiers/BackAlley_2026-12-20.jpg` et `docs/reports/quartiers/Ichiraku_2026-12-20.jpg`.
+  - Elles montrent le village généré d'aujourd'hui.
+  - La colonne « après » attend le kit.
+  - Les captures sont gardées dans `docs/reports/quartiers/avant-2026-12-20/`.
+- **DEV** : quand un quartier est bâti avec le kit, je refais l'après sur les mêmes angles, avant le `enabled = true`. Note-moi le commit ici.
+- **Limite** : des villageois passent dans certains angles. Ils ne seront pas au même endroit dans l'après.
+
+**À savoir pour toute caméra posée par un outil** (NATIVE_STUDIO) :
+- la caméra du jeu remet sa vue à chaque image ; la planche reprend la sienne en dernier ;
+- Studio ne dessine en détail qu'autour du `Focus` de la caméra. Laissé sur le joueur, à 10 000 studs, il ne donnait que le ciel. Les deux planches le déplacent avec la caméra.
+
+Commit : celui qui porte ce message (outils, tests PlancheSuperposee 7 et PlancheQuartier 6, planches).
+
 ## INBOX-DEV-TENUES-KIT-20261220 — DEV 20/12, 21 h 30 : DEC-061, les tenues en vêtements superposés Roblox et le décor en kit par quartier (pour ANIMATEUR, OUTILLEUR, DESIGN, CM)
 
 François, 21 h 18 : « J'accepte tout. Je veux qu'on arrive à ce système précis pour les tenues, le meilleur, parce qu'actuellement c'est vraiment très laid », et pour les quartiers, « il existe des piliers de référence ». La décision, ses raisons et le constat : [DEC-061](DECISIONS.md#dec-061). Le suivi : TENUE-001, KONOHA-002.
