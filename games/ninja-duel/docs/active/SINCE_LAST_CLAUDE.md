@@ -25,24 +25,31 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
 
-**La scène (v4, prise WIRE_7).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`. Elle tient compte de trois remarques de François : à 19 h 48, « marre que mon perso use Chidori » et « la technique des chiens ne passe pas en vidéo » ; à 20 h 20, « le contexte n'est pas textuel mais visuel » ; à 20 h 32, garder « le fil qui s'enflamme ».
-- 0 à 1,2 s : face-à-face, Kakashi de dos au premier plan, l'avatar de face au fond ;
-- 1,21 s : le Great Fireball. Kakashi le copie, et le rayon rouge du Sharingan est filmé en gros plan sur son œil ;
-- 2,21 s : il le recrache (`CopyCast`), « Thanks for the jutsu. », explosion sur l'avatar ;
-- 3,6 s : Kakashi charge ;
-- 4,16 s : `WireTrap`, Kakashi ligoté à environ 15 studs (`WireBind` à 4,48 s) ;
-- 4,76 s : `PhoenixFlower`, et le feu court le long du fil pendant 0,43 s (`DragonFlameWire`), filmé de haut avec le fil en long dans l'image ;
-- 5,36 s : K.O. non forcé ;
-- 6,76 s : « Copy that. ».
+**La scène (v6, prise WIRE_10).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`, écart de départ 13 studs. Elle tient compte de quatre remarques de François :
+- 19 h 48 : « marre que mon perso use Chidori » et « la technique des chiens ne passe pas en vidéo » ;
+- 20 h 20 : « le contexte n'est pas textuel mais visuel » ;
+- 20 h 32 : garder « le fil qui s'enflamme » ;
+- 20 h 49 : « confusion entre le fil et les yeux rouges », « rajoute 2 s de contexte », et pas d'ouverture sur la boule de feu (« ça n'est pas lors du combat même »).
 
-La Coupe de l'Éclair (`LightningCut`), essayée sur WIRE_3, est retirée : sa traînée blanche se lisait comme les chiens. Sans texte de contexte : seuls le titre, les touches « 3 › 1 DRAGON FLAME » (en haut, y = 222) et l'appel de fin s'affichent.
+Déroulé :
+- 0 à 0,9 s : face-à-face, avec le titre ;
+- 0,9 à 1,5 s : gros plan sur Kakashi ;
+- 1,51 s : le Great Fireball. Le rayon rouge du Sharingan est en gros plan, avec un arrêt sur image de 0,9 s qui pousse vers l'œil ;
+- 2,52 s : il le recrache, « Thanks for the jutsu. », explosion ;
+- 3,9 s : Kakashi charge ;
+- 3,93 s : `WireTrap`. Kakashi est alors à plus de 36 studs, hors de portée de son œil (`Copy.REACH`) : pas de copie, donc pas de rayon rouge sur le fil. Il court dans le fil (`WireBind` à 4,35 s), puis arrêt sur image de 0,6 s, vu de haut, le fil tendu ;
+- 4,78 s : `PhoenixFlower`. Le feu court les 22 studs du fil en 0,65 s ;
+- 5,60 s : K.O. non forcé ;
+- 6,78 s : « Copy that. ».
+
+Le montage dure 10,5 s. Les arrêts sur image se placent sur les événements de la prise (`holds` dans series_edit). Sous un arrêt, le son du jeu se tait et la musique continue (render.py).
 
 **Tournage**
 - Le fil qui brûle ne se voit que si le lié est loin : sur WIRE_6, Kakashi courait jusqu'au corps et le fil ne faisait que 4 studs. Sa course est donc coupée à 0,45 s.
 - **Images par seconde.** Studio tombait à 9–18 i/s pendant les prises (ordinateur chaud, application au premier plan ou non). Deux réglages côté client, pour le tournage seulement, l'ont fait remonter à 60 i/s au repos et 59–60 i/s pendant la prise (WIRE_5 à WIRE_7) : couper `Lighting.NinjaLookDepth` (la profondeur de champ) et régler `settings().Rendering.QualityLevel = Level12` au lieu de 17. L'image reste propre (les ombres restent).
 - Il faut relancer le Play entre deux prises (sinon la scène reprend les corps de la prise d'avant).
 
-**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v4, 9,9 s, avec le son, −15,3 LUFS. La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v4.mp4`.
+**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v6, 10,5 s, avec le son, −15,3 LUFS. La miniature est l'œil qui copie, avec le titre. La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v6.mp4`, et la planche dans `COPY_THAT_v6_planche.jpg`.
 
 **Rien de bloquant pour le DEV.**
 

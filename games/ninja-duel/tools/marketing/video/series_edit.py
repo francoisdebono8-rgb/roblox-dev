@@ -171,18 +171,25 @@ CLIPS = {
     # of face-off, fireball 1.21, copy cast 2.21, Kakashi's run 3.6, wire 4.16,
     # fire 4.76, K.O. 5.36, « Copy that. » 6.76).
     'copy': {
-        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.76, 'line_read': 2.5,
-        'cold_open': {'from': 1.02, 'to': 1.5, 'event': 'CopyCast', 'before': 0.0, 'after': 0.48},
-        'hook_y': 1150, 'hook_until': 0.48, 'keys_y': 222, 'cta_top': 1480,
+        # (20 h 49, François: « la première scène avec la bille devrait pas
+        # apparaître, ça n'est pas lors du combat même ») no cold open: the hook
+        # over the face-off. « Confusion entre le fil et les yeux rouges »: the wire
+        # is thrown out of the Sharingan's reach (no copy beam over it). « Rajoute
+        # 2 s de contexte »: Kakashi's face before the copy, and two holds (his eye
+        # reading the fireball; Kakashi tied by the wire before the fire).
+        # Scene seconds: take WIRE_10 (fireball 1.51, copy cast 2.52, wire 3.93,
+        # bind 4.35, fire 4.78, K.O. 5.60, « Copy that. » 6.78).
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.78, 'line_read': 2.5,
+        'hook_y': 330, 'hook_until': 0.85, 'keys_y': 222, 'cta_top': 1480,
         'keys': [
-            {'scene': 4.16, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+            {'scene': 3.93, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+        ],
+        'holds': [
+            {'event': 'Copied', 'after': 0.4, 'dur': 0.9, 'push': 0.1},
+            {'event': 'WireBind', 'after': 0.3, 'dur': 0.6, 'push': 0.06},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [1.2, 1.6, 2.2, 2.75, 3.6, 4.15, 5.85, 6.75],
-        # (20 h 20, François: « le contexte n'est pas textuel mais visuel ») no lines
-        # of text: the story told by the lens (a face-off first, Kakashi's eye on
-        # the copy, the wire held in one shot until the fire has run it) and by
-        # a punch-in on the copy and on the bind (from_events)
+        'shot_cuts': [0.9, 1.5, 1.7, 2.5, 3.05, 3.9, 4.35, 6.1, 6.77],
     },
 
 
@@ -284,6 +291,9 @@ def from_events(c, result):
         out['start'] = max(0.0, first[c['start_at_event']] - 0.08)
     if ko is not None:
         first['ko'] = ko
+    if c.get('holds'):
+        out['holds_at'] = [{**h, 'scene': first[h['event']] + h.get('after', 0.0)} if 'event' in h else h
+                           for h in c['holds'] if 'scene' in h or h.get('event') in first]
     if c.get('notes'):
         out['notes'] = [{**n, 'scene': first[n['event']] + n.get('after', 0.0)} for n in c['notes']
                         if 'scene' in n or n.get('event') in first]
@@ -305,14 +315,18 @@ def build(name, src, scene0, cuts, result=None):
     co = c.get('cold_open')
     co_dur = (co['to'] - co['from']) if co else 0.0
 
-    def out_time(s):  # scene second -> output second, the cut spans removed
+    # (20 h 49, François: « rajoute 2 s de contexte ») a hold: the image of scene
+    # second `scene` held `dur` s with a push-in, the time to read what happens
+    holds = sorted(c.get('holds_at') or [], key=lambda h: h['scene'])
+
+    def out_time(s):  # scene second -> output second, the cut spans removed, the holds added
         t = s
         for a, b in cuts:
             if s >= b:
                 t -= b - a
             elif s > a:
                 t -= s - a
-        return t + co_dur
+        return t + co_dur + sum(h['dur'] for h in holds if h['scene'] < s)
 
     first = c.get('start', 0.0)  # the scene second the clip opens on
     cuts = [(0.0, first)] + cuts if first > 0 else cuts
@@ -321,7 +335,17 @@ def build(name, src, scene0, cuts, result=None):
         spans.append((start, a))
         start = b
     spans.append((start, end))
-    clips = [{'src': src, 'in': round(scene0 + 0.03 + a, 3), 'out': round(scene0 + b, 3)} for a, b in spans if b - a > 0.05]
+    clips = []
+    for a, b in spans:
+        if b - a <= 0.05:
+            continue
+        lead = 0.03
+        for h in holds:
+            if a < h['scene'] < b:
+                clips.append({'src': src, 'in': round(scene0 + lead + a, 3), 'out': round(scene0 + h['scene'], 3),
+                              'hold': h['dur'], 'push': h.get('push', 0.08)})
+                a, lead = h['scene'], 0.0
+        clips.append({'src': src, 'in': round(scene0 + lead + a, 3), 'out': round(scene0 + b, 3)})
     if co:
         clips.insert(0, {'src': src, 'in': round(scene0 + co['from'], 3), 'out': round(scene0 + co['to'], 3)})
     total = out_time(end)

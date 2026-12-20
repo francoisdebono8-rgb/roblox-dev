@@ -265,8 +265,11 @@ def render(spec, out_path):
     # sound: the game's own audio cut like the picture, the music under it, normalised
     parts, filters = [], []
     for i, c in enumerate(spec['clips']):
-        parts += ['-ss', str(c['in']), '-t', str(c['out'] - c['in'] + c.get('hold', 0)), '-i', c['src']]
-        filters.append(f'[{i}:a]aresample=48000,asetpts=PTS-STARTPTS[a{i}]')
+        # (20/12) a held image holds the game's sound too: silence under it (the
+        # music goes on), not the next second played ahead of the picture
+        parts += ['-ss', str(c['in']), '-t', str(c['out'] - c['in']), '-i', c['src']]
+        pad = f",apad=pad_dur={c['hold']}" if c.get('hold') else ''
+        filters.append(f'[{i}:a]aresample=48000,asetpts=PTS-STARTPTS{pad}[a{i}]')
     n = len(spec['clips'])
     has_audio = all(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index',
                                     '-of', 'csv=p=0', c['src']], capture_output=True, text=True).stdout.strip() for c in spec['clips'])
