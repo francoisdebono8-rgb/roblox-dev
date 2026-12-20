@@ -178,6 +178,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 20/12 23 h 55 DEV (TECHNICAL) : la porte unique de ce qui se porte accepte les pièces rigides (cheveux, bandeau, gourde : `LayeredWear.RIGID`) ; le serveur publie chaque pièce chargée aux clients (`ReplicatedStorage.NinjaWear`) ; l'aperçu de la boutique et de la porte les essaie sur sa copie de l'avatar ; une pièce envoyée passe avant l'ancien bandeau et les anciens cheveux ; une zone du kit peut remplacer la forêt (`sweep`), sans jamais emporter un corps vivant ni ce que le jeu marque `NinjaKeep`. Tests Garment 6, District 5.
 - outcome: PENDING
 
+<a id="tenue-002"></a>
+## TENUE-002 — La garde-robe refaite : des pièces à superposer, fiche et silhouette validées avant de modéliser
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: TENUE-001
+- subsystem: appearance
+- character: ALL
+- summary: DEC-063 (François, 21/12) : toutes les tenues sont à revoir. Les inspirations sont iconiques (boutique Robux), la base et les pièces sont originales façon Konoha. Couches : sous-couche, haut, gilet, manteau ou cape, bas, jambes, pieds, plus protège-bras, masque et dos ; le bandeau se porte au front, au cou, au bras ou à la ceinture. Obtention par le rang (gilet de chûnin, ANBU), en Robux et en Ryō. Rendu anime avec plis et coutures discrets. Pour chaque tenue : fiche de références, silhouette validée par François, modélisation, planche (6 corps et combinaisons), oui en jeu. Première vague : la base, Naruto, Sasuke et Lee, le gilet de chûnin, le bandeau aux quatre emplacements. DEV : les emplacements par couche dans la Boutique et le profil (migration), l'ordre des couches, le bandeau à emplacement choisi, le rang qui débloque.
+- sources: [DEC-063](DECISIONS.md#dec-063) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-GARDEROBE-20261221)
+- validation: chaque silhouette validée par François sur image avant modélisation ; chaque pièce sur la planche des 6 corps et des combinaisons, sans perçage ni pièce qui flotte ; en jeu, une tenue composée de 4 couches qui suit un coup de pied et une course sur un mur ; François en jouant.
+- evidence: 21/12 00 h 30 DEV : décision et briefs ; rien de modélisé dans cette nouvelle approche.
+- outcome: PENDING
+
 ## TENUE-001 — Les tenues du joueur en vêtements superposés Roblox (layered clothing)
 
 - status: IN_PROGRESS

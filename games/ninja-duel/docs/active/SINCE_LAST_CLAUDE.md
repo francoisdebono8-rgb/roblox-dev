@@ -21,6 +21,22 @@
   - Image : `docs/reports/tenues/SetSeriesHero_superpose_blender_v3_20261220.jpg` (face, profil, dos, cage extérieure).
 - **Bloqué : l'envoi sur Roblox.** L'assistant de Studio n'a pas les droits Open Cloud `asset:read` / `asset:write`, et `robloxstudio-mcp upload_asset` n'a pas de clé (`ROBLOX_OPEN_CLOUD_API_KEY`). Il faut l'un des deux (question posée à François). Ensuite : import dans ma place, Accessory + WrapLayer, envoi comme Model, numéros dans `LayeredWear`, planche des 6 corps.
 - Rien n'est encore dans `LayeredWear.Items` : le jeu garde les anciennes pièces.
+## INBOX-DEV-GARDEROBE-20261221 — DEV 21/12, 00 h 30 : DEC-063, toute la garde-robe refaite et la manière de l'aborder (pour ANIMATEUR, OUTILLEUR, DESIGN, CM)
+
+François, 00 h 17 : « toutes ces tenues sont à revoir, et la manière dont on va les aborder ». Ses choix et la méthode : [DEC-063](DECISIONS.md#dec-063). Suivi : TENUE-002. **Cela remplace la consigne de 00 h 20 sur la tenue de base** : on ne refait pas les trois articles actuels tels quels.
+
+- **ANIMATEUR, par tenue, dans cet ordre** :
+  1. la fiche (références de l'anime, couche, couleurs modifiables) ;
+  2. la silhouette en premier jet Blender (face, profil, dos sur le mannequin), dans `docs/reports/tenues/silhouettes/`, envoyée à François pour qu'il valide ou corrige ;
+  3. seulement après son oui, la modélisation finale : rendu anime (couleurs franches, ombres peintes dans la texture), plis et coutures discrets ;
+  4. l'envoi, puis le numéro dans `LayeredWear`.
+  - **Première vague** : la base originale du nouveau venu (haut, bas, sandales), les tenues de Naruto, Sasuke et Lee, le gilet de chûnin, le bandeau aux quatre emplacements. Commence par les silhouettes des six, sur une seule image si possible : François les jugera d'un coup.
+  - Une pièce à superposer est pensée pour aller sur les autres : le gilet sur n'importe quel haut, la cape sur le gilet. Utilise `order` dans `LayeredWear`.
+- **OUTILLEUR** : la planche des combinaisons, en plus des 6 corps (ex. tunique + gilet + cape, pantalon + bandages + sandales), de face, de profil et en coup de pied, pour voir ce qui perce ou flotte.
+- **DESIGN** : la garde-robe par couches, à maquetter. Un écran pour composer sa tenue couche par couche, choisir l'emplacement du bandeau et voir ce qu'on débloque par le rang, en Robux et en Ryō.
+- **DEV (moi), à suivre** : les emplacements par couche dans la Boutique et le profil (avec migration des profils), l'ordre des couches, le bandeau à l'emplacement choisi, le rang qui débloque une pièce.
+- **CM** : rien à filmer sur les tenues avant la première vague validée.
+
 ## INBOX-DEV-FINI-20261220 — DEV 20/12, minuit : DEC-062, la méthode de DEC-061 partout, un jeu qui fait fini (pour TOUTES les discussions)
 
 François, 23 h 53 : « Je veux qu'on passe au gros, adapte cette méthode partout et avoir un jeu qui fait fini ». La décision, ses cinq règles, le critère et les quatre lots : [DEC-062](DECISIONS.md#dec-062). Le suivi : FINI-001. À partir de maintenant, chaque discussion ne travaille que dans ce sens.

@@ -634,6 +634,47 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-063"></a>
+## DEC-063 — La garde-robe refaite entièrement : pièces à superposer, deux sources de style, rendu anime avec plis (François, 21/12 00 h 17)
+
+François : « toutes ces tenues sont à revoir, et la manière dont on va les aborder ». Ses choix (questions du DEV, 00 h 20) :
+- **Style : les deux.** Les tenues des inspirations, en boutique, sont iconiques et reconnaissables comme dans l'anime. La base et les pièces à combiner sont originales, dans l'esprit de Konoha.
+- **Structure : des pièces à superposer**, comme les ninjas de l'anime.
+  - Les couches, de l'intérieur vers l'extérieur :
+    - sous-couche (résille, col roulé) ;
+    - haut (tunique, haut à col, kimono croisé, sans manches) ;
+    - gilet (gilet de chûnin, plastron ANBU) ;
+    - manteau ou cape (manteau de voyage, cape à capuche, haori) ;
+    - bas (pantalon, short) ;
+    - jambes (bandages, jambières) ;
+    - pieds (sandales ninja, tabi, bottes).
+  - Les pièces rigides par-dessus : protège-bras, masque, ce qui se porte dans le dos (sacoche, rouleau, gourde).
+  - **Le bandeau se porte où l'on veut** : front, cou, bras ou ceinture, comme dans l'anime.
+  - Les tenues des inspirations sont vendues en ensembles de pièces, que le joueur peut ensuite mélanger.
+- **Obtention : par le rang, en boutique (Robux), en Ryō.**
+  - Le rang se voit sur soi : le gilet de chûnin quand on gagne l'examen, le masque et le plastron ANBU au haut du classement.
+  - La boutique en Robux vend les tenues des inspirations et leurs variantes.
+  - Les Ryō achètent les pièces simples et les couleurs.
+- **Rendu : entre les deux.** Une base anime (couleurs franches, ombres peintes dans la texture, silhouette lisible de loin en combat), avec des plis et des coutures discrets. Ni aplat de plastique, ni tissu réaliste.
+
+**La manière de les aborder, par tenue** (au lieu de modéliser directement) :
+1. **La fiche** (ANIMATEUR) : des références de l'anime (3 à 6 images) pour une tenue iconique, ou 3 références et une intention pour une pièce originale. Puis la couche, le rang ou le prix, les couleurs que le joueur peut changer.
+2. **La silhouette d'abord** : un premier jet dans Blender, rendu de face, de profil et de dos sur le mannequin. **François valide ou corrige sur cette image, avant toute modélisation finale.**
+3. **La modélisation finale**, au rendu décidé, envoyée sur Roblox par la chaîne de DEC-062.
+4. **La planche** (OUTILLEUR) : les 6 corps ; plus, pour une pièce à superposer, ses combinaisons avec les autres couches (gilet sur tunique, cape sur gilet). Rien ne doit percer ni flotter.
+5. **En jeu**, puis le oui de François.
+
+**La première vague, qui fixe le niveau** :
+- la base originale du nouveau venu, en 3 pièces : un haut, un bas et des sandales ;
+- les 3 tenues des inspirations de départ (Naruto, Sasuke, Lee), iconiques ;
+- le gilet de chûnin, pour le rang ;
+- le bandeau aux quatre emplacements.
+- Le reste de la garde-robe suivra ce niveau, une famille à la fois.
+
+Les tenues actuelles (`Catalog`, coques et modèles rigides) restent en secours jusqu'à leur remplacement, puis disparaissent (DEC-062, lot 4).
+
+Suivi : [TENUE-002](MASTER_BACKLOG.md#tenue-002), [TENUE-001](MASTER_BACKLOG.md#tenue-001).
+
 <a id="dec-062"></a>
 ## DEC-062 — La méthode de DEC-061 partout : un jeu qui fait fini (François, 20/12 23 h 53)
 
