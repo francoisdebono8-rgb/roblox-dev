@@ -9,25 +9,21 @@
 -- shoulder, no bare upper arm, no cuff floating beside a forearm.
 --
 -- The ANIMATEUR models each garment in Blender from Roblox's
--- Clothing_Cage_Template and mannequin; its render mesh and cages go up to
--- François's account; the numbers come here. Server/LayeredWear builds the
--- Accessory from them (a Handle MeshPart, a WrapLayer, the attachment it is
--- placed by) and Server/Outfit puts it on with Humanoid:AddAccessory, in
--- Konoha and in duels. An item that is not here yet keeps its old pieces.
+-- Clothing_Cage_Template and mannequin, imports it in Studio, makes it an
+-- Accessory with the Accessory Fitting Tool (its WrapLayer and cages set
+-- there: a game script may not set them, Server/Garment) and uploads that
+-- Accessory as a Model to François's account; its number comes here.
+-- Server/Garment loads it (InsertService:LoadAsset) and Server/Outfit puts
+-- it on with Humanoid:AddAccessory, in Konoha and in duels. An item that is
+-- not here yet keeps its old pieces.
 --
 -- Items[Shop item id] = its garments (a set: several), each:
---   name        the Accessory's name
---   type        the Enum.AccessoryType's name: "TShirt", "Shirt", "Sweater",
---               "Jacket", "Pants", "Shorts", "DressSkirt", "LeftShoe", "RightShoe"
---   mesh        the render mesh (rbxassetid://…), skinned
---   inner       the inner cage (rbxassetid://…): WrapLayer's reference mesh
---   outer       the outer cage (rbxassetid://…): WrapLayer's cage mesh
---   texture     (optional) its colour map (rbxassetid://…)
---   attachment  (optional) the body attachment it is placed by
---               (default "BodyFrontAttachment"), `at` its CFrame on the Handle
---   cageOrigin, referenceOrigin  (optional) the WrapLayer's origins, as imported
---   order       (optional) its layer, inner first (default by type, ORDER)
---   slot        (optional) the Shop colour slot that tints it (item.colors[slot])
+--   name    the Accessory's name in the game
+--   type    the Enum.AccessoryType's name: "TShirt", "Shirt", "Sweater",
+--           "Jacket", "Pants", "Shorts", "DressSkirt", "LeftShoe", "RightShoe"
+--   asset   the uploaded Model with the Accessory in it (rbxassetid://…)
+--   order   (optional) its layer, inner first (default by type, ORDER)
+--   slot    (optional) the Shop colour slot that tints it (item.colors[slot])
 local LayeredWear={}
 
 LayeredWear.Items={}
@@ -41,12 +37,10 @@ end
 function LayeredWear.order(garment)
 	return garment.order or LayeredWear.ORDER[garment.type] or 3
 end
--- Every garment complete (its mesh and both cages): what a test asks of the data.
+-- Every garment complete (its uploaded Accessory, its type): what a test asks of the data.
 function LayeredWear.complete(garment)
-	local function id(v) return type(v)=="string" and string.match(v,"^rbxassetid://%d+$")~=nil end
 	return type(garment.name)=="string" and type(garment.type)=="string" and LayeredWear.ORDER[garment.type]~=nil
-		and id(garment.mesh) and id(garment.inner) and id(garment.outer)
-		and (garment.texture==nil or id(garment.texture))
+		and type(garment.asset)=="string" and string.match(garment.asset,"^rbxassetid://%d+$")~=nil
 end
 
 return LayeredWear

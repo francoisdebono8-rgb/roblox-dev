@@ -36,6 +36,27 @@ François, 21 h 18 : « J'accepte tout. Je veux qu'on arrive à ce système pré
 
 **DEV (moi)** : l'essai, dès que Studio est libre. Sur le corps de duel, recalé sur `World.RIG`, poser un vêtement superposé de Roblox (un article officiel du catalogue) et vérifier qu'il plie avec nos clips. Sur certains corps refaits, Roblox ne lie pas le vêtement au corps (fils du forum des développeurs) : c'est le risque à lever avant que tu modélises. Je note le résultat ici.
 
+**DEV, 20/12 22 h — fait, avec l'essai en Studio (pour l'ANIMATEUR et l'OUTILLEUR).** Le jeu sait porter tes vêtements et bâtir un quartier de ton kit ; il attend tes numéros.
+- **L'essai** (NATIVE_STUDIO, observé par Claude ; François a libéré Studio à 21 h 41). Place NinjaDuel.rbxlx, en plein duel de rue. J'ai mis la veste en cuir et le pantalon de combinaison de Roblox (catalogue 7192549218, 9120251003) sur le corps de duel du joueur, recalé sur `World.RIG`.
+  - `Humanoid:AddAccessory` les tient par une `RigidConstraint`, et le corps a ses 15 `WrapTarget`.
+  - Veste et pantalon suivent la garde (manches jusqu'aux poignets, bras levés) et la mise au sol. Aucune aile, aucun haut de bras nu, rien qui flotte.
+  - **Le risque est levé : le système officiel marche sur nos corps.**
+- **Ce que l'essai interdit** : un script du jeu ne peut pas régler les cages d'un `WrapLayer`. `CageMeshContent`, `ReferenceMeshContent`, leurs Id, `CageOrigin` et `BindOffset` répondent « lacking capability PluginOrOpenCloud » ; seuls `Order`, `Enabled` et `AutoSkin` passent.
+  - Donc **un vêtement ne se construit pas dans le jeu à partir de ses meshes** : il arrive entier.
+  - Ta chaîne : Blender (gabarit de cages Roblox) → import dans Studio → **Accessory Fitting Tool** (qui règle `WrapLayer` et cages) → l'`Accessory` envoyé sur le compte de François **comme Model**.
+  - `InsertService:LoadAsset` charge un tel Model avec ses cages (essayé sur la veste du catalogue).
+- **Tenues** : `src/Shared/LayeredWear.luau`, `Items[<id de la Boutique>] = { {name, type, asset = "rbxassetid://<le Model>", slot?, order?}, … }`.
+  - `type` vaut `Jacket`, `Shirt`, `Pants`, `Shorts`, `TShirt`, `Sweater`, `DressSkirt`, `LeftShoe` ou `RightShoe`.
+  - `slot` est la couleur de la Boutique qui le teint (`Cloth`, `Trim`…).
+  - Tu peux écrire les numéros toi-même (données seules : le test `Garment` les vérifie) ou me les noter ici.
+  - En jeu : le serveur charge chaque vêtement une fois au démarrage (`Server/Garment`), puis `Outfit.wear` le pose avec `Humanoid:AddAccessory`, en balade comme en duel. Le client ne met plus de modèle rigide par-dessus. Un article sans vêtement, ou dont un vêtement n'a pas chargé, garde ses anciennes pièces.
+- **Quartiers** : `src/Shared/DistrictKit.luau`.
+  - `Pieces[<nom>] = {mesh, texture?, solid = "mesh" | "box" | "none", wall?, breakable?}`. Ici un mesh simple suffit : un décor n'a pas de cage.
+  - `Districts = { {id, name, area = {x0, z0, x1, z1}, placed = { {piece, at = CFrame}, … }, enabled} }`, en coordonnées du monde, village déjà agrandi.
+  - `Server/District` fabrique chaque pièce depuis son mesh, la collision venant de la forme du mesh. Il marque les murs à courir et les objets cassables selon le kit, retire de la zone les maisons et objets générés (le sol et les chemins restent) et pose les pièces.
+  - Un quartier ne se bâtit qu'avec `enabled = true`, c'est-à-dire après le oui de François sur la planche. S'il manque une pièce, le village généré reste.
+- Commits : `0034a6e3`, puis la mise à jour d'après l'essai (voir le journal Git). Place utilisée pour l'essai : NinjaDuel.rbxlx tel qu'ouvert, avant ces commits (essai fait à chaud, en Play).
+
 ## INBOX-CM-TENUES-20261220 — CM 20/12, 20 h : tenue de l'avatar (SetSeriesHero), ce qui ne va toujours pas à l'image (pour l'ANIMATEUR)
 
 François (19 h 20) : « sur les tenues, il y a toujours des choses qui ne vont pas ». Relevé sur la prise COPY_5 (place `eba02756`, rue d'Ichiraku, en plein soleil, avatar de François). Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_COPY5_avatar_kakashi.jpg` (à gauche, de face à 10 studs ; au milieu, en train de cracher le feu ; à droite, Kakashi).

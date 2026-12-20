@@ -1,9 +1,11 @@
 -- (20/12, DEC-061, TENUE-001) The outfits as Roblox's layered clothing: the
--- ANIMATEUR's garments (Shared/LayeredWear: a render mesh and its two cages,
--- or the Accessory he uploaded) built once by Server/Garment, put on with
--- Humanoid:AddAccessory by Server/Outfit; an item with no garment yet keeps
--- its old pieces. Headless (Lune's Roblox instances, the services faked);
--- the fit on a real avatar, bending with him, is the Studio check.
+-- ANIMATEUR's garments (Shared/LayeredWear: the Accessory he made with the
+-- Fitting Tool, uploaded as a Model) loaded once by Server/Garment, put on
+-- with Humanoid:AddAccessory by Server/Outfit; an item with no garment yet
+-- keeps its old pieces. Headless (Lune's Roblox instances, the service
+-- faked); the fit on a real avatar, bending with him, is the Studio check
+-- (20/12: a catalog jacket and trousers on the duel body, in guard and
+-- knocked down).
 local H=require("./Harness")
 local roblox=require("@lune/roblox")
 H.envBase.Instance=roblox.Instance
@@ -28,56 +30,48 @@ local function body()
 	end
 	return model
 end
-local made={}
-Garment.deps.meshPart=function(uri)
-	table.insert(made,uri)
-	local p=Instance.new("MeshPart");p.CanCollide=true;p.CanQuery=true;p.CanTouch=true
-	return p
-end
 local function uploaded(withLayer)
 	local model=Instance.new("Model")
 	local accessory=Instance.new("Accessory");accessory.Name="FromTheFittingTool";accessory.Parent=model
-	local handle=Instance.new("MeshPart");handle.Name="Handle";handle.CanCollide=true;handle.Parent=accessory
-	if withLayer then Instance.new("WrapLayer").Parent=handle end
+	local handle=Instance.new("MeshPart");handle.Name="Handle";handle.CanCollide=true;handle.CanQuery=true;handle.CanTouch=true;handle.Parent=accessory
+	if withLayer then local w=Instance.new("WrapLayer");w.Name="Jacket_001";w.Parent=handle end
+	local at=Instance.new("Attachment");at.Name="BodyFrontAttachment";at.Parent=handle
+	-- the weld the Fitting Tool leaves on it (AddAccessory makes its own)
+	local weld=Instance.new("Weld");weld.Name="AccessoryWeld";weld.Part0=handle;weld.Parent=handle
 	return model
 end
-local JACKET={name="NinjaJacket",type="Jacket",mesh="rbxassetid://101",inner="rbxassetid://102",outer="rbxassetid://103",slot="Cloth"}
-local PANTS={name="NinjaPants",type="Pants",mesh="rbxassetid://201",inner="rbxassetid://202",outer="rbxassetid://203"}
+local loads={}
+local broken={}
+Garment.deps.load=function(id)
+	table.insert(loads,id)
+	if broken[id] then error("not your asset") end
+	return uploaded(id~=302)
+end
+local JACKET={name="NinjaJacket",type="Jacket",asset="rbxassetid://301",slot="Cloth"}
+local PANTS={name="NinjaPants",type="Pants",asset="rbxassetid://303"}
 
-test("data: every garment the ANIMATEUR filed is whole (mesh, both cages, its type) and its item is in the shop",function()
+test("data: every garment the ANIMATEUR filed is whole (his uploaded Accessory, its type) and its item is in the shop",function()
 	for id,garments in LayeredWear.Items do
 		assert(Shop.item(id),id.." is not a shop item")
 		assert(#garments>0,id..": no garment")
-		for _,g in garments do assert(LayeredWear.complete(g) or g.asset,id.." "..tostring(g.name)..": incomplete") end
+		for _,g in garments do assert(LayeredWear.complete(g),id.." "..tostring(g.name)..": incomplete") end
 	end
 	assert(LayeredWear.complete(JACKET),"the test's jacket")
-	assert(not LayeredWear.complete({name="X",type="Jacket",mesh="rbxassetid://1",inner="rbxassetid://2"}),"no outer cage passed")
-	assert(not LayeredWear.complete({name="X",type="Cape",mesh="rbxassetid://1",inner="rbxassetid://2",outer="rbxassetid://3"}),"an unknown type passed")
+	assert(not LayeredWear.complete({name="X",type="Jacket",mesh="rbxassetid://1",inner="rbxassetid://2",outer="rbxassetid://3"}),"meshes and cages passed: a script cannot set a WrapLayer's cages")
+	assert(not LayeredWear.complete({name="X",type="Cape",asset="rbxassetid://3"}),"an unknown type passed")
 	assert(LayeredWear.order(PANTS)<LayeredWear.order(JACKET),"the jacket under the trousers")
 end)
 
-test("from its meshes: a Handle of its render mesh, a WrapLayer with both cages, placed by the body's attachment, inert",function()
+test("from his upload: the Fitting Tool's Accessory taken whole (its WrapLayer), inert, the tool's weld off; one with no WrapLayer refused",function()
 	local accessory,why=Garment.build(JACKET)
-	assert(accessory,"not built: "..tostring(why))
-	assert(made[#made]=="rbxassetid://101","the Handle is not its mesh")
+	assert(accessory and accessory.Name=="NinjaJacket","not taken: "..tostring(why))
+	assert(loads[#loads]==301,"not its asset")
 	local handle=accessory:FindFirstChild("Handle")
-	assert(handle and handle:IsA("MeshPart"),"no MeshPart Handle")
 	local layer=handle:FindFirstChildOfClass("WrapLayer")
-	assert(layer,"no WrapLayer")
-	assert(layer.Order==LayeredWear.ORDER.Jacket,"its layer: "..tostring(layer.Order))
-	assert(tostring(layer.ReferenceMeshId)=="rbxassetid://102" and tostring(layer.CageMeshId)=="rbxassetid://103","its cages: "..tostring(layer.ReferenceMeshId).." / "..tostring(layer.CageMeshId))
-	local at=handle:FindFirstChildOfClass("Attachment")
-	assert(at and at.Name=="BodyFrontAttachment","not placed by the body's front attachment")
+	assert(layer and layer.Order==LayeredWear.ORDER.Jacket,"its layer: "..tostring(layer and layer.Order))
+	assert(handle:FindFirstChild("BodyFrontAttachment"),"its attachment went")
+	assert(handle:FindFirstChild("AccessoryWeld")==nil,"the Fitting Tool's weld stayed (AddAccessory makes its own)")
 	assert(not handle.CanCollide and not handle.CanQuery and not handle.CanTouch and handle.Massless,"the cloth collides or is hit")
-	assert(accessory.Name=="NinjaJacket","its name")
-end)
-
-test("from his upload: the Fitting Tool's Accessory taken as it is; one with no WrapLayer refused",function()
-	Garment.deps.load=function(id) assert(id==301,"asked "..tostring(id));return uploaded(true) end
-	local accessory,why=Garment.build({name="UpJacket",type="Jacket",asset="rbxassetid://301"})
-	assert(accessory and accessory.Name=="UpJacket","not taken: "..tostring(why))
-	assert(not accessory.Handle.CanCollide and accessory.Handle.Massless,"his upload's Handle collides")
-	Garment.deps.load=function() return uploaded(false) end
 	local none,refused=Garment.build({name="Rigid",type="Jacket",asset="rbxassetid://302"})
 	assert(none==nil and string.find(refused,"WrapLayer",1,true),"a rigid accessory taken as layered: "..tostring(refused))
 end)
@@ -128,9 +122,9 @@ test("worn: the item's garments on his body instead of its pieces; dressed again
 end)
 
 test("a garment that fails to build: the whole item keeps its pieces, the reason said",function()
-	LayeredWear.Items.TopTunicNavy={JACKET,{name="Broken",type="Shirt",mesh="rbxassetid://9",inner="rbxassetid://8",outer="rbxassetid://7"}}
+	LayeredWear.Items.TopTunicNavy={JACKET,{name="Broken",type="Shirt",asset="rbxassetid://309"}}
 	Garment.templates={};Garment.reasons={}
-	Garment.deps.meshPart=function(uri) if uri=="rbxassetid://9" then error("not your asset") end return Instance.new("MeshPart") end
+	broken[309]=true
 	Garment.preload()
 	assert(not Garment.ready("TopTunicNavy"),"half an item worn")
 	assert(string.find(Garment.reasons.TopTunicNavy,"Broken",1,true),"no reason: "..tostring(Garment.reasons.TopTunicNavy))

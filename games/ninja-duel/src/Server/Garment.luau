@@ -1,17 +1,22 @@
--- (20/12, DEC-061) The layered garments of Shared/LayeredWear, built on the
--- server and put on a body with Humanoid:AddAccessory: Roblox fits each one
--- to that body's own cage (its WrapTargets), any avatar, and bends it with
--- him. Server/Outfit asks for them in Outfit.wear; an item with no garment
--- here, or whose garments are not loaded yet, keeps its old pieces.
+-- (20/12, DEC-061) The layered garments of Shared/LayeredWear, put on a body
+-- with Humanoid:AddAccessory: Roblox fits each one to that body's own cage
+-- (its WrapTargets), any avatar, and bends it with him. Server/Outfit asks
+-- for them in Outfit.wear; an item with no garment here, or whose garments
+-- did not load, keeps its old pieces.
 --
--- A garment comes one of two ways (Shared/LayeredWear):
---   * `asset`: a Model the ANIMATEUR uploaded with the Accessory Fitting
---     Tool's Accessory in it, WrapLayer set (InsertService:LoadAsset). The
---     sure way: nothing of the WrapLayer is set by a script.
---   * `mesh` + `inner` + `outer`: the render mesh and its two cages, built
---     here (AssetService:CreateMeshPartAsync for the Handle, a WrapLayer with
---     its reference and cage meshes).
--- Built once each at the server's start (Garment.preload), kept as
+-- (20/12, the DEV's Studio test, NinjaDuel.rbxlx in a street duel) Roblox's
+-- black leather jacket and wetsuit trousers (catalog 7192549218, 9120251003)
+-- put on the player's duel body, re-pivoted to World.RIG: AddAccessory holds
+-- them by a RigidConstraint, the body has its 15 WrapTargets, and both follow
+-- the guard (sleeves to the wrists, arms raised) and the knock-down. But a
+-- game script may not set a WrapLayer's cages: CageMeshContent,
+-- ReferenceMeshContent, their Ids and origins need PluginOrOpenCloud
+-- (« The current thread cannot write 'CageMeshContent' »). A garment is
+-- therefore never built from its meshes here: it comes whole, as the
+-- ANIMATEUR made it in Studio with the Accessory Fitting Tool (WrapLayer
+-- set), uploaded as a Model and loaded with InsertService:LoadAsset (tried on
+-- the catalog jacket: its cages come with it).
+-- Loaded once each at the server's start (Garment.preload), kept as
 -- templates; wearing one clones it (no yield in Outfit.wear).
 local Garment={}
 local LayeredWear=require(game:GetService("ReplicatedStorage").NinjaDuel.LayeredWear)
@@ -19,18 +24,9 @@ local LayeredWear=require(game:GetService("ReplicatedStorage").NinjaDuel.Layered
 Garment.templates={} -- [item id] = {Accessory template, …} (built), or false (failed)
 Garment.reasons={}   -- [item id] = why it failed
 
--- The services, swapped in the headless tests.
+-- The service, swapped in the headless tests.
 Garment.deps={
 	load=function(id) return game:GetService("InsertService"):LoadAsset(id) end,
-	meshPart=function(uri)
-		local AssetService=game:GetService("AssetService")
-		-- full detail at any distance, no physics shape (cloth never collides)
-		local options=nil
-		pcall(function() options={RenderFidelity=Enum.RenderFidelity.Precise,CollisionFidelity=Enum.CollisionFidelity.Box} end)
-		local ok,part=pcall(function() return AssetService:CreateMeshPartAsync(Content.fromUri(uri),options) end)
-		if ok and part then return part end
-		return AssetService:CreateMeshPartAsync(uri,options)
-	end,
 }
 
 local function number(uri) return tonumber(string.match(tostring(uri or ""),"(%d+)$")) end
@@ -42,36 +38,6 @@ function Garment.inert(accessory)
 			p.Anchored=false;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false;p.Massless=true
 		end
 	end
-end
-
-local function setContent(object,contentKey,idKey,uri)
-	local ok=pcall(function() (object::any)[contentKey]=Content.fromUri(uri) end)
-	if not ok then ok=pcall(function() (object::any)[idKey]=uri end) end
-	return ok
-end
-
--- The Accessory of one garment, built from its mesh and cages; nil, why.
-function Garment.fromMeshes(garment)
-	local ok,handle=pcall(Garment.deps.meshPart,garment.mesh)
-	if not ok or not handle then return nil,"mesh "..tostring(garment.mesh)..": "..tostring(handle) end
-	handle.Name="Handle"
-	if garment.texture then pcall(function() (handle::any).TextureID=garment.texture end) end
-	local layer=Instance.new("WrapLayer")
-	if not setContent(layer,"ReferenceMeshContent","ReferenceMeshId",garment.inner) then return nil,"inner cage not settable" end
-	if not setContent(layer,"CageMeshContent","CageMeshId",garment.outer) then return nil,"outer cage not settable" end
-	pcall(function() layer.Order=LayeredWear.order(garment) end)
-	if garment.cageOrigin then pcall(function() (layer::any).CageOrigin=garment.cageOrigin end) end
-	if garment.referenceOrigin then pcall(function() (layer::any).ReferenceOrigin=garment.referenceOrigin end) end
-	layer.Parent=handle
-	local at=Instance.new("Attachment")
-	at.Name=garment.attachment or "BodyFrontAttachment"
-	if garment.at then at.CFrame=garment.at end
-	at.Parent=handle
-	local accessory=Instance.new("Accessory")
-	accessory.Name=garment.name
-	pcall(function() accessory.AccessoryType=(Enum.AccessoryType::any)[garment.type] end)
-	handle.Parent=accessory
-	return accessory
 end
 
 -- The Accessory in an uploaded Model; nil, why.
@@ -93,9 +59,14 @@ function Garment.fromAsset(garment)
 end
 
 function Garment.build(garment)
-	local accessory,why
-	if garment.asset then accessory,why=Garment.fromAsset(garment) else accessory,why=Garment.fromMeshes(garment) end
-	if accessory then Garment.inert(accessory) end
+	local accessory,why=Garment.fromAsset(garment)
+	if accessory then
+		Garment.inert(accessory)
+		-- AddAccessory makes its own hold on the body it is put on
+		for _,d in accessory:GetDescendants() do
+			if d:IsA("JointInstance") or d:IsA("RigidConstraint") or d:IsA("WeldConstraint") then d:Destroy() end
+		end
+	end
 	return accessory,why
 end
 

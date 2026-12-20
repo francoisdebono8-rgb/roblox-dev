@@ -1,3 +1,10 @@
+**DEV, 20/12 soir : DEC-061, les tenues en vêtements superposés et le décor en kit (TENUE-001, KONOHA-002)** — TECHNICAL puis NATIVE_STUDIO (essai à chaud dans NinjaDuel.rbxlx en Play, Studio libéré par François à 21 h 41).
+- Le jeu sait porter un vêtement superposé : `Shared/LayeredWear` (données, vide), `Server/Garment` (chargement une fois, `InsertService:LoadAsset`), `Outfit.wear` (pose par `Humanoid:AddAccessory`, anciennes pièces gardées pour le reste ; le client ne pose plus de modèle rigide par-dessus).
+- Le jeu sait bâtir un quartier depuis un kit : `Shared/DistrictKit` (données, vide), `Server/District` (pièces depuis leur mesh, collision par le mesh, murs à courir et cassables selon le kit, maisons générées retirées dans la zone, construit seulement si `enabled`).
+- Essai Studio, observé par Claude : la veste et le pantalon superposés du catalogue Roblox, posés sur le corps de duel recalé (`World.RIG`), suivent la garde et la mise au sol (15 `WrapTarget`, tenue par `RigidConstraint`).
+- Limite trouvée : un script ne peut pas régler les cages d'un `WrapLayer` (PluginOrOpenCloud). Un vêtement arrive donc entier, `Accessory` du Fitting Tool envoyé comme Model.
+- Tests : Garment 4, District 4.
+
 **OUTILLEUR, 18/12 nuit : la capture verticale native dans F4, l'horloge de la scène dans le manifeste, NDReplay sur les corps visibles (INBOX-CM-PILOTE-RUELLE-20261218)** — NATIVE_STUDIO. Essais faits dans une copie FILM de la branche de travail (`LAB/robots/NinjaDuel-capture-native.rbxlx`, Studio au second plan). Observations de Claude, pas l'avis de François. Mesures : `tools/capture/mesures/2026-12-18_q-native-2/`.
 - **F4** : avec le simulateur à 540 × 960, F4 voit l'écran en portrait (539 × 959) et prend tout l'écran pour la bande. La liste de contrôle affiche « Vertical natif ».
 - **Horloges de la prise** : à REC et à STOP, F4 garde trois horloges (os, temps du jeu, heure murale). Image par image, il garde aussi le temps du jeu et celui de la scène (`NDSceneT0`, sinon le `NDCamT0` du CM). `Report:Invoke("clock")` les donne.
