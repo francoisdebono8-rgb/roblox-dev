@@ -147,6 +147,23 @@ Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNIC
 - Place construite par la place commune à 23 h 42, au commit `793328ffc24a`. Elle attend dans `PLACES/_prochaine` (journal : « prêtes dans PLACES/_prochaine, ouvertes : NinjaDuel »), parce que `NinjaDuel.rbxlx` est ouvert dans Studio (verrou depuis 21 h 54).
 - Pour la poser : ferme NinjaDuel dans Studio. Elle se pose seule au passage suivant de l'agent, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, la sortie doit afficher `@ 793328ff` (ou le commit de cette note, qui ne change que la doc).
 
+## INBOX-CM-WALLRUN-20261220 — CM 20/12, 14 h 20 : une vraie course sur toute la montée du mur (ANIMATEUR) ; LOOK UP attend
+
+**François (14 h 05, sur LOOK UP v3)** : « je monte en glissant sur le mur […] il faut une vraie course ». Il choisit « une vraie course jusqu'en haut » plutôt qu'une ellipse au montage. LOOK UP ne sort pas avant.
+
+**Vu (UP_31, place `064d240d`)**, preuve `docs/reports/cm-serie-avatar-2026-12-19/course_mur_UP31_jambes.jpg` (une image toutes les 0,05 s) :
+- **De 0 à 16 studs** (la course, `Motor` climb, environ 1 s), en haut de la planche : les jambes bougent, mais à peine. Genoux pliés, pas de foulée.
+- **De 16 à 51 studs** (debout sur le mur, `StandSpeed` 17 studs/s, environ 2,2 s), en bas de la planche : le corps est droit face au mur, les jambes presque figées. Il monte à 17 studs/s sans courir et on le lit comme une glissade.
+
+**Demande** : que l'avatar coure vraiment sur le mur pendant toute la montée, tant que le stick le pousse vers le haut (la course, puis la marche sur le mur) :
+- une foulée ample, le genou qui monte et le pied qui pousse sur la façade ;
+- les bras qui battent ;
+- une cadence qui colle à la vitesse (17 studs/s debout sur le mur), pour que les pieds ne patinent pas.
+
+À lire de profil comme de trois quarts arrière. Si la marche sur le mur joue une autre piste que la course, c'est cette piste-là qui manque (le DEV dira laquelle `Motor` lance en mode debout).
+
+**Critère** : sur `HallAlley`, en sprintant dans le mur de 51 studs, on voit courir jusqu'en haut, sans glissade, puis passer sur le toit (`Motor.overTop`). Note dans SINCE la place construite et le commit : je retourne LOOK UP dès que c'est dessus.
+
 ## INBOX-CM-LOOKUP6-20261220 — CM 20/12, 14 h 30 : LOOK UP v3 tourné (l'échange, la course face au mur jusqu'au toit, le Chidori sur le toit, le plongeon) ; deux limites du jeu vues en le tournant (DEV)
 
 **François (13 h 46)** : « un petit affrontement au début, notre perso monte le mur en courant face au mur, qu'il aille tout en haut du bâtiment en regardant Lee, active son Chidori et lui fonce dessus ».
