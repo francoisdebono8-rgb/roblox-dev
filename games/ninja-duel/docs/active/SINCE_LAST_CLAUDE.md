@@ -25,24 +25,24 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
 
-**La scène.** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`. Version 2, sur la remarque de François à 19 h 48 : « marre que mon perso use Chidori », « la technique des chiens de Kakashi ne passe pas en vidéo ».
-- 0 s : le Great Fireball de l'avatar. Kakashi le copie (`Copied`), esquive, puis le recrache à 1,0 s (`CopyCast`) : « Thanks for the jutsu. », explosion sur l'avatar ;
-- 2,9 s : `LightningCut`, le tantô de Kakashi, à travers l'avatar puis derrière lui ;
-- 4,2 s : `WireTrap` de l'avatar, Kakashi ligoté (`WireBind` à 4,51 s) ;
-- 4,8 s : `PhoenixFlower` sur le fil, la flamme du dragon court jusqu'à Kakashi (`DragonFlameWire`), K.O. non forcé à 5,35 s ;
-- 6,3 s : « Copy that. ».
+**La scène (v4, prise WIRE_7).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`. Elle tient compte de trois remarques de François : à 19 h 48, « marre que mon perso use Chidori » et « la technique des chiens ne passe pas en vidéo » ; à 20 h 20, « le contexte n'est pas textuel mais visuel » ; à 20 h 32, garder « le fil qui s'enflamme ».
+- 0 à 1,2 s : face-à-face, Kakashi de dos au premier plan, l'avatar de face au fond ;
+- 1,21 s : le Great Fireball. Kakashi le copie, et le rayon rouge du Sharingan est filmé en gros plan sur son œil ;
+- 2,21 s : il le recrache (`CopyCast`), « Thanks for the jutsu. », explosion sur l'avatar ;
+- 3,6 s : Kakashi charge ;
+- 4,16 s : `WireTrap`, Kakashi ligoté à environ 15 studs (`WireBind` à 4,48 s) ;
+- 4,76 s : `PhoenixFlower`, et le feu court le long du fil pendant 0,43 s (`DragonFlameWire`), filmé de haut avec le fil en long dans l'image ;
+- 5,36 s : K.O. non forcé ;
+- 6,76 s : « Copy that. ».
 
-Tout se joue par les vraies touches. La copie de Kakashi (Server/Copy) se lit très bien à l'image, le rayon rouge puis le jutsu renvoyé ; le feu qui court le long du fil aussi (prise WIRE_1).
-
-**Ce qui reste à régler (CM, pas DEV)** : sur WIRE_2, la Coupe de l'Éclair finit `TeleportShort`. L'avatar a été projeté par la boule de feu à plus de 23,5 studs (Range 22 + 1,5), alors la coupe s'arrête avant lui, sans le toucher. C'est la règle voulue (Families.Teleport) : je fais courir Kakashi avant la coupe.
+La Coupe de l'Éclair (`LightningCut`), essayée sur WIRE_3, est retirée : sa traînée blanche se lisait comme les chiens. Sans texte de contexte : seuls le titre, les touches « 3 › 1 DRAGON FLAME » (en haut, y = 222) et l'appel de fin s'affichent.
 
 **Tournage**
-- Version 1 (Chidori et chiens) : prises COPY_1 à COPY_9, v2 montée puis écartée par François.
-- Version 2 : WIRE_1 filmée à 9–12 i/s, inutilisable ; WIRE_2 jouée sans filmer.
-- Studio ralentit quand le Mac sert à autre chose ou que Studio n'est pas au premier plan (18 i/s au repos à 19 h 55, onglets du navigateur intégré déjà sur une page vide). À 20 h, la liaison avec le Mac a été coupée.
-- Il faut relancer le Play entre deux prises. Sinon la scène reprend les corps de la prise d'avant : la copie ne se fait plus (COPY_2), et la tenue ne se pose pas (avatar nu sur COPY_2, prise jetée).
+- Le fil qui brûle ne se voit que si le lié est loin : sur WIRE_6, Kakashi courait jusqu'au corps et le fil ne faisait que 4 studs. Sa course est donc coupée à 0,45 s.
+- **Images par seconde.** Studio tombait à 9–18 i/s pendant les prises (ordinateur chaud, application au premier plan ou non). Deux réglages côté client, pour le tournage seulement, l'ont fait remonter à 60 i/s au repos et 59–60 i/s pendant la prise (WIRE_5 à WIRE_7) : couper `Lighting.NinjaLookDepth` (la profondeur de champ) et régler `settings().Rendering.QualityLevel = Level12` au lieu de 17. L'image reste propre (les ombres restent).
+- Il faut relancer le Play entre deux prises (sinon la scène reprend les corps de la prise d'avant).
 
-**Livré** : rien de la version 2 pour l'instant. Le dossier `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/` contient encore la v2 de la version 1 (Chidori), écartée ; elle sera remplacée.
+**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v4, 9,9 s, avec le son, −15,3 LUFS. La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v4.mp4`.
 
 **Rien de bloquant pour le DEV.**
 

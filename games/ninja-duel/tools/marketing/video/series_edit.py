@@ -167,18 +167,18 @@ CLIPS = {
     # a Katon runs the wire (Dragon Flame), K.O., « Copy that. ». The lessons of
     # Itachi vs Kakashi: bright colours, both big in the lens, a strong effect
     # every 1-2 s, a real exchange both ways. Scene: CM's command bar (README of
-    # the series, « COPY THAT »). The scene seconds below are the plan's (0.6 s of
-    # face-off, fireball 0.6, copy cast 1.6, run 3.05, cut 3.75, wire 5.1, fire
-    # 5.7, K.O. about 6.25, « Copy that. » 7.2): set them again from the take.
+    # the series, « COPY THAT »). The scene seconds below are take WIRE_7's (1.2 s
+    # of face-off, fireball 1.21, copy cast 2.21, Kakashi's run 3.6, wire 4.16,
+    # fire 4.76, K.O. 5.36, « Copy that. » 6.76).
     'copy': {
-        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 7.2, 'line_read': 2.3,
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.76, 'line_read': 2.5,
         'cold_open': {'from': 1.02, 'to': 1.5, 'event': 'CopyCast', 'before': 0.0, 'after': 0.48},
-        'hook_y': 1150, 'hook_until': 0.48, 'keys_y': 1450, 'cta_top': 1480,
+        'hook_y': 1150, 'hook_until': 0.48, 'keys_y': 222, 'cta_top': 1480,
         'keys': [
-            {'scene': 5.1, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+            {'scene': 4.16, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [0.6, 1.0, 1.6, 2.2, 3.05, 3.75, 5.1, 6.9],
+        'shot_cuts': [1.2, 1.6, 2.2, 2.75, 3.6, 4.15, 5.85, 6.75],
         # (20 h 20, François: « le contexte n'est pas textuel mais visuel ») no lines
         # of text: the story told by the lens (a face-off first, Kakashi's eye on
         # the copy, the wire held in one shot until the fire has run it) and by
