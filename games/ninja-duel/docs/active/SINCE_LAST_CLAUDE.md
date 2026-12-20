@@ -39,7 +39,13 @@ François, 23 h 53 : « Je veux qu'on passe au gros, adapte cette méthode parto
   - Ce que le jeu marque `NinjaKeep` reste, et un corps vivant (le bandit, un passant) n'est jamais emporté.
 
 **ANIMATEUR** :
-- Lot 1 : la tenue de base, puis SetSeriesHero, avec plis et tissu, envoyées dès que François a donné les droits d'envoi dans Studio. Puis BackAlley et la rue d'Ichiraku en kit, sur les planches « avant » de l'OUTILLEUR.
+- **La tenue de base est déjà décidée** (DEV, 21/12 00 h 20 ; elle est dans la Boutique depuis DEC-040). C'est celle d'un genin de Konoha dans l'anime, en trois vêtements superposés à la place des trois articles actuels :
+  - `TopTunicNavy` (« GENIN TUNIC • NAVY ») : tunique bleu nuit à manches, bords plus clairs, ceinture rouge ;
+  - `BottomPantsDark` (« TIED PANTS • DARK ») : pantalon sombre, bandé de blanc au tibia ;
+  - `FeetSandals` (« NINJA SANDALS ») : sandales ninja ouvertes, orteils visibles, en `LeftShoe` et `RightShoe` ;
+  - les couleurs de la Boutique (`Cloth`, `Trim`, `Belt`, `Tie`, `Sandal`) restent : mets `slot` pour que la teinte s'applique.
+  - Avant de modéliser, fais une planche de références : des genin de l'anime (Konoha, ère Naruto).
+- Lot 1, ensuite : SetSeriesHero avec plis et tissu, envoyé de la même façon. Puis BackAlley et la rue d'Ichiraku en kit, sur les planches « avant » de l'OUTILLEUR.
 - Lot 2 ensuite : la forêt, la grande porte, la place de l'examen ; les cheveux, bandeaux et objets de kit en `Accessory` rigide ; les villageois et les voyous habillés.
 - Une famille à la fois, chacune passée sur sa planche.
 
