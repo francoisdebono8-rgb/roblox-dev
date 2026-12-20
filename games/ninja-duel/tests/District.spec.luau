@@ -121,4 +121,26 @@ test("not yet: a district without François's yes is not built; one missing a pi
 	for k in PIECES do DistrictKit.Pieces[k]=nil end
 end)
 
+test("a zone outside the streets (DEC-062): the forest's trees in its area go, what the game marked NinjaKeep stays",function()
+	District.templates={};District.built={}
+	for k,v in PIECES do DistrictKit.Pieces[k]=v end
+	local f=village()
+	local forest=Instance.new("Folder");forest.Name="Forest";forest.Parent=f
+	local tree=Instance.new("Part");tree.Name="Tree";tree.CFrame=CFrame.new(20,6,0);tree.Parent=forest
+	local camp=Instance.new("Part");camp.Name="BanditCamp";camp.CFrame=CFrame.new(25,1,5);camp:SetAttribute("NinjaKeep",true);camp.Parent=forest
+	local far=Instance.new("Part");far.Name="FarTree";far.CFrame=CFrame.new(300,6,0);far.Parent=forest
+	local bandit=Instance.new("Model");bandit.Name="ForestBandit";bandit.Parent=forest
+	local torso=Instance.new("Part");torso.CFrame=CFrame.new(22,3,2);torso.Parent=bandit;bandit.PrimaryPart=torso
+	Instance.new("Humanoid").Parent=bandit
+	local zone=table.clone(ALLEY);zone.id="ForestEdge";zone.sweep={"Forest"}
+	table.insert(DistrictKit.Districts,zone)
+	assert(#District.apply(f)==1,"the zone not built")
+	assert(forest:FindFirstChild("Tree")==nil,"the generated tree stayed under the kit")
+	assert(forest:FindFirstChild("BanditCamp"),"the bandit's camp went")
+	assert(forest:FindFirstChild("FarTree"),"a tree outside the zone went")
+	assert(forest:FindFirstChild("ForestBandit"),"the bandit himself was swept away")
+	table.remove(DistrictKit.Districts)
+	for k in PIECES do DistrictKit.Pieces[k]=nil end
+end)
+
 print(("District: %d PASS"):format(passed))

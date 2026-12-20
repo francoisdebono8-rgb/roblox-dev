@@ -242,6 +242,47 @@ function Preview:frame()
 	self.lens.CFrame=Preview.fit(cf.Position,size,aspect)
 end
 
+-- (20/12, DEC-061/062) The garments the server publishes
+-- (ReplicatedStorage.NinjaWear[<item id>], Server/Garment): what the copy
+-- wears of them follows `ids` - the ones not in it come off (the piece being
+-- tried replaces his), the ones in it are put on. Returns the ids worn this
+-- way, which OutfitDress then leaves alone (the holder's NinjaLayered).
+-- `templates(id)` -> the item's Accessory templates or nil.
+function Preview.layered(copy,ids,templates)
+	local want={}
+	for _,id in ids do want[id]=true end
+	local have={}
+	for _,c in copy:GetChildren() do
+		local item=c:IsA("Accessory") and c:GetAttribute("NinjaItem")
+		if item then
+			if want[item] then have[item]=true else c:Destroy() end
+		end
+	end
+	local hum=copy:FindFirstChildOfClass("Humanoid")
+	local done={}
+	for _,id in ids do
+		local list=templates(id)
+		if list and #list>0 then
+			table.insert(done,id)
+			if not have[id] then
+				for _,template in list do
+					local a=template:Clone()
+					a:SetAttribute("NinjaItem",id)
+					a:SetAttribute("NinjaOutfit","layered:"..id)
+					local ok=hum and pcall(function() hum:AddAccessory(a) end)
+					if not ok then a.Parent=copy end
+				end
+			end
+		end
+	end
+	return done
+end
+function Preview.published(id)
+	local wear=game:GetService("ReplicatedStorage"):FindFirstChild("NinjaWear")
+	local folder=wear and wear:FindFirstChild(id)
+	return folder and folder:GetChildren() or nil
+end
+
 -- The avatar shown again as he is now (his own outfit), from his character.
 function Preview:refresh(character)
 	self.key=nil
@@ -274,10 +315,12 @@ function Preview:show(itemId,character,paint,whole)
 	local styled=false
 	for _,id in ids do if slotOf(id)=="hair" then styled=true end end
 	pcall(Preview.hair,copy,styled,paint)
+	local okLayered,layered=pcall(Preview.layered,copy,ids,Preview.published)
 	self:frame()
 	if #ids==0 then return true end
 	local holder=Instance.new("Model")
 	holder.Name="NinjaOutfit";holder:SetAttribute("NinjaOutfit",table.concat(ids,","));holder:SetAttribute("NinjaPreview",true)
+	if okLayered and #layered>0 then holder:SetAttribute("NinjaLayered",table.concat(layered,",")) end
 	-- (DESIGN 26/11) the gate's creation: several pieces (a comma list) and the hair's paint
 	if typeof(paint)=="Color3" then holder:SetAttribute("NinjaHairPaint",paint) end
 	holder.Parent=copy

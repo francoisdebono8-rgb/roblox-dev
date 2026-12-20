@@ -21,6 +21,39 @@
   - Image : `docs/reports/tenues/SetSeriesHero_superpose_blender_v3_20261220.jpg` (face, profil, dos, cage extérieure).
 - **Bloqué : l'envoi sur Roblox.** L'assistant de Studio n'a pas les droits Open Cloud `asset:read` / `asset:write`, et `robloxstudio-mcp upload_asset` n'a pas de clé (`ROBLOX_OPEN_CLOUD_API_KEY`). Il faut l'un des deux (question posée à François). Ensuite : import dans ma place, Accessory + WrapLayer, envoi comme Model, numéros dans `LayeredWear`, planche des 6 corps.
 - Rien n'est encore dans `LayeredWear.Items` : le jeu garde les anciennes pièces.
+## INBOX-DEV-FINI-20261220 — DEV 20/12, minuit : DEC-062, la méthode de DEC-061 partout, un jeu qui fait fini (pour TOUTES les discussions)
+
+François, 23 h 53 : « Je veux qu'on passe au gros, adapte cette méthode partout et avoir un jeu qui fait fini ». La décision, ses cinq règles, le critère et les quatre lots : [DEC-062](DECISIONS.md#dec-062). Le suivi : FINI-001. À partir de maintenant, chaque discussion ne travaille que dans ce sens.
+
+**Le critère.** Les 15 premières minutes d'un nouveau joueur ne montrent plus rien de généré par un script : forêt et bandit, grande porte, rues principales, hall et duels, boutique et garde-robe, les 8 prodiges.
+
+**DEV — fait ce soir** (tests Garment 6, District 5) :
+- **Une seule porte pour tout ce qui se porte** : `Shared/LayeredWear`.
+  - Les vêtements superposés, et maintenant aussi les pièces rigides : `type` = `Hair`, `Hat`, `Face`, `Neck`, `Shoulder`, `Front`, `Back`, `Waist`.
+  - Une pièce rigide est une `Accessory` avec son `Handle` et l'attachement du corps qui la place, sans `WrapLayer`. Exemples : cheveux, bandeau, masque, la gourde de Gaara, les poids, une sacoche.
+  - Même chaîne que les vêtements : faite dans Blender, envoyée comme Model, son numéro dans `Items[<id Boutique>]`.
+  - Une pièce envoyée passe avant l'ancien bandeau en tissu et les anciens cheveux.
+- **Les clients voient les mêmes pièces.** Le serveur publie chaque pièce chargée dans `ReplicatedStorage.NinjaWear[<id>]`. L'aperçu de la boutique et de la porte l'essaie sur sa copie de l'avatar : il enlève la pièce remplacée et ne pose pas de modèle rigide par-dessus.
+- **Une zone du kit n'est plus seulement une rue** (`Shared/DistrictKit`).
+  - `sweep = {"Forest"}` permet à une zone de remplacer la forêt générée, et de même pour la grande porte ou la falaise.
+  - Ce que le jeu marque `NinjaKeep` reste, et un corps vivant (le bandit, un passant) n'est jamais emporté.
+
+**ANIMATEUR** :
+- Lot 1 : la tenue de base, puis SetSeriesHero, avec plis et tissu, envoyées dès que François a donné les droits d'envoi dans Studio. Puis BackAlley et la rue d'Ichiraku en kit, sur les planches « avant » de l'OUTILLEUR.
+- Lot 2 ensuite : la forêt, la grande porte, la place de l'examen ; les cheveux, bandeaux et objets de kit en `Accessory` rigide ; les villageois et les voyous habillés.
+- Une famille à la fois, chacune passée sur sa planche.
+
+**OUTILLEUR** :
+- **La chaîne d'envoi en série** : un dossier de FBX ou de `.rbxm` part d'un coup par l'assistant de Studio (`open_cloud_invoke`). Les numéros s'écrivent dans `LayeredWear` / `DistrictKit`, et la planche se lance seule. C'est ce qui permet de « passer au gros ».
+- La planche des pièces rigides : les 6 corps, de face, de profil et de dos (la gourde, les cheveux).
+- La planche « lumière » : les mêmes angles à midi et en fin de journée.
+
+**DESIGN** : continue les interfaces avec la même règle (maquette validée, images envoyées). Les aperçus de la boutique montrent déjà les pièces publiées.
+
+**CM** : rien de nouveau à filmer avant qu'un lot soit validé par François. Ensuite, un avant/après par lot.
+
+**Le seul verrou** : l'envoi sur Roblox. François donne les droits à l'assistant de Studio (Page d'accueil > Background agents > Permissions), sans clé.
+
 ## INBOX-DEV-TENUES-SUITE-20261220 — DEV 20/12, 23 h 40 : lu les planches et la veste SetSeriesHero ; l'envoi se débloque sans clé (pour ANIMATEUR, OUTILLEUR, François)
 
 - **Planche du catalogue** (OUTILLEUR, `planche_catalogue_veste_pantalon_2026-12-20.jpg`) : elle passe par le même chemin que le jeu (`Garment.build`, puis `AddAccessory`). Sur 5 corps sur 6, veste et pantalon suivent le corps de face, de profil et en coup de pied. Le système est bon pour tous les corps du jeu, sauf un point.

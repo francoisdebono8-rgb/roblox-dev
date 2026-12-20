@@ -24,9 +24,10 @@ local LayeredWear=require(game:GetService("ReplicatedStorage").NinjaDuel.Layered
 Garment.templates={} -- [item id] = {Accessory template, …} (built), or false (failed)
 Garment.reasons={}   -- [item id] = why it failed
 
--- The service, swapped in the headless tests.
+-- The services, swapped in the headless tests.
 Garment.deps={
 	load=function(id) return game:GetService("InsertService"):LoadAsset(id) end,
+	storage=function() return game:GetService("ReplicatedStorage") end,
 }
 
 local function number(uri) return tonumber(string.match(tostring(uri or ""),"(%d+)$")) end
@@ -52,9 +53,15 @@ function Garment.fromAsset(garment)
 	accessory.Name=garment.name or accessory.Name
 	pcall(function() model:Destroy() end)
 	local handle=accessory:FindFirstChild("Handle")
-	local layer=handle and handle:FindFirstChildOfClass("WrapLayer")
+	if not (handle and handle:IsA("BasePart")) then return nil,"asset "..id..": no Handle" end
+	if not LayeredWear.layered(garment) then
+		-- (DEC-062) a rigid piece (hair, headband, gourd…): placed by its attachment
+		if not handle:FindFirstChildOfClass("Attachment") then return nil,"asset "..id..": its Handle has no attachment to be placed by" end
+		return accessory
+	end
+	local layer=handle:FindFirstChildOfClass("WrapLayer")
 	if not layer then return nil,"asset "..id..": its Handle has no WrapLayer" end
-	if garment.order or LayeredWear.ORDER[garment.type] then pcall(function() layer.Order=LayeredWear.order(garment) end) end
+	pcall(function() layer.Order=LayeredWear.order(garment) end)
 	return accessory
 end
 
@@ -86,8 +93,26 @@ function Garment.preload()
 				table.insert(built,accessory)
 			end
 			Garment.templates[id]=built
+			if built then Garment.publish(id,built) end
 		end
 	end
+end
+
+-- (DEC-062) The clients see the same garments: the shop's and the gate's
+-- previews put them on their copy of the avatar, the village's people wear
+-- them. ReplicatedStorage.NinjaWear[<item id>] = its Accessories.
+function Garment.publish(id,built)
+	local ok=pcall(function()
+		local storage=Garment.deps.storage()
+		local wear=storage:FindFirstChild("NinjaWear")
+		if not wear then wear=Instance.new("Folder");wear.Name="NinjaWear";wear.Parent=storage end
+		local old=wear:FindFirstChild(id)
+		if old then old:Destroy() end
+		local folder=Instance.new("Folder");folder.Name=id
+		for _,template in built do template:Clone().Parent=folder end
+		folder.Parent=wear
+	end)
+	return ok
 end
 
 -- Whether this item is worn as layered clothing now (its garments built).

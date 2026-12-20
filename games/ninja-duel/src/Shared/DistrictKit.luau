@@ -28,6 +28,12 @@
 --              village's scale); what the generator put inside goes
 --   placed     {{piece=name, at=CFrame (world)}, …}
 --   enabled    built in the game (François's yes on its planches)
+--   sweep      (optional, DEC-062) the village's other folders it replaces
+--              in its area, beyond the houses: {"Forest"} for a forest zone.
+--              What the game needs there (a camp, a trigger) is marked
+--              NinjaKeep and stays.
+-- (DEC-062) A "district" is any zone made by hand from the kit: a street, the
+-- forest outside the great gate, the gate itself, the Hokage cliff.
 local DistrictKit={}
 
 DistrictKit.SOLIDS={mesh=true,box=true,none=true}

@@ -164,6 +164,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+<a id="fini-001"></a>
+## FINI-001 — Un jeu qui fait fini : la méthode de DEC-061 partout
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: appearance
+- character: ALL
+- summary: DEC-062 (François, 20/12 23 h 53) : tout ce qui se voit est fait à la main dans Blender pour une cible connue, envoyé une fois sur Roblox, branché sur le système de Roblox fait pour ça, passé sur sa planche, puis oui de François. Le code ne dessine plus. Lots, dans l'ordre de ce que voit le joueur : 1 tenues, BackAlley et Ichiraku, envoi en série ; 2 forêt, grande porte, place de l'examen, villageois et voyous habillés, cheveux, bandeaux et objets de kit portés ; 3 armes, objets de la rue, autres quartiers, falaise ; 4 effets et Ōtsutsuki en meshes, suppression des données de géométrie et du code d'ajustement.
+- sources: [DEC-062](DECISIONS.md#dec-062) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-FINI-20261220)
+- validation: les 15 premières minutes d'un nouveau joueur (forêt et bandit, grande porte, rues principales, hall et duels, boutique et garde-robe, les 8 prodiges) sans rien de généré, chaque famille passée sur sa planche et acceptée par François ; puis François en jouant.
+- evidence: 20/12 23 h 55 DEV (TECHNICAL) : la porte unique de ce qui se porte accepte les pièces rigides (cheveux, bandeau, gourde : `LayeredWear.RIGID`) ; le serveur publie chaque pièce chargée aux clients (`ReplicatedStorage.NinjaWear`) ; l'aperçu de la boutique et de la porte les essaie sur sa copie de l'avatar ; une pièce envoyée passe avant l'ancien bandeau et les anciens cheveux ; une zone du kit peut remplacer la forêt (`sweep`), sans jamais emporter un corps vivant ni ce que le jeu marque `NinjaKeep`. Tests Garment 6, District 5.
+- outcome: PENDING
+
 ## TENUE-001 — Les tenues du joueur en vêtements superposés Roblox (layered clothing)
 
 - status: IN_PROGRESS

@@ -79,14 +79,22 @@ function District.clear(f,district)
 	local gone=0
 	local function sweep(holder)
 		for _,x in holder:GetChildren() do
-			if District.KEEP[x.Name] or x:GetAttribute("KitPiece") or x:IsA("Folder") then continue end
+			-- (what the game needs there, a bandit's camp, a trigger, says so: NinjaKeep)
+			if District.KEEP[x.Name] or x:GetAttribute("KitPiece") or x:GetAttribute("NinjaKeep") or x:IsA("Folder") then continue end
+			-- never a living body (the bandit, a villager, a player)
+			if x:IsA("Model") and x:FindFirstChildOfClass("Humanoid") then continue end
 			local at=centre(x)
 			if at and DistrictKit.inside(district,at.X,at.Z) then x:Destroy();gone+=1 end
 		end
 	end
 	sweep(f)
-	local buildings=f:FindFirstChild("Buildings")
-	if buildings then sweep(buildings) end
+	-- the houses, and (DEC-062) whatever other folder of the village the zone
+	-- names: a kit zone outside the streets (the forest, the great gate, the
+	-- Hokage cliff) says what it replaces there (`sweep = {"Forest"}`)
+	for _,name in {"Buildings",table.unpack(district.sweep or {})} do
+		local folder=f:FindFirstChild(name)
+		if folder then sweep(folder) end
+	end
 	return gone
 end
 

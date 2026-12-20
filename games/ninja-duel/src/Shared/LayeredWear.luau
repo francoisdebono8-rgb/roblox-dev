@@ -19,8 +19,10 @@
 --
 -- Items[Shop item id] = its garments (a set: several), each:
 --   name    the Accessory's name in the game
---   type    the Enum.AccessoryType's name: "TShirt", "Shirt", "Sweater",
---           "Jacket", "Pants", "Shorts", "DressSkirt", "LeftShoe", "RightShoe"
+--   type    the Enum.AccessoryType's name: layered "TShirt", "Shirt",
+--           "Sweater", "Jacket", "Pants", "Shorts", "DressSkirt", "LeftShoe",
+--           "RightShoe"; rigid "Hair", "Hat", "Face", "Neck", "Shoulder",
+--           "Front", "Back", "Waist" (RIGID, below)
 --   asset   the uploaded Model with the Accessory in it (rbxassetid://…)
 --   order   (optional) its layer, inner first (default by type, ORDER)
 --   slot    (optional) the Shop colour slot that tints it (item.colors[slot])
@@ -40,6 +42,14 @@ LayeredWear.Items={
 
 -- Inner to outer, as worn: shoes, then what is next to the skin, then over it.
 LayeredWear.ORDER={LeftShoe=1,RightShoe=1,TShirt=2,Shirt=3,Pants=3,Shorts=3,Sweater=4,DressSkirt=5,Jacket=6}
+-- (20/12, DEC-062: the method everywhere) What is worn but does not wrap the
+-- body comes the same way: hair, headband, mask, the gourd on the back, Lee's
+-- weights, a pouch at the waist. A rigid Accessory (its Handle, the body
+-- attachment it is placed by, no WrapLayer), made in Blender, uploaded as a
+-- Model like a garment.
+LayeredWear.RIGID={Hat=true,Hair=true,Face=true,Neck=true,Shoulder=true,Front=true,Back=true,Waist=true}
+-- Whether a garment wraps the body (a WrapLayer) or is held rigid.
+function LayeredWear.layered(garment) return LayeredWear.ORDER[garment.type]~=nil end
 
 function LayeredWear.garments(id)
 	return id and LayeredWear.Items[id] or nil
@@ -49,7 +59,8 @@ function LayeredWear.order(garment)
 end
 -- Every garment complete (its uploaded Accessory, its type): what a test asks of the data.
 function LayeredWear.complete(garment)
-	return type(garment.name)=="string" and type(garment.type)=="string" and LayeredWear.ORDER[garment.type]~=nil
+	return type(garment.name)=="string" and type(garment.type)=="string"
+		and (LayeredWear.ORDER[garment.type]~=nil or LayeredWear.RIGID[garment.type]==true)
 		and type(garment.asset)=="string" and string.match(garment.asset,"^rbxassetid://%d+$")~=nil
 end
 

@@ -255,17 +255,20 @@ function Outfit.wear(model,looks)
 	-- once, with all its pieces)
 	for _,id in ids do
 		local item=Shop.item(id)
-		if item and item.slot=="headband" then
+		if item and require(script.Parent.Garment).ready(id) then
+			-- (20/12, DEC-061/062) what the ANIMATEUR made and uploaded for it,
+			-- first: layered garments fitted to this body by Roblox, or a rigid
+			-- piece (hair, headband…) held by its attachment (Server/Garment).
+			-- The old ways only for what has none yet; the client's OutfitDress
+			-- puts no rigid model over them.
+			local paint=if item.slot=="hair" and hairPaint then {Hair=hairPaint} else nil
+			require(script.Parent.Garment).wear(model,id,paint or item.colors)
+			local layered=holder:GetAttribute("NinjaLayered")
+			holder:SetAttribute("NinjaLayered",if layered then layered..","..id else id)
+		elseif item and item.slot=="headband" then
 			-- its cloth band, hidden by the client once the model is on
 			require(script.Parent.Headband).build(holder,model,item)
 			for _,p in holder:GetChildren() do if p:GetAttribute("NinjaItem")==nil then p:SetAttribute("NinjaItem",id) end end
-		elseif item and require(script.Parent.Garment).ready(id) then
-			-- (20/12, DEC-061) its layered garments, fitted to this body by
-			-- Roblox (Server/Garment); the old pieces only for what has none
-			-- yet. The client's OutfitDress puts no rigid model over them.
-			require(script.Parent.Garment).wear(model,id,item.colors)
-			local layered=holder:GetAttribute("NinjaLayered")
-			holder:SetAttribute("NinjaLayered",if layered then layered..","..id else id)
 		elseif item and item.pieces and not item.none then
 			local colors=item.colors
 			if item.slot=="hair" and hairPaint then colors=table.clone(colors or {});colors.Hair=hairPaint end

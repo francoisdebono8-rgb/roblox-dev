@@ -136,4 +136,55 @@ test("a garment that fails to build: the whole item keeps its pieces, the reason
 	LayeredWear.Items.TopTunicNavy=nil;LayeredWear.Items.BottomPantsDark=nil
 end)
 
+test("rigid pieces (DEC-062): hair, headband, gourd come through the same door, placed by their attachment, no WrapLayer asked",function()
+	assert(LayeredWear.complete({name="Spiky",type="Hair",asset="rbxassetid://401"}),"a hair refused by the data")
+	assert(not LayeredWear.layered({type="Hair"}) and LayeredWear.layered({type="Jacket"}),"layered or rigid")
+	Garment.deps.load=function()
+		local model=Instance.new("Model")
+		local a=Instance.new("Accessory");a.Parent=model
+		local h=Instance.new("MeshPart");h.Name="Handle";h.Parent=a
+		local at=Instance.new("Attachment");at.Name="HairAttachment";at.Parent=h
+		return model
+	end
+	local hair,why=Garment.build({name="Spiky",type="Hair",asset="rbxassetid://401"})
+	assert(hair and hair.Name=="Spiky","a rigid hair refused: "..tostring(why))
+	Garment.deps.load=function()
+		local model=Instance.new("Model")
+		local a=Instance.new("Accessory");a.Parent=model
+		local h=Instance.new("MeshPart");h.Name="Handle";h.Parent=a
+		return model
+	end
+	local none,refused=Garment.build({name="Lost",type="Back",asset="rbxassetid://402"})
+	assert(none==nil and string.find(refused,"attachment",1,true),"a piece with nothing to be placed by: "..tostring(refused))
+end)
+
+test("published for the clients: ReplicatedStorage.NinjaWear[<item>] holds its garments; the shop's preview tries one on its copy",function()
+	local storage=Instance.new("Folder")
+	Garment.deps.storage=function() return storage end
+	Garment.deps.load=function(id) return uploaded(true) end
+	LayeredWear.Items.TopTunicNavy={JACKET}
+	LayeredWear.Items.BottomPantsDark={PANTS}
+	Garment.templates={};Garment.reasons={}
+	Garment.preload()
+	local wear=storage:FindFirstChild("NinjaWear")
+	assert(wear and wear:FindFirstChild("TopTunicNavy") and #wear.TopTunicNavy:GetChildren()==1,"the tunic's garment not published")
+	-- the preview (Client/StylePreview): his copy wears the navy tunic, the green one is tried
+	local Preview=H.load("Client/StylePreview")
+	local copy=Instance.new("Model")
+	local worn=wear.TopTunicNavy:GetChildren()[1]:Clone();worn:SetAttribute("NinjaItem","TopTunicNavy");worn.Parent=copy
+	local mine=Instance.new("Accessory");mine.Name="HisOwnHat";mine.Parent=copy
+	local function templates(id) local f=wear:FindFirstChild(id) return f and f:GetChildren() or nil end
+	local done=Preview.layered(copy,{"TopTunicGreen","BottomPantsDark"},templates)
+	assert(not copy:FindFirstChild("NinjaJacket") or copy.NinjaJacket:GetAttribute("NinjaItem")~="TopTunicNavy","the tunic he wears stayed under the one tried")
+	assert(copy:FindFirstChild("NinjaPants") and copy.NinjaPants:GetAttribute("NinjaItem")=="BottomPantsDark","the trousers not put on the copy")
+	assert(copy:FindFirstChild("HisOwnHat"),"one of his own accessories went")
+	assert(#done==1 and done[1]=="BottomPantsDark","the ids OutfitDress must leave: "..table.concat(done,","))
+	-- tried again: nothing doubled
+	Preview.layered(copy,{"TopTunicGreen","BottomPantsDark"},templates)
+	local pants=0
+	for _,c in copy:GetChildren() do if c:GetAttribute("NinjaItem")=="BottomPantsDark" then pants+=1 end end
+	assert(pants==1,"the trousers twice: "..pants)
+	LayeredWear.Items.TopTunicNavy=nil;LayeredWear.Items.BottomPantsDark=nil
+end)
+
 print(("Garment: %d PASS"):format(passed))

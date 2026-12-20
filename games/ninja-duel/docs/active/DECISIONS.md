@@ -634,6 +634,54 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-062"></a>
+## DEC-062 — La méthode de DEC-061 partout : un jeu qui fait fini (François, 20/12 23 h 53)
+
+François, après l'essai des vêtements superposés et les planches de l'OUTILLEUR : « Je veux qu'on passe au gros, adapte cette méthode partout et avoir un jeu qui fait fini ».
+
+**La méthode, pour tout ce qui se voit** :
+1. **Fait à la main pour une cible connue.** Dans Blender, par l'ANIMATEUR, d'après les trois piliers de DEC-061 (le Konoha de l'anime, le niveau de Ninja Time et Shindo Life, la méthode des kits pros). Plus rien de visible n'est généré par un script qui devine sa cible.
+2. **Envoyé une fois sur Roblox, chargé par son numéro.** Meshes, textures, accessoires. Aucune géométrie visible n'est plus construite sur l'ordinateur du joueur (plus d'EditableMesh pour ce qui se voit).
+3. **Branché sur le système de Roblox fait pour ça** :
+   - les tenues en vêtements superposés ;
+   - ce qui se porte sans envelopper le corps (cheveux, bandeau, masque, gourde, poids, sacoche) en `Accessory` rigide ;
+   - les objets, armes et décors en `MeshPart` texturé ;
+   - les rues, la forêt, la grande porte et la falaise en kit posé à la main ;
+   - les animations en clips Blender ;
+   - les interfaces en images envoyées (DESIGN).
+4. **Passé sur sa planche avant d'entrer.** L'OUTILLEUR en a une par famille : 6 corps pour ce qui se porte, angles fixes pour une zone, la même lumière. Puis le oui de François (`enabled` pour une zone). Rien de visible n'entre sans planche.
+5. **Le code ne dessine plus** (DEV). Il pose, équipe, vérifie, garde l'ancien en secours jusqu'au remplacement, puis le supprime.
+
+**« Un jeu qui fait fini », le critère** : les 15 premières minutes d'un nouveau joueur ne montrent plus rien de généré.
+- Le parcours : l'arrivée en forêt et le bandit, la grande porte, les rues principales (BackAlley, la rue d'Ichiraku, la place de l'examen), le hall et les duels, la boutique et la garde-robe, les 8 prodiges et leurs objets.
+- Ensuite, le reste du village.
+
+**L'ordre, selon ce que voit le joueur** :
+- **Lot 1 (P0)** :
+  - les tenues : la tenue de base, SetSeriesHero, celles de la boutique (TENUE-001) ;
+  - BackAlley et la rue d'Ichiraku (KONOHA-002) ;
+  - la chaîne d'envoi en série (OUTILLEUR) : un lot de fichiers Blender envoyé d'un coup, les numéros écrits dans les données du jeu, la planche lancée.
+- **Lot 2 (P0)** :
+  - le chemin d'arrivée : la forêt et le camp du bandit, la grande porte, la place de l'examen ;
+  - les villageois, les voyous et le bandit, habillés comme le joueur (vêtements superposés, cheveux) ;
+  - cheveux, bandeaux et objets de kit portés (gourde, poids, tanto…) en `Accessory` rigide.
+- **Lot 3 (P1)** : les armes et objets tenus (kunai, shuriken, armes personnelles), les objets de la rue (étals, lanternes, tonneaux), les autres quartiers, la falaise des Hokage.
+- **Lot 4 (P1)** :
+  - les modèles des effets (dragons, sable…) et l'Ōtsutsuki, envoyés comme meshes ;
+  - le nettoyage : suppression des données de géométrie (`OutfitMeshData` 3,5 Mo, `HubMeshData` 4,3 Mo, `MeshData` 1 Mo, `BossMeshData` 0,4 Mo, `PropMeshData`) et du code qui ajuste par calcul (`OutfitFit`, les coques de `Outfit`). C'est la fin des refus EditableMesh (une trentaine par Play).
+- **En parallèle** : les interfaces (DESIGN, déjà cette méthode : maquette validée, puis images envoyées), la lumière et l'ambiance (une planche « lumière » de l'OUTILLEUR, réglage DEV).
+
+**Qui fait quoi** :
+- ANIMATEUR : tout ce qui se voit en 3D, envoyé.
+- OUTILLEUR : l'envoi en série et les planches de chaque famille.
+- DEV : les contrats de données et les bâtisseurs (`LayeredWear`/`Garment` pour tout ce qui se porte, `DistrictKit`/`District` pour toute zone), le secours, le nettoyage et la fusion.
+- DESIGN : les interfaces.
+- CM : un avant/après par lot validé, rien d'autre de nouveau avant.
+
+**Le seul verrou** : l'envoi sur Roblox. Il passe par l'assistant de Studio, avec les droits que François lui donne dans Studio, sans clé.
+
+Suivi : [FINI-001](MASTER_BACKLOG.md#fini-001), [TENUE-001](MASTER_BACKLOG.md#tenue-001), [KONOHA-002](MASTER_BACKLOG.md#konoha-002).
+
 <a id="dec-061"></a>
 ## DEC-061 — Tenues en vêtements superposés Roblox, décor en kit modulaire par quartier, envois sur Roblox ouverts (François, 20/12 21 h 18)
 
