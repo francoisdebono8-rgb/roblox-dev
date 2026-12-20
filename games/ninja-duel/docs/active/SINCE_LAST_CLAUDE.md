@@ -61,31 +61,29 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
 
-**La scène (v7, prise WIRE_11).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`, écart de départ 13 studs. Elle tient compte de quatre remarques de François :
-- 19 h 48 : « marre que mon perso use Chidori » et « la technique des chiens ne passe pas en vidéo » ;
-- 20 h 20 : « le contexte n'est pas textuel mais visuel » ;
-- 20 h 32 : garder « le fil qui s'enflamme » ;
-- 20 h 49 : « confusion entre le fil et les yeux rouges », « rajoute 2 s de contexte », et pas d'ouverture sur la boule de feu (« ça n'est pas lors du combat même »).
+**La scène (v8, prise FIGHT_2, 12,0 s).** Elle passe par `sceneFilm`, rue `Legion`, avatar `Lion` (nœud `LearnWireTrap`) contre `Copycat`, écart de départ 13 studs. Spec : `NDFightSpec`, dans le dossier de travail du CM (`server_fight_spec.luau`). Elle suit la remarque de François de 21 h 15 : « montre-le plus large, la vidéo doit réellement faire 12 s ; ils se battent un peu au début, j'envoie ma boule de feu, il la copie puis l'esquive, me la renvoie, je me la prends, quand je me relève je lui lance direct le fil enflammé ».
 
 Déroulé :
-- 0 à 0,9 s : face-à-face, avec le titre ;
-- 0,9 à 1,5 s : gros plan sur Kakashi ;
-- 1,51 s : le Great Fireball. Il est filmé par-dessus l'épaule de Kakashi : le rayon rouge part de son œil vers l'avatar, puis le feu sort de la bouche de l'avatar (21 h 01, François : « Kakashi copie la boule de feu mais je n'en ai lancé aucune »). Suivent ses yeux rouges en gros plan, avec un arrêt sur image de 0,7 s ;
-- 2,52 s : il le recrache, « Thanks for the jutsu. », explosion ;
-- 3,9 s : Kakashi charge ;
-- 3,93 s : `WireTrap`. Kakashi est alors à plus de 36 studs, hors de portée de son œil (`Copy.REACH`) : pas de copie, donc pas de rayon rouge sur le fil. Il court dans le fil (`WireBind` à 4,35 s), puis arrêt sur image de 0,6 s, vu de haut, le fil tendu ;
-- 4,78 s : `PhoenixFlower`. Le feu court les 22 studs du fil en 0,65 s ;
-- 5,60 s : K.O. non forcé ;
-- 6,78 s : « Copy that. ».
+- 0 à 0,95 s : face-à-face, l'avatar court vers Kakashi ;
+- 1,0 à 1,7 s : échange. Kakashi en garde bloque le coup de genou (`GuardHit`), puis `Clash` des deux coups ;
+- 2,96 s : l'avatar recule d'un pas (`Dodge`) ;
+- 3,41 s : Great Fireball, filmé large par-dessus l'épaule de Kakashi : le rayon rouge (`Copied`), l'esquive (3,56 s), le jet de feu ;
+- 4,41 s : Kakashi le recrache (`CopyCast`), filmé large par-dessus l'épaule de l'avatar : « Thanks for the jutsu. », l'avatar le prend (5,06 s) ;
+- 5,83 s : l'avatar se relève et lance le fil. Kakashi est à plus de 36 studs : pas de copie. `WireBind` à 6,30 s ;
+- 6,68 s : `PhoenixFlower`. Le feu court le fil pendant 0,66 s (`DragonFlameWire`), K.O. non forcé à 7,51 s ;
+- 8,88 s : « Copy that. ».
 
-Le montage dure 10,5 s. Les arrêts sur image se placent sur les événements de la prise (`holds` dans series_edit). Sous un arrêt, le son du jeu se tait et la musique continue (render.py).
+Montage :
+- deux arrêts sur image : 0,6 s sur le rayon rouge qui frappe l'avatar, 0,6 s sur le fil tendu, vu de haut ;
+- `--cut 1.95 2.65` : l'objectif de côté a perdu les deux combattants quand ils ont changé de côté ;
+- pas d'ouverture avant le face-à-face, pas de texte de contexte.
 
 **Tournage**
 - Le fil qui brûle ne se voit que si le lié est loin : sur WIRE_6, Kakashi courait jusqu'au corps et le fil ne faisait que 4 studs. Sa course est donc coupée à 0,45 s.
 - **Images par seconde.** Studio tombait à 9–18 i/s pendant les prises (ordinateur chaud, application au premier plan ou non). Deux réglages côté client, pour le tournage seulement, l'ont fait remonter à 60 i/s au repos et 59–60 i/s pendant la prise (WIRE_5 à WIRE_7) : couper `Lighting.NinjaLookDepth` (la profondeur de champ) et régler `settings().Rendering.QualityLevel = Level12` au lieu de 17. L'image reste propre (les ombres restent).
 - Il faut relancer le Play entre deux prises (sinon la scène reprend les corps de la prise d'avant).
 
-**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v7, 10,3 s, avec le son, −15,5 LUFS, crête −1,3 dB. Un fondu de 0,03 s a été ajouté sur la première image : l'impact de l'image 0 dépassait 0 dB. La miniature est celle de la v6 (l'œil et son rayon, prise WIRE_10). La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v7.mp4`, et la planche dans `COPY_THAT_v7_planche.jpg`.
+**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v8, 12,0 s, avec le son, −14,9 LUFS, crête −1,3 dB. render.py ajoute maintenant un fondu de 0,03 s sur la première image. La miniature est celle de la v6 (l'œil et son rayon, prise WIRE_10). La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v8.mp4`, et la planche dans `COPY_THAT_v8_planche.jpg`.
 
 **Rien de bloquant pour le DEV.**
 

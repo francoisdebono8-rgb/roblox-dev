@@ -171,28 +171,28 @@ CLIPS = {
     # of face-off, fireball 1.21, copy cast 2.21, Kakashi's run 3.6, wire 4.16,
     # fire 4.76, K.O. 5.36, « Copy that. » 6.76).
     'copy': {
-        # (20 h 49, François: « la première scène avec la bille devrait pas
-        # apparaître, ça n'est pas lors du combat même ») no cold open: the hook
-        # over the face-off. « Confusion entre le fil et les yeux rouges »: the wire
-        # is thrown out of the Sharingan's reach (no copy beam over it). « Rajoute
-        # 2 s de contexte »: Kakashi's face before the copy, and two holds (his eye
-        # reading the fireball; Kakashi tied by the wire before the fire).
-        # (21 h 01, « Kakashi copie la boule de feu mais je n'en ai lancé aucune »)
-        # the avatar's fireball seen leaving his mouth, over Kakashi's shoulder,
-        # the red beam on him, then the eye. Scene seconds: take WIRE_11 (fireball
-        # 1.51, copy cast 2.51, wire 3.93, bind 4.35, fire 4.78, K.O. 5.58,
-        # « Copy that. » 6.78).
-        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.78, 'line_read': 2.5,
+        # (21 h 15, François: « montre-le plus large, la vidéo doit réellement
+        # faire 12 s ; ils se battent un peu au début, j'envoie ma boule de feu, il
+        # la copie puis l'esquive, me la renvoie, je me la prends, quand je me
+        # relève je lui lance direct le fil enflammé ») Take FIGHT_2: face-off and
+        # run-in, an exchange (his knee blocked, a clash), the avatar steps back,
+        # his Great Fireball seen wide over Kakashi's shoulder (the red beam, the
+        # dodge), the copy breathed back seen over the avatar's shoulder (« Thanks
+        # for the jutsu. », the hit), the avatar gets up and wires him out of his
+        # eye's reach, the fire runs the wire, K.O., « Copy that. ». Two holds: the
+        # beam on the avatar, the wire taut. --cut 1.95 2.65 (the pair lens lost
+        # them when they swapped sides). 12.0 s.
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 8.88, 'line_read': 2.52,
         'hook_y': 330, 'hook_until': 0.85, 'keys_y': 222, 'cta_top': 1480,
         'keys': [
-            {'scene': 3.93, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+            {'scene': 5.83, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
         ],
         'holds': [
-            {'event': 'Copied', 'after': 0.8, 'dur': 0.7, 'push': 0.1},
+            {'event': 'Copied', 'after': 0.24, 'dur': 0.6, 'push': 0.08},
             {'event': 'WireBind', 'after': 0.3, 'dur': 0.6, 'push': 0.06},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [0.9, 1.45, 2.2, 2.5, 3.05, 3.9, 4.35, 6.1, 6.77],
+        'shot_cuts': [0.95, 2.95, 4.35, 5.5, 6.15, 7.85, 8.87],
     },
 
 

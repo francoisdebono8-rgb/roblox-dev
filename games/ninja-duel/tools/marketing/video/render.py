@@ -307,7 +307,9 @@ def render(spec, out_path):
         except (ValueError, KeyError):
             pass
         # a limiter after the gain keeps the true peak under -1 dB once encoded in AAC
-        graph += f';{mix}{norm},alimiter=limit=0.84:level=false:attack=2:release=40,apad,atrim=0:{dur:.3f}[out]'
+        # (20/12, COPY THAT v7: the bed's blow on image 0 went over 0 dB true peak)
+        # a 30 ms fade-in on the first image
+        graph += f';{mix}{norm},alimiter=limit=0.84:level=false:attack=2:release=40,afade=t=in:d=0.03,apad,atrim=0:{dur:.3f}[out]'
         subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', graph, '-map', '[out]', '-ar', '48000', audio], check=True)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                         '-movflags', '+faststart', out_path], check=True)
