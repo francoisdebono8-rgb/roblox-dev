@@ -291,6 +291,22 @@ Publié par François le 20/12 à 0 h 48 (8,2 s, la tenue SetSeriesHero, le coup
 
 Ce qu'on peut en dire, avec prudence : les deux échantillons sont petits et n'ont pas le même âge (2 h contre 9 h). L'ouverture sur le coup déjà en cours garde 6 points de plus à 0:02. Ensuite, la courbe redescend plus vite que celle du clip 1 : la capture et la substitution (de 1 à 3 s) sont le passage où l'on perd du monde. À revoir dans 24-48 h avant de conclure. LOOK UP v2 (sortie le 20/12) teste la même ouverture, cette fois avec une scène froide sur le Chidori au mur.
 
+## LOOK UP à environ 1 h 15 (20/12, 19 h 40, publié à 18 h 24 avec le son)
+
+| | TikTok | YouTube |
+|---|---|---|
+| Vues | 269 | 309 (103 dans la première heure) |
+| Encore là à 1 s / 2 s / 3 s | 72 % / **36 %** / 22 % | — |
+| Ont continué de regarder | — | **12,1 %** (87,9 % ont balayé) |
+| Visionnage moyen | 2,98 s sur 11,3 s | — |
+| Vu en entier | 5,2 % | — |
+| Source | Pour toi 99,6 % | flux Shorts 95 %, recherche 4 % |
+| Abonnés | 0 | 0 |
+
+- Le repost n'a pas été enterré : YouTube l'a bien poussé dans le flux Shorts.
+- L'ouverture retient moins que celle de SAND : 36 % encore là à 2 s, contre 54 %. Sur YouTube, 12,1 % ont continué, comme le pilote (12,3 %), le plus bas de la chaîne.
+- Lecture, avec prudence (un seul échantillon, 1 h 15) : l'image 0, l'avatar seul sur le toit sous « Up here. » avec « LEE WAS TOO FAST », ne montre pas de duel ni d'adversaire connu. SAND ouvrait sur un coup en cours, avec Gaara à l'image. Pour COPY THAT, l'image 0 montre Kakashi.
+
 ## Les stats du pilote « WATCH THE WALL » (YouTube Studio, 47 min après la publication, captures de François à 14 h 17)
 
 | | Pilote | Repères de la chaîne |
