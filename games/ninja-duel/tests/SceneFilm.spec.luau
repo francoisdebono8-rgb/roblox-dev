@@ -499,6 +499,56 @@ test("a piece welded to a duel body later, or taken off: the body goes back to t
 	assert(ok,err)
 end)
 
+-- (20/12, INBOX-CM-WALLRUN4, measured by the CM on UP_37 and UP_39: the climb
+-- slowed from 20 to under 2 studs/s at 16 studs, then the walk on the wall
+-- went on at 17) HallAlley, a sprint into the hall's back wall: from 3 to 49
+-- studs, the height read every 0.05 s never climbs slower than 15 studs/s
+test("sceneFilm HallAlley: the sprint up the wall never slows under 15 studs/s from 3 to 49 studs",function()
+	local site=Scene.places().HallAlley
+	local k=HubMap.Scale or 1
+	local face=HubMap.Origin.Z+(-94-6)*k
+	local centre=HubMap.Origin+site.at
+	local toWall=face-centre.Z
+	H.clearWalls();H.clearBoxes()
+	local wall=H.addBox(V.new(centre.X,26*k/2,face+6*k),V.new(90*k,26*k,12*k),"ExamHallBack")
+	wall.attributes.NinjaWall=true
+	local ok,err=pcall(function()
+		local m=Matches.new(remote)
+		local player=fakePlayer(93)
+		m:selection(player)
+		local scene=Scene.new({matches=m,press=DevHooks.press,avatarState=function() return "ready" end,clock=function() return clock end})
+		local spec={street="HallAlley",avatar={kit="Lion",at={0,0,toWall-22}},foe={kit="Leaf",at={-7,0,toWall-12}},
+			flash=false,koAtEnd=false,tail=.5,beats={{t=.1,who="avatar",act="run",toward={0,0,1},hold=5},{t=5.2,who="avatar",act="stop"}}}
+		local r=scene:start(player,spec,clock)
+		assert(r.ok,"not started: "..tostring(r.error))
+		local s=m.sessions[player]
+		local h=s.human
+		local samples={}
+		local t=0
+		for _=1,400 do
+			clock+=.01;t+=.01;m:update(.01,clock);runTimers();scene:step(clock)
+			table.insert(samples,{t=t,y=h.root.Position.Y-centre.Y,wall=h.wall and h.wall.mode})
+			if h.root.Position.Y-centre.Y>49.5 or s.phase~="Duel" then break end
+		end
+		scene:stop();m:selection(player)
+		local top=-math.huge
+		for _,x in samples do top=math.max(top,x.y) end
+		assert(top>=49,string.format("he only got %.1f studs up",top))
+		-- every 0.05 s from 3 to 49 studs
+		local slow={}
+		local i=1
+		while samples[i] and samples[i].y<3+3 do i+=1 end
+		while samples[i+5] and samples[i+5].y<49 do
+			local v=(samples[i+5].y-samples[i].y)/(samples[i+5].t-samples[i].t)
+			if v<15 then table.insert(slow,string.format("%.2f s, %.1f studs: %.1f studs/s (%s)",samples[i].t,samples[i].y,v,tostring(samples[i].wall))) end
+			i+=5
+		end
+		assert(#slow==0,"slower than 15 studs/s: "..table.concat(slow,"; "))
+	end)
+	H.clearBoxes()
+	assert(ok,err)
+end)
+
 -- (19/12, INBOX-CM-LOOKUP3, the CM's takes UP_7 to UP_11: after Lee's string
 -- the avatar ran to the wall and stayed against it, no wall run) hit three
 -- times, thrown against the wall, back on his feet: his run goes up it at once;

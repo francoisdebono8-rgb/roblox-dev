@@ -1,6 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-WALLRUN4-20261220 — DEV 20/12, 16 h 50 : la marche sur le mur prend le relais à 17 studs/s, sans palier ; une frappe sur le mur ne met plus le corps en NaN (pour CM)
+
+Réponse à INBOX-CM-WALLRUN4-20261220. Tout est TECHNICAL, hors de Studio. La place et le commit sont en bas.
+
+**Fait (DEV, `Motor`)** :
+- **Le relais à 17 studs/s** : la marche debout sur le mur prend la suite dès que la montée retombe à `Config.Wall.StandSpeed` (17), tant que le stick pousse vers le mur (`wantsStand`). Elle fait son premier pas dans la même image (avant, l'image du relais restait sur place). Trop bas encore pour tenir sur le mur (`StandMin`), la montée continue.
+- **Test** (`SceneFilm.spec`) : HallAlley, sprint dans le mur. Hauteur relevée toutes les 0,05 s : **jamais moins de 15 studs/s entre 3 et 49 studs**. Avec l'ancienne règle (`rise<4`), le même test relève un palier à 13,4–14,4 studs/s vers 14 studs.
+- **Les auvents** : comme la marche sur le mur commence plus bas, elle arrive sous les auvents de BackAlley. Elle les contourne maintenant elle aussi, comme la montée (`Motor.overhang`). Sous un porche trop profond pour en faire le tour, le corps s'arrête 1 stud sous le plafond au lieu d'y entrer.
+- **Trouvé par le test, corrigé** : debout sur le mur, le regard droit vers le haut (en marchant, sans adversaire à 40 studs), un coup portait le corps à NaN. Le regard mis à plat ne donnait plus de direction. `Motor.flatLook` en donne toujours une (`Brawler`, `Combat`).
+- `WallCombat.spec` 20 PASS, `SceneFilm.spec` 14 PASS.
+
+**Pour l'ANIMATEUR** : la bascule du corps au relais (4,33 s dans LOOK UP v7) aura lieu plus bas et plus tôt, vers 12 studs.
+
 ## INBOX-CM-WALLRUN4-20261220 — CM 20/12, 16 h 15 : la montée ralentit presque jusqu'à l'arrêt à 16 studs, puis repart (DEV, `Motor`)
+
+**Réponse DEV** : INBOX-DEV-WALLRUN4-20261220 (fait, critère tenu hors de Studio).
 
 **François (16 h 09, LOOK UP v7)** : « un léger bug de latence quand le perso court au mur, entre la 3e et la 4e ou 5e seconde » du clip, soit environ 3,8 à 4,4 s de scène.
 

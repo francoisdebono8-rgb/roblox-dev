@@ -993,7 +993,7 @@ function Combat:chase(a)
 	a.pursuitDuration=duration
 	-- The side of the body the chase arrives on: the attacker's own.
 	local line=Vector3.new(b.root.Position.X-a.root.Position.X,0,b.root.Position.Z-a.root.Position.Z)
-	a.pursuitLine=if line.Magnitude>.2 then line.Unit else Vector3.new(a.root.CFrame.LookVector.X,0,a.root.CFrame.LookVector.Z).Unit
+	a.pursuitLine=if line.Magnitude>.2 then line.Unit else Motor.flatLook(a)
 	a.airHold=self.now+duration+.45
 	Brawler.breakString(a,false)
 	Brawler.event(self,a,"Chase");Brawler.event(self,a,"Reengage")
@@ -2106,7 +2106,7 @@ function Combat:updateActor(a,dt)
 		local lead=remaining
 		local fall=if b.reaction and b.airborne then 37.5*lead*lead else 0
 		local predicted=b.root.Position+velocity*lead-Vector3.new(0,fall,0)
-		local line=a.pursuitLine or Vector3.new(a.root.CFrame.LookVector.X,0,a.root.CFrame.LookVector.Z).Unit
+		local line=a.pursuitLine or Motor.flatLook(a)
 		local point=Combat.steerChase(a,predicted-line*2.6-Vector3.new(0,.6,0),dt)
 		local toward=point-a.root.Position
 		local distance=(b.root.Position-a.root.Position).Magnitude
@@ -2161,7 +2161,7 @@ function Combat:updateActor(a,dt)
 			-- on this side, not on top of his head.
 			local goal=a.target.root.Position-delta.Unit*2.4
 			if flat.Magnitude<2.4 then
-				local side=if flat.Magnitude>.1 then flat.Unit else Vector3.new(a.root.CFrame.LookVector.X,0,a.root.CFrame.LookVector.Z).Unit
+				local side=if flat.Magnitude>.1 then flat.Unit else Motor.flatLook(a)
 				goal=a.target.root.Position-side*2.4
 			end
 			a.aimIntent={target=goal,speed=92,acceleration=2600}

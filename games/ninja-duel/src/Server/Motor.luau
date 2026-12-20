@@ -295,8 +295,23 @@ function Motor.stepStand(a,c,dt,now,p)
 	end
 	if now>=wall.untilTime then Motor.detach(a,now,false);return false end
 	local at=c:clamp(foot+n*height)
+	-- (20/12, INBOX-CM-WALLRUN4: the walk on the wall now takes over lower, under
+	-- the houses' awnings) walking up into an overhang: round its edge and onto
+	-- it, as the climb does (Motor.overhang)
+	if motion:Dot(UP)>.5 then
+		local path=Motor.overhang(a,c,n,p)
+		if path then
+			pcall(function() a.hum.PlatformStand=false end)
+			Motor.startLedge(a,c,now,path);return false
+		end
+	end
 	-- nothing else in the way of the body along the wall
-	local obstacle=workspace:Raycast(a.root.Position,at-a.root.Position,p)
+	-- (20/12: walking up under a porch too deep to get round, the root alone was
+	-- checked and the body's side went 1 stud into the ceiling) the body's half
+	-- width ahead of it too
+	local step=at-a.root.Position
+	local reach=if step.Magnitude>1e-4 then step+step.Unit*(Motor.BODY_W*.5) else step
+	local obstacle=workspace:Raycast(a.root.Position,reach,p)
 	if obstacle and obstacle.Instance~=wall.part and not obstacle.Instance:GetAttribute("NinjaWall") then at=a.root.Position end
 	-- its look: the opponent near enough (laid on the wall), else where it walks, else up
 	local to=nil
@@ -363,7 +378,16 @@ function Motor.stepWall(a,c,dt,now)
 		local rise=(wall.rise or Config.Wall.RiseSpeed)-20*t/(wall.long or 1)
 		-- (27/11) the climb's speed spent, the stick still into the wall: it
 		-- stands on it instead of falling off
-		if (rise<4 or Motor.levelWith(a)) and Motor.wantsStand(a,wall.normal) then return Motor.stand(a,c,now,hit) end
+		-- (20/12, INBOX-CM-WALLRUN4, measured by the CM in HallAlley: the climb
+		-- slowed from 20 to under 2 studs/s at 16 studs before the walk on the
+		-- wall took over at 17, a 0.3 s halt mid-run) the walk takes over as
+		-- soon as the climb is no faster than it (Config.Wall.StandSpeed); too
+		-- low on the wall to stand yet, the climb goes on
+		-- (and its first step on the wall is this frame's: no frame stands still)
+		if (rise<Config.Wall.StandSpeed or Motor.levelWith(a)) and Motor.wantsStand(a,wall.normal) and Motor.stand(a,c,now,hit) then
+			Motor.stepStand(a,c,dt,now,p)
+			return true
+		end
 		if rise<-6 then Motor.detach(a,now,false);return false end
 		motion=side*Config.Wall.SideSpeed*.5+UP*rise
 	end
@@ -397,6 +421,18 @@ function Motor.stepWall(a,c,dt,now)
 	a.hum.AutoRotate=false;a.hum:Move(Vector3.zero,false)
 	a.locomotion=Vector3.new(motion.X,0,motion.Z)
 	return true
+end
+-- (20/12, INBOX-CM-WALLRUN4: the walk on the wall now starts lower and looks up
+-- the wall; a strike there flattened that look, nothing left, and put the body
+-- at NaN) The body's look laid flat on the ground: lying on a wall, looking
+-- straight up or down it, the way its top points (out from the wall).
+function Motor.flatLook(a)
+	local frame=a.root.CFrame
+	local look=Vector3.new(frame.LookVector.X,0,frame.LookVector.Z)
+	if look.Magnitude>.05 then return look.Unit end
+	local top=Vector3.new(frame.UpVector.X,0,frame.UpVector.Z)
+	if top.Magnitude>.05 then return top.Unit end
+	return Vector3.new(0,0,-1)
 end
 -- ---------------------------------------------------------------- the ledge
 -- (19/12, INBOX-CM-LOOKUP2) What is over the climber's head and how he gets on

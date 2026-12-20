@@ -352,7 +352,10 @@ test("a house's awning over a climb: round its edge and onto it, then on up the 
 		H.step(c,.01)
 		assert(a.wall and a.wall.mode=="climb","no climb up the house: "..tostring(a.wall and a.wall.mode))
 		local function inAwning(p)
+			-- (20/12) standing on the wall the body lies flat out from it: its
+			-- height there is its width, not its feet to its head
 			local lo,hi=p.Y-Motor.standHeight(a)+.1,p.Y+Motor.HEAD-.1
+			if a.wall and a.wall.mode=="stand" then lo,hi=p.Y-Motor.BODY_W*.5+.1,p.Y+Motor.BODY_W*.5-.1 end
 			return p.X+Motor.BODY_W*.5>6+.05 and p.X-Motor.BODY_W*.5<10 and hi>8.5 and lo<9.8
 		end
 		local ledged,fell=false,false
@@ -393,7 +396,7 @@ test("a house's awning over a climb: round its edge and onto it, then on up the 
 		local got=false
 		for _=1,120 do H.step(c,.01);if a.ledge then got=true end end
 		assert(not got,"it got round a porch 12 studs deep")
-		assert(not inAwning(a.root.Position) and a.root.Position.Y<8.5,"it went into the porch")
+		assert(not inAwning(a.root.Position) and a.root.Position.Y<8.5,"it went into the porch: "..tostring(a.root.Position).." "..tostring(a.wall and a.wall.mode))
 		local _=deep
 	end)
 	H.clearBoxes()

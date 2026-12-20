@@ -674,7 +674,9 @@ function Brawler.start(c,a,name)
  a.nextFlow=nil
  Bangla.begin(c,a,a.pending)
  a.travelRemaining=spec.travel
- local flat=a.root.CFrame.LookVector*Vector3.new(1,0,1)
+ -- (20/12, INBOX-CM-WALLRUN4: standing on a wall looking straight up it, the
+ -- look laid flat was nothing and the strike's step put the body at NaN)
+ local flat=Motor.flatLook(a)
  local delta=a.target.root.Position-a.root.Position;delta=delta*Vector3.new(1,0,1)
  -- (Soft lock, user 03/11: free lens, blows thrown at the air behind him)
  -- not locked on, a blow started within SoftLock.Reach steps at him too.
@@ -1028,7 +1030,7 @@ function Brawler.request(c,a,action)
    if dive and ok~=false and a.pending then
     local b=a.target
     local look=b.root.Position-a.root.Position;look=Vector3.new(look.X,0,look.Z)
-    look=if look.Magnitude>.1 then look.Unit else Vector3.new(a.root.CFrame.LookVector.X,0,a.root.CFrame.LookVector.Z).Unit
+    look=if look.Magnitude>.1 then look.Unit else Motor.flatLook(a)
     a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+look)
     a.vault={goal=b.root.Position+Vector3.new(0,2.2,0)-look*2.2,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial}
     Brawler.event(c,a,"AirDive")
@@ -1714,7 +1716,7 @@ function Brawler.hit(c,a,p)
 		b.guardImpact=c.now+.18
 		local push=if p.name=="Heavy" or p.name=="Slam" or p.name=="Light3" then 1.15 else .42
 		-- Skidded over a few frames (Combat step), not moved in one.
-		b.guardSlide={dir=Vector3.new(a.root.CFrame.LookVector.X,0,a.root.CFrame.LookVector.Z).Unit,remaining=push,speed=push*12}
+		b.guardSlide={dir=Motor.flatLook(a),remaining=push,speed=push*12}
 	end
   return true
  end
