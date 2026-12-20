@@ -11,7 +11,7 @@
 - **Le gel** (INBOX-CM-WALLRUN2) : `apply` résolvait les pieds avec des hanches `nil` (VelmoraMotionEngine:433). Il prend l'identité à défaut.
 - `tests/Movement.spec` : la montée doit être couchée (`up.y < 0,5`).
 
-**Vu en jeu** (NATIVE_STUDIO, place ND-A41 = ce commit, HallAlley, sprint dans le mur de 51 studs) :
+**Vu en jeu** (NATIVE_STUDIO, place ND-A41 = commit 8fbd9b69, HallAlley, sprint dans le mur de 51 studs) :
 - Le haut du torse est relevé tous les 0,05 s. Son axe vertical reste entre -0,27 et 0,38 de 3,5 à 49 studs (0 = couché sur le mur, 1 = debout).
 - Il passe ensuite sur le toit (55,7).
 - Pas de gel ni d'erreur dans la console client.
