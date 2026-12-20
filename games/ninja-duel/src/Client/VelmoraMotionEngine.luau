@@ -2748,13 +2748,36 @@ local function airTargets(char,actor,fighterId)
 end
 -- Running up a wall with chakra: the body stands out from the surface, feet on
 -- it, chest to the sky, legs cycling up the wall.
-local function wallTargets(char,actor,dt)
+-- (20/12) the wall run's tuning: the studs climbed per full stride cycle (two steps), the
+-- rate the limbs follow the cycle at, the speed above which a body standing on a wall runs
+Motion.WALL_STRIDE=5
+Motion.WALL_RUN_RATE=40
+Motion.WALL_RUN_MIN=3
+-- (20/12) the speed a body climbs a wall at, from its own root's travel: standing on the wall
+-- the snapshot carries no velocity (seen in ND-A37: velocity 0 at 17 studs/s)
+local function wallSpeed(char,actor,dt)
  local s=stateOf(char)
- local speed=(actor.velocity or Vector3.zero).Magnitude
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ local v=(actor.velocity or Vector3.zero).Magnitude
+ if root and root:IsA("BasePart") then
+  local p=root.Position
+  local now=os.clock()
+  if s.wallLastPos and s.wallLastAt and now-s.wallLastAt>1e-3 and now-s.wallLastAt<.25 then
+   local m=(p-s.wallLastPos).Magnitude/(now-s.wallLastAt)
+   s.wallSpeed=(s.wallSpeed or m)+(m-(s.wallSpeed or m))*math.min(1,(now-s.wallLastAt)*12)
+  end
+  s.wallLastPos=p;s.wallLastAt=now
+ end
+ return math.max(v,s.wallSpeed or 0)
+end
+Motion.wallSpeed=wallSpeed
+local function wallTargets(char,actor,dt,standing)
+ local s=stateOf(char)
+ local speed=wallSpeed(char,actor,dt)
  local drive=math.clamp(speed/12,0,1)
  -- Distance-driven cadence: planted support at rest, alternating knee drive
  -- while climbing. The server's wall/root trajectory is never changed here.
- s.wallPhase=((s.wallPhase or 0)+math.min(dt or 1/60,.1)*math.clamp(speed/5,0,4.5))%1
+ s.wallPhase=((s.wallPhase or 0)+math.min(dt or 1/60,.1)*math.clamp(speed/Motion.WALL_STRIDE,0,5))%1
  local swing=math.sin(s.wallPhase*math.pi*2)*drive
  -- (19/12 evening, ANIMATEUR, INBOX-CM-TENUE; François on LOOK UP: « pas très compréhensible »)
  -- Lying flat out from the wall (pitch -78), feet on it, the body read as « floating », not
@@ -2765,9 +2788,22 @@ local function wallTargets(char,actor,dt)
  -- server's wall/root trajectory is still never changed here.
  local pump=math.max(drive,.35)
  local sw=swing/math.max(drive,1e-3)*pump
- return build({root={z=.95,pitch=16,y=-.08*math.abs(sw)},torso={pitch=10,yaw=-sw*9},head={pitch=-28,yaw=sw*3},
-  ra={raise=28-sw*62,out=14,elbow=78+sw*10},la={raise=28+sw*62,out=14,elbow=78-sw*10},
-  rl={lift=52+sw*46,knee=74+sw*38,ankle=-22-sw*8},ll={lift=52-sw*46,knee=74-sw*38,ankle=-22+sw*8}}),RATE.wall
+ -- (20/12, ANIMATEUR, INBOX-CM-WALLRUN; François on LOOK UP v3: « je monte en glissant sur le
+ -- mur ») The stride was blunted twice: the cycle ran at ~3.4 strides a second through
+ -- RATE.wall (16), which keeps barely 60 % of it, so the knees hardly moved (UP_31, 0-16
+ -- studs); and once standing on the wall (Server/Motor.stepStand, 17 studs/s) nothing played
+ -- the climb at all: the gait read the planar speed, ~0 going straight up, and the legs
+ -- froze. Now the cycle is followed closely (WALL_RUN_RATE), one stride per WALL_STRIDE studs
+ -- climbed so the feet do not skate, and the standing climb plays it too (standing: the
+ -- root is already turned by the server, only the limbs run).
+ if standing then
+  return build({root={pitch=8,y=-.06*math.abs(sw)},torso={pitch=8,yaw=-sw*10},head={pitch=-24,yaw=sw*3},
+   ra={raise=30-sw*70,out=14,elbow=80+sw*12},la={raise=30+sw*70,out=14,elbow=80-sw*12},
+   rl={lift=55+sw*50,knee=76+sw*42,ankle=-22-sw*10},ll={lift=55-sw*50,knee=76-sw*42,ankle=-22+sw*10}}),Motion.WALL_RUN_RATE
+ end
+ return build({root={z=.95,pitch=16,y=-.08*math.abs(sw)},torso={pitch=10,yaw=-sw*10},head={pitch=-28,yaw=sw*3},
+  ra={raise=28-sw*70,out=14,elbow=78+sw*12},la={raise=28+sw*70,out=14,elbow=78-sw*12},
+  rl={lift=52+sw*50,knee=74+sw*42,ankle=-22-sw*10},ll={lift=52-sw*50,knee=74-sw*42,ankle=-22+sw*10}}),Motion.WALL_RUN_RATE
 end
 -- Running along a wall (movement overhaul, brief §9): upright, leaning into
 -- the wall (wallSide +1 = the wall on the right), legs and arms in a running
@@ -3874,6 +3910,14 @@ function presentBody(char,actor,clock,dt)
 		local targets,rate=chaseTargets(char,subject,dt)
 		apply(char,targets,rate,dt)
 		return "chase"
+	end
+	-- (20/12, INBOX-CM-WALLRUN) standing on the wall and going (the stick pushes him up it): he
+	-- runs it, not the floor's gait (which reads the planar speed: none, straight up)
+	if subject.wall and subject.wallMode=="stand" and wallSpeed(char,subject,dt)>Motion.WALL_RUN_MIN
+		and subject.state~="Guarding" and not subject.attackName and not subject.reaction then
+		local targets,rate=wallTargets(char,subject,dt,true)
+		apply(char,targets,rate,dt)
+		return "wall"
 	end
 	if subject.wall and subject.wallMode~="stand" then
 		-- (19/11, Selene) not `local targets,rate=if ... then f() else g()`: an

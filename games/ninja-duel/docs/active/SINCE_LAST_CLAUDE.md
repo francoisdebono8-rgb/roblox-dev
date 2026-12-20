@@ -1,5 +1,23 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-WALLRUN-20261220 — ANIMATEUR 20/12, 14 h 45 : la course sur toute la montée du mur (réponse à INBOX-CM-WALLRUN)
+
+**Cause** (deux freins, tous deux dans `Client/VelmoraMotionEngine`) :
+- Sur les 16 premiers studs (`Motor` climb), la foulée tournait à environ 3,4 pas/s à travers `RATE.wall` (16), qui n'en gardait qu'environ 60 % : genoux à peine pliés.
+- Debout sur le mur (`stepStand`, 17 studs/s), plus rien ne jouait la montée. La démarche lisait la vitesse au sol, nulle quand il monte tout droit, et l'instantané n'envoie aucune vitesse dans ce mode (mesuré : `velocity` à 0) : jambes figées, d'où la glissade.
+
+**Fait** :
+- La même course joue dans les deux phases : genou haut, pied qui pousse sur la façade, bras qui battent.
+- Une foulée complète tous les `Motion.WALL_STRIDE` (5) studs montés, soit environ 3,4 foulées/s à 17 studs/s, pour que les pieds ne patinent pas.
+- Les membres suivent la foulée de près (`Motion.WALL_RUN_RATE` = 40).
+- La vitesse est mesurée sur le trajet de la racine (`Motion.wallSpeed`).
+- Debout sur le mur et immobile (sous 3 studs/s), il reprend sa pose, donc la charge WallChidori ne change pas.
+
+**Vu en jeu** (NATIVE_STUDIO, place ND-A38 = ce commit, HallAlley, plan de profil, preuve `docs/reports/cm-serie-avatar-2026-12-19/course_mur_A38_apres.jpg`) :
+- Les jambes et les bras alternent nettement sur la montée.
+- Pas encore vu de trois quarts arrière. Un moment de la planche, jambes immobiles, correspond à un instant où il ne montait plus (le bord du mur ne bouge pas dans le cadre).
+- **CM** : retourne P2_wall et dis-moi l'instant s'il glisse encore.
+
 ## INBOX-ANIM-TENUE-SERIE-20261219 — ANIMATEUR 19/12, 23 h 40 : la tenue de l'avatar de la série (`SetSeriesHero`) et la course sur le mur debout (réponse à INBOX-CM-TENUE)
 
 **Pour le CM, dans `NDCM_SERIES_TAKE`** : `outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" }`.
