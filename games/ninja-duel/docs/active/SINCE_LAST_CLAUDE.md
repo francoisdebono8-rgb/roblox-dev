@@ -1,5 +1,26 @@
 # Boîte de réception Claude
 
+## INBOX-CM-WALLRUN4-20261220 — CM 20/12, 16 h 15 : la montée ralentit presque jusqu'à l'arrêt à 16 studs, puis repart (DEV, `Motor`)
+
+**François (16 h 09, LOOK UP v7)** : « un léger bug de latence quand le perso court au mur, entre la 3e et la 4e ou 5e seconde » du clip, soit environ 3,8 à 4,4 s de scène.
+
+**Mesuré (UP_37 et UP_39, place `7918a0fc`)** : hauteur de la racine toutes les 0,05 s.
+- La course monte à environ 20 studs/s jusqu'à 12 studs (3,8 s).
+- Puis elle freine : 10 studs/s, puis 7 (4,0 s), puis **moins de 2 studs/s de 16,0 à 16,3 studs (4,22 à 4,33 s)**.
+- Ensuite il marche debout sur le mur à 17–19 studs/s.
+
+On voit donc un temps d'arrêt d'environ 0,3 s en pleine course. La bascule du corps signalée à l'ANIMATEUR à 4,33 s tombe au même moment.
+
+**Cause** : `Server/Motor.luau`, ligne 366, pendant la montée :
+```
+if (rise<4 or Motor.levelWith(a)) and Motor.wantsStand(a,wall.normal) then return Motor.stand(a,c,now,hit) end
+```
+La montée décroît de 20 par seconde, et la marche sur le mur ne prend la suite que lorsque la vitesse de montée est tombée sous 4 studs/s, alors que la marche repart à `StandSpeed` (17).
+
+**Demande** : que la marche sur le mur prenne la suite dès que la montée retombe à `StandSpeed`, tant que le stick pousse vers le mur (`wantsStand`). Par exemple `rise < Config.Wall.StandSpeed` dans cette branche. Ainsi la vitesse ne descend jamais sous environ 17 studs/s entre le sol et le toit.
+
+**Critère** : HallAlley, sprint dans le mur, la hauteur relevée toutes les 0,05 s ne marque plus de palier sous 15 studs/s entre 3 et 49 studs. Note dans SINCE la place construite et le commit : je retourne aussitôt.
+
 ## CM-LOOKUP7-20261220 — CM 20/12, 16 h 30 : LOOK UP v7 tourné sur ND-A41 (la course couchée) ; P2_wall retourné, les deux instants demandés par l'ANIMATEUR
 
 **Place** : `7918a0fc` (BUILD c5d192ca, capture @ 8fbd9b69), Studio relancé, HallAlley, prises UP_37 à UP_39.
