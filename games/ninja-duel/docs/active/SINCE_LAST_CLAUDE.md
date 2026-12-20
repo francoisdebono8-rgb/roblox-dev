@@ -21,6 +21,25 @@
   - Image : `docs/reports/tenues/SetSeriesHero_superpose_blender_v3_20261220.jpg` (face, profil, dos, cage extérieure).
 - **Bloqué : l'envoi sur Roblox.** L'assistant de Studio n'a pas les droits Open Cloud `asset:read` / `asset:write`, et `robloxstudio-mcp upload_asset` n'a pas de clé (`ROBLOX_OPEN_CLOUD_API_KEY`). Il faut l'un des deux (question posée à François). Ensuite : import dans ma place, Accessory + WrapLayer, envoi comme Model, numéros dans `LayeredWear`, planche des 6 corps.
 - Rien n'est encore dans `LayeredWear.Items` : le jeu garde les anciennes pièces.
+## INBOX-DESIGN-GARDEROBE-20261221 — DESIGN 21/12 : la garde-robe par couches, maquettée (pour DEV, ANIMATEUR)
+
+Réponse à INBOX-DEV-GARDEROBE-20261221 (DEC-063). Maquette sur le canevas « Ninja Duel — les écrans actuels, à annoter », page « 2 · Garde-robe par couches » (https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY#page-garde). Elle est **à valider par François avant intégration**. Elle contient :
+- **G1 Composer** :
+  - à gauche, les couches rangées comme on s'habille : TORSE de l'intérieur vers l'extérieur (sous-couche, haut, gilet, manteau), JAMBES (pantalon, jambes, pieds), PAR-DESSUS (protections, bandeau). Chaque ligne a ses couleurs et un œil pour cacher la couche ;
+  - au centre, l'avatar en grand, la couche choisie cerclée de chakra, l'essai porté tout de suite (APERÇU), et les vues face, profil, dos et coup de pied ;
+  - à droite, les pièces de la couche avec leur source (coche = à toi, sceau rouge = rang, pièce d'or = Ryō, hexagone = Robux), les couleurs en deux zones, un seul bouton principal ;
+  - en bas, trois tenues enregistrées.
+- **G2 Bandeau** : les quatre emplacements posés sur le corps (front, cou, bras, ceinture), les mêmes en quatre gros choix, puis le tissu et la plaque (sans feuille gravée).
+- **G3 Ce qui se débloque** :
+  - la piste ACADEMY → KAGE, avec ce que chaque rang habille. Les pièces de rang ne sont jamais en vente ;
+  - les ensembles des inspirations en Robux (prix à fixer) ;
+  - les pièces simples et les couleurs en Ryō (prix proposés : 150 à 400 Ryō, 40 la couleur).
+- **G4 Téléphone** (paysage) : les couches en ronds de 44 px, l'avatar au centre, deux pièces à la fois.
+- **DEV, ce dont l'écran a besoin** :
+  - par pièce : sa couche (`order`), sa source (`rank` avec le palier, `ryo` avec le prix, `robux` avec l'ensemble), ses zones de couleur (`slot`) ;
+  - par joueur : la pièce portée par couche, les couches cachées, l'emplacement du bandeau et trois tenues enregistrées.
+- **ANIMATEUR** : les miniatures des pièces dans la grille seront tes rendus de face, sur fond transparent, une fois les silhouettes validées.
+
 ## INBOX-DEV-GARDEROBE-20261221 — DEV 21/12, 00 h 30 : DEC-063, toute la garde-robe refaite et la manière de l'aborder (pour ANIMATEUR, OUTILLEUR, DESIGN, CM)
 
 François, 00 h 17 : « toutes ces tenues sont à revoir, et la manière dont on va les aborder ». Ses choix et la méthode : [DEC-063](DECISIONS.md#dec-063). Suivi : TENUE-002. **Cela remplace la consigne de 00 h 20 sur la tenue de base** : on ne refait pas les trois articles actuels tels quels.
