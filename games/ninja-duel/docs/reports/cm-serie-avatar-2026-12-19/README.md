@@ -257,6 +257,21 @@ Demande de François (18 h 24) : « travaille le côté commercial de tout ça e
 `🎮 Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns these jutsu. Follow for the release.`
 Sur TikTok, la légende ne se modifie pas : un commentaire épinglé dit la même chose.
 
+## Le test du départ à 0:02 : WATCH THE SAND v11 (TikTok Studio, relevé le 20/12 à 2 h 50, 2 h après la publication)
+
+Publié par François le 20/12 à 0 h 48 (8,2 s, la tenue SetSeriesHero, le coup sur le sable à l'image 0).
+
+| | WATCH THE SAND v11 (2 h) | Clip 1 « He sees everything » (≈ 9 h) |
+|---|---|---|
+| Vues | 338 | 737 |
+| Encore là à 0:02 | **54 %** | 48 % |
+| Visionnage moyen | 3,6 s, soit 44 % de 8,2 s | 4,6 s, soit 51 % de 9 s |
+| Vu en entier | 8,3 % | 9,9 % |
+| Pour toi | 98,3 % | 94,6 % |
+| Nouveaux abonnés | 0 | 0 |
+
+Ce qu'on peut en dire, avec prudence : les deux échantillons sont petits et n'ont pas le même âge (2 h contre 9 h). L'ouverture sur le coup déjà en cours garde 6 points de plus à 0:02. Ensuite, la courbe redescend plus vite que celle du clip 1 : la capture et la substitution (de 1 à 3 s) sont le passage où l'on perd du monde. À revoir dans 24-48 h avant de conclure. LOOK UP v2 (sortie le 20/12) teste la même ouverture, cette fois avec une scène froide sur le Chidori au mur.
+
 ## Les stats du pilote « WATCH THE WALL » (YouTube Studio, 47 min après la publication, captures de François à 14 h 17)
 
 | | Pilote | Repères de la chaîne |
