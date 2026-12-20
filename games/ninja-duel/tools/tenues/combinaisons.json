@@ -1,0 +1,16 @@
+{
+ "_": "Les combinaisons de la planche des tenues (OUTILLEUR, 21/12, DEC-063) : des articles portés ensemble, chacun à sa couche (LayeredWear order). Une combinaison passe sur la planche dès que tous ses articles sont dans LayeredWear.Items (python3 tools/envoi/envoi.py combinaisons). « vetements » : des vêtements donnés à la main, pour régler la planche avant la première vague.",
+ "combinaisons": [
+  {"nom": "tunique + gilet + cape", "articles": ["TopTunicNavy", "TopChuninVest", "CapeTravel"],
+   "pourquoi": "DEC-063 : le gilet va sur n'importe quel haut, la cape sur le gilet"},
+  {"nom": "pantalon + bandages + sandales", "articles": ["BottomPantsDark", "BottomWrapPants", "FeetSandals"],
+   "pourquoi": "DEC-063 : les bandes sur le pantalon, les sandales par-dessus le bas du pantalon"},
+  {"nom": "SetSeriesHero + veste du catalogue dessus", "articles": ["SetSeriesHero"],
+   "vetements": [{"name": "CatalogueVeste", "type": "Jacket", "asset": "rbxassetid://7192549218", "order": 7}],
+   "pourquoi": "réglage de la planche (21/12) : une veste sur une veste"},
+  {"nom": "SetSeriesHero + veste et pantalon du catalogue dessous", "articles": ["SetSeriesHero"],
+   "vetements": [{"name": "CatalogueVeste", "type": "Jacket", "asset": "rbxassetid://7192549218", "order": 5},
+                 {"name": "CataloguePantalon", "type": "Pants", "asset": "rbxassetid://9120251003", "order": 2}],
+   "pourquoi": "réglage de la planche (21/12) : ce qui est dessous perce-t-il ce qui est dessus ?"}
+ ]
+}

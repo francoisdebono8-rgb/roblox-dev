@@ -207,3 +207,21 @@ Deux pièges vus le 20/12 : la caméra du jeu remet sa vue à chaque image (la p
   - le sol d'essai paraît bleu-vert derrière certains corps et crème derrière François, selon l'endroit (un effet de la lumière de Studio, pas du vêtement) ;
   - les chapeaux et cheveux hauts peuvent être coupés en haut de case : le cadrage ne tient compte que du corps et des vêtements.
 
+### Les combinaisons (21/12, DEC-063)
+
+La demande du DEV : « la planche des combinaisons, en plus des 6 corps (ex. tunique + gilet + cape, pantalon + bandages + sandales), de face, de profil et en coup de pied, pour voir ce qui perce ou flotte ».
+
+- **Une combinaison** : plusieurs articles portés ensemble, chacun à sa couche (`order` de `LayeredWear`). `_G.NDOutfitBodies.board({name=…, items={<id>,<id>,…}, garments=…})` pose tous leurs vêtements à la fois. La planche se monte comme celle d'une tenue (`planche_superposee.py`). Sous le titre, elle liste les couches, de la peau vers l'extérieur.
+- **La liste** : `tools/tenues/combinaisons.json`. `python3 tools/envoi/envoi.py combinaisons` dit lesquelles sont prêtes (tous leurs articles dans `LayeredWear.Items`) et donne leur appel.
+  - « tunique + gilet + cape » et « pantalon + bandes + sandales » attendent la première vague.
+  - Deux combinaisons de réglage tournent dès aujourd'hui : SetSeriesHero avec la veste et le pantalon du catalogue, dessous ou dessus.
+- **La vue de dos** (`dos`, pour les pièces rigides : la gourde, les cheveux, une cape) : `_G.NDTenueBoard.shot(<corps>, "dos")`, puis `planche_superposee.py … --vues face,profil,dos`.
+
+**Première planche de combinaison** : `docs/reports/tenues/combinaison_SetSeriesHero_catalogue_dessous_2026-12-21.jpg`. On y voit, de la peau vers l'extérieur, le pantalon du catalogue (couche 2), le pantalon SetSeriesHero (3), la veste du catalogue (5), la veste SetSeriesHero (6). Observé par Claude, pas l'avis de François :
+- **TECHNICAL** : les six corps portent les quatre vêtements.
+- **NATIVE_STUDIO, ce qui perce** :
+  - la manche noire de la veste du dessous sort sous la manche turquoise, aux poignets, sur les six corps ;
+  - son col noir dépasse au cou, surtout sur Big Bill et le Garçon.
+- **NATIVE_STUDIO, ce qui ne perce pas** : le pantalon du dessous ne se voit nulle part, ni de face, ni de profil, ni dans le coup de pied.
+- **Ce que ça dit pour la vague 1** : une pièce de dessous doit être plus courte que celle de dessus (manches, col), sinon elle sort. Le gilet de chûnin sur une tunique à manches longues en est le cas type.
+

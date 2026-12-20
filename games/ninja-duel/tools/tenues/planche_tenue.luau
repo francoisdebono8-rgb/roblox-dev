@@ -14,7 +14,7 @@
 --
 --   _G.NDTenueBoard.sun()              le soleil de midi (le préréglage « Midi plein soleil » de F7), l'interface cachée
 --   _G.NDTenueBoard.list()             les corps de la planche (JSON) et ce que chacun porte
---   _G.NDTenueBoard.shot(key,view)     la caméra de près sur un corps : "face", "profil" ou "coup" (le coup de pied, tenu)
+--   _G.NDTenueBoard.shot(key,view)     la caméra de près sur un corps : "face", "profil", "coup" (le coup de pied, tenu) ou "dos"
 --   _G.NDTenueBoard.done()             la lumière, l'interface et la caméra rendues
 local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
@@ -41,6 +41,8 @@ Board.VIEWS={
 	face={dir=Vector3.new(0,.12,-1)},
 	profil={dir=Vector3.new(-1,.12,0)},
 	coup={dir=Vector3.new(-1,.15,-.35),pose={"Lion.LionKick",.1667}},
+	-- (21/12, DEC-062) de dos, pour les pièces rigides (la gourde, les cheveux, une cape)
+	dos={dir=Vector3.new(0,.12,1)},
 }
 Board.ORDER={"face","profil","coup"}
 -- (le préréglage « Midi plein soleil » de Client/DevVisual, F7)

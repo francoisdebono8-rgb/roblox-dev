@@ -89,7 +89,7 @@ class Board(unittest.TestCase):
         self.assertEqual(sorted(absent), ["korblox_coup", "korblox_face", "korblox_profil"])
         cell_w = round(P.CELL_H * aspect)
         self.assertEqual(sheet.size[0], P.LEFT + len(bodies) * (cell_w + P.GAP))
-        head, label_h = 120, 44
+        head, label_h = 126, 44
         for i, (key, _) in enumerate(bodies):
             for j, view in enumerate(views):
                 x = P.LEFT + i * (cell_w + P.GAP) + cell_w // 2
@@ -101,6 +101,24 @@ class Board(unittest.TestCase):
                 else:
                     want = colour(i, j)
                     self.assertTrue(all(abs(a - b) < 14 for a, b in zip(px, want)), (key, view, px, want))
+
+    def test_a_combination_lists_its_layers_inner_first(self):
+        garments = [{"name": "Cape", "type": "Jacket", "order": 7}, {"name": "Tunic", "type": "Shirt", "order": 3},
+                    {"name": "Vest", "type": "Sweater", "order": 4, "ok": False}]
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "planche.json"), "w", encoding="utf-8") as f:
+                json.dump({"board": {"garments": garments}}, f)
+            _worn, _missing, ordered = P.notes(tmp)
+        self.assertEqual(P.layers(ordered), "Tunic (Shirt, 3) · Vest (Sweater, 4) NON CHARGÉ · Cape (Jacket, 7)")
+
+    def test_the_back_view(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            Image.new("RGB", (800, 600), (90, 90, 90)).save(os.path.join(tmp, "bloc_dos.jpg"))
+            self.assertEqual(P.main([tmp, "gourde", "--sortie", out, "--date", "2026-12-21", "--vues", "face,dos"]), 0)
+            with Image.open(os.path.join(out, "gourde_2026-12-21.jpg")) as im:
+                self.assertLess(im.size[1], 1200, "two rows")
+        with open(P.CLIENT, encoding="utf-8") as f:
+            self.assertIn("dos={dir=", f.read())
 
     def test_the_file_name(self):
         self.assertEqual(P.slug("Catalogue veste + pantalon"), "Catalogue_veste_pantalon")

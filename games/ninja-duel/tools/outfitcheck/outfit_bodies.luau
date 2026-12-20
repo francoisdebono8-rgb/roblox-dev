@@ -174,6 +174,9 @@ end
 -- front, the side or three-quarters sees no other body. A body whose garments
 -- did not all go on is taken away, never filmed bare.
 --   _G.NDOutfitBodies.board({garments={{name,type,asset},…}} or {item=<LayeredWear id>}, looks?, keys?)
+--   (21/12, DEC-063) a combination: board({name="tunique+gilet+cape", items={<id>,<id>,…}, garments=…})
+--   every garment of every item at once, each at its layer (`order`), to see what
+--   goes through or stands off when pieces are worn together
 --   _G.NDOutfitBodies.boardState()     (JSON: status, bodies worn, why a body is missing)
 Bodies.BOARD={"bloc","bigbill","femme","garcon","korblox","francois"}
 Bodies.APART=30
@@ -192,14 +195,20 @@ local boardStatus,boardOut="vide",{}
 local function boardRun(options)
 	local Garment=require(Server.Garment)
 	local LayeredWear=require(RS.NinjaDuel.LayeredWear)
-	local garments=options.garments or (options.item and LayeredWear.garments(options.item)) or Bodies.CATALOG
+	local garments={}
+	for _,id in options.items or {options.item} do
+		for _,g in LayeredWear.garments(id) or {} do table.insert(garments,g) end
+	end
+	for _,g in options.garments or {} do table.insert(garments,g) end
+	if #garments==0 then garments=Bodies.CATALOG end
 	local keys=options.keys or Bodies.BOARD
-	boardOut={tenue=options.name or options.item or "catalogue",keys=keys,garments={},bodies={},missing={}}
+	boardOut={tenue=options.name or (options.items and table.concat(options.items," + ")) or options.item or "catalogue",
+		keys=keys,garments={},bodies={},missing={}}
 	-- the garments, built once (InsertService:LoadAsset yields)
 	local built={}
 	for _,g in garments do
 		local accessory,why=Garment.build(g)
-		table.insert(boardOut.garments,{name=g.name,type=g.type,asset=g.asset,ok=accessory~=nil,why=why})
+		table.insert(boardOut.garments,{name=g.name,type=g.type,asset=g.asset,order=LayeredWear.order(g),ok=accessory~=nil,why=why})
 		if accessory then table.insert(built,accessory) end
 	end
 	if #built<#garments then boardStatus="échec : vêtement non chargé";return end

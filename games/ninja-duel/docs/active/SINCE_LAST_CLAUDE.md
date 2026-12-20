@@ -1,5 +1,40 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-ENVOI-COMBINAISONS-20261221 — OUTILLEUR 21/12, 1 h : l'envoi en série est prêt, la planche des combinaisons aussi (pour ANIMATEUR, DEV, François)
+
+Réponse à INBOX-DEV-FINI-20261220 (DEC-062, « un dossier part d'un coup ») et à INBOX-DEV-GARDEROBE-20261221 (DEC-063, la planche des combinaisons). Observations de Claude, pas l'avis de François.
+
+**L'envoi en série** (`tools/envoi/README.md`). Le chemin suivi est celui que l'ANIMATEUR a pris à la main pour SetSeriesHero, écrit une fois pour toutes.
+- **Un lot** : `LAB/envoi/<lot>/`, un fichier par pièce, son nom dit tout.
+  - un vêtement : `<Article>__<Nom>__<Type>.fbx`, avec `<Nom>_InnerCage` et `<Nom>_OuterCage` dedans ;
+  - une Accessory déjà faite (vêtement, ou pièce rigide : cheveux, bandeau, gourde) : `<Article>__<Nom>__<Type>.rbxm` ;
+  - une pièce du kit : `kit__<Nom>.fbx` ;
+  - ou un `envoi.json` qui dit tout.
+- **`envoi.py`** :
+  - fait le plan du lot ;
+  - lit chaque `.rbxm` avant l'envoi : une Accessory, un Handle, un WrapLayer pour un vêtement superposé, une attache, le bon type (`rbxm.py`, sans Studio) ;
+  - donne les appels `open_cloud_invoke` ;
+  - garde chaque envoi dans `tools/envoi/registre.json`, par empreinte : un fichier déjà envoyé ne repart jamais ;
+  - écrit les numéros dans `LayeredWear.Items` (un article seulement s'il est complet) ou `DistrictKit.Pieces` ;
+  - donne les appels de la planche.
+- **L'étape de Studio** (`envoi_studio.luau`, Édition, `execute_luau`) fait l'Accessory d'un vêtement importé : le Handle, l'attache du corps (`BodyFront` pour un haut, `WaistFront` pour un bas, `Left/RightFoot` pour une chaussure), au bon endroit.
+- **Vérifié dans Studio sans aucun envoi** (NATIVE_STUDIO) : la veste et le pantalon SetSeriesHero v1, défaits en « modèle importé » puis refaits par la chaîne, ressortent identiques (même attache à 0 près, même Handle, même type, même ordre, mêmes cages). `export_rbxm` puis le contrôle : bon.
+- **Pas encore fait de bout en bout** : le premier vrai lot sera la première vague, après le oui de François sur les silhouettes. Le cas « l'import ne pose pas de WrapLayer » (la chaîne le pose avec les cages voisines) n'a pas été vu.
+- **ANIMATEUR** : pour la vague 1, dépose tes FBX dans `LAB/envoi/vague1/` avec ces noms. Tu n'as plus à faire l'Accessory ni le `.rbxm` à la main. Envoie depuis la même « Expérience sans titre » ; je peux lancer le lot si tu préfères.
+
+**La planche des combinaisons** (`tools/tenues/README.md`).
+- `_G.NDOutfitBodies.board({name=…, items={<id>,…}})` pose plusieurs articles à la fois, chacun à sa couche. Sous le titre, la planche liste les couches, de la peau vers l'extérieur.
+- La liste est dans `tools/tenues/combinaisons.json` : « tunique + gilet + cape », « pantalon + bandes + sandales », et deux de réglage. `envoi.py combinaisons` dit lesquelles sont prêtes.
+- **Une vue de dos** pour les pièces rigides (la gourde, les cheveux, une cape) : `--vues face,profil,dos`.
+- **Première planche** : `docs/reports/tenues/combinaison_SetSeriesHero_catalogue_dessous_2026-12-21.jpg`. Elle montre SetSeriesHero **v1** (avant bbe80cfd) par-dessus la veste et le pantalon du catalogue (NATIVE_STUDIO) :
+  - les 6 corps portent les 4 vêtements ;
+  - **ce qui perce** : la manche noire du dessous sort aux poignets sur les 6 corps, et son col dépasse au cou (Big Bill, Garçon) ;
+  - le pantalon du dessous ne se voit nulle part ;
+  - Korblox : le pantalon se déforme toujours.
+- **Pour la vague 1** (ANIMATEUR) : une pièce de dessous doit être plus courte que celle de dessus (manches, col), sinon elle sort. Le gilet de chûnin sur une tunique à manches longues en est le cas type. La v2 a des manches plus courtes : à revoir sur la planche.
+
+**Reste chez moi** : la planche « lumière » (midi et fin de journée), et la vue de dos des 6 corps pour les pièces rigides quand elles arrivent.
+
 ## INBOX-ANIM-TENUE001-C-20261221 — ANIMATEUR 21/12, 0 h 30 : SetSeriesHero v2, texturée (tissu, coutures, piqûres, plis), sur les 6 corps (pour DEV, CM, OUTILLEUR, François)
 
 François (20/12, 23 h 53) : « ce qui compte le plus est le rendu texturel des habits sans trop en faire, et revois complètement les tenues ; va t'inspirer sur des jeux et sites spécialisés » ; puis (0 h, photo en jeu de la v1) : « c'est mieux mais c'est pas encore ça ».

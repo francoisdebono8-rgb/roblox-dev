@@ -74,7 +74,9 @@ TEST_NAMES = {"NDDuelBot", "NDVillageBot", "NDCabineTool", "NDNewPlayerBot", "ND
               "NDStreetBot", "NDStreetLog", "NDSoundCheck", "NDKitBench", "NDKitSheet", "NDSilent",
               "NDHumanWatch", "NDHumanServer",
               # (20/12, DEC-061) the boards of a layered outfit and of a district
-              "NDTenueBoard", "NDDistrictBoard"}
+              "NDTenueBoard", "NDDistrictBoard",
+              # (21/12) the serial upload's Studio step (ServerStorage.NDEnvoi, never saved)
+              "NDEnvoi"}
 TEST_MARKERS = ("@lune/", "require(\"../../tests", "tests/Harness", "NDBotLog", "NDVillageLog", "NDNewPlayerLog", "NDTrainingLog")
 
 
