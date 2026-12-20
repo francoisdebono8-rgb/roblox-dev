@@ -249,6 +249,11 @@ def render(spec, out_path):
                 else:
                     f = over(f, K.keys(t - kk['at'], kk['kb'], kk.get('pad'), kk.get('label'), dur_k,
                                        kk.get('y', 1250), kk.get('chakra', 'Wind')))
+        # (20/12) the story's context, one short line at a time (K.note3)
+        for nt in spec.get('notes', []):
+            if nt['at'] <= t <= nt['at'] + nt.get('dur', 1.2):
+                f = over(f, K.note3(t - nt['at'], nt['text'], nt.get('dur', 1.2), nt.get('y', K.SAFE_TOP + 40),
+                                    nt.get('chakra', 'Wind'), nt.get('hot')))
         if end and t >= end['at'] and end.get('style') == 'cta':
             f = over(f, (K.cta3 if v3 else K.cta)(t - end['at'], end.get('chakra', 'Wind'), end.get('line', 'FREE ON ROBLOX'), end.get('top'), end.get('kicker')))
         elif end and t >= end['at']:

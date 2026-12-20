@@ -354,6 +354,54 @@ def hook3(text, chakra='Wind', y=TITLE_Y):
     return layer
 
 
+_NOTE3 = {}
+
+
+def note3(t, text, dur=1.2, y=SAFE_TOP + 40, chakra='Wind', hot=None):
+    """(20/12 20 h 09, François: « visé 10-12 s avec du contexte ») One short
+    line of context for a step of the story (what the power does, the trick),
+    near the top, under the platforms' bar: cream capitals in ink, the word
+    `hot` in the chakra colour, two lines at most. Pops in 0.12 s, leaves in
+    0.15 s. Cached: asked every frame."""
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if t < 0 or t > dur:
+        return layer
+    key = (text, chakra, hot)
+    if key not in _NOTE3:
+        lines = split_lines(text.upper(), max_chars=20)
+        imgs = []
+        for ln in lines:
+            words = ln.split()
+            parts = [shadowed(inked(w, 88, fill=CHAKRA.get(chakra, GOLD) if hot and w.strip('.,!?:…') == hot.upper() else CREAM,
+                                    stroke=10, tracking=3), radius=6, alpha=0.5) for w in words]
+            space = 4
+            lw = sum(p.width for p in parts) + space * (len(parts) - 1)
+            lh = max(p.height for p in parts)
+            row = Image.new('RGBA', (lw, lh), (0, 0, 0, 0))
+            x = 0
+            for p in parts:
+                row.alpha_composite(p, (x, (lh - p.height) // 2))
+                x += p.width + space
+            if row.width > MAX_TEXT_W:
+                row = row.resize((MAX_TEXT_W, int(row.height * MAX_TEXT_W / row.width)), Image.LANCZOS)
+            imgs.append(row)
+        bw = max(i.width for i in imgs)
+        bh = sum(i.height for i in imgs) - 40 * (len(imgs) - 1)
+        block = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+        yy = 0
+        for i in imgs:
+            block.alpha_composite(i, ((bw - i.width) // 2, yy))
+            yy += i.height - 40
+        _NOTE3[key] = block
+    block = _NOTE3[key]
+    k_in = ease_out(min(1.0, t / 0.12))
+    alpha = k_in * (1.0 if t < dur - 0.15 else max(0.0, (dur - t) / 0.15))
+    b = block.copy()
+    b.putalpha(b.getchannel('A').point(lambda v: int(v * alpha)))
+    layer.alpha_composite(b, ((W - b.width) // 2, int(y) + int(18 * (1 - k_in))))
+    return layer
+
+
 def _cap3(label, size=118, pressed=0.0):
     """A light keyboard cap: cream face, the letter in ink, an ink rim and side."""
     f = font('title', 84 if len(label) <= 2 else 62)

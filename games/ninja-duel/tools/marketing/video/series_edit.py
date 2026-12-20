@@ -178,6 +178,15 @@ CLIPS = {
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
         'shot_cuts': [1.0, 1.55, 2.6, 4.15, 4.75, 5.9],
+        # (20 h 09, François: « visé 10-12 s avec du contexte ») one short line per
+        # step, placed on the take's own events (from_events)
+        'notes': [
+            {'event': 'Copied', 'after': 0.1, 'dur': 0.85, 'text': 'His Sharingan copies any jutsu', 'hot': 'SHARINGAN'},
+            {'event': 'Cast:LightningCut', 'after': -0.1, 'dur': 1.0, 'text': 'His Lightning Cut', 'hot': 'LIGHTNING'},
+            {'event': 'Cast:WireTrap', 'after': 0.0, 'dur': 0.6, 'text': 'I wire him up', 'hot': 'WIRE'},
+            {'event': 'Cast:PhoenixFlower', 'after': 0.0, 'dur': 1.1, 'text': 'Fire runs the wire', 'hot': 'FIRE'},
+            {'event': 'ko', 'after': 0.25, 'dur': 1.3, 'text': "Wired, he can't copy", 'hot': 'COPY'},
+        ],
     },
 
 
@@ -274,6 +283,11 @@ def from_events(c, result):
         first.setdefault(e.get('event', ''), e.get('since', 0))
     if c.get('start_at_event') in first:
         out['start'] = max(0.0, first[c['start_at_event']] - 0.08)
+    if ko is not None:
+        first['ko'] = ko
+    if c.get('notes'):
+        out['notes'] = [{**n, 'scene': first[n['event']] + n.get('after', 0.0)} for n in c['notes']
+                        if 'scene' in n or n.get('event') in first]
     co = c.get('cold_open')
     if co and co.get('event') in first:
         t = first[co['event']]
@@ -329,6 +343,8 @@ def build(name, src, scene0, cuts, result=None):
         'hook': {'text': c['hook'], 'chakra': c['chakra'], 'until': c.get('hook_until', HOOK_UNTIL), 'animate': False, 'y': c.get('hook_y', 1300)},
         'keys': [{'at': round(out_time(k['scene']), 3), 'kb': k['kb'], 'pad': k['pad'], 'label': k['label'], 'dur': c.get('key_dur', 1.5),
                   'chakra': c['chakra'], 'y': c.get('keys_y', 1250)} for k in c['keys']],
+        'notes': [{'at': round(out_time(n['scene']), 3), 'text': n['text'], 'dur': n.get('dur', 1.2), 'hot': n.get('hot'),
+                   'chakra': c['chakra'], 'y': c.get('notes_y', 290)} for n in c.get('notes', []) if 'scene' in n],
         'end': {'at': round(max(0.0, total - CTA_FOR), 3), 'style': 'cta', 'chakra': c['chakra'], 'line': c.get('cta_line', 'FREE ON ROBLOX'),
                 'kicker': c.get('cta_kicker', 'YOUR AVATAR CAN DO THIS'), **({'top': c['cta_top']} if 'cta_top' in c else {})},
         'loudness': -14,
