@@ -303,6 +303,15 @@ def render(spec, out_path):
         subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', graph, '-map', '[out]', '-ar', '48000', audio], check=True)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                         '-movflags', '+faststart', out_path], check=True)
+    elif spec.get('music') or spec.get('sfx') or not spec.get('silent_ok'):
+        # (20/12, LOOK UP v8 posted silent: a constant-rate copy of the take made
+        # with -an dropped the game's sound, and the music went with it, unsaid)
+        missing = [c['src'] for c in spec['clips'] if not subprocess.run(
+            ['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', c['src']],
+            capture_output=True, text=True).stdout.strip()]
+        raise SystemExit(f'render: no sound in {missing}: the export would be silent. Keep the take\'s audio '
+                         f'(constant rate: ffmpeg -i TAKE -vf fps=30 ... -af aresample=async=1:first_pts=0 -c:a aac), '
+                         f'or set "silent_ok": true for a picture-only export')
     else:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', silent, '-c:v', 'copy', '-movflags', '+faststart', out_path], check=True)
     return {'duration': round(dur, 3), 'frames': len(timeline), 'cuts': [round(c, 3) for c in cut_at], 'out': out_path}
