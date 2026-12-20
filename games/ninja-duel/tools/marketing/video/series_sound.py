@@ -49,6 +49,24 @@ def zap(dur=0.5):
     return s * env(n, 0.002, 0.15) * (0.6 + 0.4 * (np.random.rand(n) > 0.5))
 
 
+def ting(dur=0.7, f=2400):
+    """(21/12, MINATO) the wire: a thin steel ring, two partials that fade."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    s = np.sin(2 * np.pi * f * t) * 0.5 + np.sin(2 * np.pi * f * 2.76 * t) * 0.25 + np.sin(2 * np.pi * f * 0.5 * t) * 0.2
+    return s * env(n, 0.001, 0.22)
+
+
+def heartbeat(gap=0.16):
+    """(21/12, MINATO) lub-dub: two low thumps, the suspense under the charge."""
+    a = taiko(0.35, 48) * 0.9
+    b = taiko(0.3, 44) * 0.6
+    out = np.zeros(int(SR * (gap + 0.35)))
+    out[:len(a)] += a
+    out[int(SR * gap):int(SR * gap) + len(b)] += b
+    return out
+
+
 def _riser(dur=2.0):
     n = int(SR * dur)
     t = np.arange(n) / SR

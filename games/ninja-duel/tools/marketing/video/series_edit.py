@@ -195,6 +195,34 @@ CLIPS = {
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
         'shot_cuts': [0.95, 2.95, 4.35, 5.5, 6.15, 7.85, 8.87],
     },
+    'minato': {
+        # (21/12 00 h 19, François: « que cela fasse scène de film et que chaque
+        # élément soit cohérent : si Minato fonce dessus c'est parce qu'il ne le
+        # voit pas, les plans doivent être adaptés » ; 00 h 35 « j'aimais bien
+        # qu'il y ait plusieurs coups et que ce soit vivant, ça doit juste être
+        # mieux réalisé » ; 00 h 39 « mon perso éloigné de Minato au moment final
+        # de lancer sa boule de feu, qu'on la voie mieux » ; 00 h 40 « pense à des
+        # changements de POV ») Take MINATO_711 (NDCM_MINATO_TAKE): Minato sprints
+        # at us (telephoto), flash, the blow in the back; the avatar's three blows
+        # land (his face), Minato's three answer (his face); the avatar charges,
+        # Minato vanishes under the heavy and strikes from behind again; he backs
+        # off; the wire seen from above lands BEHIND him, he never turns round;
+        # « Too slow. » eyes on the avatar; his own view: only the avatar, no
+        # wire; at the wire, low, he runs into it (the pulse drops, a heartbeat,
+        # the hold on the wire round his legs); the fire runs the whole wire seen
+        # from above, 17 studs from the stake to him; « Watch your step. »
+        'hook': 'Can my Roblox avatar beat MINATO?', 'chakra': 'Lightning', 'start': 0.25, 'end_line': 9.85, 'line_read': 1.5,
+        'hook_y': 230, 'hook_until': 1.5, 'keys_y': 200, 'cta_top': 1480,
+        'keys': [
+            {'scene': 8.17, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'TRIPWIRE'},
+        ],
+        'holds': [
+            {'event': 'TripwireBind', 'after': 0.05, 'dur': 0.6, 'push': 0.06},
+        ],
+        'quiet': [[6.45, 7.8]],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
+        'shot_cuts': [0.93, 1.61, 2.45, 3.30, 4.57, 5.47, 6.45, 7.30, 7.56, 8.05, 9.86],
+    },
 
 
 }
@@ -203,7 +231,7 @@ CTA_FOR = 1.6      # the series' call to play: the last seconds, over the moving
 POP = 0.25         # the bubble's pop, before its words can be read
 
 
-def sound_bed(path, total, cuts_out, sfx_out, seed=7):
+def sound_bed(path, total, cuts_out, sfx_out, seed=7, quiet=None):
     """(19/12 21 h) An original bed under the game's own sound (no licence to
     check): a light taiko pulse at 150 bpm, a whoosh into each cut, and the
     clip's accents (video.py's synth: taiko, impact, whoosh, zap)."""
@@ -211,10 +239,26 @@ def sound_bed(path, total, cuts_out, sfx_out, seed=7):
     import series_sound as V
     np.random.seed(seed)
     buf = np.zeros(int(V.SR * (total + 0.5)))
-    buf += V.beat_track(total + 0.5, bpm=150, start=0.0, stop=total) * 0.35
+    beat = V.beat_track(total + 0.5, bpm=150, start=0.0, stop=total) * 0.35
+    # (21/12, MINATO) suspense: in a quiet window the pulse drops out (40 ms
+    # fades) and a heartbeat speeds up under the game's own sound
+    gain = np.ones(len(beat))
+    for qa, qb in (quiet or []):
+        a, b = int(qa * V.SR), int(qb * V.SR)
+        f = int(0.04 * V.SR)
+        gain[a:b] = 0.0
+        gain[max(0, a - f):a] = np.linspace(1, 0, a - max(0, a - f))
+        gain[b:b + f] = np.linspace(0, 1, len(gain[b:b + f]))
+    buf += beat * gain
 
     def at(t, snd, g=1.0):
         V.add(buf, snd * g, max(0, int(t * V.SR)))
+    for qa, qb in (quiet or []):
+        t, step = qa + 0.05, 0.5
+        while t < qb - 0.15:
+            at(t, V.heartbeat(), 0.8)
+            t += step
+            step = max(0.3, step * 0.85)
     # (21 h 51) a blow on image 0: the sound says something happens before the eye does
     at(0.0, V.impact(0.9), 0.9)
     at(0.0, V.taiko(0.5, 60), 0.8)
@@ -236,6 +280,11 @@ def sound_bed(path, total, cuts_out, sfx_out, seed=7):
                 n += 0.12
         elif k == 'boom':
             at(t, V.impact(1.0), 0.9)
+        elif k == 'ting':
+            at(t, V.ting(), 0.55)
+        elif k == 'flashstep':
+            at(t, V.zap(0.25), 0.4)
+            at(t, V.whoosh(0.3), 0.6)
         elif k == 'ko':
             at(t, V.impact(1.6), 1.2)
             at(t, V.taiko(1.0, 45), 1.0)
@@ -274,6 +323,15 @@ def from_events(c, result):
         elif k == 'WireBind' or k == 'WirePin':
             fx.append({'scene': t, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3})
             sfx.append({'scene': t, 'kind': 'hit'})
+        elif k == 'Cast:LightningStrike':
+            # (21/12, MINATO) the Yellow Flash: a crackle and the rush of air
+            sfx.append({'scene': t, 'kind': 'flashstep'})
+        elif k == 'Tripwire':
+            sfx.append({'scene': t, 'kind': 'ting'})
+        elif k == 'TripwireBind':
+            sfx.append({'scene': t, 'kind': 'ting'})
+        elif k == 'Dodge' and c.get('dodge_whoosh'):
+            sfx.append({'scene': t, 'kind': 'whoosh'})
         elif k == 'Cast:LightningCut':
             sfx.append({'scene': t, 'kind': 'chidori', 'dur': 0.35})
         elif k in ('WallDive', 'Release:Chidori', 'TeleportShort', 'Teleport'):
@@ -360,7 +418,8 @@ def build(name, src, scene0, cuts, result=None):
     if c.get('sfx'):
         wav = os.path.splitext(os.path.abspath(src))[0] + f'_{name}_bed.wav'
         sound_bed(wav, total, [out_time(x) for x in c.get('shot_cuts', [])],
-                  [{**e, 'at': out_time(e['scene'])} for e in c['sfx']])
+                  [{**e, 'at': out_time(e['scene'])} for e in c['sfx']],
+                  quiet=[(out_time(a), out_time(b)) for a, b in c.get('quiet', [])])
         extra['music'] = {'src': wav, 'gain_db': -9, 'start': 0.0}
     return {
         'fps': 30,

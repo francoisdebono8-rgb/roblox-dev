@@ -346,9 +346,21 @@ def hook3(text, chakra='Wind', y=TITLE_Y):
         big = big.resize((MAX_TEXT_W, int(big.height * MAX_TEXT_W / big.width)), Image.LANCZOS)
     cy = int(y)
     if small_txt:
-        small = shadowed(blade_inked(small_txt, 104, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=10), radius=8, alpha=0.5)
-        layer.alpha_composite(small, ((W - small.width) // 2, cy - 24))
-        cy += small.height - 60
+        # (21/12, « CAN MY ROBLOX AVATAR BEAT MINATO? ») a small line wider than
+        # the picture goes on two balanced lines instead of running off its edges
+        rows = [small_txt]
+        first = blade_inked(small_txt, 104, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=10)
+        if first.width > MAX_TEXT_W and len(words) > 2:
+            sw = words[:-1]
+            best = min(range(1, len(sw)), key=lambda k: abs(len(' '.join(sw[:k])) - len(' '.join(sw[k:]))))
+            rows = [' '.join(sw[:best]), ' '.join(sw[best:])]
+        for row in rows:
+            img = blade_inked(row, 104, fill=CREAM, slit=CHAKRA.get(chakra, GOLD), stroke=10)
+            if img.width > MAX_TEXT_W:
+                img = img.resize((MAX_TEXT_W, int(img.height * MAX_TEXT_W / img.width)), Image.LANCZOS)
+            small = shadowed(img, radius=8, alpha=0.5)
+            layer.alpha_composite(small, ((W - small.width) // 2, cy - 24))
+            cy += small.height - 60
     bigs = shadowed(big, radius=10, alpha=0.55)
     layer.alpha_composite(bigs, ((W - bigs.width) // 2, cy - 30))
     return layer

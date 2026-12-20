@@ -278,6 +278,51 @@ François (19 h 20) : « sur les tenues, il y a toujours des choses qui ne vont 
 
 Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`. Aucun n'est au niveau de Kakashi ou de Sasuke tels qu'ils sont portés par les prodiges : la tenue de l'avatar doit être refaite. La cible est que, posée sur un corps de joueur, elle se lise comme celle d'un prodige.
 
+## CM-MINATO-20261221 — CM 21/12, 00 h 55 : 5e épisode « Can my Roblox avatar beat MINATO? » (v2, à valider par François)
+
+**Pourquoi** : François (20/12 22 h 06) veut qu'on ne travaille que le taux « ont continué de regarder » (tableau : `docs/reports/cm-serie-avatar-2026-12-19/stayed_to_watch_2026-12-20.md`). Règle testée ici : un nom connu dans une question dès l'image 1, Minato en mouvement dès la première image, la réponse seulement à la fin.
+
+**Ses consignes de réalisation (21/12)** :
+- 00 h 19 : « que cela fasse scène de film et que chaque élément soit cohérent : si Minato fonce dessus c'est parce qu'il ne le voit pas, les plans doivent être adaptés » ;
+- 00 h 35 : « j'aimais bien qu'il y ait plusieurs coups et que ce soit vivant, ça doit juste être mieux réalisé » ;
+- 00 h 39 : son perso loin de Minato au moment du feu, « qu'on la voie mieux » ;
+- 00 h 40 : « pense à des changements de POV ».
+
+**La scène** : `tools/capture/command-bar/NDCM_MINATO_TAKE.server.luau` (`_G.NDMinatoSpec`, `_G.NDTake`) et `NDCM_MINATO_LENS.client.luau` (12 plans). Rue `Legion`, avatar `Lion` + `LearnWireTrap` contre `Flashstep` (Minato), écart 20. Elle est déterministe : mêmes événements au centième sur les prises 708 à 712.
+
+Déroulé :
+- Minato fonce (téléobjectif), Lightning Strike dans le dos de l'avatar ;
+- les trois coups de l'avatar portent (de face), les trois de Minato répondent (de face) ;
+- l'avatar charge en coup lourd, Minato (`refill`) disparaît dessous et frappe encore dans le dos, puis recule d'un salto ;
+- le fil part, Minato l'esquive (dash). Le fil raté se tend au sol sur 34 studs (`Tripwire`). Vu d'en haut, il atterrit DERRIÈRE Minato, qui ne se retourne pas ;
+- Minato tourne autour de l'avatar vers l'axe du fil et dit « Too slow. » en le regardant ;
+- son propre regard est un téléobjectif sur la tête de l'avatar : pas de sol, pas de fil ;
+- au ras du sol, le fil au premier plan, il court dedans : `TripwireBind` à 15 studs de l'avatar ;
+- le Katon court le fil depuis le pieu sur 17 studs (vue de haut), K.O., puis « Watch your step. ».
+
+**Mécanique vérifiée dans le code et en jeu (TECHNICAL)** :
+- `Chakra.expire` : le fil en fin de course tombe au sol et `stretch` le tend ;
+- `touchWire` : rayon 2,7, il faut courir au sol et ne pas être invulnérable ;
+- `dragonRun` part du pieu (`wireStart`).
+
+Pièges rencontrés :
+- la garde de Minato juste avant un coup donne une Parry ;
+- son coup lourd est un Launcher qui envoie l'avatar à 25 studs ;
+- le dash a environ 0,8 s de recharge (`refill` ne la remet pas) ;
+- les fils créés par une commande meurent quand elle rend la main : `NDTake` bloque pendant la prise.
+
+**Montage** (`series_edit.py` `'minato'`, `--scene0 1.125 --cut 0.57 0.93`, événements `take712.json` dans le dossier CM) :
+- ajouts : sons `flashstep` (Lightning Strike) et `ting` (fil tendu, ligotage) ; fenêtre `quiet` où la pulsation s'efface et un battement de cœur accélère, de « Too slow. » au ligotage ; arrêt sur image de 0,6 s sur le fil enroulé autour de ses jambes ;
+- `nd_kit.hook3` : une petite ligne trop large passe sur deux lignes.
+
+Export : 11,5 s, −14,0 LUFS, crête −1,3 dB. Mac : `MEDIA/SERIE_AVATAR/NinjaDuel_clip5_MINATO_v2.mp4`.
+
+**Limite** : le ralenti prévu n'est pas fait. `video_capture` rend environ 30 images/s, et un ralenti ×0,5 doublerait les images. L'arrêt sur image le remplace.
+
+**Place** : NinjaDuel.rbxlx au commit a720f66c (sources 5a4c7424), avec la tenue en vêtements superposés. Le verrou `.rbxlx.lock` du 20/12 15 h 55 était resté après la fermeture et bloquait la place commune. Il a été supprimé avec l'accord de François (demande de suppression), puis la place commune a posé la nouvelle place.
+
+**Reste** : la validation par François, la miniature et les textes, la publication par lui. Mesurer à 48 h son « ont continué » contre COPY THAT.
+
 ## CM-COPY-20261220 — CM 20/12, 20 h : 4e épisode « COPY THAT » (avatar vs Kakashi), sur le modèle d'Itachi vs Kakashi
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
