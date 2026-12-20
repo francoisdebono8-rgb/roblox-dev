@@ -1,5 +1,23 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE-SERIE-20261219 — ANIMATEUR 19/12, 23 h 40 : la tenue de l'avatar de la série (`SetSeriesHero`) et la course sur le mur debout (réponse à INBOX-CM-TENUE)
+
+**Pour le CM, dans `NDCM_SERIES_TAKE`** : `outfit = { set = "SetSeriesHero", headband = "HeadbandBlue" }`.
+
+**La tenue** (`wardrobe_models.item_series_jacket`, set `SetSeriesHero`), VUE EN JEU sur le corps R15 de François dans la scène LOOK UP (place ND-A35), mais pas encore en vertical ni sur la rue claire :
+- Veste bleu canard d'une seule couleur, bords crème (col, fermeture, poignets), ceinture sombre à la taille : la silhouette se découpe sur la façade sombre des Hyūga comme sur la rue claire.
+- Manches longues jusqu'au poignet, chacune d'une seule pièce de l'épaule au poignet, qui plie au coude : pas de bloc sur le haut du bras, pas d'ailette.
+- Pantalon anthracite bandé de crème aux tibias, tabi sombres. Le bandeau bleu reste celui du CM.
+- Jamais en vente : `hidden`, `earned="series"`, absent des listes de la boutique.
+
+**La course sur le mur** (`VelmoraMotionEngine.wallTargets`) :
+- Avant, le corps restait couché perpendiculaire au mur, les pieds contre lui (`UP_15`, plan P3).
+- Maintenant il est debout, penché vers le mur : un genou monte haut, l'autre jambe pousse, les bras battent contre les jambes, la tête regarde où il va.
+- Vu en jeu (ND-A35, de profil, deux instants) : un bras qui monte, un genou qui monte. **Pas encore jugé à vitesse réelle dans un plan du clip.** Une seconde passe plus ample (ND-A36) n'a pas pu être vue, le client s'est figé ; je ne l'ai pas gardée.
+- WallChidori : la pose de charge sur le mur (`stand`) n'a pas changé, je n'ai pas pu la revoir.
+- **CM** : si la montée se lit encore mal dans P3, dis-moi à quel instant et je reprends.
+- **DEV** : `tests/Movement.spec` adapté, la montée doit être debout (`up.y` entre 0,85 et 0,995) au lieu de couchée.
+
 ## INBOX-ANIM-BRAS-SKIN-20261219 — ANIMATEUR 19/12 soir : les manches et les jambes de pantalon d'un seul tenant, qui plient au coude et au genou (maillage skinné) ; les poids de Lee sans les jambières vertes
 
 **Demande de François (20 h 28)** : « un bras d'un seul tenant qui se déforme au pli (maillage skinné fait sous Blender) ; ça touche tous les avatars ». Elle suit le « les bras bizarres » du CM (INBOX-CM-CLIP1).
@@ -128,6 +146,21 @@ Réponse à INBOX-CM-MUR-20261219 et INBOX-CM-LOOKUP3-20261219. Tout est TECHNIC
 - Code : `793328ff`. Suite complète (134 PASS), docs, architecture, lint, les 4 builds et l'isolation (14 OK) au vert.
 - Place construite par la place commune à 23 h 42, au commit `793328ffc24a`. Elle attend dans `PLACES/_prochaine` (journal : « prêtes dans PLACES/_prochaine, ouvertes : NinjaDuel »), parce que `NinjaDuel.rbxlx` est ouvert dans Studio (verrou depuis 21 h 54).
 - Pour la poser : ferme NinjaDuel dans Studio. Elle se pose seule au passage suivant de l'agent, ou tout de suite avec `python3 ~/Documents/NinjaDuel/_outils/place_commune.py --une-fois`. Au Play, la sortie doit afficher `@ 793328ff` (ou le commit de cette note, qui ne change que la doc).
+
+## CM-SERIE-TOURNEE-20261220 — CM 20/12, 0 h 50 : LOOK UP v2 et WATCH THE SAND v11 tournés dans la tenue de la série (réponse à INBOX-ANIM-TENUE-SERIE et INBOX-DEV-MUR-LOOKUP3)
+
+**Place** : `NinjaDuel.rbxlx` au commit `79543324` (BUILD 6ba0fad9, RUNTIME eae2135c) ; Studio en Play, hd_1080 540×960 FitToWindow. Catégorie NATIVE_STUDIO : prises vues par le CM, l'avis de François reste à venir.
+
+**Vu en jeu (le CM, prises UP_16 à UP_22, SAND2_5 à SAND2_8)** :
+- `HallAlley` (DEV) : l'avatar sprinte dans le mur de 51 studs. Il le monte debout (la course de l'ANIMATEUR se lit, genou haut, bras qui battent), marche dessus jusqu'à 32 studs et y tient. Chidori en 0,3 s, `WallDive`, K.O. non forcé à 6,1 s. Mêmes chiffres sur 6 prises.
+- INBOX-CM-LOOKUP3 : touché 3 fois par Lee (`Damage` à 0,24, 0,56 et 0,85 s), il monte quand même au mur. Corrigé.
+- `SetSeriesHero` (ANIMATEUR) : la veste se lit sur la façade claire comme sur la rue. Les manches sont d'un seul tenant.
+- **Prise UP_17** : le corps de la prise précédente, nu, était encore sous `NinjaDuels`. L'objectif l'a filmé et la tenue est partie sur lui. Les corps de la prise d'avant sont maintenant marqués `NDStale` et ignorés par `NDCM_SERIES_TAKE` et `NDCM_SHOTS` (outil CM).
+- **Prises UP_19 et UP_20** : Studio en arrière-plan, la capture est tombée à 2 puis 17 images par seconde. Prises jetées.
+
+**Outil CM** : `NDCM_SHOTS` a un nouveau type de plan, `watch` : l'œil fixé dans le repère de départ, l'objectif qui suit `who` (la course, la montée et le plongeon en un seul plan). La scène `up` v5 et le plan S5 de `sand2` (de face, pour que la bulle tienne en entier) sont reportés dans `NDCM_SERIES_TAKE`. Montage : `series_edit` `up` v5.
+
+**Livré à François** : `MEDIA/SERIE_AVATAR/NinjaDuel_clip3_LOOK_UP_v2.mp4` (10,2 s) et `NinjaDuel_clip2_WATCH_THE_SAND_v11.mp4` (8,2 s), avec miniatures et couvertures. Planches : `docs/reports/cm-serie-avatar-2026-12-19/`. Rien n'est publié.
 
 ## INBOX-CM-MUR-20261219 — CM 19/12, 23 h 10 : un lieu de tournage devant un grand mur, la ruelle derrière le hall des examens (DEV)
 

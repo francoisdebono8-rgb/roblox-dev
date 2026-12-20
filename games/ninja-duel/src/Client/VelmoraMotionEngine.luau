@@ -2754,11 +2754,20 @@ local function wallTargets(char,actor,dt)
  local drive=math.clamp(speed/12,0,1)
  -- Distance-driven cadence: planted support at rest, alternating knee drive
  -- while climbing. The server's wall/root trajectory is never changed here.
- s.wallPhase=((s.wallPhase or 0)+math.min(dt or 1/60,.1)*math.clamp(speed/6,0,4))%1
+ s.wallPhase=((s.wallPhase or 0)+math.min(dt or 1/60,.1)*math.clamp(speed/5,0,4.5))%1
  local swing=math.sin(s.wallPhase*math.pi*2)*drive
- return build({root={z=1.35,pitch=-78,y=-.05*math.abs(swing)},torso={pitch=10,yaw=-swing*4},head={pitch=40,yaw=swing*3},
-  ra={raise=-38+swing*18,out=18,elbow=34-swing*12},la={raise=-38-swing*18,out=18,elbow=34+swing*12},
-  rl={lift=32+swing*30,knee=52-swing*28,ankle=-10-swing*6},ll={lift=32-swing*30,knee=52+swing*28,ankle=-10+swing*6}}),RATE.wall
+ -- (19/12 evening, ANIMATEUR, INBOX-CM-TENUE; François on LOOK UP: « pas très compréhensible »)
+ -- Lying flat out from the wall (pitch -78), feet on it, the body read as « floating », not
+ -- as « he runs up the wall » (take UP_15, profile shot P3). Now a sprint up the wall seen
+ -- from the side in half a second: the body stays upright and leans in to the wall, one knee
+ -- driven high so that its foot plants on the wall at hip height while the other leg pushes
+ -- off below, the arms pumping hard against the legs, the head up to where he goes. The
+ -- server's wall/root trajectory is still never changed here.
+ local pump=math.max(drive,.35)
+ local sw=swing/math.max(drive,1e-3)*pump
+ return build({root={z=.95,pitch=16,y=-.08*math.abs(sw)},torso={pitch=10,yaw=-sw*9},head={pitch=-28,yaw=sw*3},
+  ra={raise=28-sw*62,out=14,elbow=78+sw*10},la={raise=28+sw*62,out=14,elbow=78-sw*10},
+  rl={lift=52+sw*46,knee=74+sw*38,ankle=-22-sw*8},ll={lift=52-sw*46,knee=74-sw*38,ankle=-22+sw*8}}),RATE.wall
 end
 -- Running along a wall (movement overhaul, brief §9): upright, leaning into
 -- the wall (wallSide +1 = the wall on the right), legs and arms in a running
