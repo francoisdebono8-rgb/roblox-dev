@@ -167,26 +167,22 @@ CLIPS = {
     # a Katon runs the wire (Dragon Flame), K.O., « Copy that. ». The lessons of
     # Itachi vs Kakashi: bright colours, both big in the lens, a strong effect
     # every 1-2 s, a real exchange both ways. Scene: CM's command bar (README of
-    # the series, « COPY THAT »). The scene seconds below are take WIRE_2's
-    # (cut 2.9, wire 4.2, fire 4.8, K.O. 5.35); a take's own events replace them.
+    # the series, « COPY THAT »). The scene seconds below are the plan's (0.6 s of
+    # face-off, fireball 0.6, copy cast 1.6, run 3.05, cut 3.75, wire 5.1, fire
+    # 5.7, K.O. about 6.25, « Copy that. » 7.2): set them again from the take.
     'copy': {
-        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.3, 'line_read': 1.9,
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 7.2, 'line_read': 2.3,
         'cold_open': {'from': 1.02, 'to': 1.5, 'event': 'CopyCast', 'before': 0.0, 'after': 0.48},
         'hook_y': 1150, 'hook_until': 0.48, 'keys_y': 1450, 'cta_top': 1480,
         'keys': [
-            {'scene': 4.2, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+            {'scene': 5.1, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [1.0, 1.55, 2.6, 4.15, 4.75, 5.9],
-        # (20 h 09, François: « visé 10-12 s avec du contexte ») one short line per
-        # step, placed on the take's own events (from_events)
-        'notes': [
-            {'event': 'Copied', 'after': 0.1, 'dur': 0.85, 'text': 'His Sharingan copies any jutsu', 'hot': 'SHARINGAN'},
-            {'event': 'Cast:LightningCut', 'after': -0.1, 'dur': 1.0, 'text': 'His Lightning Cut', 'hot': 'LIGHTNING'},
-            {'event': 'Cast:WireTrap', 'after': 0.0, 'dur': 0.6, 'text': 'I wire him up', 'hot': 'WIRE'},
-            {'event': 'Cast:PhoenixFlower', 'after': 0.0, 'dur': 1.1, 'text': 'Fire runs the wire', 'hot': 'FIRE'},
-            {'event': 'ko', 'after': 0.25, 'dur': 1.3, 'text': "Wired, he can't copy", 'hot': 'COPY'},
-        ],
+        'shot_cuts': [0.6, 1.0, 1.6, 2.2, 3.05, 3.75, 5.1, 6.9],
+        # (20 h 20, François: « le contexte n'est pas textuel mais visuel ») no lines
+        # of text: the story told by the lens (a face-off first, Kakashi's eye on
+        # the copy, the wire held in one shot until the fire has run it) and by
+        # a punch-in on the copy and on the bind (from_events)
     },
 
 
@@ -261,6 +257,9 @@ def from_events(c, result):
         elif k == 'TechniqueResolved' and cast is not None:
             sfx.append({'scene': cast, 'kind': 'chidori', 'dur': max(0.3, t - cast + 0.3)})
             cast = None
+        elif k == 'Copied' and e.get('who') == 'foe' and not any(x.get('copied') for x in fx):
+            fx.append({'scene': t + 0.05, 'kind': 'punch', 'amp': 0.05, 'dur': 0.35, 'copied': True})
+            sfx.append({'scene': t, 'kind': 'whoosh'})
         elif k == 'WireBind' or k == 'WirePin':
             fx.append({'scene': t, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3})
             sfx.append({'scene': t, 'kind': 'hit'})
