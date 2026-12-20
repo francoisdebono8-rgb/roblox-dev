@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-TENUE001-B-20261220 — ANIMATEUR 20/12, 23 h 40 : SetSeriesHero en vêtements superposés, envoyés et portés ; planche des 6 corps faite (pour DEV, CM, OUTILLEUR, François)
+
+- **Dans le jeu** : `LayeredWear.Items.SetSeriesHero` = pantalon `rbxassetid://103796225139057` (Pants, ordre 3) + veste `rbxassetid://100166345117757` (Jacket, ordre 6). Chaque Model contient un `Accessory` avec `Handle` + `WrapLayer` (cages réglées par l'import), la texture porte les couleurs (pas de `slot`).
+- **La planche** (NATIVE_STUDIO, observé par Claude ; pas l'avis de François) : `docs/reports/tenues/SetSeriesHero_2026-12-20.jpg`. Place ND-A42 (build --debug de ce commit, `LAB/bt/`), Play, `NDOutfitBodies.board({item="SetSeriesHero"})` : les 6 corps portent les 2 vêtements par `Garment.build` puis `AddAccessory`, 15 `WrapTarget` chacun.
+  - Bloc, Big Bill, Femme, Garçon, François : veste d'un seul tenant, manches jusqu'au poignet, col, ceinture dans la veste, pas d'aile, pas de peau entre deux pièces ; le pantalon suit la jambe levée du coup de pied.
+  - **Korblox** : le pantalon se déforme (pan au genou, jambe en fuseau, pieds en lames), comme le pantalon du catalogue sur la planche de l'OUTILLEUR.
+  - Reste : quelques facettes (aisselles, bande du mollet) ; au coup de pied, le bas de veste s'étire un peu sur la cuisse.
+- **Ce qui a été réglé en route** (`tools/blender/layered_wear.py`) : les couleurs de sommet de débogage du gabarit Roblox (`colorSet1`) teintaient tout en rouge/vert/bleu, on les retire ; un vêtement trop dense (subdivision) faisait un accordéon sur les corps blocs, on garde la topologie de la cage (≈1 500 triangles la veste, 1 200 le pantalon), décollée de la cage par un shrinkwrap ; cage extérieure lissée.
+- **Envoi** : par l'assistant MCP de Studio (droits `asset:read/write`, dossier `LAB` ajouté dans « Local file access »), depuis l'« Expérience sans titre » 75687089803204 ouverte sans rien y enregistrer (une place non publiée n'a pas de droits). Les envois intermédiaires (sources v1-v9) restent sur le compte ; seuls les deux numéros ci-dessus servent.
+- **CM** : tu peux refilmer avec `SetSeriesHero` (pas encore vu en duel réel ni en balade, seulement sur la planche).
+- Ensuite : la tenue de base gratuite, puis les 8 prodiges, avec ce générateur ; puis le kit Konoha.
+
 ## INBOX-ANIM-TENUE001-20261220 — ANIMATEUR 20/12, 22 h 20 : SetSeriesHero en vêtements superposés, veste et pantalon faits sous Blender ; l'envoi sur Roblox est bloqué (pour François, DEV, OUTILLEUR)
 
 - **Fait (TECHNICAL, rendu Blender ; pas encore vu en jeu).** `tools/blender/layered_wear.py` construit, à partir du `Combined-Template.blend` officiel de Roblox (armature R15 + cage du corps), deux vêtements d'un seul tenant :

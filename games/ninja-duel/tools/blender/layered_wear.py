@@ -93,7 +93,26 @@ def shell(name,inner,arm,spec):
 	"""The garment's surface: the cage, subdivided, wrapped back on it at `lift`."""
 	ob=world_cage_copy(inner,name)
 	ob.data.materials.clear()
-	sub=ob.modifiers.new("sub","SUBSURF"); sub.levels=2; sub.render_levels=2
+	apply_all(ob)
+	# the template's cage is split along its UV seams (duplicate vertices):
+	# weld the garment's copy, or each piece is lifted its own way (cracks, crumple)
+	bm=bmesh.new(); bm.from_mesh(ob.data)
+	bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4)
+	bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+	bm.to_mesh(ob.data); bm.free()
+	# SIMPLE subdivision: the new vertices stay ON the cage's faces, evenly
+	# spread (barycentric), so Roblox maps them the same way across a face.
+	# (v1-v5 shrink-wrapped a smoothed copy back on the faceted cage: the
+	# vertices bunched along the cage's edges and came back on a wide body,
+	# a block, as horizontal folds, an accordion.)
+	lv=spec.get("subdiv",0)
+	if lv>0:
+		sub=ob.modifiers.new("sub","SUBSURF"); sub.subdivision_type='SIMPLE'; sub.levels=lv; sub.render_levels=lv
+	apply_all(ob)
+	# then lift: the vertices already lie on the cage, so a shrink-wrap to the
+	# nearest surface point moves each one straight out of its own face by
+	# `lift` (Blender decides which side is out; a plain vertex normal points
+	# inward on ~6% of this cage, measured)
 	sw=ob.modifiers.new("wrap","SHRINKWRAP"); sw.target=inner; sw.wrap_method='NEAREST_SURFACEPOINT'
 	sw.wrap_mode='OUTSIDE_SURFACE'; sw.offset=spec["lift"]
 	apply_all(ob)
@@ -248,25 +267,46 @@ def cage_breach(garment,inner,cage,margin):
 	return need,n,worst
 
 def outer_cage(name,outer,garment,lift,inner=None):
+	"""The outer cage: the template's, pushed out along its normals by a SMOOTH
+	field. Roblox maps the garment between the inner and the outer cage; an
+	uneven outer cage (one triangle pushed more than its neighbour) comes back
+	on the body as folds, an accordion. So: a uniform base over every cage
+	vertex the garment covers, then whatever the garment still needs, then
+	many passes of averaging that never go below what is needed."""
 	cage=world_cage_copy(outer,name)
 	cage.data.materials.clear()
 	me=cage.data; mw=cage.matrix_world; inv=mw.inverted()
 	base=[mw@v.co for v in me.vertices]
 	nrm=[(mw.to_3x3()@v.normal).normalized() for v in me.vertices]
 	nb=[[] for _ in me.vertices]
-	for e in me.edges: a,b=e.vertices; nb[a].append(b); nb[b].append(a)
-	push=[0.0]*len(me.vertices)
-	def place():
+	for e in me.edges: a_,b_=e.vertices; nb[a_].append(b_); nb[b_].append(a_)
+	nv=len(me.vertices)
+	def place(push):
 		for v in me.vertices: v.co=inv@(base[v.index]+nrm[v.index]*push[v.index])
 		me.update()
-	for it in range(10):
-		need,n,worst=cage_breach(garment,inner,cage,.025)
+	def smooth(push,floor,passes):
+		for _ in range(passes):
+			push=[max(floor[i],(push[i]+sum(push[j] for j in nb[i])/max(1,len(nb[i])))*.5) for i in range(nv)]
+		return push
+	# covered: every cage vertex of a triangle a garment vertex sits on
+	iv,it=_tris(inner)
+	bvh=BVHTree.FromPolygons(iv,it)
+	covered=set()
+	for v in garment.data.vertices:
+		loc,no,ti,d=bvh.find_nearest(garment.matrix_world@v.co)
+		if loc is not None: covered.update(it[ti])
+	uniform=lift+.035
+	floor=[uniform if i in covered else 0.0 for i in range(nv)]
+	push=smooth(floor[:],[0.0]*nv,4)
+	push=[max(push[i],floor[i]) for i in range(nv)]
+	place(push)
+	for it_ in range(10):
+		need,n,worst=cage_breach(garment,inner,cage,.02)
 		if not need: break
-		for vi,s in need.items(): push[vi]+=s*1.05
-		# soften: a neighbour never sits far below its pushed neighbours
-		for _ in range(2):
-			push=[max(push[i],.6*max([push[j] for j in nb[i]] or [0])) for i in range(len(push))]
-		place()
+		for vi,sv in need.items(): floor[vi]=max(floor[vi],push[vi]+sv)
+		push=[max(push[i],floor[i]) for i in range(nv)]
+		push=smooth(push,floor,6)
+		place(push)
 	return cage
 
 def render(objs,path,views=((0,-1),(1,0),(0,1))):
@@ -321,6 +361,10 @@ def build(name,out):
 	ic=world_cage_copy(inner_src,name+"_InnerCage"); ic.data.materials.clear()
 	oc=outer_cage(name+"_OuterCage",outer_src,g,spec["lift"],inner=inner_src)
 	_,nout,worst=cage_breach(g,inner_src,oc,0.0); outside=[nout,round(worst,4)]
+	# the template's cage carries debug vertex colours (red/green/blue by body
+	# region): Roblox multiplies them with the texture, so none may travel
+	for o in (g,ic,oc):
+		for ca in list(o.data.color_attributes): o.data.color_attributes.remove(ca)
 	tris=sum(len(p.vertices)-2 for p in g.data.polygons)
 	bpy.ops.object.select_all(action='DESELECT')
 	for o in (arm,g,ic,oc): o.hide_set(False); o.hide_select=False; o.select_set(True)

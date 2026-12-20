@@ -26,7 +26,17 @@
 --   slot    (optional) the Shop colour slot that tints it (item.colors[slot])
 local LayeredWear={}
 
-LayeredWear.Items={}
+LayeredWear.Items={
+	-- (20/12, ANIMATEUR, TENUE-001) the CM series avatar's outfit: teal jacket in
+	-- one piece (long sleeves, standing collar, belt sewn in, cream edges) and dark
+	-- trousers with cream shin wraps and tabi feet. tools/blender/layered_wear.py
+	-- from Roblox's Combined-Template (R15 armature, body cage); colours in its
+	-- texture, so no slot.
+	SetSeriesHero={
+		{name="SeriesPants",type="Pants",asset="rbxassetid://103796225139057"},
+		{name="SeriesJacket",type="Jacket",asset="rbxassetid://100166345117757"},
+	},
+}
 
 -- Inner to outer, as worn: shoes, then what is next to the skin, then over it.
 LayeredWear.ORDER={LeftShoe=1,RightShoe=1,TShirt=2,Shirt=3,Pants=3,Shorts=3,Sweater=4,DressSkirt=5,Jacket=6}
