@@ -217,6 +217,10 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 - Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, rock lee, chidori, wall run, sasuke, chunin exam, roblox anime, anime fighting game`
 - TikTok : `Lee was too fast… so I took the roof ⚡ My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #rocklee #chidori #robloxanime #ninjaduel #fyp`
 - Commentaire épinglé : `Who should my avatar fight next? One name 👇` (une réponse d'un mot, à comparer avec le oui/non de SAND).
+- Miniature et couverture v2 (François, 17 h 13 : « miniature soignée et compréhensible, pas forcément avec des images de la vidéo ») : `LOOK_UP_miniature_9x16_v2.jpg`, `LOOK_UP_couverture_3x4_v2.jpg`, faites par `tools/marketing/video/series_thumb.py` (données dans `thumbs/look_up_*.json`).
+  - Une page de manga en deux cases coupées en biais. En haut, l'avatar sur le toit, vu d'en bas, le Chidori allumé, sous la bulle du jeu « Up here. ». En bas, Lee en garde, qui regarde devant lui. Entre les deux, LOOK UP en typo de lame.
+  - Les images ne viennent pas de la vidéo. Ce sont des prises faites pour la miniature, sur la même scène (`up` sans le plongeon : il garde le Chidori sur le toit), avec le simulateur coupé (1744 × 1152) et des objectifs fixes qui suivent la tête (« U3 » : 2,5 studs à côté, 2,5 sous lui, 8 devant, focale 36 ; « LC » : Lee vu du pied du mur, à 8 studs, focale 45).
+  - Piège de la prise 2 : en marquant NDStale les corps de la prise d'avant, la scène les a réutilisés et la tenue n'a pas été posée (l'avatar était nu, prise jetée). Sans marquage, la tenue se pose à chaque fois.
 - SAND sur YouTube, 16 h 23 après sa sortie (YouTube Studio, 17 h 10) : 461 vues, 4e sur 10 au classement par vues, 837 % de la vidéo regardée en moyenne (elle tourne en boucle), 1 j'aime, 0 commentaire.
 
 **Horaires proposés (dimanche 20/12, heure de Paris) :** clip 2 vers 13 h, clip 3 vers 18 h 30, à la même heure sur YouTube et TikTok. Le pilote, posté à 13 h 26, est le meilleur TikTok du compte (742 vues). C'est un seul point de mesure : c'est un essai, pas une règle.

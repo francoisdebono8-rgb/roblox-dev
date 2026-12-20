@@ -1,0 +1,8 @@
+{
+  "panels": [
+    {"src": "stills/u_9.64.jpg", "poly": [[0,0],[1080,0],[1080,690],[0,760]], "focus": [860, 600], "zoom": 1.04},
+    {"src": "stills/d_09.30.jpg", "poly": [[0,850],[1080,780],[1080,1440],[0,1440]], "focus": [920, 640]}
+  ],
+  "paste": [{"src": "stills/u_10.06.jpg", "box": [406,16,1336,290], "key": "notsky", "at": [560, 72], "scale": 0.42, "panel": 0}],
+  "title": {"words": [["LOOK", "cream"], ["UP", "Lightning"]], "size": 215, "at": [540, 772], "angle": 3.7}
+}
