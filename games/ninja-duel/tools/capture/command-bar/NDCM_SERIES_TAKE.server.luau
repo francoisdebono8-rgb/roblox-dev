@@ -234,7 +234,7 @@ local CLIPS = {
 				{ t = 1.5, who = "foe", act = "heavy" }, -- Leaf Hurricane: down
 				{ t = 1.7, who = "foe", act = "say", line = "Too slow!", hold = 1.2 },
 				{ t = 2.4, who = "foe", act = "walk", toward = { 0, 0, -1 }, hold = 1.5 }, -- past 40 studs off (StandFace)
-				{ t = 2.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.95 }, -- CTRL + W into the wall, up it, over onto the roof
+				{ t = 2.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.72 }, -- (UP_32: 3.95 ran him 12 studs into the roof) -- CTRL + W into the wall, up it, over onto the roof
 				{ t = 6.0, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 1.7 }, -- back to the wall's foot
 				{ t = 7.0, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the roof, turned to Lee
 				{ t = 7.05, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },
@@ -245,9 +245,9 @@ local CLIPS = {
 		-- anchor frame: origin between them at the start, z avatar → foe (world -z,
 		-- away from the wall: its face at about z -18.6, the roof 51 up), x world +x
 		shots = {
-			{ name = "P1_hits", from = 0, to = 1.6, kind = "anchor", eye = { 12, 3, -1 }, look = { 0, 3, 0.5 }, fov = 55 }, -- closer: each hit lands
-			{ name = "P1_down", from = 1.6, to = 2.8, kind = "two", side = 0, d = 11, h = 3, lh = -0.5, fov = 58, lock = true }, -- him down, Lee over him
-			{ name = "P2_wall", from = 2.8, to = 6.6, kind = "watch", who = "avatar", eye = { 24, 10, -17.5 }, lh = 0, fov = 60, fov2 = 44, rate = 8 }, -- from the side along the wall: the stride
+			{ name = "P1_hits", from = 0, to = 1.6, kind = "anchor", eye = { 15, 3.5, -1 }, look = { 0, 3, 0 }, fov = 55 }, -- closer: each hit lands (UP_34: 12 cut him in half)
+			{ name = "P1_down", from = 1.6, to = 3.3, kind = "anchor", eye = { 14, 3.5, -5 }, look = { 0, 3, -4.7 }, fov = 58 }, -- in profile: him thrown back, Lee over him, « Too slow! » whole (UP_34/35: a two-shot behind Lee, then a lens inside him)
+			{ name = "P2_wall", from = 3.3, to = 6.6, kind = "watch", who = "avatar", eye = { 20, 6, -17.5 }, lh = 0, fov = 55, fov2 = 38, rate = 10 }, -- from the side along the wall: the stride
 			{ name = "P3_roof", from = 6.6, to = 8.0, kind = "anchor", eye = { 4, 50, -8 }, look = { 0, 54, -20 }, fov = 55 },
 			{ name = "P4_dive", from = 8.0, to = 9.0, kind = "watch", who = "avatar", eye = { 7, 3, -2 }, lh = 0, fov = 55, fov2 = 66, rate = 10 },
 			{ name = "P5_end", from = 9.0, to = 11.4, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 },

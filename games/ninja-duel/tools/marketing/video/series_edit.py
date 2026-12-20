@@ -142,11 +142,11 @@ CLIPS = {
         'cold_open': {'from': 7.3, 'to': 7.8, 'event': 'TechniqueResolved', 'before': -0.25, 'after': 0.2},
         'hook_y': 1150, 'hook_until': 0.5, 'keys_y': 1450, 'cta_top': 1480,
         'keys': [
-            {'scene': 2.85, 'kb': ['CTRL', '+', 'W'], 'pad': ['L3', '+', 'L'], 'label': 'WALL RUN'},
+            {'scene': 3.35, 'kb': ['CTRL', '+', 'W'], 'pad': ['L3', '+', 'L'], 'label': 'WALL RUN'},
             {'scene': 7.0, 'kb': ['2', '>', 'LMB'], 'pad': ['R1', '+', '△', '>', '□'], 'label': 'CHIDORI DIVE'},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.2,
-        'shot_cuts': [1.6, 2.8, 6.6, 8.0, 9.0],
+        'shot_cuts': [1.6, 3.3, 6.6, 8.0, 9.0],
         'fx': [
             {'scene': 8.55, 'kind': 'flash', 'dur': 0.1}, {'scene': 8.55, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
             {'scene': 8.55, 'kind': 'shake', 'amp': 16, 'dur': 0.35},
