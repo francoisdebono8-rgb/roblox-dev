@@ -98,6 +98,10 @@ def keyed(src, box, key):
 
 
 def title_layer(page_size, t):
+    if t.get('hook3'):
+        # the clip's own hook, as in the video (small words, the last one big in the chakra's colour)
+        layer = K.hook3(t['hook3'], t.get('chakra', 'Lightning'), y=t.get('y', 60))
+        return layer.crop((0, 0) + tuple(page_size)) if layer.size != tuple(page_size) else layer
     imgs = []
     for word, colour in t['words']:
         fill = K.CREAM if colour == 'cream' else K.CHAKRA.get(colour, K.GOLD)

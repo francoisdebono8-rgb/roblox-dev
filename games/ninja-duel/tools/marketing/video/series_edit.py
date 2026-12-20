@@ -156,6 +156,29 @@ CLIPS = {
             {'scene': 8.0, 'kind': 'whoosh'}, {'scene': 8.55, 'kind': 'ko'},
         ],
     },
+    # (20/12, 19 h 20, François: « un concept et une scène qui reprend ce que
+    # Kakashi Itachi a su faire », published tonight) COPY THAT, in the Ichiraku
+    # street (Legion: sunlit, warm stone, lanterns): the avatar (Lion) breathes
+    # his Great Fireball, Kakashi's Sharingan copies it (Copy: the jutsu cast in
+    # front of him is his next) and breathes it back, « Thanks for the jutsu. »,
+    # the blast; (20/12 19 h 48, François: « marre que mon perso use chidori »,
+    # « la technique des chiens de kakashi ne passe pas en vidéo ») his Lightning
+    # Cut, tantô drawn, through the avatar; the avatar's Wire Trap binds him and
+    # a Katon runs the wire (Dragon Flame), K.O., « Copy that. ». The lessons of
+    # Itachi vs Kakashi: bright colours, both big in the lens, a strong effect
+    # every 1-2 s, a real exchange both ways. Scene: CM's command bar (README of
+    # the series, « COPY THAT »). The scene seconds below are take WIRE_2's
+    # (cut 2.9, wire 4.2, fire 4.8, K.O. 5.35); a take's own events replace them.
+    'copy': {
+        'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.3, 'line_read': 1.9,
+        'cold_open': {'from': 1.02, 'to': 1.5, 'event': 'CopyCast', 'before': 0.0, 'after': 0.48},
+        'hook_y': 1150, 'hook_until': 0.48, 'keys_y': 1450, 'cta_top': 1480,
+        'keys': [
+            {'scene': 4.2, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
+        ],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
+        'shot_cuts': [1.0, 1.55, 2.6, 4.15, 4.75, 5.9],
+    },
 
 
 }
@@ -229,7 +252,14 @@ def from_events(c, result):
         elif k == 'TechniqueResolved' and cast is not None:
             sfx.append({'scene': cast, 'kind': 'chidori', 'dur': max(0.3, t - cast + 0.3)})
             cast = None
-        elif k in ('WallDive', 'Release:Chidori'):
+        elif k == 'WireBind' or k == 'WirePin':
+            fx.append({'scene': t, 'kind': 'punch', 'amp': 0.04, 'dur': 0.3})
+            sfx.append({'scene': t, 'kind': 'hit'})
+        elif k == 'Cast:LightningCut':
+            sfx.append({'scene': t, 'kind': 'chidori', 'dur': 0.35})
+        elif k in ('WallDive', 'Release:Chidori', 'TeleportShort', 'Teleport'):
+            sfx.append({'scene': t, 'kind': 'whoosh'})
+        elif k == 'Cast:PhoenixFlower' or k == 'Cast:FireBloom':
             sfx.append({'scene': t, 'kind': 'whoosh'})
         elif k == 'Substitute' or k.startswith('Substitut'):
             sfx.append({'scene': t, 'kind': 'pop'})

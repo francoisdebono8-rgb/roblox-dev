@@ -1,5 +1,51 @@
 # Boîte de réception Claude
 
+## INBOX-CM-TENUES-20261220 — CM 20/12, 20 h : tenue de l'avatar (SetSeriesHero), ce qui ne va toujours pas à l'image (pour l'ANIMATEUR)
+
+François (19 h 20) : « sur les tenues, il y a toujours des choses qui ne vont pas ». Relevé sur la prise COPY_5 (place `eba02756`, rue d'Ichiraku, en plein soleil, avatar de François). Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_COPY5_avatar_kakashi.jpg` (à gauche, de face à 10 studs ; au milieu, en train de cracher le feu ; à droite, Kakashi).
+
+**L'avatar, tenue `SetSeriesHero` + `HeadbandBlue`, de face :**
+1. **Les épaules.** Les pièces d'épaule de la veste dépassent du corps comme deux ailes plates turquoise, avec un liseré clair qui flotte au bord. On ne lit pas une épaule habillée.
+2. **Les bras.** Entre ces épaules et les manchettes blanc et turquoise des avant-bras, le haut du bras reste nu (peau). Le bras se lit en trois blocs, peau, manchette puis main : ce sont les « boules » signalées le 19/12, toujours là.
+3. **La taille.** La bande noire avec un trait turquoise au ventre se lit comme une jupe séparée, pas comme une ceinture prise dans la veste.
+4. Le col blanc est une plaque plate posée sur le haut du torse.
+
+**Kakashi (`Copycat`)** : de face, il se lit bien (cheveux, masque, bandeau). Le bas de sa veste, brun-orangé sous le haut sombre, fait un tablier. À comparer avec la référence.
+
+**Critère** : l'avatar de face à 10 studs, en plein soleil. Pas de pièce qui dépasse en aile. Pas de peau entre l'épaule et l'avant-bras, sauf si c'est voulu et qu'alors il n'y a pas de manchette isolée. Une ceinture qui tient à la veste. Note dans SINCE le commit et la place : je refilme aussitôt.
+
+**Ajout 20 h, François (19 h 48)** : « les tenues de mon perso sont bien moins belles que celles des avatars » (les prodiges). J'ai essayé, sur son avatar et dans la même rue, les autres ensembles qui existent (`Outfit.wear`). Constat (observation CM, pas un avis de François) :
+- `SetEmberMonk` (orange et rouge) et `SetShadowScout` (gris-bleu) : des blocs larges, le ventre nu entre le haut et le pantalon, les mêmes épaules en ailes ;
+- `SetSasuke` : des manchettes et des genouillères qui flottent à côté des membres ;
+- `SetRogue` : rien ne s'affiche, le corps reste nu.
+
+Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`. Aucun n'est au niveau de Kakashi ou de Sasuke tels qu'ils sont portés par les prodiges : la tenue de l'avatar doit être refaite. La cible est que, posée sur un corps de joueur, elle se lise comme celle d'un prodige.
+
+## CM-COPY-20261220 — CM 20/12, 20 h : 4e épisode « COPY THAT » (avatar vs Kakashi), sur le modèle d'Itachi vs Kakashi
+
+**Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
+
+**La scène.** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`. Version 2, sur la remarque de François à 19 h 48 : « marre que mon perso use Chidori », « la technique des chiens de Kakashi ne passe pas en vidéo ».
+- 0 s : le Great Fireball de l'avatar. Kakashi le copie (`Copied`), esquive, puis le recrache à 1,0 s (`CopyCast`) : « Thanks for the jutsu. », explosion sur l'avatar ;
+- 2,9 s : `LightningCut`, le tantô de Kakashi, à travers l'avatar puis derrière lui ;
+- 4,2 s : `WireTrap` de l'avatar, Kakashi ligoté (`WireBind` à 4,51 s) ;
+- 4,8 s : `PhoenixFlower` sur le fil, la flamme du dragon court jusqu'à Kakashi (`DragonFlameWire`), K.O. non forcé à 5,35 s ;
+- 6,3 s : « Copy that. ».
+
+Tout se joue par les vraies touches. La copie de Kakashi (Server/Copy) se lit très bien à l'image, le rayon rouge puis le jutsu renvoyé ; le feu qui court le long du fil aussi (prise WIRE_1).
+
+**Ce qui reste à régler (CM, pas DEV)** : sur WIRE_2, la Coupe de l'Éclair finit `TeleportShort`. L'avatar a été projeté par la boule de feu à plus de 23,5 studs (Range 22 + 1,5), alors la coupe s'arrête avant lui, sans le toucher. C'est la règle voulue (Families.Teleport) : je fais courir Kakashi avant la coupe.
+
+**Tournage**
+- Version 1 (Chidori et chiens) : prises COPY_1 à COPY_9, v2 montée puis écartée par François.
+- Version 2 : WIRE_1 filmée à 9–12 i/s, inutilisable ; WIRE_2 jouée sans filmer.
+- Studio ralentit quand le Mac sert à autre chose ou que Studio n'est pas au premier plan (18 i/s au repos à 19 h 55, onglets du navigateur intégré déjà sur une page vide). À 20 h, la liaison avec le Mac a été coupée.
+- Il faut relancer le Play entre deux prises. Sinon la scène reprend les corps de la prise d'avant : la copie ne se fait plus (COPY_2), et la tenue ne se pose pas (avatar nu sur COPY_2, prise jetée).
+
+**Livré** : rien de la version 2 pour l'instant. Le dossier `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/` contient encore la v2 de la version 1 (Chidori), écartée ; elle sera remplacée.
+
+**Rien de bloquant pour le DEV.**
+
 ## CM-LOOKUP8-20261220 — CM 20/12, 17 h 15 : LOOK UP v8 tourné après `ad987685`, livré pour publication ; la bascule à l'entrée du mur est voulue (François)
 
 **Place** : `eba02756` (capture @ `ad987685`), HallAlley, prises UP_40 à UP_44.
