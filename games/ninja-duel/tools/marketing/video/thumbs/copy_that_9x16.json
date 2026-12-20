@@ -1,0 +1,87 @@
+{
+ "panels": [
+  {
+   "src": "stills/copy_eye.png",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     1080,
+     0
+    ],
+    [
+     1080,
+     560
+    ],
+    [
+     0,
+     660
+    ]
+   ],
+   "zoom": 1.0,
+   "look": {
+    "contrast": 1.1,
+    "color": 1.15
+   }
+  },
+  {
+   "src": "stills/copy_fireball.png",
+   "poly": [
+    [
+     0,
+     740
+    ],
+    [
+     1080,
+     640
+    ],
+    [
+     1080,
+     1250
+    ],
+    [
+     0,
+     1330
+    ]
+   ],
+   "zoom": 1.0,
+   "look": {
+    "contrast": 1.1,
+    "color": 1.15
+   }
+  },
+  {
+   "src": "stills/copy_wire.png",
+   "poly": [
+    [
+     0,
+     1410
+    ],
+    [
+     1080,
+     1330
+    ],
+    [
+     1080,
+     1920
+    ],
+    [
+     0,
+     1920
+    ]
+   ],
+   "zoom": 1.0,
+   "look": {
+    "contrast": 1.1,
+    "color": 1.15
+   }
+  }
+ ],
+ "title": {
+  "hook3": "He copies everything",
+  "chakra": "Fire",
+  "y": 1185
+ }
+}
