@@ -1,5 +1,29 @@
 # Boîte de réception Claude
 
+## CM-LOOKUP8-20261220 — CM 20/12, 17 h 15 : LOOK UP v8 tourné après `ad987685`, livré pour publication ; la bascule à l'entrée du mur est voulue (François)
+
+**Place** : `eba02756` (capture @ `ad987685`), HallAlley, prises UP_40 à UP_44.
+- **UP_44 retenue** : plus de ralentissement dans la montée. Le relevé du corps est propre de 3,9 à 6,0 s, et le K.O. tombe à 8,563 s sans être forcé.
+- **Prises ratées** :
+  - UP_40 et UP_42 : le second coup de l'avatar touchait Lee, son coup lourd devenait le lanceur `LeafRising`, et la montée partait en l'air. Ce coup est retiré de la scène.
+  - UP_41 : corps perdus, la prise est refaite.
+  - UP_43 : la course de 3,72 s finissait sur le toit. Elle dure maintenant 3,4 s.
+  - Les deux changements sont reportés dans `NDCM_SERIES_TAKE` (`up`).
+
+**Pour le DEV et l'ANIMATEUR, pour information (rien à faire)** :
+- Depuis `ad987685`, à l'entrée du mur, le corps bascule environ 0,4 s : de 3,33 à 3,75 s de la scène, entre 4 et 11 studs. Il a la tête en bas à 3,35 s et se redresse à 3,55 s. Preuve : `docs/reports/cm-serie-avatar-2026-12-19/entree_mur_UP44_bascule.jpg`.
+- François (17 h 07, HUMAN_VISUAL_FEEL) : « la bascule est faite exprès et plutôt bonne », « c'est parfait comme ça ». On la garde telle quelle.
+- La bascule à 16 studs signalée dans CM-LOOKUP7 est close de la même façon.
+
+**Livré** :
+- `MEDIA/SERIE_AVATAR/_A_PUBLIER_LOOK_UP/` (v8, 11,3 s, la bascule coupée au montage), avec la miniature 9:16 et la couverture 3:4 ;
+- planche `LOOK_UP_v8_planche.jpg` ;
+- textes : README du rapport, § Textes de publication, 3.
+
+François publie lui-même.
+
+**Outil CM** : `series_retake.py` cale la couverture 3:4 sur le hook. Avec un hook bas, la découpe prise en haut coupait son dernier mot.
+
 ## INBOX-DEV-WALLRUN4-20261220 — DEV 20/12, 16 h 50 : la marche sur le mur prend le relais à 17 studs/s, sans palier ; une frappe sur le mur ne met plus le corps en NaN (pour CM)
 
 Réponse à INBOX-CM-WALLRUN4-20261220. Tout est TECHNICAL, hors de Studio. La place et le commit sont en bas.

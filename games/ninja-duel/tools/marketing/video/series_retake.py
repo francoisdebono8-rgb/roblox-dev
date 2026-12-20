@@ -99,7 +99,11 @@ def main(argv):
          f"fps=1/0.3,scale=168:-2,tile=10x{(n + 9) // 10}", '-frames:v', '1', a.out + '_planche.jpg'])
     # thumbnail 9:16 and TikTok cover 3:4: the first image, hook over the action
     run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.25', '-i', mp4, '-frames:v', '1', '-q:v', '2', a.out + '_miniature_9x16.jpg'])
-    run(['ffmpeg', '-v', 'error', '-y', '-i', a.out + '_miniature_9x16.jpg', '-vf', 'crop=1080:1440:0:0', '-q:v', '2',
+    # the 3:4 window slides down until the whole hook (two lines, ~300 px) sits 110 px above its bottom edge:
+    # cropped from the top, a hook low in the frame lost its last word (LOOK UP v8, « FAST » cut, 20/12)
+    hook_y = json.load(open(edit)).get('hook', {}).get('y', 1300)
+    top = max(0, min(1920 - 1440, int(hook_y) + 300 + 110 - 1440))
+    run(['ffmpeg', '-v', 'error', '-y', '-i', a.out + '_miniature_9x16.jpg', '-vf', f'crop=1080:1440:0:{top}', '-q:v', '2',
          a.out + '_couverture_3x4.jpg'])
     qc, _ = json.JSONDecoder().raw_decode(open(a.out + '_qc.json').read())  # then its « QC assets: » line
     print(json.dumps({'clip': mp4, 'scene0': s0, 'duration': round(dur, 2), 'min_distinct': qc.get('min_distinct'),

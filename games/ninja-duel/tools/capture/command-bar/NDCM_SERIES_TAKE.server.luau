@@ -226,7 +226,8 @@ local CLIPS = {
 			beats = {
 				{ t = 0.0, who = "foe", act = "guard" },
 				{ t = 0.1, who = "avatar", act = "light" },
-				{ t = 0.35, who = "avatar", act = "light" },
+				-- (UP_40/UP_42: a second light at 0.35 landed on Lee, his heavy became the
+				-- LeafRising launcher and the climb started mid-air: one strike, parried)
 				{ t = 0.6, who = "foe", act = "unguard" },
 				{ t = 0.7, who = "foe", act = "light" },
 				{ t = 0.95, who = "foe", act = "light" },
@@ -234,7 +235,7 @@ local CLIPS = {
 				{ t = 1.5, who = "foe", act = "heavy" }, -- Leaf Hurricane: down
 				{ t = 1.7, who = "foe", act = "say", line = "Too slow!", hold = 1.2 },
 				{ t = 2.4, who = "foe", act = "walk", toward = { 0, 0, -1 }, hold = 1.5 }, -- past 40 studs off (StandFace)
-				{ t = 2.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.72 }, -- (UP_32: 3.95 ran him 12 studs into the roof) -- CTRL + W into the wall, up it, over onto the roof
+				{ t = 2.8, who = "avatar", act = "run", toward = { 0, 0, 1 }, hold = 3.4 }, -- (UP_32: 3.95 ran him 12 studs into the roof; UP_43: 3.72 overshot onto the roof once the climb no longer slows at 16 studs, ad987685) -- CTRL + W into the wall, up it, over onto the roof
 				{ t = 6.0, who = "foe", act = "walk", toward = { 0, 0, 1 }, hold = 1.7 }, -- back to the wall's foot
 				{ t = 7.0, who = "avatar", act = "Chidori" }, -- 2 / R1 + △ on the roof, turned to Lee
 				{ t = 7.05, who = "avatar", act = "say", line = "Up here.", hold = 1.0 },

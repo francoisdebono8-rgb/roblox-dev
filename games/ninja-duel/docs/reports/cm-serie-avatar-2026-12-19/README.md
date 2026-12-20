@@ -198,13 +198,26 @@ Chaque scène, avec ses plans, se trouve dans `tools/capture/command-bar/NDCM_SE
 - Commentaire épinglé : `Be honest: would you have pressed Q in time? 👇`
 - Miniature / couverture : la bûche dans le sable, Gaara derrière ; « IT WAS A LOG ».
 
-**3. WATCH HIS FEET**
+**3 (abandonné). WATCH HIS FEET** — remplacé par LOOK UP (19/12, 20 h 04)
 - Titre : `Sasuke's Fireball vs YOUR Roblox avatar 🔥 (Naruto Roblox game)`
 - Description : `Sasuke says I'm too slow and throws a Great Fireball… my avatar (Kakashi's kit) vanishes, comes out behind him, and an earth hand pulls him into the ground up to his neck (hand signs C + 2 → 3), then throws him out, knocked out. Too slow. Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #sasuke #kakashi #anime #robloxanime #ninjaduel #shorts`
 - Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, sasuke, kakashi, bell test, headhunter jutsu, earth style, great fireball, roblox anime, anime fighting game`
 - TikTok : `Sasuke never saw it coming 🔥 My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #sasuke #kakashi #robloxanime #ninjaduel #fyp`
 - Commentaire épinglé : `Which jutsu should your avatar learn next? Reply with one name 👇`
 - Miniature / couverture : Sasuke enterré jusqu'au cou, l'avatar debout à côté ; « TOO SLOW ».
+
+**3. LOOK UP** (remplace WATCH HIS FEET ; livré le 20/12 à 17 h 10 : `MEDIA/SERIE_AVATAR/_A_PUBLIER_LOOK_UP/`, v8, 11,3 s, prise `UP_44` sur la place `eba02756` (capture `ad987685`), planche `LOOK_UP_v8_planche.jpg`)
+- Pourquoi v8 et pas v7 (prise `UP_39`, avant `ad987685`) : la v7 ralentit à 16 studs dans la montée, ce que François appelle « latence » (16 h 09). La v8 monte d'une traite.
+- La prise `UP_44` bascule le corps à l'entrée du mur (de 3,33 à 3,75 s de la scène, de 4 à 11 studs : la tête en bas à 3,35 s, redressé à 3,55 s ; `entree_mur_UP44_bascule.jpg`). Le montage la coupe (`--cut 3.3 3.85`). François (17 h 07, HUMAN_VISUAL_FEEL) : « la bascule est faite exprès et plutôt bonne », « c'est parfait comme ça ». Rien à demander au DEV ni à l'ANIMATEUR.
+- Les deux changements faits en direct sont reportés dans `NDCM_SERIES_TAKE` (`up`). Il n'y a plus qu'un coup de l'avatar, paré : le second (0,35 s) touchait Lee, son coup lourd devenait le lanceur `LeafRising` et la montée partait en l'air (`UP_40`, `UP_42`). La course dure 3,4 s au lieu de 3,72 s : depuis `ad987685`, la montée ne ralentit plus et 3,72 s le faisait courir sur le toit (`UP_43`).
+- Les prises de 30 i/s variables sont d'abord passées en 30 i/s fixes (`ffmpeg -vf fps=30`) : sans ça, le rendu se décale d'environ 1 s.
+- Couverture 3:4 : le hook est bas (y 1150), et la découpe prise en haut coupait « FAST ». `series_retake.py` fait maintenant descendre la fenêtre jusqu'à ce que le hook entier tienne au-dessus du bas.
+- Titre (sur le modèle de celui que François a mis pour SAND, « Gaara's sand stops EVERYTHING… almost ⚡ (Naruto Roblox game) ») : `Rock Lee was too FAST… so I took the roof ⚡ (Naruto Roblox game)`
+- Description : `Rock Lee parries my avatar's punch, hits back three times and kicks him down: "Too slow!" So my avatar sprints at the exam hall, runs up its wall (CTRL + W) all the way to the roof, lights up the Chidori, "Up here.", and dives onto Lee (2, then click). Always look up. ⚡ Real gameplay from Ninja Duel, my Naruto-style game on Roblox, still in development: your own Roblox avatar learns the prodigies' jutsu. Follow for the release. Discord: discord.gg/mJ6Gyax7W · TikTok: @ninja.duel.game #roblox #naruto #rocklee #chidori #anime #robloxanime #ninjaduel #shorts`
+- Tags : `roblox, naruto, naruto roblox game, roblox naruto, ninja duel, rock lee, chidori, wall run, sasuke, chunin exam, roblox anime, anime fighting game`
+- TikTok : `Lee was too fast… so I took the roof ⚡ My Roblox avatar in Ninja Duel, my Naruto game, soon on Roblox. Follow for more #roblox #naruto #rocklee #chidori #robloxanime #ninjaduel #fyp`
+- Commentaire épinglé : `Who should my avatar fight next? One name 👇` (une réponse d'un mot, à comparer avec le oui/non de SAND).
+- SAND sur YouTube, 16 h 23 après sa sortie (YouTube Studio, 17 h 10) : 461 vues, 4e sur 10 au classement par vues, 837 % de la vidéo regardée en moyenne (elle tourne en boucle), 1 j'aime, 0 commentaire.
 
 **Horaires proposés (dimanche 20/12, heure de Paris) :** clip 2 vers 13 h, clip 3 vers 18 h 30, à la même heure sur YouTube et TikTok. Le pilote, posté à 13 h 26, est le meilleur TikTok du compte (742 vues). C'est un seul point de mesure : c'est un essai, pas une règle.
 
