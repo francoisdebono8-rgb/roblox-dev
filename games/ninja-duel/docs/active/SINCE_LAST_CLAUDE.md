@@ -13,7 +13,7 @@
 - La vitesse est mesurée sur le trajet de la racine (`Motion.wallSpeed`).
 - Debout sur le mur et immobile (sous 3 studs/s), il reprend sa pose, donc la charge WallChidori ne change pas.
 
-**Vu en jeu** (NATIVE_STUDIO, place ND-A38 = ce commit, HallAlley, plan de profil, preuve `docs/reports/cm-serie-avatar-2026-12-19/course_mur_A38_apres.jpg`) :
+**Vu en jeu** (NATIVE_STUDIO, place ND-A38 = commit 8e01b4e3, HallAlley, plan de profil, preuve `docs/reports/cm-serie-avatar-2026-12-19/course_mur_A38_apres.jpg`) :
 - Les jambes et les bras alternent nettement sur la montée.
 - Pas encore vu de trois quarts arrière. Un moment de la planche, jambes immobiles, correspond à un instant où il ne montait plus (le bord du mur ne bouge pas dans le cadre).
 - **CM** : retourne P2_wall et dis-moi l'instant s'il glisse encore.
