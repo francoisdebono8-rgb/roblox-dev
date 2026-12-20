@@ -177,19 +177,22 @@ CLIPS = {
         # is thrown out of the Sharingan's reach (no copy beam over it). « Rajoute
         # 2 s de contexte »: Kakashi's face before the copy, and two holds (his eye
         # reading the fireball; Kakashi tied by the wire before the fire).
-        # Scene seconds: take WIRE_10 (fireball 1.51, copy cast 2.52, wire 3.93,
-        # bind 4.35, fire 4.78, K.O. 5.60, « Copy that. » 6.78).
+        # (21 h 01, « Kakashi copie la boule de feu mais je n'en ai lancé aucune »)
+        # the avatar's fireball seen leaving his mouth, over Kakashi's shoulder,
+        # the red beam on him, then the eye. Scene seconds: take WIRE_11 (fireball
+        # 1.51, copy cast 2.51, wire 3.93, bind 4.35, fire 4.78, K.O. 5.58,
+        # « Copy that. » 6.78).
         'hook': 'He copies everything', 'chakra': 'Fire', 'start': 0.08, 'end_line': 6.78, 'line_read': 2.5,
         'hook_y': 330, 'hook_until': 0.85, 'keys_y': 222, 'cta_top': 1480,
         'keys': [
             {'scene': 3.93, 'kb': ['3', '>', '1'], 'pad': ['R1', '+', '○', '>', 'R1', '+', '□'], 'label': 'DRAGON FLAME'},
         ],
         'holds': [
-            {'event': 'Copied', 'after': 0.4, 'dur': 0.9, 'push': 0.1},
+            {'event': 'Copied', 'after': 0.8, 'dur': 0.7, 'push': 0.1},
             {'event': 'WireBind', 'after': 0.3, 'dur': 0.6, 'push': 0.06},
         ],
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'FOLLOW FOR MORE', 'key_dur': 1.4,
-        'shot_cuts': [0.9, 1.5, 1.7, 2.5, 3.05, 3.9, 4.35, 6.1, 6.77],
+        'shot_cuts': [0.9, 1.45, 2.2, 2.5, 3.05, 3.9, 4.35, 6.1, 6.77],
     },
 
 

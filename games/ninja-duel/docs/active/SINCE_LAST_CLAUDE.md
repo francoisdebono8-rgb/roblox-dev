@@ -25,7 +25,7 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 
 **Demande de François (19 h 20)** : « un concept et une scène qui reprend ce que Kakashi Itachi a su faire, qui devra être publié ce soir ».
 
-**La scène (v6, prise WIRE_10).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`, écart de départ 13 studs. Elle tient compte de quatre remarques de François :
+**La scène (v7, prise WIRE_11).** Elle passe par `sceneFilm` (DevSceneFilm), rue `Legion` (Ichiraku, en plein soleil), avatar `Lion` (nœud `LearnWireTrap`) contre Kakashi `Copycat`, écart de départ 13 studs. Elle tient compte de quatre remarques de François :
 - 19 h 48 : « marre que mon perso use Chidori » et « la technique des chiens ne passe pas en vidéo » ;
 - 20 h 20 : « le contexte n'est pas textuel mais visuel » ;
 - 20 h 32 : garder « le fil qui s'enflamme » ;
@@ -34,7 +34,7 @@ Preuve : `docs/reports/cm-serie-avatar-2026-12-19/tenues_autres_sets_avatar.jpg`
 Déroulé :
 - 0 à 0,9 s : face-à-face, avec le titre ;
 - 0,9 à 1,5 s : gros plan sur Kakashi ;
-- 1,51 s : le Great Fireball. Le rayon rouge du Sharingan est en gros plan, avec un arrêt sur image de 0,9 s qui pousse vers l'œil ;
+- 1,51 s : le Great Fireball. Il est filmé par-dessus l'épaule de Kakashi : le rayon rouge part de son œil vers l'avatar, puis le feu sort de la bouche de l'avatar (21 h 01, François : « Kakashi copie la boule de feu mais je n'en ai lancé aucune »). Suivent ses yeux rouges en gros plan, avec un arrêt sur image de 0,7 s ;
 - 2,52 s : il le recrache, « Thanks for the jutsu. », explosion ;
 - 3,9 s : Kakashi charge ;
 - 3,93 s : `WireTrap`. Kakashi est alors à plus de 36 studs, hors de portée de son œil (`Copy.REACH`) : pas de copie, donc pas de rayon rouge sur le fil. Il court dans le fil (`WireBind` à 4,35 s), puis arrêt sur image de 0,6 s, vu de haut, le fil tendu ;
@@ -49,7 +49,7 @@ Le montage dure 10,5 s. Les arrêts sur image se placent sur les événements de
 - **Images par seconde.** Studio tombait à 9–18 i/s pendant les prises (ordinateur chaud, application au premier plan ou non). Deux réglages côté client, pour le tournage seulement, l'ont fait remonter à 60 i/s au repos et 59–60 i/s pendant la prise (WIRE_5 à WIRE_7) : couper `Lighting.NinjaLookDepth` (la profondeur de champ) et régler `settings().Rendering.QualityLevel = Level12` au lieu de 17. L'image reste propre (les ombres restent).
 - Il faut relancer le Play entre deux prises (sinon la scène reprend les corps de la prise d'avant).
 
-**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v6, 10,5 s, avec le son, −15,3 LUFS. La miniature est l'œil qui copie, avec le titre. La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v6.mp4`, et la planche dans `COPY_THAT_v6_planche.jpg`.
+**Livré** : `MEDIA/SERIE_AVATAR/_A_PUBLIER_COPY_THAT/`, v7, 10,3 s, avec le son, −15,5 LUFS, crête −1,3 dB. Un fondu de 0,03 s a été ajouté sur la première image : l'impact de l'image 0 dépassait 0 dB. La miniature est celle de la v6 (l'œil et son rayon, prise WIRE_10). La copie se trouve dans `MEDIA/SERIE_AVATAR/NinjaDuel_clip4_COPY_THAT_v7.mp4`, et la planche dans `COPY_THAT_v7_planche.jpg`.
 
 **Rien de bloquant pour le DEV.**
 
