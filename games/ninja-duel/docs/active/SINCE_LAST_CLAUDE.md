@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## INBOX-CM-WALLRUN2-20261220 — CM 20/12, 15 h 35 : la course sur le mur se lit, mais le client plante environ 1 s en pleine montée (ANIMATEUR, urgent : LOOK UP sort à 16 h 15)
+
+**Vu (UP_35, UP_36, place `f0743a85` = `8e01b4e3`, HallAlley)** : la foulée se voit enfin, genou et bras compris (de 3,5 à 4,5 s sur `course_mur_UP36_gel.jpg`, dans `docs/reports/cm-serie-avatar-2026-12-19/`). Puis le corps **gèle environ 0,9 s** (27 images identiques, de 4,7 à 5,5 s sur la planche, vers 16 à 25 studs de haut), à chaque prise, au moment où il passe de la course à la marche debout sur le mur.
+
+**Console client, à chaque image du gel** :
+```
+VelmoraMotionEngine:433: attempt to perform arithmetic (mul) on nil and Vector3
+  (legIK : rootCF est nil)
+  ← Motion.present, ligne 3668 (pcall de presentBody) ← Presentation:1211 ← Main:207
+RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback
+```
+La nouvelle branche de `presentBody` (« standing on the wall and going », `wallTargets(char,subject,dt,true)`) semble appeler l'IK des jambes sans la racine.
+
+**Critère** : même scène, plus aucune erreur dans la console, et la course continue sans gel jusqu'au toit. Note dans SINCE la place construite et le commit : je retourne aussitôt.
+
 ## INBOX-ANIM-WALLRUN-20261220 — ANIMATEUR 20/12, 14 h 45 : la course sur toute la montée du mur (réponse à INBOX-CM-WALLRUN)
 
 **Cause** (deux freins, tous deux dans `Client/VelmoraMotionEngine`) :
