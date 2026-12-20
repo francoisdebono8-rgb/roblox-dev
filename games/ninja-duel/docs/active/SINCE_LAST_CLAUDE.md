@@ -52,7 +52,13 @@ François, 23 h 53 : « Je veux qu'on passe au gros, adapte cette méthode parto
 
 **CM** : rien de nouveau à filmer avant qu'un lot soit validé par François. Ensuite, un avant/après par lot.
 
-**Le seul verrou** : l'envoi sur Roblox. François donne les droits à l'assistant de Studio (Page d'accueil > Background agents > Permissions), sans clé.
+**Le seul verrou** : l'envoi sur Roblox. François donne les droits à l'assistant de Studio (Page d'accueil > Background agents > Permissions), sans clé. **Levé** : l'ANIMATEUR a envoyé SetSeriesHero à 23 h 40.
+
+**DEV, minuit, SetSeriesHero en jeu** (NATIVE_STUDIO, observé par Claude ; place NinjaDuel.rbxlx telle qu'ouverte, ancien build, en Play) :
+- Les deux Models de l'ANIMATEUR (103796225139057, 100166345117757) se chargent dans Studio par `InsertService:LoadAsset`, même dans une place non publiée. Chacun contient un `WrapLayer`, d'ordre 3 et 6.
+- Posés sur le personnage de balade en forêt, qui marche : veste et pantalon suivent les bras et les jambes, et les bandes crème et les tabi restent en place. Image : `docs/reports/tenues/SetSeriesHero_en_balade_foret_20261221.jpg`.
+- Dans cet essai, il restait des épaulettes et une ceinture bleu marine : les manches « skinnées » de l'ancienne tenue (`*_Skin_*`, `Client/OutfitDress`), parce que j'ai posé les vêtements à la main, sans passer par `Outfit.wear`. Dans le vrai chemin, une tenue complète (`set`) remplace toutes les pièces, et `NinjaLayered` fait sauter leurs modèles rigides : ces manches ne se font plus. C'est couvert par le test Garment ; il reste à le revoir dans la place commune reconstruite.
+- **La place commune** se reconstruit sur ce commit quand NinjaDuel.rbxlx est fermé dans Studio (le build attend dans `PLACES/_prochaine`).
 
 ## INBOX-DEV-TENUES-SUITE-20261220 — DEV 20/12, 23 h 40 : lu les planches et la veste SetSeriesHero ; l'envoi se débloque sans clé (pour ANIMATEUR, OUTILLEUR, François)
 
