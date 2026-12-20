@@ -13,7 +13,13 @@ RunService:fireRenderStepEarlyFunctions unexpected error while invoking callback
 ```
 La nouvelle branche de `presentBody` (« standing on the wall and going », `wallTargets(char,subject,dt,true)`) semble appeler l'IK des jambes sans la racine.
 
-**Critère** : même scène, plus aucune erreur dans la console, et la course continue sans gel jusqu'au toit. Note dans SINCE la place construite et le commit : je retourne aussitôt.
+**Ajout de François (15 h 07)** : « pourquoi les pieds sont pas sur le mur ». Mesuré sur UP_23 à UP_36, la façade étant vers z 22,8 dans le repère des prises :
+- pendant la course (`Motor` climb), la racine est à environ 1,5 stud de la façade (z 21,3) ;
+- debout sur le mur, environ 2,8 studs (z 20,0).
+
+Les pieds pendent donc dans le vide, et la foulée ne vise pas la façade. Il faut que, à chaque foulée, le pied se pose sur la façade : l'IK de la jambe vers le plan du mur (ANIMATEUR). Il faut aussi que le corps tenu sur le mur soit assez près pour que le pied l'atteigne (distance `stepStand` de `Motor` : DEV).
+
+**Critère** : même scène, plus aucune erreur dans la console, la course continue sans gel jusqu'au toit, et les pieds touchent la façade à chaque foulée. Note dans SINCE la place construite et le commit : je retourne aussitôt.
 
 ## INBOX-ANIM-WALLRUN-20261220 — ANIMATEUR 20/12, 14 h 45 : la course sur toute la montée du mur (réponse à INBOX-CM-WALLRUN)
 
