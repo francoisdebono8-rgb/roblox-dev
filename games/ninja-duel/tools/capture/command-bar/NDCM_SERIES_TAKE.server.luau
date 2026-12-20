@@ -246,8 +246,8 @@ local CLIPS = {
 		-- away from the wall: its face at about z -18.6, the roof 51 up), x world +x
 		shots = {
 			{ name = "P1_hits", from = 0, to = 1.6, kind = "anchor", eye = { 15, 3.5, -1 }, look = { 0, 3, 0 }, fov = 55 }, -- closer: each hit lands (UP_34: 12 cut him in half)
-			{ name = "P1_down", from = 1.6, to = 3.3, kind = "anchor", eye = { 14, 3.5, -5 }, look = { 0, 3, -4.7 }, fov = 58 }, -- in profile: him thrown back, Lee over him, « Too slow! » whole (UP_34/35: a two-shot behind Lee, then a lens inside him)
-			{ name = "P2_wall", from = 3.3, to = 6.6, kind = "watch", who = "avatar", eye = { 20, 6, -17.5 }, lh = 0, fov = 55, fov2 = 38, rate = 10 }, -- from the side along the wall: the stride
+			{ name = "P1_down", from = 1.6, to = 3.0, kind = "anchor", eye = { 14, 3.5, -5 }, look = { 0, 3, -4.7 }, fov = 58 }, -- in profile: him thrown back, Lee over him, « Too slow! » whole (UP_34/35: a two-shot behind Lee, then a lens inside him)
+			{ name = "P2_wall", from = 3.0, to = 6.6, kind = "watch", who = "avatar", eye = { 14, 5, -16 }, eye2 = { 14, 46, -16 }, lh = 0, fov = 55, rate = 10 }, -- (UP_39) a crane beside the wall that rises with him: couché sur la façade, the stride big in the lens
 			{ name = "P3_roof", from = 6.6, to = 8.0, kind = "anchor", eye = { 4, 50, -8 }, look = { 0, 54, -20 }, fov = 55 },
 			{ name = "P4_dive", from = 8.0, to = 9.0, kind = "watch", who = "avatar", eye = { 7, 3, -2 }, lh = 0, fov = 55, fov2 = 66, rate = 10 },
 			{ name = "P5_end", from = 9.0, to = 11.4, kind = "watch", who = "avatar", eye = { -9, 3.5, -4 }, lh = 1.2, fov = 60, rate = 3 },

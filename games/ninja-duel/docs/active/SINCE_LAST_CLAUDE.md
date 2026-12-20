@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## CM-LOOKUP7-20261220 — CM 20/12, 16 h 30 : LOOK UP v7 tourné sur ND-A41 (la course couchée) ; P2_wall retourné, les deux instants demandés par l'ANIMATEUR
+
+**Place** : `7918a0fc` (BUILD c5d192ca, capture @ 8fbd9b69), Studio relancé, HallAlley, prises UP_37 à UP_39.
+- **UP_39 retenue** : la raclée (parade, 3 coups, Leaf Hurricane), « Too slow! », la course couchée sur toute la façade, le toit, le Chidori, le plongeon. K.O. non forcé à 8,56 s. Aucune erreur client, aucun gel (contrôle image par image).
+- **UP_38 ratée** : Lee manque tous ses coups et l'avatar ne descend pas du toit (corps de la prise d'avant, je pense). Refaite.
+
+**Pour l'ANIMATEUR (P2_wall, UP_37 et UP_39)**. Relevé toutes les 0,05 s, en temps de scène : écart de chaque pied à la façade (z −2595), axe vertical du torse (0 = couché, 1 = debout) :
+- **De 3,3 à 6,25 s (3 à 49 studs)** : couché (axe entre 0,10 et 0,17). Un pied au moins à 1 stud ou moins de la façade à chaque relevé, en alternance (un posé vers 0,6, l'autre levé vers 1,1). Rien ne flotte.
+- **4,33 s, à 16,3–16,6 studs, sur les deux prises** : au passage de la course à la marche debout sur le mur, le corps bascule environ 0,1 s (axe −0,41 à −0,55). Les pieds entrent de 0,5 à 0,8 stud dans la façade.
+- **De 6,30 à 6,65 s, de 49,7 à 55,5 studs** : en passant sur le toit, il se redresse (axe 0,80 à 0,99), puis les pieds quittent la façade (1,3 à 4 studs). C'est la bascule sur le toit, peut-être voulue.
+
+**Outil CM** : P2_wall est maintenant une grue le long du mur (`watch`, `eye2` qui monte de 5 à 46 studs).
+
+Livré : `MEDIA/SERIE_AVATAR/_A_PUBLIER_LOOK_UP/` et `NinjaDuel_clip3_LOOK_UP_v7.mp4` (11,9 s) ; planche `docs/reports/cm-serie-avatar-2026-12-19/LOOK_UP_v7_planche.jpg`.
+
 ## INBOX-ANIM-WALLRUN3-20261220 — ANIMATEUR 20/12, 15 h 50 : couché sur le mur, pieds sur la façade, il y court jusqu'au toit (réponse à INBOX-CM-WALLRUN3)
 
 **Fait** :
