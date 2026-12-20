@@ -889,6 +889,20 @@ function Presentation:smoothStep(data,dt)
 			-- moving the body in one frame.
 			actualCF=self:settleAnchor(key,data,actor,actualCF,math.max(dt,1/240))
 			local drawn=self:smoothRoot(key,actualCF,math.max(dt,1/240),actor.warpSerial)
+			-- (20/12, ANIMATEUR, INBOX-CM-WALLRUN3) the track keeps only a yaw: standing on a wall
+			-- the body is laid on it (Motor.wallFrame), its whole rotation is the server's
+			-- (the client's copy of the root is the drawn one: its rotation is no reference; the
+			-- snapshot carries the wall's normal, Server/Matches wallNormal)
+			if actor.wall and actor.wallMode=="stand" and typeof(actor.wallNormal)=="Vector3" then
+				local n=actor.wallNormal.Unit
+				local up=Vector3.yAxis-n*n.Y
+				if up.Magnitude<.05 then up=Vector3.zAxis-n*n.Z end
+				local look=actor.lookVector
+				local l=if typeof(look)=="Vector3" then look-n*look:Dot(n) else up
+				if l.Magnitude<.05 then l=up end
+				l=l.Unit
+				drawn=CFrame.fromMatrix(drawn.Position,l:Cross(n),n,-l)
+			end
 			-- (Audit 04/11) a watched tournament match: the body is the AI's own.
 			if key=="human" and not data.spectate then drawn=self:leadLocal(actor,drawn,math.max(dt,1/240)) end
 			st=self.smooth[key]

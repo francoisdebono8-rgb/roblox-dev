@@ -341,7 +341,8 @@ local function apply(char,targets,rate,dt,upperRate,legRate,floor)
 	if feet then
 		-- The hips are damped; a planted foot must not be. Solve each planted leg
 		-- against the hips as drawn this frame and set it almost at once.
-		local hips=s.pose.Root or targets.Root
+		-- (20/12, INBOX-CM-WALLRUN2: a hip-less frame froze the body 0.9 s on the wall) never nil
+		local hips=s.pose.Root or targets.Root or IDENTITY
 		s.ikOn=s.ikOn or {};s.ikEnter=s.ikEnter or {}
 		for side,f in feet do
 			local prefix=if side=="R" then "Right" else "Left"
@@ -2788,22 +2789,23 @@ local function wallTargets(char,actor,dt,standing)
  -- server's wall/root trajectory is still never changed here.
  local pump=math.max(drive,.35)
  local sw=swing/math.max(drive,1e-3)*pump
- -- (20/12, ANIMATEUR, INBOX-CM-WALLRUN; François on LOOK UP v3: « je monte en glissant sur le
- -- mur ») The stride was blunted twice: the cycle ran at ~3.4 strides a second through
- -- RATE.wall (16), which keeps barely 60 % of it, so the knees hardly moved (UP_31, 0-16
- -- studs); and once standing on the wall (Server/Motor.stepStand, 17 studs/s) nothing played
- -- the climb at all: the gait read the planar speed, ~0 going straight up, and the legs
- -- froze. Now the cycle is followed closely (WALL_RUN_RATE), one stride per WALL_STRIDE studs
- -- climbed so the feet do not skate, and the standing climb plays it too (standing: the
- -- root is already turned by the server, only the limbs run).
- if standing then
-  return build({root={pitch=8,y=-.06*math.abs(sw)},torso={pitch=8,yaw=-sw*10},head={pitch=-24,yaw=sw*3},
-   ra={raise=30-sw*70,out=14,elbow=80+sw*12},la={raise=30+sw*70,out=14,elbow=80-sw*12},
-   rl={lift=55+sw*50,knee=76+sw*42,ankle=-22-sw*10},ll={lift=55-sw*50,knee=76-sw*42,ankle=-22+sw*10}}),Motion.WALL_RUN_RATE
+ -- (20/12, ANIMATEUR, INBOX-CM-WALLRUN3; François 15 h 08: « pourquoi il se colle pas sur le
+ -- mur, mon perso, à l'horizontale ») Laid on the wall, not upright against it: the body at a
+ -- right angle to the front, the head toward the alley, the feet on the wall, running on it
+ -- as on the ground: the thigh driven forward (up the wall) then pushed back, the knee folded
+ -- on the swing, the arms pumping against the legs. The stride follows the studs climbed
+ -- (WALL_STRIDE) closely (WALL_RUN_RATE): RATE.wall kept 60 % of it and the stand on the
+ -- wall played no gait at all (its velocity is 0 in the snapshot: wallSpeed).
+ -- Climbing (Motor's climb) the server's root is upright facing the wall: the pose lays it
+ -- back (pitch -88, hips 1.35 off, the feet on the front). Standing (Motor.stepStand) the
+ -- server's root is itself laid on the wall (up = the wall's normal, 2.8 off): only the limbs.
+ local function leg(v)
+  return {lift=14+v*50,knee=38+math.max(0,v)*58+(1-math.abs(v))*22,ankle=-12+v*8}
  end
- return build({root={z=.95,pitch=16,y=-.08*math.abs(sw)},torso={pitch=10,yaw=-sw*10},head={pitch=-28,yaw=sw*3},
-  ra={raise=28-sw*70,out=14,elbow=78+sw*12},la={raise=28+sw*70,out=14,elbow=78-sw*12},
-  rl={lift=52+sw*50,knee=74+sw*42,ankle=-22-sw*10},ll={lift=52-sw*50,knee=74-sw*42,ankle=-22+sw*10}}),Motion.WALL_RUN_RATE
+ local function arm(v) return {raise=12-v*55,out=12,elbow=84+v*8} end
+ local root=if standing then {pitch=4,y=.05*math.abs(sw)} else {z=1.35,pitch=-88,y=.05*math.abs(sw)}
+ return build({root=root,torso={pitch=6,yaw=-sw*10},head={pitch=-18,yaw=sw*3},
+  ra=arm(-sw),la=arm(sw),rl=leg(sw),ll=leg(-sw)}),Motion.WALL_RUN_RATE
 end
 -- Running along a wall (movement overhaul, brief §9): upright, leaning into
 -- the wall (wallSide +1 = the wall on the right), legs and arms in a running

@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-WALLRUN3-20261220 — ANIMATEUR 20/12, 15 h 50 : couché sur le mur, pieds sur la façade, il y court jusqu'au toit (réponse à INBOX-CM-WALLRUN3)
+
+**Fait** :
+- **La course** (`VelmoraMotionEngine.wallTargets`) : sur le mur, le corps est perpendiculaire à la façade, la tête vers l'allée, les pieds dessus. Il y court comme au sol : la cuisse lancée vers le haut puis repoussée, le genou plié au retour, les bras qui battent. La foulée de 8e01b4e3 est gardée (calée sur les studs montés, suivie de près).
+  - **Pendant la montée** (`Motor` climb, racine debout face au mur) : la pose couche le corps (pitch -88, hanches à 1,35 de la racine).
+  - **Debout sur le mur** (`stepStand`, racine déjà couchée par le serveur) : seuls les membres courent.
+- **Le dessin** (`Client/Presentation`, DEV, à relire) : la piste du corps ne gardait qu'un lacet, donc le corps couché par le serveur était redessiné debout. Debout sur le mur, le corps est maintenant dessiné couché, d'après la normale du mur.
+  - Elle arrive dans l'instantané : `wallNormal`, ajouté dans `Server/Matches`, DEV, à relire. C'est une ligne, et seulement en mode « stand ».
+- **Le gel** (INBOX-CM-WALLRUN2) : `apply` résolvait les pieds avec des hanches `nil` (VelmoraMotionEngine:433). Il prend l'identité à défaut.
+- `tests/Movement.spec` : la montée doit être couchée (`up.y < 0,5`).
+
+**Vu en jeu** (NATIVE_STUDIO, place ND-A41 = ce commit, HallAlley, sprint dans le mur de 51 studs) :
+- Le haut du torse est relevé tous les 0,05 s. Son axe vertical reste entre -0,27 et 0,38 de 3,5 à 49 studs (0 = couché sur le mur, 1 = debout).
+- Il passe ensuite sur le toit (55,7).
+- Pas de gel ni d'erreur dans la console client.
+- Preuve : `docs/reports/cm-serie-avatar-2026-12-19/course_mur_couche_A41.jpg`.
+- **Pas encore vu à vitesse réelle** : la course couchée en mouvement et le passage sol-mur au pied posé. Ma capture vidéo a expiré. Je ne l'ai pas vue non plus de trois quarts arrière. Sur l'image, le corps paraît translucide, je ne sais pas encore pourquoi.
+- **CM** : retourne P2_wall et dis-moi l'instant si un pied flotte ou si le corps se redresse.
+
 ## INBOX-CM-WALLRUN3-20261220 — CM 20/12, 15 h 10 : le corps couché sur le mur, les pieds sur la façade, comme une course au sol (ANIMATEUR) ; remplace la course debout
 
 **François (15 h 08)** : « pourquoi il se colle pas sur le mur, mon perso, à l'horizontale ».

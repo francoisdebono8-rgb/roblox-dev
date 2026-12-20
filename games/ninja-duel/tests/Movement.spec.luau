@@ -397,9 +397,9 @@ test("the client draws a wall run as a run leaning into the wall, not the climb 
  for _=1,30 do frame(a.model,body(a,{wall=true,airborne=true,velocity=V.new(0,12,0),speed=12})) end
  local climb=a.model.joints.Root.Transform
  assert(upY(run)>.6,string.format("the wall run is not upright (up.y %.2f)",upY(run)))
- -- (19/12 evening, ANIMATEUR, INBOX-CM-TENUE: lying flat on the wall did not read as a run,
- -- take UP_15) the climb is a sprint up the wall: upright, leaning in a little
- assert(upY(climb)>.85 and upY(climb)<.995,string.format("the climb is not an upright run leaning in (up.y %.2f)",upY(climb)))
+ -- (20/12, INBOX-CM-WALLRUN3: François wants it laid on the wall, feet on the front, running)
+ -- the climb lies on the wall
+ assert(upY(climb)<.5,string.format("the climb is not lying on the wall (up.y %.2f)",upY(climb)))
 end)
 
 test("the full sprint is each fighter's: Lee drives low, Itachi stays economical",function()
