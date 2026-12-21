@@ -67,6 +67,11 @@ do
 		local rings={}
 		for i,r in race.rings do rings[i]={r[1],r[2],r[3]} end
 		Solo.Race.rings=rings
+		-- (21/12) the plan's village has its own post, throw lane and boards
+		local mine=Layout.Solo
+		if mine then
+			Solo.Race.start=mine.start;Solo.Race.place=mine.racePlace
+		end
 		if race.medals then
 			Solo.Race.medals={
 				{id="gold",name="GOLD",time=race.medals.gold},
@@ -162,6 +167,14 @@ Solo.Targets={
 		{70,6,57},{76,3.5,54.5},{82,10,56},{88,6,55.5},
 	},
 }
+-- (21/12) in the village of François's plan: up the quiet lane by the warehouses
+do
+	local ok,Layout=pcall(require,script.Parent.KonohaLayout)
+	local mine=ok and type(Layout)=="table" and Layout.Solo
+	if mine then
+		Solo.Targets.mark=mine.mark;Solo.Targets.boards=mine.boards;Solo.Targets.place=mine.targetsPlace
+	end
+end
 function Solo.board(i)
 	local b=Solo.Targets.boards[i]
 	return b and Solo.world(b[1],b[2],b[3])

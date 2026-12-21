@@ -4,7 +4,7 @@ cross street's 96 studs), pictures at a walker's height, and the data the game r
 
   python3 plan01_village.py check
   python3 plan01_village.py render OUT_DIR [views...]
-  python3 plan01_village.py write ../../src
+  python3 plan01_village.py write ../../src | fbx OUT_DIR | ids READ.json ../../src     (plan01_write.py)
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +21,9 @@ def put(model, x, z, yaw=0, y=0, scale=1.0, tag=""):
 
 
 def layout():
+    import sys as _s
+    if __name__ == "__main__" and "plan01_village" not in _s.modules:      # (one list, whoever imports it)
+        _s.modules["plan01_village"] = _s.modules["__main__"]
     if A:
         return A
     r = random.Random(12)
@@ -58,7 +61,7 @@ def layout():
         for s in (-1, 1):
             put("Bench1", s * 80.5, z, 90)
             put("Planter1", s * 86, z + 9, 90)
-    for x, z, t in ((-98, 338, "TreeCherry"), (-98, 386, "TreeCherry"), (93, 296, "TreeCherry"), (94, 236, "TreeCherry"), (118, 392, "TreeRound"), (152, 398, "TreeCherry"), (-91, 236, "TreeCherry")):
+    for x, z, t in ((-98, 338, "TreeCherry"), (-98, 386, "TreeCherry"), (93, 296, "TreeCherry"), (94, 236, "TreeCherry"), (-91, 236, "TreeCherry")):
         put(t, x, z, r.uniform(0, 360), scale=r.uniform(.72, .9))
     for z in (396, 332, 248, 188):
         put("Nobori1", -77.6, z, 90)
@@ -142,9 +145,9 @@ def layout():
     kinds = ("TreeRound", "TreeTall", "TreePine", "TreeRound")
     for k, (x, z) in enumerate(D.TREES):
         put(kinds[k % 4] if (x, z) not in ((242, 16), (388, 16)) else "TreeCherry", x, z, r.uniform(0, 360), scale=r.uniform(.85, 1.05), tag="tree")
-    for x, z, t, s in ((-104, -300, "TreeTall", .8), (100, -300, "TreeTall", .8), (112, -96, "TreeRound", .7), (-512, 60 - 100, "TreeRound", .7), (200, -80, "TreePine", .8), (456, -76, "TreeRound", .75),
+    for x, z, t, s in ((-104, -300, "TreeTall", .8), (100, -300, "TreeTall", .8), (112, -96, "TreeRound", .7), (-545, -30, "TreeRound", .7), (200, -80, "TreePine", .8), (456, -76, "TreeRound", .75),
                        (-116, -40, "TreePine", .7), (160, 290, "TreePine", .7), (474, 60 - 34, "TreePine", .7), (478, 290, "TreeRound", .7), (-550, 262, "TreeTall", .85), (-440, 262 - 4, "TreeRound", .6),
-                       (-510, -440, "TreeTall", .9), (-324, -400, "TreePine", .8), (150, -440, "TreeTall", .85), (408, -430, "TreePine", .8), (540, -420, "TreeTall", .9), (540, -340, "TreeRound", .75), (-548, -330, "TreeRound", .8), (-548, -20, "TreePine", .8)):
+                       (-553, -482, "TreeTall", .8), (-324, -400, "TreePine", .8), (150, -440, "TreeTall", .85), (408, -430, "TreePine", .8), (540, -420, "TreeTall", .9), (540, -340, "TreeRound", .75), (-548, -330, "TreeRound", .8), (-548, -20, "TreePine", .8)):
         put(t, x, z, r.uniform(0, 360), scale=s)
     for (m, x, y, z, yaw, s, tag) in list(A):
         if m == "TreeCherry":
@@ -155,6 +158,7 @@ def layout():
     for x, z in ((-112, 152), (120, 47), (-124, -30), (124, -60), (-196, 156), (262, 154), (-524, 158), (524, 42), (-100, 402), (104, 404), (-342, 300), (-276, 230), (232, 60), (400, 60), (-404, -52), (-236, -58),
                  (-140, -320), (150, -380), (320, -384), (-420, -384), (492, 80), (-500, 290)):
         put("Pebbles", x, z, r.uniform(0, 360))
+    ninja(r)
     # ---- the woods beyond the wall
     for s in (-1, 1):
         for k in range(26):
@@ -167,16 +171,88 @@ def layout():
     return A
 
 
+def ninja(r):
+    """The village run through (plan01_ninja): giants, masts, ropes, wall perches, footprints, water, green."""
+    import numpy as np
+    from scipy import ndimage
+    G = ((128, 384, "Giant1", 200), (-189, 242, "Giant1", 70), (-479, -404, "Giant2", 140), (143, -430, "Giant2", 20), (-538, 206, "Giant2", 250), (139, 23, "Giant1", 10), (536, -434, "Giant1", 160), (543, -30, "Giant2", 40))
+    for x, z, m, yaw in G:
+        put(m, x, z, yaw, tag="giant")
+    for m, x, z in (("Mast46", -90, 186), ("Mast46", 90, 186), ("Mast56", -85, -128), ("Mast46", 96, -122), ("Mast56", -152, -330), ("Mast34", -545, -170), ("Mast34", -545, -30), ("Mast34", 541, -180), ("Mast46", 478, -318), ("Mast34", 172, 300), ("Mast34", -323, -390)):
+        put(m, x, z, 0, tag="mast")
+    from plan01_ninja import ROPES
+    for n in ROPES:
+        _, at = P.PLACES.PLACE[n]
+        put(n, at[0], at[1], tag="rope")
+    # perches on the outer walls: the hospital's (the plan's « prises »), the academy's back
+    for x, z, yaw in ((-159.6, -200, 90), (-159.6, -286, 90), (-480.4, -230, -90), (-480.4, -130, -90), (-250, -320.4, 180), (-390, -320.4, 180)):
+        put("Pegs", x, z, yaw, tag="wall")
+    for x, z, yaw in ((-159.5, -160, 90), (-159.5, -244, 90), (-480.5, -180, -90), (-280, -79.5, 0), (-360, -79.5, 0), (-320, -320.5, 180), (40, -394.8, 0), (-40, -394.8, 0)):
+        put("Prints", x, z, yaw, scale=(1, 1 if z > -390 else .5, 1), tag="wall")
+    for k, x in enumerate((-500, -420, -330, -230, 230, 330, 430, 520)):
+        put("PrintsLow", x, 413.0, 180, tag="wall")
+    for k, z in enumerate((300, 120, -60, -240, -400)):
+        put("PrintsLow", -566.0, z, 90, tag="wall")
+        put("PrintsLow", 566.0, z, -90, tag="wall")
+    put("Canal", 0, -313, tag="place")
+    put("Pond", -528, -430, tag="place")
+    for x, z in ((-104, -298), (-66, -330), (-24, -297), (30, -330), (70, -297), (106, -328)):
+        put("TreeCherry", x, z, r.uniform(0, 360), scale=r.uniform(.72, .85))
+    # ---- the green, where nothing else stands: a map of what is taken, then by size
+    x0, z0, x1, z1 = -562, -504, 562, 410
+    W, H = x1 - x0, z1 - z0
+    occ = np.zeros((H, W), bool)
+
+    def rect(cx, cz, w, d, m=0):
+        occ[max(0, int(cz - d / 2 - m - z0)):max(0, int(cz + d / 2 + m - z0)), max(0, int(cx - w / 2 - m - x0)):max(0, int(cx + w / 2 + m - x0))] = True
+    for a, b, c, d in D.STREETS.values():
+        rect((a + c) / 2, (b + d) / 2, c - a, d - b, 1.5)
+    for (x, z, w, d, _) in D.LOTS.values():
+        rect(x, z, w, d, 1)
+    for (x, z, w, d) in [D.HOSPITAL, D.COUNCIL, D.SCHOOL, *D.DOJOS, *D.RAMPS, *D.CREST]:
+        rect(x, z, w, d, 2)
+    rect(D.ARENA_FLOOR[0], D.ARENA_FLOOR[1], 280, 280, 2)
+    rect(0, -313, 200, 24, 3)
+    rect(0, 100, 1130, 96, 3)
+    for x, z in D.GATE_TOWERS:
+        rect(x, z, 30, 34, 1)
+    zz, xx = np.mgrid[z0:z1, x0:x1]
+    keep = {"TreeRound": 4, "TreeTall": 4, "TreeCherry": 4, "TreePine": 4, "Giant1": 19, "Giant2": 17, "Lamp": 2, "TwinLamp": 2, "Bench1": 6, "Planter1": 5, "Hedge1": 7, "Torii1": 15, "Memorial": 9, "Stall1": 9, "Stall2": 9, "Stall3": 9, "Pole": 5}
+    for (m, x, y, z, yaw, s, tag) in A:
+        q = keep.get(m, 5 if m.startswith("Mast") else 0)
+        if q:
+            occ[(xx - x) ** 2 + (zz - z) ** 2 < q * q] = True
+    occ[(xx + 528) ** 2 + (zz + 430) ** 2 < 37 ** 2] = True
+    occ[(xx + 166) ** 2 + (zz + 402) ** 2 < 24 ** 2] = True
+    for reach, n, models in ((8.5, 20, ("Bamboo1", "Rocks1", "Bamboo1")), (6.5, 26, ("Bush1", "Rocks1", "Meadow1")), (6.0, 58, ("Meadow1", "Meadow2", "Bush1", "Meadow2")), (4.4, 96, ("Tufts",))):
+        dt = ndimage.distance_transform_edt(~occ)
+        for k in range(n):
+            ok = np.argwhere(dt > reach)
+            if not len(ok):
+                break
+            j = ok[r.randrange(len(ok))]
+            x, z = int(j[1]) + x0, int(j[0]) + z0
+            put(models[k % len(models)], x, z, r.uniform(0, 360), scale=r.uniform(.85, 1.15), tag="green")
+            gap = reach * (1.7 if reach > 6 else 1.2)
+            near = (xx - x) ** 2 + (zz - z) ** 2 < gap * gap
+            occ |= near
+            dt[near] = 0
+            dt = np.minimum(dt, np.sqrt((xx - x) ** 2 + (zz - z) ** 2) - gap * .6)
+    # beds along the avenue's lots and the council's way
+    for x, z, yaw in ((-90, 340, 90), (90, 330, 90), (-94, 262, 90), (93, 262, 90), (-60, 26 + 4, 0), (60, 30, 0), (-41.4, -30, 90), (41.4, -30, 90), (-96, 214, 90), (100, 214, 90)):
+        put("Bed1", x, z, yaw, tag="green")
+
+
 FLAT = {"Kerbs", "Paving", "MarkStreet", "MarkPlaza", "MarkMarket", "MarkAcademy", "Petals", "Garland", "Pebbles"}
 REACH = {"Lamp": 1.2, "TwinLamp": 1.4, "Bench1": 4.6, "Stall1": 7, "Stall2": 7, "Stall3": 7, "Planter1": 4.6, "Hedge1": 6, "Fence1": 5, "Barrel1": 1.3, "Crates1": 4, "StoneLantern1": 2, "Pole": 3,
-         "Nobori1": 1, "Nobori2": 1, "TreeRound": 2.4, "TreeTall": 2.2, "TreeCherry": 1.8, "TreePine": 1.6, "Memorial": 7}
+         "Nobori1": 1, "Nobori2": 1, "Giant1": 12, "Giant2": 11, "Mast34": 3.5, "Mast46": 3.5, "Mast56": 3.5, "Tufts": 5, "Meadow1": 5, "Meadow2": 5, "Bush1": 4, "Rocks1": 5, "Bamboo1": 7, "Bed1": 1.8, "TreeRound": 2.4, "TreeTall": 2.2, "TreeCherry": 1.8, "TreePine": 1.6, "Memorial": 7}
 
 
 def check():
     """The plan's rules. Returns the list of what breaks them."""
     bad = []
     for (m, x, y, z, yaw, s, tag) in layout():
-        if m in FLAT or tag in ("lot", "place", "wall", "far", "tree"):   # (the plan's own trees are where it puts them)
+        if m in FLAT or tag in ("lot", "place", "wall", "far", "tree", "rope"):   # (the plan's own trees are where it puts them)
             continue
         k = (max(s) if isinstance(s, tuple) else s)
         reach = REACH.get(m, 3) * k
@@ -201,7 +277,8 @@ VIEWS = {   # eye, target (final studs, a walker's eyes at 6)
     "gate": ((0, 9, 452), (0, 34, 250)), "avenue": ((-20, 7, 392), (4, 26, 60)), "west_side": ((40, 7, 330), (-140, 16, 250)), "east_side": ((-40, 7, 250), (130, 18, 300)),
     "plaza": ((-70, 8, 168), (40, 26, -120)), "market": ((-150, 7, 128), (-420, 12, 84)), "hospital": ((-120, 10, 130), (-360, 34, -80)), "roof": ((-470, 72, -90), (-250, 62, -260)),
     "academy": ((316, 8, 40), (316, 18, -260)), "arena": ((322, 22, 398), (322, 6, 200)), "gardens": ((-310, 7, 170), (-318, 14, 400)), "council": ((0, 7, 60), (0, 40, -200)),
-    "north": ((-240, 7, -350), (180, 24, -400)), "crest": ((-6, 9, -300), (0, 30, -430)), "terrace": ((-88, 34, -398), (30, 34, -414)), "arrival": ((0, 9, 640), (0, 40, 380)), "roofs": ((-120, 60, 330), (60, 20, 0)), "air": ((420, 420, 640), (0, 0, 20)), "east_road": ((504, 7, 30), (506, 14, -300)),
+    "north": ((-240, 7, -350), (180, 24, -400)), "crest": ((-6, 9, -300), (0, 30, -430)), "terrace": ((-88, 34, -398), (30, 34, -414)), "arrival": ((0, 9, 640), (0, 40, 380)), "canal": ((-86, 9, -296), (40, 8, -330)), "garden_giant": ((-246, 9, 292), (-186, 44, 236)), "high": ((-60, 62, 250), (-190, 38, 236)),
+    "rope": ((-84, 52, 196), (90, 40, 170)), "pond": ((-500, 9, -384), (-536, 6, -440)), "outer_wall": ((-122, 10, -300), (-166, 30, -200)), "limb": ((-150, 36, 262), (-200, 30, 240)), "roofs": ((-120, 60, 330), (60, 20, 0)), "air": ((420, 420, 640), (0, 0, 20)), "east_road": ((504, 7, 30), (506, 14, -300)),
 }
 
 
@@ -224,8 +301,17 @@ def assemble():
 
     def quad(x0, z0, x1, z1, y, c):
         g.face(*[g.add(Vector(v), c) for v in ((x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0))])
-    quad(-3000, -3000, 3000, 3000, -.3, (.36, .44, .27))
-    quad(D.GROUND[0] - 40, D.GROUND[1] - 40, D.GROUND[2] + 40, D.GROUND[3] + 46, 0, (.44, .52, .31))
+    gx0, gz0, gx1, gz1 = D.GROUND[0] - 40, D.GROUND[1] - 40, D.GROUND[2] + 40, D.GROUND[3] + 46
+    for q in ((-3000, -3000, 3000, gz0), (-3000, gz1, 3000, 3000), (-3000, gz0, gx0, gz1), (gx1, gz0, 3000, gz1)):
+        quad(*q, -.3, (.36, .44, .27))
+    from plan01_write import ground_boxes
+    for x0, z0, x1, z1 in ground_boxes(D.GROUND[0] - 40, D.GROUND[1] - 40, D.GROUND[2] + 40, D.GROUND[3] + 46):
+        quad(x0, z0, x1, z1, 0, (.44, .52, .31))
+    w = nd_mesh.Piece("water", "SmoothPlastic", flat=True)
+    for x0, z0, x1, z1, deep in P.NINJA.water_rows():
+        w.face(*[w.add(Vector(v), (.20, .46, .50)) for v in ((x0, -.7, z1), (x1, -.7, z1), (x1, -.7, z0), (x0, -.7, z0))])
+        g.face(*[g.add(Vector(v), (.16, .22, .20)) for v in ((x0, -5, z1), (x1, -5, z1), (x1, -5, z0), (x0, -5, z0))])
+    P.to_blender(w)
     for k, (n, (x0, z0, x1, z1)) in enumerate(D.STREETS.items()):
         quad(x0, z0, x1, z1, .03 + .004 * k, (.80, .69, .52))
     P.to_blender(g)
@@ -256,6 +342,9 @@ if __name__ == "__main__":
         sys.exit(1 if bad else 0)
     if a[0] == "render":
         render(a[1], a[2:])
-    if a[0] == "write":
+    if a[0] in ("write", "fbx", "ids"):
         import plan01_write
-        plan01_write.write(a[1])
+        if a[0] == "fbx" and len(a) > 2:                 # fbx OUT_DIR Model Model…: only these
+            plan01_write.fbx(a[1], a[2:])
+        else:
+            getattr(plan01_write, a[0])(*a[1:])

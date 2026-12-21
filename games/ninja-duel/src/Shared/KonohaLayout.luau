@@ -1101,4 +1101,9 @@ function M.poisFor(tier:number)
 	for _,p in M.Pois do if p.tier<=tier then table.insert(out,p) end end
 	return out
 end
+-- (21/12) The village of François's plan instead, once it is on (Shared/VillageMap).
+do
+	local ok,Village=pcall(require,script.Parent.VillageMap)
+	if ok and Village.on then return Village.layout(M) end
+end
 return M

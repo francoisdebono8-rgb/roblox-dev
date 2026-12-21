@@ -651,6 +651,10 @@ end
 -- (WorldBreakable, Server/WorldReaction) with a toughness of their own; the
 -- duel's end puts them back (WorldReaction.restore).
 Hub.BREAKABLE={Crate=40,Bench=60,FenceSegment=50,LampPost=45,StoneLantern=140,Stump=90}
+-- (21/12) the village of François's plan (Shared/VillageMap, Server/Village)
+local okVillage,VillageMap=pcall(function() return require(Shared.VillageMap) end)
+Hub.PLAN=okVillage and type(VillageMap)=="table" and VillageMap.on==true
+if Hub.PLAN then require(script.Parent.Village).breakables(Hub.BREAKABLE) end
 -- (19/12) in the village's own growth since these were set (HubMap.Grow): a
 -- crate of the grown village is still a crate, not a wall to run on
 Hub.WALL_HEIGHT=7*(HubMap.Grow or 1)
@@ -1276,6 +1280,7 @@ end
 -- "auto": the plan in the work places (debug, qa, capture), the old one in
 -- the release build (kept for a step back if ND-JEU needs it).
 function Hub.layoutMode()
+	if Hub.PLAN then return "plan01" end
 	local mode=(Config.Hub and Config.Hub.Layout) or "classic"
 	if mode~="auto" then return mode end
 	local value="release"
@@ -1285,6 +1290,20 @@ end
 function Hub.build(parent)
 	if Hub.folder and Hub.folder.Parent then return Hub.folder end
 	local f=Instance.new("Folder");f.Name="NinjaDuelHub"
+	-- (21/12, François's « plan de jeu 01 ») the village of his plan, in its own
+	-- studs; the forest before its gate and the land around are the old
+	-- builder's, scaled first (« garder la forêt, retirer l'ancien village »)
+	if Hub.PLAN then
+		Hub.forestOutside(f)
+		Hub.horizon(f)
+		Hub.scaleVillage(f,HubMap.Scale or 1)
+		require(script.Parent.Village).build(f)
+		f:SetAttribute("Layout","plan01")
+		Hub.forFights(f)
+		f.Parent=parent or workspace
+		Hub.folder=f;Hub.built=true
+		return f
+	end
 	if Hub.layoutMode()=="konoha2" then
 		Hub.buildLayout(f)
 		f:SetAttribute("Layout","konoha2")
@@ -1516,7 +1535,8 @@ end
 -- answers it: attribute NinjaSolo) and the pieces that say what it is, none in
 -- the way of a walker (the ANIMATEUR's models may dress them: KunaiTarget).
 function Hub.placeSolo(holder)
-	if not Hub.folder or Hub.folder:GetAttribute("Layout")~="konoha2" or holder:FindFirstChild("RooftopRace") then return end
+	local layout=Hub.folder and Hub.folder:GetAttribute("Layout")
+	if (layout~="konoha2" and layout~="plan01") or holder:FindFirstChild("RooftopRace") then return end
 	local Solo=require(Shared.Solo)
 	local function prompted(model,at,id,text,place)
 		local anchor=Instance.new("Part");anchor.Name="Anchor"
@@ -1535,7 +1555,7 @@ function Hub.placeSolo(holder)
 	deco(race,"Post",Vector3.new(1.4,18,1.4),CFrame.new(post+Vector3.new(-3,9,0)),C.woodDark,Enum.Material.Wood)
 	deco(race,"Banner",Vector3.new(.3,7,4),CFrame.new(post+Vector3.new(-3,13.5,2.4)),C.red,Enum.Material.Fabric)
 	deco(race,"Line",Vector3.new(12,.12,1.2),CFrame.new(post+Vector3.new(4,.06,0))*CFrame.Angles(0,math.pi/2,0),C.cloth,Enum.Material.SmoothPlastic)
-	prompted(race,post,"RooftopRace","ROOFTOP RACE","THE ROOFTOPS")
+	prompted(race,post,"RooftopRace","ROOFTOP RACE",Solo.Race.place or "THE ROOFTOPS")
 	-- the targets: the mark on the ground, each board on its post facing it
 	local mark=Solo.targetsMark()
 	local targets=Instance.new("Model");targets.Name="KunaiTargets";targets:SetAttribute("NinjaSolo","targets")
@@ -1544,14 +1564,18 @@ function Hub.placeSolo(holder)
 	for i in Solo.Targets.boards do
 		local at=Solo.board(i)
 		local foot=Vector3.new(at.X,O.Y,at.Z)
+		-- (21/12) a board faces the mark, wherever the lane runs (its x away from it)
+		local away=Vector3.new(at.X-mark.X,0,at.Z-mark.Z)
+		away=if math.abs(away.X)>=math.abs(away.Z) then Vector3.new(math.sign(away.X),0,0) else Vector3.new(0,0,math.sign(away.Z))
+		local frame=CFrame.new(at)*CFrame.Angles(0,math.atan2(-away.Z,away.X),0)
 		local board=Instance.new("Model");board.Name="Target"..i;board:SetAttribute("NinjaTarget",i);board.Parent=targets
-		deco(board,"Post",Vector3.new(.4,at.Y-O.Y,.4),CFrame.new((foot+at)/2+Vector3.new(.3,0,0)),C.woodDark,Enum.Material.Wood)
+		deco(board,"Post",Vector3.new(.4,at.Y-O.Y,.4),CFrame.new((foot+at)/2+away*.3),C.woodDark,Enum.Material.Wood)
 		for k,band in {{3.4,C.cloth},{2.4,C.red},{1.4,C.cloth},{.6,C.red}} do
-			local disc=deco(board,"Disc",Vector3.new(.16+k*.02,band[1],band[1]),CFrame.new(at-Vector3.new(k*.02,0,0)),band[2],Enum.Material.SmoothPlastic)
+			local disc=deco(board,"Disc",Vector3.new(.16+k*.02,band[1],band[1]),frame*CFrame.new(-k*.02,0,0),band[2],Enum.Material.SmoothPlastic)
 			disc.Shape=Enum.PartType.Cylinder
 		end
 	end
-	prompted(targets,mark,"KunaiTargets","KUNAI TARGETS","THE MARKET LANE")
+	prompted(targets,mark,"KunaiTargets","KUNAI TARGETS",Solo.Targets.place or "THE MARKET LANE")
 end
 -- (14/11, audit: the training ground had three stumps and a dummy, and
 -- nothing to do there) The dummy of Training Ground Three: E trains with his

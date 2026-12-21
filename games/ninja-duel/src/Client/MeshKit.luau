@@ -19,10 +19,38 @@ MeshKit.Data=if okData then Data else {}
 -- Client/HubMeshData; Client/HubDress puts them in the village): built after
 -- the weapons, so a duel's props are never late because of a house.
 MeshKit.Late={}
+-- (pure, 21/12) The models of the plan's village whose every piece is published
+-- as it is modelled now: model -> its pieces as MeshKit loads them.
+function MeshKit.published(plan,meshes)
+	local out={}
+	for model,pieces in plan.Pieces do
+		local list={}
+		for _,p in pieces do
+			local entry=meshes[model] and meshes[model][p[1]]
+			if entry and entry[2]==p[9] then
+				table.insert(list,{name=p[1],mat=p[2],o={p[3],p[4],p[5]},h={p[6]/2,p[7]/2,p[8]/2},asset=entry[1],seen=true,noShadow=plan.Flat[model]==true})
+			end
+		end
+		if #list==#pieces then out["V1_"..model]=list end
+	end
+	return out
+end
 do
+	-- (21/12) in the village of François's plan (Shared/VillageMap), its own
+	-- models, already meshes on Roblox (Shared/VillageMeshes): nothing to build,
+	-- each loaded by its id; of the old village's, only what still stands (the
+	-- forest's trees, the masters' posts)
+	local okV,Village=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.VillageMap) end)
+	local plan=okV and type(Village)=="table" and Village.on==true and Village.Plan or nil
 	local okHub,HubData=pcall(require,script.Parent.HubMeshData)
 	if okHub and type(HubData)=="table" then
-		for name,pieces in HubData do MeshKit.Data[name]=pieces;MeshKit.Late[name]=true end
+		for name,pieces in HubData do
+			if not plan or string.match(name,"^Tree[A-C]$") or name=="TrainingPost" then MeshKit.Data[name]=pieces;MeshKit.Late[name]=true end
+		end
+	end
+	if plan then
+		local okM,Meshes=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.VillageMeshes) end)
+		for name,list in MeshKit.published(plan,okM and Meshes or {}) do MeshKit.Data[name]=list;MeshKit.Late[name]=true end
 	end
 end
 -- (21/12, François: « les raccords des arbres sont grotesques ») The print of a
@@ -126,7 +154,10 @@ local function fromAsset(spec)
 	-- (24/11, the OUTILLEUR's collision robot: the Hokage stairs' box stood
 	-- 7.5 to 12 studs over three roofs, an invisible wall) a piece that may
 	-- stop a body (Client/HubDress.solidify) follows its shape
-	local part=AssetService:CreateMeshPartAsync(Content.fromUri(spec.asset),{CollisionFidelity=Enum.CollisionFidelity.PreciseConvexDecomposition})
+	-- (21/12) a piece only seen (the plan's village: its solids are the server's)
+	-- needs no shape of its own: a box, loaded at once
+	local shape=if spec.seen then Enum.CollisionFidelity.Box else Enum.CollisionFidelity.PreciseConvexDecomposition
+	local part=AssetService:CreateMeshPartAsync(Content.fromUri(spec.asset),{CollisionFidelity=shape})
 	return part
 end
 -- (26/11, read in a Play of the shared place: MeshKit itself all baked, 339
@@ -241,6 +272,7 @@ local function build(spec)
 	if spec.asset then
 		local ok,part=pcall(fromAsset,spec)
 		if ok and part then MeshKit.fromAssets=(MeshKit.fromAssets or 0)+1;return finish(part,spec) end
+		if spec.seen then error("mesh not loaded: "..tostring(part),0) end
 	end
 	slot()
 	local ok,part=pcall(fromEditable,spec)
@@ -318,7 +350,7 @@ function MeshKit.prepare(names)
 			local pieces=MeshKit.Data[name]
 			local made={}
 			local ok,err=pcall(function()
-				for _,spec in pieces do table.insert(made,{part=build(spec),o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name}) end
+				for _,spec in pieces do table.insert(made,{part=build(spec),o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name,noShadow=spec.noShadow}) end
 			end)
 			if not ok then
 				-- a village mesh that fails leaves its parts (Client/HubDress);

@@ -15,10 +15,8 @@ from mathutils import Vector, Matrix
 import nd_mesh
 import plan01_data as D
 import plan01_lots as LOTS
-try:
-    import plan01_places as PLACES
-except ImportError:
-    PLACES = None
+import plan01_places as PLACES
+import plan01_ninja as NINJA            # (its places join plan01_places.PLACE)
 
 
 def names():

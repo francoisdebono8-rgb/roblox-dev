@@ -35,6 +35,11 @@ do
 	local Layout=require(game:GetService("ReplicatedStorage").NinjaDuel.KonohaLayout)
 	for _,b in Layout.Buildings do HubDress.NAMES[b[1]]=true end
 	for _,o in Layout.Outside do HubDress.NAMES[o[1]]=true end
+	-- (21/12) and the village of François's plan (Shared/VillagePlan, Server/Village)
+	local ok,Village=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.VillageMap) end)
+	if ok and type(Village)=="table" and Village.on then
+		for model in Village.Plan.Pieces do HubDress.NAMES["V1_"..model]=true end
+	end
 end
 -- A wall's segment is 10 studs long (along its z).
 HubDress.SEGMENT=10
@@ -105,7 +110,7 @@ function HubDress.dress(unit,pieces,holder,fallback)
 			p.Size=entry.part.Size*s
 			p.CFrame=spot.at*CFrame.new(entry.o*s)
 			p.Anchored=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
-			p.CastShadow=true
+			p.CastShadow=not entry.noShadow
 			p.Parent=holder
 			table.insert(made,p)
 		end
@@ -226,6 +231,23 @@ function HubDress.sync(unit,kit,holder,done)
 	return true
 end
 
+-- (21/12) A building of the plan's village whose meshes are not there (not
+-- published, not loaded): its solids shown, plain, rather than a wall nobody
+-- sees. Returns how many units it showed.
+function HubDress.bare(root,done)
+	local n=0
+	for _,unit in HubDress.units(root) do
+		if not done[unit] and string.sub(tostring(unit:GetAttribute("Dress")),1,3)=="V1_" then
+			local shown=false
+			for _,p in unit:GetChildren() do
+				if p:IsA("BasePart") and (p.Name=="Walls" or p.Name=="Solid") then p.Transparency=0;shown=true end
+			end
+			if shown then n+=1 end
+		end
+	end
+	return n
+end
+
 -- Dresses every unit of the village whose mesh is ready. `kit`: MeshKit (or
 -- a stand-in with has/pieces). Returns how many units were dressed now.
 -- `watch(unit)` (optional): called once per unit, to follow its DressOff.
@@ -246,7 +268,8 @@ function HubDress.start()
 	local MeshKit=require(script.Parent.MeshKit)
 	local hasAny=false
 	for name in HubDress.NAMES do if MeshKit.Data[name] then hasAny=true;break end end
-	if not hasAny then HubDress.dressed=true return end
+	-- (the plan's village forced on before its meshes are published still shows)
+	if not hasAny and not HubDress.NAMES.V1_Council then HubDress.dressed=true return end
 	task.spawn(function()
 		local root=workspace:WaitForChild("NinjaDuelHub",120)
 		if not root then HubDress.dressed=true return end
@@ -263,7 +286,11 @@ function HubDress.start()
 		-- The village is dressed in one go once every model is built: it was
 		-- dressed once a second as they came, in waves for 12 s.
 		while root.Parent and MeshKit.state~="ready" and MeshKit.state~="failed" do task.wait(.1) end
-		if root.Parent then HubDress.apply(root,MeshKit,holder,done,watch) end
+		if root.Parent then
+			HubDress.apply(root,MeshKit,holder,done,watch)
+			local bare=HubDress.bare(root,done)
+			if bare>0 then warn("[NinjaDuel] the village: "..bare.." buildings and props without their meshes") end
+		end
 		HubDress.dressed=true
 	end)
 end

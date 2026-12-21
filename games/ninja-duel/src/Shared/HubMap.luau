@@ -190,8 +190,10 @@ function M.placeAt(world)
 	local rel=world-M.Origin
 	local inside,near,score=nil,nil,math.huge
 	for _,place in M.Places do
+		-- (21/12) a place on a roof or a terrace (`up`): only from up there
+		if place.up and rel.Y<place.at.Y-12 then continue end
 		local d=(Vector3.new(rel.X,0,rel.Z)-Vector3.new(place.at.X,0,place.at.Z)).Magnitude
-		if d<=place.radius and (not inside or place.radius<inside.radius) then inside=place end
+		if d<=place.radius and (not inside or (place.up==true and inside.up~=true) or (place.up==inside.up and place.radius<inside.radius)) then inside=place end
 		if d-place.radius<score then near,score=place,d-place.radius end
 	end
 	return inside or near
@@ -232,5 +234,12 @@ function M.inside(rel)
 end
 
 M.applyScale(M.Scale)
+
+-- (21/12, François's « plan de jeu 01 ») The village of his plan, once it is on:
+-- its own places, characters, duels and limits, in final studs (Shared/VillageMap).
+do
+	local ok,Village=pcall(require,script.Parent.VillageMap)
+	if ok and Village.on then Village.map(M) end
+end
 
 return M

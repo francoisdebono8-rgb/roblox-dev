@@ -28,7 +28,13 @@ Cliff.KEY="latest_v1"
 Cliff.TOPIC="NinjaDuelChampion"
 Cliff.REFRESH=300
 -- A carved head's height (a place is 26 x 30 x 8 scaled by HubMap.HeadScale).
-Cliff.HEIGHT=28*HubMap.HeadScale.Y
+Cliff.HEIGHT=28*(HubMap.HeadScale and HubMap.HeadScale.Y or 1)
+-- (21/12, the village of François's plan) no head in a cliff there: four
+-- standing stones on the crest's terrace (HubMap.Stones), one a champion, his
+-- portrait and his name on its plate (Cliff:engrave).
+Cliff.STONES=HubMap.Stones
+Cliff.COUNT=if HubMap.Stones then #HubMap.Stones else #HubMap.Heads
+Cliff.FREE="THIS STONE WAITS FOR YOUR NAME"
 Cliff.STONE=Color3.fromRGB(150,136,118)
 -- How far into the cliff a head's centre sits (its face comes out of it).
 Cliff.SINK=4
@@ -143,6 +149,8 @@ end
 function Cliff.new(folder,svc)
 	local self=setmetatable({folder=folder,svc=svc or Cliff.defaultServices(),list={},carved={},serial={},devId=nil},Cliff)
 	self.holder=Instance.new("Folder");self.holder.Name="CliffHeads";self.holder.Parent=folder
+	-- (21/12) the stones say they are free until someone is engraved on them
+	if Cliff.STONES then for k=1,Cliff.COUNT do self:release(k) end end
 	return self
 end
 function Cliff:slotUnit(k)
@@ -164,8 +172,35 @@ function Cliff.label(name,rank)
 	if rank then return string.upper(string.format("No %d OF THE WEEK  %s",rank,name)) end
 	return string.upper("CHAMPION "..name)
 end
+-- (21/12) The plate of stone `k`: a portrait (a player's id, or none) over his
+-- title and his name, in the paper's cream on the plate's ink. Made once.
+function Cliff:engrave(k,userId,title,name)
+	local spot=Cliff.STONES[k]
+	if not spot then return nil end
+	local plate=self.holder:FindFirstChild("Stone"..k)
+	if not plate then
+		plate=Instance.new("Part");plate.Name="Stone"..k
+		plate.Size=Vector3.new(spot.size.X,spot.size.Y,.1);plate.CFrame=CFrame.new(HubMap.Origin+spot.at)
+		plate.Anchored=true;plate.CanCollide=false;plate.CanQuery=false;plate.CanTouch=false;plate.CastShadow=false;plate.Transparency=1
+		local gui=Instance.new("SurfaceGui");gui.Name="Plate";gui.Face=Enum.NormalId.Back
+		gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud;gui.PixelsPerStud=40;gui.LightInfluence=.4;gui.Parent=plate
+		local face=Instance.new("ImageLabel");face.Name="Portrait";face.BackgroundTransparency=1;face.AnchorPoint=Vector2.new(.5,0)
+		face.Position=UDim2.fromScale(.5,.05);face.Size=UDim2.new(.8,0,.6,0);face.ScaleType=Enum.ScaleType.Fit;face.Parent=gui
+		for _,spec in {{"Rank",.68,.12,Color3.fromRGB(232,178,48)},{"Who",.80,.15,Color3.fromRGB(240,232,214)}} do
+			local t=Instance.new("TextLabel");t.Name=spec[1];t.BackgroundTransparency=1;t.TextScaled=true;t.Font=Enum.Font.Bangers
+			t.Position=UDim2.fromScale(.05,spec[2]);t.Size=UDim2.fromScale(.9,spec[3]);t.TextColor3=spec[4];t.Parent=gui
+		end
+		plate.Parent=self.holder
+	end
+	local gui=plate:FindFirstChild("Plate")
+	gui.Portrait.Image=if userId then "rbxthumb://type=AvatarHeadShot&id="..tostring(userId).."&w=150&h=150" else ""
+	gui.Rank.Text=title or "";gui.Who.Text=name or ""
+	plate:SetAttribute("UserId",userId)
+	return plate
+end
 -- The empty place back (or kept), its parts seen.
 function Cliff:release(k)
+	if Cliff.STONES then self:engrave(k,nil,"",Cliff.FREE);return end
 	local u=self:slotUnit(k)
 	if not u then return end
 	u:SetAttribute("DressOff",nil)
@@ -174,6 +209,12 @@ function Cliff:release(k)
 end
 -- A player's stone head at place k (asynchronous: a newer plan wins).
 function Cliff:carve(k,userId)
+	if Cliff.STONES then
+		local name,rank="",nil
+		for _,e in self.list or {} do if e.id==userId then name=e.name;rank=e.rank end end
+		self:engrave(k,userId,if k==1 then "THE CREATOR" elseif rank then "No "..rank.." OF THE WEEK" else "CHAMPION",string.upper(name))
+		return
+	end
 	self.serial[k]=(self.serial[k] or 0)+1
 	local serial=self.serial[k]
 	self.svc.spawn(function()
@@ -197,7 +238,7 @@ end
 -- Every place to its plan: a new face carved, an old one taken away.
 function Cliff:apply()
 	local slots=Cliff.plan(self.devId,self.list)
-	for k=1,#HubMap.Heads do
+	for k=1,Cliff.COUNT do
 		local want=slots[k]
 		local have=self.carved[k]
 		if want~=(have and have.id) then

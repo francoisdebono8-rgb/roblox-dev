@@ -137,7 +137,7 @@ function Folk.routes(Layout,origin,scale,count,seed)
 	local r=Folk.rng(seed or 47)
 	local streets={}
 	for _,s in Layout.Streets do
-		if (s.b-s.a).Magnitude>=40 then table.insert(streets,s) end
+		if (s.b-s.a).Magnitude>=40 and s.walk~=false then table.insert(streets,s) end
 	end
 	table.sort(streets,function(a,b) return a.id<b.id end)
 	local out={}

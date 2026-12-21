@@ -147,13 +147,18 @@ end
 
 -- (pure) Where he waits and where he faces, at the village's scale `scale`
 -- (HubMap.Scale; relative to HubMap.Origin).
+-- (21/12) In the village of François's plan: the arena (Shared/VillageMap.Final).
+local okVillage,Village=pcall(function() return require(script.Parent.VillageMap) end)
+local Final=if okVillage and type(Village)=="table" and Village.on then Village.Final else nil
 function Story.spot(scale)
+	if Final then return Final.at,Final.face end
 	local k=scale or 1
 	return Story.BOSS.at*k,Story.BOSS.face*k
 end
 -- (pure) The final's place at the village's scale: {key, at, radius, place,
 -- axis, start, final} (relative to HubMap.Origin).
 function Story.site(scale)
+	if Final then return table.clone(Final.duel) end
 	local k=scale or 1
 	local d=Story.BOSS.duel
 	return {key=d.key,at=d.at*k,radius=d.radius*k,place=d.place,axis=d.axis,start=d.start*k,final=true}

@@ -101,6 +101,8 @@ run InkHud   "$LUNE" run tests/InkHud.spec.luau
 run InkSkin  "$LUNE" run tests/InkSkin.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
+# (21/12) the village of François's plan: its own switch, read when the modules load
+run VillagePlan env NINJA_VILLAGE=force "$LUNE" run tests/VillagePlan.spec.luau
 run MeritAura "$LUNE" run tests/MeritAuraFX.spec.luau
 run Infusions "$LUNE" run tests/InfusionFX.spec.luau
 run StyleFX "$LUNE" run tests/StyleFX.spec.luau

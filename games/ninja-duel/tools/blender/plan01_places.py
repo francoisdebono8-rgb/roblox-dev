@@ -960,7 +960,7 @@ def rampart(b, M):
         posts(b, F, (0, 10, 20, 30), 6.8, 21, 0, 1.4, WOOD, plain=True)
         rail(b, F, 0, 40, 14, 0, 1.1, WOOD, .8, plain=True)
         lattice(b, F, 13, 17, 15.4, 18.6, 0, DARK, 1.3)
-    gable(b, M @ T(0, 21, 0), 40, 6, 3.2, ROOF["nuit"], "x", over=2.6, gend=0, curl=False, solid=False, rib=2.5)
+    gable(b, M @ T(0, 21, 0), 40, 6, 3.2, ROOF["nuit"], "x", over=2.6, gend=0, curl=False, solid=False, rib=4.4)
     b.solid(M, 0, 10.5, 0, 40, 21, 6.4)
     for sg, yaw in ((1, 180), (-1, 0)):
         b.solid(M, 0, 21 + 1.4, sg * 2.8, 40, 3.8, 5.6, "W", yaw)
@@ -1317,8 +1317,31 @@ def tree_tall(b, M):
 
 @place("TreeCherry", None)
 def tree_cherry(b, M):
-    cherry(b, M, 34)
-    b.solid(M, .5, 6, 0, 3, 12, 3)
+    """A cherry in bloom: one bent trunk, limbs that spread low and wide, clouds of petals."""
+    from plan01_trees import Field, bark_piece, leaves_piece, _limbs, PINK
+    r = random.Random(33)
+    f = Field((-20, -2.5, -20), (20, 34, 20), .42)
+    pts = [Vector((0, -1.5, 0)), Vector((1.2, 4.5, .4)), Vector((-.4, 9.5, .9)), Vector((.2, 13, 0))]
+    for k in range(3):
+        f.cone(pts[k], pts[k + 1], 1.75 - .28 * k, 1.75 - .28 * (k + 1), 1.0, .22, .8, 3)
+    for k in range(6):
+        t = k / 6 * math.tau
+        f.cone(Vector((math.cos(t) * .6, 2.6, math.sin(t) * .6)), Vector((math.cos(t + .2) * 4.6, -.6, math.sin(t + .2) * 4.6)), 1.0, .2, 1.3)
+    cones, tips = [], []
+    for k in range(5):
+        t = k / 5 * math.tau + r.uniform(-.25, .25)
+        tips += _limbs(r, pts[2] + Vector((0, .8 * (k % 3), 0)), Vector((math.cos(t), .5, math.sin(t))), 8.6, .95, 1, .8, cones, .16)
+    for p, q, ra, rb in cones:
+        f.cone(p, q, ra, max(.2, rb), .8)
+    f.rough(.1, .7)
+    clouds = [(t + Vector((0, 1.2, 0)), (r.uniform(4.8, 6.2),) * 1 + (r.uniform(2.7, 3.5),) + (r.uniform(4.8, 6.2),), r.random()) for t, _ in tips]
+    top = max(t.y for t, _ in tips)
+    for k in range(3):
+        t = k * 2.1
+        clouds.append((Vector((math.cos(t) * 3.6, top + 1.8, math.sin(t) * 3.6)), (6.4, 3.4, 6.4), .85))
+    b.pieces["Bark"] = bark_piece("Bark", f, 900, moss=.25, tint=rgb(92, 68, 62))
+    b.pieces["Leaves"] = leaves_piece("Leaves", clouds, .82, 1.45, PINK, seed=4, droop=.2)
+    b.solid(M, 0, 6, 0, 2.6, 12, 2.6)
 
 
 @place("TreePine", None)
@@ -1339,7 +1362,7 @@ def tree_far(b, M):
     r = random.Random(9)
     b.rod("Timber", M @ Vector((0, -1, 0)), M @ Vector((.6, 16, .3)), 1.5, DARK, 6, .8)
     clouds = [(Vector((0, 27, 0)), (9, 7, 9), .8), (Vector((6, 20, 3)), (8, 5.6, 8), .4), (Vector((-6, 21, 2)), (8, 5.4, 8), .5), (Vector((1, 19, -7)), (8, 5.6, 8), .4)]
-    b.pieces["Leaves"] = leaves_piece("Leaves", clouds, .16, 3.4, seed=4)
+    b.pieces["Leaves"] = leaves_piece("Leaves", clouds, .34, 2.7, seed=4)
 
 
 @place("Paving", None)
@@ -1375,8 +1398,8 @@ def kerbs(b, M):
 
     def stone(x, z, along, w):
         c = speck(shade(STONE, r.uniform(-.16, .1)), (x, 0, z), .1, 1)
-        s = (w - .3, .5, 1.5) if along == "x" else (1.5, .5, w - .3)
-        b.box("Stone", M @ T(x, .25, z), s, lambda p, k: shade(c, .04 if k[1] > 0 else -.2), skip="-y")
+        s = (w - .3, .36, 1.5) if along == "x" else (1.5, .36, w - .3)
+        b.box("Stone", M @ T(x, .18, z), s, lambda p, k: shade(c, .04 if k[1] > 0 else -.2), skip="-y")
     grass = b.pc("Green")
 
     def tuft(x, z):
@@ -1413,9 +1436,9 @@ def kerbs(b, M):
 
 def circle_mark(r_, axis, start):
     def fn(b, M):
-        ring_stones(b, M, r_, .15, int(r_ * .9))
-        ring_marks(b, M, r_, .20, n=40)
-        stand_marks(b, M, axis, start, .22)
+        ring_stones(b, M, r_, .19, int(r_ * .9))
+        ring_marks(b, M, r_, .23, n=40)
+        stand_marks(b, M, axis, start, .26)
     return fn
 
 

@@ -588,6 +588,8 @@ def to_luau(plan):
     L.append("\tfor _,p in M.Pois do if p.tier<=tier then table.insert(out,p) end end")
     L.append("\treturn out")
     L.append("end")
+    L += ["-- (21/12) The village of François's plan instead, once it is on (Shared/VillageMap).", "do",
+          "\tlocal ok,Village=pcall(require,script.Parent.VillageMap)", "\tif ok and Village.on then return Village.layout(M) end", "end"]
     L.append("return M")
     return "\n".join(L) + "\n"
 

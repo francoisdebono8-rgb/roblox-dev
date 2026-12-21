@@ -293,7 +293,7 @@ def grow(b, M, v):
         a = k * 2.1
         clouds.append((Vector((math.cos(a) * 3.4, topy + 2.4, math.sin(a) * 3.4)), (6.4, 4.0, 6.4), .75))
     b.pieces["Bark"] = bark_piece("Bark", f, 1500, moss=.55)
-    b.pieces["Leaves"] = leaves_piece("Leaves", clouds, .74, 1.7, GREEN, seed=v)
+    b.pieces["Leaves"] = leaves_piece("Leaves", clouds, .64, 1.8, GREEN, seed=v)
     b.solid(M, 0, H * .45, 0, R * 1.9, H * .9, R * 1.9)
     for c, q, _ in clouds[-1:]:
         b.solid(M, 0, topy + 2.2, 0, 13, 3.0, 13)        # the crown's top: a leap lands there

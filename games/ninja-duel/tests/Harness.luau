@@ -394,6 +394,12 @@ do
  local Config=loadModule("Shared/Config")
  Harness.GameDamageScale=Config.DamageScale or 1
  Config.DamageScale=1
+ -- (21/12) The specs of the village before François's plan keep that village
+ -- (its places, its layout); the plan's has its own spec, tests/VillagePlan,
+ -- which asks for it before anything is loaded: NINJA_VILLAGE=force.
+ local okEnv,process=pcall(require,"@lune/process")
+ local want=okEnv and process.env.NINJA_VILLAGE
+ if Config.Hub then Config.Hub.Village=if want and want~="" then want else "old" end
 end
 Harness.cached=cached
 

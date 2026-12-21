@@ -45,6 +45,18 @@ Soundscape.Mix={
 	Market={birds=.4,walla=1},
 	Residences={birds=.9,chimes=1},
 	Alleys={birds=.5,walla=.35},
+	-- (21/12) the village of François's plan (Shared/VillageMap.Places)
+	Noodles={birds=.4,walla=.8},
+	Council={birds=.6,chimes=.5,walla=.2},
+	Arena={birds=.4,walla=.9},
+	Hospital={birds=.6,walla=.35},
+	Shrine={birds=.7,chimes=1},
+	NorthRow={birds=.8,walla=.25},
+	EastRow={birds=.6,walla=.35},
+	Warehouses={birds=.7,walla=.1},
+	Canal={birds=.7,chimes=.7},
+	Pond={birds=1,woods=.4},
+	Watcher={birds=1,woods=.5},
 }
 Soundscape.DEFAULT_MIX={birds=.8}
 

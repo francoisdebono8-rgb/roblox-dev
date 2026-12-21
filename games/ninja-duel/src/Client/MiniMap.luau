@@ -17,6 +17,7 @@ local HubMap=require(Shared.HubMap) -- its Origin: KonohaLayout's base frame
 local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 local DRAWN=okA and UIAssets.id and UIAssets.id("map_konoha") or nil
 if DRAWN=="" then DRAWN=nil end
+if Layout.Plan then DRAWN=nil end -- (21/12) it is the old village's drawing
 
 local Map={}
 Map.DRAWN=DRAWN
@@ -32,6 +33,8 @@ Map.TODO={
 	Market={"KUNAI TARGETS","Don't miss."},
 	Hall={"DUEL THE AI","Or hit DUELS anywhere."},
 }
+-- (21/12) in the village of François's plan the boards hang up a lane of their own
+if Layout.Plan then Map.TODO.Targets=Map.TODO.Market;Map.TODO.Market=nil end
 
 -- ------------------------------------------------------------------ pure
 -- A world position into the layout's base frame (x, z in base studs).
@@ -358,6 +361,8 @@ function Map.goalSpot(kits)
 	if first then return home(first) end
 	local story=type(kits.story)=="table" and kits.story or nil
 	local kind=story and story.next and story.next.kind
+	-- (21/12) in the plan's village the final is fought in the arena
+	if kind=="final" and Layout.Plan then return "Arena" end
 	if kind=="exam" or kind=="final" or kind=="weekly" then return "Hall" end
 	local okM,Masters=pcall(function() return require(Shared.Masters) end)
 	for _,id in (okM and Masters.Kits) or {} do

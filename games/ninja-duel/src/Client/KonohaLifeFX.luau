@@ -37,6 +37,17 @@ function Life.world(origin,scale,x,y,z) return origin+Vector3.new(x,y,z)*scale e
 function Life.plan(Layout,origin,scale,zones)
 	zones=zones or {}
 	local out={steam={},smoke={},bunting={},birds={},leaves={},nobori={}}
+	-- (21/12) the village of François's plan says its own (Shared/VillageMap.Life,
+	-- final studs): the noodle kettle, the baths' chimney, the forge, the kiln
+	local mine=Layout.Life
+	if mine then
+		local function at(p) return origin+Vector3.new(p[1],p[2],p[3]) end
+		for _,p in mine.steam do table.insert(out.steam,{pos=at(p),size=p[4] or 1}) end
+		for _,p in mine.smoke do table.insert(out.smoke,{pos=at(p),size=p[4] or 1}) end
+		for _,p in mine.birds do table.insert(out.birds,{centre=origin+Vector3.new(p[1],0,p[3]),radius=70+18*#out.birds,height=p[2]}) end
+		for _,p in mine.leaves do table.insert(out.leaves,at(p)) end
+		return out
+	end
 	local n=0
 	for _,b in Layout.Buildings do
 		local model,x,z,h=b[1],b[2],b[3],b[6]

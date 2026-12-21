@@ -169,6 +169,8 @@ function SoloPlay:siteNear(pos)
 		local c=HubMap.Origin+street.at
 		local d=(Vector3.new(c.X,0,c.Z)-Vector3.new(pos.X,0,pos.Z)).Magnitude
 		local free=not self.matches or not self.matches.siteFree or self.matches:siteFree(street.key)
+		-- (21/12) a circle on a roof: only for who walks up there
+		if street.up and pos.Y<c.Y-11 then free=false end
 		if free and d<bestD then best,bestD=street,d end
 	end
 	return best

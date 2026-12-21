@@ -96,7 +96,17 @@ function Matches.villageSite(player,key)
 	local character=body and body.character
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	if not root or (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(centre.X,0,centre.Z)).Magnitude>duel.radius+50 then return nil end
-	return {key=key,origin=centre,radius=duel.radius,place=spot.place,axis=duel.axis,start=duel.start}
+	if not Matches.sameFloor(root.Position,centre,duel.up) then return nil end
+	-- (21/12) two masters of the plan's village share a circle: its own key
+	return {key=duel.key or key,origin=centre,radius=duel.radius,place=spot.place,axis=duel.axis,start=duel.start}
+end
+-- (pure, 21/12, the plan's contract: « le duel ne démarre que si les deux sont
+-- sur le toit ») Whether someone at `at` stands on the floor of a place: a
+-- place up on a roof (`up`) only from up there.
+Matches.FLOOR=14
+function Matches.sameFloor(at,centre,up)
+	if not up then return true end
+	return math.abs(at.Y-3-centre.Y)<=Matches.FLOOR
 end
 -- (15/11) Where the two fighters start, from the centre: along the street a
 -- place runs (its `axis`), `start` studs away (the stadium's distance, held
@@ -135,7 +145,7 @@ function Matches:nearSite(player,except)
 	for _,street in HubMap.Streets or {} do
 		local centre=HubMap.Origin+street.at
 		local distance=(Vector3.new(centre.X,0,centre.Z)-here).Magnitude
-		if distance<bestDistance and self:siteFree(street.key,except) then best,bestDistance=street,distance end
+		if distance<bestDistance and Matches.sameFloor(root.Position,centre,street.up) and self:siteFree(street.key,except) then best,bestDistance=street,distance end
 	end
 	if not best then return nil end
 	return {key=best.key,origin=HubMap.Origin+best.at,radius=best.radius,place=best.place,street=true,axis=best.axis,start=best.start}
@@ -318,11 +328,13 @@ Matches.StreetReach=260*(HubMap.Scale or 1)
 function Matches:streetSite(players)
 	if not Matches.hubOn() or not (Config.Hub and Config.Hub.VillageDuels==true) then return nil end
 	local sum,n=Vector3.zero,0
+	local stand={}
 	for _,player in players do
 		local body=Hub.bodies and Hub.bodies[player]
 		local root=body and body.character and body.character:FindFirstChild("HumanoidRootPart")
 		if not root then return nil end
 		sum+=root.Position;n+=1
+		table.insert(stand,root.Position)
 	end
 	if n==0 then return nil end
 	local middle=sum/n
@@ -330,7 +342,9 @@ function Matches:streetSite(players)
 	for _,street in HubMap.Streets or {} do
 		local centre=HubMap.Origin+street.at
 		local distance=(Vector3.new(centre.X,0,centre.Z)-Vector3.new(middle.X,0,middle.Z)).Magnitude
-		if distance<bestDistance and self:siteFree(street.key) then best,bestDistance=street,distance end
+		local up=true
+		for _,at in stand do if not Matches.sameFloor(at,centre,street.up) then up=false end end
+		if distance<bestDistance and up and self:siteFree(street.key) then best,bestDistance=street,distance end
 	end
 	if not best then return nil end
 	return {key=best.key,origin=HubMap.Origin+best.at,radius=best.radius,place=best.place,street=true,axis=best.axis,start=best.start}
