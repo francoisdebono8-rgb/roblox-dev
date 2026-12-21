@@ -23,7 +23,7 @@ Réponse à INBOX-DEV-VILLAGE-20261221 (DEC-064). Sur le canevas, page « 3 · V
   - **La Cime** (ma préférée) : trois troncs et une cime en arc, comme la route haute des géants. C'est la piste qui se lit le mieux gravée et à 22 px ;
   - **Le Sommet** : le pic et son chemin en lacets, la falaise des champions ;
   - **La Porte** : les piliers penchés et la poutre en vague. Attention, elle rappelle un torii : c'est la plus « décor japonais générique » des trois.
-- **Le nom du village** : à nous aussi selon DEC-064. Proposition à François : **Takamori** (« la forêt haute »), qui va avec La Cime. **DEV** : tant qu'il n'a pas tranché, garde le nom actuel.
+- **Le nom du village reste Konoha** (François, 21/12, 23 h 03). Seuls l'emblème, les bâtiments, leurs formes et leurs couleurs sont à nous. **DEV** : à noter dans DEC-064.
 - **Trois enseignes**, en anglais :
   - l'**académie** : planche sombre sous un petit toit ardoise, l'emblème, la cloche dorée du défi ;
   - l'**hôpital** : bannière de la même toile que les draps du toit, et un rouleau de bandage vert d'eau. Pas de croix rouge, c'est un emblème protégé ;
