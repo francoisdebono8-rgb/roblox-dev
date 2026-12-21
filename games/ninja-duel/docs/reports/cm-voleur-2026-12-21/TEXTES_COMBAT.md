@@ -4,7 +4,7 @@
 He wants ALL my money 😤 (Roblox ninja game)
 
 **YouTube, description**
-"Pay the toll." My Roblox avatar had one word for him: no.
+"Pay the toll." I said no. So he took my 300 coins… and I took them back.
 Pay or fight? 👇
 Ninja Duel, soon on Roblox. #roblox #robloxgames #ninja #gamedev #shorts
 
@@ -15,4 +15,4 @@ roblox, roblox game, ninja game, roblox ninja, ninja duel, roblox fight, indie g
 Pay or fight? 👇
 
 **TikTok, légende**
-"Pay the toll." …no. 😤 Pay or fight? 👇 #roblox #robloxgames #ninja #gamedev
+He took my 300 coins… bad idea 😤 Pay or fight? 👇 #roblox #robloxgames #ninja #gamedev

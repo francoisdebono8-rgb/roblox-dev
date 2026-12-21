@@ -226,19 +226,33 @@ CLIPS = {
 
     'toll': {
         # (21/12 22 h 03, François: « un clip qu'on a l'habitude de sortir, avec
-        # notre avatar qui se bat avec une petite mise en scène », no voice) take
-        # TOLL_805 (NDCM_TOLL_TAKE): an original bandit runs at the lens, stops
-        # eight studs off, « Pay the toll. », « No. », three blows each way (each
-        # one's face), the avatar slips his heavy and kicks him off the ground,
-        # « Toll's closed. ». The hook sits low, under the bubbles; no key; the
-        # end asks the question the comments answer.
-        'hook': 'He wants ALL my money', 'chakra': 'Earth', 'start': 0.2, 'end_line': 7.7, 'line_read': 1.45,
-        'hook_y': 1300, 'hook_until': 1.75, 'cta_top': 1480, 'dodge_whoosh': True,
+        # notre avatar qui se bat avec une petite mise en scène », no voice ;
+        # 22 h 20 « un peu plus d'enjeux et un chouya plus d'échanges d'attaques,
+        # pas brouillon, qu'on identifie bien comme le coup de pied final, sinon
+        # on oublie ») Take TOLL_814: an original bandit asks for the toll, « No. »,
+        # his blow sends the avatar's purse into his hand (« Mine now. »); then one
+        # blow at a time, each with its own shape, its own shot from the side and a
+        # short hold on the contact: the salto heel, the bandit's charge blocked,
+        # the counter that lifts him, the last kick; the purse flies back,
+        # « Toll's closed. ». The purse says the stake at every moment.
+        'hook': 'He wants ALL my money', 'chakra': 'Earth', 'start': 0.09, 'end_line': 11.3, 'line_read': 1.2,
+        'hook_y': 1300, 'hook_until': 1.6, 'cta_top': 1480, 'dedupe': True,
         'keys': [],
-        'holds': [{'event': 'ko', 'after': 0.1, 'dur': 0.4, 'push': 0.07}],
-        'quiet': [[1.95, 2.95]],
+        'holds': [
+            {'scene': 2.87, 'dur': 0.3, 'push': 0.05}, {'scene': 4.9, 'dur': 0.28, 'push': 0.06},
+            {'scene': 7.88, 'dur': 0.22, 'push': 0.05}, {'scene': 9.2, 'dur': 0.22, 'push': 0.05},
+            {'event': 'ko', 'after': 0.1, 'dur': 0.4, 'push': 0.07},
+        ],
+        'quiet': [[1.79, 2.6]],
+        'sfx_extra': [
+            {'scene': 2.78, 'kind': 'coins'}, {'scene': 3.24, 'kind': 'coins'}, {'scene': 4.5, 'kind': 'whoosh'}, {'scene': 4.88, 'kind': 'coins'},
+            {'scene': 6.75, 'kind': 'whoosh'}, {'scene': 7.82, 'kind': 'ting'}, {'scene': 9.06, 'kind': 'coins'},
+            {'scene': 10.15, 'kind': 'coins'}, {'scene': 10.35, 'kind': 'coins'}, {'scene': 11.24, 'kind': 'coins'},
+        ],
+        'notes': [{'scene': 2.95, 'text': '-300 coins', 'dur': 1.1, 'hot': '-300'}, {'scene': 10.22, 'text': '+300 coins', 'dur': 0.7, 'hot': '+300'}],
+        'notes_y': 1440,
         'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'PAY OR FIGHT?',
-        'shot_cuts': [0.81, 1.96, 2.76, 4.06, 4.96, 7.51],
+        'shot_cuts': [0.80, 1.79, 2.37, 3.25, 4.27, 5.14, 6.70, 7.37, 8.45, 9.61, 11.14],
     },
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
@@ -297,6 +311,10 @@ def sound_bed(path, total, cuts_out, sfx_out, seed=7, quiet=None):
             at(t, V.impact(1.0), 0.9)
         elif k == 'ting':
             at(t, V.ting(), 0.55)
+        elif k == 'coins':
+            # (21/12, TOLL) a purse of coins: small bright rings close together
+            for i, f in enumerate((3150, 3900, 3450, 4300)):
+                at(t + i * 0.055, V.ting(0.3, f), 0.42 - 0.06 * i)
         elif k == 'flashstep':
             at(t, V.zap(0.25), 0.4)
             at(t, V.whoosh(0.3), 0.6)
@@ -321,6 +339,8 @@ def from_events(c, result):
         t, k = e.get('since', 0), e.get('event', '')
         if ko is not None and abs(t - ko) < 0.05 and k == 'Damage':
             continue
+        if c.get('dedupe') and k in ('Damage', 'GuardHit') and any(abs(x['scene'] - t) < 0.03 for x in fx):
+            continue  # one contact, one hit felt (a blocked blow says it three times)
         if k in ('SandShield', 'Damage', 'GuardHit'):
             fx.append({'scene': t, 'kind': 'punch', 'amp': 0.03, 'dur': 0.2})
             sfx.append({'scene': t, 'kind': 'hit'})
@@ -359,6 +379,7 @@ def from_events(c, result):
         fx += [{'scene': ko, 'kind': 'flash', 'dur': 0.1}, {'scene': ko, 'kind': 'punch', 'amp': 0.08, 'dur': 0.4},
                {'scene': ko, 'kind': 'shake', 'amp': 16, 'dur': 0.35}]
         sfx.append({'scene': ko, 'kind': 'ko'})
+    sfx += c.get('sfx_extra', [])
     out = {**c, 'fx': fx or c.get('fx'), 'sfx': sfx or c.get('sfx')}
     # (21 h 51) the opening placed on the take: the first blow, or the image of the end
     first = {}
@@ -372,8 +393,8 @@ def from_events(c, result):
         out['holds_at'] = [{**h, 'scene': first[h['event']] + h.get('after', 0.0)} if 'event' in h else h
                            for h in c['holds'] if 'scene' in h or h.get('event') in first]
     if c.get('notes'):
-        out['notes'] = [{**n, 'scene': first[n['event']] + n.get('after', 0.0)} for n in c['notes']
-                        if 'scene' in n or n.get('event') in first]
+        out['notes'] = [{**n, 'scene': first[n['event']] + n.get('after', 0.0)} if 'event' in n else n
+                        for n in c['notes'] if 'scene' in n or n.get('event') in first]
     co = c.get('cold_open')
     if co and co.get('event') in first:
         t = first[co['event']]

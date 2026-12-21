@@ -4,7 +4,7 @@
 - François, 22 h 09 : « le bandit du jeu actuel n'utilise pas le système de tenue actuel et est full bug ».
 - Vu en tournant : l'adversaire est fait de Parts simples avec les anciennes pièces rigides collées (attribut `NinjaRogueLook`, `Client/KonohaRogueFX.dressDuel`). Sans WrapTarget, un vêtement superposé ne peut pas le suivre. Les voleurs (`Server/Thieves`) et la forêt (`Server/Forest`) lisent le même attribut : à vérifier chez eux aussi.
 - Demande : le bandit sur le corps du joueur (MeshParts avec WrapTarget), habillé par `LayeredWear`, avec sa propre tenue.
-- Référence d'image, sans changement dans le jeu : le double du clip (manteau brun, cagoule sombre à fente, écharpe et ceinture jaunes), `docs/reports/cm-voleur-2026-12-21/TOLL_805.md` et `TOLL_v2_planche.jpg`. Le module est dans `MEDIA/SERIE_AVATAR/NDCM_TOLL.rbxm` sur le Mac.
+- Référence d'image, sans changement dans le jeu : le double du clip (manteau brun, cagoule sombre à fente, écharpe et ceinture jaunes), `docs/reports/cm-voleur-2026-12-21/TOLL_814.md` et `TOLL_v4_planche.jpg`. Le module est dans `MEDIA/SERIE_AVATAR/NDCM_TOLL.rbxm` sur le Mac.
 - NATIVE_STUDIO : observé en Play le 21/12. L'avis de François sur cette tenue est attendu.
 
 ## INBOX-ANIM-SAKUGA-20261221 — ANIMATEUR 21/12 : étude des combats de Naruto sur Sakugabooru, et références de tissus pour les fiches (pour DEV, François)
