@@ -106,6 +106,14 @@ function Move:emote(id)
 end
 
 -- (19/12, passe 5) the chakra leap (Client/HubLeap); nil where it cannot load.
+-- (21/12) A part of the walk that fails is said in the console, once a part:
+-- the chakra leap failed every frame for two days without a word.
+Move.said={}
+function Move.broke(part,why)
+	if Move.said[part] then return end
+	Move.said[part]=true
+	warn("[NinjaDuel] walk: "..part.." failed: "..tostring(why))
+end
 function Move:leaper()
 	if self.leapTried then return self.leap end
 	self.leapTried=true
@@ -478,6 +486,7 @@ function Move:step(dt)
 	if leap then
 		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
 			dashing=self.fight~=nil and self.fight.dashVelocity~=nil})
+		if not ok then Move.broke("leap",happened) end
 		self.aimAt=if ok and happened=="aim" then (self.aimAt or now) else nil
 		if ok and (happened=="start" or happened=="fly") then
 			flying=true
@@ -583,7 +592,7 @@ function Move:step(dt)
 	local act,actAt=nil,nil
 	if self.fight and not falling then
 		local ok,a,at=pcall(self.fight.step,self.fight,dt,hum,root)
-		if ok then act,actAt=a,at end
+		if ok then act,actAt=a,at else Move.broke("fight",a) end
 	end
 	if falling then
 		local okR,Rules=pcall(function() return require(Shared.HubFight) end)
@@ -594,12 +603,13 @@ function Move:step(dt)
 	if poser then
 		pcall(require(script.Parent.HubBody).poseOthers,poser.Authored,dt,root.Position)
 		local v=root.AssemblyLinearVelocity
-		pcall(poser.step,poser,character,hum,{now=os.clock(),dt=dt,speed=wallSpeed or Vector3.new(v.X,0,v.Z).Magnitude,vy=if self.stand then 0 else v.Y,
+		local okP,why=pcall(poser.step,poser,character,hum,{now=os.clock(),dt=dt,speed=wallSpeed or Vector3.new(v.X,0,v.Z).Magnitude,vy=if self.stand then 0 else v.Y,
 			grounded=(grounded and not self.climb and not self.side) or self.stand~=nil,climbing=self.climb~=nil,climbSpeed=Move.CLIMB,
 			sideRun=self.side and self.side.side,sideSpeed=self.side and self.side.speed,onWall=self.stand~=nil,
 			leapAt=self.leapAt,kickAt=if self.kickedAt and self.kickedAt>0 then self.kickedAt else nil,mantleAt=self.mantleAt,
 			lungeAt=self.lungeAt,lungeTime=self.lungeTime,aimAt=self.aimAt,
 			emote=self.emoteClip,emoteAt=self.emoteAt,act=act,actAt=actAt})
+		if not okP then Move.broke("body",why) end
 	end
 	-- Fell out of the village (into the lake's floor, off the cliff): the gate.
 	if root.Position.Y<HubMap.Origin.Y-40 then

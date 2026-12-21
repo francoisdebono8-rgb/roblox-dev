@@ -10,7 +10,13 @@ deliberate. One finding was a real bug: a multiple assignment from a single if-e
     local targets,rate=if c then wallRunTargets(...) else wallTargets(...)
 
 Luau keeps ONE value from an if-expression, so `rate` was always nil (VelmoraMotionEngine,
-the wall pose). This gate looks for that pattern, and it needs no Selene and no network:
+the wall pose). This gate looks for that pattern, and (21/12) for a field that shares the name of a
+function of its class:
+
+    function Leap.flight(...) end ... self.flight=nil ... if self.flight then
+
+A field left nil gives the class's function back (__index), so the test is always true:
+the village's chakra leap failed every frame that way. It needs no Selene and no network:
 
     python3 tools/syphodev/lint_src.py          (from games/ninja-duel; in tests/run.sh)
 """
@@ -55,7 +61,35 @@ def scan():
     return found
 
 
+# Fields always given a value before they are read: the shared name does no harm there.
+SHARED_OK = {("HubClient.luau", "barText"), ("Leaderboard.luau", "kitTabs"), ("StoryScene.luau", "lines"),
+             ("DevChallengeFilm.luau", "plan"), ("DevSceneFilm.luau", "plan")}
+
+
+def shared_names():
+    """A field `self.x` assigned in a class (X.__index=X) that also has a function `x`."""
+    found = []
+    for path in sorted(ROOT.rglob("*.luau")):
+        text = path.read_text(encoding="utf-8")
+        for cls in set(re.findall(r"^(\w+)\.__index\s*=\s*\1\b", text, re.M)):
+            names = set(re.findall(r"^function " + cls + r"[.:](\w+)", text, re.M))
+            for name in sorted(names):
+                m = re.search(r"\bself\." + name + r"\s*=(?!=)", text)
+                if m and (path.name, name) not in SHARED_OK:
+                    line = text.count("\n", 0, m.start()) + 1
+                    found.append(f"{path.relative_to(ROOT.parent)}:{line}: self.{name} has the name of "
+                                 f"{cls}.{name}: left nil, it gives the function back")
+    return found
+
+
 if __name__ == "__main__":
+    shared = shared_names()
+    for b in shared:
+        print(b)
+    if shared:
+        print(f"FAIL {len(shared)} field(s) with the name of a function of their class")
+        sys.exit(1)
+    print("PASS no field takes the name of a function of its class in src/")
     bad = scan()
     for b in bad:
         print(b)

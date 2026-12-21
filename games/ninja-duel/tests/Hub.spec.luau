@@ -1012,9 +1012,10 @@ test("a new body's joints that come late are posed too: the flip turns him over 
 end)
 test("a leap begun with the old body does not go on with the new one",function()
 	local Leap=H.load("Client/HubLeap")
-	local l=setmetatable({flight={at=0,time=9},of="old",used=true},Leap)
-	pcall(l.step,l,.016,"new",{HipHeight=2},{Size=Vector3.new(2,2,1),Position=Vector3.new(0,0,0)},{now=1,grounded=true,held=false})
-	assert(l.flight==nil and l.used==false and l.of=="new","pulled back into the old leap")
+	local l=setmetatable({arc={at=0,time=9},of="old",used=true},Leap)
+	local ok,why=pcall(Leap.step,l,.016,"new",{HipHeight=2},{Size=Vector3.new(2,2,1),Position=Vector3.new(0,0,0)},{now=1,grounded=true,held=false})
+	assert(ok,"the leap's frame stops: "..tostring(why))
+	assert(l.arc==nil and l.used==false and l.of=="new","pulled back into the old leap")
 end)
 
 -- (26/11, passe 2, DEC-054) the walker's three stages (the ANIMATEUR's

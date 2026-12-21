@@ -356,9 +356,9 @@ end
 -- quick flicker reads.
 function FaceCam:express(name,now)
 	now=now or os.clock()
-	if name==nil and self.expression and now<(self.expressionUntil or 0) then return end
-	if name==self.expression then return end
-	self.expression=name
+	if name==nil and self.mood and now<(self.expressionUntil or 0) then return end
+	if name==self.mood then return end
+	self.mood=name
 	self.expressionUntil=now+.45
 	for _,plate in self.plates do self:draw(plate) end -- back to the real face's drawing
 	if name and Face and #self.plates>0 then
@@ -390,7 +390,7 @@ function FaceCam:step(now)
 			self.cartoon.Position=UDim2.fromOffset(x,y)
 			self.cartoon.Size=UDim2.fromOffset(head.Size.X*perStud,head.Size.Y*perStud)
 			self.cartoon.Rotation=FaceCam.roll(head,lens)
-			local shape=self.expression or "none"
+			local shape=self.mood or "none"
 			if shape~=self.cartoonShape then
 				self.cartoonShape=shape
 				FaceCam.drawCartoon(self.cartoon,FaceCam.CARTOON[shape] or FaceCam.CARTOON.none)
@@ -408,7 +408,7 @@ function FaceCam:step(now)
 			plate.holder.Position=UDim2.fromOffset(x,y)
 			plate.holder.Size=UDim2.fromOffset(part.Size.X*perStud,part.Size.Y*perStud)
 			plate.holder.Rotation=FaceCam.roll(part,lens)
-			if mirror and not self.expression then
+			if mirror and not self.mood then
 				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.holder)
 				if ok and not same then self:draw(plate) end
 			end

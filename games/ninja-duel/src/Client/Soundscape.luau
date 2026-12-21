@@ -105,7 +105,7 @@ function Soundscape.new()
 	local self=setmetatable({},Soundscape)
 	self.music=group("NinjaMusic")
 	self.ambience=group("NinjaAmbience")
-	self.state=nil
+	self.mood=nil
 	self.channels={}     -- the music playing or fading: {sound, track, gain, target}
 	self.last={}         -- per state, the track last played
 	self.layers={}       -- the ambience: key -> {sound, gain}
@@ -133,7 +133,7 @@ function Soundscape:play(state)
 	table.insert(self.channels,ch)
 	-- a track at its end: the next one of the same state
 	s.Ended:Connect(function()
-		if self.state==state and ch.target>0 then self:play(state) end
+		if self.mood==state and ch.target>0 then self:play(state) end
 	end)
 	s:Play()
 end
@@ -145,8 +145,8 @@ function Soundscape:render(data)
 	self.data=data
 	local intro=Players.LocalPlayer and Players.LocalPlayer:GetAttribute("NinjaIntro")
 	local state=Soundscape.state(data,intro)
-	if state~=self.state then
-		self.state=state
+	if state~=self.mood then
+		self.mood=state
 		self:play(state)
 	end
 	-- a street duel just ended: the street cheers
@@ -174,7 +174,7 @@ function Soundscape:step(dt)
 	local character=Players.LocalPlayer and Players.LocalPlayer.Character
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	local place=root and HubMap.placeAt(root.Position)
-	local mix=Soundscape.mix(place and place.id,self.state or "konoha")
+	local mix=Soundscape.mix(place and place.id,self.mood or "konoha")
 	for key,layer in self.layers do
 		layer.gain=Soundscape.ease(layer.gain,mix[key] or 0,dt,Soundscape.EASE)
 		layer.sound.Volume=layer.track.volume*layer.gain

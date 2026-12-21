@@ -33,16 +33,16 @@ function Encounter:step(dt,hum,root)
 	local target=Encounter.target()
 	local camera=workspace.CurrentCamera
 	if not target or not root or not hum then
-		if self.target then
-			self.target=nil;self.cam=nil
+		if self.facing then
+			self.facing=nil;self.cam=nil
 			camera.CameraType=Enum.CameraType.Custom
 			if hum then camera.CameraSubject=hum end
 		end
 		return false
 	end
 	local cf,dir=Encounter.shot(root.Position,target)
-	if self.target~=target then
-		self.target=target;self.cam=nil
+	if self.facing~=target then
+		self.facing=target;self.cam=nil
 		hum:MoveTo(Vector3.new(target.X,root.Position.Y,target.Z)-dir*Encounter.STOP)
 	end
 	camera.CameraType=Enum.CameraType.Scriptable

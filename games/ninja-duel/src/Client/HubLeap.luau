@@ -52,8 +52,12 @@ Leap.HEAD=2.4
 Leap.REFRESH=20        -- the targets looked for again after this long (streaming)
 Leap.MARK_SIZE=4.2
 
+-- (21/12) His leap in the air is `arc`, not `flight`: Leap.flight is the
+-- function above, and a field of that name left nil gave the function back.
+-- Every frame of the leap stopped there, silently (HubMove's pcall): the
+-- chakra leap never left the ground in the game.
 function Leap.new()
-	return setmetatable({heldAt=nil,used=false,flight=nil,target=nil,perches=nil,collectedAt=-math.huge,mark=nil},Leap)
+	return setmetatable({heldAt=nil,used=false,arc=nil,target=nil,perches=nil,collectedAt=-math.huge,mark=nil},Leap)
 end
 
 -- ------------------------------------------------------------------ pure
@@ -325,18 +329,18 @@ end
 function Leap:step(dt,character,hum,root,f)
 	-- (21/12) a new body (a duel between): the leap begun with the old one is
 	-- over, it would have pulled him back to where it was going
-	if self.of~=character then self.of=character;self.flight=nil;self.used=false;self.heldAt=nil;self.target=nil end
+	if self.of~=character then self.of=character;self.arc=nil;self.used=false;self.heldAt=nil;self.target=nil end
 	local now=f.now or os.clock()
 	local g=workspace.Gravity
 	if g<=0 then g=196.2 end
-	if f.grounded and not self.flight then self.used=false end
+	if f.grounded and not self.arc then self.used=false end
 	-- in flight: carried on the arc
-	local fl=self.flight
+	local fl=self.arc
 	if fl then
-		if f.dashing then self.flight=nil;return nil end
+		if f.dashing then self.arc=nil;return nil end
 		local t=now-fl.at
 		if t>=fl.time then
-			self.flight=nil
+			self.arc=nil
 			-- (19/12, audit F5) the feet on the surface found there, never inside a wall
 			local lift=hum.HipHeight+root.Size.Y/2
 			local stand=Leap.standAt(character,fl.to,lift)
@@ -363,7 +367,7 @@ function Leap:step(dt,character,hum,root,f)
 		if what=="stop" and (hit.Position-fl.to).Magnitude<=3 and hit.Position.Y>=fl.to.Y-1.2 then
 			local stand=Leap.standAt(character,fl.to,lift)
 			if stand then
-				self.flight=nil
+				self.arc=nil
 				root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
 				root.AssemblyLinearVelocity=Vector3.new(0,-2,0)
 				pcall(function() hum:ChangeState(Enum.HumanoidStateType.Landed) end)
@@ -372,7 +376,7 @@ function Leap:step(dt,character,hum,root,f)
 			end
 		end
 		if what=="land" then
-			self.flight=nil
+			self.arc=nil
 			local stand=root.Position+step.Unit*math.max(0,hit.Distance-.05)
 			root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
 			root.AssemblyLinearVelocity=Vector3.new(0,-2,0)
@@ -381,7 +385,7 @@ function Leap:step(dt,character,hum,root,f)
 			return "land",fl.time
 		elseif what=="stop" then
 			-- something solid on the way: the flight ends there, he falls
-			self.flight=nil
+			self.arc=nil
 			local stand=root.Position+step.Unit*math.max(0,hit.Distance-.1)
 			root.CFrame=CFrame.lookAt(stand,stand+fl.dir)
 			root.AssemblyLinearVelocity=v*.3
@@ -422,7 +426,7 @@ function Leap:step(dt,character,hum,root,f)
 	local v0,time=Leap.flight(from,to+Vector3.new(0,lift,0),g)
 	local dir=Vector3.new(to.X-from.X,0,to.Z-from.Z)
 	dir=if dir.Magnitude>.1 then dir.Unit else Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z).Unit
-	self.flight={at=now,from=from,to=to,v0=v0,time=time,dir=dir,kind=target.kind}
+	self.arc={at=now,from=from,to=to,v0=v0,time=time,dir=dir,kind=target.kind}
 	self.used=true
 	pcall(function() hum:ChangeState(Enum.HumanoidStateType.Freefall) end)
 	root.AssemblyLinearVelocity=v0
