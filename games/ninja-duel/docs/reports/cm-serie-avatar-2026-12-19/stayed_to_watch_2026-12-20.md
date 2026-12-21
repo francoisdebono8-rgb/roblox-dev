@@ -28,3 +28,14 @@ Relevé par le CM dans YouTube Studio (Statistiques de chaque vidéo, période �
 Trop peu de vues pour conclure (moins de 130) : Devlog #1, Kakashi vs Minato, NARUTO vs SASUKE (fiRJP7xeoVk), Gaara vs Itachi (finale), WHO WINS? Naruto vs Sasuke (zcAPbJvLeDg).
 
 Lecture du CM (hypothèse à tester, pas une règle) : les Shorts qui retiennent le plus montrent dès la première image des personnages qu'on reconnaît, avec un enjeu qu'on comprend sans rien savoir du jeu (père contre fils, « 8 réponses », « ton avatar »). Les deux derniers épisodes de la série avatar (LOOK UP, WATCH THE WALL) sont en bas du tableau.
+
+## Relevé du 21/12/2026, 13 h 11 (CM)
+
+| Short | Publié | Vues | Ont continué |
+|---|---|---|---|
+| Kakashi copies EVERYTHING… except THIS (COPY THAT) | 20/12 21 h 52 | 612 | 22,6 % |
+| Can my Roblox avatar beat MINATO? | 21/12 01 h 22 | 257 | 18,8 % |
+
+Objectif fixé le 20/12 (au-dessus de 30 %) : pas atteint. MINATO testait la règle « un nom connu dans une question dès l'image 1 et du mouvement » : il fait moins que COPY THAT. La règle seule ne suffit pas. Il n'a que 12 h et 257 vues : à relire à 48 h.
+
+Ce qui sépare encore le haut du tableau : le spectateur y est impliqué (« YOUR Roblox avatar » 33,3 %, « Which one is yours? » 33,1 %) ou on connaît la relation entre les deux persos (père contre fils, 41,8 %). Les épisodes « my avatar » vont de 12,4 % à 27,2 %, et les duels de prodiges sans enjeu connu de 16,9 % à 28,1 %.
