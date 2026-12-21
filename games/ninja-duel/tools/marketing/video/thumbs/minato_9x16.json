@@ -1,0 +1,35 @@
+{
+ "panels": [
+  {
+   "src": "stills/minato_too_slow.png",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     1080,
+     0
+    ],
+    [
+     1080,
+     1920
+    ],
+    [
+     0,
+     1920
+    ]
+   ],
+   "zoom": 1.0,
+   "look": {
+    "contrast": 1.1,
+    "color": 1.15
+   }
+  }
+ ],
+ "title": {
+  "hook3": "Can my Roblox avatar beat MINATO?",
+  "chakra": "Lightning",
+  "y": 1480
+ }
+}
