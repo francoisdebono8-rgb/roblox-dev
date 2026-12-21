@@ -27,6 +27,7 @@ into the place, and Edit is never touched.
 On the server (--server):
   serverlog     NDServerLog      the server's red lines, the tutorial's verdicts, its frames (tools/duelaudit)
   outfitbodies  NDOutfitBodies   the row of Roblox avatars in their duel bodies (tools/outfitcheck)
+  importboard   NDImportBoard    the imported models beside a giant, loaded as the kit loads them (tools/quartiers)
 
 The commands of each tool (collision.py, releve.py, studio_code.py…) look the robot up in
 _G and say which line to run when it is not there. A Play that stops takes them away:
@@ -69,6 +70,8 @@ SERVER = {
     "outfitbodies": ("NDOutfitBodies", "outfitcheck/outfit_bodies.luau", []),
     "streetlog": ("NDStreetLog", "streetfight/street_log.luau", []),
     "humanserver": ("NDHumanServer", "humanbot/human_server.luau", []),
+    # (21/12, DEC-064) the imported models beside a giant (the client's views: quartier)
+    "importboard": ("NDImportBoard", "quartiers/planche_imports.luau", []),
 }
 SHORT = {mod: short for short, (mod, _, _) in list(ROBOTS.items()) + list(SERVER.items())}
 

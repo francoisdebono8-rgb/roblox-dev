@@ -1,3 +1,13 @@
+**OUTILLEUR, 21/12 nuit : les arbres gratuits à côté d'un géant, les vues « avant » des trois lieux de DEC-064** — TECHNICAL puis NATIVE_STUDIO. Studio à soi, au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 3885436, jamais enregistrée). Observations de Claude, pas l'avis de François.
+- **Le jeu ne charge pas un modèle gratuit d'un autre créateur** : `InsertService:LoadAsset` (`Server/District.import`) répond « Requester does not have permission for Asset » pour les trois candidats, en Play comme en Édition. `game:GetObjects` (Studio) les prend.
+- **La planche des modèles importés** (`tools/quartiers/planche_imports.luau`, `docs/reports/quartiers/imports_geant6_2026-12-21.jpg`) :
+  - « Big jungle tree » mis sur un géant : son tronc disparaît dans l'octogone, ses racines couvrent le bas des faces, ses lianes pendent au palier ;
+  - « GenericRoots » n'a pas de texture.
+- **La vigie au sommet d'un géant est enfermée dans ses feuilles** (capture dans `docs/reports/quartiers/constats-2026-12-21/`).
+- **Les vues « avant »** de la grande porte, du toit de l'hôpital et de l'académie : 4 angles figés chacun, dont un depuis la forêt et un depuis un toit voisin.
+  - L'hôpital et l'académie existent déjà en bâtiments générés (`Hospital`, `Archive`), enfermés entre des immeubles, invisibles depuis l'avenue.
+- Tests : PlancheImports 5, PlancheQuartier 8.
+
 **OUTILLEUR, 21/12 nuit : l'envoi en série (DEC-062) et la planche des combinaisons (DEC-063)** — TECHNICAL puis NATIVE_STUDIO. Essais dans une Studio à soi, au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, commit efec9cb, jamais enregistrée). Observations de Claude, pas l'avis de François.
 - **L'envoi en série** (`tools/envoi/README.md`) : un dossier de FBX ou de `.rbxm` → le plan, le contrôle des `.rbxm`, les appels `open_cloud_invoke`, l'Accessory faite dans Studio (`envoi_studio.luau`), le registre (`tools/envoi/registre.json`), puis les numéros dans `LayeredWear` / `DistrictKit` et les appels de la planche.
 - **L'étape de Studio**, vérifiée sur SetSeriesHero v1 sans aucun envoi : elle refait les deux Accessory de l'ANIMATEUR à l'identique (attache, Handle, type, ordre, cages). Le premier lot réel reste à faire (vague 1).

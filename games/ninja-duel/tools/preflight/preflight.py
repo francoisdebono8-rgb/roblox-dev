@@ -76,7 +76,9 @@ TEST_NAMES = {"NDDuelBot", "NDVillageBot", "NDCabineTool", "NDNewPlayerBot", "ND
               # (20/12, DEC-061) the boards of a layered outfit and of a district
               "NDTenueBoard", "NDDistrictBoard",
               # (21/12) the serial upload's Studio step (ServerStorage.NDEnvoi, never saved)
-              "NDEnvoi"}
+              "NDEnvoi",
+              # (21/12, DEC-064) the imported models' board
+              "NDImportBoard"}
 TEST_MARKERS = ("@lune/", "require(\"../../tests", "tests/Harness", "NDBotLog", "NDVillageLog", "NDNewPlayerLog", "NDTrainingLog")
 
 

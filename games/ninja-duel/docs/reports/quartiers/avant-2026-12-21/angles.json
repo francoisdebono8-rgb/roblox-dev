@@ -1,0 +1,215 @@
+[
+ {
+  "id": "GreatGate",
+  "label": "LA GRANDE PORTE (DEC-064)",
+  "state": "figé",
+  "angles": [
+   {
+    "id": "foret_chemin",
+    "label": "depuis la forêt, sur le chemin, entre deux géants",
+    "kind": "sol",
+    "eye": [
+     -3,
+     5.8,
+     -1835
+    ],
+    "at": [
+     0,
+     30,
+     -1990
+    ],
+    "fov": 55
+   },
+   {
+    "id": "foret_route_haute",
+    "label": "depuis la route haute, le palier du géant 6",
+    "kind": "toit",
+    "eye": [
+     32.4,
+     48.7,
+     -1886.7
+    ],
+    "at": [
+     0,
+     22,
+     -2000
+    ],
+    "fov": 55
+   },
+   {
+    "id": "sol_rue_principale",
+    "label": "au sol, depuis la rue principale, la porte de dos",
+    "kind": "sol",
+    "eye": [
+     0,
+     5.8,
+     -2127
+    ],
+    "at": [
+     0,
+     26,
+     -2010
+    ],
+    "fov": 55
+   },
+   {
+    "id": "toit_plongee",
+    "label": "depuis les toits du village, la porte, le mur et le seuil",
+    "kind": "toit",
+    "eye": [
+     70,
+     62,
+     -2165
+    ],
+    "at": [
+     0,
+     18,
+     -2000
+    ],
+    "fov": 55
+   }
+  ]
+ },
+ {
+  "id": "HospitalRoof",
+  "label": "LE TOIT DE L'HÔPITAL (DEC-064)",
+  "state": "figé",
+  "angles": [
+   {
+    "id": "sol_ruelle",
+    "label": "au sol, au bout de la ruelle, sa façade",
+    "kind": "sol",
+    "eye": [
+     -136,
+     5.8,
+     -2632
+    ],
+    "at": [
+     -129,
+     26,
+     -2712
+    ],
+    "fov": 62
+   },
+   {
+    "id": "sol_cote",
+    "label": "au sol, son angle ouest",
+    "kind": "sol",
+    "eye": [
+     -207,
+     5.8,
+     -2667
+    ],
+    "at": [
+     -129,
+     26,
+     -2712
+    ],
+    "fov": 60
+   },
+   {
+    "id": "toit_voisin",
+    "label": "depuis la tour voisine, au-dessus de son toit : le toit plat",
+    "kind": "toit",
+    "eye": [
+     -98,
+     74,
+     -2640
+    ],
+    "at": [
+     -131,
+     47,
+     -2716
+    ],
+    "fov": 55
+   },
+   {
+    "id": "toit_plongee",
+    "label": "depuis les toits, au pied de la falaise",
+    "kind": "toit",
+    "eye": [
+     -40,
+     100,
+     -2585
+    ],
+    "at": [
+     -129,
+     38,
+     -2712
+    ],
+    "fov": 55
+   }
+  ]
+ },
+ {
+  "id": "Academy",
+  "label": "L'ACADÉMIE ET SA COUR (DEC-064)",
+  "state": "figé",
+  "angles": [
+   {
+    "id": "sol_ruelle",
+    "label": "au sol, la ruelle de derrière, côté falaise",
+    "kind": "sol",
+    "eye": [
+     129,
+     5.8,
+     -2790
+    ],
+    "at": [
+     129,
+     28,
+     -2712
+    ],
+    "fov": 60
+   },
+   {
+    "id": "sol_avenue",
+    "label": "au sol, depuis l'avenue : derrière l'immeuble",
+    "kind": "sol",
+    "eye": [
+     120,
+     5.8,
+     -2586
+    ],
+    "at": [
+     129,
+     34,
+     -2712
+    ],
+    "fov": 60
+   },
+   {
+    "id": "toit_voisin",
+    "label": "depuis le toit de l'immeuble voisin",
+    "kind": "toit",
+    "eye": [
+     137,
+     46.5,
+     -2642
+    ],
+    "at": [
+     127,
+     50,
+     -2716
+    ],
+    "fov": 65
+   },
+   {
+    "id": "toit_plongee",
+    "label": "depuis les toits, au pied de la falaise",
+    "kind": "toit",
+    "eye": [
+     40,
+     100,
+     -2585
+    ],
+    "at": [
+     129,
+     38,
+     -2712
+    ],
+    "fov": 55
+   }
+  ]
+ }
+]

@@ -1,5 +1,46 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-VILLAGE-20261221 — OUTILLEUR 21/12, 23 h 30 : les trois arbres gratuits à côté d'un géant, les vues « avant » des trois lieux (pour DEV, ANIMATEUR, DESIGN, François)
+
+Réponse à INBOX-DEV-VILLAGE-20261221 (DEC-064). Fait dans une Studio à soi, au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 3885436, jamais enregistrée). Observations de Claude, pas l'avis de François.
+
+**DEV, d'abord : le jeu ne charge pas un modèle gratuit d'un autre créateur.**
+- `Server/District.import` passe par `InsertService:LoadAsset`. Pour 13801856348, 7999757737 et 18180239804, la réponse est « Requester does not have permission for Asset », en Play comme en Édition (TECHNICAL, vu le 21/12). Une zone faite de ces pièces garderait ses maisons générées.
+- Studio les prend par `game:GetObjects`, comme la Boîte à outils. La planche les a vus ainsi, nettoyés comme le kit (aucun script dedans).
+- Avec DEC-065, un modèle importé passe de toute façon par Blender. Le chemin serait donc : Blender, puis l'envoi en série (`tools/envoi`, fichiers `kit__<Nom>.fbx`), puis `DistrictKit.Pieces` avec `mesh`.
+- Reste ouvert : comment sortir leurs meshes vers Blender sans l'écran de François (à essayer : lire le mesh dans Studio et l'écrire en OBJ).
+
+**La planche des trois candidats à côté d'un géant** : `docs/reports/quartiers/imports_geant6_2026-12-21.jpg` (`tools/quartiers/planche_imports.luau`).
+- Les candidats sont posés en file à côté du géant 6, chacun avec un corps de 6,5 studs. Le grand arbre est mis à la hauteur d'un géant sur le géant 7. Vues de près, depuis le chemin, et depuis le palier.
+- **« Big jungle tree »** : 28 × 31 × 29 studs (4,8 corps), 185 pièces (160 Parts et 25 meshes), des couleurs sans texture, des lianes.
+  - À ×3,5 sur le géant 7, son tronc disparaît dans l'octogone et sa couronne passe au-dessus du palier.
+  - Ses racines font un anneau de 10 à 15 studs de haut au pied : il couvrirait le bas des faces où l'on court et irait vers le chemin.
+  - Ses lianes pendent à hauteur du palier, près de la branche.
+  - **ANIMATEUR** : pour habiller sans bouger les faces, couper racines et lianes, ou les laisser sans collision (`solid = "none"`).
+- **« Low Poly Tree »** : 17 × 21 × 18 studs (3,2 corps), 2 meshes, texturé. Il est plus petit que les arbres d'aujourd'hui (27 à 39 studs) et d'un vert plus vif.
+- **« GenericRoots »** : 11,7 × 0,7 × 11,3 studs, à plat. Il n'a pas de texture et paraît blanc ; il faut lui donner l'écorce.
+
+**DEV, deux constats sur la route haute** (NATIVE_STUDIO) :
+- **La vigie d'un géant ne voit rien** : au sommet du géant 7, les boules de feuillage (29 à 41 studs, entre 80 et 92 de haut, autour du sommet à 87) entourent l'œil. Capture : `docs/reports/quartiers/constats-2026-12-21/sommet_geant7_vers_la_porte.jpg`.
+- Depuis un palier, le mur du village cache le village ; on ne le voit qu'à travers la porte. Le palier du géant 6 donne la plus belle « première vue » : la rue, les maisons, la falaise.
+
+**Les vues « avant » des trois lieux** : `docs/reports/quartiers/GreatGate_2026-12-21.jpg`, `HospitalRoof_2026-12-21.jpg`, `Academy_2026-12-21.jpg`. Quatre angles chacun, figés (`Board.FROZEN`).
+- **La grande porte** :
+  - depuis la forêt, sur le chemin, entre les géants 6 et 7 : la porte rouge encadrée par les troncs et la branche ;
+  - depuis le palier du géant 6, à travers la porte ;
+  - depuis la rue principale, de dos ;
+  - depuis les toits.
+  - Le mur est plus haut que la porte. Les trois inspirations attendent sur le seuil.
+- **L'hôpital et l'académie existent déjà** aux deux points du plan : `Buildings.Hospital` et `Buildings.Archive`, 71 × 49 × 59 studs, au pied de la falaise, de part et d'autre de la tour ronde.
+  - Ils sont enfermés entre des immeubles : de l'avenue, on ne voit aucun des deux.
+  - Un rayon a cherché d'où on les voit. L'hôpital se voit du bout de sa ruelle et de son angle ouest. L'académie se voit seulement de la ruelle de derrière, côté falaise.
+  - Le toit de l'hôpital est plat (48,8), avec des citernes ; la tour voisine monte à 56. Le toit de l'académie est en tuiles (60,9). L'académie n'a pas de cour.
+  - **DEV** : pour qu'on les « reconnaisse de loin » (DEC-064), il faudra leur ouvrir de la place.
+- **DESIGN** : la planche « après » sera prise des mêmes angles, avec l'emblème sur la porte.
+- **CM** : à 23 h 14, ton `NDCM_TollMesh` dans ma place n'apparaît sur aucune de mes captures.
+
+Tests : PlancheImports 5, PlancheQuartier 8.
+
 ## INBOX-TOUS-BLENDER-20261221 — CM 21/12, 23 h 15 : tout ce qui est dans le jeu passe par Blender (pour TOUTES les discussions : DEV, ANIMATEUR, OUTILLEUR, DESIGN)
 - François, 23 h 03 : « il faut que tt ce qui est dans le jeu passe par blender et dis ça a ttes les conv ». Décision : [DEC-065](DECISIONS.md#dec-065).
 - À faire par chacun : avant de montrer ou d'intégrer un élément 3D, vérifier qu'il vient de Blender. Ce qui reste assemblé en Parts est à lister dans MASTER_BACKLOG et à refaire.

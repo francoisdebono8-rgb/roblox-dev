@@ -88,6 +88,35 @@ class District(unittest.TestCase):
         self.assertTrue(any(k.startswith("sol") for k in kinds) and any(k.startswith("toit") for k in kinds))
         self.assertIn("Board.FROZEN=", src, "the angles are frozen once looked at in Studio")
 
+    def test_the_three_places_of_dec064_are_frozen(self):
+        # (21/12) the hospital's roof, the academy, the great gate: one from the
+        # forest, one from a neighbouring roof (INBOX-DEV-VILLAGE-20261221)
+        with open(os.path.join(HERE, "planche_quartier.luau"), encoding="utf-8") as f:
+            src = f.read()
+        frozen = {}
+        for place, body in re.findall(r'Board\.FROZEN\["(\w+)"\]=\{(.*?)\n\}', src, re.S):
+            frozen[place] = re.findall(r'\{id="(\w+)",label="[^"]*",kind="(sol|toit)",eye=\{([^}]*)\},at=\{([^}]*)\}', body)
+        for place in ("GreatGate", "HospitalRoof", "Academy"):
+            self.assertGreaterEqual(len(frozen.get(place, [])), 4, place)
+            kinds = {k for _, k, _, _ in frozen[place]}
+            self.assertEqual(kinds, {"sol", "toit"}, place)
+            for _, _, eye, at in frozen[place]:
+                self.assertEqual(len(eye.split(",")), 3)
+                self.assertEqual(len(at.split(",")), 3)
+        ids = [i for p in frozen.values() for i, _, _, _ in p]
+        self.assertTrue(any(i.startswith("foret_") for i in ids), "one from the forest")
+        self.assertTrue(any(i == "toit_voisin" for i in ids), "one from a neighbouring roof")
+        # the earlier districts did not move (their after must be taken from there)
+        self.assertEqual(len(frozen["BackAlley"]), 5)
+        self.assertEqual(len(frozen["Ichiraku"]), 5)
+
+    def test_a_place_s_board_is_titled_with_its_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "angles.json"), "w", encoding="utf-8") as f:
+                json.dump([{"id": "GreatGate", "label": "LA GRANDE PORTE (DEC-064)", "angles": []}], f)
+            self.assertEqual(Q.title([tmp], "GreatGate"), "LA GRANDE PORTE (DEC-064)")
+            self.assertEqual(Q.title([tmp], "BackAlley"), "QUARTIER : BackAlley")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

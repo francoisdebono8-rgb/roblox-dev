@@ -17,6 +17,7 @@
 --   _G.NDDistrictBoard.list()             les quartiers et leurs angles (figés ou proposés), JSON
 --   _G.NDDistrictBoard.shot(district,id)  la caméra sur un angle ; l'interface et son propre corps cachés
 --   _G.NDDistrictBoard.freeze(district)   les angles du moment, en chiffres à recopier dans Board.FROZEN
+--   _G.NDDistrictBoard.look(eye,at,fov)   une vue quelconque (la planche des modèles importés)
 --   _G.NDDistrictBoard.done()             l'interface et la caméra rendues
 local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
@@ -35,6 +36,12 @@ Board.STOREY=15.6  -- un étage (DEC-060) : une caméra de toit monte au moins �
 Board.DISTRICTS={
 	{id="BackAlley",label="LES RUELLES (BackAlley)",street="BackAlley"},
 	{id="Ichiraku",label="LA RUE D'ICHIRAKU",place="Ichiraku",street="Street"},
+	-- (21/12, DEC-064, VILLAGE-001) les lieux forts de la vague 1, à leur point
+	-- du plan de DEC-064 (non agrandi, comme Shared/HubMap) : rien n'y est encore
+	-- bâti, l'avant montre ce qui s'y trouve aujourd'hui
+	{id="HospitalRoof",label="LE TOIT DE L'HÔPITAL (DEC-064)",plan={-66,-160},radius=24},
+	{id="Academy",label="L'ACADÉMIE ET SA COUR (DEC-064)",plan={66,-160},radius=28},
+	{id="GreatGate",label="LA GRANDE PORTE (DEC-064)",plan={0,200},radius=20,forest=true},
 }
 -- Les angles figés : [quartier] = {{id, label, kind = "sol" | "toit",
 -- eye = {x, y, z}, at = {x, y, z}, fov}, …} en coordonnées du monde.
@@ -59,6 +66,31 @@ Board.FROZEN["Ichiraku"]={
 	{id="sol_enfilade_sud",label="au sol, l'enfilade de la rue vers le nord",kind="sol",eye={0,5.8,-2244.8},at={0,4.8,-2129},fov=50},
 	{id="toit_face",label="depuis les toits d'en face, Ichiraku et sa rue",kind="toit",eye={49.1,42,-2166},at={-50.7,2,-2181.6},fov=50},
 	{id="toit_haut",label="depuis les toits, la rue en plongée",kind="toit",eye={0,51,-2104.4},at={0,0,-2195.6},fov=50},
+}
+
+-- (21/12, OUTILLEUR, DEC-064) Les trois lieux de la vague 1, regardés dans
+-- Studio (LAB, build 3885436, la lumière du jeu), puis figés : les angles
+-- « avant » des planches du 21/12. Les angles proposés ne voyaient rien : l'hôpital
+-- et l'académie sont enfermés entre des immeubles (un rayon a cherché d'où on
+-- les voit), la vigie d'un géant est dans ses feuilles ; ceux-ci ont été posés
+-- à la main. Ne plus les changer : l'après doit être pris d'ici.
+Board.FROZEN["GreatGate"]={
+	{id="foret_chemin",label="depuis la forêt, sur le chemin, entre deux géants",kind="sol",eye={-3,5.8,-1835},at={0,30,-1990},fov=55},
+	{id="foret_route_haute",label="depuis la route haute, le palier du géant 6",kind="toit",eye={32.4,48.7,-1886.7},at={0,22,-2000},fov=55},
+	{id="sol_rue_principale",label="au sol, depuis la rue principale, la porte de dos",kind="sol",eye={0,5.8,-2127},at={0,26,-2010},fov=55},
+	{id="toit_plongee",label="depuis les toits du village, la porte, le mur et le seuil",kind="toit",eye={70,62,-2165},at={0,18,-2000},fov=55},
+}
+Board.FROZEN["HospitalRoof"]={
+	{id="sol_ruelle",label="au sol, au bout de la ruelle, sa façade",kind="sol",eye={-136,5.8,-2632},at={-129,26,-2712},fov=62},
+	{id="sol_cote",label="au sol, son angle ouest",kind="sol",eye={-207,5.8,-2667},at={-129,26,-2712},fov=60},
+	{id="toit_voisin",label="depuis la tour voisine, au-dessus de son toit : le toit plat",kind="toit",eye={-98,74,-2640},at={-131,47,-2716},fov=55},
+	{id="toit_plongee",label="depuis les toits, au pied de la falaise",kind="toit",eye={-40,100,-2585},at={-129,38,-2712},fov=55},
+}
+Board.FROZEN["Academy"]={
+	{id="sol_ruelle",label="au sol, la ruelle de derrière, côté falaise",kind="sol",eye={129,5.8,-2790},at={129,28,-2712},fov=60},
+	{id="sol_avenue",label="au sol, depuis l'avenue : derrière l'immeuble",kind="sol",eye={120,5.8,-2586},at={129,34,-2712},fov=60},
+	{id="toit_voisin",label="depuis le toit de l'immeuble voisin",kind="toit",eye={137,46.5,-2642},at={127,50,-2716},fov=65},
+	{id="toit_plongee",label="depuis les toits, au pied de la falaise",kind="toit",eye={40,100,-2585},at={129,38,-2712},fov=55},
 }
 
 -- ------------------------------------------------------------------ the map
@@ -113,7 +145,45 @@ function Board.propose(id)
 		local g=ground(p.X,p.Z)
 		return Vector3.new(p.X,math.max(top(p.X,p.Z)+Board.ROOF,g+Board.STOREY*2.5)+(extra or 0),p.Z)
 	end
-	if d.street and not d.place then
+	if d.plan then
+		-- a place of DEC-064, by its point on the plan; the village's heart (the
+		-- plaza) gives the side a player comes from
+		local C=HubMap.world(Vector3.new(d.plan[1],0,d.plan[2])*(HubMap.Scale or 1))
+		local R=(d.radius or 24)*(HubMap.Scale or 1)
+		local heart=HubMap.world(Vector3.new(0,0,12)*(HubMap.Scale or 1))
+		local toward=Vector3.new(heart.X-C.X,0,heart.Z-C.Z)
+		toward=if toward.Magnitude>1 then toward.Unit else Vector3.zAxis
+		local side=Vector3.new(-toward.Z,0,toward.X)
+		if d.forest then
+			-- the gate: from the forest, on the path, as the newcomer first sees it;
+			-- from the high road (a giant's ledge, Server/Hub.GIANTS); from the main
+			-- street inside; from above
+			local out_=Vector3.new(0,0,1)
+			add("foret_chemin","depuis la forêt, sur le chemin, comme on arrive","sol",onGround(C+out_*R*3.2,Board.EYE),onGround(C,Board.STOREY*1.2))
+			-- the high road: on the ledge of the giant nearest the gate, at its edge on the gate's side
+			local giants=workspace:FindFirstChild("Giants",true)
+			local best,bestD=nil,math.huge
+			for _,g in if giants then giants:GetChildren() else {} do
+				local trunk=g:FindFirstChild("GiantTrunk")
+				if trunk and trunk:IsA("BasePart") then
+					local dd=(Vector3.new(trunk.Position.X,0,trunk.Position.Z)-Vector3.new(C.X,0,C.Z)).Magnitude
+					if dd<bestD then best,bestD=trunk,dd end
+				end
+			end
+			if best then
+				local foot=Vector3.new(best.Position.X,best.Position.Y+best.Size.Y/2,best.Position.Z)
+				local toGate=Vector3.new(C.X-foot.X,0,C.Z-foot.Z).Unit
+				add("foret_route_haute","depuis la route haute, le palier du géant le plus proche","toit",foot+toGate*(best.Size.X/2-1)+Vector3.yAxis*Board.EYE,onGround(C,Board.STOREY))
+			end
+			add("sol_rue_principale","au sol, depuis la rue principale, la porte de dos","sol",onGround(C-out_*R*3,Board.EYE),onGround(C,Board.STOREY*1.2))
+			add("toit_plongee","depuis les toits, la porte et son seuil en plongée","toit",overRoofs(C-out_*R*2.2+side*R*1.4,20),onGround(C,0))
+		else
+			add("sol_abord","au sol, en arrivant de la place","sol",onGround(C+toward*R*2.2,Board.EYE),onGround(C,Board.STOREY*1.4))
+			add("sol_cote","au sol, de côté","sol",onGround(C+side*R*2,Board.EYE),onGround(C,Board.STOREY*1.4))
+			add("toit_voisin","depuis un toit voisin","toit",overRoofs(C+toward*R*1.6+side*R*1.1),onGround(C,Board.STOREY*2))
+			add("toit_plongee","depuis les toits, le lieu en plongée","toit",overRoofs(C+toward*R*2.4-side*R*1.6,30),onGround(C,0))
+		end
+	elseif d.street and not d.place then
 		local s=street(d.street)
 		if not s then return out end
 		local C=HubMap.world(s.at)
@@ -212,6 +282,18 @@ function Board.shot(id,aid)
 	local vp=cam.ViewportSize
 	return HttpService:JSONEncode({district=id,id=a.id,label=a.label,kind=a.kind,state=state,eye=a.eye,at=a.at,fov=cam.FieldOfView,
 		clock=Lighting.ClockTime,viewport={math.floor(vp.X),math.floor(vp.Y)}})
+end
+
+-- (21/12) Any view, for a board that computes its own angles (the imported
+-- models beside a giant: tools/quartiers/planche_imports.luau).
+function Board.look(eye,at,fov)
+	cover()
+	local cam=workspace.CurrentCamera
+	aim(CFrame.lookAt(v3(eye),v3(at)),fov or Board.FOV,v3(at))
+	pcall(function() player:RequestStreamAroundAsync(v3(eye)) end)
+	for _=1,8 do RunService.RenderStepped:Wait() end
+	local vp=cam.ViewportSize
+	return HttpService:JSONEncode({eye=eye,at=at,fov=cam.FieldOfView,clock=Lighting.ClockTime,viewport={math.floor(vp.X),math.floor(vp.Y)}})
 end
 
 function Board.list()

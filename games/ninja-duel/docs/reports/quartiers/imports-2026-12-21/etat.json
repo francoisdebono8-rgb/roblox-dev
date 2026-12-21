@@ -1,0 +1,231 @@
+{
+ "views": [
+  {
+   "at": [
+    35.1,
+    14.1,
+    -1908.9
+   ],
+   "label": "de près : « Big jungle tree »",
+   "id": "pres_BigJungleTree",
+   "fov": 50,
+   "eye": [
+    -20.1,
+    11,
+    -1897.6
+   ]
+  },
+  {
+   "at": [
+    35.1,
+    9.4,
+    -1938.6
+   ],
+   "label": "de près : « Low Poly Tree »",
+   "id": "pres_LowPolyTree",
+   "fov": 50,
+   "eye": [
+    -1.1,
+    7.3,
+    -1931.1
+   ]
+  },
+  {
+   "at": [
+    35.1,
+    0.3,
+    -1959.5
+   ],
+   "label": "de près : « GenericRoots »",
+   "id": "pres_GenericRoots",
+   "fov": 50,
+   "eye": [
+    17.1,
+    5.8,
+    -1956.2
+   ]
+  },
+  {
+   "at": [
+    35.1,
+    14,
+    -1924.5
+   ],
+   "label": "depuis le chemin, la file à côté du géant",
+   "id": "chemin_file",
+   "fov": 70,
+   "eye": [
+    2,
+    5.8,
+    -1908.5
+   ]
+  },
+  {
+   "at": [
+    4,
+    28,
+    -1867.4
+   ],
+   "label": "depuis le chemin, en enfilade vers la forêt",
+   "id": "chemin_enfilade",
+   "fov": 65,
+   "eye": [
+    -2,
+    5.8,
+    -1987.5
+   ]
+  },
+  {
+   "at": [
+    -37,
+    36,
+    -1912.5
+   ],
+   "label": "depuis le chemin, le géant habillé",
+   "id": "chemin_geant_habille",
+   "fov": 70,
+   "eye": [
+    4,
+    5.8,
+    -1950
+   ]
+  },
+  {
+   "at": [
+    -37,
+    52.1,
+    -1912.5
+   ],
+   "label": "depuis le palier du géant 6, le géant habillé en face",
+   "id": "palier_geant_habille",
+   "fov": 60,
+   "eye": [
+    26.4,
+    48.7,
+    -1881.7
+   ]
+  }
+ ],
+ "dressed": {
+  "foot": [
+   -37,
+   -2,
+   -1912.5
+  ],
+  "scaled": 3.5,
+  "index": 7,
+  "height": 108.2
+ },
+ "giant": {
+  "foot": [
+   35.1,
+   -2,
+   -1877.4
+  ],
+  "radius": 10.7,
+  "index": 6,
+  "height": 114.1
+ },
+ "state": "prêt",
+ "candidates": [
+  {
+   "thrownClasses": [],
+   "meshes": 25,
+   "source": "Creator Store, electrokingen, gratuit",
+   "label": "« Big jungle tree »",
+   "size": [
+    28.2,
+    31.3,
+    29.5
+   ],
+   "asset": "rbxassetid://13801856348",
+   "thrown": 0,
+   "at": [
+    35.1,
+    0,
+    -1908.9
+   ],
+   "role": "habiller les géants",
+   "name": "BigJungleTree",
+   "textures": 0,
+   "kit": "asset 13801856348: Requester does not have permission for Asset.",
+   "via": "inséré en Édition (GetObjects), nettoyé comme le kit",
+   "ok": true,
+   "parts": 185
+  },
+  {
+   "ok": true,
+   "meshes": 25,
+   "source": "Creator Store, electrokingen, gratuit",
+   "label": "« Big jungle tree » sur le géant 7 (×3.5, ses feuilles cachées)",
+   "asset": "rbxassetid://13801856348",
+   "via": "inséré en Édition (GetObjects), nettoyé comme le kit",
+   "scaled": 3.5,
+   "role": "habiller les géants",
+   "name": "BigJungleTree_x3.5",
+   "at": [
+    -37,
+    -2,
+    -1912.5
+   ],
+   "kit": "asset 13801856348: Requester does not have permission for Asset.",
+   "size": [
+    97.4,
+    108.2,
+    101.9
+   ],
+   "textures": 0,
+   "parts": 185
+  },
+  {
+   "thrownClasses": [],
+   "meshes": 2,
+   "source": "Creator Store, PaoloGallardini, gratuit",
+   "label": "« Low Poly Tree »",
+   "size": [
+    17,
+    21,
+    18.1
+   ],
+   "asset": "rbxassetid://7999757737",
+   "thrown": 0,
+   "at": [
+    35.1,
+    0,
+    -1938.6
+   ],
+   "role": "les arbres courants",
+   "name": "LowPolyTree",
+   "textures": 2,
+   "kit": "asset 7999757737: Requester does not have permission for Asset.",
+   "via": "inséré en Édition (GetObjects), nettoyé comme le kit",
+   "ok": true,
+   "parts": 2
+  },
+  {
+   "thrownClasses": [],
+   "meshes": 1,
+   "source": "Creator Store, StoneSymmetry, gratuit",
+   "label": "« GenericRoots »",
+   "size": [
+    11.7,
+    0.7,
+    11.3
+   ],
+   "asset": "rbxassetid://18180239804",
+   "thrown": 0,
+   "at": [
+    35.1,
+    0,
+    -1959.5
+   ],
+   "role": "les racines",
+   "name": "GenericRoots",
+   "textures": 0,
+   "kit": "asset 18180239804: Requester does not have permission for Asset.",
+   "via": "inséré en Édition (GetObjects), nettoyé comme le kit",
+   "ok": true,
+   "parts": 1
+  }
+ ]
+}

@@ -86,6 +86,18 @@ def labels(folders, district):
     return {}, []
 
 
+def title(folders, district):
+    """The board's title: the place's name from angles.json (a place of DEC-064), else « QUARTIER : <id> »."""
+    for folder in folders:
+        path = folder and os.path.join(folder, "angles.json")
+        if path and os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                for d in json.load(f):
+                    if d.get("id") == district and d.get("label"):
+                        return d["label"]
+    return f"QUARTIER : {district}"
+
+
 def order(ids, listed):
     """The angles: as NDDistrictBoard lists them, else the ground ones first, then the roofs."""
     if listed:
@@ -121,7 +133,7 @@ def build(before, after, district, date=None, words=("AVANT", "APRÈS")):
     sheet = Image.new("RGB", (width, height), PAPER)
     d = ImageDraw.Draw(sheet)
     big, mid, small = font(38), font(22), font(17)
-    d.text((24, 16), f"QUARTIER : {district}", font=big, fill=INK)
+    d.text((24, 16), title([before, after], district), font=big, fill=INK)
     d.text((24, 68), f"{date or datetime.date.today().isoformat()} · mêmes angles, même caméra, la lumière du jeu",
            font=small, fill=SOFT)
     for col, word in enumerate(words):

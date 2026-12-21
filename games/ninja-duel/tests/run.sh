@@ -153,6 +153,8 @@ run Planche    python3 tools/tenues/test_planche.py
 # (20/12, OUTILLEUR, DEC-061) the board of a layered outfit, the board of a district
 run PlancheSuperposee python3 tools/tenues/test_planche_superposee.py
 run PlancheQuartier python3 tools/quartiers/test_planche_quartier.py
+# (21/12, OUTILLEUR, DEC-064) the imported models beside a giant
+run PlancheImports python3 tools/quartiers/test_planche_imports.py
 # (21/12, OUTILLEUR, DEC-062 / DEC-063) the serial upload chain: plan, registry, accessory check, the numbers written
 run Envoi python3 tools/envoi/test_envoi.py
 run Nodes      "$LUNE" run tests/Nodes.spec.luau
