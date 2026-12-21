@@ -30,3 +30,10 @@ Déclencher le vol à la demande (`Thieves.snatch(player, now)`), lire le vol de
 
 ## Mesure
 « Ont continué de regarder » à 48 h contre COPY THAT (22,6 %) et MINATO (18,8 %).
+
+## Mise à jour du 21/12, 22 h : sans voix, vraies images dans le style de la maquette
+François, 21 h 59 : la maquette est bien, « ce format-là marche bien », mais il ne sait pas si on peut le faire avec notre Roblox. 22 h 00 : « je ne veux pas mettre ma voix », le son de l'essai précédent était horrible.
+- **Pas de voix.** L'histoire passe par l'image, un texte court par plan et les bulles. 16,8 s au lieu de 20,8.
+- **Essai `hybride.py`** : l'avatar détouré d'une prise (up37c, 12,1 s ; `cut.py`), la rue vide (up44c, 14,75 s) et la course sur le mur (up44c) viennent du jeu. Encore dessinés : le voleur, l'affiche, la carte, les pièces.
+- **Au tournage** : le voleur du jeu, de face, sur fond vert (méthode de la miniature du 21/12), en 5 poses : il court avec la bourse, il tombe du toit, il frappe, il lève les mains, portrait pour l'affiche. L'avatar en 4 poses : debout, à terre, coup de poing, victoire.
+- Les personnages restent originaux : l'avatar du joueur et le voleur du village.
