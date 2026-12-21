@@ -1140,6 +1140,19 @@ test("a tall building's ladder stands at its back; the great gate's up the side 
 	assert(math.abs(back.Position.X)<1e-6 and back.Position.Z<-22,"a building's back")
 	local gate=Hub.ladderAt("GreatGate",48,50,8)
 	assert(gate.Position.X>=24 and math.abs(gate.Position.Z)<1e-6,"the gate's opening: "..tostring(gate.Position))
+	-- (21/12) wood to the eye, the truss climbed but not seen
+	local shown=0
+	for _,m in layoutFolder.Buildings:GetChildren() do
+		local truss=m:FindFirstChild("Ladder")
+		if truss then
+			assert(truss.Transparency==1 and truss.CanCollide,m.Name..": the lattice is seen, or not climbed")
+			local rungs=0
+			for _,p in m:GetChildren() do if p.Name=="LadderRung" then rungs+=1;assert(not p.CanCollide,"a rung in the climber's way") end end
+			assert(m:FindFirstChild("LadderRail") and rungs>=10,m.Name..": no wooden ladder ("..rungs.." rungs)")
+			shown+=1
+		end
+	end
+	assert(shown>=5,"wooden ladders: "..shown)
 end)
 
 print(string.format("NinjaDuel hub Konoha (DEC-038): %d PASS",passed))

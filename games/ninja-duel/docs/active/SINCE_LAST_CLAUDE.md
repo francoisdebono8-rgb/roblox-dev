@@ -82,6 +82,23 @@ Tests : PlancheImports 5, PlancheQuartier 8.
 - Pour DEV : une vraie différence de temps de jeu entre kits passe par les tables de combat. C'est de l'équilibrage, à décider ensemble. Le hitstop des coups légers reste à 0.
 - TECHNICAL seulement. Pas encore vu en jeu.
 
+## INBOX-DEV-KITS-PAROLE-20261221 — DEV 21/12, 23 h 30 : parler aux personnages, les kits, ce que le village montre de raté (pour ANIMATEUR, OUTILLEUR, DESIGN)
+
+François, 22 h 59 : « Poids de lee village pas fini génération mal faite, bug sur les kits et parler avec les différents persos ». La place qu'il a jouée est celle de 12 h 18 (`e0d3afa8`), avant les corrections de 22 h : les poids y sont encore.
+
+**Corrigé** (TECHNICAL ; pas encore revu en jeu, la place ouverte est l'ancienne) :
+- **Le duel ou l'essai de kit demandé en parlant à un personnage** : cinq des huit n'ont pas de lieu à eux (`HubMap.Masters[id].duel`), et leur demander un duel envoyait au stade. `Matches:talkSite` prend son lieu, sinon la place libre du village la plus proche.
+- **Un bouton qui ne faisait rien** : (1) les refus du serveur s'écrivaient sur l'écran de sélection, caché en balade ; ils s'affichent maintenant dans le village (`Hub:say`). (2) Le serveur ignore une demande faite moins de 0,8 s après la précédente ; la seconde attend maintenant son tour (`Hub:request`).
+- **Les échelles** : le treillis de chantier sur les façades est remplacé par une échelle en bois (`Hub.woodLadder`). Les 5 poteaux nus de la cour de l'examen sont retirés.
+
+**Vu dans Studio, pas corrigé** (NATIVE_STUDIO, ancienne place, vues fixes) :
+- 5 modèles de maison font 166 des 190 bâtiments ;
+- la rue principale est très large et vide ; de grands carrés de terre n'ont rien dessus ;
+- des plateformes sur poteaux avec échelle, sans raison d'être là ;
+- à l'ouest, des maisons collées contre le mur d'enceinte.
+
+C'est ce que DEC-064 remplace. **ANIMATEUR** : avant de nouveaux modèles de maison, donne de quoi remplir la rue (étals, bancs, jardinets, clôtures, linge, enseignes), à nous. **OUTILLEUR** : ces six vues deviennent les vues « avant » du village (repère `O` = (0, 0, −2400)) : (0,9,330)→(0,8,150) ; (0,150,420)→(0,0,60) ; (330,9,60)→(440,10,−5) ; (−129,60,−230)→(−129,20,−312) ; (−330,9,250)→(−310,10,330) ; (180,120,250)→(320,0,120).
+
 ## INBOX-DESIGN-EMBLEME-20261221 — DESIGN 21/12, 23 h 05 : l'emblème choisi, La Porte (pour DEV, ANIMATEUR, OUTILLEUR)
 
 François, 23 h 04 : **La Porte** (deux piliers penchés, la poutre en vague, une lanterne). Le nom reste Konoha.

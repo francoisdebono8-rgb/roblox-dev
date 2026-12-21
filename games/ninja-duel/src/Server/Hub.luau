@@ -858,8 +858,28 @@ function Hub.layoutBuilding(parent,b)
 		ladder.Size=Vector3.new(2,h+1,2);ladder.CFrame=foot*Hub.ladderAt(landmark,w,h,d)
 		ladder.Anchored=true;ladder.Color=C.woodDark;ladder.Material=Enum.Material.Wood;ladder.Parent=m
 		keep(ladder)
+		Hub.woodLadder(m,ladder,landmark and Hub.SIDE_LADDER[landmark]==true)
 	end
 	return m
+end
+-- (21/12, seen in Studio: a steel lattice up the front of the wooden houses)
+-- What a ladder looks like: two rails and their rungs in wood, over the truss
+-- that is climbed, unseen. `side`: it leans on a wall beside it (the gate's
+-- pillar), not behind it. Base units, scaled with the village.
+Hub.RUNG_EVERY=1.6
+function Hub.woodLadder(m,truss,side)
+	truss.Transparency=1;truss.CastShadow=false
+	local h=truss.Size.Y
+	local cf=truss.CFrame*(if side then CFrame.Angles(0,math.pi/2,0) else CFrame.new())
+	local n=0
+	for _,x in {-.5,.5} do
+		keep(deco(m,"LadderRail",Vector3.new(.2,h,.26),cf*CFrame.new(x,0,.3),C.woodDark,Enum.Material.Wood))
+	end
+	for y=.8,h-.4,Hub.RUNG_EVERY do
+		keep(deco(m,"LadderRung",Vector3.new(1.1,.16,.16),cf*CFrame.new(0,y-h/2,.3),C.woodLight,Enum.Material.Wood))
+		n+=1
+	end
+	return n
 end
 local PROP={
 	lamp=function(f,x,z,yaw,height)
