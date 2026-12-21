@@ -157,6 +157,8 @@ run PlancheQuartier python3 tools/quartiers/test_planche_quartier.py
 run PlancheImports python3 tools/quartiers/test_planche_imports.py
 # (21/12, OUTILLEUR, DEC-062 / DEC-063) the serial upload chain: plan, registry, accessory check, the numbers written
 run Envoi python3 tools/envoi/test_envoi.py
+# (21/12) a model out of Studio into Blender (DEC-065)
+run VersBlender python3 tools/envoi/test_vers_blender.py
 run Nodes      "$LUNE" run tests/Nodes.spec.luau
 run NoeudsLus  python3 tools/kits/test_noeuds_lus.py
 # (22/11, OUTILLEUR, étape 3) the beginner robot on the first combat (8 kits x 3 seeds),

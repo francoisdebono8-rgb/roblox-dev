@@ -78,7 +78,9 @@ TEST_NAMES = {"NDDuelBot", "NDVillageBot", "NDCabineTool", "NDNewPlayerBot", "ND
               # (21/12) the serial upload's Studio step (ServerStorage.NDEnvoi, never saved)
               "NDEnvoi",
               # (21/12, DEC-064) the imported models' board
-              "NDImportBoard"}
+              "NDImportBoard",
+              # (21/12) the Studio side of the way into Blender (ServerStorage.NDExtract, never saved)
+              "NDExtract"}
 TEST_MARKERS = ("@lune/", "require(\"../../tests", "tests/Harness", "NDBotLog", "NDVillageLog", "NDNewPlayerLog", "NDTrainingLog")
 
 

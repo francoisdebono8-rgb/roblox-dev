@@ -11,7 +11,10 @@ Le chemin suivi est celui que l'ANIMATEUR a pris à la main le 20/12 pour SetSer
 | `rbxm.py` | Lit un `.rbxm` sans Studio et contrôle une Accessory avant l'envoi : une seule Accessory, un Handle, un WrapLayer pour un vêtement superposé, une attache, le bon `AccessoryType` |
 | `registre.json` | Chaque fichier envoyé, par son empreinte (sha256), avec son numéro d'asset. Un fichier déjà envoyé ne repart pas |
 | `test_envoi.py` | Les tests, sans Studio ni envoi |
-| `essais/` | L'Accessory faite par la chaîne le 21/12 (voir plus bas), qui sert aux tests |
+| `essais/` | L'Accessory faite par la chaîne le 21/12 (voir plus bas), et une petite extraction Studio, qui servent aux tests |
+| `extraire_studio.luau` | (21/12) Sortir un modèle de Studio : la forme de chaque pièce (mesh lu par `EditableMesh`, ou forme d'une Part) rangée en JSON dans `ServerStorage.NDExtract.<nom>` |
+| `vers_blender.py` | (21/12) Dans Blender : relit ce dossier (exporté en `.rbxm`) et bâtit le `.blend`, une pièce par objet, à sa place |
+| `test_vers_blender.py` | Ses tests, sans Studio ni Blender |
 
 **Un envoi crée un asset définitif sur le compte de François.** Open Cloud ne peut pas supprimer un Model ; seul le tableau de bord le peut. Le contrôle et le registre existent pour cette raison. Ne jamais renvoyer pour contourner une modération en attente.
 
@@ -75,3 +78,26 @@ Le Handle et l'attache sont placés là où le vêtement a été dessiné sur le
 - **Si l'import ne pose pas de WrapLayer**, `NDEnvoi.garment` le fait avec les cages voisines (`<Nom>_InnerCage`, `<Nom>_OuterCage`). Ce cas n'a pas encore été vu.
 - **Une pièce rigide part en `.rbxm` déjà fait.** Sa place sur le corps dépend de la pièce : l'attache se règle dans Blender ou dans Studio.
 - **Les commandes ne tournent pas seules.** Une étape qui parle à Studio passe par un appel d'outil (Claude). Le script prépare tout et garde tout ; il n'envoie rien lui-même.
+
+## Faire entrer un modèle du Creator Store (21/12, DEC-064 / DEC-065)
+
+**Pourquoi le jeu ne peut pas le charger.** Roblox ne laisse charger un modèle par script (`InsertService:LoadAsset`, donc `Server/District.import`) que s'il appartient au propriétaire du jeu : créé par lui, ou pris sur le Creator Store. Pour les trois candidats du DEV, la réponse est « Requester does not have permission for Asset ». Studio, lui, les insère (`game:GetObjects`, comme la Boîte à outils), mais un script du jeu ne le peut pas.
+
+**Pourquoi on ne peut pas encore les passer dans Blender.** La forme d'un mesh ne se lit (`AssetService:CreateEditableMeshAsync`) que si ce mesh appartient au compte ou lui a été partagé. Pour les 25 meshes de « Big jungle tree » : « no permission to load asset ». Les Parts simples, elles, passent.
+
+**La chaîne, prête et vérifiée le 21/12** :
+1. `extraire_studio.luau`, dans une Studio à soi (Édition), lance `NDExtract.fromAsset("<Nom>", <id>)`. La réponse donne les pièces, les meshes lus et les refusés.
+2. `export_rbxm` (robloxstudio-mcp) de `ServerStorage.NDExtract` vers `~/Documents/NinjaDuel/LAB/imports/<lot>.rbxm`.
+3. Dans Blender (`execute_blender_code_for_cli`) : `vers_blender.build(<rbxm>, ~/Documents/NinjaDuel/BLENDER/imports)`. Il bâtit un `.blend` par modèle et un rendu de contrôle. Un mesh refusé devient une boîte grise marquée `refusee`.
+4. L'ANIMATEUR retravaille le `.blend` (DEC-065 : échelle, nettoyage, couleurs, ombres). Ensuite l'export FBX, puis l'envoi en série (`kit__<Nom>.fbx`) : le mesh envoyé est au compte, le jeu le charge.
+
+Essai du 21/12 :
+- la veste SetSeriesHero (au compte) arrive entière dans Blender, 1 210 sommets, à la bonne forme ;
+- « Big jungle tree » : ses 160 Parts arrivent, ses 25 meshes sont refusés.
+- Rendus : `docs/reports/quartiers/constats-2026-12-21/blender_*.jpg`.
+
+**Ce qui débloque les modèles des autres** (à décider par François) :
+- les prendre sur le Creator Store avec son compte (gratuit). `LoadAsset` les charge alors ; reste à vérifier si leurs meshes deviennent lisibles ;
+- sinon, accorder à l'Assistant le droit Open Cloud `legacy-asset:manage`, qui permet de télécharger le fichier d'un mesh (`/asset-delivery-api/v1/assetId/<id>`), depuis une place publiée ;
+- ou exporter le modèle en OBJ depuis Studio (Fichier, Exporter la sélection), à la main.
+

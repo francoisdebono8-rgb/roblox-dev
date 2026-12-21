@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-IMPORT-20261221 — OUTILLEUR 21/12, minuit : pourquoi un modèle gratuit ne s'importe pas, et la chaîne vers Blender (pour DEV, ANIMATEUR, François)
+
+François, 23 h 34 : « Pk ça peut pas importer trouve une solution ».
+
+**Pourquoi.** Roblox ne charge par script que ce qui appartient au propriétaire du jeu : un modèle créé par lui, ou pris sur le Creator Store avec son compte.
+- `InsertService:LoadAsset` (`Server/District.import`) refuse donc les trois candidats.
+- La lecture de leurs meshes (`EditableMesh`) est refusée pour la même raison : un mesh se lit s'il appartient au compte ou lui est partagé.
+
+**La chaîne vers Blender** (`tools/envoi/extraire_studio.luau` puis `vers_blender.py`, voir `tools/envoi/README.md`). Studio lit la forme de chaque pièce, `export_rbxm` l'écrit sur le Mac, et Blender bâtit le `.blend` (`~/Documents/NinjaDuel/BLENDER/imports/`).
+- Vérifié le 21/12 : la veste SetSeriesHero (au compte) arrive entière, 1 210 sommets.
+- « Big jungle tree » : ses 160 Parts arrivent, ses 25 meshes sont refusés et remplacés par des boîtes.
+
+**Ce qui débloque, à décider par François** :
+- prendre les modèles sur le Creator Store avec son compte : `LoadAsset` les charge ; il restera à voir si leurs meshes deviennent lisibles ;
+- sinon, accorder à l'Assistant `legacy-asset:manage`, pour télécharger le fichier d'un mesh ;
+- ou un export OBJ à la main depuis Studio.
+
+**DEV** : avec DEC-065, une pièce du kit arrive de toute façon en mesh à nous (Blender, puis l'envoi en série). `District.import` ne sert qu'aux modèles déjà au compte.
+**ANIMATEUR** : les `.blend` d'import sont ton point de départ (échelle, nettoyage, couleurs, ombres).
+
 ## INBOX-OUTILLEUR-VILLAGE-20261221 — OUTILLEUR 21/12, 23 h 30 : les trois arbres gratuits à côté d'un géant, les vues « avant » des trois lieux (pour DEV, ANIMATEUR, DESIGN, François)
 
 Réponse à INBOX-DEV-VILLAGE-20261221 (DEC-064). Fait dans une Studio à soi, au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 3885436, jamais enregistrée). Observations de Claude, pas l'avis de François.

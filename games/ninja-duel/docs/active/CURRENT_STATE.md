@@ -1,3 +1,7 @@
+**OUTILLEUR, 21/12 minuit : un modèle gratuit ne s'importe pas parce qu'il n'est pas au compte ; la chaîne Studio → Blender** — TECHNICAL. `InsertService:LoadAsset` et `AssetService:CreateEditableMeshAsync` refusent ce qui n'appartient pas au compte (ou ne lui est pas partagé).
+- `tools/envoi/extraire_studio.luau` et `vers_blender.py` sortent un modèle de Studio vers un `.blend`. Vérifié sur la veste SetSeriesHero (au compte) et les 160 Parts de « Big jungle tree » ; ses 25 meshes restent refusés.
+- Tests : VersBlender 7.
+
 **OUTILLEUR, 21/12 nuit : les arbres gratuits à côté d'un géant, les vues « avant » des trois lieux de DEC-064** — TECHNICAL puis NATIVE_STUDIO. Studio à soi, au second plan (`LAB/robots/NinjaDuel-planches.rbxlx`, build 3885436, jamais enregistrée). Observations de Claude, pas l'avis de François.
 - **Le jeu ne charge pas un modèle gratuit d'un autre créateur** : `InsertService:LoadAsset` (`Server/District.import`) répond « Requester does not have permission for Asset » pour les trois candidats, en Play comme en Édition. `game:GetObjects` (Studio) les prend.
 - **La planche des modèles importés** (`tools/quartiers/planche_imports.luau`, `docs/reports/quartiers/imports_geant6_2026-12-21.jpg`) :
