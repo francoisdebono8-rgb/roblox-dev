@@ -224,7 +224,22 @@ CLIPS = {
         'shot_cuts': [0.93, 1.61, 2.45, 3.30, 4.57, 5.47, 6.45, 7.30, 7.56, 8.05, 9.86],
     },
 
-
+    'toll': {
+        # (21/12 22 h 03, François: « un clip qu'on a l'habitude de sortir, avec
+        # notre avatar qui se bat avec une petite mise en scène », no voice) take
+        # TOLL_805 (NDCM_TOLL_TAKE): an original bandit runs at the lens, stops
+        # eight studs off, « Pay the toll. », « No. », three blows each way (each
+        # one's face), the avatar slips his heavy and kicks him off the ground,
+        # « Toll's closed. ». The hook sits low, under the bubbles; no key; the
+        # end asks the question the comments answer.
+        'hook': 'He wants ALL my money', 'chakra': 'Earth', 'start': 0.2, 'end_line': 7.7, 'line_read': 1.45,
+        'hook_y': 1300, 'hook_until': 1.75, 'cta_top': 1480, 'dodge_whoosh': True,
+        'keys': [],
+        'holds': [{'event': 'ko', 'after': 0.1, 'dur': 0.4, 'push': 0.07}],
+        'quiet': [[1.95, 2.95]],
+        'typo': 'v3', 'cta_kicker': 'SOON ON ROBLOX', 'cta_line': 'PAY OR FIGHT?',
+        'shot_cuts': [0.81, 1.96, 2.76, 4.06, 4.96, 7.51],
+    },
 }
 HOOK_UNTIL = 1.2   # the hook stays over the first line, then leaves the picture to the action
 CTA_FOR = 1.6      # the series' call to play: the last seconds, over the moving image
