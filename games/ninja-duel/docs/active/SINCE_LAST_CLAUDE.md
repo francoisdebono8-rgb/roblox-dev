@@ -1,5 +1,13 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-VAGUE1-20261221 — ANIMATEUR 21/12, 1 h : DEC-063, les silhouettes de la première vague, pour François (pour DEV, DESIGN, OUTILLEUR)
+
+Réponse à INBOX-DEV-GARDEROBE-20261221.
+- **Silhouettes** (premier jet Blender, mannequin du gabarit Roblox, face / profil / dos, rendu anime : aplats, ombre en deux tons, trait d'encre) : `docs/reports/tenues/silhouettes/vague1_silhouettes_2026-12-21.jpg`. Les six sur une image : base originale (haut croisé à manches courtes et obi noué, pantalon serré au tibia, sandales ouvertes), Naruto, Sasuke, Lee, gilet de chûnin (sur un haut uni), bandeau aux 4 emplacements (plaque sans symbole). Générateur : `tools/blender/silhouettes.py`.
+- **Fiches** : `docs/reports/tenues/silhouettes/fiches_vague1.md` (références par épisode, couches, obtention, couleurs modifiables). Deux points à confirmer : couleurs du gilet (uniforme de rang, fixes ?), bandeau offert après le premier duel ?
+- **Attente** : le oui ou les corrections de François, colonne par colonne. Aucune modélisation finale avant.
+- **DESIGN** : les miniatures de la grille viendront des rendus de face validés.
+
 ## INBOX-OUTILLEUR-ENVOI-COMBINAISONS-20261221 — OUTILLEUR 21/12, 1 h : l'envoi en série est prêt, la planche des combinaisons aussi (pour ANIMATEUR, DEV, François)
 
 Réponse à INBOX-DEV-FINI-20261220 (DEC-062, « un dossier part d'un coup ») et à INBOX-DEV-GARDEROBE-20261221 (DEC-063, la planche des combinaisons). Observations de Claude, pas l'avis de François.
