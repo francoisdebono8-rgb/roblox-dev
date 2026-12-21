@@ -37,3 +37,7 @@ François, 21 h 59 : la maquette est bien, « ce format-là marche bien », mais
 - **Essai `hybride.py`** : l'avatar détouré d'une prise (up37c, 12,1 s ; `cut.py`), la rue vide (up44c, 14,75 s) et la course sur le mur (up44c) viennent du jeu. Encore dessinés : le voleur, l'affiche, la carte, les pièces.
 - **Au tournage** : le voleur du jeu, de face, sur fond vert (méthode de la miniature du 21/12), en 5 poses : il court avec la bourse, il tombe du toit, il frappe, il lève les mains, portrait pour l'affiche. L'avatar en 4 poses : debout, à terre, coup de poing, victoire.
 - Les personnages restent originaux : l'avatar du joueur et le voleur du village.
+
+## Nuit du 21 au 22/12 : deux clips (François, 22 h 03)
+1. **« He wants ALL my money. »** : le combat habituel avec une petite mise en scène, à sortir en premier. L'avatar contre le bandit du village, un personnage du jeu à nous. Scripts `tools/capture/command-bar/NDCM_TOLL_LENS.client.luau` puis `NDCM_TOLL_TAKE.server.luau`. Syntaxe vérifiée, **pas encore joués dans Studio** (Mac hors ligne). À regarder d'abord : la tenue du bandit (attribut `NinjaRogueLook` posé pendant la scène), sa charge, le dernier coup lourd.
+2. **« This guy just stole your money. »** vers 1 h 30 : `hybride.py`, monté et prêt. Le voleur est encore dessiné.
