@@ -119,6 +119,8 @@ test("every tree has a perch at its crown's top, unseen and solid; the leap find
 	folder=Hub.build(root)
 	Config.Hub.Layout=mode
 	local trees,perches=0,0
+	-- (21/12) the high road's own: each giant's lookout and each branch
+	local giants=0
 	for _,d in folder:GetDescendants() do
 		if d:IsA("BasePart") and d.Name=="Tree" then
 			trees+=1
@@ -131,15 +133,16 @@ test("every tree has a perch at its crown's top, unseen and solid; the leap find
 			assert(math.abs(perchTop-(d.CFrame.Position.Y-d.Size.Y/2+d.Size.Y*Hub.PERCH_TOP))<.3*(HubMap.Scale or 1)+.01,"the perch is not at the crown's top")
 			assert(perchTop>trunkTop,"the perch under the trunk's top")
 		end
-		if d:GetAttribute("NinjaPerch")~=nil then perches+=1 end
+		if d:GetAttribute("NinjaPerch")=="giant" then giants+=1 elseif d:GetAttribute("NinjaPerch")~=nil then perches+=1 end
 	end
 	assert(trees>100 and perches==trees,"trees "..trees..", perches "..perches)
+	assert(giants==#Hub.GIANTS+#Hub.GIANT_BRANCHES,"the high road's landings: "..giants)
 	local targets=Leap.collect(folder)
 	local roofs,tops=0,0
 	for _,t in targets do if t.kind=="roof" then roofs+=1 else tops+=1 end end
 	local buildings=#folder:FindFirstChild("Buildings"):GetChildren()
 	assert(roofs>=buildings,"roofs "..roofs.." of "..buildings.." buildings")
-	assert(tops==trees,"tree tops "..tops)
+	assert(tops==trees+giants,"tree tops "..tops.." for "..trees.." trees and "..giants.." landings of the high road")
 	print(string.format("  %d roofs, %d tree tops",roofs,tops))
 end)
 

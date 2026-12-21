@@ -956,18 +956,78 @@ function Hub.forestTrees()
 		if (Vector3.new(x,0,z)-Vector3.new(gate.X,0,gate.Z)).Magnitude<20 then return false end
 		return true
 	end
+	local function clearOfGiants(x,z)
+		for _,g in Hub.GIANTS do
+			if math.sqrt((x-g[1])^2+(z-g[2])^2)<Hub.GIANT.Foot+7 then return false end
+		end
+		return true
+	end
 	local out={}
 	local step=Hub.FOREST_SPACING
 	for z=z0+6,z1+30,step do
 		for x=x0-18,x1+18,step do
 			local jx,jz=((x*7+z*3)%9)-4,((x*3+z*11)%9)-4
 			local X,Z=x+jx,z+jz
-			if free(X,Z) and ((x*13+z*7)%10)<Hub.FOREST_DENSITY then
+			if free(X,Z) and clearOfGiants(X,Z) and ((x*13+z*7)%10)<Hub.FOREST_DENSITY then
 				table.insert(out,{X,Z,14+((x+z)%7),5+((x*3+z)%3)})
 			end
 		end
 	end
 	return out
+end
+-- (21/12, François: the trees should be « super grands, on peut courir
+-- dessus […] là, c'est juste du décor planté, généré aléatoirement ») The high
+-- road: giant trees placed by hand, made to be played.
+--   * the lower trunk: eight flat faces, each a wall to run up (NinjaWall),
+--     its top a ledge all round, reached in one run (HubMove.CLIMB);
+--   * from ledge to ledge, a branch as wide as a lane: the whole forest is
+--     crossed up there, over the path, from his first steps to the gate;
+--   * the upper trunk: a second run up, to a lookout over the village.
+-- The clearing keeps its open sky (the bandit's duel). Base units, scaled with
+-- the village. The shapes are plain: the ANIMATEUR's or an imported model
+-- goes over them (Shared/DistrictKit), the road stays.
+Hub.GIANT={Foot=5.5,Ledge=22,Neck=3.4,Top=45,BranchWide=4.4,BranchThick=1.8}
+Hub.GIANTS={{-18,398},{18,374},{-34,352},{-36,312},{-19,288},{18,268},{-19,250},{36,322},{44,286}}
+Hub.GIANT_BRANCHES={{1,2},{2,3},{3,4},{4,5},{5,6},{6,7},{6,9},{9,8}}
+-- An octagon trunk: four crossed slabs, each giving two opposite faces.
+local function octagon(parent,name,x,z,y0,y1,radius,color)
+	local w,h=radius*2,y1-y0
+	for k=0,3 do
+		local slab=part(parent,name,Vector3.new(w,h,w*math.tan(math.pi/8)),rel(x,(y0+y1)/2,z)*CFrame.Angles(0,k*math.pi/4,0),color,Enum.Material.Wood)
+		slab:SetAttribute("NinjaWall",true)
+	end
+end
+function Hub.giants(g)
+	local G=Hub.GIANT
+	local holder=Instance.new("Folder");holder.Name="Giants";holder.Parent=g
+	for i,t in Hub.GIANTS do
+		local tree=Instance.new("Model");tree.Name="Giant"..i;tree.Parent=holder
+		local x,z=t[1],t[2]
+		octagon(tree,"GiantTrunk",x,z,-1,G.Ledge,G.Foot,C.bark)
+		octagon(tree,"GiantNeck",x,z,G.Ledge,G.Top,G.Neck,C.bark)
+		-- the lookout: where a leap lands too (Client/HubLeap)
+		local top=part(tree,"GiantTop",Vector3.new(G.Neck*1.6,.4,G.Neck*1.6),rel(x,G.Top-.2,z),C.bark,Enum.Material.Wood)
+		top:SetAttribute("NinjaPerch","giant")
+		-- roots, and leaves round the head (never in the way of a body)
+		for k=0,4 do
+			local a=k/5*math.pi*2+i
+			deco(tree,"GiantRoot",Vector3.new(2.4,3.2,7),rel(x,0,z)*CFrame.Angles(0,a,0)*CFrame.new(0,.4,-G.Foot-1.6)*CFrame.Angles(math.rad(-20),0,0),C.bark,Enum.Material.Wood)
+			local leaves=deco(tree,"GiantLeaves",Vector3.one*(15+(k+i)%3*3),rel(x+math.cos(a)*12,G.Top-4+(k%3)*3,z+math.sin(a)*12),if (k+i)%2==0 then C.leafDark else C.leaf,Enum.Material.Grass)
+			leaves.Shape=Enum.PartType.Ball
+		end
+	end
+	for _,pair in Hub.GIANT_BRANCHES do
+		local p,q=Hub.GIANTS[pair[1]],Hub.GIANTS[pair[2]]
+		local from,to=Vector3.new(p[1],0,p[2]),Vector3.new(q[1],0,q[2])
+		local way=to-from
+		-- from ledge to ledge: flush with their tops, clear of the necks
+		local length=way.Magnitude-2*G.Neck
+		local mid=(from+to)/2
+		local yaw=math.atan2(-way.X,-way.Z)
+		local branch=part(holder,"GiantBranch",Vector3.new(G.BranchWide,G.BranchThick,length),rel(mid.X,G.Ledge-G.BranchThick/2,mid.Z)*CFrame.Angles(0,yaw,0),C.bark,Enum.Material.Wood)
+		branch:SetAttribute("NinjaPerch","giant")
+	end
+	return holder
 end
 function Hub.forestOutside(f)
 	local F=HubMap.Forest
@@ -983,6 +1043,7 @@ function Hub.forestOutside(f)
 	earth.Shape=Enum.PartType.Cylinder
 	local trees=Hub.forestTrees()
 	for _,t in trees do tree(g,t[1],t[2],t[3],t[4]) end
+	Hub.giants(g)
 	-- a few rocks and fallen logs by the path: something to look at, to hide behind
 	for i,spot in {{-9,368},{10,352},{-12,300},{13,284},{-8,262},{9,250}} do
 		local x,z=spot[1],spot[2]

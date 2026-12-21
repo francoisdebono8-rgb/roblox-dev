@@ -143,4 +143,34 @@ test("a zone outside the streets (DEC-062): the forest's trees in its area go, w
 	for k in PIECES do DistrictKit.Pieces[k]=nil end
 end)
 
+test("an imported model (21/12): its shapes and looks kept, every script and the rest thrown away, its source written",function()
+	local piece={asset="rbxassetid://77",source="Creator Store 77, someone",wall=true}
+	assert(DistrictKit.complete(piece),"an imported piece refused")
+	assert(not DistrictKit.complete({asset="rbxassetid://77"}),"imported with no source")
+	assert(not DistrictKit.complete({asset="rbxassetid://77",mesh="rbxassetid://1",source="x"}),"both a mesh and a model")
+	District.deps.load=function(id)
+		assert(id==77,"asked "..tostring(id))
+		local m=Instance.new("Model")
+		local inner=Instance.new("Model");inner.Parent=m
+		local trunk=Instance.new("Part");trunk.Name="Trunk";trunk.Parent=inner
+		Instance.new("SurfaceAppearance").Parent=Instance.new("MeshPart")
+		for _,class in {"Script","LocalScript","ModuleScript","RemoteEvent","Sound","ClickDetector"} do Instance.new(class).Parent=trunk end
+		return m
+	end
+	DistrictKit.Pieces.StoreTree=piece
+	local model,why=District.make("StoreTree")
+	assert(model,"not made: "..tostring(why))
+	local trunk
+	for _,d in model:GetDescendants() do
+		assert(District.IMPORT[d.ClassName],"kept a "..d.ClassName)
+		if d.Name=="Trunk" then trunk=d end
+	end
+	assert(trunk and trunk.Anchored and trunk.CanCollide and trunk:GetAttribute("NinjaWall")==true,"the trunk is not a wall to run on")
+	assert(model:GetAttribute("Source")==piece.source,"its source lost")
+	District.deps.load=function() local m=Instance.new("Model");Instance.new("Script").Parent=m;return m end
+	local none=District.make("StoreTree")
+	assert(none==nil,"an empty shell taken")
+	DistrictKit.Pieces.StoreTree=nil
+end)
+
 print(("District: %d PASS"):format(passed))

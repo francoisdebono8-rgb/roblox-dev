@@ -229,7 +229,7 @@ function Forest.perchNear(folder,at)
 	local tops={}
 	if folder then
 		for _,d in folder:GetDescendants() do
-			if d:IsA("BasePart") and d:GetAttribute("NinjaPerch")~=nil then table.insert(tops,d.CFrame.Position+Vector3.new(0,d.Size.Y/2,0)) end
+			if d:IsA("BasePart") and d:GetAttribute("NinjaPerch")=="tree" then table.insert(tops,d.CFrame.Position+Vector3.new(0,d.Size.Y/2,0)) end
 		end
 	end
 	return Forest.perchFrom(tops,at)

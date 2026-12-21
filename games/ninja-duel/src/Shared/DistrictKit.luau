@@ -15,6 +15,11 @@
 --
 -- Pieces[name]:
 --   mesh       its render mesh (rbxassetid://…), at the game's size
+--   asset      instead of mesh (21/12, François: « je suis d'accord qu'on en
+--              importe », trees first): a whole Model from the Creator Store,
+--              taken on his account. Everything in it but its shapes and looks
+--              is thrown away (Server/District: no script of anyone runs here).
+--   source     with asset: its page and its author, to know what we use
 --   texture    (optional) its colour map (rbxassetid://…)
 --   solid      "mesh": stops a body by its own shape (precise convex
 --              decomposition); "box": by its bounding box (a crate); "none":
@@ -48,6 +53,11 @@ function DistrictKit.piece(name) return name and DistrictKit.Pieces[name] or nil
 local function id(v) return type(v)=="string" and string.match(v,"^rbxassetid://%d+$")~=nil end
 -- A piece the builder can make: what a test asks of the data.
 function DistrictKit.complete(piece)
+	if type(piece)=="table" and piece.asset~=nil then
+		return piece.mesh==nil and id(piece.asset) and type(piece.source)=="string" and #piece.source>0
+			and DistrictKit.SOLIDS[piece.solid or "mesh"]==true
+			and (piece.breakable==nil or (type(piece.breakable)=="number" and piece.breakable>0))
+	end
 	return type(piece)=="table" and id(piece.mesh) and (piece.texture==nil or id(piece.texture))
 		and DistrictKit.SOLIDS[piece.solid or "mesh"]==true
 		and (piece.breakable==nil or (type(piece.breakable)=="number" and piece.breakable>0))

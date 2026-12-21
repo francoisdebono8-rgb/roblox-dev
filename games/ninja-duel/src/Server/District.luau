@@ -20,6 +20,7 @@ District.built={}     -- [district id] = its folder
 District.KEEP={Ground=true,Path=true,LakeBed=true,Edge=true,HubSpawn=true}
 
 District.deps={
+	load=function(id) return game:GetService("InsertService"):LoadAsset(id) end,
 	meshPart=function(uri,solid)
 		local AssetService=game:GetService("AssetService")
 		local options=nil
@@ -33,9 +34,43 @@ District.deps={
 	end,
 }
 
+-- (21/12) What an imported model may keep: its shapes, its looks, its tree.
+-- Anything else (scripts, remotes, sounds, prompts, joints, values) goes.
+District.IMPORT={Model=true,Folder=true,Part=true,MeshPart=true,WedgePart=true,CornerWedgePart=true,UnionOperation=true,
+	SpecialMesh=true,BlockMesh=true,CylinderMesh=true,Decal=true,Texture=true,SurfaceAppearance=true}
+function District.cleaned(model)
+	local thrown=0
+	local function pass(x)
+		for _,c in x:GetChildren() do
+			if District.IMPORT[c.ClassName] then pass(c) else c:Destroy();thrown+=1 end
+		end
+	end
+	pass(model)
+	return thrown
+end
+local function marks(part,piece)
+	local solid=piece.solid or "mesh"
+	part.Anchored=true;part.CanCollide=solid~="none";part.CanQuery=solid~="none";part.CanTouch=false
+	if piece.wall then part:SetAttribute("NinjaWall",true) end
+	if piece.breakable then part:SetAttribute("WorldBreakable",true);part:SetAttribute("WorldToughness",piece.breakable) end
+end
+function District.import(name,piece)
+	local id=tonumber(string.match(piece.asset,"(%d+)$"))
+	local ok,model=pcall(District.deps.load,id)
+	if not ok or not model then return nil,"asset "..tostring(id)..": "..tostring(model) end
+	District.cleaned(model)
+	local parts=0
+	for _,d in model:GetDescendants() do
+		if d:IsA("BasePart") then marks(d,piece);parts+=1 end
+	end
+	if parts==0 then return nil,"asset "..id..": nothing to see in it" end
+	model.Name=name;model:SetAttribute("KitPiece",name);model:SetAttribute("Source",piece.source)
+	return model
+end
 function District.make(name)
 	local piece=DistrictKit.piece(name)
 	if not DistrictKit.complete(piece) then return nil,"no such piece, or incomplete" end
+	if piece.asset then return District.import(name,piece) end
 	local ok,part=pcall(District.deps.meshPart,piece.mesh,piece.solid or "mesh")
 	if not ok or not part then return nil,"mesh "..tostring(piece.mesh)..": "..tostring(part) end
 	part.Name=name;part.Anchored=true
@@ -105,7 +140,7 @@ function District.build(f,district)
 		local template=District.templates[p.piece]
 		if template then
 			local part=template:Clone()
-			part.CFrame=p.at
+			if part:IsA("BasePart") then part.CFrame=p.at else part:PivotTo(p.at) end
 			part.Parent=folder
 		end
 	end

@@ -92,6 +92,37 @@ test("its build: trees thick off the path, the clearing and the gate's foot; not
 	print("     "..#trees.." trees")
 end)
 
+test("the high road (21/12): giants placed by hand, a first run reaches the ledge, branches cross the forest to the gate",function()
+	local F,S,G=HubMap.Forest,HubMap.Scale,Hub.GIANT
+	local Move=H.load("Client/HubMove")
+	local reach=Move.CLIMB*Move.CLIMB_TIME
+	assert(G.Ledge*S<reach and (G.Top-G.Ledge)*S<reach,"a run up ("..reach..") does not reach the ledge or the top")
+	assert(G.Top*S>75,"not a giant: "..G.Top*S)
+	for i,t in Hub.GIANTS do
+		local at=V.new(t[1],0,t[2])
+		assert(math.abs(t[1])-G.Foot>F.path.width/S/2+4,"giant "..i.." on the path")
+		assert(((at-F.clearing.at/S)*V.new(1,0,1)).Magnitude-G.Foot>F.clearing.radius/S,"giant "..i.." in the clearing")
+		assert(((at-F.gate/S)*V.new(1,0,1)).Magnitude-G.Foot>12,"giant "..i.." at the gate's foot")
+		assert(t[1]>F.x0/S+G.Foot and t[1]<F.x1/S-G.Foot and t[2]>F.z0/S+G.Foot and t[2]<F.z1/S-G.Foot,"giant "..i.." out of the forest")
+	end
+	-- every giant is on the road, the first by the spawn, one by the gate
+	local seen={[1]=true}
+	for _=1,#Hub.GIANTS do for _,b in Hub.GIANT_BRANCHES do if seen[b[1]] or seen[b[2]] then seen[b[1]]=true;seen[b[2]]=true end end end
+	for i in Hub.GIANTS do assert(seen[i],"giant "..i.." is not on the road") end
+	-- the clearing keeps its sky
+	local c=F.clearing.at/S
+	for _,b in Hub.GIANT_BRANCHES do
+		local p,q=Hub.GIANTS[b[1]],Hub.GIANTS[b[2]]
+		for k=0,20 do
+			local x,z=p[1]+(q[1]-p[1])*k/20,p[2]+(q[2]-p[2])*k/20
+			assert(math.sqrt((x-c.X)^2+(z-c.Z)^2)>F.clearing.radius/S+Hub.GIANT.BranchWide/2,"branch "..b[1].."-"..b[2].." over the clearing")
+		end
+	end
+	for _,t in Hub.forestTrees() do
+		for _,g in Hub.GIANTS do assert(math.sqrt((t[1]-g[1])^2+(t[2]-g[2])^2)>G.Foot+5,"a tree inside a giant") end
+	end
+end)
+
 test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awakening, ultimate, chakra nor substitution",function()
 	local m=Matches.new(remote)
 	local player=fakePlayer(41)
