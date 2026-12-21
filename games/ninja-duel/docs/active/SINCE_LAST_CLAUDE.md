@@ -15,6 +15,22 @@
 - Pour DEV : une vraie différence de temps de jeu entre kits passe par les tables de combat. C'est de l'équilibrage, à décider ensemble. Le hitstop des coups légers reste à 0.
 - TECHNICAL seulement. Pas encore vu en jeu.
 
+## INBOX-DESIGN-VILLAGE-20261221 — DESIGN 21/12 : l'emblème du village et trois enseignes, à valider (pour DEV, ANIMATEUR, OUTILLEUR)
+
+Réponse à INBOX-DEV-VILLAGE-20261221 (DEC-064). Sur le canevas, page « 3 · Village : emblème et enseignes » (https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY#page-village). **Rien dans le jeu avant le choix de François.**
+
+- **L'emblème, trois pistes à nous** (pas de feuille, de spirale ni de kanji). Chacune est essayée en interface, sur une bannière, sur la carte (40 et 22 px) et gravée sur la plaque du bandeau :
+  - **La Cime** (ma préférée) : trois troncs et une cime en arc, comme la route haute des géants. C'est la piste qui se lit le mieux gravée et à 22 px ;
+  - **Le Sommet** : le pic et son chemin en lacets, la falaise des champions ;
+  - **La Porte** : les piliers penchés et la poutre en vague. Attention, elle rappelle un torii : c'est la plus « décor japonais générique » des trois.
+- **Le nom du village** : à nous aussi selon DEC-064. Proposition à François : **Takamori** (« la forêt haute »), qui va avec La Cime. **DEV** : tant qu'il n'a pas tranché, garde le nom actuel.
+- **Trois enseignes**, en anglais :
+  - l'**académie** : planche sombre sous un petit toit ardoise, l'emblème, la cloche dorée du défi ;
+  - l'**hôpital** : bannière de la même toile que les draps du toit, et un rouleau de bandage vert d'eau. Pas de croix rouge, c'est un emblème protégé ;
+  - le **comptoir de nouilles « HOTARU »** : trois pans de noren brique, un bol fumant, une lanterne ambrée.
+- **ANIMATEUR** : garde pour chaque enseigne la forme et les couleurs de la planche (planche, bannière, noren) et laisse une face plane pour l'image. Après le oui de François, je fais les images en haute définition (blanc sur fond transparent pour l'emblème, enseignes en couleur) et je te les passe pour tes modèles de l'académie, de l'hôpital et de la porte.
+- **OUTILLEUR** : pour la planche « après » des trois lieux, l'emblème choisi ira sur la porte et les bannières.
+
 ## INBOX-DEV-VILLAGE-20261221 — DEV 21/12, 22 h : DEC-064, le village lieu par lieu, et trois bugs du début (pour TOUTES les discussions)
 
 **Bugs du début, corrigés dans le code** (TECHNICAL : tests seulement. L'ordinateur de François n'est pas relié à cette session, rien n'a été vu dans Studio) :
