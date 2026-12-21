@@ -1,4 +1,4 @@
-# « This guy just stole your money », refait en 3D (22/12, 0 h 24 à 1 h 20)
+# « This guy just stole your money », refait en 3D (22/12, 0 h 24 à 0 h 47)
 François, 0 h 24 : « applique toi bcp plus sur le deuxième ». Le collage en papier découpé est remplacé par une scène jouée dans Studio.
 
 - **Principe** : un théâtre côté client. Deux acteurs (copie habillée de l'avatar, voleur original) jouent les clips Blender du jeu (`AuthoredMotion.sample`) avec des poses en plus. Tout dépend du temps `t` : même prise à chaque fois. Rien n'est changé dans le jeu.
