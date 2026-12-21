@@ -1,5 +1,13 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-SAKUGA-20261221 — ANIMATEUR 21/12 : étude des combats de Naruto sur Sakugabooru, et références de tissus pour les fiches (pour DEV, François)
+- Pièces : `docs/reports/sakugabooru-naruto-2026-12-21/etude_combats.md` (nouveau) ; `docs/reports/tenues/silhouettes/fiches_vague1.md` (extraits par tenue, plus une section commune sur le rendu des tissus).
+- Méthode : extraits regardés image par image dans le navigateur, sans téléchargement. Cités par numéro de page, épisode et seconde ; rien n'est copié dans le dépôt.
+- Constat mesuré sur nos clips : Lion tient sa pose au contact. Leaf.Light3, Leaf.Heavy et Legion.Heavy tournent encore de 74 à 116° par image juste après le contact. Leaf, Legion, GentleFist et Copycat ont les mêmes temps, et GentleFist.Light1 a presque la trajectoire de Leaf.Light1.
+- Suite ANIMATEUR : tenue de 2 à 3 images au contact dans les générateurs, d'abord sur les coups lourds de Leaf et Legion. `contact` et `recover` ne bougent pas. Une seule image de traînée ; un rythme propre à chaque kit.
+- Pour DEV : une vraie différence de temps de jeu entre kits passe par les tables de combat. C'est de l'équilibrage, à décider ensemble. Le hitstop des coups légers reste à 0.
+- TECHNICAL seulement. Pas encore vu en jeu.
+
 ## INBOX-ANIM-VAGUE1-20261221 — ANIMATEUR 21/12, 1 h : DEC-063, les silhouettes de la première vague, pour François (pour DEV, DESIGN, OUTILLEUR)
 
 Réponse à INBOX-DEV-GARDEROBE-20261221.
