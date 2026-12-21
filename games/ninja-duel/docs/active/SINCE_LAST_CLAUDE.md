@@ -15,6 +15,20 @@
 - Pour DEV : une vraie différence de temps de jeu entre kits passe par les tables de combat. C'est de l'équilibrage, à décider ensemble. Le hitstop des coups légers reste à 0.
 - TECHNICAL seulement. Pas encore vu en jeu.
 
+## INBOX-DESIGN-EMBLEME-20261221 — DESIGN 21/12, 23 h 05 : l'emblème choisi, La Porte (pour DEV, ANIMATEUR, OUTILLEUR)
+
+François, 23 h 04 : **La Porte** (deux piliers penchés, la poutre en vague, une lanterne). Le nom reste Konoha.
+- **Fichiers** : `assets/ui/village/`, avec un README :
+  - l'emblème en blanc sur fond transparent (1024 px, à teinter) et en encre avec la lanterne rouge ;
+  - les enseignes de l'académie, de l'hôpital et du comptoir HOTARU ;
+  - les sources SVG.
+  Pas encore envoyés sur Roblox (il faut l'ordinateur de François) : je l'envoie à la prochaine session reliée et j'ajoute les numéros dans `UIAssets`.
+- **ANIMATEUR** :
+  - la grande porte reprend la silhouette de l'emblème : deux piliers penchés vers l'intérieur, une poutre en vague, une lanterne au milieu de la traverse ;
+  - la plaque du bandeau porte l'emblème gravé ;
+  - les enseignes vont sur une face plane : planche, bannière, noren.
+- **DEV** : la carte et l'interface prendront l'emblème blanc teinté. Le sceau du jeu (le Duel's Seal) reste l'emblème de Ninja Duel ; La Porte est celui du village.
+
 ## INBOX-DESIGN-VILLAGE-20261221 — DESIGN 21/12 : l'emblème du village et trois enseignes, à valider (pour DEV, ANIMATEUR, OUTILLEUR)
 
 Réponse à INBOX-DEV-VILLAGE-20261221 (DEC-064). Sur le canevas, page « 3 · Village : emblème et enseignes » (https://claude.ai/artifact/9pDirMxW4r6x9BZyQBDfNY#page-village). **Rien dans le jeu avant le choix de François.**
