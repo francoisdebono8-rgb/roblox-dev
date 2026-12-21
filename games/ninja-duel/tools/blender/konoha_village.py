@@ -98,20 +98,38 @@ def build(layout):
             col.objects.link(ob)
     # the parts that stay seen: boxes, discs, balls (unit primitives placed
     # as Roblox does: CFrame * size; a Roblox cylinder lies along its x)
+    # (21/12: one mesh per shape and material, linked; bpy.ops for each of the
+    # 700 parts took minutes)
+    import bmesh
+    made = {}
+
+    def primitive(shape, mat):
+        key = (shape, mat.name)
+        if key not in made:
+            bm = bmesh.new()
+            if shape == "Cylinder":
+                bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=.5, radius2=.5, depth=1)
+            elif shape == "Ball":
+                bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=.5)
+            else:
+                bmesh.ops.create_cube(bm, size=1)
+            me = bpy.data.meshes.new("part_%s_%s" % key)
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(mat)
+            made[key] = me
+        return made[key]
     for p in layout["parts"]:
         size = p["size"]
+        local = Matrix.Diagonal((size[0], size[1], size[2], 1))
         if p["shape"] == "Cylinder":
-            bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=.5, depth=1)
-            local = Matrix.Diagonal((size[0], size[1], size[2], 1)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-        elif p["shape"] == "Ball":
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=.5)
-            local = Matrix.Diagonal((size[0], size[1], size[2], 1))
-        else:
-            bpy.ops.mesh.primitive_cube_add(size=1)
-            local = Matrix.Diagonal((size[0], size[1], size[2], 1)) @ TO_RBX
-        ob = bpy.context.object
+            local = local @ Matrix.Rotation(math.pi / 2, 4, "Y")
+        elif p["shape"] != "Ball":
+            local = local @ TO_RBX
+        mat = material("m_%s_%d_%d_%d" % (p["material"], *[int(v * 255) for v in p["color"]]), p["color"])
+        ob = bpy.data.objects.new(p["name"], primitive(p["shape"], mat))
         ob.matrix_world = TO_BL @ shift @ cframe(p["cf"]) @ local
-        ob.data.materials.append(material("m_%s_%d_%d_%d" % (p["material"], *[int(v * 255) for v in p["color"]]), p["color"]))
+        col.objects.link(ob)
     # the Uchiha lake (Terrain water in the game)
     bpy.ops.mesh.primitive_plane_add(size=1)
     lake = bpy.context.object
