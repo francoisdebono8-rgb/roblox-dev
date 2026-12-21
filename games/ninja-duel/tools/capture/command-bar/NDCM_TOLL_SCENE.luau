@@ -3,10 +3,10 @@ local S = {}
 S.purse = { theft = 2.74, belt = 4.26, beltSide = -1.2, hits = { 4.86, 9.03 }, ko = 10.07, toss = 11.9 }
 S.shots = {
 	{ name = "S1_charge", from = -3, to = 0.8, track = "foe", lh = -1.0, eye = { 4, 2.4, -9 }, fov = 38 },
-	{ name = "S2_toll", from = 0.8, to = 1.78, track = "foe", lh = 0.6, front = { 7.5, 2.8, 0.2 }, toOther = true, lockFront = true, fov = 55 },
+	{ name = "S2_toll", from = 0.8, to = 1.78, track = "foe", lh = 0.75, front = { 8.4, 2.6, 0.1 }, toOther = true, lockFront = true, fov = 55 },
 	{ name = "S3_no", from = 1.78, to = 2.36, track = "avatar", lh = 0.1, front = { 6.2, -3.4, 0.4 }, toOther = true, lockFront = true, fov = 66 },
 	{ name = "S4_theft", from = 2.36, to = 3.25, track = "both", lh = -0.8, pair = { 13, 1.8, -2 }, fixed = true, fit = 1.75, maxd = 17, fov = 58, rate = 14 },
-	{ name = "S5_mine", from = 3.25, to = 4.26, track = "foe", lh = 0.5, front = { 7.5, 2.6, 0 }, toOther = true, lockFront = true, fov = 55 },
+	{ name = "S5_mine", from = 3.25, to = 4.26, track = "foe", lh = 0.7, front = { 8.4, 2.4, 0 }, toOther = true, lockFront = true, fov = 55 },
 	{ name = "S6_salto", from = 4.26, to = 5.12, track = "both", lh = -0.2, pair = { 14, 1.2, 1.5 }, fixed = true, fit = 1.75, maxd = 21, fov = 60, rate = 16 },
 	{ name = "S7_lands", from = 5.12, to = 6.6, track = "foe", lh = -0.9, beside = { 10, 1.8, -3 }, fov = 58, rate = 18 },
 	{ name = "S8_back", from = 6.6, to = 7.36, track = "foe", lh = -0.6, front = { 9, 3, -0.6 }, toOther = true, lockFront = true, fov = 48 },

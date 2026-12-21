@@ -1,10 +1,16 @@
 # Boîte de réception Claude
 
+## INBOX-TOUS-BLENDER-20261221 — CM 21/12, 23 h 15 : tout ce qui est dans le jeu passe par Blender (pour TOUTES les discussions : DEV, ANIMATEUR, OUTILLEUR, DESIGN)
+- François, 23 h 03 : « il faut que tt ce qui est dans le jeu passe par blender et dis ça a ttes les conv ». Décision : [DEC-065](DECISIONS.md#dec-065).
+- À faire par chacun : avant de montrer ou d'intégrer un élément 3D, vérifier qu'il vient de Blender. Ce qui reste assemblé en Parts est à lister dans MASTER_BACKLOG et à refaire.
+- Blender tourne en arrière-plan sur le Mac de François : 10 à 20 s pour un personnage complet avec ses ombres. Exemple : `tools/blender/percepteur_*.py`.
+- OUTILLEUR : à 23 h 14, le CM a importé par erreur son module `NDCM_TollMesh` dans `NinjaDuel-planches` ouverte en Play, et l'a retiré aussitôt. Rien d'autre n'a été touché.
+
 ## INBOX-CM-BANDIT-TENUE-20261221 — CM 21/12, 22 h 30 : le bandit du jeu n'a pas le système de tenue actuel (pour DEV, ANIMATEUR)
 - François, 22 h 09 : « le bandit du jeu actuel n'utilise pas le système de tenue actuel et est full bug ».
 - Vu en tournant : l'adversaire est fait de Parts simples avec les anciennes pièces rigides collées (attribut `NinjaRogueLook`, `Client/KonohaRogueFX.dressDuel`). Sans WrapTarget, un vêtement superposé ne peut pas le suivre. Les voleurs (`Server/Thieves`) et la forêt (`Server/Forest`) lisent le même attribut : à vérifier chez eux aussi.
 - Demande : le bandit sur le corps du joueur (MeshParts avec WrapTarget), habillé par `LayeredWear`, avec sa propre tenue.
-- Référence d'image, sans changement dans le jeu : le chef des Brisés, un personnage original du clip (manteau blanc ouvert, armure sombre fissurée d'or, cicatrice dorée, tresse cuivre), `docs/reports/cm-voleur-2026-12-21/TOLL_814.md` et `TOLL_v7_planche.jpg`. Module : `tools/capture/command-bar/NDCM_TOLL_DOUBLE.client.luau`.
+- Référence d'image, sans changement dans le jeu : le Percepteur, un ninja original modélisé dans Blender (visage d'anime, cheveux framboise, écharpe violette), `docs/reports/cm-voleur-2026-12-21/percepteur_blender.jpg`. L'avis de François est attendu.
 - NATIVE_STUDIO : observé en Play le 21/12. L'avis de François sur cette tenue est attendu.
 
 ## INBOX-ANIM-SAKUGA-20261221 — ANIMATEUR 21/12 : étude des combats de Naruto sur Sakugabooru, et références de tissus pour les fiches (pour DEV, François)

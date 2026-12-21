@@ -23,10 +23,27 @@ for k = 0, 3 do
 	bit(part("Mark", Vector3.new(0.1, 0.56, 0.56), GOLD, Enum.PartType.Cylinder), CFrame.Angles(0, math.rad(90 * k), 0) * CFrame.new(0.6, -0.02, 0))
 end
 local coins = {}
+local coinMesh = nil
+do
+	local mod = game.ReplicatedStorage:FindFirstChild("NDCM_TollMesh")
+	local Mesh = mod and require(mod)
+	if Mesh and Mesh.ready then
+		for _, x in bits do x.p:Destroy() end
+		table.clear(bits)
+		Mesh.each(function(info, template)
+			if info.name == "Purse" then
+				local p = template:Clone() p.Size = p.Size * 0.92 p.Parent = folder
+				bit(p, CFrame.new(info.c * 0.92 + Vector3.new(0, -0.05, 0)))
+			elseif info.name == "Coin" then coinMesh = template end
+		end)
+		flat = CFrame.Angles(math.rad(90), 0, 0)
+	end
+end
 local function burst(at, floor, count, seed, up)
 	local r = Random.new(seed)
 	for _ = 1, count do
-		local c = part("Coin", Vector3.new(0.12, 0.62, 0.62), GOLD, Enum.PartType.Cylinder)
+		local c
+		if coinMesh then c = coinMesh:Clone() c.Parent = folder else c = part("Coin", Vector3.new(0.12, 0.62, 0.62), GOLD, Enum.PartType.Cylinder) end
 		local a = r:NextNumber(0, 2 * math.pi)
 		table.insert(coins, { p = c, from = at, v = Vector3.new(math.cos(a) * r:NextNumber(3, 9), r:NextNumber(up, up + 9), math.sin(a) * r:NextNumber(3, 9)),
 			t = os.clock(), floor = floor, spin = r:NextNumber(8, 16), yaw = a })

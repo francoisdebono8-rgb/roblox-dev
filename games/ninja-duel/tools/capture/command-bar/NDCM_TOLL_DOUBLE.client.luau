@@ -28,7 +28,7 @@ local function piece(to, name, size, cf, color, shape)
 	glue(p, to, cf) return p
 end
 local function build(src)
-	if _G.NDLook == "lantern" then COAT, TROUSERS = Color3.fromRGB(28, 38, 70), Color3.fromRGB(30, 30, 42) else COAT, TROUSERS = Color3.fromRGB(226, 220, 206), Color3.fromRGB(40, 38, 46) end
+	if _G.NDLook == "keeper" then COAT, TROUSERS = Color3.fromRGB(44, 47, 60), Color3.fromRGB(34, 34, 46) elseif _G.NDLook == "lantern" then COAT, TROUSERS = Color3.fromRGB(28, 38, 70), Color3.fromRGB(30, 30, 42) else COAT, TROUSERS = Color3.fromRGB(226, 220, 206), Color3.fromRGB(40, 38, 46) end
 	src.Archivable = true
 	local d = src:Clone() d.Name = "TollBandit"
 	for _, x in d:GetDescendants() do
@@ -67,7 +67,25 @@ local function build(src)
 		local me = Instance.new("SpecialMesh") me.MeshType = Enum.MeshType.Sphere me.Parent = p
 		return p
 	end
-	if _G.NDLook == "lantern" then
+	if _G.NDLook == "keeper" then
+		-- the Tollkeeper (an original villain modelled in Blender, tools/blender/
+		-- percepteur_model.py): its meshes come from NDCM_TollMesh
+		local Mesh = require(game.ReplicatedStorage.NDCM_TollMesh)
+		head.Transparency = 1
+		Mesh.each(function(info, template)
+			local body = d:FindFirstChild(info.on)
+			if not body then return end
+			local k = body.Size / Mesh.Ref[info.on]
+			local p = template:Clone()
+			p.Size = p.Size * k
+			glue(p, body, CFrame.new(info.c * k))
+		end)
+		-- the ink line round him, as on the avatar
+		local ink = Instance.new("Highlight")
+		ink.FillTransparency, ink.OutlineColor, ink.OutlineTransparency, ink.DepthMode = 1, Color3.fromRGB(16, 12, 22), 0.1, Enum.HighlightDepthMode.Occluded
+		ink.Adornee, ink.Parent = d, d
+		table.insert(state.log, "head " .. tostring(head.Size) .. " torso " .. tostring(torso.Size) .. " arm " .. tostring(d.LeftUpperArm.Size) .. " low " .. tostring(d.LowerTorso.Size))
+	elseif _G.NDLook == "lantern" then
 		-- the Drowned Lanterns (an original clan): a deep blue hood, no face but
 		-- two pale eyes, a torn mantle edged in sea green, a lit lantern at the hip
 		local NIGHT, EDGE, VOID, PALE, AMBER = Color3.fromRGB(34, 48, 92), Color3.fromRGB(96, 206, 178), Color3.fromRGB(8, 9, 16), Color3.fromRGB(214, 255, 244), Color3.fromRGB(255, 176, 64)

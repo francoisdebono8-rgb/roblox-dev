@@ -634,6 +634,22 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-065"></a>
+## DEC-065 — Tout ce qui est dans le jeu passe par Blender (François, 21/12 23 h 03)
+
+François : « il faut que tt ce qui est dans le jeu passe par blender et dis ça a ttes les conv ». Dit en refusant un personnage et une bourse assemblés avec des formes de Roblox.
+
+**La règle.** Tout ce qui se voit en 3D est modélisé ou repris dans Blender avant d'entrer dans le jeu : personnages, tenues, cheveux, armes, objets, décor, formes des techniques, animations. Elle vaut aussi pour les clips.
+- **Plus d'assemblage de Parts** comme rendu final. Un essai en Parts reste un essai et n'est pas montré comme un résultat.
+- **Un modèle importé** (arbres, etc.) passe par Blender : échelle, nettoyage, couleurs, ombres.
+- **Chaque modèle garde sa source** : le `.blend` dans `~/Documents/NinjaDuel/BLENDER/`, le script dans `tools/blender/` s'il est généré.
+- **Sans toucher à l'écran de François** : Blender se lance en arrière-plan (`execute_blender_code_for_cli`).
+- La règle de création de DEC-064 reste valable : formes, motifs et couleurs à nous.
+
+Lecture du CM, à corriger par François si besoin : les images d'interface, les sons et les réglages de lumière ne sont pas concernés.
+
+**Qui** : ANIMATEUR pour les modèles ; DEV, OUTILLEUR, DESIGN et CM lui passent leurs besoins ou suivent la même chaîne. Exemple complet : `tools/blender/percepteur_model.py` (formes), `percepteur_blender.py` (ombres, `.blend`, FBX, rendus), `percepteur_pack.py` (vers Studio).
+
 <a id="dec-064"></a>
 ## DEC-064 — Le village refait lieu par lieu, avec des lieux forts à nous (François, 21/12 21 h 51)
 
