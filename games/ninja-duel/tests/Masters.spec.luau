@@ -241,6 +241,23 @@ test("(DEC-038) a learned kit fights with its tree: objects earned, nodes on; a 
 	assert(tree and tree.points==0 and tree.free==0,"a new kit's tree has points")
 	send("Start",{player="Leaf",bot="Lion"})
 	assert(s.phase=="Duel" and weights().Locked==true,"his Lee took the weights off without Gai's permission")
+	-- (21/12, François: « mon avatar au début avec les poids ») the client is
+	-- told the weights are not his yet, so it draws none on his shins
+	-- (Client/LeeFX.carriesWeights)
+	local function seenWeights()
+		for _,t in m:view(s,s,s.human,s.bot).human.techniques do if t.id=="RemoveWeights" then return t end end
+	end
+	assert(seenWeights() and seenWeights().locked==true,"the client is not told the weights are locked")
+	local LeeFX=H.load("Client/LeeFX")
+	assert(not LeeFX.carriesWeights({techniques={seenWeights()}}),"a newcomer on Lee's kit wears the weights")
+	assert(LeeFX.carriesWeights({techniques={{id="RemoveWeights",locked=false}}}),"Lee himself lost his weights")
+	assert(not LeeFX.carriesWeights({kitObjects=false,techniques={{id="RemoveWeights",locked=false}}}),"his avatar on a kit he only tries wears Lee's weights")
+	-- his avatar, before the kit is his: the whole kit to try, no weights drawn on him
+	s.avatarBody=true;s.kitGated=false
+	assert(m:view(s,s,s.human,s.bot).human.kitObjects==false,"a kit he only tries draws its objects on his avatar")
+	s.kitGated=true
+	assert(m:view(s,s,s.human,s.bot).human.kitObjects==nil,"his learned kit lost its objects")
+	s.avatarBody=nil
 	m:selection(player)
 	send("LearnNode",{player="Leaf",node="Weights"})
 	assert(string.find(sent[player].notice or "","POINTS"),"a node learned with no points: "..tostring(sent[player].notice))

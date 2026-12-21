@@ -634,6 +634,33 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-064"></a>
+## DEC-064 — Le village refait lieu par lieu, avec des lieux forts à nous (François, 21/12 21 h 51)
+
+François : passer à toute la création du village, « avec notamment des endroits iconiques comme le haut de l'hôpital, l'académie » ; et corriger les bugs du début (les poids sur son avatar, la scène d'entrée).
+
+**La règle de création (DEV).** Ce qu'on modélise à partir d'ici est une création à nous : le nom du village, ses emblèmes, ses bâtiments, leurs formes et leurs couleurs. On garde les idées de lieux (un toit d'hôpital où l'on se bat, une académie, une grande porte, une falaise sculptée), pas le dessin d'une série existante. Même règle pour les tenues : silhouettes, motifs et couleurs à nous. Cela change le choix « iconiques de l'anime » de DEC-063 : à confirmer avec François. Ce qui est déjà dans le jeu n'est pas touché par cette décision.
+
+**Un lieu fort, c'est** : une silhouette qu'on reconnaît de loin, une chose à y faire, un duel qui ne se joue que là.
+
+| Vague | Lieu | Où (plan) | Ce qu'on voit de loin | Ce qu'on y fait |
+|---|---|---|---|---|
+| 1 | **Le toit de l'hôpital** | (-66, -160) | Des draps blancs qui claquent au vent, deux citernes de cuivre, une verrière | Duel sur le toit : les draps cachent et se déchirent, une citerne crevée inonde le sol, on peut tomber dans la rue |
+| 1 | **L'académie et sa cour** | (66, -160) | Un long toit bleu ardoise, une cloche, un mur de cibles peintes | Les leçons courtes, le mur de cibles à battre, la cloche qui lance un défi |
+| 1 | **La grande porte** | (0, 200) | Deux piliers penchés, une poutre en vague, des lanternes ambrées | L'arrivée, la première vue sur le village |
+| 2 | **La falaise des champions** | (0, -214) | Les têtes des derniers vainqueurs du tournoi (elles changent) | Monter tout en haut, voir son visage quand on gagne |
+| 2 | **Les bains et la rivière** | à placer, bord ouest | Vapeur, pont courbe, roue à eau | Courir sur l'eau, duel sur le pont |
+| 2 | **Les ruelles et le comptoir de nouilles** | (180, -3) et (-26, 112) | Auvents, fils, enseignes, vapeur du comptoir | Duel resserré, courses de murs, un bonus à manger |
+| 3 | **La tour de guet, la colline aux cerfs-volants, le sanctuaire de la forêt** | à placer | Une silhouette haute par côté du village | Repères pour s'orienter, défis de parcours |
+
+(Coordonnées du plan : ×1,95, puis z − 2400 pour le monde.)
+
+**La manière**, la même que pour les tenues : une planche de silhouettes que François valide, puis le kit (20 à 40 pièces), la pose à la main (`DistrictKit`), la planche avant et après, le oui de François (`enabled`).
+
+**Qui** : ANIMATEUR, silhouettes puis kit. OUTILLEUR, envoi en série et planches. DESIGN, l'emblème du village, les enseignes, la carte. DEV, les règles de chaque lieu (duel du toit, chute, cloche, draps et citernes cassables) et le remplacement des maisons générées.
+
+Suivi : [VILLAGE-001](MASTER_BACKLOG.md#village-001), [KONOHA-002](MASTER_BACKLOG.md#konoha-002).
+
 <a id="dec-063"></a>
 ## DEC-063 — La garde-robe refaite entièrement : pièces à superposer, deux sources de style, rendu anime avec plis (François, 21/12 00 h 17)
 

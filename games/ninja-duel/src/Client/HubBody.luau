@@ -80,10 +80,20 @@ end
 -- flailing nor the trained athlete's pumping arms; the walk, the jumps and
 -- the landings keep his stage.
 Body.NINJA_RUN={["Run.F"]="Lion.Run.F",Sprint="Lion.Sprint"}
+-- (21/12, François again: « mon avatar au début », after 19/12 « on a
+-- toujours la position de Lee au début ») Standing still, a novice stands his
+-- own way: the stage's Idle when the ANIMATEUR makes one, else its guard,
+-- never his kit's (Lee's stance on the newcomer's kit).
+Body.STAGE_STAND={Idle={"Idle","Guard"}}
 function Body.clipName(Authored,kit,move,stage,rest)
 	local ninja=stage and Body.NINJA_RUN[move]
 	if ninja and Authored.has(ninja) then return ninja end
 	if stage and Authored.has(stage.."."..move) then return stage.."."..move end
+	if stage=="Novice" then
+		for _,k in Body.STAGE_STAND[move] or {} do
+			if Authored.has(stage.."."..k) then return stage.."."..k end
+		end
+	end
 	if rest and move=="Idle" and Authored.has(tostring(kit)..".Rest") then return tostring(kit)..".Rest" end
 	local own=tostring(kit).."."..move
 	if Authored.has(own) then return own end

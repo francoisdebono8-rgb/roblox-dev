@@ -277,8 +277,15 @@ local function dropWeights(fx,impact,folder)
 		end)
 	end
 end
+-- (21/12, François: « mon avatar au début avec les poids », after 19/12 « il
+-- doit pas les avoir, pourquoi il les aurait ») Only a body that has them:
+-- Lee, or an avatar who learned Falling Weights on his tree. A newcomer on
+-- Lee's kit has the technique in his list, locked (DEC-038): no weights.
+-- His avatar on a kit he only tries, or before he owns one (kitObjects=false,
+-- Server/Matches), wears none either.
 local function carriesWeights(actor)
-	for _,t in actor.techniques or {} do if t.id=="RemoveWeights" then return true end end
+	if actor.kitObjects==false then return false end
+	for _,t in actor.techniques or {} do if t.id=="RemoveWeights" and not t.locked then return true end end
 	return false
 end
 local function wearWeights(fx,model,actor,st)

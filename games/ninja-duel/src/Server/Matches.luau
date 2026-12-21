@@ -608,6 +608,11 @@ function Matches:start(player,playerId,botId,training,options)
 	end
 	local off,up=Matches.startOffset(s),Vector3.new(0,3,0)
 	s.human=actor("PlayerFighter",playerId,s.origin+up+off,s.origin+up-off,playerKit)
+	-- (21/12, François: « mon avatar au début avec les poids ») his kit's
+	-- objects show on his own body only when he earned them on his tree: a kit
+	-- he only tries, or before he owns one, lends him its techniques, not
+	-- Lee's weights round his shins (Client/LeeFX)
+	s.kitGated=playerKit~=nil and playerKit.gated==true
 	s.bot=actor("AIFighter",botId,s.origin+up-off,s.origin+up+off,botKit)
 	s.human.target=s.bot; s.bot.target=s.human; s.human.locked=true; s.bot.locked=true
 	player.Character=s.human.model
@@ -903,7 +908,9 @@ function Matches:view(s,cursor,mine,theirs)
 			-- (06/11) Kakashi's copy slot shows the jutsu his Sharingan copied.
 			local copied=Copy.slotSpec(s.combat,a,i)
 			local spec=copied or own
-			ready[i]={id=spec.Id,name=spec.Name,card=spec.CardName,cost=spec.Cost,remaining=math.max(0,(a.cooldowns[spec.Id] or 0)-now),requires=spec.Requires,condition=not spec.Requires or (spec.Requires=="Anchor" and Techniques.sealOf(s.combat,a,now)~=nil) or (spec.Requires=="Target" and s.combat:targetValid(a,a.target,spec.Range,0.35))}
+			-- (21/12, François: « mon avatar au début avec les poids ») a technique
+			-- not earned on his tree says so: the client draws no kit object for it
+			ready[i]={id=spec.Id,locked=spec.Locked==true,name=spec.Name,card=spec.CardName,cost=spec.Cost,remaining=math.max(0,(a.cooldowns[spec.Id] or 0)-now),requires=spec.Requires,condition=not spec.Requires or (spec.Requires=="Anchor" and Techniques.sealOf(s.combat,a,now)~=nil) or (spec.Requires=="Target" and s.combat:targetValid(a,a.target,spec.Range,0.35))}
 			-- (06/11) A key that does something else while the technique's work is
 			-- out (Naruto's crowd: TAKE A BODY) shows that instead.
 			local technique=Techniques[spec.Id]
@@ -1031,6 +1038,7 @@ function Matches:view(s,cursor,mine,theirs)
 			if ok and type(name)=="string" and name~="" then who=Text.upper(name);d.whoSub=Text.upper(KitTexts.name(a.fighterId)) end
 		end
 		d.who=who;d.whoSub=d.whoSub or a.displaySub
+		if a==s.human and s.avatarBody and not s.kitGated then d.kitObjects=false end
 		-- (18/12, JOUEUR-002: « THE HARD WORKER » under the traveller's name) no
 		-- inspiration's title before his own choice
 		if s.bare and a==s.human then d.whoSub=Config.Bare.Sub end

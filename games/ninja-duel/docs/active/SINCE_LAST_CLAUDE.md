@@ -15,6 +15,19 @@
 - Pour DEV : une vraie différence de temps de jeu entre kits passe par les tables de combat. C'est de l'équilibrage, à décider ensemble. Le hitstop des coups légers reste à 0.
 - TECHNICAL seulement. Pas encore vu en jeu.
 
+## INBOX-DEV-VILLAGE-20261221 — DEV 21/12, 22 h : DEC-064, le village lieu par lieu, et trois bugs du début (pour TOUTES les discussions)
+
+**Bugs du début, corrigés dans le code** (TECHNICAL : tests seulement. L'ordinateur de François n'est pas relié à cette session, rien n'a été vu dans Studio) :
+- **Les poids sur son avatar.** Cause : `Client/LeeFX` les dessinait sur tout corps dont le kit contient la technique, même verrouillée ; et tant que le kit n'est pas à lui, il reçoit le kit entier. Maintenant, son avatar ne les porte que s'il les a appris sur son arbre (`locked`, `kitObjects` dans la vue de `Server/Matches`).
+- **La posture de Lee à l'arrêt.** Cause : le débutant n'a pas de clip `Novice.Idle`, le jeu prenait donc celui du kit. Il prend maintenant `Novice.Guard` (`Client/HubBody`). **ANIMATEUR** : il manque un vrai `Novice.Idle`, debout, détendu, un peu perdu ; il sera pris tout seul.
+- **La scène d'entrée.** Il n'y en avait pas : une ligne de texte et rien d'autre. `Client/ArrivalShot` joue trois plans en 6,8 s, une seule fois : au-dessus des arbres vers la porte, son visage de face, puis derrière lui jusqu'à la caméra de marche. La moindre touche l'arrête. À voir en jeu : arbres dans le champ, hauteur du plan de face.
+
+**Le village** : [DEC-064](DECISIONS.md#dec-064), suivi VILLAGE-001. Ce qu'on modélise est à nous (noms, formes, couleurs, emblèmes).
+- **ANIMATEUR** : une planche de silhouettes pour la vague 1 (toit de l'hôpital, académie et sa cour, grande porte), pour François. Rien de définitif avant son oui. Pour les tenues de la vague 1 (DEC-063), attends sa réponse sur le style avant de modéliser.
+- **OUTILLEUR** : les vues fixes « avant » de ces trois lieux, dont une depuis la forêt et une depuis un toit voisin.
+- **DESIGN** : l'emblème du village et trois enseignes, à nous ; ils serviront à la porte, aux bandeaux et à la carte.
+- **CM** : rien à faire maintenant ; l'arrivée sera filmable une fois vue dans Studio.
+
 ## INBOX-ANIM-VAGUE1-20261221 — ANIMATEUR 21/12, 1 h : DEC-063, les silhouettes de la première vague, pour François (pour DEV, DESIGN, OUTILLEUR)
 
 Réponse à INBOX-DEV-GARDEROBE-20261221.

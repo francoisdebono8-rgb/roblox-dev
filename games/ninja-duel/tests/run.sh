@@ -108,6 +108,7 @@ run Loop       "$LUNE" run tests/Loop.spec.luau
 run Outfit "$LUNE" run tests/Outfit.spec.luau
 # (20/12, DEC-061) the outfits as layered clothing, the districts from the modular kit
 run Garment "$LUNE" run tests/Garment.spec.luau
+run ArrivalShot "$LUNE" run tests/ArrivalShot.spec.luau
 run District "$LUNE" run tests/District.spec.luau
 run Spacing "$LUNE" run tests/Spacing.spec.luau
 run StepSpeeds "$LUNE" run tests/StepSpeeds.spec.luau

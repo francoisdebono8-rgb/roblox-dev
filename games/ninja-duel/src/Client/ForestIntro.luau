@@ -60,12 +60,59 @@ Intro.RETRY=4
 function Intro.panel(ui)
 	return ui and (ui.creator or ui.wardrobe or ui.outfitPanel)
 end
+-- (21/12) The arrival's three shots (Client/ArrivalShot), once, on his first
+-- steps in the forest. True while they play.
+function Intro:release()
+	local shot=self.shot
+	self.shot=nil
+	if not shot then return end
+	if shot.input then shot.input:Disconnect() end
+	pcall(function()
+		local camera=workspace.CurrentCamera
+		camera.FieldOfView=70;camera.CameraType=Enum.CameraType.Custom
+	end)
+end
+function Intro:arrival(dt,stage)
+	if stage~="forest" then self:release();return false end
+	local character=Players.LocalPlayer.Character
+	local root=character and character:FindFirstChild("HumanoidRootPart")
+	local hum=character and character:FindFirstChildOfClass("Humanoid")
+	if not (root and hum) then return self.shot~=nil end
+	local Shot=require(script.Parent.ArrivalShot)
+	if not self.arrived then
+		self.arrived=true
+		local HubMap=require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap)
+		local to=HubMap.Origin+HubMap.Forest.gate-root.Position
+		local flat=Vector3.new(to.X,0,to.Z)
+		if flat.Magnitude<1 then return false end
+		local shot={t=0,at=root.Position,ahead=flat.Unit,pressed=false}
+		self.shot=shot
+		pcall(function()
+			shot.input=game:GetService("UserInputService").InputBegan:Connect(function(input)
+				local kind=input.UserInputType
+				if kind~=Enum.UserInputType.MouseMovement and kind~=Enum.UserInputType.Focus and shot.t>=Shot.GRACE then shot.pressed=true end
+			end)
+		end)
+	end
+	local shot=self.shot
+	if not shot then return false end
+	shot.t+=math.min(dt or 0,.1)
+	local eye,look,fov=Shot.view(shot.t,shot.at,shot.ahead)
+	if not eye or Shot.skipped(shot.t,hum.MoveDirection.Magnitude>.1,shot.pressed) then self:release();return false end
+	local camera=workspace.CurrentCamera
+	camera.CameraType=Enum.CameraType.Scriptable
+	camera.CFrame=CFrame.lookAt(eye,look);camera.FieldOfView=fov
+	return true
+end
 -- Every frame of the walk (Client/HubClient:step).
 function Intro:step(dt)
 	local stage=Intro.stage()
 	local hub=self.hub
 	local ui=hub.ui
-	self:hint(if stage then Intro.HINT[stage] else nil)
+	local ok,playing=pcall(self.arrival,self,dt,stage)
+	if not ok then self:release() end
+	-- (the line waits for the end of the shots)
+	self:hint(if stage and not (ok and playing) then Intro.HINT[stage] else nil)
 	if stage~="create" then
 		self.opened=false
 		if stage==nil then self.sent=false end

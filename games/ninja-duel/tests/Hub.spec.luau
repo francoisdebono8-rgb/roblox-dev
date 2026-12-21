@@ -983,6 +983,10 @@ test("the walker grows: novice, trained, then his kit's own way; standing, his k
 	assert(Body.stage("Leaf",Body.TRAINED)=="Trained" and Body.stage("Leaf",Body.OWN-1)=="Trained","trained")
 	assert(Body.stage("Leaf",Body.OWN)==nil,"his kit's own at the third tier")
 	assert(Body.clipName(Authored,"Leaf","Walk.F","Novice")=="Novice.Walk.F","the novice's walk")
+	-- (21/12, François: « on a toujours la position de Lee au début ») standing
+	-- still, the newcomer stands his own way, not Lee's
+	local stand=Body.clipName(Authored,"Leaf","Idle","Novice",true)
+	assert(stand=="Novice.Idle" or stand=="Novice.Guard","the newcomer stands like Lee: "..tostring(stand))
 	-- (27/11, François: « pas assez ninja », his choice « course ninja nette »)
 	-- before his kit's own way, the run and the sprint are the clean ninja run
 	assert(Body.clipName(Authored,"Leaf","Sprint","Trained")=="Lion.Sprint","the trained sprint is not the ninja run")

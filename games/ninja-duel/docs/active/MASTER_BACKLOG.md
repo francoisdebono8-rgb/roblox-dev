@@ -164,6 +164,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+<a id="village-001"></a>
+## VILLAGE-001 — Le village lieu par lieu : toit de l'hôpital, académie, grande porte, falaise des champions
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: KONOHA-002
+- subsystem: map
+- character: ALL
+- summary: DEC-064 (François, 21/12) : tout le village est refait autour de lieux forts, dessinés par nous. Chacun a une silhouette lisible de loin, une activité et un duel propre. Vague 1 : le toit de l'hôpital, l'académie et sa cour, la grande porte. Vague 2 : la falaise des champions, les bains et la rivière, les ruelles et le comptoir de nouilles. Vague 3 : la tour de guet, la colline aux cerfs-volants, le sanctuaire. DEV : le duel du toit (draps et citernes cassables, chute dans la rue), les leçons et la cloche de l'académie.
+- sources: [DEC-064](DECISIONS.md#dec-064) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-VILLAGE-20261221)
+- validation: silhouettes validées par François avant modélisation ; chaque lieu reconnu de loin sur la planche ; un duel joué sur le toit de l'hôpital sans blocage ni chute à travers le sol ; François en jouant.
+- evidence: 21/12 DEV : décision et plan ; rien de modélisé.
+- outcome: PENDING
+
 <a id="fini-001"></a>
 ## FINI-001 — Un jeu qui fait fini : la méthode de DEC-061 partout
 
