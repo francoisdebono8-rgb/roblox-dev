@@ -58,3 +58,7 @@ François a refusé le Rôdeur (23 h 57 : « c quoi ça bordel de taille », « 
 - Mesures du corps : tête = cylindre de rayon 0,75 et de haut 1,5 ; torse 2 x 1,4 x 1 ; les autres parties sont des boîtes.
 - Client, pendant la prise seulement : `CliffHead`, `HokageResidence` et `Scaffold` sont transparents. Rien n'est changé dans le jeu.
 - `--scene0 4.33`. Planche : `TOLL_v9_planche.jpg`. Aucun coup raté. Sur le Mac : `BLENDER/percepteur/NDCM_TOLL_ROGUE.rbxm`.
+
+## Publication (22/12)
+- 0 h 21 : « He wants ALL my money » (prise 830, bandit Roblox) publie par Francois. YouTube : public. TikTok : en cours d examen a 0 h 22.
+- Clip du voleur : legendes corrigees avant envoi (mots colles, largeur mesuree en minuscules). Fichier a envoyer : `V3_VIDEO_VOLEUR.mp4`.

@@ -66,7 +66,7 @@ def caption(x,t):
         if not a<=t<b: continue
         size=128; x.select_font_face('Big Shoulders Display',c.FONT_SLANT_NORMAL,c.FONT_WEIGHT_BOLD); x.set_font_size(size); rows=[[]]; wd=0
         for w in line.split(' '):
-            ww=x.text_extents(w.replace('*',''))[4]+50
+            ww=x.text_extents(w.replace('*','').upper())[4]+44
             if wd+ww>900 and rows[-1]: rows.append([]); wd=0
             rows[-1].append((w,ww)); wd+=ww
         k=1 if a==0 else max(.05,back((t-a)/.2)); x.save(); x.translate(540,400); x.scale(k,k); x.translate(-540,-400)
