@@ -30,3 +30,7 @@ Répliques : « Pay the toll. » 0,8 ; « No. » 1,8 ; « Mine now. » 3,3 ; « 
 - `Garment.preload()` d'abord : dans `execute_luau`, le cache de `require` est séparé, sinon l'avatar porte les anciennes pièces.
 - Attendre la rue : `ContentProvider:PreloadAsync({ workspace })` puis 20 s.
 - Le bandit est un double d'image (corps du joueur, vêtements superposés teints). Rien n'est changé dans le jeu.
+
+## TOLL_815 : même scène, nouveau méchant (22 h 45)
+François, 22 h 36 : le bandit doit avoir une vraie allure de méchant ninja. Personnage original : le chef de gang scarabée (casque violet laqué, mandibules ivoire, visière noire et yeux jaunes, plaques d'épaules, élytres dans le dos, cordon ivoire).
+Mêmes touches, mêmes coups, mêmes coupes. `--scene0 4.105`. Planche : `TOLL_v5_planche.jpg`. Le costume est dans `NDCM_TOLL_DOUBLE.client.luau`. Copie prête sur le Mac : `NDCM_TOLL_BEETLE.rbxm`.

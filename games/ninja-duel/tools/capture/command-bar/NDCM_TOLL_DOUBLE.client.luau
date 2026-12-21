@@ -1,8 +1,8 @@
--- The bandit of the clips (an original character: brown coat, dark hood,
--- mustard scarf): a real Roblox body in the current layered clothing, drawn on
+-- The bandit of the clips (an original villain: the Beetle captain, violet
+-- lacquer and ivory mandibles): a real Roblox body in the current layered clothing, drawn on
 -- this screen in place of the duel's foe, whose joints it follows.
 local RS = game:GetService("RunService")
-local COAT, TROUSERS, HOOD = Color3.fromRGB(74, 52, 38), Color3.fromRGB(38, 35, 40), Color3.fromRGB(36, 33, 39)
+local COAT, TROUSERS, HOOD = Color3.fromRGB(66, 40, 74), Color3.fromRGB(44, 42, 56), Color3.fromRGB(36, 33, 39)
 local SCARF, SKIN, INK = Color3.fromRGB(214, 146, 34), Color3.fromRGB(226, 178, 138), Color3.fromRGB(20, 16, 20)
 local state = { log = {} }
 _G.NDDouble = state
@@ -53,24 +53,43 @@ local function build(src)
 	for _, x in d:GetChildren() do if not (KEEP[x.Name] or x:IsA("Humanoid") or x:IsA("Accessory")) then x:Destroy() end end
 	for name in KEEP do local p = d:FindFirstChild(name) if p then for _, x in p:GetChildren() do if x:IsA("BasePart") or x:IsA("Model") then x:Destroy() end end end end
 	local BODY = { UpperTorso = COAT, LowerTorso = TROUSERS, LeftUpperArm = COAT, RightUpperArm = COAT, LeftLowerArm = COAT, RightLowerArm = COAT,
-		LeftHand = SKIN, RightHand = SKIN, LeftUpperLeg = TROUSERS, RightUpperLeg = TROUSERS, LeftLowerLeg = TROUSERS, RightLowerLeg = TROUSERS, LeftFoot = INK, RightFoot = INK, Head = SKIN }
+		LeftHand = INK, RightHand = INK, LeftUpperLeg = TROUSERS, RightUpperLeg = TROUSERS, LeftLowerLeg = TROUSERS, RightLowerLeg = TROUSERS, LeftFoot = INK, RightFoot = INK, Head = SKIN }
 	local bc = d:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
 	for n, c in BODY do local p = d:FindFirstChild(n) if p then p.Color = c p.Transparency = 0 if p:IsA("MeshPart") then pcall(function() p.TextureID = "" end) end end end
 	local head = d:FindFirstChild("Head")
 	for _, x in head:GetChildren() do if x:IsA("Decal") or x:IsA("SurfaceAppearance") or x:IsA("FaceControls") or x:IsA("SurfaceGui") then x:Destroy() end end
-	-- the hood: the head's own shape, a little larger, a slit for the eyes
-	local hood = head:Clone() hood:ClearAllChildren() hood.Name = "Hood" hood.Size = head.Size * 1.1 hood.Color = HOOD hood.Material = Enum.Material.SmoothPlastic
-	glue(hood, head, CFrame.new(0, 0.04, 0.02))
-	local z = -head.Size.Z * 0.55
-	piece(head, "Slit", Vector3.new(1.06, 0.4, 0.08), CFrame.new(0, 0.12, z), SKIN)
+	-- the Beetle captain (an original villain): a lacquered helmet with two ivory
+	-- mandibles, a dark visor and lit eyes, shell plates on the shoulders, two
+	-- wing cases on the back, an ivory cord at the waist
+	local LACQUER, IVORY, VISOR, GLOW = Color3.fromRGB(92, 48, 140), Color3.fromRGB(238, 226, 198), Color3.fromRGB(18, 14, 24), Color3.fromRGB(190, 255, 90)
+	local function shell(to, name, size, cf, color)
+		local p = piece(to, name, size, cf, color) p.Reflectance = 0.08
+		local me = Instance.new("SpecialMesh") me.MeshType = Enum.MeshType.Sphere me.Parent = p
+		return p
+	end
+	local helm = head:Clone() helm:ClearAllChildren() helm.Name = "Helmet" helm.Size = head.Size * 1.14 helm.Color = LACQUER helm.Material = Enum.Material.SmoothPlastic helm.Reflectance = 0.08
+	glue(helm, head, CFrame.new(0, 0.05, 0.02))
+	local z = -head.Size.Z * 0.57
+	piece(head, "Visor", Vector3.new(1.12, 0.42, 0.1), CFrame.new(0, 0.08, z), VISOR)
+	piece(head, "Crest", Vector3.new(0.12, 0.5, 0.12), CFrame.new(0, 0.5, z + 0.02), IVORY)
 	for _, k in { -1, 1 } do
-		piece(head, "Eye", Vector3.new(0.17, 0.24, 0.05), CFrame.new(k * 0.27, 0.09, z - 0.05), INK)
-		piece(head, "Brow", Vector3.new(0.42, 0.09, 0.06), CFrame.new(k * 0.28, 0.28, z - 0.06) * CFrame.Angles(0, 0, math.rad(k * 16)), INK)
+		local eye = piece(head, "Eye", Vector3.new(0.34, 0.13, 0.06), CFrame.new(k * 0.28, 0.08, z - 0.05) * CFrame.Angles(0, 0, math.rad(k * 20)), GLOW)
+		eye.Material = Enum.Material.Neon
+		local cf = CFrame.new(k * 0.34, 0.42, z * 0.85) * CFrame.Angles(math.rad(-22), 0, math.rad(-k * 55))
+		for i, seg in { { 0.46, 0, 0.22 }, { 0.42, 48, 0.18 }, { 0.36, 48, 0.12 } } do
+			cf *= CFrame.Angles(0, 0, math.rad(k * seg[2]))
+			piece(head, "Mandible" .. i, Vector3.new(seg[3], seg[1] + 0.06, seg[3]), cf * CFrame.new(0, seg[1] / 2, 0), IVORY)
+			cf *= CFrame.new(0, seg[1], 0)
+		end
+		local arm = d:FindFirstChild(k < 0 and "LeftUpperArm" or "RightUpperArm")
+		shell(arm, "Plate", Vector3.new(1.35, 0.8, 1.4), CFrame.new(k * 0.12, 0.42, 0), LACQUER)
+		shell(arm, "PlateLow", Vector3.new(1.2, 0.62, 1.25), CFrame.new(k * 0.14, 0.02, 0), IVORY)
 	end
 	local torso = d:FindFirstChild("UpperTorso")
-	piece(torso, "Scarf", Vector3.new(0.46, 1.62, 1.62), CFrame.new(0, 0.72, 0) * CFrame.Angles(0, 0, math.rad(90)), SCARF, Enum.PartType.Cylinder)
-	piece(torso, "ScarfTail", Vector3.new(0.42, 1.25, 0.1), CFrame.new(0.42, 0.12, 0.62) * CFrame.Angles(math.rad(-8), 0, math.rad(-10)), SCARF)
-	piece(torso, "Belt", Vector3.new(2.12, 0.24, 1.14), CFrame.new(0, -0.62, 0), SCARF)
+	for _, k in { -1, 1 } do
+		shell(torso, "WingCase", Vector3.new(1.05, 2.3, 0.55), CFrame.new(k * 0.48, -0.15, 0.72) * CFrame.Angles(math.rad(-10), 0, math.rad(k * 9)), LACQUER)
+	end
+	piece(torso, "Cord", Vector3.new(2.14, 0.2, 1.16), CFrame.new(0, -0.62, 0), IVORY)
 	local hum = d:FindFirstChildOfClass("Humanoid")
 	if hum then hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff pcall(function() hum.EvaluateStateMachine = false end) end
 	local root = d:FindFirstChild("HumanoidRootPart") root.Anchored = true root.Transparency = 1
