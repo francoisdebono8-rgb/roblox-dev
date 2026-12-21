@@ -1,0 +1,32 @@
+# « This guy just stole your money. » : fiche de tournage (CM, 21/12/2026)
+
+François, 21 h 53 : « un clip qui réglera enfin les pb, va voir ce que proposent les jeux similaires, on est en dehors des clous ».
+
+## Ce qui change par rapport aux 20 Shorts précédents
+- Une voix (celle de François s'il est d'accord). Dans la veille du 24/11, toutes les vidéos de @rvgrim regardées et au-dessus de 100 k vues ont sa voix, sauf une de 14 s.
+- La première phrase est un conflit qui vise le spectateur (« your money »), compréhensible sans connaître le jeu.
+- Une mécanique du jeu racontée comme une histoire, pas un duel chorégraphié.
+- Des personnages originaux : l'avatar du joueur et le voleur du village. Aucun personnage de manga, ni à l'image, ni dans le titre, ni dans les hashtags.
+- Une question de fin qui choisit l'épisode suivant.
+
+## Les faits (Server/Thieves.luau)
+Bourse 300 : il prend 20 % = 60. Prime = 50 % du vol, 20 au moins = 30. Total 330. Cachette au loin, étiquette « WANTED ».
+
+## Plans (20,8 s, 9:16, 60 i/s, profondeur de champ coupée, qualité 12)
+| Temps | Voix | Plan à tourner |
+|---|---|---|
+| 0–1,7 | This guy just STOLE your MONEY. | Le voleur de face, énorme, court vers nous avec la bourse ; l'avatar à terre derrière |
+| 1,7–4,8 | He drops off a roof, hits you once, and he's gone. | Le vrai vol : chute du toit, coup, compteur 300 → 240, fuite. Vu de côté, jamais dans le dos de l'avatar |
+| 4,8–7,0 | Normally, that's it. You're broke. | Gros plan de l'avatar, silence |
+| 7,0–9,0 | In my game, you HUNT him down. | L'étiquette WANTED, choc |
+| 9,0–10,9 | He's hiding somewhere in the village. | La mini-carte et la place cerclée |
+| 10,9–13,2 | So you run up walls until you find him. | Course sur le mur (prise up44, 4,85–7,15 s, à refaire avec la tenue actuelle) |
+| 13,2–15,6 | And now he's not so brave. | Le voleur acculé, trois coups lisibles, de profil |
+| 15,6–18,4 | You get it all BACK. Plus a bounty. | Compteur 240 → 300 → 330 |
+| 18,4–20,8 | What should happen to him next? | Le voleur face caméra, inquiet ; la boucle repart sur sa fuite |
+
+## À vérifier dans Studio
+Déclencher le vol à la demande (`Thieves.snatch(player, now)`), lire le vol de côté, l'étiquette et le compteur lisibles en 9:16.
+
+## Mesure
+« Ont continué de regarder » à 48 h contre COPY THAT (22,6 %) et MINATO (18,8 %).
