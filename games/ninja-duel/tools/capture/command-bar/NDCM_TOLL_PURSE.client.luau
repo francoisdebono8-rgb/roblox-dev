@@ -32,8 +32,8 @@ do
 		table.clear(bits)
 		Mesh.each(function(info, template)
 			if info.name == "Purse" then
-				local p = template:Clone() p.Size = p.Size * 0.92 p.Parent = folder
-				bit(p, CFrame.new(info.c * 0.92 + Vector3.new(0, -0.05, 0)))
+				local p = template:Clone() p.Size = p.Size * 0.78 p.Parent = folder
+				bit(p, CFrame.new(info.c * 0.78 + Vector3.new(0, -0.05, 0)))
 			elseif info.name == "Coin" then coinMesh = template end
 		end)
 		flat = CFrame.Angles(math.rad(90), 0, 0)
@@ -68,6 +68,12 @@ RS:BindToRenderStep("NDTollPurse", Enum.RenderPriority.Last.Value + 15, function
 	local mine, his = hand(a, "LeftHand"), b.RightHand.Position + b.HumanoidRootPart.CFrame.RightVector * 0.8 + Vector3.new(0, 0.7, 0)
 	local lt = b.LowerTorso.CFrame
 	local belt = (lt * CFrame.new(P.beltSide or 1.15, -0.25, -0.2)).Position
+	-- the rover has his own arms and hips
+	local own = _G.NDLook == "rover" and _G.NDDouble and _G.NDDouble.at
+	if own then
+		his = (own.RightHand * CFrame.new(0, -0.2, 0)).Position + b.HumanoidRootPart.CFrame.RightVector * 0.45 + Vector3.new(0, 0.75, 0)
+		belt = (own.LowerTorso * CFrame.new((P.beltSide or 1.15) * 0.82, -0.3, -0.25)).Position
+	end
 	local pos, spin = mine, 0
 	local function arc(p, q, u, h) return p:Lerp(q, u) + Vector3.new(0, 4 * h * u * (1 - u), 0) end
 	if t < P.theft then pos = mine

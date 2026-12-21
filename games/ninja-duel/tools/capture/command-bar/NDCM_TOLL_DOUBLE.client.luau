@@ -27,6 +27,54 @@ local function piece(to, name, size, cf, color, shape)
 	if shape then p.Shape = shape end
 	glue(p, to, cf) return p
 end
+-- "rover": the Tollkeeper, an original adult ninja modelled in Blender
+-- (tools/blender/rodeur_model.py). He has his own proportions: each bone takes the
+-- turn of the fighter's bone, the joints are his, his feet stay at the fighter's.
+local ROVER = 0.93
+local function buildRover()
+	local Mesh = require(game.ReplicatedStorage.NDCM_TollMesh)
+	local d = Instance.new("Model") d.Name = "TollBandit"
+	local bones, own = {}, {}
+	for _, q in Mesh.Bones do bones[q[1]] = true end
+	Mesh.each(function(info, template)
+		if not bones[info.on] then return end
+		local p = template:Clone()
+		p.Size, p.Anchored = p.Size * ROVER, true
+		p.Parent = d
+		table.insert(own, { p = p, on = info.on, cf = CFrame.new(info.c * ROVER) })
+	end)
+	local ink = Instance.new("Highlight")
+	ink.FillTransparency, ink.OutlineColor, ink.OutlineTransparency, ink.DepthMode = 1, Color3.fromRGB(16, 12, 22), 0.1, Enum.HighlightDepthMode.Occluded
+	ink.Adornee, ink.Parent = d, d
+	d.Parent = workspace
+	state.rover = { own = own, bones = Mesh.Bones }
+	table.insert(state.log, "rover " .. #own)
+	return d
+end
+local function low(cf, size)
+	local y = math.huge
+	for _, x in { -0.5, 0.5 } do for _, z in { -0.5, 0.5 } do y = math.min(y, (cf * Vector3.new(0, -size.Y / 2, z * size.Z)).Y, (cf * Vector3.new(x * size.X, -size.Y / 2, 0)).Y) end end
+	return y
+end
+local function poseRover(b)
+	local lt = b:FindFirstChild("LowerTorso") if not lt then return end
+	local at = {}
+	for _, q in state.rover.bones do
+		local src = b:FindFirstChild(q[1]) if not src then return end
+		local rot = src.CFrame.Rotation
+		at[q[1]] = q[2] and CFrame.new((at[q[2]] * CFrame.new(q[3] * ROVER)).Position) * rot or CFrame.new(lt.Position) * rot
+	end
+	local theirs, mine = math.huge, math.huge
+	for _, s in { "LeftFoot", "RightFoot" } do
+		theirs = math.min(theirs, low(b[s].CFrame, b[s].Size))
+		for _, z in { 0.2, -0.55 } do mine = math.min(mine, (at[s] * Vector3.new(0, -0.39 * ROVER, z * ROVER)).Y) end
+	end
+	local up = math.clamp((lt.CFrame.UpVector.Y - 0.25) / 0.45, 0, 1)
+	local lift = Vector3.new(0, (theirs - mine) * up, 0)
+	for k, cf in at do at[k] = cf + lift end
+	for _, x in state.rover.own do x.p.CFrame = at[x.on] * x.cf end
+	state.at = at
+end
 local function build(src)
 	if _G.NDLook == "keeper" then COAT, TROUSERS = Color3.fromRGB(44, 47, 60), Color3.fromRGB(34, 34, 46) elseif _G.NDLook == "lantern" then COAT, TROUSERS = Color3.fromRGB(28, 38, 70), Color3.fromRGB(30, 30, 42) else COAT, TROUSERS = Color3.fromRGB(226, 220, 206), Color3.fromRGB(40, 38, 46) end
 	src.Archivable = true
@@ -253,6 +301,11 @@ RS:BindToRenderStep("NDTollDouble", Enum.RenderPriority.Last.Value + 10, functio
 			p.LocalTransparencyModifier = 1
 			if not hidden[p] then hidden[p] = true for _, x in p:GetChildren() do if x:IsA("Decal") or x:IsA("SurfaceGui") then pcall(function() if x:IsA("Decal") then x.Transparency = 1 else x.Enabled = false end end) end end end
 		elseif p:IsA("Highlight") then p.Enabled = false end
+	end
+	if _G.NDLook == "rover" then
+		if not state.model then local ok, r = pcall(buildRover) if ok then state.model = r else table.insert(state.log, "ERR " .. tostring(r)) end end
+		if state.model then poseRover(b) end
+		return
 	end
 	if not state.model and a then
 		local layers = 0

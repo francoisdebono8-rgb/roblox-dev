@@ -49,6 +49,7 @@ RS:BindToRenderStep("NDThumbCam", Enum.RenderPriority.Last.Value + 20, function(
 	local who = s.track == "foe" and bot or ch
 	local other = (who == bot) and ch or bot
 	local look = s.track == "both" and headOf(ch):Lerp(headOf(bot), s.bias or 0.5) or headOf(who)
+	if s.body then look = who.HumanoidRootPart.Position end
 	look += Vector3.new(0, s.lh or 0, 0)
 	local eye
 	if s.pair then
@@ -62,7 +63,7 @@ RS:BindToRenderStep("NDThumbCam", Enum.RenderPriority.Last.Value + 20, function(
 		if s.fit then d = math.min(math.max(d, (headOf(bot) - headOf(ch)).Magnitude * s.fit), s.maxd or 1e3) end
 		eye = look + p * d + Y * s.pair[2] + l * s.pair[3]
 	elseif s.beside then
-		eye = headOf(who) + x * s.beside[1] + Y * s.beside[2] + z * s.beside[3]
+		eye = (s.body and who.HumanoidRootPart.Position or headOf(who)) + x * s.beside[1] + Y * s.beside[2] + z * s.beside[3]
 	elseif s.front then
 		local f = s.toOther and flat(headOf(other) - headOf(who)) or flat(who.HumanoidRootPart.CFrame.LookVector)
 		local rt = Vector3.new(-f.Z, 0, f.X)

@@ -8,7 +8,7 @@ S.shots = {
 	{ name = "S4_theft", from = 2.36, to = 3.25, track = "both", lh = -0.8, pair = { 13, 1.8, -2 }, fixed = true, fit = 1.75, maxd = 17, fov = 58, rate = 14 },
 	{ name = "S5_mine", from = 3.25, to = 4.26, track = "foe", lh = 0.7, front = { 8.4, 2.4, 0 }, toOther = true, lockFront = true, fov = 55 },
 	{ name = "S6_salto", from = 4.26, to = 5.12, track = "both", lh = -0.2, pair = { 14, 1.2, 1.5 }, fixed = true, fit = 1.75, maxd = 21, fov = 60, rate = 16 },
-	{ name = "S7_lands", from = 5.12, to = 6.6, track = "foe", lh = -0.9, beside = { 10, 1.8, -3 }, fov = 58, rate = 18 },
+	{ name = "S7_lands", from = 5.12, to = 6.6, track = "foe", body = true, lh = 0, beside = { 6.4, 7.4, -1 }, fov = 56 },
 	{ name = "S8_back", from = 6.6, to = 7.36, track = "foe", lh = -0.6, front = { 9, 3, -0.6 }, toOther = true, lockFront = true, fov = 48 },
 	{ name = "S9_block", from = 7.36, to = 8.42, track = "both", lh = -0.8, pair = { 11, 1.6, -2 }, fixed = true, fit = 1.6, maxd = 17, fov = 58, rate = 14 },
 	{ name = "S10_lift", from = 8.42, to = 9.6, track = "both", lh = -0.5, pair = { 11.5, 0.8, 2 }, fixed = true, fit = 1.6, maxd = 17, fov = 60, rate = 14 },

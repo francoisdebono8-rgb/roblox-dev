@@ -39,3 +39,13 @@ François a refusé le chef de gang scarabée (TOLL_815, « Non pas du tt »). I
 - `_G.NDLook` (client, avant les `require`) : `chief` (retenu pour le clip), `broken` (homme du clan, masque noir), `lantern` (écarté : trop rond).
 - Une copie de la tête posée en chevelure recouvre le visage. Poser les cheveux en pièces simples.
 - Copie prête sur le Mac : `NDCM_TOLL_CHIEF.rbxm`.
+
+## TOLL_825 : même scène, le Rôdeur (23 h 42)
+François a refusé le Percepteur (23 h 27 : « trop enfantin », « on dirait un perso lego », poignets et jambes pas compris). Nouveau méchant original, adulte : **le Rôdeur**. Manteau bleu nuit bordé de rouge, écharpe rouge, trois kunai sur une sangle, rouleau et sabre dans le dos, gardes d'avant-bras en cuir et acier, tibias bandés, chaussures à orteil séparé. Son avis est attendu.
+- Mêmes touches, mêmes coups, mêmes coupes. `--scene0 4.18`. Planche : `TOLL_v8_planche.jpg`. Aucun coup raté.
+- `_G.NDLook = "rover"`. Il a **ses propres proportions** : un mesh par os, posé à sa propre articulation (`M.Bones`). `NDCM_TOLL_DOUBLE` reprend la rotation des os du combattant et garde les pieds au même sol. Un corps adulte n'est donc plus écrasé sur le corps carré.
+- Modèle : `tools/blender/rodeur_model.py`, `rodeur_blender.py`, `rodeur_pack.py` (reprend les formes de base de `percepteur_model.py`).
+- La doublure d'une plaque (`slab`) est plus grossière que sa face : sur un tissu plissé, il faut 0,08 d'épaisseur, sinon elle ressort en taches sombres.
+- Plan S7 (chute) : vu de haut, centré sur le corps (`body = true`), sans lissage. Avec lissage, il sortait du cadre.
+- Bourse : toile claire unie (SmoothPlastic). La matière Fabric l'assombrissait.
+- Sur le Mac : `BLENDER/percepteur/NDCM_TOLL_ROVER.rbxm` (toute la scène) et `NinjaDuel_Rodeur.blend`.
