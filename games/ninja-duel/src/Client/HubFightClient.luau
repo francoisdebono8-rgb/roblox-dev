@@ -25,7 +25,7 @@ local function remote(name)
 end
 
 function Fight.new(move)
-	local self=setmetatable({move=move,act=nil,actAt=nil,lastLight=nil,lastLightAt=nil,guard=false,dashUntil=0,dashVelocity=nil,slowUntil=0,rmbAt=nil,rmbFrom=nil},Fight)
+	local self=setmetatable({move=move,done={},act=nil,actAt=nil,lastLight=nil,lastLightAt=nil,guard=false,dashUntil=0,dashVelocity=nil,slowUntil=0,rmbAt=nil,rmbFrom=nil},Fight)
 	-- (the robots and the filming: the walker's fight of this screen)
 	Fight.current=self
 	return self
@@ -125,6 +125,8 @@ function Fight:press(name)
 		end
 	end
 	self.act,self.actAt=spec.clip,now
+	-- (Client/InkStreet: the moves he has done, for the lesson)
+	self.done[name]=true
 	local r=remote("HubAct")
 	-- the way he turned goes with it (the server's contact may come before
 	-- his turn reaches it)
@@ -258,6 +260,7 @@ function Fight:technique(i)
 	end
 	self.slowUntil=now+(spec.slow or 0)
 	self.techMoves,self.techAt=spec.moves,now
+	self.done.Tech=true
 	local r=remote("HubAct")
 	if r then r:FireServer(spec.move,root.CFrame.LookVector) end
 	return true
@@ -267,6 +270,7 @@ function Fight:charge(on)
 	if on and not self:live() then return end
 	if (self.charging==true)==(on==true) then return end
 	self.charging=on==true
+	if self.charging then self.done.Charge=true end
 	pcall(function() local S=require(script.Parent.InkStreet);if S.current then S.current:used() end end)
 	if not self.charging then self:chargeMark(nil) end
 	local r=remote("HubAct")
@@ -410,6 +414,17 @@ function Fight.impact(payload)
 end
 
 -- The keys (bound once).
+-- The guard held (F, L1, a phone's seal), let go.
+function Fight:holdGuard(on)
+	if on then
+		if not self:live() then return end
+		self.guard=true;self.act,self.actAt="Guard",os.clock()
+		local r=remote("HubAct");if r then r:FireServer("Guard") end
+	else
+		self.guard=false
+		if self.act=="Guard" then self.act=nil end
+	end
+end
 function Fight:bind()
 	if self.bound then return end
 	self.bound=true
@@ -421,7 +436,7 @@ function Fight:bind()
 		elseif t==Enum.UserInputType.MouseButton2 then self.rmbAt=os.clock();self.rmbFrom=UIS:GetMouseLocation()
 		elseif k==Enum.KeyCode.Q or k==Enum.KeyCode.ButtonB then self:press("Dodge")
 		elseif k==Enum.KeyCode.F or k==Enum.KeyCode.ButtonL1 then
-			if self:live() then self.guard=true;self.act,self.actAt="Guard",os.clock();local r=remote("HubAct");if r then r:FireServer("Guard") end end
+			self:holdGuard(true)
 		elseif Fight.TECH_KEYS[k] then self:technique(Fight.TECH_KEYS[k])
 		elseif k==Enum.KeyCode.Z or k==Enum.KeyCode.ButtonL2 then self:charge(true)
 		end
@@ -434,8 +449,7 @@ function Fight:bind()
 			self.rmbAt=nil
 			if held<=Fight.TAP and moved<=Fight.TAP_MOVE then self:press("Heavy") end
 		elseif k==Enum.KeyCode.F or k==Enum.KeyCode.ButtonL1 then
-			self.guard=false
-			if self.act=="Guard" then self.act=nil end
+			self:holdGuard(false)
 		elseif k==Enum.KeyCode.Z or k==Enum.KeyCode.ButtonL2 then self:charge(false)
 		end
 	end)

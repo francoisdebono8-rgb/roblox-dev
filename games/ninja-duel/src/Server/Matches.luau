@@ -740,7 +740,11 @@ function Matches:roundOver(s,winner,notify,advance)
 	if decided and s.forest then
 		s.forestWon=s.human~=nil and winner==s.human
 		s.progress={forest={won=s.forestWon,say=Matches.lastWord("forest",nil,s.forestWon)}}
-		s.forest=nil;s.bare=nil;s.techniquesDisabled=nil
+		-- (21/12, François: « quand je gagne contre le bandit au début, le kit
+		-- apparaît ») still bare-handed until he is back on the path
+		-- (Matches.selection ends it): dropped here, the win's own seconds showed
+		-- the lent kit's techniques, its ultimate's scroll and its title
+		s.forest=nil
 	elseif decided and not s.online and s.owner and s.human then
 		local won=winner==s.human
 		local gained=Progression.duelEnded(s.owner,s,won)

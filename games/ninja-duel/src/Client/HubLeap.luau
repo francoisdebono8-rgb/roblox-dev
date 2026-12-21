@@ -323,6 +323,9 @@ end
 -- One frame. `f`: {held (the jump held), grounded, now, dashing}. Returns
 -- "start" (the flight begins), "fly", "land", or nil, and the flight's time.
 function Leap:step(dt,character,hum,root,f)
+	-- (21/12) a new body (a duel between): the leap begun with the old one is
+	-- over, it would have pulled him back to where it was going
+	if self.of~=character then self.of=character;self.flight=nil;self.used=false;self.heldAt=nil;self.target=nil end
 	local now=f.now or os.clock()
 	local g=workspace.Gravity
 	if g<=0 then g=196.2 end

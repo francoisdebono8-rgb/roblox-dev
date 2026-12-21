@@ -419,6 +419,11 @@ end
 function Move:step(dt)
 	local character,hum,root=body()
 	if not hum or not root then return nil,false end
+	-- (21/12) a new body: nothing of the old one's jump, wall or fall goes on
+	if self.of~=character then
+		self.of=character
+		Move.landed(self);self.stand=nil;self.leapAt=nil;self.kickedAt=-1;self.mantleAt=nil;self.lungeAt=nil;self.fallAt=nil;self.jumpedAt=nil;self.released=true
+	end
 	-- Shift held, or the run latched (L3, the touch RUN button) until he stops.
 	-- (Latched standing still, it waits for him to move: the rest that ends
 	-- it is the one after a run.)

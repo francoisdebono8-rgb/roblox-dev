@@ -38,6 +38,29 @@ test("the seals come when used, go after, stay while something runs",function()
 	assert(Street.wanted({now=10,chakra=40,max=100,techs={}}))
 	assert(Street.wanted({now=10,techs={{left=2}}}))
 end)
+-- (21/12, François: « on a pas accès à notre kit de mouv et d'attaque en jeu »)
+test("his moves are shown one at a time, each gone once done, none once he knows his kit",function()
+	local done={}
+	local seen={}
+	for _=1,#Street.LESSON do
+		local step=Street.lesson(done,0)
+		assert(step and step.key~="" and step.word~="" and not done[step.id],"a step again, or none")
+		table.insert(seen,step.id);done[step.id]=true
+	end
+	assert(seen[1]=="Light" and table.find(seen,"Flip") and table.find(seen,"Leap") and table.find(seen,"Tech"),"strike first; the flip, the leap and the jutsu too")
+	assert(Street.lesson(done,0)==nil,"the lesson never ends")
+	assert(Street.lesson({},Street.LESSON_UNTIL)==nil,"taught to one who knows")
+	assert(Street.IDLE<.6,"at rest his kit cannot be seen")
+end)
+test("a phone has its strike, its dash and its guard, clear of the seals and on the screen",function()
+	local jump={x=720,y=285,w=70,h=70}
+	local arc,moves=Street.arc(jump),Street.moves(jump)
+	for _,name in {"Light","Dodge","Guard"} do
+		local m=moves[name]
+		assert(m.x>0 and m.y-moves.size/2>0,name.." off the screen")
+		for i=1,4 do assert(math.sqrt((m.x-arc[i].x)^2+(m.y-arc[i].y)^2)>(moves.size+arc.size)/2,name.." over seal "..i) end
+	end
+end)
 test("the phone's arc: above the jump button, clear of RUN on its left",function()
 	local jump={x=900,y=300,w=120,h=120}
 	local arc=Street.arc(jump)

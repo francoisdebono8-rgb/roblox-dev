@@ -10,10 +10,15 @@
 --     (NinjaStreetChakra / NinjaStreetChakraMax);
 --   * a short note over them (« Not enough chakra », the training post's
 --     count) in place of Roblox's notifications.
--- On a computer they come when he uses them (a key 1-4, Z, a cooldown, his
--- chakra not full) and go three seconds after. On a phone they are his
--- buttons: an arc above the jump button, light while unused, and a fifth
--- seal to hold for the charge.
+-- On a computer they stand light while he walks, whole while he uses them
+-- (a key 1-4, Z, a cooldown, his chakra not full) and three seconds after.
+-- On a phone they are his buttons: an arc above the jump button, light while
+-- unused, a fifth seal to hold for the charge, and his strike, his dash and
+-- his guard on a wider arc.
+-- (DEV 21/12, François: « on a pas accès à notre kit de mouv et d'attaque en
+-- jeu ») They used to come only once a key was pressed: nobody knew they were
+-- there, and a phone had no strike. A walker with a new kit is also shown his
+-- moves one at a time (Street.LESSON), each gone once he has done it.
 -- Pure parts headless: tests/InkStreet.spec.luau.
 local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
@@ -29,6 +34,7 @@ Street.GAP=10
 Street.LINGER=3         -- after the last use (s): then they fade
 Street.NOTE=2.6         -- a note's time on screen (s)
 Street.IDLE_TOUCH=.4    -- a phone's seals at rest (transparency)
+Street.IDLE=.42         -- a computer's (light, never gone: he has a kit)
 
 local function id(name) return okA and UIAssets.id and UIAssets.id(name) or nil end
 local function create(class,parent,props)
@@ -79,6 +85,37 @@ function Street.arc(jump)
 	local rad=math.rad(Street.ARC_CHARGE)
 	out.charge={x=cx+math.cos(rad)*jump.w,y=cy-math.sin(rad)*jump.w}
 	return out
+end
+
+-- A phone's own strike, dash and guard, on a wider arc than the seals.
+Street.ARC_MOVES={Guard=107,Light=132,Dodge=157}
+function Street.moves(jump)
+	local cx,cy=jump.x+jump.w/2,jump.y+jump.h/2
+	local r=jump.w*2.3
+	local out={size=math.floor(jump.w*.6)}
+	for name,a in Street.ARC_MOVES do
+		local rad=math.rad(a)
+		out[name]={x=cx+math.cos(rad)*r,y=cy-math.sin(rad)*r}
+	end
+	return out
+end
+-- His moves, one at a time, in the order they are worth learning: the key (a
+-- computer's, nil on a phone: the button is there) and the word.
+Street.LESSON={
+	{id="Light",key="CLICK",word="STRIKE"},
+	{id="Flip",key="SPACE x2",word="FLIP IN THE AIR",touch="JUMP TWICE"},
+	{id="Tech",key="1  2  3  4",word="YOUR JUTSU",touch="A SEAL"},
+	{id="Dodge",key="Q",word="DASH"},
+	{id="Leap",key="HOLD SPACE",word="LEAP TO A ROOF",touch="HOLD JUMP"},
+	{id="Charge",key="HOLD Z",word="GATHER CHAKRA",touch="HOLD THE SPARK"},
+}
+Street.LESSON_UNTIL=10 -- his kit's mastery: past it he knows his moves
+-- (pure) The next move to show: the first of LESSON not in `done`; nil when he
+-- has done them all, or knows his kit.
+function Street.lesson(done,mastery)
+	if (mastery or 0)>=Street.LESSON_UNTIL then return nil end
+	for i,step in Street.LESSON do if not done[step.id] then return step,i end end
+	return nil
 end
 
 -- ------------------------------------------------------------------ build
@@ -145,6 +182,20 @@ function Street.new(parent,getFight)
 	c.button.MouseLeave:Connect(function() local f=self.getFight();if f and self.touch then pcall(f.charge,f,false) end end)
 	c.holder.Visible=false
 	self.chargeSeal=c
+	-- a phone's strike, dash and guard
+	self.moveSeals={}
+	for name,word in {Light="STRIKE",Dodge="DASH",Guard="GUARD"} do
+		local m=sealFrame(root,Street.SEAL,self.chakra)
+		m.key.Visible=false;m.pic.Visible=false;m.word.Visible=true;m.word.Text=word
+		m.button=create("TextButton",m.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8})
+		m.button.MouseButton1Down:Connect(function() local f=self.getFight();if f then self.usedAt=os.clock();if name=="Guard" then pcall(f.holdGuard,f,true) else pcall(f.press,f,name) end end end)
+		if name=="Guard" then
+			local function off() local f=self.getFight();if f then pcall(f.holdGuard,f,false) end end
+			m.button.MouseButton1Up:Connect(off);m.button.MouseLeave:Connect(off)
+		end
+		m.holder.Visible=false
+		self.moveSeals[name]=m
+	end
 	-- his chakra: a brush line over the seals
 	local track=create("Frame",root,{Name="Chakra",BackgroundColor3=Logic.INK,BackgroundTransparency=.35,BorderSizePixel=0,Size=UDim2.fromOffset(200,5)})
 	create("UICorner",track,{CornerRadius=UDim.new(.5,0)})
@@ -159,6 +210,16 @@ function Street.new(parent,getFight)
 	self.noteTitle=create("TextLabel",note,{BackgroundTransparency=1,Text="",TextColor3=self.chakra,FontFace=TITLE,TextSize=17,TextXAlignment=Enum.TextXAlignment.Right,Size=UDim2.new(1,-16,0,20),Position=UDim2.fromOffset(0,3),ZIndex=2})
 	self.noteText=create("TextLabel",note,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=BODY,TextSize=14,TextXAlignment=Enum.TextXAlignment.Right,Size=UDim2.new(1,-16,0,20),Position=UDim2.fromOffset(0,23),ZIndex=2,TextTruncate=Enum.TextTruncate.AtEnd})
 	self.note=note
+	-- the lesson: the key on its slip of paper, the move's word
+	local lesson=create("Frame",root,{Name="Lesson",BackgroundTransparency=1,Size=UDim2.fromOffset(300,30),AnchorPoint=Vector2.new(1,1),Visible=false})
+	local row=create("UIListLayout",lesson,{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Right,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder})
+	self.lessonRow=row
+	self.lessonKey=create("TextLabel",lesson,{BackgroundColor3=Logic.CREAM,BorderSizePixel=0,Text="",TextColor3=Logic.INK,FontFace=TITLE,TextSize=16,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),LayoutOrder=1})
+	create("UIPadding",self.lessonKey,{PaddingLeft=UDim.new(0,9),PaddingRight=UDim.new(0,9)})
+	create("UICorner",self.lessonKey,{CornerRadius=UDim.new(0,3)})
+	self.lessonWord=create("TextLabel",lesson,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextSize=19,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),LayoutOrder=2})
+	create("UIStroke",self.lessonWord,{Color=Logic.INK,Thickness=2,Transparency=.1})
+	self.lessonBox=lesson
 	Street.current=self
 	self.conn=RunService.Heartbeat:Connect(function() pcall(self.step,self) end)
 	return self
@@ -179,8 +240,15 @@ function Street:place(viewport,touch,jump,scale)
 		-- his chakra: a short line over the arc's top
 		local top=arc[1]
 		self.track.Size=UDim2.fromOffset(arc.size*2.4,4);self.track.Position=UDim2.fromOffset(top.x-arc.size*1.2,top.y-arc.size*.5-14)
-		self.note.Position=UDim2.fromOffset(top.x+arc.size*1.2,top.y-arc.size*.5-24)
+		local moves=Street.moves(jump)
+		for name,m in self.moveSeals do
+			m.holder.Visible=true;m.holder.Size=UDim2.fromOffset(moves.size,moves.size);m.holder.Position=UDim2.fromOffset(moves[name].x,moves[name].y)
+		end
+		local over=moves.Guard.y-moves.size*.5
+		self.note.Position=UDim2.fromOffset(top.x+arc.size*1.2,over-14)
+		self.lessonBox.Position=UDim2.fromOffset(top.x+arc.size*1.2,over-14)
 	else
+		for _,m in self.moveSeals do m.holder.Visible=false end
 		local size=math.floor(Street.SEAL*k)
 		local gap=math.floor(Street.GAP*k)
 		local right=viewport.X-28*k
@@ -194,6 +262,7 @@ function Street:place(viewport,touch,jump,scale)
 		local width=4*size+3*gap
 		self.track.Size=UDim2.fromOffset(width,5);self.track.Position=UDim2.fromOffset(right-width,y-size/2-16*k)
 		self.note.Position=UDim2.fromOffset(right,y-size/2-26*k)
+		self.lessonBox.Position=UDim2.fromOffset(right,y-size/2-26*k)
 	end
 end
 -- His chakra's colour (NinjaNature).
@@ -227,9 +296,23 @@ function Street:step()
 	self:paint(me:GetAttribute("NinjaNature"))
 	local hasKit=techs[1]~=nil
 	local note=now<self.noteUntil
-	local want=self.walking and (hasKit or note) and (self.touch or note or Street.wanted({now=now,usedAt=self.usedAt,charging=f and f.charging,chakra=chakra,max=max,techs=techs}))
-	-- fade in fast, out slowly
-	local target=if want then (if self.touch and not note and not (f and f.charging) and not (self.usedAt and now-self.usedAt<Street.LINGER) then Street.IDLE_TOUCH else 0) else 1
+	-- what he has done of his kit since he came (Fight.done, the walk's flip and leap)
+	local move=f and f.move
+	local done=(f and f.done) or {}
+	if move then if move.leapAt then done.Flip=true end;if move.lungeAt then done.Leap=true end end
+	local lesson=if hasKit and self.walking then Street.lesson(done,me:GetAttribute("NinjaMastery")) else nil
+	if lesson~=self.lessonShown then
+		self.lessonShown=lesson
+		if lesson then
+			self.lessonKey.Text=if self.touch then (lesson.touch or "TAP") else lesson.key
+			self.lessonWord.Text=lesson.word
+		end
+	end
+	self.lessonBox.Visible=lesson~=nil and not note
+	local want=self.walking and (hasKit or note)
+	local busy=note or lesson~=nil or Street.wanted({now=now,usedAt=self.usedAt,charging=f and f.charging,chakra=chakra,max=max,techs=techs})
+	-- fade in fast, out slowly; light at rest
+	local target=if not want then 1 elseif busy then 0 elseif self.touch then Street.IDLE_TOUCH else Street.IDLE
 	local cur=self.root.GroupTransparency
 	local d=target-cur
 	cur+=d*(if d<0 then .25 else .06)
@@ -261,6 +344,7 @@ function Street:step()
 			s.ring.Position=UDim2.fromScale(if pop then -.17 else -.11,if pop then -.17 else -.11)
 		end
 	end
+	for _,m in self.moveSeals do setRing(m.ring,self.chakra,.7) end
 	local c=self.chargeSeal
 	if c.holder.Visible then setRing(c.ring,self.chakra,if f and f.charging then 0 else .7) end
 	local frac=if chakra and max and max>0 then math.clamp(chakra/max,0,1) else 1

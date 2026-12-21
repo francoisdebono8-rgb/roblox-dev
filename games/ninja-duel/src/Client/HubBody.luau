@@ -319,12 +319,37 @@ function Body.joints(character)
 end
 local joints=Body.joints
 
+-- The joints of `character` looked for now, and again whenever one is added,
+-- replaced or taken away.
+function Body:watch(character)
+	for _,c in self.watching or {} do pcall(function() c:Disconnect() end) end
+	self.watching={}
+	self.stale=true
+	local function changed(d)
+		if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then self.stale=true end
+	end
+	pcall(function()
+		table.insert(self.watching,character.DescendantAdded:Connect(changed))
+		table.insert(self.watching,character.DescendantRemoving:Connect(changed))
+	end)
+end
+
 -- One frame: HubMove's facts. Remembers the pose; it is written on the joints
 -- after the Animator (PreSimulation), so Roblox's walk never shows.
 function Body:step(character,hum,f)
 	if not character or not hum then self.pending=nil;return end
 	if hum.RigType~=Enum.HumanoidRigType.R15 then self.pending=nil;return end
-	if self.character~=character then self.character=character;self.j=joints(character);self.strides=nil end
+	if self.character~=character then
+		self.character=character;self.strides=nil
+		self:watch(character)
+	end
+	-- (21/12, François: « je perds les sauts types salto une fois le bandit
+	-- vaincu ») His body is made anew after a duel, then grown and dressed: its
+	-- joints come one by one and some are replaced. Only one was looked at to
+	-- know whether to look again, so the hips' could stay unknown for good: the
+	-- jump went up and the body did not turn over. Any joint that comes or goes
+	-- has them all looked for again.
+	if self.stale then self.stale=false;self.j=joints(character) end
 	-- (26/11, passe 3, seen in the game: after the gate's card, his body walked
 	-- Roblox's own walk again and his kit's blows did not show) A character
 	-- taken while Roblox still built it had no joint yet: looked for again

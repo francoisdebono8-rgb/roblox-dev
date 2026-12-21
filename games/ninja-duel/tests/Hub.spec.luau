@@ -991,6 +991,32 @@ test("a tester's report: one sentence and its context, a few a minute",function(
 	assert(Reports.make(player,"next minute",161,nil,buckets),"the next minute")
 end)
 
+-- (21/12, François: « je perds les sauts types salto une fois le bandit
+-- vaincu ») a body made anew comes joint by joint: the flip needs the hips'
+test("a new body's joints that come late are posed too: the flip turns him over after a duel",function()
+	local Body=H.load("Client/HubBody")
+	local b=Body.new(H.load("Client/AuthoredMotion"))
+	local list,added={},nil
+	local function joint(name) return {Name=name,Parent=true,IsA=function(_,c) return c=="Motor6D" end} end
+	local character={GetDescendants=function() return list end,
+		DescendantAdded={Connect=function(_,f) added=f;return {Disconnect=function() end} end},
+		DescendantRemoving={Connect=function() return {Disconnect=function() end} end}}
+	list={joint("Neck")}
+	local hum={RigType=H.envBase.Enum.HumanoidRigType.R15}
+	local f=function(now) return {now=now,dt=1/60,speed=0,vy=0,grounded=true} end
+	pcall(b.step,b,character,hum,f(1))
+	assert(b.j.Neck and not b.j.Root,"the neck alone so far")
+	local root=joint("Root");table.insert(list,root);added(root)
+	pcall(b.step,b,character,hum,f(1.02))
+	assert(b.j.Root==root,"the hips' joint came later and was never found: no flip")
+end)
+test("a leap begun with the old body does not go on with the new one",function()
+	local Leap=H.load("Client/HubLeap")
+	local l=setmetatable({flight={at=0,time=9},of="old",used=true},Leap)
+	pcall(l.step,l,.016,"new",{HipHeight=2},{Size=Vector3.new(2,2,1),Position=Vector3.new(0,0,0)},{now=1,grounded=true,held=false})
+	assert(l.flight==nil and l.used==false and l.of=="new","pulled back into the old leap")
+end)
+
 -- (26/11, passe 2, DEC-054) the walker's three stages (the ANIMATEUR's
 -- Novice / Trained clips, then the kit's own) and his kit's way of standing
 test("the walker grows: novice, trained, then his kit's own way; standing, his kit's rest",function()

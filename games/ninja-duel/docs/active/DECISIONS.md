@@ -655,7 +655,7 @@ Lecture du CM, à corriger par François si besoin : les images d'interface, les
 
 François : passer à toute la création du village, « avec notamment des endroits iconiques comme le haut de l'hôpital, l'académie » ; et corriger les bugs du début (les poids sur son avatar, la scène d'entrée).
 
-**La règle de création (DEV).** Ce qu'on modélise à partir d'ici est une création à nous : le nom du village, ses emblèmes, ses bâtiments, leurs formes et leurs couleurs. On garde les idées de lieux (un toit d'hôpital où l'on se bat, une académie, une grande porte, une falaise sculptée), pas le dessin d'une série existante. Même règle pour les tenues : silhouettes, motifs et couleurs à nous. Cela change le choix « iconiques de l'anime » de DEC-063 : à confirmer avec François. Ce qui est déjà dans le jeu n'est pas touché par cette décision.
+**La règle de création (DEV).** Ce qu'on modélise à partir d'ici est une création à nous : le nom du village, ses emblèmes, ses bâtiments, leurs formes et leurs couleurs. On garde les idées de lieux (un toit d'hôpital où l'on se bat, une académie, une grande porte, une falaise sculptée), pas le dessin d'une série existante. Même règle pour les tenues : silhouettes, motifs et couleurs à nous. Cela change le choix « iconiques de l'anime » de DEC-063 : à confirmer avec François. Ce qui est déjà dans le jeu n'est pas touché par cette décision. **Précision de François (21/12, 23 h 03, au DESIGN) : le village garde le nom Konoha** ; l'emblème, les bâtiments, leurs formes et leurs couleurs sont à nous.
 
 **Un lieu fort, c'est** : une silhouette qu'on reconnaît de loin, une chose à y faire, un duel qui ne se joue que là.
 

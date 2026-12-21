@@ -294,12 +294,18 @@ test("the way in: the walk, the bandit there and then, a very short fight, the p
 	local dare=Matches.lastWord("challenge","Legion",true)
 	assert(dare and dare.line==Banter.Inspirations.Legion.lose and dare.who~="","the inspiration's excuse")
 	assert(Matches.lastWord("challenge","Nobody",true)==nil,"a kit without words")
-	assert(not s.bare and not s.techniquesDisabled and not s.forest,"the forest's rules outlive its fight")
+	-- (21/12, François: « quand je gagne contre le bandit au début, le kit
+	-- apparaît ») the win's seconds are still bare-handed on his screen: no
+	-- technique, no awakening, no ultimate of the lent kit
+	assert(not s.forest,"the forest's rules outlive its fight")
+	local seen=last(player)
+	assert(seen.phase=="Result" and seen.bare==true and #seen.human.techniques==0 and not seen.human.ultimateReady and not seen.human.awakenReady,"the lent kit shows at the win")
 	print(("     the bandit down in %.1f s"):format(length))
 	-- the result a beat, then the path from the clearing
 	Forest.tick(100)
 	Forest.tick(100+Forest.RESULT+.1)
 	assert(s.phase=="Selection" and Forest.of(player)=="path" and player:GetAttribute("NinjaIntro")=="path","not back on the path")
+	assert(not s.bare and not s.techniquesDisabled,"bare-handed rules kept on the path")
 	-- the gate's foot: his ninja
 	root.Position=HubMap.Origin+HubMap.Forest.gate+V.new(0,3,2)
 	Forest.tick(110)
