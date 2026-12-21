@@ -263,6 +263,24 @@ test("the village: the race's post and the targets with their prompts; a duel as
 	assert(site and site.key==street.key and site.street,"not fought near him: "..tostring(site and site.key))
 	Hub.bodies={}
 	assert(fake:nearSite(p,nil)==nil,"a duel near a player who does not walk")
+	-- (21/12, François: « bug sur les kits et parler avec les différents
+	-- persos ») whoever he talks to, the duel or the try of his kit is fought in
+	-- the village near him, never at the stadium; a busy place: the next one
+	local HubMapNow=H.load("Shared/HubMap")
+	local HubNow=H.load("Server/Hub")
+	local own,near=0,0
+	for id,spot in HubMapNow.Masters do
+		local at=HubMapNow.Origin+spot.at+Vector3.new(0,3,4)
+		HubNow.bodies[p]={character={FindFirstChild=function(_,n) return n=="HumanoidRootPart" and {Position=at} or nil end}}
+		local talk=fake:talkSite(p,id,nil)
+		assert(talk,"talking to "..id.." sends him to the stadium")
+		local d=talk.origin-at
+		assert(Vector3.new(d.X,0,d.Z).Magnitude<Matches.StreetReach,id.."'s duel is across the village")
+		if spot.duel then own+=1;assert(talk.key==id,id.."'s own place not taken: "..talk.key) else near+=1 end
+	end
+	assert(own+near==8 and near>=1,"the eight: "..own.." + "..near)
+	print(string.format("     %d fight at home, %d in the nearest free place",own,near))
+	HubNow.bodies[p]=nil
 	Hub.bodies=bodiesWas
 end)
 

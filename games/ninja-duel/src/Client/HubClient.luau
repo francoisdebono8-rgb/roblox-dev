@@ -424,8 +424,33 @@ function Hub:render(data)
 	end
 	self:apply()
 	if self.cardId then self:fillCard() end
+	if walk and type(data.notice)=="string" and data.notice~="" then self:say(data.notice) end
 	self:refreshMarkers()
 	self:refreshHud()
+end
+-- (21/12, François: « bug sur les kits ») What the server answers when it
+-- refuses (« KIT NOT LEARNED YET… », « NOT ENOUGH POINTS »): it was written on
+-- the roster only, hidden while he walks, so a button did nothing and said
+-- nothing. A line over the card's place, for a few seconds.
+Hub.SAY_FOR=3.5
+function Hub:say(text)
+	local gui=self.ui and self.ui.gui
+	if not gui then return end
+	if not self.said then
+		local label=Instance.new("TextLabel")
+		label.Name="VillageNotice";label.AnchorPoint=Vector2.new(.5,0)
+		label.Position=UDim2.new(.5,0,0,128);label.Size=UDim2.fromOffset(560,34)
+		label.BackgroundColor3=Color3.fromRGB(28,24,22);label.BackgroundTransparency=.25;label.BorderSizePixel=0
+		label.Font=Enum.Font.GothamBold;label.TextScaled=true;label.TextColor3=Color3.fromRGB(246,238,220);label.ZIndex=60
+		local limit=Instance.new("UITextSizeConstraint");limit.MaxTextSize=18;limit.MinTextSize=11;limit.Parent=label
+		local round=Instance.new("UICorner");round.CornerRadius=UDim.new(0,8);round.Parent=label
+		local pad=Instance.new("UIPadding");pad.PaddingLeft=UDim.new(0,14);pad.PaddingRight=UDim.new(0,14);pad.Parent=label
+		label.Parent=gui
+		self.said=label
+	end
+	self.said.Text=text;self.said.Visible=true
+	local stamp={};self.saidStamp=stamp
+	task.delay(Hub.SAY_FOR,function() if self.saidStamp==stamp and self.said then self.said.Visible=false end end)
 end
 -- (DESIGN 24/11, DEC-052: the test's « screens ») The screen open over the
 -- game, for the test's log: letters only, "" when back in the game.
@@ -1076,11 +1101,29 @@ function Hub:press(which)
 		-- (14/11) a duel asked at the master's home is fought there, when the
 		-- server finds him there (Matches.villageSite)
 		local payload=item.send[2]
-		if type(payload)=="table" and (item.send[1]=="Start" or item.send[1]=="First" or item.send[1]=="MasterTrial") then
+		if type(payload)=="table" and Hub.HERE[item.send[1]] then
 			payload=table.clone(payload);payload.here=self.cardId
 		end
-		self.send(item.send[1],payload)
+		self:request(item.send[1],payload)
 	end
+end
+-- (21/12) The requests fought at the place of the one he talks to (the try of
+-- a kit too: it left for the nearest street, or the stadium).
+Hub.HERE={Start=true,First=true,MasterTrial=true,Tutorial=true}
+-- The server takes one kit request every .8 s and drops the others without a
+-- word: « HE'S MY INSPIRATION » then « YOUR FIRST DUEL » pressed right after
+-- did nothing. The second one waits its turn (the last press wins).
+Hub.REQUEST_GAP=.9
+function Hub.waitFor(last,now) return math.max(0,(last or -10)+Hub.REQUEST_GAP-now) end
+function Hub:request(action,payload)
+	local now=os.clock()
+	local wait=Hub.waitFor(self.requestAt,now)
+	local stamp={};self.requestStamp=stamp
+	if wait<=0 then self.requestAt=now;self.send(action,payload);return end
+	task.delay(wait,function()
+		if self.requestStamp~=stamp or not self.active then return end
+		self.requestAt=os.clock();self.send(action,payload)
+	end)
 end
 
 return Hub

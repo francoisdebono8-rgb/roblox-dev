@@ -642,6 +642,23 @@ test("players met in Konoha: a tag with the kit and mastery, CHALLENGE sends the
 	assert(hp.tags[bob] and hp.tags[bob].character==bob.Character,"no tag on his new avatar")
 end)
 
+test("a character's card (21/12): a second press waits its turn, the last one wins; the place goes with a try of his kit too",function()
+	local Client=H.load("Client/HubClient")
+	assert(Client.waitFor(nil,100)==0,"the first press waits")
+	assert(Client.waitFor(100,100.2)>.6 and Client.waitFor(100,102)==0,"the server drops a second press before .8 s")
+	for _,action in {"Start","First","MasterTrial","Tutorial"} do assert(Client.HERE[action],action.." leaves the place he talks at") end
+	local sent,later={},{}
+	local clock=50
+	local osWas,taskWas=H.envBase.os,H.envBase.task
+	local me=setmetatable({active=true,send=function(action,payload) table.insert(sent,{action,payload}) end},{__index=Client})
+	local MV=H.load("Shared/MastersView")
+	me.cardId="Copycat"
+	me.actions=MV.card({state="ready",owned={Leaf=true},starter="Leaf",selected="Leaf",mastery={Leaf=40},masters={}},"Copycat")
+	assert(me.actions.primary.send[1]=="Tutorial","a kit not his: to try")
+	me:press("primary")
+	assert(#sent==1 and sent[1][2].here=="Copycat" and sent[1][2].player=="Copycat","the try does not say where: "..tostring(sent[1] and sent[1][2].here))
+end)
+
 test("the badge: his chosen kit and its mastery over his head, nothing for a kit he has not learned",function()
 	local p=Instance.new("Folder") -- (an Instance with attributes, standing in for the Player)
 	Hub.badge(p,{selected="Leaf",owned={Leaf=true},mastery={Leaf=320}})

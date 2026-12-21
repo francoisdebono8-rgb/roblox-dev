@@ -301,6 +301,14 @@ function Matches:freeVillageSite(player,key,except)
 	if site and not self:siteFree(site.key,except) then return nil end
 	return site
 end
+-- (21/12, François: « bug sur les kits et parler avec les différents persos »)
+-- A duel or a try of his kit asked while talking to someone: his own place
+-- when he has one free (HubMap.Masters[id].duel), else the village's free
+-- place nearest the walker. Five of the eight have no place of their own:
+-- talking to them sent the walker to the stadium.
+function Matches:talkSite(player,here,except)
+	return self:freeVillageSite(player,here,except) or self:nearSite(player,except)
+end
 -- (15/11, François: « des 1v1 vraiment comme ça sur la map », « j'ai bien
 -- aimé cette idée de combat rapproché ») Two players walking in Konoha who
 -- challenge each other fight where they are: the free open place of the
@@ -1143,12 +1151,11 @@ function Matches:request(player,payload)
 		-- No drills on a waiting partner first: straight into one real round
 		-- against the novice, with the coach's prompts at the right moments.
 		s.lastLifecycle=clock;s.aiLevel="first";s.firstStage="duel";s.firstFight=true
-		s.nextSite=self:freeVillageSite(player,payload.here,s)
+		s.nextSite=self:talkSite(player,payload.here,s)
 		-- (26/11, passe 3, seen in the game: YOUR FIRST DUEL, chosen by the
 		-- three at the gate, sent him to the stadium; DEC-055 « sans menu qui
 		-- téléporte ») away from his master's place: the village's free place
 		-- nearest him, as a duel asked from the board
-		if not s.nextSite then s.nextSite=self:nearSite(player,s) end
 		if not self:start(player,payload.player,rival,false) then s.firstStage=nil;s.firstFight=nil end
 		s.nextSite=nil
 		return
@@ -1246,7 +1253,7 @@ function Matches:request(player,payload)
 				return
 			end
 			s.masterTrial=master;s.firstStage=nil
-			s.nextSite=self:freeVillageSite(player,payload.here,s)
+			s.nextSite=self:talkSite(player,payload.here,s)
 			if not self:start(player,payload.player,master,false) then s.masterTrial=nil end
 			s.nextSite=nil
 		elseif action=="BuyKit" then
@@ -1306,9 +1313,9 @@ function Matches:request(player,payload)
 			s.masterTrial=nil
 			s.lastLifecycle=clock;s.firstStage=nil
 			if type(payload.level)=="string" and Matches.LEVELS[payload.level] then s.aiLevel=payload.level end
-			s.nextSite=self:freeVillageSite(player,payload.here,s)
-			-- (21/11, DEC-047) asked anywhere in Konoha: fought near him
-			if not s.nextSite and payload.here==nil then s.nextSite=self:nearSite(player,s) end
+			-- (21/11, DEC-047) asked anywhere in Konoha: fought near him; (21/12)
+			-- asked of someone with no place of his own, or a busy one: the same
+			s.nextSite=self:talkSite(player,payload.here,s)
 			self:start(player,payload.player,payload.bot,action=="Tutorial")
 			s.nextSite=nil
 		elseif action=="Rematch" and s.phase=="Result" and s.site and s.site.final then
