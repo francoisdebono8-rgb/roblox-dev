@@ -49,3 +49,12 @@ François a refusé le Percepteur (23 h 27 : « trop enfantin », « on dirait u
 - Plan S7 (chute) : vu de haut, centré sur le corps (`body = true`), sans lissage. Avec lissage, il sortait du cadre.
 - Bourse : toile claire unie (SmoothPlastic). La matière Fabric l'assombrissait.
 - Sur le Mac : `BLENDER/percepteur/NDCM_TOLL_ROVER.rbxm` (toute la scène) et `NinjaDuel_Rodeur.blend`.
+
+## TOLL_830 : même scène, le bandit Roblox (22/12, 0 h 20)
+François a refusé le Rôdeur (23 h 57 : « c quoi ça bordel de taille », « je veux que l'autre perso soit un perso Roblox aussi »). **Règle retenue : dans un clip, l'adversaire a le même corps Roblox que l'avatar**, même taille, tête ronde, visage simple en noir. Son avis sur ce bandit est attendu.
+- `_G.NDLook = "rogue"` : copie du corps de l'avatar et de ses vêtements superposés. `SurfaceAppearance.Color` les reteint : (190, 40, 44) donne une veste noire à liserés rouges, sans nouvelle texture.
+- Par-dessus, modélisé dans Blender : visage, cheveux noirs à mèche blanche, écharpe rouge, kunai sur sangle, ceinture, rouleau, sabre, bandes aux tibias. `tools/blender/bandit_model.py`, `bandit_blender.py`, `bandit_pack.py`.
+- Pas de brassards rigides : ils se déchirent contre les manches souples (prise 829).
+- Mesures du corps : tête = cylindre de rayon 0,75 et de haut 1,5 ; torse 2 x 1,4 x 1 ; les autres parties sont des boîtes.
+- Client, pendant la prise seulement : `CliffHead`, `HokageResidence` et `Scaffold` sont transparents. Rien n'est changé dans le jeu.
+- `--scene0 4.33`. Planche : `TOLL_v9_planche.jpg`. Aucun coup raté. Sur le Mac : `BLENDER/percepteur/NDCM_TOLL_ROGUE.rbxm`.

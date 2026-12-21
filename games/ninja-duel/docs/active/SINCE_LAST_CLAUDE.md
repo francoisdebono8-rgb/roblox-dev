@@ -71,7 +71,7 @@ Tests : PlancheImports 5, PlancheQuartier 8.
 - François, 22 h 09 : « le bandit du jeu actuel n'utilise pas le système de tenue actuel et est full bug ».
 - Vu en tournant : l'adversaire est fait de Parts simples avec les anciennes pièces rigides collées (attribut `NinjaRogueLook`, `Client/KonohaRogueFX.dressDuel`). Sans WrapTarget, un vêtement superposé ne peut pas le suivre. Les voleurs (`Server/Thieves`) et la forêt (`Server/Forest`) lisent le même attribut : à vérifier chez eux aussi.
 - Demande : le bandit sur le corps du joueur (MeshParts avec WrapTarget), habillé par `LayeredWear`, avec sa propre tenue.
-- Référence d'image, sans changement dans le jeu : le Rôdeur, un ninja original modélisé dans Blender avec ses propres proportions (`tools/blender/rodeur_model.py`), `docs/reports/cm-voleur-2026-12-21/rodeur_blender.jpg`. Il remplace le Percepteur, refusé par François à 23 h 27. L'avis de François est attendu.
+- Référence d'image, sans changement dans le jeu : le bandit Roblox du clip, sur le corps et les vêtements superposés de l'avatar (`tools/blender/bandit_model.py`), `docs/reports/cm-voleur-2026-12-21/bandit_roblox_blender.jpg`. François, 23 h 57 : « je veux que l'autre perso soit un perso Roblox aussi ». Son avis sur ce bandit est attendu.
 - NATIVE_STUDIO : observé en Play le 21/12. L'avis de François sur cette tenue est attendu.
 
 ## INBOX-ANIM-SAKUGA-20261221 — ANIMATEUR 21/12 : étude des combats de Naruto sur Sakugabooru, et références de tissus pour les fiches (pour DEV, François)

@@ -32,8 +32,8 @@ do
 		table.clear(bits)
 		Mesh.each(function(info, template)
 			if info.name == "Purse" then
-				local p = template:Clone() p.Size = p.Size * 0.78 p.Parent = folder
-				bit(p, CFrame.new(info.c * 0.78 + Vector3.new(0, -0.05, 0)))
+				local p = template:Clone() p.Size = p.Size * 0.9 p.Parent = folder
+				bit(p, CFrame.new(info.c * 0.9 + Vector3.new(0, -0.05, 0)))
 			elseif info.name == "Coin" then coinMesh = template end
 		end)
 		flat = CFrame.Angles(math.rad(90), 0, 0)
@@ -65,7 +65,7 @@ RS:BindToRenderStep("NDTollPurse", Enum.RenderPriority.Last.Value + 15, function
 	if not (a and b and a:FindFirstChild("LeftHand") and b:FindFirstChild("RightHand")) then return end
 	floor = floor or (a.HumanoidRootPart.Position.Y - 2.95)
 	local function hand(m, side) return m[side].Position + Vector3.new(0, -0.62, 0) end
-	local mine, his = hand(a, "LeftHand"), b.RightHand.Position + b.HumanoidRootPart.CFrame.RightVector * 0.8 + Vector3.new(0, 0.7, 0)
+	local mine, his = hand(a, "LeftHand"), b.RightHand.Position + b.HumanoidRootPart.CFrame.RightVector * (_G.NDLook == "rogue" and 0.35 or 0.8) + Vector3.new(0, 0.7, 0)
 	local lt = b.LowerTorso.CFrame
 	local belt = (lt * CFrame.new(P.beltSide or 1.15, -0.25, -0.2)).Position
 	-- the rover has his own arms and hips

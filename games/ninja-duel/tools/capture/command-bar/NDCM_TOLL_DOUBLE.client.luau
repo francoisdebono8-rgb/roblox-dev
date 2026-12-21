@@ -76,7 +76,8 @@ local function poseRover(b)
 	state.at = at
 end
 local function build(src)
-	if _G.NDLook == "keeper" then COAT, TROUSERS = Color3.fromRGB(44, 47, 60), Color3.fromRGB(34, 34, 46) elseif _G.NDLook == "lantern" then COAT, TROUSERS = Color3.fromRGB(28, 38, 70), Color3.fromRGB(30, 30, 42) else COAT, TROUSERS = Color3.fromRGB(226, 220, 206), Color3.fromRGB(40, 38, 46) end
+	local rogue = _G.NDLook == "rogue"
+	if rogue then COAT, TROUSERS = INK, INK elseif _G.NDLook == "keeper" then COAT, TROUSERS = Color3.fromRGB(44, 47, 60), Color3.fromRGB(34, 34, 46) elseif _G.NDLook == "lantern" then COAT, TROUSERS = Color3.fromRGB(28, 38, 70), Color3.fromRGB(30, 30, 42) else COAT, TROUSERS = Color3.fromRGB(226, 220, 206), Color3.fromRGB(40, 38, 46) end
 	src.Archivable = true
 	local d = src:Clone() d.Name = "TollBandit"
 	for _, x in d:GetDescendants() do
@@ -87,7 +88,12 @@ local function build(src)
 		if x:IsA("Accessory") then
 			local h = x:FindFirstChild("Handle")
 			local layer = h and h:FindFirstChildOfClass("WrapLayer")
-			if not layer then x:Destroy() else
+			if not layer then x:Destroy() elseif rogue then
+				-- the avatar's garments under another dye: teal turns black, white turns red
+				local sa = h:FindFirstChildOfClass("SurfaceAppearance")
+				if sa then sa.Color = (x.AccessoryType == Enum.AccessoryType.Pants) and Color3.fromRGB(150, 60, 64) or Color3.fromRGB(190, 40, 44) end
+				table.insert(state.log, x.Name .. " dyed")
+			else
 				local sa = h:FindFirstChildOfClass("SurfaceAppearance")
 				if sa then local ok = pcall(function() sa.ColorMap = "" end) if not ok then sa:Destroy() table.insert(state.log, "SA removed") end end
 				pcall(function() h.TextureID = "" end)
@@ -115,7 +121,18 @@ local function build(src)
 		local me = Instance.new("SpecialMesh") me.MeshType = Enum.MeshType.Sphere me.Parent = p
 		return p
 	end
-	if _G.NDLook == "keeper" then
+	if rogue then
+		-- the toll bandit (original, tools/blender/bandit_model.py): the avatar's own
+		-- body, his face, hair and gear on it
+		local Mesh = require(game.ReplicatedStorage.NDCM_TollMesh)
+		Mesh.each(function(info, template)
+			local body = d:FindFirstChild(info.on)
+			if body then glue(template:Clone(), body, CFrame.new(info.c)) end
+		end)
+		local ink = Instance.new("Highlight")
+		ink.FillTransparency, ink.OutlineColor, ink.OutlineTransparency, ink.DepthMode = 1, Color3.fromRGB(16, 12, 22), 0.1, Enum.HighlightDepthMode.Occluded
+		ink.Adornee, ink.Parent = d, d
+	elseif _G.NDLook == "keeper" then
 		-- the Tollkeeper (an original villain modelled in Blender, tools/blender/
 		-- percepteur_model.py): its meshes come from NDCM_TollMesh
 		local Mesh = require(game.ReplicatedStorage.NDCM_TollMesh)
