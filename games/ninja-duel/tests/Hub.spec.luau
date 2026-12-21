@@ -1018,6 +1018,25 @@ test("a leap begun with the old body does not go on with the new one",function()
 	assert(l.arc==nil and l.used==false and l.of=="new","pulled back into the old leap")
 end)
 
+-- (21/12, François: « les raccords des arbres sont grotesques ») November's
+-- published trees were loaded for December's models, stretched to their size
+test("a published mesh stands for a model only while it is the same: none stretched to another's size",function()
+	local MeshKit=H.load("Client/MeshKit")
+	local Assets,Data=H.load("Client/HubMeshAssets"),H.load("Client/HubMeshData")
+	local pieces=0
+	for name,ids in Assets do
+		for piece,entry in ids do
+			local spec
+			for _,q in Data[name] or {} do if q.name==piece then spec=q end end
+			assert(spec,name.."/"..piece.." is published, its model has no such piece")
+			assert(type(entry)=="table" and string.match(entry[1],"^rbxassetid://%d+$"),name.."/"..piece.." has no id")
+			assert(entry[2]==MeshKit.printOf(spec),name.."/"..piece.." changed since it was published: publish it again or take its line off")
+			pieces+=1
+		end
+	end
+	assert(pieces>100,"the published pieces are gone: "..pieces)
+end)
+
 -- (26/11, passe 2, DEC-054) the walker's three stages (the ANIMATEUR's
 -- Novice / Trained clips, then the kit's own) and his kit's way of standing
 test("the walker grows: novice, trained, then his kit's own way; standing, his kit's rest",function()

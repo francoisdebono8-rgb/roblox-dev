@@ -25,6 +25,15 @@ do
 		for name,pieces in HubData do MeshKit.Data[name]=pieces;MeshKit.Late[name]=true end
 	end
 end
+-- (21/12, François: « les raccords des arbres sont grotesques ») The print of a
+-- piece's data: a published mesh stands for it only while it is the same
+-- (HubMeshAssets). The trees and the cliff's woods were modelled anew in
+-- November and December, their old meshes still loaded by name and stretched to
+-- the new sizes: a trunk that no longer met its crown.
+function MeshKit.printOf(spec)
+	local d,n=spec.d,#spec.d
+	return spec.n.."/"..spec.m.."/"..string.sub(d,n//4+1,n//4+8)..string.sub(d,n//2+1,n//2+8)..string.sub(d,-10,-3)
+end
 -- model/piece -> built with its triangles turned (below)
 MeshKit.FLIP={["HokageCliff/Cliff"]=true}
 -- (14/11, DEV: 7-12 s building the village on the player's computer, the
@@ -39,7 +48,8 @@ do
 	if okAssets and type(Assets)=="table" then
 		for name,ids in Assets do
 			for _,spec in MeshKit.Data[name] or {} do
-				if ids[spec.name] then spec.asset=ids[spec.name] end
+				local entry=ids[spec.name]
+				if entry and entry[2]==MeshKit.printOf(spec) then spec.asset=entry[1] end
 			end
 		end
 	end
