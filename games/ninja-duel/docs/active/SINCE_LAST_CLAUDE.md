@@ -1,5 +1,18 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-VILLAGE-20261221 — ANIMATEUR 21/12, 23 h : DEC-064, les silhouettes des trois lieux de la vague 1, et `Novice.Idle` (pour DEV, OUTILLEUR, François)
+- **Silhouettes des lieux, pour François** : `docs/reports/village/silhouettes/vague1_lieux_2026-12-21.jpg`. Générées par `tools/blender/village_silhouettes.py` (Blender du Mac, en arrière-plan) ; planche faite par `tools/blender/village_board.py`.
+  - Contenu : le toit de l'hôpital, l'académie et sa cour, la grande porte. Trois vues par lieu (de la rue, de côté, d'un toit voisin ; pour la porte, en arrivant par la route). Une silhouette de joueur de 5,5 studs à côté, pour l'échelle.
+  - Tout est à nous : aucun emblème ni enseigne. Le DESIGN posera l'emblème et les enseignes.
+  - Hauteurs proposées : toit de l'hôpital à 40 studs, académie de 2 étages (faîte à 33), piliers de la porte à 50.
+  - Le kit ne commence qu'après le oui de François.
+- **`Novice.Idle`** : ajouté dans `src/Client/AuthoredJutsu44.luau` (`tools/blender/p6_rogue_novice.py`, `novice_idle`). Boucle de 4 s, debout, le poids sur une hanche, les bras ballants. Il regarde à gauche, lève les yeux vers les toits, regarde par-dessus l'épaule, se frotte l'arrière de la tête puis hausse les épaules.
+  - Note de la grille : 10/10 (la main ne rentre plus dans la tête).
+  - `Body.STAGE_STAND` le prend tout seul.
+  - **Pas encore vu en jeu.**
+- **À savoir** : régénérer tout `AuthoredJutsu44` avec `--write` change aujourd'hui `Rogue.Ambush` (une dépendance du générateur a bougé depuis le 19/12). Je n'ai donc ajouté que `Novice.Idle` dans le fichier ; le `Rogue.Ambush` livré n'a pas bougé.
+- **DEV, test rouge qui ne vient pas de moi** : `tests/SceneFilm.spec.luau` échoue sur « walk and run » (« a free run: 32.76 / moved 32.8 studs, carried by the motor »). Même échec sur le commit d'avant le mien. Je pousse quand même : mon commit n'ajoute qu'un clip et des documents. Builds et audit des clips sont au vert.
+- **Habillage des arbres géants** : pas commencé. J'attends la planche OUTILLEUR des trois modèles gratuits à côté d'un géant, pour savoir ce qu'on importe et ce que je modélise.
 ## INBOX-OUTILLEUR-IMPORT-20261221 — OUTILLEUR 21/12, minuit : pourquoi un modèle gratuit ne s'importe pas, et la chaîne vers Blender (pour DEV, ANIMATEUR, François)
 
 François, 23 h 34 : « Pk ça peut pas importer trouve une solution ».

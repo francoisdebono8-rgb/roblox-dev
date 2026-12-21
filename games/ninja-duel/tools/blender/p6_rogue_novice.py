@@ -25,6 +25,7 @@ two-fisted hammer from above the head). Nothing of Lee's Goken: no open hand, no
 THE BEGINNER (Novice): the avatar with no kit. He does not know how to stand yet. Square feet, too
 upright, fists stiff in front of the chest and too low, elbows out, leaning back from the danger.
 His blows overreach and he has to catch his balance after each: clumsy, but his.
+  Novice.Idle   loop   standing, relaxed, a bit lost: looks around, rubs his head, shrugs (21/12)
   Novice.Guard  loop   the stiff stance, shifting nervously, glancing at his own fists
   Novice.Light1 once   a straight punch thrown at arm's length, the body leaning after it
   Novice.Light2 once   a wide round punch with the other hand that turns him too far
@@ -204,6 +205,30 @@ def novice_guard():
             "length": L, "markers": {}, "loop": True}
 
 
+def novice_idle():
+    """(21/12, INBOX-DEV-VILLAGE: « un vrai Novice.Idle, debout, détendu, un peu perdu ») Standing in
+    the street, nobody to fight: he does not know where to stand. Weight on one hip, arms hanging,
+    he looks left, up at the rooftops, over his shoulder, rubs the back of his head, shrugs."""
+    L = 4.0
+    base = merge(STAND, {"root": {"sink": .06, "turn": -6, "x": 0.06}, "Waist": {"turn": 3, "pitch": -2},
+                         "Neck": {"pitch": 4},
+                         "LL": {"foot": [-0.48, 0.02], "yaw": 4}, "RL": {"foot": [0.66, 0.14], "yaw": -16},
+                         "LA": {"swing": 2, "spread": 9, "bend": 16}, "RA": {"swing": 6, "spread": 11, "bend": 12}})
+    left = {"root": {"turn": -2, "x": 0.08}, "Waist": {"turn": 8}, "Neck": {"turn": 34, "pitch": 2}}
+    up = {"root": {"turn": -4, "x": 0.02}, "Waist": {"turn": 2, "pitch": -5}, "Neck": {"turn": 6, "pitch": -16}}
+    back = {"root": {"turn": -12, "x": -0.05, "sink": .07}, "Waist": {"turn": -10}, "Neck": {"turn": -30, "pitch": 0},
+            "RA": {"chest": [0.6, 1.25, 1.2], "hint": [150, 20, -30, 120]}}
+    rub = merge(back, {"Neck": {"turn": -22, "pitch": 10},
+                       "RA": {"chest": [0.5, 1.3, 1.2], "hint": [150, 20, -30, 128]}})
+    shrug = {"root": {"turn": -6, "x": 0.04, "sink": .02}, "Waist": {"turn": 2, "pitch": -3}, "Neck": {"turn": 4, "pitch": 6},
+             "LA": {"swing": 8, "spread": 22, "bend": 40}, "RA": {"swing": 10, "spread": 24, "bend": 42}}
+    return {"keys": [key(0, base), key(.55, base, "smooth", **merge(left, {"Neck": {"turn": 12}})),
+                     key(1.0, base, "smooth", **left), key(1.5, base, "smooth", **up), key(1.95, base, "smooth", **up),
+                     key(2.4, base, "smooth", **back), key(2.65, base, "smooth", **rub), key(2.85, base, "smooth", **back),
+                     key(3.25, base, "out", **shrug), key(3.5, base, "smooth", **shrug), key(L, base)],
+            "length": L, "markers": {}, "loop": True}
+
+
 def novice_light1():  # a straight punch at arm's length, the body leaning after it
     return done(blow("Novice", LIGHT1,
                      antic={"RA": {"chest": [0.5, -0.35, -0.7], "hint": [50, 50, -10, 110]}, "root": {"turn": -2}},
@@ -269,7 +294,7 @@ def all_specs():
     return {"Rogue.Guard": rogue_guard(), "Rogue.Light1": rogue_light1(), "Rogue.Light2": rogue_light2(),
             "Rogue.Light3": rogue_light3(), "Rogue.Heavy": rogue_heavy(), "Rogue.Hurt": rogue_hurt(),
             "Rogue.Win": rogue_win(), "Rogue.Ambush": rogue_ambush(),
-            "Novice.Guard": novice_guard(), "Novice.Light1": novice_light1(), "Novice.Light2": novice_light2(),
+            "Novice.Guard": novice_guard(), "Novice.Idle": novice_idle(), "Novice.Light1": novice_light1(), "Novice.Light2": novice_light2(),
             "Novice.Light3": novice_light3(), "Novice.Heavy": novice_heavy(), "Novice.Hurt": novice_hurt()}
 
 
