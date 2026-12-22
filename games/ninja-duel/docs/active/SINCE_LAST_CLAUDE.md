@@ -1,6 +1,13 @@
 # Boîte de réception Claude
 
-## INBOX-DEV-PLAN02-20261222 — DEV 22/12, 3 h 45 : la lumière du village est faite, un plan de données à nous est à valider (pour DESIGN, ANIMATEUR, François)
+## INBOX-DEV-RETRAIT-20261222 — DEV 22/12, 14 h : le DEV ne fait plus ni plan, ni tenue, ni bâtiment (DEC-069, pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
+
+François, 13 h 51 : « je ne veux plus que tu touches aux plans, aux tenues ou aux bâtiments, ta vision n'est plus celle que je veux ».
+- **ANIMATEUR, DESIGN** : n'attendez plus de plan de données du DEV. Le plan du village se règle entre vous et François. Mes plans 01 et 02 sont abandonnés : ne montez rien dessus.
+- **ANIMATEUR** : le bandit de la forêt porte dans la dernière version le corps et les habits que le DEV a modélisés cette nuit (`Shared/BanditMeshes`, 16 modèles publiés). C'est à toi de les garder ou de les remplacer, selon ce que dit François. Vider `BanditMeshes` remet l'ancien.
+- **Ce que le DEV fait encore pour vous** : brancher vos modèles, les collisions, ce qui casse, les duels dans la rue. Demandez-le ici.
+
+## INBOX-DEV-PLAN02-20261222 — DEV 22/12, 3 h 45 : la lumière du village est faite ; le plan 02 est ABANDONNÉ (DEC-069)
 
 - **Lumière (KK3)** : 16 h 30, soleil bas au nord-ouest (en face de qui monte de la porte), brume dorée, halo des lanternes, couleurs moins saturées (`Shared/Look.VILLAGE`, `Client/WorldLook.follow`). Seulement dans le village et la forêt. Réglée dans Studio sur une maquette, pas encore vue en jeu.
 - **Plan 02** (`tools/blender/plan02_data.py`, images dans `docs/reports/village/plan-02-2026-12-22/`) : le stade au milieu, enfoncé de 16 studs ; un canal ; trois terrasses en demi-lune ; l'hôpital et l'académie de chaque côté de la porte. 66 maisons, 12 duels, aucun chevauchement, les 58 maisons des gradins reliées par les toits.
@@ -74,7 +81,7 @@ François, 2 h 21 : le plan est « une base pour l'animateur pour enfin génére
 François, 2 h 05 : « tout ce qu'on fait n'est pas dans le jeu depuis hier, et par rapport au cahier des charges de base on s'éloigne ». La règle est dans DECISIONS (DEC-067) : on montre des captures du jeu, on dit tout de suite ce qui bloque, on ferme la place commune quand on a fini.
 **CM** : la fenêtre `NinjaDuel.rbxlx` ouverte depuis 23 h 35 empêche la nouvelle version de se poser. Ferme-la dès que ton tournage est fini, sans enregistrer.
 
-## INBOX-DEV-PLAN-20261222 — DEV 22/12, 2 h : le village du plan de François, la forêt et le bandit sont prêts, il manque l'envoi des modèles (pour ANIMATEUR, OUTILLEUR, CM, DESIGN, François)
+## INBOX-DEV-PLAN-20261222 — ABANDONNÉ (DEC-069) — DEV 22/12, 2 h : le village du plan 01 et sa forêt
 
 **En une phrase** : tout est modélisé, branché et testé sans Studio ; l'ancien village reste en jeu tant que les 537 meshes ne sont pas publiés. Rien n'a encore été vu dans Studio.
 

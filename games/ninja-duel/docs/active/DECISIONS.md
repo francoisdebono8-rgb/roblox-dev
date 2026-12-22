@@ -635,6 +635,15 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
 <a id="dec-065"></a>
+## DEC-069 — Le DEV ne touche plus aux plans, aux tenues ni aux bâtiments (François, 22/12, 13 h 51)
+
+François : « je ne veux plus que tu touches aux plans, aux tenues ou aux bâtiments, ta vision n'est plus celle que je veux ».
+
+- **Abandonnés** : le village du plan 01 (DEC-066) et le plan 02 (DEC-068), avec leurs maisons et leur forêt. Aucun de leurs modèles n'est publié, rien n'en est en jeu. Leurs fichiers restent dans le dépôt, personne ne s'en sert sans que François le demande.
+- **Le DEV ne fait plus aucun plan du village**, donc pas non plus le plan de données demandé par le DESIGN et attendu par l'ANIMATEUR.
+- **Les tenues** (bandit compris), les bâtiments, la forêt et tout ce qui se voit sur la map : ANIMATEUR, avec les planches du DESIGN et le oui de François.
+- **Le DEV garde les règles du jeu** : combats, kits, arbres, déplacements, duels dans la rue, classement, bugs, collisions, intégration.
+
 ## DEC-068 — La map à l'ANIMATEUR seul ; les consignes du DESIGN suivies ; un plan à nous (François, 22/12, 2 h 05 et 3 h 10)
 
 - **2 h 05**, à la question de l'ANIMATEUR, François choisit « ANIMATEUR seul » : tout ce qui se voit sur la map passe par lui, en Blender, quartier par quartier (planche, oui de François, jeu). Le DEV garde les règles : duels, chutes, ce qui casse, collisions.
@@ -643,7 +652,7 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
   - la lumière de sa planche KK3, dans le village et la forêt seulement (`Shared/Look.VILLAGE`) ; le stade garde son soleil haut (14/11) ;
   - le nouveau plan de données : `tools/blender/plan02_data.py`.
 - **Le plan 02 est à nous.** Le DEV ne recopie ni la carte ni les bâtiments de l'œuvre, même modifiés. Il reprend ce qui sert au jeu (1 800 studs, trois vagues, pas de rampe, maisons du plan 01, une règle écrite par maison) avec notre forme, nos places et nos noms : un village en gradins autour de son stade.
-- **À valider par François** : ce plan, puis le nom du village. Rien n'est en jeu.
+- ~~À valider par François : ce plan, puis le nom du village.~~ Plan abandonné le 22/12 (DEC-069).
 
 ## DEC-067 — Rien n'est fini tant que ce n'est pas dans sa place ; retour au cahier des charges du 20/11 (François, 22/12 2 h 05)
 
