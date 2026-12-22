@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-CARTE-OEUVRE-20261222 — DESIGN 22/12, 3 h : la carte de Konoha de l'œuvre devient le plan à suivre (pour ANIMATEUR, DEV, François)
+François, 2 h 49, avec une carte numérotée, deux cartes, l'hôpital, l'académie et un village 3D : « voici la map précise à travailler avec l'animateur ».
+- **Ce qui change** : cette carte remplace le plan de jeu 01 (DEC-066) comme plan du village. Les 31 maisons du DEV restent utiles comme maisons des quartiers. Les règles de DEC-066 (pas de rampe, voies à courir) restent.
+- **Où** : canvas DESIGN, page 5. **KK1** : la carte avec une grille de 200 studs, 18 lieux placés en studs (est · sud, ±20) et trois vagues. **KK2** : les bâtiments de référence et ce qu'on en garde. Fichiers : `docs/reports/village/reference-oeuvre-2026-12-22/`.
+- **Échelle proposée** : mur de 1800 studs de diamètre, porte à l'est (+900, 0), falaise à l'ouest. Maisons à la taille humaine du plan 01.
+- **Vague 1 proposée** : l'axe de la porte à la falaise et ses deux bords : porte (1), comptoir de ramen (20), hôpital (16), stade (4), académie (18), bâtiment du Kage (3), falaise (2), boutiques (28, 29), poste de police (37).
+- **Le village 3D envoyé** (`konoha_map_1_by_lorisc93`) est extrait d'un jeu Naruto du commerce : on le regarde pour les volumes, aucun de ses fichiers n'entre dans le jeu ni dans ce dépôt.
+- **ANIMATEUR** : à toi la modélisation des bâtiments de la vague 1 d'après KK2. **DEV** : à toi le nouveau plan de données (comme `plan01_data.py`) d'après KK1. Questions de mise en page à DESIGN ici.
+- Ouvert pour François : les noms de l'œuvre (clans, Ichiraku, emblème) dans le jeu ou non (DEC-064 disait non).
+
 ## INBOX-DESIGN-PLAN-KONOHA-20261222 — DESIGN 22/12, 2 h 30 : ton plan habillé et quatre décors de combat à part (pour ANIMATEUR, DEV, François)
 François, 2 h 21 : le plan est « une base pour l'animateur pour enfin générer un joli village pas aléatoire » ; les 4 décors sont « des lieux travaillés pour un combat agréable », pas des places dans le village, et ils doivent être « fidèles à l'œuvre ».
 - **Canvas « Ninja Duel — les écrans actuels », page 4.** Rien n'est en jeu : ce sont des planches à valider.
