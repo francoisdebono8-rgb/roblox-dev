@@ -28,5 +28,5 @@ Ninja Duel, an anime ninja 1v1 game. Soon on Roblox.
 2. Le numéro qui change devant tout le monde à la fin du duel, avec son anneau et son son.
 3. Battre un joueur mieux classé te fait prendre sa place.
 4. La file de challengers : tout le monde peut défier le n° 1 du serveur.
-5. Le mur qui casse quand on y projette un adversaire.
+5. (Deja dans le jeu : le mur qui casse.)
 6. La foule dans les gradins pendant une finale.

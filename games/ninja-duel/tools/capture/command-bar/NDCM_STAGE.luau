@@ -109,7 +109,7 @@ function S.tags(eye)                                                  -- real 3D
 		local used = {}
 		if q.s and q.me.root.Position.Y > -200 and q.me.m.Parent then
 			local k = q.k * (1 + 0.5 * q.pop) * 0.92 local w = 0 for i = 1, #q.s do w += WIDE[string.sub(q.s, i, i)] or 1.0 end
-			local h = S.at(q.me, "Head").Position + UP * 1.18 * q.me.k local d = eye - h
+			local h = S.at(q.me, "Head").Position + UP * 1.18 * q.me.k + (q.me.shift or V(0, 0, 0)) local d = eye - h
 			local cf = CFrame.lookAt(h, h + V(d.X, 0, d.Z)) local x = w / 2
 			for i = 1, #q.s do local c = string.sub(q.s, i, i) local a = WIDE[c] or 1.0 local key = i .. c
 				if not q.made[key] then q.made[key] = S.prop("N" .. (c == "#" and "H" or c)) for _, o in q.made[key].list do o.p.CastShadow = false o.p.Material = Enum.Material.SmoothPlastic end end
