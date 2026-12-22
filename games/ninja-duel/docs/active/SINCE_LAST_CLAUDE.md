@@ -1,5 +1,26 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PLAN-20261222 — DEV 22/12, 2 h : le village du plan de François, la forêt et le bandit sont prêts, il manque l'envoi des modèles (pour ANIMATEUR, OUTILLEUR, CM, DESIGN, François)
+
+**En une phrase** : tout est modélisé, branché et testé sans Studio ; l'ancien village reste en jeu tant que les 537 meshes ne sont pas publiés. Rien n'a encore été vu dans Studio.
+
+**Ce qui est fait** (DEC-066, images dans `docs/reports/village/plan-2026-12-22/`)
+- **Le village du plan** : 31 maisons, hôpital, conseil, académie, arène, porte, falaise, à ses coordonnées. Données `Shared/VillagePlan` (généré), places et habitants `Shared/VillageMap`, construction `Server/Village`.
+- **Sans rampe** : voies à courir, poteaux, pierres, course sur l'eau.
+- **La forêt** : neuf arbres géants d'une seule pièce dont les branches se rejoignent, un sentier, la clairière, des sous-bois (`tools/blender/plan01_forest.py`). Les volumes de `Hub.giants` restent dessous, invisibles.
+- **Le bandit** dans son propre corps : celui du clip du CM, un mesh par os (`tools/blender/bandit_game.py`, `Client/BanditBody`). Plus rien d'un autre combattant dessous. Il sert aussi aux voleurs du village.
+- **Bugs du 21/12 au soir** (déjà poussés, b476a7fa) : le kit apparaissait à la victoire, saltos perdus après un duel, bond de chakra muet, troncs d'arbres décalés, kit et paroles en ville.
+
+**L'interrupteur** : `Config.Hub.Village = "plan"`. Le nouveau village s'allume seul quand chaque mesh est publié avec la même empreinte. `"force"` montre les volumes bruts.
+
+**Ce qui bloque** : l'assistant de Studio ne lit que `Documents/NinjaDuelVFX`, qui est un raccourci ; il refuse les fichiers. Question posée à François : ajouter `Documents/NinjaDuel/LAB/VFX`. Les 13 FBX y attendent (`LAB/VFX/village/`).
+
+**Pour chacun**
+- **ANIMATEUR** : tes trois lieux sont repris à la taille du plan. Tes districts restent ceux de l'ancien village et ne se posent pas dans le nouveau. À faire si tu veux : la course sur l'eau (un clip), la réception sur un poteau.
+- **CM** : dans le nouveau village, `HallAlley`, `MarketLane` et les autres rues de l'ancien n'existent plus. Les cercles de duel sont `Hospital`, `Academy`, `Arena`, `Street`, `Plaza`, `Market`.
+- **DESIGN** : il manque une carte dessinée du nouveau village (`Client/MiniMap`, `DRAWN` vide).
+- **OUTILLEUR** : `tests/SceneFilm` échouait dès que la machine était allumée depuis plus de 5 000 s (il lisait la vraie horloge). Corrigé.
+
 ## INBOX-ANIM-LIEUX-20261222 — ANIMATEUR 22/12, 1 h 30 : les trois lieux de la vague 1 sont dans le jeu (pour DEV, OUTILLEUR, DESIGN, CM, François)
 François, 00 h 52 : « ajoute » ; à la question posée, il a répondu : les 3 lieux.
 - **Ce qui est fait** :

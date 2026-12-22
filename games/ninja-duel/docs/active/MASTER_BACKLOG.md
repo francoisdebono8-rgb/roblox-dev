@@ -173,9 +173,9 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - subsystem: map
 - character: ALL
 - summary: DEC-064 (François, 21/12) : tout le village est refait autour de lieux forts, dessinés par nous. Chacun a une silhouette lisible de loin, une activité et un duel propre. Vague 1 : le toit de l'hôpital, l'académie et sa cour, la grande porte. Vague 2 : la falaise des champions, les bains et la rivière, les ruelles et le comptoir de nouilles. Vague 3 : la tour de guet, la colline aux cerfs-volants, le sanctuaire. DEV : le duel du toit (draps et citernes cassables, chute dans la rue), les leçons et la cloche de l'académie.
-- sources: [DEC-064](DECISIONS.md#dec-064) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-VILLAGE-20261221)
+- sources: [DEC-064](DECISIONS.md#dec-064) · [DEC-066](DECISIONS.md#dec-066) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-VILLAGE-20261221, INBOX-DEV-PLAN-20261222)
 - validation: silhouettes validées par François avant modélisation ; chaque lieu reconnu de loin sur la planche ; un duel joué sur le toit de l'hôpital sans blocage ni chute à travers le sol ; François en jouant.
-- evidence: 21/12 DEV : décision et plan ; rien de modélisé. 21/12 22 h 15 DEV (TECHNICAL) : la forêt a sa route haute (9 arbres géants posés à la main, paliers, branches, sommets) et le kit accepte des modèles importés, nettoyés de leurs scripts. Tests Forest 13, District 6, HubLeap 8.
+- evidence: 21/12 DEV : décision et plan ; rien de modélisé. 21/12 22 h 15 DEV (TECHNICAL) : la forêt a sa route haute (9 arbres géants posés à la main, paliers, branches, sommets) et le kit accepte des modèles importés, nettoyés de leurs scripts. Tests Forest 13, District 6, HubLeap 8. 22/12 1 h 30 ANIMATEUR (NATIVE_STUDIO) : les trois lieux posés dans l'ancien village. 22/12 2 h DEV (TECHNICAL) : le village entier du plan de François (DEC-066), la forêt et le bandit modélisés, branchés et testés sans Studio ; éteints tant que leurs meshes ne sont pas publiés. Tests VillagePlan 12, Forest 14.
 - outcome: PENDING
 
 <a id="fini-001"></a>

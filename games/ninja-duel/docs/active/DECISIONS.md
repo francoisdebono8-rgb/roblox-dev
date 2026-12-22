@@ -635,6 +635,22 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
 <a id="dec-065"></a>
+## DEC-066 — Le village suit le plan de François, sans rampe : on monte en ninja (François, 21/12 23 h 33 et 22/12 0 h 29, 0 h 54, 1 h 19)
+
+Le plan « plan de jeu 01 » (21/12, 23 h 33) est la base du nouveau village : `docs/reports/village/plan-2026-12-22/plan_de_jeu_01.pdf`. François, 0 h 29 : « rends ça joli et adapté aux courses, mouvements, monde ninja ». 0 h 54 : « pas de rampe on est des ninjas ». 1 h 19, sur l'hôpital : « prends anim » (la planche de l'ANIMATEUR).
+
+**La règle.**
+- **Aucune rampe ni escalier** pour monter quelque part. On court sur les murs, on saute, on bondit. Une pente ne se trouve que sur un toit.
+- **Une voie** (`plan01_places.runway`, solide de type `U`, attribut `NinjaRun`) : planches bleu nuit entre deux poteaux rouges, un coup de pinceau, des empreintes, une cloche en haut. Partout où on la voit, on court jusqu'en haut d'une traite.
+- **Des empreintes de pas** sur un mur ou un tronc disent « ça se court ». Pas d'échelle.
+- **Des appuis à un saut l'un de l'autre** : 7 studs de plus à chaque poteau (le saut monte à 9,8).
+- **On court sur l'eau** (`WaterSheet`, `Client/WaterRunFX`).
+- **L'hôpital, l'académie et la porte** suivent la planche de l'ANIMATEUR (volumes et couleurs), aux tailles du plan.
+- Studs finaux partout : le plan ne passe jamais par le facteur 1,95. Les règles du plan (cercles de duel vides, avenue libre, rue du marché libre) sont vérifiées par `plan01_village.py check`.
+- DEC-064 reste valable : formes, noms et couleurs à nous.
+
+**Qui** : DEV pour le village, ses règles et ses modèles (`tools/blender/plan01*.py`). Un nouveau lieu passe par ces fichiers, pas par `DistrictKit`, qui reste celui de l'ancien village.
+
 ## DEC-065 — Tout ce qui est dans le jeu passe par Blender (François, 21/12 23 h 03)
 
 François : « il faut que tt ce qui est dans le jeu passe par blender et dis ça a ttes les conv ». Dit en refusant un personnage et une bourse assemblés avec des formes de Roblox.

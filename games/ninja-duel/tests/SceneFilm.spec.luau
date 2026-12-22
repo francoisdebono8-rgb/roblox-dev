@@ -11,6 +11,10 @@ local H=require("./Harness")
 local V=H.V
 local clock=5000
 H.workspace.GetServerTimeNow=function() return clock end
+-- (22/12) Matches reads a stick's age on os.clock (Server/Matches: let go after
+-- .4 s): the scene's clock, or the free run stood still, and this file failed, as
+-- soon as the machine had been up longer than the scene's 5000 s
+H.envBase.os=setmetatable({clock=function() return clock end},{__index=os})
 local timers={}
 H.envBase.task={delay=function(t,fn,...) table.insert(timers,{at=clock+t,fn=fn,args=table.pack(...)}) end,spawn=function() end,defer=function() end,wait=function() return 0 end}
 local function runTimers()
