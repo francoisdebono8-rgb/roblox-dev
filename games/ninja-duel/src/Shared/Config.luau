@@ -297,7 +297,9 @@ return {
 		-- (Shared/VillagePlan, VillageMap), from the moment every one of its
 		-- meshes is on Roblox (Shared/VillageMeshes); "force" now, a mesh not
 		-- published yet as its plain solids; "old" the village before it.
-		Village = "plan" },
+		-- (22/12, DEC-069) Dropped by François: the village is the
+		-- ANIMATEUR's and the DESIGN's, this one can no longer turn on by itself.
+		Village = "old" },
 	-- (19/11, vague 2 DEV 5) The exam of the week (Shared/Exam, Server/
 	-- WeeklyExam): the prodigies' tournament played from Friday 18:00 to
 	-- Sunday 21:00, Paris time, counts for the week (titles, the cliff).
