@@ -116,6 +116,13 @@ def layout():
     for z in (20, -16, -52, -88):
         put("Hedge1", 236.6, z, 90)
         put("Hedge1", 395.6, z, 90)
+    # ---- its yard (the board): a low wall with an opening, the wall of targets, the bell at the corner, three posts
+    put("YardWall", 266, -99)
+    put("YardWall", 366, -99)
+    put("TargetWall", 243.5, -62, 90)
+    put("BellTower", 383, -86)
+    for x in (352, 361, 370):
+        put("TrainPost", x, -88)
     # ---- the gardens
     for z in (184, 222, 262, 312, 346, 380):
         put("Lamp", -289.6, z, 0)
@@ -144,7 +151,8 @@ def layout():
     # ---- the plan's 21 trees, then the green that fills the yards
     kinds = ("TreeRound", "TreeTall", "TreePine", "TreeRound")
     for k, (x, z) in enumerate(D.TREES):
-        put(kinds[k % 4] if (x, z) not in ((242, 16), (388, 16)) else "TreeCherry", x, z, r.uniform(0, 360), scale=r.uniform(.85, 1.05), tag="tree")
+        low = z < -40 and -350 < x < -290                       # the three before the hospital's door: low, its sign stays in sight
+        put("TreePine" if low else kinds[k % 4] if (x, z) not in ((242, 16), (388, 16)) else "TreeCherry", x, z, r.uniform(0, 360), scale=r.uniform(.85, 1.05) * (.48 if low else 1), tag="tree")
     for x, z, t, s in ((-104, -300, "TreeTall", .8), (100, -300, "TreeTall", .8), (112, -96, "TreeRound", .7), (-545, -30, "TreeRound", .7), (200, -80, "TreePine", .8), (456, -76, "TreeRound", .75),
                        (-116, -40, "TreePine", .7), (160, 290, "TreePine", .7), (474, 60 - 34, "TreePine", .7), (478, 290, "TreeRound", .7), (-550, 262, "TreeTall", .85), (-440, 262 - 4, "TreeRound", .6),
                        (-553, -482, "TreeTall", .8), (-324, -400, "TreePine", .8), (150, -440, "TreeTall", .85), (408, -430, "TreePine", .8), (540, -420, "TreeTall", .9), (540, -340, "TreeRound", .75), (-548, -330, "TreeRound", .8), (-548, -20, "TreePine", .8)):
@@ -277,7 +285,7 @@ def check():
 # ---------------------------------------------------------------- pictures
 VIEWS = {   # eye, target (final studs, a walker's eyes at 6)
     "gate": ((0, 9, 452), (0, 34, 250)), "avenue": ((-20, 7, 392), (4, 26, 60)), "west_side": ((40, 7, 330), (-140, 16, 250)), "east_side": ((-40, 7, 250), (130, 18, 300)),
-    "plaza": ((-70, 8, 168), (40, 26, -120)), "market": ((-150, 7, 128), (-420, 12, 84)), "hospital": ((-120, 10, 130), (-360, 34, -80)), "runway": ((-452, 7, 26), (-446, 36, -90)), "posts": ((-346, 9, 26), (-432, 30, -40)), "post_top": ((-428, 34, 2), (-440, 58, -80)), "roof": ((-470, 72, -90), (-250, 62, -260)),
+    "plaza": ((-70, 8, 168), (40, 26, -120)), "market": ((-150, 7, 128), (-420, 12, 84)), "hospital": ((-120, 10, 130), (-360, 34, -80)), "runway": ((-452, 7, 26), (-446, 36, -90)), "care_door": ((-306, 8, 6), (-322, 20, -80)), "drums": ((-250, 78, -140), (-210, 72, -290)), "yard": ((334, 9, -30), (312, 14, -200)), "yard_side": ((300, 12, -40), (400, 16, -110)), "way_in": ((-30, 7, 520), (6, 34, 380)), "posts": ((-346, 9, 26), (-432, 30, -40)), "post_top": ((-428, 34, 2), (-440, 58, -80)), "roof": ((-470, 72, -90), (-250, 62, -260)),
     "academy": ((316, 8, 40), (316, 18, -260)), "arena": ((322, 22, 398), (322, 6, 200)), "gardens": ((-310, 7, 170), (-318, 14, 400)), "council": ((0, 7, 60), (0, 40, -200)),
     "north": ((-240, 7, -350), (180, 24, -400)), "crest": ((-6, 9, -300), (0, 30, -430)), "terrace": ((-88, 34, -398), (30, 34, -414)), "arrival": ((0, 9, 640), (0, 40, 380)), "canal": ((-86, 9, -296), (40, 8, -330)), "garden_giant": ((-246, 9, 292), (-186, 44, 236)), "high": ((-60, 62, 250), (-190, 38, 236)),
     "rope": ((-84, 52, 196), (90, 40, 170)), "pond": ((-500, 9, -384), (-536, 6, -440)), "outer_wall": ((-122, 10, -300), (-166, 30, -200)), "limb": ((-150, 36, 262), (-200, 30, 240)), "roofs": ((-120, 60, 330), (60, 20, 0)), "air": ((420, 420, 640), (0, 0, 20)), "east_road": ((504, 7, 30), (506, 14, -300)),

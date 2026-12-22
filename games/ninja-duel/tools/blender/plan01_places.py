@@ -88,95 +88,143 @@ def plus(b, F, x, y, r):
         b.box("Gear", F @ T(x, y, 1.75), (w, h, .7), CLOTH["lin"], skip="-z")
 
 
+# (22/12, 1 h 19, François: « prends anim ») The hospital, the academy and the gate follow the ANIMATEUR's
+# board (village_silhouettes.py, 21/12, our own design): his volumes and his colours, at the plan's sizes.
+AN = {"plaster": rgb(232, 226, 210), "timber": rgb(78, 58, 45), "window": rgb(58, 70, 88), "deck": rgb(164, 154, 137), "sheet": rgb(244, 242, 236),
+      "copper": rgb(186, 112, 62), "verdi": rgb(96, 152, 132), "glass": rgb(170, 206, 204), "tile": rgb(58, 96, 96), "ochre": rgb(200, 164, 114),
+      "slate": rgb(66, 88, 124), "bronze": rgb(150, 112, 52), "board": rgb(190, 160, 118), "lacquer": rgb(134, 46, 38), "cream": rgb(236, 226, 200)}
+
+
+def care_wall(b, F, x0, x1, y0, y1, z=0, foot=False):
+    b.panel("Plaster", F, x0, x1, y0, y1, z, lambda p, y: speck(shade(AN["plaster"], -.17 if foot and y == 0 else (-.05 if y == 0 else .01)), p, .035, .15))
+
+
+def square_window(b, F, x, y, w=8.4, h=8.2, z=0, lit=False, k=0):
+    """The big square window of the board: dark glass, a timber frame, a cross of bars; here and there
+    a white curtain, a lamp behind it, a pot on the sill."""
+    g = AN["window"]
+    b.panel("Light" if lit else "Panes", F, x - w / 2, x + w / 2, y, y + h, z + .10, rgb(255, 222, 160) if lit else (lambda p, q: shade(g, .16 if q else -.12)))
+    if k % 3 != 1:                                      # a curtain, drawn to one side or half way down
+        pc = b.pc("Cloth")
+        e = -1 if k % 2 else 1
+        q = w * (.30 if k % 3 else .42)
+        i = [pc.add(F @ Vector((x + e * u, y + v, z + .2)), shade(AN["sheet"], c)) for u, v, c in ((w / 2, h, 0), (w / 2 - q, h, -.03), (w / 2 - q * .8, h * .5, -.09), (w / 2 - q * 1.05, .1, -.05), (w / 2, .1, -.04))]
+        pc.face(*(i if e > 0 else i[::-1]))
+    bar(b, F, x, y + h / 2, .42, h, z + .30, AN["timber"])
+    bar(b, F, x, y + h * .52, w, .36, z + .32, AN["timber"])
+    frame(b, F, x, y, w, h, z, .7, .8, AN["timber"])
+    b.box("Plaster", F @ T(x, y - .62, z + .7), (w + 2.0, .55, 1.5), shade(AN["plaster"], .03), skip="-z-y")
+    if k % 5 == 2:
+        flowers(b, F @ T(x + 1.5, y - .3, z + .9), w * .4, .9)
+
+
+STROKES = {                                             # our own capitals, cut from a thick stroke in a cell w by 11
+    "H": (8.2, [[(0, 0), (0, 11)], [(8.2, 0), (8.2, 11)], [(0, 5.8), (8.2, 5.8)]]),
+    "O": (8.8, [[(2.6, 0), (6.2, 0), (8.8, 2.8), (8.8, 8.2), (6.2, 11), (2.6, 11), (0, 8.2), (0, 2.8), (2.6, 0)]]),
+    "S": (7.4, [[(7.2, 9.4), (5.6, 11), (1.8, 11), (0, 9.2), (0, 7.4), (1.6, 6.0), (5.8, 5.0), (7.4, 3.6), (7.4, 1.8), (5.6, 0), (1.8, 0), (.1, 1.6)]]),
+    "P": (7.4, [[(0, 0), (0, 11)], [(0, 11), (5.2, 11), (7.4, 9.2), (7.4, 6.6), (5.2, 4.8), (0, 4.8)]]),
+    "I": (0, [[(0, 0), (0, 11)]]),
+    "T": (8.2, [[(0, 11), (8.2, 11)], [(4.1, 11), (4.1, 0)]]),
+    "A": (8.8, [[(0, 0), (3.4, 11)], [(3.4, 11), (5.4, 11)], [(5.4, 11), (8.8, 0)], [(1.4, 3.8), (7.4, 3.8)]]),
+    "L": (6.6, [[(0, 11), (0, 0)], [(0, 0), (6.6, 0)]]),
+}
+
+
+def letters(b, F, text, h, col, side_, d=1.4, t=2.1, gap=3.6):
+    """The word upright in F (x along, y up, its face at z = d), centred on x = 0."""
+    k = h / 11.0
+    W = sum(STROKES[c][0] for c in text) + gap * (len(text) - 1)
+    x = -W / 2
+    for c in text:
+        w, lines = STROKES[c]
+        for ln in lines:
+            for (x0, y0), (x1, y1) in zip(ln, ln[1:]):
+                a, e = Vector((x + x0, y0)), Vector((x + x1, y1))
+                L = (e - a).length + t * .92            # (each stroke runs past its joints: no notch at a corner)
+                m = (a + e) / 2
+                ang = math.degrees(math.atan2(e.y - a.y, e.x - a.x))
+                b.box("Gear", F @ T(m.x * k, (m.y + t / 2) * k, d / 2) @ Rz(ang), (L * k, t * k, d), lambda p, q: col if q[2] > 0 else side_)
+        x += w + gap
+    return W * k
+
+
 @place("Hospital", D.HOSPITAL[:2])
 def hospital(b, M):                                     # 320 x 240, its roof at +60: the front (south) looks at the market
     W, DD, H = 320, 240, 60
-    white, dado = PLASTER["blanc"], shade(TEAL, .12)
     fl = 12
-    notch, nh, nd = 56, 15, 12                          # the entrance, set back in the body (the porch stays in the lot)
+    notch, nh, nd = 48, 14, 10                          # the entrance, set back in the body
+    timber, plaster, tile = AN["timber"], AN["plaster"], AN["tile"]
     # ---- solids: the body round its entrance, the roof
     b.solid(M, 0, (H + nh) / 2, 0, W, H - nh, DD)
     b.solid(M, 0, nh / 2, -nd / 2, W, nh, DD - nd)
     for s in (-1, 1):
         b.solid(M, s * (W / 4 + notch / 4), nh / 2, DD / 2 - nd / 2, (W - notch) / 2, nh, nd)
-    # ---- the four faces
+    # ---- four plain faces: cream walls, a timber band a floor, the same square window all along
     for s in "SENW":
         F, L = side(M, W, DD, s)
         n = int(round(L / 16))
         for k in range(n):
             x0, x1 = L * k / n, L * (k + 1) / n
             cx = (x0 + x1) / 2
-            centre = s == "S" and abs(cx - L / 2) < notch / 2 + 1
             on_run = s == "S" and (abs(cx - (L / 2 - 128)) < 13 or abs(cx - (L / 2 + 128)) < 13)
+            porch = s == "S" and abs(cx - L / 2) < notch / 2 + 6
             for f in range(5):
                 y0, y1 = fl * f, fl * (f + 1)
-                if centre and f == 0:
+                if porch and f == 0:                    # (the wall beside the door: below)
                     continue
-                tone = shade(white, -.05 * ((k + f) % 2))
-                if centre and f == 1:
-                    wall(b, F, x0, x1, nh, y1, 0, tone, False)
+                care_wall(b, F, x0, x1, y0, y1, 0, f == 0)
+                if on_run or (porch and f == 1):        # (behind a runway nothing in the way; over the door its awning)
                     continue
-                wall(b, F, x0, x1, y0, y1, 0, dado if f == 0 else tone, f == 0)
-                if f == 0:
-                    b.box("Stone", F @ T(cx, 1.4, .4), (x1 - x0, 2.8, 1.0), speck(STONE_DARK, (k, f, 0), .12, 1), skip="-z-y")
-                big = s in "SN"
-                if centre:
-                    continue
-                kind = (k * 3 + f * 2 + (1 if big else 0)) % 7
-                lit = (k * 5 + f * 3) % 4 == 0
-                if on_run:                               # behind the runway: nothing in the way of who runs up
-                    continue
-                if kind == 1 and f > 0:
-                    window(b, F, cx, y0 + 2.2, 7, 7.4, .1, TEAL, lit=lit, bars=4)
-                    balcony(b, F, x0 + 1.4, x1 - 1.4, y0 + 1.6, 3.2, .1, WOOD, laundry=(k + f) % 3 == 0)
-                elif kind == 4 and f > 0:
-                    moon(b, F, cx, y0 + 6.2, 3.2, .1, lit=lit, col=TEAL)
-                elif s in "NEW" or kind in (0, 2, 5):
-                    window(b, F, cx, y0 + 3.2, 9.4, 6.0, .1, shade(WOOD, -.05), lit=lit, bars=4,
-                           hood=ROOF["vert"] if f == 1 and kind in (2, 5) and s == "S" else None)
-                else:
-                    for q in (-1, 1):
-                        window(b, F, cx + q * 3.7, y0 + 3.4, 4.6, 5.8, .1, shade(WOOD, -.05), lit=lit and q > 0, bars=2, box=kind == 3 and q < 0 and s == "S")
-            if k:
-                b.box("Plaster", F @ T(x0, H / 2, .35), (2.0, H, 1.1), lambda p, c: speck(shade(white, .04 if c[0] > 0 else -.12), p, .04, .2), skip="-z-y+y") if not centre else None
-        for f in range(1, 5):                            # the floors' bands
-            if s == "S" and f == 1:
-                for a, c in ((0, L / 2 - notch / 2), (L / 2 + notch / 2, L)):
-                    b.box("Timber", F @ T((a + c) / 2, fl * f, .5), (c - a, 1.1, 1.4), shade(TEAL, .05), skip="-z")
-            else:
-                b.box("Timber", F @ T(L / 2, fl * f, .5), (L, 1.1, 1.4), shade(TEAL, .05), skip="-z")
-        b.box("Tiles", F @ T(L / 2, H - .7, .9), (L + 2, 1.4, 2.2), shade(ROOF["vert"], -.1), skip="-z")
-        # the pipes, kept to the edges: the copper ways up
-        for k in range(1, n):
-            if (k * 7) % 5 == 2 and not (s == "S" and (abs(L * k / n - L / 2) < notch / 2 + 4 or k == 1)):
-                pipe(b, F, L * k / n + 1.9, 2, H + 1.5, .3)
-        # climbing green on two bays a side
-        for k in ((3, 11) if L > 300 else (2, 10)):
-            if s == "S":                                 # (the front keeps its walls clear)
-                continue
-            ivy(b, F, L * k / n + 8, 0, 34 + 10 * (k % 2), 11, k + ord(s))
-    # ---- the entrance: a deep porch, its doors, the sign above
+                if porch and f in (2, 3) and abs(cx - L / 2) < 9:
+                    continue                            # the sign's wall
+                square_window(b, F, cx, y0 + 2.5, lit=(k * 7 + f * 11 + (k * f) % 3) % 6 == 0, k=k * 2 + f * 3)
+                if (k * 7 + f * 5) % 23 == 4 and f:     # a sheet put out to dry
+                    b.box("Cloth", F @ T(cx, y0 + .3, 1.5), (5.4, 5.4, .16), lambda p, q: shade(AN["sheet"], 0 if q[1] > 0 else -.10))
+            if not porch:
+                b.box("Stone", F @ T(cx, .9, .35), (x1 - x0, 1.8, .9), speck(rgb(150, 146, 138), (k, 0, 0), .10, 1), skip="-z-y")
+        for f in range(1, 5):
+            b.box("Timber", F @ T(L / 2, fl * f, .55), (L + 1.1, 1.5, 1.3), timber, skip="-z")
+        b.box("Timber", F @ T(L / 2, H - .4, .7), (L + 1.4, 1.1, 1.6), timber, skip="-z")
+        for x in (0, L):                                 # the corners' posts
+            b.box("Timber", F @ T(x, H / 2, .2), (1.6, H, 1.1), timber, skip="-z-y")
+        for k in range(1, n):                            # the pipes, kept to the edges
+            if (k * 7) % 5 == 2 and s != "S":
+                pipe(b, F, L * k / n, 2, H + 1.5, .3, AN["verdi"])
+        if s != "S":                                     # climbing green on two bays a side
+            for k in ((3, 11) if L > 300 else (2, 10)):
+                ivy(b, F, L * k / n + 8, 0, 34 + 10 * (k % 2), 11, k + ord(s))
+    # ---- the entrance: its recess, three doors, the teal awning on its posts
     FS, L = side(M, W, DD, "S")
     c = L / 2
-    b.panel("Plaster", FS, c - notch / 2, c + notch / 2, 0, nh, -nd, lambda p, y: speck(shade(dado, -.15), p, .05, .2), nx=6)
-    for s in (-1, 1):
+    for s in (-1, 1):                                    # the wall between the recess and the first windows
+        care_wall(b, FS, *sorted((c + s * notch / 2, c + s * 32)), 0, fl, 0, True)
         m = FS @ T(c + s * notch / 2, 0, -nd / 2) @ Ry(-s * 90)
-        b.panel("Plaster", m, -nd / 2, nd / 2, 0, nh, 0, lambda p, y: speck(shade(dado, -.2), p, .05, .2))
-    b.box("Timber", FS @ T(c, nh, -nd / 2), (notch, .6, nd), shade(DARK, -.1))
-    b.box("Stone", FS @ T(c, .4, -nd / 2 + .6), (notch + 2, .8, nd + 2), lambda p, k: speck(shade(STONE, .08), p, .08, .3), skip="-y", solid=True)
-    for x in (-13, 0, 13):
-        door(b, FS, c + x, .8, -nd, TEAL, 8, 9.4)
-    for x in (-notch / 2, -notch / 6, notch / 6, notch / 2):
-        b.cyl("Timber", FS @ T(c + x, .8, -1.4), 1.25, nh - .8, lambda p, y: speck(shade(VERMILION, -.12 if y == 0 else .04), p, .06, .3), 14, cap=False)
-        b.box("Stone", FS @ T(c + x, 1.3, -1.4), (3.4, 1.4, 3.4), STONE_DARK, skip="-y")
-        b.solid(FS, c + x, nh / 2, -1.4, 2.4, nh, 2.4)
-    for x in (-18.6, -9.3, 9.3, 18.6):
-        lantern(b, FS @ T(c + x, nh - .6, -4), 1.3, light=abs(x) < 10)
-    plus(b, FS, c, 38, 11)
-    for s in (-1, 1):
-        for k in range(3):
-            window(b, FS, c + s * (19 + (k % 2) * 0), 18.5 + k * 12, 6, 6.4, .1, TEAL, lit=k == 1, bars=3)
-    awning(b, FS, c - 25, c + 25, nh + 5.2, 4.2, 1.8, "ciel", 0)
+        b.panel("Plaster", m, -nd / 2, nd / 2, 0, nh, 0, lambda p, y: speck(shade(plaster, -.16), p, .04, .2))
+    care_wall(b, FS, c - notch / 2, c + notch / 2, 0, nh, -nd, True)
+    b.box("Plaster", FS @ T(c, nh, -nd / 2), (notch, .6, nd), shade(plaster, -.25))
+    b.box("Stone", FS @ T(c, .4, -nd / 2 + 6), (notch + 14, .8, nd + 13), lambda p, k: speck(shade(rgb(150, 146, 138), .06), p, .07, .3), skip="-y", solid=True)
+    for x in (-14.6, 0, 14.6):
+        door(b, FS, c + x, .8, -nd, timber, 11, 10.4)
+    aw, ad = 74.0, 17.0
+    hip(b, FS @ T(c, 15.4, ad / 2 - 1.0), aw, ad, 4.6, tile, over=1.6, top=(aw - 16, 3.0), rib=2.6)
+    b.box("Timber", FS @ T(c, 15.0, ad / 2 - 1), (aw, 1.3, ad), lambda p, q: shade(timber, .06 if q[1] > 0 else -.2), skip="-z")
+    for x in (-33, -14, 14, 33):
+        b.beam(FS @ T(c + x, 7.6, ad - 3.4), (1.7, 14.4, 1.7), timber)
+        b.box("Stone", FS @ T(c + x, .8, ad - 3.4), (3.2, 1.6, 3.2), rgb(150, 146, 138), skip="-y")
+        b.solid(FS, c + x, 7.5, ad - 3.4, 1.9, 15, 1.9)
+        for q in (-1, 1):
+            b.rod("Timber", FS @ Vector((c + x, 11.4, ad - 3.4)), FS @ Vector((c + x + q * 3.0, 14.4, ad - 3.4)), .35, timber, 5)
+    for x in (-23.5, 23.5):
+        lantern(b, FS @ T(c + x, 13.2, ad - 3.4), 1.5, light=True)
+    b.box("Timber", FS @ T(c, 12.6, ad - 2.9), (24.6, 3.9, .5), timber, skip="-z")
+    letters(b, FS @ T(c, 11.35, ad - 2.65), "HOSPITAL", 2.5, AN["cream"], shade(AN["cream"], -.3), .35)
+    for x in (-27.5, 27.5):                              # benches and pots for those who wait
+        b.box("Timber", FS @ T(c + x, 1.9, 1.6), (7.5, .5, 2.2), shade(HONEY, .05))
+        for q in (-3, 3):
+            b.box("Timber", FS @ T(c + x + q, 1.2, 1.6), (.6, 1.4, 2.0), timber, skip="-y")
+        planter(b, FS @ T(c + x * 1.36, 0, 2.2), 3.4, 3.0, 2.2, "haie")
+    # the house's sign, seen from the square
+    plus(b, FS, c, 36, 10.5)
     # ---- the two ways up: a wall run up in one breath, to each opening of the parapet
     for rx in (-128, 128):
         runway(b, FS @ T(L / 2 + rx, 0, 0), 26, H)
@@ -187,27 +235,27 @@ def hospital(b, M):                                     # 320 x 240, its roof at
         r = math.hypot(x, z)
         edge = min(W / 2 - abs(x), DD / 2 - abs(z))
         if edge < 13:
-            return speck(rgb(78, 128, 118), (x, 0, z), .10, .06)
-        base = rgb(186, 176, 156) if (int((x + 400) // 25) + int((z + 400) // 25)) % 2 else rgb(174, 164, 146)
+            return speck(shade(AN["deck"], -.14), (x, 0, z), .08, .06)
+        base = shade(AN["deck"], .07) if (int((x + 400) // 25) + int((z + 400) // 25)) % 2 else AN["deck"]
         return speck(base, (x, 0, z), .10, .06)
     slab(b, R, W - 4, DD - 4, .16, 26, 19, tone)
     pc = b.pc("Stone")
-    under = [pc.add(R @ Vector(v), rgb(40, 62, 62)) for v in ((-W / 2, .02, DD / 2), (W / 2, .02, DD / 2), (W / 2, .02, -DD / 2), (-W / 2, .02, -DD / 2))]
+    under = [pc.add(R @ Vector(v), rgb(84, 76, 66)) for v in ((-W / 2, .02, DD / 2), (W / 2, .02, DD / 2), (W / 2, .02, -DD / 2), (-W / 2, .02, -DD / 2))]
     pc.face(*under)
     disc(b, R, 90, .24, lambda q, a: speck(rgb(206, 194, 166), (q * 9, a * 30, 0), .05, .4), (0, .25, .5, .75, .985), 60)
-    ring_stones(b, R, 90, .27, 84, 3.2, rgb(92, 140, 130))
+    ring_stones(b, R, 90, .27, 84, 3.2, AN["verdi"])
     ring_marks(b, R, 90, .30, n=48, w=1.8)
     stand_marks(b, R, "x", 22, .32)
     # the parapet, two thick, open over the runways
     for s, a, c2 in (("N", 0, W), ("E", 0, DD), ("W", 0, DD), ("S", 0, 16), ("S", 48, 272), ("S", 304, 320)):
         F, L = side(R, W, DD, s)
         w = c2 - a
-        b.box("Plaster", F @ T((a + c2) / 2, 1.7, -1), (w, 3.4, 2), lambda p, k: speck(shade(white, -.06 if k[1] > 0 else -.22), p, .05, .15), skip="-y")
-        b.box("Tiles", F @ T((a + c2) / 2, 3.6, -1), (w, .5, 2.8), shade(ROOF["vert"], -.05))
+        b.box("Plaster", F @ T((a + c2) / 2, 1.7, -1), (w, 3.4, 2), lambda p, k: speck(shade(AN["plaster"], -.02 if k[1] > 0 else -.14), p, .04, .15), skip="-y")
+        b.box("Timber", F @ T((a + c2) / 2, 3.65, -1), (w, .7, 3.0), AN["timber"])
         b.solid(F, (a + c2) / 2, 1.9, -1, w, 3.8, 2)
-    # the two square tanks of the plan: what is seen of the hospital from everywhere
+    # the two tanks, where the plan puts them: what is seen of the hospital from everywhere
     for sx in (-1, 1):
-        cube_tank(b, R @ T(sx * 128, 0, -86), 30, 25)
+        drum_tank(b, R @ T(sx * 128, 0, -86), 14, 21)
         F, _ = side(R, W, DD, "N")
         for k in range(3):                              # the pipes along the edge
             y = 4.4 + k * 1.4
@@ -234,8 +282,9 @@ def hospital(b, M):                                     # 320 x 240, its roof at
         b.box("Timber", R @ T(sx * 40, 1.6, 108), (16, .5, 2.6), HONEY)
         for q in (-6, 6):
             b.box("Timber", R @ T(sx * 40 + q, .8, 108), (.6, 1.6, 2.2), DARK, skip="-y")
-        vent(b, R @ T(sx * 86, 0, -104))
-        vent(b, R @ T(sx * 98, 0, -108), 1.3)
+    vent(b, R @ T(86, 0, -104))
+    vent(b, R @ T(98, 0, -108), 1.3)
+    roof_hut(b, R @ T(-72, 0, -104))
 
 
 def ivy(b, F, x, y0, h, w, seed):
@@ -252,31 +301,53 @@ def vent(b, M, s=1.6):
     b.solid(M, 0, 2.2 * s, 0, 2 * s, 4.4 * s, 2 * s)
 
 
-def cube_tank(b, M, w, h):
-    """The plan's square tank, 32 by 32: copper plates, riveted bands, on its feet."""
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            b.beam(M @ T(sx * (w / 2 - 2), 2.2, sz * (w / 2 - 2)), (2.2, 4.4, 2.2), STONE_DARK, piece="Stone")
-    B = M @ T(0, 4.2, 0)
-    n = 4
-    for s in "NESW":
-        F, L = side(B, w, w, s)
-        for i in range(n):
-            for j in range(3):
-                c = speck(shade(COPPER, -.12 + .1 * ((i * 2 + j) % 3)), (i * 3.1, j * 2.7, L), .14, 1)
-                b.panel("Metal", F, L * i / n + .12, L * (i + 1) / n - .12, h * j / 3 + .12, h * (j + 1) / 3 - .12, 0, c)
-        for i in range(n + 1):
-            b.box("Metal", F @ T(L * i / n, h / 2, .1), (.7, h, .7), shade(COPPER, -.38), skip="-z-y")
-        for j in range(4):
-            b.box("Metal", F @ T(L / 2, h * j / 3, .15), (L + .8, .8, .9), shade(COPPER, -.38), skip="-z")
+def drum_tank(b, M, r, h):
+    """The board's round tank: copper staves, three timber hoops, a verdigris hat, on six legs."""
+    from plan01_ninja import foot, drum
+    timber, copper = AN["timber"], AN["copper"]
+    leg = 5.0
+    for k in range(6):
+        a = (k + .5) / 6 * math.tau
+        x, z = math.cos(a) * (r - 2.6), math.sin(a) * (r - 2.6)
+        b.beam(M @ T(x, leg / 2, z), (1.8, leg, 1.8), timber)
+        b.box("Stone", M @ T(x, .3, z), (3, .6, 3), STONE_DARK, skip="-y")
+        a2 = (k + 1.5) / 6 * math.tau
+        b.rod("Timber", M @ Vector((x, .8, z)), M @ Vector((math.cos(a2) * (r - 2.6), leg - .4, math.sin(a2) * (r - 2.6))), .4, timber, 5)
+    n = 24
+    pc = b.pc("Metal")
+    for k in range(n):                                   # its staves
+        a0, a1 = (k + .03) / n * math.tau, (k + .97) / n * math.tau
+        c = speck(shade(copper, (-.07, .05, -.02, .02)[k % 4]), (k * 1.7, 0, r), .10, 1)
+        q = [pc.add(M @ Vector((math.cos(a) * r, y, math.sin(a) * r)), shade(c, e)) for a, y, e in ((a0, leg, -.16), (a1, leg, -.16), (a1, leg + h, .05), (a0, leg + h, .05))]
+        pc.face(q[1], q[0], q[3], q[2])
+    b.lathe("Metal", M, [(r - .25, leg), (r - .25, leg + h)], shade(copper, -.45), n)
+    b.lathe("Metal", M @ T(0, leg + .05, 0), [(0, 0), (r, 0)], shade(copper, -.4), n)
+    for q in (.10, .50, .90):
+        b.lathe("Timber", M @ T(0, leg + h * q, 0), [(r - .1, -.8), (r + .55, -.8), (r + .55, .8), (r - .1, .8)], timber, n)
+    b.lathe("Metal", M @ T(0, leg + h, 0), [(r - .5, -.7), (r + 1.4, -.5), (r + 1.4, .3), (r * .45, 4.6), (1.4, 7.0), (0, 7.2)], lambda p, i: shade(AN["verdi"], (-.35, -.2, .04, .0, .08, .1)[i]), n)
+    b.blob(M @ T(0, leg + h + 7.7, 0), (.9, 1.1, .9), BRASS, 8, 5, 0, 0, "Metal")
+    pictogram(b, M @ T(0, leg + h * .70, r + .1), 3.0, "goutte", AN["cream"])
+    for k in range(6):                                   # run up it: nobody here climbs a ladder
+        a = math.radians(52) + (.055 if k % 2 else -.055)
+        foot(b, M @ Ry(math.degrees(a)) @ T(0, leg + 1.8 + k * 3.1, r + (.62 if k in (0, 3) else .14)), AN["cream"] if k < 5 else VERMILION, k % 2 == 1)
+    o = M @ Vector((0, 0, 0))
+    drum(b, o.x, o.z, o.y, o.y + leg + h + .6, r)
+
+
+def roof_hut(b, M):
+    """The little house on the roof, over the wards' own way up: cream, a dark door, a teal hat."""
+    w, d, h = 20, 15, 10
+    for s in "SENW":
+        F, L = side(M, w, d, s)
+        care_wall(b, F, 0, L, 0, h, 0, True)
         if s == "S":
-            pictogram(b, F @ T(L / 2, h * .55, .75), 6, "goutte", CLOTH["lin"])
-            from plan01_ninja import foot
-            for k in range(7):                           # run up it: nobody here climbs a ladder
-                foot(b, F @ T(L - 5.4 + (.9 if k % 2 else -.9), 1.6 + k * 3.2, .86), CLOTH["lin"] if k < 6 else VERMILION, k % 2 == 1)
-    b.box("Metal", B @ T(0, h + .2, 0), (w + 1.6, .8, w + 1.6), shade(COPPER, .06))
-    b.cyl("Metal", B @ T(0, h + .6, 0), 4, 1.8, shade(COPPER, -.2), 16)
-    b.solid(M, 0, (h + 5) / 2, 0, w + 1, h + 5, w + 1)
+            door(b, F, L / 2, .2, 0, AN["timber"], 7, 7.6)
+        else:
+            square_window(b, F, L / 2, 3.2, 4.6, 4.2, 0, s == "E", 1)
+        b.box("Timber", F @ T(L / 2, h - .4, .3), (L + .8, .9, .8), AN["timber"], skip="-z")
+    hip(b, M @ T(0, h, 0), w, d, 6.4, AN["tile"], over=2.6, rib=2.2)
+    lantern(b, M @ T(w / 2 - 2.2, 8.0, d / 2 + 1.2), 1.0, light=True)
+    b.solid(M, 0, h / 2, 0, w, h, d)
 
 
 def glass_roof(b, M, w, d, h=7):
@@ -619,7 +690,7 @@ def school(b, M):                                       # 288 x 64, the roof wal
     fl = 11
     H = 2 * fl
     w, d = 282, 54
-    red = ROOF["rouge"]
+    slate, ochre, timber = AN["slate"], AN["ochre"], AN["timber"]
     b.box("Stone", M @ T(0, .6, 0), (w + 1, 1.2, d + 1), lambda p, c: speck(STONE, p, .1, .1), skip="-y")
     b.solid(M, 0, H / 2, 0, w, H, d)
     for s in "SENW":
@@ -630,36 +701,123 @@ def school(b, M):                                       # 288 x 64, the roof wal
             cx = (x0 + x1) / 2
             for f in range(2):
                 y0 = fl * f + (1.2 if f == 0 else 0)
-                wall(b, F, x0, x1, fl * f, fl * (f + 1), 0, PLASTER["safran"] if f == 0 else PLASTER["creme"], f == 0)
+                wall(b, F, x0, x1, fl * f, fl * (f + 1), 0, shade(ochre, .05 * f), f == 0)
                 if s == "S" and f == 0 and k % 6 == 2:
-                    door(b, F, cx, y0, 0, TEAL, 7, 8.4)
-                elif f == 0:
-                    boards(b, F, x0 + .4, x1 - .4, y0, y0 + 3, 0)
-                    window(b, F, cx, y0 + 3.8, 8.2, 4.6, 0, WOOD, lit=(k * 3) % 5 == 0, bars=4)
+                    door(b, F, cx, y0, 0, timber, 7, 8.4)
                 else:
-                    window(b, F, cx, y0 + 2.6, 8.2, 5.4, 0, WOOD, lit=(k * 3 + 1) % 4 == 0, bars=4, box=s == "S" and k % 4 == 1)
-        posts(b, F, [L * k / n for k in range(n + 1)], .6, H, 0, 1.1, WOOD, plain=True)
-        rail(b, F, 0, L, fl, 0, 1.3, VERMILION, 1.0, plain=True)
-        rail(b, F, 0, L, H - .6, 0, 1.2, DARK, .9, plain=True)
+                    square_window(b, F, cx, y0 + (2.4 if f == 0 else 2.8), 7.0, 6.2, 0, (k * 7 + f * 5) % 5 == 0, k * 2 + f)
+        posts(b, F, [L * k / n for k in range(n + 1)], .6, H, 0, 1.3, timber, plain=True)
+        rail(b, F, 0, L, fl, 0, 1.4, timber, 1.0, plain=True)
+        rail(b, F, 0, L, H - .6, 0, 1.2, timber, .9, plain=True)
         if s != "S":
             for k in range(3, n, 7):
-                pipe(b, F, L * k / n + 1.2, 1, H + .6)
+                pipe(b, F, L * k / n + 1.2, 1, H + .6, 0, AN["verdi"])
     # the gallery on the court: the teacher stands under it
     F, L = side(M, w, d, "S")
     gz = 8.6                                            # to z -260.4: the duel's circle starts at -260
-    lean(b, F, 3, L - 3, 12.6, gz + .6, 3.0, red, 0, rib=2.6, solid=True)
+    lean(b, F, 3, L - 3, 12.6, gz + .6, 3.0, slate, 0, rib=2.6, solid=True)
     b.box("Timber", F @ T(L / 2, .5, gz / 2), (L - 6, 1.0, gz), lambda p, c: speck(shade(HONEY, .05 if c[1] > 0 else -.35), p, .08, .2), skip="-y", solid=True)
     for k in range(25):
         x = 6 + (L - 12) * k / 24
-        b.beam(F @ T(x, 5.2, gz - .8), (.9, 9.0, .9), VERMILION if k % 4 == 0 else WOOD)
+        b.beam(F @ T(x, 5.2, gz - .8), (.9, 9.0, .9), AN["lacquer"] if k % 4 == 0 else timber)
         if k % 3 == 1:
             lantern(b, F @ T(x + 5.6, 9.0, gz - 1.2), 1.0, light=k % 6 == 1)
     # the roof: its crown is the high way, 32 above the ground
-    hip(b, M @ T(0, H, 0), w, d, 10, red, over=3, top=(236, 20), rib=3.0)
+    hip(b, M @ T(0, H, 0), w, d, 10, slate, over=4, top=(236, 20), rib=3.0)
     walk(b, M @ T(0, 32, 0), 236, 20)
-    bell_turret(b, M @ T(0, 32, 0))
     for s in (-1, 1):
-        ladder_box(b, side(M, w, d, "E" if s > 0 else "W")[0] @ T(27, 0, 0), 23)
+        runs(b, side(M, w, d, "E" if s > 0 else "W")[0] @ T(27, 0, 0), 20)
+
+
+def runs(b, F, h):
+    """The footprints of the one who ran up this wall (nobody here climbs a ladder)."""
+    from plan01_ninja import foot
+    k, y = 0, 1.8
+    while y < h:
+        foot(b, F @ T(.95 if k % 2 else -.95, y, .14 + .02 * (k % 2)), shade(INK, .1) if y < h - 4 else VERMILION, k % 2 == 1)
+        y += 3.1
+        k += 1
+
+
+@place("BellTower", None)
+def bell_tower(b, M):
+    """The board's bell, in its own small tower at the corner of the yard: four posts, a deck, a slate hat."""
+    timber = AN["timber"]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            b.beam(M @ T(sx * 4.4, 14, sz * 4.4), (1.7, 28, 1.7), timber)
+            b.box("Stone", M @ T(sx * 4.4, .6, sz * 4.4), (3.4, 1.2, 3.4), STONE_DARK, skip="-y")
+            b.solid(M, sx * 4.4, 14, sz * 4.4, 1.7, 28, 1.7)
+    for s in "SENW":                                     # its braces
+        F, L = side(M, 8.8, 8.8, s)
+        for y0, y1 in ((2, 9), (9, 16)):
+            b.rod("Timber", F @ Vector((0, y0, 0)), F @ Vector((L, y1, 0)), .34, shade(timber, .1), 5)
+            b.rod("Timber", F @ Vector((L, y0, 0)), F @ Vector((0, y1, 0)), .34, shade(timber, .1), 5)
+        for y in (9, 26.6):
+            b.beam(F @ T(L / 2, y, 0), (L, 1.0, 1.0), timber)
+    b.box("Timber", M @ T(0, 17.4, 0), (12, 1.0, 12), lambda p, c: speck(shade(HONEY, .04 if c[1] > 0 else -.35), p, .1, .25), solid=True)
+    b.lathe("Metal", M @ T(0, 19.8, 0), [(2.9, 0), (3.1, .5), (2.7, 1.2), (2.35, 3.9), (1.6, 5.2), (0, 5.7)], lambda p, n: shade(AN["bronze"], (-.3, .12, 0, .08, .16, .2)[n]), 16)
+    for y in (21.2, 23.2):
+        b.lathe("Metal", M @ T(0, y, 0), [(2.6, -.16), (2.92, 0), (2.6, .16)], shade(AN["bronze"], -.2), 16)
+    b.rod("Timber", M @ Vector((0, 25.2, 0)), M @ Vector((0, 26.8, 0)), .5, timber, 6)
+    b.rod("Timber", M @ Vector((-6.4, 21.0, 0)), M @ Vector((-2.0, 21.0, 0)), .55, HONEY, 8)       # the log it is struck with
+    for x in (-5.4, -3.2):
+        b.rod("Cloth", M @ Vector((x, 21.4, 0)), M @ Vector((x, 26.4, 0)), .12, AN["cream"], 4)
+    b.rod("Cloth", M @ Vector((-6.2, 20.8, 0)), M @ Vector((-6.2, 4.0, 0)), .16, AN["cream"], 5)     # its rope, down to the yard
+    b.blob(M @ T(-6.2, 3.6, 0), (.5, .8, .5), CLOTH["vermillon"], 6, 4, 0, 0, "Cloth")
+    hip(b, M @ T(0, 27.4, 0), 9.6, 9.6, 6.4, AN["slate"], over=3.4, rib=2.0)
+
+
+@place("TargetWall", None)
+def target_wall(b, M):
+    """The long wall of painted targets (along x, painted on +z): planks, a timber cap, blades left in it."""
+    from plan01_ninja import foot
+    timber = AN["timber"]
+    r = random.Random(8)
+    W, h = 42.0, 11.0
+    n = 14
+    for k in range(n):
+        x = -W / 2 + W * (k + .5) / n
+        c = speck(shade(AN["board"], r.uniform(-.08, .06)), (k * 2.1, 1, 0), .12, 1)
+        b.box("Timber", M @ T(x, h / 2 + .2, 0), (W / n - .14, h - .4, 1.1), lambda p, q, c=c: shade(c, .03 if q[1] > 0 else -.14), skip="-y")
+    for x in (-W / 2 - .4, -W / 6, W / 6, W / 2 + .4):
+        b.beam(M @ T(x, h / 2 + .4, -.5), (1.3, h + .8, 1.3), timber)
+        b.rod("Timber", M @ Vector((x, h * .7, -1.0)), M @ Vector((x, .2, -4.6)), .5, timber, 5)
+    b.box("Timber", M @ T(0, h + .5, 0), (W + 3, .9, 2.4), timber)
+    b.box("Tiles", M @ T(0, h + 1.15, 0), (W + 3.6, .5, 3.2), AN["slate"])
+    for k in range(5):
+        x = -W / 2 + W * (k + .5) / 5
+        y = 5.8 + (.5 if k % 2 else -.3)
+        for q, (rr, c) in enumerate(((3.3, CLOTH["vermillon"]), (2.45, AN["cream"]), (1.6, CLOTH["indigo"]), (.72, CLOTH["vermillon"]))):
+            b.cyl("Gear", M @ T(x, y, .52 + .07 * q) @ Rx(90), rr, .10, c, 20)
+        for q in range(2 + k % 2):                       # the blades that hit
+            a, d = r.uniform(0, math.tau), r.uniform(.4, 2.6)
+            p = Vector((x + math.cos(a) * d, y + math.sin(a) * d, .7))
+            t = p + Vector((r.uniform(-.3, .3), r.uniform(.1, .5), 1.7))
+            b.rod("Metal", M @ p, M @ t, .16, rgb(120, 128, 138), 5, .10)
+            b.rod("Cloth", M @ t, M @ (t + (t - p) * .32), .15, CLOTH["vermillon"], 5)
+    b.solid(M, 0, h / 2 + .6, 0, W + 1.5, h + 1.2, 1.8)
+
+
+@place("YardWall", None)
+def yard_wall(b, M):
+    """52 studs of the yard's low wall: cream, a slate cap. Over in a hop."""
+    b.box("Plaster", M @ T(0, 2.3, 0), (52, 4.6, 1.6), lambda p, c: speck(shade(AN["plaster"], 0 if c[1] > 0 else -.16), p, .05, .1), skip="-y")
+    b.box("Stone", M @ T(0, .5, 0), (52.4, 1.0, 2.2), STONE_DARK, skip="-y")
+    for k in range(13):
+        b.box("Tiles", M @ T(-24 + 4 * k, 4.95, 0), (3.86, .7, 2.7), speck(AN["slate"], (k * 1.9, 0, 0), .12, 1))
+    for x in (-26, 26):
+        b.beam(M @ T(x, 3.4, 0), (2.2, 6.8, 2.2), AN["timber"])
+        b.box("Tiles", M @ T(x, 7.0, 0), (3.6, .6, 3.6), AN["slate"])
+    b.solid(M, 0, 2.6, 0, 53, 5.2, 2.0)
+
+
+@place("TrainPost", None)
+def train_post(b, M):
+    b.cyl("Timber", M, 1.05, 6.2, lambda p, y: speck(shade(AN["board"], -.12 if y == 0 else .04), p, .14, .3), 9)
+    for y in (2.4, 3.0, 3.6, 5.0):
+        b.lathe("Cloth", M @ T(0, y, 0), [(1.0, -.26), (1.28, 0), (1.0, .26)], CLOTH["lin"], 10)
+    b.solid(M, 0, 3.1, 0, 2.0, 6.2, 2.0)
 
 
 def walk(b, M, w, d):
@@ -674,27 +832,6 @@ def walk(b, M, w, d):
         b.box("Timber", M @ T(-w / 2 + w * (k + .5) / n, .1, 0), (w / n - .15, .4, d), speck(shade(HONEY, -.12 + .04 * (k % 3)), (k * 1.7, 0, d), .1, 1), skip="-y")
     for s in (-1, 1):
         b.box("Metal", M @ T(0, .3, s * (d / 2 + .3)), (w, .7, .7), COPPER)
-
-
-def bell_turret(b, M):
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            b.beam(M @ T(sx * 6, 7, sz * 6), (1.3, 14, 1.3), VERMILION)
-    b.box("Timber", M @ T(0, .8, 0), (15, 1.2, 15), HONEY, solid=True)
-    b.lathe("Metal", M @ T(0, 4.6, 0), [(3.6, 0), (3.3, 1.4), (2.8, 4.4), (1.8, 6.2), (.4, 6.9)], lambda p, n: shade(BRASS, (-.3, -.1, 0, .1, .1)[n]), 16)
-    b.rod("Cloth", M @ Vector((0, 4.8, 0)), M @ Vector((0, 1.8, 0)), .22, CLOTH["vermillon"], 5)
-    for s in (-1, 1):
-        b.beam(M @ T(0, 13, s * 6), (14, 1.2, 1.0), WOOD)
-    b.beam(M @ T(0, 12.2, 0), (13, 1.0, 1.0), WOOD)
-    hip(b, M @ T(0, 13.6, 0), 14, 14, 8, ROOF["rouge"], over=3.2, rib=2.4)
-
-
-def ladder_box(b, F, h):
-    """The holds on an outer wall: a climbing frame of thick rungs."""
-    for x in (-2.4, 2.4):
-        b.box("Timber", F @ T(x, h / 2, .8), (.5, h, .8), DARK, skip="-y")
-    for k in range(int(h / 2.2)):
-        b.rod("Timber", F @ Vector((-2.4, 1.4 + k * 2.2, 1.1)), F @ Vector((2.4, 1.4 + k * 2.2, 1.1)), .26, HONEY, 5)
 
 
 def dojo(b, M, court):
@@ -745,7 +882,7 @@ def dojo(b, M, court):
     # the holds on the outer wall: the way up the plan asks for
     F, L = side(B, bw, d, out)
     for x in (30, 96, 150):
-        ladder_box(b, F @ T(x, 1, 0), 13)
+        runs(b, F @ T(x, 0, 0), 13)
 
 
 @place("DojoWest", D.DOJOS[0][:2])
@@ -893,7 +1030,7 @@ def gate(b, M):                                         # two towers of 26 x 28 
         for px in (-7, 7):
             for pz in (-7.5, 7.5):
                 a, c = Vector((px, 19, pz)), Vector((px * .8 + lean_x, 58, pz * .8))
-                rib(b, m, a, c, 2.6, VERMILION)
+                rib(b, m, a, c, 2.6, AN["lacquer"])
         for t in (.2, .5, .8):
             y = 19 + 39 * t
             x = lean_x * t
@@ -923,10 +1060,14 @@ def gate(b, M):                                         # two towers of 26 x 28 
         nobori(b, M @ T(s * 72, 0, 16), 20, "vermillon")
     # the beam: a wave from one pillar to the other, roofed
     wave_beam(b, M)
-    # the lantern, big as a cart
-    b.rod("Cloth", M @ Vector((0, 52, 0)), M @ Vector((0, 46.4, 0)), .5, CLOTH["vermillon"], 6)
-    lantern(b, M @ T(0, 46, 0), 6.2, AMBER)
-    b.lights.append((M @ Vector((0, 38, 0))).to_tuple() + (60,))
+    # the tie between the pillars, and five amber lanterns in a row under it
+    b.beam(M @ T(0, 45.6, 0), (150, 2.6, 3.4), AN["timber"])
+    b.solid(M, 0, 45.6, 0, 150, 2.6, 3.4)
+    for k in range(5):
+        x = -44 + 22 * k
+        b.rod("Cloth", M @ Vector((x, 44.4, 0)), M @ Vector((x, 40.8, 0)), .22, AN["timber"], 5)
+        lantern(b, M @ T(x, 40.6, 0), 2.7, AMBER)
+        b.lights.append((M @ Vector((x, 34, 0))).to_tuple() + (34,)) if k % 2 == 0 else None
 
 
 def rib(b, M, a, c, w, col):
@@ -946,7 +1087,7 @@ def wave_beam(b, M):
     n = 26
     xs = [-103 + 206 * k / n for k in range(n + 1)]
     pc = b.pc("Timber")
-    for (h, d, dy, col) in ((4.4, 9, 0, shade(VERMILION, 0)), (2.0, 12, 3.4, DARK)):
+    for (h, d, dy, col) in ((6.4, 10, 0, AN["lacquer"]), (1.8, 13.4, 4.1, AN["timber"])):
         rings = []
         for x in xs:
             y = wave_y(x) + dy
@@ -957,39 +1098,12 @@ def wave_beam(b, M):
                 pc.face(rings[k][q], rings[k + 1][q], rings[k + 1][j], rings[k][j])
         pc.face(*rings[0])
         pc.face(*rings[-1][::-1])
-    # the roof over it: two slopes that follow the wave
-    run, rise = 12.4, 8.5
-    rows = (0, .4, .75, 1.0)
-    for sg in (1, -1):
-        def pts(u, v, sg=sg):
-            x = (-106 + 212 * u) * sg
-            k = max(-1.03, min(1.03, x / 103))
-            y = wave_y(k * 103) + 4.6 + rise * (1 - v) + .7 * v * v - .9 * math.sin(v * math.pi)
-            return M @ Vector((x, y, sg * v * run)), Vector((0, .8, sg * .6))
-        from plan01_kit import _slope
-        _slope(b, pts, ROOF["rouge"], 84, rows)
-        e = b.pc("Timber")
-        for k in range(n):
-            x0, x1 = -106 + 212 * k / n, -106 + 212 * (k + 1) / n
-            y0, y1 = (wave_y(max(-103, min(103, x))) + 4.6 for x in (x0, x1))
-            q = [e.add(M @ Vector(v), shade(DARK, c)) for v, c in (((x0, y0 - .1, sg * (run - .3)), 0), ((x1, y1 - .1, sg * (run - .3)), 0), ((x1, y1 + .8, sg * run), .15), ((x0, y0 + .8, sg * run), .15), ((x0, y0 - .4, sg * 2), -.4), ((x1, y1 - .4, sg * 2), -.4))]
-            for f in ((q[0], q[1], q[2], q[3]), (q[4], q[5], q[1], q[0])):
-                e.face(*f)
-                e.face(*f[::-1])
-    # the ridge, and the two curls
-    r = b.pc("Tiles")
-    prev = None
-    for k in range(n + 1):
-        x = -106 + 212 * k / n
-        p = Vector((x, wave_y(max(-103, min(103, x))) + 4.6 + rise + .4, 0))
-        if prev is not None:
-            b.rod("Tiles", M @ prev, M @ p, .95, shade(ROOF["rouge"], -.25), 6)
-        prev = p
+    # its ends curl up, in verdigris
     for s in (-1, 1):
-        y = wave_y(103) + 4.6 + rise + .4
-        pts_ = [Vector((s * 105, y, 0)), Vector((s * 109, y + 1.6, 0)), Vector((s * 111.4, y + 5.4, 0)), Vector((s * 109.6, y + 9.4, 0)), Vector((s * 105.8, y + 10.2, 0)), Vector((s * 104.2, y + 7.6, 0)), Vector((s * 106.4, y + 6.2, 0))]
+        y = wave_y(103) + 1.0
+        pts_ = [Vector((s * 102, y, 0)), Vector((s * 107, y + 2.0, 0)), Vector((s * 110.2, y + 6.0, 0)), Vector((s * 108.6, y + 10.2, 0)), Vector((s * 104.6, y + 11.2, 0)), Vector((s * 102.8, y + 8.4, 0)), Vector((s * 105.2, y + 6.8, 0))]
         for k in range(6):
-            b.rod("Metal", M @ pts_[k], M @ pts_[k + 1], 1.7 - .2 * k, COPPER, 9, 1.5 - .2 * k)
+            b.rod("Metal", M @ pts_[k], M @ pts_[k + 1], 2.0 - .22 * k, AN["verdi"], 9, 1.78 - .22 * k)
     # the braces under it, the sign with the emblem
     for s in (-1, 1):
         for z in (-3.6, 3.6):
@@ -999,12 +1113,11 @@ def wave_beam(b, M):
         b.box("Timber", F @ T(0, wave_y(0) + .4, 6.4), (30, 10.4, 1.2), DARK, skip="-z")
         b.box("Gear", F @ T(0, wave_y(0) + .4, 7.1), (27.6, 8.4, .4), CLOTH["lin"], skip="-z")
         emblem(b, F @ T(0, wave_y(0) + .5, 6.8), 3.6)
-    for k in range(6):                                  # stood on: the beam's top is a road
-        x0, x1 = -103 + 206 * k / 6, -103 + 206 * (k + 1) / 6
-        y = max(wave_y(x0), wave_y(x1)) + 4.6
-        b.solid(M, (x0 + x1) / 2, y - 3, 0, x1 - x0, 8, 12)
-        for sg, yaw in ((1, 180), (-1, 0)):
-            b.solid(M, (x0 + x1) / 2, y + rise / 2, sg * run / 2, x1 - x0, rise, run, "W", yaw)
+    from plan01_ninja import bar_solid                  # stood on: the beam's top is a road
+    n = 10
+    for k in range(n):
+        x0, x1 = -103 + 206 * k / n, -103 + 206 * (k + 1) / n
+        bar_solid(b, M @ Vector((x0, wave_y(x0) + 5.0, 0)), M @ Vector((x1, wave_y(x1) + 5.0, 0)), 13.0, 8.0)
 
 
 # ================================================================ the rampart beside the gate
@@ -1013,11 +1126,11 @@ def rampart(b, M):
     """40 studs of the village's wall (along x), 24 high: stone, plaster, a roof of tiles you run on."""
     b.box("Stone", M @ T(0, 3.4, 0), (40, 6.8, 7.4), lambda p, c: speck(shade(STONE, -.02 if c[1] > 0 else -.32), p, .14, .14), skip="-y-x+x")
     for F, _ in (side(M, 40, 6, "S"), side(M, 40, 6, "N")):
-        wall(b, F, 0, 40, 6.8, 21, 0, PLASTER["ocre"], False)
-        posts(b, F, (0, 10, 20, 30), 6.8, 21, 0, 1.4, WOOD, plain=True)
-        rail(b, F, 0, 40, 14, 0, 1.1, WOOD, .8, plain=True)
+        wall(b, F, 0, 40, 6.8, 21, 0, AN["plaster"], False)
+        posts(b, F, (0, 10, 20, 30), 6.8, 21, 0, 1.4, AN["timber"], plain=True)
+        rail(b, F, 0, 40, 14, 0, 1.1, AN["timber"], .8, plain=True)
         lattice(b, F, 13, 17, 15.4, 18.6, 0, DARK, 1.3)
-    gable(b, M @ T(0, 21, 0), 40, 6, 3.2, ROOF["nuit"], "x", over=2.6, gend=0, curl=False, solid=False, rib=4.4)
+    gable(b, M @ T(0, 21, 0), 40, 6, 3.2, AN["tile"], "x", over=2.6, gend=0, curl=False, solid=False, rib=4.4)
     b.solid(M, 0, 10.5, 0, 40, 21, 6.4)
     for sg, yaw in ((1, 180), (-1, 0)):
         b.solid(M, 0, 21 + 1.4, sg * 2.8, 40, 3.8, 5.6, "W", yaw)

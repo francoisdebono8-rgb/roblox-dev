@@ -430,6 +430,7 @@ def post(b, k):
 for _k in range(7):
     PLACE["Post%d" % (_k + 1)] = ((lambda b, M, k=_k: post(b, k)), None)
     PERCHES["Post%d" % (_k + 1)] = (0, D.POST_H[_k] - .3, 0, 7.0)
+PERCHES["BellTower"] = (0, 17.6, 0, 8.0)
 
 
 # ---------------------------------------------------------------- the water
