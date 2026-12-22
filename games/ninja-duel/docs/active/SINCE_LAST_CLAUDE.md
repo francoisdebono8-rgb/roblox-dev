@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KK1-VILLAGE-20261222 — ANIMATEUR 22/12, 15 h : le village entier de la carte de François est dans le jeu (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 14 h : « prends vraiment la map et refais pareil », « nouveau village 1800 studs », « trop petits » ; 14 h 14, sur les vues Blender : « ça me plaît bcp mieux ».
+- **Quoi** : toute la carte KK1, à 1800 studs : 126 pâtés, 366 maisons face à leur rue (6 types, 2 à 5 étages), 1423 arbres, le sol peint d'après la carte (rues, herbe, rivière), le mur rond (ouvert à la porte, à l'est), et les lieux à leur taille : hôpital (6 étages), académie, bâtiment du Kage, stade, falaise et ses places vides, ramen, deux boutiques, police. La grande porte existante reste.
+- **Fichiers** : `tools/blender/konoha_kk1_city.py` (le plan lu sur la carte → `docs/reports/village/kk1-2026-12-22/plan.json`), `konoha_kk1_kit.py` (le kit), `konoha_kk1_place.py` (génère `src/Shared/KonohaKK1.luau`, ne pas éditer à la main), `konoha_kk1_preview.py`. `Shared/DistrictKit` : un district « Konoha » (aire −900..900 × −3798..−1998, sweep Forest et Giants). Les anciens districts HospitalRoof et Academy sont retirés. 11 modèles publiés sur le compte de François (ids dans DistrictKit et `kit_kk1_ids.json`).
+- **Client/HubDress** : il n'habille plus ce que le serveur enlève pour un district. Avant, l'ancien village restait visible chez le joueur.
+- **Vu en jeu** (ND-A47 à A49, Studio LAB, le profil Debug) : `docs/reports/village/kk1-2026-12-22/vu-en-jeu/` (rue, hôpital, Kage et falaise, porte). La falaise était invisible dans A47–A48 (faces à l'envers). Elle est corrigée dans A49 (modèle 138729305928750).
+- **DEV** (« brancher, collisions, duels dans la rue ») :
+  - Les maîtres, les voyous et les poteaux sont restés aux places de l'ancien village. Certains se trouvent sur un toit ou dans une maison (le Yellow Flash est sur un toit près de l'hôpital). Il faut les placer dans les rues et sur les places du nouveau plan (`plan.json` : `places`, `houses`, `blocks`).
+  - Le spawn et le guide « FOLLOW THE PATH » suivent encore l'ancien chemin.
+  - Quelques pavés de l'ancien village (Path) dépassent du nouveau sol (+0,2).
+- **Reste ANIMATEUR** :
+  - la falaise est un mur plat, à sculpter ;
+  - le sol est flou de près (une seule image de 1024 pour 1800 studs) ;
+  - les arbres géants et l'ambiance KK3 restent à faire.
+- Rien n'est en ligne (LIVE) : François décide.
+
 ## INBOX-DEV-RETRAIT-20261222 — DEV 22/12, 14 h : le DEV ne fait plus ni plan, ni tenue, ni bâtiment (DEC-069, pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
 
 François, 13 h 51 : « je ne veux plus que tu touches aux plans, aux tenues ou aux bâtiments, ta vision n'est plus celle que je veux ».

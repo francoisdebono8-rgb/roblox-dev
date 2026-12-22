@@ -83,30 +83,29 @@ DistrictKit.Pieces.Gate_Pillars={mesh="rbxassetid://78017387025390",texture="rbx
 -- The pilot (DEC-061): the back alleys and Ichiraku's street, empty until the
 -- ANIMATEUR's first pieces are uploaded.
 DistrictKit.Districts={
-	{id="HospitalRoof",name="THE HOSPITAL ROOF",area={-192,-2782,-90,-2640},enabled=true,placed={
-		{piece="KHosp_Body",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,24.0,-2.25)},
-		{piece="KHosp_Fence",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,46.263,0.0)},
-		{piece="KHosp_Front",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(0.002,27.473,-8.555)},
-		{piece="KHosp_Porch",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,4.9,-26.0)},
-		{piece="KHosp_Roof",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,50.053,0.0)},
-	}},
-	{id="Academy",name="THE ACADEMY",area={86,-2782,198,-2640},enabled=true,placed={
-		{piece="KAcad_Drum",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,22.5,-0.397)},
-		{piece="KAcad_Eaves",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,23.05,0.0)},
-		{piece="KAcad_Porch",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,7.3,-22.6)},
-		{piece="KAcad_Posts",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-24.0,2.8,-60.0)},
-		{piece="KAcad_Swing",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(33.5,9.212,-60.0)},
-		{piece="KAcad_Tree",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(39.256,11.312,-60.05)},
-		{piece="KAcad_Wall",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,2.5,-48.25)},
-		{piece="KAcad_Wings",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,12.0,6.0)},
-		{piece="KAcad_Yard",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,0.05,-48.0)},
-	}},
 	{id="GreatGate",name="THE GREAT GATE",area={-47,-2010,47,-1986},enabled=true,placed={
 		{piece="Gate_Beam",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,99.62,0.0)},
 		{piece="Gate_Lanterns",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,73.7,0.0)},
 		{piece="Gate_Pillars",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,54.137,0.0)},
 	}},
 }
+
+-- (22/12, 14 h, François: « prends vraiment la map et refais pareil », « nouveau village 1800 studs »,
+-- « trop petits »; DEC-068: the map is the ANIMATEUR's) His map KK1 in full: every street, block,
+-- river, wood and place, 1800 studs across, the gate in the east, the cliff in the west. The plan read
+-- off his picture (tools/blender/konoha_kk1_city.py: 126 blocks, 366 houses facing their streets,
+-- 1423 trees), the kit drawn in Blender (tools/blender/konoha_kk1_kit.py: the ground painted with the
+-- map, the wall, six house types in 2 to 5 levels, three trees, the hospital, academy, Kage, stadium,
+-- cliff, ramen, shops, police at their size; models 92896742106261 houses, 77407168544099 trees,
+-- 83525442533067 hospital, 70678254285786 academy, 86380408062892 Kage, 70497418089044 stadium,
+-- 138729305928750 cliff (v2, both sides of its faces), 104131447600822 small, 78584908177565 wall, 85858471826120 ground), placed
+-- by tools/blender/konoha_kk1_place.py into Shared/KonohaKK1 (generated). It replaces the old
+-- village's houses, forest and giant trees inside the circle; the great gate stays (GreatGate).
+-- The DEV places the game in it (masters, posts, spawns, duels): INBOX-ANIM-KK1-VILLAGE-20261222.
+local KK1=require(script.Parent.KonohaKK1)
+for name,piece in KK1.Pieces do DistrictKit.Pieces[name]=piece end
+table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-900,-3798,900,-1998},enabled=true,
+	sweep={"Forest","Giants"},placed=KK1.placed})
 
 function DistrictKit.piece(name) return name and DistrictKit.Pieces[name] or nil end
 local function id(v) return type(v)=="string" and string.match(v,"^rbxassetid://%d+$")~=nil end

@@ -248,6 +248,31 @@ function HubDress.bare(root,done)
 	return n
 end
 
+-- (22/12, the whole KK1 village, DEC-068) A unit the server takes away for a kit district
+-- (Server/District.clear: the hub's own children, its Buildings and the district's sweep
+-- folders, by the centre of what stands there) is not dressed here: the client dressed the old
+-- village before the server had cleared the circle, and its copies stayed when the units went.
+-- Same rule as the server, read from Shared/DistrictKit.
+local okKit,DistrictKit=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.DistrictKit) end)
+function HubDress.cleared(root,unit,kit)
+	kit=kit or (okKit and DistrictKit) or nil
+	if not kit then return false end
+	for _,district in kit.Districts do
+		if not district.enabled then continue end
+		local holders={[root]=true}
+		for _,name in {"Buildings",table.unpack(district.sweep or {})} do
+			local h=root:FindFirstChild(name)
+			if h then holders[h]=true end
+		end
+		local top=unit
+		while top.Parent and not holders[top.Parent] do top=top.Parent end
+		if not top.Parent or top:GetAttribute("NinjaKeep") or top:GetAttribute("KitPiece") or top:IsA("Folder") then continue end
+		local ok,cf=pcall(function() return top:GetPivot() end)
+		if ok and cf and kit.inside(district,cf.Position.X,cf.Position.Z) then return true end
+	end
+	return false
+end
+
 -- Dresses every unit of the village whose mesh is ready. `kit`: MeshKit (or
 -- a stand-in with has/pieces). Returns how many units were dressed now.
 -- `watch(unit)` (optional): called once per unit, to follow its DressOff.
@@ -257,6 +282,7 @@ function HubDress.apply(root,kit,holder,done,watch)
 	for _,unit in HubDress.units(root) do
 		if watch then watch(unit) end
 		if done[unit] then continue end
+		if HubDress.cleared(root,unit) then continue end
 		if HubDress.sync(unit,kit,holder,done) then count+=1 end
 	end
 	return count

@@ -105,20 +105,21 @@ def shrub(name, c, s):
 
 
 # ------------------------------------------------------------------ the hospital
-def hospital():
+def hospital(L=96.0, D=36.0, F=11.0, levels=4):
+	"""(22/12, 14 h: « trop petits ») length, depth, floor height and levels are the caller's."""
 	o = []
-	L, D, F = 96.0, 36.0, 11.0          # length, depth, floor height; 4 levels
-	H = 4 * F
+	H = levels * F
 	o.append(box("H.ground", (0, -10, -.5), (150, 110, 1), EARTH))
 	o.append(box("H.walls", (0, 0, H / 2), (L, D, H), WHITE))
 	o.append(box("H.centre", (0, -D / 2 - 2, (H + 4) / 2), (24, 4, H + 4), CREAM))       # the centre bay, a step forward
-	for k in range(1, 4):
+	for k in range(1, levels):
 		o.append(box("H.band", (0, -D / 2 - .15, k * F), (L, .5, .6), CREAM))
 	# windows and their yellow awnings, front and back; side windows
-	for k in range(4):
+	nwin = max(10, int(L / 9.6))
+	for k in range(levels):
 		z = k * F + 5.2
-		for i in range(10):
-			x = -L / 2 + 6 + i * (L - 12) / 9
+		for i in range(nwin):
+			x = -L / 2 + 6 + i * (L - 12) / (nwin - 1)
 			if abs(x) < 13:
 				continue
 			for side in (-1, 1):
@@ -127,12 +128,12 @@ def hospital():
 				o.append(box("H.frame", (x, y, z - 2.6), (5.2, .5, .4), WHITE))
 				if side == -1 and k > 0:
 					o += awning("H.awn", x, y, z + 3.2, 5.6, YELLOW, YELLOW2)
-		for j in range(3):
-			yy = -D / 2 + 8 + j * (D - 16) / 2
+		for j in range(max(3, int(D / 12))):
+			yy = -D / 2 + 8 + j * (D - 16) / (max(3, int(D / 12)) - 1)
 			for sx in (-1, 1):
 				o.append(box("H.win", (sx * (L / 2 + .1), yy, z), (.3, 4.4, 4.8), GLASS))
 	# the centre bay: tall glass, the entrance, a blank green plate (no emblem, no lettering)
-	for k in range(1, 4):
+	for k in range(1, levels):
 		o.append(box("H.cwin", (0, -D / 2 - 4.1, k * F + 5.2), (14, .3, 6), GLASS))
 	o.append(box("H.door", (0, -D / 2 - 4.1, 4.2), (10, .4, 8.4), GREEN))
 	o.append(box("H.porch", (0, -D / 2 - 8, 9.4), (20, 8, .8), GREEN))
@@ -158,20 +159,20 @@ def hospital():
 	o.append(octagon("H.kroof", (L / 2 - 10, 6, H + 10.4), 7.4, 4.4, YELLOW, r2=.6))
 	o.append(octagon("H.kband", (L / 2 - 10, 6, H + 8.0), 5.6, .8, ORANGE))
 	# black cables sagging along the front and over the roof
-	for k, z in enumerate((2 * F + .4, 3 * F + .4)):
+	for k, z in enumerate([j * F + .4 for j in range(2, levels)]):
 		o += cable("H.cable", (-L / 2 - .4, -D / 2 - .5, z), (-14, -D / 2 - .5, z - 1), 3.5 + k, BLACK)
 		o += cable("H.cable", (14, -D / 2 - .5, z - 1), (L / 2 + .4, -D / 2 - .5, z), 3.0 + k, BLACK)
 	o += cable("H.cable", (-L / 2 + 10, 6, H + 11), (L / 2 - 10, 6, H + 9), 6, BLACK)
-	for x in range(-44, 46, 9):
+	for x in range(-int(L / 2) + 4, int(L / 2) - 2, 9):
 		if abs(x) > 13:
 			o += shrub("H.shrub", (x, -D / 2 - 3, 1.4), 2.2)
 	return o
 
 
 # ------------------------------------------------------------------ the academy
-def academy():
+def academy(R=20.0, F=11.0, wing=30.0, yard=True):
+	"""(22/12, 14 h: « trop petits ») drum radius, floor height, wing length, whether its own yard."""
 	o = []
-	R, F = 20.0, 11.0
 	o.append(box("A.ground", (0, -20, -.5), (130, 120, 1), EARTH))
 	# the round building: three levels, an orange eave ring at each, a cream drum on top
 	o.append(cyl("A.drum", (0, 0, 1.5 * F), R, 3 * F, WHITE, seg=40))
@@ -199,13 +200,18 @@ def academy():
 	o.append(box("A.plate", (0, -R - 4.6, 10.4), (5, .3, 1.6), GREEN))
 	# two low wings with orange roofs
 	for sx in (-1, 1):
-		cx = sx * (R + 14)
-		o.append(box("A.wing", (cx, 6, 9), (30, 22, 18), CREAM))
-		o.append(box("A.wingband", (cx, 6, 12.2), (30.4, 22.4, .8), TURQ))
-		o.append(hip_roof("A.wingroof", (cx, 6, 18), 30, 22, 6, 2.4, ORANGE, flare=1.2))
-		for i in range(4):
-			o.append(box("A.wwin", (cx - 10.5 + i * 7, 6 - 11.1, 6), (3.6, .3, 4.2), GLASS))
-			o.append(box("A.wwin", (cx - 10.5 + i * 7, 6 - 11.1, 15), (3.6, .3, 3.2), GLASS))
+		cx = sx * (R + wing / 2 - 1)
+		wd, wh = wing * .73, F * 1.65
+		o.append(box("A.wing", (cx, 6, wh / 2), (wing, wd, wh), CREAM))
+		o.append(box("A.wingband", (cx, 6, wh * .68), (wing + .4, wd + .4, .8), TURQ))
+		o.append(hip_roof("A.wingroof", (cx, 6, wh), wing, wd, wing * .2, 2.4, ORANGE, flare=1.2))
+		nw = int(wing / 7)
+		for i in range(nw):
+			xw = cx - wing / 2 + 4 + i * (wing - 8) / max(1, nw - 1)
+			o.append(box("A.wwin", (xw, 6 - wd / 2 - .1, wh * .33), (3.6, .3, 4.2), GLASS))
+			o.append(box("A.wwin", (xw, 6 - wd / 2 - .1, wh * .83), (3.6, .3, 3.2), GLASS))
+	if not yard:
+		return o
 	# the yard: low wall, the tree and its swing on the left, posts for aiming
 	o.append(box("A.yard", (0, -48, .05), (110, 50, .2), (214, 194, 150)))
 	for c, s in (((-55, -48, 2.2), (1, 50, 4.4)), ((55, -48, 2.2), (1, 50, 4.4)),
