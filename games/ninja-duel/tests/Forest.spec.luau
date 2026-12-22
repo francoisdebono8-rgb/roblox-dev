@@ -420,6 +420,42 @@ test("the bandit's entrance: up a tree by the path, he drops on the path in fron
 	assert(Rogue.clipAt("idle",1,2)=="Rogue.Idle","waiting up his tree")
 end)
 
+test("the bandit in his own body (22/12): a mesh a bone, all published as modelled or none, nothing of another fighter left",function()
+	local Bandit=H.load("Client/BanditBody")
+	local Look=H.load("Shared/BanditLook")
+	local BONES={"UpperTorso","LowerTorso","Head","LeftUpperArm","LeftLowerArm","LeftHand","LeftUpperLeg","LeftLowerLeg","LeftFoot",
+		"RightUpperArm","RightLowerArm","RightHand","RightUpperLeg","RightLowerLeg","RightFoot"}
+	local n,tris,on=0,0,{}
+	local ids={Bandit={}}
+	for _,p in Look.Pieces.Bandit do
+		n+=1;tris+=tonumber(string.match(p[9],"^(%d+)/"))
+		on[Look.On[p[1]]]=true
+		ids.Bandit[p[1]]={"rbxassetid://1",p[9]}
+		assert(math.max(p[6],p[7],p[8])<4.2,p[1].." is "..math.max(p[6],p[7],p[8]).." studs")
+	end
+	for _,b in BONES do assert(on[b],"nothing on his "..b) end
+	assert(n==16 and tris<26000,n.." pieces, "..tris.." triangles")
+	assert(#Bandit.specs(Look,ids)==16,"all published")
+	assert(Bandit.specs(Look,{})==nil and Bandit.specs(Look,nil)==nil,"nothing published: the old look")
+	ids.Bandit.Head[2]="1/other"
+	assert(Bandit.specs(Look,ids)==nil,"a head of another shape")
+	-- worn on a body: every bone covered, what was under it hidden
+	ids.Bandit.Head[2]=Look.Pieces.Bandit[2][9]
+	Bandit.list=Bandit.specs(Look,ids)
+	local lib=require("@lune/roblox")
+	H.envBase.Instance=lib.Instance;H.envBase.CFrame=lib.CFrame
+	local New=lib.Instance.new
+	Bandit.build=function(spec) local p=New("Part");p.Name=spec.name;return p end
+	local holder=New("Folder")
+	local body=New("Model");body.Parent=holder
+	for _,b in BONES do local q=New("Part");q.Name=b;q.Parent=body end
+	local hair=New("Part");hair.Name="Hair";hair.Parent=body
+	local worn=Bandit.wear(body)
+	Bandit.list=nil
+	assert(worn==16 and body.Head.Transparency==1 and hair.Transparency==1,"worn: "..tostring(worn))
+	assert(body.BanditHead.Transparency==0 and body.BanditFace.Transparency==0,"his own head is hidden too")
+end)
+
 test("the profile: a new player needs the way in, once; a player from before (a kit chosen) never",function()
 	local data={kits={selected=nil},style={equipped={}}}
 	local P=Progression

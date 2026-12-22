@@ -108,6 +108,7 @@ function Rogue.start()
 		local okD,Dress=pcall(require,script.Parent.OutfitDress)
 		local okA,Authored=pcall(require,script.Parent.AuthoredMotion)
 		local okF,Folk=pcall(require,script.Parent.KonohaFolkFX)
+		local okB,Bandit=pcall(require,script.Parent.BanditBody)
 		if not (okD and okA and okF and Authored.has("Rogue.Idle")) then return end
 		local colors={}
 		for slot,c in Rogue.COLORS do colors[slot]=Color3.fromRGB(c[1],c[2],c[3]) end
@@ -143,7 +144,11 @@ function Rogue.start()
 			local rig=Folk.rig(Rogue.SKIN,dark,dark)
 			rig.Name="Rogue_"..model.Name
 			rig.Parent=folder
-			task.spawn(function() pcall(Folk.dress,rig,Dress,{Rogue.LOOK},colors) end)
+			task.spawn(function()
+				-- (22/12) his own body; the old look only until it is published
+				local ok,n=pcall(function() return if okB then Bandit.wear(rig) else 0 end)
+				if not (ok and n>0) and rig.Parent then pcall(Folk.dress,rig,Dress,{Rogue.LOOK},colors) end
+			end)
 			local entry={server=model,rig=rig,root=rig.PrimaryPart,j=joints(rig),key=Rogue.keyOf(model.Name),
 				at=root.CFrame,state="idle",since=math.random()*3}
 			Rogue.live[model]=entry
@@ -198,6 +203,19 @@ function Rogue.start()
 		local function dressDuel(model)
 			if dressedDuel[model] then return end
 			dressedDuel[model]=true
+			if okB and Bandit.on() then
+				-- (22/12) in his own body: hidden at once, on as soon as it is loaded
+				for _,d in model:GetDescendants() do
+					if d:IsA("BasePart") and d.Name~="HumanoidRootPart" then hold(d,1)
+					elseif d:IsA("SurfaceGui") then d.Enabled=false
+					elseif d:IsA("Decal") then d.Transparency=1 end
+				end
+				task.spawn(function()
+					local ok,n=pcall(Bandit.wear,model)
+					if not (ok and n>0) and model.Parent then dressedDuel[model]=nil;Bandit.list=nil end
+				end)
+				return
+			end
 			local dark=Color3.fromRGB(34,34,40)
 			for _,d in model:GetDescendants() do
 				if d:IsA("BasePart") then
