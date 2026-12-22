@@ -26,7 +26,7 @@ We broke her wall 😭 (Roblox ninja game)
 
 **Description**
 She had ONE rule: don't break the wall. She had just painted it.
-In Ninja Duel, a hard enough hit breaks right through a house wall.
+In Ninja Duel, a hard enough hit leaves a hole in a house wall.
 Would you fight her or fix it? 👇
 Ninja Duel, soon on Roblox.
 #roblox #robloxgames #ninja #gamedev #shorts
