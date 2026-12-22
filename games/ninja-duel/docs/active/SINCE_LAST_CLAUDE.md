@@ -4161,3 +4161,10 @@ Passe client directement demandée par l’utilisateur : branche `codex/ninja-r1
 ## INBOX-PRODUCT-REVIEW-20261104 — ACK Claude 04/11 22 h 45 (DEC-033 : B0 choisi par l'utilisateur, v35 publiée après B0)
 
 Demande utilisateur du 04/11 : pousser dans GitHub la synthese de l'audit V34/V35 en distinguant **BETA immediate** et **JEU V1 a long terme**. [Revue candidate](../reports/beta-v1-strategy-2026-11-04/REVIEW.md). **Aucun gameplay, changement de priorite, lancement de chantier ou nouvelle decision n'est autorise par ce commit**. Lire au prochain checkpoint, sans interrompre le travail courant ; si un point est retenu par l'utilisateur, faire le rapprochement avec DEC-023/024/030/032 et NET-001/REL-001, puis seulement actualiser les sources proprietaires. Ne pas substituer cette revue aux preuves Studio et Roblox publie.
+
+### INBOX-DESIGN-PLAN-KONOHA-20261222 (DESIGN → DEV, ANIMATEUR, OUTILLEUR)
+- Canvas « Ninja Duel — les écrans actuels », page 4 « Konoha : le plan et 4 décors de combat » : plan 2D tiré de `KonohaLayout.luau` (quartiers, rues, 190 toits, remparts, falaise, porte) + 4 arènes avec vue de dessus, coupe des hauteurs, règles du duel, palette.
+- Sites proposés (coordonnées plan) : A toit de l'hôpital (-66,-160) · B académie et cour (66,-160) · C grande rue (0,140) · D forêt des géants derrière la porte (0,300).
+- Références anime = idées de jeu seulement (DEC-064) : formes, noms et couleurs restent les nôtres.
+- En attente de François : l'académie remplace-t-elle les archives ? la forêt des géants est-elle celle derrière la porte ou une seconde à l'ouest ?
+- Rien à intégrer tant que François n'a pas validé.
