@@ -6,7 +6,9 @@ local RS, Lighting = game:GetService("RunService"), game:GetService("Lighting")
 local R = game.ReplicatedStorage
 local S = { log = {}, shots = {}, T = {} }
 local Au for _, x in game.Players.LocalPlayer:GetDescendants() do if x.Name == "AuthoredMotion" then Au = require(x) end end
-local Mesh = require(R.NDCM_CastMesh)
+local Cast, Gear = require(R.NDCM_CastMesh), require(R.NDCM_NinjaMesh)
+local Num = require(R.NDCM_NumMesh)
+local Mesh = { each = function(f) Cast.each(f) Gear.each(f) Num.each(f) end }
 local V, C, A, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
 local UP, AWAY = V(0, 1, 0), C(0, -400, 0)
 local function clamp(x, a, b) return math.max(a or 0, math.min(b or 1, x)) end
@@ -53,7 +55,7 @@ function S.actor(kind, scale)
 		if body and string.sub(info.name, 1, 2) == w.gear then
 			local n = string.sub(info.name, 3)
 			local p = t:Clone() p.Size *= k p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
-			local c = C(info.c * k) p.CFrame = body.CFrame * c
+			local c = C(info.c * k) if kind == "hero" and n == "Band" then c = c + V(0, 0.13, 0) end p.CFrame = body.CFrame * c
 			local wd = Instance.new("Weld") wd.Part0, wd.Part1, wd.C0 = body, p, c wd.Parent = p
 			p.Name = n p.Parent = d me.gear[n] = p
 		end
@@ -75,8 +77,58 @@ function S.actor(kind, scale)
 	end end end
 	if me.gear.Rope then me.gear.Rope.Transparency = 1 me.gear.RopeUp.Transparency = 1 end
 	if kind == "hero" then me.gear.AvAngry.Transparency = 1 me.gear.AvSad.Transparency = 1 end
+	if kind == "granny" and me.gear.Band then me.gear.Band.Transparency = 1 end
 	return me
 end
+-- another player: the avatar's own body with other colours. light=true drops the cloth layers (crowds)
+function S.player(top, legs, hair, skin, light, flat)
+	local me = S.actor("hero") me.m.Name = "player"
+	if me.gear.Band then me.gear.Band.Transparency = 1 end
+	for _, x in me.m:GetChildren() do if x:IsA("Accessory") then
+		local h = x:FindFirstChild("Handle") local cloth = h and h:FindFirstChildOfClass("WrapLayer") local sa = h and h:FindFirstChildOfClass("SurfaceAppearance")
+		if cloth and light then x:Destroy() elseif h then
+			local col = cloth and (x.AccessoryType == Enum.AccessoryType.Pants and legs or top) or hair
+			if sa and cloth and not flat then sa.Color = col else if sa then sa:Destroy() end pcall(function() h.TextureID = "" end) h.Material, h.Color = Enum.Material.SmoothPlastic, col end
+		end
+	end end
+	local bc = me.m:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
+	for _, p in me.m:GetChildren() do if p:IsA("MeshPart") and not me.gear[p.Name] then
+		local n = p.Name p.Color = (n == "Head" or string.find(n, "Hand")) and skin or string.find(n, "Foot") and INK or (string.find(n, "Leg") or n == "LowerTorso") and legs or top
+		if light and n ~= "Head" then pcall(function() p.TextureID = "" end) p.Material = Enum.Material.SmoothPlastic end
+	end end
+	return me
+end
+-- the number over a head
+local tags, WIDE = {}, { ["1"] = 0.62, ["#"] = 1.30, ["4"] = 1.06 }
+function S.number(me)
+	local q = { me = me, made = {} } table.insert(tags, q)
+	return function(n, pop, gold, k) q.s, q.pop, q.gold, q.k = n and ("#" .. n) or nil, pop or 0, gold, k or 1 end
+end
+function S.tags(eye)                                                  -- real 3D digits, turned to the lens
+	for _, q in tags do
+		local used = {}
+		if q.s and q.me.root.Position.Y > -200 and q.me.m.Parent then
+			local k = q.k * (1 + 0.5 * q.pop) * 0.92 local w = 0 for i = 1, #q.s do w += WIDE[string.sub(q.s, i, i)] or 1.0 end
+			local h = S.at(q.me, "Head").Position + UP * 1.18 * q.me.k local d = eye - h
+			local cf = CFrame.lookAt(h, h + V(d.X, 0, d.Z)) local x = w / 2
+			for i = 1, #q.s do local c = string.sub(q.s, i, i) local a = WIDE[c] or 1.0 local key = i .. c
+				if not q.made[key] then q.made[key] = S.prop("N" .. (c == "#" and "H" or c)) for _, o in q.made[key].list do o.p.CastShadow = false o.p.Material = Enum.Material.SmoothPlastic end end
+				used[key] = true for _, o in q.made[key].list do o.p.Color = q.gold and Color3.fromRGB(255, 196, 52) or Color3.new(1, 1, 1) end
+				q.made[key].set(cf * C((x - a / 2) * k, 0, 0), k) x -= a end
+		end
+		for key, o in q.made do if not used[key] then o.set(nil) end end
+	end
+end
+-- the game's own power effects, fired once each time the scene passes t (a still frame fires nothing)
+local shots, FXC, fx1 = {}, nil, nil
+function S.power(t, nature, pos, dir, more) table.insert(shots, { t = t, d = nature, p = pos, v = dir, m = more or {} }) end
+function S.fire(nature, pos, dir, more)
+	if not FXC then for _, x in game.Players.LocalPlayer:GetDescendants() do if x.Name == "Effects" and x:IsA("ModuleScript") then FXC = require(x) break end end fx1 = FXC.new() end
+	local data = { style = "chakrahit", nature = nature, position = pos, direction = dir or V(0, 0, 1), heavy = true, owner = "stage" }
+	for k, v in more or {} do data[k] = v end
+	for _, l in FXC.layers do if l.name == "ChakraFlow" and l.impact then return l.impact(fx1, data, stage) end end
+end
+function S.powers(prev, now) if not _G.StageT0 or now < prev then return end for _, q in shots do if q.t > prev and q.t <= now then local ok, e = pcall(S.fire, q.d, type(q.p) == "function" and q.p() or q.p, q.v, q.m) if not ok then table.insert(S.log, tostring(e)) end end end end
 function S.face(me, name)
 	if me.now == name then return end me.now = name
 	if me.w.faces then for _, n in me.w.faces do me.gear[n].Transparency = n == name and 0 or 1 end
@@ -103,6 +155,19 @@ local CHAIN = { RightHand = { "Root", "Waist", "Right", "RightElbow", "RightWris
 function S.at(me, part) local cf = me.root.CFrame for _, n in CHAIN[part] do local m = me.j[n] cf = cf * m.C0 * m.C1:Inverse() end return cf end
 S.LYING = { Waist = rot(4), Neck = rot(0, 38), Right = rot(60, 0, 74), Left = rot(-20, 0, -58), RightElbow = rot(30), LeftElbow = rot(40), RightHip = rot(10, 0, 14), LeftHip = rot(34, 0, -10), LeftKnee = rot(-60) }
 S.SIT = { Waist = rot(-8), RightHip = rot(86, 0, 8), LeftHip = rot(86, 0, -8), RightKnee = rot(-84), LeftKnee = rot(-84), Right = rot(40, 0, 2), Left = rot(40, 0, -2), RightElbow = rot(40), LeftElbow = rot(40) }
+-- hand signs of our own: four shapes, one every `beat` seconds, the hands snap from one to the next
+local SIGN = { { 44, 92, 44, 92 }, { 62, 68, 36, 106 }, { 36, 106, 62, 68 }, { 72, 84, 72, 84 } }
+function S.sign(t, beat)
+	local n = math.floor(t / beat) local q = out3((t / beat - n) * 2.4)
+	local a, b = SIGN[n % 4 + 1], SIGN[(n + 1) % 4 + 1]
+	local function m(i) return lerp(a[i], b[i], q) end
+	return { Right = rot(m(1), 0, -30), RightElbow = rot(m(2), 0, -16), Left = rot(m(3), 0, 30), LeftElbow = rot(m(4), 0, 16), Waist = rot(-3 + 2 * math.sin(t * 40)), Neck = rot(3) }
+end
+-- loose cloth behind a head: yaw turns it with the wind, low puts it at the scarf
+function S.tail(me, o, t, yaw, lift, low)
+	local h = S.at(me, "Head") local k = me.k
+	o.set(h * C(0, (low and -0.52 or 0.34) * k, (low and 0.62 or 0.80) * k) * A(rad((lift or 6) + 7 * math.sin(t * 9)), rad((yaw or 0) + 9 * math.sin(t * 6.3 + 1)), 0))
+end
 -- ---------------------------------------------------------------- props
 function S.prop(name, scale)
 	local k, list = scale or 1, {}
@@ -148,11 +213,14 @@ function S.shot(a, b, name, act, cam) table.insert(S.shots, { a = a, b = b, name
 function S.look(eye, at, fov, roll) return CFrame.lookAt(eye, at) * A(0, 0, rad(roll or 0)), fov end
 S.all = {}
 function S.frame(t)
+	if S.pre then S.pre(t) end
+	S.powers(S.prev or 0, t) S.prev = t
 	for _, s in S.shots do if t >= s.a and t < s.b then
 		if S.last ~= s then S.last = s for _, me in S.all do me.root.CFrame = AWAY end for _, o in S.props or {} do o.set(nil) end end
 		s.act(t, t - s.a) for _, f in fx do f(t) end
 		local cam, cf, fov = workspace.CurrentCamera, s.cam(t, t - s.a)
 		cam.CameraType = Enum.CameraType.Scriptable cam.CFrame = cf cam.FieldOfView = fov or 58
+		S.tags(cf.Position)
 		if S.clock then Lighting.ClockTime = S.clock end
 		local folk = workspace:FindFirstChild("KonohaFolk") if folk then folk.Parent = nil end
 		return
