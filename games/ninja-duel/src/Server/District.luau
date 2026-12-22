@@ -17,7 +17,9 @@ District.built={}     -- [district id] = its folder
 
 -- What stays in a district's area: the ground under it (Server/Hub's ground,
 -- paths, lake bed, the map's edges, the spawn).
-District.KEEP={Ground=true,Path=true,LakeBed=true,Edge=true,HubSpawn=true}
+District.KEEP={Ground=true,Path=true,LakeBed=true,Edge=true,HubSpawn=true,
+	-- (22/12, the KK1 village) a master waits on his perch (Server/Hub): it stays where a district sweeps
+	PerchDeck=true,PerchPost=true}
 
 District.deps={
 	load=function(id) return game:GetService("InsertService"):LoadAsset(id) end,
@@ -82,6 +84,14 @@ function District.make(name)
 	if piece.material then pcall(function() part.Material=(Enum.Material::any)[piece.material] end) end
 	if piece.color then part.Color=piece.color end
 	if piece.material=="Neon" or piece.solid=="none" then part.CastShadow=piece.material~="Neon" end
+	-- (22/12) a house's wall: a heavy blow breaks a hole through it (Server/WorldReaction.breach)
+	if piece.worldMaterial then part:SetAttribute("WorldMaterial",piece.worldMaterial) end
+	-- (22/12) an invisible solid: what stops a body where the seen parts do not (a house's box, its roof)
+	if piece.invisible then part.Transparency=1;part.CastShadow=false end
+	-- (22/12) the village's own wall: not climbed (the way out is the gate), as Server/Hub's was
+	if piece.noClimb then part:SetAttribute("NinjaNoClimb",true) end
+	-- (22/12) a house's box: its top is a roof the leap aims at (Client/HubLeap)
+	if piece.roof then part:SetAttribute("NinjaRoof",true) end
 	if piece.wall then part:SetAttribute("NinjaWall",true) end
 	if piece.breakable then part:SetAttribute("WorldBreakable",true);part:SetAttribute("WorldToughness",piece.breakable) end
 	part:SetAttribute("KitPiece",name)
@@ -120,7 +130,7 @@ function District.clear(f,district)
 	local function sweep(holder)
 		for _,x in holder:GetChildren() do
 			-- (what the game needs there, a bandit's camp, a trigger, says so: NinjaKeep)
-			if District.KEEP[x.Name] or x:GetAttribute("KitPiece") or x:GetAttribute("NinjaKeep") or x:IsA("Folder") then continue end
+			if (District.KEEP[x.Name] and not (district.unkeep and table.find(district.unkeep,x.Name))) or x:GetAttribute("KitPiece") or x:GetAttribute("NinjaKeep") or x:IsA("Folder") then continue end
 			-- never a living body (the bandit, a villager, a player)
 			if x:IsA("Model") and x:FindFirstChildOfClass("Humanoid") then continue end
 			local at=centre(x)
@@ -159,6 +169,27 @@ function District.build(f,district)
 		end
 	end
 	if district.ground then pcall(district.ground.write) end
+	-- (22/12) the village's edge where the district has its own (the round wall): tall unseen walls on
+	-- its circle, open at its gates; the old village's square edge (Edge, swept by `unkeep`) cut it in two
+	if district.edgeRing then
+		local E=district.edgeRing
+		local seg=E.segments or 72
+		for k=0,seg-1 do
+			local a0,a1=k/seg*360,(k+1)/seg*360
+			local open=false
+			for _,g in E.gaps or {} do if a1>g[1]-g[2] and a0<g[1]+g[2] then open=true end end
+			if not open then
+				local am=math.rad((a0+a1)/2)
+				local len=2*E.radius*math.sin(math.rad(a1-a0)/2)+1
+				local at=E.centre+Vector3.new(-E.radius*math.cos(am),E.height/2,E.radius*math.sin(am))
+				local edge=Instance.new("Part");edge.Name="Edge";edge.Anchored=true;edge.CanQuery=false;edge.CanTouch=false
+				edge.Transparency=1;edge.CastShadow=false;edge.Size=Vector3.new(2,E.height,len)
+				edge.CFrame=CFrame.lookAt(at,Vector3.new(E.centre.X,at.Y,E.centre.Z))*CFrame.Angles(0,math.pi/2,0)
+				edge:SetAttribute("NinjaNoClimb",true);edge:SetAttribute("KitPiece","Edge")
+				edge.Parent=folder
+			end
+		end
+	end
 	folder.Parent=f
 	District.built[district.id]=folder
 	return folder

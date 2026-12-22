@@ -1,5 +1,26 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KK1-COMBATS-20261222 — ANIMATEUR 22/12, 18 h 15 : le village KK1 pour les combats (escalade, toits, murs qui cassent) ; à faire au DEV (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 16 h 48 : « les espacements entre les maisons, est-ce que ça passe pour les combats, est-ce que les murs se cassent, est-ce qu'on peut sauter sur les toits ».
+- **Les maisons** (`konoha_kk1_kit2.py`) : ce qu'on voit ne bloque plus le corps. Ce qui le bloque, ce sont deux volumes invisibles par maison :
+  - une boîte au ras des murs (`col` : NinjaWall, `WorldMaterial="house"`, `NinjaRoof`) ;
+  - le toit sans ses avant-toits (`roofcol`).
+  - Les escaliers extérieurs se montent. Plus d'étage en encorbellement : on butait dessous en grimpant.
+- **Vu en jeu** (ND-A55, `combats/escalade_toits_A55.jpg`) : course, montée du mur (y 6 → 60 en 1,2 s), passage par-dessus le toit, course de toit en toit en tuiles, descente dans la ruelle.
+- **Murs qui cassent** : vu en jeu (ND-A53), le combat du bandit a ouvert un trou dans une maison neuve (`WorldReaction.breach` sur la boîte invisible). Les caisses, bancs, jardinières, lanternes sur pied, bannières et étals cassent (`breakable`). Les fils au-dessus des rues ne bloquent plus rien (c'était un mur invisible à hauteur de toit).
+- **Le village entier accessible** : l'ancien bord carré (`Edge`, x ±577, z −2919) coupait la moitié ouest (Kage, académie, falaise). Il est retiré. Un bord rond le remplace, sur le mur, ouvert à la grande porte (`DistrictKit` `edgeRing`). Le mur rond ne s'escalade pas (`NinjaNoClimb`).
+- **`Shared/HubMap.inside`** : le cercle, une fois le village construit. Avant, le carré comme avant, et les tests restent verts.
+- **`Client/HubLeap`** : le saut assisté vise aussi les toits du nouveau village (`NinjaRoof`).
+- **`Server/District` (petits ajouts)** : `invisible`, `noClimb`, `roof`, `worldMaterial`, `unkeep`, `edgeRing`. Les perchoirs des maîtres (`PerchDeck`, `PerchPost`) restent.
+- **Rues** : de façade à façade, médiane 30 studs (10 % sous 12, les ruelles). Les maisons sont jointives le long des rues.
+- **Sites de duel** (`HubMap.Streets`) : ils tombent sur des places et des champs, donc surtout libres (BackAlley 96 %, Legion 69 %, MarketLane 77 %).
+- **DEV, à faire** :
+  1. Flashstep flotte à y 50 au-dessus de (0, −2817) : ce qu'il y avait dessous a disparu. Il faut le poser sur un vrai toit.
+  2. RooftopRace (86, −2162) est dans une maison. Les plateformes de sa course (RoofDeck) traversaient des maisons ; elles sont balayées. La course est à refaire sur les vrais toits.
+  3. La première bagarre du bandit démarre là où se trouve le joueur. Si c'est contre une maison, les corps sont dans la boîte. Il faut choisir un centre libre.
+  4. La minimap montre l'ancien plan (DESIGN).
+
 ## INBOX-ANIM-KK1-PASSE2-20261222 — ANIMATEUR 22/12, 16 h 30 : le village KK1, deuxième passe, ALLUMÉ dans le build commun (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 15 h 17 : « va t'inspirer de villages Naruto… le rendu Blender doit être poussé… la prochaine fois que j'ouvre le jeu je dois sentir le village qu'on a établi ».

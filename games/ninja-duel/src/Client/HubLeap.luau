@@ -176,7 +176,8 @@ function Leap.collect(folder)
 		if d:IsA("BasePart") then
 			if d:GetAttribute("NinjaPerch")~=nil then
 				table.insert(out,{kind="tree",at=d.CFrame.Position+Vector3.new(0,d.Size.Y/2,0),part=d})
-			elseif d.Name=="Walls" and d.Parent and d.Parent:IsA("Model") and d:GetAttribute("NinjaNoClimb")~=true then
+			elseif ((d.Name=="Walls" and d.Parent and d.Parent:IsA("Model")) or d:GetAttribute("NinjaRoof")==true) and d:GetAttribute("NinjaNoClimb")~=true then
+				-- (22/12) NinjaRoof: a house of the ANIMATEUR's KK1 village (its invisible box, Server/District)
 				local cf=d.CFrame
 				local right=Vector3.new(cf.RightVector.X,0,cf.RightVector.Z)
 				local back=Vector3.new(-cf.LookVector.X,0,-cf.LookVector.Z)

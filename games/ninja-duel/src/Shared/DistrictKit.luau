@@ -139,7 +139,9 @@ for _,pl in KK1.placed do
 end
 DistrictKit.KONOHA_KK1=true
 table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-910,-3860,910,-1990},enabled=DistrictKit.KONOHA_KK1,
-	sweep={"Forest","Giants"},placed=placedKK1,ground=(require(script.Parent.KonohaKK1Ground)::any)})
+	sweep={"Forest","Giants"},placed=placedKK1,ground=(require(script.Parent.KonohaKK1Ground)::any),
+	-- (22/12) the old village's square edge goes; the round wall's own (open at the great gate, east)
+	unkeep={"Edge"},edgeRing={centre=Vector3.new(0,0,-2898),radius=908,height=176,gaps={{90,6}}}})
 for _,d in DistrictKit.Districts do
 	if d.id=="HospitalRoof" or d.id=="Academy" then d.enabled=not DistrictKit.KONOHA_KK1 end
 end

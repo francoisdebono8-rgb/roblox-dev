@@ -77,6 +77,7 @@ def materials():
 	M["wood"] = node_mat("wood", lambda nt: textured(nt, objcolor(nt), .5, .32, "planks", .25))
 	M["trim"] = node_mat("trim", lambda nt: textured(nt, objcolor(nt), 2.0, .4, "planks", .2))
 	M["bark"] = M["trim"]
+	M["stair"] = M["wood"]
 	M["roof"] = node_mat("roof", lambda nt: textured(nt, objcolor(nt), .55, .7, "tiles", .6, .7))
 	M["stone"] = node_mat("stone", lambda nt: textured(nt, objcolor(nt), .5, .6, "tiles", .5))
 	M["rock"] = node_mat("rock", lambda nt: textured(nt, objcolor(nt), .08, .7, "noise", 1.2, .95))
@@ -169,7 +170,7 @@ def build(kit, plan_path, map_path, out, view, W=1600, Hh=1000, samples=24):
 		m = Matrix.Translation((pl["s"], pl["e"], pl.get("y", 0.0))) @ Matrix.Rotation(pl["phi"], 4, 'Z') @ Matrix.Diagonal((pl["sx"], pl.get("sy", 1.0), 1, 1))
 		for s in pieces[pl["piece"]]["subs"]:
 			t = tmpl.get(s["name"])
-			if t is None:
+			if t is None or s["role"] in ("col", "roofcol"):
 				continue
 			ob = bpy.data.objects.new(s["name"], t.data); col.objects.link(ob)
 			ob.matrix_world = m

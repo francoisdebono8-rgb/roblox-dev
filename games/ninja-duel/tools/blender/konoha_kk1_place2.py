@@ -67,6 +67,7 @@ def placements(plan, pieces):
 		fe, fs = h["face"]
 		sx, sy = h.get("sx", 1.0), h.get("sy", 1.0)
 		colors = {"wall": rng.choice(WALLS), "roof": rng.choice(ROOFS), "cloth": rng.choice(CLOTH)}
+		colors["col"] = colors["wall"]      # a hole broken in the wall shows the wall's colour
 		put("KH%d_%d" % (h["type"], h["levels"]), h["s"], h["e"], phi_of(fs, fe), sx, colors, sy)
 	for t in plan["trees"]:
 		r = random.Random("%.1f,%.1f" % (t["s"], t["e"]))
@@ -145,6 +146,14 @@ def _x_to(ds, de):
 	return math.atan2(de, ds)
 
 
+# (22/12, 16 h 48, François: « est-ce que ça passe pour les combats, est-ce que les murs se cassent, est-ce
+# qu'on peut sauter sur les toits ») What the street's air never stops (a cable across the street was an
+# invisible wall at roof height), and what breaks in a duel, with its toughness (Server/Hub.BREAKABLE's scale).
+NOCOLLIDE = {"KCable", "KLantern", "KFlags"}
+HOUSE_SOLID = {"col", "roofcol", "stair", "metal"}
+BREAK = {"KCrates": 40, "KBench": 60, "KPlanter": 50, "KPost": 45, "KBanner": 30, "KStall": 70}
+
+
 def rgb3(c):
 	return "Color3.fromRGB(%d,%d,%d)" % tuple(c)
 
@@ -160,8 +169,26 @@ def luau(plan, P2, ids):
 		for s in pieces[name]["subs"]:
 			mat, rgb, coll, wall, _ = roles[s["role"]]
 			i = ids.get(s["name"], "0")
+			extra = ""
+			if name in NOCOLLIDE:
+				coll, wall = False, False
+			house = pieces[name]["group"] == "Houses"
+			if house and s["role"] not in HOUSE_SOLID:
+				coll, wall = False, False      # seen, not stopping: the invisible col and roofcol do that
+			if s["role"] in ("col", "roofcol"):
+				extra += ",invisible=true"
+			if wall:
+				extra += ",wall=true"
+			# a house's walls break through under a heavy blow (Server/WorldReaction.breach)
+			if house and s["role"] == "col":
+				extra += ',worldMaterial="house",roof=true'
+			# the street's things break and come back at the duel's end (WorldReaction)
+			if name == "KWall":
+				extra += ",noClimb=true"     # the way out is the gate
+			if name in BREAK and coll:
+				extra += ",breakable=%d" % BREAK[name]
 			L.append('\t["%s"]={mesh="rbxassetid://%s",material="%s",color=%s,solid="%s"%s},' % (
-				s["name"], i, mat, rgb3(s["rgb"] if not s["recolor"] else rgb), "mesh" if coll else "none", ",wall=true" if wall else ""))
+				s["name"], i, mat, rgb3(s["rgb"] if not s["recolor"] else rgb), "mesh" if coll else "none", extra))
 	L += ["}", "K.Groups={"]
 	for name in sorted({p["piece"] for p in P}):
 		parts = []

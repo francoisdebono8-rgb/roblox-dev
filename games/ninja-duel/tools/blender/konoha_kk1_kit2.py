@@ -44,6 +44,13 @@ ROLES = {
 	"leaf":  ("Grass", (92, 140, 70), False, False, True),
 	"paper": ("SmoothPlastic", (238, 228, 204), False, False, False),
 	"rock":  ("Rock", (150, 128, 104), True, True, False),
+	# (22/12, 16 h 48, the fights: « est-ce qu'on peut sauter sur les toits ») a house is seen in its parts
+	# and stopped by two invisible solids of its own: a box flush with its walls (a fighter runs up it, a
+	# heavy blow breaks a hole in it) and its roof without the eaves (the run up the wall comes over the
+	# top instead of stalling under an eave); the outside stairs are walked on
+	"col":     ("SmoothPlastic", (232, 220, 196), True, True, True),
+	"roofcol": ("SmoothPlastic", (190, 92, 56), True, False, False),
+	"stair":   ("WoodPlanks", (150, 104, 66), True, False, False),
 }
 C = {k: v[1] for k, v in ROLES.items()}
 
@@ -160,6 +167,8 @@ def house(t, levels):
 	kind = T["kind"]
 	if kind == "tower":
 		r = min(w, d) / 2 - .5
+		o.append(cy(p, "col", (0, 0, H / 2), r, H, seg=12))
+		o.append(cy(p, "roofcol", (0, 0, H + 5.5), r, 9.5, seg=12, r2=.6))
 		o.append(cy(p, "stone", (0, 0, 1.6), r + .6, 3.2, seg=22))
 		o.append(cy(p, "wall", (0, 0, H / 2 + 1.6), r, H - 3.2, seg=22))
 		for k in range(1, levels + 1):
@@ -182,8 +191,15 @@ def house(t, levels):
 		o += lantern(p, (3.6, -r - 1.2, 7))
 		return o
 
-	jut = .9 if kind in ("balcony", "tiers", "shop") else 0.0
+	jut = 0.0      # (22/12) no floor juts out: the run up a wall would hit its underside
 	# the ground floor: stone plinth; a wooden shop front for the shops and the wooden houses
+	o.append(b(p, "col", (0, 0, H / 2), (w, d, H)))
+	if kind == "flat":
+		o.append(b(p, "roofcol", (0, 0, H + .2), (w, d, .4)))
+	elif kind == "wooden":
+		o.append(gable(p, "roofcol", (0, 0, H), w, d, 7.5, 0, flare=0))
+	else:
+		o.append(hip(p, "roofcol", (0, 0, H), w, d, min(w, d) * .32, 0, flare=0))
 	o.append(b(p, "stone", (0, 0, .8), (w + .6, d + .6, 1.6)))
 	gf = "wood" if kind in ("shop", "wooden") else "wall"
 	o.append(b(p, gf, (0, 0, LEVEL / 2), (w, d, LEVEL)))
@@ -249,11 +265,11 @@ def house(t, levels):
 		for i in range(steps):
 			z = i * 1.6
 			yy = d / 2 - 2 - i * (d - 4) / steps
-			o.append(b(p, "wood", (w / 2 + 1.8, yy, z + .4), (3.2, 1.6, .4)))
+			o.append(b(p, "stair", (w / 2 + 1.8, yy, z + .4), (3.2, 1.6, .4)))
 		# its stringer, a beam under the steps from the ground to the roof, and the rail above them
 		run = math.hypot(d - 4, H)
 		ang = math.degrees(math.atan2(H, d - 4))
-		o.append(b(p, "trim", (w / 2 + 1.8, 0, H / 2 - .4), (1.0, run, .9), rot=('X', -ang)))
+		o.append(b(p, "stair", (w / 2 + 1.8, 0, H / 2 - .4), (1.0, run, .9), rot=('X', -ang)))
 		o.append(b(p, "trim", (w / 2 + 3.3, 0, H / 2 + 2.6), (.3, run, .3), rot=('X', -ang)))
 		for i in range(0, steps, 4):
 			z = i * 1.6

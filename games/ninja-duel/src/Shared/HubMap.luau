@@ -242,4 +242,28 @@ do
 	if ok and Village.on then Village.map(M) end
 end
 
+-- (22/12, the ANIMATEUR's KK1 village, DEC-068) Once the round village of François's map stands
+-- (Server/District builds it: NinjaDuelHub.District_Konoha), the village is its circle, 900 studs round
+-- its centre, not the old square (its west half, the Kage, the academy and the cliff, was "out" for the
+-- leap and the thieves). Before it stands, and for the plan's village, the square as before.
+do
+	local ok,DistrictKit=pcall(require,script.Parent.DistrictKit)
+	local okV,Village=pcall(require,script.Parent.VillageMap)
+	local plan=okV and type(Village)=="table" and Village.on
+	if ok and type(DistrictKit)=="table" and DistrictKit.KONOHA_KK1 and not plan then
+		local C=Vector3.new(0,0,-2898)
+		local square=M.inside
+		local stands=false
+		M.inside=function(rel)
+			if not stands then
+				local hub=workspace:FindFirstChild("NinjaDuelHub")
+				stands=hub~=nil and hub:FindFirstChild("District_Konoha")~=nil
+				if not stands then return square(rel) end
+			end
+			local w=M.Origin+rel
+			return Vector2.new(w.X-C.X,w.Z-C.Z).Magnitude<=900
+		end
+	end
+end
+
 return M
