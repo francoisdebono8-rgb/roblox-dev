@@ -1,0 +1,268 @@
+{
+ "KHosp_Body": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   -2.25,
+   24.0
+  ],
+  "size": [
+   96.5,
+   41.2,
+   48.0
+  ],
+  "solid": "box",
+  "wall": true,
+  "tris": 1956
+ },
+ "KHosp_Front": {
+  "place": "Hospital",
+  "centre": [
+   -0.002,
+   -8.555,
+   27.473
+  ],
+  "size": [
+   96.877,
+   29.29,
+   55.226
+  ],
+  "solid": "none",
+  "wall": false,
+  "tris": 6432
+ },
+ "KHosp_Porch": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   -26.0,
+   4.9
+  ],
+  "size": [
+   20.0,
+   8.0,
+   9.8
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 36
+ },
+ "KHosp_Roof": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   0.0,
+   50.053
+  ],
+  "size": [
+   101.369,
+   41.369,
+   14.894
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 276
+ },
+ "KHosp_Fence": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   0.0,
+   46.263
+  ],
+  "size": [
+   95.15,
+   35.15,
+   3.325
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 2712
+ },
+ "_places": {
+  "Hospital": [
+   "KHosp_Body",
+   "KHosp_Front",
+   "KHosp_Porch",
+   "KHosp_Roof",
+   "KHosp_Fence"
+  ],
+  "Academy": [
+   "KAcad_Drum",
+   "KAcad_Eaves",
+   "KAcad_Porch",
+   "KAcad_Wings",
+   "KAcad_Yard",
+   "KAcad_Wall",
+   "KAcad_Tree",
+   "KAcad_Swing",
+   "KAcad_Posts"
+  ]
+ },
+ "KAcad_Drum": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -0.397,
+   22.5
+  ],
+  "size": [
+   40.4,
+   41.206,
+   45.0
+  ],
+  "solid": "mesh",
+  "wall": true,
+  "tris": 1092
+ },
+ "KAcad_Eaves": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   0.0,
+   23.05
+  ],
+  "size": [
+   51.0,
+   51.0,
+   26.9
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 720
+ },
+ "KAcad_Porch": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -22.6,
+   7.3
+  ],
+  "size": [
+   15.6,
+   7.8,
+   14.6
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 52
+ },
+ "KAcad_Wings": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   6.0,
+   12.0
+  ],
+  "size": [
+   102.8,
+   26.8,
+   24.0
+  ],
+  "solid": "mesh",
+  "wall": true,
+  "tris": 272
+ },
+ "KAcad_Yard": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -48.0,
+   0.05
+  ],
+  "size": [
+   110.0,
+   50.0,
+   0.2
+  ],
+  "solid": "box",
+  "wall": false,
+  "tris": 12
+ },
+ "KAcad_Wall": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -48.25,
+   2.5
+  ],
+  "size": [
+   111.6,
+   51.1,
+   5.0
+  ],
+  "solid": "mesh",
+  "wall": true,
+  "tris": 96
+ },
+ "KAcad_Tree": {
+  "place": "Academy",
+  "centre": [
+   -39.256,
+   -60.05,
+   11.312
+  ],
+  "size": [
+   19.237,
+   15.1,
+   22.625
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 1056
+ },
+ "KAcad_Swing": {
+  "place": "Academy",
+  "centre": [
+   -33.5,
+   -60.0,
+   9.212
+  ],
+  "size": [
+   3.6,
+   1.2,
+   6.775
+  ],
+  "solid": "none",
+  "wall": false,
+  "tris": 36
+ },
+ "KAcad_Posts": {
+  "place": "Academy",
+  "centre": [
+   24.0,
+   -60.0,
+   2.8
+  ],
+  "size": [
+   21.712,
+   1.8,
+   5.6
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 108
+ },
+ "_palette": {
+  "238,236,228": 0,
+  "232,222,196": 1,
+  "92,120,132": 2,
+  "58,128,96": 3,
+  "236,196,64": 4,
+  "246,226,140": 5,
+  "30,30,34": 6,
+  "84,132,70": 7,
+  "64,108,56": 8,
+  "206,206,200": 9,
+  "150,196,222": 10,
+  "110,156,186": 11,
+  "96,100,106": 12,
+  "176,178,180": 13,
+  "222,118,58": 14,
+  "70,168,160": 15,
+  "176,44,40": 16,
+  "110,78,52": 17,
+  "196,92,44": 18,
+  "214,194,150": 19
+ }
+}

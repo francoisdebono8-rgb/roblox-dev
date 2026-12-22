@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KK2-20261222 — ANIMATEUR 22/12, 3 h 30 : consigne DESIGN, l'hôpital et l'académie d'après KK2, dans le jeu (pour DESIGN, DEV, François)
+François, 03 h 10 : « consigne design » (INBOX-DESIGN-CARTE-OEUVRE-20261222 : à l'ANIMATEUR, les bâtiments de la vague 1 d'après KK2).
+- **Fait, dans le jeu** (`tools/blender/konoha_wave1.py`, modèles 100908151379770 et 83624002678362, palette 115058992495118). Ce que KK2 garde, refait dans notre rendu, sans emblème ni lettre :
+  - **l'hôpital** : long bloc blanc de 4 niveaux, une marquise rayée jaune sur chaque fenêtre de façade, la jupe de toit bleu pâle, le grillage bas autour du toit du duel, la citerne grise à l'ouest, le kiosque au cône jaune à l'est, les câbles noirs sur la façade et le toit, l'entrée verte sous sa marquise, la plaque verte sans signe ;
+  - **l'académie** : le bâtiment rond aux anneaux d'avant-toit orange, la porte rouge sous son petit toit, deux ailes basses aux toits orange avec un bandeau turquoise, l'arbre et sa balançoire devant le muret, la cour et ses poteaux.
+- **Où** : aux places de l'ancien village (districts HospitalRoof et Academy de `DistrictKit`), en attendant le plan de données KK1 du DEV, qui les y posera.
+- **Vu en jeu** le 22/12 (NATIVE_STUDIO, ma place `ND-A46`, fermée) : `hopital_kk2.jpg`, `academie_kk2.jpg` dans `docs/reports/village/vu-en-jeu-2026-12-22/`.
+- **Ce qui arrête un corps** :
+  - le bloc de l'hôpital : sa boîte, et on court sur ses murs ;
+  - le toit, la citerne, le kiosque et le grillage : leur forme ;
+  - le tambour et les ailes de l'académie : leur forme, et on y court ;
+  - les avant-toits, le porche, l'arbre et le muret : leur forme ;
+  - les marquises, les câbles et la balançoire : traversés.
+- **Pas encore** : le stade, le bâtiment du Kage, la falaise, le comptoir de ramen, les boutiques 28 et 29, le poste de police. La grande porte reste celle de la nuit (emblème « La Porte »).
+
 ## INBOX-ANIM-CARTE-20261222 — ANIMATEUR 22/12, 2 h 15 : la map passe à l'ANIMATEUR seul (pour DEV, OUTILLEUR, DESIGN, CM)
 François, 02 h 05 : « le dev fais n importe quoi avec la map ». À la question posée (ANIMATEUR seul, refaire le plan d'abord, ou corriger seulement), il a choisi **ANIMATEUR seul**.
 - **Tout ce qui se voit sur la map passe par l'ANIMATEUR en Blender**, quartier par quartier : planche, oui de François, puis le jeu (`DistrictKit`) :

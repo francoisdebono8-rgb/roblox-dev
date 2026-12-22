@@ -56,46 +56,50 @@ DistrictKit.Pieces={}
 -- piece is placed by its bounding-box centre (docs/reports/village/
 -- kit_vague1_pieces.json; Roblox = (-bx, bz, by)), turned to face +Z: the
 -- street, the gate's forest side. Our own design (DEC-064): no emblem, no sign.
-DistrictKit.Pieces.Acad_Belfry={mesh="rbxassetid://72342171574247",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Acad_Body={mesh="rbxassetid://124904365063116",texture="rbxassetid://127241511964866",solid="box",wall=true}
-DistrictKit.Pieces.Acad_Posts={mesh="rbxassetid://139720312200252",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Acad_Roof={mesh="rbxassetid://114408561715034",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Acad_Step={mesh="rbxassetid://85403552652654",texture="rbxassetid://127241511964866",solid="box"}
-DistrictKit.Pieces.Acad_Targets={mesh="rbxassetid://136368856833126",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Acad_Yard={mesh="rbxassetid://110002921184779",texture="rbxassetid://127241511964866",solid="box"}
-DistrictKit.Pieces.Acad_YardWall={mesh="rbxassetid://90913738008809",texture="rbxassetid://127241511964866",solid="mesh",wall=true}
+-- (22/12, 3 h, consigne DESIGN INBOX-DESIGN-CARTE-OEUVRE-20261222, planche KK2) The hospital and
+-- the academy redone after the work's Konoha, in our render (tools/blender/konoha_wave1.py, models
+-- 100908151379770 / 83624002678362, one palette 115058992495118): the long white hospital with
+-- its yellow awnings, pale blue roof skirt, fence, tank and kiosk; the round academy ringed with
+-- orange eaves, its red door, the tree and the swing. They stand at the old village's spots until
+-- the DEV's plan of the map (KK1) places them. No emblem, no lettering.
+DistrictKit.Pieces.KAcad_Drum={mesh="rbxassetid://110443399857392",texture="rbxassetid://115058992495118",solid="mesh",wall=true}
+DistrictKit.Pieces.KAcad_Eaves={mesh="rbxassetid://120431699143183",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KAcad_Porch={mesh="rbxassetid://85063882665592",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KAcad_Posts={mesh="rbxassetid://90195799161918",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KAcad_Swing={mesh="rbxassetid://99268752480891",texture="rbxassetid://115058992495118",solid="none"}
+DistrictKit.Pieces.KAcad_Tree={mesh="rbxassetid://122906895973929",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KAcad_Wall={mesh="rbxassetid://102507191583969",texture="rbxassetid://115058992495118",solid="mesh",wall=true}
+DistrictKit.Pieces.KAcad_Wings={mesh="rbxassetid://133932619876130",texture="rbxassetid://115058992495118",solid="mesh",wall=true}
+DistrictKit.Pieces.KAcad_Yard={mesh="rbxassetid://84008159543760",texture="rbxassetid://115058992495118",solid="box"}
+DistrictKit.Pieces.KHosp_Body={mesh="rbxassetid://95951902346899",texture="rbxassetid://115058992495118",solid="box",wall=true}
+DistrictKit.Pieces.KHosp_Fence={mesh="rbxassetid://114840002027169",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KHosp_Front={mesh="rbxassetid://123071026653739",texture="rbxassetid://115058992495118",solid="none"}
+DistrictKit.Pieces.KHosp_Porch={mesh="rbxassetid://103266797989928",texture="rbxassetid://115058992495118",solid="mesh"}
+DistrictKit.Pieces.KHosp_Roof={mesh="rbxassetid://138181872752345",texture="rbxassetid://115058992495118",solid="mesh"}
 DistrictKit.Pieces.Gate_Beam={mesh="rbxassetid://84352949563418",texture="rbxassetid://106368566097502",solid="mesh"}
 DistrictKit.Pieces.Gate_Lanterns={mesh="rbxassetid://113366242973658",texture="rbxassetid://106368566097502",solid="none"}
 DistrictKit.Pieces.Gate_Pillars={mesh="rbxassetid://78017387025390",texture="rbxassetid://106368566097502",solid="mesh",wall=true}
-DistrictKit.Pieces.Hosp_Balconies={mesh="rbxassetid://87379407879238",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Hosp_Body={mesh="rbxassetid://106458551972526",texture="rbxassetid://127241511964866",solid="box",wall=true}
-DistrictKit.Pieces.Hosp_Porch={mesh="rbxassetid://107856603591600",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Hosp_Roof={mesh="rbxassetid://74567110987665",texture="rbxassetid://127241511964866",solid="mesh"}
-DistrictKit.Pieces.Hosp_Sheets={mesh="rbxassetid://95311276495655",texture="rbxassetid://127241511964866",solid="none"}
-DistrictKit.Pieces.Hosp_Street={mesh="rbxassetid://92368416495037",texture="rbxassetid://127241511964866",solid="none"}
-DistrictKit.Pieces.Hosp_Tanks={mesh="rbxassetid://132410092060327",texture="rbxassetid://127241511964866",solid="mesh"}
 
 -- The pilot (DEC-061): the back alleys and Ichiraku's street, empty until the
 -- ANIMATEUR's first pieces are uploaded.
 DistrictKit.Districts={
 	{id="HospitalRoof",name="THE HOSPITAL ROOF",area={-192,-2782,-90,-2640},enabled=true,placed={
-		{piece="Hosp_Balconies",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,27.983,-25.61)},
-		{piece="Hosp_Body",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,26.0,-0.13)},
-		{piece="Hosp_Porch",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,6.5,-28.6)},
-		{piece="Hosp_Roof",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,59.15,-0.13)},
-		{piece="Hosp_Sheets",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-20.8,57.2,-2.983)},
-		{piece="Hosp_Street",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,25.35,-30.603)},
-		{piece="Hosp_Tanks",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(10.4,60.905,-10.4)},
+		{piece="KHosp_Body",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,24.0,-2.25)},
+		{piece="KHosp_Fence",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,46.263,0.0)},
+		{piece="KHosp_Front",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(0.002,27.473,-8.555)},
+		{piece="KHosp_Porch",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,4.9,-26.0)},
+		{piece="KHosp_Roof",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,50.053,0.0)},
 	}},
-	{id="Academy",name="THE ACADEMY",area={90,-2782,194,-2640},enabled=true,placed={
-		{piece="Acad_Belfry",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-40.8,12.84,-62.4)},
-		{piece="Acad_Body",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,13.2,0.0)},
-		{piece="Acad_Posts",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-12.0,3.36,-48.0)},
-		{piece="Acad_Roof",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,33.0,0.0)},
-		{piece="Acad_Step",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,0.72,-17.4)},
-		{piece="Acad_Targets",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(26.4,5.76,-67.231)},
-		{piece="Acad_Yard",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,0.06,-45.6)},
-		{piece="Acad_YardWall",at=CFrame.new(142,0,-2764)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,2.4,-45.9)},
+	{id="Academy",name="THE ACADEMY",area={86,-2782,198,-2640},enabled=true,placed={
+		{piece="KAcad_Drum",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,22.5,-0.397)},
+		{piece="KAcad_Eaves",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,23.05,0.0)},
+		{piece="KAcad_Porch",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,7.3,-22.6)},
+		{piece="KAcad_Posts",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-24.0,2.8,-60.0)},
+		{piece="KAcad_Swing",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(33.5,9.212,-60.0)},
+		{piece="KAcad_Tree",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(39.256,11.312,-60.05)},
+		{piece="KAcad_Wall",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,2.5,-48.25)},
+		{piece="KAcad_Wings",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,12.0,6.0)},
+		{piece="KAcad_Yard",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,0.05,-48.0)},
 	}},
 	{id="GreatGate",name="THE GREAT GATE",area={-47,-2010,47,-1986},enabled=true,placed={
 		{piece="Gate_Beam",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,99.62,0.0)},
