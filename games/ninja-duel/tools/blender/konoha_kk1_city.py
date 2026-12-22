@@ -145,8 +145,8 @@ def lots(blocks, places):
 		size = (poly0.max(axis=0) - lo + 8).astype(int)
 		mask = np.zeros((size[1], size[0]), np.uint8)
 		cv2.fillPoly(mask, [np.round(poly0 - lo).astype(np.int32)], 1)
-		for ring in (1, 2):
-			er = cv2.erode(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ring * 44 + 1, 2 * ring * 44 + 1)))
+		for ring in (1, 2, 3):
+			er = cv2.erode(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * ring * 36 + 1, 2 * ring * 36 + 1)))
 			if er.sum() < 900:
 				return
 			cnts, _ = cv2.findContours(er, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -160,32 +160,48 @@ def lots(blocks, places):
 		for i in range(len(poly)):
 			p, q = poly[i], poly[(i + 1) % len(poly)]
 			v = q - p; L = float(np.hypot(*v))
-			if L < 22:
+			if L < 18:
 				continue
 			u = v / L
 			nrm = np.array([u[1], -u[0]]) * sign          # outward (pointing to the street)
 			if inside_poly(poly, (p + q) / 2 + nrm * 4):
 				nrm = -nrm
-			t = 6.0
-			while t < L - 6:
-				typ = (k * 5 + i) % 6
+			# (22/12, second pass: « trop rectangulaire », the references' streets are walls of houses) the
+			# edge is cut into as many lots as fit, each house stretched (sx, along the street) and if need
+			# be made shallower (sy) to its lot: the row closes up, the small blocks get their house too
+			typ0 = (k * 5 + i) % 6
+			w0 = HOUSE_TYPES[typ0]["w"]
+			nlots = max(1, int(round((L - 3) / w0)))
+			wfit = (L - 3) / nlots
+			if wfit < 16:
+				continue
+			for j in range(nlots):
+				typ = (k * 5 + i + j) % 6
 				w, d = HOUSE_TYPES[typ]["w"], HOUSE_TYPES[typ]["d"]
-				if t + w > L - 4:
-					break
-				c = p + u * (t + w / 2) - nrm * (d / 2 + 2)
-				corners = [c + u * sx * w * .45 - nrm * sy * d * .45 for sx in (-1, 1) for sy in (-1, 1)]
-				rad = math.hypot(w, d) / 2 * .78
-				if all(inside_poly(poly, cc) for cc in corners) and clear(c[0], c[1], rad):
-					rc = math.hypot(c[0], c[1])
-					near = max(0.0, 1 - min(abs(c[1]), rc) / 600)    # the avenue and the middle stand taller
-					levels = max(2, min(5, 2 + int(round(near * 2.4 + ((k * 7) % 3) * .5))))
-					houses.append({"e": round(float(c[0]), 1), "s": round(float(c[1]), 1), "face": [round(float(nrm[0]), 4), round(float(nrm[1]), 4)],
-					               "type": typ, "levels": levels, "w": w, "d": d, "block": bl["id"]})
-					placed.append((float(c[0]), float(c[1]), rad))
-					k += 1
-					t += w + 3
-				else:
-					t += 5
+				sx = wfit / w
+				if typ == 3 and not (.9 < sx < 1.12):
+					typ = 2; w, d = HOUSE_TYPES[2]["w"], HOUSE_TYPES[2]["d"]; sx = wfit / w
+				if sx > 1.5:
+					sx = 1.5
+				ok = False
+				for sy in (1.0, .85, .7, .55):
+					c = p + u * (1.5 + wfit * (j + .5)) - nrm * (d * sy / 2 + 1.5)
+					corners = [c + u * sx2 * w * sx * .46 - nrm * sy2 * d * sy * .46 for sx2 in (-1, 1) for sy2 in (-1, 1)]
+					rad = math.hypot(w * sx, d * sy) / 2 * .72
+					if all(inside_poly(poly, cc) for cc in corners) and clear(c[0], c[1], rad):
+						ok = True
+						break
+				if not ok:
+					continue
+				rc = math.hypot(c[0], c[1])
+				near = max(0.0, 1 - min(abs(c[1]), rc) / 600)    # the avenue and the middle stand taller
+				# (second pass) the skyline broken: each house a level up or down from its neighbours' now and then
+				jitter = (-1, 0, 0, 1, 1, -1, 0, 2)[(k * 5 + j * 3 + i) % 8]
+				levels = max(2, min(5, 2 + int(round(near * 2.2 + ((k * 7) % 3) * .4)) + jitter))
+				houses.append({"e": round(float(c[0]), 1), "s": round(float(c[1]), 1), "face": [round(float(nrm[0]), 4), round(float(nrm[1]), 4)],
+				               "type": typ, "levels": levels, "w": w, "d": d, "sx": round(sx, 3), "sy": sy, "block": bl["id"]})
+				placed.append((float(c[0]), float(c[1]), rad))
+				k += 1
 		return k
 
 	k = 0
@@ -193,8 +209,26 @@ def lots(blocks, places):
 		poly0 = np.array([to_plan(x, y) for x, y in bl["poly"]], np.float32)
 		if len(poly0) < 3:
 			continue
+		n0 = len(houses)
 		for poly in rings(poly0):
 			k = place_ring(poly, bl, k)
+		if len(houses) == n0 and cv2.contourArea(poly0) >= 300:
+			# a small block the rows missed: one house filling it, facing its longer side's street
+			(cx, cy), (rw, rh), ang = cv2.minAreaRect(poly0)
+			if rw < rh:
+				rw, rh = rh, rw; ang += 90
+			a = math.radians(ang)
+			u = np.array([math.cos(a), math.sin(a)]); nrm = np.array([-u[1], u[0]])
+			if np.dot(nrm, np.array([cx, cy])) > 0:
+				nrm = -nrm            # face the village's middle side, where its streets come from
+			typ = k % 6 if k % 6 != 3 else 0
+			w, d = HOUSE_TYPES[typ]["w"], HOUSE_TYPES[typ]["d"]
+			sx = max(.6, min(1.5, (rw - 3) / w)); sy = max(.55, min(1.0, (rh - 3) / d))
+			if clear(cx, cy, math.hypot(w * sx, d * sy) / 2 * .72) and rw >= 16 and rh >= 14:
+				houses.append({"e": round(float(cx), 1), "s": round(float(cy), 1), "face": [round(float(nrm[0]), 4), round(float(nrm[1]), 4)],
+				               "type": typ, "levels": 2 + k % 2, "w": w, "d": d, "sx": round(sx, 3), "sy": round(sy, 3), "block": bl["id"]})
+				placed.append((float(cx), float(cy), math.hypot(w * sx, d * sy) / 2 * .72))
+				k += 1
 	return houses
 
 

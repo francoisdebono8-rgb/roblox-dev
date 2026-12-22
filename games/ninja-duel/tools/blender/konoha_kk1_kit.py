@@ -171,7 +171,9 @@ def cliff():
 		for j in range(nz + 1):
 			y = (i / nx - .5) * L
 			z = j / nz * H
-			bulge = 6 * math.sin(i * .7) + 4 * math.sin(j * 1.3 + i * .4) + rnd.uniform(-2, 2)
+			# (second pass) a rock face, not a wall: strata, buttresses, the top crumbling back
+			bulge = (9 * math.sin(i * .7) + 6 * math.sin(j * 1.3 + i * .4) + 5 * (1 if j % 3 == 0 else 0)
+			         + 10 * max(0, math.sin(i * .35)) * (1 - j / nz) + rnd.uniform(-3, 3) - 8 * (j / nz) ** 2)
 			x = -D / 2 + bulge * (0 if j in (0, nz) else 1)
 			vs[i][j] = bm.verts.new((x, y, z))
 	for i in range(nx):

@@ -77,6 +77,11 @@ function District.make(name)
 	local solid=piece.solid or "mesh"
 	part.CanCollide=solid~="none";part.CanQuery=solid~="none";part.CanTouch=false
 	if piece.texture then pcall(function() (part::any).TextureID=piece.texture end) end
+	-- (22/12, the KK1 village's second pass) a part in a Roblox material and a colour of its own, no
+	-- texture: plaster, wood, clay tiles, cloth (the material's own grain does the detail)
+	if piece.material then pcall(function() part.Material=(Enum.Material::any)[piece.material] end) end
+	if piece.color then part.Color=piece.color end
+	if piece.material=="Neon" or piece.solid=="none" then part.CastShadow=piece.material~="Neon" end
 	if piece.wall then part:SetAttribute("NinjaWall",true) end
 	if piece.breakable then part:SetAttribute("WorldBreakable",true);part:SetAttribute("WorldToughness",piece.breakable) end
 	part:SetAttribute("KitPiece",name)
@@ -136,14 +141,24 @@ end
 function District.build(f,district)
 	local folder=Instance.new("Folder");folder.Name="District_"..district.id
 	folder:SetAttribute("District",district.id)
+	-- (22/12) a big district (the whole village: thousands of parts) goes in by batches, the server
+	-- breathing between them; a small one at once, as before
+	local big=#(district.placed or {})>1500
+	if big then folder.Parent=f end
+	local n=0
 	for _,p in district.placed or {} do
 		local template=District.templates[p.piece]
 		if template then
 			local part=template:Clone()
+			if p.scale and part:IsA("BasePart") then part.Size=part.Size*p.scale end
 			if part:IsA("BasePart") then part.CFrame=p.at else part:PivotTo(p.at) end
+			if p.color and part:IsA("BasePart") then part.Color=p.color end
 			part.Parent=folder
+			n+=1
+			if big and n%400==0 then task.wait() end
 		end
 	end
+	if district.ground then pcall(district.ground.write) end
 	folder.Parent=f
 	District.built[district.id]=folder
 	return folder

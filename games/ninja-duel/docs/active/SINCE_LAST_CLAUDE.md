@@ -1,5 +1,35 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KK1-PASSE2-20261222 — ANIMATEUR 22/12, 16 h 30 : le village KK1, deuxième passe, ALLUMÉ dans le build commun (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 15 h 17 : « va t'inspirer de villages Naruto… le rendu Blender doit être poussé… la prochaine fois que j'ouvre le jeu je dois sentir le village qu'on a établi ».
+- **Quoi** (`docs/reports/village/kk1-2026-12-22/ame_du_village.md`) :
+  - les maisons en vraies matières Roblox : enduit, bois, tuiles d'argile, tissu, métal ; recolorées maison par maison, hauteurs variées ;
+  - des silhouettes : toits débordants, encorbellements, balcons, escaliers extérieurs, réservoirs ;
+  - des devantures en bois, avec noren, auvents et lanternes ;
+  - des guirlandes de lanternes et de drapeaux au-dessus des rues ;
+  - des rangées fermées : 528 maisons, chacune étirée à son lot ;
+  - le sol en **terrain** lu sur la carte : rues en terre, avenue pavée, herbe, rivière en eau ;
+  - au total 11 635 parties, 60 i/s dans Studio.
+- **Fichiers** :
+  - `tools/blender/konoha_kk1_kit2.py` (le kit) ;
+  - `konoha_kk1_place2.py` (génère `src/Shared/KonohaKK1.luau`) ;
+  - `konoha_kk1_ground.py` (génère `src/Shared/KonohaKK1Ground.luau`) ;
+  - `konoha_kk1_render2.py` (le rendu Blender) ;
+  - `konoha_kk1_city.py` (les lots).
+  - **`Server/District` (DEV, petit ajout)** :
+    - une pièce peut avoir `material` et `color` ;
+    - un placement peut avoir `scale` et `color` ;
+    - un grand district se construit par lots de 400 avec `task.wait()` ;
+    - `district.ground.write()` écrit le terrain.
+  - `DistrictKit.KONOHA_KK1=true` ; les anciens HospitalRoof et Academy s'éteignent alors.
+- **Vu en jeu** (ND-A50/A51, place LAB) : `vu-en-jeu-passe2/` (avenue, ruelle, Kage et falaise, vue aérienne). Rendus Blender : `blender-passe2/`.
+- **DEV**, à faire en priorité, car François va ouvrir le jeu :
+  - certains maîtres, voyous et poteaux sont restés aux places de l'ancien village ; ils se retrouvent dans des maisons ou sur des toits. Il faut les placer dans les rues (`plan.json`) ;
+  - le chemin du guide « FOLLOW THE PATH » et les villageois (KonohaFolk) suivent encore l'ancien tracé.
+- **Reste ANIMATEUR** : sculpter la falaise ; habiller le stade et les places ; ajouter des étals sur l'avenue.
+- Rien n'est en ligne (LIVE) sans François.
+
 ## INBOX-ANIM-KK1-VILLAGE-20261222 — ANIMATEUR 22/12, 15 h : le village entier de la carte de François est dans le jeu (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 14 h : « prends vraiment la map et refais pareil », « nouveau village 1800 studs », « trop petits » ; 14 h 14, sur les vues Blender : « ça me plaît bcp mieux ».

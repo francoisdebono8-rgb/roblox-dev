@@ -108,27 +108,38 @@ DistrictKit.Districts={
 	}},
 }
 
--- (22/12, 14 h, François: « prends vraiment la map et refais pareil », « nouveau village 1800 studs »,
--- « trop petits »; DEC-068: the map is the ANIMATEUR's) His map KK1 in full: every street, block,
--- river, wood and place, 1800 studs across, the gate in the east, the cliff in the west. The plan read
--- off his picture (tools/blender/konoha_kk1_city.py: 126 blocks, 366 houses facing their streets,
--- 1423 trees), the kit drawn in Blender (tools/blender/konoha_kk1_kit.py: the ground painted with the
--- map, the wall, six house types in 2 to 5 levels, three trees, the hospital, academy, Kage, stadium,
--- cliff, ramen, shops, police at their size; models 92896742106261 houses, 77407168544099 trees,
--- 83525442533067 hospital, 70678254285786 academy, 86380408062892 Kage, 70497418089044 stadium,
--- 138729305928750 cliff (v2, both sides of its faces), 104131447600822 small, 78584908177565 wall, 85858471826120 ground), placed
--- by tools/blender/konoha_kk1_place.py into Shared/KonohaKK1 (generated). It replaces the old
--- village's houses, forest and giant trees inside the circle; the great gate stays (GreatGate).
--- The DEV places the game in it (masters, posts, spawns, duels): INBOX-ANIM-KK1-VILLAGE-20261222.
+-- (22/12, 14 h, François: « prends vraiment la map et refais pareil », « nouveau village 1800 studs »;
+-- DEC-068: the map is the ANIMATEUR's) His map KK1 in full, 1800 studs across, the gate in the east, the
+-- cliff in the west: every street, block, river, wood and place read off his picture
+-- (tools/blender/konoha_kk1_city.py). It replaces the old village's houses, forest and giant trees inside
+-- the circle; the great gate stays (GreatGate). The DEV places the game in it (masters, posts, spawns,
+-- duels): INBOX-ANIM-KK1-VILLAGE-20261222.
+-- (22/12, 15 h 17, second pass; François: « trop rectangulaire, sans âme… l'ambiance était plus chaleureuse
+-- avant ») Kit 2 (tools/blender/konoha_kk1_kit2.py): every house, tree and prop in sub-parts of their own
+-- Roblox material (plaster, wood, clay tiles, cloth, metal, leaves), the walls, roofs, cloth and leaves
+-- recoloured house by house; lanterns and little flags strung across the streets; the rows of houses
+-- closed up along their streets (stretched to their lots, sx and sy). The ground is smooth terrain read
+-- off the map (Shared/KonohaKK1Ground). Placed by tools/blender/konoha_kk1_place2.py (Shared/KonohaKK1).
+-- Models on François's account: houses 128511407789715 (+75973364554877, the outside stairs), trees
+-- 134355759899951, props 135403229219911, wall 103931298119743, and the great places 88934594103249
+-- academy, 128313311609116 cliff, 119881116968681 hospital, 132703029321158 Kage, 73783351916822 stadium,
+-- 126232442527268 ramen, shops and police (docs/reports/village/kk1-2026-12-22/kit2_ids.json).
+-- 15 h 17, François: « la prochaine fois que j'ouvre le jeu je dois sentir le village qu'on a établi »: on.
 local KK1=require(script.Parent.KonohaKK1)
-for name,piece in KK1.Pieces do DistrictKit.Pieces[name]=piece end
--- (22/12, 14 h 55, François: « ça va pas du tout ... trop rectangulaire, sans âme », the warmth of the
--- earlier versions) Off in the common build until he says yes: the old village stays, with the KK2
--- hospital and academy at their old spots. On in the ANIMATEUR's test places only.
--- When it is on, the HospitalRoof and Academy districts go (they stand inside it).
-DistrictKit.KONOHA_KK1=false
+for name,piece in KK1.Subs do DistrictKit.Pieces[name]=piece end
+local placedKK1={}
+for _,pl in KK1.placed do
+	local name,at,sx,sy,cols=pl[1],pl[2],pl[3] or 1,pl[4] or 1,pl[5]
+	local scale=if sx~=1 or sy~=1 then Vector3.new(sx,1,sy) else nil
+	for _,sub in KK1.Groups[name] or {} do
+		local role=sub[5]
+		table.insert(placedKK1,{piece=sub[1],at=at*CFrame.new(sub[2]*sx,sub[3],sub[4]*sy),scale=scale,
+			color=role and cols and cols[role] or nil})
+	end
+end
+DistrictKit.KONOHA_KK1=true
 table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-910,-3860,910,-1990},enabled=DistrictKit.KONOHA_KK1,
-	sweep={"Forest","Giants"},placed=KK1.placed})
+	sweep={"Forest","Giants"},placed=placedKK1,ground=(require(script.Parent.KonohaKK1Ground)::any)})
 for _,d in DistrictKit.Districts do
 	if d.id=="HospitalRoof" or d.id=="Academy" then d.enabled=not DistrictKit.KONOHA_KK1 end
 end
