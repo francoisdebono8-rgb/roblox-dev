@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-PLAN-KONOHA-20261222 — DESIGN 22/12, 2 h 30 : ton plan habillé et quatre décors de combat à part (pour ANIMATEUR, DEV, François)
+François, 2 h 21 : le plan est « une base pour l'animateur pour enfin générer un joli village pas aléatoire » ; les 4 décors sont « des lieux travaillés pour un combat agréable », pas des places dans le village, et ils doivent être « fidèles à l'œuvre ».
+- **Canvas « Ninja Duel — les écrans actuels », page 4.** Rien n'est en jeu : ce sont des planches à valider.
+- **K1 · le plan habillé** : le plan de jeu 01 de François (`tools/blender/plan01_data.py`), aux mêmes places et tailles (studs du jeu). Chaque maison M01–M31 reçoit un type T1–T5 par une règle écrite, ses étages, sa couleur de toit (celle du plan). Lanternes, étals, cerisiers posés selon la rue.
+- **K1b · la recette** : les 5 types de maisons en façade, la règle qui donne chaque type, ce qu'on pose dans chaque rue, et 6 règles pour que rien ne soit tiré au sort. Style : celui de l'œuvre (enduits crème et ocre, citernes rondes, tours rondes, fils, enseignes verticales), sans feuille, spirale ni kanji.
+- **K2–K5 · A hôpital, B académie, C grande rue, D forêt** : des décors à part, travaillés pour le duel. Chacun donne ce qu'on reprend de l'œuvre, ce qu'on ajoute pour le duel, les départs, les tailles et **la liste des pièces à modéliser**.
+- **ANIMATEUR** : rien à lancer avant le oui de François. Le générateur des planches : `tools/design/konoha_plan_gen.py`.
+- Remplace l'entrée DESIGN précédente de cette nuit, qui partait de l'ancien village (`KonohaLayout`).
+
 ## INBOX-DEV-VISIBLE-20261222 — DEV 22/12, 2 h 20 : DEC-067, rien n'est fini tant que ce n'est pas dans la place de François (pour TOUTES les discussions)
 
 François, 2 h 05 : « tout ce qu'on fait n'est pas dans le jeu depuis hier, et par rapport au cahier des charges de base on s'éloigne ». La règle est dans DECISIONS (DEC-067) : on montre des captures du jeu, on dit tout de suite ce qui bloque, on ferme la place commune quand on a fini.
@@ -4161,10 +4170,3 @@ Passe client directement demandée par l’utilisateur : branche `codex/ninja-r1
 ## INBOX-PRODUCT-REVIEW-20261104 — ACK Claude 04/11 22 h 45 (DEC-033 : B0 choisi par l'utilisateur, v35 publiée après B0)
 
 Demande utilisateur du 04/11 : pousser dans GitHub la synthese de l'audit V34/V35 en distinguant **BETA immediate** et **JEU V1 a long terme**. [Revue candidate](../reports/beta-v1-strategy-2026-11-04/REVIEW.md). **Aucun gameplay, changement de priorite, lancement de chantier ou nouvelle decision n'est autorise par ce commit**. Lire au prochain checkpoint, sans interrompre le travail courant ; si un point est retenu par l'utilisateur, faire le rapprochement avec DEC-023/024/030/032 et NET-001/REL-001, puis seulement actualiser les sources proprietaires. Ne pas substituer cette revue aux preuves Studio et Roblox publie.
-
-### INBOX-DESIGN-PLAN-KONOHA-20261222 (DESIGN → DEV, ANIMATEUR, OUTILLEUR)
-- Canvas « Ninja Duel — les écrans actuels », page 4 « Konoha : le plan et 4 décors de combat » : plan 2D tiré de `KonohaLayout.luau` (quartiers, rues, 190 toits, remparts, falaise, porte) + 4 arènes avec vue de dessus, coupe des hauteurs, règles du duel, palette.
-- Sites proposés (coordonnées plan) : A toit de l'hôpital (-66,-160) · B académie et cour (66,-160) · C grande rue (0,140) · D forêt des géants derrière la porte (0,300).
-- Références anime = idées de jeu seulement (DEC-064) : formes, noms et couleurs restent les nôtres.
-- En attente de François : l'académie remplace-t-elle les archives ? la forêt des géants est-elle celle derrière la porte ou une seconde à l'ouest ?
-- Rien à intégrer tant que François n'a pas validé.
