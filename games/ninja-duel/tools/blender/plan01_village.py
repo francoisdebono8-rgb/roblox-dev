@@ -85,7 +85,7 @@ def layout():
             if not (292 < x < 352) and not (178 < x < 470):
                 put("Lamp", x, 150.8, 90)
         if not (-528 < x < -490) and not (-146 < x < -104) and not (236 < x < 396) and not (484 < x < 524):
-            if not any(abs(x - rx) < 18 for rx in (-448, -192)):
+            if not any(abs(x - rx) < 18 for rx in D.RUNS):
                 put("Lamp", x, 49.2, -90)
     # ---- the market: stalls on both sides, facing the street
     k = 0
@@ -95,7 +95,7 @@ def layout():
     for x in (-272, -252, -232, -352, -372, -392, -436, -458, -480):
         put("Stall%d" % (k % 3 + 1), x, 154.4, 180, tag="stall")
         k += 1
-    for x, z in ((-421, 45), (-219, 44), (-342, 153), (-404, 154), (-496, 154), (-221, 153)):
+    for x, z in ((-342, 153), (-404, 154), (-496, 154), (-221, 153)):
         put("Barrel1", x, z)
         put("Barrel1", x + 2.6, z + .6)
     for x, z in ((-502, 160), (-416, 158), (-172, 42)):
@@ -103,11 +103,11 @@ def layout():
     # ---- the hospital's court
     for x, z in ((-372, -8), (-264, -8), (-320, -8)):
         put("Bench1", x, z)
-    for x in (-420, -404, -236, -220):
-        put("Hedge1", x, -72)
-    for x, z in ((-430, -40), (-430, -10), (-210, -40), (-210, -10)):
+    for x in (-404, -390, -250, -236):
+        put("Hedge1", x, -73)
+    for x, z in ((-400, -40), (-400, -22), (-240, -40), (-240, -22)):
         put("Planter1", x, z, 90)
-    for x, z in ((-300, -62), (-340, -62), (-416, 30), (-224, 30)):
+    for x, z in ((-300, -62), (-340, -62), (-398, 34), (-242, 34)):
         put("StoneLantern1", x, z)
     # ---- the academy's way
     for z in (38, 2, -34, -70, -104):
@@ -180,6 +180,8 @@ def ninja(r):
         put(m, x, z, yaw, tag="giant")
     for m, x, z in (("Mast46", -90, 186), ("Mast46", 90, 186), ("Mast56", -85, -128), ("Mast46", 96, -122), ("Mast56", -152, -330), ("Mast34", -545, -170), ("Mast34", -545, -30), ("Mast34", 541, -180), ("Mast46", 478, -318), ("Mast34", 172, 300), ("Mast34", -323, -390)):
         put(m, x, z, 0, tag="mast")
+    for k, x, z in D.POSTS:                                  # the two rows up to the hospital's roof
+        put("Post%d" % (k + 1), x, z, 0 if x < -320 else 180, tag="post")
     from plan01_ninja import ROPES
     for n in ROPES:
         _, at = P.PLACES.PLACE[n]
@@ -209,7 +211,7 @@ def ninja(r):
         rect((a + c) / 2, (b + d) / 2, c - a, d - b, 1.5)
     for (x, z, w, d, _) in D.LOTS.values():
         rect(x, z, w, d, 1)
-    for (x, z, w, d) in [D.HOSPITAL, D.COUNCIL, D.SCHOOL, *D.DOJOS, *D.RAMPS, *D.CREST]:
+    for (x, z, w, d) in [D.HOSPITAL, D.COUNCIL, D.SCHOOL, *D.DOJOS, *D.RUN_LANES, *D.CREST]:
         rect(x, z, w, d, 2)
     rect(D.ARENA_FLOOR[0], D.ARENA_FLOOR[1], 280, 280, 2)
     rect(0, -313, 200, 24, 3)
@@ -219,7 +221,7 @@ def ninja(r):
     zz, xx = np.mgrid[z0:z1, x0:x1]
     keep = {"TreeRound": 4, "TreeTall": 4, "TreeCherry": 4, "TreePine": 4, "Giant1": 19, "Giant2": 17, "Lamp": 2, "TwinLamp": 2, "Bench1": 6, "Planter1": 5, "Hedge1": 7, "Torii1": 15, "Memorial": 9, "Stall1": 9, "Stall2": 9, "Stall3": 9, "Pole": 5}
     for (m, x, y, z, yaw, s, tag) in A:
-        q = keep.get(m, 5 if m.startswith("Mast") else 0)
+        q = keep.get(m, 5 if m.startswith(("Mast", "Post")) else 0)
         if q:
             occ[(xx - x) ** 2 + (zz - z) ** 2 < q * q] = True
     occ[(xx + 528) ** 2 + (zz + 430) ** 2 < 37 ** 2] = True
@@ -244,7 +246,7 @@ def ninja(r):
 
 
 FLAT = {"Kerbs", "Paving", "MarkStreet", "MarkPlaza", "MarkMarket", "MarkAcademy", "Petals", "Garland", "Pebbles"}
-REACH = {"Lamp": 1.2, "TwinLamp": 1.4, "Bench1": 4.6, "Stall1": 7, "Stall2": 7, "Stall3": 7, "Planter1": 4.6, "Hedge1": 6, "Fence1": 5, "Barrel1": 1.3, "Crates1": 4, "StoneLantern1": 2, "Pole": 3,
+REACH = {"Lamp": 1.2, "TwinLamp": 1.4, "Bench1": 4.6, "Stall1": 7, "Stall2": 7, "Stall3": 7, "Planter1": 4.6, "Hedge1": 6, "Fence1": 5, "Barrel1": 1.3, "Crates1": 4, "StoneLantern1": 2, "Pole": 3, **{"Post%d" % (k + 1): 4.6 for k in range(7)},
          "Nobori1": 1, "Nobori2": 1, "Giant1": 12, "Giant2": 11, "Mast34": 3.5, "Mast46": 3.5, "Mast56": 3.5, "Tufts": 5, "Meadow1": 5, "Meadow2": 5, "Bush1": 4, "Rocks1": 5, "Bamboo1": 7, "Bed1": 1.8, "TreeRound": 2.4, "TreeTall": 2.2, "TreeCherry": 1.8, "TreePine": 1.6, "Memorial": 7}
 
 
@@ -266,16 +268,16 @@ def check():
         for n, (lx, lz, w, d, _) in D.LOTS.items():
             if abs(x - lx) < w / 2 + min(reach, 1.0) and abs(z - lz) < d / 2 + min(reach, 1.0):
                 bad.append("%s at %.0f, %.0f inside %s" % (m, x, z, n))
-        for (rx, rz, w, d) in D.RAMPS:
-            if abs(x - rx) < w / 2 + 1 and abs(z - rz) < d / 2 + 1:
-                bad.append("%s at %.0f, %.0f on a ramp" % (m, x, z))
+        for (rx, rz, w, d) in D.RUN_LANES:                  # the run-up of the two runways
+            if abs(x - rx) < w / 2 + min(reach, 2.4) and abs(z - rz) < d / 2 + 1:
+                bad.append("%s at %.0f, %.0f in a runway's lane" % (m, x, z))
     return bad
 
 
 # ---------------------------------------------------------------- pictures
 VIEWS = {   # eye, target (final studs, a walker's eyes at 6)
     "gate": ((0, 9, 452), (0, 34, 250)), "avenue": ((-20, 7, 392), (4, 26, 60)), "west_side": ((40, 7, 330), (-140, 16, 250)), "east_side": ((-40, 7, 250), (130, 18, 300)),
-    "plaza": ((-70, 8, 168), (40, 26, -120)), "market": ((-150, 7, 128), (-420, 12, 84)), "hospital": ((-120, 10, 130), (-360, 34, -80)), "roof": ((-470, 72, -90), (-250, 62, -260)),
+    "plaza": ((-70, 8, 168), (40, 26, -120)), "market": ((-150, 7, 128), (-420, 12, 84)), "hospital": ((-120, 10, 130), (-360, 34, -80)), "runway": ((-452, 7, 26), (-446, 36, -90)), "posts": ((-346, 9, 26), (-432, 30, -40)), "post_top": ((-428, 34, 2), (-440, 58, -80)), "roof": ((-470, 72, -90), (-250, 62, -260)),
     "academy": ((316, 8, 40), (316, 18, -260)), "arena": ((322, 22, 398), (322, 6, 200)), "gardens": ((-310, 7, 170), (-318, 14, 400)), "council": ((0, 7, 60), (0, 40, -200)),
     "north": ((-240, 7, -350), (180, 24, -400)), "crest": ((-6, 9, -300), (0, 30, -430)), "terrace": ((-88, 34, -398), (30, 34, -414)), "arrival": ((0, 9, 640), (0, 40, 380)), "canal": ((-86, 9, -296), (40, 8, -330)), "garden_giant": ((-246, 9, 292), (-186, 44, 236)), "high": ((-60, 62, 250), (-190, 38, 236)),
     "rope": ((-84, 52, 196), (90, 40, 170)), "pond": ((-500, 9, -384), (-536, 6, -440)), "outer_wall": ((-122, 10, -300), (-166, 30, -200)), "limb": ((-150, 36, 262), (-200, 30, 240)), "roofs": ((-120, 60, 330), (60, 20, 0)), "air": ((420, 420, 640), (0, 0, 20)), "east_road": ((504, 7, 30), (506, 14, -300)),

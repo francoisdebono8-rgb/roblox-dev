@@ -30,8 +30,13 @@ DUELS = {
 
 # the landmarks' footprints: centre x, z, width, depth
 HOSPITAL = (-320, -200, 320, 240)          # its roof at +60, the parapet 2 thick
-RAMPS = ((-448, -20, 24, 120), (-192, -20, 24, 120))      # from z +40 (ground) to z -80 (+60)
-RAMP_GAPS = ((-448, 32), (-192, 32))       # the parapet's openings on the south side: centre x, width
+# The plan drew two ramps of 24 x 120 up to the roof. François, 22/12, 0 h 54: « pas de rampe on est des
+# ninjas ». At their two places, in front of the same two openings of the parapet: a wall run up in one
+# breath (RUNS, their lanes kept free on the ground) and beside it a row of posts to hop up (POSTS).
+RUNS = (-448, -192)
+RUN_LANES = ((-448, -20, 28, 120), (-192, -20, 28, 120))
+POST_H = (7.0, 14.4, 21.8, 29.2, 36.6, 44.0, 51.4)
+POSTS = tuple((k, -320 + s * (105 if k % 2 == 0 else 93), 40 - 17 * k) for s in (-1, 1) for k in range(7))
 TANKS = ((-448, -286, 32, 32), (-192, -286, 32, 32))
 COUNCIL = (0, -219, 172, 140)
 COUNCIL_TOP = (0, -219, 106, 88)

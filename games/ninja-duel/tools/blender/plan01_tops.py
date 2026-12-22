@@ -23,13 +23,10 @@ def world():
             k, cx, cy, cz, sx, sy, sz = q[:7]
             turn = q[7] if len(q) > 7 else 0
             L = Matrix.Translation((cx * sc[0], cy * sc[1], cz * sc[2]))
-            if k == "R":
-                L = L @ Matrix.Rotation(math.radians(turn), 4, "X")
-            else:
-                L = L @ Matrix.Rotation(math.radians(turn), 4, "Y")
-                if k == "L":
-                    L = L @ Matrix.Rotation(math.radians(q[8]), 4, "X")
-            quarter = k in "BW" and int(turn % 360 / 90 + .5) % 2 == 1
+            L = L @ Matrix.Rotation(math.radians(turn), 4, "Y")
+            if k == "L":
+                L = L @ Matrix.Rotation(math.radians(q[8]), 4, "X")
+            quarter = k in "BUW" and int(turn % 360 / 90 + .5) % 2 == 1
             hx, hz = (sx * (sc[2] if quarter else sc[0]) / 2, sz * (sc[0] if quarter else sc[2]) / 2)
             M = U @ L
             W.append((m, k, M.inverted(), M, (hx, sy * sc[1] / 2, hz)))

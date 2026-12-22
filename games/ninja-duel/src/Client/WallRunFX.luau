@@ -28,6 +28,12 @@ local function folderFor(model)
 	return fx
 end
 
+-- (pure) An unseen solid that a mesh stands on: a wall of a unit of the
+-- dressing (Server/Village: its model has DressAt).
+function WallRunFX.dressed(part)
+	return part:GetAttribute("NinjaWall")==true and part.Parent~=nil and part.Parent:GetAttribute("DressAt")~=nil
+end
+
 -- The wall under a foot: the nearest surface in the six directions that is
 -- not the floor (|normal.Y| < .7) unless he stands on the wall (any).
 local function surface(model,foot,anyFace)
@@ -36,8 +42,9 @@ local function surface(model,foot,anyFace)
 	local best
 	for _,d in DIRS do
 		local hit=workspace:Raycast(foot,d*WallRunFX.REACH,params)
-		-- (an invisible boundary is not the wall he runs on)
-		if hit and hit.Instance.Transparency>=.95 then hit=nil end
+		-- (an invisible boundary is not the wall he runs on; 22/12: a building
+		-- of the plan's village is one, its solids unseen under its mesh)
+		if hit and hit.Instance.Transparency>=.95 and not WallRunFX.dressed(hit.Instance) then hit=nil end
 		if hit and (anyFace or math.abs(hit.Normal.Y)<.7) and (not best or hit.Distance<best.Distance) then best=hit end
 	end
 	return best

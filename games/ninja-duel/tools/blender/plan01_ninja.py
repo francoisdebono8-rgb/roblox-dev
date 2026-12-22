@@ -8,8 +8,9 @@ touching the ground.
     and lantern ropes between them, thick enough to run on;
   * perches up the hospital's and the academy's outer walls (the plan: « prises sur les murs
     extérieurs »), and ink footprints that show where a wall is run up;
-  * gangways from roof to roof;
-  * and what makes it pretty: a pond to swim in, the lantern canal behind the council, its red
+  * no ramp and no stairs (22/12, 0 h 54: « pas de rampe on est des ninjas »): walls run up in one
+    breath (plan01_places.runway) and rows of posts, each a hop higher than the last;
+  * and what makes it pretty: a pond and the lantern canal behind the council (one runs on the water), its red
     bridges, flower beds, bamboo, bushes, tufts.
 
 Nothing of it stands in a street or a duel's circle (plan01_village.check). Our own drawing.
@@ -269,7 +270,7 @@ def mast(b, h, flag):
 
 for _h, _f in ((34, "ciel"), (46, "vermillon"), (56, "moutarde")):
     PLACE["Mast%d" % _h] = ((lambda b, M, h=_h, f=_f: mast(b, h, f)), None)
-PERCHES = {"Mast34": (0, 34.2, 0, 8.6), "Mast46": (0, 46.2, 0, 8.6), "Mast56": (0, 56.2, 0, 8.6)}
+PERCHES = {"Mast34": (0, 33.7, 0, 8.6), "Mast46": (0, 45.7, 0, 8.6), "Mast56": (0, 55.7, 0, 8.6)}     # (its top: the planks)
 
 
 def rope(b, a, c, sag, kind=0):
@@ -367,33 +368,73 @@ def prints_low(b, M):
         foot(b, M @ T(3.4 + k * 3.3, 15.4 + (.8 if k % 2 else -.8) - .05 * k * k, .14) @ Rz(-84 - k), shade(INK, .1) if k < 7 else VERMILION, k % 2 == 1)
 
 
-# ---------------------------------------------------------------- roof to roof
-def gangway(b, a, c, w=5.0):
-    a, c = Vector(a), Vector(c)
-    d = c - a
-    L = d.length
-    n = int(L / 1.7)
-    side_ = Vector((-d.z, 0, d.x)).normalized()
-    yaw = math.degrees(math.atan2(d.x, d.z))
-    pts = [a.lerp(c, k / n) - Vector((0, .06 * L * (1 - (2 * k / n - 1) ** 2) * .5, 0)) for k in range(n + 1)]
-    for k in range(n):
-        m = (pts[k] + pts[k + 1]) / 2
-        col = speck(shade(HONEY, .04 * (k % 3) - .06), (k * 1.9, 0, 3), .16, 1)
-        pitch = -math.degrees(math.asin((pts[k + 1].y - pts[k].y) / (pts[k + 1] - pts[k]).length))
-        b.box("Timber", Matrix.Translation(m - Vector((0, .3, 0))) @ Ry(yaw) @ Rx(pitch), (w, .6, L / n - .22), lambda p, q, col=col: shade(col, .05 if q[1] > 0 else -.3))
-    for s in (-1, 1):
-        for h in (0, 2.6):
-            for p, q in zip(pts[::3], pts[3::3]):
-                b.rod("Cloth", p + side_ * s * w / 2 + Vector((0, h, 0)), q + side_ * s * w / 2 + Vector((0, h, 0)), .2 if h else .28, shade(HONEY, .1), 5)
-        for p in pts[::3]:
-            b.rod("Timber", p + side_ * s * w / 2 - Vector((0, .3, 0)), p + side_ * s * w / 2 + Vector((0, 2.8, 0)), .2, DARK, 5)
-    for k in range(4):
-        bar_solid(b, pts[n * k // 4], pts[n * (k + 1) // 4], w, .8)
+# ---------------------------------------------------------------- the posts
+POST_COL = ("mousse", "ciel", "indigo", "lin", "moutarde", "corail", "vermillon")
+
+
+def post(b, k):
+    """The k-th of the seven posts up to the hospital's roof: a bare trunk, a pad of straw on its head,
+    as many dots as its rank, its colour warmer the higher it is."""
+    h = D.POST_H[k]
+    col = CLOTH[POST_COL[k]]
+    r = random.Random(70 + k)
+    b.lathe("Stone", T(0), [(4.5, 0), (4.6, 1.0), (3.7, 1.7), (3.0, 1.9)], lambda p, n: speck(shade(STONE, (-.28, .05, .1, 0)[n]), p, .12, .3), 10)
+    wood = rgb(172, 140, 102)
+    seg = max(1, int(h / 9))
+    for j in range(seg):                                 # the trunk, a hair crooked, its knots
+        y0, y1 = 1.2 + (h - 2.4) * j / seg, 1.2 + (h - 2.4) * (j + 1) / seg
+        b.rod("Timber", (0, y0, 0), (0, y1, 0), 2.95 - .3 * j / seg, lambda p, q: speck(shade(wood, -.16 if q == 0 and j == 0 else 0), p, .16, .22), 12, 2.95 - .3 * (j + 1) / seg)
+    for y in ([h * .34, h * .62] if h > 12 else [h * .45]):   # rope, wound three times, its end hanging
+        for q in range(3):
+            b.lathe("Cloth", T(0, y + q * .62, 0), [(2.86, -.34), (3.22, 0), (2.86, .34)], shade(CLOTH["lin"], -.10 - .05 * (q % 2)), 14)
+        a = r.uniform(0, math.tau)
+        b.rod("Cloth", (math.cos(a) * 3.1, y, math.sin(a) * 3.1), (math.cos(a) * 3.3, y - 2.6, math.sin(a) * 3.3), .22, CLOTH["lin"], 5, .1)
+    b.lathe("Cloth", T(0, h - 3.0, 0), [(2.78, -1.0), (2.98, -.9), (2.98, .9), (2.78, 1.0)], col, 14)
+    for s in (0, 180):                                   # its rank, in dots, read from both sides
+        M = Ry(s) @ T(0, h - 3.0, 3.02)
+        n = k + 1
+        for i in range(n):
+            row, q = (0, i) if n <= 4 or i < 4 else (1, i - 4)
+            m = min(n, 4) if row == 0 else n - 4
+            b.blob(M @ T((q - (m - 1) / 2) * .82, (.42 if n > 4 else 0) - .84 * row, -.16 * ((q - (m - 1) / 2) * .82) ** 2 * 1.0), (.30, .30, .10), INK if POST_COL[k] in ("lin", "moutarde") else CLOTH["lin"], 7, 4, 0, i, "Gear")
+    # the pad: straw in wedges, a border of its colour
+    n = 16
+    pc = b.pc("Timber")
+    for i in range(n):
+        a0, a1 = i / n * math.tau, (i + 1) / n * math.tau
+        for q, (r0, r1) in enumerate(((0, 1.5), (1.5, 2.8), (2.8, 3.7))):
+            c = speck(shade(rgb(214, 190, 120), (.06 if (i + q) % 2 else -.07)), (i * 2.0, q, k), .08, 1)
+            v = [pc.add(Vector((math.cos(a) * rr, h, math.sin(a) * rr)), c) for a, rr in ((a0, r0), (a0, r1), (a1, r1), (a1, r0))]
+            pc.face(v[0], v[3], v[2], v[1]) if r0 else pc.face(v[0], v[2], v[1])
+    b.lathe("Cloth", T(0, h, 0), [(2.6, -1.5), (3.8, -.95), (4.15, -.5), (4.1, .02), (3.68, .03)], lambda p, q: shade(col, (-.4, -.2, 0, .08, .08)[q]), 16)
+    # a thin streamer at its back, out of the landing
+    a = r.uniform(.6, 1.4) + math.pi
+    x, z = math.cos(a) * 3.9, math.sin(a) * 3.9
+    b.rod("Timber", (x, h - 1.4, z), (x, h + 6.6, z), .16, DARK, 5, .1)
+    row = []
+    pcc = b.pc("Cloth")
+    for s in (1, -1):
+        row = []
+        for i in range(6):
+            t = i / 5
+            yy = h + 6.3 - .5 * t - .5 * math.sin(t * 5 + k)
+            row.append((pcc.add(Vector((x - 6.4 * t, yy, z + .5 * math.sin(t * 6 + k))), shade(col, .04 - .06 * t)), pcc.add(Vector((x - 6.4 * t, yy - 1.25 + .7 * t, z + .5 * math.sin(t * 6 + k))), shade(col, -.10 - .06 * t))))
+        for (p0, q0), (p1, q1) in zip(row, row[1:]):
+            pcc.face(*((p0, q0, q1, p1) if s > 0 else (p0, p1, q1, q0)))
+    if k % 2:
+        b.rod("Timber", (0, h - 5.2, 2.6), (0, h - 5.2, 5.0), .18, DARK, 5)
+        lantern(b, T(0, h - 6.0, 4.8), 1.1, light=k in (3, 5))
+    b.solids.append(("B", 0, h / 2, 0, 6, h, 6, 0))
+
+
+for _k in range(7):
+    PLACE["Post%d" % (_k + 1)] = ((lambda b, M, k=_k: post(b, k)), None)
+    PERCHES["Post%d" % (_k + 1)] = (0, D.POST_H[_k] - .3, 0, 7.0)
 
 
 # ---------------------------------------------------------------- the water
 def arch(b, M, L, rise, w):
-    """A red bridge bent like a bow (along x), its planks, its rail."""
+    """A red bridge, bent just enough to be a bow (along x), its planks, its rail."""
     n = 14
 
     def at(t):
@@ -481,7 +522,7 @@ def canal(b, M):
         for k in range(3):
             c = speck(shade(STONE_DARK, .1), (k, s, 9), .1, 1)
             b.box("Stone", T(s * (w / 2 + .3), -1.4, z + d / 6 + k * d / 3), (2.4, 3.8, d / 3 - .12), lambda p, u, c=c: shade(c, .05 if u[1] > 0 else -.35), skip="-y")
-    arch(b, Ry(90), d + 14, 6.4, 13)
+    arch(b, Ry(90), d + 14, 2.2, 13)
     for s in (-1, 1):                                        # stepping stones: a hop each
         for k in range(4):
             x, z = s * 58 + (1.6 if k % 2 else -1.6), -d / 2 + 2.8 + k * (d - 5.6) / 3
@@ -510,7 +551,7 @@ def canal(b, M):
             lantern(b, m @ T(0, 6.8, 0), 1.15, light=x > 0)
 
 
-POND = (-528, -430, 27, 27)                                  # centre, half sizes: water one swims in
+POND = (-528, -430, 27, 27)                                  # centre, half sizes: water one runs on
 
 
 @place("Pond", (POND[0], POND[1]))

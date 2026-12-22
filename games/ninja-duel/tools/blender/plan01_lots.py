@@ -793,31 +793,30 @@ def fish_sign(b, M, s=6):
             b.rod("Gear", m @ Vector((math.cos(-.2) * s * .52, math.sin(-.2) * s * .52, 0)), m @ Vector((math.cos(a) * s * (.52 + q * .12), math.sin(a) * s * (.52 + q * .12), 0)), .5, c, 5, .12)
 
 
-@lot("M18", "Les logis du jardin : quatre petites portes, des pots, un escalier dehors")
+@lot("M18", "Les logis du jardin : quatre petites portes, des pots, trois prises au mur")
 def m18(b, M):                                          # 52 x 80, red; N the gardens' lane
     yard(b, M, 50, 78, edge="NW")
     H = block(b, M @ T(2, 0, -20), 40, 28, 2, "rose", ("gable", "x", 8, "rouge", {}), {
         "N": ["D|W:box|W:box|D:t", "b:linge|w|w|b:linge"], "W": ["P|W|P", "w|-|w"], "E": ["W|P|W", "w|-|w"], "S": ["-|-|-", "w|w|w"]}, recess=("N", 2.0))
     block(b, M @ T(4, 0, 16), 36, 36, 2, "creme", ("hip", 8.5, "rouge", {}), {
         "W": ["W|D:r|W|P", "w:box|b|w:box|w"], "S": ["P|W|W|P", "w|b:linge|b:linge|w"], "E": ["W|P|P|W", "w|w|w|w"], "N": ["-|-|-", "w|-|w"]}, recess=("W", 2.0))
-    stairs(b, M @ T(-20.5, 0, -8), 4, G, 14)
+    F, L = side(M @ T(2, 0, -20), 40, 28, "W")
+    holds(b, F, L * .5, (G * .5, G))
     for z in (4, 12, 28):
         planter(b, M @ T(-21, 0, z + 3), 2, 5)
     hedge(b, M, -22, 22, 36.4, 3)
 
 
-def stairs(b, M, w, h, run, yaw=0):
-    """Wooden steps climbing toward -z of M over `run`."""
-    M = M @ Ry(yaw)
-    n = int(h / 1.1)
-    for k in range(n):
-        b.box("Timber", M @ T(0, h * (k + .5) / n, run / 2 - run * (k + .5) / n), (w, .4, run / n + .3), speck(HONEY, (k, 0, 0), .15, 1))
-    for sx in (-1, 1):
-        b.rod("Timber", M @ Vector((sx * w / 2, 0, run / 2)), M @ Vector((sx * w / 2, h, -run / 2)), .32, DARK, 5)
-        b.rod("Timber", M @ Vector((sx * w / 2, 3.2, run / 2)), M @ Vector((sx * w / 2, h + 3.2, -run / 2)), .2, WOOD, 5)
-        for t in (0, .33, .66, 1):
-            b.rod("Timber", M @ Vector((sx * w / 2, h * t, run / 2 - run * t)), M @ Vector((sx * w / 2, h * t + 3.2, run / 2 - run * t)), .16, WOOD, 4)
-    b.solid(M, 0, h / 2, 0, w, h, run, "W", 180)
+def holds(b, F, x, ys, w=5.0):
+    """Planks bolted to a wall, a hop apart: the way up of those who live upstairs (no stairs in this village)."""
+    for k, y in enumerate(ys):
+        c = speck(HONEY, (k * 2.3, y, x), .14, 1)
+        X = x + (1.6 if k % 2 else -1.6)
+        b.box("Timber", F @ T(X, y - .35, 1.9), (w, .7, 3.8), lambda p, q, c=c: shade(c, .06 if q[1] > 0 else -.3), skip="-z")
+        b.box("Timber", F @ T(X, y - .35, 3.9), (w + .2, .9, .35), VERMILION, skip="-z")
+        for s in (-1.7, 1.7):
+            b.rod("Timber", F @ Vector((X + s, y - 4.0, .1)), F @ Vector((X + s, y - .7, 3.0)), .32, DARK, 5)
+        b.solid(F, X, y - .35, 2.0, w, .7, 4.0)
 
 
 @lot("M19", "Le tonnelier et la potière : des jarres hautes comme un homme, le four rond")

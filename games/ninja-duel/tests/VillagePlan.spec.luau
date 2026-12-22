@@ -175,24 +175,98 @@ test("the duels: the plan's six circles, the ground open in each (the roof's on 
 	assert(Matches.sameFloor(centre-Vector3.new(0,57,0),centre,nil),"the ground's circles ask nothing")
 end)
 
-test("the way up: both ramps climbed without a step, the crest's stairs, the arena's stands",function()
-	for _,x in {-448,-192} do
-		local last=0
-		for z=38,-78,-4 do
-			local best=0
-			for _,y in tops(O+Vector3.new(x,0,z)) do if y<=last+3.2 then best=math.max(best,y) end end
-			assert(best>=last-.3 and best-last<=3.2,"the ramp at "..x..", "..z..": "..last.." to "..best)
-			last=best
+test("the way up, no ramp and no stairs (22/12): no slope on the ground, runways to the top in one breath, posts and stones a hop apart",function()
+	local Move=H.load("Client/HubMove")
+	-- a slope that starts on the ground is a ramp: none in any model
+	for model,list in Plan.Solids do
+		for _,s in list do
+			assert(s[1]=="B" or s[1]=="U" or s[1]=="W" or s[1]=="L",model..": a solid of kind "..tostring(s[1]))
+			assert(s[1]~="W" or s[3]-s[6]/2>4,model.." has a ramp at its foot")
 		end
-		assert(last>56,"the ramp stops at "..last)
 	end
+	-- the hop: how high, and how far it carries onto something `rise` higher
+	local g=196.2
+	local up=Move.JUMP^2/(2*g)
+	local function far(rise) return if rise>up then 0 else Move.AIR_RUN*(Move.JUMP+math.sqrt(Move.JUMP^2-2*g*rise))/g end
+	-- the runways: two to the roof's openings, two to the stones' terrace
+	local ways=0
+	for _,d in folder.Village:GetDescendants() do
+		if d.Name=="Runway" and d:IsA("BasePart") then
+			ways+=1
+			assert(d:GetAttribute("NinjaWall") and Move.breath(d)>1,"a runway that is not run")
+			local top=d.CFrame.Position.Y+d.Size.Y/2-O.Y
+			local m=Move.new()
+			local y,now,what=3,0,nil
+			local wall={normal=Vector3.new(0,0,1),part=d}
+			_,what=Move.climbStep(m,now,{wall=wall,into=1,air=false,run=true,scale=Move.breath(d)})
+			assert(what=="start","he does not take it")
+			while now<4 and m.climb do
+				now+=1/60;y+=Move.CLIMB/60
+				_,what=Move.climbStep(m,now,{wall=if y<top then wall else nil,into=1,air=true,run=true})
+			end
+			assert(what=="top","the breath of a runway of "..top.." runs out at "..y)
+			-- and the floor is there, level with its top
+			local floor=false
+			for _,off in {Vector3.new(0,0,-6),Vector3.new(0,0,6)} do for _,t in tops(d.CFrame.Position+off) do if math.abs(t-top)<.3 then floor=true end end end
+			assert(floor,"a runway of "..top.." leads to no floor")
+		end
+	end
+	assert(ways==4,"runways: "..ways)
+	assert(Move.breath(nil)==1,"a plain wall")
+	-- the posts: seven a side, each a hop higher than the last, the last a hop and a bound from the roof
+	for _,west in {true,false} do
+		local row={}
+		for _,m in folder.Village:GetChildren() do
+			local k=tonumber(string.match(m.Name,"^Post(%d)$"))
+			local at=m:GetAttribute("DressAt").Position-O
+			if k and (at.X<-320)==west then row[k]=Vector3.new(at.X,m.Perch.CFrame.Position.Y+.3-O.Y,at.Z) end
+		end
+		assert(#row==7,"posts: "..#row)
+		for k=2,7 do
+			local d=row[k]-row[k-1]
+			local flat=Vector3.new(d.X,0,d.Z).Magnitude
+			assert(d.Y>4 and d.Y<up-1,"post "..k.." is "..d.Y.." higher")
+			assert(flat-6<far(d.Y) and flat+3.5>far(d.Y),"post "..k..": "..flat.." away, a hop goes "..far(d.Y))
+		end
+		assert(row[1].Y<up-1 and 60-row[7].Y<up,"the first step or the last")
+	end
+	-- the council's terrace: two hops
 	local last=0
-	for x=-94,-30,2 do
+	for _,z in {-219+64.4,-219+53} do
 		local best=0
-		for _,y in tops(O+Vector3.new(x,0,-445+62-12+5)) do if y<=last+2 then best=math.max(best,y) end end
+		for _,y in tops(O+Vector3.new(0,0,z)) do if y<12 then best=math.max(best,y) end end
+		assert(best-last>2 and best-last<up-1,"a step of "..(best-last).." before the council")
 		last=best
 	end
-	assert(math.abs(last-27)<1,"the terrace's stairs stop at "..last)
+	assert(math.abs(last-9)<.2,"the council's terrace is at "..last)
+	-- the stones by the terrace: nine, nine, nine
+	for _,s in {-1,1} do
+		for _,q in {{87.5,9,9.5},{77,18,5.6}} do
+			local best=0
+			for _,y in tops(O+Vector3.new(s*q[1],0,-445+62-12+q[3])) do best=math.max(best,y) end
+			assert(math.abs(best-q[2])<.2,"a stone at "..best)
+		end
+	end
+end)
+
+test("the water: a sheet that carries a runner over every hole, a ring of his steps on it",function()
+	local sheets=0
+	for _,d in folder:GetChildren() do
+		if d.Name=="WaterSheet" then
+			sheets+=1
+			local top=d.CFrame.Position.Y+d.Size.Y/2-O.Y
+			assert(d.CanCollide and d:HasTag("NinjaWater") and top<0 and top>-1,"the water at "..top)
+		end
+	end
+	assert(sheets==#Plan.Water and sheets>5,"sheets: "..sheets)
+	stands("on the pond",Vector3.new(-528,-.5,-436))
+	stands("on the canal",Vector3.new(-30,-.5,-313))
+	local Water=H.load("Client/WaterRunFX")
+	assert(Water.move(40,0)=="run" and Water.move(16,.1)=="walk" and Water.move(0,0)=="still" and Water.move(40,.5)=="land","how he moves on it")
+	for _,m in Water.MOVES do assert(m.every>.1 and m.ring[2]>m.ring[1] and m.ring[3]<2,"a ring") end
+	local Wall=H.load("Client/WallRunFX")
+	local house=folder.Village.Hospital
+	assert(Wall.dressed(house.Walls) and not Wall.dressed(folder:FindFirstChild("Edge")),"the chakra under his feet on a wall of the plan")
 end)
 
 test("run through: roofs and tree tops a leap apart, ropes on the perches they start from",function()

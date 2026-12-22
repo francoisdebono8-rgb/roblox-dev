@@ -133,6 +133,14 @@ function Move:body()
 	return self.poser
 end
 
+-- (22/12, François: « pas de rampe on est des ninjas ») (pure) How much longer
+-- than a plain wall this one is run up: a runway (NinjaRun, Server/Village)
+-- to its very top in one breath.
+function Move.breath(part)
+	local k=part and part:GetAttribute("NinjaRun")
+	return if type(k)=="number" and k>0 then k else 1
+end
+
 -- The run up a wall, one frame (pure). `m` the walker's state, `now` the
 -- clock, `see` what the rays found: {wall = {normal, part} or nil (the wall
 -- ahead at the chest), into = how straight into it he moves (0..1), air =
@@ -530,7 +538,7 @@ function Move:step(dt)
 		if self.climb then into=1 end
 		local climbWall=self.climb
 		local velocity
-		velocity,what=Move.climbStep(self,now,{wall=wall,into=into,air=not grounded,run=run,scale=share})
+		velocity,what=Move.climbStep(self,now,{wall=wall,into=into,air=not grounded,run=run,scale=share*Move.breath(wall and wall.part)})
 		if velocity then
 			root.AssemblyLinearVelocity=velocity
 			if what=="start" then

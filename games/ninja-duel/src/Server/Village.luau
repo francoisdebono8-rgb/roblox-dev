@@ -36,10 +36,7 @@ function Village.solid(s,scale)
 	local kind,turn=s[1],s[8] or 0
 	local at=CFrame.new(s[2]*scale.X,s[3]*scale.Y,s[4]*scale.Z)
 	local size=Vector3.new(s[5],s[6],s[7])
-	if kind=="R" then
-		-- a slope: a box pitched about x
-		return {class="Part",size=Vector3.new(size.X*scale.X,size.Y*scale.Y,size.Z*scale.Z),cframe=at*CFrame.Angles(math.rad(turn),0,0)}
-	elseif kind=="L" then
+	if kind=="L" then
 		-- a limb, a rope, a plank: turned, then pitched (its models keep one scale)
 		return {class="Part",size=size*scale.X,cframe=at*CFrame.Angles(0,math.rad(turn),0)*CFrame.Angles(math.rad(s[9] or 0),0,0)}
 	end
@@ -53,6 +50,11 @@ Village.BODY={wide=10,high=8}
 function Village.isBody(s)
 	return s[1]=="B" and s[5]>=Village.BODY.wide and s[7]>=Village.BODY.wide and s[6]>=Village.BODY.high
 end
+
+-- (22/12, 0 h 54, François: « pas de rampe on est des ninjas ») A runway (kind
+-- U): a wall whose whole height is run up in one breath (Client/HubMove gives
+-- the run this much longer on it): the hospital's roof, the stones' terrace.
+Village.RUNWAY=1.4
 
 -- One place of the plan: {model, x, y, z, yaw, scale x y z}.
 function Village.place(parent,e,index)
@@ -77,6 +79,7 @@ function Village.place(parent,e,index)
 		-- a building's solids stay as they are (Keep: the dresser leaves them);
 		-- a prop's and a tree's are its box: they fade and break with its mesh
 		if not prop and not tree then p:SetAttribute("Keep",true) end
+		if s[1]=="U" then p.Name="Runway";p:SetAttribute("NinjaRun",Village.RUNWAY) end
 		n+=1
 	end
 	if n>0 and not prop then m:SetAttribute("Solids",n) end
@@ -121,8 +124,10 @@ function Village.floors(x0,z0,x1,z1,holes)
 	end
 	return out
 end
--- The water itself (Terrain, so one swims in it): each hole's bed, then the
--- water up to a hand under the grass. Returns the blocks {cframe, size}.
+-- The water itself (Terrain): each hole's bed, the water up to a hand under the
+-- grass, and on it an unseen sheet that carries a body: here one runs on the
+-- water (NinjaWater: Client/WaterRunFX draws the rings under his feet).
+-- Returns the blocks {cframe, size}.
 Village.WATER_TOP=-.55
 function Village.water(f)
 	local out={}
@@ -132,6 +137,8 @@ function Village.water(f)
 		local h=deep+Village.WATER_TOP
 		local cf,size=CFrame.new(O+Vector3.new(cx,Village.WATER_TOP-h/2,cz)),Vector3.new(sx,h,sz)
 		pcall(function() workspace.Terrain:FillBlock(cf,size,Enum.Material.Water) end)
+		local sheet=part(f,"Part","WaterSheet",Vector3.new(sx,1.2,sz),CFrame.new(O+Vector3.new(cx,Village.WATER_TOP-.55,cz)),C.bed)
+		sheet.Transparency=1;sheet.CastShadow=false;sheet:AddTag("NinjaWater")
 		table.insert(out,{cframe=cf,size=size})
 	end
 	return out

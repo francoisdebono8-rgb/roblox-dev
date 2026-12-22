@@ -117,6 +117,7 @@ function Body.new(Authored)
 end
 
 local WallRunFX=nil -- Client/WallRunFX, required on first use
+local WaterRunFX=nil -- Client/WaterRunFX, the same
 -- (27/11, passe commune 4: « le saut d'un mur à l'autre avec une vrille, une
 -- réception en roulade ») the kick off a wall twists the body round in the
 -- air (Parkour.WallSpin); a landing that soon after a kick is a roll
@@ -371,6 +372,9 @@ function Body:step(character,hum,f)
 	local mode=if f.climbing then "climb" elseif f.sideRun then "side" elseif f.onWall then "stand" else nil
 	if WallRunFX==nil then local ok,m=pcall(require,script.Parent.WallRunFX);WallRunFX=if ok then m else false end
 	if WallRunFX then pcall(WallRunFX.step,character,mode,f.now) end
+	-- (22/12) and the rings of his steps on the water
+	if WaterRunFX==nil then local ok,m=pcall(require,script.Parent.WaterRunFX);WaterRunFX=if ok then m else false end
+	if WaterRunFX then pcall(WaterRunFX.step,character,{now=f.now,grounded=f.grounded and not mode,speed=f.speed}) end
 	self.pending=self:pose(choice,f.now)
 	self.pendingAt=f.now
 	if not self.connection then
