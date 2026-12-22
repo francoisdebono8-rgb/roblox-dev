@@ -81,11 +81,15 @@ test("a piece: its mesh, collision from its shape, a wall to run on, a prop that
 	assert(noren.TextureID=="rbxassetid://14","its colour map")
 end)
 
+-- (22/12) The game's own districts are checked as data above; the build tests
+-- below run on the test's own kit, apart from them.
+DistrictKit.Districts={}
+
 test("built: what the generator put in the area goes (houses, props), the ground and what is outside stay, the pieces stand",function()
 	District.templates={};District.built={}
 	local f=village()
 	local done=District.apply(f)
-	-- (no district in the game's data yet: the test's own)
+	-- (the game's districts set aside: only the test's own)
 	assert(#done==0,"a district of the game's data was built")
 	table.insert(DistrictKit.Districts,ALLEY)
 	done=District.apply(f)

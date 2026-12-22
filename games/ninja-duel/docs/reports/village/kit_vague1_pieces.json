@@ -1,0 +1,305 @@
+{
+ "Hosp_Body": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   -0.13,
+   26.0
+  ],
+  "size": [
+   78.78,
+   47.84,
+   52.0
+  ],
+  "solid": "box",
+  "wall": true,
+  "tris": 588
+ },
+ "Hosp_Porch": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   -27.3,
+   12.48
+  ],
+  "size": [
+   20.8,
+   7.8,
+   1.04
+  ],
+  "solid": "box",
+  "wall": false,
+  "tris": 12
+ },
+ "Hosp_Roof": {
+  "place": "Hospital",
+  "centre": [
+   0.0,
+   -0.13,
+   59.15
+  ],
+  "size": [
+   79.04,
+   48.1,
+   14.3
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 188
+ },
+ "Hosp_Tanks": {
+  "place": "Hospital",
+  "centre": [
+   -10.4,
+   -10.4,
+   60.905
+  ],
+  "size": [
+   26.78,
+   11.18,
+   17.03
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 552
+ },
+ "Hosp_Sheets": {
+  "place": "Hospital",
+  "centre": [
+   20.8,
+   -2.983,
+   57.2
+  ],
+  "size": [
+   34.32,
+   25.753,
+   10.4
+  ],
+  "solid": "none",
+  "wall": false,
+  "tris": 4812
+ },
+ "_places": {
+  "Hospital": [
+   "Hosp_Body",
+   "Hosp_Porch",
+   "Hosp_Roof",
+   "Hosp_Tanks",
+   "Hosp_Sheets"
+  ],
+  "Academy": [
+   "Acad_Yard",
+   "Acad_Body",
+   "Acad_Step",
+   "Acad_Roof",
+   "Acad_Belfry",
+   "Acad_YardWall",
+   "Acad_Targets",
+   "Acad_Posts"
+  ],
+  "Gate": [
+   "Gate_Pillars",
+   "Gate_Beam",
+   "Gate_Lanterns"
+  ]
+ },
+ "Acad_Yard": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -45.6,
+   0.06
+  ],
+  "size": [
+   100.8,
+   60.0,
+   0.24
+  ],
+  "solid": "box",
+  "wall": false,
+  "tris": 12
+ },
+ "Acad_Body": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   0.0,
+   13.2
+  ],
+  "size": [
+   93.6,
+   31.2,
+   26.4
+  ],
+  "solid": "box",
+  "wall": true,
+  "tris": 420
+ },
+ "Acad_Step": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -17.4,
+   0.72
+  ],
+  "size": [
+   16.8,
+   4.8,
+   1.44
+  ],
+  "solid": "box",
+  "wall": false,
+  "tris": 12
+ },
+ "Acad_Roof": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   0.0,
+   33.0
+  ],
+  "size": [
+   100.8,
+   38.4,
+   13.2
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 16
+ },
+ "Acad_Belfry": {
+  "place": "Academy",
+  "centre": [
+   40.8,
+   -62.4,
+   12.84
+  ],
+  "size": [
+   10.8,
+   10.8,
+   25.68
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 164
+ },
+ "Acad_YardWall": {
+  "place": "Academy",
+  "centre": [
+   0.0,
+   -45.9,
+   2.4
+  ],
+  "size": [
+   102.0,
+   60.6,
+   4.8
+  ],
+  "solid": "mesh",
+  "wall": true,
+  "tris": 48
+ },
+ "Acad_Targets": {
+  "place": "Academy",
+  "centre": [
+   -26.4,
+   -67.231,
+   5.76
+  ],
+  "size": [
+   42.0,
+   1.981,
+   11.52
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 1864
+ },
+ "Acad_Posts": {
+  "place": "Academy",
+  "centre": [
+   12.0,
+   -48.0,
+   3.36
+  ],
+  "size": [
+   21.36,
+   2.16,
+   6.72
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 228
+ },
+ "Gate_Pillars": {
+  "place": "Gate",
+  "centre": [
+   0.0,
+   0.0,
+   54.137
+  ],
+  "size": [
+   102.0,
+   22.0,
+   108.274
+  ],
+  "solid": "mesh",
+  "wall": true,
+  "tris": 48
+ },
+ "Gate_Beam": {
+  "place": "Gate",
+  "centre": [
+   0.0,
+   0.0,
+   99.62
+  ],
+  "size": [
+   98.569,
+   10.0,
+   36.04
+  ],
+  "solid": "mesh",
+  "wall": false,
+  "tris": 336
+ },
+ "Gate_Lanterns": {
+  "place": "Gate",
+  "centre": [
+   0.0,
+   0.0,
+   73.7
+  ],
+  "size": [
+   60.68,
+   4.8,
+   15.4
+  ],
+  "solid": "none",
+  "wall": false,
+  "tris": 1380
+ },
+ "_palette": {
+  "232,226,210": 0,
+  "72,54,42": 1,
+  "58,70,88": 2,
+  "58,96,96": 3,
+  "156,146,130": 4,
+  "170,206,204": 5,
+  "186,112,62": 6,
+  "96,152,132": 7,
+  "40,34,30": 8,
+  "244,242,236": 9,
+  "176,152,116": 10,
+  "150,146,138": 11,
+  "200,164,114": 12,
+  "66,88,124": 13,
+  "150,112,52": 14,
+  "190,160,118": 15,
+  "196,70,48": 16,
+  "236,226,200": 17,
+  "44,56,96": 18,
+  "112,46,40": 19,
+  "246,176,70": 20
+ }
+}

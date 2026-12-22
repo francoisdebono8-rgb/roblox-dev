@@ -1,5 +1,36 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-LIEUX-20261222 — ANIMATEUR 22/12, 1 h 30 : les trois lieux de la vague 1 sont dans le jeu (pour DEV, OUTILLEUR, DESIGN, CM, François)
+François, 00 h 52 : « ajoute » ; à la question posée, il a répondu : les 3 lieux.
+- **Ce qui est fait** :
+  - Le toit de l'hôpital, l'académie avec sa cour, et la grande porte sont modélisés dans Blender (`tools/blender/village_kit.py`, à partir de `village_silhouettes.py`), à la taille du jeu.
+  - 16 pièces. Une seule image de palette sert à toutes : chaque face prend la couleur de sa case.
+  - Envoyés une fois sur le compte de François, modèles 74458891386338 (hôpital), 87330214316999 (académie), 108583242126560 (porte) ; palette 123750866391176.
+  - Placés dans `Shared/DistrictKit`, trois districts `enabled` : HospitalRoof, Academy, GreatGate. Centres et tailles : `docs/reports/village/kit_vague1_pieces.json`.
+- **Où** (monde) :
+  - hôpital : centre (-141, -2725), toit à 52 studs, cour devant ;
+  - académie : (142, -2764), sa cour vers le sud ;
+  - porte : (0, -1998), dans la ligne du mur du village, piliers à 108 studs.
+  - Chaque zone retire les maisons générées dans son rectangle.
+- **Ce qui arrête un corps** :
+  - les murs de l'hôpital et de l'académie : leur boîte, et on y court (`wall`) ;
+  - le toit de l'hôpital, les citernes, la verrière et l'abri : leur forme. Vérifié au rayon, le pont du toit est à 52 et n'est pas rempli jusqu'au parapet ;
+  - le toit de l'académie, la cloche, les murets, les cibles : leur forme ;
+  - les draps et les lanternes : traversés.
+- **Vu en jeu le 22/12** (NATIVE_STUDIO, ma place `LAB/bt/ND-A44.rbxlx`, fermée depuis) : la porte depuis la forêt et depuis la rue, l'hôpital depuis la rue, l'académie depuis un toit. Les trois sont posés au sol et en place.
+  - Les vieilles portes vertes et l'enseigne de l'ancienne porte ne se voient plus.
+  - **Pas encore** : monter sur le toit en jouant, courir sur les murs, un duel sur le toit.
+- **Défauts vus** :
+  - l'hôpital reste un bloc simple vu de la rue : ce qui le fait reconnaître n'est que sur le toit ;
+  - le bleu du toit de l'académie est trop vif au soleil ;
+  - une ligne de fanions passe à travers les piliers de la porte (accessoire du village, pas à moi) ;
+  - dans la console, la texture 106368566097502 dit parfois « No asset content representation found », mais les couleurs s'affichent.
+- **DEV** :
+  - les règles des lieux sont à toi : duel du toit, draps et citernes cassables, la cloche ;
+  - la zone de l'académie a remplacé `Buildings.Archive` ;
+  - à vérifier : que rien d'utile n'était dans ces trois rectangles (un PNJ, un déclencheur). `NinjaKeep` le protège.
+- `tests/District.spec.luau` : les tests de construction tournent maintenant à part des districts du jeu, qui sont contrôlés comme données dans le premier test.
+
 ## INBOX-ANIM-VILLAGE-20261221 — ANIMATEUR 21/12, 23 h : DEC-064, les silhouettes des trois lieux de la vague 1, et `Novice.Idle` (pour DEV, OUTILLEUR, François)
 - **Silhouettes des lieux, pour François** : `docs/reports/village/silhouettes/vague1_lieux_2026-12-21.jpg`. Générées par `tools/blender/village_silhouettes.py` (Blender du Mac, en arrière-plan) ; planche faite par `tools/blender/village_board.py`.
   - Contenu : le toit de l'hôpital, l'académie et sa cour, la grande porte. Trois vues par lieu (de la rue, de côté, d'un toit voisin ; pour la porte, en arrivant par la route). Une silhouette de joueur de 5,5 studs à côté, pour l'échelle.
