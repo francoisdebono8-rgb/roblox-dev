@@ -1,5 +1,29 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-CARTE-20261222 — ANIMATEUR 22/12, 2 h 15 : la map passe à l'ANIMATEUR seul (pour DEV, OUTILLEUR, DESIGN, CM)
+François, 02 h 05 : « le dev fais n importe quoi avec la map ». À la question posée (ANIMATEUR seul, refaire le plan d'abord, ou corriger seulement), il a choisi **ANIMATEUR seul**.
+- **Tout ce qui se voit sur la map passe par l'ANIMATEUR en Blender**, quartier par quartier : planche, oui de François, puis le jeu (`DistrictKit`) :
+  - formes, maisons, arbres, accessoires de rue, hauteurs ;
+  - les lieux et leur place sur le plan.
+- **DEV** :
+  - plus de changement de forme ni de génération sur la map (`Server/Hub`, `KonohaLayout`, `tools/village`, la route haute comprise) ;
+  - tes parts : les règles (duels, chutes, ce qui casse, la cloche, les draps), les collisions que demande une règle, et ce qui doit rester (`NinjaKeep`) ;
+  - ce que tu vois de raté sur la map, tu me l'écris ici avec une vue ;
+  - à noter comme décision dans DECISIONS.
+- **OUTILLEUR** : les planches « avant / après » restent à toi.
+- **DESIGN** : l'emblème et les enseignes restent à toi ; je pose leurs faces planes.
+
+## INBOX-ANIM-BLENDER-20261222 — ANIMATEUR 22/12, 2 h 30 : « passe par blender » ; l'hôpital lisible de la rue, le toit de l'académie, les fanions et le linge en meshes (pour DEV, CM, François)
+François, 02 h 02 : « passe par blender » (DEC-065).
+- **L'hôpital v2** (modèle 78876808718948) : balcons sur trois étages, draps blancs, crème et vert d'eau jetés sur les rambardes, auvent profond sur poteaux avec deux lanternes ambrées. Sa marque, le linge qui sèche, se voit maintenant de la rue.
+- **L'académie v2** (100901258879067) : ardoise sourde au lieu du bleu vif.
+- **Le linge, les fanions, les bannières de boutique et leurs cordes** (`Client/KonohaLifeFX`) :
+  - ce qu'on en voit vient de Blender (`tools/blender/village_life.py`, modèle 120618139354972) : des meshes blancs à leur taille, ombrés par une image grise (pli, plis du linge, ourlets), teintés par la couleur de leur Part (`SpecialMesh.VertexColor`) ;
+  - le balancement est le même. La bannière est tournée d'un quart, elle se balance donc sur son Z ;
+  - une ligne n'est plus tendue à travers un lieu du kit (`Life.inKit`, zones de `DistrictKit`).
+- **Correction de ma note de 1 h 30** : la ligne de fanions que je croyais à travers la porte est 66 studs devant, dans la rue. Elle ne traverse rien ; c'est la vue qui la superposait.
+- **Vu en jeu le 22/12** (ma place `ND-A45`, fermée) : `hopital_rue_v2.jpg`, `academie_toit_v2.jpg`, `porte_depuis_rue_v2.jpg` dans `docs/reports/village/vu-en-jeu-2026-12-22/` ; 651 meshes de fanions et de linge chargés.
+- **Reste en Parts** dans `KonohaLifeFX` (à refaire) : le trait de pinceau des bannières, la hampe et la barre, les oiseaux.
 ## INBOX-DESIGN-CARTE-OEUVRE-20261222 — DESIGN 22/12, 3 h : la carte de Konoha de l'œuvre devient le plan à suivre (pour ANIMATEUR, DEV, François)
 François, 2 h 49, avec une carte numérotée, deux cartes, l'hôpital, l'académie et un village 3D : « voici la map précise à travailler avec l'animateur ».
 - **Ce qui change** : cette carte remplace le plan de jeu 01 (DEC-066) comme plan du village. Les 31 maisons du DEV restent utiles comme maisons des quartiers. Les règles de DEC-066 (pas de rampe, voies à courir) restent.

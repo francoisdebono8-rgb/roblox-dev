@@ -29,12 +29,42 @@ local function part(parent,size,cf,color,material,name)
 	return p
 end
 
+-- (22/12, DEC-065, François « passe par blender ») What is seen of the bunting,
+-- the laundry, the shop banners and their ropes is drawn in Blender
+-- (tools/blender/village_life.py, model 120618139354972): white meshes at their
+-- size here, shaded by one grey image (a crease, folds, hems), tinted by the
+-- part's own colour. The part stays (its place, its sway); only its look comes
+-- from the mesh.
+Life.MESH={
+	flag="rbxassetid://129241406170067",shirt="rbxassetid://132059585433304",towel="rbxassetid://92934942017201",
+	banner="rbxassetid://135358509736986",rope="rbxassetid://70427388765403",
+	shade="rbxassetid://130918787793527",
+}
+function Life.wear(p,key,scale)
+	local id=Life.MESH[key]
+	if not id then return nil end
+	local m=Instance.new("SpecialMesh")
+	m.MeshType=Enum.MeshType.FileMesh;m.MeshId=id;m.TextureId=Life.MESH.shade
+	m.Scale=scale or Vector3.one
+	m.VertexColor=Vector3.new(p.Color.R,p.Color.G,p.Color.B)
+	m.Parent=p
+	return m
+end
+-- (pure) Whether a world point stands in one of the kit's places (Shared/
+-- DistrictKit areas {x0,z0,x1,z1}): a line of bunting is not strung through them.
+function Life.inKit(areas,p)
+	for _,a in areas or {} do
+		if p.X>=math.min(a[1],a[3]) and p.X<=math.max(a[1],a[3]) and p.Z>=math.min(a[2],a[4]) and p.Z<=math.max(a[2],a[4]) then return true end
+	end
+	return false
+end
+
 -- Base studs of the plan -> the world (as Server/Hub builds it).
 function Life.world(origin,scale,x,y,z) return origin+Vector3.new(x,y,z)*scale end
 
 -- What goes where, from the plan alone (pure: the headless test reads it).
 -- Returns {steam={{pos,size}}, smoke={...}, bunting={{a,b}}, birds={{centre,radius,height}}, leaves={pos...}}
-function Life.plan(Layout,origin,scale,zones)
+function Life.plan(Layout,origin,scale,zones,kit)
 	zones=zones or {}
 	local out={steam={},smoke={},bunting={},birds={},leaves={},nobori={}}
 	-- (21/12) the village of François's plan says its own (Shared/VillageMap.Life,
@@ -80,7 +110,8 @@ function Life.plan(Layout,origin,scale,zones)
 			for k=1,count do
 				local c=a+dir*(k*len/(count+1))
 				local p,q=c+across,c-across
-				table.insert(out.bunting,{a=Life.world(origin,scale,p.X,16,p.Y),b=Life.world(origin,scale,q.X,16,q.Y)})
+				local wa,wb=Life.world(origin,scale,p.X,16,p.Y),Life.world(origin,scale,q.X,16,q.Y)
+				if not (Life.inKit(kit,wa) or Life.inKit(kit,wb) or Life.inKit(kit,(wa+wb)/2)) then table.insert(out.bunting,{a=wa,b=wb}) end
 			end
 		end
 		-- (22/11) laundry on lines across the back alleys and the residences' lanes
@@ -93,7 +124,8 @@ function Life.plan(Layout,origin,scale,zones)
 			for k=1,count do
 				local c=a+dir*(k*len/(count+1)+((k*37)%11-5))
 				local p,q=c+across,c-across
-				table.insert(out.bunting,{a=Life.world(origin,scale,p.X,11,p.Y),b=Life.world(origin,scale,q.X,11,q.Y),laundry=true})
+				local wa,wb=Life.world(origin,scale,p.X,11,p.Y),Life.world(origin,scale,q.X,11,q.Y)
+				if not (Life.inKit(kit,wa) or Life.inKit(kit,wb) or Life.inKit(kit,(wa+wb)/2)) then table.insert(out.bunting,{a=wa,b=wb,laundry=true}) end
 			end
 		end
 	end
@@ -144,15 +176,18 @@ function Life.build(folder,plan)
 		for k=1,#pts-1 do
 			local p,q=pts[k],pts[k+1]
 			local rope=part(holder,Vector3.new(.08,.08,(q-p).Magnitude),CFrame.lookAt((p+q)/2,q),C(90,70,50),Enum.Material.Fabric,"LifeRope")
+			Life.wear(rope,"rope",Vector3.new(.9,.9,(q-p).Magnitude))
 			if b.laundry then
 				-- a shirt, a towel, a gap: hung by their top edge
 				if (k+i)%3~=0 then
 					local tall=if (k*7+i)%2==0 then 1.6 else 1.1
 					local flag=part(holder,Vector3.new(.05,tall,1.3),CFrame.lookAt((p+q)/2,q)*CFrame.new(0,-tall/2-.05,0),CLOTHES[(k*3+i)%#CLOTHES+1],Enum.Material.Fabric,"LifeLaundry")
+					Life.wear(flag,if tall>1.3 then "shirt" else "towel")
 					table.insert(flags,{part=flag,base=flag.CFrame,phase=k*.9+i,pivot=tall/2,swing=.35})
 				end
 			else
 				local flag=part(holder,Vector3.new(.04,1.1,.9),CFrame.lookAt((p+q)/2,q)*CFrame.new(0,-.6,0),PAPER[(k+i)%#PAPER+1],Enum.Material.Fabric,"LifeFlag")
+				Life.wear(flag,"flag")
 				table.insert(flags,{part=flag,base=flag.CFrame,phase=k*.7+i,pivot=.55,swing=.25})
 			end
 		end
@@ -163,10 +198,12 @@ function Life.build(folder,plan)
 		local base=CFrame.lookAt(nb.pos,nb.pos+nb.face)
 		part(holder,Vector3.new(.3,10,.3),base*CFrame.new(0,5,0),C(70,50,36),Enum.Material.Wood,"Pole")
 		part(holder,Vector3.new(1.8,.16,.16),base*CFrame.new(.9,9.8,0),C(70,50,36),Enum.Material.Wood,"Bar")
-		local banner=part(holder,Vector3.new(1.5,5.6,.06),base*CFrame.new(.9,6.9,0),BANNERS[nb.n%#BANNERS+1],Enum.Material.Fabric,"Banner")
+		-- (the Blender banner is wide along its own Z: the part is turned a quarter, and swings on its Z)
+		local banner=part(holder,Vector3.new(.06,5.6,1.5),base*CFrame.new(.9,6.9,0)*CFrame.Angles(0,math.pi/2,0),BANNERS[nb.n%#BANNERS+1],Enum.Material.Fabric,"Banner")
+		Life.wear(banner,"banner")
 		-- its plain brush mark (no real word), swinging with it
-		local mark=part(holder,Vector3.new(.35,3.6,.08),base*CFrame.new(.9,6.9,0),if nb.n%#BANNERS==2 then C(30,30,34) else C(240,236,226),Enum.Material.SmoothPlastic,"Mark")
-		table.insert(made.bunting,{{part=banner,base=banner.CFrame,phase=nb.n*.37,pivot=2.8,swing=.12,axis="x"},
+		local mark=part(holder,Vector3.new(.35,3.6,.2),base*CFrame.new(.9,6.9,0),if nb.n%#BANNERS==2 then C(30,30,34) else C(240,236,226),Enum.Material.SmoothPlastic,"Mark")
+		table.insert(made.bunting,{{part=banner,base=banner.CFrame,phase=nb.n*.37,pivot=2.8,swing=.12,axis="z"},
 			{part=mark,base=mark.CFrame,phase=nb.n*.37,pivot=2.8,swing=.12,axis="x"}})
 	end
 	for f,fl in plan.birds do
@@ -478,7 +515,10 @@ function Life.start()
 			end
 		end)
 		local folder=Instance.new("Folder");folder.Name="KonohaLife";folder.Parent=workspace
-		local made=Life.build(folder,Life.plan(Layout,HubMap.Origin,HubMap.Scale or 1,zones))
+		local kit={}
+		local okK,DistrictKit=pcall(require,shared:WaitForChild("DistrictKit",10))
+		if okK and DistrictKit then for _,d in DistrictKit.Districts do if d.enabled and d.area then table.insert(kit,d.area) end end end
+		local made=Life.build(folder,Life.plan(Layout,HubMap.Origin,HubMap.Scale or 1,zones,kit))
 		local acc=0
 		RunService.Heartbeat:Connect(function(dt)
 			acc+=dt

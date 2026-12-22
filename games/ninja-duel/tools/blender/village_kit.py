@@ -22,10 +22,12 @@ SCALE = {"Hospital": 1.3, "Academy": 1.2, "Gate": 2.0}
 # piece -> (place, name prefixes, solid, wall)
 PIECES = {
 	"Hosp_Body":    ("Hospital", ["h.walls", "h.band", "h.win", "h.door"], "box", True),
-	"Hosp_Porch":   ("Hospital", ["h.porch"], "box", False),
+	"Hosp_Porch":   ("Hospital", ["h.porch", "h.canpost"], "mesh", False),
+	"Hosp_Balconies": ("Hospital", ["h.balc", "h.rail", "h.railcap"], "mesh", False),
 	"Hosp_Roof":    ("Hospital", ["h.deck", "h.parapet", "h.coping", "h.hut", "h.hutroof", "h.glassbase", "h.glass", "h.glassrib"], "mesh", False),
 	"Hosp_Tanks":   ("Hospital", ["h.leg", "h.tank", "h.tankband", "h.tankcap"], "mesh", False),
 	"Hosp_Sheets":  ("Hospital", ["h.post", "h.line", "h.sheet"], "none", False),
+	"Hosp_Street":  ("Hospital", ["h.drape", "h.lcord", "h.lantern"], "none", False),
 	"Acad_Body":    ("Academy", ["a.plinth", "a.walls", "a.floor", "a.post", "a.win", "a.door"], "box", True),
 	"Acad_Step":    ("Academy", ["a.step"], "box", False),
 	"Acad_Roof":    ("Academy", ["a.roof"], "mesh", False),

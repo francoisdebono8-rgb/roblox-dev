@@ -151,7 +151,7 @@ def figure(c):
 PLASTER = (232, 226, 210); TIMBER = (72, 54, 42); WINDOW = (58, 70, 88); DECK = (156, 146, 130)
 SHEET = (244, 242, 236); COPPER = (186, 112, 62); VERDI = (96, 152, 132); GLASS = (170, 206, 204)
 TILE = (58, 96, 96); STONE = (150, 146, 138); EARTH = (176, 152, 116); GRASS = (128, 150, 96)
-OCHRE = (200, 164, 114); SLATE = (66, 88, 124); BRONZE = (150, 112, 52); BOARD = (190, 160, 118)
+OCHRE = (200, 164, 114); SLATE = (78, 88, 104); BRONZE = (150, 112, 52); BOARD = (190, 160, 118)
 VERMIL = (196, 70, 48); CREAM = (236, 226, 200); INDIGO = (44, 56, 96)
 LACQUER = (112, 46, 40); AMBER = (246, 176, 70); CORD = (40, 34, 30)
 
@@ -178,7 +178,22 @@ def hospital():
 			y = -D / 2 + 6 + j * (D - 12) / 3
 			o.append(box("h.win", (W / 2 + .1, y, z), (.4, 4.2, 5.0), WINDOW))
 	o.append(box("h.door", (0, -D / 2 - .2, 4.5), (10, .6, 9), TIMBER))
-	o.append(box("h.porch", (0, -D / 2 - 3, 9.6), (16, 6, .8), TILE))
+	# (22/12, seen in the game: from the street it read as any block) the street
+	# face carries the roof's sign too: balconies where sheets dry over the rails,
+	# a deep entrance canopy on posts with two amber lanterns
+	o.append(box("h.porch", (0, -D / 2 - 4, 9.6), (20, 8, .8), TILE))
+	for sx in (-1, 1):
+		o.append(box("h.canpost", (sx * 9, -D / 2 - 7.4, 4.6), (.8, .8, 9.2), TIMBER))
+		o.append(box("h.lcord", (sx * 6, -D / 2 - 7.2, 8.6), (.12, .12, 1.6), CORD))
+		o.append(ball("h.lantern", (sx * 6, -D / 2 - 7.2, 7.0), (.8, .8, 1.1), AMBER, emit=True))
+	for k in (1, 2, 3):
+		z = k * 10
+		for i, x in enumerate((-20, 0, 20)):
+			o.append(box("h.balc", (x, -D / 2 - 1.6, z + .3), (11, 3.2, .6), TIMBER))
+			o.append(box("h.rail", (x, -D / 2 - 3.0, z + 1.6), (11, .4, 2.4), PLASTER))
+			o.append(box("h.railcap", (x, -D / 2 - 3.0, z + 2.9), (11.4, .8, .3), TIMBER))
+			col = (SHEET, CREAM, VERDI)[(k + i) % 3]
+			o.append(cloth("h.drape", (x + (k - 2) * 1.0, -D / 2 - 3.5, z + 3.1), 7.0, 5.2, col, billow=.3, phase=k + i))
 	# the roof deck and its low parapet: you fight here, you can fall into the street
 	o.append(box("h.deck", (0, 0, H + .3), (W, D, .6), DECK))
 	for c, s in (((0, -D / 2, H + 1.6), (W, .8, 2.6)), ((0, D / 2, H + 1.6), (W, .8, 2.6)),
