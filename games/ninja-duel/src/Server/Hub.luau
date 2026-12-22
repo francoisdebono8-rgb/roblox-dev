@@ -1021,7 +1021,8 @@ local function octagon(parent,name,x,z,y0,y1,radius,color)
 		slab:SetAttribute("NinjaWall",true)
 	end
 end
-function Hub.giants(g)
+-- `bare` (22/12): only what stops a body, unseen (their mesh is seen instead).
+function Hub.giants(g,bare)
 	local G=Hub.GIANT
 	local holder=Instance.new("Folder");holder.Name="Giants";holder.Parent=g
 	for i,t in Hub.GIANTS do
@@ -1033,7 +1034,7 @@ function Hub.giants(g)
 		local top=part(tree,"GiantTop",Vector3.new(G.Neck*1.6,.4,G.Neck*1.6),rel(x,G.Top-.2,z),C.bark,Enum.Material.Wood)
 		top:SetAttribute("NinjaPerch","giant")
 		-- roots, and leaves round the head (never in the way of a body)
-		for k=0,4 do
+		for k=0,if bare then -1 else 4 do
 			local a=k/5*math.pi*2+i
 			deco(tree,"GiantRoot",Vector3.new(2.4,3.2,7),rel(x,0,z)*CFrame.Angles(0,a,0)*CFrame.new(0,.4,-G.Foot-1.6)*CFrame.Angles(math.rad(-20),0,0),C.bark,Enum.Material.Wood)
 			local leaves=deco(tree,"GiantLeaves",Vector3.one*(15+(k+i)%3*3),rel(x+math.cos(a)*12,G.Top-4+(k%3)*3,z+math.sin(a)*12),if (k+i)%2==0 then C.leafDark else C.leaf,Enum.Material.Grass)
@@ -1051,6 +1052,11 @@ function Hub.giants(g)
 		local branch=part(holder,"GiantBranch",Vector3.new(G.BranchWide,G.BranchThick,length),rel(mid.X,G.Ledge-G.BranchThick/2,mid.Z)*CFrame.Angles(0,yaw,0),C.bark,Enum.Material.Wood)
 		branch:SetAttribute("NinjaPerch","giant")
 	end
+	if bare then
+		for _,d in holder:GetDescendants() do
+			if d:IsA("BasePart") then d.Transparency=1;d.CastShadow=false;d:SetAttribute("Keep",true) end
+		end
+	end
 	return holder
 end
 function Hub.forestOutside(f)
@@ -1060,29 +1066,34 @@ function Hub.forestOutside(f)
 	local g=Instance.new("Folder");g.Name="Forest";g.Parent=f
 	-- its ground (a shade darker than the village's lawns), the far woods' too
 	part(g,"Ground",Vector3.new(x1-x0+80,8,z1-z0+60),rel((x0+x1)/2,-4,(z0+z1)/2+20),C.grassDark,Enum.Material.Grass)
-	local a,b=F.path.a/S,F.path.b/S
-	path(g,a.X,a.Z,b.X,b.Z,F.path.width/S,C.earth,Enum.Material.Ground)
-	local cl,cr=F.clearing.at/S,F.clearing.radius/S
-	local earth=deco(g,"Clearing",Vector3.new(.12,cr*2,cr*2),rel(cl.X,.05,cl.Z)*CFrame.Angles(0,0,math.pi/2),C.earth,Enum.Material.Ground)
-	earth.Shape=Enum.PartType.Cylinder
-	local trees=Hub.forestTrees()
-	for _,t in trees do tree(g,t[1],t[2],t[3],t[4]) end
-	Hub.giants(g)
-	-- a few rocks and fallen logs by the path: something to look at, to hide behind
-	for i,spot in {{-9,368},{10,352},{-12,300},{13,284},{-8,262},{9,250}} do
-		local x,z=spot[1],spot[2]
-		if i%2==0 then
-			local log=part(g,"Log",Vector3.new(9,1.8,1.8),rel(x,.9,z)*CFrame.Angles(0,math.rad(20+i*17),0),C.bark,Enum.Material.Wood)
-			log.Shape=Enum.PartType.Cylinder
-		else
-			part(g,"Rock",Vector3.new(4+i%3,2.6+i%2,3.4),rel(x,1.1,z)*CFrame.Angles(0,math.rad(i*31),math.rad(6)),C.rock,Enum.Material.Slate)
+	-- (22/12) with the village of François's plan, the forest is modelled too
+	-- (tools/blender/plan01_forest.py, placed by Server/Village): here only what
+	-- stops a body on the giants, unseen under them, the ground and the edges
+	if not Hub.PLAN then
+		local a,b=F.path.a/S,F.path.b/S
+		path(g,a.X,a.Z,b.X,b.Z,F.path.width/S,C.earth,Enum.Material.Ground)
+		local cl,cr=F.clearing.at/S,F.clearing.radius/S
+		local earth=deco(g,"Clearing",Vector3.new(.12,cr*2,cr*2),rel(cl.X,.05,cl.Z)*CFrame.Angles(0,0,math.pi/2),C.earth,Enum.Material.Ground)
+		earth.Shape=Enum.PartType.Cylinder
+		local trees=Hub.forestTrees()
+		for _,t in trees do tree(g,t[1],t[2],t[3],t[4]) end
+		g:SetAttribute("Trees",#trees)
+		-- a few rocks and fallen logs by the path: something to look at, to hide behind
+		for i,spot in {{-9,368},{10,352},{-12,300},{13,284},{-8,262},{9,250}} do
+			local x,z=spot[1],spot[2]
+			if i%2==0 then
+				local log=part(g,"Log",Vector3.new(9,1.8,1.8),rel(x,.9,z)*CFrame.Angles(0,math.rad(20+i*17),0),C.bark,Enum.Material.Wood)
+				log.Shape=Enum.PartType.Cylinder
+			else
+				part(g,"Rock",Vector3.new(4+i%3,2.6+i%2,3.4),rel(x,1.1,z)*CFrame.Angles(0,math.rad(i*31),math.rad(6)),C.rock,Enum.Material.Slate)
+			end
 		end
 	end
+	Hub.giants(g,Hub.PLAN)
 	-- its invisible edges (the village's own closes it on the gate's side)
 	for _,e in {{x0-3,(z0+z1)/2,1,z1-z0+12},{x1+3,(z0+z1)/2,1,z1-z0+12},{(x0+x1)/2,z1+3,x1-x0+8,1}} do
 		local edge=part(g,"Edge",Vector3.new(e[3],90,e[4]),rel(e[1],45,e[2]),C.stone);edge.Transparency=1;edge.CanQuery=false
 	end
-	g:SetAttribute("Trees",#trees)
 	return g
 end
 -- (27/11, passe 4, François: « le village est généré d'une manière bizarre »;
@@ -1819,7 +1830,9 @@ function Hub.start()
 	Hub.build(workspace)
 	-- (20/12, DEC-061) the districts built from the modular kit, in place of
 	-- the generated houses there (Server/District; none until their yes)
-	pcall(function() require(script.Parent.District).start(Hub.folder) end)
+	-- (22/12) not in the village of François's plan: these three stand there at its
+	-- own size, on the ANIMATEUR's drawing (tools/blender/plan01_places.py)
+	if not Hub.PLAN then pcall(function() require(script.Parent.District).start(Hub.folder) end) end
 	Hub.startPoses()
 	-- (14/11) the creator and the champions carved on the cliff. Its own
 	-- thread: (14/11, seen in Studio) MessagingService:SubscribeAsync never

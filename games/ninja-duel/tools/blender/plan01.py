@@ -17,6 +17,7 @@ import plan01_data as D
 import plan01_lots as LOTS
 import plan01_places as PLACES
 import plan01_ninja as NINJA            # (its places join plan01_places.PLACE)
+import plan01_forest as FOREST          # (the same)
 
 
 def names():

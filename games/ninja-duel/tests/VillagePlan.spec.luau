@@ -303,6 +303,42 @@ test("run through: roofs and tree tops a leap apart, ropes on the perches they s
 	end
 end)
 
+test("the forest before the gate (22/12): giants over their road, a path nothing stands on, a tree for the bandit",function()
+	local F,S=HubMap.Forest,HubMap.Scale
+	local forest=folder:FindFirstChild("Forest")
+	local giants=forest and forest:FindFirstChild("Giants")
+	assert(giants and not forest:FindFirstChild("Clearing"),"the old forest is still there")
+	local n=0
+	for _,d in giants:GetDescendants() do if d:IsA("BasePart") then n+=1;assert(d.Transparency==1 and d.CanCollide,"a giant's box is seen: "..d.Name) end end
+	assert(n>60,"what stops a body on the giants: "..n)
+	-- each giant's mesh stands on its boxes
+	local at={}
+	for _,m in folder.Village:GetChildren() do at[m.Name]=at[m.Name] or {};table.insert(at[m.Name],m:GetAttribute("DressAt").Position-O) end
+	for i,t in Hub.GIANTS do
+		local w=at["Wood"..i]
+		assert(w and #w==1 and math.abs(w[1].X-t[1]*S)<.1 and math.abs(w[1].Z-t[2]*S)<.1,"giant "..i.." is not on its boxes")
+	end
+	assert(#at.ForestPath==1 and #at.ForestClearing==1 and math.abs(at.ForestClearing[1].Z-F.clearing.at.Z)<1,"the path, the clearing")
+	-- nothing that stops a walker on the path, from his first step to the gate's foot, nor in the clearing
+	for z=F.gate.Z,HubMap.Spawns.forest.at.Z+6,2 do
+		for _,x in {-3,0,3} do
+			local p0=O+Vector3.new(x,3,z)
+			for _,p in solids do assert(not inside(p,p0,0),p:GetFullName().." on the path at "..x..", "..z) end
+		end
+	end
+	for k=0,31 do
+		for _,q in {.4,.85} do
+			local a=k/32*math.pi*2
+			local p0=O+F.clearing.at+Vector3.new(math.cos(a)*F.clearing.radius*q,3,math.sin(a)*F.clearing.radius*q)
+			for _,p in solids do assert(not inside(p,p0,0),p:GetFullName().." in the clearing") end
+		end
+	end
+	-- the bandit waits up a tree by the path
+	local Forest=H.load("Server/Forest")
+	local perch=Forest.perchNear(folder,O+F.bandit)
+	assert(perch and perch.Y-O.Y>12,"no tree for the bandit: "..tostring(perch))
+end)
+
 test("the race: ten rings on what a foot stands on; the targets face the mark; the final in the arena",function()
 	local Solo=H.load("Shared/Solo")
 	local Story=H.load("Shared/Story")
