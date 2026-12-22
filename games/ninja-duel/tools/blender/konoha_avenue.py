@@ -351,6 +351,47 @@ def shophouse(p, w, d, levels, wall, roof, cloth, rounded=0.0, bay=False, sign=T
 	o.append(cyl(p + "_tank", (tx, ty, H + 6.4), 2.4, 5.2, M_metal((168, 170, 162)), seg=20))
 	o.append(cyl(p + "_tanklid", (tx, ty, H + 9.3), 2.5, .7, M_metal((120, 124, 118)), seg=20, r2=1.2))
 	o.append(box(p + "_pipe", Vector((w / 2 - .5, -d / 2 + 1.6, H / 2)), (.45, .45, H), M_metal((120, 124, 118)), bev=0))
+	o += roof_life(p, w, d, H, wm, roof, tx)
+	return o
+
+
+def roof_life(p, w, d, H, wm, roof, tx):
+	"""What lives on a Konoha flat roof: a stair hut with its own little lean-to, a low rail round
+	the street edge, a laundry line with cloths, an outdoor unit, pots, a ladder down the back."""
+	o = []
+	rr = random.Random(hash(p))
+	hx = -tx if abs(tx) > 2 else (w / 4 if rr.random() < .5 else -w / 4)
+	hw, hd = min(9.0, w * .3), 7.0
+	o.append(box(p + "_hut", Vector((hx, d / 2 - hd / 2 - 1, H + 4.2)), (hw, hd, 7.6), wm, bev=.2))
+	o.append(corrugated(p + "_hutroof", Vector((hx, d / 2 - hd / 2 - 1, H + 8.6)), hw + 1.6, hd + 1.6, 1.0, M_roof(roof)))
+	o.append(box(p + "_hutdoor", Vector((hx, d / 2 - hd - 1.1, H + 3.6)), (2.6, .3, 5.6), M_wood(WOOD_L), bev=.05))
+	for i in range(int(w / 2.2)):
+		x = -w / 2 + .6 + i * 2.2
+		o.append(box(p + "_rp", Vector((x, -d / 2 + .3, H + 1.9)), (.22, .22, 2.6), M_wood(WOOD_D), bev=0))
+	o.append(box(p + "_rr", Vector((0, -d / 2 + .3, H + 3.1)), (w - .8, .3, .25), M_wood(WOOD_D), bev=0))
+	# laundry
+	y = rr.uniform(-d / 6, d / 6)
+	for sx in (-1, 1):
+		o.append(box(p + "_lp", Vector((sx * (w / 2 - 2), y, H + 3.4)), (.25, .25, 5.6), M_wood(WOOD_D), bev=0))
+	o += wire(p + "_line", (-(w / 2 - 2), y, H + 6.0), ((w / 2 - 2), y, H + 6.0), sag=.6, r=.04, mat=M_wood((200, 200, 196)))[0]
+	n = int((w - 6) / 2.6)
+	for i in range(n):
+		x = -(w / 2 - 3.5) + i * (w - 7) / max(1, n - 1)
+		if rr.random() < .7:
+			c = rr.choice([(236, 232, 220), (170, 200, 220), (220, 180, 150), (200, 210, 170), (150, 60, 50)])
+			o.append(box(p + "_cloth", Vector((x, y, H + 4.6)), (1.8, .08, rr.uniform(2.0, 3.4)), M_cloth(c), bev=0))
+	# outdoor unit, pots
+	ax = rr.uniform(-w / 3, w / 3)
+	o.append(box(p + "_ac", Vector((ax, -d / 2 + 2.6, H + 1.4)), (3.0, 1.6, 2.2), M_metal((196, 196, 188)), bev=.15))
+	o.append(box(p + "_acgrill", Vector((ax + .3, -d / 2 + 1.78, H + 1.4)), (1.6, .06, 1.6), M_metal((70, 70, 70)), bev=0))
+	for k in range(rr.randint(1, 3)):
+		o += plant(p + "_rpl%d" % k, (rr.uniform(-w / 2 + 2, w / 2 - 2), d / 2 - 2.2, H + .6))
+	# ladder down the back
+	lx = w / 2 - 2.5
+	for sx in (-.6, .6):
+		o.append(box(p + "_lad", Vector((lx + sx, d / 2 + .4, H / 2 + 1)), (.18, .18, H + 2), M_metal((90, 90, 86)), bev=0))
+	for k in range(int(H / 1.6)):
+		o.append(box(p + "_rung", Vector((lx, d / 2 + .4, 1 + k * 1.6)), (1.2, .14, .14), M_metal((90, 90, 86)), bev=0))
 	return o
 
 
@@ -599,10 +640,37 @@ def build_avenue():
 	for side in (-1, 1):
 		o.append(box("kerb", Vector((130, side * (STREET_W / 2 + .5), .1)), (270, 1.2, .5), M_stone((140, 132, 120)), bev=.1))
 		o.append(box("lot", Vector((130, side * (STREET_W / 2 + 40), -.2)), (270, 78, .4), M_ground(), bev=0))
-	# the village beyond: a few far roofs and the Kage's drum at the end of the avenue, the cliff
-	o.append(cyl("kage_far", (420, 0, 40), 60, 80, M_plaster((220, 206, 180)), seg=48, bev=0))
-	o.append(cyl("kage_roof", (420, 0, 82), 66, 6, M_roof((190, 90, 50)), seg=48, r2=40, bev=0))
-	o.append(box("cliff_far", Vector((520, 0, 75)), (60, 640, 150), M_stone((150, 128, 104)), bev=4))
+	# the village beyond, so the eye never meets a void: the ground runs to the walls; blocks of
+	# simple houses (flat roofs, tanks) fill the lots behind; the Kage's drum with its ring roofs
+	# closes the avenue; the cliff stands behind it; forest hills ring the village.
+	o.append(box("ground_far", Vector((250, 0, -.6)), (1400, 1400, .4), M_ground(), bev=0))
+	rr2 = random.Random(9)
+	for gx in range(-160, 560, 30):
+		for gy in list(range(-420, -70, 30)) + list(range(70, 420, 30)):
+			if rr2.random() < .2:
+				continue
+			w2, d2, h2 = rr2.uniform(16, 26), rr2.uniform(16, 26), LEVEL * rr2.choice((1, 2, 2, 3))
+			c = PLASTER[rr2.randrange(len(PLASTER))]
+			if rr2.random() < .35:
+				o.append(cyl("far_round", (gx, gy, h2 / 2), w2 / 2, h2, M_plaster(c), seg=20, bev=0))
+				o.append(cyl("far_rroof", (gx, gy, h2 + 1.5), w2 / 2 + 1.5, 3, M_roof(ROOF_CORR[rr2.randrange(4)]), seg=20, r2=2, bev=0))
+			else:
+				o.append(rounded_block("far_block", Vector((gx, gy, 0)), w2, d2, h2, 3, M_plaster(c), seg=3))
+				o.append(box("far_roof", Vector((gx, gy, h2 + .3)), (w2 + 2, d2 + 2, .6), M_roof(ROOF_CORR[rr2.randrange(4)]), bev=0))
+				if rr2.random() < .5:
+					o.append(cyl("far_tank", (gx + 3, gy + 3, h2 + 3), 1.8, 4, M_metal((168, 170, 162)), seg=12, bev=0))
+	o.append(cyl("kage_far", (640, 0, 40), 70, 80, M_plaster((224, 208, 176)), seg=48, bev=0))
+	for k, (r2, z) in enumerate(((78, 30), (76, 58), (74, 84))):
+		o.append(cyl("kage_ring", (640, 0, z), r2, 3, M_roof((198, 96, 52)), seg=48, r2=r2 - 6, bev=0))
+	o.append(cyl("kage_top", (640, 0, 92), 64, 10, M_roof((198, 96, 52)), seg=48, r2=30, bev=0))
+	o.append(box("cliff_far", Vector((780, 0, 110)), (80, 900, 220), M_stone((150, 128, 104)), bev=6))
+	for a in range(0, 360, 8):
+		ar = math.radians(a)
+		bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+		ob = mesh_obj("hill", bm, M_leaf((60, 96, 56)))
+		ob.location = (250 + 700 * math.cos(ar), 700 * math.sin(ar), -10)
+		ob.scale = (90, 90, 60 + 20 * math.sin(a * 3))
+		o.append(ob)
 	return o
 
 
@@ -617,7 +685,7 @@ def render(out, view, W=1600, H=1000, samples=48):
 	print("objects", len(objs))
 	scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = samples; scn.cycles.use_denoising = True
 	scn.render.resolution_x, scn.render.resolution_y = W, H
-	scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = 'AgX - Medium High Contrast'; scn.view_settings.exposure = -.2
+	scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = 'AgX - Medium High Contrast'; scn.view_settings.exposure = -.55
 	wd = bpy.data.worlds.new("w"); scn.world = wd; wd.use_nodes = True
 	nt = wd.node_tree
 	sky = nt.nodes.new("ShaderNodeTexSky")
@@ -626,7 +694,7 @@ def render(out, view, W=1600, H=1000, samples=48):
 	except AttributeError:
 		pass
 	nt.links.new(sky.outputs["Color"], nt.nodes["Background"].inputs["Color"])
-	nt.nodes["Background"].inputs["Strength"].default_value = .25
+	nt.nodes["Background"].inputs["Strength"].default_value = .35
 	sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN')); scn.collection.objects.link(sun)
 	sun.data.energy = 3.4; sun.data.color = (1.0, .87, .7); sun.data.angle = math.radians(2)
 	sun.rotation_euler = (math.radians(62), 0, math.radians(225 + 90))
@@ -636,7 +704,7 @@ def render(out, view, W=1600, H=1000, samples=48):
 		"street": ((-4, -6, 6.5), (120, 2, 13), 22),
 		"street2": ((150, 8, 5.5), (60, -3, 14), 20),
 		"shops": ((70, 9, 7), (58, -15, 9), 24),
-		"aerial": ((-60, -150, 120), (120, 0, 10), 32),
+		"aerial": ((-70, -12, 95), (150, 0, 0), 26),
 	}
 	loc, tgt, lens = V[view]
 	cam.location = loc; cam.data.lens = lens
