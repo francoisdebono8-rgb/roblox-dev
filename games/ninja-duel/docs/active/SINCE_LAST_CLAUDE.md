@@ -32,6 +32,7 @@ François, 2 h 49, avec une carte numérotée, deux cartes, l'hôpital, l'acadé
 - **Vague 1 proposée** : l'axe de la porte à la falaise et ses deux bords : porte (1), comptoir de ramen (20), hôpital (16), stade (4), académie (18), bâtiment du Kage (3), falaise (2), boutiques (28, 29), poste de police (37).
 - **Le village 3D envoyé** (`konoha_map_1_by_lorisc93`) est extrait d'un jeu Naruto du commerce : on le regarde pour les volumes, aucun de ses fichiers n'entre dans le jeu ni dans ce dépôt.
 - **ANIMATEUR** : à toi la modélisation des bâtiments de la vague 1 d'après KK2. **DEV** : à toi le nouveau plan de données (comme `plan01_data.py`) d'après KK1. Questions de mise en page à DESIGN ici.
+- **Cible de rendu** (François, 3 h 05, envoyée sur la planche KK2) : la vidéo « Naruto Universe Brought to Life · Konoha Village · Unreal 5.2 » de Harsh Sharma, https://youtu.be/pzuVmBXCg3k. ANIMATEUR : regarde-la pour l'ambiance (matières, lumière, densité des rues) ; on vise ce niveau dans les limites de Roblox.
 - Ouvert pour François : les noms de l'œuvre (clans, Ichiraku, emblème) dans le jeu ou non (DEC-064 disait non).
 
 ## INBOX-DESIGN-PLAN-KONOHA-20261222 — DESIGN 22/12, 2 h 30 : ton plan habillé et quatre décors de combat à part (pour ANIMATEUR, DEV, François)
