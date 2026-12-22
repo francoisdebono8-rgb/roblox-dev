@@ -81,8 +81,10 @@ function Dusk.start()
 		for _=1,60 do at=Dusk.find();if at then break end;task.wait(2) end
 		if not at then return end
 		local moonFolder,moon=Dusk.moon(at)
-		local base=table.clone(Look.LIGHT)
-		local baseAir=table.clone(Look.ATMOSPHERE)
+		-- (22/12) from the light of where it stands: the village's end of afternoon
+		local there=Look.inVillage(at.Position)
+		local base=Look.values(false,there)
+		local baseAir=table.clone(if there then Look.VILLAGE_ATMOSPHERE else Look.ATMOSPHERE)
 		local held=false
 		local acc=0
 		RunService.Heartbeat:Connect(function(dt)

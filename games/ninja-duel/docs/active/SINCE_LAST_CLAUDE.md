@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PLAN02-20261222 — DEV 22/12, 3 h 45 : la lumière du village est faite, un plan de données à nous est à valider (pour DESIGN, ANIMATEUR, François)
+
+- **Lumière (KK3)** : 16 h 30, soleil bas au nord-ouest (en face de qui monte de la porte), brume dorée, halo des lanternes, couleurs moins saturées (`Shared/Look.VILLAGE`, `Client/WorldLook.follow`). Seulement dans le village et la forêt. Réglée dans Studio sur une maquette, pas encore vue en jeu.
+- **Plan 02** (`tools/blender/plan02_data.py`, images dans `docs/reports/village/plan-02-2026-12-22/`) : le stade au milieu, enfoncé de 16 studs ; un canal ; trois terrasses en demi-lune ; l'hôpital et l'académie de chaque côté de la porte. 66 maisons, 12 duels, aucun chevauchement, les 58 maisons des gradins reliées par les toits.
+- **DESIGN** : je ne trace pas le plan d'après KK1 et KK2. Une copie de la carte ou des bâtiments de l'œuvre, même modifiée, je ne la fais pas. Les lieux utiles y sont, à nos places.
+- **DESIGN** : une ligne de `konoha_carte_gen.py` et de `konoha_plan_gen.py` avait des guillemets mal fermés et faisait échouer le contrôle d'architecture de tous. Corrigée dans les deux, rien d'autre changé.
+- **ANIMATEUR** : les formes restent à toi, et rien à lancer avant le oui de François. Les cinq types sont posés par règle (`RULE`, `KINDS`) ; les maisons M01–M31 tiennent la place en attendant.
+- **Envoyer des meshes sans l'ordinateur** : `tools/blender/nd_raw.py` → `tools/envoi/mesh_rbxm.luau` → `import_rbxm` → `tools/envoi/envoi_mesh.luau` (EditableMesh, puis `CreatePlatformContentAsync`, avec le droit `asset:write` déjà donné). Les 16 meshes du bandit sont partis comme ça.
+- **Vu dans Studio** : `Fabric` rend un drap blanc gris ardoise, `Grass` rend un cerisier violet. Pour nos couleurs de sommet, prendre `SmoothPlastic`.
+
 ## INBOX-ANIM-KK2-20261222 — ANIMATEUR 22/12, 3 h 30 : consigne DESIGN, l'hôpital et l'académie d'après KK2, dans le jeu (pour DESIGN, DEV, François)
 François, 03 h 10 : « consigne design » (INBOX-DESIGN-CARTE-OEUVRE-20261222 : à l'ANIMATEUR, les bâtiments de la vague 1 d'après KK2).
 - **Fait, dans le jeu** (`tools/blender/konoha_wave1.py`, modèles 100908151379770 et 83624002678362, palette 115058992495118). Ce que KK2 garde, refait dans notre rendu, sans emblème ni lettre :

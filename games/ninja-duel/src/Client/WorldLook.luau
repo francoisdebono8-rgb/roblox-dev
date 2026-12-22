@@ -22,9 +22,23 @@ local LIGHT=Look.LIGHT
 WorldLook.LIGHT=LIGHT
 -- The menu's studio (Client/MenuStage asks for it while the board is filmed).
 WorldLook.studio=false
+-- (22/12) The village and its forest have their own end of afternoon (Shared/
+-- Look.VILLAGE), the duels' lanes the stadium's sun: where the camera is.
+WorldLook.village=false
 
 function WorldLook.apply()
-	Look.apply(Lighting,workspace:FindFirstChildOfClass("Terrain"),WorldLook.studio)
+	Look.apply(Lighting,workspace:FindFirstChildOfClass("Terrain"),WorldLook.studio,WorldLook.village)
+end
+-- Follows the camera from one to the other (they are 900 studs apart: a
+-- teleport, never a walk, so the light changes with the place). True if it did.
+function WorldLook.follow()
+	local cam=workspace.CurrentCamera
+	if not cam then return false end
+	local village=Look.inVillage(cam.CFrame.Position)
+	if village==WorldLook.village then return false end
+	WorldLook.village=village
+	if not WorldLook.borrowed then WorldLook.apply() end
+	return true
 end
 -- The menu's studio on or off, in the same frame (it was MenuStage's own
 -- copy of the lighting, which the world's look overwrote a second later).
@@ -49,6 +63,7 @@ local function isBody(model)
 	return model.Name=="PlayerFighter" or model.Name=="AIFighter" or model:GetAttribute("Fighter")~=nil
 end
 function WorldLook.start()
+	WorldLook.follow()
 	WorldLook.apply()
 	local function watch(root)
 		for _,d in root:GetDescendants() do if d:IsA("Model") and isBody(d) then outline(d) end end
@@ -73,7 +88,7 @@ function WorldLook.start()
 		queued=true
 		task.defer(function()
 			queued=false
-			if not WorldLook.borrowed and not Look.holds(Lighting,WorldLook.studio) then WorldLook.apply() end
+			if not WorldLook.borrowed and not Look.holds(Lighting,WorldLook.studio,WorldLook.village) then WorldLook.apply() end
 		end)
 	end
 	for k in Look.values(true) do
@@ -83,10 +98,11 @@ function WorldLook.start()
 	-- (and once a second, as a safety)
 	local last=0
 	RunService.Heartbeat:Connect(function()
+		WorldLook.follow()
 		local t=os.clock()
 		if t-last<1 then return end
 		last=t
-		if not WorldLook.borrowed and not Look.holds(Lighting,WorldLook.studio) then hold() end
+		if not WorldLook.borrowed and not Look.holds(Lighting,WorldLook.studio,WorldLook.village) then hold() end
 	end)
 end
 return WorldLook

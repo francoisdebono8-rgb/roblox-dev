@@ -21,7 +21,7 @@ test("the look keeps the world's shadows on, in a frank daylight",function()
   assert(has(want),"Look.LIGHT no longer sets "..want)
  end
  -- Applied as a whole table on Lighting (each key, written only if it differs).
- assert(has("for k,v in Look.values(studio) do set(lighting,k,v) end"),"Look no longer applies LIGHT")
+ assert(has("for k,v in Look.values(studio,village) do set(lighting,k,v) end"),"Look no longer applies LIGHT")
 end)
 
 -- (26/11, passe 3, AMB-001) late afternoon, warm, never darker than 20/11
@@ -37,6 +37,23 @@ test("the bloom, grade, air and rays of the daylight (the bloom only on what shi
  for _,want in {"Intensity=.22,Size=20,Threshold=2.6","Saturation=.24,Contrast=.14,Brightness=.03,TintColor=rgb(255,243,228)","Glare=.22,Haze=.6","Intensity=.05,Spread=.7"} do
   assert(string.find(src,want,1,true),"Look no longer sets "..want)
  end
+end)
+
+-- (22/12, the DESIGN's mood board KK3) the village's own end of afternoon: half
+-- past four, the haze golden, the ambients and the exposure never under the
+-- stadium's (DEC-044); the stadium keeps its higher sun (14/11: the walls' shadow).
+test("the village at half past four, golden and never darker; the stadium keeps its sun",function()
+ local at=string.find(src,"Look.VILLAGE={",1,true)
+ assert(at,"no light of the village's own")
+ local v=string.sub(src,at,at+900)
+ for _,want in {"ClockTime=16.5,","ExposureCompensation=.22,GlobalShadows=true","Ambient=rgb(134,120,112),OutdoorAmbient=rgb(178,162,152)","ColorShift_Top=rgb(255,198,140)"} do
+  assert(string.find(v,want,1,true),"Look.VILLAGE no longer sets "..want)
+ end
+ assert(178+162+152>=156+146+144 and 134+120+112>=112+104+104,"the village's fill is darker than the stadium's")
+ assert(has("Haze=2.3") and has("Intensity=.4,Size=22,Threshold=2.1") and has("Saturation=.14"),"the haze, the lanterns' bloom or the grade of the village")
+ assert(has("Look.VILLAGE_Z=-900") and has("return at.Z<Look.VILLAGE_Z"),"where the village's light stops")
+ local client=fs.readFile("src/Client/WorldLook.luau")
+ assert(string.find(client,"WorldLook.follow()",1,true),"the client no longer follows the camera from one light to the other")
 end)
 
 -- (14/11, François: « les lumières n'apparaissent pas au même moment ») one

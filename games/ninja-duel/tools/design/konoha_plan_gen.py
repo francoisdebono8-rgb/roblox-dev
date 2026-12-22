@@ -2,7 +2,7 @@
 # Konoha d'après le plan de François (plan de jeu 01, tools/blender/plan01_data.py), habillé pour l'ANIMATEUR,
 # et quatre décors de combat à part, fidèles à l'œuvre.
 import os, sys, json, math
-exec(open("os.path.join(os.path.dirname(__file__), "konoha_arena_lib.py")").read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "konoha_arena_lib.py")).read())
 sys.path.insert(0, "/home/claude/roblox-dev/games/ninja-duel/tools/blender")
 import plan01_data as D
 

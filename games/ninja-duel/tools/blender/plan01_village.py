@@ -4,7 +4,7 @@ cross street's 96 studs), pictures at a walker's height, and the data the game r
 
   python3 plan01_village.py check
   python3 plan01_village.py render OUT_DIR [views...]
-  python3 plan01_village.py write ../../src | fbx OUT_DIR | ids READ.json ../../src     (plan01_write.py)
+  python3 plan01_village.py write ../../src | fbx OUT_DIR | raw OUT_DIR | ids READ.json ../../src     (plan01_write.py)
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -353,7 +353,7 @@ if __name__ == "__main__":
         sys.exit(1 if bad else 0)
     if a[0] == "render":
         render(a[1], a[2:])
-    if a[0] in ("write", "fbx", "ids"):
+    if a[0] in ("write", "fbx", "raw", "ids"):
         import plan01_write
         if a[0] == "fbx" and len(a) > 2:                 # fbx OUT_DIR Model Model…: only these
             plan01_write.fbx(a[1], a[2:])

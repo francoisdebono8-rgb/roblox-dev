@@ -2,7 +2,7 @@
 # Konoha d'après la carte de l'œuvre (envoyée par François le 22/12) : carte de travail à l'échelle du jeu,
 # et les bâtiments de référence. Pour l'ANIMATEUR (modèles) et le DEV (le plan qui remplace le plan de jeu 01).
 import os, json
-exec(open("os.path.join(os.path.dirname(__file__), "konoha_arena_lib.py")").read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "konoha_arena_lib.py")).read())
 FIG = "Figtree,sans-serif"; BIG = "'Big Shoulders Display',sans-serif"
 A = {k: "/_blob/" + v for k, v in {
     "map": "f41e46fb9e99212de573e13423af54e7", "fanmap": "4c1160b0bf01d79193f54a082b85de6b", "h1": "846e6aaea169b0002bfab149762bf257",

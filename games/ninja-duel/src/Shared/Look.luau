@@ -48,6 +48,33 @@ Look.EFFECTS={
 	{"DepthOfFieldEffect","NinjaLookDepth",{FarIntensity=.12,FocusDistance=40,InFocusRadius=80,NearIntensity=0}},
 }
 Look.CLOUDS={Cover=.42,Density=.5,Color=rgb(255,255,255)}
+-- (22/12, DESIGN's mood board KK3 for François: « l'ambiance générale ») The
+-- village and its forest at the end of the afternoon: half past four, the sun
+-- low in the north-west, before whoever walks up the avenue from the gate; a
+-- golden haze toward the far roofs, the lanterns glowing by daylight, a grade
+-- warmer and less saturated. Never darker (DEC-044): the ambients and the
+-- exposure are lifted again to fill the long shadows. Only there: the
+-- stadium's field, its walls all round, keeps the higher sun above (14/11, a
+-- lower one put the whole fight in the walls' shadow). Tuned in Studio on
+-- 22/12 (market, avenue and forest, before and after).
+Look.VILLAGE={
+	ClockTime=16.5,GeographicLatitude=-14,Brightness=3.3,ExposureCompensation=.22,GlobalShadows=true,
+	EnvironmentDiffuseScale=.8,EnvironmentSpecularScale=.4,ShadowSoftness=.3,
+	Ambient=rgb(134,120,112),OutdoorAmbient=rgb(178,162,152),
+	ColorShift_Top=rgb(255,198,140),ColorShift_Bottom=rgb(132,132,166),
+}
+Look.VILLAGE_ATMOSPHERE={Density=.34,Offset=.1,Color=rgb(248,226,192),Decay=rgb(234,172,112),Glare=.6,Haze=2.3}
+Look.VILLAGE_EFFECTS={
+	NinjaLookGrade={Saturation=.14,Contrast=.12,Brightness=.03,TintColor=rgb(255,241,222)},
+	NinjaLookBloom={Intensity=.4,Size=22,Threshold=2.1},
+	NinjaLookRays={Intensity=.07,Spread=.8},
+}
+-- (pure) Whether a point of the world is in the village or its forest: they
+-- stand round HubMap.Origin (z -2400), the duels' lanes at z 0.
+Look.VILLAGE_Z=-900
+function Look.inVillage(at)
+	return at.Z<Look.VILLAGE_Z
+end
 -- The menu's studio (Client/MenuStage films the roster's fighters in a dark
 -- box: low ambient, no sky light; key and coloured back lights model them).
 Look.STUDIO={Ambient=rgb(40,36,46),OutdoorAmbient=rgb(40,36,46),ExposureCompensation=0,Brightness=0,
@@ -66,34 +93,37 @@ local function set(obj,k,v)
 	pcall(function() if not same((obj::any)[k],v) then (obj::any)[k]=v end end)
 end
 
--- The values a mode wants: the world's light, with the studio's over it.
-function Look.values(studio)
-	local out=table.clone(Look.LIGHT)
+-- The values a mode wants: the world's light (the village's own there), with
+-- the studio's over it.
+function Look.values(studio,village)
+	local out=table.clone(if village then Look.VILLAGE else Look.LIGHT)
 	if studio then for k,v in Look.STUDIO do out[k]=v end end
 	return out
 end
 
 -- Sets the light, the air, the grade and the clouds; writes only what
 -- differs, so applying it twice changes nothing on screen.
-function Look.apply(lighting,terrain,studio)
+function Look.apply(lighting,terrain,studio,village)
 	lighting=lighting or game:GetService("Lighting")
-	for k,v in Look.values(studio) do set(lighting,k,v) end
+	for k,v in Look.values(studio,village) do set(lighting,k,v) end
+	local air=if village then Look.VILLAGE_ATMOSPHERE else Look.ATMOSPHERE
 	set(lighting,"Technology",Enum.Technology.Future)
 	-- One air: every atmosphere gets the same values (the engine uses one).
 	local any=false
 	for _,atmo in lighting:GetChildren() do
 		if atmo:IsA("Atmosphere") then
 			any=true
-			for k,v in Look.ATMOSPHERE do set(atmo,k,v) end
+			for k,v in air do set(atmo,k,v) end
 		end
 	end
 	if not any then
 		local atmo=Instance.new("Atmosphere");atmo.Name="NinjaLookAtmosphere"
-		for k,v in Look.ATMOSPHERE do (atmo::any)[k]=v end
+		for k,v in air do (atmo::any)[k]=v end
 		atmo.Parent=lighting
 	end
 	for _,spec in Look.EFFECTS do
 		local class,name,props=spec[1],spec[2],spec[3]
+		if village and Look.VILLAGE_EFFECTS[name] then props=Look.VILLAGE_EFFECTS[name] end
 		local e=lighting:FindFirstChild(name)
 		if not e then e=Instance.new(class);e.Name=name;e.Parent=lighting end
 		for k,v in props do set(e,k,v) end
@@ -111,8 +141,8 @@ function Look.apply(lighting,terrain,studio)
 end
 
 -- True when the lighting already shows the mode (nothing to write).
-function Look.holds(lighting,studio)
-	for k,v in Look.values(studio) do
+function Look.holds(lighting,studio,village)
+	for k,v in Look.values(studio,village) do
 		local ok,equal=pcall(function() return same((lighting::any)[k],v) end)
 		if ok and not equal then return false end
 	end

@@ -193,7 +193,9 @@ end
 local function finish(part,spec)
 	part.Name=spec.name
 	part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;part.CastShadow=false
-	part.Color=Color3.new(1,1,1)
+	-- (22/12, seen in Studio) a village lantern at full white burns yellow: its
+	-- amber comes back a third lower
+	part.Color=if spec.seen and spec.mat=="Neon" then Color3.fromRGB(172,164,158) else Color3.new(1,1,1)
 	part.Material=MATERIAL[spec.mat] or Enum.Material.SmoothPlastic
 	part.Transparency=spec.alpha or 0
 	part.Reflectance=spec.reflect or 0

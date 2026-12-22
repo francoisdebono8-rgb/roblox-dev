@@ -2,6 +2,7 @@
 
   python3 plan01_village.py write ../../src      src/Shared/VillagePlan.luau (places, solids, lights, pieces)
   python3 plan01_village.py fbx OUT_DIR          the meshes, a few FBX of many pieces each, and pieces.json
+  python3 plan01_village.py raw OUT_DIR          the same meshes as bytes, for Studio's EditableMesh (nd_raw.py), and pieces.json
   python3 plan01_village.py ids READ.json ../../src    src/Shared/VillageMeshes.luau from the ids Studio read
 
 One mesh per model and material. A piece over LIMIT triangles is cut in slices (Roblox takes
@@ -20,7 +21,9 @@ PREFIX = "V1_"
 # pieces drawn with the same Roblox material: one mesh for both
 MERGE = {"Tiles": "Slate", "Stone": "Slate", "Panes": "Smooth", "Gear": "Smooth", "Plaster": "Wall", "Ground": "Wall",
          "Timber": "Wood", "Cloth": "Cloth", "Light": "Light", "Metal": "Metal", "Green": "Green", "Leaves": "Leaves", "Bark": "Trunk"}
-MAT = {"Slate": "Slate", "Smooth": "SmoothPlastic", "Wall": "Concrete", "Wood": "Wood", "Cloth": "Fabric", "Light": "Neon", "Metal": "Metal", "Green": "Grass", "Leaves": "Grass", "Trunk": "Wood"}
+MAT = {"Slate": "Slate", "Smooth": "SmoothPlastic", "Wall": "Concrete", "Wood": "Wood", "Cloth": "SmoothPlastic", "Light": "Neon", "Metal": "Metal", "Green": "SmoothPlastic", "Leaves": "SmoothPlastic", "Trunk": "Wood"}
+# (22/12, seen in Studio) Roblox's Fabric turns a white sheet slate grey and its Grass a pink tree purple: the
+# colours are ours, on the vertices, so cloth and leaves are plain.
 TREES = ("TreeRound", "TreeTall", "TreePine", "TreeCherry", "TreeFar", "Giant1", "Giant2")
 FLAT_ON_GROUND = ("Paving", "Kerbs", "Petals", "MarkStreet", "MarkPlaza", "MarkMarket", "MarkAcademy", "Pebbles", "Prints", "PrintsLow", "Tufts", "Meadow1", "Meadow2")
 # what a street duel can break, and how hard it is (Server/Hub.BREAKABLE)
@@ -275,6 +278,27 @@ def fbx(out, only=None, target=9.0):
         print(path, os.path.getsize(path) // 1024, "KB", len(batch), "models", flush=True)
     json.dump(index, open(os.path.join(out, "pieces.json"), "w"), indent=0, sort_keys=True)
     print(len(index), "meshes in", len(batches), "files")
+
+
+def raw(out, *only):
+    """Every piece as bytes in Roblox's axes, centred on its box, at the game's size (nd_raw.py)."""
+    import numpy as np
+    import nd_raw
+    rows, index = [], {}
+    for name in used():
+        if only and name not in only:
+            continue
+        for pc in pieces(P.build(name), name):
+            c, _ = frame(pc)
+            V = np.array([(v.x - c.x, v.y - c.y, v.z - c.z) for v in pc.v])
+            T = [(f[0], f[k], f[k + 1], i) for i, f in enumerate(pc.f) for k in range(1, len(f) - 1)]
+            T = np.array(T, np.int64)
+            N = np.array([tuple(n) for n in pc.nrm]) if getattr(pc, "nrm", None) else None
+            full = "%s__%s" % (name, pc.name)
+            rows.append((full, nd_raw.pack(V, T[:, :3], np.array(pc.c)[:, :3], N, T[:, 3] if pc.flat and N is None else None)))
+            index[full] = {"print": printed(pc)}
+    nd_raw.save(rows, out, "village")
+    json.dump(index, open(os.path.join(out, "pieces.json"), "w"), indent=0, sort_keys=True)
 
 
 def lin(x):
