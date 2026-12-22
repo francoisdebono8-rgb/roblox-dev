@@ -83,6 +83,24 @@ DistrictKit.Pieces.Gate_Pillars={mesh="rbxassetid://78017387025390",texture="rbx
 -- The pilot (DEC-061): the back alleys and Ichiraku's street, empty until the
 -- ANIMATEUR's first pieces are uploaded.
 DistrictKit.Districts={
+	{id="HospitalRoof",name="THE HOSPITAL ROOF",area={-192,-2782,-90,-2640},enabled=true,placed={
+		{piece="KHosp_Body",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,24.0,-2.25)},
+		{piece="KHosp_Fence",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,46.263,0.0)},
+		{piece="KHosp_Front",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(0.002,27.473,-8.555)},
+		{piece="KHosp_Porch",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,4.9,-26.0)},
+		{piece="KHosp_Roof",at=CFrame.new(-141,0,-2725)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,50.053,0.0)},
+	}},
+	{id="Academy",name="THE ACADEMY",area={86,-2782,198,-2640},enabled=true,placed={
+		{piece="KAcad_Drum",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,22.5,-0.397)},
+		{piece="KAcad_Eaves",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,23.05,0.0)},
+		{piece="KAcad_Porch",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,7.3,-22.6)},
+		{piece="KAcad_Posts",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-24.0,2.8,-60.0)},
+		{piece="KAcad_Swing",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(33.5,9.212,-60.0)},
+		{piece="KAcad_Tree",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(39.256,11.312,-60.05)},
+		{piece="KAcad_Wall",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,2.5,-48.25)},
+		{piece="KAcad_Wings",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,12.0,6.0)},
+		{piece="KAcad_Yard",at=CFrame.new(142,0,-2762)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,0.05,-48.0)},
+	}},
 	{id="GreatGate",name="THE GREAT GATE",area={-47,-2010,47,-1986},enabled=true,placed={
 		{piece="Gate_Beam",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,99.62,0.0)},
 		{piece="Gate_Lanterns",at=CFrame.new(0,0,-1998.3)*CFrame.Angles(0,math.pi,0)*CFrame.new(-0.0,73.7,0.0)},
@@ -104,8 +122,16 @@ DistrictKit.Districts={
 -- The DEV places the game in it (masters, posts, spawns, duels): INBOX-ANIM-KK1-VILLAGE-20261222.
 local KK1=require(script.Parent.KonohaKK1)
 for name,piece in KK1.Pieces do DistrictKit.Pieces[name]=piece end
-table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-900,-3798,900,-1998},enabled=true,
+-- (22/12, 14 h 55, François: « ça va pas du tout ... trop rectangulaire, sans âme », the warmth of the
+-- earlier versions) Off in the common build until he says yes: the old village stays, with the KK2
+-- hospital and academy at their old spots. On in the ANIMATEUR's test places only.
+-- When it is on, the HospitalRoof and Academy districts go (they stand inside it).
+DistrictKit.KONOHA_KK1=false
+table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-910,-3860,910,-1990},enabled=DistrictKit.KONOHA_KK1,
 	sweep={"Forest","Giants"},placed=KK1.placed})
+for _,d in DistrictKit.Districts do
+	if d.id=="HospitalRoof" or d.id=="Academy" then d.enabled=not DistrictKit.KONOHA_KK1 end
+end
 
 function DistrictKit.piece(name) return name and DistrictKit.Pieces[name] or nil end
 local function id(v) return type(v)=="string" and string.match(v,"^rbxassetid://%d+$")~=nil end
