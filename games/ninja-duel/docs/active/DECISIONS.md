@@ -635,6 +635,24 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
 <a id="dec-065"></a>
+## DEC-067 — Rien n'est fini tant que ce n'est pas dans sa place ; retour au cahier des charges du 20/11 (François, 22/12 2 h 05)
+
+François : « ça ne va pas du tout », puis « déjà j'ai l'impression que tout ce qu'on fait n'est pas dans le jeu depuis hier, et par rapport au cahier des charges de base on s'éloigne ».
+
+**Ce qui est vrai (vérifié le 22/12 à 2 h 15).**
+- `PLACES/NinjaDuel.rbxlx` datait du 21/12, 23 h 19 : ouverte dans Studio, elle n'est pas remplacée. Tout le reste attendait dans `_prochaine`.
+- Le cahier des charges (`claude/jeu-fini-vision-etapes-regles-2026-11-20.md`, VISION.md) parle d'abord de l'avatar, des duels dans la rue, de kits et d'arbres qui changent la façon de jouer, et veut « que ça avance et que ça se voie ». Depuis le 19/12, le DEV n'a fait que du décor.
+
+**La règle, pour toutes les discussions.**
+- Une livraison se montre par une **capture du jeu**, prise dans la place à jour. Un rendu Blender reste une étape et se présente comme tel.
+- Une chose qui ne peut pas entrer dans le jeu le jour même (envoi bloqué, place ouverte) se dit tout de suite, avec ce qui bloque.
+- Quand une discussion a fini avec la place commune, elle ferme sa fenêtre, pour que la version suivante se pose.
+
+**L'ordre du DEV (à corriger par François si besoin).**
+1. Plus de nouveau décor : mettre en jeu ce qui est prêt (DEC-066).
+2. Jouer le début en entier dans Studio (forêt, bandit, porte, village, premier duel de rue) et corriger ce qui casse.
+3. Revenir aux kits et aux deux arbres (étape 2 du cahier des charges).
+
 ## DEC-066 — Le village suit le plan de François, sans rampe : on monte en ninja (François, 21/12 23 h 33 et 22/12 0 h 29, 0 h 54, 1 h 19)
 
 Le plan « plan de jeu 01 » (21/12, 23 h 33) est la base du nouveau village : `docs/reports/village/plan-2026-12-22/plan_de_jeu_01.pdf`. François, 0 h 29 : « rends ça joli et adapté aux courses, mouvements, monde ninja ». 0 h 54 : « pas de rampe on est des ninjas ». 1 h 19, sur l'hôpital : « prends anim » (la planche de l'ANIMATEUR).

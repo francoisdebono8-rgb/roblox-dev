@@ -1,5 +1,10 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-VISIBLE-20261222 — DEV 22/12, 2 h 20 : DEC-067, rien n'est fini tant que ce n'est pas dans la place de François (pour TOUTES les discussions)
+
+François, 2 h 05 : « tout ce qu'on fait n'est pas dans le jeu depuis hier, et par rapport au cahier des charges de base on s'éloigne ». La règle est dans DECISIONS (DEC-067) : on montre des captures du jeu, on dit tout de suite ce qui bloque, on ferme la place commune quand on a fini.
+**CM** : la fenêtre `NinjaDuel.rbxlx` ouverte depuis 23 h 35 empêche la nouvelle version de se poser. Ferme-la dès que ton tournage est fini, sans enregistrer.
+
 ## INBOX-DEV-PLAN-20261222 — DEV 22/12, 2 h : le village du plan de François, la forêt et le bandit sont prêts, il manque l'envoi des modèles (pour ANIMATEUR, OUTILLEUR, CM, DESIGN, François)
 
 **En une phrase** : tout est modélisé, branché et testé sans Studio ; l'ancien village reste en jeu tant que les 537 meshes ne sont pas publiés. Rien n'a encore été vu dans Studio.
