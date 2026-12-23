@@ -79,10 +79,15 @@ end
 -- duel, achats en Ryō) échouent sans bruit jusqu'au prochain pulse ») a save
 -- that did not get through keeps its own packet and is tried again: the
 -- profile takes commands meanwhile, the save after carries them.
+-- (23/12, DEV, seen in Studio: the Mac asleep three minutes, a won match gone; a
+-- store down for longer than a lease did the same to everybody) An expired lease is
+-- open to others, it is not lost: another server that takes the profile writes its own
+-- name on the record and a new revision. As long as the record names this writer at the
+-- revision he wrote, nobody came, and what the player earned since is still his: the
+-- write itself judges (its fence), and takes the lease back.
 function Repo:ready(h)
 	local open=h.state=="Ready" or h.state=="SaveUncertain"
 	if self.handles[h.id]~=h or not open or h.closeAfter or (h.busy and h.pending and h.pending.release) then return false,"Profile not ready / busy" end
-	if self.clock()>=h.leaseUntil then h.state="Lost";return false,"Lease expired" end
 	return true
 end
 function Repo:view(h) return S.copy(h.data),h.state end
@@ -97,7 +102,6 @@ function Repo:apply(h,sequence,kind,args)
 end
 function Repo:save(h,release)
 	if self.handles[h.id]~=h or h.busy or h.state=="Closed" or h.state=="Lost" then return false,"Profile unavailable / busy" end
-	if self.clock()>=h.leaseUntil then h.state="Lost";return false,"Lease expired" end
 	h.busy=true
 	if not h.pending then
 		local valid,reason=S.validate(h.data)
@@ -114,7 +118,7 @@ function Repo:save(h,release)
 		-- An ambiguous write that did commit is recognised by its token.
 		if current and current.lastWrite==packet.token and current.revision==packet.revision+1 then return current end
 		if not current or current.profile.id~=h.id or current.revision~=packet.revision or not current.lease
-			or current.lease.owner~=self.owner or current.lease.expires<=now then reason="Writer fence / lease lost";return nil end
+			or current.lease.owner~=self.owner then reason="Writer fence / lease lost";return nil end
 		current.profile=S.copy(packet.data);current.revision+=1;current.lastWrite=packet.token
 		current.lease=if packet.release then nil else {owner=self.owner,expires=now+self.config.LeaseSeconds}
 		return current
@@ -125,7 +129,7 @@ function Repo:save(h,release)
 	h.pending=nil;h.revision=value.revision;h.lastSave=self.clock()
 	if packet.release then h.state="Closed";h.closeAfter=nil;self.handles[h.id]=nil
 	else
-		if not value.lease or value.lease.owner~=self.owner or value.lease.expires<=self.clock() then h.state="Lost";return false,"Lease lost after commit" end
+		if not value.lease or value.lease.owner~=self.owner then h.state="Lost";return false,"Lease lost after commit" end
 		h.leaseUntil=value.lease.expires;h.state="Ready"
 	end
 	-- (18/12) he left while it was writing: now the closing save (Repo:close)

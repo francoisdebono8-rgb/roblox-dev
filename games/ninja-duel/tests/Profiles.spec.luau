@@ -252,11 +252,38 @@ test("repository: save uncertainty blocks mutations; stale writers and revision 
  local current=b:load("dev_fence");assert(current)
  assert(not a:save(old),"a stale writer saved after losing its lease")
  grant(b,current,7);assert(b:save(current))
- assert(b:verify("dev_fence").profile.fighters.Flashstep.earned==7)
+ assert(b:verify("dev_fence").profile.fighters.Flashstep.earned==7 and old.state=="Lost","the old writer goes on")
  -- Revision conflict despite the same owner.
  local c=repo(store,"C");local hc=c:load("dev_revision");grant(c,hc,3)
  store.data.p_dev_revision.revision+=1
  assert(not c:save(hc) and hc.state=="Lost","a revision conflict was saved over")
+end)
+-- (23/12, seen in Studio: the machine asleep three minutes; a store down that long)
+test("repository: a lease run out that nobody took is taken back, with all he earned since",function()
+ now=1000
+ local store=Repo.memoryStore();local r=repo(store,"A");local h=r:load("dev_back")
+ grant(r,h,10)
+ now+=Repo.Config.LeaseSeconds*3
+ grant(r,h,5)
+ assert(next(r:pulse())==nil and h.state=="Ready" and h.leaseUntil==now+Repo.Config.LeaseSeconds,"the lease is not his again ("..h.state..")")
+ assert(r:verify("dev_back").profile.fighters.Flashstep.earned==15,"what he earned was lost")
+ -- the store down for longer than a lease: every try fails, then it comes back
+ grant(r,h,7);store.failBefore=9
+ for _=1,3 do now+=60;r:pulse() end
+ assert(h.state=="SaveUncertain","given up while the store was down: "..h.state)
+ grant(r,h,3)
+ now+=60;r:pulse();now+=Repo.Config.SaveInterval;r:pulse()
+ assert(h.state=="Ready" and r:verify("dev_back").profile.fighters.Flashstep.earned==25,"what he earned while the store was down was lost")
+ -- and he leaves after a freeze: saved, released, the next server finds it all
+ grant(r,h,4);now+=Repo.Config.LeaseSeconds*2
+ assert(r:close(h) and h.state=="Closed","the closing save refused")
+ local b=repo(store,"B");local next_=b:load("dev_back")
+ assert(next_ and next_.data.fighters.Flashstep.earned==29,"lost on the way to the next server")
+ -- another server came while he was frozen: nothing of the old one is written
+ local c=repo(store,"C");now+=Repo.Config.LeaseSeconds+1
+ assert(c:load("dev_back"),"an expired lease must stay open to others")
+ grant(b,next_,50)
+ assert(not b:save(next_) and next_.state=="Lost" and c:verify("dev_back").profile.fighters.Flashstep.earned==29,"two servers wrote")
 end)
 test("repository: pulse renews the lease; closed handles are no longer writable; verify never creates",function()
  now=1000
