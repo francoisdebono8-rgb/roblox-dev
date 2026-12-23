@@ -3,11 +3,14 @@
 -- Roblox's own controls are off, Main.client).
 --
 -- Left half: a floating stick where the thumb lands (pushed to the edge it
--- runs). Right half, empty screen: drag to turn the camera. Bottom right, the
--- fight cluster (the pad's layout: □ strike, △ heavy, ○ dodge, × jump / chase,
--- guard held, grab, tool), above it the jutsu row (SEALS turns it to the
--- second page, the seal jutsu) and a row of the rest (substitution, kunai,
--- chakra held, lock, awaken, ultimate; the tutorial's step skip).
+-- runs). Right half, empty screen: drag to turn the camera.
+-- (23/12, seen at 844 x 390: □ △ ○ × on a phone, seventeen buttons of 30 to 45 px
+-- in the middle of the view, black pictograms on ink) By words, on arcs under the
+-- right thumb: STRIKE in the corner; DASH, HEAVY, JUMP round it, GUARD (held) and
+-- SUB along the foot; his jutsu on the outer arc, on paper; the ultimate and the
+-- awakening over them only once they are ready. What serves less stands small on
+-- the left, under his plate: lock, chakra (held), kunai, grab, tool, seals (the
+-- jutsu's second page). The tutorial's step skip under them.
 -- Every button sends the same packets as a key (Input); the server validates
 -- them all. Shown only on a touch screen, in the player's own duel.
 local UIS=game:GetService("UserInputService")
@@ -79,68 +82,69 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	end
 	self.button=button
 
-	-- The fight cluster (bottom right).
-	local cluster=new("Frame",{Name="Cluster",Size=UDim2.fromOffset(250,240),AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-12,1,-12),
-		BackgroundTransparency=1},gui)
+	-- The fight cluster: every place counted from the screen's bottom right.
+	local cluster=new("Frame",{Name="Cluster",Size=UDim2.fromOffset(0,0),Position=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
+	local P=Touch.PLACE
+	local function from(name) local p=P[name] return Vector2.new(-p[1],-p[2]) end
 	local function act(action) return function() self:press(action) end end
-	button(cluster,"Attack","□",Vector2.new(185,175),86,RED,act("Attack"))
-	button(cluster,"Heavy","△",Vector2.new(108,110),60,nil,act("Heavy"))
-	button(cluster,"Dodge","○",Vector2.new(185,82),60,nil,act("Dodge"))
-	button(cluster,"Jump","×",Vector2.new(92,198),60,nil,function() self.send("PadJump");self:used() end,function() self.send("JumpOff") end)
-	button(cluster,"Guard","GUARD",Vector2.new(28,128),56,nil,function()
+	button(cluster,"Attack","STRIKE",from("Attack"),P.Attack[3],RED,act("Attack"))
+	button(cluster,"Heavy","HEAVY",from("Heavy"),P.Heavy[3],nil,act("Heavy"))
+	button(cluster,"Dodge","DASH",from("Dodge"),P.Dodge[3],nil,act("Dodge"))
+	button(cluster,"Jump","JUMP",from("Jump"),P.Jump[3],nil,function() self.send("PadJump");self:used() end,function() self.send("JumpOff") end)
+	button(cluster,"Guard","GUARD",from("Guard"),P.Guard[3],nil,function()
 		self.guarding=true;self.send("Guard");self:used()
 	end,function() self.guarding=false;self.send("GuardOff") end)
-	button(cluster,"Grab","GRAB",Vector2.new(34,214),46,nil,act("Grab"))
-	button(cluster,"Tool","TOOL",Vector2.new(236,26),46,nil,act("Tool"))
+	button(cluster,"Substitute","SUB",from("Substitute"),P.Substitute[3],nil,act("Substitute"))
+	button(cluster,"Ultimate","ULTIMATE",from("Ultimate"),P.Ultimate[3],GOLD,act("Ultimate"))
+	button(cluster,"Awaken","AWAKEN",from("Awaken"),P.Awaken[3],RED,act("Awaken"))
+	self.buttons.Ultimate.TextColor3=INK
 
-	-- The jutsu row (the quick slots; SEALS: the second page).
-	local row=new("Frame",{Name="Jutsu",Size=UDim2.fromOffset(300,62),AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-12,1,-258),
-		BackgroundTransparency=1},gui)
+	-- His jutsu (the quick slots; SEALS: the second page), on the outer arc.
+	local row=cluster
 	self.jutsuIcon,self.jutsuWord={},{}
 	for i=1,5 do
-		local b=button(row,"Jutsu"..i,"",Vector2.new(31+(i-1)*60,31),58,nil,function()
+		local at=Touch.jutsuAt(i)
+		local b=button(row,"Jutsu"..i,"",Vector2.new(-at[1],-at[2]),P.JUTSU,nil,function()
 			if self.page then self.send("Seal"..i) else self:press("Technique"..i) end
 			self:used()
 		end,function() self.send("SealRelease") end)
 		local pad=b:FindFirstChildOfClass("UIPadding");if pad then pad:Destroy() end
-		self.jutsuIcon[i]=new("ImageLabel",{Name="Icon",Size=UDim2.new(.62,0,.62,0),Position=UDim2.fromScale(.19,.04),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image=""},b)
-		local word=new("TextLabel",{Name="Word",Size=UDim2.new(1,4,.36,0),Position=UDim2.new(0,-2,.66,0),BackgroundColor3=INK,BackgroundTransparency=0,
-			TextColor3=PAPER,Font=Enum.Font.BuilderSansExtraBold,TextScaled=true,Text=tostring(i)},b)
+		-- (the pictograms are drawn in black: they stand on paper)
+		local paper=new("Frame",{Name="Paper",Size=UDim2.fromScale(.86,.86),Position=UDim2.fromScale(.07,.07),BackgroundColor3=PAPER,BorderSizePixel=0,ZIndex=1},b)
+		round(paper)
+		self.jutsuPaper=self.jutsuPaper or {};self.jutsuPaper[i]=paper
+		self.jutsuIcon[i]=new("ImageLabel",{Name="Icon",Size=UDim2.new(.58,0,.58,0),Position=UDim2.fromScale(.21,.09),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",ZIndex=2},b)
+		local word=new("TextLabel",{Name="Word",Size=UDim2.new(1,10,.3,0),Position=UDim2.new(0,-5,.7,0),BackgroundColor3=INK,BackgroundTransparency=0,
+			TextColor3=PAPER,Font=Enum.Font.BuilderSansExtraBold,TextScaled=true,Text=tostring(i),ZIndex=3},b)
 		new("UICorner",{CornerRadius=UDim.new(0,4)},word)
-		new("UITextSizeConstraint",{MinTextSize=10,MaxTextSize=14},word)
+		new("UITextSizeConstraint",{MinTextSize=7,MaxTextSize=14},word)
 		self.jutsuWord[i]=word
 		self.jutsu[i]=b
 	end
-	local seals=button(row,"Seals","SEALS",Vector2.new(-32,31),56,nil,function()
-		self.page=not self.page;self:refreshPage()
-	end)
-	self.sealsButton=seals
-
-	-- The rest.
-	local extras=new("Frame",{Name="Extras",Size=UDim2.fromOffset(250,40),AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-12,1,-312),
-		BackgroundTransparency=1},gui)
-	local list={{"Substitute","SUB",act("Substitute")},{"Arm","KUNAI",act("Arm")},
-		{"Chakra","CHAKRA",function() self.chakra=true end,function() self.chakra=false end},
-		{"Lock","LOCK",function() self.toggleLock() end},{"Awaken","AWAKEN",act("Awaken")},{"Ultimate","ULT",act("Ultimate")}}
-	for i,e in list do button(extras,e[1],e[2],Vector2.new(20+(i-1)*42,20),38,nil,e[3],e[4]) end
+	-- The rest, small, on the left under his plate: two columns of three.
+	local extras=new("Frame",{Name="Extras",Size=UDim2.fromOffset(0,0),Position=UDim2.fromOffset(12,100),BackgroundTransparency=1},gui)
+	local list={{"Lock","LOCK",function() self.toggleLock() end},{"Chakra","CHAKRA",function() self.chakra=true end,function() self.chakra=false end},
+		{"Arm","KUNAI",act("Arm")},{"Grab","GRAB",act("Grab")},{"Tool","TOOL",act("Tool")},
+		{"Seals","SEALS",function() self.page=not self.page;self:refreshPage() end}}
+	for i,e in list do
+		local at=Touch.extraAt(i)
+		button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4])
+	end
+	self.sealsButton=self.buttons.Seals
 	self.extras=extras
 	self.skipButton=button(gui,"SkipStep","SKIP STEP",Vector2.new(0,0),60,nil,function() self.skipAt=os.clock() end,function()
 		local held=os.clock()-(self.skipAt or os.clock())
 		self.send(if held>=1 then "TutorialSkip" else "TutorialStep")
 	end)
-	self.skipButton.AnchorPoint=Vector2.new(0,0);self.skipButton.Position=UDim2.new(0,16,0,90);self.skipButton.Size=UDim2.fromOffset(96,40)
+	self.skipButton.AnchorPoint=Vector2.new(.5,0);self.skipButton.Position=UDim2.new(.5,0,1,-52);self.skipButton.Size=UDim2.fromOffset(110,42)
 	round(self.skipButton,.25)
 	local scales={}
-	for _,group in {cluster,row,extras,base,self.skipButton} do table.insert(scales,new("UIScale",{Scale=1},group)) end
+	for _,group in {cluster,extras,base,self.skipButton} do table.insert(scales,new("UIScale",{Scale=1},group)) end
 	local function fit()
-		local size=workspace.CurrentCamera.ViewportSize
-		-- (B0, 04/11) the stack (cluster, jutsu, extras: 352 tall) stays under
-		-- the health plates: it covered the opponent's plate on a phone.
-		local s=math.clamp(math.min((size.Y-110)/352,size.X/700),.6,1.6)
+		-- (B0, 04/11) under the health plates, whatever is ready
+		local s=Touch.fit(workspace.CurrentCamera.ViewportSize)
 		scale.Scale=s
 		for _,u in scales do u.Scale=s end
-		row.Position=UDim2.new(1,-12,1,-(12+246*s))
-		extras.Position=UDim2.new(1,-12,1,-(12+300*s))
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 
@@ -195,6 +199,21 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	self.input.touch=UIS:GetLastInputType()==Enum.UserInputType.Touch or not UIS.KeyboardEnabled
 	return self
 end
+-- (pure) Where each button stands: its centre from the screen's bottom right
+-- (px left, px up, at scale 1) and its size.
+Touch.PLACE={JUTSU=62,EXTRA=50,
+	Attack={64,66,96},Dodge={62,170,66},Heavy={140,138,66},Jump={164,54,66},Guard={238,52,64},Substitute={308,52,58},
+	Ultimate={60,316,70},Awaken={134,304,62}}
+Touch.ARC={r=178,from=88,to=158,n=4}
+function Touch.jutsuAt(i)
+	-- (a fifth one, where a kit has it: over the guard)
+	if i==5 then return {300,124} end
+	local A=Touch.ARC
+	local a=math.rad(A.from+(A.to-A.from)*(i-1)/(A.n-1))
+	return {Touch.PLACE.Attack[1]-math.cos(a)*A.r,Touch.PLACE.Attack[2]+math.sin(a)*A.r}
+end
+function Touch.extraAt(i) return {26+((i-1)%2)*58,26+math.floor((i-1)/2)*58} end
+function Touch.fit(size):number return math.clamp(math.min((size.Y-98)/352,size.X/760),.6,1.5) end
 -- A press with the chakra button held goes out infused (Input: chakraOn).
 function Touch:press(action)
 	if self.chakra then self.send(action,{chakra=true}) else self.send(action) end
@@ -266,8 +285,9 @@ function Touch:labels(h)
 			local state=if self.page then seal else spec
 			local ready=state~=nil and (state.remaining or 0)==0 and (h.chakra or 0)>=(state.cost or 0)
 			if self.page and not h.sealReady then ready=false end
-			b.BackgroundColor3=if self.page then Color3.fromRGB(70,52,20) else INK
+			b.BackgroundColor3=if self.page then Color3.fromRGB(150,110,40) else INK
 			b.BackgroundTransparency=if ready then .15 else .45
+			if self.jutsuPaper then self.jutsuPaper[i].BackgroundTransparency=if ready then 0 else .55 end
 			if img then img.ImageTransparency=if ready then 0 else .55;self.jutsuWord[i].TextColor3=if ready then PAPER else MUTED end
 			b.TextColor3=if ready then PAPER else MUTED
 		end
@@ -277,7 +297,9 @@ end
 -- Every game packet.
 function Touch:render(data)
 	if not self.gui then return end
-	local show=data.phase=="Duel" and not data.spectate and self.input.touch==true
+	-- (23/12, seen: over the names of « VS ») with the duel's own HUD: not in the
+	-- presentation, nor under an ultimate (`hudOff`, Main)
+	local show=data.phase=="Duel" and not data.spectate and self.input.touch==true and not self.hudOff
 	if self.gui.Enabled and not show then self:releaseAll() end
 	self.gui.Enabled=show
 	if not show then self.page=false;return end
@@ -285,10 +307,9 @@ function Touch:render(data)
 	self.lastHuman=h
 	self:labels(h)
 	if h then
-		self.buttons.Ultimate.BackgroundColor3=if h.ultimateReady then GOLD else INK
-		self.buttons.Ultimate.TextColor3=if h.ultimateReady then INK else MUTED
-		self.buttons.Awaken.BackgroundColor3=if h.awakenReady then RED else INK
-		self.buttons.Awaken.TextColor3=if h.awakenReady then PAPER else MUTED
+		-- (they come when they are ready: a grey button of no use took their place)
+		self.buttons.Ultimate.Visible=h.ultimateReady==true
+		self.buttons.Awaken.Visible=h.awakenReady==true
 		self.buttons.Lock.BackgroundColor3=if self.camera.locked then RED else INK
 		self.buttons.Chakra.BackgroundColor3=if self.chakra then Color3.fromRGB(60,120,220) else INK
 	end
@@ -300,6 +321,7 @@ function Touch:render(data)
 	self.extras.Visible=not first
 	self.buttons.Grab.Visible=not first
 	self.buttons.Tool.Visible=not first
+	self.buttons.Substitute.Visible=not first
 	if first then
 		self.sealsButton.Visible=false
 		-- (18/12, JOUEUR-005) the jutsu the coach asks for (the server's firstSlot)
@@ -315,9 +337,11 @@ function Touch:render(data)
 		self.buttons.Tool.Visible=not Bare.Refused.Tool
 		self.extras.Visible=true
 	end
-	for _,b in self.extras:GetChildren() do
-		local press=Touch.EXTRA_PRESS[b.Name]
-		if b:IsA("GuiObject") and press then b.Visible=not (bare and Bare.Refused[press]) end
+	for name,press in Touch.EXTRA_PRESS do
+		local b=self.buttons[name]
+		if b and bare and Bare.Refused[press] then b.Visible=false
+		elseif b and (name=="Arm" or name=="Chakra") then b.Visible=true
+		elseif b and name=="Substitute" then b.Visible=not first end
 	end
 end
 return Touch

@@ -31,7 +31,9 @@ test("the ink HUD's pieces: under Roblox's bar, inside the window, apart",functi
 		end
 		assert(not L.overlap(o.pill,o.map),"goal over the map at "..X.."x"..Y)
 		assert(not L.overlap(o.menu,o.map),"scroll over the map at "..X.."x"..Y)
-		assert(o.panel.w<=X*.6+.5,"menu wider than 60 % at "..X.."x"..Y)
+		-- (23/12: on a phone on its side its rows take two columns)
+		assert(o.panel.w<=X*(if o.panel.two then .7 else .6)+.5,"the menu too wide at "..X.."x"..Y)
+		assert((o.panel.two==true)==(size[3]==true and Y<=L.PHONE and X>Y),"two columns at "..X.."x"..Y)
 		assert(o.band.x>=0 and o.band.x+o.band.w<=X+.5,"band off the window at "..X.."x"..Y)
 		if size[3] then
 			local jump=L.jump(v(X,Y))

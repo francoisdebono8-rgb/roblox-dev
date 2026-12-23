@@ -75,8 +75,8 @@ Street.ARC={90,110,130,150}
 Street.ARC_CHARGE=75
 function Street.arc(jump)
 	local cx,cy=jump.x+jump.w/2,jump.y+jump.h/2
-	local r=jump.w*1.6
-	local size=math.floor(jump.w*.5)
+	local r=jump.w*1.72
+	local size=math.floor(jump.w*.56)
 	local out={size=size}
 	for i,a in Street.ARC do
 		local rad=math.rad(a)
@@ -88,17 +88,25 @@ function Street.arc(jump)
 end
 
 -- A phone's own strike, dash and guard, on a wider arc than the seals.
-Street.ARC_MOVES={Guard=107,Light=132,Dodge=157}
+-- (23/12: the guard's stood under the map) lower and further out
+Street.ARC_MOVES={Guard=121,Light=138,Dodge=157}
 function Street.moves(jump)
 	local cx,cy=jump.x+jump.w/2,jump.y+jump.h/2
-	local r=jump.w*2.3
-	local out={size=math.floor(jump.w*.6)}
+	local r=jump.w*2.5
+	local out={size=math.floor(jump.w*.68)}
 	for name,a in Street.ARC_MOVES do
 		local rad=math.rad(a)
 		out[name]={x=cx+math.cos(rad)*r,y=cy-math.sin(rad)*r}
 	end
 	return out
 end
+-- (pure) The first line the arcs use: what comes over them ends above it.
+function Street.top(jump)
+	local arc,moves=Street.arc(jump),Street.moves(jump)
+	return math.min(arc[1].y-arc.size*.5-20,moves.Guard.y-moves.size*.5)-6
+end
+-- (pure) And the first column they use.
+function Street.left(jump) local moves=Street.moves(jump);return moves.Dodge.x-moves.size*.5-8 end
 -- His moves, one at a time, in the order they are worth learning: the key (a
 -- computer's, nil on a phone: the button is there) and the word.
 Street.LESSON={
@@ -119,22 +127,29 @@ function Street.lesson(done,mastery)
 end
 
 -- ------------------------------------------------------------------ build
-local function sealFrame(parent,size,chakra)
+-- (23/12, seen: the pictograms are drawn in black, on an ink disc they could not
+-- be read) `paper`: a disc of paper under them, as the duel's own tags.
+Street.PAPER=Color3.fromRGB(236,227,209)
+local function sealFrame(parent,size,chakra,paper)
 	local holder=create("Frame",parent,{BackgroundTransparency=1,Size=UDim2.fromOffset(size,size),AnchorPoint=Vector2.new(.5,.5)})
 	local discId=id("nd_ink_disc")
 	local disc
 	if discId then
 		disc=create("ImageLabel",holder,{Image=discId,ImageColor3=Logic.INK,ImageTransparency=.12,BackgroundTransparency=1,Size=UDim2.fromScale(1.08,1.08),Position=UDim2.fromScale(-.04,-.04)})
+		if paper then
+			local p=create("Frame",holder,{BackgroundColor3=Street.PAPER,BorderSizePixel=0,Size=UDim2.fromScale(.84,.84),Position=UDim2.fromScale(.08,.08)})
+			create("UICorner",p,{CornerRadius=UDim.new(.5,0)})
+		end
 	else
-		disc=create("Frame",holder,{BackgroundColor3=Logic.INK,BackgroundTransparency=.15,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+		disc=create("Frame",holder,{BackgroundColor3=if paper then Street.PAPER else Logic.INK,BackgroundTransparency=.15,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
 		create("UICorner",disc,{CornerRadius=UDim.new(.5,0)})
 	end
 	-- the cooling's ink: it fills from the bottom inside a round clip
 	local clip=create("CanvasGroup",holder,{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=3})
 	create("UICorner",clip,{CornerRadius=UDim.new(.5,0)})
 	local shade=create("Frame",clip,{BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=.35,BorderSizePixel=0,AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1),Size=UDim2.fromScale(1,0)})
-	local pic=create("ImageLabel",holder,{BackgroundTransparency=1,ImageColor3=Logic.CREAM,Size=UDim2.fromScale(.62,.62),Position=UDim2.fromScale(.19,.19),ZIndex=2})
-	local word=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextScaled=true,Size=UDim2.fromScale(.8,.36),Position=UDim2.fromScale(.1,.32),ZIndex=2,Visible=false})
+	local pic=create("ImageLabel",holder,{BackgroundTransparency=1,ImageColor3=if paper then Color3.new(1,1,1) else Logic.CREAM,Size=UDim2.fromScale(.62,.62),Position=UDim2.fromScale(.19,.19),ZIndex=2})
+	local word=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=if paper then Logic.INK else Logic.CREAM,FontFace=TITLE,TextScaled=true,Size=UDim2.fromScale(.8,.36),Position=UDim2.fromScale(.1,.32),ZIndex=2,Visible=false})
 	local secs=create("TextLabel",holder,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextSize=math.floor(size*.42),Size=UDim2.fromScale(1,1),ZIndex=4})
 	create("UIStroke",secs,{Color=Logic.INK,Thickness=2,Transparency=.2})
 	local ringId=id("nd_ink_ring_small")
@@ -162,7 +177,7 @@ function Street.new(parent,getFight)
 	self.root=root
 	self.seals={}
 	for i=1,4 do
-		local s=sealFrame(root,Street.SEAL,self.chakra)
+		local s=sealFrame(root,Street.SEAL,self.chakra,true)
 		s.key.Text=tostring(i)
 		s.button=create("TextButton",s.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8,Active=false})
 		s.button.MouseButton1Down:Connect(function()
@@ -244,9 +259,9 @@ function Street:place(viewport,touch,jump,scale)
 		for name,m in self.moveSeals do
 			m.holder.Visible=true;m.holder.Size=UDim2.fromOffset(moves.size,moves.size);m.holder.Position=UDim2.fromOffset(moves[name].x,moves[name].y)
 		end
-		local over=moves.Guard.y-moves.size*.5
-		self.note.Position=UDim2.fromOffset(top.x+arc.size*1.2,over-14)
-		self.lessonBox.Position=UDim2.fromOffset(top.x+arc.size*1.2,over-14)
+		-- (left of the arcs: over them stands the map)
+		local at=UDim2.fromOffset(moves.Light.x-moves.size*.5-12,moves.Light.y+15)
+		self.note.Position=at;self.lessonBox.Position=at
 	else
 		for _,m in self.moveSeals do m.holder.Visible=false end
 		local size=math.floor(Street.SEAL*k)

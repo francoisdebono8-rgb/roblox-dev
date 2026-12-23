@@ -453,6 +453,23 @@ test("a pad player reads pad buttons in on-screen cues",function()
   assert(UI.padCue(cue)==want,cue.." -> "..UI.padCue(cue))
  end
 end)
+test("a phone player reads his buttons' words in on-screen cues",function()
+ local UI=H.load("Client/UI")
+ local K=H.load("Shared/Controls").KeyLabel
+ for cue,want in {
+  [K.Pursuit.." TO CHASE"]="JUMP TO CHASE",
+  [K.Pursuit.." / SPACE — CHASE"]="JUMP — CHASE",
+  ["CAUGHT • "..K.Dodge.." TO ESCAPE"]="CAUGHT • DASH TO ESCAPE",
+  [K.Dodge.." — LAND ON YOUR FEET"]="DASH — LAND ON YOUR FEET",
+  [K.Pursuit.." — CHASE  •  "..K.Heavy.." — BOUNCE HIM"]="JUMP — CHASE  •  HEAVY — BOUNCE HIM",
+  [K.Light.." — BREAK THE CHIDORI CHARGE"]="STRIKE — BREAK THE CHIDORI CHARGE",
+  ["PARRY! • 2 TO FOLLOW"]="PARRY! • JUTSU 2 TO FOLLOW",
+  ["LOCK — LOCK ON HIM"]="LOCK — LOCK ON HIM",
+  ["PARRY! • HIT BACK"]="PARRY! • HIT BACK",[""]="",
+ } do
+  assert(UI.touchCue(cue)==want,cue.." -> "..UI.touchCue(cue))
+ end
+end)
 test("aimed motion leaves a root the live solver already moved (no double integration)",function()
  -- Rush / chase / shadow-leaf set a velocity AND moved the root by hand; with
  -- Studio physics live that doubled their speed and made them advance in jerks.

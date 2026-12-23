@@ -26,11 +26,18 @@ local FirstMinute=require(Shared.FirstMinute)
 local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 if not okA then UIAssets=nil end
 local HubMap=require(Shared.HubMap)
+local InkLogic=require(script.Parent.InkLogic)
 local Panel={}
 Panel.__index=Panel
+-- On the ink (Client/InkSkin): what is not picked, its words; the plate under a
+-- look's drawing.
+Panel.WELL=Color3.fromRGB(38,32,31)
+Panel.SOFT=Color3.fromRGB(196,188,178)
+Panel.PLATE=Color3.fromRGB(222,212,192)
 
-local W,H=1500,800
-local SIDE=260
+-- (23/12, seen at 844 x 390: the page shrunk to .46, its words 6 px tall) two
+-- layouts, a window's and a phone's (Panel.use).
+local W,H,SIDE,PHONE
 -- (DESIGN 23/11, step 3-5: « un onglet par catégorie, rien de vide ») every
 -- tab there could be: the kits, one per kind of personalization (Shop.Tabs),
 -- the passes, the Ryō. Each counter shows those it has something in.
@@ -43,7 +50,33 @@ Panel.CATEGORY=CATEGORY
 -- The big avatar's column, right of the looks (front, turning)
 Panel.PREVIEW={W=360}
 Panel.SCROLL_BAR=8
-Panel.CLOSE={X=W-170,Y=26,W=140,H=56}
+-- Where the page's parts stand. BODY: the looks' and the kits' area; RIGHT: its
+-- margin; CELL: a look's width, how tall, the figure's; FOOT: the last line.
+local BODY,BODY_H,RIGHT
+function Panel.use(phone)
+	PHONE=phone==true
+	if PHONE then
+		W,H,SIDE=1060,500,192
+		BODY={x=SIDE+16,y=66};BODY_H=H-66-30;RIGHT=14
+		Panel.PREVIEW.W=212
+		Panel.CLOSE={X=W-66,Y=8,W=56,H=50}
+		Panel.CELL={w=192,h=150,tall=192}
+		Panel.TAB_STEP=50
+	else
+		W,H,SIDE=1500,800,260
+		BODY={x=SIDE+40,y=122};BODY_H=H-170;RIGHT=30
+		Panel.PREVIEW.W=360
+		Panel.CLOSE={X=W-170,Y=26,W=140,H=56}
+		Panel.CELL={w=210,h=148,tall=190}
+		Panel.TAB_STEP=60
+	end
+	Panel.W,Panel.H=W,H
+end
+Panel.use(false)
+-- (pure) The width of the page's content.
+function Panel.room():number return W-BODY.x-RIGHT end
+-- (pure) A phone on its side, or a window as small.
+function Panel.isPhone(viewport):boolean return viewport.Y<560 and viewport.X>viewport.Y end
 
 local function rgb(c) return Color3.fromRGB(c[1],c[2],c[3]) end
 local function upper(s) return Text.upper(s or "") end
@@ -112,30 +145,30 @@ end
 
 function Panel.new(kit,gui,send,onTree)
 	local self=setmetatable({kit=kit,send=send,onTree=onTree,tab="KITS",drawn={}},Panel)
-	local P,create,frame,text,button,corner=kit.palette,kit.create,kit.frame,kit.text,kit.button,kit.corner
+	local P,frame=kit.palette,kit.frame
 	self.P=P
 	local M=mangaOf(kit)
 	self.M=M
-	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
 	self.root=frame(gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.35)
 	-- (OUTILLEUR 27/11, robot humain) the page swallows clicks: none reach the screen behind
 	self.root.Active=true
 	self.root.ZIndex=73;self.root.Visible=false;self.root.Active=true
-	-- (DA v3, DESIGN, validated 14/11: Mix-Shop) a page of the manga, not a
-	-- dark frame: paper, an ink edge, one red for what you can do.
-	local card=frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.back,0)
-	corner(card,6);ring(kit,card,4)
-	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=74
-	self.card=card
-	local scale=create("UIScale",card,{Scale=1})
 	-- (14/11, a reader's report on PR #84) the card fits any window: no floor
 	-- that pushes CLOSE off a narrow or portrait one (Panel.fit); small, a
 	-- close mark anchored in the window's corner, and the pad's B closes.
 	self.corner=kit.cornerClose(self.root,function() self:hide() end)
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=Panel.fit(v,kit)
-		self.corner.Visible=scale.Scale<kit.SMALL
+		local phone=Panel.isPhone(v)
+		if self.phone~=phone then
+			self.phone=phone
+			Panel.use(phone)
+			self:build()
+			if self.root.Visible then self:draw() end
+		end
+		self.scale.Scale=Panel.fit(v,kit)
+		-- (a phone's page has its own large mark)
+		self.corner.Visible=not phone and self.scale.Scale<kit.SMALL
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	pcall(function()
@@ -143,45 +176,80 @@ function Panel.new(kit,gui,send,onTree)
 			if input.KeyCode==Enum.KeyCode.ButtonB and self.root.Visible then self:hide() end
 		end)
 	end)
+	return self
+end
+-- The page for the layout in use (Panel.use): built once, and again when the
+-- window goes from one to the other.
+function Panel:build()
+	local kit,M=self.kit,self.M
+	local create,frame,text,button,corner=kit.create,kit.frame,kit.text,kit.button,kit.corner
+	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
+	if self.card then self.card:Destroy() end
+	self.drawn={};self.drawnTab=nil;self.stylePreview=nil;self.stage=nil
+	-- (DA v3, DESIGN, validated 14/11: Mix-Shop) a page of the manga, not a
+	-- dark frame: paper, an ink edge, one red for what you can do.
+	local card=frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.back,0)
+	corner(card,6);ring(kit,card,4)
+	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=74
+	self.card=card
+	self.scale=create("UIScale",card,{Scale=1})
 	-- The side: the tabs and the Ryō.
 	local side=frame(card,UDim2.fromOffset(0,0),UDim2.fromOffset(SIDE,H),M.paper,0)
 	corner(side,6)
 	self.side=side
 	local seam=frame(card,UDim2.fromOffset(SIDE-2,0),UDim2.fromOffset(4,H),M.ink,0)
 	seam.ZIndex=75
-	self.title=text(side,"SHOP",UDim2.fromOffset(22,10),UDim2.fromOffset(SIDE-40,92),88,M.ink,kit.TITLE_FONT)
-	local brush=frame(side,UDim2.fromOffset(26,94),UDim2.fromOffset(150,8),M.red,0);corner(brush,4);brush.Rotation=-2
+	self.title=text(side,"SHOP",if PHONE then UDim2.fromOffset(16,4) else UDim2.fromOffset(22,10),UDim2.fromOffset(SIDE-(if PHONE then 24 else 40),if PHONE then 42 else 92),if PHONE then 38 else 88,M.ink,kit.TITLE_FONT)
+	local brush=frame(side,if PHONE then UDim2.fromOffset(18,46) else UDim2.fromOffset(26,94),if PHONE then UDim2.fromOffset(90,5) else UDim2.fromOffset(150,8),M.red,0);corner(brush,4);brush.Rotation=-2
 	-- (DESIGN 19/11, vague 2 § DESIGN 4: « la SHOP en Robux et le marché en
 	-- Ryō bien séparés ») each counter says what it takes, on a band under
 	-- its name: red for Robux (the SHOP), ink for Ryō (the market)
-	self.currency=text(side,"",UDim2.fromOffset(20,104),UDim2.new(1,-40,0,30),18,M.cream,STRONG,Enum.TextXAlignment.Center)
-	self.currency.BackgroundTransparency=0;self.currency.Rotation=-1
+	-- (23/12, the playtest F94: « les objets à Ryō ne sont pas ici », said by one
+	-- small line at the foot) the band is the switch between the two counters
+	self.pays={}
+	local pad=if PHONE then 10 else 16
+	local half=math.floor((SIDE-pad*2-6)/2)
+	for i,c in {{id="market",word="RYŌ"},{id="shop",word="ROBUX"}} do
+		local b=button(side,c.word,UDim2.fromOffset(pad+(i-1)*(half+6),if PHONE then 58 else 108),UDim2.fromOffset(half,if PHONE then 40 else 38),function()
+			if self.counter~=c.id then self:show(self.kits,nil,c.id) end
+		end,M.paper)
+		b.Font=STRONG;b.TextSize=if PHONE then 17 else 18;b.Name="Pay_"..c.id
+		b:SetAttribute("OwnColors",true) -- (Client/InkSkin leaves it: Panel:draw paints it)
+		self.pays[c.id]=b
+	end
 	self.tabs={}
 	self.tabMarks={}
+	-- (a phone: the list scrolls under the finger, its tabs a finger tall)
+	self.tabTop=if PHONE then 104 else 156
+	local list=create("ScrollingFrame",side,{Name="Tabs",Position=UDim2.fromOffset(0,self.tabTop),Size=UDim2.fromOffset(SIDE-4,H-self.tabTop-(if PHONE then 60 else 122)),BackgroundTransparency=1,BorderSizePixel=0,
+		ScrollBarThickness=if PHONE then 3 else 0,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new()})
+	self.tabList=list
 	for i,name in TABS do
-		local b=button(side,Panel.TAB_LABEL[name] or name,UDim2.fromOffset(16,120+(i-1)*62),UDim2.fromOffset(SIDE-32,52),function() self.tab=name;self:draw() end,M.paper)
-		b.TextSize=24;b.Font=STRONG;b.TextColor3=M.ink;b.TextXAlignment=Enum.TextXAlignment.Left
-		create("UIPadding",b,{PaddingLeft=UDim.new(0,20)})
+		local b=button(list,Panel.TAB_LABEL[name] or name,UDim2.fromOffset(pad,(i-1)*Panel.TAB_STEP),UDim2.fromOffset(SIDE-pad*2,Panel.TAB_STEP-6),function() self.tab=name;self:draw() end,M.paper)
+		b.TextSize=if PHONE then 19 else 24;b.Font=STRONG;b.TextColor3=M.ink;b.TextXAlignment=Enum.TextXAlignment.Left
+		create("UIPadding",b,{PaddingLeft=UDim.new(0,if PHONE then 14 else 20)})
+		b:SetAttribute("OwnColors",true)
 		-- the open tab: a band of ink, its name in cream, a red mark at its edge
-		local mark=frame(b,UDim2.fromOffset(0,6),UDim2.new(0,6,1,-12),M.red,0)
+		-- (the padding moves what the button holds: seen on the word's first letter)
+		local mark=frame(b,UDim2.fromOffset(-(if PHONE then 14 else 20),6),UDim2.new(0,5,1,-12),M.red,0)
 		mark.Visible=false
 		self.tabs[name]=b
 		self.tabMarks[name]=mark
 	end
-	local wallet=frame(side,UDim2.new(0,20,1,-110),UDim2.new(1,-40,0,84),M.paper,0)
-	wallet.Rotation=2;ring(kit,wallet,3)
-	text(wallet,"YOUR RYŌ",UDim2.fromOffset(16,10),UDim2.fromOffset(180,18),14,M.brown or M.ink,STRONG)
-	self.ryo=text(wallet,"0",UDim2.fromOffset(16,30),UDim2.new(1,-32,0,44),40,M.ink,STRONG)
+	local wallet=frame(side,if PHONE then UDim2.new(0,10,1,-54) else UDim2.new(0,20,1,-110),if PHONE then UDim2.new(1,-20,0,46) else UDim2.new(1,-40,0,84),M.paper,0)
+	wallet.Rotation=if PHONE then 0 else 2;ring(kit,wallet,3)
+	text(wallet,if PHONE then "RYŌ" else "YOUR RYŌ",if PHONE then UDim2.fromOffset(12,0) else UDim2.fromOffset(16,10),if PHONE then UDim2.new(0,50,1,0) else UDim2.fromOffset(180,18),if PHONE then 16 else 14,M.brown or M.ink,STRONG)
+	self.ryo=text(wallet,"0",if PHONE then UDim2.fromOffset(56,0) else UDim2.fromOffset(16,30),if PHONE then UDim2.new(1,-66,1,0) else UDim2.new(1,-32,0,44),if PHONE then 28 else 40,M.ink,STRONG)
 	-- The content.
-	self.heading=text(card,"",UDim2.fromOffset(SIDE+40,18),UDim2.fromOffset(800,62),60,M.ink,kit.TITLE_FONT)
-	self.headLine=frame(card,UDim2.fromOffset(SIDE+42,78),UDim2.fromOffset(180,7),M.red,0);corner(self.headLine,4);self.headLine.Rotation=-1
-	self.subheading=text(card,"",UDim2.fromOffset(SIDE+42,88),UDim2.fromOffset(900,22),17,M.brown or M.ink,STRONG)
-	press(kit,card,"CLOSE",UDim2.fromOffset(Panel.CLOSE.X,Panel.CLOSE.Y),UDim2.fromOffset(Panel.CLOSE.W,Panel.CLOSE.H),function() self:hide() end,"paper").TextSize=24
+	self.heading=text(card,"",UDim2.fromOffset(BODY.x,if PHONE then 6 else 18),UDim2.fromOffset(if PHONE then 420 else 800,if PHONE then 42 else 62),if PHONE then 38 else 60,M.ink,kit.TITLE_FONT)
+	self.headLine=frame(card,UDim2.fromOffset(BODY.x+2,if PHONE then 50 else 78),UDim2.fromOffset(if PHONE then 110 else 180,if PHONE then 5 else 7),M.red,0);corner(self.headLine,4);self.headLine.Rotation=-1
+	self.subheading=text(card,"",UDim2.fromOffset(BODY.x+2,88),UDim2.fromOffset(900,22),17,M.brown or M.ink,STRONG);self.subheading.Visible=not PHONE
+	press(kit,card,if PHONE then "X" else "CLOSE",UDim2.fromOffset(Panel.CLOSE.X,Panel.CLOSE.Y),UDim2.fromOffset(Panel.CLOSE.W,Panel.CLOSE.H),function() self:hide() end,"paper").TextSize=24
 	-- (26/11, passe 2, seen in the shop: OUTFIT has nine slots of looks, the
 	-- grid ran out under the card and off the screen, the tops, the bottoms and
 	-- the feet out of reach) The page scrolls (the wheel, a finger, a pad's
 	-- selection), its bar beside the looks, never under the avatar.
-	self.body=create("ScrollingFrame",card,{Position=UDim2.fromOffset(SIDE+40,122),Size=UDim2.fromOffset(W-SIDE-70,H-170),
+	self.body=create("ScrollingFrame",card,{Position=UDim2.fromOffset(BODY.x,BODY.y),Size=UDim2.fromOffset(Panel.room(),BODY_H),
 		BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=Panel.SCROLL_BAR,ScrollBarImageColor3=M.ink,
 		ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
 	-- (23/12, the playtest: after each WEAR IT the page went back to its top) as
@@ -193,12 +261,11 @@ function Panel.new(kit,gui,send,onTree)
 			if self.root.Visible and self.stylePreview and self.stylePreview.item~=nil and CATEGORY[self.tab] then self:preview(nil) end
 		end)
 	end)
-	self.footer=text(card,"",UDim2.fromOffset(SIDE+40,H-42),UDim2.fromOffset(W-SIDE-70,24),16,M.mid or M.ink,kit.BODY_FONT)
-	return self
+	self.footer=text(card,"",UDim2.fromOffset(BODY.x,H-(if PHONE then 26 else 42)),UDim2.fromOffset(Panel.room(),if PHONE then 20 else 24),if PHONE then 15 else 16,M.mid or M.ink,kit.BODY_FONT)
 end
 
 -- The card's scale in a window of `viewport` pixels (it always fits).
-function Panel.fit(viewport,kit) return kit.fitScale(viewport,W+60,H+40,1.2) end
+function Panel.fit(viewport,kit) return kit.fitScale(viewport,W+(if PHONE then 16 else 60),H+(if PHONE then 14 else 40),1.2) end
 -- Where CLOSE sits in the window, for the suites: {x, y, w, h} in pixels.
 function Panel.closeRect(viewport,kit)
 	local s=Panel.fit(viewport,kit)
@@ -273,41 +340,51 @@ function Panel:draw()
 	local P=self.P
 	local counter=self.counter or "shop"
 	self.title.Text=if counter=="market" then "MARKET" else "SHOP"
-	self.currency.Text=if counter=="market" then "PAID WITH RYŌ" else "PAID WITH ROBUX"
-	self.currency.BackgroundColor3=if counter=="market" then self.M.ink else self.M.red
+	for id,b in self.pays do
+		local on=id==counter
+		b.BackgroundColor3=if not on then Panel.WELL elseif id=="market" then InkLogic.GOLD else self.M.red
+		b.TextColor3=if not on then Panel.SOFT elseif id=="market" then self.M.ink else self.M.cream
+	end
 	self.side.BackgroundColor3=if counter=="market" then (self.M.back or self.M.paper) else self.M.paper
 	local slot=0
 	local visible=self.visibleTabs or Panel.tabsFor(counter,self.kits and self.kits.style)
-	-- as many as there are, between the currency band and the wallet
-	local step=math.min(60,math.floor((H-120-146)/math.max(1,#visible)))
+	-- as many as there are, between the counters' switch and the wallet (a
+	-- phone's list scrolls)
+	local step=if PHONE then Panel.TAB_STEP else math.min(Panel.TAB_STEP,math.floor((H-120-self.tabTop)/math.max(1,#visible)))
+	local pad=if PHONE then 10 else 16
+	local chakra=InkLogic.chakraOf(self.kits and self.kits.ninja and self.kits.ninja.nature)
 	for _,name in TABS do
 		local b=self.tabs[name]
 		local on=name==self.tab
 		b.Visible=table.find(visible,name)~=nil
-		if b.Visible then b.Position=UDim2.fromOffset(16,146+slot*step);b.Size=UDim2.fromOffset(SIDE-32,math.max(44,step-6));slot+=1 end
-		b.BackgroundColor3=if on then self.M.ink else self.M.paper
-		b.TextColor3=if on then self.M.cream else self.M.ink
+		if b.Visible then b.Position=UDim2.fromOffset(pad,slot*step);b.Size=UDim2.fromOffset(SIDE-pad*2,math.max(44,step-6));slot+=1 end
+		-- (23/12, seen: the open tab and the others the same black) his chakra on it
+		b.BackgroundColor3=if on then chakra else Panel.WELL
+		b.BackgroundTransparency=if on then .68 else 1
+		b.TextColor3=if on then self.M.cream else Panel.SOFT
 		self.tabMarks[name].Visible=on
 	end
+	self.tabList.CanvasSize=UDim2.fromOffset(0,slot*step)
 	self.ryo.Text=amount(self.kits and self.kits.ryo or 0)
 	self.footer.TextColor3=self.M.mid or self.M.ink
 	local category=CATEGORY[self.tab]
-	self.bodyW=if category then W-SIDE-70-Panel.PREVIEW.W-20 else W-SIDE-70
+	self.bodyW=if category then Panel.room()-Panel.PREVIEW.W-20 else Panel.room()
 	-- a new page starts at its top; the bar right of the looks (the avatar's column after)
 	if self.drawnTab~=self.tab then
 		self.hold.Size=UDim2.fromOffset(1,0)
 		pcall(function() self.body.CanvasPosition=Vector2.new(0,0) end)
 	end
 	self.drawnTab=self.tab
-	self.body.Size=UDim2.fromOffset(if category then self.bodyW+Panel.SCROLL_BAR+4 else W-SIDE-70,H-170)
+	self.body.Size=UDim2.fromOffset(if category then self.bodyW+Panel.SCROLL_BAR+4 else Panel.room(),BODY_H)
 	if self.tab=="KITS" then self:drawKits()
 	elseif category then
 		self:drawLooks(category.slots,category.name,Panel.SUB[category.id] or "")
 		-- (DESIGN 23/11) his avatar, big, front, turning, wearing what is pointed at
 		self:preview(nil)
 		if self.onOutfit then
-			local b=self:add(press(self.kit,self.card,"MY NINJA",UDim2.fromOffset(Panel.CLOSE.X-230,Panel.CLOSE.Y),UDim2.fromOffset(210,Panel.CLOSE.H),function() self:hide();self.onOutfit() end,"ink"))
-			b.TextSize=24
+			local nw=if PHONE then 150 else 210
+			local b=self:add(press(self.kit,self.card,"MY NINJA",UDim2.fromOffset(Panel.CLOSE.X-nw-(if PHONE then 10 else 20),Panel.CLOSE.Y),UDim2.fromOffset(nw,Panel.CLOSE.H),function() self:hide();self.onOutfit() end,"ink"))
+			b.TextSize=if PHONE then 20 else 24
 		end
 	elseif self.tab=="PASSES" then self:drawPasses()
 	else self:drawRyo() end
@@ -323,9 +400,10 @@ function Panel:drawKits()
 	self.footer.Text="A kit bought comes with no tree points: its tree grows as you play it. Never a random draw."
 	local kits=self.kits
 	local products=Config.Progression and Config.Progression.Products or {}
-	local cw,ch=(W-SIDE-70-3*16)/4,296
+	local cols=if PHONE then 3 else 4
+	local cw,ch=(Panel.room()-(if PHONE then 14 else 0)-(cols-1)*16)/cols,296
 	for i,id in Masters.Kits do
-		local col,row=(i-1)%4,math.floor((i-1)/4)
+		local col,row=(i-1)%cols,math.floor((i-1)/cols)
 		local def=Fighters[id]
 		local status=MastersView.status(kits,id)
 		local act=MastersView.action(kits,id)
@@ -424,7 +502,7 @@ function Panel:drawLooks(slots,title,sub)
 	local style=kits and kits.style
 	local products=Config.Shop and Config.Shop.Products or {}
 	local y=0
-	local cw=210
+	local cw=Panel.CELL.w
 	local shortest
 	for _,slot in slots do
 		local info=Shop.Slots[slot]
@@ -434,8 +512,8 @@ function Panel:drawLooks(slots,title,sub)
 		-- (DEC-040) a slot of many looks (the masters' outfits) wraps; an outfit
 		-- shows its figure in the set's colours (Mix-Shop)
 		local tall=info.outfit==true
-		local ch=if tall then 190 else 148
-		local perRow=math.max(1,math.floor(((self.bodyW or (W-SIDE-70))+14)/(cw+14)))
+		local ch=if tall then Panel.CELL.tall else Panel.CELL.h
+		local perRow=math.max(1,math.floor(((self.bodyW or Panel.room())+14)/(cw+14)))
 		for k,item in Shop.atCounter(slot,self.counter or "shop",style) do
 			local state=Shop.state(style,item,ryo,products)
 			local x=((k-1)%perRow)*(cw+14)
@@ -447,19 +525,24 @@ function Panel:drawLooks(slots,title,sub)
 			elseif state.kind=="owned" then tagOn(K,cell,"OWNED",M.ink) end
 			local ink=if state.kind=="equipped" then M.cream else M.ink
 			local top=10
+			-- (23/12, the playtest F153: gloves, sandals and boots drawn dark on a
+			-- dark card) a pale plate under the drawing
+			local plate=K.frame(cell,UDim2.fromOffset(8,8),UDim2.new(1,-16,0,if tall and item.pieces then 86 else 60),Panel.PLATE,0)
+			K.corner(plate,4);plate:SetAttribute("OwnColors",true);plate.Name="Plate"
 			if tall and item.pieces then
 				figure(K,cell,item,UDim2.fromOffset(cw/2-34,8),UDim2.fromOffset(68,84))
-				top=96
+				top=98
 			else
 				-- (step 2) its icon when imported, the swatch beside it
 				local icon=UIAssets and UIAssets.item(item.id)
 				local sx=12
 				if icon then
-					K.create("ImageLabel",cell,{Name="Icon",Image=icon,Position=UDim2.fromOffset(10,6),Size=UDim2.fromOffset(60,60),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit})
-					sx=78
+					K.create("ImageLabel",cell,{Name="Icon",Image=icon,Position=UDim2.fromOffset(12,8),Size=UDim2.fromOffset(60,60),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=(cell.ZIndex or 1)+2})
+					sx=82
 				end
 				-- the swatch: the look's colours side by side
-				local swatch=K.frame(cell,UDim2.fromOffset(sx,if icon then 22 else 12),UDim2.new(1,-sx-12,0,if icon then 26 else 34),M.ink,0);K.corner(swatch,3)
+				local swatch=K.frame(cell,UDim2.fromOffset(sx+(if icon then 0 else 6),if icon then 25 else 21),UDim2.new(1,-sx-20,0,if icon then 26 else 34),M.ink,0);K.corner(swatch,3)
+				swatch.ZIndex=(cell.ZIndex or 1)+2
 				local colors={}
 				for _,key in {"Blade","Body","Band","Grip","Ring","Plate"} do if item.colors and item.colors[key] then table.insert(colors,item.colors[key]) end end
 				if #colors==0 and item.colors then
@@ -473,7 +556,7 @@ function Panel:drawLooks(slots,title,sub)
 				for c,color in colors do
 					K.frame(swatch,UDim2.new((c-1)/#colors,2,0,2),UDim2.new(1/#colors,-4,1,-4),rgb(color),0)
 				end
-				top=if icon then 70 else 50
+				top=72
 			end
 			-- (26/11, seen in the shop: « THE PERFECT BROTHER · » and « THE
 			-- PERFECT BROTHER'S » cut) one line for whose it is, made smaller to
@@ -533,7 +616,7 @@ function Panel:preview(itemId)
 		if not self.stylePreview then
 			local Preview=require(script.Parent.StylePreview)
 			-- (DESIGN 23/11) big, right of the looks, on a paper stage
-			local stage=K0.frame(self.card,UDim2.fromOffset(W-30-Panel.PREVIEW.W,122),UDim2.fromOffset(Panel.PREVIEW.W,H-170),self.M.back or self.M.paper,0)
+			local stage=K0.frame(self.card,UDim2.fromOffset(W-RIGHT-Panel.PREVIEW.W,BODY.y),UDim2.fromOffset(Panel.PREVIEW.W,BODY_H),self.M.back or self.M.paper,0)
 			ring(K0,stage,3);K0.corner(stage,6);stage.Name="Stage"
 			self.stage=stage
 			self.stylePreview=Preview.new(stage,UDim2.fromOffset(0,0),UDim2.fromScale(1,1))
@@ -620,6 +703,7 @@ function Panel:drawPasses()
 end
 
 -- ------------------------------------------------------------------ Ryō
+function Panel.ryoW():number return if PHONE then math.min(700,Panel.room()-14) else 560 end
 function Panel:drawRyo()
 	local K,M=self.kit,self.M
 	self.heading.Text="RYŌ"
@@ -627,7 +711,7 @@ function Panel:drawRyo()
 	self.footer.Text="Coming soon."
 	local packs=Config.Shop and Config.Shop.RyoPacks or {}
 	for i,pack in packs do
-		local cell=self:add(K.frame(self.body,UDim2.fromOffset(0,(i-1)*98),UDim2.fromOffset(560,84),M.paper,0))
+		local cell=self:add(K.frame(self.body,UDim2.fromOffset(0,(i-1)*98),UDim2.fromOffset(Panel.ryoW(),84),M.paper,0))
 		K.corner(cell,4);ring(K,cell,3)
 		K.text(cell,amount(pack.amount).." RYŌ",UDim2.fromOffset(18,20),UDim2.fromOffset(300,44),38,M.ink,K.TITLE_FONT)
 		local on=(pack.product or 0)>0
@@ -636,8 +720,10 @@ function Panel:drawRyo()
 		end,if on then "red" else "off").TextSize=22
 	end
 	local R=Shop.Ryo
-	local earn=self:add(K.frame(self.body,UDim2.fromOffset(600,0),UDim2.fromOffset(560,300),M.ink,0))
-	K.corner(earn,4);earn.Rotation=-1
+	-- (a phone's page is one column: what playing pays, then the code)
+	local under=#packs*98
+	local earn=self:add(K.frame(self.body,if PHONE then UDim2.fromOffset(0,under) else UDim2.fromOffset(600,0),UDim2.fromOffset(Panel.ryoW(),300),M.ink,0))
+	K.corner(earn,4);earn.Rotation=if PHONE then 0 else -1
 	K.text(earn,"EARNED BY PLAYING",UDim2.fromOffset(18,14),UDim2.fromOffset(500,38),32,M.cream,K.TITLE_FONT)
 	local lines={
 		string.format("A duel finished: %d  •  won: +%d",R.Finished,R.Won),
@@ -652,7 +738,7 @@ function Panel:drawRyo()
 	-- (19/11, the CM's codes: Shared/Codes) HAVE A CODE? The server checks it
 	-- (RedeemCode) and says what it gave, or why not, in the notice. A plain
 	-- field for now: the DESIGN's own (vague 2) will replace it.
-	local codes=self:add(K.frame(self.body,UDim2.fromOffset(0,316),UDim2.fromOffset(560,120),M.paper,0))
+	local codes=self:add(K.frame(self.body,UDim2.fromOffset(0,if PHONE then under+314 else 316),UDim2.fromOffset(560,120),M.paper,0))
 	K.corner(codes,4);ring(K,codes,3)
 	K.text(codes,"HAVE A CODE?",UDim2.fromOffset(18,10),UDim2.fromOffset(400,30),26,M.ink,K.TITLE_FONT)
 	local field=K.create("TextBox",codes,{Position=UDim2.fromOffset(18,52),Size=UDim2.fromOffset(330,52),BackgroundColor3=M.cream,

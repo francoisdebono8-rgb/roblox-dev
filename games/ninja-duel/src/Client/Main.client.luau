@@ -219,7 +219,7 @@ remote.OnClientEvent:Connect(function(data)
 	ui:render(data)
 	if lobbyPanel then lobbyPanel:render(data) end
 	cupScreen:render(data)
-	if touch then touch:render(data) end
+	if touch then touch.hudOff=ui.hud~=nil and ui.hud.Visible==false;touch:render(data) end
 	if data.phase=="Duel" and data.serverNow then presentation:noteSnapshot(workspace:GetServerTimeNow()-data.serverNow) end
 end)
 local nextMove=0

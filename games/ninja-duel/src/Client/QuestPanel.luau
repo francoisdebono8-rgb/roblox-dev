@@ -36,6 +36,9 @@ function Q.done(view)
 	for _,q in (view and view.quests) or {} do all+=1;if q.done then n+=1 end end
 	return n,all
 end
+-- The seven boxes: a day already paid, a day to come (today's is red).
+Q.PAST,Q.PAST_WORD=Color3.fromRGB(48,42,40),Color3.fromRGB(150,142,132)
+Q.TO_COME,Q.TO_COME_WORD=Color3.fromRGB(70,60,56),Color3.fromRGB(232,184,72)
 -- The streak band's words (pure).
 function Q.streakLine(view)
 	local s=view and view.streak
@@ -78,8 +81,12 @@ function Q.new(kit,gui)
 	local bw=math.floor((Q.W-56-32-6*8)/7)
 	for i,ryo in Daily.Streak do
 		local box=z(kit.frame(band,UDim2.fromOffset(16+(i-1)*(bw+8),44),UDim2.fromOffset(bw,48),M.cream,0),1)
-		z(kit.text(box,"DAY "..i,UDim2.fromOffset(0,2),UDim2.new(1,0,0,18),13,M.ink,STRONG,Enum.TextXAlignment.Center),2)
-		z(kit.text(box,"+"..ryo,UDim2.fromOffset(0,20),UDim2.new(1,0,0,26),22,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center),2)
+		-- (23/12, seen: cream words on cream boxes under the ink skin) its own colours
+		box:SetAttribute("OwnColors",true)
+		local head=z(kit.text(box,"DAY "..i,UDim2.fromOffset(0,2),UDim2.new(1,0,0,18),14,M.ink,STRONG,Enum.TextXAlignment.Center),2)
+		local pay=z(kit.text(box,"+"..ryo,UDim2.fromOffset(0,20),UDim2.new(1,0,0,26),22,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center),2)
+		head:SetAttribute("OwnColors",true);pay:SetAttribute("OwnColors",true)
+		self.dayWords=self.dayWords or {};self.dayWords[i]={head,pay}
 		self.days[i]=box
 	end
 	self.empty=z(kit.text(self.body,"Loading today's quests…",UDim2.fromOffset(0,20),UDim2.new(1,0,0,40),20,M.mid or M.ink,kit.BODY_FONT,Enum.TextXAlignment.Center),2)
@@ -133,7 +140,8 @@ function Q:draw()
 	local today=if s then (if s.counted then s.days else (s.days or 0)+1) else 0
 	local at=math.clamp(today,1,#Daily.Streak)
 	for i,box in self.days do
-		box.BackgroundColor3=if i==at then M.red elseif i<at then (M.off or M.cream) else M.cream
+		box.BackgroundColor3=if i==at then M.red elseif i<at then Q.PAST else Q.TO_COME
+		for _,t in self.dayWords and self.dayWords[i] or {} do t.TextColor3=if i==at then M.cream elseif i<at then Q.PAST_WORD else Q.TO_COME_WORD end
 	end
 	return rows
 end

@@ -61,6 +61,39 @@ test("a phone has its strike, its dash and its guard, clear of the seals and on 
 		for i=1,4 do assert(math.sqrt((m.x-arc[i].x)^2+(m.y-arc[i].y)^2)>(moves.size+arc.size)/2,name.." over seal "..i) end
 	end
 end)
+-- (23/12, seen at 844 x 390: the guard under the map, the scroll and the
+-- place's name under his jutsu)
+test("a phone: his moves, the map, the scroll, RUN and the jump button all apart and on the screen",function()
+	local L=H.load("Client/HubLayout")
+	for _,size in {{750,390},{844,390},{932,430},{667,375},{800,360},{390,844}} do
+		local v={X=size[1],Y=size[2]}
+		local where=size[1].."x"..size[2]
+		local o=L.compute(v,58,true)
+		local jump=L.jump(v)
+		local arc,moves=Street.arc(jump),Street.moves(jump)
+		local function disc(m,s) return {x=m.x,y=m.y,r=s/2} end
+		local list={}
+		for i=1,4 do list["seal "..i]=disc(arc[i],arc.size) end
+		list.charge=disc(arc.charge,arc.size)
+		for name,m in {Guard=moves.Guard,Light=moves.Light,Dodge=moves.Dodge} do list[name]=disc(m,moves.size) end
+		for name,r in {map=o.ink.map,jump=o.jump,run=o.run} do list[name]=disc({x=r.x+r.w/2,y=r.y+r.h/2},r.w) end
+		for a,p in list do
+			assert(p.x-p.r>=0 and p.x+p.r<=v.X+1 and p.y-p.r>=0 and p.y+p.r<=v.Y+1,a.." off a "..where.." screen")
+			for b,q in list do
+				if a<b then
+					local d=math.sqrt((p.x-q.x)^2+(p.y-q.y)^2)
+					assert(d>=p.r+q.r-2,string.format("%s over %s at %s (%.0f px apart, %.0f needed)",a,b,where,d,p.r+q.r))
+				end
+			end
+			-- the scroll is a square: its nearest point
+			local m=o.ink.menu
+			local nx,ny=math.clamp(p.x,m.x,m.x+m.w),math.clamp(p.y,m.y,m.y+m.h)
+			assert(math.sqrt((p.x-nx)^2+(p.y-ny)^2)>=p.r-1,a.." over the scroll at "..where)
+		end
+		assert(o.ink.menu.w>=44,"the scroll is too small for a finger at "..where)
+		assert(o.ink.pill.x+o.ink.pill.w<=o.ink.menu.x,"the goal over the scroll at "..where)
+	end
+end)
 test("the phone's arc: above the jump button, clear of RUN on its left",function()
 	local jump={x=900,y=300,w=120,h=120}
 	local arc=Street.arc(jump)

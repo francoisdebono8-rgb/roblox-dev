@@ -26,6 +26,8 @@ L.WIDE=1100             -- a narrower window centres the master's card
 L.BAR={w=860,h=34}      -- the thin bar, top left
 L.SMALL=.62             -- the minimap's scale while the menu is closed
 -- (DESIGN 18/12, version 2) the ink HUD's pieces, at scale 1
+L.PHONE=500             -- a phone on its side: at most this tall
+L.ARC_TOP=2             -- the jutsu's arc over the jump button, in its widths (Client/InkStreet.arc)
 L.INK={map=176,menu=52,pill={w=470,h=78},title={w=720,h=110},band={w=1460,h=330},panel=700}
 
 -- Roblox's touch jump button (PlayerModule, TouchJump): 70 px on a small
@@ -115,6 +117,11 @@ function L.compute(viewport,insetY,touch)
 		local k=s*(if touch then .9 else 1)
 		local ink={scale=k}
 		local mapSize=L.INK.map*k
+		-- (a short phone: the map ends where his jutsu's arc begins)
+		if touch and X>Y then
+			local jump=L.jump(viewport)
+			mapSize=math.max(80,math.min(mapSize,jump.y+jump.h/2-L.ARC_TOP*jump.w-top-4))
+		end
 		ink.map={x=X-m-mapSize,y=top,w=mapSize,h=mapSize}
 		ink.menu={x=ink.map.x+mapSize/2-L.INK.menu*k/2,y=ink.map.y+mapSize+24*k,w=L.INK.menu*k,h=L.INK.menu*k}
 		local pw=math.min(L.INK.pill.w*k,ink.map.x-m-12)
@@ -127,11 +134,15 @@ function L.compute(viewport,insetY,touch)
 		-- the menu: a column on the left, the whole height, at most 60 % wide
 		ink.panel={x=0,y=0,w=math.min(L.INK.panel*k,X*.6),h=Y,top=top}
 		if touch then
-			-- (the jump button owns the bottom right: the scroll stays above it)
-			local jump=L.jump(viewport)
-			if ink.menu.y+ink.menu.h>jump.y-8 then
-				ink.menu.x=ink.map.x-ink.menu.w-10;ink.menu.y=ink.map.y+mapSize-ink.menu.h
-			end
+			-- (23/12, seen at 844 x 390: the scroll, the place's name and his
+			-- moves one over another) his moves own the right side under the map
+			-- (Client/InkStreet's arcs): the scroll goes to the map's left, a
+			-- finger wide, and the goal stops before it
+			ink.menu.w=math.max(44,ink.menu.w);ink.menu.h=ink.menu.w
+			ink.menu.x=ink.map.x-ink.menu.w-10;ink.menu.y=top
+			ink.pill.w=math.min(L.INK.pill.w*k,ink.menu.x-m-12)
+			-- a phone on its side: the menu's rows in two columns
+			if Y<=L.PHONE and X>Y then ink.panel.two=true;ink.panel.w=math.min(560,X*.68) end
 		end
 		out.ink=ink
 	end

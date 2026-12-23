@@ -208,12 +208,15 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 		local plank=kit.frame(village,UDim2.fromOffset(math.min(ax,bx)-1,math.min(ay,by)-1),UDim2.fromOffset(math.abs(bx-ax)+2,math.abs(by-ay)+2),M.ink,.3)
 		plank.BorderSizePixel=0
 	end
-	local seals={}
+	local seals,names={},{}
 	for _,p in Layout.poisFor(tier) do
 		if not p.far then
 			local x,y=Map.toPixels(p.at.X,p.at.Y,zoom)
 			local kind=Map.kind(p)
-			local size=if kind=="place" then 12 else 18
+			-- (23/12, seen: eight red dots, which is whose?) on the big map a
+			-- master's home is his face
+			local face=if labels and kind=="master" then Map.faceOf(p.master) else nil
+			local size=if face then 38 elseif kind=="place" then 12 else 18
 			local seal=kit.frame(village,UDim2.fromOffset(x,y),UDim2.fromOffset(size,size),
 				if kind=="todo" then (M.gold or Color3.fromRGB(232,178,48)) elseif kind=="master" then M.red else M.ink,0)
 			seal.AnchorPoint=Vector2.new(.5,.5);seal.Rotation=if kind=="todo" then 45 else 0
@@ -224,19 +227,31 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 			end
 			seal.Name=p.id
 			seals[p.id]=seal
+			if face then
+				seal.BackgroundColor3=M.ink;seal.ZIndex=14
+				local img=kit.create("ImageLabel",seal,{Name="Face",Image=face,ScaleType=Enum.ScaleType.Crop,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=15})
+				local round=kit.create("UICorner",img,{});round.CornerRadius=UDim.new(.5,0)
+			end
 			if labels and (not Map.DRAWN or kind=="todo") then
 				-- near the east edge the name reads leftwards of its seal (`left`: a
 				-- crowded spot, where it would run over the next one's)
 				local east=x>w-230 or p.left==true
 				-- (23/12) a thing to do says what it is; the list beside the map says where
-				local t=kit.text(village,if kind=="todo" then Map.TODO[p.id][1] else p.name,UDim2.fromOffset(if east then x-252 else x+12,y-9),UDim2.fromOffset(240,18),13,M.ink,kit.STRONG_FONT or kit.BODY_FONT,
+				local off=if face then 22 else 12
+				local t=kit.text(village,if kind=="todo" then Map.TODO[p.id][1] else p.name,UDim2.fromOffset(if east then x-240-off else x+off,y-9),UDim2.fromOffset(240,18),13,M.ink,kit.STRONG_FONT or kit.BODY_FONT,
 					if east then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left)
 				t.ZIndex=13
 				kit.create("UIStroke",t,{Color=M.paper,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+				table.insert(names,{label=t,poi=p,kind=kind,face=face~=nil,x=x,y=y,east=east})
 			end
 		end
 	end
-	return village,seals,tiles
+	return village,seals,tiles,names
+end
+-- A master's drawn face (Client/InkLogic.FACES), or nil.
+function Map.faceOf(master)
+	local ok,id=pcall(function() return UIAssets.id(require(script.Parent.InkLogic).FACES[master]) end)
+	return if ok then id else nil
 end
 
 local function arrow(kit,parent,size)
@@ -282,41 +297,16 @@ function Map.new(kit,gui)
 	local root=kit.frame(gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.55)
 	root.Visible=false;root.ZIndex=70;root.Active=true;root.Name="BigMap"
 	self.root=root
-	local w,h=Map.extent(Map.BIG)
-	local W,H=w+330,h+110
-	self.W,self.H=W,H
-	local card=kit.frame(root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.paper,0)
-	card.AnchorPoint=Vector2.new(.5,.5)
-	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	self.bigScale=kit.create("UIScale",card,{Scale=1})
-	kit.text(card,"KONOHA",UDim2.fromOffset(28,10),UDim2.fromOffset(400,64),60,M.ink,kit.TITLE_FONT)
-	kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(180,6),M.red,0)
-	self.closeBig=kit.button(card,"X",UDim2.new(1,-88,0,14),UDim2.fromOffset(68,68),function() self:closeBigMap() end,M.ink)
-	self.closeBig.TextColor3=M.cream;self.closeBig.TextSize=34
-	local frame=kit.frame(card,UDim2.fromOffset(28,90),UDim2.fromOffset(w,h),M.back or M.paper,0)
-	frame.ClipsDescendants=true
-	kit.create("UIStroke",frame,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	self.bigVillage,self.bigSeals=drawVillage(kit,frame,Map.BIG,3,true)
-	self.you=arrow(kit,self.bigVillage,26)
-	-- the things to do alone
-	local list=kit.frame(card,UDim2.fromOffset(w+48,90),UDim2.fromOffset(W-w-72,h),M.ink,0)
-	kit.text(list,"ALONE? GO DO",UDim2.fromOffset(16,10),UDim2.new(1,-32,0,36),32,M.cream,kit.TITLE_FONT)
-	for i,t in Map.todoList() do
-		local y=58+(i-1)*96
-		local star=kit.frame(list,UDim2.fromOffset(26,y+14),UDim2.fromOffset(18,18),M.gold or Color3.fromRGB(232,178,48),0);star.Rotation=45
-		kit.text(list,t.title,UDim2.fromOffset(52,y),UDim2.new(1,-64,0,28),24,M.cream,kit.TITLE_FONT)
-		kit.text(list,t.line,UDim2.fromOffset(52,y+28),UDim2.new(1,-64,0,22),15,M.cream,kit.BODY_FONT)
-		kit.text(list,t.place,UDim2.fromOffset(52,y+50),UDim2.new(1,-64,0,18),12,M.redSoft or M.red,STRONG)
-	end
-	local legend=kit.text(list,"● RED: A MASTER'S HOME     ◆ GOLD: SOMETHING TO DO",UDim2.new(0,16,1,-56),UDim2.new(1,-32,0,44),13,M.cream,STRONG)
-	legend.TextWrapped=true
 	pcall(function()
 		local function fit()
 			local v=workspace.CurrentCamera.ViewportSize
-			self.bigScale.Scale=kit.fitScale(Vector2.new(v.X*.86,(v.Y-58)*.86),W+24,H+24,1)
+			self:buildBig(v.Y<560 and v.X>v.Y)
+			-- (a phone: the map takes the screen's height)
+			self.bigScale.Scale=if self.phone then kit.fitScale(Vector2.new(v.X,v.Y),self.W+10,self.H+10,1) else kit.fitScale(Vector2.new(v.X*.86,(v.Y-58)*.86),self.W+24,self.H+24,1)
 		end
 		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	end)
+	if not self.bigCard then self:buildBig(false) end
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
 			if processed then return end
@@ -328,6 +318,65 @@ function Map.new(kit,gui)
 		end)
 	end)
 	return self
+end
+
+-- The big map's page: a window's, or a phone's (23/12, seen at 844 x 390: a map
+-- of 230 px under names of 5) the map as tall as the screen, the eight by their
+-- faces, only the great places named, the things to do beside it.
+function Map:buildBig(phone)
+	if self.bigCard and self.phone==phone then return end
+	self.phone=phone
+	if self.bigCard then self.bigCard:Destroy() end
+	local kit,root=self.kit,self.root
+	local M=kit.MANGA
+	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
+	local w,h=Map.extent(Map.BIG)
+	local W,H=if phone then w+376 else w+330,if phone then h+24 else h+110
+	self.W,self.H=W,H
+	local card=kit.frame(root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.paper,0)
+	self.bigCard=card
+	card.AnchorPoint=Vector2.new(.5,.5)
+	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.bigScale=kit.create("UIScale",card,{Scale=1})
+	if not phone then
+		kit.text(card,"KONOHA",UDim2.fromOffset(28,10),UDim2.fromOffset(400,64),60,M.ink,kit.TITLE_FONT)
+		kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(180,6),M.red,0)
+	end
+	self.closeBig=kit.button(card,"X",if phone then UDim2.new(1,-96,0,12) else UDim2.new(1,-88,0,14),if phone then UDim2.fromOffset(84,84) else UDim2.fromOffset(68,68),function() self:closeBigMap() end,M.ink)
+	self.closeBig.TextColor3=M.cream;self.closeBig.TextSize=34;self.closeBig.ZIndex=5
+	local frame=kit.frame(card,if phone then UDim2.fromOffset(12,12) else UDim2.fromOffset(28,90),UDim2.fromOffset(w,h),M.back or M.paper,0)
+	frame.ClipsDescendants=true
+	kit.create("UIStroke",frame,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	local village,seals,_,names=drawVillage(kit,frame,Map.BIG,3,true)
+	self.bigVillage,self.bigSeals=village,seals
+	self.you=arrow(kit,self.bigVillage,if phone then 40 else 26)
+	if phone then
+		for _,n in names do
+			-- the faces say whose home it is; the great places keep their name, large
+			local keep=n.kind=="todo" or (n.kind=="place" and n.poi.tier==1)
+			n.label.Visible=keep and not n.face
+			-- (a dot nobody names says nothing)
+			if not keep and not n.face then self.bigSeals[n.poi.id].Visible=false end
+			n.label.TextSize=23;n.label.Size=UDim2.fromOffset(300,28)
+			n.label.Position=UDim2.fromOffset(if n.east then n.x-316 else n.x+16,n.y-14)
+			if n.face then self.bigSeals[n.poi.id].Size=UDim2.fromOffset(50,50) end
+		end
+	end
+	-- the things to do alone
+	local list=kit.frame(card,if phone then UDim2.fromOffset(w+24,12) else UDim2.fromOffset(w+48,90),UDim2.fromOffset(if phone then W-w-36 else W-w-72,h),M.ink,0)
+	local big=if phone then 1.55 else 1
+	local function px(n) return math.floor(n*big+.5) end
+	kit.text(list,"ALONE? GO DO",UDim2.fromOffset(16,if phone then 22 else 10),UDim2.new(1,if phone then -110 else -32,0,if phone then 48 else 36),if phone then 40 else 32,M.cream,kit.TITLE_FONT)
+	local top,step=if phone then 104 else 58,if phone then 122 else 96
+	for i,t in Map.todoList() do
+		local y=top+(i-1)*step
+		local star=kit.frame(list,UDim2.fromOffset(26,y+px(14)-4),UDim2.fromOffset(18,18),M.gold or Color3.fromRGB(232,178,48),0);star.Rotation=45
+		kit.text(list,t.title,UDim2.fromOffset(58,y),UDim2.new(1,-66,0,px(28)),if phone then 34 else 24,M.cream,kit.TITLE_FONT)
+		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-66,0,px(22)),if phone then 23 else 15,M.cream,kit.BODY_FONT)
+		if not phone then kit.text(list,t.place,UDim2.fromOffset(58,y+50),UDim2.new(1,-66,0,18),12,M.redSoft or M.red,STRONG) end
+	end
+	local legend=kit.text(list,"THE FACES: THE EIGHT, AT HOME     ◆ SOMETHING TO DO",UDim2.new(0,16,1,if phone then -66 else -56),UDim2.new(1,-32,0,if phone then 56 else 44),if phone then 20 else 13,M.cream,STRONG)
+	legend.TextWrapped=true
 end
 
 function Map:shown() return self.root.Visible end

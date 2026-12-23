@@ -53,9 +53,17 @@ function S.new(kit,gui,send)
 	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=79
 	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local scale=kit.create("UIScale",card,{Scale=1})
+	-- (23/12, seen at 844 x 390: a list of keys on a phone, buttons of 24 px) a
+	-- phone's page is the four rows, as large as the screen lets them
+	local keys=kit.frame(card,UDim2.fromOffset(0,340),UDim2.fromOffset(S.W,330),M.paper,1);keys.ZIndex=80
+	self.keysBox=keys
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=kit.fitScale(Vector2.new(v.X,v.Y-58),S.W+24,S.H+24,1.1)
+		local phone=v.Y<560 and v.X>v.Y
+		local h=if phone then (if S.testPlace() then 424 else 352) else S.H
+		keys.Visible=not phone
+		card.Size=UDim2.fromOffset(S.W,h)
+		scale.Scale=if phone then kit.fitScale(Vector2.new(v.X,v.Y),S.W+24,h+24,1.1) else kit.fitScale(Vector2.new(v.X,v.Y-58),S.W+24,S.H+24,1.1)
 	end
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
 	local function z(o,d) o.ZIndex=80+(d or 0);return o end
@@ -80,19 +88,19 @@ function S.new(kit,gui,send)
 	self.ambText,self.ambMinus,self.ambPlus=stepper(212,"STREET","ambience")
 	self.sensText,self.sensMinus,self.sensPlus=stepper(272,"CAMERA","sensitivity")
 	-- the controls
-	z(kit.text(card,"CONTROLS",UDim2.fromOffset(28,344),UDim2.fromOffset(300,34),28,M.ink,kit.TITLE_FONT))
-	z(kit.text(card,"KEYBOARD",UDim2.fromOffset(330,350),UDim2.fromOffset(200,24),15,M.red,STRONG))
-	z(kit.text(card,"PAD",UDim2.fromOffset(560,350),UDim2.fromOffset(200,24),15,M.red,STRONG))
+	z(kit.text(keys,"CONTROLS",UDim2.fromOffset(28,4),UDim2.fromOffset(300,34),28,M.ink,kit.TITLE_FONT))
+	z(kit.text(keys,"KEYBOARD",UDim2.fromOffset(330,10),UDim2.fromOffset(200,24),15,M.red,STRONG))
+	z(kit.text(keys,"PAD",UDim2.fromOffset(560,10),UDim2.fromOffset(200,24),15,M.red,STRONG))
 	for i,row in S.ROWS do
-		local y=382+(i-1)*28
-		z(kit.text(card,row[1],UDim2.fromOffset(28,y),UDim2.fromOffset(290,22),16,M.ink,STRONG))
-		z(kit.text(card,Controls.localize(row[2]),UDim2.fromOffset(330,y),UDim2.fromOffset(220,22),16,M.mid or M.ink,STRONG))
-		z(kit.text(card,row[3],UDim2.fromOffset(560,y),UDim2.fromOffset(260,22),16,M.mid or M.ink,STRONG))
+		local y=42+(i-1)*28
+		z(kit.text(keys,row[1],UDim2.fromOffset(28,y),UDim2.fromOffset(290,22),16,M.ink,STRONG))
+		z(kit.text(keys,Controls.localize(row[2]),UDim2.fromOffset(330,y),UDim2.fromOffset(220,22),16,M.mid or M.ink,STRONG))
+		z(kit.text(keys,row[3],UDim2.fromOffset(560,y),UDim2.fromOffset(260,22),16,M.mid or M.ink,STRONG))
 	end
 	-- REPORT A PROBLEM (the test place)
-	self.reportButton=z(kit.button(card,"REPORT A PROBLEM",UDim2.fromOffset(28,S.H-76),UDim2.fromOffset(320,56),function() self:openReport() end,M.red),1)
+	self.reportButton=z(kit.button(card,"REPORT A PROBLEM",UDim2.new(0,28,1,-76),UDim2.fromOffset(320,56),function() self:openReport() end,M.red),1)
 	self.reportButton.TextColor3=M.cream;self.reportButton.TextSize=24
-	self.thanks=z(kit.text(card,"",UDim2.fromOffset(364,S.H-70),UDim2.fromOffset(460,44),18,M.red,STRONG))
+	self.thanks=z(kit.text(card,"",UDim2.new(0,364,1,-70),UDim2.fromOffset(460,44),18,M.red,STRONG))
 	-- the report's box
 	local box=z(kit.frame(card,UDim2.fromScale(.5,.5),UDim2.fromOffset(700,300),M.paper,0),4)
 	box.AnchorPoint=Vector2.new(.5,.5);box.Visible=false;ring(box,4)

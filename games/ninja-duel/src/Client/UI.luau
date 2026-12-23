@@ -389,7 +389,7 @@ function UI.new(parent,send)
 	-- (B1 lot 2) `simple`: the first roster a player sees is PLAY and the
 	-- fighters, nothing else (ALL MODES opens the rest; any finished duel too).
 	local self=setmetatable({player="Flashstep",bot=FirstMinute.rival("Flashstep") or "Mirage",send=send,selectionButtons={},introShown=nil,simple=true},UI)
-	self.gui=create("ScreenGui",parent,{Name="NinjaDuelHUD",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+	self.gui=create("ScreenGui",parent,{Name="NinjaDuelHUD",ResetOnSpawn=false,IgnoreGuiInset=true,ClipToDeviceSafeArea=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 	-- ------------------------------------------------------------ selection
 	-- (UI redesign 02/11, user: "be original in everything, you can change
 	-- everything".) The tournament's call-up board: two stages where the
@@ -1079,6 +1079,8 @@ function UI.new(parent,send)
 	-- the stamp: a red ring and a word (the stamp image once imported)
 	self.resultSeal=text(resultBox,"",UDim2.fromOffset(RW-170,4),UDim2.fromOffset(132,132),40,MANGA.red,TITLE_FONT,Enum.TextXAlignment.Center)
 	self.resultSeal.BackgroundColor3=MANGA.paper;self.resultSeal.BackgroundTransparency=0;self.resultSeal.Rotation=-12;corner(self.resultSeal,66)
+	-- (23/12, seen: on ink its word was hardly read) paper and red, as a seal is
+	self.resultSeal:SetAttribute("OwnColors",true)
 	create("UIStroke",self.resultSeal,{Color=MANGA.red,Thickness=6,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.resultSealScale=create("UIScale",self.resultSeal,{Scale=1})
 	self.resultName=text(resultBox,"",UDim2.fromOffset(30,132),UDim2.new(1,-60,0,32),28,MANGA.ink,STRONG_FONT,Enum.TextXAlignment.Center)
@@ -1110,6 +1112,7 @@ function UI.new(parent,send)
 	-- (19/11, DEV 5) with the day's quests it may need three lines: smaller, never cut
 	self.resultNext.TextWrapped=true;self.resultNext.TextScaled=true
 	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=19,MinTextSize=12})
+	self.resultNext.RichText=true
 	-- (DESIGN 20/11, step 1) the rank: its emblem and its line (rating, this
 	-- duel's change, what is left to the next rank). Shown when the server
 	-- sends `rank` with the result.
@@ -1647,6 +1650,25 @@ function UI.padCue(cue)
 	cue=cue:gsub("%f[%w]Q ON ",P.Dodge.." ON "):gsub("%f[%w]Q TO ",P.Dodge.." TO ")
 	cue=cue:gsub("HEAVY: ",P.Heavy..": ")
 	return cue
+end
+-- (23/12, seen on a phone: « LMB — BREAK THE CHIDORI CHARGE », « E TO CHASE »)
+-- The keys of a line become the words of a phone's buttons
+-- (Client/TouchControls). Pure; `text` as the keyboard reads it.
+function UI.touchCue(text)
+	local K=Controls.KeyLabel
+	local map={LMB="STRIKE",RMB="HEAVY",SPACE="JUMP"}
+	-- (the last of two actions on one key wins: Q escapes by the dodge)
+	for _,a in {{"Substitute","SUB"},{"Guard","GUARD"},{"Arm","KUNAI"},{"Tool","TOOL"},{"Grab","GRAB"},{"Awaken","AWAKEN"},{"Ultimate","ULTIMATE"},{"Lock","LOCK"},
+		{"Light","STRIKE"},{"Heavy","HEAVY"},{"Dodge","DASH"},{"Jump","JUMP"},{"Pursuit","JUMP"}} do
+		local key=K[a[1]]
+		if type(key)=="string" and key~="" and not string.find(key," ",1,true) then map[key]=a[2] end
+	end
+	local function word(k) return map[k] or (if string.match(k,"^[1-5]$") then "JUTSU "..k else k) end
+	text=string.gsub(text," / SPACE","")
+	for _,after in {" — "," TO "," ON "} do
+		text=string.gsub(text,"(%S+)"..after,function(k) return word(k)..after end)
+	end
+	return text
 end
 -- (23/12) The words on screen for a server cue: plain (Client/FightWords),
 -- then with the keys of the hand that plays. Pure.
@@ -2368,6 +2390,7 @@ function UI:render(data)
 		-- (23/12) two blows in the air with the lens free: the key that locks on him
 		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
 		else ""
+	if data.touch then self.hint.Text=UI.touchCue(self.hint.Text);self.cue.Text=UI.touchCue(self.cue.Text) end
 	-- (Tournament, audit 04/11) watching an AI match: its prompts are not his.
 	if data.spectate then self.hint.Text="";self.cue.Text="" end
 	self.help.Text=if pad then Controls.HelpPad else Controls.Help
@@ -2590,20 +2613,26 @@ function UI:resultEarned(progress,epoch)
 	if show then self:earnShow(who,if thug then 0 else ryo,run)
 	elseif not rolling then self:levelBar(who,run[#run].level,run[#run].from,run[#run].to) end
 	self.resultGain.Text=if gain>0 then string.format("+%d XP",gain) else ""
+	-- (23/12, seen: five lines of the same weight) what he got is gold, what he
+	-- can do now is his chakra's, what is further stays quiet
+	local Ink=require(script.Parent.InkLogic)
+	local function tone(c,text) return string.format('<font color="#%02X%02X%02X">%s</font>',math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5),text) end
+	local GOLD=Ink.GOLD
+	local chakra=Ink.chakraOf(self.kits and self.kits.ninja and self.kits.ninja.nature)
 	local lines={}
 	local toPoint=every-(after%every)
 	-- (19/11, DEV 6: the server sends what comes next, progress.ahead) the
 	-- next node by its name, else the next tree point as before
 	local node=p.ahead and p.ahead.node
 	if node and node.name then
-		table.insert(lines,if (node.mastery or 0)<=0 then string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",Text.upper(node.name))
+		table.insert(lines,if (node.mastery or 0)<=0 then tone(chakra,string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",Text.upper(node.name)))
 			else string.format("%d XP TO LEARN %s.",node.mastery,Text.upper(node.name)))
 	else
 		table.insert(lines,string.format("%d XP for your next tree point.",toPoint))
 	end
 	-- (23/12) the look he is closest to, and by how much (Shared/Gains)
 	local wish=UI.wishLine(self.kits,ryo)
-	if wish then table.insert(lines,wish) end
+	if wish then table.insert(lines,if string.sub(wish,1,7)=="YOU CAN" then tone(chakra,wish) else wish) end
 	local leads={}
 	for _,master in MastersView.leadsTo(id) do
 		-- (23/12, the playtest) nor the one he already met and beat (the eight)
@@ -2615,13 +2644,14 @@ function UI:resultEarned(progress,epoch)
 		end
 	end
 	if #leads>0 then
-		local list=table.concat(leads,", ")
-		table.insert(lines,if after>=need then list.." want to meet you in Konoha." else string.format("LEVEL %d: %s will want to meet you.",Masters.levelFor(need),list))
+		local list=if #leads>1 then table.concat(leads,", ",1,#leads-1).." AND "..leads[#leads] else leads[1]
+		local wants=if #leads>1 then "WANT" else "WANTS"
+		table.insert(lines,if after>=need then tone(chakra,list.." "..wants.." TO MEET YOU IN KONOHA.") else string.format("AT LEVEL %d, %s %s TO MEET YOU.",Masters.levelFor(need),list,wants))
 	end
-	if dailyText then table.insert(lines,1,dailyText) end
+	if dailyText then table.insert(lines,1,tone(GOLD,dailyText)) end
 	-- (23/12, F80) what beating the one who dared him added to the figure above
 	local dared=type(p.challenge)=="table" and p.challenge.won and (p.challenge.amount or 0) or 0
-	if dared>0 then table.insert(lines,1,string.format("CHALLENGE WON: +%d XP OF IT.",dared)) end
+	if dared>0 then table.insert(lines,1,tone(GOLD,string.format("CHALLENGE WON: +%d XP OF IT.",dared))) end
 	self.resultLines=lines
 	self.resultNext.Text=table.concat(lines,"  ")
 end

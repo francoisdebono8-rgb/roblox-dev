@@ -73,6 +73,7 @@ Board.TABS={{id="rivals",name="RIVALS"},{id="players",name="PLAYERS"},{id="cup",
 Board.LEVELS={"easy","normal","hard"}
 Board.LEVEL_WORD={easy="EASY",normal="NORMAL",hard="HARD"}
 Board.LEVEL_LINE={easy="He takes his time. Good to learn.",normal="He blocks and hits back.",hard="He punishes every mistake."}
+Board.SEAL="His seal is won in the street."
 -- His kit for a duel: the one he picked, else one he has.
 function Board.kitOf(kits)
 	if type(kits)~="table" or kits.needStarter then return nil end
@@ -409,7 +410,10 @@ function Board:drawRivals(L,ck)
 		if on then b.BackgroundColor3=ck;b.BackgroundTransparency=.72;b:FindFirstChildOfClass("UIStroke").Color=ck;b:FindFirstChildOfClass("UIStroke").Transparency=0;b:FindFirstChildOfClass("UIStroke").Thickness=2.5
 		else b.TextColor3=Board.SOFT end
 	end
-	words(mid,Board.LEVEL_LINE[self.level],0,ly+L.level.h+6,L.mid.w,24,L.line,Board.SOFT,nil,Enum.TextXAlignment.Center)
+	-- (23/12, F78: a win here and « 0 / 8 » still) his seal is won elsewhere
+	local taken=states[self.rival]=="beaten"
+	local tell=words(mid,Board.LEVEL_LINE[self.level]..(if taken then "" else '  <font color="#E6B856">'..Board.SEAL..'</font>'),0,ly+L.level.h+6,L.mid.w,24,L.line,Board.SOFT,nil,Enum.TextXAlignment.Center)
+	tell.RichText=true;tell.TextScaled=true;create("UITextSizeConstraint",tell,{MaxTextSize=L.line,MinTextSize=11})
 	-- the rival, on the right
 	local him=self:panel(L.him)
 	local rival=self.rival

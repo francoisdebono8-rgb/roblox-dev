@@ -300,6 +300,8 @@ function Ink:shine()
 end
 -- The wash behind the band's words: as wide as they need (pure).
 Ink.WASH={room=560,min=860,max=1460}
+-- The title's scale in the room it has (pure): never under .45.
+function Ink.titleFit(width,room) return if room and width>0 then math.clamp(room/width,.45,1) else 1 end
 function Ink.washWidth(title,sub) return math.clamp(math.max(title or 0,sub or 0)+Ink.WASH.room,Ink.WASH.min,Ink.WASH.max) end
 
 -- The menu: a frayed column of ink on the left, the game blurred behind it.
@@ -329,6 +331,7 @@ function Ink:buildPanel()
 	self.colLayout=create("UIListLayout",col,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
 	-- the seal and the name
 	local head=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.new(1,0,0,56),LayoutOrder=1,ZIndex=41})
+	self.panelHead=head
 	create("UIListLayout",head,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,12)})
 	local _,hs=Ink.emblem(head,40,Ink.CREAM,self.chakra)
 	table.insert(self.chakraParts,{hs,"ImageColor3"})
@@ -358,10 +361,18 @@ function Ink:buildPanel()
 	self.meChakra=label(me,"",14,self.chakra,STRONG,{Position=UDim2.fromOffset(170,40)})
 	table.insert(self.chakraParts,{self.meChakra,"TextColor3"})
 	tinted(col,"nd_ink_underline",Ink.CREAM,{Size=UDim2.fromOffset(330,10),ImageTransparency=.78,LayoutOrder=3})
-	-- the rows
+	-- the rows: one column; two on a phone (23/12, seen at 844 x 390: half the
+	-- menu under the screen's edge), Ink:columns
+	local body=create("Frame",col,{Name="Rows",BackgroundTransparency=1,Size=UDim2.fromScale(1,0),AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=10,ZIndex=41})
+	self.rowCols={}
+	for i=1,2 do
+		local c=create("Frame",body,{BackgroundTransparency=1,Size=UDim2.fromScale(1,0),AutomaticSize=Enum.AutomaticSize.Y,ZIndex=41})
+		create("UIListLayout",c,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
+		self.rowCols[i]=c
+	end
 	self.rows={}
 	for i,r in ROWS do
-		self.rows[r.key]=self:buildRow(col,r,10+i)
+		self.rows[r.key]=self:buildRow(self.rowCols[1],r,10+i)
 	end
 	-- the eight's faces, under the row's title
 	local faces=create("Frame",self.rows.eight.words,{BackgroundTransparency=1,Size=UDim2.fromOffset(8*42,42),LayoutOrder=3})
@@ -377,6 +388,30 @@ function Ink:buildPanel()
 	set.Activated:Connect(function() if self.actions.settings then self.actions.settings() end end)
 	self.settingsButton=set
 	self.closeHint=label(foot,"",13,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,62)})
+end
+-- One column of rows (a window), or two without the head and the eight's faces
+-- (a phone): the whole menu in the screen.
+Ink.PHONE={w=520,col=250,bleed=90}
+function Ink:columns(two)
+	if self.twoCols==two then return end
+	self.twoCols=two
+	local P=Ink.PHONE
+	self.panelCol.Size=UDim2.fromOffset(if two then P.w else 446,2000)
+	self.panelHead.Visible=not two
+	self.faces.Visible=not two
+	self.panelFoot.Size=UDim2.fromOffset(if two then P.w else 330,if two then 58 else 88)
+	self.closeHint.Position=if two then UDim2.fromOffset(P.w-P.col,32) else UDim2.fromOffset(0,62)
+	for i,c in self.rowCols do
+		c.Position=UDim2.fromOffset((i-1)*(P.w-P.col),0)
+		c.Size=if two then UDim2.fromOffset(P.col,0) else UDim2.fromScale(1,0)
+		c.Visible=i==1 or two
+	end
+	for i,r in ROWS do
+		local row=self.rows[r.key]
+		row.row.Parent=self.rowCols[if two and i>#ROWS/2 then 2 else 1]
+		row.words.Size=UDim2.new(1,if two then -50 else -110,0,40)
+		row.hl.Size=UDim2.fromOffset(if two then P.col-10 else 400,62)
+	end
 end
 function Ink:buildRow(col,r,order)
 	local row=create("TextButton",col,{Name=r.key,BackgroundTransparency=1,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,62),AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=order,ZIndex=42,Selectable=true})
@@ -452,12 +487,26 @@ function Ink:place(L,touch)
 	at(self.menuButton,I.menu);self.menuButton.Size=UDim2.fromOffset(I.menu.w,I.menu.h)
 	at(self.band,I.band);self.bandScale.Scale=k;self.band.Size=UDim2.fromOffset(I.band.w/k,330)
 	self.bandWash.Size=UDim2.fromOffset(I.band.w/k,330)
-	self.panel.Size=UDim2.new(0,I.panel.w,1,0)
-	self.scroller.Position=UDim2.fromOffset(math.floor(44*k),math.floor(I.panel.top+12*k))
-	self.scroller.Size=UDim2.fromOffset(math.floor(470*k+20),math.max(100,I.panel.h-I.panel.top-24*k))
-	self.panelK=k;self.panelH=I.panel.h;self.panelTop=I.panel.top;self.touch=touch==true
+	-- (centred: as far from the middle as the scroll or the map, whichever is nearer)
+	local middle=I.band.x+I.band.w/2
+	self.bandRoom=2*(math.min(I.map.x,if touch then I.menu.x else I.map.x)-14-middle)/k
+	self.touch=touch==true
+	local two=self.touch and I.panel.two==true
+	self:columns(two)
+	-- (a phone's notch: the ink runs under it, to the screen's own edge)
+	local bleed=if self.touch then Ink.PHONE.bleed else 0
+	self.panelX=-bleed
+	-- (the drawing frays from six tenths of its width: wide enough for both
+	-- columns to stand on its full ink)
+	self.panel.Size=UDim2.new(0,if two then math.floor((I.panel.w+bleed)/.6) else I.panel.w+bleed,1,0)
+	if not self.open then self.panel.Position=UDim2.fromOffset(-bleed,0) end
+	self.scroller.Position=UDim2.fromOffset(bleed+math.floor((if two then 24 else 44)*k),math.floor(I.panel.top+(if two then 2 else 12)*k))
+	self.scroller.Size=UDim2.fromOffset(if two then I.panel.w-20 else math.floor(470*k+20),math.max(100,I.panel.h-I.panel.top-(if two then 6 else 24)*k))
+	self.panelK=k;self.panelH=I.panel.h;self.panelTop=I.panel.top
 	self:fitPanel()
 	self.menuKey.Visible=not touch
+	-- (a phone: the arc of his moves stands where the name was)
+	self.mapName.Visible=not touch
 	self.mapRect=I.map
 end
 -- The menu's column fits the window's height (a short window shrinks it,
@@ -466,9 +515,9 @@ function Ink:fitPanel()
 	local k=self.panelK or 1
 	local content=self.colLayout.AbsoluteContentSize.Y/math.max(.01,self.panelScale.Scale)
 	local room=(self.panelH or 720)-(self.panelTop or 0)-24*k
-	local fit=if content>0 then math.min(k,room/content) else k
+	local fit=if content>0 then math.min(if self.twoCols then .9 else k,room/content) else k
 	-- (never smaller than readable: past that, the column scrolls)
-	local scale=math.max(if self.touch then .85 else .62,fit)
+	local scale=math.max(if self.twoCols then .72 elseif self.touch then .85 else .62,fit)
 	self.panelScale.Scale=scale
 	self.scroller.CanvasSize=UDim2.fromOffset(0,math.ceil(content*scale)+8)
 end
@@ -527,13 +576,18 @@ function Ink:announce(chapter,head,sub,hold,style)
 	self.bandSub.Text=sub or "";self.bandSub.TextColor3=style.tone or Ink.CREAM
 	do
 		local under=game:GetService("TextService"):GetTextSize(sub or "",21,Enum.Font.GothamBold,Vector2.new(4000,60)).X
-		local w=Ink.washWidth(self.bandTitle.holder.Size.X.Offset,under)
+		-- (23/12, seen on a phone: a long goal ran under the scroll and the map, the
+		-- wash cut square at the band's ends) the title fits between them, the wash
+		-- never wider than its band
+		self.bandFit=Ink.titleFit(self.bandTitle.holder.Size.X.Offset,self.bandRoom)
+		local w=math.min(Ink.washWidth(self.bandTitle.holder.Size.X.Offset*self.bandFit,under),self.band.Size.X.Offset)
 		self.bandWash.Size=UDim2.fromOffset(w,self.bandWash.Size.Y.Offset)
 		self.bandWash.Position=UDim2.fromOffset((self.band.Size.X.Offset-w)/2,self.bandWash.Position.Y.Offset)
 	end
-	self.bandPop.Scale=if style.shine then 1.7 else 1
+	local fit=self.bandFit or 1
+	self.bandPop.Scale=if style.shine then 1.7*fit else fit
 	if style.shine then
-		tween(self.bandPop,TweenInfo.new(.42,Enum.EasingStyle.Back,Enum.EasingDirection.Out,0,false,.06),{Scale=1})
+		tween(self.bandPop,TweenInfo.new(.42,Enum.EasingStyle.Back,Enum.EasingDirection.Out,0,false,.06),{Scale=fit})
 		self:shine()
 	end
 	self.announcing=os.clock()+(hold or 5)
@@ -596,7 +650,7 @@ function Ink:setOpen(on,village)
 	if on then
 		self.panel.Visible=true
 		self.panel.Position=UDim2.fromOffset(-self.panel.AbsoluteSize.X*.35,0)
-		tween(self.panel,TweenInfo.new(.3,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(0,0)})
+		tween(self.panel,TweenInfo.new(.3,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(self.panelX or 0,0)})
 		for i,r in ROWS do
 			local row=self.rows[r.key].row
 			row.Visible=true

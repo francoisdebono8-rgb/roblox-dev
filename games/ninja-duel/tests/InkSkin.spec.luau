@@ -58,4 +58,11 @@ test("the gamepad's ring shows with a gamepad only, and waits meanwhile",functio
 	show,keep=F.settle(b,a,true,yes);assert(show==b,"the screen's own choice lost")
 	show,keep=F.settle(nil,a,false,yes);assert(show==nil and keep==a,"forgotten while the keyboard speaks")
 end)
+test("a page is known by its size: a window's, and a phone's",function()
+	S.view=nil
+	assert(S.isPage(1200,640) and not S.isPage(500,380) and not S.isPage(740,353),"a window: 420 tall at least")
+	S.view=388
+	assert(S.isPage(740,353) and not S.isPage(392,304),"a phone: most of its height")
+	S.view=nil
+end)
 print(string.format("InkSkin: %d passed",passed))

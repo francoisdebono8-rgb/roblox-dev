@@ -266,12 +266,15 @@ test("the screens build and draw: the shop's five tabs, the tree by tiers, the K
 		local marketTab=ui.shopPanel.tab
 		ui.shopPanel:show(kits,"WEAPONS","market")
 		assert(marketTab==ui.shopPanel.tabsFor("market",kits.style)[1] and ui.shopPanel.tab=="WEAPONS" and not ui.shopPanel.tabs.KITS.Visible and not ui.shopPanel.tabs.PASSES.Visible and ui.shopPanel.title.Text=="MARKET","the market's tabs")
-		assert(ui.shopPanel.currency.Text=="PAID WITH RYŌ","the market's money")
+		assert(ui.shopPanel.counter=="market" and ui.shopPanel.pays.market.Text=="RYŌ" and ui.shopPanel.pays.shop.Text=="ROBUX","the market's money")
+		-- (23/12) one press goes from one counter to the other, and back
+		ui.shopPanel.pays.shop.click();assert(ui.shopPanel.counter=="shop" and ui.shopPanel.title.Text=="SHOP","ROBUX opens the SHOP")
+		ui.shopPanel.pays.market.click();assert(ui.shopPanel.counter=="market" and ui.shopPanel.title.Text=="MARKET","RYŌ opens the market")
 		assert(drawnShop-#ui.shopPanel.drawn==nShop-nMarket,"the panel does not draw each counter's looks")
 		ui.shopPanel:show(kits,"WEAPONS")
 		assert(ui.shopPanel.tabs.KITS.Visible and ui.shopPanel.title.Text=="SHOP","the SHOP after the market")
 		-- (DESIGN 19/11) each counter says its money; the passes page is VIP & PASSES, VIP first
-		assert(ui.shopPanel.currency.Text=="PAID WITH ROBUX" and ui.shopPanel.tabs.PASSES.Text=="VIP & PASSES","the SHOP's money and its passes tab")
+		assert(ui.shopPanel.counter=="shop" and ui.shopPanel.tabs.PASSES.Text=="VIP & PASSES","the SHOP's money and its passes tab")
 		ui.shopPanel.tab="PASSES";ui.shopPanel:draw()
 		assert(ui.shopPanel.heading.Text=="VIP & PASSES","the passes page")
 		ui.treePanel:show("Leaf",kits)
@@ -341,13 +344,14 @@ test("every overlay fits a narrow or portrait window: its CLOSE on screen, a cor
 			for name,panel in {Tree=Tree,Shop=ShopPanel} do
 				local r=panel.closeRect(v,kit)
 				inside(r,v,name)
-				assert(1500*r.scale<=v.X and 800*r.scale<=v.Y,name.." card wider than the window at "..size[1])
+				local phone=panel.isPhone(v)
+				assert((if phone then 1060 else 1500)*r.scale<=v.X and (if phone then 500 else 800)*r.scale<=v.Y,name.." card wider than the window at "..size[1])
 			end
 			inside(Lobby.closeRect(v,kit),v,"Players online")
 			local sheet=kit.fitScale(v,1220,720,1.2)
 			assert(1120*sheet<=v.X and 640*sheet<=v.Y,"the controls sheet is wider than the window at "..size[1])
 			-- small: the large corner close shows (and stays inside the window)
-			local small=ShopPanel.fit(v,kit)<kit.SMALL
+			local small=ShopPanel.fit(v,kit)<kit.SMALL and not ShopPanel.isPhone(v)
 			assert(ui.shopPanel.corner.Visible==small and ui.treePanel.corner.Visible==small,
 				"corner close at "..size[1].."x"..size[2]..": "..tostring(ui.shopPanel.corner.Visible))
 			assert(v.X-84>=0 and 70+66<=v.Y,"the corner close is off screen")
@@ -1149,17 +1153,18 @@ test("a branch as a tree: every seal placed, none overlapping, tiers climbing, n
 	local T=Tree.TREE
 	local width=Tree.TREE_W-12
 	local kits=0
+	local tall=592
 	local function check(name,layout)
 		for b,branch in layout.branches do
-			local L=Tree.branchLayout(layout,b,width,592)
+			local L=Tree.branchLayout(layout,b,width,tall)
 			for _,node in branch.nodes do
 				local p=L.at[node.id]
 				assert(p,name.." "..node.id.." has no place in its branch")
 				local r=T.BIG/2
 				assert(p.x-r>=0 and p.x+r<=width and p.y-r>=0 and p.y+r<=L.height,name.." "..node.id.." leaves the page")
 				if not p.crown then
-					local LW=T.OFF-r-24
-					assert(LW>=130,"no room for the names")
+					local LW=T.WORD or (T.OFF-r-24)
+					assert(LW>=(if T.WORD then 110 else 130),"no room for the names")
 					assert((p.side<0 and p.x-r-12-LW>=0) or (p.side>0 and p.x+r+12+LW<=width),name.." "..node.id..": its name leaves the page")
 				end
 			end
@@ -1179,8 +1184,37 @@ test("a branch as a tree: every seal placed, none overlapping, tiers climbing, n
 	end
 	check("Ninja",Tree.ninjaLayout(NT.view(NT.new(),0)))
 	assert(kits>=8,"the eight kits' trees")
+	-- (23/12) a phone's layout: the same rules, its words readable at its scale
+	Tree.use(true)
+	T=Tree.TREE;width=Tree.TREE_W-12;tall=424
+	for kit in Trees do
+		local layout=TV.layout(kit,{unlocked={},active={},points=0,free=0,mastery=0})
+		if layout then check(kit.." on a phone",layout) end
+	end
+	check("Ninja on a phone",Tree.ninjaLayout(NT.view(NT.new(),0)))
+	local kitUI={fitScale=function(v,w,h,max) return math.max(.05,math.min(max or 1.2,v.X/w,v.Y/h)) end}
+	for _,s in {{749,388},{844,390},{667,375},{932,430}} do
+		local v={X=s[1],Y=s[2]}
+		assert(Tree.isPhone(v),"a phone on its side: "..s[1])
+		local k=Tree.fit(v,kitUI)
+		local where=" at "..s[1].."x"..s[2]..string.format(" (scale %.2f)",k)
+		assert(T.NAME*k>=10 and T.STATE*k>=8.5,"the seals' words are too small"..where)
+		assert(Tree.CLOSE.H*k>=32 and Tree.TAB.H*k>=30,"the page's buttons are too small for a finger"..where)
+		local r=Tree.closeRect(v,kitUI)
+		assert(r.x>=0 and r.x+r.w<=v.X and r.y>=0 and r.y+r.h<=v.Y,"CLOSE off the screen"..where)
+	end
+	Tree.use(false)
+	T=Tree.TREE;width=Tree.TREE_W-12;tall=592
+	assert(not Tree.isPhone({X=1280,Y=720}) and not Tree.isPhone({X=390,Y=844}),"a window, a phone upright: the wide page")
 	-- what a seal says beside its name
 	assert(Tree.sealState({status="learn",cost=4})=="LEARN  •  4 PTS" and Tree.sealState({status="active"})=="ON","the seal's words")
+	assert(Tree.sealState({status="tier",cost=4},"LEVEL 4")=="AT LEVEL 4","a closed tier says when it opens")
+	-- (23/12) the page opens where something can be learned, else where the
+	-- nearest price of an open tier is: never on a branch all closed
+	local function br(...) local n={};for _,x in {...} do table.insert(n,{status=x[1],cost=x[2]}) end return {nodes=n} end
+	assert(Tree.firstBranch({branches={br({"tier",4}),br({"short",6}),br({"short",4})}})==3,"the nearest price")
+	assert(Tree.firstBranch({branches={br({"tier",4}),br({"short",4}),br({"learn",6})}})==3,"what he can learn first")
+	assert(Tree.firstBranch({branches={br({"tier",4}),br({"tier",4})}})==1,"nothing open: the first")
 	local mine,all,can=Tree.branchCount({nodes={{status="active"},{status="off"},{status="learn"},{status="tier"}}})
 	assert(mine==2 and all==4 and can==1,"a branch's count")
 end)

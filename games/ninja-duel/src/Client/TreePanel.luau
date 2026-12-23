@@ -30,16 +30,36 @@ local InkLogic=require(script.Parent.InkLogic)
 local Panel={}
 Panel.__index=Panel
 
-local W,H=1500,800
-local GRID_X,GRID_Y,GRID_W,GRID_H=24,140,1036,592
-local DETAIL_X=1084
 -- (fourth pass) the branches' list on the left, the picked branch's tree beside it
-local BAR_W=232
-local BAR_X=GRID_X
-local TREE_X=GRID_X+BAR_W+16
-local TREE_W=GRID_X+GRID_W-TREE_X
-Panel.CLOSE={X=W-156,Y=22,W=132,H=58}
-Panel.TAB={W=170,H=48,Y=92,X=816}
+-- (23/12, seen at 844 x 390: the whole page shrunk to .46, its words 6 px tall)
+-- two layouts, a window's and a phone's (Panel.use): larger words and seals for
+-- the page, without the legend and what is said twice.
+local W,H,GRID_X,GRID_Y,GRID_W,GRID_H,DETAIL_X,BAR_W,BAR_X,TREE_X,TREE_W,PHONE
+function Panel.use(phone)
+	PHONE=phone==true
+	if PHONE then
+		W,H=1060,500
+		GRID_X,GRID_Y,GRID_W,GRID_H=12,68,722,424
+		DETAIL_X=744;BAR_W=180
+		Panel.CLOSE={X=W-66,Y=8,W=56,H=52}
+		Panel.TAB={W=150,H=50,Y=8,X=352}
+	else
+		W,H=1500,800
+		GRID_X,GRID_Y,GRID_W,GRID_H=24,140,1036,592
+		DETAIL_X=1084;BAR_W=232
+		Panel.CLOSE={X=W-156,Y=22,W=132,H=58}
+		Panel.TAB={W=170,H=48,Y=92,X=816}
+	end
+	BAR_X=GRID_X
+	TREE_X=GRID_X+BAR_W+(if PHONE then 12 else 16)
+	TREE_W=GRID_X+GRID_W-TREE_X
+	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=17,STATE=14}
+		else {BAR_W=BAR_W,ROW=78,PAD=56,OFF=190,SEAL=60,BIG=70,CROWN=150,FOOT=26,TRUNK=14,GAP=62,NAME=17,STATE=12}
+	Panel.TREE_W=TREE_W
+end
+Panel.use(false)
+-- (pure) A phone on its side, or a window as small.
+function Panel.isPhone(viewport):boolean return viewport.Y<560 and viewport.X>viewport.Y end
 
 -- ------------------------------------------------------------------ pure
 local function techName(def,id)
@@ -149,33 +169,34 @@ end
 
 function Panel.new(kit,gui,send)
 	local self=setmetatable({kit=kit,send=send,tiles={},drawn={},scales={},thumbs={}},Panel)
-	local P,create,frame,text,button,corner=kit.palette,kit.create,kit.frame,kit.text,kit.button,kit.corner
+	local P,create,frame=kit.palette,kit.create,kit.frame
 	self.P=P
 	-- (DA v3, DESIGN validated 14/11; François 15/11: « c'était toujours les
 	-- cadres IA ») the tree is a page of the manga, as the shop: paper, ink,
 	-- one red for what can be learned.
 	local M=Panel.colors(kit)
 	self.M=M
-	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
-	local function ring(gui,thick) return create("UIStroke",gui,{Color=M.ink,Thickness=thick or 3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
-	self.ring=ring
+	self.ring=function(gui2,thick) return create("UIStroke",gui2,{Color=M.ink,Thickness=thick or 3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
 	self.root=frame(gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.35)
 	-- (OUTILLEUR 27/11, robot humain) the page swallows clicks: none reach the screen behind
 	self.root.Active=true
 	self.root.ZIndex=74;self.root.Visible=false;self.root.Active=true
-	local card=frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.back,0)
-	corner(card,6);ring(card,4)
-	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=75
-	self.card=card
-	local scale=create("UIScale",card,{Scale=1})
 	-- (14/11, a reader's report on PR #84) the card fits any window: no floor
 	-- that pushes CLOSE off a narrow or portrait one (Panel.fit); small, a
 	-- close mark anchored in the window's corner, and the pad's B closes.
 	self.corner=kit.cornerClose(self.root,function() self:hide() end)
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=Panel.fit(v,kit)
-		self.corner.Visible=scale.Scale<kit.SMALL
+		local phone=Panel.isPhone(v)
+		if self.phone~=phone then
+			self.phone=phone
+			Panel.use(phone)
+			self:build()
+			if self.root.Visible then self:draw() end
+		end
+		self.scale.Scale=Panel.fit(v,kit)
+		-- (a phone's page has its own large mark)
+		self.corner.Visible=not phone and self.scale.Scale<kit.SMALL
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	pcall(function()
@@ -183,63 +204,6 @@ function Panel.new(kit,gui,send)
 			if input.KeyCode==Enum.KeyCode.ButtonB and self.root.Visible then self:hide() end
 		end)
 	end)
-	self.title=text(card,"",UDim2.fromOffset(32,12),UDim2.fromOffset(700,62),58,M.ink,kit.TITLE_FONT)
-	local brush=frame(card,UDim2.fromOffset(34,72),UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1
-	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,22),17,M.brown,STRONG)
-	-- Mastery towards the next tier, and the points.
-	self.tierLabel=text(card,"",UDim2.fromOffset(W-640,28),UDim2.fromOffset(330,20),16,M.ink,STRONG)
-	self.tierNext=text(card,"",UDim2.fromOffset(W-640,28),UDim2.fromOffset(330,20),15,M.brown,STRONG,Enum.TextXAlignment.Right)
-	local track=frame(card,UDim2.fromOffset(W-640,56),UDim2.fromOffset(330,12),M.paper,0);corner(track,6);ring(track,2);track.Name="Track"
-	self.tierFill=frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0);corner(self.tierFill,6)
-	local chip=frame(card,UDim2.fromOffset(W-290,20),UDim2.fromOffset(120,66),M.paper,0);chip.Rotation=2;ring(chip,3)
-	self.free=text(chip,"",UDim2.fromOffset(0,4),UDim2.fromOffset(120,36),36,M.ink,STRONG,Enum.TextXAlignment.Center)
-	self.earned=text(chip,"",UDim2.fromOffset(0,42),UDim2.fromOffset(120,18),12,M.brown,STRONG,Enum.TextXAlignment.Center)
-	-- (step 2) the two tabs
-	self.tab="kit";self.tabs={}
-	for i,t in {{id="kit",name="KIT TREE"},{id="ninja",name="NINJA TREE"}} do
-		local b=button(card,t.name,UDim2.fromOffset(Panel.TAB.X+(i-1)*(Panel.TAB.W+10),Panel.TAB.Y),UDim2.fromOffset(Panel.TAB.W,Panel.TAB.H),function()
-			if self.tab~=t.id then self.tab=t.id;self.selected=nil;self.branch=nil;self:draw() end
-		end,M.paper)
-		b.Font=STRONG;b.TextSize=20;ring(b,3)
-		self.tabs[t.id]=b
-	end
-	-- (23/12) the open tab's mark, as under the titles
-	self.tabMark=frame(card,UDim2.fromOffset(Panel.TAB.X+12,Panel.TAB.Y+Panel.TAB.H-9),UDim2.fromOffset(Panel.TAB.W-24,4),M.red,0);corner(self.tabMark,2);self.tabMark.ZIndex=79
-	self.close=button(card,"CLOSE",UDim2.fromOffset(Panel.CLOSE.X,Panel.CLOSE.Y),UDim2.fromOffset(Panel.CLOSE.W,Panel.CLOSE.H),function() self:hide() end,M.paper)
-	self.close.TextColor3=M.ink;self.close.Font=STRONG;self.close.TextSize=24;ring(self.close,3)
-	-- The grid (scrolls when a tree is tall).
-	self.grid=create("ScrollingFrame",card,{Position=UDim2.fromOffset(GRID_X,GRID_Y),Size=UDim2.fromOffset(GRID_W,GRID_H),BackgroundTransparency=1,BorderSizePixel=0,
-		ScrollBarThickness=5,CanvasSize=UDim2.fromOffset(GRID_W,GRID_H),ScrollingDirection=Enum.ScrollingDirection.Y,ZIndex=76})
-	-- The picked node.
-	local detail=frame(card,UDim2.fromOffset(DETAIL_X,GRID_Y),UDim2.fromOffset(W-DETAIL_X-24,GRID_H),M.paper,0)
-	corner(detail,4);ring(detail,3)
-	local DW=W-DETAIL_X-24
-	self.kicker=text(detail,"",UDim2.fromOffset(20,18),UDim2.fromOffset(DW-40,18),14,M.red,STRONG)
-	self.head=text(detail,"",UDim2.fromOffset(20,40),UDim2.fromOffset(DW-40,64),40,M.ink,kit.TITLE_FONT)
-	self.head.TextYAlignment=Enum.TextYAlignment.Top;self.head.TextScaled=true
-	create("UITextSizeConstraint",self.head,{MaxTextSize=40,MinTextSize=18})
-	-- (DESIGN 27/11, passe commune 4) the move, played by his avatar in a
-	-- loop on a band of ink (Client/MovePreview); the technique's name on it
-	-- (27/11, « peu lisible ») a light stage ringed in ink: the dark outfits read on it
-	self.stage=frame(detail,UDim2.fromOffset(20,110),UDim2.fromOffset(DW-40,190),M.back,0);corner(self.stage,4);ring(self.stage,3)
-	self.stage.ClipsDescendants=true
-	self.stageNone=text(self.stage,"",UDim2.fromOffset(0,70),UDim2.new(1,0,0,40),16,M.brown,STRONG,Enum.TextXAlignment.Center)
-	-- (step 2) the technique a node unlocks: its name over the stage's foot
-	self.unlock=frame(self.stage,UDim2.new(0,0,1,-46),UDim2.new(1,0,0,46),M.ink,.15)
-	self.unlock.Visible=false;self.unlock.ZIndex=84
-	self.unlockIcon=create("ImageLabel",self.unlock,{Position=UDim2.fromOffset(8,5),Size=UDim2.fromOffset(36,36),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=85})
-	local unlockWord=text(self.unlock,"UNLOCKS",UDim2.fromOffset(52,4),UDim2.new(1,-60,0,14),12,M.red,STRONG);unlockWord.ZIndex=85
-	self.unlockName=text(self.unlock,"",UDim2.fromOffset(52,17),UDim2.new(1,-60,0,26),24,M.cream,kit.TITLE_FONT)
-	self.unlockName.TextScaled=true;self.unlockName.ZIndex=85
-	self.shows=text(detail,"",UDim2.fromOffset(20,310),UDim2.fromOffset(DW-40,84),17,M.mid,kit.BODY_FONT)
-	self.shows.TextYAlignment=Enum.TextYAlignment.Top;self.shows.TextScaled=true
-	create("UITextSizeConstraint",self.shows,{MaxTextSize=17,MinTextSize=11})
-	self.counter=text(detail,"",UDim2.fromOffset(20,398),UDim2.fromOffset(DW-40,44),15,M.brown,kit.BODY_FONT)
-	self.counter.TextYAlignment=Enum.TextYAlignment.Top;self.counter.TextScaled=true
-	create("UITextSizeConstraint",self.counter,{MaxTextSize=15,MinTextSize=10})
-	self.note=text(detail,"",UDim2.fromOffset(20,446),UDim2.fromOffset(DW-40,60),15,M.red,STRONG)
-	self.note.TextYAlignment=Enum.TextYAlignment.Top;self.note.TextScaled=true
-	create("UITextSizeConstraint",self.note,{MaxTextSize=15,MinTextSize=10})
 	-- the loop runs only while the page is open and a move is shown
 	pcall(function()
 		game:GetService("RunService").RenderStepped:Connect(function(dt)
@@ -250,7 +214,87 @@ function Panel.new(kit,gui,send)
 			MovePreview.pose(L.frame,clip,t)
 		end)
 	end)
-	self.action=button(detail,"",UDim2.new(0,20,1,-80),UDim2.new(1,-40,0,60),function() self:press() end,M.red)
+	return self
+end
+-- The page for the layout in use (Panel.use): built once, and again when the
+-- window goes from one to the other.
+function Panel:build()
+	local kit,M,ring=self.kit,self.M,self.ring
+	local create,frame,text,button,corner=kit.create,kit.frame,kit.text,kit.button,kit.corner
+	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
+	if self.card then self.card:Destroy() end
+	self.drawn={};self.tiles={};self.scales={};self.thumbs={};self.loop=nil;self.enteredFor=nil;self.scrolledFor=nil
+	local card=frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W,H),M.back,0)
+	corner(card,6);ring(card,4)
+	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=75
+	self.card=card
+	self.scale=create("UIScale",card,{Scale=1})
+	local function fitText(t,most,least) t.TextScaled=true;create("UITextSizeConstraint",t,{MaxTextSize=most,MinTextSize=least});return t end
+	self.title=text(card,"",if PHONE then UDim2.fromOffset(18,6) else UDim2.fromOffset(32,12),if PHONE then UDim2.fromOffset(322,42) else UDim2.fromOffset(700,62),if PHONE then 36 else 58,M.ink,kit.TITLE_FONT)
+	if PHONE then fitText(self.title,36,16) end
+	local brush=frame(card,if PHONE then UDim2.fromOffset(20,50) else UDim2.fromOffset(34,72),if PHONE then UDim2.fromOffset(120,5) else UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1
+	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,22),17,M.brown,STRONG);self.subtitle.Visible=not PHONE
+	-- Mastery towards the next tier, and the points.
+	local tx,tw=if PHONE then 680 else W-640,if PHONE then 190 else 330
+	self.tierLabel=text(card,"",UDim2.fromOffset(tx,if PHONE then 6 else 28),UDim2.fromOffset(tw,20),16,M.ink,STRONG)
+	self.tierNext=text(card,"",UDim2.fromOffset(tx,if PHONE then 42 else 28),UDim2.fromOffset(tw,20),15,M.brown,STRONG,if PHONE then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right)
+	local track=frame(card,UDim2.fromOffset(tx,if PHONE then 28 else 56),UDim2.fromOffset(tw,12),M.paper,0);corner(track,6);ring(track,2);track.Name="Track"
+	self.tierFill=frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0);corner(self.tierFill,6)
+	local cw,ch=if PHONE then 96 else 120,if PHONE then 52 else 66
+	local chip=frame(card,if PHONE then UDim2.fromOffset(884,8) else UDim2.fromOffset(W-290,20),UDim2.fromOffset(cw,ch),M.paper,0);chip.Rotation=if PHONE then 0 else 2;ring(chip,3)
+	self.free=text(chip,"",UDim2.fromOffset(0,if PHONE then 1 else 4),UDim2.fromOffset(cw,if PHONE then 32 else 36),if PHONE then 30 else 36,M.ink,STRONG,Enum.TextXAlignment.Center)
+	self.earned=text(chip,"",UDim2.fromOffset(0,if PHONE then 33 else 42),UDim2.fromOffset(cw,if PHONE then 15 else 18),if PHONE then 13 else 12,M.brown,STRONG,Enum.TextXAlignment.Center)
+	if PHONE then fitText(self.earned,13,8) end
+	-- (step 2) the two tabs
+	self.tab=self.tab or "kit";self.tabs={}
+	for i,t in {{id="kit",name="KIT TREE"},{id="ninja",name="NINJA TREE"}} do
+		local b=button(card,t.name,UDim2.fromOffset(Panel.TAB.X+(i-1)*(Panel.TAB.W+10),Panel.TAB.Y),UDim2.fromOffset(Panel.TAB.W,Panel.TAB.H),function()
+			if self.tab~=t.id then self.tab=t.id;self.selected=nil;self.branch=nil;self:draw() end
+		end,M.paper)
+		b.Font=STRONG;b.TextSize=20;ring(b,3)
+		self.tabs[t.id]=b
+	end
+	-- (23/12) the open tab's mark, as under the titles
+	self.tabMark=frame(card,UDim2.fromOffset(Panel.TAB.X+12,Panel.TAB.Y+Panel.TAB.H-9),UDim2.fromOffset(Panel.TAB.W-24,4),M.red,0);corner(self.tabMark,2);self.tabMark.ZIndex=79
+	self.close=button(card,if PHONE then "X" else "CLOSE",UDim2.fromOffset(Panel.CLOSE.X,Panel.CLOSE.Y),UDim2.fromOffset(Panel.CLOSE.W,Panel.CLOSE.H),function() self:hide() end,M.paper)
+	self.close.TextColor3=M.ink;self.close.Font=STRONG;self.close.TextSize=24;ring(self.close,3)
+	-- The grid (scrolls when a tree is tall).
+	self.grid=create("ScrollingFrame",card,{Position=UDim2.fromOffset(GRID_X,GRID_Y),Size=UDim2.fromOffset(GRID_W,GRID_H),BackgroundTransparency=1,BorderSizePixel=0,
+		ScrollBarThickness=5,CanvasSize=UDim2.fromOffset(GRID_W,GRID_H),ScrollingDirection=Enum.ScrollingDirection.Y,ZIndex=76})
+	-- The picked node.
+	local detail=frame(card,UDim2.fromOffset(DETAIL_X,GRID_Y),UDim2.fromOffset(W-DETAIL_X-(if PHONE then 12 else 24),GRID_H),M.paper,0)
+	corner(detail,4);ring(detail,3)
+	local DW=W-DETAIL_X-(if PHONE then 12 else 24)
+	-- (where each piece of the detail stands: y, height, size)
+	local D=if PHONE then {pad=14,kicker={8,18,15},head={26,42,32},stage={72,112},shows={190,74,20},counter={266,48,16},note={316,42,17},act={60,52}}
+		else {pad=20,kicker={18,18,14},head={40,64,40},stage={110,190},shows={310,84,17},counter={398,44,15},note={446,60,15},act={80,60}}
+	local inner=DW-D.pad*2
+	self.kicker=text(detail,"",UDim2.fromOffset(D.pad,D.kicker[1]),UDim2.fromOffset(inner,D.kicker[2]),D.kicker[3],M.red,STRONG)
+	self.head=text(detail,"",UDim2.fromOffset(D.pad,D.head[1]),UDim2.fromOffset(inner,D.head[2]),D.head[3],M.ink,kit.TITLE_FONT)
+	self.head.TextYAlignment=Enum.TextYAlignment.Top;self.head.TextScaled=true
+	create("UITextSizeConstraint",self.head,{MaxTextSize=D.head[3],MinTextSize=18})
+	-- (DESIGN 27/11, passe commune 4) the move, played by his avatar in a
+	-- loop on a band of ink (Client/MovePreview); the technique's name on it
+	-- (27/11, « peu lisible ») a light stage ringed in ink: the dark outfits read on it
+	self.stage=frame(detail,UDim2.fromOffset(D.pad,D.stage[1]),UDim2.fromOffset(inner,D.stage[2]),M.back,0);corner(self.stage,4);ring(self.stage,3)
+	self.stage.ClipsDescendants=true
+	self.stageNone=text(self.stage,"",UDim2.fromOffset(0,math.floor(D.stage[2]/2)-20),UDim2.new(1,0,0,40),16,M.brown,STRONG,Enum.TextXAlignment.Center)
+	-- (step 2) the technique a node unlocks: its name over the stage's foot
+	self.unlock=frame(self.stage,UDim2.new(0,0,1,-46),UDim2.new(1,0,0,46),M.ink,.15)
+	self.unlock.Visible=false;self.unlock.ZIndex=84
+	self.unlockIcon=create("ImageLabel",self.unlock,{Position=UDim2.fromOffset(8,5),Size=UDim2.fromOffset(36,36),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=85})
+	local unlockWord=text(self.unlock,"UNLOCKS",UDim2.fromOffset(52,4),UDim2.new(1,-60,0,14),12,M.red,STRONG);unlockWord.ZIndex=85
+	self.unlockName=text(self.unlock,"",UDim2.fromOffset(52,17),UDim2.new(1,-60,0,26),24,M.cream,kit.TITLE_FONT)
+	self.unlockName.TextScaled=true;self.unlockName.ZIndex=85
+	local function para(at,color,font,least)
+		local t=text(detail,"",UDim2.fromOffset(D.pad,at[1]),UDim2.fromOffset(inner,at[2]),at[3],color,font)
+		t.TextYAlignment=Enum.TextYAlignment.Top
+		return fitText(t,at[3],least)
+	end
+	self.shows=para(D.shows,M.mid,kit.BODY_FONT,11)
+	self.counter=para(D.counter,M.brown,kit.BODY_FONT,10)
+	self.note=para(D.note,M.red,STRONG,10)
+	self.action=button(detail,"",UDim2.new(0,D.pad,1,-D.act[1]),UDim2.new(1,-D.pad*2,0,D.act[2]),function() self:press() end,M.red)
 	self.action.TextSize=26;self.action.Font=STRONG;self.action.Visible=false
 	self.actionRing=ring(self.action,3);self.actionRing.Enabled=false
 	-- The legend under the tree: the seals themselves, small, and what they mean.
@@ -270,13 +314,13 @@ function Panel.new(kit,gui,send)
 	text(legend,"POINT AT A SEAL TO READ IT",UDim2.fromOffset(lx,2),UDim2.fromOffset(300,18),14,M.red,STRONG)
 	self.footer=text(card,"Switch nodes between duels. In ranked, everyone has the full kit.",
 		UDim2.fromOffset(GRID_X,H-34),UDim2.fromOffset(W-48,20),13,M.brown,kit.BODY_FONT)
+	legend.Visible=not PHONE;self.footer.Visible=not PHONE
 	-- (DESIGN 27/11, François: « un travail d'ombre ») the page and its boxes
 	-- sit on the image: a soft ink shadow under each (UI.kit.shadow)
 	if kit.shadow then
 		kit.shadow(card,2.2)
 		for _,g in {detail,chip,self.close,self.tabs.kit,self.tabs.ninja} do kit.shadow(g,.8) end
 	end
-	return self
 end
 
 -- (DA v3) the page's colours (UI.kit.MANGA), and what a tile of each state wears.
@@ -287,7 +331,7 @@ function Panel.colors(kit)
 		mid=M.mid or Color3.fromRGB(58,47,40),off=M.off or Color3.fromRGB(138,124,112)}
 end
 -- The card's scale in a window of `viewport` pixels (it always fits).
-function Panel.fit(viewport,kit) return kit.fitScale(viewport,W+60,H+40,1.2) end
+function Panel.fit(viewport,kit) return kit.fitScale(viewport,W+(if PHONE then 16 else 60),H+(if PHONE then 14 else 40),1.2) end
 -- Where CLOSE sits in the window, for the suites: {x, y, w, h} in pixels.
 function Panel.closeRect(viewport,kit)
 	local s=Panel.fit(viewport,kit)
@@ -366,7 +410,7 @@ function Panel:draw()
 	self.free.Text=tostring(layout.free)
 	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
 	self.tierLabel.Text="LEVEL "..Masters.level(layout.mastery)
-	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need else "EVERY TIER OPEN"
+	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT LEVEL "..Masters.levelFor(layout.nextTier.need) else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
 	self:drawKit(layout)
 end
@@ -389,8 +433,6 @@ end
 -- seal on a twig, left and right of the trunk, its name and its price or
 -- state written beside it; a closed tier under a veil that says what opens
 -- it; on the right, the panel. The ink, the paper and the red of the shop.
-Panel.TREE={BAR_W=BAR_W,ROW=78,PAD=56,OFF=190,SEAL=60,BIG=70,CROWN=150,FOOT=26,TRUNK=14}
-Panel.TREE_W=TREE_W
 -- (23/12, the playtest F49: a dark brown trunk on a dark page) the wood is seen;
 -- what he learned lights it with his chakra, from the foot up (Panel:drawBranch)
 local BARK=Color3.fromRGB(126,104,84)
@@ -416,9 +458,21 @@ function Panel.sealState(node,tierNeed)
 	elseif st=="off" then return "LEARNED  •  OFF"
 	elseif st=="learn" then return "LEARN  •  "..tostring(node.cost).." PTS"
 	elseif st=="short" then return tostring(node.cost).." PTS  •  NOT ENOUGH"
-	elseif st=="tier" then return "TIER CLOSED"
+	elseif st=="tier" then return if tierNeed then "AT "..tierNeed else "TIER CLOSED"
 	end
 	return "NEEDS ANOTHER FIRST"
+end
+-- (pure) The branch the page opens on: the first where something can be
+-- learned, else the one with the nearest price in an open tier (23/12: a new
+-- player's page opened on a branch whose two seals are closed), else the first.
+function Panel.firstBranch(layout)
+	local best,cost=1,math.huge
+	for b,branch in layout.branches do
+		local _,_,can=Panel.branchCount(branch)
+		if can>0 then return b end
+		for _,node in branch.nodes do if node.status=="short" and (node.cost or 0)<cost then best,cost=b,node.cost or 0 end end
+	end
+	return best
 end
 -- How far a branch is (pure): learned, all, how many he can learn now.
 function Panel.branchCount(branch)
@@ -490,8 +544,11 @@ function Panel:drawBranches(branches,extra)
 	local K,M=self.kit,self.M
 	local T=Panel.TREE
 	local STRONG=K.STRONG_FONT or K.BODY_FONT
-	local head=K.text(self.card,"BRANCHES",UDim2.fromOffset(BAR_X,GRID_Y-2),UDim2.fromOffset(T.BAR_W,18),14,M.red,STRONG)
-	head.ZIndex=77;table.insert(self.drawn,head)
+	local first=if PHONE then 0 else 22
+	if not PHONE then
+		local head=K.text(self.card,"BRANCHES",UDim2.fromOffset(BAR_X,GRID_Y-2),UDim2.fromOffset(T.BAR_W,18),14,M.red,STRONG)
+		head.ZIndex=77;table.insert(self.drawn,head)
+	end
 	local list={}
 	if extra then table.insert(list,extra) end
 	for b,branch in branches do
@@ -500,7 +557,7 @@ function Panel:drawBranches(branches,extra)
 	end
 	self.branchButtons={}
 	for i,item in list do
-		local y=GRID_Y+22+(i-1)*62
+		local y=GRID_Y+first+(i-1)*T.GAP
 		local on=item.key==self.branch
 		local b=K.create("TextButton",self.card,{Text="",Position=UDim2.fromOffset(BAR_X,y),Size=UDim2.fromOffset(T.BAR_W,54),
 			BackgroundColor3=if on then M.ink else M.paper,BorderSizePixel=0,AutoButtonColor=false,ZIndex=77})
@@ -510,7 +567,7 @@ function Panel:drawBranches(branches,extra)
 		if K.shadow then K.shadow(b,.7) end
 		local name=K.text(b,item.name,UDim2.fromOffset(12,4),UDim2.new(1,-40,0,28),24,if on then M.cream else M.ink,K.TITLE_FONT)
 		name.ZIndex=78;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=24,MinTextSize=12})
-		local line=K.text(b,item.line,UDim2.fromOffset(12,31),UDim2.new(1,-24,0,14),12,if on then M.cream else M.brown,STRONG)
+		local line=K.text(b,item.line,UDim2.fromOffset(12,31),UDim2.new(1,-24,0,14),T.STATE,if on then M.cream else M.brown,STRONG)
 		line.ZIndex=78
 		if item.fill then
 			local track=K.frame(b,UDim2.new(0,12,1,-7),UDim2.new(1,-24,0,3),if on then M.mid else M.back,0);track.ZIndex=78;track.Name="Track"
@@ -528,7 +585,7 @@ function Panel:drawBranches(branches,extra)
 		end)
 		self.branchButtons[item.key]=b
 	end
-	return GRID_Y+22+#list*62
+	return GRID_Y+first+#list*T.GAP
 end
 -- The kit in three lines under the branches: what it starts with, its crown.
 function Panel:drawKitNote(card,y)
@@ -537,7 +594,7 @@ function Panel:drawKitNote(card,y)
 	local STRONG=K.STRONG_FONT or K.BODY_FONT
 	local T=Panel.TREE
 	local h=GRID_Y+GRID_H-y-4
-	if h<60 then return end
+	if h<60 or PHONE then return end
 	-- (23/12) as tall as its words; under them what the tree adds, if it fits
 	local LINE=17
 	local tall=30+#card.starts*LINE
@@ -577,17 +634,15 @@ function Panel:drawBranch(layout,b)
 	for t,band in L.bands do
 		-- (23/12) the kit's tiers open with its level (Masters.level), the ninja's
 		-- own with the points he has earned
-		local asks=if self.tab=="ninja" then band.need.." POINTS" else "LEVEL "..Masters.levelFor(band.need)
+		local asks=self:asks(band.need)
 		local rule=rect(self,g,0,band.top,TREE_W-12,1,M.ink,.82,75)
 		-- its name on the rule, at the left: TIER II • OPEN
-		local word=if band.need==0 then "FROM THE START" elseif band.open then "OPEN" else asks
-		local tag=K.text(g,"TIER "..band.name.."  •  "..word,UDim2.fromOffset(0,band.top+4),UDim2.fromOffset(260,18),14,if band.open then M.red else M.off,K.TITLE_FONT)
-		tag.ZIndex=78;table.insert(self.drawn,tag)
-		if not band.open then
-			local veil=rect(self,g,0,band.top+1,TREE_W-12,band.h-1,M.back,.25,85)
-			local lock=K.text(veil,"OPENS AT "..asks,UDim2.new(1,-356,0,3),UDim2.fromOffset(350,20),18,M.ink,K.TITLE_FONT,Enum.TextXAlignment.Right)
-			lock.ZIndex=86
-		end
+		-- (23/12, seen: said twice, and the seals to come hardly read under the
+		-- veil: what waits for him must make him want it)
+		local word=if band.need==0 then "FROM THE START" elseif band.open then "OPEN" else "OPENS AT "..asks
+		local tag=K.text(g,"TIER "..band.name.."  •  "..word,UDim2.fromOffset(0,band.top+4),UDim2.fromOffset(340,20),16,if band.open then M.red else M.ink,K.TITLE_FONT)
+		tag.ZIndex=86;table.insert(self.drawn,tag)
+		if not band.open then rect(self,g,0,band.top+1,TREE_W-12,band.h-1,M.back,.55,85) end
 	end
 	-- the twigs and the seals
 	for id,p in L.at do
@@ -597,7 +652,7 @@ function Panel:drawBranch(layout,b)
 			local mine=p.node.status=="active" or p.node.status=="off"
 			rect(self,g,x0,p.y-(if mine then 3 else 2),w,if mine then 6 else 4,if mine then chakra else BARK,0,77).Name=if mine then "Sap" else "Twig"
 		end
-		self:seal(p,def)
+		self:seal(p,def,L.bands[p.t] and self:asks(L.bands[p.t].need))
 	end
 	g.CanvasSize=UDim2.fromOffset(TREE_W-12,L.height)
 	local key=tostring(self.kitId)..tostring(self.tab)..tostring(b)
@@ -613,8 +668,10 @@ function Panel:drawBranch(layout,b)
 	end
 	return L
 end
+-- What opens a tier: the kit's level, or the ninja's own points.
+function Panel:asks(need) return if self.tab=="ninja" then need.." POINTS" else "LEVEL "..Masters.levelFor(need) end
 -- A seal on its twig, its name and its state beside it.
-function Panel:seal(p,def)
+function Panel:seal(p,def,tierNeed)
 	local K,M=self.kit,self.M
 	local T=Panel.TREE
 	local STRONG=K.STRONG_FONT or K.BODY_FONT
@@ -664,7 +721,7 @@ function Panel:seal(p,def)
 		K.create("UIStroke",sel,{Color=M.red,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	end
 	-- its name and its state, outside the trunk (under the crown)
-	local LW=T.OFF-r-24
+	local LW=T.WORD or (T.OFF-r-24)
 	local nameX,align
 	if p.crown then nameX,align=x-150,Enum.TextXAlignment.Center
 	elseif p.side<0 then nameX,align=x-r-12-LW,Enum.TextXAlignment.Right
@@ -677,8 +734,8 @@ function Panel:seal(p,def)
 		table.insert(self.drawn,strip)
 	end
 	local name=K.text(self.grid,(if p.crown then "THE CROWN  •  " else "")..Text.upper(node.name),UDim2.fromOffset(nameX,nameY),UDim2.fromOffset(nameW,20),16,if faded then M.off else M.ink,K.TITLE_FONT,align)
-	name.ZIndex=81;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=17,MinTextSize=10});table.insert(self.drawn,name)
-	local state=K.text(self.grid,Panel.sealState(node),UDim2.fromOffset(nameX,nameY+20),UDim2.fromOffset(nameW,16),12,
+	name.ZIndex=81;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=T.NAME,MinTextSize=10});table.insert(self.drawn,name)
+	local state=K.text(self.grid,Panel.sealState(node,tierNeed),UDim2.fromOffset(nameX,nameY+20),UDim2.fromOffset(nameW,16),T.STATE,
 		if st=="learn" or st=="active" then M.red elseif faded then M.off else M.brown,STRONG,align)
 	state.ZIndex=81;table.insert(self.drawn,state)
 	-- under the pointer it grows a little and the panel tells it
@@ -726,12 +783,7 @@ end
 -- The kit's tab: the branches, the picked one as a tree, the kit's note.
 function Panel:drawKit(layout)
 	if self.branch==nil or type(self.branch)~="number" or not layout.branches[self.branch] then
-		-- open on the first branch where something can be learned
-		self.branch=1
-		for b,branch in layout.branches do
-			local _,_,can=Panel.branchCount(branch)
-			if can>0 then self.branch=b;break end
-		end
+		self.branch=Panel.firstBranch(layout)
 	end
 	local bottom=self:drawBranches(layout.branches,nil)
 	self:drawKitNote(Panel.kitCard(self.kitId),bottom)
@@ -752,7 +804,7 @@ function Panel:drawNinja()
 	self.free.Text=tostring(layout.free or 0)
 	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
 	self.tierLabel.Text="POINTS EARNED "..(layout.points or 0)
-	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need else "EVERY TIER OPEN"
+	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need.." POINTS" else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
 	if self.branch~="nature" and not (type(self.branch)=="number" and layout.branches[self.branch]) then self.branch="nature" end
 	local chosen=layout.nature
@@ -771,25 +823,27 @@ function Panel:drawNinja()
 	local function add(item) table.insert(self.drawn,item);return item end
 	local g=self.grid
 	add(K.text(g,"CHAKRA NATURE  •  ONE AT A TIME",UDim2.fromOffset(0,0),UDim2.fromOffset(TREE_W-12,26),24,M.ink,K.TITLE_FONT))
-	add(K.text(g,"Your nature runs through your infused kunai and blade. Change it between duels.",UDim2.fromOffset(0,30),UDim2.fromOffset(TREE_W-12,18),14,M.brown,K.BODY_FONT))
-	local cw=math.floor((TREE_W-12-12)/2)
+	if not PHONE then add(K.text(g,"Your nature runs through your infused kunai and blade. Change it between duels.",UDim2.fromOffset(0,30),UDim2.fromOffset(TREE_W-12,18),14,M.brown,K.BODY_FONT)) end
+	local cols=if PHONE then 1 else 2
+	local cw=if PHONE then TREE_W-12 else math.floor((TREE_W-12-12)/2)
+	local ch,step,top=if PHONE then 70 else 100,if PHONE then 78 else 112,if PHONE then 32 else 62
 	for i,node in layout.natures do
 		local rgb=Panel.NATURE_COLOR[node.nature] or {200,200,200}
 		local color=Color3.fromRGB(rgb[1],rgb[2],rgb[3])
 		local ink=if Panel.NATURE_DARK[node.nature] then M.cream else M.ink
 		local isChosen=node.status=="active"
-		local col=(i-1)%2;local row=math.floor((i-1)/2)
-		local card=K.create("TextButton",g,{Text="",Position=UDim2.fromOffset(col*(cw+12),62+row*112),Size=UDim2.fromOffset(cw,100),
+		local col=(i-1)%cols;local row=math.floor((i-1)/cols)
+		local card=K.create("TextButton",g,{Text="",Position=UDim2.fromOffset(col*(cw+12),top+row*step),Size=UDim2.fromOffset(cw,ch),
 			BackgroundColor3=color,BackgroundTransparency=if node.status=="locked" or node.status=="tier" or node.status=="short" then .45 else 0,BorderSizePixel=0,AutoButtonColor=true,ZIndex=77})
 		add(card);K.corner(card,4)
 		K.create("UIStroke",card,{Color=if self.selected==node.id then M.red else M.ink,Thickness=if isChosen or self.selected==node.id then 5 else 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		card.Name="Nature"..node.nature
-		K.text(card,Text.upper(node.nature),UDim2.fromOffset(14,8),UDim2.new(1,-28,0,34),32,ink,K.TITLE_FONT).ZIndex=78
-		local line=K.text(card,node.shows or "",UDim2.fromOffset(14,42),UDim2.new(1,-28,0,32),13,ink,K.BODY_FONT)
+		K.text(card,Text.upper(node.nature),UDim2.fromOffset(14,if PHONE then 2 else 8),UDim2.new(1,-28,0,if PHONE then 30 else 34),if PHONE then 26 else 32,ink,K.TITLE_FONT).ZIndex=78
+		local line=K.text(card,node.shows or "",UDim2.fromOffset(14,if PHONE then 32 else 42),UDim2.new(1,if PHONE then -160 else -28,0,if PHONE then 36 else 32),if PHONE then 15 else 13,ink,K.BODY_FONT)
 		line.TextWrapped=true;line.TextYAlignment=Enum.TextYAlignment.Top;line.ZIndex=78
 		local tag=if isChosen then "YOUR NATURE" elseif node.status=="off" then "LEARNED  •  CHOOSE IT" elseif node.status=="learn" then "LEARN  •  "..node.cost.." PTS" elseif node.status=="short" then node.cost.." PTS" else "LOCKED"
-		local band=K.frame(card,UDim2.new(0,0,1,-24),UDim2.new(1,0,0,24),if isChosen then M.ink else M.paper,0);band.ZIndex=78
-		K.text(band,tag,UDim2.fromOffset(0,0),UDim2.fromScale(1,1),13,if isChosen then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center).ZIndex=79
+		local band=K.frame(card,if PHONE then UDim2.new(1,-136,0,0) else UDim2.new(0,0,1,-24),if PHONE then UDim2.new(0,136,1,0) else UDim2.new(1,0,0,24),if isChosen then M.ink else M.paper,0);band.ZIndex=78
+		local word=K.text(band,tag,UDim2.fromOffset(if PHONE then 6 else 0,0),UDim2.new(1,if PHONE then -12 else 0,1,0),if PHONE then 15 else 13,if isChosen then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center);word.ZIndex=79;word.TextWrapped=true
 		card.Activated:Connect(function() self.selected=node.id;self:draw() end)
 		pcall(function()
 			card.MouseEnter:Connect(function() self:detail(node.id) end)
@@ -797,7 +851,7 @@ function Panel:drawNinja()
 		end)
 		self.tiles[node.id]=card
 	end
-	g.CanvasSize=UDim2.fromOffset(TREE_W-12,62+math.ceil(#layout.natures/2)*112)
+	g.CanvasSize=UDim2.fromOffset(TREE_W-12,top+math.ceil(#layout.natures/cols)*step)
 	pcall(function() g.CanvasPosition=Vector2.new(0,0) end)
 	if not self.selected then
 		for _,node in layout.natures do if not self.selected and (node.status=="learn" or node.status=="off") then self.selected=node.id end end

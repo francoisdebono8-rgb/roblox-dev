@@ -29,6 +29,12 @@ S.WASH=.24      -- a paper card's ink wash
 -- (23/12, the playtest: the screen behind a page read through it) a page, not
 -- a card: this wide and this tall (px), almost no wash.
 S.PAGE={w=620,h=420,wash=.03}
+-- (pure, 23/12: on a phone a page is under 420 tall, the street read through it)
+-- `view`: the window's height.
+S.view=nil
+function S.isPage(w:number,h:number):boolean
+	return w>=S.PAGE.w and h>=(if S.view then math.min(S.PAGE.h,S.view*.82) else S.PAGE.h)
+end
 -- An empty gauge (a frame named « Track ») on the ink: a well, darker than its
 -- fill. Left cream it looked full.
 S.WELL=Color3.fromRGB(70,60,56)
@@ -62,7 +68,7 @@ end
 function S.background(color:Color3,transparency:number,kind:string,w:number,h:number,chakra:Color3)
 	if transparency>=.6 or S.small(kind,w,h) then return nil end
 	if S.isPaper(color) then
-		return S.INK,math.max(transparency,if kind=="frame" and w>=S.PAGE.w and h>=S.PAGE.h then S.PAGE.wash else S.WASH),"paper"
+		return S.INK,math.max(transparency,if kind=="frame" and S.isPage(w,h) then S.PAGE.wash else S.WASH),"paper"
 	end
 	if kind=="button" and S.isRed(color) then
 		return chakra,transparency,"action"
@@ -97,6 +103,11 @@ for _,n in {"halftone_tile","ink_frame_9s"} do local id=asset(n);if id then GONE
 function S.new()
 	local self=setmetatable({done=setmetatable({},{__mode="k"}),grounds=setmetatable({},{__mode="k"}),sized=setmetatable({},{__mode="k"}),actions={},inks={}},{__index=S})
 	self.chakra=Ink.chakraOf(nil)
+	pcall(function()
+		local cam=workspace.CurrentCamera
+		local function view() S.view=cam.ViewportSize.Y end
+		view();cam:GetPropertyChangedSignal("ViewportSize"):Connect(view)
+	end)
 	return self
 end
 function S:skipped(gui)
@@ -105,6 +116,8 @@ function S:skipped(gui)
 	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
 	-- (the page of duels: painted in ink by its own module)
 	if gui.Name=="DuelBoard" or gui:FindFirstAncestor("DuelBoard") then return true end
+	-- (a piece that keeps its own colours: the result's stamp, paper and red)
+	if gui.GetAttribute and gui:GetAttribute("OwnColors") then return true end
 	-- (the jutsu's paper scrolls: black pictograms, their cost in blue)
 	if gui.Name=="PaperTag" or gui:FindFirstAncestor("PaperTag") then return true end
 	-- (23/12, seen in the game: cream names on a cream map) the names written on
@@ -165,7 +178,7 @@ end
 function S:settleWash(gui)
 	if self.grounds[gui]~="paper" or not gui:IsA("Frame") then return end
 	local size=gui.AbsoluteSize
-	local page=size.X>=S.PAGE.w and size.Y>=S.PAGE.h
+	local page=S.isPage(size.X,size.Y)
 	local alpha=gui.BackgroundTransparency
 	local want=if page and math.abs(alpha-S.WASH)<.005 then S.PAGE.wash elseif not page and math.abs(alpha-S.PAGE.wash)<.005 then S.WASH else nil
 	if want then self.busy=true;gui.BackgroundTransparency=want;self.busy=false end

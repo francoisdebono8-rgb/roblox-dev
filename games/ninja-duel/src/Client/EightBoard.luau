@@ -43,6 +43,9 @@ function B.new(kit,gui)
 	local t=kit.text(card,"THE 8",UDim2.fromOffset(28,10),UDim2.fromOffset(300,70),70,M.ink,kit.TITLE_FONT);t.ZIndex=80
 	kit.frame(card,UDim2.fromOffset(28,76),UDim2.fromOffset(150,6),M.red,0).ZIndex=80
 	self.score=kit.text(card,"",UDim2.fromOffset(200,24),UDim2.fromOffset(500,44),40,M.red,kit.TITLE_FONT);self.score.ZIndex=80
+	-- (23/12, the playtest F78, F120: a win over one of them, and « 0 / 8 » still)
+	-- the rule, said where the count is
+	local rule=kit.text(card,"They dare you in the street. Win there to take a seal: training and the DUELS page don't count.",UDim2.fromOffset(452,20),UDim2.fromOffset(B.W-452-112,58),19,M.mid or M.ink,kit.BODY_FONT);rule.ZIndex=80;rule.TextWrapped=true
 	self.close=kit.button(card,"X",UDim2.fromOffset(B.W-88,14),UDim2.fromOffset(68,68),function() self:hide() end,M.ink)
 	self.close.TextColor3=M.cream;self.close.TextSize=34;self.close.ZIndex=82
 	pcall(function()

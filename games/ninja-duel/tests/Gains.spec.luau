@@ -3,6 +3,7 @@
 -- what he can do with it, what is close. Headless and pure: how it looks is
 -- Client/GainFX, seen in Studio.
 local H=require("./Harness")
+H.envBase.Font=H.envBase.Font or setmetatable({new=function() return {} end},{})
 local passed=0
 local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
 local Gains=H.load("Shared/Gains")
@@ -167,12 +168,21 @@ test("the purse and the card: inside the window, clear of the map, the scroll, t
 		local v={X=X,Y=Y}
 		local o=L.compute(v,58,size[3])
 		local jump=if size[3] then L.jump(v) else nil
-		local p=FX.places(o.ink,if jump then jump.y-8 else Y-8)
+		local Street=H.load("Client/InkStreet")
+		local p=FX.places(o.ink,if jump then Street.top(jump) else Y-8,if jump then Street.left(jump) else nil)
 		local where=X.."x"..Y
 		for name,r in {card=p.card,purse=p.purse} do
 			assert(r.x>=-1 and r.x+r.w<=X+1 and r.y>=0 and r.y+r.h<=Y+1,string.format("%s off a %s window: %.0f..%.0f %.0f..%.0f",name,where,r.x,r.x+r.w,r.y,r.y+r.h))
 			for other,q in {map=o.ink.map,menu=o.ink.menu,goal=o.ink.pill,jump=jump} do
 				assert(not hit(r,q),name.." over the "..other.." at "..where)
+			end
+			-- (a phone) nor over his moves
+			if jump then
+				local arc,moves=Street.arc(jump),Street.moves(jump)
+				for id,m in {arc[1],arc[2],arc[3],arc[4],moves.Guard,moves.Light,moves.Dodge} do
+					local s=if id<=4 then arc.size else moves.size
+					assert(not hit(r,{x=m.x-s/2,y=m.y-s/2,w=s,h=s}),name.." over his move "..id.." at "..where)
+				end
 			end
 		end
 	end

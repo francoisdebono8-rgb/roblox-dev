@@ -189,7 +189,8 @@ FX.CARD_SIZE={w=356,h=98}
 -- (pure) Where the purse and the card stand, in pixels, from the HUD's places
 -- (Client/HubLayout's `ink`): the purse under the goal, the card under the
 -- scroll; left of the map when there is no room under it (a phone).
-function FX.places(I,bottom)
+-- `left`: on a phone, where his moves' arcs begin: below `bottom`, left of it.
+function FX.places(I,bottom,left)
 	local k=I.scale
 	local card={w=FX.CARD_SIZE.w*k,h=FX.CARD_SIZE.h*k}
 	card.x=I.map.x+I.map.w-card.w;card.y=math.max(I.map.y+I.map.h,I.menu.y+I.menu.h)+18*k
@@ -198,15 +199,16 @@ function FX.places(I,bottom)
 		-- (never over the goal's brush stroke: under it)
 		if card.x<I.pill.x+I.pill.w then card.y=I.pill.y+I.pill.h+8*k end
 	end
+	if left and card.y+card.h>bottom then card.x=math.min(card.x,left-card.w) end
 	local purse={w=FX.PURSE_SIZE.w*k,h=FX.PURSE_SIZE.h*k,x=I.pill.x,y=I.pill.y+I.pill.h+8*k}
 	return {k=k,card=card,purse=purse}
 end
 -- Where the HUD's pieces stand now. `bottom`: the last line the card may use
 -- (over the jump button on a touch screen).
-function FX:place(L,bottom)
+function FX:place(L,bottom,left)
 	local I=L and L.ink
 	if not I then return end
-	local at=FX.places(I,bottom or math.huge)
+	local at=FX.places(I,bottom or math.huge,left)
 	self.k=at.k
 	self.purseScale.Scale=at.k;self.cardScale.Scale=at.k
 	self.purseAt=UDim2.fromOffset(math.floor(at.purse.x+.5),math.floor(at.purse.y+.5))

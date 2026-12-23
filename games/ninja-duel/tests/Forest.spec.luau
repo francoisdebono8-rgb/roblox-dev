@@ -176,7 +176,9 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 	local function btn(name) return {Name=name,Visible=true,IsA=function(_,c) return c=="GuiObject" end} end
 	local extraList={btn("Substitute"),btn("Arm"),btn("Chakra"),btn("Lock"),btn("Awaken"),btn("Ultimate")}
 	local extras={Visible=true,GetChildren=function() return extraList end}
-	local pad=setmetatable({gui={Enabled=false},input={touch=true},camera={},buttons={Ultimate={},Awaken={},Tool={},Grab={},Lock={},Chakra={}},
+	local byName={Tool={},Grab={}}
+	for _,b in extraList do byName[b.Name]=b end
+	local pad=setmetatable({gui={Enabled=false},input={touch=true},camera={},buttons=byName,
 		skipButton={},jutsu={{},{},{},{}},extras=extras,sealsButton={},held={}},{__index=T})
 	pad:render(snap);pad.page=true;pad:render(snap)
 	assert(pad.sealsButton.Visible==false and not pad.page,"the seals offered bare-handed")
@@ -537,4 +539,28 @@ test("the gate's creation: the starter pieces worn, one hair and one colour give
 	assert(not Forest.create(player,picks),"created twice")
 end)
 
+-- (23/12, seen at 844 x 390) a phone's fight: words, a finger's size, under the
+-- plates, on the screen, none over another, whatever is ready
+test("a phone's fight: every button on the screen, apart, large enough, under the plates",function()
+	local T=H.load("Client/TouchControls")
+	for _,size in {{749,388},{667,375},{844,390},{932,430},{800,360},{1024,768},{1366,1024}} do
+		local v={X=size[1],Y=size[2]}
+		local k=T.fit(v)
+		local where=string.format("%dx%d (scale %.2f)",v.X,v.Y,k)
+		local list={}
+		for name,p in T.PLACE do if type(p)=="table" then list[name]={x=v.X-p[1]*k,y=v.Y-p[2]*k,r=p[3]*k/2} end end
+		for i=1,5 do local at=T.jutsuAt(i);list["jutsu "..i]={x=v.X-at[1]*k,y=v.Y-at[2]*k,r=T.PLACE.JUTSU*k/2} end
+		for i=1,6 do local at=T.extraAt(i);list["extra "..i]={x=12+at[1]*k,y=100+at[2]*k,r=T.PLACE.EXTRA*k/2} end
+		for a,p in list do
+			assert(p.x-p.r>=0 and p.x+p.r<=v.X and p.y+p.r<=v.Y,a.." off the screen at "..where)
+			assert(p.y-p.r>=92,a.." over the plates at "..where)
+			assert(p.r*2>=(if string.find(a,"extra",1,true) then 37 else 42),string.format("%s is %.0f px wide at %s",a,p.r*2,where))
+			for b,q in list do
+				if a<b then assert(math.sqrt((p.x-q.x)^2+(p.y-q.y)^2)>=p.r+q.r-1,a.." over "..b.." at "..where) end
+			end
+			-- the left half is the stick's
+			if not string.find(a,"extra",1,true) then assert(p.x-p.r>v.X*.45,a.." in the stick's half at "..where) end
+		end
+	end
+end)
 print(string.format("NinjaDuel the way in (DEC-054): %d PASS",passed))

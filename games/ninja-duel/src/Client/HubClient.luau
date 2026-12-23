@@ -226,7 +226,8 @@ function Hub.new(ui,camera,send,controls)
 					if self.eight then self.eight.onHide=function() self:apply() end;self.eight:show(self.kits and self.kits.challenges8) end
 					self:apply()
 				end,
-				shop=function() self:openShop() end,
+				-- (23/12) on the counter of what he earns; the other is one press away
+				shop=function() self:openMarket() end,
 				map=function() if self.map then self.map:openBig() end end,
 				settings=function() self.openSettings() end,
 			})
@@ -399,7 +400,11 @@ function Hub:layout()
 		self.bar.Size=UDim2.fromOffset(L.bar.w/L.scale,L.bar.h/L.scale)
 	end
 	if self.ink then pcall(self.ink.place,self.ink,L,touch) end
-	if self.gains then pcall(self.gains.place,self.gains,L,if L.jump then L.jump.y-8 else workspace.CurrentCamera.ViewportSize.Y-8) end
+	-- (a phone: his moves own the right side under the map, the card goes left)
+	if self.gains then
+		local Street=require(script.Parent.InkStreet)
+		pcall(self.gains.place,self.gains,L,if L.jump then Street.top(L.jump) else workspace.CurrentCamera.ViewportSize.Y-8,if L.jump then Street.left(L.jump) else nil)
+	end
 	if self.street then pcall(function()
 		local v=workspace.CurrentCamera.ViewportSize
 		self.street:place(v,touch,if touch then require(script.Parent.HubLayout).jump(v) else nil,L.ink and L.ink.scale or 1)
@@ -485,6 +490,8 @@ function Hub:render(data)
 		if not walk then
 			self.board=false;self:hideCard()
 			if self.ui.duelBoard then self.ui.duelBoard:hide() end
+			-- (23/12, seen: back from a duel the menu stood open over the village)
+			self.menuOpen=false
 		end
 	end
 	self:apply()
