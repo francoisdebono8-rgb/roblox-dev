@@ -337,6 +337,12 @@ function District.buildV2(folder,district)
 				elseif gone[string.match(d.Name,"^(.-)__") or ""] or (group~="v3" and District.hiddenV2(d.Name,V)) or (group=="v3" and table.find(V.hideV3 or {},d.Name)) then
 					d:Destroy()
 				else
+					local s=V.importScale and V.importScale[group]
+					if s then
+						local c,z=d.CFrame,d.Size*s
+						d.Size=Vector3.new(math.min(z.X,2048),math.min(z.Y,2048),math.min(z.Z,2048))
+						d.CFrame=CFrame.new(c.Position*s)*c.Rotation
+					end
 					d.CFrame=at*FLIP*d.CFrame
 					put(d,holder)
 				end

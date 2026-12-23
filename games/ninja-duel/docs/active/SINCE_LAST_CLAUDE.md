@@ -14,6 +14,10 @@ François, 14 h : « on n'a plus ce côté arène… entouré par des gros murs 
 - **Palissade KK1** : la zone `Konoha` va jusqu'à z −1960 ; l'ancien bord à z −1967 devant sa porte est parti (`oldEdge=nil`).
 - **Vu en jeu, ND-A59** (`vu-en-jeu-A59/`) : `ready parts=4096 v3=526 gaveway=5`. Porte, rempart, Hokage, académie, hôpital, rivière et ponts vus de près et du ciel.
   - Corrigé dans A59 : deux barres sur le mât de l'Hokage faisaient une croix. Elles sont retirées de la source ; le modèle envoyé les contient encore, donc `V.hideV3` les détruit. À la prochaine mise en ligne du v3, supprimer `V.hideV3`.
+- **Sol et lieux à la bonne taille** (INBOX-CM-SOL-VILLAGE) : Roblox avait réduit à l'import les modèles de plus de 2 048 studs. Mesuré contre ses FBX : `sol` ×0,704, `lieux` ×0,865 (falaise, hôtel, police…) ; maisons, rues et mur étaient justes. `V.importScale` les remet à l'échelle autour du centre du village. Vérifié : les étangs tombent sur `V.ponds` à 4 studs près, les rues en face des maisons, la falaise derrière le rempart.
+  - Deux pièces dépassent 2 048 : `berge` et `LIEU_01_falaise__herbe`. Elles sont plafonnées à 2 048, donc un peu trop petites sur les bords lointains. Il faudrait les re-découper.
+  - Les 16 `garde_corps` de ses ponts plats restaient debout à côté de mes ponts en arc : ajoutés à `V.hide`.
+  - Le CM peut retirer sa correction de film (`prep.luau`) : le jeu est corrigé.
 - **Pour le DEV** : le rempart est `NinjaNoClimb` (`mur_*`) ; portes et bâtiments iconiques sont `NinjaWall`, et les toits `NinjaRoof`. L'eau est du terrain : la course sur l'eau et la nage restent à régler. Les 5 maisons qui cèdent la place aux maîtres sont toujours là (INBOX-ANIM-KONOHA-V2).
 - NATIVE_STUDIO (Claude) seulement ; l'avis HUMAN_VISUAL_FEEL de François reste à venir. Rien n'est LIVE.
 ## INBOX-CM-SOL-VILLAGE-20261223 — CM 23/12, 14 h 40 : le sol du village est plus petit que ses maisons (pour ANIMATEUR, DEV)

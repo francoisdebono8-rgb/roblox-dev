@@ -77,10 +77,14 @@ for h in man["houses"]:
 	hs.append('{%s,%s,%s,%s,"%s"}' % (",".join(f(v) for v in cf), f(round(sx + 2 * EAVE, 2)), f(round(sz, 2)), f(round(sy + 2 * EAVE, 2)), h["name"]))
 out.append("V.houses={\n\t" + ",\n\t".join(hs) + "}")
 # (23/12, 14 h) what the landmarks of konoha_v3.py replace in his file, and his water
+out.append('-- (INBOX-CM-SOL-VILLAGE: « le sol du village est plus petit que ses maisons ») Roblox shrinks a model whose')
+out.append('-- extent passes 2 048 studs: sol came in at 2048/2909.79 (berge) and lieux at 2048/2367.56 (the cliff grass),')
+out.append('-- measured against the FBX in ND-A59. buildV2 scales them back about the village centre (a piece stays <= 2 048).')
+out.append('V.importScale={sol=2909.79/2048,lieux=2367.56/2048}')
 out.append('-- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the')
 out.append('-- uploaded v3 model 91128459859212; drop this line at its next upload')
 out.append('V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}')
-out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_"}')
+out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}')
 plan = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "konoha_plan.json")))
 S = plan["studs_par_metre"]
 riv = plan["riviere"]
