@@ -54,6 +54,20 @@ function UltimateFX.saidBy(title,word)
 	local w=plain(word)
 	return #w>2 and string.find(" "..plain(title).." "," "..w.." ",1,true)~=nil
 end
+-- (23/12, seen on a phone: "64 PALMS" over both faces, "32 PALMS" still under it, the
+-- name half on its bar) Where the words of an ultimate stand, from the screen's height:
+-- its name inside the lower bar, a blow's word at the foot of the picture, like a
+-- subtitle; the faces are above. Sizes follow the screen. (pure)
+UltimateFX.BAR=.11
+UltimateFX.WORD_FOOT=.88
+function UltimateFX.words(height)
+	return {title=math.clamp(height*.082,30,100),word=math.clamp(height*.115,38,140),big=math.clamp(height*.19,60,230)}
+end
+local function screenHeight()
+	local camera=workspace.CurrentCamera
+	local ok,h=pcall(function() return camera.ViewportSize.Y end)
+	return if ok and h and h>100 then h else 720
+end
 function UltimateFX.banner(fx,name,color,time,subtitle)
 	local gui=playerGui()
 	if not gui then return nil end
@@ -64,9 +78,9 @@ function UltimateFX.banner(fx,name,color,time,subtitle)
 	local screen=K.new("ScreenGui",{Name="NinjaUltimate",ScreenInsets=Enum.ScreenInsets.None,ClipToDeviceSafeArea=false,ResetOnSpawn=false,DisplayOrder=40},gui)
 	local top=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),Position=UDim2.fromScale(0,0)},screen)
 	local bottom=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1)},screen)
-	K.tween(top,.22,{Size=UDim2.new(1,0,.11,0)});K.tween(bottom,.22,{Size=UDim2.new(1,0,.11,0)})
-	local title=K.new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,64),AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,1,-18),
-		Font=Enum.Font.Bangers,Text=name or "",TextColor3=color,TextSize=46,TextTransparency=1,TextStrokeTransparency=.2,TextStrokeColor3=Color3.new()},screen)
+	K.tween(top,.22,{Size=UDim2.new(1,0,UltimateFX.BAR,0)});K.tween(bottom,.22,{Size=UDim2.new(1,0,UltimateFX.BAR,0)})
+	local title=K.new("TextLabel",{BackgroundTransparency=1,Size=UDim2.fromScale(1,UltimateFX.BAR),AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,.995),
+		Font=Enum.Font.Bangers,Text=name or "",TextColor3=color,TextSize=UltimateFX.words(screenHeight()).title,TextTransparency=1,TextStrokeTransparency=.2,TextStrokeColor3=Color3.new()},screen)
 	K.tween(title,.2,{TextTransparency=0})
 	local sub=nil
 	if subtitle then
@@ -84,6 +98,8 @@ function UltimateFX.closeBanner(fx,screen)
 	if open.screen.Parent then
 		K.tween(open.top,.2,{Size=UDim2.new(1,0,0,0)});K.tween(open.bottom,.2,{Size=UDim2.new(1,0,0,0)})
 		K.tween(open.title,.2,{TextTransparency=1})
+		-- its last word goes with it: the fight's own page comes back under it
+		if fx.ultimateWord and fx.ultimateWord.Parent then K.tween(fx.ultimateWord,.15,{TextTransparency=1,TextStrokeTransparency=1}) end
 		Debris:AddItem(open.screen,.3)
 	end
 end
@@ -193,13 +209,18 @@ local function screen(fx)
 	return s
 end
 -- A word on the screen (U! ZU! the palm count, the hours): it slams in big
--- and settles, then goes.
+-- and settles, then goes. One at a time: the next takes its place. `size`:
+-- "word" (default) or "big" (UltimateFX.words).
 function UltimateFX.textPop(fx,text,color,size,hold)
 	local s=screen(fx)
 	if not s then return nil end
-	local label=K.new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,(size or 70)*1.4),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.38),
-		Font=Enum.Font.Bangers,Text=text,TextColor3=color,TextSize=(size or 70)*1.7,TextStrokeTransparency=0,TextStrokeColor3=Color3.new(),TextTransparency=0},s)
-	K.tween(label,.12,{TextSize=size or 70})
+	local sizes=UltimateFX.words(screenHeight())
+	local px=sizes[size or "word"] or sizes.word
+	if fx.ultimateWord and fx.ultimateWord.Parent then fx.ultimateWord:Destroy() end
+	local label=K.new("TextLabel",{Name="Word",BackgroundTransparency=1,Size=UDim2.new(1,0,0,px*1.1),AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,UltimateFX.WORD_FOOT),
+		Font=Enum.Font.Bangers,Text=text,TextColor3=color,TextSize=px*1.6,TextStrokeTransparency=0,TextStrokeColor3=Color3.new(),TextTransparency=0},s)
+	fx.ultimateWord=label
+	K.tween(label,.12,{TextSize=px})
 	task.delay(hold or .5,function() if label.Parent then K.tween(label,.2,{TextTransparency=1,TextStrokeTransparency=1}) end end)
 	Debris:AddItem(label,(hold or .5)+.3)
 	return label
@@ -512,7 +533,7 @@ CUE.sandCrush=function(ctx)
 	m.scale=.72
 	K.flash(ctx.fx.folder,ctx.vpos(),SAND,2,8,.2,.2)
 	K.shockRing(ctx.fx.folder,ctx.vpos(),SAND,2,12,.3)
-	UltimateFX.textPop(ctx.fx,"SABAKU SOSO",rgb(255,214,150),64,.8)
+	UltimateFX.textPop(ctx.fx,"SABAKU SOSO",rgb(255,214,150),nil,.8)
 	K.sound(K.anchorPart(ctx.fx.folder,ctx.vpos()),K.SOUND.boom,.7,1.2)
 end
 CUE.sandBurst=function(ctx)
@@ -662,7 +683,7 @@ CUE.lastPalm=function(ctx)
 	K.shockRing(ctx.fx.folder,p,ctx.look.edge,2,16,.35,ctx.frame.f)
 	K.shockRing(ctx.fx.folder,p+ctx.frame.f*2,ctx.look.core,1,10,.3,ctx.frame.f)
 	K.flash(ctx.fx.folder,p,ctx.look.edge,1.4,7,.2,.1)
-	UltimateFX.textPop(ctx.fx,"HAKKE ROKUJUYON SHO",rgb(220,226,255),46,.8)
+	UltimateFX.textPop(ctx.fx,"HAKKE ROKUJUYON SHO",rgb(220,226,255),nil,.8)
 	K.sound(K.anchorPart(ctx.fx.folder,p),K.SOUND.boom,.7,1.3)
 end
 
@@ -895,7 +916,7 @@ local function sequence(fx,impact,folder)
 		local t,name=cue[1],cue[2]
 		local function run()
 			if not ctx.live() then return end
-			if string.sub(name,1,5)=="text:" then UltimateFX.textPop(fx,string.sub(name,6),look.edge,42,.9);return end
+			if string.sub(name,1,5)=="text:" then UltimateFX.textPop(fx,string.sub(name,6),look.edge,nil,.9);return end
 			local fn=CUE[name]
 			if fn then pcall(fn,ctx) end
 		end
@@ -1042,7 +1063,7 @@ local function impact(fx,impact,folder)
 		local band=fx.ultimateScreen
 		if impact.text and impact.kind~="pyramid" and not (band and UltimateFX.saidBy(band.title.Text,impact.text)) then
 			local big=impact.kind=="clones" and #impact.text<=2
-			UltimateFX.textPop(fx,impact.text..(if big then "!" else ""),if impact.kind=="tsukuyomi" then rgb(255,60,60) else look.edge,if big then 110 else 54,if big then .32 else .55)
+			UltimateFX.textPop(fx,impact.text..(if big then "!" else ""),if impact.kind=="tsukuyomi" then rgb(255,60,60) else look.edge,if big then "big" else "word",if big then .32 else .55)
 		end
 		return true
 	elseif style=="ultimateKunai" then

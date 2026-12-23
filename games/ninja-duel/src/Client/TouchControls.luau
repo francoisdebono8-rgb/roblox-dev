@@ -37,7 +37,8 @@ local MUTED=Color3.fromRGB(120,112,104)
 -- bigger than GUARD, each word blown up to its own button) The words in the title's
 -- narrow capitals, as on the village's buttons (Client/InkStreet), one size to a family.
 local okF,TITLE=pcall(function() return Font.new("rbxasset://fonts/families/Oswald.json",Enum.FontWeight.Bold) end)
-Touch.WORD={extra=19,blow=22,strike=32,peak=20,jutsu=14}
+-- (as large as the longest of each family allows: CHAKRA, GUARD, ULTIMATE, WHIRLWIND)
+Touch.WORD={extra=21,blow=26,strike=38,peak=21,jutsu=18}
 
 local function new(class,props,parent)
 	local o=Instance.new(class)
@@ -145,7 +146,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		-- not read as blows)
 		local b=button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4],Touch.WORD.extra)
 		local c=b:FindFirstChildOfClass("UICorner");if c then c.CornerRadius=UDim.new(.26,0) end
-		local pad=b:FindFirstChildOfClass("UIPadding");if pad then pad.PaddingLeft=UDim.new(.06,0);pad.PaddingRight=UDim.new(.06,0) end
+		local pad=b:FindFirstChildOfClass("UIPadding");if pad then pad.PaddingLeft=UDim.new(.03,0);pad.PaddingRight=UDim.new(.03,0) end
 	end
 	self.sealsButton=self.buttons.Seals
 	self.extras=extras

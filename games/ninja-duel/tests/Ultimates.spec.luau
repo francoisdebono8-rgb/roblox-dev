@@ -259,4 +259,78 @@ test("camera: every script's shot list resolves to a lens at every moment",funct
  end
 end)
 
+-- (23/12, seen on a phone: "64 PALMS" across both faces, "32 PALMS" still under it)
+test("the words of an ultimate: the name in the bar, a blow's word at the picture's foot, one at a time",function()
+ local FX=H.load("Client/UltimateFX")
+ for _,h in {388,651,720,1080,1440} do
+  local w=FX.words(h)
+  assert(w.title<=h*FX.BAR*.92,h.." px: the name is taller than its bar ("..w.title..")")
+  assert(FX.WORD_FOOT<=1-FX.BAR,"a word stands on the bar")
+  -- the picture's upper half is the faces'
+  assert(FX.WORD_FOOT-w.big*1.1/h>.6,h.." px: the biggest word climbs over the bodies ("..string.format("%.2f",FX.WORD_FOOT-w.big*1.1/h)..")")
+  assert(w.word>=36 and w.big>w.word,h.." px: a word too small")
+ end
+end)
+
+-- (23/12, DEV, seen in Studio on a phone: six of the eight filmed the hair at
+-- the back of a head, a chest without its head, the inside of a clone) What
+-- each picture holds, from the catch's nearest to its farthest: at the end of
+-- every shot a head is in it; a body seen from behind never fills it (1.4
+-- pictures tall at most); a lens is never in a clone.
+local function picture(Scripts,kind,t,gap)
+ local spec=Scripts.KINDS[kind]
+ local c=Scripts.at(spec.caster,t,V.new(0,0,-gap))
+ local v=Scripts.at(spec.victim,t,V.zero)
+ local eye,at,fov=Scripts.shot(kind,t,function(name) return if name=="caster" then c else v end)
+ eye=H.load("Client/Camera").keepOff(V.new(eye.X,math.max(eye.Y,-2.4),eye.Z),{c,v})
+ local look=(at-eye).Unit
+ local right=V.new(-look.Z,0,look.X).Unit
+ local up=right:Cross(look)
+ local tan=math.tan(math.rad(fov/2))
+ local out={}
+ for i,b in {c,v} do
+  local head=b+V.new(0,1.9,0)-eye
+  local z=head:Dot(look)
+  local other=if i==1 then v-c else c-v
+  local flat=V.new(other.X,0,other.Z)
+  -- (Minato, his work done, turns his back to the body)
+  if i==1 and Scripts.face(spec.caster,t)=="away" then flat=-flat end
+  -- the picture between its bars: 1.78 wide, .78 of the height
+  out[i]={seen=z>.3 and math.abs(head:Dot(right))<z*tan*1.78*.97 and math.abs(head:Dot(up))<z*tan*.78,
+   tall=if z>.3 then 5.8/(2*z*tan*.78) else 0,
+   behind=flat.Magnitude>.6 and V.new(-head.X,0,-head.Z).Unit:Dot(flat.Unit)<-.25}
+ end
+ local near=math.huge
+ for _,clone in spec.clones or {} do
+  if t>=clone.born and t<=clone.gone then near=math.min(near,(eye-Scripts.at(clone.path,t,V.zero)).Magnitude) end
+ end
+ return out,near
+end
+test("the lens: a head in every picture, never a back that fills it, never inside a clone",function()
+ local Scripts=Ultimates.Scripts
+ local faults={}
+ for kind,spec in Scripts.KINDS do
+  for i,s in spec.shots do
+   if i>1 and not s[5] then continue end
+   local stop=s[1]+.45
+   for j=i+1,#spec.shots do if spec.shots[j][5] then stop=spec.shots[j][1]-.02;break end end
+   for _,gap in (if spec.close then {spec.close,spec.close+.8} else {3.4,5.6,9}) do
+    local seen={}
+    local function fault(key,text) if not seen[key] then seen[key]=true;table.insert(faults,text) end end
+    for k=0,1,.1 do
+     local t=s[1]+(stop-s[1])*k
+     local bodies,near=picture(Scripts,kind,t,gap)
+     local where=string.format("%s at %.2f (%.1f studs apart): ",kind,t,gap)
+     if k==1 and not (bodies[1].seen or bodies[2].seen) then fault("none",where.."no head in the picture") end
+     for n,b in bodies do
+      if b.behind and b.seen and b.tall>1.4 then fault(n,where..(if n==1 then "his" else "the held body's").." back fills the picture ("..string.format("%.2f",b.tall)..")") end
+     end
+     if near<2.8 then fault("clone",where..string.format("the lens is in a clone (%.1f)",near)) end
+    end
+   end
+  end
+ end
+ assert(#faults==0,#faults.." faults: "..table.concat(faults," | ",1,math.min(#faults,20)))
+end)
+
 print("NinjaDuel ultimates and awakenings: "..passed.." PASS (headless; the cinematics are a Studio check)")
