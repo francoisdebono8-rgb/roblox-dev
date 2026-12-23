@@ -150,6 +150,11 @@ end
 -- (21/12) In the village of François's plan: the arena (Shared/VillageMap.Final).
 local okVillage,Village=pcall(function() return require(script.Parent.VillageMap) end)
 local Final=if okVillage and type(Village)=="table" and Village.on then Village.Final else nil
+-- (23/12) in the round village: the stadium (Shared/RoundVillage.Final)
+if not Final then
+	local okR,Round=pcall(function() return require(script.Parent.RoundVillage) end)
+	if okR and Round.on then Final=Round.Final end
+end
 function Story.spot(scale)
 	if Final then return Final.at,Final.face end
 	local k=scale or 1

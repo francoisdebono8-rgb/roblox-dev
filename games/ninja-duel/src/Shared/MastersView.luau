@@ -120,7 +120,12 @@ function V.goal(kits)
 	-- the one who robbed him, where he hides (Server/Thieves; Progression.view's `hunt`)
 	local hunt=type(kits.hunt)=="table" and kits.hunt or nil
 	if hunt and not hunt.fighting then
-		return goal(string.format("GET YOUR %d RYŌ BACK",tonumber(hunt.ryo) or 0),{tostring(hunt.name or "THE THIEF").." HIDES  •  "..tostring(hunt.place or "IN KONOHA")})
+		-- (23/12, the playtest: the hunt hid what the story asks) then what he was at
+		local rest=table.clone(kits);rest.hunt=nil
+		local after=V.goal(rest)
+		local items={tostring(hunt.name or "THE THIEF").." HIDES  •  "..tostring(hunt.place or "IN KONOHA")}
+		if after and after.head~="" then table.insert(items,"THEN  •  "..after.head) end
+		return goal(string.format("GET YOUR %d RYŌ BACK",tonumber(hunt.ryo) or 0),items)
 	end
 	local first=V.firstDuel(kits)
 	if first then return goal("YOUR FIRST DUEL",{"TALK TO "..name(first).."  •  "..place(first)}) end
@@ -140,14 +145,21 @@ function V.goal(kits)
 		local ok2,under=pcall(string.format,u,...)
 		return goal(if ok then text else head,{if ok2 then under else sub})
 	end
+	-- the final's: its place is only in the line under the head
+	local function waits(key,head)
+		local w=type(words[key])=="table" and words[key] or {}
+		local where=HubMap.Stadium or "THE EXAM HALL"
+		local ok,under=pcall(string.format,if type(w.sub)=="string" then w.sub else "HE WAITS  •  %s",where)
+		return goal(if type(w.head)=="string" then w.head else head,{if ok then under else "HE WAITS  •  "..where})
+	end
 	if kind=="exam" then
 		local w=type(words.exam)=="table" and words.exam or {}
 		local under=type(w.sub)=="string" and w.sub or "THE PROCTOR  •  %s"
 		local ok,sub=pcall(string.format,under,HubMap.Proctor.place)
 		return goal(type(w.head)=="string" and w.head or "THE EXAM  •  WIN THE BRACKET",{if ok then sub else "THE PROCTOR  •  "..HubMap.Proctor.place})
 	end
-	if kind=="final" then return said("final","THE FINAL  •  THE ŌTSUTSUKI","HE WAITS  •  THE EXAM HALL") end
-	if kind=="weekly" then return said("weekly","THE ŌTSUTSUKI IS BACK","HE WAITS  •  THE EXAM HALL") end
+	if kind=="final" then return waits("final","THE FINAL  •  THE ŌTSUTSUKI") end
+	if kind=="weekly" then return waits("weekly","THE ŌTSUTSUKI IS BACK") end
 	for _,id in Masters.Kits do
 		local m=kits.masters and kits.masters[id]
 		if m and m.ready and not (kits.owned and kits.owned[id]) then

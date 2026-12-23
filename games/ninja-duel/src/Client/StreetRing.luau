@@ -9,14 +9,18 @@
 -- Presentation only: the rule is the server's.
 local Ring={}
 Ring.__index=Ring
-Ring.SEGMENTS=60
+Ring.SEGMENTS=120
 -- The line at rest, and where a fighter is close (Transparency).
 -- Unseen at rest; glowing where a fighter presses on the edge.
 Ring.FAINT=1
-Ring.LIT=.2
+Ring.LIT=.3
 -- A fighter this near the edge (studs) lights the segments next to him.
 Ring.NEAR=6
-Ring.GLOW=Color3.fromRGB(255,196,120)
+-- (23/12, the playtest: stiff yellow planks on the ground beside the fighters,
+-- nothing says it is an edge) The ring's own red, a low upright band that
+-- rises out of the red line where he presses on it and dies away on each side.
+Ring.GLOW=Color3.fromRGB(214,52,44)
+Ring.HIGH=1.1
 
 function Ring.new()
 	return setmetatable({key=nil,parts={},folder=nil},Ring)
@@ -45,17 +49,22 @@ function Ring.points(origin,radius,n)
 	return list
 end
 
--- (pure) How lit a segment at `at` is with fighters at `positions`: LIT
--- next to one within NEAR of the edge, FAINT otherwise.
+-- (pure) How lit a segment at `at` is with fighters at `positions`: LIT under
+-- one who touches the edge, less as he stands off it (nothing past NEAR) and
+-- along the line away from him, FAINT otherwise.
 function Ring.shade(at,positions,origin,radius)
+	local best=Ring.FAINT
 	for _,p in positions do
 		local flat=Vector3.new(p.X-origin.X,0,p.Z-origin.Z)
-		if radius-flat.Magnitude<=Ring.NEAR then
+		local off=radius-flat.Magnitude
+		if off<=Ring.NEAR then
 			local d=(Vector3.new(p.X,0,p.Z)-Vector3.new(at.X,0,at.Z)).Magnitude
-			if d<=Ring.NEAR*1.6 then return Ring.LIT end
+			local press=math.clamp(1-off/Ring.NEAR,.25,1)
+			local near=math.clamp(1-math.max(0,d-math.max(0,off))/(Ring.NEAR*1.3),0,1)
+			best=math.min(best,Ring.FAINT-(Ring.FAINT-Ring.LIT)*press*near)
 		end
 	end
-	return Ring.FAINT
+	return math.floor(best*50+.5)/50
 end
 
 function Ring:clear()
@@ -78,9 +87,9 @@ function Ring:build(want)
 		local p=Instance.new("Part")
 		p.Name="Edge";p.Anchored=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false;p.CastShadow=false
 		p.Material=Enum.Material.Neon;p.Color=Ring.GLOW;p.Transparency=Ring.FAINT
-		p.Size=Vector3.new(.9,.08,seg.length)
+		p.Size=Vector3.new(.12,Ring.HIGH,seg.length)
 		-- along the circle: its length tangent to it
-		p.CFrame=CFrame.new(Vector3.new(seg.at.X,y+.05,seg.at.Z))*CFrame.Angles(0,-seg.angle,0)
+		p.CFrame=CFrame.new(Vector3.new(seg.at.X,y+Ring.HIGH/2,seg.at.Z))*CFrame.Angles(0,-seg.angle,0)
 		p.Parent=folder
 		table.insert(self.parts,{part=p,at=seg.at})
 	end

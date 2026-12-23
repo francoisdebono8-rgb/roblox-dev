@@ -337,7 +337,12 @@ test("a street duel's edge is drawn on the ground and lights where a fighter pre
 	assert(#pts==Ring.SEGMENTS,"segments")
 	for _,p in pts do assert(math.abs((p.at-o).Magnitude-36)<1e-3,"a segment off the circle") end
 	local edge=Vector3.new(35,0,-2400)
-	assert(Ring.shade(Vector3.new(36,0,-2400),{edge},o,36)==Ring.LIT,"the edge does not light under a fighter pressing on it")
+	local under=Ring.shade(Vector3.new(36,0,-2400),{edge},o,36)
+	assert(under<.7 and Ring.shade(Vector3.new(36,0,-2400),{Vector3.new(36,0,-2400)},o,36)==Ring.LIT,"the edge does not light under a fighter pressing on it: "..under)
+	-- (23/12) it dies away along the line, on each side of him
+	local a=math.rad(8)
+	local side=Ring.shade(o+Vector3.new(36*math.cos(a),0,36*math.sin(a)),{edge},o,36)
+	assert(side>under and side<Ring.FAINT,"no fade along the line: "..side)
 	assert(Ring.shade(Vector3.new(-36,0,-2400),{edge},o,36)==Ring.FAINT,"the far side lit")
 	assert(Ring.shade(Vector3.new(36,0,-2400),{o},o,36)==Ring.FAINT,"lit with nobody near")
 	local Camera=H.load("Client/Camera")

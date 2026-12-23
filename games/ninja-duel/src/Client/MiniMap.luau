@@ -10,6 +10,9 @@
 -- Presentation only: positions come from the character, nothing is sent.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Layout=require(Shared.KonohaLayout)
+-- (23/12, DEV) the round village's own (Shared/RoundVillage), once it is on
+local okRound,Round=pcall(function() return require(Shared.RoundVillage) end)
+if okRound and Round.on and not Layout.Plan then Layout=Round.layout(Layout) end
 local HubMap=require(Shared.HubMap) -- its Origin: KonohaLayout's base frame
 -- (DESIGN 26/11, passe 2: « la carte dessinée de Konoha, pas un plan de blocs »)
 -- the drawn map (assets/ui/map_konoha.png, generate_map.py) under the seals
@@ -18,6 +21,7 @@ local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 local DRAWN=okA and UIAssets.id and UIAssets.id("map_konoha") or nil
 if DRAWN=="" then DRAWN=nil end
 if Layout.Plan then DRAWN=nil end -- (21/12) it is the old village's drawing
+if Layout.Round then DRAWN=nil end -- (23/12) drawn from its own data (drawRound)
 
 local Map={}
 Map.DRAWN=DRAWN
@@ -26,6 +30,9 @@ Map.__index=Map
 Map.SIZE=208        -- the minimap's window (px)
 Map.ZOOM=1.25       -- px per base stud in the minimap
 Map.BIG=1.55        -- px per base stud on the big map
+-- (23/12) the round village is twice as wide: its own zooms (its layout is in
+-- the world's studs), the same ground seen on the round map as before
+if Layout.Round then Map.ZOOM=.62;Map.BIG=.47 end
 -- The things to do alone (step 3), by place: what the gold star says.
 Map.TODO={
 	Training={"TRAINING DUMMIES","Hit stuff."},
@@ -34,7 +41,7 @@ Map.TODO={
 	Hall={"DUEL THE AI","Or hit DUELS anywhere."},
 }
 -- (21/12) in the village of François's plan the boards hang up a lane of their own
-if Layout.Plan then Map.TODO.Targets=Map.TODO.Market;Map.TODO.Market=nil end
+if Layout.Plan or Layout.Round then Map.TODO.Targets=Map.TODO.Market;Map.TODO.Market=nil end
 
 -- ------------------------------------------------------------------ pure
 -- A world position into the layout's base frame (x, z in base studs).
@@ -78,6 +85,70 @@ function Map.todoList()
 end
 
 -- ------------------------------------------------------------------ drawing
+-- (23/12) The round village drawn by the map itself, from Shared/RoundMap (its
+-- roofs, woods and water where they stand; assets/ui/generate_map_round.py).
+-- In tiles of TILE studs: the round map only shows the ones near him.
+Map.TILE=240
+Map.WOOD=Color3.fromRGB(108,138,84)
+Map.WATER=Color3.fromRGB(112,158,186)
+Map.LAWN=Color3.fromRGB(205,201,158)
+Map.ROAD=Color3.fromRGB(232,214,176)
+Map.GREAT=Color3.fromRGB(92,78,68)
+local function drawRound(kit,village,zoom)
+	local okR,Shapes=pcall(function() return require(Shared.RoundMap) end)
+	if not okR then return nil end
+	local M=kit.MANGA
+	local O=HubMap.Origin
+	local function px(x,z) return Map.toPixels(x-O.X,z-O.Z,zoom) end
+	local tiles={}
+	local function tileOf(x,z)
+		local k=math.floor(x/Map.TILE)..","..math.floor(z/Map.TILE)
+		local t=tiles[k]
+		if not t then
+			local ox,oy=px(math.floor(x/Map.TILE)*Map.TILE,math.floor(z/Map.TILE)*Map.TILE)
+			local f=kit.frame(village,UDim2.fromOffset(ox,oy),UDim2.fromOffset(Map.TILE*zoom,Map.TILE*zoom),M.paper,1)
+			f.Name="Tile";f.BorderSizePixel=0
+			t={frame=f,ox=ox,oy=oy,x=(math.floor(x/Map.TILE)+.5)*Map.TILE-O.X,z=(math.floor(z/Map.TILE)+.5)*Map.TILE-O.Z}
+			tiles[k]=t
+		end
+		return t
+	end
+	local function shape(x,z,w,h,color,round,turn,order)
+		local t=tileOf(x,z)
+		local cx,cy=px(x,z)
+		local f=kit.frame(t.frame,UDim2.fromOffset(cx-t.ox,cy-t.oy),UDim2.fromOffset(math.max(2,w*zoom),math.max(2,h*zoom)),color,0)
+		f.AnchorPoint=Vector2.new(.5,.5);f.BorderSizePixel=0;f.ZIndex=order
+		if turn and turn~=0 then f.Rotation=turn end
+		if round then kit.create("UICorner",f,{CornerRadius=UDim.new(.5,0)}) end
+		return f
+	end
+	-- the ground inside the wall, the avenue
+	local cx,cy=px(0,-2898)
+	local ground=kit.frame(village,UDim2.fromOffset(cx,cy),UDim2.fromOffset(1796*zoom,1796*zoom),Map.LAWN,0)
+	ground.AnchorPoint=Vector2.new(.5,.5);ground.ZIndex=1
+	kit.create("UICorner",ground,{CornerRadius=UDim.new(.5,0)})
+	kit.create("UIStroke",ground,{Color=M.red,Thickness=math.max(2,14*zoom),ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	local ax,ay=px(0,-2790)
+	local avenue=kit.frame(village,UDim2.fromOffset(ax,ay),UDim2.fromOffset(36*zoom,1560*zoom),Map.ROAD,0)
+	avenue.AnchorPoint=Vector2.new(.5,.5);avenue.ZIndex=2;avenue.BorderSizePixel=0
+	for _,w in Shapes.Water do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WATER,true,nil,2) end
+	for _,w in Shapes.Woods do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WOOD,true,nil,3) end
+	for _,r in Shapes.Roofs do
+		local c=Shapes.Colors[r[6]]
+		shape(r[1],r[2],r[3],r[4],Color3.fromRGB(c[1],c[2],c[3]),r[7]==1,r[5],4)
+	end
+	-- the great buildings, plain: a plate where each stands (its seal says which)
+	for _,b in {{0,-3668,140,140,true,0},{64,-3495,150,60,false,-6},{-159,-2884,57,150,false,-5},{-271,-2915,114,114,true,0}} do
+		shape(b[1],b[2],b[3],b[4],Map.GREAT,b[5],b[6],5)
+	end
+	return tiles
+end
+-- (pure) The tiles a window of `half` px at `zoom` shows round (x, z), relative
+-- to HubMap.Origin: whether tile `t` is one.
+function Map.tileSeen(t,x,z,half,zoom)
+	local reach=half/zoom+Map.TILE*.75
+	return math.abs(t.x-x)<reach and math.abs(t.z-z)<reach
+end
 local function drawVillage(kit,parent,zoom,tier,labels)
 	local M=kit.MANGA
 	local w,h=Map.extent(zoom)
@@ -86,6 +157,7 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 	if Map.DRAWN then
 		kit.create("ImageLabel",village,{Name="Drawn",Image=Map.DRAWN,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Stretch})
 	end
+	local tiles=if Layout.Round and not Map.DRAWN then drawRound(kit,village,zoom) else nil
 	for _,d in (if Map.DRAWN then {} else Layout.Districts) do
 		local x,y=Map.toPixels(d.x0,d.z0,zoom)
 		local f=kit.frame(village,UDim2.fromOffset(x,y),UDim2.fromOffset((d.x1-d.x0)*zoom,(d.z1-d.z0)*zoom),d.color,.35)
@@ -147,7 +219,7 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 			end
 		end
 	end
-	return village,seals
+	return village,seals,tiles
 end
 
 local function arrow(kit,parent,size)
@@ -179,7 +251,7 @@ function Map.new(kit,gui)
 	local window=kit.frame(mini,UDim2.fromOffset(6,6),UDim2.fromOffset(Map.SIZE-12,Map.SIZE-12),M.back or M.paper,0)
 	window.ClipsDescendants=true;window.ZIndex=21
 	self.window=window
-	self.village,self.miniSeals=drawVillage(kit,window,Map.ZOOM,2,false)
+	self.village,self.miniSeals,self.tiles=drawVillage(kit,window,Map.ZOOM,2,false)
 	self.arrow=arrow(kit,window,22)
 	self.placeLabel=kit.text(mini,"",UDim2.fromOffset(6,Map.SIZE-2),UDim2.new(1,-50,0,26),15,M.ink,STRONG)
 	self.placeLabel.TextScaled=true
@@ -414,6 +486,17 @@ function Map:update(position:Vector3?,look:Vector3?)
 	local px,py=Map.toPixels(x,z,Map.ZOOM)
 	local half=(Map.SIZE-12)/2
 	self.village.Position=UDim2.fromOffset(math.floor(half-px+.5),math.floor(half-py+.5))
+	-- (the tiles that come in, the ones that go: read again every 20 studs)
+	if self.tiles then
+		local step=math.floor(x/20)..","..math.floor(z/20)
+		if step~=self.tileStep then
+			self.tileStep=step
+			for _,t in self.tiles do
+				local seen=Map.tileSeen(t,x*(Layout.Scale or 1),z*(Layout.Scale or 1),half,Map.ZOOM)
+				if t.frame.Visible~=seen then t.frame.Visible=seen end
+			end
+		end
+	end
 	local heading=0
 	if look and (look.X~=0 or look.Z~=0) then heading=math.deg(math.atan2(look.X,-look.Z)) end
 	self.arrow.Rotation=heading

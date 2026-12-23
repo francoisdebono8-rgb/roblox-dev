@@ -60,13 +60,16 @@ local MANGA={paper=Color3.fromRGB(234,225,207),back=Color3.fromRGB(219,207,186),
 -- (HUD v3, DESIGN validated 14/11) the pink trail of the blows just taken,
 -- the chakra's blue written on paper, a burnt scroll and its ember.
 UI.TRAIL=Color3.fromRGB(255,156,138)
-UI.CHAKRA_INK=Color3.fromRGB(36,110,214)
+UI.CHAKRA_INK=Color3.fromRGB(24,86,186)
 UI.CHAR=Color3.fromRGB(43,29,22)
 UI.EMBER=Color3.fromRGB(255,138,40)
 UI.OFF=Color3.fromRGB(138,124,112)
 -- (DESIGN 15/11, Mix-Duel) the scrolls of the jutsu: size, step on the rope,
 -- the ultimate's, the margin from the screen's corner.
 UI.TAG={w=84,h=150,step=96,ultW=108,ultH=176,margin=28}
+-- The roster's row under the stage (px in its 1600): the tournament, the AI's
+-- level, the players online, the kit's tree (or its price), 20 between them.
+UI.ROW={cup=60,level=425,players=790,tree=1155,w=345,last=385}
 -- Where the i-th of n jutsu scrolls hangs (the row ends at the right edge,
 -- tops on the rope).
 function UI.tagPos(i:number,n:number):UDim2
@@ -114,7 +117,9 @@ local function shadow(gui,depth)
 		for i,L in layers do
 			local l=L.f
 			local s=scaleOf and scaleOf.Scale or 1
-			l.AnchorPoint=gui.AnchorPoint;l.Rotation=gui.Rotation;l.Visible=gui.Visible
+			-- (23/12, seen in the game: a grey square behind the round map) no
+			-- shadow under a box that is not drawn
+			l.AnchorPoint=gui.AnchorPoint;l.Rotation=gui.Rotation;l.Visible=gui.Visible and (gui.BackgroundTransparency or 0)<.95
 			l.ZIndex=math.max((gui.ZIndex or 1)-1,0)
 			local dy=(S.dy+i*S.dy*.6)*depth
 			l.Size=gui.Size+UDim2.fromOffset(L.grow*2/s,L.grow*2/s)
@@ -124,7 +129,7 @@ local function shadow(gui,depth)
 	end
 	sync()
 	pcall(function()
-		for _,prop in {"Position","Size","Visible","Rotation","AnchorPoint","ZIndex"} do gui:GetPropertyChangedSignal(prop):Connect(sync) end
+		for _,prop in {"Position","Size","Visible","Rotation","AnchorPoint","ZIndex","BackgroundTransparency"} do gui:GetPropertyChangedSignal(prop):Connect(sync) end
 		if scaleOf then scaleOf:GetPropertyChangedSignal("Scale"):Connect(sync) end
 		gui.Destroying:Connect(function() for _,L in layers do L.f:Destroy() end end)
 	end)
@@ -346,6 +351,8 @@ function UI.stageName(data)
 		-- (26/11, seen in the forest: « STREET DUEL • THE FOREST ») outside the
 		-- gate, the way in
 		if site.forest then return "OUTSIDE KONOHA  •  "..Text.upper(site.place) end
+		-- (23/12, the playtest: the Ōtsutsuki's final was called a street duel)
+		if site.final or (data and data.final) then return "THE FINAL  •  "..Text.upper(site.place) end
 		return (if site.street then "STREET DUEL  •  " else "KONOHA  •  ")..Text.upper(site.place)
 	end
 	if data and data.cup then return "PRODIGY TOURNAMENT" end
@@ -560,7 +567,10 @@ function UI.new(parent,send)
 	-- keeps the choice for the rematches. The tournament sets its own.
 	self.aiLevel="easy"
 	local LEVEL_NEXT={easy="normal",normal="hard",hard="easy"}
-	self.levelButton=button(shell,"AI LEVEL  •  EASY",UDim2.fromOffset(600,712),UDim2.fromOffset(400,52),function()
+	-- (23/12, the playtest: the skill tree's button was under PLAYERS ONLINE) one
+	-- row of four, none over another: the tournament, the AI's level, the
+	-- players (Client/LobbyPanel), his kit's tree or its price.
+	self.levelButton=button(shell,"AI LEVEL  •  EASY",UDim2.fromOffset(UI.ROW.level,712),UDim2.fromOffset(UI.ROW.w,52),function()
 		if self.picking then return end
 		self.aiLevel=LEVEL_NEXT[self.aiLevel] or "easy"
 		self.levelButton.Text="AI LEVEL  •  "..Text.upper(self.aiLevel)
@@ -568,7 +578,7 @@ function UI.new(parent,send)
 	self.levelButton.TextSize=24
 	-- (Beta loop, DEC-037) A kit not learned yet can be bought at once, when
 	-- Roblox sells it (Config.Progression.Products); never a random draw.
-	self.buyButton=button(shell,"BUY THIS KIT",UDim2.fromOffset(1140,712),UDim2.fromOffset(400,52),function()
+	self.buyButton=button(shell,"BUY THIS KIT",UDim2.fromOffset(UI.ROW.tree,712),UDim2.fromOffset(UI.ROW.last,52),function()
 		if self.picking then return end
 		local act=MastersView.action(self.kits,self.player)
 		if act.product then send("BuyKit",{player=self.player}) end
@@ -580,7 +590,7 @@ function UI.new(parent,send)
 	end)
 	self.boardClose.TextSize=22;self.boardClose.Visible=false
 	-- (DEC-038) A learned kit's skill tree: its points come from its mastery.
-	self.treeButton=button(shell,"SKILL TREE",UDim2.fromOffset(1140,712),UDim2.fromOffset(400,52),function()
+	self.treeButton=button(shell,"SKILL TREE",UDim2.fromOffset(UI.ROW.tree,712),UDim2.fromOffset(UI.ROW.last,52),function()
 		if self.picking or not self.treePanel then return end
 		self.treePanel:show(self.player,self.kits)
 	end)
@@ -648,7 +658,7 @@ function UI.new(parent,send)
 	self.startButton.TextSize=32
 	self.startStroke=create("UIStroke",self.startButton,{Color=palette.paper,Thickness=2.5,Transparency=.2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	-- (04/11) The Prodigy Tournament against the AI (Server/Tournament).
-	self.cupButton=button(shell,"TOURNAMENT  •  VS AI",UDim2.fromOffset(60,712),UDim2.fromOffset(400,52),function()
+	self.cupButton=button(shell,"TOURNAMENT  •  VS AI",UDim2.fromOffset(UI.ROW.cup,712),UDim2.fromOffset(UI.ROW.w,52),function()
 		if self.picking then return end
 		if self.cupEntry then
 			self.cupEntry:show(self.player,self.kits and self.kits.trees and self.kits.trees[self.player])
@@ -790,7 +800,9 @@ function UI.new(parent,send)
 		local ultimate=frame(ultimateTrack,UDim2.fromScale(0,0),UDim2.fromScale(0,1),MANGA.red)
 		if right then ultimate.AnchorPoint=Vector2.new(1,0);ultimate.Position=UDim2.fromScale(1,0) end
 		-- (HUD v3: « les crans d'ultime en double » retirés)
-		local status=text(box,"",UDim2.fromOffset(X(MW+14,400),88),UDim2.fromOffset(400,18),16,MANGA.cream,STRONG_FONT,align)
+		-- (23/12, the playtest: written over the round's dots) between the chakra
+		-- bar and them
+		local status=text(box,"",UDim2.fromOffset(X(MW+14,384),84),UDim2.fromOffset(384,16),14,MANGA.cream,STRONG_FONT,align)
 		create("UIStroke",status,{Color=palette.ink,Thickness=1,Transparency=.3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- Neji's chakra points closed on this fighter: four pips at the far end of
 		-- the chakra bar (both players read them), each lit as it closes.
@@ -816,13 +828,14 @@ function UI.new(parent,send)
 		local medals={}
 		for k=1,2 do
 			-- (DESIGN 15/11) round wins: red ink dots under the case
-			local m=frame(box,UDim2.fromOffset(X(MW+14+(k-1)*22,14),104),UDim2.fromOffset(14,14),MANGA.ink)
+			local m=frame(box,UDim2.fromOffset(X(MW+14+(k-1)*22,14),106),UDim2.fromOffset(14,14),MANGA.ink)
 			corner(m,7);create("UIStroke",m,{Color=MANGA.red,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 			table.insert(medals,m)
 		end
 		-- The awakening while it burns: its name, the time left and what it
 		-- changes in the fight (UI.awakening), under the plate.
-		local awake=text(box,"",UDim2.fromOffset(X(96,460),112),UDim2.fromOffset(460,26),15,palette.gold,TITLE_FONT,align)
+		-- (23/12: it began on the portrait, 148 px since 27/11) beside the dots
+		local awake=text(box,"",UDim2.fromOffset(X(MW+66,340),101),UDim2.fromOffset(340,24),15,palette.gold,TITLE_FONT,align)
 		create("UIStroke",awake,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (27/11) the case reacts: a red flash and a shake on a blow, grey and a
 		-- red X at K.O., a gold ring when he wins
@@ -894,6 +907,10 @@ function UI.new(parent,send)
 	for i=1,5 do
 		local box=frame(self.hud,UI.tagPos(i,5),UDim2.fromOffset(TAG.w,TAG.h),MANGA.cream,0)
 		box.Rotation=({-3,2,-1.5,3,-2})[i]
+		-- (23/12, seen in the game: a cream box under the picture turned to ink made
+		-- a grey card, its blue cost unreadable; all in ink, its black pictogram was
+		-- lost) the scroll stays paper, as drawn: Client/InkSkin leaves it alone
+		box.Name="PaperTag"
 		box.ClipsDescendants=false
 		create("UIStroke",box,{Color=MANGA.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local paper=picture(box,"paper_tag_9s",{ImageColor3=MANGA.cream})
@@ -920,7 +937,7 @@ function UI.new(parent,send)
 		ember.AnchorPoint=Vector2.new(0,.5)
 		local top=(box.ZIndex or 1)+2
 		title.ZIndex=top;status.ZIndex=top;icon.ZIndex=top-1;seal.ZIndex=top;key.ZIndex=top+1
-		self.techniqueButtons[i]={box=box,key=key,title=title,status=status,cool=cool,ember=ember,icon=icon,seal=seal}
+		self.techniqueButtons[i]={box=box,paper=paper,key=key,title=title,status=status,cool=cool,ember=ember,icon=icon,seal=seal}
 	end
 	-- (DESIGN 15/11) the ultimate: the tall red scroll; dark while the gauge
 	-- fills it from the bottom, red and READY once full, its key on top.
@@ -989,13 +1006,15 @@ function UI.new(parent,send)
 	self.introRight=frame(self.intro,UDim2.new(.5,0,1,-118),UDim2.new(.5,0,0,110),CARD,.08)
 	-- The house brush line along the top of both bands.
 	for _,band in {self.introLeft,self.introRight} do frame(band,UDim2.fromOffset(0,0),UDim2.new(1,0,0,5),palette.red,0) end
-	self.introLeftName=text(self.introLeft,"",UDim2.new(0,40,0,6),UDim2.new(1,-80,0,64),64,palette.paper,TITLE_FONT)
+	-- (23/12, the playtest: a long name ran under the VS) each name stops 90 px
+	-- short of the middle
+	self.introLeftName=text(self.introLeft,"",UDim2.new(0,40,0,6),UDim2.new(1,-140,0,64),64,palette.paper,TITLE_FONT)
 	inkTitle(self.introLeftName)
 	-- (23/11, A06: the name cut at a round's start) one line, shrunk to fit
 	self.introLeftName.TextWrapped=false;self.introLeftName.TextScaled=true
 	create("UITextSizeConstraint",self.introLeftName,{MaxTextSize=64,MinTextSize=18})
 	self.introLeftTitle=text(self.introLeft,"",UDim2.new(0,42,0,70),UDim2.new(1,-80,0,26),18,palette.muted)
-	self.introRightName=text(self.introRight,"",UDim2.new(0,40,0,6),UDim2.new(1,-80,0,64),64,palette.paper,TITLE_FONT,Enum.TextXAlignment.Right)
+	self.introRightName=text(self.introRight,"",UDim2.new(0,100,0,6),UDim2.new(1,-140,0,64),64,palette.paper,TITLE_FONT,Enum.TextXAlignment.Right)
 	inkTitle(self.introRightName)
 	-- (23/11, A06: the name cut at a round's start) one line, shrunk to fit
 	self.introRightName.TextWrapped=false;self.introRightName.TextScaled=true
@@ -1048,6 +1067,11 @@ function UI.new(parent,send)
 	self.resultGains=gains
 	self.resultGainsHead=text(gains,"WHAT YOU EARNED",UDim2.fromOffset(18,10),UDim2.fromOffset(400,22),18,MANGA.red,STRONG_FONT)
 	self.resultRyo=text(gains,"",UDim2.fromOffset(18,34),UDim2.fromOffset(300,50),46,MANGA.ink,TITLE_FONT)
+	-- (23/12, the playtest: « HE GOT AWAY AGAIN, WITH YOUR RY… ») the whole
+	-- sentence, smaller when it is long; the row to its end when nothing is
+	-- beside it (UI:resultEarned)
+	self.resultRyo.TextScaled=true
+	create("UITextSizeConstraint",self.resultRyo,{MaxTextSize=46,MinTextSize=18})
 	-- (23/11, DEV) the multiplier as the rule says it (Shared/Shop: ×3 since step 5)
 	local okS,ShopRules=pcall(require,Shared.Shop)
 	local firstWinX=okS and ShopRules.Ryo and ShopRules.Ryo.FirstWinOfDay or 3
@@ -1055,7 +1079,8 @@ function UI.new(parent,send)
 	self.resultFirstWin.BackgroundColor3=MANGA.red;self.resultFirstWin.BackgroundTransparency=0;self.resultFirstWin.Rotation=2
 	self.resultKit=text(gains,"",UDim2.fromOffset(18,92),UDim2.new(1,-120,0,24),20,MANGA.ink,STRONG_FONT)
 	self.resultGain=text(gains,"",UDim2.new(1,-118,0,92),UDim2.fromOffset(100,24),24,MANGA.red,TITLE_FONT,Enum.TextXAlignment.Right)
-	local bar=frame(gains,UDim2.fromOffset(18,120),UDim2.new(1,-36,0,24),MANGA.ink,0)
+	-- (23/12) its empty part seen on the ink card (Client/InkSkin.WELL)
+	local bar=frame(gains,UDim2.fromOffset(18,120),UDim2.new(1,-36,0,24),Color3.fromRGB(70,60,56),0)
 	self.resultBarBefore=frame(bar,UDim2.fromOffset(3,3),UDim2.new(0,0,1,-6),MANGA.paper,0)
 	self.resultBarGain=frame(bar,UDim2.fromOffset(3,3),UDim2.new(0,0,1,-6),MANGA.red,0)
 	self.resultBar=bar
@@ -1782,10 +1807,11 @@ function UI:buildDare()
 		create("UIAspectRatioConstraint",ring,{AspectRatio=1})
 		create("UISizeConstraint",ring,{MaxSize=Vector2.new(300,300),MinSize=Vector2.new(120,120)})
 		ring.Size=UDim2.new(.3,0,.3,0)
-		local name=text(vs,"",UDim2.new(side.x,-260,.72,0),UDim2.fromOffset(520,64),58,MANGA.paper,TITLE_FONT,Enum.TextXAlignment.Center)
+		-- (23/12) clear of the red slash in the middle, whatever the window
+		local name=text(vs,"",UDim2.fromScale(if i==1 then .07 else .6,.72),UDim2.new(.33,0,0,64),58,MANGA.paper,TITLE_FONT,Enum.TextXAlignment.Center)
 		name.ZIndex=73;name.TextScaled=true
 		create("UITextSizeConstraint",name,{MaxTextSize=58,MinTextSize=20})
-		local sub=text(vs,"",UDim2.new(side.x,-260,.72,64),UDim2.fromOffset(520,26),20,if i==1 then MANGA.redSoft or MANGA.red else MANGA.paper,STRONG_FONT,Enum.TextXAlignment.Center)
+		local sub=text(vs,"",UDim2.new(if i==1 then .07 else .6,0,.72,64),UDim2.new(.33,0,0,26),20,if i==1 then MANGA.redSoft or MANGA.red else MANGA.paper,STRONG_FONT,Enum.TextXAlignment.Center)
 		sub.ZIndex=73
 		self.dareHeads[i]={ring=ring,name=name,sub=sub}
 	end
@@ -2123,7 +2149,9 @@ function UI:render(data)
 	-- (FEEL 05/11, AVANT defect 3) The quiet line: why the last button did
 	-- nothing (the server's own reason, Combat:quiet), small and grey under the
 	-- band, gone in half a second. Never over a loud cue.
-	self.channel.Text=if h.quiet and not loud then UI.quietText(h.quiet) else ""
+	self.channel.Text=if h.quiet and not loud then UI.quietText(h.quiet)
+		elseif not loud and self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then Controls.PadLabel.Lock else Controls.KeyLabel.Lock).." — LOCK ON HIM"
+		else ""
 	-- (05/11, user on the pad: L2 pressed alone 26 times) The chakra button
 	-- held: the row shows what it infuses, the fighter's own moves.
 	local chakraPage=data.chakraPage==true and not data.first and not data.touch and not data.spectate
@@ -2136,7 +2164,7 @@ function UI:render(data)
 			ui.icon.Visible=false;ui.title.Visible=true
 			ui.key.Text=keys[i];ui.key.TextColor3=MANGA.cream
 			ui.title.Text=ChakraMoves.name(h.fighterId,slot);ui.title.TextColor3=MANGA.red
-			ui.status.Text="CHAKRA";ui.status.TextColor3=UI.CHAKRA_INK;ui.box.BackgroundTransparency=0
+			ui.status.Text="CHAKRA";ui.status.TextColor3=UI.CHAKRA_INK;ui.box.BackgroundTransparency=if ui.paper then 1 else 0
 			ui.cool.Size=UDim2.fromScale(1,0);ui.ember.Visible=false;ui.wasReady=nil
 		end
 	end
@@ -2165,7 +2193,8 @@ function UI:render(data)
 			ui.status.Text=count.." SEAL"..(if count>1 then "S" else "").."  •  "..ui.status.Text
 		end
 		-- (HUD v3) a scroll stays paper: what is not ready greys its words
-		ui.box.BackgroundTransparency=0
+		-- (23/12) the tag's picture is the card: no box painted under it
+		ui.box.BackgroundTransparency=if ui.paper then 1 else 0
 		ui.status.TextColor3=if sealed or not tech.condition then MANGA.red elseif tech.remaining>0 then MANGA.ink elseif h.chakra<tech.cost then MANGA.red else UI.CHAKRA_INK
 		-- (05/11) R1 held on a pad: the row it opens is lit (white paper).
 		ui.key.TextColor3=MANGA.cream
@@ -2288,6 +2317,13 @@ function UI:render(data)
 	-- (18/12, JOUEUR-002, seen in Studio: the bandit's VICTORY on a 630 px page
 	-- with two lines at its top) the page as tall as what it says
 	self.resultBox.Size=UDim2.fromOffset(self.resultBox.Size.X.Offset,UI.resultHeight(self.resultGains.Visible,self.resultRankRow.Visible,not forest))
+	-- (23/12, the playtest: four pieces of news run together on two lines, an
+	-- empty band under them) no rank row: the box takes its place, a line each
+	local roomy=not self.resultRankRow.Visible
+	self.resultGains.Size=UDim2.new(1,-60,0,if roomy then 276 else 206)
+	self.resultNext.Size=UDim2.new(1,-36,0,if roomy then 116 else 46)
+	if roomy and self.resultLines then self.resultNext.Text=table.concat(self.resultLines,"\n") end
+	self.resultNext.TextYAlignment=Enum.TextYAlignment.Top
 	-- Online: a rematch needs both players; a forfeit says so.
 	local online=data.online
 	self.rematchButton.Text=if not online then "REMATCH" elseif online.opponentLeft then "OPPONENT LEFT" elseif online.rematch then "WAITING FOR OPPONENT…"
@@ -2311,7 +2347,10 @@ function UI:render(data)
 		elseif won then
 			self.resultNote.Text="You're through!"
 		else
-			self.resultNote.Text="Out of the tournament."
+			-- (23/12, the playtest: the same words out in a quarter or in the
+			-- final, and nothing says he can come back)
+			self.resultNote.Text=if data.cup.eliminatedIn=="FINAL" then "The final. One duel from the title. Enter again when you want."
+				else "Out this time. Enter again when you want."
 		end
 	end
 end
@@ -2352,6 +2391,7 @@ function UI:resultEarned(progress)
 		self.resultRyo.Text=UI.thugLine(thug)
 	end
 	self.resultFirstWin.Visible=p.firstWin==true
+	self.resultRyo.Size=if p.firstWin==true then UDim2.new(1,-330,0,50) else UDim2.new(1,-36,0,50)
 	-- (19/11, vague 2 DEV 5) what the day's quests and the days in a row paid
 	-- (the DESIGN's own line will replace it: vague 2, DESIGN 3)
 	local dailyText=Daily.line(p.daily)
@@ -2367,12 +2407,13 @@ function UI:resultEarned(progress)
 	local who=if def then KitTexts.name(id) else "YOUR KIT"
 	if p.learned then
 		self.resultKit.Text=who.."'S KIT IS YOURS"
-		self.resultGain.Text="";self.resultBar.Visible=false
+		self.resultGain.Text="";self.resultBar.Visible=false;self.resultLines=nil
 		self.resultNext.Text="It's yours."..(if dailyText then "  "..dailyText else "")
 		return
 	end
 	self.resultBar.Visible=true
-	local after=p.mastery or 0
+	local known=self.kits and type(self.kits.mastery)=="table" and self.kits.mastery[id or ""] or nil
+	local after=p.mastery or (type(known)=="number" and known) or 0
 	local gain=p.amount or 0
 	local need=p.need or Masters.Need
 	local every=Masters.PointEvery or 10
@@ -2393,14 +2434,16 @@ function UI:resultEarned(progress)
 	-- next node by its name, else the next tree point as before
 	local node=p.ahead and p.ahead.node
 	if node and node.name then
-		table.insert(lines,if (node.mastery or 0)<=0 then string.format("%s is ready to learn at the tree.",Text.upper(node.name))
+		table.insert(lines,if (node.mastery or 0)<=0 then string.format("%s is ready to learn: MENU, SKILL TREE.",Text.upper(node.name))
 			else string.format("%d more mastery: %s.",node.mastery,Text.upper(node.name)))
 	else
 		table.insert(lines,string.format("%d more mastery for your next tree point.",toPoint))
 	end
 	local leads={}
 	for _,master in MastersView.leadsTo(id) do
-		if not (self.kits and self.kits.owned and self.kits.owned[master]) then
+		-- (23/12, the playtest) nor the one he already met and beat (the eight)
+		local eight=self.kits and type(self.kits.challenges8)=="table" and self.kits.challenges8.beaten or nil
+		if not (self.kits and self.kits.owned and self.kits.owned[master]) and not (type(eight)=="table" and eight[master]) then
 			-- (27/11, the OUTILLEUR's human robot: « Naruto, Itachi, Kakashi will
 			-- want to meet you », the only screen with their real names) their titles
 			table.insert(leads,if Fighters[master] then KitTexts.name(master) else master)
@@ -2411,6 +2454,7 @@ function UI:resultEarned(progress)
 		table.insert(lines,if after>=need then list.." want to meet you in Konoha." else string.format("%d more: %s will want to meet you.",need-after,list))
 	end
 	if dailyText then table.insert(lines,1,dailyText) end
+	self.resultLines=lines
 	self.resultNext.Text=table.concat(lines,"  ")
 end
 return UI

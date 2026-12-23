@@ -164,6 +164,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 2026-10-17 : audit à 04d6eb0, inventaire et dispositions dans archive/audits/2026-10-17/AUDIT.md ; checks documentaires à consigner dans le journal. Aucune preuve gameplay créée.
 - outcome: VERIFIED_TECHNICAL
 
+<a id="partie-001"></a>
+## PARTIE-001 — Les défauts trouvés en jouant une partie complète
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: player-experience
+- character: ALL
+- summary: François (23/12, 1 h 09 et 2 h 35) : jouer une partie complète comme un vrai joueur, noter tous les bugs et toutes les incohérences, juger l'ambiance, l'interface et les animations. 230 constats ; ceux du DEV se corrigent ici, les autres sont transmis.
+- sources: [rapport du 23/12](../reports/parties/2026-12-23.md) · [DEC-069](DECISIONS.md#dec-069) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-PARTIE-20261223)
+- validation: chaque correction revue à l'écran dans le build commun ; l'entraînement fini sans défaite d'office ; un duel sur le toit de l'hôpital et la finale dans le stade joués ; aucune image verte dans l'arène ; puis une nouvelle partie de François.
+- evidence: 23/12 DEV : partie jouée au build 8c76aa39, corrections au build local, une partie vue dans Studio (liste dans le rapport). Reste : l'écran DUELS (avec DESIGN), l'examen expliqué et retenté, la mise en scène du boss, la mémoire des meshes, les mots compliqués en combat, le premier combat du bandit dans un endroit libre.
+- outcome: PENDING
+
 <a id="village-001"></a>
 ## VILLAGE-001 — Le village lieu par lieu : toit de l'hôpital, académie, grande porte, falaise des champions
 

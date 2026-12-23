@@ -47,7 +47,7 @@ function Panel.new(ui,remote,kit)
 	local self=setmetatable({ui=ui,remote=remote,kit=K,players={},invites={},rows={},sentId=nil,dnd=false,blocked=blocked(),
 		lastFighter=nil,open=false,phase="Selection"},Panel)
 	-- PLAYERS ONLINE, on the roster above ENTER THE STAGE.
-	self.button=K.button(ui.shell,"PLAYERS ONLINE",UDim2.fromOffset(1140,712),UDim2.fromOffset(400,52),function() self:toggle(true) end)
+	self.button=K.button(ui.shell,"PLAYERS ONLINE",UDim2.fromOffset((ui.ROW or {}).players or 1140,712),UDim2.fromOffset((ui.ROW or {}).w or 400,52),function() self:toggle(true) end)
 	self.button.TextSize=26
 	-- The list.
 	local overlay=K.frame(ui.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),P.ink,.35)

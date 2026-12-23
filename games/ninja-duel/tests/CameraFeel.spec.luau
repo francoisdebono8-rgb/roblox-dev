@@ -342,4 +342,14 @@ test("a lens never shows a part another layer hid (the rogues' statues)",functio
 	assert(Camera.keepHidden({[prop]=true},{[prop]=true})[prop],"its own fade dropped")
 end)
 
+test("the lens free, two blows in the air: the key that locks on him is named, three times a duel at most",function()
+	local cam=setmetatable({locked=false},{__index=Camera})
+	cam:missed(false,10);assert(not cam:lockWord(10),"one miss says nothing")
+	cam:missed(true,11);cam:missed(false,12);assert(not cam:lockWord(12),"a blow that lands starts the count again")
+	cam:missed(false,13);assert(cam:lockWord(14) and not cam:lockWord(17),"named, then gone")
+	for t=20,200 do cam:missed(false,t) end
+	assert(cam.lockTold==3,"told "..tostring(cam.lockTold).." times")
+	cam=setmetatable({locked=true},{__index=Camera})
+	cam:missed(false,1);cam:missed(false,2);assert(not cam:lockWord(2),"locked, nothing to say")
+end)
 print(("CameraFeel: %d passed"):format(passed))

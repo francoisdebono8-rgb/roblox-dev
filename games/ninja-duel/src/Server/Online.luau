@@ -171,6 +171,7 @@ function Online:fight(d)
 	-- each other in Konoha fight in its street (Matches:streetSite, set by
 	-- Server/Lobby), no stadium; the place taken meanwhile: the stadium.
 	if d.site and not m:siteFree(d.site.key,d) then d.site=nil end
+	if d.site and m.grounded then d.site=m.grounded(d.site) end
 	if d.site then
 		d.origin=d.site.origin;d.radius=d.site.radius
 	else

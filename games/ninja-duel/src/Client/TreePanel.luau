@@ -54,6 +54,12 @@ function Panel.kitCard(kitId)
 	if not def then return nil end
 	local unlocked,adds,transform={},{},nil
 	for _,node in TreeView.tree(kitId) do
+		-- (23/12, the playtest: « you start with » named techniques the tree
+		-- sells) a node that keeps a technique locked until it is learned
+		for _,w in node.Without or {} do
+			local id=string.match(tostring(w[1]),"^tech%.(%w+)%.Locked$")
+			if id then unlocked[id]=true end
+		end
 		if node.Unlock then
 			unlocked[node.Unlock]=true
 			table.insert(adds,if node.Unlock=="Awakening" then Text.upper(node.Name) else techName(def,node.Unlock))
@@ -178,7 +184,7 @@ function Panel.new(kit,gui,send)
 	-- Mastery towards the next tier, and the points.
 	self.tierLabel=text(card,"",UDim2.fromOffset(W-640,28),UDim2.fromOffset(330,20),16,M.ink,STRONG)
 	self.tierNext=text(card,"",UDim2.fromOffset(W-640,28),UDim2.fromOffset(330,20),15,M.brown,STRONG,Enum.TextXAlignment.Right)
-	local track=frame(card,UDim2.fromOffset(W-640,56),UDim2.fromOffset(330,12),M.paper,0);corner(track,6);ring(track,2)
+	local track=frame(card,UDim2.fromOffset(W-640,56),UDim2.fromOffset(330,12),M.paper,0);corner(track,6);ring(track,2);track.Name="Track"
 	self.tierFill=frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0);corner(self.tierFill,6)
 	local chip=frame(card,UDim2.fromOffset(W-290,20),UDim2.fromOffset(120,66),M.paper,0);chip.Rotation=2;ring(chip,3)
 	self.free=text(chip,"",UDim2.fromOffset(0,4),UDim2.fromOffset(120,36),36,M.ink,STRONG,Enum.TextXAlignment.Center)
@@ -192,6 +198,8 @@ function Panel.new(kit,gui,send)
 		b.Font=STRONG;b.TextSize=20;ring(b,3)
 		self.tabs[t.id]=b
 	end
+	-- (23/12) the open tab's mark, as under the titles
+	self.tabMark=frame(card,UDim2.fromOffset(Panel.TAB.X+12,Panel.TAB.Y+Panel.TAB.H-9),UDim2.fromOffset(Panel.TAB.W-24,4),M.red,0);corner(self.tabMark,2);self.tabMark.ZIndex=79
 	self.close=button(card,"CLOSE",UDim2.fromOffset(Panel.CLOSE.X,Panel.CLOSE.Y),UDim2.fromOffset(Panel.CLOSE.W,Panel.CLOSE.H),function() self:hide() end,M.paper)
 	self.close.TextColor3=M.ink;self.close.Font=STRONG;self.close.TextSize=24;ring(self.close,3)
 	-- The grid (scrolls when a tree is tall).
@@ -332,6 +340,7 @@ function Panel:draw()
 		b.BackgroundColor3=if id==self.tab then self.M.ink else self.M.paper
 		b.TextColor3=if id==self.tab then self.M.cream else self.M.ink
 	end
+	self.tabMark.Position=UDim2.fromOffset(Panel.TAB.X+12+(if self.tab=="ninja" then Panel.TAB.W+10 else 0),Panel.TAB.Y+Panel.TAB.H-9)
 	-- (passe commune 4) the seals' stills are kept: taken out before the redraw
 	for _,f in self.thumbs do pcall(function() f.vp.Parent=nil end) end
 	for _,item in self.drawn do item:Destroy() end
@@ -487,7 +496,7 @@ function Panel:drawBranches(branches,extra)
 		local line=K.text(b,item.line,UDim2.fromOffset(12,31),UDim2.new(1,-24,0,14),12,if on then M.cream else M.brown,STRONG)
 		line.ZIndex=78
 		if item.fill then
-			local track=K.frame(b,UDim2.new(0,12,1,-7),UDim2.new(1,-24,0,3),if on then M.mid else M.back,0);track.ZIndex=78
+			local track=K.frame(b,UDim2.new(0,12,1,-7),UDim2.new(1,-24,0,3),if on then M.mid else M.back,0);track.ZIndex=78;track.Name="Track"
 			local fill=K.frame(track,UDim2.fromOffset(0,0),UDim2.fromScale(item.fill,1),M.red,0);fill.ZIndex=79
 		end
 		if (item.can or 0)>0 then
@@ -512,11 +521,19 @@ function Panel:drawKitNote(card,y)
 	local T=Panel.TREE
 	local h=GRID_Y+GRID_H-y-4
 	if h<60 then return end
-	local box=rect(self,self.card,BAR_X,y+6,T.BAR_W,h,M.paper,0,77);K.corner(box,4)
+	-- (23/12) as tall as its words; under them what the tree adds, if it fits
+	local LINE=17
+	local tall=30+#card.starts*LINE
+	local adds=tall+26+#card.adds*LINE<=h and #card.adds>0
+	local box=rect(self,self.card,BAR_X,y+6,T.BAR_W,math.min(h,if adds then tall+26+#card.adds*LINE else tall+4),M.paper,0,77);K.corner(box,4)
 	K.create("UIStroke",box,{Color=M.off,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	local t=K.text(box,"YOU START WITH",UDim2.fromOffset(10,8),UDim2.new(1,-20,0,14),12,M.red,STRONG);t.ZIndex=78
-	local s=K.text(box,table.concat(card.starts,"\n"),UDim2.fromOffset(10,24),UDim2.new(1,-20,0,h-30),13,M.ink,STRONG)
-	s.TextWrapped=true;s.TextYAlignment=Enum.TextYAlignment.Top;s.ZIndex=78
+	local function list(title,names,at)
+		local t=K.text(box,title,UDim2.fromOffset(10,at),UDim2.new(1,-20,0,14),12,M.red,STRONG);t.ZIndex=78
+		local s=K.text(box,table.concat(names,"\n"),UDim2.fromOffset(10,at+16),UDim2.new(1,-20,0,#names*LINE+4),13,M.ink,STRONG)
+		s.TextWrapped=true;s.TextYAlignment=Enum.TextYAlignment.Top;s.ZIndex=78
+	end
+	list("YOU START WITH",card.starts,8)
+	if adds then list("THIS TREE ADDS",card.adds,tall+2) end
 end
 -- The picked branch as a tree.
 function Panel:drawBranch(layout,b)

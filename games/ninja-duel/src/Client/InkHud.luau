@@ -250,6 +250,7 @@ end
 -- The menu: a frayed column of ink on the left, the game blurred behind it.
 local ROWS={
 	{key="duels",icon="duels",title="Duels"},
+	{key="tree",icon="objectif",title="Skill tree"},
 	{key="quests",icon="missions",title="Quests"},
 	{key="eight",icon="huit",title="The 8"},
 	{key="shop",icon="boutique",title="Shop"},
@@ -433,6 +434,7 @@ function Ink:fill(d)
 	self.mapName.Text=d.place or ""
 	local r=self.rows
 	r.duels.sub.Text=d.duelsLine or ""
+	r.tree.sub.Text=d.treeLine or ""
 	r.quests.sub.Text=d.questsLine or ""
 	r.eight.count.Text=d.eightCount or ""
 	r.eight.sub.Text=d.eightLine or ""

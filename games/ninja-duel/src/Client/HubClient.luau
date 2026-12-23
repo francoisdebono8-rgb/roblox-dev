@@ -218,6 +218,8 @@ function Hub.new(ui,camera,send,controls)
 				toggle=function() self:toggleMenu() end,
 				duels=function() self:toggleMenu(false);self:openBoard() end,
 				ranks=function() self:openRanks() end,
+				-- (no inspiration yet: the menu stays, its line says so)
+				tree=function() if Hub.treeKit(self.kits) then self:toggleMenu(false);self:openTree() end end,
 				quests=function() self:openQuests() end,
 				eight=function()
 					self:closePanels();self:hideCard()
@@ -410,6 +412,33 @@ function Hub:openShop()
 	self.ui.shopPanel:show(self.kits)
 end
 
+-- (23/12, the playtest: « is ready to learn » after each fight, « 76 points to
+-- spend » on the row that opens the duels, the tree only at one's own master)
+-- His tree, from the walk's menu: the kit he plays, else one he owns.
+function Hub.treeKit(kits)
+	if not (kits and kits.owned) then return nil end
+	if kits.selected and kits.owned[kits.selected] then return kits.selected end
+	if kits.starter and kits.owned[kits.starter] then return kits.starter end
+	for _,id in Masters.Kits do if kits.owned[id] then return id end end
+	return (next(kits.owned))
+end
+function Hub:openTree()
+	local id=Hub.treeKit(self.kits)
+	if not id or not self.ui.treePanel or Hub.inIntro() then return false end
+	self:closePanels()
+	self:hideCard()
+	self.ui.treePanel:show(id,self.kits)
+	return true
+end
+-- (pure) The menu's line under « Skill tree ».
+function Hub.treeLine(kits)
+	local id=Hub.treeKit(kits)
+	if not id then return "Choose an inspiration first" end
+	local tree=kits.trees and kits.trees[id]
+	local free=tree and tree.free or 0
+	return if free>0 then string.format("%d %s to spend",free,if free==1 then "point" else "points") else "1 point per 10 mastery"
+end
+
 -- ------------------------------------------------------------------ state
 function Hub:render(data)
 	if data.kits~=nil or data.phase=="Selection" then
@@ -470,6 +499,9 @@ function Hub:screenName()
 	if on(self.map) then return "Map" end
 	if on(self.eight) then return "TheEight" end
 	if self.card and self.card.Visible then return "Card" end
+	-- (23/12) the board of duels is a screen too (a thief robbed who was
+	-- reading it, Server/Thieves)
+	if self.board then return "Duels" end
 	return ""
 end
 -- Sends "Screen" {name} when it changes (checked 4 times a second).
@@ -595,6 +627,9 @@ function Hub:showHud()
 	-- otherwise; the goal while the menu is open or for a few seconds when new
 	local menu=self.menuOpen==true
 	local inked=self.ink~=nil and not intro
+	-- (23/12, the playtest: the round map beside its ring from the gate on,
+	-- until the menu was opened once) the way in done, the HUD takes its places
+	if self.inkedLast~=inked then self.inkedLast=inked;self:placeTop() end
 	self.hud.Visible=village and not talking and menu and not inked;self.keys.Visible=walking and not touch and (intro or (menu and not inked))
 	self.bar.Visible=village and not talking and not panel and not menu and not inked
 	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
@@ -764,9 +799,7 @@ function Hub:refreshHud(position)
 	if kits and kits.state=="ready" then
 		local selected=kits.selected
 		if selected and kits.owned[selected] then
-			local tree=kits.trees and kits.trees[selected]
 			kitLine=string.format("YOUR KIT: %s  •  MASTERY %d",nameOf(selected),kits.mastery and kits.mastery[selected] or 0)
-			if tree and (tree.free or 0)>0 then kitLine..=string.format("  •  %d POINTS TO SPEND",tree.free) end
 		else
 			kitLine="NO KIT YET"
 		end
@@ -824,6 +857,7 @@ function Hub:fillInk(goal,kitLine,input,position)
 	ink:fill({
 		head=goal.head,sub=sub,ryo=kits and kits.ryo or 0,place=place and Hub.title(place) or "Konoha",
 		duelsLine=kitLine,
+		treeLine=Hub.treeLine(kits),
 		questsLine=if qall>0 then string.format("%d of %d done today",qn,qall) else "Today's quests",
 		questsDot=if qall>0 and qn<qall then string.format("%d/%d",qn,qall) else nil,
 		eightCount=string.format("%d / %d",(c8 and c8.count) or 0,(c8 and c8.need) or 8),

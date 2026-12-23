@@ -184,6 +184,9 @@ function Panel.new(kit,gui,send,onTree)
 	self.body=create("ScrollingFrame",card,{Position=UDim2.fromOffset(SIDE+40,122),Size=UDim2.fromOffset(W-SIDE-70,H-170),
 		BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=Panel.SCROLL_BAR,ScrollBarImageColor3=M.ink,
 		ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
+	-- (23/12, the playtest: after each WEAR IT the page went back to its top) as
+	-- tall as the page was, kept while it is drawn again: the bar stays put
+	self.hold=frame(self.body,UDim2.fromOffset(0,0),UDim2.fromOffset(1,0),M.paper,1);self.hold.Name="Hold"
 	-- out of the looks, the big avatar is him as he is again
 	pcall(function()
 		self.body.MouseLeave:Connect(function()
@@ -291,7 +294,10 @@ function Panel:draw()
 	local category=CATEGORY[self.tab]
 	self.bodyW=if category then W-SIDE-70-Panel.PREVIEW.W-20 else W-SIDE-70
 	-- a new page starts at its top; the bar right of the looks (the avatar's column after)
-	if self.drawnTab~=self.tab then pcall(function() self.body.CanvasPosition=Vector2.new(0,0) end) end
+	if self.drawnTab~=self.tab then
+		self.hold.Size=UDim2.fromOffset(1,0)
+		pcall(function() self.body.CanvasPosition=Vector2.new(0,0) end)
+	end
 	self.drawnTab=self.tab
 	self.body.Size=UDim2.fromOffset(if category then self.bodyW+Panel.SCROLL_BAR+4 else W-SIDE-70,H-170)
 	if self.tab=="KITS" then self:drawKits()
@@ -502,6 +508,7 @@ function Panel:drawLooks(slots,title,sub)
 		end
 		y+=ch+20
 	end
+	self.hold.Size=UDim2.fromOffset(1,y)
 	-- (Mix-Shop) what is missing, said once, with how to get it
 	if shortest then
 		self.footer.Text="You need "..amount(shortest).." more Ryō — win duels to earn them."

@@ -194,10 +194,42 @@ function Tutorial.firstPlan(a)
 	end
 	return steps
 end
+-- The nearest wall to run on round a fight's place (Server/Motor's NinjaWall),
+-- inside its ring: {dir (from the centre), distance}, or nil.
+Tutorial.WALL_NEAR=20
+function Tutorial.wallNear(s)
+	local best=nil
+	pcall(function()
+		local c=s.combat
+		local params=c and c.rayParams and c:rayParams(true) or RaycastParams.new()
+		local reach=(s.radius or 50)+2
+		for deg=0,350,10 do
+			local dir=Vector3.new(math.cos(math.rad(deg)),0,math.sin(math.rad(deg)))
+			local hit=workspace:Raycast(s.origin+Vector3.new(0,4,0),dir*reach,params)
+			if hit and hit.Instance and hit.Instance:GetAttribute("NinjaWall") and hit.Distance>=Tutorial.WALL_NEAR
+				and math.abs(hit.Normal:Dot(dir))>.8 and (not best or hit.Distance<best.distance) then
+				-- high enough to run up
+				local high=workspace:Raycast(s.origin+Vector3.new(0,16,0),dir*(reach+4),params)
+				if high and high.Instance:GetAttribute("NinjaWall") then best={dir=dir,distance=hit.Distance} end
+			end
+		end
+	end)
+	return best
+end
 -- ----------------------------------------------------------------- driver
 function Tutorial.new(s,kind)
 	local t={index=1,entered=0,baseline={},travel=0,attackAt=0,report={},timeoutScale=1,first=kind=="first"}
 	t.steps=if t.first then Tutorial.firstPlan(s.human) else Tutorial.plan(s.human)
+	-- (23/12, the playtest: « Run up the wall » lost on the spot three times out
+	-- of three in the village: he was put at the stadium's wall, 145 studs off,
+	-- in a house) at a place of the village, a wall of it within the ring; with
+	-- none, the lesson is left out.
+	if s.site and not t.first then
+		t.wall=Tutorial.wallNear(s)
+		if not t.wall then
+			for i=#t.steps,1,-1 do if t.steps[i].id=="wall" then table.remove(t.steps,i) end end
+		end
+	end
 	s.tutorial=t
 	return t
 end
@@ -244,7 +276,10 @@ function Tutorial.enter(s,now)
 	c:relocate(a,s.origin+Vector3.new(0,3,gapA));c:relocate(b,s.origin+Vector3.new(0,3,gapB))
 	if place=="wall" then
 		local R=require(script.Parent.World).WALL_RADIUS
-		c:relocate(a,s.origin+Vector3.new(R-7,3,0));c:relocate(b,s.origin+Vector3.new(R-17,3,0))
+		local dir=Vector3.xAxis
+		-- (23/12) in the village, the wall found near (Tutorial.wallNear)
+		if t.wall then dir,R=t.wall.dir,t.wall.distance end
+		c:relocate(a,s.origin+Vector3.new(0,3,0)+dir*(R-7));c:relocate(b,s.origin+Vector3.new(0,3,0)+dir*(R-17))
 	end
 	a.root.CFrame=CFrame.lookAt(a.root.Position,b.root.Position);b.root.CFrame=CFrame.lookAt(b.root.Position,a.root.Position)
 	if place=="air" then

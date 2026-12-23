@@ -475,6 +475,9 @@ function Life.start()
 		local ok,Layout=pcall(require,shared:WaitForChild("KonohaLayout",10))
 		local ok2,HubMap=pcall(require,shared:WaitForChild("HubMap",10))
 		if not (ok and ok2 and Layout and HubMap) then return end
+		-- (23/12) the round village's own steam, smoke, birds and leaves
+		local okRound,Round=pcall(require,shared:WaitForChild("RoundVillage",10))
+		if okRound and Round.on and not Layout.Plan then Layout=Round.layout(Layout) end
 		local okc,Config=pcall(require,shared:WaitForChild("Config",10))
 		if okc and Config and Config.Hub and Config.Hub.Layout and Config.Hub.Layout~="konoha2" then return end
 		if okc and Config and Config.Hub and Config.Hub.Enabled~=true then return end

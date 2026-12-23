@@ -81,12 +81,31 @@ do
 		end
 	end
 end
+-- (23/12, DEV, the playtest: the start post stood inside a house, the rings
+-- over roofs that are gone) In the round village, its own (Shared/RoundVillage).
+local Round
+do
+	local ok,R=pcall(require,script.Parent.RoundVillage)
+	local okV,Village=pcall(require,script.Parent.VillageMap)
+	if ok and R.on and not (okV and type(Village)=="table" and Village.on) then Round=R end
+end
+-- world studs -> this module's base studs
+local function base(p)
+	local q=(Vector3.new(p[1],p[2],p[3])-HubMap.Origin)/S
+	return {q.X,q.Y,q.Z}
+end
+if Round then
+	Solo.Race.start=base(Round.Race.start);Solo.Race.place=Round.Race.place;Solo.Race.side=Round.Race.side
+	local rings={}
+	for i,r in Round.Race.rings do rings[i]=base(r) end
+	Solo.Race.rings=rings
+end
 -- The world position of ring i (its centre, a little over the roof).
 function Solo.ring(i)
 	local r=Solo.Race.rings[i]
 	return r and Solo.world(r[1],r[2]+3,r[3])
 end
-function Solo.startPost() local p=Solo.Race.start;return Solo.world(p[1],0,p[3]) end
+function Solo.startPost() local p=Solo.Race.start;return Solo.world(p[1],if Round then p[2] else 0,p[3]) end
 -- The route's length across (world studs): the start, ring to ring.
 function Solo.raceLength()
 	local total,last=0,Solo.startPost()
@@ -175,11 +194,17 @@ do
 		Solo.Targets.mark=mine.mark;Solo.Targets.boards=mine.boards;Solo.Targets.place=mine.targetsPlace
 	end
 end
+if Round then
+	Solo.Targets.mark=base(Round.Targets.mark);Solo.Targets.place=Round.Targets.place
+	local boards={}
+	for i,b in Round.Targets.boards do boards[i]=base(b) end
+	Solo.Targets.boards=boards
+end
 function Solo.board(i)
 	local b=Solo.Targets.boards[i]
 	return b and Solo.world(b[1],b[2],b[3])
 end
-function Solo.targetsMark() local m=Solo.Targets.mark;return Solo.world(m[1],0,m[3]) end
+function Solo.targetsMark() local m=Solo.Targets.mark;return Solo.world(m[1],if Round then m[2] else 0,m[3]) end
 function Solo.newTargets(now)
 	local up={}
 	for i in Solo.Targets.boards do up[i]=true end

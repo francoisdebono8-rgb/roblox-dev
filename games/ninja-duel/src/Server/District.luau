@@ -98,16 +98,34 @@ function District.make(name)
 	return part
 end
 
--- Every piece a district places, once (yields).
+-- Every piece a district places, once (yields). (23/12, DEV, the playtest: the
+-- round village stood only a minute and a half after the player, the former one
+-- under his feet until then) Its 370 meshes were asked for one after the
+-- other; WORKERS at a time now.
+District.WORKERS=16
 function District.preload(district)
-	local missing={}
+	local names,asked={},{}
 	for _,p in district.placed or {} do
-		if District.templates[p.piece]==nil then
-			local part,why=District.make(p.piece)
-			District.templates[p.piece]=part or false
-			if not part then District.reasons[p.piece]=why;warn("[District] "..p.piece..": "..tostring(why)) end
+		if District.templates[p.piece]==nil and not asked[p.piece] then asked[p.piece]=true;table.insert(names,p.piece) end
+	end
+	local nextName,done=0,0
+	local function worker()
+		while nextName<#names do
+			nextName+=1
+			local name=names[nextName]
+			local ok,part,why=pcall(District.make,name)
+			if not ok then part,why=nil,part end
+			District.templates[name]=part or false
+			if not part then District.reasons[name]=why;warn("[District] "..name..": "..tostring(why)) end
+			done+=1
 		end
-		if not District.templates[p.piece] then table.insert(missing,p.piece) end
+	end
+	for _=2,math.min(District.WORKERS,#names) do task.spawn(worker) end
+	worker()
+	while done<#names do task.wait() end
+	local missing,told={},{}
+	for _,p in district.placed or {} do
+		if not District.templates[p.piece] and not told[p.piece] then told[p.piece]=true;table.insert(missing,p.piece) end
 	end
 	return #missing==0,missing
 end
@@ -200,11 +218,13 @@ function District.apply(f)
 	local done={}
 	for _,district in DistrictKit.Districts do
 		if district.enabled and not District.built[district.id] then
+			local t0=os.clock()
 			local ok,missing=District.preload(district)
 			if ok then
 				District.clear(f,district)
 				District.build(f,district)
 				table.insert(done,district.id)
+				print(string.format("[District] %s stands after %.1f s",district.id,os.clock()-t0))
 			else
 				warn("[District] "..district.id.." keeps the generated village: "..table.concat(missing,", "))
 			end
@@ -213,9 +233,13 @@ function District.apply(f)
 	return done
 end
 
+-- (23/12) Whether the village stands (its districts built, or none to build):
+-- who and what is placed in it waits for its ground and its houses
+-- (Server/Hub.start), instead of being set over the old one.
+District.ready=false
 function District.start(f)
-	if #DistrictKit.Districts==0 then return end
-	task.spawn(function() pcall(District.apply,f) end)
+	if #DistrictKit.Districts==0 then District.ready=true return end
+	task.spawn(function() pcall(District.apply,f);District.ready=true end)
 end
 
 return District

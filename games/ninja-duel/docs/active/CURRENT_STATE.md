@@ -1,3 +1,9 @@
+**DEV, 23/12 nuit : une partie complète jouée dans le village rond, puis les défauts du DEV corrigés** — TECHNICAL puis NATIVE_STUDIO partiel (`LAB/robots/NinjaDuel-partie4` et `-partie5`, jamais enregistrées ; observations de Claude, pas l'avis de François). Détail : [rapport](../reports/parties/2026-12-23.md).
+- **Vu dans Studio** : 15 personnages sur 15 les pieds au sol ; village debout en 7 s ; combattants visibles 93 à 95 % du temps (carrefour, terrain d'entraînement, arène) ; mini-carte du bon village ; arbre ouvert depuis le menu N ; ligne du cercle au sol.
+- **Testé, pas encore revu à l'écran** : l'étape 6 de l'entraînement, le duel sur le toit, la finale dans le stade, la course, les cibles, l'arène sans collines, les portraits, les scènes avec celui qui parle, les cartes de technique, la carte de fin.
+- **Pas encore sur la branche commune** : le village v2 de François y est arrivé pendant la nuit (`6bf8b5e0`). Les places de `Shared/RoundVillage` et la mini-carte valent pour KK1 et sont à refaire.
+- **Limites connues** : la mémoire des `EditableMesh` déborde à chaque manche ; le premier combat du bandit ne choisit pas encore un endroit libre ; le son n'a pas été écouté.
+
 **OUTILLEUR, 21/12 minuit : un modèle gratuit ne s'importe pas parce qu'il n'est pas au compte ; la chaîne Studio → Blender** — TECHNICAL. `InsertService:LoadAsset` et `AssetService:CreateEditableMeshAsync` refusent ce qui n'appartient pas au compte (ou ne lui est pas partagé).
 - `tools/envoi/extraire_studio.luau` et `vers_blender.py` sortent un modèle de Studio vers un `.blend`. Vérifié sur la veste SetSeriesHero (au compte) et les 160 Parts de « Big jungle tree » ; ses 25 meshes restent refusés.
 - Tests : VersBlender 7.

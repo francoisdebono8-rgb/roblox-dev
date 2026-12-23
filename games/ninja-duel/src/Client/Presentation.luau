@@ -971,6 +971,7 @@ function Presentation:impacts(data,camera)
   if not first then
    self.fx.epoch=data.epoch;self.fx:reset()
    self.bodies:reset();self.bodies.epoch=data.epoch
+   if self.camera then self.camera.lockTold=0;self.camera.misses=0 end
   end
  end
  -- Projectiles first, so a contact in the same packet can finish its blade.
@@ -984,6 +985,11 @@ function Presentation:impacts(data,camera)
  local folder=character and character.Parent
  for _,impact in data.impacts do
   if impact.serial==nil or impact.serial>self.impactSerial then
+   -- (23/12) his own blows, in the air or on the other (Camera.missed)
+   if camera and camera.missed and data.human and not data.spectate then
+    if impact.style=="whiff" and impact.owner==data.human.id then camera:missed(false,os.clock())
+    elseif data.bot and impact.victim==data.bot.id then camera:missed(true,os.clock()) end
+   end
    local lh=self.localHit
    local played=lh and not lh.used and data.bot and impact.victim==data.bot.id and CONTACT_STYLE[impact.style or ""] and os.clock()-lh.at<.4
    if played then lh.used=true;impact.tinted=true

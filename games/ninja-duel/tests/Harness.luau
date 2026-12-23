@@ -400,6 +400,10 @@ do
  local okEnv,process=pcall(require,"@lune/process")
  local want=okEnv and process.env.NINJA_VILLAGE
  if Config.Hub then Config.Hub.Village=if want and want~="" then want else "old" end
+ -- (23/12) likewise the round village (Shared/RoundVillage): the specs that
+ -- measure the village before it keep that one's places; its own spec,
+ -- tests/RoundVillage, asks for them: NINJA_ROUND=on.
+ if Config.Hub then Config.Hub.Round=okEnv and process.env.NINJA_ROUND=="on" end
 end
 Harness.cached=cached
 

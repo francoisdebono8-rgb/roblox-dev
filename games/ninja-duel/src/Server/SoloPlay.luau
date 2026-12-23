@@ -239,6 +239,8 @@ function SoloPlay:showChallenger(c,toward)
 		local cf=CFrame.lookAt(at+Vector3.new(0,3,0),face+Vector3.new(0,3,0))
 		local model,_,root=World.rig(holder,def,cf,"Challenger")
 		root.Anchored=true
+		-- (23/12) on the street's own ground (Shared/Footing): he was in it to the hips
+		pcall(function() local F=require(Shared.Footing);F.settle(model,F.params(F.bodies({holder}))) end)
 		model:SetAttribute("NinjaChallenge",c.kit)
 		model:SetAttribute("NinjaChallengeLine",c.line)
 		local prompt=Instance.new("ProximityPrompt")

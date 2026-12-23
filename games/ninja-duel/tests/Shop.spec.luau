@@ -702,8 +702,19 @@ test("the tournament's entry: the budget, what a node needs, ENTER sends the nod
 		assert(page:shown() and #page.nodes==1 and page.chips[free.Id],"his own build first")
 		page.go.click()
 		assert(sent[1][1]=="CupStart" and sent[1][2].nodes[1]==free.Id and sent[1][2].player==kit,"ENTER sends the nodes")
+		-- (23/12) the build he entered with opens the page the next time
+		page:hide();page:show(kit,{active={}})
+		assert(#page.nodes==1 and page.nodes[1]==free.Id,"his last build is forgotten")
+		-- BEST BUILD shows the server's build on the grid; ENTER enters with it
+		local best=H.load("Server/Tournament").defaultBuild(kit,nil)
+		page:show(kit,{active={},best=best});page.best.click()
+		assert(#sent==1 and page:shown() and #page.nodes==#best and #best>5,"BEST BUILD entered the cup at once")
+		page.go.click()
+		assert(#sent==2 and #sent[2][2].nodes==#best,"ENTER did not take the best build")
 		page:show(kit,nil);page.best.click()
-		assert(sent[2][2].nodes==nil,"BEST BUILD lets the server choose")
+		assert(sent[3][2].nodes==nil,"without one, the server chooses")
+		assert(E.says(kit,free.Id):find("•") or free.Shows==nil,"a node that does not say what it does")
+		assert(E.rowHeight(12,386)*12<=386 and E.rowHeight(5,386)==46,"the rows run under the buttons")
 	end)
 	H.envBase.Instance=saved
 	assert(ok,tostring(err))

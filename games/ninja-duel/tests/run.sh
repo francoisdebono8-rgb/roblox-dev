@@ -103,6 +103,9 @@ run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load
 run VillagePlan env NINJA_VILLAGE=force "$LUNE" run tests/VillagePlan.spec.luau
+# the round village's people, fights and things to do (Shared/RoundVillage)
+run RoundVillage env NINJA_ROUND=on "$LUNE" run tests/RoundVillage.spec.luau
+run DecorFade "$LUNE" run tests/DecorFade.spec.luau
 run MeritAura "$LUNE" run tests/MeritAuraFX.spec.luau
 run Infusions "$LUNE" run tests/InfusionFX.spec.luau
 run StyleFX "$LUNE" run tests/StyleFX.spec.luau

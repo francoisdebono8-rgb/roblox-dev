@@ -11,6 +11,7 @@ local RunService=game:GetService("RunService")
 
 local Folk={}
 Folk.WALKERS=26
+Folk.ROUND_WALKERS=40   -- (23/12) in the round village, three times wider
 Folk.NEAR=260           -- studs from the camera within which they move
 -- studs a second (base units x HubMap.Scale); (19/12) the village grew, the
 -- bodies did not: their pace stays a walk's (divided by HubMap.Grow)
@@ -154,6 +155,45 @@ function Folk.routes(Layout,origin,scale,count,seed)
 	end
 	return out
 end
+-- (23/12, DEV, the playtest: villagers through the walls, in the ground to the
+-- knees) The round village's walks (Shared/RoundVillage.Lanes, world studs):
+-- the same routes as above, one per lane, the first ones first.
+function Folk.lanes(list,count,seed)
+	local r=Folk.rng(seed or 47)
+	local out={}
+	for k=1,math.min(count,#list) do
+		local l=list[k]
+		table.insert(out,{a=Vector3.new(l[1],0,l[2]),b=Vector3.new(l[3],0,l[4]),
+			start=r(),street="lane"..k,kit=Folk.KITS[(k-1)%#Folk.KITS+1],seed=k*7919})
+	end
+	return out
+end
+-- (23/12) Those who stay in one place (Shared/RoundVillage.Residents:
+-- {x, z, dx, dz}): a route of no length, facing the way given.
+function Folk.residents(list,seed)
+	local r=Folk.rng(seed or 91)
+	local out={}
+	for k,l in list or {} do
+		local p=Vector3.new(l[1],0,l[2])
+		table.insert(out,{a=p,b=p,still=Vector3.new(l[3],0,l[4]).Unit,start=r(),street="stay"..k,kit=Folk.KITS[(k+2)%#Folk.KITS+1],seed=k*6421+13})
+	end
+	return out
+end
+-- (pure) A fighter this near sends a passer-by back: he stops this far from
+-- him and watches (the ring holds the fighters, not the lens nor the blows).
+Folk.CLEAR=15
+function Folk.giveWay(at,fighters)
+	local out,face=at,nil
+	for _,p in fighters do
+		local off=Vector3.new(out.X-p.X,0,out.Z-p.Z)
+		if off.Magnitude<Folk.CLEAR then
+			local dir=if off.Magnitude>.1 then off.Unit else Vector3.new(1,0,0)
+			out=Vector3.new(p.X,at.Y,p.Z)+dir*Folk.CLEAR
+			face=-dir
+		end
+	end
+	return if face then out else nil,face
+end
 -- (26/11, the CM: « des passants traversent le duel de rue ») A walker whose
 -- way crosses a street duel's ring (Server/Hub.duelRings: its Centre, its
 -- Radius) stops at its edge and watches the fight: the place on the edge, the
@@ -173,6 +213,7 @@ end
 -- Where a walker is at time t on his route: position, the way he faces, walking or not.
 -- He walks a->b, waits 2.5 s, walks b->a, waits 3 s.
 function Folk.at(route,t,speed)
+	if route.still then return route.a,route.still,false end
 	local len=(route.b-route.a).Magnitude
 	local walk=len/speed
 	local period=2*walk+5.5
@@ -263,7 +304,13 @@ function Folk.start()
 		end
 		local people=0
 		local O,S=HubMap.Origin,HubMap.Scale or 1
-		local routes=Folk.routes(Layout,O,S,Folk.WALKERS)
+		local routes
+		local okR,Round=pcall(require,shared:WaitForChild("RoundVillage",10))
+		if okR and Round.on and not Layout.Plan then
+			routes=Folk.lanes(Round.Lanes,Folk.ROUND_WALKERS)
+			for _,r in Folk.residents(Round.Residents) do table.insert(routes,r) end
+		else routes=Folk.routes(Layout,O,S,Folk.WALKERS) end
+		local okG,Footing=pcall(require,shared:WaitForChild("Footing",10))
 		local walkers={}
 		for _,route in routes do
 			local r=Folk.rng(route.seed)
@@ -308,6 +355,27 @@ function Folk.start()
 		end
 		local acc=0
 		local rings,ringsAt={},0
+		-- the ground under each walker (Shared/Footing), read a few times a second
+		local params,paramsAt=nil,0
+		local fighters={}
+		local function floorUnder(w,at,t)
+			if not okG then return 0 end
+			if not w.floorAt or t-w.floorAt>.3 then
+				w.floorAt=t+(w.phase or 0)*.03
+				if not params or t-paramsAt>5 then
+					paramsAt=t
+					local skip={folder}
+					local duels=workspace:FindFirstChild("NinjaDuels");if duels then table.insert(skip,duels) end
+					params=Footing.params(Footing.bodies(skip))
+				end
+				local y=Footing.floor(Vector3.new(at.X,w.floor or O.Y,at.Z),params)
+				-- a roof or a deck he walks under is no floor
+				if y and (w.floor==nil or math.abs(y-w.floor)<3) then w.want=y end
+			end
+			if w.floor==nil then w.floor=w.want or O.Y
+			elseif w.want then w.floor+=(w.want-w.floor)*.25 end
+			return w.floor
+		end
 		RunService.Heartbeat:Connect(function(dt)
 			acc+=dt
 			if acc<1/30 then return end
@@ -321,17 +389,31 @@ function Folk.start()
 					local centre,radius=child:GetAttribute("Centre"),child:GetAttribute("Radius")
 					if string.sub(child.Name,1,9)=="DuelRing_" and typeof(centre)=="Vector3" and type(radius)=="number" then table.insert(rings,{centre=centre,radius=radius}) end
 				end
+				fighters={}
+				local duels=#rings>0 and workspace:FindFirstChild("NinjaDuels")
+				if duels then
+					for _,d in duels:GetDescendants() do
+						if d.Name=="HumanoidRootPart" and d:IsA("BasePart") then table.insert(fighters,d) end
+					end
+				end
 			end
 			for _,w in walkers do
 				local at,dir,moving=Folk.at(w.route,t,Folk.SPEED*S/(HubMap.Grow or 1))
 				if #rings>0 then
 					local edge,face=Folk.watch(at,rings)
 					if edge then at,dir,moving=edge,face,false end
+					if #fighters>0 and (at-eye).Magnitude<Folk.NEAR then
+						local ps={}
+						for _,f in fighters do if f.Parent and math.abs(f.Position.X)<5000 then table.insert(ps,f.Position) end end
+						local back,look=Folk.giveWay(at,ps)
+						if back then at,dir,moving=back,look,false end
+					end
 				end
 				if (at-eye).Magnitude<Folk.NEAR or not w.placed then
 					w.placed=true
+					local foot=Vector3.new(at.X,floorUnder(w,at,t),at.Z)
 					local up=Vector3.new(0,w.lift or 3,0)
-					w.root.CFrame=CFrame.lookAt(at+up,at+up+Vector3.new(dir.X,0,dir.Z))
+					w.root.CFrame=CFrame.lookAt(foot+up,foot+up+Vector3.new(dir.X,0,dir.Z))
 					if moving then w.clipT+=step*Folk.SPEED*S/(HubMap.Grow or 1)*w.rate end
 					local clip=if moving then w.walk else w.idle
 					local ct=if moving then w.clipT else t+w.phase

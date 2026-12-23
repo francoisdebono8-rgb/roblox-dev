@@ -16,6 +16,21 @@ S.__index=S
 -- A scene's bubbles (pure): {who, line} each.
 function S.lines(id) return Story.lines(id,Banter) end
 
+-- (23/12, the playtest: a voice with nobody on the screen, a tail that hung
+-- loose under the balloon) Who speaks is seen: his head live in a case at the
+-- balloon's left (Client/FaceCam, the model that stands in the village), his
+-- name on a tab as long as the name. Not in the village (yet), or several at
+-- once (THE EIGHT): the tab alone.
+S.SPEAKERS={["THE ŌTSUTSUKI"]="Otsutsuki",["ŌTSUTSUKI"]="Otsutsuki",["THE LOUDMOUTH"]="Legion",["THE HARD WORKER"]="Leaf"}
+function S.speaker(who)
+	local name=S.SPEAKERS[who or ""]
+	local hub=name and workspace:FindFirstChild("NinjaDuelHub")
+	local masters=hub and hub:FindFirstChild("Masters")
+	local model=masters and masters:FindFirstChild(name)
+	return if model and model:FindFirstChild("Head") then model else nil
+end
+S.CASE=132 -- the case's side, px
+
 function S.new(kit,gui,send)
 	local self=setmetatable({kit=kit,send=send},S)
 	local M=kit.MANGA
@@ -37,10 +52,13 @@ function S.new(kit,gui,send)
 		local function fit() local v=workspace.CurrentCamera.ViewportSize;self.pop.Scale=math.min(1,(v.X-24)/620) end
 		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	end)
-	local tail=kit.frame(bubble,UDim2.new(.18,0,1,-8),UDim2.fromOffset(40,40),M.paper,0);tail.Rotation=40;tail.ZIndex=74
-	kit.create("UIStroke",tail,{Color=M.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	local tab=kit.frame(bubble,UDim2.fromOffset(40,-22),UDim2.fromOffset(280,40),M.ink,0);tab.ZIndex=76;tab.Rotation=-2
-	self.who=kit.text(tab,"",UDim2.fromOffset(12,2),UDim2.new(1,-24,1,-4),26,M.cream,kit.TITLE_FONT);self.who.ZIndex=77
+	local case=kit.frame(bubble,UDim2.new(0,-S.CASE*.55,.5,-S.CASE/2),UDim2.fromOffset(S.CASE,S.CASE),M.cream,0)
+	case.ZIndex=77;case.ClipsDescendants=true;case.Visible=false;case.Name="Speaker"
+	kit.create("UIStroke",case,{Color=M.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.case=case
+	local tab=kit.frame(bubble,UDim2.fromOffset(40,-22),UDim2.fromOffset(280,40),M.ink,0);tab.ZIndex=78;tab.Rotation=-2
+	self.tab=tab
+	self.who=kit.text(tab,"",UDim2.fromOffset(12,2),UDim2.new(1,-24,1,-4),26,M.cream,kit.TITLE_FONT);self.who.ZIndex=79
 	self.line=kit.text(bubble,"",UDim2.fromOffset(30,24),UDim2.new(1,-110,1,-34),40,M.ink,kit.VOICE_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
 	self.line.TextScaled=true;self.line.ZIndex=76
 	kit.create("UITextSizeConstraint",self.line,{MaxTextSize=42,MinTextSize=16})
@@ -64,6 +82,30 @@ function S.new(kit,gui,send)
 end
 
 function S:shown() return self.root.Visible end
+-- The case films whoever speaks; the words leave it its room.
+function S:film(who)
+	local model=S.speaker(who)
+	if model and self.cam==nil then
+		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.case) end)
+		self.cam=if ok and cam then cam else false
+	end
+	local shown=model~=nil and self.cam and true or false
+	if shown then shown=pcall(self.cam.watch,self.cam,model) end
+	self.case.Visible=shown
+	local left=if shown then S.CASE*.45+14 else 30
+	self.line.Position=UDim2.fromOffset(left,24);self.line.Size=UDim2.new(1,-left-80,1,-34)
+	self.tab.Position=UDim2.fromOffset(if shown then S.CASE*.45+4 else 40,-22)
+	if shown and not self.filming then
+		self.filming=true
+		task.spawn(function()
+			while self.root.Visible and self.case.Visible do
+				pcall(self.cam.step,self.cam,os.clock())
+				task.wait()
+			end
+			self.filming=false
+		end)
+	end
+end
 function S:play(id,chapterName)
 	self.id=id
 	self.lines=S.lines(id)
@@ -79,6 +121,11 @@ function S:draw()
 	if not l then return end
 	self.who.Text=Text.upper(l.who or "")
 	self.line.Text=l.line or ""
+	pcall(function()
+		local w=game:GetService("TextService"):GetTextSize(self.who.Text,self.who.TextSize,self.who.Font,Vector2.new(1000,60)).X
+		self.tab.Size=UDim2.fromOffset(math.clamp(w+28,90,360),40)
+	end)
+	pcall(self.film,self,l.who)
 	self.pop.Scale=self.pop.Scale*.85
 	pcall(function()
 		local v=workspace.CurrentCamera.ViewportSize
@@ -95,6 +142,8 @@ function S:finish()
 	self.done=self.id
 	self.id=nil
 	self.root.Visible=false
+	self.case.Visible=false
+	if self.cam then pcall(self.cam.clear,self.cam) end
 	if self.onHide then self.onHide() end
 end
 

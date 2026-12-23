@@ -94,7 +94,8 @@ end
 function Thugs.spots(streets,count,taken)
 	local keys={}
 	for _,street in streets or {} do
-		if not (taken and taken[street.key]) then table.insert(keys,street) end
+		-- (23/12) none where nobody walks yet, nor on a roof
+		if not (taken and taken[street.key]) and not street.far and not street.up then table.insert(keys,street) end
 	end
 	table.sort(keys,function(a,b) return a.key<b.key end)
 	local out={}
@@ -166,8 +167,16 @@ end
 function Thugs.standAt(street)
 	HubMap=HubMap or require(game:GetService("ReplicatedStorage").NinjaDuel.HubMap)
 	local centre=HubMap.Origin+street.at
-	local at=centre+Vector3.new(street.radius or 10,0,0)
+	-- (23/12) `stand`: his own spot there, in no wall (Shared/RoundVillage)
+	local at=if street.stand then Vector3.new(street.stand[1],centre.Y,street.stand[2]) else centre+Vector3.new(street.radius or 10,0,0)
 	return CFrame.lookAt(at+Vector3.new(0,3,0),centre+Vector3.new(0,3,0))
+end
+-- (23/12) On the street's own ground (Shared/Footing), not in it.
+function Thugs.settle(entry,holder)
+	pcall(function()
+		local F=require(game:GetService("ReplicatedStorage").NinjaDuel.Footing)
+		F.settle(entry.model,F.params(F.bodies({holder})))
+	end)
 end
 -- One rogue at a street place.
 function Thugs.spawn(holder,street,kit,portraits,matches)
@@ -175,6 +184,7 @@ function Thugs.spawn(holder,street,kit,portraits,matches)
 	local who=Thugs.nameFor(Thugs.namesUsed(),math.random(1,#Thugs.NAMES))
 	local entry=Thugs.figure(holder,kit,portraits,Thugs.standAt(street),"Thug_"..street.key,who,Thugs.LINE)
 	if not entry then return nil end
+	Thugs.settle(entry,holder)
 	entry.street=street
 	Thugs.live[street.key]=entry
 	return entry

@@ -263,12 +263,13 @@ B.Otsutsuki={
 }
 -- Konoha's goal, top left (Shared/MastersView.goal, DEV): the head says what
 -- to do, the line under it where. `seals` takes the seals won and needed
--- (%d / %d), `exam` the proctor's place (%s).
+-- (%d / %d), `exam` the proctor's place (%s), `final` and `weekly` where the
+-- final is fought (%s, HubMap.Stadium).
 B.Goal={
 	seals={head="BEAT THE EIGHT  •  %d / %d",sub="THEY DARE YOU IN THE STREETS"},
 	exam={head="WIN THE EXAM",sub="SEE THE PROCTOR  •  %s"},
-	final={head="FIGHT THE ŌTSUTSUKI",sub="HE WAITS IN THE EXAM HALL"},
-	weekly={head="HE'S BACK. STRONGER.",sub="HE WAITS IN THE EXAM HALL"},
+	final={head="FIGHT THE ŌTSUTSUKI",sub="HE WAITS IN %s"},
+	weekly={head="HE'S BACK. STRONGER.",sub="HE WAITS IN %s"},
 }
 -- The tournament's name and the title of whoever beats him (passe commune 3:
 -- the journal, the VS card, the series' season 1). Not read yet: the DEV or

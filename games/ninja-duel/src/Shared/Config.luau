@@ -299,7 +299,11 @@ return {
 		-- published yet as its plain solids; "old" the village before it.
 		-- (22/12, DEC-069) Dropped by François: the village is the
 		-- ANIMATEUR's and the DESIGN's, this one can no longer turn on by itself.
-		Village = "old" },
+		Village = "old",
+		-- (23/12) Round: the people, fights and things to do of the round
+		-- village stand at its own places (Shared/RoundVillage); false: at
+		-- those of the village before it.
+		Round = true },
 	-- (19/11, vague 2 DEV 5) The exam of the week (Shared/Exam, Server/
 	-- WeeklyExam): the prodigies' tournament played from Friday 18:00 to
 	-- Sunday 21:00, Paris time, counts for the week (titles, the cliff).

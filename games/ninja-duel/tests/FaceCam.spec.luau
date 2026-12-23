@@ -59,6 +59,23 @@ test("the parts filmed: the head, its hair and what holds to it, the torso; not 
 	assert(got2.Head and got2.UpperTorso and got2.Handle,"the new joints: the torso or the hair not filmed")
 end)
 
+test("a body's late pieces are filmed; between two rounds the last picture stays a moment",function()
+	local cam=setmetatable({copies={{part=1}},plates={},liveAt=10},FaceCam)
+	assert(cam:holding(12) and not cam:holding(10+FaceCam.HOLD+.1),"the last picture: held, then let go")
+	cam.copies={};assert(not cam:holding(10.5),"nothing filmed, nothing to hold")
+	-- the bandit: his chest is a piece on a hidden torso
+	local model=Instance.new("Model")
+	local head=part("Head",Vector3.new(0,4.5,0),model);head.Transparency=1
+	local torso=part("UpperTorso",Vector3.new(0,3,0),model);torso.Transparency=1
+	local face=part("BanditHead",Vector3.new(0,4.5,0),model)
+	local chest=part("BanditUpperTorso",Vector3.new(0,3,0),model)
+	local arm=part("BanditLeftUpperArm",Vector3.new(-1.5,3,0),model)
+	weld(torso,head,"Motor6D");weld(head,face);weld(torso,chest);weld(torso,arm)
+	local got={}
+	for _,p in FaceCam.collect(model) do got[p.Name]=true end
+	assert(got.BanditHead and got.BanditUpperTorso and not got.BanditLeftUpperArm,"his own head and chest")
+end)
+
 test("the lens: in front of the chest, looking at the face; a plate seen where it is, its size, facing, upright",function()
 	local head=Instance.new("Part");head.CFrame=CFrame.new(0,4.5,0)
 	local torso=Instance.new("Part");torso.CFrame=CFrame.lookAt(Vector3.new(0,3,0),Vector3.new(0,3,-1))

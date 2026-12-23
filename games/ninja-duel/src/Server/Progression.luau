@@ -172,6 +172,22 @@ function P.ready(player) return P.states[player]=="ready" and P.handles[player]~
 
 -- What the roster shows: learned kits, mastery, and for every master whether
 -- he teaches now and what is missing.
+-- A kit's mastery as his profile holds it now (nil: no profile).
+function P.masteryOf(player,kit)
+	local h=P.handles[player]
+	local all=h and h.data and h.data.kits and h.data.kits.mastery
+	return all and kit and (all[kit] or 0) or nil
+end
+-- The tournament's own build of a kit (Server/Tournament.defaultBuild), worked
+-- out once per kit.
+P.bests={}
+function P.cupBest(kit)
+	if P.bests[kit]==nil then
+		local ok,nodes=pcall(function() return require(script.Parent.Tournament).defaultBuild(kit,nil) end)
+		P.bests[kit]=if ok and type(nodes)=="table" and #nodes>0 then nodes else false
+	end
+	return P.bests[kit] or nil
+end
 -- The eight inspirations' challenges: {beaten={kit=true}, count, need=8,
 -- order} (the order of the board: Shared/KitTexts.Order).
 function P.challenges8(solo)
@@ -215,7 +231,9 @@ function P.view(player)
 				local nodes=S.selection(h.data,id)
 				for _,node in nodes or {} do table.insert(active,node) end
 			end
-			out.trees[id]={points=earned,free=earned-(if r then S.spent(id,r) else 0),unlocked=unlocked,active=active,mastery=k.mastery[id] or 0}
+			out.trees[id]={points=earned,free=earned-(if r then S.spent(id,r) else 0),unlocked=unlocked,active=active,mastery=k.mastery[id] or 0,
+				-- (23/12) the cup's best build of this kit, for its entry page (Client/CupEntry)
+				best=P.cupBest(id)}
 		end
 	end
 	-- (13/11) The wallet and the looks, for the shop and the HUD.

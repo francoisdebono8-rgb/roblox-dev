@@ -94,6 +94,16 @@ function FaceCam.collect(model)
 			end
 		end
 	end
+	-- (23/12) a torso hidden under pieces of its own (Client/BanditBody): those
+	-- pieces are his chest
+	if torso and torso.Transparency>=1 then
+		for _,other in links[torso] or {} do
+			if not seen[other] and other:IsA("BasePart") and other.Transparency<1 and (other.Name==torso.Name or string.find(other.Name,"Torso",1,true)~=nil)
+				and string.find(other.Name,"Lower",1,true)==nil then
+				seen[other]=true;table.insert(list,other)
+			end
+		end
+	end
 	return list
 end
 
@@ -264,7 +274,28 @@ function FaceCam.drawCartoon(holder,shape)
 	end
 end
 
+-- (23/12, the playtest: the bandit, then the thief, two eyes and a mouth on
+-- black) A body can get its pieces after its case began to film it (the
+-- bandit's own head, a mesh come late): when parts are added to it, the list is
+-- read again, once a second at most, and the case filmed again if it changed.
+FaceCam.RECHECK=1
+function FaceCam:recheck(now)
+	if not self.added or now<(self.recheckAt or 0) then return false end
+	self.added=false;self.recheckAt=now+FaceCam.RECHECK
+	local model=self.model
+	if not model or not model.Parent then return false end
+	local have={}
+	for _,c in self.copies do have[c.part]=true end
+	local list=FaceCam.collect(model)
+	local same=#list==#self.copies
+	for _,p in list do if not have[p] then same=false end end
+	if same then return false end
+	self:clear();self:watch(model)
+	return true
+end
 function FaceCam:clear()
+	if self.addedConn then pcall(function() self.addedConn:Disconnect() end);self.addedConn=nil end
+	self.added=false
 	for _,c in self.copies do if c.copy then c.copy:Destroy() end end
 	for _,p in self.plates do if p.holder then p.holder:Destroy() end end
 	if self.cartoon then self.cartoon:Destroy();self.cartoon=nil end
@@ -282,12 +313,23 @@ local function still(part)
 	return copy
 end
 
+-- (23/12, the playtest: his picture replaced by a letter as the K.O. is called)
+-- The body is taken away and built again between two rounds: for a moment
+-- there is no head to film. The last picture stays up to HOLD seconds.
+FaceCam.HOLD=3
+function FaceCam:holding(now)
+	return #self.copies>0 and self.liveAt~=nil and (now or os.clock())-self.liveAt<FaceCam.HOLD
+end
 -- The model filmed (nil: nothing). Rebuilt when it changes.
 function FaceCam:watch(model)
 	if model==self.model and model~=nil and model.Parent then return end
+	if (model==nil or model:FindFirstChild("Head")==nil) and self:holding() then return end
 	self:clear()
 	self.model=model
 	if not model then return end
+	pcall(function()
+		self.addedConn=model.DescendantAdded:Connect(function(d) if d:IsA("BasePart") or d:IsA("WeldConstraint") then self.added=true end end)
+	end)
 	local bare=FaceCam.needsCartoon(model:FindFirstChild("Head"))
 	for _,part in FaceCam.collect(model) do
 		local ok,copy=pcall(still,part)
@@ -370,7 +412,10 @@ end
 function FaceCam:step(now)
 	local model=self.model
 	local head=model and model:FindFirstChild("Head")
+	if not head and self:holding(now) then return true end
 	if not head then self.view.Visible=false;self.overlay.Visible=false;return false end
+	self.liveAt=now
+	if self.added then self:recheck(now) end
 	self.view.Visible=true;self.overlay.Visible=true
 	for _,c in self.copies do
 		if c.part.Parent then c.copy.CFrame=c.part.CFrame;c.copy.Transparency=c.part.Transparency end

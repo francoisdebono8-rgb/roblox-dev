@@ -1108,7 +1108,14 @@ test("the land goes on to the horizon: a plain round the village and hills far o
 		local foot=math.sqrt((h[3]/2)^2-h[4]^2)
 		assert(r-foot>far+50 and r-foot>Layout.HalfX+200,"a hill sits on the village or its backdrops")
 		assert(h[3]*S<2048 and h[4]>0 and h[4]<h[3]/2,"a hill's size")
+		-- (23/12) nor in the row of stadiums at the world's origin: its slope
+		-- filled the lens in every match of the tournament
+		for lane=1,10 do
+			local x,z=HubMap.Origin.X+h[1]*S-(lane-1)*520,HubMap.Origin.Z+h[2]*S
+			assert(math.sqrt(x*x+z*z)-foot*S>300,"a hill reaches the stadium of lane "..lane)
+		end
 	end
+	assert(#Hub.hills()>=16,"only "..#Hub.hills().." hills left")
 end)
 
 -- (27/11, the CM's series, INBOX-CM-SCENES2) the exam hall's court: the

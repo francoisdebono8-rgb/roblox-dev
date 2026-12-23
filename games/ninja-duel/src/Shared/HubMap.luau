@@ -81,6 +81,7 @@ M.Places={
 
 -- The exam's proctor, on the hall's floor: the board of duels (the roster:
 -- against the AI, online, a private duel, the tournament).
+M.Stadium="THE EXAM HALL" -- where the tournament's final is fought (Shared/Story)
 M.Proctor={kit="Professor",at=Vector3.new(0,0,-52),face=Vector3.new(0,0,1),
 	name="THE PROCTOR",place="THE EXAM HALL",line="Duels, the tournament, players from everywhere: it all starts on this floor."}
 
@@ -240,6 +241,13 @@ M.applyScale(M.Scale)
 do
 	local ok,Village=pcall(require,script.Parent.VillageMap)
 	if ok and Village.on then Village.map(M) end
+end
+-- (23/12, DEV) The ANIMATEUR's round village: who and what stands where in it
+-- (Shared/RoundVillage), in final studs too.
+do
+	local okV,Village=pcall(require,script.Parent.VillageMap)
+	local ok,Round=pcall(require,script.Parent.RoundVillage)
+	if ok and Round.on and not (okV and Village.on) then Round.map(M) end
 end
 
 -- (22/12, the ANIMATEUR's KK1 village, DEC-068) Once the round village of François's map stands

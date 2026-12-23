@@ -35,8 +35,13 @@ Thieves.SNATCH_MIN=40    -- a purse worth a snatch
 Thieves.SNATCH_FLOOR=30
 Thieves.SNATCH_SHARE=.2
 Thieves.SNATCH_MAX=250
-Thieves.SNATCH_FIRST=150
-Thieves.SNATCH_GAP=420
+-- (23/12, the playtest: robbed five times in two hours, once with the duels
+-- board open, once on leaving a duel) rarer, only on the move, never within
+-- CALM s of a duel nor while a screen of his is open
+Thieves.SNATCH_FIRST=300
+Thieves.SNATCH_GAP=900
+Thieves.CALM=75
+Thieves.MOVING=8           -- studs a second, across
 Thieves.SNATCH_CHANCE=1/90
 -- the snatch's beats (s), on the ANIMATEUR's clips: the drop lands at
 -- Rogue.Ambush's `land` marker, the blow is Rogue.Heavy (contact at .27)
@@ -75,9 +80,10 @@ function Thieves.bounty(ryo)
 	return math.clamp(math.floor(r*Thieves.BOUNTY_SHARE),Thieves.BOUNTY,Thieves.BOUNTY_MAX)
 end
 -- Whether a walker may be snatched now: w = {ryo, walked, last, now, busy}
--- (busy: hunting, being robbed, racked, a newcomer, out of the village).
+-- (busy: hunting, being robbed, racked, a newcomer, out of the village),
+-- `still` (he does not move), `calm` (left alone until then: a duel just ended).
 function Thieves.mayRob(w)
-	if w.busy then return false end
+	if w.busy or w.still or (w.calm and w.now<w.calm) then return false end
 	if (w.ryo or 0)<Thieves.SNATCH_MIN then return false end
 	if (w.walked or 0)<Thieves.SNATCH_FIRST then return false end
 	return w.last==nil or w.now-w.last>=Thieves.SNATCH_GAP
@@ -101,7 +107,7 @@ end
 function Thieves.hideout(streets,from,taken,far,pick)
 	local free,away={},{}
 	for _,street in streets or {} do
-		if not (taken and taken[street.key]) then
+		if not (taken and taken[street.key]) and not street.far and not street.up then
 			table.insert(free,street)
 			if not from or (Vector3.new(street.at.X,0,street.at.Z)-Vector3.new(from.X,0,from.Z)).Magnitude>=far then table.insert(away,street) end
 		end
@@ -129,6 +135,13 @@ Thieves.hunts={}         -- player -> {name, kit, ryo, key, place, at, untilAt, 
 Thieves.snatching={}     -- player -> {entry, path, paid, at}
 Thieves.walked={}        -- player -> seconds walked in the village
 Thieves.last={}          -- player -> os.clock() of his last snatch
+Thieves.calm={}          -- player -> left alone until then (a duel, a screen)
+-- A line on his screen (the village's notices, Client/HubClient:say).
+function Thieves.tell(player,text)
+	local m=Thieves.matches
+	local s=m and m.sessions and m.sessions[player]
+	if s and s.phase=="Selection" and m.send then pcall(function() m:send(player,{phase="Selection",epoch=s.epoch,notice=text}) end) end
+end
 Thieves.holder=nil
 Thieves.portraits=nil
 Thieves.matches=nil
@@ -191,6 +204,7 @@ function Thieves.hide(player,hunt,from)
 	if Thieves.holder and Thieves.holder.Parent then
 		local entry=Thugs().figure(Thieves.holder,hunt.kit,Thieves.portraits,Thugs().standAt(street),"Wanted_"..tostring(player.UserId),hunt.name,Thieves.LINE_HIDE)
 		if entry then
+			Thugs().settle(entry,Thieves.holder)
 			entry.model:SetAttribute("NinjaWanted",player.UserId)
 			hunt.entry=entry
 		end
@@ -362,7 +376,11 @@ function Thieves.tick(now,dt,players,walking)
 			if free and not (s and s.thug and s.thug.hunt) then hunt.fighting=false;Thieves.hide(player,hunt,hunt.at);refresh(player) end
 			continue
 		end
-		if now>=hunt.untilAt then Thieves.clear(player);continue end
+		if now>=hunt.untilAt then
+			-- (23/12) said, not only gone
+			local lost=string.format("%s LEFT KONOHA WITH YOUR %d RYŌ",tostring(hunt.name or "THE THIEF"),hunt.ryo or 0)
+			Thieves.clear(player);Thieves.tell(player,lost);continue
+		end
 		local root=rootOf(player)
 		local e=hunt.entry
 		if free and root and e and e.root and (hunt.retry==nil or now>=hunt.retry)
@@ -374,9 +392,15 @@ function Thieves.tick(now,dt,players,walking)
 	for _,player in players do
 		local root=rootOf(player)
 		local free=root~=nil and walking(player) and not M.inForest(root.Position-M.Origin) and M.inside(root.Position-M.Origin)
-		if not free then continue end
+		if not free then
+			if root~=nil and not walking(player) then Thieves.calm[player]=now+Thieves.CALM end
+			continue
+		end
 		Thieves.walked[player]=(Thieves.walked[player] or 0)+dt
+		local speed=nil
+		pcall(function() local v=root.AssemblyLinearVelocity;speed=Vector3.new(v.X,0,v.Z).Magnitude end)
 		local w={ryo=ryoOf(player),walked=Thieves.walked[player],last=Thieves.last[player],now=now,
+			calm=Thieves.calm[player],still=speed~=nil and speed<Thieves.MOVING,
 			busy=Thieves.hunting(player) or (T.pending and T.pending[player]~=nil)}
 		if Thieves.mayRob(w) and Thieves.roll()<Thieves.SNATCH_CHANCE*dt then Thieves.snatch(player,now) end
 	end
@@ -390,6 +414,8 @@ function Thieves.start(hubFolder,portraits,matches)
 	Thieves.walking=function(player)
 		local s=matches and matches.sessions and matches.sessions[player]
 		if not (s~=nil and s.phase=="Selection" and not s.finishing) then return false end
+		-- a panel of his is open (the client names it, Server/TestLog.clientScreen)
+		if s.clientScreen~=nil then return false end
 		local okView,view=pcall(Progression().view,player)
 		return not (okView and Thugs().spares(view))
 	end
@@ -400,7 +426,7 @@ function Thieves.start(hubFolder,portraits,matches)
 		local sn=Thieves.snatching[player]
 		Thieves.snatching[player]=nil
 		if sn then drop(sn.entry) end
-		Thieves.walked[player]=nil;Thieves.last[player]=nil
+		Thieves.walked[player]=nil;Thieves.last[player]=nil;Thieves.calm[player]=nil
 	end)
 	task.spawn(function()
 		local last=os.clock()

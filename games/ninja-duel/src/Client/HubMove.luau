@@ -449,7 +449,8 @@ function Move:step(dt)
 		elseif self.runMoved then self.restFor=(self.restFor or 0)+dt end
 		if self.restFor>Move.REST then self.runLatch=false;self.runMoved=false;self.restFor=0;ended=true end
 	end
-	local run=self.runLatch or UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)
+	-- (23/12) CTRL too: the duel's run key works in the village as well
+	local run=self.runLatch or UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift) or UIS:IsKeyDown(Enum.KeyCode.LeftControl)
 	local state=hum:GetState()
 	local grounded=state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.Landed or state==Enum.HumanoidStateType.RunningNoPhysics
 	hum.WalkSpeed=Move.speed(run,grounded)

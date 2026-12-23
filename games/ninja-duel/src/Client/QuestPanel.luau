@@ -117,7 +117,7 @@ function Q:draw()
 		local words=kit.text(line,row.text,UDim2.fromOffset(122,10),UDim2.new(1,-300,0,32),24,M.ink,kit.TITLE_FONT)
 		words.ZIndex=83;words.TextScaled=true
 		kit.create("UITextSizeConstraint",words,{MaxTextSize=24,MinTextSize=14})
-		local track=kit.frame(line,UDim2.fromOffset(122,52),UDim2.new(1,-300,0,18),M.back or M.paper,0);track.ZIndex=82
+		local track=kit.frame(line,UDim2.fromOffset(122,52),UDim2.new(1,-300,0,18),M.back or M.paper,0);track.ZIndex=82;track.Name="Track"
 		kit.create("UIStroke",track,{Color=M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local fill=kit.frame(track,UDim2.fromOffset(0,0),UDim2.new(row.fill,0,1,0),M.red,0);fill.ZIndex=83
 		kit.text(line,row.count,UDim2.new(1,-170,0,48),UDim2.fromOffset(60,26),18,M.ink,STRONG,Enum.TextXAlignment.Right).ZIndex=83

@@ -26,6 +26,12 @@ S.CREAM=Color3.fromRGB(242,237,228)
 S.SOFT=Color3.fromRGB(205,199,190)
 S.RED_TEXT=Color3.fromRGB(255,138,122)
 S.WASH=.24      -- a paper card's ink wash
+-- (23/12, the playtest: the screen behind a page read through it) a page, not
+-- a card: this wide and this tall (px), almost no wash.
+S.PAGE={w=620,h=420,wash=.03}
+-- An empty gauge (a frame named « Track ») on the ink: a well, darker than its
+-- fill. Left cream it looked full.
+S.WELL=Color3.fromRGB(70,60,56)
 S.MIN=30        -- below this (px, either side) a piece keeps its colours
 
 local function rgb(c) return c.R*255,c.G*255,c.B*255 end
@@ -48,10 +54,15 @@ end
 
 -- (pure) A background: its new colour and transparency, or nil to keep it.
 -- `kind` is "button" or "frame"; `w`,`h` its size in px; `chakra` his colour.
+-- (23/12, the playtest: in a small window the shop's tabs fell under MIN, some
+-- cream and some in ink) A wide button is a button however low it is.
+function S.small(kind:string,w:number,h:number):boolean
+	return w<S.MIN or h<(if kind=="button" and w>=90 then 18 else S.MIN)
+end
 function S.background(color:Color3,transparency:number,kind:string,w:number,h:number,chakra:Color3)
-	if transparency>=.6 or w<S.MIN or h<S.MIN then return nil end
+	if transparency>=.6 or S.small(kind,w,h) then return nil end
 	if S.isPaper(color) then
-		return S.INK,math.max(transparency,S.WASH),"paper"
+		return S.INK,math.max(transparency,if kind=="frame" and w>=S.PAGE.w and h>=S.PAGE.h then S.PAGE.wash else S.WASH),"paper"
 	end
 	if kind=="button" and S.isRed(color) then
 		return chakra,transparency,"action"
@@ -84,7 +95,7 @@ for _,n in {"paper_9s","paper_tag_9s"} do local id=asset(n);if id then PAPER_IMA
 for _,n in {"halftone_tile","ink_frame_9s"} do local id=asset(n);if id then GONE_IMAGES[id]=true end end
 
 function S.new()
-	local self=setmetatable({done=setmetatable({},{__mode="k"}),grounds=setmetatable({},{__mode="k"}),actions={},inks={}},{__index=S})
+	local self=setmetatable({done=setmetatable({},{__mode="k"}),grounds=setmetatable({},{__mode="k"}),sized=setmetatable({},{__mode="k"}),actions={},inks={}},{__index=S})
 	self.chakra=Ink.chakraOf(nil)
 	return self
 end
@@ -92,6 +103,8 @@ function S:skipped(gui)
 	if gui:FindFirstAncestor("InkHud") or gui.Name=="InkHud" then return true end
 	-- (the round minimap: Client/MiniMap's own ink style)
 	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
+	-- (the jutsu's paper scrolls: black pictograms, their cost in blue)
+	if gui.Name=="PaperTag" or gui:FindFirstAncestor("PaperTag") then return true end
 	local sg=gui:FindFirstAncestorWhichIsA("ScreenGui")
 	return sg~=nil and toolScreen(sg.Name)
 end
@@ -133,7 +146,25 @@ local function soften(root)
 	end
 end
 S.soften=soften
+-- The empty part of a gauge laid on a ground now in ink.
+function S:paintTrack(gui)
+	if gui.Name~="Track" or not gui:IsA("Frame") or not S.isPaper(gui.BackgroundColor3) or not gui.Parent then return end
+	if self:groundOf(gui.Parent)~="dark" then return end
+	self.busy=true;gui.BackgroundColor3=S.WELL;self.busy=false
+end
+-- A page is known by its size, and it has none until its screen is shown
+-- (seen in the game 23/12: painted as a card, the street read through the
+-- tree): its wash is settled again each time its size changes.
+function S:settleWash(gui)
+	if self.grounds[gui]~="paper" or not gui:IsA("Frame") then return end
+	local size=gui.AbsoluteSize
+	local page=size.X>=S.PAGE.w and size.Y>=S.PAGE.h
+	local alpha=gui.BackgroundTransparency
+	local want=if page and math.abs(alpha-S.WASH)<.005 then S.PAGE.wash elseif not page and math.abs(alpha-S.PAGE.wash)<.005 then S.WASH else nil
+	if want then self.busy=true;gui.BackgroundTransparency=want;self.busy=false end
+end
 function S:paintGround(gui)
+	if gui.Name=="Track" then self:paintTrack(gui) return end
 	if not gui:IsA("GuiObject") or gui:IsA("ScrollingFrame") and gui.BackgroundTransparency>=.6 then return end
 	local size=gui.AbsoluteSize
 	local kind=if gui:IsA("GuiButton") then "button" else "frame"
@@ -143,6 +174,10 @@ function S:paintGround(gui)
 		gui.BackgroundColor3=color;gui.BackgroundTransparency=alpha
 		self.busy=false
 		self.grounds[gui]=mark
+		if mark=="paper" and kind=="frame" and not self.sized[gui] then
+			self.sized[gui]=true
+			gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() self:settleWash(gui) end)
+		end
 		if mark=="action" then self.actions[gui]=true
 		elseif mark=="ink" then
 			-- its ring: a thin line of his chakra
@@ -161,7 +196,10 @@ function S:paintGround(gui)
 			end
 		end
 		if mark~="action" then soften(gui) end
-		for _,d in gui:GetDescendants() do self:paintText(d) end
+		for _,d in gui:GetDescendants() do
+			self:paintText(d)
+			if d.Name=="Track" and d:IsA("GuiObject") then self:paintTrack(d) end
+		end
 	end
 	if gui:IsA("ImageLabel") or gui:IsA("ImageButton") then
 		-- a pictogram drawn in ink, now on ink: cream
@@ -187,6 +225,8 @@ function S:visit(gui)
 		if self.busy then return end
 		self.grounds[gui]=nil;self.actions[gui]=nil;self.inks[gui]=nil
 		self:paintGround(gui)
+		-- (23/12) its own words too: TURN OFF kept the ink letters of LEARN, on ink
+		self:paintText(gui)
 	end)
 	if gui:IsA("TextLabel") or gui:IsA("TextButton") then
 		gui:GetPropertyChangedSignal("TextColor3"):Connect(function() if not self.busy then self:paintText(gui) end end)
@@ -197,11 +237,12 @@ function S:visit(gui)
 	end
 	-- (a piece laid out later: its size decides)
 	local first=gui.AbsoluteSize
-	if first.X<S.MIN or first.Y<S.MIN then
+	local kind=if gui:IsA("GuiButton") then "button" else "frame"
+	if S.small(kind,first.X,first.Y) then
 		local conn
 		conn=gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 			local sz=gui.AbsoluteSize
-			if sz.X>=S.MIN and sz.Y>=S.MIN then conn:Disconnect();if not self.grounds[gui] then self:paintGround(gui);self:paintText(gui) end end
+			if not S.small(kind,sz.X,sz.Y) then conn:Disconnect();if not self.grounds[gui] then self:paintGround(gui);self:paintText(gui) end end
 		end)
 	end
 end

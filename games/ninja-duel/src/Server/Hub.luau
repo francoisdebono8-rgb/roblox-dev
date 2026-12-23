@@ -1105,15 +1105,30 @@ end
 -- (19/12, the village at 1.95: tiles of 900 x 5 for the same square, hills up
 -- to 900 across, each still under 2048 once scaled)
 Hub.HORIZON={Tile=900,Tiles=5,HillRing={1150,1450},Hills=26,HillSize={600,100}}
+-- (23/12, DEV, the playtest: « deux images entièrement vertes » in every match
+-- of the tournament) The stadiums stand in a row at the world's origin
+-- (Matches.laneOrigin), south of the village; since it grew (19/12), three of
+-- its hills reached them: a slope of grass across the field, and the lens
+-- behind it. (pure) Whether a hill (world centre `x`,`z`, radius at the
+-- ground `r`) comes within CLEAR studs of the row.
+Hub.STADIUMS={x0=0,x1=520*9,z=0,clear=330}
+function Hub.onStadiums(x,z,r)
+	local S=Hub.STADIUMS
+	local dx=if x<S.x0 then S.x0-x elseif x>S.x1 then x-S.x1 else 0
+	return math.sqrt(dx*dx+(z-S.z)^2)<r+S.clear
+end
 -- (pure) The hills: {x, z, diameter, sink} in the village's frame.
 function Hub.hills()
 	local H=Hub.HORIZON
 	local out={}
+	local k=HubMap.Scale or 1
 	for i=0,H.Hills-1 do
 		local a=math.rad(i*360/H.Hills+(i%3)*4)
 		local r=H.HillRing[1]+((i*7)%5)/4*(H.HillRing[2]-H.HillRing[1])
 		local d=H.HillSize[1]+((i*5)%4)*H.HillSize[2]
-		table.insert(out,{math.cos(a)*r,math.sin(a)*r,d,d*(.36+((i*3)%4)*.025)})
+		local hill={math.cos(a)*r,math.sin(a)*r,d,d*(.36+((i*3)%4)*.025)}
+		local ground=math.sqrt(math.max(0,(d/2)^2-hill[4]^2))
+		if not Hub.onStadiums(HubMap.Origin.X+hill[1]*k,HubMap.Origin.Z+hill[2]*k,ground*k) then table.insert(out,hill) end
 	end
 	return out
 end
@@ -1275,7 +1290,8 @@ function Hub.buildLayout(f)
 	for _,spot in HubMap.Masters do table.insert(spots,spot) end
 	for _,spot in spots do
 		local b=spot.at/S
-		if b.Y>1 and not standsOn(O+b) then
+		-- (23/12) `roof`: he stands on one of the round village's buildings
+		if b.Y>2 and not spot.roof and not standsOn(O+b) then
 			part(f,"PerchDeck",Vector3.new(10,1,10),rel(b.X,b.Y-.5,b.Z),C.woodLight,Enum.Material.WoodPlanks)
 			for _,sx in {-1,1} do for _,sz in {-1,1} do part(f,"PerchPost",Vector3.new(.8,b.Y-1,.8),rel(b.X+sx*4.4,(b.Y-1)/2,b.Z+sz*4.4),C.woodDark,Enum.Material.Wood) end end
 		end
@@ -1372,7 +1388,8 @@ function Hub.duelRings(active)
 			local ring=Instance.new("Folder");ring.Name=name
 			local walls=Hub.ringSetup()
 			local r=site.radius
-			local centre=Vector3.new(site.origin.X,O.Y,site.origin.Z)
+			-- (23/12) on the floor of the fight: its line was under the ground
+			local centre=Vector3.new(site.origin.X,site.origin.Y,site.origin.Z)
 			-- (26/11, the CM: « des passants traversent le duel de rue ») where it
 			-- is, for the screens' passers-by (Client/KonohaFolkFX stops them at its edge)
 			ring:SetAttribute("Centre",centre);ring:SetAttribute("Radius",r)
@@ -1384,7 +1401,7 @@ function Hub.duelRings(active)
 				local at=centre+Vector3.new(math.cos(a)*r,0,math.sin(a)*r)
 				local face=CFrame.lookAt(at,centre)
 				-- the line on the ground, red ink
-				local line=deco(ring,"Line",Vector3.new(width,.1,.7),face*CFrame.new(0,.06,0),C.red,Enum.Material.SmoothPlastic)
+				local line=deco(ring,"Line",Vector3.new(width,.24,.7),face*CFrame.new(0,.1,0),C.red,Enum.Material.SmoothPlastic)
 				line.Transparency=.15
 				if walls then
 					local wall=part(ring,"Wall",Vector3.new(width,Hub.RING_HEIGHT,1),face*CFrame.new(0,Hub.RING_HEIGHT/2,0),C.red,Enum.Material.ForceField)
@@ -1423,8 +1440,41 @@ local function promptOn(model,id,text,place,elevated)
 	prompt.Parent=root
 	return prompt
 end
+-- (23/12, DEV, the playtest: every master sunk to the hips, the Yellow Flash
+-- 44 studs up) The floor under a point of the village (Shared/Footing), or
+-- its own height when nothing is found (headless too).
+-- Whoever stands in the street is no floor (seen in the game 23/12: a duel at
+-- the crossroads had its floor on the challenger's head, 4.5 studs up, its red
+-- line in the air).
+function Hub.standing()
+	local out={}
+	for _,name in {"Masters","Thugs","Thieves"} do
+		local folder=Hub.folder and Hub.folder:FindFirstChild(name)
+		if folder then
+			for _,m in folder:GetDescendants() do
+				if m:IsA("Model") and m:FindFirstChild("HumanoidRootPart") then table.insert(out,m) end
+			end
+		end
+	end
+	return out
+end
+function Hub.floorAt(p)
+	local ok,y=pcall(function()
+		local Footing=require(Shared.Footing)
+		return Footing.floor(p,Footing.params(Footing.bodies(Hub.standing())))
+	end)
+	return if ok and type(y)=="number" then y else nil
+end
+-- `p` on the floor found there. A spot given a little over that floor (2 to
+-- 10 studs) is a low deck the ray does not know: kept.
+local function onFloor(p)
+	local y=Hub.floorAt(p)
+	if not y or (p.Y-O.Y>1 and p.Y-y>2.2 and p.Y-y<10) then return p end
+	return Vector3.new(p.X,y,p.Z)
+end
 local function stand(model,at,face)
-	local cf=CFrame.lookAt(O+at,O+at+Vector3.new(face.X,0,face.Z))
+	local foot=onFloor(O+at)
+	local cf=CFrame.lookAt(foot,foot+Vector3.new(face.X,0,face.Z))
 	-- The duel's rig stands with its root 3 studs over the floor (Matches).
 	local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if not root then return end
@@ -1460,6 +1510,28 @@ function Hub.placeMasters(source)
 	Hub.placeSolo(holder)
 	Hub.placePosts(holder)
 end
+-- Everyone set on the floor of the village as it stands now: the masters at
+-- their places, the others (the proctor, the rogues, a thief, a challenger,
+-- the Ōtsutsuki) under their feet.
+function Hub.settleAll()
+	local f=Hub.folder
+	local holder=f and f:FindFirstChild("Masters")
+	if not holder then return 0 end
+	local Footing=require(Shared.Footing)
+	local n=0
+	for id,spot in HubMap.Masters do
+		local model=holder:FindFirstChild(id)
+		if model then stand(model,spot.at,spot.face);n+=1 end
+	end
+	local params=Footing.params(Footing.bodies({holder,f:FindFirstChild("Thugs"),f:FindFirstChild("Thieves")}))
+	for _,name in {"Masters","Thugs","Thieves"} do
+		local folder=f:FindFirstChild(name)
+		for _,model in (folder and folder:GetChildren()) or {} do
+			if model:IsA("Model") and model:FindFirstChild("HumanoidRootPart") and HubMap.Masters[model.Name]==nil then Footing.settle(model,params);n+=1 end
+		end
+	end
+	return n
+end
 -- (19/12, passe commune 5, DEC-057, HUB-002; François: « rien à faire », « le
 -- kit à tout moment ») By each master, his training post (Shared/Solo.Drill):
 -- a log to land his four techniques on. Its place: beside the master, on the
@@ -1475,8 +1547,8 @@ function Hub.postSpot(solids,spot,radii)
 	local at=O+spot.at
 	local face=Vector3.new(spot.face.X,0,spot.face.Z)
 	face=if face.Magnitude>.1 then face.Unit else Vector3.new(0,0,-1)
-	local function free(c)
-		local floor=false
+	local function free(c,ground)
+		local floor=ground==true
 		for _,p in solids do
 			local l=p.CFrame:PointToObjectSpace(c+Vector3.new(0,3,0))
 			if math.abs(l.X)<=p.Size.X/2+1.4 and math.abs(l.Y)<=p.Size.Y/2+.4 and math.abs(l.Z)<=p.Size.Z/2+1.4 then return false end
@@ -1491,7 +1563,10 @@ function Hub.postSpot(solids,spot,radii)
 			local a=math.rad(deg)
 			local dir=Vector3.new(face.X*math.cos(a)-face.Z*math.sin(a),0,face.X*math.sin(a)+face.Z*math.cos(a))
 			local c=at+dir*r*S
-			if free(c) then
+			-- (23/12) on the village's ground, wherever it is (the terrain is no part)
+			local y=Hub.floorAt(c)
+			if y then c=Vector3.new(c.X,y,c.Z) end
+			if free(c,y~=nil) then
 				local ring=false
 				for _,street in HubMap.Streets do
 					local d=c-(O+street.at)
@@ -1561,14 +1636,17 @@ function Hub.placeSolo(holder)
 		return prompt
 	end
 	-- the race: a tall post with its red banner, the start line on the ground
-	local post=Solo.startPost()
+	local post=onFloor(Solo.startPost())
 	local race=Instance.new("Model");race.Name="RooftopRace";race:SetAttribute("NinjaSolo","race")
-	deco(race,"Post",Vector3.new(1.4,18,1.4),CFrame.new(post+Vector3.new(-3,9,0)),C.woodDark,Enum.Material.Wood)
-	deco(race,"Banner",Vector3.new(.3,7,4),CFrame.new(post+Vector3.new(-3,13.5,2.4)),C.red,Enum.Material.Fabric)
-	deco(race,"Line",Vector3.new(12,.12,1.2),CFrame.new(post+Vector3.new(4,.06,0))*CFrame.Angles(0,math.pi/2,0),C.cloth,Enum.Material.SmoothPlastic)
+	-- (23/12) `side`: which side of the runner the post is on (the round village:
+	-- against the houses; it stood like a plank in the middle of the avenue)
+	local side=Solo.Race.side or -1
+	deco(race,"Post",Vector3.new(1.4,18,1.4),CFrame.new(post+Vector3.new(if side>0 then 6 else -3,9,0)),C.woodDark,Enum.Material.Wood)
+	deco(race,"Banner",Vector3.new(.3,7,4),CFrame.new(post+Vector3.new(if side>0 then 6 else -3,13.5,2.4)),C.red,Enum.Material.Fabric)
+	deco(race,"Line",Vector3.new(12,.12,1.2),CFrame.new(post+Vector3.new(if side>0 then -4 else 4,.06,0))*CFrame.Angles(0,math.pi/2,0),C.cloth,Enum.Material.SmoothPlastic)
 	prompted(race,post,"RooftopRace","ROOFTOP RACE",Solo.Race.place or "THE ROOFTOPS")
 	-- the targets: the mark on the ground, each board on its post facing it
-	local mark=Solo.targetsMark()
+	local mark=onFloor(Solo.targetsMark())
 	local targets=Instance.new("Model");targets.Name="KunaiTargets";targets:SetAttribute("NinjaSolo","targets")
 	local ring=deco(targets,"Mark",Vector3.new(.12,7,7),CFrame.new(mark+Vector3.new(0,.06,0))*CFrame.Angles(0,0,math.pi/2),C.red,Enum.Material.SmoothPlastic)
 	ring.Shape=Enum.PartType.Cylinder
@@ -1845,6 +1923,19 @@ function Hub.start()
 			-- The portraits arrive one per frame: wait for the eight.
 			local t=os.clock()
 			while #source:GetChildren()<8 and os.clock()-t<30 do task.wait(.5) end
+			-- (23/12) and for the village to stand (Server/District): its ground
+			-- and its houses decide where everyone is
+			if not Hub.PLAN then
+				local okD,District=pcall(function() return require(script.Parent.District) end)
+				while okD and District.ready==false and os.clock()-t<75 do task.wait(.25) end
+				-- (a slow Roblox: they are placed all the same, and set right once it stands)
+				if okD and District.ready==false then
+					task.spawn(function()
+						while District.ready==false do task.wait(.5) end
+						task.wait(1);pcall(Hub.settleAll)
+					end)
+				end
+			end
 			Hub.placeMasters(source)
 			-- (23/11, passe 1) the rogue ninjas who rack the walkers
 			if Hub.matches then pcall(require(script.Parent.Thugs).start,Hub.folder,source,Hub.matches) end

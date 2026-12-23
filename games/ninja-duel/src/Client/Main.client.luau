@@ -97,6 +97,7 @@ pcall(function() lobbyPanel=require(script.Parent.LobbyPanel).new(ui,shared:Wait
 local cupScreen=require(script.Parent.CupScreen).new(ui,send,UI.kit)
 -- (B1 lot 3) the controls sheet's EFFECTS switch also calms the lens.
 ui.onEffects=function(low) camera.calm=low end
+ui.lockWord=function() return camera:lockWord(os.clock()) end
 -- The roster's fighters stand in a 3D set the menu camera films (Client/MenuStage).
 if ui.menuStage then camera.menuShot=function() return ui.menuStage:shot() end end
 -- Debug/QA places only: the Studio dev panel (F6, DevClient). While it is open
@@ -134,6 +135,8 @@ task.delay(3,function()
 end)
 -- (27/11, the CM's written scenes) nobody else in the picture while one plays
 pcall(function() require(script.Parent.SceneClear).start() end)
+-- (23/12) the leaves, awnings and roof edges out of every lens's way
+pcall(function() require(script.Parent.DecorFade).start() end)
 -- (18/12, the CM's pilot, P3) a fighter's line in the game's manga bubble
 pcall(function() require(script.Parent.SayBubble).start(UI.kit) end)
 -- (18/12, JOUEUR-004) his profile does not save: one line says so

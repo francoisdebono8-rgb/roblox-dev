@@ -78,6 +78,8 @@ function StoryPlay.show()
 	local cf=CFrame.lookAt(at+Vector3.new(0,3,0),Vector3.new(face.X,at.Y+3,face.Z))
 	local model,_,rootPart=World.rig(holder,def,cf,"Otsutsuki")
 	rootPart.Anchored=true
+	-- (23/12) on the ground there (Shared/Footing)
+	pcall(function() local F=require(Shared.Footing);F.settle(model,F.params(F.bodies({holder}))) end)
 	model:SetAttribute("NinjaBoss","Otsutsuki")
 	local prompt=Instance.new("ProximityPrompt")
 	prompt.Name="Talk";prompt.ActionText="FACE THE ŌTSUTSUKI";prompt.ObjectText="THE FINAL  •  "..B.duel.place

@@ -71,6 +71,23 @@ function E.fromState(kit,state,budget)
 	return nodes
 end
 
+-- (23/12, the playtest: BEST BUILD entered the cup at once, with his own build)
+-- What the grid opens on: the build he entered with last time, else his own.
+E.last={}
+function E.opening(kit,state,budget)
+	local last=E.last[kit]
+	if type(last)=="table" and #last>0 then return E.fromState(kit,{active=last},budget) end
+	return E.fromState(kit,state,budget)
+end
+-- What a node does, in one line (the tree's own words, Shared/TreeView.detail).
+function E.says(kit,id)
+	local node=byId(kit)[id]
+	if not node then return "" end
+	return Text.upper(node.Name)..(if type(node.Shows)=="string" and node.Shows~="" then "  •  "..node.Shows else "")
+end
+-- The height of a row so the longest branch ends above the buttons.
+function E.rowHeight(rows,room) return math.clamp(math.floor(room/math.max(1,rows)),30,46) end
+
 -- ------------------------------------------------------------------ page
 function E.new(kit,gui,send)
 	local self=setmetatable({kit=kit,send=send,drawn={},nodes={},budget=E.BUDGET},E)
@@ -97,6 +114,7 @@ function E.new(kit,gui,send)
 	-- the budget
 	local track=z(kit.frame(card,UDim2.fromOffset(28,116),UDim2.fromOffset(E.W-56,30),M.back or M.paper,0))
 	kit.create("UIStroke",track,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	track.Name="Track"
 	self.fill=z(kit.frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0),1)
 	self.spentText=z(kit.text(track,"",UDim2.fromOffset(10,0),UDim2.new(1,-20,1,0),18,M.ink,STRONG),2)
 	self.body=z(kit.frame(card,UDim2.fromOffset(28,160),UDim2.fromOffset(E.W-56,E.H-260),M.paper,1))
@@ -104,7 +122,7 @@ function E.new(kit,gui,send)
 	self.clear=z(kit.button(card,"CLEAR",UDim2.fromOffset(28,E.H-64),UDim2.fromOffset(180,52),function() table.clear(self.nodes);self:draw() end,M.paper),1)
 	self.clear.TextColor3=M.ink;self.clear.TextSize=24
 	kit.create("UIStroke",self.clear,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	self.best=z(kit.button(card,"BEST BUILD",UDim2.fromOffset(220,E.H-64),UDim2.fromOffset(240,52),function() self:enter(nil) end,M.paper),1)
+	self.best=z(kit.button(card,"BEST BUILD",UDim2.fromOffset(220,E.H-64),UDim2.fromOffset(240,52),function() self:fillBest() end,M.paper),1)
 	self.best.TextColor3=M.ink;self.best.TextSize=24
 	kit.create("UIStroke",self.best,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.go=z(kit.button(card,"ENTER",UDim2.fromOffset(E.W-28-300,E.H-64),UDim2.fromOffset(300,52),function() self:enter(self.nodes) end,M.red),1)
@@ -122,12 +140,23 @@ function E:shown() return self.root.Visible end
 function E:hide() self.root.Visible=false end
 function E:show(fighter,state)
 	self.fighter=fighter
-	self.nodes=E.fromState(fighter,state,self.budget)
+	self.nodes=E.opening(fighter,state,self.budget)
+	self.bestNodes=state and type(state.best)=="table" and state.best or nil
+	self.note.Text=""
 	self.who.Text=Text.upper(KitTexts.name(fighter)).."  •  THE WHOLE TREE IS OPEN  •  "..self.budget.." POINTS TO SPEND"
 	self.root.Visible=true
 	self:draw()
 end
+-- The best build put on the grid for him to see and change; ENTER enters.
+-- (Without one from the server, it chooses as he enters, as before.)
+function E:fillBest()
+	if not self.bestNodes then self:enter(nil) return end
+	self.nodes=E.fromState(self.fighter,{active=self.bestNodes},self.budget)
+	self.note.Text="THE BEST BUILD FOR "..self.budget.." POINTS  •  CHANGE IT OR PRESS ENTER"
+	self:draw()
+end
 function E:enter(nodes)
+	if nodes and #nodes>0 then E.last[self.fighter]=table.clone(nodes) end
 	self.send("CupStart",{player=self.fighter,nodes=if nodes then table.clone(nodes) else nil})
 	self:hide()
 end
@@ -145,6 +174,9 @@ function E:draw()
 	if not layout then return end
 	local n=#layout.branches
 	local colW=math.floor((E.W-56-(n-1)*12)/n)
+	local rows=1
+	for _,branch in layout.branches do rows=math.max(rows,#branch.nodes) end
+	local rowH=E.rowHeight(rows,E.H-260-34)
 	for b,branch in layout.branches do
 		local x=(b-1)*(colW+12)
 		local head=kit.text(self.body,branch.name,UDim2.fromOffset(x,0),UDim2.fromOffset(colW,24),20,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center)
@@ -152,8 +184,8 @@ function E:draw()
 		for i,node in branch.nodes do
 			local taken=table.find(self.nodes,node.id)~=nil
 			local why=if taken then nil else E.why(self.fighter,self.nodes,node.id,self.budget)
-			local chip=kit.button(self.body,"",UDim2.fromOffset(x,30+(i-1)*46),UDim2.fromOffset(colW,40),function()
-				if E.toggle(self.fighter,self.nodes,node.id,self.budget) then self.note.Text="" else self.note.Text=E.why(self.fighter,self.nodes,node.id,self.budget) or "" end
+			local chip=kit.button(self.body,"",UDim2.fromOffset(x,30+(i-1)*rowH),UDim2.fromOffset(colW,rowH-6),function()
+				if E.toggle(self.fighter,self.nodes,node.id,self.budget) then self.note.Text=E.says(self.fighter,node.id) else self.note.Text=E.why(self.fighter,self.nodes,node.id,self.budget) or "" end
 				self:draw()
 			end,if taken then M.ink else M.paper)
 			chip.ZIndex=82;table.insert(self.drawn,chip)
@@ -163,7 +195,9 @@ function E:draw()
 			local name=kit.text(chip,Text.upper(node.name),UDim2.fromOffset(8,0),UDim2.new(1,-50,1,0),15,ink,STRONG)
 			name.ZIndex=83;name.TextScaled=true
 			kit.create("UITextSizeConstraint",name,{MaxTextSize=15,MinTextSize=9})
-			kit.text(chip,tostring(node.cost),UDim2.new(1,-40,0,0),UDim2.fromOffset(32,40),20,if taken then M.cream else M.red,kit.TITLE_FONT,Enum.TextXAlignment.Right).ZIndex=83
+			kit.text(chip,tostring(node.cost),UDim2.new(1,-40,0,0),UDim2.new(0,32,1,0),20,if taken then M.cream else M.red,kit.TITLE_FONT,Enum.TextXAlignment.Right).ZIndex=83
+			-- what it does, under the mouse (a tap says it too)
+			pcall(function() chip.MouseEnter:Connect(function() self.note.Text=why or E.says(self.fighter,node.id) end) end)
 			self.chips[node.id]=chip
 		end
 	end

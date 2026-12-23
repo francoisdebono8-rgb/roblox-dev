@@ -56,6 +56,16 @@ function View.endLines(what,time,best,gain,new)
 	return {title="NO TIME",line="",sub=View.FAIL[why or ""] or "TRY AGAIN"}
 end
 
+-- (pure) What to do now in `kind` ("race", "targets"), `done` rings or boards
+-- behind him, on `input` ("touch", "pad", anything else: the keyboard).
+function View.howTo(kind,done,input)
+	if done>0 then return nil end
+	if kind=="targets" then
+		return if input=="touch" then "LOOK AT A BOARD  •  THROW" elseif input=="pad" then "LOOK AT A BOARD  •  R2" else "CLICK A BOARD TO THROW A KUNAI"
+	elseif kind=="race" then return "RUN THROUGH THE LIT RING, OVER THE ROOFS" end
+	return nil
+end
+
 function View.new(kit,gui,send,walking)
 	local self=setmetatable({kit=kit,gui=gui,send=send,walking=walking or function() return true end,rings={},serial=nil,hidden={},bubbles={}},View)
 	local M=kit.MANGA
@@ -81,6 +91,11 @@ function View.new(kit,gui,send,walking)
 	self.stampLine=kit.text(stamp,"",UDim2.fromOffset(16,66),UDim2.new(1,-32,0,50),44,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.stampLine.ZIndex=45
 	self.stampSub=kit.text(stamp,"",UDim2.fromOffset(16,118),UDim2.new(1,-32,0,40),22,M.brown or M.ink,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center);self.stampSub.ZIndex=45
 	self.stamp=stamp
+	-- (23/12, the playtest: nothing said how a kunai is thrown) what to do,
+	-- under the clock, until he has done it once
+	self.how=kit.text(gui,"",UDim2.new(.5,-260,0,132),UDim2.fromOffset(520,30),20,M.paper,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
+	self.how.Visible=false;self.how.ZIndex=41
+	kit.create("UIStroke",self.how,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	-- the crosshair and THROW (a phone, a pad) while the targets run
 	self.cross=kit.text(gui,"+",UDim2.new(.5,-20,.5,-24),UDim2.fromOffset(40,40),40,M.paper,kit.TITLE_FONT,Enum.TextXAlignment.Center)
 	self.cross.Visible=false;self.cross.ZIndex=40
@@ -211,8 +226,10 @@ function View:frame(dt)
 	if self.serial==nil then self.serial=serial or 0 end
 	if serial and serial~=self.serial then
 		self.serial=serial
-		self:stampShow(View.endLines(me:GetAttribute("NinjaSoloEnd"),me:GetAttribute("NinjaSoloTime"),me:GetAttribute("NinjaSoloBest"),me:GetAttribute("NinjaSoloGain"),me:GetAttribute("NinjaSoloNew")))
+		self.ending=View.endLines(me:GetAttribute("NinjaSoloEnd"),me:GetAttribute("NinjaSoloTime"),me:GetAttribute("NinjaSoloBest"),me:GetAttribute("NinjaSoloGain"),me:GetAttribute("NinjaSoloNew"))
 	end
+	-- (23/12, the playtest: « CHALLENGE WON » over the duel's own card) once he walks again
+	if self.ending and walking then self:stampShow(self.ending);self.ending=nil end
 	if self.stamp.Visible and os.clock()>(self.stampUntil or 0) then self.stamp.Visible=false end
 	self.case.Visible=kind~=nil and walking
 	local left=at-serverNow
@@ -239,6 +256,13 @@ function View:frame(dt)
 	else
 		self:showRings(nil)
 	end
+	local how=nil
+	if kind and walking then
+		local behind=if kind=="race" then (me:GetAttribute("NinjaSoloNext") or 1)-1 else select(2,string.gsub(me:GetAttribute("NinjaSoloUp") or "","0",""))
+		how=View.howTo(kind,behind,if UIS.TouchEnabled and not UIS.KeyboardEnabled then "touch" elseif UIS:GetLastInputType()==Enum.UserInputType.Gamepad1 then "pad" else "keys")
+	end
+	self.how.Visible=how~=nil
+	if how then self.how.Text=how end
 	if kind~="race" then self:boards(if kind=="targets" then me:GetAttribute("NinjaSoloUp") else nil) end
 	local throwing=kind=="targets" and walking
 	self.cross.Visible=throwing and (UIS.MouseBehavior==Enum.MouseBehavior.LockCenter or UIS.TouchEnabled or UIS.GamepadEnabled)

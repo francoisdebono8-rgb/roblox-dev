@@ -100,6 +100,19 @@ function Matches.villageSite(player,key)
 	-- (21/12) two masters of the plan's village share a circle: its own key
 	return {key=duel.key or key,origin=centre,radius=duel.radius,place=spot.place,axis=duel.axis,start=duel.start}
 end
+-- (23/12, DEV, the playtest) A fight's floor is the ground of its place, not
+-- the height 0 of the village before: every rule that reads the origin's
+-- height (who is in the air, where a clone, a hound, a blaze or a kunai's mark
+-- stands) was 2.5 studs under the round village's ground, where a fighter
+-- standing still counted as airborne. The site, its origin on the floor there.
+function Matches.grounded(site)
+	if type(site)~="table" or typeof(site.origin)~="Vector3" then return site end
+	local y=Hub.floorAt and Hub.floorAt(site.origin) or nil
+	if not y or math.abs(y-site.origin.Y)<.05 or math.abs(y-site.origin.Y)>12 then return site end
+	local out=table.clone(site)
+	out.origin=Vector3.new(site.origin.X,y,site.origin.Z)
+	return out
+end
 -- (pure, 21/12, the plan's contract: « le duel ne démarre que si les deux sont
 -- sur le toit ») Whether someone at `at` stands on the floor of a place: a
 -- place up on a roof (`up`) only from up there.
@@ -604,7 +617,7 @@ function Matches:start(player,playerId,botId,training,options)
 	-- (19/11, funnel) his first duel begins (a watched match is not his)
 	if not s.spectate then Matches.measure(player,s,"started") end
 	-- (14/11) A duel at a master's home: in the village, no stadium.
-	local site=s.nextSite;s.nextSite=nil
+	local site=Matches.grounded(s.nextSite);s.nextSite=nil
 	s.site=site;s.radius=site and site.radius or nil
 	if site then
 		s.origin=site.origin
@@ -762,7 +775,9 @@ function Matches:roundOver(s,winner,notify,advance)
 	elseif decided and not s.online and s.owner and s.human then
 		local won=winner==s.human
 		local gained=Progression.duelEnded(s.owner,s,won)
-		s.progress={mastery=gained and gained.mastery,gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=s.playerId,need=Masters.Need,
+		-- (23/12, the playtest: « MASTERY 0 » on a card that paid nothing) his
+		-- kit's mastery as it stands, whatever the duel paid
+		s.progress={mastery=gained and gained.mastery or Progression.masteryOf(s.owner,s.playerId),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=s.playerId,need=Masters.Need,
 			points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
 			-- (19/11, vague 2 DEV 5) the day's quests done, the days in a row
 			daily=gained and gained.daily,
@@ -832,7 +847,7 @@ function Matches:roundOver(s,winner,notify,advance)
 				local lost=0
 				for id,n in s.wins do if id~=seat.actor.id then lost+=n end end
 				local gained=Progression.versusEnded(seat.player,seat.fighter,won,used,lost)
-				seat.progress={mastery=gained and gained.mastery,gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
+				seat.progress={mastery=gained and gained.mastery or Progression.masteryOf(seat.player,seat.fighter),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
 					points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
 					ahead=Progression.ahead(seat.player,seat.fighter),daily=gained and gained.daily,
 					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap}
@@ -990,7 +1005,9 @@ function Matches:view(s,cursor,mine,theirs)
 			counter=math.max(0,(a.counterUntil or 0)-now),warpSerial=a.warpSerial or 0,travel=s.combat:travelView(a),
 			shield=a.shieldCharges or 0,shieldMax=a.def.SandShield and a.def.SandShield.Charges or 0,bound=a.reaction=="Bound",boundKind=if a.reaction=="Bound" then a.boundKind else nil,
 			awaken=math.max(0,(a.awakenUntil or 0)-now),gate=if (a.awakenUntil or 0)>now then a.gateOpen else nil,sight=if (a.sightUntil or 0)>now then true else nil,
-			awakenReady=a.def.Awakening~=nil and not a.awakened and a.health>0 and a.health<=a.def.Health*Config.Awaken.Threshold,
+			-- (23/12, the playtest: « T — AWAKEN » on screen, and T refused) offered
+			-- only to who has learned it on his tree
+			awakenReady=a.def.Awakening~=nil and not a.def.AwakeningLocked and not a.awakened and a.health>0 and a.health<=a.def.Health*Config.Awaken.Threshold,
 			-- Neji: Rotation dome, closed chakra points and sealed techniques.
 			-- (27/11) a vol plané: its flight and its landing on the back (Config.Flight)
 			flung=if a.flung and (a.reaction=="Knockback" or a.reaction=="Knockdown") then true else nil,

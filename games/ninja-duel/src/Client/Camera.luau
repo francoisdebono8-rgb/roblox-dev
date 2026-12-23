@@ -145,6 +145,46 @@ function Camera.keepHidden(faded,mine)
 	end
 	return out
 end
+-- (23/12, DEV, the playtest: an ultimate filmed through a shoulder, a door, a
+-- wall) An ultimate's shots are written for open ground (Shared/
+-- UltimateScripts); in a street their lens could stand in a house or in a
+-- body. KEEP_OFF: the nearest its lens comes to a body's middle.
+Camera.KEEP_OFF=4.2
+Camera.SHOT_TURNS={0,25,-25,50,-50,80,-80,120,-120}
+-- (pure) `eye` pushed out of the bodies at `bodies` (their middles).
+function Camera.keepOff(eye,bodies,least)
+	least=least or Camera.KEEP_OFF
+	for _,p in bodies do
+		local off=eye-p
+		if off.Magnitude<least then
+			eye=p+(if off.Magnitude>.05 then off.Unit else Vector3.new(0,.3,1).Unit)*least
+		end
+	end
+	return eye
+end
+-- A shot's lens with a clear line to what it films: turned about it (the same
+-- turn for the whole shot: `turn`, nil on its first frame), then brought in
+-- before what still stands in the way. `blocked(from, reach)` gives the share
+-- of the way that is free (1: all of it). (pure) Returns the lens, the turn.
+function Camera.clearShot(eye,at,blocked,turn)
+	local offset=eye-at
+	local function turned(deg) return if deg==0 then offset else CFrame.Angles(0,math.rad(deg),0):VectorToWorldSpace(offset) end
+	if turn==nil then
+		local best=-1
+		for _,deg in Camera.SHOT_TURNS do
+			local free=blocked(at,turned(deg))
+			if free>=.92 then turn=deg;break end
+			if free>best+.05 then best=free;turn=deg end
+		end
+	end
+	local reach=turned(turn or 0)
+	local free=blocked(at,reach)
+	if free<1 then
+		local length=reach.Magnitude
+		reach=reach.Unit*math.max(math.min(length,2.6),length*free-1.2)
+	end
+	return at+reach,turn or 0
+end
 -- (27/11, passe 4) the heights a street duel's lens may rise to over a house
 -- in its way (Camera:update)
 Camera.CRANE={0,4,8,12,16}
@@ -173,6 +213,22 @@ function Camera:setLocked(locked)
  if locked==self.locked then return end
  if locked then self.yaw=0 else self.yaw=self.boomAngle or self.yaw end
  self.locked=locked
+end
+-- (23/12, the playtest: free lens, a whole duel of blows beside him, and
+-- nothing ever says SHIFT locks on him) Two of his blows in the air one after
+-- the other with the lens free: the quiet line names the key for a moment
+-- (Client/UI), three times a duel at most.
+Camera.LOCK_TIP={misses=2,gap=8,most=3,shown=3.5}
+function Camera:missed(landed:boolean?,now:number)
+	local T=Camera.LOCK_TIP
+	if landed or self.locked then self.misses=0 return end
+	self.misses=(self.misses or 0)+1
+	if self.misses>=T.misses and (self.lockTold or 0)<T.most and now-(self.lockToldAt or -math.huge)>T.gap then
+		self.misses=0;self.lockTold=(self.lockTold or 0)+1;self.lockToldAt=now
+	end
+end
+function Camera:lockWord(now:number):boolean
+	return not self.locked and self.lockToldAt~=nil and now-self.lockToldAt<Camera.LOCK_TIP.shown
 end
 -- Impact-driven impulse. Small events must not make the camera twitch: only a
 -- finisher, launcher, parry, slam, teleport or big jutsu earns a reaction.
@@ -387,6 +443,28 @@ function Camera:fadeDecor(folder,a,target,lens,clock)
 		if not now[part] and part.Parent and math.abs(part.LocalTransparencyModifier-DECOR_FADE)<1e-3 then part.LocalTransparencyModifier=0 end
 	end
 	self.decorFaded=now
+end
+-- What an ultimate's lens cannot see through (a house, the arena's wall, the
+-- ground): Camera.clearShot's `blocked`. What it can (a prop, a trunk) fades.
+function Camera:shotBlocked(character,bot,folder)
+	local ray=RaycastParams.new();ray.FilterType=Enum.RaycastFilterType.Exclude
+	local exclude={}
+	if character then table.insert(exclude,character) end
+	if bot then table.insert(exclude,bot) end
+	for _,name in {"Effects"} do local f=folder and folder:FindFirstChild(name);if f then table.insert(exclude,f) end end
+	local fx=workspace:FindFirstChild("NinjaDuelFX");if fx then table.insert(exclude,fx) end
+	return function(from,reach)
+		local length=reach.Magnitude
+		if length<.1 then return 1 end
+		for _=1,6 do
+			ray.FilterDescendantsInstances=exclude
+			local hit=workspace:Raycast(from,reach,ray)
+			if not hit then return 1 end
+			if solid(hit.Instance) or hit.Instance==workspace.Terrain then return math.clamp(hit.Distance/length,0,1) end
+			table.insert(exclude,hit.Instance)
+		end
+		return 1
+	end
 end
 -- (B1, B0 defect 4) Whether the lens on screen is the player's own: not the
 -- round's intro, a K.O., an ultimate's sequence or a watched match. Only then
@@ -688,10 +766,17 @@ function Camera:update(data,dt)
 		-- The rig's own focus keeps following the player during the shots (it
 		-- was set to each shot's focus), so the cut lands on a settled frame.
 		local begun=left<(Config.IntroBegin or .75)
-		if not begun then focus=closeFocus;desired=close end
 		-- Each change of shot is a cut (the follow below glided it across the
 		-- gap, through the bodies).
 		local shot=if begun then "duel" elseif first then "first" else "second"
+		if not begun then
+			-- (23/12, the playtest: his VS filmed through a tree, he was not on it)
+			-- a clear line to his face, the same turn for the whole shot
+			if self.introShot~=shot then self.introTurn=nil end
+			local eye
+			eye,self.introTurn=Camera.clearShot(close,closeFocus,self:shotBlocked(character,bot,folder),self.introTurn)
+			focus=closeFocus;desired=eye
+		end
 		if self.introShot and self.introShot~=shot then self.cutNow=true end
 		self.introShot=shot
 	else
@@ -880,6 +965,11 @@ function Camera:update(data,dt)
 				local weye,wat=frame.world(eye),frame.world(at)
 				weye=Vector3.new(weye.X,math.max(weye.Y,frame.origin.Y-2.4),weye.Z)
 				if (wat-weye).Magnitude<.2 then wat=weye+frame.f end
+				-- (23/12) out of the houses and of the bodies
+				if cine.shotIndex~=index then cine.shotIndex=index;cine.turn=nil end
+				weye,cine.turn=Camera.clearShot(weye,wat,self:shotBlocked(character,bot,folder),cine.turn)
+				weye=Camera.keepOff(weye,{a,target})
+				if (wat-weye).Magnitude<.2 then wat=weye+frame.f end
 				local cf=CFrame.lookAt(weye,wat)*shake
 				-- The first shot eases in from the fight's lens; every later
 				-- cut is a cut (the script decides).
@@ -899,6 +989,8 @@ function Camera:update(data,dt)
 		cine.floorY=cine.floorY or math.min(a.Y,target.Y)
 		local eye=mid+Vector3.new(math.sin(angle)*look.dist,look.height,math.cos(angle)*look.dist)
 		if look.follow then eye=Vector3.new(eye.X,cine.floorY+look.height,eye.Z) end
+		eye=Camera.clearShot(eye,mid+Vector3.new(0,1,0),self:shotBlocked(character,bot,folder),0)
+		eye=Camera.keepOff(eye,{a,target})
 		local cf=CFrame.lookAt(eye,mid+Vector3.new(0,1,0))*shake
 		local ease=math.clamp(t/.3,0,1)
 		camera.CFrame=(self.rigCF or camera.CFrame):Lerp(cf,ease)

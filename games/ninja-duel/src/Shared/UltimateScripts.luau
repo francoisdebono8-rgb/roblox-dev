@@ -211,7 +211,7 @@ do
 	S.lotus={
 		opener="Lunge",close=1.6,
 		caster=caster,victim=victim,
-		blows={{.42,true},{1.0},{1.15},{1.3},{1.45},{1.6},{1.75},{1.9},{2.05},{2.2,true},{2.72,true,"OMOTE RENGE"}},
+		blows={{.42,true},{1.0},{1.15},{1.3},{1.45},{1.6},{1.75},{1.9},{2.05},{2.2,true},{2.72,true,"HIDDEN LOTUS"}},
 		final={reaction="Knockdown",push=P(0,-50,0),away=4,stun=1.2},
 		shots={
 			{0,{"caster",P(.9,1.3,3.4)},{"caster",P(0,1.4,0)},40},
