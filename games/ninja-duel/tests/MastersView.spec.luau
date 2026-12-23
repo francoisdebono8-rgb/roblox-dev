@@ -189,4 +189,15 @@ test("every master's kit leads somewhere and every kit is led to",function()
 	assert(led>=5,"too few kits lead to a master: "..led)
 end)
 
+-- (23/12, the playtest F198, F211)
+test("the story asks for the exam: the proctor's card says what it is and takes it; else his board",function()
+	local kits={state="ready",starter="Leaf",selected="Leaf",owned={Leaf=true},mastery={Leaf=50},story={next={kind="exam"},seals=8,need=8}}
+	local c=V.proctor(kits)
+	assert(c and c.primary.label=="TAKE THE EXAM" and c.primary.send[1]=="CupStart" and c.primary.send[2].player=="Leaf","the exam is not taken from his card")
+	assert(c.second.board==true,"the other duels are out of reach")
+	assert(string.find(c.line,"three duels",1,true) and string.find(c.note,"ŌTSUTSUKI",1,true),"it does not say what it is")
+	kits.story.next.kind="final";assert(V.proctor(kits)==nil and not V.onExam(kits),"the exam after the exam")
+	assert(V.proctor(nil)==nil and V.proctor({state="ready"})==nil)
+end)
+
 print(string.format("NinjaDuel masters' path on the roster (beta loop): %d PASS",passed))

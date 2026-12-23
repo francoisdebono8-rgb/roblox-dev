@@ -1116,7 +1116,9 @@ function UI.new(parent,send)
 	self.resultProgress=text(resultBox,"",UDim2.fromOffset(30,0),UDim2.fromOffset(10,10),15,MANGA.ink,STRONG_FONT)
 	self.resultProgress.Visible=false
 	-- In a tournament the card continues the bracket instead of a rematch.
-	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function() send(if self.inCup then "CupBracket" else "Rematch") end,MANGA.red)
+	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function()
+		if self.cupAgain then send("CupStart",{player=self.cupAgain}) else send(if self.inCup then "CupBracket" else "Rematch") end
+	end,MANGA.red)
 	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() send(if self.inCup then "CupLeave" else "Selection") end,MANGA.ink)
 	for _,bt in {self.rematchButton,self.rosterButton} do
 		bt.TextColor3=MANGA.cream;bt.TextScaled=true;bt.TextWrapped=true
@@ -2416,10 +2418,13 @@ function UI:render(data)
 	end
 	-- (Tournament) continue the bracket; a match watched names its winner.
 	self.inCup=data.cup~=nil
+	-- knocked out: straight back in, with the ninja he entered with
+	self.cupAgain=if self.inCup and data.cup.out and not data.spectate then data.cup.seats and data.cup.seats[data.cup.me] or nil else nil
+	local exam=MastersView.onExam(self.kits)
 	self.rosterButton.Text=if self.inCup then "LEAVE THE TOURNAMENT" elseif Config.Hub and Config.Hub.Enabled then "BACK TO KONOHA" else "RETURN TO THE ROSTER"
 	if self.inCup then
-		self.rematchButton.Text=if data.cup.out and not data.spectate and data.cup.eliminatedIn=="FINAL" then "THE FINAL BRACKET"
-			elseif data.cup.out and not data.spectate then "SEE WHO WINS IT  •  THE BRACKET" else "CONTINUE  •  THE BRACKET"
+		self.rematchButton.Text=if self.cupAgain then "TRY AGAIN" else "CONTINUE  •  THE BRACKET"
+		self.rosterButton.Text=if exam then "LEAVE THE EXAM" else "LEAVE THE TOURNAMENT"
 		if data.spectate then
 			local def=Fighters[winner.fighterId or ""]
 			self.resultTitle.Text=(if def then KitTexts.name(winner.fighterId) else "")..(if (data.roundsToWin or 1)>1 and data.wins then string.format("  %d–%d",math.max(data.wins.human or 0,data.wins.bot or 0),math.min(data.wins.human or 0,data.wins.bot or 0)) else "")
@@ -2427,12 +2432,13 @@ function UI:render(data)
 			self.resultSeal.Text="WIN"
 			self.resultNote.Text="One more name moves up the bracket."
 		elseif won then
-			self.resultNote.Text="You're through!"
+			self.resultNote.Text=if exam then "You're through! The exam goes on." else "You're through!"
 		else
 			-- (23/12, the playtest: the same words out in a quarter or in the
 			-- final, and nothing says he can come back)
-			self.resultNote.Text=if data.cup.eliminatedIn=="FINAL" then "The final. One duel from the title. Enter again when you want."
-				else "Out this time. Enter again when you want."
+			self.resultNote.Text=if exam then (if data.cup.eliminatedIn=="FINAL" then "One duel from passing the exam. Again?" else "Not passed yet. The exam starts over: three duels in a row.")
+				elseif data.cup.eliminatedIn=="FINAL" then "The final. One duel from the title. Again?"
+				else "Out this time. Again?"
 		end
 	end
 end

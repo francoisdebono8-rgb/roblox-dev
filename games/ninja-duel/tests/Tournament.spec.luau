@@ -234,6 +234,29 @@ test("his match: a duel against the next AI; lost, the bracket plays out without
 	assert(s.phase=="Bracket","no bracket after the elimination")
 end)
 
+-- (23/12, the playtest F210)
+test("knocked out: TRY AGAIN on that page opens a new bracket with the same ninja and build; never while he is still in",function()
+	local m,player=fresh()
+	send(m,player,"CupStart",{player="Leaf"})
+	local s=m.sessions[player]
+	local first=s.cup
+	local nodes=table.concat(first.build.nodes,",")
+	while s.phase=="Bracket" do
+		local n=last(player).cup.next
+		if n.mine then break end
+		send(m,player,"CupSkip")
+	end
+	send(m,player,"CupFight")
+	assert(s.phase=="Duel","setup: his match")
+	send(m,player,"CupStart",{player="Leaf"})
+	assert(s.cup==first and s.phase=="Duel","a new bracket in the middle of his match")
+	finish(m,player,false);step(m,1)
+	assert(s.phase=="Result" and first.out and not first.over,"setup: knocked out, on the result page")
+	send(m,player,"CupStart",{player="Leaf"})
+	assert(s.phase=="Bracket" and s.cup~=first and not s.cup.out,"TRY AGAIN did not open a bracket ("..tostring(s.phase)..")")
+	assert(first.over and first.champion,"the lost bracket was left open")
+	assert(table.concat(s.cup.build.nodes,",")==nodes and s.cup.seats[s.cup.me]=="Leaf","not the ninja and build he entered with")
+end)
 test("champion: three matches won, the champion's card; leaving ends the cup",function()
 	-- (DEC-040) the champion's bonus, once, for his kit, shown on his card
 	local Progression=H.load("Server/Progression")

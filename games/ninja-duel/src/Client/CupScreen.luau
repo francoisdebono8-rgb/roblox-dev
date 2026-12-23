@@ -42,7 +42,7 @@ function Cup.new(ui,send,kit)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	self.shell=shell
 	local title=K.inkTitle(K.text(shell,"PRODIGY TOURNAMENT",UDim2.fromOffset(110,30),UDim2.fromOffset(900,64),60,P.paper,K.TITLE_FONT))
-	title.ZIndex=42
+	title.ZIndex=42;self.title=title
 	self.subtitle=K.text(shell,"",UDim2.fromOffset(112,92),UDim2.fromOffset(1100,22),16,P.gold,K.BODY_FONT);self.subtitle.ZIndex=42
 	for i,name in {"QUARTER-FINALS","SEMI-FINALS","FINAL","CHAMPION"} do
 		local head=K.text(shell,name,UDim2.fromOffset(COLS[i],118),UDim2.fromOffset(W,24),18,P.muted,K.TITLE_FONT,Enum.TextXAlignment.Center)
@@ -118,7 +118,7 @@ function Cup.new(ui,send,kit)
 	self.championNote=cn
 	local again=K.button(champion,"NEW TOURNAMENT",UDim2.fromOffset(40,262),UDim2.fromOffset(620,56),function() self.send("CupStart",{player=self.lastFighter}) end,P.red)
 	again.ZIndex=51
-	local back=K.button(champion,"BACK TO THE ROSTER",UDim2.fromOffset(40,330),UDim2.fromOffset(620,56),function() self.send("CupLeave") end)
+	local back=K.button(champion,"BACK TO KONOHA",UDim2.fromOffset(40,330),UDim2.fromOffset(620,56),function() self.send("CupLeave") end)
 	back.ZIndex=51
 	self.championAgain=again
 	-- The spectator's banner over a watched match.
@@ -187,8 +187,12 @@ function Cup.outLine(cup)
 	if cup.out then return "Out this time. Come back sharper." end
 	return ""
 end
+-- The story's exam is this bracket: the page says so (23/12, the playtest F211).
+Cup.TITLE="PRODIGY TOURNAMENT"
 function Cup:draw(cup)
 	self.cup=cup
+	local exam=not cup.over and require(Shared.MastersView).onExam(self.ui.kits)
+	self.title.Text=if exam then "THE EXAM" else Cup.TITLE
 	self.lastFighter=cup.seats[cup.me]
 	local w=cup.winners
 	-- A seat is alive until a match it played was lost.
@@ -233,7 +237,7 @@ function Cup:draw(cup)
 		self.lineA.Text=Cup.outLine(cup)
 		self.lineB.Text=""
 		self.primary.Text="NEW TOURNAMENT"
-		self.secondary.Text="BACK TO THE ROSTER";self.secondary.Visible=true
+		self.secondary.Text="BACK TO KONOHA";self.secondary.Visible=true
 		self.leave.Visible=false
 	elseif n then
 		local a,b=nameOf(cup.seats[n.a]),nameOf(cup.seats[n.b])
@@ -277,7 +281,10 @@ function Cup:render(data)
 			self.championName.Text..=string.format("  •  +%d XP  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0)
 		end
 		-- (19/11, vague 2 DEV 5) the week's exam: passed, and the week's best
-		self.championNote.Text=Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE
+		-- (23/12) the story's exam passed: who waits for him now
+		local story=self.ui.kits and self.ui.kits.story
+		local final=type(story)=="table" and type(story.next)=="table" and story.next.kind=="final"
+		self.championNote.Text=if final then "EXAM PASSED. THE ŌTSUTSUKI COMES DOWN: HE WAITS FOR YOU." else Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE
 		if self.lastPhase~="Champion" then focus(self.championAgain) end
 	elseif phase=="Bracket" and self.lastPhase~="Bracket" then
 		focus(self.primary)

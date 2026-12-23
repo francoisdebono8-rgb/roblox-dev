@@ -272,22 +272,26 @@ function Tournament:matchOver(player,s)
 	end
 	s.cupAdvanceReady=true
 end
+-- The bracket's end: out, its rest is decided (who won); the attempt at the
+-- week's exam is sent once (19/11, DEV 5). True when there is a champion.
+function Tournament:settle(player,cup)
+	if cup.out then
+		for m=cup.match+1,7 do if not cup.winners[m] then cup.match=m;self:decide(cup,m) end end
+	end
+	if not cup.winners[7] then return false end
+	cup.over=true
+	cup.champion=cup.winners[7]
+	if cup.exam and not cup.examResult then
+		local ok,result=pcall(function() return weekly():submit(player,cup.exam,cup.champion==cup.me) end)
+		cup.examResult=if ok then result else nil
+	end
+	return true
+end
 -- After a result or a skip: the next match, or the end.
 function Tournament:advance(player,s)
 	local cup=s.cup
 	s.cupAdvanceReady=false
-	if cup.out then
-		-- Out: the rest of the bracket is decided, to show who won.
-		for m=cup.match+1,7 do if not cup.winners[m] then cup.match=m;self:decide(cup,m) end end
-	end
-	if cup.winners[7] then
-		cup.over=true
-		cup.champion=cup.winners[7]
-		-- (19/11, DEV 5) the attempt at the week's exam, sent once
-		if cup.exam and not cup.examResult then
-			local ok,result=pcall(function() return weekly():submit(player,cup.exam,cup.champion==cup.me) end)
-			cup.examResult=if ok then result else nil
-		end
+	if self:settle(player,cup) then
 		if cup.champion==cup.me then
 			-- (14/11) his face on Konoha's cliff, on every server (with the
 			-- week's exam on, the cliff is the exam's: Server/WeeklyExam)
@@ -327,6 +331,14 @@ function Tournament:request(player,s,action,payload)
 	end
 	if action=="CupStart" then
 		-- (Audit 04/11) and NEW TOURNAMENT once one is over (champion or out).
+		-- (23/12, the playtest F210: knocked out, he had to leave, walk back and
+		-- fill his entry again) TRY AGAIN on that very page: this bracket is
+		-- closed (its attempt sent), a new one opens with the build he entered with
+		local again=s.cup and s.cup.out and not s.cup.over and s.phase=="Result" and s.cupResolved
+		if again then
+			self:settle(player,s.cup)
+			if payload.nodes==nil and s.cup.build then payload.nodes=table.clone(s.cup.build.nodes) end
+		end
 		if (s.phase=="Selection" and not s.cup) or (s.cup and s.cup.over) then
 			-- (27/11, the OUTILLEUR's human robot: a locked kit, « la page
 			-- d'entrée s'est fermée, rien ne se passe ») a refusal says why

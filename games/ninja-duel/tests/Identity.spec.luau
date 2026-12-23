@@ -1347,17 +1347,18 @@ test("HUD · Sasuke's continuations and risks are said: the Dancing Leaf, the Li
  hudScene(function(ui)
   local me=plate("Lion",{lion=1.4,airborne=true,cue="SHADOW OF THE DANCING LEAF • HEAVY = LION COMBO"})
   ui:render(duelView(me,plate("Mirage")))
-  assert(ui.cue.Text==me.cue,"the Dancing Leaf is not said ("..ui.cue.Text..")")
+  -- (23/12, Client/FightWords) in plain words: the name large, its key on the line under it
+  assert(ui.cue.Text=="DANCING LEAF!","the Dancing Leaf is not said ("..ui.cue.Text..")")
   assert(ui.hint.Text=="RMB — LION COMBO","the Lion Combo is not prompted ("..ui.hint.Text..")")
   me.lion=0;me.airborne=false;me.awaken=6.5;me.curseHunger=true;me.cue="CURSE MARK • IT DOES NOT LET GO"
   ui:render(duelView(me,plate("Mirage")))
-  assert(ui.cue.Text==me.cue,"the curse's hold is not said")
-  assert(ui.hp.awake.Text:find("CURSE MARK",1,true) and ui.hp.awake.Text:find("HUNGRY",1,true),"the hungry curse is not said ("..ui.hp.awake.Text..")")
+  assert(ui.cue.Text=="IT DOES NOT LET GO!","the curse's hold is not said ("..ui.cue.Text..")")
+  assert(ui.hp.awake.Text:find("CURSE MARK",1,true) and ui.hp.awake.Text:find("LAND A BLOW",1,true),"the hungry curse is not said ("..ui.hp.awake.Text..")")
   -- From the other side: the charge can be broken, the miss punished.
   local itachi=plate("Mirage",{cue="CHIDORI MISSED • PUNISH"})
   ui:render(duelView(itachi,plate("Lion",{castId="Chidori",state="TechniqueChannel"})))
   assert(ui.hint.Text:find("BREAK THE CHIDORI CHARGE",1,true),"the Chidori charge is not marked breakable ("..ui.hint.Text..")")
-  assert(ui.cue.Text=="CHIDORI MISSED • PUNISH","the missed Chidori is not said")
+  assert(ui.cue.Text=="HE MISSED • HIT BACK","the missed Chidori is not said ("..ui.cue.Text..")")
  end)
 end)
 

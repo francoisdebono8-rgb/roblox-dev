@@ -201,6 +201,25 @@ function V.card(kits,id)
 	return out
 end
 
+-- (23/12, the playtest F198: the story said « win the exam, see the proctor »,
+-- and he opened the board of every duel, not a word on the exam) The proctor's
+-- card while the story asks for the exam: what it is, what it opens, one
+-- button to take it. nil otherwise: his board of duels.
+function V.onExam(kits)
+	local story=type(kits)=="table" and type(kits.story)=="table" and kits.story or nil
+	return story~=nil and type(story.next)=="table" and story.next.kind=="exam"
+end
+function V.proctor(kits)
+	if not V.onExam(kits) or not kits.selected then return nil end
+	return {
+		tag="THE EXAM",place="EIGHT NINJA  •  THREE DUELS TO WIN",
+		line="Win three duels in a row and you pass. Lose one and you start over. Simple, no?",
+		note="PASS, AND THE ŌTSUTSUKI COMES DOWN TO FACE YOU",
+		primary={label="TAKE THE EXAM",send={"CupStart",{player=kits.selected}}},
+		second={label="OTHER DUELS",board=true},
+	}
+end
+
 -- The result screen's line: mastery earned, a kit learned, a master waiting.
 function V.result(progress,kits)
 	if type(progress)~="table" then return nil end

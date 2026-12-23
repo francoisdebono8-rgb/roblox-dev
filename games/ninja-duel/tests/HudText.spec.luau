@@ -156,7 +156,8 @@ test("a fight speaks plainly: the key to press or one short thing, no engine wor
 	local P=Controls.PadLabel
 	assert(UI.fightWord("WALL SPLAT • E PURSUE • HEAVY BOUNCE",true,false)=="E TO CHASE")
 	assert(UI.fightWord("WALL SPLAT • E PURSUE • HEAVY BOUNCE",true,true)==P.Pursuit.." TO CHASE")
-	assert(UI.fightWord("SHADOW OF THE DANCING LEAF • HEAVY = PRIMARY LOTUS",true,false)==Controls.KeyLabel.Heavy..": PRIMARY LOTUS")
+	-- its key is on the hint line as long as the window is open (UI.conversion)
+	assert(UI.fightWord("SHADOW OF THE DANCING LEAF • HEAVY = PRIMARY LOTUS",true,false)=="DANCING LEAF!")
 	assert(UI.fightWord("HIT • Q TO ESCAPE",true,true)==P.Dodge.." TO ESCAPE")
 	assert(UI.fightWord("RUPTURE • READ",true,false)=="" and UI.fightWord("COMBO LIMIT",true,false)=="" and UI.fightWord("FLOW",true,false)=="")
 	assert(UI.fightWord("FLOW ×3",true,false)=="PERFECT TIMING ×3")

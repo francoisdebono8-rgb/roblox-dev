@@ -30,8 +30,10 @@ Words.EXACT={
 	["SEAL ON TARGET • 2 TO FOLLOW"]="2 TO FOLLOW",
 	["PARRY • SEALED • 2 TO FOLLOW"]="PARRY! • 2 TO FOLLOW",
 	["U-ZU-MA-KI • E, THEN HEAVY: NARUTO RENDAN"]="E, THEN HEAVY: NARUTO RENDAN",
-	["SHADOW OF THE DANCING LEAF • HEAVY: LOTUS"]="HEAVY: LOTUS",
-	["CURSED LEAF • HEAVY = LION COMBO"]="HEAVY: LION COMBO",
+	-- (his key is on the line under it as long as the window is open: UI.conversion)
+	["SHADOW OF THE DANCING LEAF • HEAVY: LOTUS"]="DANCING LEAF!",
+	["CURSED LEAF • HEAVY = LION COMBO"]="DANCING LEAF!",
+	["CURSE MARK • IT DOES NOT LET GO"]="IT DOES NOT LET GO!",
 	-- hit back now
 	["PARRY • PUNISH"]="PARRY! • HIT BACK",
 	["SHARINGAN • PARRY • COUNTER"]="PARRY! • HIT BACK",
@@ -98,7 +100,7 @@ Words.EXACT={
 -- Then, in order, a shape and what replaces it (or false).
 Words.RULES={
 	{"^FLOW ×(%d+)$","PERFECT TIMING ×%1"},
-	{"^SHADOW OF THE DANCING LEAF • HEAVY = (.+)$","HEAVY: %1"},
+	{"^SHADOW OF THE DANCING LEAF • HEAVY = .+$","DANCING LEAF!"},
 	{"^MULTI SHADOW CLONE • .+$","CLONES!"},
 	{"^FLYING THUNDER GOD • FROM BEHIND$","FROM BEHIND!"},
 	{"^FLYING THUNDER GOD • .+$","FLYING THUNDER GOD!"},

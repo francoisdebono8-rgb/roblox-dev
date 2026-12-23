@@ -150,7 +150,9 @@ pcall(function() require(script.Parent.ProfileNotice).start() end)
 -- (27/11, passe 3) the street duel's edge, drawn on the ground (Client/StreetRing)
 local streetRing=nil
 pcall(function() streetRing=require(script.Parent.StreetRing).new() end)
-pcall(function()
+-- (23/12) a failure here is the whole village gone (the old roster in its
+-- place): it was swallowed in silence, it is said in the console now
+local hubOk,hubWhy=pcall(function()
 	local HubClient=require(script.Parent.HubClient)
 	if HubClient.enabled() then
 		hubClient=HubClient.new(ui,camera,send,controlModule)
@@ -180,6 +182,7 @@ pcall(function()
 		end
 	end
 end)
+if not hubOk then warn("[NinjaDuel] the village did not start on this client: "..tostring(hubWhy)) end
 remote.OnClientEvent:Connect(function(data)
 	heard=true
 	if data.epoch<(current.epoch or 0) then return end

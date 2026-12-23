@@ -317,7 +317,10 @@ function Hub.new(ui,camera,send,controls)
 		if not self.active then return end
 		local master=prompt:GetAttribute("NinjaMaster")
 		if master then self:showCard(master) return end
-		if prompt:GetAttribute("NinjaBoard") then self:openBoard() end
+		if prompt:GetAttribute("NinjaBoard") then
+			-- the story's exam: his card first (Shared/MastersView.proctor)
+			if MastersView.proctor(self.kits) then self:showCard("Proctor") else self:openBoard() end
+		end
 		if prompt:GetAttribute("NinjaTrain") then self:train() end
 		-- (14/11) the market: the looks sold for Ryō
 		if prompt:GetAttribute("NinjaMarket") then self:openMarket("WEAPONS") end
@@ -1104,6 +1107,7 @@ Hub.CARD_TAG="INSPIRATION"
 function Hub:fillCard()
 	local id=self.cardId
 	if not id then return end
+	if id=="Proctor" then self:fillProctor() return end
 	local spot=HubMap.Masters[id]
 	local def=Fighters[id]
 	-- the black tag: « NAME · INSPIRATION », the suffix in soft red
@@ -1159,10 +1163,22 @@ function Hub:fillCard()
 		pair[1].Text=pair[2] and pair[2].label or ""
 	end
 end
+-- The proctor's card (the story's exam), in the master's.
+function Hub:fillProctor()
+	local a=MastersView.proctor(self.kits)
+	if not a then self:hideCard() return end
+	self.actions=a
+	self.cardName.Text=(HubMap.Proctor.name or "THE PROCTOR")..' <font color="#FF9C8A">· '..a.tag..'</font>'
+	self.cardPlace.Text=a.place;self.cardLine.Text="« "..a.line.." »";self.cardNote.Text=a.note
+	self.primary.Text=a.primary.label;self.primary.Visible=true
+	self.primary.AutoButtonColor=true;self.primary.BackgroundColor3=self.M.red
+	self.second.Text=a.second.label;self.second.Visible=true;self.third.Visible=false
+end
 function Hub:press(which)
 	local a=self.actions
 	local item=a and a[which]
 	if not item then return end
+	if item.board then self:openBoard() return end
 	if item.tree then
 		if self.ui.treePanel then self.ui.treePanel:show(item.tree,self.kits) end
 		return
