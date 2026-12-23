@@ -92,7 +92,7 @@ function View.new(kit,gui,send,walking)
 	self.stampTitle=kit.text(stamp,"",UDim2.fromOffset(16,10),UDim2.new(1,-32,0,56),52,M.red,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.stampTitle.ZIndex=45
 	self.stampLine=kit.text(stamp,"",UDim2.fromOffset(16,66),UDim2.new(1,-32,0,50),44,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.stampLine.ZIndex=45
 	self.stampSub=kit.text(stamp,"",UDim2.fromOffset(16,118),UDim2.new(1,-32,0,40),22,M.brown or M.ink,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center);self.stampSub.ZIndex=45
-	self.stamp=stamp
+	self.stamp=stamp;self.stampScale=kit.create("UIScale",stamp,{Scale=1})
 	-- (23/12, the playtest: nothing said how a kunai is thrown) what to do,
 	-- under the clock, until he has done it once
 	self.how=kit.text(gui,"",UDim2.new(.5,-260,0,106),UDim2.fromOffset(520,30),20,M.paper,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
@@ -211,11 +211,23 @@ function View:throw(screen)
 end
 
 -- ------------------------------------------------------------------ the loop
+-- (23/12, seen in Studio on a phone: « NO TIME » over the walker for 4 s, half of it
+-- empty) The end's card, from the window's height and whether it has a time to say: its
+-- scale, its height, where its last line stands, how long it stays. (pure)
+function View.stampFit(height,timed)
+	return math.clamp(height/720,.7,1.2),if timed then 170 else 112,if timed then 118 else 64,if timed then 4.5 else 2.6
+end
 function View:stampShow(lines)
 	self.stampTitle.Text=lines.title;self.stampLine.Text=lines.line;self.stampSub.Text=lines.sub
-	self.stampLine.Visible=lines.line~=""
+	local timed=lines.line~=""
+	self.stampLine.Visible=timed
+	local ok,h=pcall(function() return workspace.CurrentCamera.ViewportSize.Y end)
+	local scale,tall,sub,stay=View.stampFit(if ok and h then h else 720,timed)
+	self.stampScale.Scale=scale
+	self.stamp.AnchorPoint=Vector2.new(.5,0);self.stamp.Position=UDim2.fromScale(.5,.2)
+	self.stamp.Size=UDim2.fromOffset(460,tall);self.stampSub.Position=UDim2.fromOffset(16,sub)
 	self.stamp.Visible=true
-	self.stampUntil=os.clock()+4.5
+	self.stampUntil=os.clock()+stay
 end
 function View:frame(dt)
 	local me=Players.LocalPlayer

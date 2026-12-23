@@ -241,7 +241,8 @@ S.palms={
 		{2.33,P(5.8,2.8,-6.6),P(0,1,-.9),46,true},
 		{3.0,P(6.5,2,-1),P(0,1,-1),50,true},
 	},
-	cues={{0,"trigrams"},{.3,"palmRain"},{3.0,"silence"},{3.3,"impactFrame"},{3.3,"lastPalm"}},
+	-- (23/12, seen in Studio: its name came once the bars had gone, over the fight's page)
+	cues={{0,"trigrams"},{.3,"palmRain"},{2.82,"text:HAKKE ROKUJUYON SHO"},{3.0,"silence"},{3.3,"impactFrame"},{3.3,"lastPalm"}},
 }
 
 -- ITACHI - TSUKUYOMI. No blow is seen. The eye, close: the world goes red

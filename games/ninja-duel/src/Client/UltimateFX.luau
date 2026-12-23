@@ -683,7 +683,6 @@ CUE.lastPalm=function(ctx)
 	K.shockRing(ctx.fx.folder,p,ctx.look.edge,2,16,.35,ctx.frame.f)
 	K.shockRing(ctx.fx.folder,p+ctx.frame.f*2,ctx.look.core,1,10,.3,ctx.frame.f)
 	K.flash(ctx.fx.folder,p,ctx.look.edge,1.4,7,.2,.1)
-	UltimateFX.textPop(ctx.fx,"HAKKE ROKUJUYON SHO",rgb(220,226,255),nil,.8)
 	K.sound(K.anchorPart(ctx.fx.folder,p),K.SOUND.boom,.7,1.3)
 end
 
