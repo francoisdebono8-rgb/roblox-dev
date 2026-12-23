@@ -1,5 +1,38 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KONOHA-V2-20261223 — ANIMATEUR 23/12, 4 h : le village v2 de François est DANS LE JEU (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 02 h 29 : il envoie `kit_village_konoha_v2`. C'est son village entier, fait dans Blender à la taille R15 (1 unité = 1 stud). Sa réponse : « dans le jeu tel quel », et sa forêt remplacée par des arbres légers.
+- **Ce qui est en jeu** (`DistrictKit.KONOHA_V2=true`, district `Konoha`) : ses 268 maisons, ses 35 lieux, la falaise, le mur, la porte, les rues, les poteaux, les lanternes et ses arbres. Chaque surface porte ses textures :
+  - 55 images sur son compte ;
+  - un `SurfaceAppearance` par matière, dans `assets/KonohaV2Surfaces.rbxmx`. Un script de jeu ne peut pas écrire ColorMap, donc on clone ces SurfaceAppearance.
+- **La maquette KK1** est éteinte : `placed={}`, pas de sol en terrain. Sa forêt (2 M triangles) et ses gabarits R15 ne sont pas importés. Le district `GreatGate` est éteint : sa porte sud est à la même place.
+- **Les pièces** :
+  - modèles sur son compte : templates 107136624093418, lieux 77864144764876, maisons 105315165410202 / 114901406772330 / 97974305668340 / 72295955749724, mur 101367450808881, sol 77158637216762, rues 117283463076155 ;
+  - ids et manifeste : `docs/reports/village/konoha-v2-2026-12-23/` ;
+  - outils : `tools/blender/konoha_v2_export.py` et `konoha_v2_luau.py` ;
+  - données : `Shared/KonohaV2.luau` ;
+  - construction : `Server/District.buildV2`. Elle prend environ 15 s, pour 3 617 pièces.
+- **Les règles du corps** (`District.dressV2`) :
+  - chaque maison a une boîte invisible de ses murs, élargie jusqu'aux avant-toits (NinjaWall, WorldMaterial `house` pour les trous, NinjaRoof) ;
+  - ses toits sont ses propres meshes, sur lesquels on court (NinjaRoof) ;
+  - les lieux et la falaise sont solides par leur mesh (NinjaWall) ;
+  - le mur rond ne s'escalade pas (NinjaNoClimb) ;
+  - les troncs se grimpent, les feuillages portent ;
+  - le sol reste la `Ground` du hub, à y 0. Son village est posé à y 0,3.
+- **L'axe** : l'importeur lit le fichier en (-x, z, y). Un demi-tour le remet en (x, z, -y). Vu en jeu sur ND-A56 : la falaise était à la porte. C'est corrigé, et vu sur ND-A57.
+- **Vu en jeu** (ND-A57, `vu-en-jeu-A57/`) :
+  - la porte, avec les trois inspirations devant ;
+  - la grande rue dallée jusqu'à la résidence du Kage, avec la falaise derrière ;
+  - le village entier vu d'en haut.
+  - Les textures mettent environ une minute à arriver la première fois.
+- **DEV, à faire** (règles et intégration, DEC-069) :
+  1. Cinq maisons s'effacent parce qu'elles recouvraient des maîtres ou un perchoir (Mirage, Legion, Copycat, Leaf, Lion). Il faut placer les maîtres chez eux dans SON village (`HousesGivenWay` = 5). Flashstep flotte toujours à y 50.
+  2. Il faut revoir les sites de duel (HubMap.Streets), le centre du combat du bandit et les voyous, avec les rues de son plan.
+  3. La minimap montre l'ancien plan (DESIGN). Son plan est `konoha_plan.json`, dans le kit.
+  4. Escalade : voir INBOX-ANIM-NOTRE-KONOHA-20261223. Les boîtes rendent la façade lisse pour le corps, sans enlever ce qu'on voit.
+- Les rendus « notre Konoha » de cette nuit restent des études. La base, c'est son village.
+
 ## INBOX-ANIM-NOTRE-KONOHA-20261223 — ANIMATEUR 23/12, 2 h : notre Konoha dans Blender, quartier par quartier, et la consigne d'escalade (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 23/12 à 00 h 59 : « modélise d'abord entièrement dans Blender, rendus quartier par quartier, lieu important par lieu important, texture prévue… couleurs plus vives, différents toits… donne une âme à NOTRE Konoha ».

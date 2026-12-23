@@ -98,8 +98,25 @@ function District.make(name)
 	return part
 end
 
+-- (23/12) François's village v2: his models, loaded once (yields).
+District.v2models={}
+function District.preloadV2(district)
+	local loaded,missing={},{}
+	for group,id in district.v2.models do
+		local ok,model=pcall(District.deps.load,id)
+		if ok and model then District.cleaned(model);loaded[group]=model
+		else table.insert(missing,"v2 "..group.." ("..tostring(id).."): "..tostring(model)) end
+	end
+	District.v2models[district.id]=loaded
+	return #missing==0,missing
+end
+
 -- Every piece a district places, once (yields).
 function District.preload(district)
+	if district.v2 then
+		local ok,missing=District.preloadV2(district)
+		if not ok then return false,missing end
+	end
 	local missing={}
 	for _,p in district.placed or {} do
 		if District.templates[p.piece]==nil then
@@ -153,7 +170,7 @@ function District.build(f,district)
 	folder:SetAttribute("District",district.id)
 	-- (22/12) a big district (the whole village: thousands of parts) goes in by batches, the server
 	-- breathing between them; a small one at once, as before
-	local big=#(district.placed or {})>1500
+	local big=#(district.placed or {})>1500 or district.v2~=nil
 	if big then folder.Parent=f end
 	local n=0
 	for _,p in district.placed or {} do
@@ -168,6 +185,7 @@ function District.build(f,district)
 			if big and n%400==0 then task.wait() end
 		end
 	end
+	if district.v2 then District.buildV2(folder,district) end
 	if district.ground then pcall(district.ground.write) end
 	-- (22/12) the village's edge where the district has its own (the round wall): tall unseen walls on
 	-- its circle, open at its gates; the old village's square edge (Edge, swept by `unkeep`) cut it in two
@@ -193,6 +211,134 @@ function District.build(f,district)
 	folder.Parent=f
 	District.built[district.id]=folder
 	return folder
+end
+
+-- (23/12) How a part of François's village behaves, by its material (the name's "__<material>") and
+-- its group: what a body stands on and climbs is solid, the rest is only seen. His houses climb and
+-- break on a box of their walls (as the KK1 houses did: the body climbs a straight face, the breach
+-- cuts it), their roofs are their own meshes to run over; his places and his cliff are their meshes.
+local V2ROOF={"tuile","tole","toit_planches"}
+local V2WALL={"enduit","bois","brique","roche","dallage"}
+local function starts(s,list) for _,p in list do if string.sub(s,1,#p)==p then return true end end return false end
+function District.dressV2(part,group,V,surfaces)
+	local mat=string.match(part.Name,"__([%w_]+)") or ""
+	local m=V.materials[mat]
+	part.Anchored=true;part.CanTouch=false
+	if m then
+		local sa=m.tex and surfaces and surfaces:FindFirstChild(mat)
+		if sa then sa:Clone().Parent=part
+		else part.Color=Color3.fromRGB(m.rgb[1],m.rgb[2],m.rgb[3]) end
+		part.Material=if mat=="uni_eau" then Enum.Material.Glass else Enum.Material.SmoothPlastic
+		if mat=="uni_eau" then part.Transparency=.15 end
+		if mat=="uni_lanterne" then part.Material=Enum.Material.Neon;part.CastShadow=false end
+	end
+	local house=string.sub(group,1,7)=="maisons" or string.find(part.Name,"^T_maison")~=nil
+	local roof=starts(mat,V2ROOF)
+	local solid=false
+	if group=="mur" then solid=true;part:SetAttribute("NinjaNoClimb",true)
+	elseif group=="sol" then solid=false
+	elseif house then solid=roof
+	elseif group=="templates" then solid=starts(mat,{"bois","feuillage"})
+		if starts(mat,{"bois"}) then part:SetAttribute("NinjaWall",true) end
+	elseif group=="rues" then solid=starts(mat,{"bois"})
+	else solid=roof or starts(mat,V2WALL)
+		if solid and not roof then part:SetAttribute("NinjaWall",true) end
+	end
+	if roof and solid then part:SetAttribute("NinjaRoof",true) end
+	part.CanCollide=solid;part.CanQuery=solid
+end
+function District.buildV2(folder,district)
+	local V,at=district.v2,district.v2at
+	local surfaces=game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("KonohaV2Surfaces")
+	local root=Instance.new("Folder");root.Name="KonohaV2";root.Parent=folder
+	local n=0
+	local function put(part,parent)
+		part.Parent=parent
+		n+=1
+		if n%300==0 then task.wait() end
+	end
+	-- (the importer reads his file as (-x, z, y): half a turn makes it (x, z, -y), the axes the house
+	-- boxes and placements are written in; seen in ND-A56, the cliff stood at the gate)
+	local FLIP=CFrame.Angles(0,math.pi,0)
+	-- (ND-A56: five masters, a perch and the bandit's thugs stood inside his houses) a house that stands
+	-- on a place the game needs (a master, a perch, the spawn) gives way; the DEV places them in his
+	-- village afterwards (INBOX-ANIM-KONOHA-V2-20261223)
+	local need={}
+	local hub=folder.Parent
+	if hub then
+		for _,x in hub:GetDescendants() do
+			if x:IsA("BasePart") and (x.Name=="HubSpawn" or x.Name=="PerchDeck" or x.Name=="PerchPost" or (x.Name=="HumanoidRootPart" and x.Parent and x.Parent.Parent and x.Parent.Parent.Name=="Masters")) then
+				table.insert(need,x.Position)
+			end
+		end
+	end
+	local gone,goneBoxes={},{}
+	for _,h in V.houses do
+		local cf=at*CFrame.new(h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],h[9],h[10],h[11],h[12])
+		for _,p in need do
+			local l=cf:PointToObjectSpace(p)
+			if math.abs(l.X)<h[13]/2+3 and math.abs(l.Z)<h[15]/2+3 and l.Y<h[14]/2+6 then
+				gone[h[16] or ""]=true;table.insert(goneBoxes,{cf=cf,size=Vector3.new(h[13],h[14],h[15])});break
+			end
+		end
+	end
+	local function inGone(pos)
+		for _,b in goneBoxes do
+			local l=b.cf:PointToObjectSpace(pos)
+			if math.abs(l.X)<b.size.X/2 and math.abs(l.Z)<b.size.Z/2 then return true end
+		end
+		return false
+	end
+	local templates={}
+	for group,model in District.v2models[district.id] or {} do
+		local holder=Instance.new("Folder");holder.Name=group;holder.Parent=root
+		for _,d in model:GetDescendants() do
+			if d:IsA("MeshPart") then
+				District.dressV2(d,group,V,surfaces)
+				if group=="templates" then
+					templates[d.Name]=d
+				elseif gone[string.match(d.Name,"^(.-)__") or ""] then
+					d:Destroy()
+				else
+					d.CFrame=at*FLIP*d.CFrame
+					put(d,holder)
+				end
+			end
+		end
+	end
+	-- the shared meshes where his file puts them (his trees, two house types, the poles, the lanterns)
+	local shared=Instance.new("Folder");shared.Name="shared";shared.Parent=root
+	for _,p in V.placements do
+		local where=at*CFrame.new(p[2],p[3],p[4],p[5],p[6],p[7],p[8],p[9],p[10],p[11],p[12],p[13])
+		local s=p[14] or 1
+		if string.sub(p[1],1,6)=="maison" and inGone(where.Position) then continue end
+		for _,name in V.templates[p[1]] or {} do
+			local t=templates[name]
+			if t then
+				local c=t:Clone()
+				if s~=1 then c.Size=c.Size*s end
+				local local_=FLIP*t.CFrame
+				c.CFrame=where*CFrame.new(local_.Position*s)*local_.Rotation
+				put(c,shared)
+			end
+		end
+	end
+	-- each house's box: its walls (to its eaves), unseen; a wall to climb and to break, a roof to land on
+	local boxes=Instance.new("Folder");boxes.Name="houses";boxes.Parent=root
+	for i,h in V.houses do
+		if gone[h[16] or ""] then continue end
+		local b=Instance.new("Part");b.Name="HouseBox";b.Anchored=true;b.CanTouch=false
+		b.Transparency=1;b.CastShadow=false
+		b.Size=Vector3.new(h[13],h[14],h[15])
+		b.CFrame=at*CFrame.new(h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],h[9],h[10],h[11],h[12])
+		b:SetAttribute("NinjaWall",true);b:SetAttribute("NinjaRoof",true);b:SetAttribute("WorldMaterial","house")
+		b:SetAttribute("KitPiece","HouseBox")
+		put(b,boxes)
+	end
+	local g=0 for _ in gone do g+=1 end
+	root:SetAttribute("HousesGivenWay",g)
+	root:SetAttribute("Parts",n)
+	return root
 end
 
 -- Loads and builds every district François said yes to. Returns the ids built.

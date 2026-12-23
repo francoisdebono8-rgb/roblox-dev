@@ -145,6 +145,26 @@ table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-910,-3860
 for _,d in DistrictKit.Districts do
 	if d.id=="HospitalRoof" or d.id=="Academy" then d.enabled=not DistrictKit.KONOHA_KK1 end
 end
+-- (23/12, 02 h 29, François sends kit_village_konoha_v2, his whole village built in Blender at R15 size:
+-- « dans le jeu tel quel », his forest replaced by our lighter trees.) The Konoha district now raises HIS
+-- village (Shared/KonohaV2, tools/blender/konoha_v2_export.py + konoha_v2_luau.py): his houses, places,
+-- cliff, wall, streets and trees, each surface in his kit's textures (assets/KonohaV2Surfaces.rbxmx), in
+-- place of the KK1 maquette. His wall is 857 studs round, inside our circle (908); his south gate stands
+-- where the great gate was, so the great gate district gives way to his. His cliff runs north past the
+-- old square, so the district's area reaches it.
+DistrictKit.KONOHA_V2=true
+if DistrictKit.KONOHA_V2 then
+	for _,d in DistrictKit.Districts do
+		if d.id=="Konoha" then
+			d.placed={};d.ground=nil
+			d.v2=require(script.Parent.KonohaV2)
+			d.v2at=CFrame.new(0,0.3,-2898)
+			d.area={-1200,-4260,1200,-1990}
+		elseif d.id=="GreatGate" then
+			d.enabled=false
+		end
+	end
+end
 
 function DistrictKit.piece(name) return name and DistrictKit.Pieces[name] or nil end
 local function id(v) return type(v)=="string" and string.match(v,"^rbxassetid://%d+$")~=nil end
