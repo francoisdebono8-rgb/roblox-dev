@@ -1,36 +1,32 @@
-# Épisode 1 refait : « WATCH THE SMOKE. », combat 1 sur 3 (CM, 23/12)
+# Combat 1 sur 3 : « WATCH THE SMOKE. » (CM, 23/12)
 
 ## État
-- **Monté et envoyé à François, son avis est attendu.** Rien n'est publié sans son clic.
-- Il remplace « WATCH THE SCROLL. », refusé par François le 23/12 à 13 h 13 : « super enfantin… je préfère une suite de combats vraiment Naruto… des combats épiques et qu'il y en ait 3 ».
-- Lecture retenue : trois épisodes, un grand combat chacun. Pas de gag, pas de bulle.
+- **Version 2 montée et envoyée à François le 23/12 vers 16 h, son avis est attendu.** Rien n'est publié sans son clic.
+- La version 1 lui a plu (« la vidéo est très cool, les animations cool »). Il demandait : un duel sabre-kunai lisible, un coup vers l'arrière qui ne semble plus se planter dans son propre ventre, un lien avec le jeu, plus d'univers Naruto, et une boule de feu crachée de loin (« je m'éloigne pour pas me prendre ma propre boule de feu »).
+- « WATCH THE SCROLL. » reste refusé.
 
-## Le combat (20,8 s)
-1. Une trentaine de clones de l'avatar tombe du ciel sur un seul rival, dans une rue du village de François, au coucher du soleil.
-2. Il les coupe un par un. Chacun part en fumée.
-3. Il est seul. Une feuille lui tombe devant les yeux. La fumée se lève : « EVERY CLONE LEFT A BOMB. »
-4. Le vrai était sur un toit. Un seul signe de main. La rue explose, il retombe devant les flammes et avance.
-5. Le rival sort du feu. Choc en l'air, sabre contre kunai.
-6. Boule de feu. Le rival la coupe en deux : l'avatar était juste derrière.
-7. Deux autres rivaux apparaissent : « 1 DOWN. 2 TO GO. »
+## Ce qui change (28,3 s)
+1. **L'enjeu : le rang.** L'avatar est GENIN, le rival CHUNIN d'un autre village. « WINNER TAKES THE RANK », puis « NEW RANK CHUNIN ». Les deux suivants attendent : JONIN (sable) et ANBU (marée). « WHO'S NEXT? »
+2. **Le coup vers l'arrière** : vu de profil, la lame passe sous le bras et traverse le clone qui l'attrapait.
+3. **Le duel** : plan serré, kunai plus gros, lames bloquées, étincelles, deux parades, le cadre suit les deux ninjas.
+4. **La bûche** : le rival transperce l'avatar, il ne reste qu'un tronc.
+5. **La distance** : l'avatar retombe loin, charge son chakra (aura bleue, pierres qui se soulèvent), fait trois signes (巳 未 寅), crache le feu, puis saute en arrière.
+6. **La fin** : le rival coupe la boule de feu en deux, son sabre passe au-dessus de l'avatar baissé, le poing de chakra le renverse.
+7. **Les bandeaux** ont une plaque de métal : La Porte pour l'avatar, un emblème de montagne inventé pour le rival.
 
 ## Le lien avec le jeu
-- Le lieu : l'avenue nord de `KonohaV2`, ses maisons, ses lanternes. Filmé dans Studio (place de travail, non enregistrée).
-- L'avatar de François en tenue ninja, bandeau à l'emblème du village. Les rivaux ont le même corps Roblox.
-- Le papier explosif est notre dessin (`tagart.py`, police Yuji Boku, licence SIL OFL), sur le principe demandé par François : papier crème, bord rouge, encre noire, 爆.
-- C'est une scène mise en scène, pas une vraie partie.
+- Rangs de `src/Shared/Ranked.luau` (GENIN, CHUNIN, JONIN, ANBU). Dans le jeu, le rang ne bouge que dans les duels entre deux joueurs : le rival est donc montré comme un autre joueur, pas comme un bandit.
+- Le chakra se charge avec Z, la bûche, les clones et la boule de feu existent dans le jeu.
+- Lieu : l'avenue nord de `KonohaV2`. C'est une scène mise en scène, pas une vraie partie.
 
 ## Textes prêts
-- **YouTube, titre :** He popped every clone. That was the trap 💥 | Naruto-inspired Roblox game
-- **YouTube, description :** A whole wave of clones falls on one ninja. He cuts them all down. Then he looks at the ground. Fight 1 of 3. Ninja Duel is a Naruto fan game, soon on Roblox. #naruto #roblox #robloxanime
-- **TikTok :** every clone left a bomb 💥 (fight 1/3) #naruto #roblox #robloxanime #animefight #ninjaduel
-- **Commentaire à épingler :** Who's next: the sand ninja or the tide ninja? 👇
+- **YouTube, titre :** Genin vs Chunin: watch the smoke 💥 | Naruto-inspired Roblox game
+- **YouTube, description :** A genin challenges a chunin from another village. The winner takes the rank. Fight 1 of 3. Ninja Duel is a Naruto fan game, soon on Roblox. #naruto #roblox #robloxanime
+- **TikTok :** genin vs chunin. watch the smoke 💥 (fight 1/3) #naruto #roblox #robloxanime #animefight #ninjaduel
+- **Commentaire à épingler :** I'm Chunin now. Who's next: the Jonin or the Anbu? 👇
 
 ## Mesures
-1080 × 1920, 30 images/s, 623 images, aucune répétée ni noire, −13,9 LUFS, crête −1,9 dB. Le son est mesuré, pas écouté.
-
-## Connu
-- À la chute, le rival touche le bord droit de l'image. Le cadre corrigé est prêt (`film_v3_recentred.py`), pas refilmé : Studio a été fermé pendant le tournage.
+1080 × 1920, 30 images/s, 850 images, aucune figée ni noire, −13,7 LUFS, crête −1,1 dB. Le son est mesuré, pas écouté.
 
 ## Fabrication
-`tools/marketing/video/film_blender/ep1b_watch_the_smoke/` : `fight.py` (chorégraphie) → `film.py` (plans, vitesses) → `pack_b.py` et `data_b.py` (modèles et images-clés) → `scene_h.luau` avec `one.py` (scène) → `prep.luau` et prises ralenties dans Studio → `edit_h.py` (montage, mots, son) → `cover_h.py` (miniature).
+`tools/marketing/video/film_blender/ep1c_watch_the_smoke_v2/` : `fight.py` → `film.py` → `pack_c.py`, `data_c.py` → `scene_k.luau` avec `one.py` → prises dans Studio (`ep1b/prep.luau` puis `prep_v2.luau`) → `edit_k.py takes.txt` → `cover_k.py`. La police des signes est Yuji Boku (SIL OFL, paquet @fontsource/yuji-boku). La version 1 reste dans `ep1b_watch_the_smoke/`.
