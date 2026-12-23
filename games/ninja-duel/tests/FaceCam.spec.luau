@@ -169,4 +169,14 @@ test("the cartoon face: its shapes for the six expressions",function()
 	local FaceCam=H.load("Client/FaceCam")
 	for _,name in FaceCam.EXPRESSIONS do assert(FaceCam.CARTOON[name],"a cartoon for "..name) end
 	assert(FaceCam.CARTOON.none and FaceCam.needsCartoon(nil)==false,"none, and no head")
+	-- (23/12) in a rage the brows come down towards the nose, struck they go up there
+	local function brows(name)
+		local holder=Instance.new("Frame")
+		FaceCam.drawCartoon(holder,FaceCam.CARTOON[name])
+		local at={}
+		for _,c in holder:GetChildren() do if c.Name=="Brow" then at[if c.Position.X.Scale<.5 then "left" else "right"]=c.Rotation end end
+		return at.left,at.right
+	end
+	local l,r=brows("rage");assert(l>10 and r<-10,"the rage looks worried: "..l.." "..r)
+	l,r=brows("hit");assert(l<-5 and r>5,"struck, he looks angry: "..l.." "..r)
 end)

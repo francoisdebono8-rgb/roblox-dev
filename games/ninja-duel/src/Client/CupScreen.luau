@@ -102,7 +102,7 @@ function Cup.new(ui,send,kit)
 	link(7,COLS[3]+W,F_Y[1],F_Y[2],COLS[4],CHAMP_Y)
 	-- The next match: who, the words before it, the buttons.
 	local panel=K.inkCard(K.frame(shell,UDim2.fromOffset(110,722),UDim2.fromOffset(1430,150),K.CARD,0),10)
-	panel.ZIndex=42
+	panel.ZIndex=42;self.nextPanel=panel
 	self.nextTitle=K.inkTitle(K.text(panel,"",UDim2.fromOffset(24,12),UDim2.fromOffset(820,40),34,P.paper,K.TITLE_FONT));self.nextTitle.ZIndex=43
 	self.lineA=K.text(panel,"",UDim2.fromOffset(26,58),UDim2.fromOffset(820,36),25,P.text,K.BODY_FONT);self.lineA.ZIndex=43
 	self.lineB=K.text(panel,"",UDim2.fromOffset(26,98),UDim2.fromOffset(820,36),25,P.muted,K.BODY_FONT);self.lineB.ZIndex=43
@@ -163,19 +163,25 @@ local function nameOf(id)
 	local def=Fighters[id or ""]
 	return if def then KitTexts.name(id) else "?"
 end
+Cup.NEXT={y=722,h=150,lines={{24,12,820,40},{26,58,820,36},{26,98,820,36}}}
+Cup.NEXT_PHONE={y=710,h=182,lines={{24,8,674,36},{26,46,670,64},{26,112,670,64}}}
 -- (23/12, tools/ui --lire: WATCH was 24 px tall on a phone, SKIP and LEAVE 21) The next
 -- match's buttons: two rows; on a phone one row, a finger tall, the words beside.
 function Cup:placeNext(phone)
 	local function put(b,x,y,w,h,size) b.Position=UDim2.fromOffset(x,y);b.Size=UDim2.fromOffset(w,h);b.TextSize=size end
 	if phone then
-		put(self.primary,712,22,300,108,40);put(self.secondary,1026,22,190,108,34);put(self.leave,1230,22,180,108,30)
+		put(self.primary,712,36,300,108,40);put(self.secondary,1026,36,190,108,34);put(self.leave,1230,36,180,108,30)
 	else
 		put(self.primary,880,18,526,56,32);put(self.secondary,880,84,256,48,24);put(self.leave,1226,84,180,48,24)
 	end
-	local w=if phone then 670 else 820
-	for _,t in {self.nextTitle,self.lineA,self.lineB} do
-		t.Size=UDim2.fromOffset(w,t.Size.Y.Offset);t.TextScaled=true
-		if not t:FindFirstChildOfClass("UITextSizeConstraint") then self.kit.create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=14}) end
+	-- (23/12, seen in Studio on a phone: « Fate? I'll knock that word right », cut there) the
+	-- words before the match on two lines each there, the card a little taller
+	local L=if phone then Cup.NEXT_PHONE else Cup.NEXT
+	if self.nextPanel then self.nextPanel.Position=UDim2.fromOffset(110,L.y);self.nextPanel.Size=UDim2.fromOffset(1430,L.h) end
+	for i,t in {self.nextTitle,self.lineA,self.lineB} do
+		local r=L.lines[i]
+		t.Position=UDim2.fromOffset(r[1],r[2]);t.Size=UDim2.fromOffset(r[3],r[4]);t.TextScaled=true
+		if not t:FindFirstChildOfClass("UITextSizeConstraint") then self.kit.create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=10}) end
 	end
 end
 function Cup:press(which)

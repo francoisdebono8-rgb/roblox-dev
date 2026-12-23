@@ -67,6 +67,14 @@ UI.KO_PHONE=.78
 -- (pure) The size of the quiet line in the HUD's own units, `scale` its scale: 18, and
 -- never under 12 px on the glass.
 function UI.whisper(scale:number):number return math.max(18,math.ceil(12/math.max(.05,scale))) end
+-- (23/12, seen in Studio on a phone: « CLONES 6 » in letters of 5 px) What changes the
+-- fight, said under a fighter's bars: between his chakra and the rounds' dots where its
+-- 14 units can be read; on a smaller page beside the dots, a line lower while an
+-- awakening is said there. (pure) From the face's side: x, y, the letters' size.
+function UI.statusAt(scale:number,awake:boolean):(number,number,number)
+	if scale*14>=11 then return UI.PORTRAIT+14,84,14 end
+	return UI.PORTRAIT+82,if awake then 130 else 102,math.ceil(12/math.max(.05,scale))
+end
 UI.TRAIL=Color3.fromRGB(255,156,138)
 UI.CHAKRA_INK=Color3.fromRGB(16,70,160)
 UI.CHAR=Color3.fromRGB(43,29,22)
@@ -899,7 +907,7 @@ function UI.new(parent,send)
 		-- bar and them
 		local statusAt,statusSize=RUN(MW+14,14,84,16)
 		local status=text(box,"",statusAt,statusSize,14,MANGA.cream,STRONG_FONT,align)
-		create("UIStroke",status,{Color=palette.ink,Thickness=1,Transparency=.3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+		create("UIStroke",status,{Color=palette.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- Neji's chakra points closed on this fighter: four pips at the far end of
 		-- the chakra bar (both players read them), each lit as it closes.
 		local points={}
@@ -946,7 +954,7 @@ function UI.new(parent,send)
 		koMark.ZIndex=(medallion.ZIndex or 1)+7;koMark.Visible=false;koMark.TextTransparency=.15
 		create("UIStroke",koMark,{Color=MANGA.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		local caseStroke=create("UIStroke",medallion,{Color=MANGA.ink,Thickness=0,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		return {flash=flash,koMark=koMark,caseStroke=caseStroke,home=medallion.Position,box=box,name=name,title=title,fill=fill,lag=lag,chakra=chakra,ultimate=ultimate,status=status,pips=pips,subLabel=subLabel,medals=medals,points=points,pointsShown=0,awake=awake,initial=initial,ring=ring,glow=glow,right=right,base=base,medallion=medallion}
+		return {run=RUN,flash=flash,koMark=koMark,caseStroke=caseStroke,home=medallion.Position,box=box,name=name,title=title,fill=fill,lag=lag,chakra=chakra,ultimate=ultimate,status=status,pips=pips,subLabel=subLabel,medals=medals,points=points,pointsShown=0,awake=awake,initial=initial,ring=ring,glow=glow,right=right,base=base,medallion=medallion}
 	end
 	self.hp=plate("left")
 	self.enemy=plate("right")
@@ -1333,6 +1341,7 @@ function UI.new(parent,send)
 		-- Studio capture aid (see Camera): shrink the HUD into the visible region.
 		if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("NinjaDuelCaptureShift") then s*=.66 end
 		hudScale.Scale=s
+		self.hudK=s
 		-- A UIScale also shrinks the frame it scales: size the HUD up by the
 		-- same factor so its bottom row sits at the bottom of the screen (the
 		-- slots and help used to float mid-screen on a small viewport).
@@ -1346,6 +1355,7 @@ function UI.new(parent,send)
 		if self.hp and self.hp.box then self.hp.box.Position=UDim2.fromOffset(left,16);self.hp.box.Size=UDim2.fromOffset(span,124) end
 		if self.enemy and self.enemy.box then self.enemy.box.Size=UDim2.fromOffset(span,124) end
 		if self.round then self.round.Position=UDim2.fromOffset(middle-UI.ROUND_W/2,18) end
+		for _,p in {self.hp,self.enemy} do if p.subLabel then p.subLabel.TextSize=math.clamp(math.ceil(12/s),16,20) end end
 		-- (23/12, seen at a phone's size: why a button did nothing, in letters of 8 px)
 		if self.channel then
 			self.channel.TextSize=UI.whisper(s);self.channel.Size=UDim2.fromOffset(500,self.channel.TextSize+6)
@@ -2019,6 +2029,9 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	if self.introLeft then self.introLeft.Visible=phase==nil;self.introRight.Visible=phase==nil;self:introBands() end
 	-- (23/12: its « VS » stayed, alone, at the challenger's feet)
 	if self.introVs then self.introVs.Visible=phase==nil end
+	-- (23/12, seen in Studio, the final: the bubble over « THE FINAL • THE STADIUM », its
+	-- last letters coming out) the place is said once he has spoken
+	if self.introRound then self.introRound.Visible=phase==nil end
 	if not phase then return end
 	-- (DEV 26/11) a dare may name its speaker (the forest's bandit is no prodigy)
 	local who=Text.upper(dare.who or KitTexts.name(dare.kit) or "")
@@ -2318,6 +2331,11 @@ function UI:render(data)
 		for _,body in data.bodies or {} do if body.owner==actor.id and body.kind=="clone" and not body.ephemeral then clones+=1 end end
 		if clones>0 then widget.status.Text..="   •   CLONES "..clones end
 		widget.status.Text=(string.gsub(widget.status.Text,"^%s*•%s*",""))
+		if widget.status.Text~="" and widget.run then
+			local sx,sy,letters=UI.statusAt(self.hudK or 1,widget.awake.Text~="")
+			widget.status.Position,widget.status.Size=widget.run(sx,14,sy,letters+2)
+			widget.status.TextSize=letters
+		end
 		local won=if actor==h then (data.wins and data.wins.human or 0) else (data.wins and data.wins.bot or 0)
 		for k,m in widget.medals do
 			m.Visible=(data.roundsToWin or 1)>1 and k<=(data.roundsToWin or 1)

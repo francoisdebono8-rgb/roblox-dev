@@ -254,6 +254,14 @@ test("on a phone: why a button did nothing is read, K.O. stands under the bodies
 		assert(UI.whisper(scale)*scale>=11.9,string.format("%d x %d: %.1f px",v[1],v[2],UI.whisper(scale)*scale))
 	end
 	assert(UI.whisper(1)==18 and UI.KO_AT>=.7 and UI.KO_PHONE>UI.KO_AT)
+	-- (23/12, seen in Studio on a phone: « CLONES 6 » in 5 px) under the bars too, beside the
+	-- rounds' dots there, clear of the awakening's own line (101 to 129)
+	for _,s in {.55,.65,.78,.8,1,1.25} do
+		local x,y,size=UI.statusAt(s,false)
+		local _,low=UI.statusAt(s,true)
+		assert(size*s>=11,string.format("scale %.2f: the status in %.1f px",s,size*s))
+		assert(if y>=100 then x>=UI.PORTRAIT+70 and low>=129 else y+size<=100 and low==y,"the status over the dots or the awakening at "..s)
+	end
 end)
 
 test("a page's title stands clear of Roblox's own buttons, a phone gives a page its window",function()

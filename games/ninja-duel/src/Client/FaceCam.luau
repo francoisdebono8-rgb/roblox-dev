@@ -296,7 +296,9 @@ function FaceCam.drawCartoon(holder,shape)
 		else -- narrow
 			bar(holder,"Eye",UDim2.fromScale(.17,.07),UDim2.fromScale(cx,.49),0)
 		end
-		bar(holder,"Brow",UDim2.fromScale(.21,.065),UDim2.fromScale(cx,.33),side*shape.brow)
+		-- (23/12, seen in Studio: the challenged one « in a rage » with a worried look) angry,
+		-- a brow comes down towards the nose: \ on the picture's left, / on its right
+		bar(holder,"Brow",UDim2.fromScale(.21,.065),UDim2.fromScale(cx,.33),-side*shape.brow)
 	end
 	local m=shape.mouth
 	if m=="line" then bar(holder,"Mouth",UDim2.fromScale(.24,.05),UDim2.fromScale(.5,.72))

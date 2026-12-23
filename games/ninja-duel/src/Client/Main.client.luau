@@ -221,8 +221,9 @@ remote.OnClientEvent:Connect(function(data)
 	ui:render(data)
 	if lobbyPanel then lobbyPanel:render(data) end
 	cupScreen:render(data)
-	-- (23/12, drawn, tools/ui: his buttons over the controls' sheet, over the settings)
-	if touch then touch.hudOff=(ui.hud~=nil and ui.hud.Visible==false) or ui:overDuel();touch:render(data) end
+	-- (23/12, drawn, tools/ui: his buttons over the controls' sheet, over the settings;
+	-- seen in Studio: over the last blow, when there is nothing left to press)
+	if touch then touch.hudOff=(ui.hud~=nil and ui.hud.Visible==false) or ui:overDuel() or (data.ko~=nil and data.ko~=false);touch:render(data) end
 	if data.phase=="Duel" and data.serverNow then presentation:noteSnapshot(workspace:GetServerTimeNow()-data.serverNow) end
 end)
 local nextMove=0

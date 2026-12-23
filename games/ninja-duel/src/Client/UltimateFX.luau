@@ -702,8 +702,10 @@ CUE.eye=function(ctx)
 		K.new("UICorner",{CornerRadius=UDim.new(1,0)},pupil)
 		for k=0,2 do
 			local a=k*math.pi*2/3
-			local blade=K.new("Frame",{BackgroundColor3=Color3.new(),Size=UDim2.fromScale(.12,.42),AnchorPoint=Vector2.new(.5,1),
-				Position=UDim2.fromScale(.5,.5),Rotation=math.deg(a),BorderSizePixel=0},eye)
+			-- (23/12, seen in Studio: a flower beside the pupil) a frame turns about its own
+			-- middle, wherever its anchor is: each blade's middle is half a blade out
+			local blade=K.new("Frame",{BackgroundColor3=Color3.new(),Size=UDim2.fromScale(.12,.42),AnchorPoint=Vector2.new(.5,.5),
+				Position=UDim2.fromScale(.5+math.sin(a)*.21,.5-math.cos(a)*.21),Rotation=math.deg(a),BorderSizePixel=0},eye)
 			K.new("UICorner",{CornerRadius=UDim.new(1,0)},blade)
 		end
 		K.tween(eye,.35,{Size=UDim2.fromScale(.9,.9),Rotation=120},Enum.EasingStyle.Quint)
