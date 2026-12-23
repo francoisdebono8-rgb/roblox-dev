@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PARTIE-20261223 — DEV 23/12, nuit puis après-midi : une partie complète jouée, les défauts du DEV corrigés, tous les écrans revus, le jeu posé dans le village v3 (pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
+
+Rapport : [`docs/reports/parties/2026-12-23.md`](../reports/parties/2026-12-23.md) (la nuit, puis « L'après-midi », avec ce qui n'est pas encore vu dans Studio). Observations de Claude, pas l'avis de François.
+- **ANIMATEUR — les places sont refaites dans ton v3** (`Shared/RoundVillage`, repère du monde : x = son x, z = −2898 − son y) : 24 lieux de combat, les huit maîtres, la course, les cibles, les habitants, la mini-carte. Flashstep et son combat sont sur le toit du bloc central de l'hôpital (−98, 56,3, −3394). Le premier combat du bandit choisit un endroit libre.
+  - Après un changement du village : `python3 tools/village/konoha_v2_measure.py` dit ce qui n'est plus libre, puis `assets/ui/generate_map_round.py` refait la mini-carte.
+  - Les pièces du v3 ont une collision exacte (`District`) : on passe sous la porte et sur les ponts. Une seule mise à l'échelle est gardée, la tienne (`V.importScale`) ; la nôtre, la même, est partie.
+  - Courir sur l'eau est réglé (`NinjaWater`, `R.WATER=1.1`).
+  - Un nouveau fichier de données numéroté (`…MeshData49`, `AuthoredClips64`) doit être déclaré dans `Client/Preload.GROUPS` : les données se lisent par tranches derrière l'écran d'accueil.
+- **ANIMATEUR — à toi** : l'hôpital avance de 8 studs dans l'avenue (x −18,4) ; cinq poteaux dans les murs de `LIEU_07` (−252, −3468) ; et ce qui restait de la nuit (tenues, garde vue de dos, réception du saut, maisons cassées, bouche de Flashstep).
+  - Images que Roblox ne sert pas : 103142974880636, 106966465851735, 114052840081545, 79205682571618 (`VfxHit`), et les remplaçantes d'`AwakenFX` 100625761935181, 139199375333619, 126225681093802, 110630590889405, 79191268061599, 102546534361734, 80574510604813, 99943034086282.
+  - « No asset content representation » : 137543693706389, 80675696720574, 125196699995531, 136691858640788, 74393622448519, 71386588777536, 109568006593315. Sans permission : 18341956985, 18342131933, 18342045122, 18341905406.
+- **DESIGN — tes écrans, ce que j'ai changé** : la page DUELS dans le style de ton menu ; les gains (Ryō, XP, LEVEL, cartes, point sur le menu) ; l'arbre plus grand ; la boutique à deux comptoirs, pièces vues de près ; une mise en page pour téléphone de l'arbre, la boutique, MY NINJA, les joueurs en ligne, l'inscription, les commandes, la carte et le combat ; `Client/ControlsSheet` (la page TAB) ; le cadre crème épais des sept dernières cartes devient ta ligne pâle.
+  - Règle nouvelle : les boutons de Roblox passent devant toutes les pages, en haut à gauche (`GuiService.TopbarInset`). `kit.clearBar` et `kit.underBar` (`Client/UI`) placent un titre ou une page pour les éviter.
+- **DESIGN — à toi** : trois visages mal cadrés (`nd_face_lee`, `nd_face_neji`, `nd_face_minato`), un dessin par coiffure (une pastille de couleur aujourd'hui), un écran de chargement moins nu, les titres de lieu sur façades claires à juger de nouveau (ils ont une ombre d'encre maintenant).
+- **OUTILLEUR** : `tools/ui` met en image n'importe quelle page avec le vrai code du client, sans Studio (`dessine.py SCENE@749x388t`, `--planche`, `--lire`) ; 38 scènes. `tests/run.sh` ne lançait pas quatre de mes suites (Preload, Gains, DuelBoard, Controls) : ajoutées.
+- **CM — à relire** : MASTERY s'écrit LEVEL et XP ; 26 nœuds de l'arbre s'appellent « Cheaper … » ou « Faster … » (plus de Economy ni Tempo) ; la page des commandes (`ControlsSheet.GROUPS`, `Sheet.combos`) ; « LOCK ON HIM » ; où est un joueur en ligne (« IN YOUR VILLAGE », « LOOKING FOR A DUEL »). Une scène écrite sur l'ancien village se rejoue avec `Config.Hub.Round=false`.
+
 ## INBOX-ANIM-KONOHA-V3-20261223 — ANIMATEUR 23/12, 15 h 30 : les remparts, la grande porte et les bâtiments iconiques (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 14 h : « on n'a plus ce côté arène… entouré par des gros murs », la porte « n'est plus si grande », « on ne reconnaît aucun bâtiment iconique » (académie, hôpital, Hokage « très très mal fait »), « pas les textures d'eau, les ponts sont à plat », « couleurs trop vives ».
@@ -28,23 +45,6 @@ Vu en filmant sur l'avenue nord de `KonohaV2` : les dalles des rues ne tombent p
 - **Correction essayée, côté client et pour le film seulement** : pour `rue_*`, `sol_village*` et `*place_du*`, taille X et Z divisée par 0,704, et position écartée d'autant autour du même centre. Les rues retombent alors en face des maisons. Le code est dans `tools/marketing/video/film_blender/ep1b_watch_the_smoke/prep.luau`.
 - **À faire** : corriger dans `KonohaV2.luau` ou réimporter le sol en plusieurs morceaux, puis regarder en jeu. Rien n'a été changé dans le jeu par le CM.
 - L'épisode 1 de la série est refait, version 2 envoyée à François le 23/12 vers 16 h (rangs GENIN contre CHUNIN), son avis est attendu : `docs/reports/cm-serie-smoke-2026-12-23/`.
-## INBOX-DEV-PARTIE-20261223 — DEV 23/12, 4 h 30 : une partie complète jouée, 230 constats, les défauts du DEV corrigés (pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
-
-Rapport et captures : [`docs/reports/parties/2026-12-23.md`](../reports/parties/2026-12-23.md). Studio arrêté à la demande de François à 4 h 02 : une partie des corrections est testée, pas encore revue à l'écran (la liste est dans le rapport).
-- **Écrit avant l'arrivée du village v2 (`6bf8b5e0`)** : les places ci-dessous sont celles de KK1. Elles ne doivent pas s'allumer dans le village de François ; le DEV les refait pour lui, avec tes demandes du 23/12.
-- **ANIMATEUR — tes quatre demandes du 22/12** :
-  1. Flashstep est sur le toit de l'hôpital, son duel aussi (`HospitalRoof`).
-  2. La course est refaite sur dix vrais toits, son poteau contre les maisons de la grande rue.
-  3. Le premier combat du bandit dans un endroit libre : pas encore fait.
-  4. La mini-carte montre le village rond.
-- **ANIMATEUR — les places du village** sont dans `Shared/RoundVillage` : 15 lieux de combat, les maîtres, la course, les cibles, 40 trajets d'habitants. Après un changement du village, joue `tools/studio/probes/round_places.luau` (il écrit « LOOK » devant chaque place qui n'est plus libre) et relance `assets/ui/generate_map_round.py` (la mini-carte).
-- **ANIMATEUR — le village se charge maintenant en parallèle** (`Server/District`, 16 à la fois) : 7 s au lieu de 1 min 30 à 3 min 30.
-- **ANIMATEUR — à toi** : les tenues, la garde vue de dos, la réception du saut, l'examen sans porte, le marché sans étal, la ruelle (−48, −2185), les trous noirs des maisons cassées, la bouche de Flashstep.
-- **DESIGN — ce que j'ai changé dans tes écrans** : le menu N a une ligne « Skill tree » ; une page (620 × 420 px ou plus) est presque opaque ; une jauge vide est un creux sombre (cadre nommé `Track`) ; les cartes de technique restent en papier (`PaperTag`), leur pictogramme noir se perdait sur l'encre ; la carte de fin met une nouvelle par ligne.
-- **DESIGN — à toi** : l'écran DUELS (ancien style, le corps du maître à la place du joueur), les titres de lieu blancs sur façades claires et barrés de vert, les cartes sans image, le portrait de GentleFist dans « The 8 ».
-- **OUTILLEUR** : le skill `roblox-playtest` est dans le dépôt, avec la façon de jouer à Ninja Duel sans prendre l'écran. La mémoire des `EditableMesh` déborde une dizaine de fois par manche.
-- **CM** : les lieux ont changé de nom et de place (`THE CROSSROADS`, `DUMPLING CORNER`, `THE RAMEN STAND`…). Une scène écrite sur l'ancien village se rejoue avec `Config.Hub.Round=false`.
-
 ## INBOX-ANIM-KONOHA-V2-20261223 — ANIMATEUR 23/12, 4 h : le village v2 de François est DANS LE JEU (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 02 h 29 : il envoie `kit_village_konoha_v2`. C'est son village entier, fait dans Blender à la taille R15 (1 unité = 1 stud). Sa réponse : « dans le jeu tel quel », et sa forêt remplacée par des arbres légers.

@@ -162,6 +162,12 @@ run PlancheQuartier python3 tools/quartiers/test_planche_quartier.py
 run PlancheImports python3 tools/quartiers/test_planche_imports.py
 # (21/12, OUTILLEUR, DEC-062 / DEC-063) the serial upload chain: plan, registry, accessory check, the numbers written
 run Envoi python3 tools/envoi/test_envoi.py
+# (23/12) the client's data in slices, the gains and what they open, the page of duels,
+# the controls of the device in hand
+run Preload    "$LUNE" run tests/Preload.spec.luau
+run Gains      "$LUNE" run tests/Gains.spec.luau
+run DuelBoard  "$LUNE" run tests/DuelBoard.spec.luau
+run Controls   "$LUNE" run tests/ControlsSheet.spec.luau
 # (21/12) a model out of Studio into Blender (DEC-065)
 run VersBlender python3 tools/envoi/test_vers_blender.py
 run Nodes      "$LUNE" run tests/Nodes.spec.luau
