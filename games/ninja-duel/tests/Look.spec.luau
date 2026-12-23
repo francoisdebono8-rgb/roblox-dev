@@ -85,6 +85,12 @@ test("the curtain lifts once the first screens are fetched and the models built 
  local later=Curtain.later({TEX={a="rbxassetid://1",b="rbxasset://textures/x.dds"}},"shared")
  assert(#later==2 and later[1]=="rbxassetid://1" and later[2]=="shared","the effects' images to fetch after")
  assert(Curtain.MAX<=8,"the curtain may hold too long")
+ -- (23/12) the server's first word holds it past MAX: under it was the old roster
+ local all={fetched=true,meshes="ready",hub=true,dressed=true}
+ local silent=table.clone(all);silent.heard=false
+ assert(not Curtain.holds(all,0) and Curtain.holds(silent,Curtain.MAX+1),"it rose before the server's first word")
+ silent.heard=true;assert(not Curtain.holds(silent,1),"the server spoke, still down")
+ assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
  local main=fs.readFile("src/Client/Main.client.luau")
  local at=string.find(main,'require(script.Parent.Curtain).start(',1,true)
  assert(at and at<string.find(main,"local UI=require",1,true),"the curtain is not up first")

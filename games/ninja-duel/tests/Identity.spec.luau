@@ -889,7 +889,7 @@ test("HUD · closed points read on both plates, their cost dims the chakra bar, 
   assert(ui.techniqueButtons[1].status.Text:find("SEALED",1,true) and ui.techniqueButtons[1].title.TextColor3~=H.roblox.Color3.fromRGB(240,232,212),"a sealed jutsu still reads ready")
   me.sealed=0
   ui:render({phase="Duel",epoch=1,intro=0,round=1,roundsToWin=2,wins={human=0,bot=0},human=me,bot=neji})
-  assert(ui.hp.status.Text:find("REGEN -30%",1,true),"the recovery the points cost is not spelled out ("..ui.hp.status.Text..")")
+  assert(ui.hp.status.Text:find("CHAKRA SLOWED",1,true),"the recovery the points cost is not spelled out ("..ui.hp.status.Text..")")
   assert(ui.techniqueButtons[1].status.Text=="14 CHAKRA","an unsealed jutsu still reads sealed")
  end)
  H.envBase.Instance=saved
@@ -1060,7 +1060,11 @@ test("HUD · Minato: after a jump the arrival strike and the Lightning Strike ar
   me.flash=false;me.awaken=7.25
   ui:render(duelView(me,plate("Mirage")))
   assert(not ui.hint.Text:find("ARRIVAL",1,true),"the arrival prompt outlived the window")
-  assert(ui.hp.awake.Text:find("YELLOW FLASH  7.2",1,true) and ui.hp.awake.Text:find("RETURN SEAL",1,true),"the awakening does not say what it changes ("..ui.hp.awake.Text..")")
+  -- (23/12) its name and seconds on the plate; what it changes on the hint line, large, as it begins
+  assert(ui.hp.awake.Text:find("YELLOW FLASH  7.2",1,true) and ui.hint.Text:find("RETURN SEAL",1,true),"the awakening does not say what it changes ("..ui.hp.awake.Text.." / "..ui.hint.Text..")")
+  local UI=H.load("Client/UI")
+  for _,id in H.load("Shared/Fighters").Order or {} do assert(UI.AWAKENED[id]==nil or #UI.AWAKENED[id]<=56,id.."'s awakening: a line too long for a fight") end
+  assert(UI.awakenedSays("Flashstep",UI.AWAKE_SAY+.1)==nil and UI.awakenedSays("Flashstep",nil)==nil,"it stays all along")
   assert(ui.enemy.awake.Text=="","an unawakened opponent shows an awakening")
  end)
 end)

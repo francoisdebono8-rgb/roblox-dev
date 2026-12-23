@@ -5,10 +5,12 @@ local shared=game:GetService("ReplicatedStorage"):WaitForChild("NinjaDuel")
 local remote=shared:WaitForChild("Action")
 -- (14/11) The first seconds behind a curtain while the first screens load
 -- (Client/Curtain): nothing comes in piece by piece.
+local heard=false -- the server's first word came (the curtain waits for it)
+local hubOn=false
+pcall(function() local Config=require(shared:WaitForChild("Config"));hubOn=Config.Hub~=nil and Config.Hub.Enabled==true end)
 pcall(function()
-	local hubOn=false
-	pcall(function() local Config=require(shared:WaitForChild("Config"));hubOn=Config.Hub~=nil and Config.Hub.Enabled==true end)
 	require(script.Parent.Curtain).start(player:WaitForChild("PlayerGui"),{
+		heard=function() return heard end,font=require(script.Parent.InkHud).TITLE_FONT,
 		hub=hubOn,meshKit=require(script.Parent.MeshKit),hubDress=require(script.Parent.HubDress),
 		effects=require(script.Parent.Effects),shared=shared})
 end)
@@ -88,6 +90,8 @@ local function send(action,extra)
 	if current.phase=="Duel" and not current.spectate and (action=="Dodge" or action=="Jump" or action=="PadJump") then presentation:predictMove(action,current) end
 end
 ui=UI.new(player:WaitForChild("PlayerGui"),send)
+-- (23/12) no roster before the server says so: with the village on, he never picks from it on arrival
+if hubOn then ui.selection.Visible=false end
 -- (DESIGN 18/12) the ink identity over every screen (Client/InkSkin)
 pcall(function() require(script.Parent.InkSkin).start() end)
 -- (23/12) the gamepad's gold ring, only with a gamepad in hand (Client/PadFocus)
@@ -177,6 +181,7 @@ pcall(function()
 	end
 end)
 remote.OnClientEvent:Connect(function(data)
+	heard=true
 	if data.epoch<(current.epoch or 0) then return end
 	if data.epoch~=current.epoch or data.phase~=current.phase then input:resync() end
 	-- (05/11, user on the pad) The lock is the player's choice: it used to drop

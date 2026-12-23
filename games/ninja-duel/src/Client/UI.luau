@@ -1726,8 +1726,26 @@ function UI.network(widget,actor,foe)
 	local regen=math.clamp(actor.chakraRegen or 1,0,1)
 	widget.chakra.BackgroundColor3=if regen<1 then palette.blue:Lerp(Color3.fromRGB(112,118,138),math.min(1,(1-regen)*1.4)) else palette.blue
 end
--- (23/12, the playtest F206: a line of rules in tiny letters laid on the
--- health bar) while an awakening burns: its name and its seconds.
+-- What an awakening changes in the fight, said once as it begins, on the hint
+-- line (large, under the fight), for AWAKE_SAY s. The plate keeps its name and
+-- its seconds. (23/12, the playtest F206: the same rules ran in tiny letters
+-- on the health bar, all along.)
+UI.AWAKE_SAY=4.5
+UI.AWAKENED={
+	Flashstep="EACH JUMP LEAVES A RETURN SEAL BEHIND YOU",
+	GentleFist="YOU SEE BEHIND YOU  •  ONE PALM CLOSES TWO POINTS",
+	Mirage="HOLD YOUR GUARD: IT READS HIS BLOWS",
+	Lion="YOUR KICKS KEEP HIM CLOSE  •  LAND BLOWS TO FEED IT",
+	Sand="FASTER, HARDER  •  YOUR SHIELD GROWS BACK TWICE AS FAST",
+	Leaf="A GATE EVERY 4 SECONDS  •  THEY BURN YOUR HEALTH",
+	Legion="NO CLONES NOW: FASTER, HARDER",
+	Copycat="YOUR JUTSU COST LESS  •  YOU READ HIS BLOWS",
+}
+-- (pure) `since`: seconds since it began (nil: not awake).
+function UI.awakenedSays(fighterId,since)
+	if not since or since>UI.AWAKE_SAY then return nil end
+	return UI.AWAKENED[fighterId or ""]
+end
 function UI.awakening(actor)
 	if (actor.awaken or 0)<=0 or (actor.health or 1)<=0 then return "" end
 	local def=Fighters[actor.fighterId]
@@ -2319,6 +2337,8 @@ function UI:render(data)
 	local techOpen=h.reaction=="WallSplat" and (h.splatElapsed or 9)<.34
 	local conversion=UI.conversion(h,pad)
 	local K,P=Controls.KeyLabel,Controls.PadLabel
+	if (h.awaken or 0)>0 then self.awakeSince=self.awakeSince or os.clock() else self.awakeSince=nil end
+	local awakeSays=UI.awakenedSays(h.fighterId,self.awakeSince and os.clock()-self.awakeSince)
 	self.hint.Text=if techOpen then (if pad then P.Dodge else K.Dodge).." — LAND ON YOUR FEET"
 		elseif conversion then conversion
 		elseif b.reaction=="WallSplat" and h.pursuit>0 then (if pad then "× — CHASE  •  △ — BOUNCE HIM" else Controls.KeyLabel.Pursuit.." — CHASE  •  "..K.Heavy.." — BOUNCE HIM")
@@ -2333,6 +2353,7 @@ function UI:render(data)
 		-- (QA 12/11: « KNOCK AWAY • E TO CHASE » and « E / SPACE – CHASE » at
 		-- once) the chase is said once: the cue says it, the hint stays quiet.
 		elseif h.pursuit>0 and not UI.cueNamesChase(self.cue.Text) then (if pad then "× — CHASE" else Controls.KeyLabel.Pursuit.." / SPACE — CHASE")
+		elseif awakeSays then awakeSays
 		elseif (h.combo or 0)>=2 and h.state=="Recovery" and not h.airborne and (h.comboHits or 0)==0 and b.reaction then Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad)
 		-- (23/12) two blows in the air with the lens free: the key that locks on him
 		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
