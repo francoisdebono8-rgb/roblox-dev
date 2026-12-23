@@ -131,7 +131,7 @@ function Cup.new(ui,send,kit)
 	K.create("UIStroke",seal,{Color=P.paper,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local ct=K.inkTitle(K.text(champion,"CHAMPION",UDim2.fromOffset(30,40),UDim2.fromOffset(640,90),88,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Center));ct.ZIndex=51
 	self.championName=K.text(champion,"",UDim2.fromOffset(30,140),UDim2.fromOffset(640,44),36,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center);self.championName.ZIndex=51
-	local cn=K.text(champion,Cup.CHAMPION_NOTE,UDim2.fromOffset(40,190),UDim2.fromOffset(620,44),16,P.muted,K.BODY_FONT,Enum.TextXAlignment.Center);cn.ZIndex=51
+	local cn=K.text(champion,Cup.CHAMPION_NOTE,UDim2.fromOffset(40,188),UDim2.fromOffset(620,48),20,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center);cn.ZIndex=51
 	self.championNote=cn
 	local again=K.button(champion,"NEW TOURNAMENT",UDim2.fromOffset(40,262),UDim2.fromOffset(620,56),function() self.send("CupStart",{player=self.lastFighter}) end,P.red)
 	again.ZIndex=51

@@ -21,7 +21,11 @@ local Fighters=require(Shared.Fighters)
 local KitTexts=require(Shared.KitTexts)
 local Panel={};Panel.__index=Panel
 
-local STATE={free="ON THE ROSTER",training="VS THE AI",queue="SEARCHING",duel="IN A DUEL",cup="IN A TOURNAMENT"}
+-- (23/12: « ON THE ROSTER », « SEARCHING » named screens of ours) where he is
+local STATE={training="FIGHTING THE AI",queue="LOOKING FOR A DUEL",duel="IN A DUEL",cup="IN THE TOURNAMENT"}
+local okInk,InkLogic=pcall(function() return require(script.Parent.InkLogic) end)
+local okAssets,UIAssets=pcall(function() return require(Shared.UIAssets) end)
+local function faceOf(id) return okInk and okAssets and InkLogic.FACES[id or ""] and UIAssets.id and UIAssets.id(InkLogic.FACES[id]) or nil end
 local function blocked()
 	local set={}
 	pcall(function()
@@ -30,16 +34,33 @@ local function blocked()
 	return set
 end
 
--- The list card's largest scale that fits a window of `viewport` pixels:
--- 760 x 620 with a margin, its centre at 57 % of the height.
+-- (23/12, drawn, tools/ui: half the screen, words of 10 px, of 6 on a phone, an
+-- invitation's buttons 21 px tall under a finger) two layouts, a window's and a
+-- phone's; {x, y, w, h, letters}.
+Panel.LAYOUT={
+	wide={W=920,H=680,title={28,12,640,64,58},line={28,74,240,6},sub={30,86,640,26,19},close={832,14,68,68,34},dnd={28,602,400,56,22},
+		list={28,126,864,462},row=80,face=62,name=28,info=19,button={214,54,24},top=1},
+	phone={W=1060,H=500,title={18,6,330,42,36},line={18,51,150,5},sub={360,18,250,26,18},close={994,8,56,50,28},dnd={650,8,334,50,20},
+		list={16,72,1028,414},row=76,face=60,name=27,info=18,button={226,56,24},top=.85},
+}
+function Panel.isPhone(v):boolean return v.Y<560 and v.X>v.Y end
+function Panel.layout(v) return if Panel.isPhone(v) then Panel.LAYOUT.phone else Panel.LAYOUT.wide end
+-- The list's largest scale that fits a window of `viewport` pixels.
 function Panel.fit(viewport,kit)
-	return math.min(kit.fitScale(viewport,800,680,1.2),(viewport.Y*.43-6)/310)
+	local L=Panel.layout(viewport)
+	if L==Panel.LAYOUT.phone then return kit.fitScale(viewport,L.W+14,L.H+14,1.1) end
+	return kit.fitScale(viewport,L.W+24,L.H+82,1.1)
 end
 function Panel.closeRect(viewport,kit)
-	local size=viewport
-	local s=math.min(math.clamp(math.min(size.X/1500,size.Y/860),.5,1.2),Panel.fit(size,kit))
-	local left,top=size.X/2-380*s,size.Y*.57-310*s
-	return {x=left+396*s,y=top+540*s,w=340*s,h=56*s,scale=s}
+	local L=Panel.layout(viewport)
+	local s=Panel.fit(viewport,kit)
+	local left,top=viewport.X/2-L.W*s/2,viewport.Y/2-L.H*s/2
+	return {x=left+L.close[1]*s,y=top+L.close[2]*s,w=L.close[3]*s,h=L.close[4]*s,scale=s}
+end
+-- The invitation's scale: its buttons a finger tall on a phone.
+function Panel.topFit(v,kit)
+	if Panel.isPhone(v) then return kit.fitScale(v,860,190,.85) end
+	return math.min(math.clamp(math.min(v.X/1400,v.Y/860),.6,1.2),kit.fitScale(v,660,190,1.2))
 end
 function Panel.new(ui,remote,kit)
 	local K=kit
@@ -49,67 +70,38 @@ function Panel.new(ui,remote,kit)
 	-- PLAYERS ONLINE, on the roster above ENTER THE STAGE.
 	self.button=K.button(ui.shell,"PLAYERS ONLINE",UDim2.fromOffset((ui.ROW or {}).players or 1140,712),UDim2.fromOffset((ui.ROW or {}).w or 400,52),function() self:toggle(true) end)
 	self.button.TextSize=26
-	-- The list.
-	local overlay=K.frame(ui.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),P.ink,.35)
-	overlay.ZIndex=70;overlay.Visible=false;overlay.Active=true
-	self.overlay=overlay
-	-- (Studio 04/11) a little under the middle: an invitation at the top of
-	-- the screen never covers the list's title.
-	local card=K.inkCard(K.frame(overlay,UDim2.fromScale(.5,.57),UDim2.fromOffset(760,620),K.CARD,0))
-	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=71
-	local scale=K.create("UIScale",card,{Scale=1})
-	local function fit()
-		local size=workspace.CurrentCamera.ViewportSize
-		-- (14/11) never wider or taller than the window (a narrow one too):
-		-- the old floor of .5 is capped by what fits, CLOSE stays on screen.
-		scale.Scale=math.min(math.clamp(math.min(size.X/1500,size.Y/860),.5,1.2),Panel.fit(size,K))
-	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
-	local title=K.inkTitle(K.text(card,"PLAYERS ONLINE",UDim2.fromOffset(28,16),UDim2.fromOffset(704,50),44,P.paper,K.TITLE_FONT))
-	title.ZIndex=72
-	self.subtitle=K.text(card,"",UDim2.fromOffset(30,66),UDim2.fromOffset(700,20),14,P.muted,K.BODY_FONT);self.subtitle.ZIndex=72
-	local list=K.create("ScrollingFrame",card,{Position=UDim2.fromOffset(24,96),Size=UDim2.fromOffset(712,420),BackgroundTransparency=1,BorderSizePixel=0,
-		ScrollBarThickness=6,CanvasSize=UDim2.fromOffset(0,0),ZIndex=72})
-	self.list=list
-	self.empty=K.text(list,"Nobody online. Duel the AI while you wait.",UDim2.fromOffset(20,30),UDim2.fromOffset(660,60),18,P.muted,K.BODY_FONT,Enum.TextXAlignment.Center)
-	self.empty.ZIndex=73
-	self.dndButton=K.button(card,"DO NOT DISTURB: OFF",UDim2.fromOffset(24,540),UDim2.fromOffset(340,56),function()
-		self:send({op="dnd",on=not self.dnd})
-	end)
-	self.dndButton.ZIndex=72
-	local close=K.button(card,"CLOSE",UDim2.fromOffset(396,540),UDim2.fromOffset(340,56),function() self:toggle(false) end)
-	close.ZIndex=72
-	self.closeButton=close
+	self:build()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:build() end)
 	-- The invitation and the status line, above every screen.
-	local top=K.frame(ui.gui,UDim2.new(.5,0,0,8),UDim2.fromOffset(620,150),P.ink,1)
+	local top=K.frame(ui.gui,UDim2.new(.5,0,0,8),UDim2.fromOffset(620,180),P.ink,1)
 	top.AnchorPoint=Vector2.new(.5,0);top.ZIndex=80
 	local topScale=K.create("UIScale",top,{Scale=1})
 	local function fitTop()
-		local size=workspace.CurrentCamera.ViewportSize
-		topScale.Scale=math.min(math.clamp(math.min(size.X/1500,size.Y/860),.55,1.2),K.fitScale(size,660,170,1.2))
+		topScale.Scale=Panel.topFit(workspace.CurrentCamera.ViewportSize,K)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitTop);fitTop()
-	local invite=K.inkCard(K.frame(top,UDim2.fromOffset(0,0),UDim2.fromOffset(620,112),K.CARD,0),10)
+	local invite=K.inkCard(K.frame(top,UDim2.fromOffset(0,0),UDim2.fromOffset(620,136),K.CARD,0),10)
 	invite.ZIndex=81;invite.Visible=false
 	self.inviteCard=invite
 	self.inviteText=K.inkTitle(K.text(invite,"",UDim2.fromOffset(18,10),UDim2.fromOffset(584,34),30,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center))
 	self.inviteText.ZIndex=82
-	self.inviteSub=K.text(invite,"",UDim2.fromOffset(18,42),UDim2.fromOffset(584,18),13,P.muted,K.BODY_FONT,Enum.TextXAlignment.Center)
+	self.inviteSub=K.text(invite,"",UDim2.fromOffset(18,45),UDim2.fromOffset(584,22),17,P.muted,K.BODY_FONT,Enum.TextXAlignment.Center)
 	self.inviteSub.ZIndex=82
-	self.acceptButton=K.button(invite,"ACCEPT",UDim2.fromOffset(18,64),UDim2.fromOffset(284,38),function() self:answer(true) end,P.red)
+	self.acceptButton=K.button(invite,"ACCEPT",UDim2.fromOffset(18,74),UDim2.fromOffset(284,52),function() self:answer(true) end,P.red)
 	self.acceptButton.ZIndex=82
-	self.declineButton=K.button(invite,"DECLINE",UDim2.fromOffset(318,64),UDim2.fromOffset(284,38),function() self:answer(false) end)
+	self.declineButton=K.button(invite,"DECLINE",UDim2.fromOffset(318,74),UDim2.fromOffset(284,52),function() self:answer(false) end)
 	self.declineButton.ZIndex=82
 	self.timer=K.frame(invite,UDim2.new(0,0,1,-4),UDim2.new(1,0,0,4),P.gold,0);self.timer.ZIndex=83
-	local status=K.frame(top,UDim2.fromOffset(60,118),UDim2.fromOffset(500,30),K.CARD,.1)
+	local status=K.frame(top,UDim2.fromOffset(20,142),UDim2.fromOffset(580,38),K.CARD,.1)
 	K.corner(status,6);status.ZIndex=81;status.Visible=false
 	self.statusBox=status
-	self.statusText=K.text(status,"",UDim2.fromOffset(12,0),UDim2.fromOffset(380,30),14,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center)
+	self.statusText=K.text(status,"",UDim2.fromOffset(12,0),UDim2.fromOffset(440,38),17,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center)
 	self.statusText.ZIndex=82
-	self.cancelButton=K.button(status,"CANCEL",UDim2.fromOffset(398,3),UDim2.fromOffset(98,24),function()
+	self.cancelButton=K.button(status,"CANCEL",UDim2.fromOffset(462,3),UDim2.fromOffset(114,32),function()
 		if self.sentId then self:send({op="cancel",id=self.sentId}) end
 	end)
-	self.cancelButton.TextSize=16;self.cancelButton.ZIndex=82
+	self.statusText.TextScaled=true;K.create("UITextSizeConstraint",self.statusText,{MaxTextSize=17,MinTextSize=11})
+	self.cancelButton.TextSize=18;self.cancelButton.ZIndex=82
 	-- Keyboard answers (the cursor may be held by the duel camera).
 	-- (Audit 04/11) and the pad's: off a duel the gamepad selection sits on
 	-- ACCEPT (A) and B declines; in a duel (A, B are the jump and the dodge)
@@ -140,6 +132,55 @@ function Panel.new(ui,remote,kit)
 		end
 	end)
 	return self
+end
+-- The list for the window's layout: built once, and again when the window goes from
+-- one to the other.
+function Panel:build()
+	local K,ui=self.kit,self.ui
+	local M,P=K.MANGA,K.palette
+	local v=workspace.CurrentCamera.ViewportSize
+	local L=Panel.layout(v)
+	local s=Panel.fit(v,K)
+	if self.L~=L then
+		self.L=L
+		if self.overlay then self.overlay:Destroy();table.clear(self.rows);self.listSignature=nil end
+		local STRONG=K.STRONG_FONT or K.BODY_FONT
+		local function at(r) return UDim2.fromOffset(r[1],r[2]),UDim2.fromOffset(r[3],r[4]) end
+		local overlay=K.frame(ui.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.35)
+		overlay.ZIndex=70;overlay.Visible=self.open==true;overlay.Active=true;overlay.Name="PlayersOnline"
+		self.overlay=overlay
+		local card=K.frame(overlay,UDim2.fromScale(.5,.5),UDim2.fromOffset(L.W,L.H),M.paper,0)
+		card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=71
+		K.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+		self.scale=K.create("UIScale",card,{Scale=1})
+		local p,z=at(L.title);self.title=K.text(card,"PLAYERS ONLINE",p,z,L.title[5],M.ink,K.TITLE_FONT);self.title.ZIndex=72
+		p,z=at(L.line);self.titleLine=K.frame(card,p,z,M.red,0);self.titleLine.ZIndex=72
+		p,z=at(L.sub);self.subtitle=K.text(card,"",p,z,L.sub[5],M.brown or M.ink,STRONG);self.subtitle.ZIndex=72
+		p,z=at(L.list)
+		local list=K.create("ScrollingFrame",card,{Position=p,Size=z,BackgroundTransparency=1,BorderSizePixel=0,
+			ScrollBarThickness=6,ScrollBarImageColor3=P.paper,CanvasSize=UDim2.fromOffset(0,0),ZIndex=72})
+		self.list=list
+		self.empty=K.text(list,"Nobody online. Duel the AI while you wait.",UDim2.fromOffset(20,L.list[4]/2-40),UDim2.fromOffset(L.list[3]-40,60),24,M.brown or M.ink,K.BODY_FONT,Enum.TextXAlignment.Center)
+		self.empty.ZIndex=73
+		p,z=at(L.dnd)
+		self.dndButton=K.button(card,"DO NOT DISTURB: OFF",p,z,function() self:send({op="dnd",on=not self.dnd}) end,M.ink)
+		self.dndButton.ZIndex=72;self.dndButton.TextColor3=M.cream;self.dndButton.TextSize=L.dnd[5]
+		p,z=at(L.close)
+		local close=K.button(card,"X",p,z,function() self:toggle(false) end,M.ink)
+		close.ZIndex=72;close.TextColor3=M.cream;close.TextSize=L.close[5]
+		self.closeButton=close
+		if #self.players>0 then self:drawList() end
+	end
+	self.scale.Scale=s
+	-- (clear of Roblox's own buttons, on a phone)
+	if K.clearBar then
+		local x=K.clearBar((v.X-L.W*s)/2,(v.Y-L.H*s)/2,s,L.title[1],L.title[2])
+		self.title.Position=UDim2.fromOffset(x,L.title[2]);self.titleLine.Position=UDim2.fromOffset(x,L.line[2])
+		if L==Panel.LAYOUT.phone then
+			local after=math.max(L.sub[1],x+232)
+			self.subtitle.Position=UDim2.fromOffset(after,L.sub[2]);self.subtitle.Size=UDim2.fromOffset(L.dnd[1]-10-after,L.sub[4])
+		end
+	end
 end
 function Panel:send(payload) pcall(function() self.remote:FireServer(payload) end) end
 function Panel:toggle(open)
@@ -213,8 +254,11 @@ function Panel:drawInvite()
 	self.inviteText.Text=Text.upper(invite.from).." CHALLENGES YOU"
 	local pad=false
 	pcall(function() pad=UIS:GetLastInputType().Name:match("^Gamepad")~=nil end)
-	local keys=if not pad and self:pageOpen() then "ACCEPT OR DECLINE BELOW" elseif not pad then "ENTER ACCEPTS  •  BACKSPACE DECLINES" elseif self.phase=="Duel" then "SELECT ACCEPTS" else "A ACCEPTS  •  B DECLINES"
-	self.inviteSub.Text=(if def then "WITH "..KitTexts.name(invite.fighter).."  •  " else "")..keys
+	local finger=false
+	pcall(function() finger=UIS.TouchEnabled and not UIS.KeyboardEnabled end)
+	-- (23/12, drawn: a phone was told « ENTER ACCEPTS »)
+	local keys=if finger and not pad then "" elseif not pad and self:pageOpen() then "ACCEPT OR DECLINE BELOW" elseif not pad then "ENTER ACCEPTS  •  BACKSPACE DECLINES" elseif self.phase=="Duel" then "SELECT ACCEPTS" else "A ACCEPTS  •  B DECLINES"
+	self.inviteSub.Text=(if def then "WITH "..KitTexts.name(invite.fighter)..(if keys~="" then "  •  " else "") else "")..keys
 	if pad and self.phase~="Duel" then
 		pcall(function() game:GetService("GuiService").SelectedObject=self.acceptButton end)
 	end
@@ -229,6 +273,7 @@ function Panel:tickTimer()
 end
 function Panel:drawList()
 	local K,P=self.kit,self.kit.palette
+	local M,L=K.MANGA,self.L
 	-- (Audit 04/11) the list refreshes every second: rebuilt only when it
 	-- changed, else the pad's selected CHALLENGE button was destroyed under it.
 	local parts={tostring(self.dnd)}
@@ -254,21 +299,36 @@ function Panel:drawList()
 		shown+=1
 		local available=(e.state=="free" or e.state=="training" or e.state=="queue" or e.state=="cup") and not e.dnd
 		if available then free+=1 end
-		local row=K.frame(self.list,UDim2.fromOffset(0,(shown-1)*64),UDim2.fromOffset(696,58),P.panel,.15)
-		K.corner(row,6);row.ZIndex=73
+		local row=K.frame(self.list,UDim2.fromOffset(0,(shown-1)*L.row),UDim2.fromOffset(L.list[3]-12,L.row-8),M.paper,0)
+		row.ZIndex=73
+		K.create("UIStroke",row,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local def=Fighters[e.fighter or ""]
 		local accent=if def then Color3.fromRGB(table.unpack(def.Color)) else P.muted
 		local bar=K.frame(row,UDim2.fromOffset(0,0),UDim2.new(0,6,1,0),accent,0);bar.ZIndex=74
-		local name=K.text(row,(if e.friend then "★ " else "")..Text.upper(e.name),UDim2.fromOffset(18,6),UDim2.fromOffset(340,28),24,P.paper,K.TITLE_FONT)
-		name.ZIndex=74;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=24})
-		local info=(if def then KitTexts.name(e.fighter).."  •  " else "")..(if e.dnd then "DO NOT DISTURB" else STATE[e.state] or "")..(if e.here then "  •  THIS SERVER" else "")
-		local sub=K.text(row,info,UDim2.fromOffset(18,34),UDim2.fromOffset(440,18),12,P.muted,K.BODY_FONT);sub.ZIndex=74
+		-- his kit's face, then his name and where he is
+		local face=faceOf(e.fighter)
+		local x=18
+		if face then
+			local im=K.create("ImageLabel",row,{Name="Face",Image=face,BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Position=UDim2.new(0,14,.5,-L.face/2),Size=UDim2.fromOffset(L.face,L.face),ZIndex=74})
+			im:SetAttribute("OwnColors",true);x=L.face+28
+		end
+		local room=L.list[3]-12-x-L.button[1]-30
+		local name=K.text(row,Text.upper(e.name),UDim2.fromOffset(x,6),UDim2.fromOffset(room,L.name+8),L.name,M.ink,K.TITLE_FONT)
+		name.ZIndex=74;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=L.name})
+		-- (a friend first, said in words: the star was not in the font)
+		local parts={}
+		if e.friend then table.insert(parts,"FRIEND") end
+		if def then table.insert(parts,KitTexts.name(e.fighter)) end
+		if e.dnd then table.insert(parts,"DO NOT DISTURB") elseif e.state~="free" and STATE[e.state] then table.insert(parts,STATE[e.state]) end
+		if e.here then table.insert(parts,"IN YOUR VILLAGE") elseif e.state=="free" and not e.dnd then table.insert(parts,"IN ANOTHER VILLAGE") end
+		local sub=K.text(row,table.concat(parts,"  •  "),UDim2.fromOffset(x,L.name+13),UDim2.fromOffset(room,L.info+4),L.info,M.brown or M.ink,K.STRONG_FONT or K.BODY_FONT);sub.ZIndex=74
+		sub.TextScaled=true;K.create("UITextSizeConstraint",sub,{MaxTextSize=L.info,MinTextSize=11})
+		local go=available and not e.pending
 		local label=if e.pending then "SENT…" elseif available then "CHALLENGE" else "BUSY"
-		local b=K.button(row,label,UDim2.fromOffset(500,8),UDim2.fromOffset(186,42),function()
+		local b=K.button(row,label,UDim2.new(1,-L.button[1]-12,.5,-L.button[2]/2),UDim2.fromOffset(L.button[1],L.button[2]),function()
 			if available and not e.pending then self:send({op="challenge",to=e.id,fighter=self.ui.player}) end
-		end,if available and not e.pending then P.red else nil)
-		b.ZIndex=74;b.AutoButtonColor=available
-		if not available or e.pending then b.TextColor3=P.muted end
+		end,if go then M.red else M.ink)
+		b.ZIndex=74;b.AutoButtonColor=available;b.TextSize=L.button[3];b.TextColor3=if go then M.cream else M.off
 		table.insert(self.rows,row)
 		table.insert(self.rowButtons,b)
 	end
@@ -277,10 +337,11 @@ function Panel:drawList()
 		local b=self.rowButtons[math.min(selectedIndex,#self.rowButtons)]
 		pcall(function() GuiService.SelectedObject=b or self.closeButton end)
 	end
-	self.list.CanvasSize=UDim2.fromOffset(0,shown*64)
+	self.list.CanvasSize=UDim2.fromOffset(0,shown*L.row)
 	self.empty.Visible=shown==0
-	self.subtitle.Text=if shown==0 then "" else string.format("%d ONLINE  •  %d READY FOR A DUEL  •  FRIENDS FIRST",shown,free)
+	self.subtitle.Text=if shown==0 then "" else string.format("%d ONLINE  •  %d READY",shown,free)
 	self.dndButton.Text="DO NOT DISTURB: "..(if self.dnd then "ON" else "OFF")
+	self.dndButton.BackgroundColor3=if self.dnd then M.red else M.ink
 	self.button.Text=if shown>0 then string.format("PLAYERS ONLINE  •  %d",shown) else "PLAYERS ONLINE"
 end
 -- Called with every game packet: the button lives on the roster only; the

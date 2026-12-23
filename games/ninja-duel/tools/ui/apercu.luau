@@ -135,6 +135,21 @@ local SCENES={
 	vestiaire=function() local ui=interface();if ui.wardrobe then ui.wardrobe:show(kits) end;return ui end,
 	foret=function() local ui=fight(duel(plate("Leaf",{name="FORGESTUDIO",subCharges=0}),plate("Lion",{name="FOREST BANDIT",cue="HIT = Q TO ESCAPE"}),{first={title="WATCH OUT!",line="He's faster than he looks."},firstSlot=nil,tutorial={index=2,total=6,title="He's open: hit him",key="LMB X3",pad="□ ×3",touch="STRIKE three times",id="hit",first=true,coach=true}}));return ui end,
 	mots=function() return fight(duel(plate("Leaf",{awakenReady=true,cue="PARRY • HIT BACK",ultimate=100,ultimateReady=true,health=30}),plate("Mirage",{health=88,awaken=7.2}),{round=2,wins={human=1,bot=1}})) end,
+	joueurs=function() local ui,UI=interface();local remote={OnClientEvent=signal(),FireServer=function() end}
+		local L=H.load("Client/LobbyPanel").new(ui,remote,UI.kit);L:toggle(true)
+		L:receive({kind="list",players={{id=2,name="Kaito_88",state="free",fighter="Legion",friend=true,here=true},{id=3,name="MinaTheStorm",state="duel",fighter="Lion"},{id=4,name="x_Renji_x",state="training",fighter="Sand",here=true},{id=5,name="Yumi",state="free",fighter="Copycat",dnd=true}}})
+		if process.env.ND_UI_DEFI then L:receive({kind="invite",id=9,from="Kaito_88",fromId=2,fighter="Legion",remaining=20}) end
+		return ui end,
+	gains=function() local ui,hub=village();if hub and hub.gains then advance(8)
+		local a={ryo=405,mastery=92,level=2,kit="Leaf"};local b={ryo=640,mastery=128,level=3,kit="Leaf"}
+		local ok,err=pcall(function() hub.gains:showPurse({was=a,now=b});if process.env.ND_UI_GAIN=="niveau" then hub.gains:showMoment({kind="level",kit="Leaf",level=3,points=11}) else hub.gains:showNews({kind="learn",name="Faster Lotus",cost=5,id="x",more=1}) end end);if not ok then print("(gains) "..tostring(err)) end end return ui end,
+	cibles=function() local ui,UI=interface();local v=H.load("Client/SoloView").new(UI.kit,ui.gui,function() end);local kind=process.env.ND_UI_SOLO or "targets"
+		player:SetAttribute("NinjaSolo",kind);player:SetAttribute("NinjaSoloAt",988.4);player:SetAttribute("NinjaSoloUp",if process.env.ND_UI_DEBUT then "11111111" else "11001101");player:SetAttribute("NinjaSoloMisses",1);player:SetAttribute("NinjaSoloNext",if process.env.ND_UI_DEBUT then 1 else 4)
+		local ok,err=pcall(v.frame,v,.02);if not ok then print("(cibles) "..tostring(err)) end
+		if process.env.ND_UI_FIN then v:stampShow(H.load("Client/SoloView").endLines("finish",4210,4390,12,true)) end return ui end,
+	champion=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
+	suivi=function() local ui,UI=interface();local d=duel(plate("GentleFist"),plate("Lion"),{spectate=true,cup={next={roundName="QUARTER-FINAL"}}});ui:render(d);local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render(d);return ui end,
+	rideau=function() local ui=interface();H.load("Client/Curtain").start(playerGui,{loading=true,progress=.6});return ui end,
 	voyou=function() local ui,UI=interface();H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end):show({id=7,name="Ryoji",line="Your Ryō or we fight.",ask=120,win=200,lose=60,ryo=640},0);return ui end,
 	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,
