@@ -183,6 +183,43 @@ test("the villagers: walk a street of the plan and back, wait at its ends, the d
 	assert(Folk.dress(model,fake,{"Tunic","HairBowl"},{Cloth=Color3.new(1,0,0)})==2)
 end)
 
+-- (23/12, seen in Studio: a street just loaded, cream bodies with nothing on walking about)
+test("a passer-by comes out once he is dressed, never a body of bare skin",function()
+	local Folk=H.load("Client/KonohaFolkFX")
+	local saved=H.envBase.task
+	local later={}
+	H.envBase.task={spawn=function(fn,...) fn(...) end,delay=function(_,fn) table.insert(later,fn) end,wait=function() return 0 end,defer=function() end}
+	local ok,err=pcall(function()
+		-- in the street only after his clothes
+		local a={}
+		Folk.comeOut(a,function() assert(not a.out,"out before his clothes");return 3 end,false)
+		assert(a.out,"dressed, he never comes out")
+		-- a body of skin whose clothes never come stays in
+		local b={}
+		Folk.comeOut(b,function() return 0 end,false)
+		assert(not b.out,"out with nothing on")
+		local c={}
+		Folk.comeOut(c,function() error("no clothes") end,false)
+		assert(not c.out,"out with nothing on, his clothes in error")
+		assert(#later==0,"a body of skin is let out after a while")
+		-- a villager painted in cloth colours: out without them when they fail or are late
+		local d={}
+		Folk.comeOut(d,function() error("no clothes") end,true)
+		assert(d.out,"a painted villager kept in")
+		local e={}
+		Folk.comeOut(e,function() assert(#later==2);later[2]();assert(e.out,"late clothes: he never comes out");return 2 end,true)
+	end)
+	H.envBase.task=saved
+	assert(ok,tostring(err))
+	-- (seen in Studio: dressed out of the world, his clothes stayed at the map's origin) he
+	-- waits in the world, under the ground, and the walk leaves him there until he is out
+	assert(Folk.WINGS.Y<=-40 and Folk.WINGS.Y>=-85,"he waits in sight, or where the world ends (-100)")
+	local src=require("@lune/fs").readFile("src/Client/KonohaFolkFX.luau")
+	local world=string.find(src,"model.Parent=folder",1,true)
+	assert(world and world<string.find(src,"Folk.comeOut(walker,function()",1,true),"dressed before he is in the world")
+	assert(string.find(src,"if not w.out then continue end",1,true),"the walk takes him before he is dressed")
+end)
+
 test("every house its colours: its quarter's palette, picked by its place, landmarks untouched",function()
 	local Life=H.load("Client/KonohaLifeFX")
 	local Layout=H.load("Shared/KonohaLayout")

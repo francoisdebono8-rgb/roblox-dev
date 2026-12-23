@@ -277,6 +277,25 @@ function Folk.person(template)
 	return model,(if type(lift)=="number" and lift>0 then lift elseif low then root.Position.Y-low else 3)
 end
 
+-- (23/12, seen in Studio on a street just loaded: cream bodies with nothing on walking about
+-- while their clothes were being fitted) A passer-by waits out of sight, under the village
+-- (Folk.WINGS), until he is dressed and his clothes are loaded; then `walker.out` lets the
+-- walk take him. He waits in the world, not out of it: a weld made on a body that is not in
+-- the world leaves the clothes behind. `dress()` puts them on and returns how many. `bare`:
+-- his own parts are in cloth colours (Folk.rig), he may come out without them when they are
+-- late or missing; a body of skin alone never does.
+Folk.PATIENCE=8
+Folk.WINGS=Vector3.new(0,-60,0)   -- (the world ends at -100: build.py, FallenPartsDestroyHeight)
+function Folk.comeOut(walker,dress,bare)
+	task.spawn(function()
+		if bare then task.delay(Folk.PATIENCE,function() walker.out=true end) end
+		local ok,n=pcall(dress)
+		if not bare and not (ok and (n or 0)>0) then return end
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync({walker.model}) end)
+		walker.out=true
+	end)
+end
+
 function Folk.start()
 	if Folk.started then return end
 	Folk.started=true
@@ -317,6 +336,7 @@ function Folk.start()
 			local cloth,pants=pick(r,Folk.CLOTH),pick(r,Folk.CLOTH)
 			local model,lift=nil,3
 			local list,colors
+			local bare=false
 			-- one of the village's own people, when its body and its pieces are there
 			if okF and okM and bodies and r()<Folk.PEOPLE_SHARE and #FolkLooks.ORDER>0 then
 				people+=1
@@ -332,14 +352,14 @@ function Folk.start()
 				end
 			end
 			if not model then
-				model=Folk.rig(pick(r,Folk.SKIN),cloth,pants)
+				model=Folk.rig(pick(r,Folk.SKIN),cloth,pants);bare=true
 				local hair=pick(r,Folk.HAIRS)
 				list={pick(r,Folk.TOPS),pick(r,Folk.BOTTOMS),hair or nil}
 				colors={Cloth=cloth,Trim=pick(r,Folk.CLOTH),Under=pants,Belt=pick(r,Folk.CLOTH),Sash=pick(r,Folk.CLOTH),
 					Vest=C(110,150,92),Hair=pick(r,Folk.HAIR),Tie=pick(r,Folk.CLOTH),Wrap=C(226,222,212)}
 			end
+			model:PivotTo(CFrame.new(O+Folk.WINGS))
 			model.Parent=folder
-			task.spawn(function() pcall(Folk.dress,model,Dress,list,colors) end)
 			local walk=route.kit..".Walk.F"
 			local idle=route.kit..".Idle"
 			-- the cycle advances by the ground covered over the planted foot's sweep (about
@@ -350,8 +370,10 @@ function Folk.start()
 				stride=(c and c.meta and c.meta.stride or 7)*.7
 				len=Authored.length(walk) or 1
 			end)
-			table.insert(walkers,{model=model,root=model.PrimaryPart,j=joints(model),route=route,clipT=r()*len,rate=len/math.max(stride,1),
-				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift})
+			local walker={model=model,root=model.PrimaryPart,j=joints(model),route=route,clipT=r()*len,rate=len/math.max(stride,1),
+				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift}
+			table.insert(walkers,walker)
+			Folk.comeOut(walker,function() return Folk.dress(model,Dress,list,colors) end,bare)
 		end
 		local acc=0
 		local rings,ringsAt={},0
@@ -398,6 +420,7 @@ function Folk.start()
 				end
 			end
 			for _,w in walkers do
+				if not w.out then continue end
 				local at,dir,moving=Folk.at(w.route,t,Folk.SPEED*S/(HubMap.Grow or 1))
 				if #rings>0 then
 					local edge,face=Folk.watch(at,rings)
