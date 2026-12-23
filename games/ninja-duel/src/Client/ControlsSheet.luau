@@ -49,7 +49,7 @@ Sheet.GROUPS={
 		{"Your jutsu",keys="1  2  3  4",pad="R1 + □△○×",touch="THE PAPERS"},
 		{"Seal jutsu, held",keys="C + 1-4",pad="L2 + R1 + □△○×",touch="SEALS"},
 		{"Charge a blow",keys="Z + BLOW",pad="L2 + BLOW",touch="CHAKRA + BLOW"},
-		{"Awaken when hurt",act="Awaken"},
+		{"Awaken if hurt",act="Awaken"},
 		{"Ultimate, bar full",act="Ultimate"},
 	}},
 }
@@ -178,7 +178,9 @@ end
 function Sheet:putWords(word,x,y,w,h,size,color,font)
 	local kit,M=self.kit,self.kit.MANGA
 	local t=kit.text(self.card,word,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),size,color or M.ink,font or kit.BODY_FONT)
-	t.ZIndex=77;t.TextScaled=true;kit.create("UITextSizeConstraint",t,{MaxTextSize=size,MinTextSize=10})
+	-- (23/12, seen at a phone's size: « Awaken when », its last word on a line nobody saw:
+	-- it lacked 3 px at 10) down to 9
+	t.ZIndex=77;t.TextScaled=true;kit.create("UITextSizeConstraint",t,{MaxTextSize=size,MinTextSize=9})
 	table.insert(self.drawn,t)
 	return t
 end

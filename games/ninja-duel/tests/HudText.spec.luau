@@ -247,6 +247,15 @@ test("a text's largest size follows its page, never under what is read; a phone'
 	assert(UI.plateName("FOREST BANDIT",true)=="FOREST BANDIT" and UI.plateName("THEO",true)=="THEO")
 end)
 
+test("on a phone: why a button did nothing is read, K.O. stands under the bodies",function()
+	local UI=H.load("Client/UI")
+	for _,v in {{749,388},{667,375},{978,651},{1920,1080}} do
+		local scale=UI.hudFit(H.envBase.Vector2.new(v[1],v[2]))
+		assert(UI.whisper(scale)*scale>=11.9,string.format("%d x %d: %.1f px",v[1],v[2],UI.whisper(scale)*scale))
+	end
+	assert(UI.whisper(1)==18 and UI.KO_AT>=.7 and UI.KO_PHONE>UI.KO_AT)
+end)
+
 test("a page's title stands clear of Roblox's own buttons, a phone gives a page its window",function()
 	local UI=H.load("Client/UI")
 	-- the eight's page on a phone: its corner at 5,16 px, scale .68, the title at 28,10

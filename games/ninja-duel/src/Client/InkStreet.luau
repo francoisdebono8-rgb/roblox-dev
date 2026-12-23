@@ -115,7 +115,7 @@ Street.LESSON={
 	{id="Tech",key="1  2  3  4",word="YOUR JUTSU",touch="A SEAL"},
 	{id="Dodge",key="Q",word="DASH"},
 	{id="Leap",key="HOLD SPACE",word="LEAP TO A ROOF",touch="HOLD JUMP"},
-	{id="Charge",key="HOLD Z",word="GATHER CHAKRA",touch="HOLD THE SPARK"},
+	{id="Charge",key="HOLD Z",word="GATHER CHAKRA",touch="HOLD CHAKRA",touchWord="FILL YOUR LINE"},
 }
 Street.LESSON_UNTIL=10 -- his kit's mastery: past it he knows his moves
 -- (pure) The next move to show: the first of LESSON not in `done`; nil when he
@@ -189,8 +189,10 @@ function Street.new(parent,getFight)
 	-- the charge (phone): hold it
 	local c=sealFrame(root,Street.SEAL,self.chakra)
 	c.key.Visible=false
-	local sp=id("nd_emblem_spark")
-	if sp then c.pic.Image=sp;c.pic.ImageColor3=self.chakra else c.word.Visible=true;c.word.Text="CHAKRA" end
+	-- (23/12, seen at a phone's size: his emblem's spark, a speck on a grey disc) its word,
+	-- the one of the duel's own button (Client/TouchControls)
+	c.pic.Visible=false;c.word.Visible=true;c.word.Text="CHAKRA"
+	c.word.Size=UDim2.fromScale(.84,.4);c.word.Position=UDim2.fromScale(.08,.3)
 	c.button=create("TextButton",c.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8})
 	c.button.MouseButton1Down:Connect(function() local f=self.getFight();if f then self.usedAt=os.clock();pcall(f.charge,f,true) end end)
 	c.button.MouseButton1Up:Connect(function() local f=self.getFight();if f then pcall(f.charge,f,false) end end)
@@ -287,7 +289,6 @@ function Street:paint(nature)
 	self.chakra=ck
 	self.fill.BackgroundColor3=ck;self.noteTitle.TextColor3=ck
 	for _,s in self.seals do setRing(s.ring,ck,1) end
-	if self.chargeSeal.pic.Image~="" then self.chargeSeal.pic.ImageColor3=ck end
 end
 -- A short word over the seals, in place of a notification.
 function Street:say(title,text,hold)
@@ -320,7 +321,7 @@ function Street:step()
 		self.lessonShown=lesson
 		if lesson then
 			self.lessonKey.Text=if self.touch then (lesson.touch or "TAP") else lesson.key
-			self.lessonWord.Text=lesson.word
+			self.lessonWord.Text=if self.touch then lesson.touchWord or lesson.word else lesson.word
 		end
 	end
 	self.lessonBox.Visible=lesson~=nil and not note

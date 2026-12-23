@@ -14,6 +14,7 @@ local E=roblox.Enum
 local scene,W,HT,input,out=process.args[1],tonumber(process.args[2]) or 1292,tonumber(process.args[3]) or 860,process.args[4] or "clavier",process.args[5]
 local touch=input=="touch"
 Gui.view={X=W,Y=HT}
+Gui.notch=tonumber(process.env.ND_UI_ENCOCHE or "") or 0
 local okM,metrics=pcall(function() return serde.decode("json",fs.readFile(process.env.ND_UI_MESURES or "/tmp/nd-ui-mesures.json")) end)
 if okM then Gui.metrics=metrics end
 
@@ -213,6 +214,6 @@ if okU then
 	local function walk(t,depth) for k,v in t do if type(v)=="string" and string.find(v,"rbxassetid") then images[v]=k elseif type(v)=="number" and v>1e6 and type(k)=="string" then images["rbxassetid://"..string.format("%d",v)]=k elseif type(v)=="table" and depth<4 then walk(v,depth+1) end end end
 	walk(Assets,0)
 end
-fs.writeFile(out,serde.encode("json",{w=W,h=HT,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
+fs.writeFile(out,serde.encode("json",{w=W,h=HT,notch=Gui.notch,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
 for line in Gui.refused do print("(Roblox refuserait) "..line) end
 print("écrit "..out)

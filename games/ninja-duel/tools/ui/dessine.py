@@ -6,15 +6,21 @@
     python3 tools/ui/dessine.py --lire duel arbre@749x388t ...
 
 (depuis games/ninja-duel). SCENE seule, sans rien d'autre, liste les scènes. Une
-scène suivie de @LARGEURxHAUTEUR choisit l'écran, un « t » à la fin : au doigt.
+scène suivie de @LARGEURxHAUTEUR choisit l'écran, un « t » à la fin : au doigt, un
+« n » : au doigt sur un téléphone à encoche (47 px de plus de chaque côté, comme un
+iPhone 14 : la fenêtre du jeu, 749x388, s'y arrête ; seule une feuille
+ScreenInsets.None, Client/Glass, va jusqu'au bord).
 Pas de corps, pas de rue, pas la police exacte de Roblox (Builder Sans est
-remplacée par Figtree) : on y voit la composition, les débordements et les
-chevauchements d'une page, à toutes les tailles, en quelques secondes.
+remplacée par Figtree, à la largeur des vraies lettres, largeurs.json) : on y voit la
+composition, les débordements et les chevauchements d'une page, à toutes les tailles,
+en quelques secondes.
 --lire dit, page par page, les mots trop petits (ligne de moins de 10 px au
 doigt, 12 au clavier) et ceux qui se détachent mal de leur fond (moins de 4,5 pour 1 ;
 3 pour les grands), les mots qui se chevauchent, puis ceux que les boutons de
 Roblox, en haut à gauche, recouvrent (ils passent devant toutes les pages) ; au
-doigt, les boutons de moins de 40 px.
+doigt, les boutons de moins de 40 px ; les mots restés dans l'ancienne police penchée,
+que l'encre (Client/InkSkin) n'a pas reprise (« police ») ; avec l'encoche, les voiles et les bandes qui
+prennent toute la largeur du jeu et s'arrêtent net avant le bord (« bord »).
 Besoin : skia-python, fonttools, brotli (pip) et npm pour les polices, une fois.
 """
 import json, math, os, re, subprocess, sys
@@ -56,13 +62,20 @@ def fonts():
         line = (t['hhea'].ascent - t['hhea'].descent) / em     # Roblox: TextSize is the line's height
         table[name] = {str(c): t['hmtx'][g][0] / em / line for c, g in t.getBestCmap().items()}
         table[name]['ligne'] = line
+    # les vraies largeurs, mesurées dans Studio (GetTextBoundsAsync, 23/12) : une ligne se
+    # coupe ici où elle se coupe dans le jeu
+    for name, letters in json.loads((Path(__file__).parent / 'largeurs.json').read_text()).items():
+        table[name].update({str(ord(c)): w for c, w in letters.items()})
     METRICS.write_text(json.dumps(table))
     return table
 
 
-def scene(name, w, h, touch, env=None):
-    out = Path(f'/tmp/nd-ui-{name}-{w}x{h}{"t" if touch else ""}.json')
-    e = dict({'NINJA_ROUND': 'on'}, **os.environ, ND_UI_MESURES=str(METRICS), **(env or {}))
+NOTCH = 47
+
+
+def scene(name, w, h, touch, notch=False, env=None):
+    out = Path(f'/tmp/nd-ui-{name}-{w}x{h}{"n" if notch else "t" if touch else ""}.json')
+    e = dict({'NINJA_ROUND': 'on'}, **os.environ, ND_UI_MESURES=str(METRICS), ND_UI_ENCOCHE=str(NOTCH if notch else 0), **(env or {}))
     r = subprocess.run([str(LUNE), 'run', 'tools/ui/apercu.luau', name, str(w), str(h), 'touch' if touch else 'clavier', str(out)], cwd=ROOT, env=e, capture_output=True, text=True)
     if r.returncode:
         sys.exit((r.stdout + r.stderr)[-1800:])
@@ -281,7 +294,7 @@ class Painter:
         if out.width() <= 1 or out.height() <= box.height() * .4:
             return
         edge = [s for s in n['strokes'] if not s['border'] and s['a'] > .4 and s['t'] >= .8]
-        self.words.append({'mot': ' '.join(t['lines']), 'manque': total - H, 'boite': (out.left(), out.top(), out.right(), out.bottom()), 'taille': t['size'], 'c': t['c'], 'a': t['a'], 'bord': edge[0]['c'] if edge else None})
+        self.words.append({'vieille': t.get('old'), 'mot': ' '.join(t['lines']), 'manque': total - H, 'boite': (out.left(), out.top(), out.right(), out.bottom()), 'taille': t['size'], 'c': t['c'], 'a': t['a'], 'bord': edge[0]['c'] if edge else None})
 
     def read(self):
         """Les défauts de lecture d'une page : [(quoi, mesure, mot)]."""
@@ -311,6 +324,8 @@ class Painter:
             if m['bord']:
                 k = max(k, ratio(ink, m['bord']))
             m['k'] = k
+            if m['vieille']:
+                out.append(('police', 0, m['mot']))
             if m['taille'] < least:
                 out.append(('petit', round(m['taille'], 1), m['mot']))
             # (Roblox ne montre pas une ligne plus haute que son étiquette, ou n'en
@@ -328,6 +343,8 @@ class Painter:
             for x, y, w, h in self.buttons():
                 if min(x1, x + w) - max(x0, x) > 3 and min(y1, y + h) - max(y0, y) > 3:
                     out.append(('caché', 0, m['mot'])); break
+        if self.data.get('notch'):
+            out += [('bord', h, name) for h, name in self.ends()]
         for i, a in enumerate(self.words):
             for b in self.words[i + 1:]:
                 A, B = a['boite'], b['boite']
@@ -338,7 +355,7 @@ class Painter:
         return out
 
     def width(self, ch, font, size, f):
-        return self.table[font].get(str(ord(ch)), self.table[font].get('110', .5)) * size
+        return self.table[font].get(str(ord(ch)), self.table[font].get('110', .5)) * size * (1.04 if size < 16 else 1)
 
     def line(self, c, line, x, y, t, f, paint, spans=None):
         sk = self.sk
@@ -362,18 +379,61 @@ class Painter:
 
     def page(self):
         sk, d = self.sk, self.data
-        s = sk.Surface(d['w'], d['h']); c = s.getCanvas()
+        notch = d.get('notch') or 0
+        s = sk.Surface(d['w'] + 2 * notch, d['h']); c = s.getCanvas()
         # la rue derrière : un ciel, un sol clair (le cas le plus dur pour un texte)
         g = sk.GradientShader.MakeLinear([sk.Point(0, 0), sk.Point(0, d['h'])], [sk.Color(126, 190, 208), sk.Color(196, 190, 170), sk.Color(206, 186, 152), sk.Color(168, 148, 118)], [0, .38, .42, 1])
         c.drawPaint(sk.Paint(Shader=g))
+        c.translate(notch, 0)
         for scr in d['screens']:
             for k in scr['kids']:
-                self.draw(c, k)
+                if notch and not scr.get('glass'):
+                    # Roblox étend jusqu'au bord le fond d'une page posée à même la feuille
+                    # et qui la remplit (FullscreenExtension) ; rien d'autre
+                    if self.full(k) and k['bga'] > .004:
+                        c.drawRect(sk.Rect.MakeXYWH(-notch, 0, d['w'] + 2 * notch, d['h']), sk.Paint(Color=self.color(k['bg'], k['bga'])))
+                        k = dict(k, bga=0)
+                    c.save(); c.clipRect(sk.Rect.MakeWH(d['w'], d['h']))
+                    self.draw(c, k)
+                    c.restore()
+                else:
+                    self.draw(c, k)
         if not self.mute:
             for x, y, w, h in self.buttons():
                 c.drawRoundRect(sk.Rect.MakeXYWH(x, y, w, h), h / 2, h / 2, sk.Paint(AntiAlias=True, Color=sk.Color(18, 18, 21, 215)))
                 c.drawRoundRect(sk.Rect.MakeXYWH(x + w * .32, y + h * .32, w * .36, h * .36), 3, 3, sk.Paint(AntiAlias=True, Color=sk.Color(247, 247, 248), Style=sk.Paint.kStroke_Style, StrokeWidth=2.5))
         return s.makeImageSnapshot()
+
+    def full(self, n):
+        return abs(n['x']) < .5 and abs(n['y']) < .5 and n['w'] >= self.data['w'] - .5 and n['h'] >= self.data['h'] - .5
+
+    def ends(self):
+        """Les voiles et les bandes qui s'arrêtent à l'encoche : [(hauteur, nom)]."""
+        out, W, notch = [], self.data['w'], self.data.get('notch') or 0
+        twins = []
+
+        def glass(n):
+            if n['bga'] > .1 and n['w'] >= W + 2 * notch - .5:
+                twins.append((n['y'], n['h']))
+            for k in n['kids']:
+                glass(k)
+        for scr in self.data['screens']:
+            if scr.get('glass'):
+                for k in scr['kids']:
+                    glass(k)
+
+        def walk(n, top, alpha):
+            alpha *= n['group'] if n.get('group') is not None else 1
+            if n['name'] != 'Shadow' and n['bga'] * alpha > .1 and n['h'] >= 4 and n['x'] <= .5 and n['x'] + n['w'] >= W - .5 and not (top and self.full(n)) \
+                    and not any(abs(y - n['y']) < 1 and abs(h - n['h']) < 1 for y, h in twins):
+                out.append((round(n['h']), n['name']))
+            for k in n['kids']:
+                walk(k, False, alpha)
+        for scr in self.data['screens']:
+            if not scr.get('glass'):
+                for k in scr['kids']:
+                    walk(k, True, 1)
+        return out
 
     def buttons(self):
         """Les boutons de Roblox (GuiService.TopbarInset), hors du jeu, devant lui."""
@@ -383,10 +443,10 @@ class Painter:
 
 
 def parse(word):
-    m = re.match(r'^([a-z]+)(?:@(\d+)x(\d+)(t?))?$', word)
+    m = re.match(r'^([a-z]+)(?:@(\d+)x(\d+)([tn]?))?$', word)
     if not m:
         sys.exit(f'scène illisible : {word}')
-    return m[1], int(m[2] or 1292), int(m[3] or 860), bool(m[4])
+    return m[1], int(m[2] or 1292), int(m[3] or 860), bool(m[4]), m[4] == 'n'
 
 
 def main():
@@ -399,8 +459,8 @@ def main():
     if a[0] == '--lire':
         total = 0
         for w in a[1:]:
-            name, wide, high, touch = parse(w)
-            data = scene(name, wide, high, touch); data['touch'] = touch
+            name, wide, high, touch, notch = parse(w)
+            data = scene(name, wide, high, touch, notch); data['touch'] = touch
             same = {}
             for what, size, word in Painter(data, table).read():
                 same.setdefault((what, size), []).append(word)
@@ -427,13 +487,13 @@ def main():
             if k % cols == cols - 1:
                 y += rows[k // cols]
         s.makeImageSnapshot().save(out, skia.kJPEG if out.endswith('jpg') else skia.kPNG); print(out); return
-    name, w, h, touch = parse(a[0]); out = f'/tmp/nd-ui-{name}.png'
+    name, w, h, touch, notch = parse(a[0]); out = f'/tmp/nd-ui-{name}.png'
     if '--taille' in a:
         w, h = map(int, a[a.index('--taille') + 1].split('x'))
     touch = touch or '--touch' in a
     if '--sortie' in a:
         out = a[a.index('--sortie') + 1]
-    p = Painter(scene(name, w, h, touch), table)
+    p = Painter(scene(name, w, h, touch, notch), table)
     p.page().save(out, skia.kPNG); print(out)
     for m in sorted(p.missing):
         print('  sans fichier :', m)

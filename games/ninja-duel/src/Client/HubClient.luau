@@ -110,7 +110,7 @@ function Hub.new(ui,camera,send,controls)
 	self.barScale=K.create("UIScale",self.bar,{Scale=1})
 	local barBrush=K.frame(self.bar,UDim2.fromOffset(0,0),UDim2.new(0,5,1,0),M.red,0);barBrush.ZIndex=21
 	self.barText=K.text(self.bar,"",UDim2.fromOffset(14,0),UDim2.new(1,-132,1,0),17,M.cream,STRONG)
-	self.barText.ZIndex=21;self.barText.TextScaled=true;self.barText.TextWrapped=false;self.barText.RichText=true
+	self.barText.ZIndex=21;self.barText.TextScaled=true;self.barText.RichText=true
 	K.create("UITextSizeConstraint",self.barText,{MaxTextSize=17,MinTextSize=9})
 	self.menuButton=K.button(self.bar,"MENU  N",UDim2.new(1,-112,0,3),UDim2.new(0,108,1,-6),function() self:toggleMenu() end,M.red)
 	self.menuButton.TextColor3=M.cream;self.menuButton.TextSize=16;self.menuButton.Font=STRONG;self.menuButton.ZIndex=22

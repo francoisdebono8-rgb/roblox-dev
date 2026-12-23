@@ -236,16 +236,26 @@ function Preview.angleAt(angle,clock,dt,side)
 	local off=(want-angle+180)%360-180
 	return (angle+off*(1-math.exp(-4*dt)))%360
 end
+-- (pure) The body on its stage at that angle: 0, its face to the lens (Preview.fit: the
+-- lens stands on its -Z side, where a body looks).
+-- (23/12, seen in Studio: half a turn too many, « front » was his back; the page asked
+-- « WHO ARE YOU? » of a neck, and showed the hair one chooses from behind)
+function Preview.stance(angle:number):CFrame return CFrame.new(0,3,0)*CFrame.Angles(0,math.rad(angle),0) end
 function Preview:turn(on)
 	self.turning=on
 	if on and not self.spinning then
 		self.spinning=true
 		pcall(function()
 			self.angle=0
+			local shown=false
 			game:GetService("RunService").RenderStepped:Connect(function(dt)
-				if not self.turning or not self.model or not Preview.seen(self.view) then return end
+				local seen=self.turning and Preview.seen(self.view)
+				-- (23/12, seen: the page opened a second time on his back) his face first
+				if seen and not shown then self.angle=if self.facing=="back" then 180 else 0 end
+				shown=seen
+				if not seen or not self.model then return end
 				self.angle=Preview.angleAt(self.angle,os.clock(),dt,self.facing)
-				self.model:PivotTo(CFrame.new(0,3,0)*CFrame.Angles(0,math.rad(180+self.angle),0))
+				self.model:PivotTo(Preview.stance(self.angle))
 			end)
 		end)
 	end
@@ -361,7 +371,7 @@ function Preview:show(itemId,character,paint,whole)
 		self.word.Visible=false
 		local old=self.model
 		self.model=copy
-		pcall(function() copy:PivotTo(CFrame.new(0,3,0)*CFrame.Angles(0,if self.turning then math.rad(180+(self.angle or 0)) else math.rad(-20),0)) end)
+		pcall(function() copy:PivotTo(Preview.stance(if self.turning then self.angle or 0 else -20)) end)
 		if old then old:Destroy() end
 		self:frame()
 	end

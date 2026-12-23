@@ -32,7 +32,7 @@ local TXT={Text="",TextColor3=Color3.fromRGB(27,42,53),TextSize=14,Font=E.Font.S
 local IMG={Image="",ImageColor3=Color3.new(1,1,1),ImageTransparency=0,ScaleType=E.ScaleType.Stretch,SliceCenter=roblox.Rect.new(0,0,0,0),SliceScale=1,TileSize=UDim2.fromScale(1,1),
 	ImageRectOffset=Vector2.new(),ImageRectSize=Vector2.new()}
 local DEFAULT={
-	ScreenGui={Enabled=true,DisplayOrder=0,ResetOnSpawn=true,IgnoreGuiInset=false,ZIndexBehavior=E.ZIndexBehavior.Global},
+	ScreenGui={Enabled=true,DisplayOrder=0,ResetOnSpawn=true,IgnoreGuiInset=false,ScreenInsets=E.ScreenInsets.CoreUISafeInsets,ClipToDeviceSafeArea=true,ZIndexBehavior=E.ZIndexBehavior.Global},
 	BillboardGui={Enabled=true,Size=UDim2.new(),StudsOffset=roblox.Vector3.zero,AlwaysOnTop=false},
 	ScrollingFrame={CanvasSize=UDim2.fromScale(0,2),CanvasPosition=Vector2.new(),ScrollBarThickness=12,AutomaticCanvasSize=E.AutomaticSize.None,ScrollBarImageColor3=Color3.new(),ScrollBarImageTransparency=0,ScrollingEnabled=true,ScrollingDirection=E.ScrollingDirection.XY,ClipsDescendants=true},
 	ViewportFrame={Ambient=Color3.fromRGB(200,200,200),LightColor=Color3.fromRGB(140,140,140),ImageColor3=Color3.new(1,1,1),ImageTransparency=0,ClipsDescendants=true},
@@ -103,7 +103,10 @@ local function set(o,k,v)
 	if r.props[k]==v then return end
 	r.props[k]=v
 	if not STILL[k] then version+=1 end
+	-- (mesuré dans Studio le 23/12 : les deux vont ensemble, couper le retour à la ligne
+	-- arrête aussi la mise à l'échelle)
 	if k=="TextScaled" and v==true then r.props.TextWrapped=true end
+	if k=="TextWrapped" and v==false then r.props.TextScaled=false end
 	local s=r.changed[k];if s then s:Fire() end
 	if r.events.Changed then r.events.Changed:Fire(k) end
 end
@@ -219,7 +222,8 @@ function Gui.width(s,font,size)
 	local m=Gui.metrics[font] or {}
 	local w=0
 	for _,c in utf8.codes(s) do w+=(m[tostring(c)] or m["110"] or .5) end
-	return w*size
+	-- (mesuré dans Studio : les petites lettres prennent 3 à 4,5 % de plus)
+	return w*size*(if size<16 then 1.04 else 1)
 end
 -- The lines of a text in a width (px), at a size.
 function Gui.lines(s,font,size,width)
@@ -267,6 +271,9 @@ end
 
 -- ------------------------------------------------------------------ places
 Gui.view={X=1292,Y=860}
+-- L'encoche d'un téléphone couché : ce que l'écran a de plus que la fenêtre du jeu, de
+-- chaque côté. Une feuille `ScreenInsets.None` va jusqu'au bord, les autres s'y arrêtent.
+Gui.notch=0
 function Gui.scaleOf(o)
 	local s=1
 	local p=o
@@ -337,6 +344,7 @@ local function measure(o,pw,ph,s)
 	end
 	return w,h,s*own
 end
+function Gui.onGlass(root):boolean return raw[root].class=="ScreenGui" and root.ScreenInsets==E.ScreenInsets.None end
 -- The place of every object under `root` for a screen: {[object]={x,y,w,h,s}}.
 function Gui.layout(root)
 	local out={}
@@ -400,7 +408,8 @@ function Gui.layout(root)
 		end
 	end
 	local v=Gui.view
-	fill(root,0,0,v.X,v.Y,(function() local u=root:FindFirstChildOfClass("UIScale");return if u then u.Scale else 1 end)())
+	local side=if Gui.onGlass(root) then Gui.notch else 0
+	fill(root,-side,0,v.X+2*side,v.Y,(function() local u=root:FindFirstChildOfClass("UIScale");return if u then u.Scale else 1 end)())
 	return out
 end
 -- The place of one object (its screen laid out again: pages here are small).
@@ -459,6 +468,8 @@ function Gui.dump(root)
 			local hint=r.class=="TextBox" and o.Text==""
 			n.text={lines=lines,size=size,font=Gui.fontOf(o),c=c3(if hint then o.PlaceholderColor3 else o.TextColor3),a=1-o.TextTransparency,ax=o.TextXAlignment.Name,ay=o.TextYAlignment.Name,l=l,r=rr,t=t,b=bb,w=w,h=h,lh=o.LineHeight,
 				rich=if o.RichText then o.Text else nil}
+			-- (la vieille police penchée : Client/InkSkin la remplace partout où il passe)
+			n.text.old=not r.props.FontFace and o.Font==E.Font.Bangers or nil
 			if o.TextStrokeTransparency<1 then table.insert(n.strokes,{c=c3(o.TextStrokeColor3),a=1-o.TextStrokeTransparency,t=1,border=false}) end
 		elseif r.class=="ImageLabel" or r.class=="ImageButton" then
 			n.image={id=o.Image,c=c3(o.ImageColor3),a=1-o.ImageTransparency,mode=o.ScaleType.Name,slice={o.SliceCenter.Min.X,o.SliceCenter.Min.Y,o.SliceCenter.Max.X,o.SliceCenter.Max.Y},ss=o.SliceScale*b.s,
@@ -472,7 +483,7 @@ function Gui.dump(root)
 		for _,k in kids do local d=one(k.c);if d then table.insert(n.kids,d) end end
 		return n
 	end
-	local out={name=root.Name,order=root.DisplayOrder,global=not sibling,kids={}}
+	local out={name=root.Name,order=root.DisplayOrder,global=not sibling,glass=Gui.onGlass(root),kids={}}
 	local kids={}
 	for i,c in raw[root].children do if OBJECT[raw[c].class] then table.insert(kids,{c=c,i=i,z=if sibling then c.ZIndex else 0}) end end
 	table.sort(kids,function(a,b) if a.z~=b.z then return a.z<b.z end return a.i<b.i end)

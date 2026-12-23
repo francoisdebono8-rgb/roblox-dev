@@ -59,7 +59,9 @@ function UltimateFX.banner(fx,name,color,time,subtitle)
 	if not gui then return nil end
 	local old=gui:FindFirstChild("NinjaUltimate")
 	if old then old:Destroy() end
-	local screen=K.new("ScreenGui",{Name="NinjaUltimate",IgnoreGuiInset=true,ResetOnSpawn=false,DisplayOrder=40},gui)
+	-- (23/12, a phone: the bars stopped square at the notch) the whole glass, its words in
+	-- the middle
+	local screen=K.new("ScreenGui",{Name="NinjaUltimate",ScreenInsets=Enum.ScreenInsets.None,ClipToDeviceSafeArea=false,ResetOnSpawn=false,DisplayOrder=40},gui)
 	local top=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),Position=UDim2.fromScale(0,0)},screen)
 	local bottom=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1)},screen)
 	K.tween(top,.22,{Size=UDim2.new(1,0,.11,0)});K.tween(bottom,.22,{Size=UDim2.new(1,0,.11,0)})

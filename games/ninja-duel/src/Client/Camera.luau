@@ -504,6 +504,22 @@ function Camera:shotBlocked(character,bot,folder)
 		return 1
 	end
 end
+-- (pure) The last blow's close shot, `u` 0 to 1 through it: from the side of the blow,
+-- on the impact, then on the two of them as the thrown one leaves it, further off as they
+-- part. Returns where it looks, where it stands and the blow's line (given back, it holds).
+-- (23/12, measured in Studio: it stayed on the impact; in one second the loser was at the
+-- edge of the screen, his head out of it, the winner behind the lens)
+function Camera.lastBlow(impact:Vector3,hitter:Vector3,loser:Vector3,u:number,line:Vector3?)
+	if not line then
+		local to=(impact-hitter)*Vector3.new(1,0,1)
+		line=if to.Magnitude>.1 then to.Unit else Vector3.zAxis
+	end
+	local side=(line::Vector3):Cross(Vector3.yAxis)
+	local mid=hitter:Lerp(loser,.5)
+	local focus=(impact+Vector3.new(0,1.2,0)):Lerp(mid+Vector3.new(0,.8,0),math.clamp(u*2,0,1))
+	local back=math.max(7.5-u*1.5,math.min((loser-hitter).Magnitude*1.05,18))
+	return focus,focus+side*back-(line::Vector3)*2+Vector3.new(0,1.4+u*.6,0),line
+end
 -- (B1, B0 defect 4) Whether the lens on screen is the player's own: not the
 -- round's intro, a K.O., an ultimate's sequence or a watched match. Only then
 -- does a free mouse lens turn the body (Main sends `look`): during the intro
@@ -888,13 +904,13 @@ function Camera:update(data,dt)
 		local t=workspace:GetServerTimeNow()-blow.at
 		local hold=.22+(blow.slowFor or .6)+.3
 		if t>=0 and t<hold then
-			local hitter=if blow.by=="PlayerFighter" then a else target
-			local line=(blow.pos-hitter)*Vector3.new(1,0,1)
-			line=if line.Magnitude>.1 then line.Unit else Vector3.zAxis
-			local side=line:Cross(Vector3.yAxis)
-			local u=t/hold
-			focus=blow.pos+Vector3.new(0,1.2,0)
-			desired=focus+side*(7.5-u*1.5)-line*2+Vector3.new(0,1.4+u*.6,0)
+			local mine=blow.by=="PlayerFighter"
+			-- (the blow's own line, kept: the two of them turn round each other after it)
+			if self.blowShot~=blow.at then self.blowLine=nil;self.blowTurn=nil end
+			focus,desired,self.blowLine=Camera.lastBlow(blow.pos,if mine then a else target,if mine then target else a,t/hold,self.blowLine)
+			-- (23/12) out of the houses and of the two bodies, as the other close shots
+			desired,self.blowTurn=Camera.clearShot(desired,focus,self:shotBlocked(character,bot,folder),self.blowTurn)
+			desired=Camera.keepOff(desired,{a,target},Camera.KEEP_OFF)
 			blowShot=blow.at
 		end
 	end

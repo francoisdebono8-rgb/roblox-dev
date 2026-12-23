@@ -33,6 +33,12 @@ local RED=Color3.fromRGB(196,40,46)
 local GOLD=Color3.fromRGB(232,184,72)
 local MUTED=Color3.fromRGB(120,112,104)
 
+-- (23/12, seen in Studio at an iPhone's size: LOCK at 15 px beside CHAKRA at 9, SUB
+-- bigger than GUARD, each word blown up to its own button) The words in the title's
+-- narrow capitals, as on the village's buttons (Client/InkStreet), one size to a family.
+local okF,TITLE=pcall(function() return Font.new("rbxasset://fonts/families/Oswald.json",Enum.FontWeight.Bold) end)
+Touch.WORD={extra=19,blow=22,strike=32,peak=20,jutsu=14}
+
 local function new(class,props,parent)
 	local o=Instance.new(class)
 	for k,v in props do o[k]=v end
@@ -64,10 +70,12 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	round(knob)
 	self.base,self.knob=base,knob
 
-	local function button(parent,name,label,center,size,color,down,up)
+	local function button(parent,name,label,center,size,color,down,up,word)
 		local b=new("TextButton",{Name=name,Text=label,Size=UDim2.fromOffset(size,size),AnchorPoint=Vector2.new(.5,.5),
 			Position=UDim2.fromOffset(center.X,center.Y),BackgroundColor3=color or INK,BackgroundTransparency=.3,AutoButtonColor=false,
 			TextColor3=PAPER,Font=Enum.Font.BuilderSansExtraBold,TextScaled=true,Active=true},parent)
+		if okF then b.FontFace=TITLE end
+		new("UITextSizeConstraint",{MinTextSize=8,MaxTextSize=word or Touch.WORD.blow},b)
 		round(b);new("UIStroke",{Color=PAPER,Transparency=.45,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},b)
 		-- (23/12, drawn at a phone's size, tools/ui: CHAKRA and ULTIMATE under 7 px)
 		-- the middle line of a round button is nearly as wide as the button
@@ -89,7 +97,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	local P=Touch.PLACE
 	local function from(name) local p=P[name] return Vector2.new(-p[1],-p[2]) end
 	local function act(action) return function() self:press(action) end end
-	button(cluster,"Attack","STRIKE",from("Attack"),P.Attack[3],RED,act("Attack"))
+	button(cluster,"Attack","STRIKE",from("Attack"),P.Attack[3],RED,act("Attack"),nil,Touch.WORD.strike)
 	button(cluster,"Heavy","HEAVY",from("Heavy"),P.Heavy[3],nil,act("Heavy"))
 	button(cluster,"Dodge","DASH",from("Dodge"),P.Dodge[3],nil,act("Dodge"))
 	button(cluster,"Jump","JUMP",from("Jump"),P.Jump[3],nil,function() self.send("PadJump");self:used() end,function() self.send("JumpOff") end)
@@ -97,8 +105,8 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		self.guarding=true;self.send("Guard");self:used()
 	end,function() self.guarding=false;self.send("GuardOff") end)
 	button(cluster,"Substitute","SUB",from("Substitute"),P.Substitute[3],nil,act("Substitute"))
-	button(cluster,"Ultimate","ULTIMATE",from("Ultimate"),P.Ultimate[3],GOLD,act("Ultimate"))
-	button(cluster,"Awaken","AWAKEN",from("Awaken"),P.Awaken[3],RED,act("Awaken"))
+	button(cluster,"Ultimate","ULTIMATE",from("Ultimate"),P.Ultimate[3],GOLD,act("Ultimate"),nil,Touch.WORD.peak)
+	button(cluster,"Awaken","AWAKEN",from("Awaken"),P.Awaken[3],RED,act("Awaken"),nil,Touch.WORD.peak)
 	self.buttons.Ultimate.TextColor3=INK
 
 	-- His jutsu (the quick slots; SEALS: the second page), on the outer arc.
@@ -120,8 +128,9 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		self.jutsuIcon[i]=new("ImageLabel",{Name="Icon",Size=UDim2.new(.58,0,.58,0),Position=UDim2.fromScale(.21,.09),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",ZIndex=2},b)
 		local word=new("TextLabel",{Name="Word",Size=UDim2.new(1,10,.3,0),Position=UDim2.new(0,-5,.7,0),BackgroundColor3=INK,BackgroundTransparency=0,
 			TextColor3=PAPER,Font=Enum.Font.BuilderSansExtraBold,TextScaled=true,Text=tostring(i),ZIndex=3},b)
+		if okF then word.FontFace=TITLE end
 		new("UICorner",{CornerRadius=UDim.new(0,4)},word)
-		new("UITextSizeConstraint",{MinTextSize=7,MaxTextSize=14},word)
+		new("UITextSizeConstraint",{MinTextSize=7,MaxTextSize=Touch.WORD.jutsu},word)
 		self.jutsuWord[i]=word
 		self.jutsu[i]=b
 	end
@@ -134,7 +143,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		local at=Touch.extraAt(i)
 		-- (square with round corners: their word takes the whole width, and they do
 		-- not read as blows)
-		local b=button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4])
+		local b=button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4],Touch.WORD.extra)
 		local c=b:FindFirstChildOfClass("UICorner");if c then c.CornerRadius=UDim.new(.26,0) end
 		local pad=b:FindFirstChildOfClass("UIPadding");if pad then pad.PaddingLeft=UDim.new(.06,0);pad.PaddingRight=UDim.new(.06,0) end
 	end

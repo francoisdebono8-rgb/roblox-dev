@@ -1191,6 +1191,10 @@ test("the style preview turns: all the way round, or before the face for what is
 	local a=0
 	for i=1,600 do a=Preview.angleAt(a,i/60,1/60,nil) end
 	assert(off(a,Preview.SPIN*10)<.5,"the whole turn at its speed")
+	-- (23/12, seen in Studio: « front » was his back) at 0 he looks at the lens
+	local lens=Preview.fit(H.V.new(0,3,0),H.V.new(4,6,2),.7)
+	local toLens=(lens.Position-Preview.stance(0).Position).Unit
+	assert(Preview.stance(0).LookVector:Dot(toLens)>.95 and Preview.stance(180).LookVector:Dot(toLens)<-.95,"his face at 0, his back at 180")
 	-- from any angle, his face comes back and stays
 	for _,start in {0,90,180,270} do
 		for _,side in {"front","back"} do

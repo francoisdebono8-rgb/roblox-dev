@@ -24,6 +24,7 @@ local Ranked=require(Shared.Ranked)
 local Merit=require(Shared.Merit)
 -- (B1 lot 3) the effects switch lives in the VFX kit (absent in headless tests)
 local okKit,FXKit=pcall(function() return require(script.Parent.VfxKit) end)
+local Glass=require(script.Parent.Glass)
 if not okKit then FXKit=nil end
 local SealJutsu=require(Shared.SealJutsu)
 local MoveGraphs=require(Shared.MoveGraphs)
@@ -59,7 +60,13 @@ local MANGA={paper=Color3.fromRGB(234,225,207),back=Color3.fromRGB(219,207,186),
 	cream=Color3.fromRGB(230,220,200),redSoft=Color3.fromRGB(255,156,138),brown=Color3.fromRGB(94,79,67),mid=Color3.fromRGB(58,47,40),off=Color3.fromRGB(138,124,112)}
 -- (HUD v3, DESIGN validated 14/11) the pink trail of the blows just taken,
 -- the chakra's blue written on paper, a burnt scroll and its ember.
-UI.KO_AT=.54          -- where K.O. is stamped, down the screen
+-- (23/12, seen in Studio) where K.O. is stamped, down the screen: under the bodies, the
+-- standing one's face and the fallen one both in sight
+UI.KO_AT=.74
+UI.KO_PHONE=.78
+-- (pure) The size of the quiet line in the HUD's own units, `scale` its scale: 18, and
+-- never under 12 px on the glass.
+function UI.whisper(scale:number):number return math.max(18,math.ceil(12/math.max(.05,scale))) end
 UI.TRAIL=Color3.fromRGB(255,156,138)
 UI.CHAKRA_INK=Color3.fromRGB(16,70,160)
 UI.CHAR=Color3.fromRGB(43,29,22)
@@ -788,7 +795,9 @@ function UI.new(parent,send)
 	-- (User 03/11: the speed lines streaming in from the screen edges at a
 	-- run "drive me crazy". They showed while the dash recharged too, so
 	-- nearly all the time: removed.)
-	self.screenFx=frame(self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.ink,1)
+	-- (23/12, seen at a phone's size: it stopped at the notch) on the glass itself
+	self.glass=Glass.of(self.gui)
+	self.screenFx=frame(self.glass or self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.ink,1)
 	self.screenFx.ZIndex=0
 	local function edges(color,parent,strength)
 		local out={}
@@ -1022,8 +1031,12 @@ function UI.new(parent,send)
 		local icon=create("ImageLabel",box,{Name="Pictogram",BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.new(.5,-24,0,52),Size=UDim2.fromOffset(48,48),ImageColor3=MANGA.ink,Visible=false})
 		local title=text(box,"",UDim2.fromOffset(6,48),UDim2.new(1,-12,0,52),16,MANGA.ink,STRONG_FONT,Enum.TextXAlignment.Center)
 		title.TextWrapped=true;title.TextScaled=true;create("UITextSizeConstraint",title,{MaxTextSize=16})
-		local status=text(box,"",UDim2.fromOffset(4,TAG.h-32),UDim2.new(1,-8,0,22),16,UI.CHAKRA_INK,STRONG_FONT,Enum.TextXAlignment.Center)
-		status.TextScaled=true;create("UITextSizeConstraint",status,{MaxTextSize=16})
+		-- (23/12, seen in Studio: « 10 CHAKRA » as wide as its paper, over the red line) the
+		-- narrow capitals, inside it
+		-- (Client/InkSkin leaves the scrolls alone: their capitals are asked for here)
+		local status=text(box,"",UDim2.fromOffset(10,TAG.h-34),UDim2.new(1,-20,0,24),18,UI.CHAKRA_INK,STRONG_FONT,Enum.TextXAlignment.Center)
+		pcall(function() status.FontFace=Font.new("rbxasset://fonts/families/Oswald.json",Enum.FontWeight.Bold) end)
+		status.TextScaled=true;create("UITextSizeConstraint",status,{MaxTextSize=18})
 		-- the char climbing from the bottom, its ember edge on top
 		local cool=frame(box,UDim2.fromScale(0,1),UDim2.fromScale(1,0),UI.CHAR,.04)
 		cool.AnchorPoint=Vector2.new(0,1)
@@ -1101,10 +1114,16 @@ function UI.new(parent,send)
 	-- at the top, like a fighting game's entrance: the middle of the screen is
 	-- left to the close-up of each fighter's pose (Camera intro shots).
 	self.intro=frame(self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.ink,1)
-	self.introLeft=frame(self.intro,UDim2.new(0,0,1,-118),UDim2.new(.5,0,0,110),CARD,.08)
-	self.introRight=frame(self.intro,UDim2.new(.5,0,1,-118),UDim2.new(.5,0,0,110),CARD,.08)
+	-- (23/12, seen at a phone's size: they ended square at the notch) their ground is on
+	-- the glass (UI:introBands), their words here
+	self.introLeft=frame(self.intro,UDim2.new(0,0,1,-118),UDim2.new(.5,0,0,110),CARD,if self.glass then 1 else .08)
+	self.introRight=frame(self.intro,UDim2.new(.5,0,1,-118),UDim2.new(.5,0,0,110),CARD,if self.glass then 1 else .08)
+	if self.glass then
+		self.introGround={}
+		for i,x in {0,.5} do self.introGround[i]=frame(self.glass,UDim2.new(x,0,1,-118),UDim2.new(.5,0,0,110),CARD,.08);self.introGround[i].Visible=false end
+	end
 	-- The house brush line along the top of both bands.
-	for _,band in {self.introLeft,self.introRight} do frame(band,UDim2.fromOffset(0,0),UDim2.new(1,0,0,5),palette.red,0) end
+	for _,band in self.introGround or {self.introLeft,self.introRight} do frame(band,UDim2.fromOffset(0,0),UDim2.new(1,0,0,5),palette.red,0) end
 	-- (23/12, the playtest: a long name ran under the VS) each name stops 90 px
 	-- short of the middle
 	self.introLeftName=text(self.introLeft,"",UDim2.new(0,40,0,6),UDim2.new(1,-140,0,64),64,palette.paper,TITLE_FONT)
@@ -1195,7 +1214,8 @@ function UI.new(parent,send)
 	self.resultNext=text(gains,"",UDim2.fromOffset(18,152),UDim2.new(1,-36,0,46),19,MANGA.mid,BODY_FONT)
 	-- (19/11, DEV 5) with the day's quests it may need three lines: smaller, never cut
 	self.resultNext.TextWrapped=true;self.resultNext.TextScaled=true
-	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=22,MinTextSize=12})
+	-- (23/12, seen at a phone's size: six lines at 12, the last one on the buttons)
+	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=22,MinTextSize=10})
 	self.resultNext.RichText=true
 	-- (DESIGN 20/11, step 1) the rank: its emblem and its line (rating, this
 	-- duel's change, what is left to the next rank). Shown when the server
@@ -1255,7 +1275,8 @@ function UI.new(parent,send)
 	-- ---------------------------------------------------------------- wipe
 	-- Between screens an ink brush stroke sweeps across (UI:wipe), the same
 	-- angle as the menu's stroke, its leading edge vermilion.
-	self.wipe=frame(self.gui,UDim2.fromScale(-1.6,.5),UDim2.fromScale(1.6,3),Color3.fromRGB(10,9,12),0)
+	-- (23/12, on a phone the stroke stopped at the notch) on the glass, over the HUD
+	self.wipe=frame(Glass.sheet(self.gui,"NinjaDuelWipe",1) or self.gui,UDim2.fromScale(-1.6,.5),UDim2.fromScale(1.6,3),Color3.fromRGB(10,9,12),0)
 	self.wipe.AnchorPoint=Vector2.new(.5,.5);self.wipe.Rotation=-9;self.wipe.ZIndex=60;self.wipe.Visible=false
 	local edge=frame(self.wipe,UDim2.new(1,-10,0,0),UDim2.new(0,14,1,0),palette.red,0);edge.ZIndex=61
 	-- ---------------------------------------------------------- online queue
@@ -1325,6 +1346,12 @@ function UI.new(parent,send)
 		if self.hp and self.hp.box then self.hp.box.Position=UDim2.fromOffset(left,16);self.hp.box.Size=UDim2.fromOffset(span,124) end
 		if self.enemy and self.enemy.box then self.enemy.box.Size=UDim2.fromOffset(span,124) end
 		if self.round then self.round.Position=UDim2.fromOffset(middle-UI.ROUND_W/2,18) end
+		-- (23/12, seen at a phone's size: why a button did nothing, in letters of 8 px)
+		if self.channel then
+			self.channel.TextSize=UI.whisper(s);self.channel.Size=UDim2.fromOffset(500,self.channel.TextSize+6)
+		end
+		-- (and K.O. on the body it was said of: under it there, the middle is free)
+		if self.ko then self.ko.Position=UDim2.new(.5,-300,if isPhone(size) then UI.KO_PHONE else UI.KO_AT,0) end
 		self.hudWide=size.X/s
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHud);fitHud()
@@ -1972,6 +1999,11 @@ function UI:buildDare()
 	create("UIStroke",word,{Color=MANGA.red,Thickness=6,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.dareVS=vs
 end
+-- The ground of the two bands of « VS », on the glass (Client/Glass): there when their
+-- words are.
+function UI:introBands()
+	for i,ground in self.introGround or {} do ground.Visible=self.intro.Visible and (if i==1 then self.introLeft else self.introRight).Visible end
+end
 function UI:dare(data,mine,theirs,FaceCam,now)
 	local dare=data.phase=="Duel" and data.dare or nil
 	local phase=nil
@@ -1984,7 +2016,7 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	self.dareBubble.Visible=phase=="line"
 	self.dareVS.Visible=phase=="vs"
 	-- the bands of the usual intro wait behind the dare
-	if self.introLeft then self.introLeft.Visible=phase==nil;self.introRight.Visible=phase==nil end
+	if self.introLeft then self.introLeft.Visible=phase==nil;self.introRight.Visible=phase==nil;self:introBands() end
 	-- (23/12: its « VS » stayed, alone, at the challenger's feet)
 	if self.introVs then self.introVs.Visible=phase==nil end
 	if not phase then return end
@@ -2158,7 +2190,7 @@ function UI:render(data)
 	self.hud.Visible=UI.hudShown(data.phase,introActive,bars~=nil,data.ko)
 	self.queue.Visible=data.phase=="Queue"
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
-	self.intro.Visible=introActive
+	self.intro.Visible=introActive;self:introBands()
 	-- Gamepad focus moves only after the matching screen is visible.
 	if self.lastPhase~=data.phase then
 		-- A change of screen passes under the ink stroke.
@@ -2204,16 +2236,19 @@ function UI:render(data)
 		self.introBegin.Text=if data.intro<(Config.IntroBegin or .75) then "BEGIN!" else ""
 		if self.introShown~=data.epoch then
 			self.introShown=data.epoch
-			self.introLeft.Position=UDim2.new(-.5,0,1,-118);self.introRight.Position=UDim2.new(1,0,1,-118)
-			Tween:Create(self.introLeft,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(0,0,1,-118)}):Play()
-			Tween:Create(self.introRight,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(.5,0,1,-118)}):Play()
+			for _,pair in {{self.introLeft,self.introRight},self.introGround or {}} do
+				for i,band in pair do
+					band.Position=UDim2.new(if i==1 then -.5 else 1,0,1,-118)
+					Tween:Create(band,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(if i==1 then 0 else .5,0,1,-118)}):Play()
+				end
+			end
 		end
 		return
 	end
 	if data.ko and not self.ko.Visible then
 		-- The knockout whitens the screen for an instant.
 		pcall(function()
-			self.koFlash=self.koFlash or frame(self.hud,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.paper,1)
+			self.koFlash=self.koFlash or frame(self.glass or self.hud,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.paper,1)
 			self.koFlash.ZIndex=0;self.koFlash.BackgroundTransparency=.35
 			Tween:Create(self.koFlash,TweenInfo.new(.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=1}):Play()
 		end)

@@ -131,6 +131,31 @@ test("the decisive blow: the lens close on the impact while it is held, then the
 	assert(cam2.blowShot==nil,"a round that decides nothing got the shot")
 end)
 
+-- (23/12, measured in Studio) the loser at the screen's edge after one second, his head
+-- out of it, the winner behind the lens: both stay in the picture, however far he flies
+test("the last blow's close shot holds the two of them while the loser flies off",function()
+	local Camera=H.load("Client/Camera")
+	local impact,hitter=V.new(3,4,0),V.new(-1,3,0)
+	for _,throw in {V.new(6,9,0),V.new(14,3,4),V.new(1,1,0),V.new(2,-1,-9)} do
+		local line=nil
+		for i=0,20 do
+			local u=i/20
+			local loser=impact+throw*u
+			local step=hitter+V.new(1.2,0,.8)*u
+			local focus,eye
+			focus,eye,line=Camera.lastBlow(impact,step,loser,u,line)
+			local cf=H.envBase.CFrame.lookAt(eye,focus)
+			for who,at in {winner=step,loser=loser} do
+				local p=cf:PointToObjectSpace(at)
+				local tall=math.tan(math.rad(65/2))*-p.Z
+				assert(p.Z<-2,who.." behind the lens")
+				-- (the lens eases to its place: the picture's edge is left free)
+				assert(math.abs(p.X)<=tall*1.5*.92 and math.abs(p.Y)<=tall*.95,string.format("%s out of the picture at %.2f: %.2f %.2f",who,u,p.X/tall/1.5,p.Y/tall))
+			end
+		end
+	end
+end)
+
 test("pad, free: an opponent off to the side comes back into view by itself, running or not",function()
 	local _,a,b,cam=setup(10)
 	run(cam,a,b,30,{gamepad=true})

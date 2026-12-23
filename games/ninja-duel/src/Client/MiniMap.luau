@@ -402,18 +402,18 @@ function Map:buildBig(phone)
 	local big=if phone then 1.55 else 1
 	local function px(n) return math.floor(n*big+.5) end
 	kit.text(list,"ALONE? GO DO",UDim2.fromOffset(16,if phone then 22 else 10),UDim2.new(1,if phone then -110 else -32,0,if phone then 48 else 36),if phone then 40 else 32,M.cream,kit.TITLE_FONT)
-	local top,step=if phone then 104 else 58,if phone then 122 else 96
+	local top,step=if phone then 104 else 58,if phone then 122 else 106
 	for i,t in Map.todoList() do
 		local y=top+(i-1)*step
 		local star=kit.frame(list,UDim2.fromOffset(26,y+px(14)-4),UDim2.fromOffset(18,18),M.gold or Color3.fromRGB(232,178,48),0);star.Rotation=45
 		kit.text(list,t.title,UDim2.fromOffset(58,y),UDim2.new(1,-66,0,px(28)),if phone then 34 else 24,M.cream,kit.TITLE_FONT)
 		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-62,0,px(22)),if phone then 25 else 20,M.cream,kit.BODY_FONT)
 		if not phone then
-			-- (one line, smaller when it is long: « THE CROSSROADS ROOFS »)
-			-- (24 high, not 20: seen in Studio, the real font is taller than its size and
-			-- « ROOFS » fell to a second line nobody saw)
-			local place=kit.text(list,t.place,UDim2.fromOffset(58,y+50),UDim2.new(1,-60,0,26),20,M.redSoft or M.red,STRONG)
-			place.TextScaled=true;kit.create("UITextSizeConstraint",place,{MaxTextSize=20,MinTextSize=12})
+			-- (23/12, seen in Studio in a small window: « THE CROSSROADS », its « ROOFS » on
+			-- a second line nobody saw) room for the two lines
+			local place=kit.text(list,t.place,UDim2.fromOffset(58,y+50),UDim2.new(1,-68,0,44),20,M.redSoft or M.red,STRONG)
+			place.TextYAlignment=Enum.TextYAlignment.Top
+			place.TextScaled=true;kit.create("UITextSizeConstraint",place,{MaxTextSize=20,MinTextSize=9})
 		end
 	end
 	-- the two marks, one line each

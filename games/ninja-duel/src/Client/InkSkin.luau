@@ -235,8 +235,16 @@ function S:paintGround(gui)
 		elseif GONE_IMAGES[gui.Image] then gui.ImageTransparency=1 end
 	end
 end
+-- (23/12, seen in Studio: the stamp WIN, the week's « +25 », still in the old slanted
+-- hand) What keeps its own colours takes the title's face all the same.
+function S:face(gui)
+	if (gui:IsA("TextLabel") or gui:IsA("TextButton")) and gui.Font==Enum.Font.Bangers and gui:GetAttribute("OwnColors") then
+		pcall(function() gui.FontFace=TITLE end)
+	end
+end
 function S:visit(gui)
-	if self.done[gui] or not gui:IsA("GuiObject") or self:skipped(gui) then return end
+	if self.done[gui] or not gui:IsA("GuiObject") then return end
+	if self:skipped(gui) then self:face(gui) return end
 	self.done[gui]=true
 	self:paintGround(gui)
 	self:paintText(gui)

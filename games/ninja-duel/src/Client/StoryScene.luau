@@ -9,6 +9,7 @@ local Story=require(Shared.Story)
 local Text=require(Shared.Text)
 local okB,Banter=pcall(function() return require(Shared.Banter) end)
 if not okB then Banter=nil end
+local Glass=require(script.Parent.Glass)
 
 local S={}
 S.__index=S
@@ -57,6 +58,16 @@ function S.new(kit,gui,send)
 	-- the black bars of a cut scene, top and bottom
 	kit.frame(root,UDim2.fromScale(0,0),UDim2.new(1,0,.09,0),M.ink,0).ZIndex=74
 	kit.frame(root,UDim2.new(0,0,.91,0),UDim2.new(1,0,.09,0),M.ink,0).ZIndex=74
+	-- (23/12, seen at a phone's size: they stopped square at the notch) the same two on
+	-- the glass under the HUD, out to its edges
+	local glass=Glass.of(gui)
+	if glass then
+		local bars=kit.frame(glass,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,1)
+		bars.Name="StoryBars"
+		kit.frame(bars,UDim2.fromScale(0,0),UDim2.new(1,0,.09,0),M.ink,0)
+		kit.frame(bars,UDim2.new(0,0,.91,0),UDim2.new(1,0,.09,0),M.ink,0)
+		Glass.follow(bars,root)
+	end
 	-- (seen in the game 26/11: too wide over his ninja) low, narrower, the words bigger
 	local bubble=kit.frame(root,UDim2.new(.5,0,.76,0),UDim2.fromOffset(600,124),M.paper,0)
 	bubble.AnchorPoint=Vector2.new(.5,.5);bubble.ZIndex=75;kit.corner(bubble,54)

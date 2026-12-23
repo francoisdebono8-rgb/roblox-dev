@@ -520,7 +520,8 @@ function Board:drawCup(L,ck)
 	-- the eight in a row
 	local n=#Roster
 	local gap=if L.compact then 14 else 26
-	local fs=math.min(if L.compact then 92 else 132,math.floor((w-(n-1)*gap)/n))
+	-- (23/12, seen at a phone's size: the names on two lines sat on ENTER)
+	local fs=math.min(if L.compact then 84 else 132,math.floor((w-(n-1)*gap)/n))
 	local x0=x+(w-(n*fs+(n-1)*gap))/2
 	for i,id in Roster do
 		local f=Draw.face(self.view,id,fs,if id==kit then "target" else "open",ck)
@@ -528,7 +529,7 @@ function Board:drawCup(L,ck)
 		words(self.view,if id==kit then "YOUR KIT" else KitTexts.name(id),x0+(i-1)*(fs+gap)-gap*.4,y+fs+(if L.compact then 14 else 20),fs+gap*.8,if L.compact then 38 else 46,if L.compact then 14 else 16,if id==kit then ck else Board.SOFT,STRONG,Enum.TextXAlignment.Center,{TextYAlignment=Enum.TextYAlignment.Top})
 	end
 	local bw=if L.compact then 380 else 520
-	local by=L.H-(if L.compact then 26 else 60)-L.second.h-10-L.fight.h
+	local by=L.H-(if L.compact then 20 else 60)-L.second.h-10-L.fight.h
 	local enter=self:button(self.view,if not kit then "CHOOSE YOUR INSPIRATION FIRST" elseif exam then "TAKE THE EXAM" else "ENTER",L.W/2-bw/2,by,bw,L.fight.h,L.fight.size,function()
 		if kit then self:press({send={"CupStart",{player=kit}}}) end
 	end,kit~=nil)
