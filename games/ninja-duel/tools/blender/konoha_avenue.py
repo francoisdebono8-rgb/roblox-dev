@@ -113,6 +113,7 @@ def glass():
 PLASTER = [(214, 196, 158), (190, 186, 140), (200, 210, 176), (226, 214, 186), (176, 170, 128), (206, 184, 150), (186, 196, 180)]
 WOOD_D, WOOD_L = (92, 64, 44), (142, 104, 70)
 ROOF_CORR = [(98, 112, 82), (120, 92, 66), (84, 96, 100), (132, 112, 74)]
+BG_WALL, BG_ROOF = None, None   # the background's colours (None: the street's own)
 CLOTH = [(44, 58, 98), (150, 40, 36), (60, 96, 80), (196, 150, 70)]
 
 
@@ -266,8 +267,10 @@ def tiled_gable(name, c, w, d, h, over, mat, rot=0.0):
 
 def placed(objs, m):
 	"""Move a building built at the origin (its front to -Y) to its lot."""
+	# (matrix_basis, not matrix_world: an object given only a .location has a stale matrix_world
+	# until the scene updates, and the building's drums and domes were dropped to the ground)
 	for o in objs:
-		o.matrix_world = m @ o.matrix_world
+		o.matrix_basis = m @ o.matrix_basis
 	return objs
 
 
@@ -650,13 +653,13 @@ def build_avenue():
 			if rr2.random() < .2:
 				continue
 			w2, d2, h2 = rr2.uniform(16, 26), rr2.uniform(16, 26), LEVEL * rr2.choice((1, 2, 2, 3))
-			c = PLASTER[rr2.randrange(len(PLASTER))]
+			c = (BG_WALL or PLASTER)[rr2.randrange(len(BG_WALL or PLASTER))]
 			if rr2.random() < .35:
 				o.append(cyl("far_round", (gx, gy, h2 / 2), w2 / 2, h2, M_plaster(c), seg=20, bev=0))
-				o.append(cyl("far_rroof", (gx, gy, h2 + 1.5), w2 / 2 + 1.5, 3, M_roof(ROOF_CORR[rr2.randrange(4)]), seg=20, r2=2, bev=0))
+				o.append(cyl("far_rroof", (gx, gy, h2 + 1.5), w2 / 2 + 1.5, 3, M_roof((BG_ROOF or ROOF_CORR)[rr2.randrange(len(BG_ROOF or ROOF_CORR))]), seg=20, r2=2, bev=0))
 			else:
 				o.append(rounded_block("far_block", Vector((gx, gy, 0)), w2, d2, h2, 3, M_plaster(c), seg=3))
-				o.append(box("far_roof", Vector((gx, gy, h2 + .3)), (w2 + 2, d2 + 2, .6), M_roof(ROOF_CORR[rr2.randrange(4)]), bev=0))
+				o.append(box("far_roof", Vector((gx, gy, h2 + .3)), (w2 + 2, d2 + 2, .6), M_roof((BG_ROOF or ROOF_CORR)[rr2.randrange(len(BG_ROOF or ROOF_CORR))]), bev=0))
 				if rr2.random() < .5:
 					o.append(cyl("far_tank", (gx + 3, gy + 3, h2 + 3), 1.8, 4, M_metal((168, 170, 162)), seg=12, bev=0))
 	o.append(cyl("kage_far", (640, 0, 40), 70, 80, M_plaster((224, 208, 176)), seg=48, bev=0))

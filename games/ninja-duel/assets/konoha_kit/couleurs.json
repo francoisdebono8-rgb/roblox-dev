@@ -1,0 +1,100 @@
+{
+ "Tuile ocre": [
+  "#5E3A1C",
+  "#915D2A",
+  "#B07F39",
+  "#C79C49",
+  "#DDBE6A"
+ ],
+ "Tuile orange": [
+  "#7E3F20",
+  "#AE5D2C",
+  "#CF7D38",
+  "#E39C45",
+  "#F0BC72"
+ ],
+ "Tôle bleue": [
+  "#1C3158",
+  "#2F527F",
+  "#4B7AAA",
+  "#6E9FC2",
+  "#A3C6D6"
+ ],
+ "Tôle turquoise": [
+  "#2B4F55",
+  "#42757C",
+  "#62A0A6",
+  "#8CC4C6",
+  "#BFE0DB"
+ ],
+ "Toit de planches": [
+  "#6B524A",
+  "#8A7D66",
+  "#A8A58A",
+  "#C8C7A5",
+  "#DEDDC6"
+ ],
+ "Enduit crème": [
+  "#8E7654",
+  "#B89F74",
+  "#D3BE90",
+  "#E6D3A6",
+  "#F2E6C6"
+ ],
+ "Enduit rouge": [
+  "#4E2428",
+  "#75353A",
+  "#954748",
+  "#AF6458",
+  "#CC8C76"
+ ],
+ "Bois sombre": [
+  "#2C2420",
+  "#4E4036",
+  "#766051",
+  "#9A8368",
+  "#BBA688"
+ ],
+ "Roche de falaise": [
+  "#4A3B38",
+  "#6E5A4B",
+  "#8F775F",
+  "#B09A7C",
+  "#D2BF9E"
+ ],
+ "Dallage": [
+  "#5E5A55",
+  "#88857D",
+  "#ABA79C",
+  "#C4C0B4",
+  "#DCD8CA"
+ ],
+ "Terre battue": [
+  "#75604A",
+  "#9C8158",
+  "#C2A872",
+  "#DCC68C",
+  "#EFE1AE"
+ ],
+ "Herbe": [
+  "#1F3D22",
+  "#356A2E",
+  "#549641",
+  "#7DB757",
+  "#B2D67C"
+ ],
+ "Feuillage": [
+  "#18390E",
+  "#2C5A24",
+  "#4A8A3A",
+  "#6EB256",
+  "#A2D27A"
+ ],
+ "Tuyaux et laque": [
+  "#49221D",
+  "#6B2F22",
+  "#8A3E2A",
+  "#B2644B",
+  "#D28A6D"
+ ]
+}
