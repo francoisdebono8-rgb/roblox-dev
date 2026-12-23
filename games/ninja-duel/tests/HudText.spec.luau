@@ -239,7 +239,7 @@ end)
 
 -- (23/12, drawn with Roblox's own buttons, tools/ui) they stand in front of every page
 test("a text's largest size follows its page, never under what is read; a phone's bar names him without THE",function()
-	local Fit=H.load("Client/TextFit")
+	local Fit,UI=H.load("Client/TextFit"),H.load("Client/UI")
 	assert(Fit.cap(24,1.5)==36,"a wide screen: the title grows with the page")
 	assert(Fit.cap(34,.5)==17,"a small window: it shrinks with it")
 	assert(Fit.cap(16,.5)==Fit.READ and Fit.cap(10,.5)==10,"never under the floor, nor over its own largest")
