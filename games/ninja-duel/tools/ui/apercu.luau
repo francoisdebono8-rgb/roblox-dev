@@ -176,6 +176,12 @@ local SCENES={
 		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
 		ui:dare(duel(plate("Leaf"),plate("Mirage"),{dare={kit="Mirage",line="Show me.",lineFor=.4,vsFor=1.5,at=999.4}}),nil,nil,FaceCam,0)
 		return ui end,
+	ultime=function() local ui=interface()
+		pcall(H.load,"Client/Effects") -- (it hands UltimateFX its tools)
+		local FX=H.load("Client/UltimateFX");local fx={}
+		FX.banner(fx,process.env.ND_UI_ULTIME or "128 PALMS",roblox.Color3.fromRGB(196,200,255),30)
+		FX.textPop(fx,process.env.ND_UI_MOT or "64 PALMS",roblox.Color3.fromRGB(230,234,255),if process.env.ND_UI_GRAND then "big" else nil,30)
+		return ui end,
 	arbre=function() local ui=interface();ui.treePanel:show("Leaf",kits);local b=tonumber(process.env.ND_UI_BRANCHE or "");if b then ui.treePanel.branch=b;ui.treePanel.selected=nil;ui.treePanel:draw() end return ui end,
 	ninja=function() local ui=interface();ui.treePanel:show("Leaf",kits);ui.treePanel.tab="ninja";ui.treePanel.branch=nil;ui.treePanel.selected=nil;ui.treePanel:draw();return ui end,
 	boutique=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
