@@ -494,7 +494,8 @@ function Ink:place(L,touch)
 	local function at(gui,r) gui.Position=UDim2.fromOffset(math.floor(r.x+.5),math.floor(r.y+.5)) end
 	at(self.pill,I.pill);self.pillScale.Scale=k
 	self.pillW=I.pill.w/k
-	self.pill.Size=UDim2.fromOffset(if self.collapsed then 110 else self.pillW,78)
+	self.pillRoom=(math.min(I.map.x,I.menu.x)-I.pill.x-8)/k
+	self:stroke()
 	at(self.title,I.title);self.titleScale.Scale=k
 	at(self.ring,I.map);self.ring.Size=UDim2.fromOffset(I.map.w,I.map.h)
 	at(self.menuButton,I.menu);self.menuButton.Size=UDim2.fromOffset(I.menu.w,I.menu.h)
@@ -544,6 +545,8 @@ function Ink:fill(d)
 	self.pillHead.Text=d.head or ""
 	self.pillSub.Text=d.sub or ""
 	self.pillSub.Visible=(d.sub or "")~=""
+	local said=self.pillHead.Text.."|"..self.pillSub.Text
+	if said~=self.pillSaid then self.pillSaid=said;self:stroke() end
 	self.meRyo.Text=string.format("%d Ryō",tonumber(d.ryo) or 0)
 	self.mapName.Text=d.place or ""
 	local r=self.rows
@@ -579,7 +582,18 @@ function Ink:fold(on)
 	self.collapsed=on==true
 	self.words.Visible=not self.collapsed
 	self.pillFold.Text=if self.collapsed then "›" else "‹"
-	self.pill.Size=UDim2.fromOffset(if self.collapsed then 110 else (self.pillW or 470),78)
+	self:stroke()
+end
+-- The stroke under the goal, as long as its words (Client/InkLogic).
+Ink.PILL_WORDS=60 -- where they start: the margin, the diamond, a gap
+function Ink:stroke()
+	local width=self.pillW or 470
+	self.pill.Size=UDim2.fromOffset(if self.collapsed then 110 else width,78)
+	if self.collapsed then self.pillWash.Size=UDim2.fromScale(1,1) return end
+	local T=game:GetService("TextService")
+	local head=T:GetTextSize(self.pillHead.Text,19,Enum.Font.GothamBold,Vector2.new(4000,40)).X
+	local sub=if self.pillSub.Visible then T:GetTextSize(self.pillSub.Text,16,Enum.Font.GothamBold,Vector2.new(4000,40)).X else 0
+	self.pillWash.Size=UDim2.new(0,Ink.strokeWidth(Ink.PILL_WORDS+math.max(head,sub),width,self.pillRoom),1,0)
 end
 -- A new goal: the band of ink sweeps in, the halves of the title meet, the
 -- cut lights up; after `hold` seconds it folds back into the brush stroke.

@@ -60,5 +60,14 @@ function Ink.unturn(want:Vector2,cs:Vector2,wc:Vector2,ws:Vector2,deg:number):Ve
 	return Vector2.new(ws.X/2+x-cs.X/2,ws.Y/2+y-cs.Y/2)
 end
 
+-- (23/12, seen in Studio: « THE LOUDMOUTH, THE AVENGER, THE HARD WORKER » ran out
+-- of its ink, over a tree) The goal's brush stroke fades from two thirds of its
+-- length: it is drawn as long as its words need, no further than the map (`room`).
+-- `right`: where the words end; all in the stroke's own units.
+Ink.STROKE_FULL=.64
+function Ink.strokeWidth(right:number,width:number,room:number?):number
+	return math.clamp(right/Ink.STROKE_FULL,width,math.max(width,room or width))
+end
+
 Ink.ORDER={"Legion","Lion","Leaf","GentleFist","Sand","Copycat","Mirage","Flashstep"}
 return Ink

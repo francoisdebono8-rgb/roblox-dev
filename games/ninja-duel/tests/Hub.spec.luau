@@ -1216,6 +1216,15 @@ end)
 -- (19/12, François after the forest: « plus de double saut ni de salto en
 -- balade ») the second jump wants a new press: the first one held does not
 -- spend it in the climb; a quick double tap waits for LEAP_AFTER
+test("the three at the gate go home when nobody looks: not under his eyes, not while the card talks",function()
+	local Hub=H.load("Client/HubClient")
+	assert(not Hub.welcomeOver(true,false,true,500),"a new player: they wait")
+	assert(not Hub.welcomeOver(false,true,true,500) and not Hub.welcomeOver(false,true,false,500),"his card open: he stays")
+	assert(not Hub.welcomeOver(false,false,true,12),"beside him: he stays")
+	assert(Hub.welcomeOver(false,false,true,Hub.WELCOME_LEAVE+1),"far: gone home")
+	assert(Hub.welcomeOver(false,false,false,5) and Hub.welcomeOver(false,false,true,nil),"behind a duel's curtain, or nobody there")
+end)
+
 test("the second jump: a new press, not the first one held; a quick double tap kept",function()
 	local Move=H.load("Client/HubMove")
 	local m=Move.new()

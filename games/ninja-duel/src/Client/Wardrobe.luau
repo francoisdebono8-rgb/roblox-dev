@@ -13,7 +13,6 @@
 local UIS=game:GetService("UserInputService")
 local GuiService=game:GetService("GuiService")
 local Players=game:GetService("Players")
-local RunService=game:GetService("RunService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
 local okShop,ShopPanel=pcall(function() return require(script.Parent.ShopPanel) end)
@@ -118,9 +117,6 @@ function W.new(kit,gui,send,ui)
 			if input.KeyCode==Enum.KeyCode.ButtonB or (input.KeyCode==Enum.KeyCode.Escape and not processed) then self:hide() end
 		end)
 	end)
-	pcall(function()
-		RunService.RenderStepped:Connect(function(dt) self:turn(dt) end)
-	end)
 	return self
 end
 -- The page for the layout in use (W.use): built once, and again when the window goes
@@ -151,7 +147,7 @@ function W:build()
 	local okP,Preview=pcall(function() return require(script.Parent.StylePreview) end)
 	if okP and Preview then
 		local made,preview=pcall(Preview.new,case,UDim2.fromOffset(0,0),UDim2.new(1,0,1,-60))
-		if made then self.preview=preview end
+		if made then self.preview=preview;preview.slot=self.slot;preview:turn(true) end
 	end
 	-- the slot bands
 	-- (26/11, passe 2, seen in the game: fifteen bands of 50 from the top ran
@@ -227,16 +223,8 @@ end
 
 function W:open(slot)
 	self.slot=slot
+	if self.preview then self.preview.slot=slot;self.preview.facing=self.preview.side(slot) end
 	self:draw()
-end
-
--- The avatar turns slowly, a full turn every 14 s.
-function W:turn(dt)
-	if not self.root.Visible or not self.preview or not self.preview.model then return end
-	pcall(function()
-		local model=self.preview.model
-		model:PivotTo(model:GetPivot()*CFrame.Angles(0,dt*math.pi*2/14,0))
-	end)
 end
 
 local SAY={worn="WORN",owned="WEAR IT",market="MARKET",shop="SHOP",earned="EARNED"}

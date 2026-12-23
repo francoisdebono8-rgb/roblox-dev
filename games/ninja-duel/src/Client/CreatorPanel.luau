@@ -240,6 +240,8 @@ function C:draw()
 	for _,d in self.drawn do d:Destroy() end
 	table.clear(self.drawn)
 	local step=C.STEPS[self.step]
+	-- (his face in sight while he picks what goes round it)
+	if self.preview then pcall(function() self.preview.facing=require(script.Parent.StylePreview).side(step.slots[1]) end) end
 	-- (4 px in: the frame cut the edges of the first row and column)
 	local IN=4
 	local y=IN
@@ -270,7 +272,9 @@ function C:draw()
 				local none=kit.text(sw,C.blank(slot),UDim2.fromScale(0,0),UDim2.fromScale(1,1),13,M.ink,STRONG,Enum.TextXAlignment.Center)
 				none.ZIndex=83
 			end
-			local t=kit.text(cell,o.name,UDim2.new(0,6,1,-44),UDim2.new(1,-12,0,38),L.word,if on then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center)
+			-- (« GENIN TUNIC • NAVY »: the piece on a line, its colour under it, no dot
+			-- alone at the start of a line)
+			local t=kit.text(cell,(string.gsub(o.name,"%s*•%s*","\n")),UDim2.new(0,6,1,-44),UDim2.new(1,-12,0,38),L.word,if on then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center)
 			t.ZIndex=82;t.TextWrapped=true;t.TextScaled=true
 			kit.create("UITextSizeConstraint",t,{MaxTextSize=L.word,MinTextSize=9})
 		end

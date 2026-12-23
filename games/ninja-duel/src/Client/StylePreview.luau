@@ -201,11 +201,41 @@ function Preview.new(parent,position,size)
 	lens.CFrame=CFrame.lookAt(Vector3.new(0,3.6,-Preview.DISTANCE),Vector3.new(0,2.6,0))
 	view.CurrentCamera=lens
 	self.view,self.lens=view,lens
+	local word=Instance.new("TextLabel")
+	word.Name="Coming";word.BackgroundTransparency=1;word.Text=Preview.COMING;word.TextSize=18
+	word.TextColor3=Color3.fromRGB(214,204,190);word.TextTransparency=.15
+	pcall(function() word.FontFace=Font.new("rbxasset://fonts/families/BuilderSans.json",Enum.FontWeight.Bold) end)
+	word.Size=UDim2.fromScale(1,1);word.ZIndex=view.ZIndex+1;word.Visible=false
+	word.Parent=view
+	self.word=word
 	return self
 end
 
 -- (DESIGN 23/11) the shop's big avatar: front on, turning slowly.
 Preview.SPIN=28 -- degrees per second
+-- (23/12, seen in Studio: « WHO ARE YOU? » asked of a back; a hair colour, a
+-- headband or a mask chosen on a neck half the time) What is worn on the face is
+-- looked at from the front, a cape and what goes on the back from behind: the
+-- body sways there, from one side to the other. The rest turns all the way.
+Preview.SWAY=46      -- degrees, each side
+Preview.SWAY_TIME=7  -- seconds, there and back
+Preview.SIDES={hair="front",hairColor="front",headband="front",mask="front",cape="back",back="back"}
+function Preview.side(slot) return Preview.SIDES[slot or ""] end
+-- Whether a piece of a page is on the screen: it and all that holds it.
+function Preview.seen(gui)
+	while gui and gui:IsA("GuiObject") do
+		if not gui.Visible then return false end
+		gui=gui.Parent
+	end
+	return true
+end
+-- (pure) The body's angle (degrees, 0 = facing us) `dt` later, at `clock`.
+function Preview.angleAt(angle,clock,dt,side)
+	if side~="front" and side~="back" then return (angle+Preview.SPIN*dt)%360 end
+	local want=(if side=="back" then 180 else 0)+Preview.SWAY*math.sin(clock*2*math.pi/Preview.SWAY_TIME)
+	local off=(want-angle+180)%360-180
+	return (angle+off*(1-math.exp(-4*dt)))%360
+end
 function Preview:turn(on)
 	self.turning=on
 	if on and not self.spinning then
@@ -213,8 +243,8 @@ function Preview:turn(on)
 		pcall(function()
 			self.angle=0
 			game:GetService("RunService").RenderStepped:Connect(function(dt)
-				if not self.turning or not self.model or not self.view.Visible then return end
-				self.angle=(self.angle+Preview.SPIN*dt)%360
+				if not self.turning or not self.model or not Preview.seen(self.view) then return end
+				self.angle=Preview.angleAt(self.angle,os.clock(),dt,self.facing)
 				self.model:PivotTo(CFrame.new(0,3,0)*CFrame.Angles(0,math.rad(180+self.angle),0))
 			end)
 		end)
@@ -228,6 +258,10 @@ end
 Preview.MARGIN=1.14
 Preview.WINGS=600    -- how far under the stage a copy is dressed (studs)
 Preview.PATIENCE=3   -- after this long he comes as he is (s)
+-- (23/12, seen in Studio: the creation opened on a bare body, ten seconds) nobody
+-- on the stage yet: he is waited for longer, and a word says it
+Preview.FIRST=12
+Preview.COMING="GETTING DRESSED…"
 -- (pure) Where the lens stands and looks for a body's box (its centre and
 -- size, the body facing -Z) in a frame `aspect` wide for 1 high.
 function Preview.fit(center,size,aspect,fov)
@@ -301,6 +335,8 @@ end
 function Preview:show(itemId,character,paint,whole)
 	-- (what he wears counts: re-dressed by the server, his copy is taken again)
 	local worn,wornPaint=Preview.worn(character)
+	-- (nothing pointed at: the slot his page has open, `self.slot`)
+	if not whole then self.facing=Preview.side(if itemId then slotOf(itemId) else self.slot) end
 	local key=(if whole then "=" else "")..tostring(itemId)..tostring(paint).."|"..table.concat(worn,",")..tostring(wornPaint)
 	if key==self.key and (self.model or self.coming) then return true end
 	local copy=Preview.copy(character)
@@ -316,11 +352,13 @@ function Preview:show(itemId,character,paint,whole)
 	local mine=self.serial
 	if self.coming then self.coming:Destroy() end
 	self.coming=copy
+	self.word.Visible=self.model==nil
 	pcall(function() copy:PivotTo(CFrame.new(0,-Preview.WINGS,0)) end)
 	copy.Parent=self.view
 	local function enter()
 		if self.serial~=mine or self.coming~=copy then return end
 		self.coming=nil
+		self.word.Visible=false
 		local old=self.model
 		self.model=copy
 		pcall(function() copy:PivotTo(CFrame.new(0,3,0)*CFrame.Angles(0,if self.turning then math.rad(180+(self.angle or 0)) else math.rad(-20),0)) end)
@@ -357,7 +395,7 @@ function Preview:show(itemId,character,paint,whole)
 		end
 	end)
 	-- (a piece that never comes does not leave the stage empty)
-	pcall(function() task.delay(Preview.PATIENCE,enter) end)
+	pcall(function() task.delay(if self.model then Preview.PATIENCE else Preview.FIRST,enter) end)
 	return true
 end
 

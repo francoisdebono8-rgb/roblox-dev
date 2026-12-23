@@ -856,7 +856,13 @@ function Hub:step(dt)
 		local count,want=0,3
 		for _ in self.markers do count+=1 end
 		for _ in HubMap.Masters do want+=1 end
-		if count<want then self:refreshMarkers() end
+		if count<want then self:refreshMarkers()
+		elseif self.homes and next(self.homes) and not (self.kits and self.kits.needStarter) then
+			-- (the gate's three go home once he is far: `welcome`)
+			local village=workspace:FindFirstChild("NinjaDuelHub")
+			local holder=village and village:FindFirstChild("Masters")
+			if holder then self:welcome(holder) end
+		end
 		self:refreshHud(root.Position)
 		for _,marker in self.markers do
 			if marker.model and marker.model.Parent and marker.distance then
@@ -1018,7 +1024,19 @@ end
 -- chosen, they are back home. On his screen only: the models move here, their
 -- server prompt sleeps and a prompt of this screen takes its place (a prompt
 -- the server still places at home could not be reached at the gate).
+-- (23/12, seen in Studio: « HE'S MY INSPIRATION », and he was gone from the
+-- street while his card still said « I'm watching ») The three at the gate go home
+-- when nobody looks: no card of his open, and he is far, or behind the curtain of
+-- a duel.
+Hub.WELCOME_LEAVE=70 -- studs
+-- (pure) `want`: a new player still has to choose; `talking`: his card is open.
+function Hub.welcomeOver(want,talking,active,distance)
+	if want or talking then return false end
+	return not active or distance==nil or distance>Hub.WELCOME_LEAVE
+end
 function Hub:welcome(holder)
+	local character=Players.LocalPlayer.Character
+	local mine=character and character:FindFirstChild("HumanoidRootPart")
 	local want=self.kits~=nil and self.kits.state=="ready" and self.kits.needStarter==true
 	self.homes=self.homes or {}
 	for id,spot in HubMap.Welcome do
@@ -1041,7 +1059,7 @@ function Hub:welcome(holder)
 				prompt:SetAttribute("NinjaMaster",id)
 				prompt.Parent=root
 				entry.prompt=prompt
-			elseif not want and entry then
+			elseif entry and Hub.welcomeOver(want,self.cardId==id,self.active,mine and (mine.Position-root.Position).Magnitude) then
 				if entry.prompt then entry.prompt:Destroy() end
 				local server=model:FindFirstChild("Talk",true)
 				if server then server.Enabled=true end

@@ -1183,6 +1183,28 @@ end)
 -- (26/11, passe 2, seen in the shop: the big avatar in his skin, a stride
 -- frozen) the copy wears his outfit with the look pointed at in its slot, and
 -- stands at rest
+test("the style preview turns: all the way round, or before the face for what is worn on it, before the back for a cape",function()
+	local Preview=H.load("Client/StylePreview")
+	assert(Preview.side("hair")=="front" and Preview.side("headband")=="front" and Preview.side("cape")=="back","what is looked at from where")
+	assert(Preview.side("top")==nil and Preview.side(nil)==nil,"an outfit turns")
+	local function off(a,b) return math.abs((a-b+180)%360-180) end
+	local a=0
+	for i=1,600 do a=Preview.angleAt(a,i/60,1/60,nil) end
+	assert(off(a,Preview.SPIN*10)<.5,"the whole turn at its speed")
+	-- from any angle, his face comes back and stays
+	for _,start in {0,90,180,270} do
+		for _,side in {"front","back"} do
+			local at,far=start,0
+			for i=1,1800 do
+				at=Preview.angleAt(at,i/60,1/60,side)
+				assert(at>=0 and at<360,"an angle")
+				if i>120 then far=math.max(far,off(at,if side=="back" then 180 else 0)) end
+			end
+			assert(far<=Preview.SWAY+1 and far>Preview.SWAY*.6,side.." from "..start..": "..far)
+		end
+	end
+end)
+
 test("the style preview: his own outfit on, the look pointed at in its slot, standing at rest",function()
 	local Preview=H.load("Client/StylePreview")
 	local worn={"TopTunicBlack","BottomPantsSand","FeetSandals","HairCurtain"}

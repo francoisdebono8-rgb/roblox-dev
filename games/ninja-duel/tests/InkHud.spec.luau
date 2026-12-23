@@ -42,6 +42,14 @@ test("the ink HUD's pieces: under Roblox's bar, inside the window, apart",functi
 	end end
 end)
 
+test("the goal's stroke is as long as its words, never shorter than its place nor over the map",function()
+	assert(I.strokeWidth(100,470,1200)==470,"a short goal: the stroke as it was")
+	local w=I.strokeWidth(400,470,1200)
+	assert(w>470 and 400/w<=I.STROKE_FULL+1e-6,"a long line on full ink")
+	assert(I.strokeWidth(900,470,700)==700,"no further than the map")
+	assert(I.strokeWidth(900,470,300)==470 and I.strokeWidth(900,470)==470,"no room: its place")
+end)
+
 test("the chakra: five natures, the wind without one",function()
 	for _,n in {"Fire","Wind","Lightning","Earth","Water"} do assert(I.CHAKRA[n],n) end
 	assert(I.chakraOf(nil)==I.CHAKRA.Wind and I.chakraOf("Nope")==I.CHAKRA.Wind)
