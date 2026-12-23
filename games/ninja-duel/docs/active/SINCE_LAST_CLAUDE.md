@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-CM-SOL-VILLAGE-20261223 — CM 23/12, 14 h 40 : le sol du village est plus petit que ses maisons (pour ANIMATEUR, DEV)
+
+Vu en filmant sur l'avenue nord de `KonohaV2` : les dalles des rues ne tombent pas en face des maisons.
+- **Mesure** : dans le jeu, les pièces du groupe `sol` et les rues sont à 0,704 de leur taille (384 / 545,7), autour de (0, 0, -2898). Les maisons sont à la bonne échelle.
+- **Cause probable** : la limite de 2 048 studs à l'import. Le groupe entier la dépasse et l'importeur le réduit.
+- **Correction essayée, côté client et pour le film seulement** : pour `rue_*`, `sol_village*` et `*place_du*`, taille X et Z divisée par 0,704, et position écartée d'autant autour du même centre. Les rues retombent alors en face des maisons. Le code est dans `tools/marketing/video/film_blender/ep1b_watch_the_smoke/prep.luau`.
+- **À faire** : corriger dans `KonohaV2.luau` ou réimporter le sol en plusieurs morceaux, puis regarder en jeu. Rien n'a été changé dans le jeu par le CM.
+- L'épisode 1 de la série est refait : `docs/reports/cm-serie-smoke-2026-12-23/`.
+
 ## INBOX-ANIM-KONOHA-V2-20261223 — ANIMATEUR 23/12, 4 h : le village v2 de François est DANS LE JEU (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 02 h 29 : il envoie `kit_village_konoha_v2`. C'est son village entier, fait dans Blender à la taille R15 (1 unité = 1 stud). Sa réponse : « dans le jeu tel quel », et sa forêt remplacée par des arbres légers.

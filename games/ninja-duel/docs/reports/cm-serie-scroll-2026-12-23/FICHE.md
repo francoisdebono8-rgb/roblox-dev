@@ -1,7 +1,7 @@
 # La série en 3 épisodes : épisode 1 « WATCH THE SCROLL. » (CM, 23/12)
 
 ## État
-- **Épisode 1 : monté et envoyé à François, son avis est attendu.** Rien n'est publié sans son clic.
+- **Épisode 1 « WATCH THE SCROLL. » : refusé par François le 23/12 à 13 h 13 (« super enfantin »), non publié.** Il est remplacé par « WATCH THE SMOKE. » : `../cm-serie-smoke-2026-12-23/`.
 - « JUST ONE HIT. » (le prologue) : publié sur YouTube le 23/12 vers 2 h 05 (https://youtube.com/shorts/Qa85OIUnhU0). TikTok : page remplie, publication à vérifier.
 - La série est validée : « J'adore si c'est monté de la même manière c'est parfait » (François, 23/12, 1 h 58).
 
