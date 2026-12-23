@@ -318,7 +318,7 @@ function Bot.run(kit)
 		assert((p.ryo or 0)>0,"no Ryō on the result screen")
 		assert(p.firstWin,"the day's first win is not marked")
 		local line=MastersView.result(p,view())
-		assert(type(line)=="string" and string.find(line,"MASTERY") and string.find(line,"RYŌ"),"the result line: "..tostring(line))
+		assert(type(line)=="string" and string.find(line,"XP",1,true) and string.find(line,"LEVEL",1,true) and string.find(line,"RYŌ"),"the result line: "..tostring(line))
 		report.result={line=line,progress=p}
 		-- (plan DEV 6) what the screen should also say; not there yet
 		local missing={}

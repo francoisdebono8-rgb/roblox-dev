@@ -45,7 +45,7 @@ function FX.band(g)
 	return nil
 end
 -- The news card: {head, title, foot, icon, open}. Pure.
-function FX.card(n)
+function FX.cardOf(n)
 	local more=if (n.more or 0)>0 then string.format("  •  %d MORE",n.more) else ""
 	if n.kind=="learn" then return {head="YOU CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="tree"}
 	elseif n.kind=="ninja" then return {head="YOUR NINJA CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="ninja"}
@@ -323,7 +323,7 @@ function FX:showMoment(g)
 	return FX.MOMENT+.4
 end
 function FX:showNews(n)
-	local c=FX.card(n)
+	local c=FX.cardOf(n)
 	if not c then return 0 end
 	self.showing=c;self.news=n
 	local I=self.ink

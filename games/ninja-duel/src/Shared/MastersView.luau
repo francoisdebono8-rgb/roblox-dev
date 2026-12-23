@@ -186,7 +186,9 @@ function V.card(kits,id)
 	elseif act.kind=="master" then out.primary={label="DUEL HIM",send={"MasterTrial",{player=act.via,master=id}}}
 	elseif act.kind=="try" then out.primary={label="TRY HIS KIT",send={"Tutorial",{player=id,bot=rival}}}
 	else
-		if V.firstDuel(kits)==id then out.primary={label="YOUR FIRST DUEL",send={"First",{player=id}}}
+		if V.firstDuel(kits)==id then
+			out.primary={label="YOUR FIRST DUEL",send={"First",{player=id}}}
+			out.line="Show me on "..name(rival).." first. I'm watching."
 		else out.primary={label="SPAR WITH "..who,send={"Start",{player=id,bot=id,level="normal"}}} end
 	end
 	local extra={}

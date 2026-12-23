@@ -828,14 +828,18 @@ function UI.new(parent,send)
 		local medals={}
 		for k=1,2 do
 			-- (DESIGN 15/11) round wins: red ink dots under the case
-			local m=frame(box,UDim2.fromOffset(X(MW+14+(k-1)*22,14),106),UDim2.fromOffset(14,14),MANGA.ink)
-			corner(m,7);create("UIStroke",m,{Color=MANGA.red,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+			-- (23/12, the playtest F76: ringed in red, a round not won looked won)
+			-- larger; empty: ink in a thin cream ring; won: full red, a cream heart
+			local m=frame(box,UDim2.fromOffset(X(MW+12+(k-1)*30,22),102),UDim2.fromOffset(22,22),MANGA.ink)
+			corner(m,11);create("UIStroke",m,{Color=MANGA.cream,Thickness=2,Transparency=.35,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+			local heart=frame(m,UDim2.fromScale(.5,.5),UDim2.fromOffset(8,8),MANGA.cream,1)
+			heart.AnchorPoint=Vector2.new(.5,.5);corner(heart,4)
 			table.insert(medals,m)
 		end
 		-- The awakening while it burns: its name, the time left and what it
 		-- changes in the fight (UI.awakening), under the plate.
 		-- (23/12: it began on the portrait, 148 px since 27/11) beside the dots
-		local awake=text(box,"",UDim2.fromOffset(X(MW+66,340),101),UDim2.fromOffset(340,26),20,palette.gold,TITLE_FONT,align)
+		local awake=text(box,"",UDim2.fromOffset(X(MW+82,330),101),UDim2.fromOffset(330,26),20,palette.gold,TITLE_FONT,align)
 		create("UIStroke",awake,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (27/11) the case reacts: a red flash and a shake on a blow, grey and a
 		-- red X at K.O., a gold ring when he wins
@@ -2118,7 +2122,7 @@ function UI:render(data)
 		local tone=Fighters[actor.fighterId] and Fighters[actor.fighterId].Awakening and Fighters[actor.fighterId].Awakening.Color
 		widget.awake.TextColor3=if tone then Color3.fromRGB(table.unpack(tone)) else palette.gold
 		if (actor.sealed or 0)>0 then widget.status.Text..=string.format("   •   JUTSU SEALED %.1fs",actor.sealed)
-		elseif (actor.chakraRegen or 1)<1 then widget.status.Text..=string.format("   •   CHAKRA REGEN -%d%%%s",math.floor((1-actor.chakraRegen)*100+.5),if actor.tenketsuSevere then "  •  NETWORK SEALED" else "") end
+		elseif (actor.chakraRegen or 1)<1 then widget.status.Text..=(if actor.tenketsuSevere then "   •   CHAKRA ALMOST SEALED" else "   •   CHAKRA SLOWED") end
 		-- Naruto: his shadow clones out (a route's own clone is not counted).
 		local clones=0
 		for _,body in data.bodies or {} do if body.owner==actor.id and body.kind=="clone" and not body.ephemeral then clones+=1 end end
@@ -2128,6 +2132,12 @@ function UI:render(data)
 		for k,m in widget.medals do
 			m.Visible=(data.roundsToWin or 1)>1 and k<=(data.roundsToWin or 1)
 			m.BackgroundColor3=if k<=won then MANGA.red else MANGA.ink
+			pcall(function()
+				local heart=m:FindFirstChildOfClass("Frame")
+				if heart then heart.BackgroundTransparency=if k<=won then 0 else 1 end
+				local ring=m:FindFirstChildOfClass("UIStroke")
+				if ring then ring.Transparency=if k<=won then 0 else .35 end
+			end)
 		end
 		UI.subPips(widget,actor,not data.bare)
 	end
@@ -2136,7 +2146,7 @@ function UI:render(data)
 		local t=os.clock()
 		local ratio=math.clamp(h.health/math.max(h.maxHealth,1),0,1)
 		-- (not on a match the player only watches: the danger is no one's)
-		self.danger.GroupTransparency=if not data.spectate and ratio<=.25 and ratio>0 then .45+.35*(.5+.5*math.sin(t*5)) else 1
+		self.danger.GroupTransparency=if not data.spectate and ratio<=.25 and ratio>0 then .62+.28*(.5+.5*math.sin(t*3.6)) else 1
 	end)
 	-- Combo counters with the damage scale of the next hit.
 	for _,pair in {{self.comboMine,b},{self.comboTheirs,h}} do

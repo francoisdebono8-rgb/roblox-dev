@@ -831,7 +831,7 @@ function Hub:refreshHud(position)
 	if kits and kits.state=="ready" then
 		local selected=kits.selected
 		if selected and kits.owned[selected] then
-			kitLine=string.format("YOUR KIT: %s  •  LEVEL %d",nameOf(selected),require(Shared.Gains).level(kits.mastery and kits.mastery[selected] or 0))
+			kitLine=string.format("YOUR KIT: %s  •  LEVEL %d",nameOf(selected),Masters.level(kits.mastery and kits.mastery[selected] or 0))
 		else
 			kitLine="NO KIT YET"
 		end
@@ -1116,6 +1116,9 @@ function Hub:fillCard()
 	self.cardLine.Text="« "..(spot and spot.line or "").." »"
 	local a=self:cardActions(id)
 	self.actions=a
+	-- (23/12, the playtest F53: « one honest fight, right now! », and it was
+	-- against another) who he will face is said before he presses
+	if a.line then self.cardLine.Text="« "..a.line.." »" end
 	-- (DEC-041) a first inspiration, met by the gate: who he is, in a funny
 	-- line, and what fighting like him means
 	local about=Inspirations.of(id)
@@ -1137,12 +1140,12 @@ function Hub:fillCard()
 	local note=a.note or ""
 	if owned and self.kits.mastery then
 		local tree=self.kits.trees and self.kits.trees[id]
-		note=string.format("LEVEL %d  •  %d POINTS EARNED",require(Shared.Gains).level(self.kits.mastery[id] or 0),tree and tree.points or Masters.points(self.kits.mastery[id] or 0))
+		note=string.format("LEVEL %d  •  %d POINTS EARNED",Masters.level(self.kits.mastery[id] or 0),tree and tree.points or Masters.points(self.kits.mastery[id] or 0))
 		local leads=MastersView.leadsTo(id)
 		if #leads>0 then
 			local names={}
 			for _,other in leads do table.insert(names,nameOf(other)) end
-			note..="  •  AT "..Masters.Need..": "..table.concat(names,", ").." WANT TO MEET YOU"
+			note..="  •  AT LEVEL "..Masters.levelFor(Masters.Need)..": "..table.concat(names,", ").." WANT TO MEET YOU"
 		end
 	end
 	self.cardNote.Text=note

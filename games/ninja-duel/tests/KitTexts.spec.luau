@@ -165,12 +165,12 @@ test("each prodigy says what he starts with, what the tree adds and its top (ste
 		end
 		local grows=Text.upper(t.grows)
 		assert(string.find(grows,Text.upper(Fighters[id].Awakening.Name),1,true),id.."'s tree does not name his awakening")
-		assert(string.find(grows,tostring(TreeTiers.Need[2]),1,true) and string.find(grows,tostring(TreeTiers.Need[3]),1,true),id.."'s tree: the mastery of tiers II and III")
+		assert(string.find(grows,"LEVEL "..H.load("Shared/Masters").levelFor(TreeTiers.Need[2]),1,true) and string.find(grows,"LEVEL "..H.load("Shared/Masters").levelFor(TreeTiers.Need[3]),1,true),id.."'s tree: the levels of tiers II and III")
 		-- (DEV 21/11) the nodes that unlock a technique, the awakening or the kit
 		-- object (Item) are each named, before « , then » for tiers I-II, after
 		-- it for tier III
 		local split=string.find(grows,", THEN ",1,true)
-		assert(split,id.."'s tree: « ..., then ... at 800 »")
+		assert(split,id.."'s tree: « ..., then ... at level 9 »")
 		local named=0
 		for _,node in (SkillTrees[id] and SkillTrees[id].Nodes) or {} do
 			if type(node.Item)=="string" then
@@ -179,7 +179,7 @@ test("each prodigy says what he starts with, what the tree adds and its top (ste
 				local at=string.find(grows,name,1,true)
 				assert(at,id..": "..node.Id.." gives "..name..", the sheet does not say it")
 				local tier=TreeTiers.of(node)
-				assert((tier==3)==(at>split),id..": "..name.." is tier "..tier..", the sheet puts it "..(if at>split then "at 800" else "before 800"))
+				assert((tier==3)==(at>split),id..": "..name.." is tier "..tier..", the sheet puts it "..(if at>split then "at level 9" else "before level 9"))
 				named+=1
 			end
 		end

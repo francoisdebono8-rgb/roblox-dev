@@ -120,11 +120,11 @@ test("each moment has its words, in capitals, short",function()
 	assert(head=="LEVEL 4" and #chapter>0 and string.find(sub,"+10 TREE POINTS",1,true) and string.find(sub,"NEW TECHNIQUES",1,true),sub)
 	assert(select(2,FX.band({kind="rank",name="GENIN"}))=="GENIN" and select(2,FX.band({kind="aura",name="EMBER AURA"}))=="EMBER AURA")
 	assert(FX.band({kind="ryo"})==nil,"a few Ryō take the whole screen")
-	local c=FX.card({kind="learn",name="Primary Lotus",cost=6,more=2});assert(c.title=="PRIMARY LOTUS" and c.foot=="6 POINTS  •  2 MORE" and c.open=="tree")
-	c=FX.card({kind="wear",name="Travel cape",price=300,more=0});assert(c.title=="TRAVEL CAPE" and c.foot=="300 RYŌ" and c.open=="market")
-	c=FX.card({kind="ninja",name="Wind",cost=1,more=0});assert(c.foot=="1 POINT" and c.open=="ninja")
-	assert(FX.card({kind="near",name="GENIN"}).title=="RANK GENIN" and FX.card({kind="level"})==nil)
-	for _,text in {FX.card({kind="learn",name="x",cost=1}).head,FX.card({kind="wear",name="x",price=1}).head} do assert(not string.find(text,"R%$") and not string.find(string.lower(text),"robux"),"it sells Robux") end
+	local c=FX.cardOf({kind="learn",name="Primary Lotus",cost=6,more=2});assert(c.title=="PRIMARY LOTUS" and c.foot=="6 POINTS  •  2 MORE" and c.open=="tree")
+	c=FX.cardOf({kind="wear",name="Travel cape",price=300,more=0});assert(c.title=="TRAVEL CAPE" and c.foot=="300 RYŌ" and c.open=="market")
+	c=FX.cardOf({kind="ninja",name="Wind",cost=1,more=0});assert(c.foot=="1 POINT" and c.open=="ninja")
+	assert(FX.cardOf({kind="near",name="GENIN"}).title=="RANK GENIN" and FX.cardOf({kind="level"})==nil)
+	for _,text in {FX.cardOf({kind="learn",name="x",cost=1}).head,FX.cardOf({kind="wear",name="x",price=1}).head} do assert(not string.find(text,"R%$") and not string.find(string.lower(text),"robux"),"it sells Robux") end
 	assert(FX.comma(1730)=="1 730" and FX.comma(57)=="57" and FX.comma(1234567)=="1 234 567")
 end)
 

@@ -350,7 +350,7 @@ function Panel:drawKits()
 			local rule=Masters.Map[id]
 			local from={}
 			for _,other in rule and rule.from or {} do table.insert(from,nameOf(other)) end
-			line=if status=="starterLocked" then "Take a first kit first." else "His master comes to you at LEVEL "..require(Shared.Gains).levelFor(Masters.Need).." with "..table.concat(from," or ").."."
+			line=if status=="starterLocked" then "Take a first kit first." else "His master comes to you at LEVEL "..Masters.levelFor(Masters.Need).." with "..table.concat(from," or ").."."
 		elseif status=="starter" then
 			-- (14/11) a new player looking here learns he can take it now, or
 			-- meet its master in Konoha
