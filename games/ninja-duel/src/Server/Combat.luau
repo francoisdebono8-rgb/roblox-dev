@@ -937,7 +937,8 @@ end
 -- A reappearance point next to `attacker` is usable when nothing solid fills it
 -- and the attacker has a clear line to it.
 function Combat:openSpot(attacker,spot)
-	for _,part in workspace:GetPartBoundsInBox(CFrame.new(spot),Vector3.new(2.6,4.6,2.6),self:overlapParams()) do
+	-- (23/12, Shared/Room) a wide mesh by its shape, not by its box
+	for _,part in require(Shared.Room).inBox(CFrame.new(spot),Vector3.new(2.6,4.6,2.6),self:overlapParams()) do
 		if part.CanCollide then return false end
 	end
 	return workspace:Raycast(attacker.root.Position,spot-attacker.root.Position,self:rayParams(true))==nil

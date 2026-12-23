@@ -9,6 +9,7 @@
 -- Shared/TreeView over the server's Progression view. Opened from the
 -- roster (SKILL TREE), a master's card and the result.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
+local Masters=require(Shared.Masters)
 -- (26/11) capitals by Text.upper: string.upper follows the player's locale and broke « • » and « — »
 local Text=require(Shared.Text)
 local TreeView=require(Shared.TreeView)
@@ -314,6 +315,12 @@ function Panel:show(kitId,kits)
 		task.defer(function() pcall(function() game:GetService("GuiService").SelectedObject=target end) end)
 	end)
 end
+-- (23/12) opened on one of its two trees (« YOUR NINJA CAN LEARN… »)
+function Panel:setTab(id)
+	if self.tab==id or not (id=="kit" or id=="ninja") then return end
+	self.tab=id;self.selected=nil;self.branch=nil
+	if self.root.Visible then self:draw() end
+end
 function Panel:refresh(kits)
 	self.kits=kits
 	if self.root.Visible then self:draw() end
@@ -354,7 +361,7 @@ function Panel:draw()
 	self.subtitle.Text=layout.subtitle
 	self.free.Text=tostring(layout.free)
 	self.earned.Text="FREE / "..layout.points.." POINTS"
-	self.tierLabel.Text="MASTERY "..layout.mastery
+	self.tierLabel.Text="LEVEL "..Masters.level(layout.mastery)
 	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
 	self:drawKit(layout)
@@ -549,15 +556,17 @@ function Panel:drawBranch(layout,b)
 	local ground=rect(self,g,L.trunkX-130,L.foot+8,260,3,BARK,.3,76);K.corner(ground,2)
 	-- the tiers: a rule and its numeral in the margin, what opens it
 	for t,band in L.bands do
-		local unit=if self.tab=="ninja" then "POINTS" else "MASTERY"
+		-- (23/12) the kit's tiers open with its level (Masters.level), the ninja's
+		-- own with the points he has earned
+		local asks=if self.tab=="ninja" then band.need.." POINTS" else "LEVEL "..Masters.levelFor(band.need)
 		local rule=rect(self,g,0,band.top,TREE_W-12,1,M.ink,.82,75)
 		-- its name on the rule, at the left: TIER II • OPEN
-		local word=if band.need==0 then "FROM THE START" elseif band.open then "OPEN" else unit.." "..tostring(band.need)
+		local word=if band.need==0 then "FROM THE START" elseif band.open then "OPEN" else asks
 		local tag=K.text(g,"TIER "..band.name.."  •  "..word,UDim2.fromOffset(0,band.top+4),UDim2.fromOffset(260,18),14,if band.open then M.red else M.off,K.TITLE_FONT)
 		tag.ZIndex=78;table.insert(self.drawn,tag)
 		if not band.open then
 			local veil=rect(self,g,0,band.top+1,TREE_W-12,band.h-1,M.back,.25,85)
-			local lock=K.text(veil,string.format("OPENS AT %s %d",unit,band.need),UDim2.new(1,-356,0,3),UDim2.fromOffset(350,20),18,M.ink,K.TITLE_FONT,Enum.TextXAlignment.Right)
+			local lock=K.text(veil,"OPENS AT "..asks,UDim2.new(1,-356,0,3),UDim2.fromOffset(350,20),18,M.ink,K.TITLE_FONT,Enum.TextXAlignment.Right)
 			lock.ZIndex=86
 		end
 	end
@@ -717,7 +726,7 @@ function Panel:drawNinja()
 	local view=self:ninjaView()
 	local layout=Panel.ninjaLayout(view)
 	self.title.Text="YOUR NINJA'S TREE"
-	self.subtitle.Text=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT PER %d MASTERY, EVERY KIT TOGETHER",layout.free or 0,layout.points or 0,NinjaTree.PointEvery)
+	self.subtitle.Text=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT EVERY %d XP, ALL KITS TOGETHER",layout.free or 0,layout.points or 0,NinjaTree.PointEvery)
 	self.free.Text=tostring(layout.free or 0)
 	self.earned.Text="FREE / "..(layout.points or 0).." POINTS"
 	self.tierLabel.Text="NINJA POINTS "..(layout.points or 0)

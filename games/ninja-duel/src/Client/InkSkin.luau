@@ -105,6 +105,9 @@ function S:skipped(gui)
 	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
 	-- (the jutsu's paper scrolls: black pictograms, their cost in blue)
 	if gui.Name=="PaperTag" or gui:FindFirstAncestor("PaperTag") then return true end
+	-- (23/12, seen in the game: cream names on a cream map) the names written on
+	-- the drawn village stay in ink, their paper edge round them
+	if gui:IsA("TextLabel") and gui:FindFirstAncestor("Village") then return true end
 	local sg=gui:FindFirstAncestorWhichIsA("ScreenGui")
 	return sg~=nil and toolScreen(sg.Name)
 end
@@ -124,6 +127,8 @@ function S:groundOf(gui)
 end
 function S:paintText(gui)
 	if not (gui:IsA("TextLabel") or gui:IsA("TextButton") or gui:IsA("TextBox")) then return end
+	-- (23/12) a page paints every word it holds: the ones that keep their ink too
+	if self:skipped(gui) then return end
 	if gui.Font==Enum.Font.Bangers then pcall(function() gui.FontFace=TITLE end) end
 	-- a text with its own paper ground stays as it is (a keycap)
 	if gui.BackgroundTransparency<.5 and S.isPaper(gui.BackgroundColor3) and not self.grounds[gui] then return end

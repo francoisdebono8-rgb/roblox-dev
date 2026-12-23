@@ -183,7 +183,7 @@ end
 function Cup.outLine(cup)
 	local reward=cup.reward
 	local prize=reward~=nil and ((reward.amount or 0)>0 or (reward.ryo or 0)>0)
-	if cup.out and prize then return string.format("RUNNER-UP  •  +%d MASTERY  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0) end
+	if cup.out and prize then return string.format("RUNNER-UP  •  +%d XP  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0) end
 	if cup.out then return "Out this time. Come back sharper." end
 	return ""
 end
@@ -274,7 +274,7 @@ function Cup:render(data)
 		-- (DEC-040) what the cup gave his kit
 		local reward=data.cup.reward
 		if reward and ((reward.amount or 0)>0 or (reward.ryo or 0)>0) then
-			self.championName.Text..=string.format("  •  +%d MASTERY  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0)
+			self.championName.Text..=string.format("  •  +%d XP  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0)
 		end
 		-- (19/11, vague 2 DEV 5) the week's exam: passed, and the week's best
 		self.championNote.Text=Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE

@@ -105,7 +105,7 @@ test("the profile: a code once, its reward, its dates, a mastery ×2 that stacks
 	assert(r.item==look.id and p.style.owned[look.id] and p.style.equipped[look.slot]~=look.id,"the look")
 	assert(string.find(Codes.thanks(r,Shop),"IS YOURS"))
 	table.remove(Codes.List);Codes.ById.LOOKTEST=nil
-	assert(Codes.thanks({code="NINJADUEL",ryo=300})=="CODE NINJADUEL: +300 RYŌ" and Codes.thanks({code="FIRSTDUEL",minutes=15})=="CODE FIRSTDUEL: MASTERY ×2 FOR 15 MIN")
+	assert(Codes.thanks({code="NINJADUEL",ryo=300})=="CODE NINJADUEL: +300 RYŌ" and Codes.thanks({code="FIRSTDUEL",minutes=15})=="CODE FIRSTDUEL: XP ×2 FOR 15 MIN")
 	-- an older profile without the record
 	assert(S.validate(S.new("dev_none")))
 end)

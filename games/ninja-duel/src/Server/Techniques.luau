@@ -228,7 +228,8 @@ Techniques.Flashstep = {
 		end
 		if target.Y<c.match.origin.Y+3 then target=Vector3.new(target.X,c.match.origin.Y+3,target.Z) end
 		-- Never relocate into solid geometry, and never accept a client destination.
-		local overlaps = workspace:GetPartBoundsInBox(CFrame.new(target),Vector3.new(2.6,4.6,2.6),c:overlapParams())
+		-- (23/12, Shared/Room) a wide mesh by its shape, not by its box
+		local overlaps = require(game:GetService("ReplicatedStorage").NinjaDuel.Room).inBox(CFrame.new(target),Vector3.new(2.6,4.6,2.6),c:overlapParams())
 		for _, p in overlaps do
 			if p.CanCollide and not p:IsDescendantOf(a.model) then
 				if beside then target=c:clamp(seal.position);beside=false;break end

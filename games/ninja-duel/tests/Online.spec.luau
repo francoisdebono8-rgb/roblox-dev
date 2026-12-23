@@ -657,14 +657,14 @@ test("the client UI renders the real roster, queue, pick, duel and result packet
 	assert(ui.result.Visible and ui.resultTitle.Text:find("VICTORY",1,true) and ui.rematchButton.Text=="REMATCH")
 	-- (DESIGN 19/11) the result says what was earned and what comes next; no kanji on the stamp
 	ui:resultEarned({gained=true,fighter="Ninja",mastery=128,amount=80,need=300,ryo=120,firstWin=true})
-	assert(ui.resultGains.Visible and ui.resultRyo.Text=="+120 RYŌ" and ui.resultFirstWin.Visible and ui.resultGain.Text=="+80","DESIGN 19/11: the gains")
-	assert(ui.resultNext.Text:find("2 more mastery for your next tree point",1,true),"DESIGN 19/11: the next tree point ("..ui.resultNext.Text..")")
+	assert(ui.resultGains.Visible and ui.resultRyo.Text=="+120 RYŌ" and ui.resultFirstWin.Visible and ui.resultGain.Text=="+80 XP","DESIGN 19/11: the gains")
+	assert(ui.resultNext.Text:find("2 XP for your next tree point",1,true),"DESIGN 19/11: the next tree point ("..ui.resultNext.Text..")")
 	assert(ui.resultSeal.Text=="WIN" and ui.rematchButton.Size.Y.Offset>=72,"DESIGN 19/11: the stamp and the big buttons")
 	-- (19/11, DEV 6) the next node by its name, from progress.ahead
 	ui:resultEarned({gained=true,fighter="Ninja",mastery=128,amount=80,need=300,ahead={node={name="Stubborn Clones",cost=4,mastery=12}}})
-	assert(ui.resultNext.Text:find("12 more mastery: STUBBORN CLONES",1,true),"the next node is not named ("..ui.resultNext.Text..")")
+	assert(ui.resultNext.Text:find("12 XP TO LEARN STUBBORN CLONES",1,true),"the next node is not named ("..ui.resultNext.Text..")")
 	ui:resultEarned({gained=true,fighter="Ninja",mastery=128,amount=80,need=300,ahead={node={name="Stubborn Clones",cost=4,mastery=0}}})
-	assert(ui.resultNext.Text:find("STUBBORN CLONES is ready to learn",1,true),"a node ready to learn ("..ui.resultNext.Text..")")
+	assert(ui.resultNext.Text:find("YOU CAN LEARN STUBBORN CLONES",1,true),"a node ready to learn ("..ui.resultNext.Text..")")
 	ui:resultEarned(nil);assert(not ui.resultGains.Visible,"DESIGN 19/11: nothing earned, no block")
 	lifecycle(m,b,"Rematch");ui:render(last(a))
 	assert(ui.rematchButton.Text:find("OPPONENT IS READY",1,true))

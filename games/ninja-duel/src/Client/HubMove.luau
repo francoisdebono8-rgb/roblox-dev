@@ -65,6 +65,7 @@ Move.GAP_TIME=.25          -- nothing of the wall and no roof: still up this lon
 Move.OVERHANG=3            -- what hangs this near over his head is in the way
 Move.OVER_OUT=11           -- as deep as this he goes round it
 Move.OVER_HIGH=9           -- and as thick as this
+Move.OVER_LOW=8            -- its edge may hang this much lower than what is over his head
 Move.OVER_SPEED=q(40*R)    -- his speed round it
 Move.AGAIN=.7              -- up the wall again from its top within this, no press asked
 
@@ -165,14 +166,14 @@ end
 -- "climb", "top", "spent", nil).
 -- (23/12) and `near` (the wall at his head or his knees: a window's hollow is
 -- still the wall), `ledge` (true, false or nil when not looked for: a roof to
--- stand on ahead), `over` (the way round what hangs over him, {out, top}),
+-- stand on ahead), `over` (the way round what hangs over him, {out, top, low}),
 -- `high` (how far up the wall goes over his chest).
 function Move.climbStep(m,now,see)
 	local c=m.climb
 	if c then
 		if see.over then
 			m.climb=nil;m.leapUsed=false
-			m.over={at=now,normal=c.normal,out=see.over.out,top=see.over.top}
+			m.over={at=now,normal=c.normal,out=see.over.out,top=see.over.top,low=see.over.low}
 			return nil,"over"
 		end
 		-- the chest over the top: a hop onto the roof
@@ -207,12 +208,16 @@ function Move.climbStep(m,now,see)
 	m.climbUsed=true
 	return -see.wall.normal*6+Vector3.yAxis*Move.CLIMB,"start"
 end
--- (pure, 23/12) The way round what hangs over him: from `from` out past its
--- edge, up over it, back onto it, the soles `lift` under the body's centre.
-function Move.overPath(from,normal,out,top,lift)
-	local side=from+normal*out
+-- (pure, 23/12) The way round what hangs over him: from `from` down to `low`
+-- when its edge hangs lower, out past that edge, up over it, back onto it, the
+-- soles `lift` under the body's centre.
+function Move.overPath(from,normal,out,top,lift,low)
+	local under=Vector3.new(from.X,math.min(from.Y,low or from.Y),from.Z)
+	local side=under+normal*out
 	local over=Vector3.new(side.X,top+lift+.4,side.Z)
-	return {from,side,over,over-normal*2.6}
+	local path={from,side,over,over-normal*2.6}
+	if from.Y-under.Y>.05 then table.insert(path,2,under) end
+	return path
 end
 -- (pure) Where he is on that way after `gone` studs: the point, the way he
 -- moves (unit), and whether it is done.
@@ -363,28 +368,31 @@ local function ledgeAhead(character,root,normal)
 	end
 	return false
 end
--- What hangs over his head while he runs up, and the way round it: {out, top},
--- or nil (nothing there, or no way).
+-- What hangs over his head while he runs up, and the way round it: {out (past
+-- its edge), top (its upper side there), low (its lowest under side on the
+-- way: an eave comes down as it goes out)}, or nil (nothing there, or no way).
 local function overhang(character,root,normal)
 	local p=rays(character)
 	local head=root.Position+Vector3.new(0,1.6,0)
 	local over=workspace:Raycast(head+normal*.3,Vector3.new(0,Move.OVERHANG,0),p)
 	if not (over and over.Instance.CanCollide) then return nil end
-	-- out to where the sky is clear, his own body's width past it
-	local edge=nil
-	for out=1.5,Move.OVER_OUT,.75 do
-		local hit=workspace:Raycast(head+normal*out,Vector3.new(0,Move.OVERHANG+Move.OVER_HIGH,0),p)
+	-- outwards, looking up from well under it, to where nothing is over him
+	local edge,low=nil,over.Position.Y
+	for out=.75,Move.OVER_OUT,.75 do
+		local hit=workspace:Raycast(head+normal*out-Vector3.new(0,Move.OVER_LOW,0),Vector3.new(0,Move.OVER_LOW+Move.OVERHANG+Move.OVER_HIGH,0),p)
 		if not (hit and hit.Instance.CanCollide and hit.Position.Y-over.Position.Y<Move.OVER_HIGH) then edge=out;break end
+		low=math.min(low,hit.Position.Y)
 	end
 	if not edge then return nil end
-	local out=edge+1.4
-	local side=workspace:Raycast(root.Position,normal*(out+1),p)
-	if side and side.Instance.CanCollide then return nil end
-	-- its top, just inside that edge
-	local down=workspace:Raycast(Vector3.new(0,over.Position.Y+Move.OVER_HIGH,0)+Vector3.new(root.Position.X,0,root.Position.Z)+normal*(edge-1.2),
-		Vector3.new(0,-Move.OVER_HIGH-1,0),p)
+	-- its upper side, just inside that edge
+	local above=Vector3.new(root.Position.X,over.Position.Y+Move.OVER_HIGH,root.Position.Z)+normal*(edge-1.1)
+	local down=workspace:Raycast(above,Vector3.new(0,low-above.Y-1,0),p)
 	if not (down and down.Instance.CanCollide and down.Normal.Y>.4) then return nil end
-	return {out=out,top=down.Position.Y}
+	local out=edge+1.4
+	local under=math.min(root.Position.Y,low-Move.HEAD-.6)
+	local side=workspace:Raycast(Vector3.new(root.Position.X,under,root.Position.Z),normal*(out+1),p)
+	if side and side.Instance.CanCollide then return nil end
+	return {out=out,top=down.Position.Y,low=under}
 end
 
 -- The wall beside him (left or right, at the chest), for the run along it.
@@ -623,7 +631,7 @@ function Move:step(dt)
 		-- (23/12) round what hung over him: out, up, onto it
 		local o=self.over
 		if not o.path then
-			o.path=Move.overPath(root.Position,o.normal,o.out,o.top,hum.HipHeight+root.Size.Y/2)
+			o.path=Move.overPath(root.Position,o.normal,o.out,o.top,hum.HipHeight+root.Size.Y/2,o.low)
 			hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
 		local spot,way,done=Move.overAt(o.path,(now-o.at)*Move.OVER_SPEED)

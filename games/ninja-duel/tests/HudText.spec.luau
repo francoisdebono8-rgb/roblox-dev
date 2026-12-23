@@ -136,4 +136,60 @@ test("the final's winner wins it, and the controls speak the player's keyboard",
 	assert(Controls.localize("WASD",azerty)=="ZQSD" and Controls.localize("Q",azerty)=="A","AZERTY keys")
 end)
 
+-- (23/12, the playtest F106, F207, F208) the ultimate's black bars cut the
+-- portraits and the scrolls, and its name was written twice
+test("under an ultimate's bars the HUD steps aside, and one name is enough",function()
+	local UI=H.load("Client/UI")
+	assert(UI.hudShown("Duel",false,false,false) and not UI.hudShown("Duel",true,false,false) and not UI.hudShown("Result",false,false,false))
+	assert(not UI.hudShown("Duel",false,true,false),"the HUD is cut by the bars")
+	assert(UI.hudShown("Duel",false,true,true),"no K.O. on screen")
+	local U=H.load("Client/UltimateFX")
+	assert(U.saidBy("HIDDEN LOTUS","HIDDEN LOTUS") and U.saidBy("CHIDORI: RAIKIRI","RAIKIRI") and U.saidBy("CHIDORI: LION'S STRIKE","CHIDORI"),"said twice")
+	assert(not U.saidBy("CHIDORI: LION'S STRIKE","LION COMBO") and not U.saidBy("64 PALMS OF THE EIGHT","U") and not U.saidBy("NARUTO RENDAN","U"),"another word was lost")
+end)
+
+-- (23/12, the playtest F50, F69, F171) « des mots trop compliqués »
+test("a fight speaks plainly: the key to press or one short thing, no engine word",function()
+	local UI=H.load("Client/UI")
+	local Words=H.load("Client/FightWords")
+	local Controls=H.load("Shared/Controls")
+	local P=Controls.PadLabel
+	assert(UI.fightWord("WALL SPLAT • E PURSUE • HEAVY BOUNCE",true,false)=="E TO CHASE")
+	assert(UI.fightWord("WALL SPLAT • E PURSUE • HEAVY BOUNCE",true,true)==P.Pursuit.." TO CHASE")
+	assert(UI.fightWord("SHADOW OF THE DANCING LEAF • HEAVY = PRIMARY LOTUS",true,false)==Controls.KeyLabel.Heavy..": PRIMARY LOTUS")
+	assert(UI.fightWord("HIT • Q TO ESCAPE",true,true)==P.Dodge.." TO ESCAPE")
+	assert(UI.fightWord("RUPTURE • READ",true,false)=="" and UI.fightWord("COMBO LIMIT",true,false)=="" and UI.fightWord("FLOW",true,false)=="")
+	assert(UI.fightWord("FLOW ×3",true,false)=="PERFECT TIMING ×3")
+	assert(UI.fightWord("GUARDED",false,false)=="","a routine word speaks")
+	-- the server's own files: whatever they name, no engine word reaches the player
+	local hard={"RUPTURE","SPLAT","TECH","PURSUE","EXPOSED","DISPELLED","FLOW","READ","TRACK","PUNISH","DETACH","REBOUND","NETWORK","LIMIT"}
+	local seen=0
+	for _,name in fs.readDir("src/Server") do
+		if string.sub(name,-5)==".luau" then
+			for cue in string.gmatch(fs.readFile("src/Server/"..name),'[:%.]cue%([^,]+,"([^"]+)"') do
+				seen+=1
+				local plain=Words.plain(cue)
+				-- (the filter of UI:render lets these through)
+				if string.find(cue,"READ") or string.find(cue,"WALL ") or string.find(cue,"FLOW") or string.find(cue,"GENJUTSU") or string.find(cue,"CLASH") or string.find(cue,"PUNISH")
+					or string.find(cue,"GUARD BREAK") or string.find(cue,"SUBSTITUTION •") or string.find(cue,"THROW BREAK") or string.find(cue,"KNOCK AWAY") then
+					for _,word in hard do assert(not string.find(" "..plain.." "," "..word.." ",1,true),name..": « "..cue.." » still says "..word.." (« "..plain.." »)") end
+				end
+			end
+		end
+	end
+	assert(seen>120,"the server's words were not read: "..seen)
+end)
+
+-- (23/12, the playtest F134, F192) the bar was empty past 300: it is his level's now
+test("the card's bar runs from what he had to what he has, through the level he gains",function()
+	local UI=H.load("Client/UI")
+	local function near(a,b) return math.abs(a-b)<1e-6 end
+	local run=UI.levelRun(90,90);assert(#run==1 and run[1].level==1 and near(run[1].from,0) and near(run[1].to,.9),"the first duel")
+	run=UI.levelRun(180,90);assert(#run==2 and run[1].level==1 and near(run[1].from,.9) and near(run[1].to,1) and run[2].level==2 and near(run[2].from,0) and near(run[2].to,.8),"a level gained")
+	run=UI.levelRun(1010,110);assert(#run==2 and run[2].level==11 and near(run[2].to,.1),"past every tier")
+	run=UI.levelRun(1730,0);assert(#run==1 and near(run[1].from,run[1].to) and near(run[1].to,.3),"nothing gained, nothing in red")
+	assert(UI.levelRun(nil,nil)[1].level==1)
+	assert(UI.wishLine(nil,50)==nil and UI.wishLine({state="loading"},50)==nil,"no profile, no promise")
+end)
+
 print(string.format("NinjaDuel fight screen words (QA 12/11): %d PASS",passed))

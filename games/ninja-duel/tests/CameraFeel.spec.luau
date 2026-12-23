@@ -236,6 +236,63 @@ test("keepInFrame: nothing to do for a body in frame; a body far above tilts and
 	assert(tilt<=.6 and widen<=16,"the keeper went past its caps")
 end)
 
+-- (23/12, seen in the estate's yard: 24 % of the frames lost one of the two)
+test("a mouse's free lens lifts its eyes for a body over his head, only while he is before it",function()
+	local cf=H.C.lookAt(V.new(0,10,13),V.new(0,4,0))
+	assert(Camera.before(cf,V.new(0,12,0))==1,"straight ahead")
+	assert(Camera.before(cf,V.new(0,12,30))==0,"behind the lens")
+	local _,a,b,cam=setup(3)
+	run(cam,a,b,60,{})
+	b.airborne=true
+	b.root.CFrame=H.C.new(b.root.Position.X,12,b.root.Position.Z)
+	run(cam,a,b,60,{})
+	assert(onScreen(b.root.Position+V.new(0,2.2,0)),"his head is cut by the top of the frame")
+	assert(onScreen(a.root.Position-V.new(0,2.4,0)),"the player's feet were dropped for it")
+end)
+
+-- (23/12, F08: the VICTORY page hid the ninja who had won)
+test("the winner stands left of the page in a wide window, in the middle of a tall one",function()
+	local at,forward=V.new(10,3,-40),V.new(0,0,-1)
+	local function where(aspect)
+		local eye,aim=Camera.winnerShot(at,forward,aspect)
+		local cf=H.C.lookAt(eye,aim)
+		local v=cf:PointToObjectSpace(at)
+		local half=math.tan(math.rad(Camera.WINNER.fov)/2)
+		return (v.X/-v.Z)/(half*aspect),(v.Y/-v.Z)/half,(eye-at):Dot(forward)
+	end
+	local x,y,front=where(1.5)
+	assert(x<-.35 and x>-.7,"not on the left third: "..x)
+	assert(math.abs(y)<.3,"not at his height: "..y)
+	assert(front>5,"filmed from behind")
+	local mid=where(.5)
+	assert(math.abs(mid)<.05,"a tall window: he is not in the middle: "..mid)
+	-- and the page leaves him his place
+	local roblox=require("@lune/roblox")
+	H.envBase.UDim2=roblox.UDim2;H.envBase.UDim=roblox.UDim
+	local UI=H.load("Client/UI")
+	local V2=roblox.Vector2
+	for _,size in {{1920,1080},{978,646},{844,390}} do
+		local place=UI.resultPlace(V2.new(size[1],size[2]))
+		local width=UI.RESULT_W*place.scale
+		assert(place.aside and width<=size[1]*.56 and UI.RESULT_FULL*place.scale<=size[2],size[1].."x"..size[2]..": the page is too large")
+		assert(size[1]-width-24*place.scale>size[1]*.4,"no room for him")
+	end
+	assert(not UI.resultPlace(V2.new(390,844)).aside,"a phone held upright: the page is not in the middle")
+end)
+
+-- (23/12, F67)
+test("the opponent against the lens clears, and comes back as he was",function()
+	assert(Camera.foeClear(V.new(0,5,0),V.new(0,3,2))>.8,"his hair fills the screen")
+	assert(Camera.foeClear(V.new(0,5,0),V.new(0,3,9))==0,"he fades across the street")
+	local part={LocalTransparencyModifier=0,Name="Hair",IsA=function(_,c) return c=="BasePart" end,Parent=true}
+	local hidden={LocalTransparencyModifier=1,Name="Hidden",IsA=function(_,c) return c=="BasePart" end,Parent=true}
+	local body={GetDescendants=function() return {part,hidden} end}
+	local cam=Camera.new()
+	local faded=cam:fadeBody(nil,body,.6)
+	assert(math.abs(part.LocalTransparencyModifier-.6)<1e-6 and hidden.LocalTransparencyModifier==1,"fade")
+	assert(cam:fadeBody(faded,body,0)==nil and part.LocalTransparencyModifier==0 and hidden.LocalTransparencyModifier==1,"not given back")
+end)
+
 test("locked: Neji's chakra launcher (66 studs up) keeps the opponent in frame",function()
 	local _,a,b,cam=setup(6)
 	cam:setLocked(true)

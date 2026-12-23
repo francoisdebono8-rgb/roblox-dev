@@ -287,7 +287,8 @@ test("the tree panel: statuses, the detail strip and its button",function()
 	assert(math.abs(layout.progress-110/300)<1e-6,"progress to the next tier")
 	assert(TreeView.status("Leaf",young,TreeView.node("Leaf","RuptureRush"))=="tier","a tier II node at 110")
 	d=TreeView.detail("Leaf",young,"HeavyDrop")
-	assert(string.find(d.note,"TIER III OPENS AT 800"),"what the closed tier needs: "..tostring(d.note))
+	-- (23/12) in levels: the third tier (800) opens at level 9
+	assert(string.find(d.note,"OPENS AT LEVEL 9",1,true) and string.find(d.note,"NOW LEVEL 2",1,true),"what the closed tier needs: "..tostring(d.note))
 	local cells=0
 	for _,row in layout.tiers do for _,cell in row.cells do cells+=#cell end end
 	assert(cells==#TreeView.tree("Leaf"),"a node is missing from the grid")

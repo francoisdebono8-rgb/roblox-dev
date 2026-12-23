@@ -41,7 +41,7 @@ do
 	for _,kit in (okR and Beta or {}) do
 		local sheet=okT and KitTexts and KitTexts.Lines and KitTexts.Lines[kit]
 		local title=(type(sheet)=="table" and sheet.title) or string.upper(kit)
-		table.insert(L.Boards,{id="Kit_"..kit,title=title.." • MASTERY",store="NinjaDuelKit_"..kit,kit=kit})
+		table.insert(L.Boards,{id="Kit_"..kit,title=title.." • XP",store="NinjaDuelKit_"..kit,kit=kit})
 	end
 end
 L.ById={}

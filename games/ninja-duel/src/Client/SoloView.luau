@@ -46,10 +46,10 @@ function View.endLines(what,time,best,gain,new)
 		if medal then title=medal.name.."!" end
 		local line=Solo.clock(time or 0)
 		local sub=if new then "NEW BEST!" elseif best then "BEST "..Solo.clock(best) else ""
-		if gain and gain>0 then sub..=(if sub~="" then "   •   " else "").."+"..gain.." MASTERY" end
+		if gain and gain>0 then sub..=(if sub~="" then "   •   " else "").."+"..gain.." XP" end
 		return {title=title,line=line,sub=sub}
 	elseif what=="won" or what=="lost" then
-		local sub=if gain and gain>0 then "+"..gain.." MASTERY" else ""
+		local sub=if gain and gain>0 then "+"..gain.." XP" else ""
 		return {title=if what=="won" then "CHALLENGE WON" else "CHALLENGE LOST",line="",sub=sub}
 	end
 	local why=string.match(tostring(what),"^fail:(.+)$")

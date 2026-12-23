@@ -510,7 +510,7 @@ test("ranks: the result's line, the emblems and the leaderboards",function()
 		assert(ui.leaderboard,"no leaderboard")
 		ui:showLeaderboard({Rating={id="Rating",title="RANKED",rows=list},
 			Rooftops={id="Rooftops",title="ROOFTOP RACE",rows={{rank=1,id=7,name="A",value=42.3,text="0:42.30"}}},
-			Kit_Lion={id="Kit_Lion",title="X • MASTERY",kit="Lion",rows={}},Kit_Legion={id="Kit_Legion",title="Y • MASTERY",kit="Legion",rows={}}})
+			Kit_Lion={id="Kit_Lion",title="X • XP",kit="Lion",rows={}},Kit_Legion={id="Kit_Legion",title="Y • XP",kit="Legion",rows={}}})
 		local tabs=L.kitTabs(ui.leaderboard.boards)
 		assert(#tabs==2 and tabs[1].kit=="Lion","the kits' tabs in the roster's order: "..#tabs.." "..tostring(tabs[1] and tabs[1].kit))
 		assert(ui.leaderboard.kitTabs.Kit_Lion,"a chip per kit")

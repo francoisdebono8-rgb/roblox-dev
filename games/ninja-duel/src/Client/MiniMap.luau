@@ -225,9 +225,11 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 			seal.Name=p.id
 			seals[p.id]=seal
 			if labels and (not Map.DRAWN or kind=="todo") then
-				-- near the east edge the name reads leftwards of its seal
-				local east=x>w-230
-				local t=kit.text(village,(if kind=="todo" then Map.TODO[p.id][1].."  •  " else "")..p.name,UDim2.fromOffset(if east then x-252 else x+12,y-9),UDim2.fromOffset(240,18),13,M.ink,kit.STRONG_FONT or kit.BODY_FONT,
+				-- near the east edge the name reads leftwards of its seal (`left`: a
+				-- crowded spot, where it would run over the next one's)
+				local east=x>w-230 or p.left==true
+				-- (23/12) a thing to do says what it is; the list beside the map says where
+				local t=kit.text(village,if kind=="todo" then Map.TODO[p.id][1] else p.name,UDim2.fromOffset(if east then x-252 else x+12,y-9),UDim2.fromOffset(240,18),13,M.ink,kit.STRONG_FONT or kit.BODY_FONT,
 					if east then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left)
 				t.ZIndex=13
 				kit.create("UIStroke",t,{Color=M.paper,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})

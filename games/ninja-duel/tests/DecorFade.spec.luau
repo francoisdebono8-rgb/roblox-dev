@@ -76,4 +76,29 @@ test("an ultimate's lens: turned about the bodies to a clear side, brought in be
 	assert(math.abs((off-Vector3.new(0,5,0)).Magnitude-Camera.KEEP_OFF)<1e-3,"the lens in a body")
 	assert(Camera.keepOff(Vector3.new(12,5,0),{Vector3.new(0,5,0)})==Vector3.new(12,5,0),"a lens far off moved")
 end)
+-- (23/12, Shared/Room) the village's wall is one mesh whose box is the whole village
+test("is there room: a wide mesh counts by its shape, the rest by their box as before",function()
+	local Room=H.load("Shared/Room")
+	local function thing(class,size) return {IsA=function(_,c) return c==class or c=="BasePart" end,Size=size} end
+	local wall=thing("MeshPart",Vector3.new(1721,46,1649))
+	local crate=thing("Part",Vector3.new(4,4,4))
+	local house=thing("Part",Vector3.new(44,25,44))
+	local lamp=thing("MeshPart",Vector3.new(2,3,2))
+	assert(Room.wide(wall) and not Room.wide(crate) and not Room.wide(house) and not Room.wide(lamp),"which are wide")
+	local sure,wide=Room.split({wall,crate,house,lamp})
+	assert(#sure==3 and #wide==1 and wide[1]==wall,"split")
+	-- the world asked: everything whose box is there; then, of the wide ones, who really is
+	local world=H.envBase.workspace
+	local oldBox,oldIn=world.GetPartBoundsInBox,world.GetPartsInPart
+	world.GetPartBoundsInBox=function() return {wall,crate} end
+	world.GetPartsInPart=function() return {} end
+	local ok,err=pcall(function()
+		local found=Room.inBox(CFrame.new(0,3,0),Vector3.new(2.6,4.6,2.6),nil)
+		-- (without probes, headless, the boxes answer as before)
+		assert(#found==1 or #found==2,"found "..#found)
+		assert(table.find(found,crate),"the crate forgotten")
+	end)
+	world.GetPartBoundsInBox,world.GetPartsInPart=oldBox,oldIn
+	assert(ok,err)
+end)
 print("NinjaDuel decor out of the lens: "..passed.." PASS")

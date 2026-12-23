@@ -101,8 +101,8 @@ function L.new(kit,gui)
 		kit.create("UIStroke",b,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		self.tabs[t.id]=b
 	end
-	-- the kits' row: « MASTERY » then a chip per kit
-	z(kit.text(card,"MASTERY",UDim2.fromOffset(28,152),UDim2.fromOffset(110,44),20,M.red,kit.STRONG_FONT))
+	-- the kits' row: « XP » then a chip per kit
+	z(kit.text(card,"XP",UDim2.fromOffset(28,152),UDim2.fromOffset(110,44),20,M.red,kit.STRONG_FONT))
 	self.kitRow=z(kit.frame(card,UDim2.fromOffset(140,150),UDim2.fromOffset(L.W-168,48),M.paper,1))
 	self.kitTabs={}
 	self.boardTitle=z(kit.text(card,"",UDim2.fromOffset(28,206),UDim2.fromOffset(L.W-56,26),18,M.brown or M.ink,kit.STRONG_FONT))

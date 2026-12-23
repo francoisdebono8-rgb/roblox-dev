@@ -289,7 +289,7 @@ B.Ui={
 	boardDuels={at="Client/Leaderboard.luau:108,143",
 		was="No duel counted yet. Every duel between two players counts.",say="No duels yet. Be the first."},
 	boardKit={at="Client/Leaderboard.luau:143",
-		was="No mastery counted yet. Play this kit to be the first.",say="Nobody yet. Play this kit."},
+		was="No XP counted yet. Play this kit to be the first.",say="Nobody yet. Play this kit."},
 	boardRace={at="Client/Leaderboard.luau:143",
 		was="No race run yet. The rooftop race starts at the gate.",say="No times yet. The race starts at the gate."},
 	lobbyEmpty={at="Client/LobbyPanel.luau:74",

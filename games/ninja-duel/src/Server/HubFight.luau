@@ -153,7 +153,7 @@ function HubFight.land(player,character,move,now,dir,tech)
 	local cf,size=Rules.box(frame,spec)
 	local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances={character,context().match.folder}
-	local parts=workspace:GetPartBoundsInBox(cf,size,params)
+	local parts=require(game:GetService("ReplicatedStorage").NinjaDuel.Room).inBox(cf,size,params)
 	local heavy=spec.kind=="Heavy" or move=="Light3" or tech~=nil
 	-- the nearest thing first: a body before the world
 	local best,bestD,bestModel=nil,math.huge,nil
@@ -270,7 +270,7 @@ function HubFight.drill(player,post,move,now,at)
 			local result=require(script.Parent.Progression).solo(player,"drill",{kit=player:GetAttribute("NinjaKit")})
 			paid=result and result.amount or 0
 		end)
-		HubFight.say(player,at,"TRAINING POST",if paid>0 then string.format("Drill done! +%d mastery",paid) else "Drill done! (the day's mastery is earned)")
+		HubFight.say(player,at,"TRAINING POST",if paid>0 then string.format("Drill done! +%d XP",paid) else "Drill done! (the day's XP is earned)")
 	elseif what=="start" or what=="hit" then
 		HubFight.say(player,at,"TRAINING POST",string.format("%d/%d techniques — %d s left",d.count,Solo.Drill.need,math.ceil(Solo.drillLeft(d,now))))
 	elseif what=="again" then

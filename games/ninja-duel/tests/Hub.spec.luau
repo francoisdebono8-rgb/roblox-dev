@@ -622,7 +622,7 @@ test("players met in Konoha: a tag with the kit and mastery, CHALLENGE sends the
 	assert(t and t.gui.Parent==holder and t.gui.Adornee==bob.Character.Head,"no tag over Bob")
 	assert(not hp.tags[me],"a tag over himself")
 	-- (DEC-043) his kit by the CM's title
-	assert(t.line.Text==H.load("Shared/KitTexts").name("Leaf").."  •  MASTERY 120" and t.line.Text=="THE HARD WORKER  •  MASTERY 120","the line: "..t.line.Text)
+	assert(t.line.Text==H.load("Shared/KitTexts").name("Leaf").."  •  LEVEL 2" and t.line.Text=="THE HARD WORKER  •  LEVEL 2","the line: "..t.line.Text)
 	assert(t.prompt.Parent==bob.Character.HumanoidRootPart and t.prompt.Enabled and t.prompt.ActionText=="CHALLENGE","the prompt")
 	-- E held: the lobby's challenge with his own kit, once (a second press soon after is ignored)
 	assert(hp:triggered(t.prompt) and sent[1].op=="challenge" and sent[1].to==7 and sent[1].fighter=="Sand","the challenge sent")
@@ -918,6 +918,9 @@ test("a wall as it is: a window's hollow, a gap, a tall building and what hangs 
 		assert(at.Y>=last-1e-3 and math.abs(way.Magnitude-1)<1e-3,"down again on the way");last=at.Y
 	end
 	assert(done and gone<30,"the way round never ends")
+	-- an eave whose edge hangs lower than what is over his head: first down under it
+	path=Move.overPath(Vector3.new(0,43,0),wall.normal,7.4,44,3,39)
+	assert(#path==5 and path[2].Y==39 and path[3].Y==39 and path[3].X<-7 and path[4].Y>=47,"through the eave's edge")
 	-- up again from the eave, the stick still into the wall, no press asked
 	m.over=nil;m.climbUsed=false;m.againUntil=2
 	assert(select(2,Move.climbStep(m,1.5,{wall=wall,into=1,air=false,run=false}))=="start","he stops on the eave")

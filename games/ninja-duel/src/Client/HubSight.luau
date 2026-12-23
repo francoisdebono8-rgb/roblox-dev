@@ -65,7 +65,9 @@ function Sight:step(dt,character,head)
 	local overlap=OverlapParams.new()
 	overlap.FilterType=Enum.RaycastFilterType.Exclude
 	overlap.FilterDescendantsInstances={character}
-	for _,part in workspace:GetPartBoundsInRadius(lens,Sight.INSIDE,overlap) do
+	-- (23/12, seen in François's village: its wall and its cliff half clear all
+	-- the time, the lens being in their boxes) by their shape, Shared/Room
+	for _,part in require(game:GetService("ReplicatedStorage").NinjaDuel.Room).inBall(lens,Sight.INSIDE,overlap) do
 		if Sight.fades(part,character) then Camera.fadeHit(part,faded) end
 	end
 	faded=Camera.keepHidden(faded,self.faded)

@@ -294,13 +294,22 @@ function Camera:fadeSelf(character,lens,at)
 	if character and lens and at then
 		amount=math.clamp((5.5-(lens-(at+Vector3.new(0,1.5,0))).Magnitude)/2.2,0,.85)
 	end
-	local faded=self.selfFaded
+	self.selfFaded=self:fadeBody(self.selfFaded,character,amount)
+end
+-- (23/12, the playtest F67: « les cheveux de l'adversaire remplissent l'écran »)
+-- The opponent passing against the lens clears too, whatever the lens does:
+-- how much, from the nearest point of him, his knees to the top of his hair.
+-- Pure.
+function Camera.foeClear(lens,at)
+	local near=Vector3.new(at.X,math.clamp(lens.Y,at.Y-1.5,at.Y+2.4),at.Z)
+	return math.clamp((4.8-(lens-near).Magnitude)/2,0,.85)
+end
+function Camera:fadeBody(faded,character,amount)
 	if amount<=.01 then
 		if faded then
 			for part,value in faded do if part.Parent and math.abs(part.LocalTransparencyModifier-value)<1e-3 then part.LocalTransparencyModifier=0 end end
-			self.selfFaded=nil
 		end
-		return
+		return nil
 	end
 	local parts=partsOf[character]
 	if not parts or #parts==0 or not parts[1].Parent then
@@ -314,7 +323,7 @@ function Camera:fadeSelf(character,lens,at)
 		local now=part.LocalTransparencyModifier
 		if now<.99 and (faded[part]==nil and now<.01 or faded[part]~=nil) then part.LocalTransparencyModifier=amount;faded[part]=amount end
 	end
-	self.selfFaded=faded
+	return faded
 end
 -- (FEEL 05/11) How much to tilt the lens up (radians) and widen it (degrees)
 -- so `top` (the higher body's head) is inside the frame without pushing
@@ -333,6 +342,16 @@ function Camera.keepInFrame(cf,fov,top,bottom)
 	local tilt=math.min(need,room,.6)
 	local widen=math.min(math.deg(need-tilt)*2,16)
 	return tilt,widen
+end
+-- (23/12, seen in the estate's yard: he hung just over the player's head and
+-- the top of the frame cut his) How much a mouse's free lens keeps the higher
+-- body in frame too: 1 while he is before it, 0 past 60 degrees. A tilt turns
+-- nothing the body follows. Pure.
+function Camera.before(cf,target)
+	local look=Vector3.new(cf.LookVector.X,0,cf.LookVector.Z)
+	local to=Vector3.new(target.X-cf.Position.X,0,target.Z-cf.Position.Z)
+	if look.Magnitude<.05 or to.Magnitude<.05 then return 0 end
+	return math.clamp((look.Unit:Dot(to.Unit)-.5)/.35,0,1)
 end
 -- (FEEL 05/11, AVANT defect 1) The lens squeezed by a solid (the stadium
 -- wall, the floor) looks for the nearest clear heading around the player:
@@ -470,6 +489,27 @@ end
 -- round's intro, a K.O., an ultimate's sequence or a watched match. Only then
 -- does a free mouse lens turn the body (Main sends `look`): during the intro
 -- the body followed the intro's lens and turned its back to the opponent.
+-- (23/12, the playtest F08) The end of a duel: the winner, three-quarter
+-- front, from his knees up, on the left of a wide screen (the page stands on
+-- the right, UI.resultPlace), in the middle of a tall one. `forward`: where he
+-- looks. Returns the eye and what it aims at. Pure.
+Camera.WINNER={reach=8.6,height=1.1,chest=.7,fov=46,turn=math.rad(24),aside=.52}
+function Camera.winnerShot(at,forward,aspect)
+	local W=Camera.WINNER
+	local f=Vector3.new(forward.X,0,forward.Z)
+	f=if f.Magnitude>.05 then f.Unit else Vector3.zAxis
+	local c,s=math.cos(W.turn),math.sin(W.turn)
+	local toward=Vector3.new(f.X*c-f.Z*s,0,f.X*s+f.Z*c)
+	local eye=at+toward*W.reach+Vector3.new(0,W.height,0)
+	local aim=at+Vector3.new(0,W.chest,0)
+	if aspect>=1.3 then
+		-- to put him at `aside` of the half width on the left, the lens aims at
+		-- his right (its own right) by as much at his distance
+		local view=aim-eye;local right=Vector3.new(view.X,0,view.Z).Unit:Cross(Vector3.yAxis)
+		aim+=right*(math.tan(math.rad(W.fov)/2)*aspect*W.reach*W.aside)
+	end
+	return eye,aim
+end
 function Camera:steers(data)
 	if not data or data.phase~="Duel" or data.spectate or data.ko or (data.intro or 0)>0 then return false end
 	if self.cinematic and os.clock()<self.cinematic.untilT then return false end
@@ -522,6 +562,30 @@ function Camera:update(data,dt)
 	local bot=folder and folder:FindFirstChild(data.bot.id or "AIFighter")
 	local b=bot and bot:FindFirstChild("HumanoidRootPart")
 	local target=(presentation and presentation:visualRoot("bot")) or (if b then b.Position else data.bot.position)
+	-- (23/12) the result: the winner's portrait, eased in from the fight's lens
+	if data.phase=="Result" and data.winner and not data.spectate then
+		local mine=data.winner=="PlayerFighter" or data.winner==data.human.id
+		local at,body=if mine then a else target,if mine then root else b
+		if at and body then
+			local v=camera.ViewportSize
+			local won=self.won
+			if not won or won.epoch~=data.epoch then
+				local eye,aim=Camera.winnerShot(at,body.CFrame.LookVector,v.X/math.max(1,v.Y))
+				-- a wall there: turned round him to where the lens has room
+				local clear,turn=Camera.clearShot(eye,at+Vector3.new(0,1,0),self:shotBlocked(character,bot,folder),nil)
+				local spun=CFrame.Angles(0,math.rad(turn or 0),0)
+				won={epoch=data.epoch,eye=clear-at,aim=spun:VectorToWorldSpace(aim-at),from=camera.CFrame,fov=camera.FieldOfView,t=0}
+				self.won=won
+			end
+			won.t+=dt
+			local k=math.clamp(won.t/.7,0,1);k=k*k*(3-2*k)
+			camera.CFrame=won.from:Lerp(CFrame.lookAt(at+won.eye,at+won.aim),k)
+			camera.FieldOfView=won.fov+(Camera.WINNER.fov-won.fov)*k
+			self.rigCF=camera.CFrame
+			self:fadeSelf(nil);self.foeFaded=self:fadeBody(self.foeFaded,bot,0)
+			return
+		end
+	elseif self.won then self.won=nil end
 	-- Lost in the opponent's shroud (snapshot family.shrouded, QA-004 M3): the
 	-- lens stops following him. It keeps the last place it saw him for its
 	-- framing and turns like an unlocked camera; the lock preference itself
@@ -915,13 +979,15 @@ function Camera:update(data,dt)
 	end
 	local filming=(data.intro or 0)>0 or data.spectate or (self.cinematic~=nil and os.clock()<self.cinematic.untilT)
 	self:fadeSelf(if self.squeeze>.02 and not filming then character else nil,desired,a)
+	local near=if bot and not filming and not lost then Camera.foeClear(camera.CFrame.Position,target) else 0
+	self.foeFaded=self:fadeBody(self.foeFaded,bot,near)
 	local cf=CFrame.lookAt(desired,aim)
 	-- (FEEL 05/11, AVANT defect 2) Neji's chakra launcher threw the opponent 66
 	-- studs up and the lens lost him for 1.8 s. Whenever the pair is framed
 	-- (locked, or a pad's free lens that keeps the fight in view), the lens
 	-- tilts up to keep the higher body in frame, and widens for what the tilt
 	-- cannot take without dropping the player's feet out of the bottom.
-	local pairShare=if follow or (auto and not lost) then 1 else 0
+	local pairShare=if follow or (auto and not lost) then 1 elseif lost then 0 else Camera.before(cf,target)
 	local tilt,widen=0,0
 	if pairShare>0 and not filming and not data.ko then
 		tilt,widen=Camera.keepInFrame(cf,camera.FieldOfView,target+Vector3.new(0,2.6,0),a-Vector3.new(0,2.8,0))
@@ -1106,7 +1172,7 @@ function Camera:update(data,dt)
 	-- And never closer than the near plane allows to a solid surface the ray
 	-- did not cross (a lens sliding along the wall, just short of it).
 	local around=OverlapParams.new();around.FilterType=Enum.RaycastFilterType.Exclude;around.FilterDescendantsInstances=exclude
-	for _,part in workspace:GetPartBoundsInRadius(final.Position,1.1,around) do
+	for _,part in require(game:GetService("ReplicatedStorage").NinjaDuel.Room).inBall(final.Position,1.1,around) do
 		if solid(part) then
 			local p=part.CFrame:PointToObjectSpace(final.Position)
 			local half=part.Size/2

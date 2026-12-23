@@ -95,6 +95,16 @@ test("the lens: in front of the chest, looking at the face; a plate seen where i
 	plate.CFrame=CFrame.lookAt(Vector3.new(.3,4.5,-.9),Vector3.new(.3,4.5,-2))
 	assert(FaceCam.facing(plate,lens),"an eye facing the lens is hidden")
 	assert(math.abs(FaceCam.roll(plate,lens))<2,"an upright face is rolled: "..FaceCam.roll(plate,lens))
+	-- (23/12, F167) thrown on his back, or upside down: still his face in the case
+	for _,turn in {80,-70,170} do
+		head.CFrame=CFrame.new(0,4.5,0)*CFrame.Angles(math.rad(turn),0,0)
+		local thrown=FaceCam.lens(head,torso)
+		plate.CFrame=head.CFrame*CFrame.new(.3,0,-.9)
+		local px,py=FaceCam.project(thrown,FaceCam.FOV,size,head.CFrame.Position)
+		assert(FaceCam.facing(plate,thrown),turn.." degrees: his face is not seen")
+		assert(math.abs(px-44)<2 and math.abs(py-44)<9,turn.." degrees: out of the case at "..px..","..py)
+	end
+	head.CFrame=CFrame.new(0,4.5,0)
 	-- the head turned away: hidden
 	plate.CFrame=CFrame.lookAt(Vector3.new(.3,4.5,.9),Vector3.new(.3,4.5,2))
 	assert(not FaceCam.facing(plate,lens),"the back of the head shows its eyes")

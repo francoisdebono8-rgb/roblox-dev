@@ -139,7 +139,7 @@ end
 function C.thanks(result,Shop)
 	if type(result)~="table" then return "CODE ACCEPTED" end
 	if (result.ryo or 0)>0 then return string.format("CODE %s: +%d RYŌ",result.code,result.ryo) end
-	if (result.minutes or 0)>0 then return string.format("CODE %s: MASTERY ×2 FOR %d MIN",result.code,result.minutes) end
+	if (result.minutes or 0)>0 then return string.format("CODE %s: XP ×2 FOR %d MIN",result.code,result.minutes) end
 	if result.item then
 		local item=Shop and Shop.item(result.item)
 		return string.format("CODE %s: %s IS YOURS",result.code,string.upper(item and item.name or result.item))

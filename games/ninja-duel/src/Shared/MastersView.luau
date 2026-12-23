@@ -75,7 +75,7 @@ function V.action(kits,id)
 	if status=="owned" then
 		local mastery=kits.mastery and kits.mastery[id] or 0
 		local leads=V.leadsTo(id)
-		local note="MASTERY "..mastery
+		local note="LEVEL "..Masters.level(mastery)
 		if #leads>0 then note..="  •  "..Masters.Need.." OPENS "..names(leads) end
 		return {kind="play",note=note}
 	end
@@ -87,7 +87,7 @@ function V.action(kits,id)
 	local rule=Masters.Map[id]
 	local from=if rule then names(rule.from) else "HIS INSPIRATION"
 	return {kind="try",label="TRY IN TRAINING",product=m.product,
-		note=string.format("%s OPENS UP TO WHOEVER HAS %d MASTERY WITH %s (BEST: %d).",who,Masters.Need,from,m.best or 0)}
+		note=string.format("%s OPENS UP TO WHOEVER IS LEVEL %d WITH %s (YOU: LEVEL %d).",who,Masters.levelFor(Masters.Need),from,Masters.level(m.best or 0))}
 end
 
 -- (14/11, new player's walk) The first kit taken, its first duel not fought
@@ -206,7 +206,7 @@ function V.result(progress,kits)
 		return name(progress.learned).."'S KIT IS YOURS"..(if (progress.ryo or 0)>0 then string.format("  •  +%d RYŌ",progress.ryo) else "")
 	end
 	if not progress.gained then return nil end
-	local line=string.format("+%d MASTERY  •  %s %d / %d",progress.amount or 0,name(progress.fighter),progress.mastery or 0,progress.need or Masters.Need)
+	local line=string.format("+%d XP  •  %s LEVEL %d",progress.amount or 0,name(progress.fighter),Masters.level(progress.mastery or 0))
 	-- (13/11) the Ryō it paid (the day's first win counts double).
 	if (progress.ryo or 0)>0 then line..=string.format("  •  +%d RYŌ%s",progress.ryo,if progress.firstWin then " (FIRST WIN ×2)" else "") end
 	if (progress.mastery or 0)>=(progress.need or Masters.Need) then

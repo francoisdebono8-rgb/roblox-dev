@@ -243,6 +243,17 @@ function Hub.new(ui,camera,send,controls)
 						return okF and F.current or nil
 					end)
 				end)
+				-- (23/12, François) what he gains and what it opens, one moment at
+				-- a time (Client/GainFX)
+				local okG,gains=pcall(function()
+					return require(script.Parent.GainFX).new(ink,{
+						tree=function() if self:openTree() then self.ui.treePanel:setTab("kit") end end,
+						ninja=function() if self:openTree() then self.ui.treePanel:setTab("ninja") end end,
+						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot)) end,
+						duels=function() self:openBoard() end,
+					})
+				end)
+				if okG then self.gains=gains else warn("[NinjaDuel] GainFX: "..tostring(gains)) end
 			else
 				warn("[NinjaDuel] InkHud: "..tostring(ink))
 			end
@@ -309,7 +320,7 @@ function Hub.new(ui,camera,send,controls)
 		if prompt:GetAttribute("NinjaBoard") then self:openBoard() end
 		if prompt:GetAttribute("NinjaTrain") then self:train() end
 		-- (14/11) the market: the looks sold for Ryō
-		if prompt:GetAttribute("NinjaMarket") and self.ui.shopPanel then self:closePanels();self:hideCard();self.ui.shopPanel:show(self.kits,"WEAPONS","market") end
+		if prompt:GetAttribute("NinjaMarket") then self:openMarket("WEAPONS") end
 	end)
 	-- The run and the second jump (Client/HubMove).
 	UIS.JumpRequest:Connect(function() self:jumpRequest() end)
@@ -383,6 +394,7 @@ function Hub:layout()
 		self.bar.Size=UDim2.fromOffset(L.bar.w/L.scale,L.bar.h/L.scale)
 	end
 	if self.ink then pcall(self.ink.place,self.ink,L,touch) end
+	if self.gains then pcall(self.gains.place,self.gains,L,if L.jump then L.jump.y-8 else workspace.CurrentCamera.ViewportSize.Y-8) end
 	if self.street then pcall(function()
 		local v=workspace.CurrentCamera.ViewportSize
 		self.street:place(v,touch,if touch then require(script.Parent.HubLayout).jump(v) else nil,L.ink and L.ink.scale or 1)
@@ -412,6 +424,16 @@ function Hub:openShop()
 	self.ui.shopPanel:show(self.kits)
 end
 
+-- The looks sold for Ryō: at the merchant's, or from the card that says he can
+-- afford one (Client/GainFX).
+function Hub:openMarket(tab)
+	if not self.ui.shopPanel or Hub.inIntro() then return end
+	self:closePanels()
+	self:hideCard()
+	self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market")
+	if self.gains then pcall(self.gains.seen,self.gains,"market") end
+end
+
 -- (23/12, the playtest: « is ready to learn » after each fight, « 76 points to
 -- spend » on the row that opens the duels, the tree only at one's own master)
 -- His tree, from the walk's menu: the kit he plays, else one he owns.
@@ -436,13 +458,19 @@ function Hub.treeLine(kits)
 	if not id then return "Choose an inspiration first" end
 	local tree=kits.trees and kits.trees[id]
 	local free=tree and tree.free or 0
-	return if free>0 then string.format("%d %s to spend",free,if free==1 then "point" else "points") else "1 point per 10 mastery"
+	return if free>0 then string.format("%d %s to spend",free,if free==1 then "point" else "points") else "1 point every 10 XP"
 end
 
 -- ------------------------------------------------------------------ state
 function Hub:render(data)
 	if data.kits~=nil or data.phase=="Selection" then
-		if data.kits~=nil then self.kits=data.kits end
+		if data.kits~=nil then
+			self.kits=data.kits
+			if self.gains then
+				local ok,err=pcall(self.gains.feed,self.gains,data.kits)
+				if not ok then warn("[NinjaDuel] GainFX: "..tostring(err)) end
+			end
+		end
 	end
 	local walk=Hub.enabled() and (data.phase=="Selection" or data.phase=="Queue")
 	if walk~=self.active then
@@ -738,6 +766,10 @@ end
 function Hub:step(dt)
 	if not self.active then return end
 	if self:anyPanel()~=self.panelOpen then self:apply() end
+	if self.gains then
+		pcall(self.gains.step,self.gains,not self.board and not self.panelOpen and not self.menuOpen and not self.card.Visible and not Hub.inIntro()
+			and not (self.racketPanel and self.racketPanel.shown and self.racketPanel:shown()))
+	end
 	local character=Players.LocalPlayer.Character
 	pcall(self.closeGate,self,character and character:FindFirstChild("HumanoidRootPart"))
 	-- (DESIGN 21/11) the minimap follows him
@@ -799,7 +831,7 @@ function Hub:refreshHud(position)
 	if kits and kits.state=="ready" then
 		local selected=kits.selected
 		if selected and kits.owned[selected] then
-			kitLine=string.format("YOUR KIT: %s  •  MASTERY %d",nameOf(selected),kits.mastery and kits.mastery[selected] or 0)
+			kitLine=string.format("YOUR KIT: %s  •  LEVEL %d",nameOf(selected),require(Shared.Gains).level(kits.mastery and kits.mastery[selected] or 0))
 		else
 			kitLine="NO KIT YET"
 		end
@@ -868,7 +900,8 @@ function Hub:fillInk(goal,kitLine,input,position)
 	})
 	-- a new goal: the band, five seconds
 	-- (not behind a page: the arrival's goal waits for the creation to close)
-	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() then
+	-- (23/12) nor over a level or a rank he has just gained: after it
+	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() and not (self.gains and self.gains:loud()) then
 		self.inkGoal=goal.head
 		ink:announce(self.chapter.Visible and self.chapter.Text or nil,goal.head,sub,5)
 	end
@@ -1104,7 +1137,7 @@ function Hub:fillCard()
 	local note=a.note or ""
 	if owned and self.kits.mastery then
 		local tree=self.kits.trees and self.kits.trees[id]
-		note=string.format("MASTERY %d  •  %d POINTS EARNED",self.kits.mastery[id] or 0,tree and tree.points or Masters.points(self.kits.mastery[id] or 0))
+		note=string.format("LEVEL %d  •  %d POINTS EARNED",require(Shared.Gains).level(self.kits.mastery[id] or 0),tree and tree.points or Masters.points(self.kits.mastery[id] or 0))
 		local leads=MastersView.leadsTo(id)
 		if #leads>0 then
 			local names={}

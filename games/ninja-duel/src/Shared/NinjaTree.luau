@@ -34,7 +34,7 @@ N.Infusion={
 -- of a substitution hides him SmokeTime s (the rival loses him).
 -- The tree screen's headers (the CM's, 21/11).
 N.Headers={
-	Tree="Every duel, with any kit, earns ninja points: 1 for every 15 mastery.",
+	Tree="Every duel, with any kit, earns ninja points: 1 for every 15 XP.",
 	Nature="Pick one chakra nature. You can change it between duels.",
 	Infusion="Put your nature into your kunai, then into your blade.",
 	Mobility="Walls, air, floor: move like a ninja.",

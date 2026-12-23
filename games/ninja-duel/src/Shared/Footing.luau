@@ -10,8 +10,9 @@ Footing.ROOT=3
 -- goes this far down (a body left in the air comes back to the ground).
 Footing.UP=5
 Footing.DOWN=90
--- A step smaller than this is left alone.
-Footing.STEP=.3
+-- A step smaller than this is left alone (.22 between his earth and his paving,
+-- Shared/RoundVillage.Floors: the challenger stood in the stones).
+Footing.STEP=.12
 
 -- (pure) How far a root at `rootY` must move so its soles are on `floorY`
 -- (0: it stands well, or no floor was found).

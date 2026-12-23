@@ -835,7 +835,7 @@ function UI.new(parent,send)
 		-- The awakening while it burns: its name, the time left and what it
 		-- changes in the fight (UI.awakening), under the plate.
 		-- (23/12: it began on the portrait, 148 px since 27/11) beside the dots
-		local awake=text(box,"",UDim2.fromOffset(X(MW+66,340),101),UDim2.fromOffset(340,24),15,palette.gold,TITLE_FONT,align)
+		local awake=text(box,"",UDim2.fromOffset(X(MW+66,340),101),UDim2.fromOffset(340,26),20,palette.gold,TITLE_FONT,align)
 		create("UIStroke",awake,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (27/11) the case reacts: a red flash and a shake on a blow, grey and a
 		-- red X at K.O., a gold ring when he wins
@@ -862,8 +862,9 @@ function UI.new(parent,send)
 	-- (QA 12/11: « BUSY — STILL IN YOUR MOVE » read too loud mid-screen) the
 	-- quiet line is a whisper: smaller, half see-through (never in autopilot,
 	-- Matches:view sends no quiet reason for a fighter the player does not drive).
-	self.channel=text(self.hud,"",UDim2.new(.5,-250,0,166),UDim2.fromOffset(500,24),13,palette.muted,BODY_FONT,Enum.TextXAlignment.Center)
-	self.channel.TextTransparency=.4
+	-- (23/12, F74: too small to be read at all) a little larger, under the keys
+	self.channel=text(self.hud,"",UDim2.new(.5,-250,0,212),UDim2.fromOffset(500,24),18,palette.paper,BODY_FONT,Enum.TextXAlignment.Center)
+	self.channel.TextTransparency=.25
 	self.statusLine=text(self.hud,"",UDim2.new(0,24,1,-44),UDim2.fromOffset(396,18),14,palette.paper)
 	-- (User 03/11) No key list on the fight screen: the controls sheet has it.
 	self.statusLine.Visible=false
@@ -993,7 +994,10 @@ function UI.new(parent,send)
 	self.grammar=text(self.hud,Controls.Grammar,UDim2.new(0,24,1,-126),UDim2.fromOffset(700,18),12,Color3.fromRGB(230,200,140),BODY_FONT)
 	self.grammar.TextScaled=true;create("UITextSizeConstraint",self.grammar,{MaxTextSize=12})
 	create("UIStroke",self.grammar,{Color=palette.ink,Thickness=1,Transparency=.3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
-	self.hint=text(self.hud,"",UDim2.new(.5,-260,0,200),UDim2.fromOffset(520,30),18,palette.gold,TITLE_FONT,Enum.TextXAlignment.Center)
+	-- (23/12, the playtest F57: « T — AWAKEN minuscule, doré, au milieu de
+	-- l'écran ») the key to press now: as large as the cue over it
+	self.hint=text(self.hud,"",UDim2.new(.5,-320,0,170),UDim2.fromOffset(640,38),28,palette.gold,TITLE_FONT,Enum.TextXAlignment.Center)
+	create("UIStroke",self.hint,{Color=palette.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.ko=text(self.hud,"K.O.",UDim2.new(.5,-300,.3,0),UDim2.fromOffset(600,130),120,palette.paper,TITLE_FONT,Enum.TextXAlignment.Center)
 	create("UIStroke",self.ko,{Color=palette.red,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.ko.Visible=false
@@ -1045,9 +1049,16 @@ function UI.new(parent,send)
 	self.resultBox=resultBox
 	self.resultScale=create("UIScale",resultBox,{Scale=1})
 	self.resultFit=1
+	-- (23/12, the playtest F08: « la carte VICTORY cache complètement le
+	-- ninja ») in a wide window the page stands on the right, and the winner is
+	-- filmed on the left (Client/Camera, Camera.winnerShot); a tall one keeps it
+	-- in the middle, over its veil
 	local function fitResult()
-		self.resultFit=fitScale(workspace.CurrentCamera.ViewportSize,RW+60,RH+60,1)
+		local place=UI.resultPlace(workspace.CurrentCamera.ViewportSize)
+		self.resultFit=place.scale
 		self.resultScale.Scale=self.resultFit
+		resultBox.AnchorPoint=place.anchor;resultBox.Position=place.at
+		self.result.BackgroundTransparency=place.veil
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitResult);fitResult()
 	self.resultBand=frame(resultBox,UDim2.fromOffset(-8,22),UDim2.new(1,16,0,96),MANGA.ink,0)
@@ -1623,11 +1634,19 @@ function UI.padCue(cue)
 	cue=cue:gsub("HEAVY: ",P.Heavy..": ")
 	return cue
 end
+-- (23/12) The words on screen for a server cue: plain (Client/FightWords),
+-- then with the keys of the hand that plays. Pure.
+function UI.fightWord(cue,loud,pad)
+	if not loud then return "" end
+	local plain=require(script.Parent.FightWords).plain(cue)
+	if pad then return UI.padCue(plain) end
+	return (string.gsub(Controls.localize(plain),"%f[%w]HEAVY: ",function() return Controls.KeyLabel.Heavy..": " end))
+end
 -- (FEEL 05/11) The server's refusal reasons, in the player's words.
-local QUIET={BUSY="BUSY — STILL IN YOUR MOVE",REACTING="STILL HIT",COOLDOWN="RECHARGING",["NEED CHAKRA"]="NOT ENOUGH CHAKRA",
+local QUIET={BUSY="FINISH YOUR MOVE FIRST",REACTING="YOU ARE STILL HIT",COOLDOWN="RECHARGING",["NEED CHAKRA"]="NOT ENOUGH CHAKRA",
 	["NO TARGET"]="NO TARGET",["OUT OF RANGE"]="TOO FAR",["TOO FAR"]="TOO FAR",["NO LINE OF SIGHT"]="NOT IN SIGHT",
-	["TOOL RECOVERING"]="TOOL RECOVERING",["SUBSTITUTION RECOVERING"]="SUBSTITUTION RECHARGING",["NOT YET"]="NOT YET",["TOO SOON"]="TOO SOON",
-	["ULTIMATE NOT READY"]="ULTIMATE NOT READY",["NO SUBSTITUTION"]="NO SUBSTITUTION LEFT"}
+	["TOOL RECOVERING"]="NO KUNAI YET",["SUBSTITUTION RECOVERING"]="ESCAPE RECHARGING",["NOT YET"]="NOT YET",["TOO SOON"]="TOO SOON",
+	["ULTIMATE NOT READY"]="ULTIMATE NOT READY",["NO SUBSTITUTION"]="NO ESCAPE LEFT"}
 function UI.quietText(reason)
 	return QUIET[reason] or reason
 end
@@ -1656,7 +1675,31 @@ end
 
 -- The result page's height: the full page (earnings, rank, two buttons), or,
 -- with none of them (the forest's bandit), the verdict, the name and his word.
+UI.RESULT_W=720
 UI.RESULT_FULL=630
+-- Where the page stands (pure): right of the winner in a wide window (`aside`),
+-- in the middle of a tall one; its scale, its corner, the veil under it.
+UI.RESULT_ASIDE=.54
+function UI.resultPlace(viewport)
+	local aside=viewport.X/math.max(1,viewport.Y)>=1.3
+	if not aside then
+		return {aside=false,scale=fitScale(viewport,UI.RESULT_W+60,UI.RESULT_FULL+60,1),anchor=Vector2.new(.5,.5),at=UDim2.fromScale(.5,.5),veil=.35}
+	end
+	local scale=math.max(.05,math.min(1.2,viewport.Y/(UI.RESULT_FULL+60),viewport.X*UI.RESULT_ASIDE/(UI.RESULT_W+40)))
+	return {aside=true,scale=scale,anchor=Vector2.new(1,.5),at=UDim2.new(1,-math.floor(24*scale+.5),.5,0),veil=.86}
+end
+-- The level bar's run (pure): from what he had to what he has. One stretch, or
+-- two when a level was gained: the old one to its end, then the new one from
+-- its start. (23/12, the playtest F134, F192: past 300 the old bar counted ten
+-- by ten, and gains come by tens: empty after every duel.)
+function UI.levelRun(after,gain)
+	after=math.max(0,after or 0)
+	local before=math.max(0,after-math.max(0,gain or 0))
+	local a,b=Masters.level(before),Masters.level(after)
+	local function into(v) return (v%Masters.LEVEL)/Masters.LEVEL end
+	if a==b then return {{level=b,from=into(before),to=into(after)}} end
+	return {{level=a,from=into(before),to=1},{level=b,from=0,to=into(after)}}
+end
 UI.RESULT_SHORT=236
 function UI.resultHeight(gains:boolean,rank:boolean,buttons:boolean):number
 	return if gains or rank or buttons then UI.RESULT_FULL else UI.RESULT_SHORT
@@ -1679,22 +1722,14 @@ function UI.network(widget,actor,foe)
 	local regen=math.clamp(actor.chakraRegen or 1,0,1)
 	widget.chakra.BackgroundColor3=if regen<1 then palette.blue:Lerp(Color3.fromRGB(112,118,138),math.min(1,(1-regen)*1.4)) else palette.blue
 end
--- What each CORE4 awakening changes in the fight, said while it burns (a
--- fighter without a line here shows its name and time only).
-local AWAKENED={
-	Flashstep="EACH JUMP LEAVES A RETURN SEAL  •  FLASH ONTO A LAUNCHED BODY",
-	GentleFist="NO BLIND SPOT  •  ONE PALM CLOSES TWO POINTS",
-	Mirage="HIS GUARD READS  •  A MISS NEAR HIM IS READ",
-	Lion="KICKS DO NOT LET GO  •  LAUNCHERS BECOME THE DANCING LEAF",
-}
-UI.AWAKENED=AWAKENED
+-- (23/12, the playtest F206: a line of rules in tiny letters laid on the
+-- health bar) while an awakening burns: its name and its seconds.
 function UI.awakening(actor)
 	if (actor.awaken or 0)<=0 or (actor.health or 1)<=0 then return "" end
 	local def=Fighters[actor.fighterId]
 	local name=def and def.Awakening and def.Awakening.Name or "AWAKENED"
 	local line=string.format("%s  %.1fs",name,actor.awaken)
-	if actor.curseHunger then return line.."  •  HUNGRY: LAND A BLOW" end
-	return if AWAKENED[actor.fighterId] then line.."  •  "..AWAKENED[actor.fighterId] else line
+	return if actor.curseHunger then line.."  •  LAND A BLOW" else line
 end
 -- The counter a read, a repel or a caught image opened: named, with the time
 -- it stays open (it closes fast; the HUD says how fast).
@@ -1879,6 +1914,16 @@ function UI.portraitLook(expression,age)
 	end
 	return {ring="ink",thick=0,flash=0,shake=0,ko=false}
 end
+-- (23/12, the playtest F106: the ultimate's black bars cut the portraits and
+-- the scrolls) Under the bars of an ultimate (Client/UltimateFX.banner) the
+-- duel's HUD steps aside; a K.O. brings it back. Pure.
+function UI.hudShown(phase,intro,bars,ko)
+	return phase=="Duel" and not intro and (not bars or ko==true)
+end
+function UI:ultimateBars()
+	local ok,screen=pcall(function() local screens=self.gui.Parent;return screens and screens:FindFirstChild("NinjaUltimate") end)
+	return if ok then screen else nil
+end
 function UI:faceCams(data,mine,theirs)
 	if not data or (data.phase~="Duel" and data.phase~="Result") then
 		if self.dareBubble then self.dareBubble.Visible=false;self.dareVS.Visible=false end
@@ -1932,7 +1977,7 @@ function UI:render(data)
 	-- sat on the tutorial panel (84-174): "SPACE REBOUND / C DETACH" was printed
 	-- across the step's own instruction. Under the panel while it shows.
 	self.cue.Position=UDim2.new(.5,-300,0,124)
-	self.hint.Position=UDim2.new(.5,-260,0,200)
+	self.hint.Position=UDim2.new(.5,-320,0,170)
 	if data.tutorial then
 		-- (DESIGN 19/11, OUTILLEUR on an iPhone 13: SKIP STEP sat on the
 		-- step's title) on a phone the card starts right of SKIP STEP
@@ -1950,7 +1995,11 @@ function UI:render(data)
 	if self.treePanel and data.phase~="Selection" and self.treePanel:shown() then self.treePanel:hide() end
 	if self.shopPanel and data.phase~="Selection" and self.shopPanel:shown() then self.shopPanel:hide() end
 	-- (DEC-038) In Konoha the roster is the proctor's board: shown only open.
-	self.selection.Visible=(data.phase=="Selection" and not self.hubWalk) or data.phase=="Pick"; self.hud.Visible=data.phase=="Duel" and not introActive; self.result.Visible=data.phase=="Result"
+	self.selection.Visible=(data.phase=="Selection" and not self.hubWalk) or data.phase=="Pick"; self.result.Visible=data.phase=="Result"
+	local bars=self:ultimateBars()
+	-- the K.O. ends the sequence: its white flash takes the bars away
+	if bars and data.ko and data.phase=="Duel" then pcall(function() bars:Destroy() end);bars=nil end
+	self.hud.Visible=UI.hudShown(data.phase,introActive,bars~=nil,data.ko)
 	self.queue.Visible=data.phase=="Queue"
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
 	self.intro.Visible=introActive
@@ -2144,14 +2193,14 @@ function UI:render(data)
 		-- running the wire, Lee's gates, a summoning, a body switch.
 		or cue:find("STEAM") or cue:find("WATER") or cue:find("SOAKED") or cue:find("DRAGON FLAME")
 		or cue:find("GATE") or cue:find("SUMMONING") or cue:find("BODY SWITCH")
-	cue=if pad then UI.padCue(cue) else Controls.localize(cue)
-	self.cue.Text=if loud then cue else ""
+	-- (23/12, the playtest: too many hard words) in the player's words
+	cue=UI.fightWord(cue,loud~=nil and loud~=false,pad)
+	self.cue.Text=cue
+	loud=cue~=""
 	-- (FEEL 05/11, AVANT defect 3) The quiet line: why the last button did
 	-- nothing (the server's own reason, Combat:quiet), small and grey under the
 	-- band, gone in half a second. Never over a loud cue.
-	self.channel.Text=if h.quiet and not loud then UI.quietText(h.quiet)
-		elseif not loud and self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then Controls.PadLabel.Lock else Controls.KeyLabel.Lock).." — LOCK ON HIM"
-		else ""
+	self.channel.Text=if h.quiet and not loud then UI.quietText(h.quiet) else ""
 	-- (05/11, user on the pad: L2 pressed alone 26 times) The chakra button
 	-- held: the row shows what it infuses, the fighter's own moves.
 	local chakraPage=data.chakraPage==true and not data.first and not data.touch and not data.spectate
@@ -2260,21 +2309,23 @@ function UI:render(data)
 	local techOpen=h.reaction=="WallSplat" and (h.splatElapsed or 9)<.34
 	local conversion=UI.conversion(h,pad)
 	local K,P=Controls.KeyLabel,Controls.PadLabel
-	self.hint.Text=if techOpen then (if pad then P.Dodge.." — WALL TECH" else K.Dodge.." — WALL TECH")
+	self.hint.Text=if techOpen then (if pad then P.Dodge else K.Dodge).." — LAND ON YOUR FEET"
 		elseif conversion then conversion
-		elseif b.reaction=="WallSplat" and h.pursuit>0 then (if pad then "× — PURSUE  •  △ — WALL BOUNCE" else Controls.KeyLabel.Pursuit.." — PURSUE  •  RMB — WALL BOUNCE")
+		elseif b.reaction=="WallSplat" and h.pursuit>0 then (if pad then "× — CHASE  •  △ — BOUNCE HIM" else Controls.KeyLabel.Pursuit.." — CHASE  •  "..K.Heavy.." — BOUNCE HIM")
 		elseif (h.counter or 0)>0 then UI.counterPrompt(h,pad)
 		-- The Chidori's risk, from the other side: its charge can be broken.
 		elseif b.castId=="Chidori" and b.state=="TechniqueChannel" then (if pad then Controls.PadLabel.Light else Controls.KeyLabel.Light).." — BREAK THE CHIDORI CHARGE"
 		elseif h.awakenReady then (if pad then "D-PAD ↓ — AWAKEN" else K.Awaken.." — AWAKEN")
-		elseif h.wall then (if pad then "× — REBOUND  •  "..P.WallDetach.." — DETACH" else "SPACE — REBOUND  •  "..K.WallDetach.." — DETACH")
+		elseif h.wall then (if pad then "× — LEAP OFF  •  "..P.WallDetach.." — DROP" else "SPACE — LEAP OFF  •  "..K.WallDetach.." — DROP")
 		-- (Audit 04/11) the pad's feint is R1 + R2 and its throw break L1 + □.
 		elseif h.state=="Startup" and h.attackName=="Heavy" then (if pad then P.Feint.." — FEINT" else K.Feint.." — FEINT")
-		elseif h.reaction=="Grabbed" then (if pad then P.Grab.." — THROW BREAK" else K.Grab.." — THROW BREAK")
+		elseif h.reaction=="Grabbed" then (if pad then P.Grab else K.Grab).." — BREAK FREE"
 		-- (QA 12/11: « KNOCK AWAY • E TO CHASE » and « E / SPACE – CHASE » at
 		-- once) the chase is said once: the cue says it, the hint stays quiet.
 		elseif h.pursuit>0 and not UI.cueNamesChase(self.cue.Text) then (if pad then "× — CHASE" else Controls.KeyLabel.Pursuit.." / SPACE — CHASE")
 		elseif (h.combo or 0)>=2 and h.state=="Recovery" and not h.airborne and (h.comboHits or 0)==0 and b.reaction then Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad)
+		-- (23/12) two blows in the air with the lens free: the key that locks on him
+		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
 		else ""
 	-- (Tournament, audit 04/11) watching an AI match: its prompts are not his.
 	if data.spectate then self.hint.Text="";self.cue.Text="" end
@@ -2300,7 +2351,7 @@ function UI:render(data)
 	self.resultNote.Text=if won then (if data.cup then "Next round. Don't cool off." else "Clean. Again?") else "Watch what he does before he swings. Again?"
 	-- (Beta loop) the masters' path: what this duel earned.
 	self.resultProgress.Text=MastersView.result(data.progress,self.kits) or ""
-	self:resultEarned(data.progress)
+	self:resultEarned(data.progress,if data.phase=="Result" then data.epoch else nil)
 	self:resultRanked(type(data.progress)=="table" and data.progress.ranked or nil)
 	if data.master then
 		self.resultName.Text="HIS DUEL"
@@ -2372,14 +2423,86 @@ function UI:resultRanked(r)
 	self.resultRank.Text=UI.rankLine(r)
 	self.resultRank.TextColor3=MANGA.cream
 end
-function UI:resultEarned(progress)
+-- (pure) The look he is closest to with what he has now: what is missing, or
+-- that he can have it. `kits`: his view before this duel; `won`: its Ryō.
+function UI.wishLine(kits,won)
+	local ok,line=pcall(function()
+		local Gains=require(Shared.Gains)
+		if type(kits)~="table" or kits.state~="ready" then return nil end
+		local view=table.clone(kits);view.ryo=(kits.ryo or 0)+math.max(0,won or 0)
+		local d=Gains.compare(Gains.picture(kits),Gains.picture(view))
+		for _,n in d.news do if n.kind=="wear" then return string.format("YOU CAN BUY %s: %d RYŌ.",Text.upper(n.name),n.price) end end
+		for _,goal in Gains.nearest(Gains.picture(view)) do if goal.kind=="wear" and goal.share>=.5 then return Gains.goalLine(goal).."." end end
+		return nil
+	end)
+	return if ok then line else nil
+end
+-- His level, its bar at rest.
+function UI:levelBar(who,level,from,to)
+	self.resultKit.Text=string.format("%s  •  LEVEL %d",who,level)
+	self.resultBarBefore.Size=UDim2.new(from,-6*from,1,-6)
+	self.resultBarGain.Position=UDim2.new(from,3,0,3)
+	self.resultBarGain.Size=UDim2.new(math.max(0,to-from),0,1,-6)
+end
+-- The figures roll once: the Ryō with their coins, the bar to its end, and the
+-- level that comes with it. Two seconds, over before he reads the buttons (they
+-- work meanwhile). Same marks as the village's (Client/GainFX).
+function UI:earnShow(who,ryo,run)
+	local first,last=run[1],run[#run]
+	self:levelBar(who,first.level,first.from,first.from)
+	local ok=pcall(function()
+		local FX=require(script.Parent.GainFX)
+		local token={};self.earning=token
+		local function live() return self.earning==token and self.result.Visible end
+		local at=.45
+		if ryo>0 then
+			self.resultRyo.Text="+0 RYŌ"
+			task.delay(at,function()
+				if not live() then return end
+				FX.play("coin",1)
+				FX.roll(function(v) if live() then self.resultRyo.Text=string.format("+%d RYŌ",math.floor(v+.5)) end end,0,ryo,.6)
+				task.delay(.5,function() if live() then FX.play("coin",1.12) end end)
+			end)
+			at+=.75
+		end
+		local function fill(piece,seconds)
+			Tween:Create(self.resultBarGain,TweenInfo.new(seconds,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=UDim2.new(math.max(0,piece.to-piece.from),0,1,-6)}):Play()
+		end
+		task.delay(at,function() if live() then fill(first,.5) end end)
+		at+=.55
+		if last~=first then
+			task.delay(at,function()
+				if not live() then return end
+				FX.play("rise",1,1.6)
+				self:levelBar(who,last.level,0,0)
+				self.resultKitScale=self.resultKitScale or create("UIScale",self.resultKit,{Scale=1})
+				self.resultKitScale.Scale=1.45;self.resultKit.TextColor3=palette.gold
+				Tween:Create(self.resultKitScale,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
+				self.resultBarFlash=self.resultBarFlash or frame(self.resultBar,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.gold,1)
+				self.resultBarFlash.ZIndex=(self.resultBar.ZIndex or 1)+3
+				self.resultBarFlash.BackgroundTransparency=.05
+				Tween:Create(self.resultBarFlash,TweenInfo.new(.5,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=1}):Play()
+				fill(last,.55)
+			end)
+			at+=.6
+		end
+		self.earningUntil=os.clock()+at+.1
+	end)
+	if not ok then self.earningUntil=nil;self:levelBar(who,last.level,last.from,last.to);if ryo>0 then self.resultRyo.Text=string.format("+%d RYŌ",ryo) end end
+end
+function UI:resultEarned(progress,epoch)
 	local p=if type(progress)=="table" then progress else nil
 	local daily=p and type(p.daily)=="table" and (p.daily.ryo or 0) or 0
 	local thug=p and type(p.thug)=="table" and p.thug or nil
 	self.resultGains.Visible=p~=nil and (p.gained or p.learned or (p.ryo or 0)>0 or daily>0 or thug~=nil or p.lossCap~=nil)
 	if not self.resultGains.Visible then return end
 	local ryo=(p.ryo or 0)+daily
-	self.resultRyo.Text=if ryo>0 then string.format("+%d RYŌ",ryo) else "NO RYŌ THIS TIME"
+	-- (23/12, François: what is won is SEEN) the first time this card shows its
+	-- figures they roll (UI:earnShow); meanwhile they are its own to write
+	local show=epoch~=nil and self.earnedEpoch~=epoch
+	if show then self.earnedEpoch=epoch end
+	local rolling=not show and self.earningUntil~=nil and os.clock()<self.earningUntil
+	if not rolling then self.resultRyo.Text=if ryo>0 then string.format("+%d RYŌ",ryo) else "NO RYŌ THIS TIME" end
 	-- (19/12, Shop.LossesPaid) past the day's paid defeats
 	if p.lossCap and ryo<=0 then self.resultRyo.Text=string.format("DEFEATS PAY NOTHING MORE TODAY (%d PAID)",p.lossCap) end
 	-- (DESIGN 26/11, passe 1) a thug's fight: his purse taken, or Ryō left behind
@@ -2417,28 +2540,25 @@ function UI:resultEarned(progress)
 	local gain=p.amount or 0
 	local need=p.need or Masters.Need
 	local every=Masters.PointEvery or 10
-	-- the bar shows the stretch to the next master meeting, then the stretch to
-	-- the next tree point once past it
-	local span=if after<need then need else every
-	local from=if after<need then 0 else after-(after%every)
-	local before=math.max(from,after-gain)
-	local function scale(v) return math.clamp((v-from)/span,0,1) end
-	self.resultBarBefore.Size=UDim2.new(scale(before),-6*scale(before),1,-6)
-	self.resultBarGain.Position=UDim2.new(scale(before),3,0,3)
-	self.resultBarGain.Size=UDim2.new(scale(after)-scale(before),0,1,-6)
-	self.resultKit.Text=string.format("%s MASTERY  %d",who,after)
-	self.resultGain.Text=if gain>0 then string.format("+%d",gain) else ""
+	-- the bar is his level's (UI.levelRun)
+	local run=UI.levelRun(after,gain)
+	if show then self:earnShow(who,if thug then 0 else ryo,run)
+	elseif not rolling then self:levelBar(who,run[#run].level,run[#run].from,run[#run].to) end
+	self.resultGain.Text=if gain>0 then string.format("+%d XP",gain) else ""
 	local lines={}
 	local toPoint=every-(after%every)
 	-- (19/11, DEV 6: the server sends what comes next, progress.ahead) the
 	-- next node by its name, else the next tree point as before
 	local node=p.ahead and p.ahead.node
 	if node and node.name then
-		table.insert(lines,if (node.mastery or 0)<=0 then string.format("%s is ready to learn: MENU, SKILL TREE.",Text.upper(node.name))
-			else string.format("%d more mastery: %s.",node.mastery,Text.upper(node.name)))
+		table.insert(lines,if (node.mastery or 0)<=0 then string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",Text.upper(node.name))
+			else string.format("%d XP TO LEARN %s.",node.mastery,Text.upper(node.name)))
 	else
-		table.insert(lines,string.format("%d more mastery for your next tree point.",toPoint))
+		table.insert(lines,string.format("%d XP for your next tree point.",toPoint))
 	end
+	-- (23/12) the look he is closest to, and by how much (Shared/Gains)
+	local wish=UI.wishLine(self.kits,ryo)
+	if wish then table.insert(lines,wish) end
 	local leads={}
 	for _,master in MastersView.leadsTo(id) do
 		-- (23/12, the playtest) nor the one he already met and beat (the eight)
@@ -2451,9 +2571,12 @@ function UI:resultEarned(progress)
 	end
 	if #leads>0 then
 		local list=table.concat(leads,", ")
-		table.insert(lines,if after>=need then list.." want to meet you in Konoha." else string.format("%d more: %s will want to meet you.",need-after,list))
+		table.insert(lines,if after>=need then list.." want to meet you in Konoha." else string.format("LEVEL %d: %s will want to meet you.",Masters.levelFor(need),list))
 	end
 	if dailyText then table.insert(lines,1,dailyText) end
+	-- (23/12, F80) what beating the one who dared him added to the figure above
+	local dared=type(p.challenge)=="table" and p.challenge.won and (p.challenge.amount or 0) or 0
+	if dared>0 then table.insert(lines,1,string.format("CHALLENGE WON: +%d XP OF IT.",dared)) end
 	self.resultLines=lines
 	self.resultNext.Text=table.concat(lines,"  ")
 end

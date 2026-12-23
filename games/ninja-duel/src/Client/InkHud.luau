@@ -45,6 +45,12 @@ local function label(parent,text,size,color,font,props)
 	for k,v in props or {} do t[k]=v end
 	return t
 end
+local QUICK=TweenInfo.new(.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+local function tween(gui,info,props)
+	local ok,t=pcall(TweenService.Create,TweenService,gui,info,props)
+	if ok and t then t:Play() end
+	return t
+end
 -- An image tinted `color`; `fallback` (a function) draws something plain
 -- in its place while the image is not imported.
 local function tinted(parent,name,color,props,fallback)
@@ -57,6 +63,9 @@ local function tinted(parent,name,color,props,fallback)
 	for k,v in props do img[k]=v end
 	return img
 end
+-- (23/12) the same pieces for what the HUD holds beside its own (Client/GainFX)
+Ink.create=create;Ink.label=label;Ink.tinted=tinted
+Ink.BODY_FONT=BODY;Ink.STRONG_FONT=STRONG
 -- A dark wash behind text, the brush stroke's stand-in: a pill fading right.
 local function washFallback(alpha)
 	return function(parent,props)
@@ -138,6 +147,15 @@ function Ink.cutTitle(parent,text,size,color,chakra)
 		return w,h
 	end
 	function self.paint(ck) self.chakra=ck;if self.line then self.line.BackgroundColor3=ck end end
+	-- (23/12, the playtest F131, F141, F179: « un trait vert en travers des
+	-- lettres ») the blade shines as it cuts, then it is gone: only the cut
+	-- stays, and the words are read
+	function self.strike(after)
+		local line=self.line
+		if not line then return end
+		line.BackgroundTransparency=0
+		tween(line,TweenInfo.new(.45,Enum.EasingStyle.Quad,Enum.EasingDirection.In,0,false,after or .25),{BackgroundTransparency=1})
+	end
 	function self.fade(alpha)
 		if self.top then self.top.GroupTransparency=alpha;self.bottom.GroupTransparency=alpha;self.line.BackgroundTransparency=alpha end
 	end
@@ -191,7 +209,10 @@ function Ink.new(gui,actions)
 	-- the place's name, a moment when he enters a district
 	local title=create("Frame",root,{Name="Place",BackgroundTransparency=1,Size=UDim2.fromOffset(720,110),Visible=false})
 	self.title=title;self.titleScale=create("UIScale",title,{})
-	self.titleKonoha=label(title,"KONOHA",13,Ink.CREAM,BODY,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,0),TextXAlignment=Enum.TextXAlignment.Center})
+	-- (23/12, the playtest F9, F43, F145: cream letters on a cream front, on the
+	-- sky) the goal's own band of ink, small, under the name
+	self.titleWash=tinted(title,"nd_ink_band",Ink.INK,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,58),Size=UDim2.fromOffset(620,150),ImageTransparency=.34,ZIndex=0},washFallback(.4))
+	self.titleKonoha=label(title,"KONOHA",15,Ink.CREAM,BODY,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,-2),TextXAlignment=Enum.TextXAlignment.Center})
 	create("UIStroke",self.titleKonoha,{Color=Ink.INK,Transparency=.5,Thickness=1.5})
 	self.titleCut=Ink.cutTitle(title,"",54,Ink.CREAM,self.chakra)
 	self.titleCut.holder.AnchorPoint=Vector2.new(.5,0);self.titleCut.holder.Position=UDim2.new(.5,0,0,22)
@@ -357,12 +378,6 @@ function Ink:buildRow(col,r,order)
 end
 
 -- ------------------------------------------------------------------ state
-local QUICK=TweenInfo.new(.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
-local function tween(gui,info,props)
-	local ok,t=pcall(TweenService.Create,TweenService,gui,info,props)
-	if ok and t then t:Play() end
-	return t
-end
 -- One row lit: a wash of his chakra, the brush line under the word, the blade.
 function Ink:select(key)
 	self.selected=key
@@ -488,7 +503,8 @@ function Ink:announce(chapter,head,sub,hold)
 		tween(T.topLabel,info,{Position=tp});tween(T.bottomLabel,info,{Position=bp})
 		tween(T.top,info,{GroupTransparency=0});tween(T.bottom,info,{GroupTransparency=0})
 		T.line.Size=UDim2.fromOffset(T.line.Size.X.Offset,5)
-		tween(T.line,TweenInfo.new(.25,Enum.EasingStyle.Quad,Enum.EasingDirection.Out,0,false,.3),{Size=UDim2.fromOffset(T.line.Size.X.Offset,2),BackgroundTransparency=0})
+		tween(T.line,TweenInfo.new(.25,Enum.EasingStyle.Quad,Enum.EasingDirection.Out,0,false,.3),{Size=UDim2.fromOffset(T.line.Size.X.Offset,2)})
+		task.delay(.3,function() if self.announcing then T.strike(.35) end end)
 	end
 	self.bandSub.TextTransparency=1
 	tween(self.bandSub,TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out,0,false,.35),{TextTransparency=.1})
@@ -511,7 +527,13 @@ function Ink:showPlace(name)
 	self.title.Visible=true
 	self.titleCut.fade(1)
 	tween(self.titleCut.top,QUICK,{GroupTransparency=0});tween(self.titleCut.bottom,QUICK,{GroupTransparency=0})
-	tween(self.titleCut.line,QUICK,{BackgroundTransparency=0})
+	self.titleCut.strike(.3)
+	local wash=self.titleWash
+	if wash then
+		local w=self.titleCut.holder.Size.X.Offset+240
+		wash.Size=UDim2.fromOffset(w,150)
+		if wash:IsA("ImageLabel") then wash.ImageTransparency=1;tween(wash,QUICK,{ImageTransparency=.34}) end
+	end
 end
 -- The menu: the ink column slides in from the left, the game blurs behind.
 function Ink:setOpen(on,village)
@@ -567,6 +589,7 @@ function Ink:show(s)
 	if self.placeUntil and now>self.placeUntil then
 		self.placeUntil=nil
 		self.titleCut.fade(1)
+		if self.titleWash and self.titleWash:IsA("ImageLabel") then tween(self.titleWash,QUICK,{ImageTransparency=1}) end
 		task.delay(.25,function() if not self.placeUntil then self.title.Visible=false end end)
 	end
 	if self.placeUntil then self.title.Visible=clear and not self.announcing end

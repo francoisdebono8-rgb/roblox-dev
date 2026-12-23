@@ -280,6 +280,82 @@ function District.dressV2(part,group,V,surfaces)
 	if roof and solid then part:SetAttribute("NinjaRoof",true) end
 	part.CanCollide=solid;part.CanQuery=solid
 end
+-- (23/12, DEV, seen in Studio) Roblox shrinks a whole imported file until its widest mesh holds in
+-- 2048 studs. Two of his nine had one wider (the cliff's grass, 2368; the river and its banks, 2910):
+-- his streets, his ground and his bridges stood at 70 % of their size, his places (the council hall,
+-- the stadium, the hospital, the gates, the cliff) at 86 %, among houses, trees and a wall at 100 %:
+-- the streets under the houses, the gates inside the wall, the shops in one another. One part of each
+-- file, its true width in his .blend: what was imported smaller is put back to it, size and place.
+District.V2WIDE={lieux={"LIEU_01_falaise__herbe",2367.56},sol={"sol_village__terre_battue",1714.286},mur={"mur_exterieur__tuile_ocre",1728.636}}
+District.WIDEST=2048
+-- the colour pictures of the two materials drawn that way (assets/KonohaV2Surfaces.rbxmx: a script
+-- cannot read a SurfaceAppearance's own)
+District.V2SKIN={herbe="rbxassetid://85285589477119",dallage="rbxassetid://138105118359144"}
+-- (pure) How many times bigger than imported a file is: `width` its part's in the game, `true_` in his
+-- file (1: imported whole, or near enough).
+function District.v2scale(width,true_)
+	if not (type(width)=="number" and width>1 and true_) then return 1 end
+	local k=true_/width
+	return if math.abs(k-1)<.002 then 1 else k
+end
+-- A mesh put back to `k` times its imported size. Wider than a part can be, it is drawn by the same
+-- mesh under a part (a mesh's own scale has no such limit); nobody stands on those two.
+function District.v2sized(d,k)
+	if k==1 then return d end
+	local size=d.Size*k
+	if math.max(size.X,size.Y,size.Z)<=District.WIDEST then d.Size=size;return d end
+	local whole=d.MeshSize
+	local p=Instance.new("Part")
+	p.Name=d.Name;p.Anchored=true;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false;p.CastShadow=false
+	local W=District.WIDEST
+	p.Size=Vector3.new(math.min(size.X,W),math.clamp(size.Y,.05,W),math.min(size.Z,W))
+	p.Color=d.Color;p.Material=d.Material;p.Transparency=d.Transparency
+	local m=Instance.new("SpecialMesh");m.MeshType=Enum.MeshType.FileMesh;m.MeshId=d.MeshId
+	m.Scale=Vector3.new(size.X/whole.X,if whole.Y>.001 then size.Y/whole.Y else 1,size.Z/whole.Z)
+	-- (a mesh under a part wears no SurfaceAppearance: its colour picture alone)
+	local skin=District.V2SKIN[string.match(d.Name,"__([%w_]+)") or ""]
+	if skin then m.TextureId=skin end
+	m.Parent=p
+	p.CFrame=d.CFrame
+	d:Destroy()
+	return p
+end
+-- (23/12, DEV, seen in Studio) An imported mesh is solid by a rough shape: the stadium's round wall
+-- closed in on its sand (37 studs free in the middle instead of 54), the estates' walls had no way
+-- in. What is drawn is what stops a body, as the kit's own pieces: his places' and his wall's solid
+-- parts take their exact shape, one after the other, once the village stands (a third of a second
+-- each; the stadium first). Returns how many took it.
+District.V2EXACT={lieux=true,mur=true}
+District.EXACT_FIRST={"LIEU_12","LIEU_02","LIEU_19","LIEU_33"}
+District.EXACT_AT_ONCE=4
+function District.exact(list)
+	local function rank(d)
+		for i,p in District.EXACT_FIRST do if string.sub(d.Name,1,#p)==p then return i end end
+		return #District.EXACT_FIRST+1
+	end
+	table.sort(list,function(a,b)
+		local x,y=rank(a),rank(b)
+		return if x~=y then x<y else a.Name<b.Name
+	end)
+	local nextOne,done,took=0,0,0
+	local function worker()
+		while nextOne<#list do
+			nextOne+=1
+			local d=list[nextOne]
+			local ok,made=pcall(District.deps.meshPart,d.MeshId,"mesh")
+			if ok and made and d.Parent then
+				local size,cf=d.Size,d.CFrame
+				if pcall(function() d:ApplyMesh(made) end) then took+=1 end
+				d.Size=size;d.CFrame=cf
+			end
+			done+=1
+		end
+	end
+	for _=2,math.min(District.EXACT_AT_ONCE,#list) do task.spawn(worker) end
+	worker()
+	while done<#list do task.wait() end
+	return took
+end
 -- (23/12, DEV) His ground, his streets and his bridges are drawn sheets a body goes through: the soles
 -- stood on the bare floor under them, up to .9 stud down. The unseen floors at their own heights
 -- (Shared/RoundVillage.Floors, {x, z, width, depth, turn, top, round}).
@@ -347,8 +423,14 @@ function District.buildV2(folder,district)
 		return false
 	end
 	local templates={}
+	local exact={}
 	for group,model in District.v2models[district.id] or {} do
 		local holder=Instance.new("Folder");holder.Name=group;holder.Parent=root
+		local k=1
+		local wide=District.V2WIDE[group]
+		local measure=wide and model:FindFirstChild(wide[1],true)
+		if measure then k=District.v2scale(math.max(measure.Size.X,measure.Size.Y,measure.Size.Z),wide[2]) end
+		root:SetAttribute("Scale_"..group,k)
 		for _,d in model:GetDescendants() do
 			if d:IsA("MeshPart") then
 				District.dressV2(d,group,V,surfaces)
@@ -357,8 +439,11 @@ function District.buildV2(folder,district)
 				elseif gone[string.match(d.Name,"^(.-)__") or ""] then
 					d:Destroy()
 				else
-					d.CFrame=at*FLIP*d.CFrame
+					local cf=d.CFrame
+					d=District.v2sized(d,k)
+					d.CFrame=at*FLIP*CFrame.new(cf.Position*k)*cf.Rotation
 					put(d,holder)
+					if District.V2EXACT[group] and d.CanCollide and d:IsA("MeshPart") then table.insert(exact,d) end
 				end
 			end
 		end
@@ -396,6 +481,7 @@ function District.buildV2(folder,district)
 	District.floors(folder,require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage).Floors)
 	local g=0 for _ in gone do g+=1 end
 	root:SetAttribute("HousesGivenWay",g)
+	task.spawn(function() root:SetAttribute("Exact",District.exact(exact)) end)
 	root:SetAttribute("Parts",n)
 	return root
 end

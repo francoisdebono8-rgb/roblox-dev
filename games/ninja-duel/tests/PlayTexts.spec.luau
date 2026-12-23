@@ -4,7 +4,7 @@
 -- with any prodigy's jutsu; every thing to do has a name, a line and a
 -- button; the titles are unique, short, never a name from the anime, the
 -- exam's two say what Shared/Exam gives, the natures cover Shared/NinjaTree,
--- the heirs cover the eight prodigies, the reference to 800 is TreeTiers'.
+-- the heirs cover the eight prodigies, the level they ask is TreeTiers' third tier (Masters.levelFor).
 -- Headless; how they look on screen is the DESIGN's (Studio).
 local H=require("./Harness")
 local passed=0
@@ -67,7 +67,7 @@ test("the things to do alone: a name, where, a line and a button",function()
 	end
 	assert(n>=6,"the six things of the plan (dummies, race, targets, challenge, duel, street duel)")
 	assert(T.activity("Challenge","Leaf").name=="THE HARD WORKER'S CHALLENGE",T.activity("Challenge","Leaf").name)
-	assert(string.format(T.MasteryLine,40)=="+40 MASTERY")
+	assert(string.format(T.MasteryLine,40)=="+40 XP")
 end)
 
 test("the inspirations' dares in the street and the ends of a race",function()
@@ -108,7 +108,7 @@ test("the titles: unique, short, how to earn each, never a name from the anime",
 	-- one heir per prodigy, at the top tier of his tree
 	for _,kitId in KitTexts.Order do
 		local t=T.ById["TitleHeir"..kitId]
-		assert(t and t.title==KitTexts.name(kitId).."'S HEIR" and string.find(t.how,tostring(TreeTiers.Need[3]),1,true),kitId.."'s heir")
+		assert(t and t.title==KitTexts.name(kitId).."'S HEIR" and string.find(t.how,"level "..H.load("Shared/Masters").levelFor(TreeTiers.Need[3]),1,true),kitId.."'s heir")
 	end
 end)
 

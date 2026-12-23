@@ -48,11 +48,11 @@ test("with Lee learned: his kit plays and says where it leads; Neji waits for ma
 	for id in Masters.Map do kits.masters[id]={ready=false,best=0} end
 	kits.masters.GentleFist={ready=false,best=120}
 	local lee=V.action(kits,"Leaf")
-	assert(lee.kind=="play" and string.find(lee.note,"MASTERY 120") and string.find(lee.note,"THE FATED GENIUS",1,true) and string.find(lee.note,"THE UNTOUCHABLE",1,true),lee.note)
+	assert(lee.kind=="play" and string.find(lee.note,"LEVEL 2",1,true) and string.find(lee.note,"THE FATED GENIUS",1,true) and string.find(lee.note,"THE UNTOUCHABLE",1,true),lee.note)
 	local t=V.tablet(kits,"Leaf")
 	assert(not t.locked and math.abs(t.progress-120/Masters.Need)<1e-6,"Lee's mastery bar")
 	local neji=V.action(kits,"GentleFist")
-	assert(neji.kind=="try" and string.find(neji.note,"BEST: 120") and string.find(neji.note,tostring(Masters.Need)),neji.note)
+	assert(neji.kind=="try" and string.find(neji.note,"YOU: LEVEL "..Masters.level(120),1,true) and string.find(neji.note,"LEVEL "..Masters.levelFor(Masters.Need),1,true),neji.note)
 	assert(neji.product==nil,"nothing is sold while Roblox sells nothing")
 	-- A kit Roblox sells: the roster offers to buy it (the button sends BuyKit).
 	kits.masters.Sand={ready=false,best=120,product=9002}
@@ -67,7 +67,7 @@ end)
 
 test("the result screen: mastery earned, the masters who now teach, a kit learned",function()
 	local line=V.result({gained=true,amount=110,mastery=230,need=300,fighter="Leaf"})
-	assert(line and string.find(line,"+110 MASTERY") and string.find(line,"230 / 300"),tostring(line))
+	assert(line and string.find(line,"+110 XP",1,true) and string.find(line,"LEVEL 3",1,true),tostring(line))
 	assert(not string.find(line,"WANT TO MEET"),line)
 	line=V.result({gained=true,amount=110,mastery=340,need=300,fighter="Leaf"},{owned={Leaf=true,Sand=true}})
 	assert(string.find(line,"THE FATED GENIUS",1,true) and not string.find(line,"THE UNTOUCHABLE",1,true),"a master already learned is still announced: "..line)

@@ -90,6 +90,8 @@ end
 ui=UI.new(player:WaitForChild("PlayerGui"),send)
 -- (DESIGN 18/12) the ink identity over every screen (Client/InkSkin)
 pcall(function() require(script.Parent.InkSkin).start() end)
+-- (23/12) the gamepad's gold ring, only with a gamepad in hand (Client/PadFocus)
+pcall(function() require(script.Parent.PadFocus).start() end)
 -- (04/11) Players online and challenges between them (Server/Lobby).
 local lobbyPanel=nil
 pcall(function() lobbyPanel=require(script.Parent.LobbyPanel).new(ui,shared:WaitForChild("Lobby",20),UI.kit) end)

@@ -17,7 +17,7 @@ local SoundBank={}
 
 -- The level of each layer: measured loudness × volume (the combat's hits peak
 -- between 100 and 300 at their own volumes: the music stays under them).
-SoundBank.LEVEL={forest=35,konoha=40,duel=55,final=70,bed=6,walla=9,chimes=3,cheer=30,hall=12}
+SoundBank.LEVEL={forest=35,konoha=40,duel=55,final=70,bed=6,walla=9,chimes=3,cheer=30,hall=12,coin=62,rise=64,news=46}
 
 -- (pure) The volume that brings a sound measured at `loudness` to `level`,
 -- kept within Roblox's range.
@@ -73,12 +73,23 @@ SoundBank.Shots={
 	cheer=track(9120973900,"Wrestling Crowd 2 (short cheers)","Pro Sound Effects",20.8,89,"cheer"),
 }
 
+-- (23/12, DEV) What he gains (Client/GainFX, the result page): a coin for the
+-- Ryō, a rise of small bells for a level, a finger cymbal for what he can do
+-- now. Official libraries only; found and measured in Studio the same way (the
+-- loudness here is the peak of the first second: they are one-shots).
+SoundBank.Gains={
+	coin=track(9113850236,"Coin Throws 9","Pro Sound Effects",.89,139,"coin"),
+	rise=track(9114369623,"Fairy Dust 1","Pro Sound Effects",4.49,107,"rise"),
+	news=track(1842361193,"Ping (finger cymbal)","APM Music (KPM 1000 LP Series)",7.31,69,"news"),
+}
+
 -- Every sound of the bank (the tests and the OUTILLEUR's sound check).
 function SoundBank.all()
 	local out={}
 	for state,list in SoundBank.Music do for _,t in list do table.insert(out,{key="music."..state,sound=t}) end end
 	for key,t in SoundBank.Ambience do table.insert(out,{key="ambience."..key,sound=t}) end
 	for key,t in SoundBank.Shots do table.insert(out,{key="shot."..key,sound=t}) end
+	for key,t in SoundBank.Gains do table.insert(out,{key="gain."..key,sound=t}) end
 	return out
 end
 

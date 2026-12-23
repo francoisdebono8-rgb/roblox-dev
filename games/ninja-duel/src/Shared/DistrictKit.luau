@@ -160,6 +160,8 @@ if DistrictKit.KONOHA_V2 then
 			d.v2=require(script.Parent.KonohaV2)
 			d.v2at=CFrame.new(0,0.3,-2898)
 			d.area={-1200,-4260,1200,-1990}
+			-- (23/12, DEV, seen in Studio) the first village's paths and lake bed showed through his ground
+			d.unkeep={"Edge","Path","LakeBed"}
 		elseif d.id=="GreatGate" then
 			d.enabled=false
 		end

@@ -177,4 +177,41 @@ test("an imported model (21/12): its shapes and looks kept, every script and the
 	DistrictKit.Pieces.StoreTree=nil
 end)
 
+-- (23/12, DEV) François's village v2: its nine models, the scale Roblox took from two of them, its floors
+test("his village's models: all asked for even where nothing runs beside, one missing keeps the village before",function()
+	local asked_={}
+	District.deps.load=function(id) table.insert(asked_,id);local m=Instance.new("Model");Instance.new("MeshPart").Parent=m;return m end
+	local ok,missing=District.preloadV2({id="V2",v2={models={sol=1,lieux=2,mur=3}}})
+	assert(ok and #missing==0 and #asked_==3,"asked for "..#asked_)
+	assert(District.v2models.V2.sol and District.v2models.V2.lieux and District.v2models.V2.mur,"a model lost")
+	District.deps.load=function(id) if id==2 then error("not here") end return Instance.new("Model") end
+	ok,missing=District.preloadV2({id="V2",v2={models={sol=1,lieux=2,mur=3}}})
+	assert(not ok and #missing==1 and string.find(missing[1],"lieux",1,true),"nothing said of the missing one")
+	District.v2models={}
+end)
+
+test("a file Roblox shrank at the import is put back to its true size; one it did not is left alone",function()
+	-- (measured in Studio: the ground 1206.6 studs wide for 1714.3, the cliff's grass 2048 for 2367.6)
+	assert(math.abs(District.v2scale(1206.6,1714.286)-1.42076)<1e-3,"the streets")
+	assert(math.abs(District.v2scale(2048,2367.56)-1.15604)<1e-3,"the places")
+	assert(District.v2scale(1728.636,1728.636)==1 and District.v2scale(1727.5,1728.636)==1,"the wall was right")
+	assert(District.v2scale(0,1700)==1 and District.v2scale(nil,1700)==1,"a scale from nothing")
+	for group,w in District.V2WIDE do assert(type(w[1])=="string" and w[2]>1000,group) end
+	local d=Instance.new("MeshPart");d.Size=Vector3.new(100,10,40)
+	assert(District.v2sized(d,1)==d and d.Size==Vector3.new(100,10,40),"touched for nothing")
+	assert(District.v2sized(d,1.5)==d and d.Size==Vector3.new(150,15,60),"not put back")
+end)
+
+test("the unseen floors: each at its height, a disc lies flat, nothing seen",function()
+	local f=Instance.new("Folder")
+	local holder=District.floors(f,{{0,0,100,40,0,.3},{10,0,60,60,0,1.8,round=true},{0,50,30,10,-30,.87}})
+	local list=holder:GetChildren()
+	assert(#list==3)
+	for _,p in list do assert(p.Transparency==1 and p.CanCollide and p.Anchored and not p.CanTouch,"a floor seen, or fallen through") end
+	assert(math.abs(list[1].CFrame.Position.Y+.5-.3)<1e-4 and list[1].Size==Vector3.new(100,1,40),"the ground")
+	assert(list[2].Shape==roblox.Enum.PartType.Cylinder and math.abs(list[2].CFrame.RightVector.Y)>.99 and math.abs(list[2].CFrame.Position.Y+.5-1.8)<1e-4,"the disc stands on its edge")
+	-- turned clockwise on the map (x right, z down) by -30 degrees
+	local r=list[3].CFrame.RightVector
+	assert(math.abs(r.X-math.cos(math.rad(30)))<1e-3 and math.abs(r.Z+.5)<1e-3,"turned the other way")
+end)
 print(("District: %d PASS"):format(passed))

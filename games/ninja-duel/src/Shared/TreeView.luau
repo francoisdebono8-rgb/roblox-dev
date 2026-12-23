@@ -81,7 +81,7 @@ function V.layout(kit,state)
 	for _,row in out.tiers do if not row.open then nextTier=row break end end
 	out.nextTier=nextTier
 	out.progress=if nextTier then math.clamp(mastery/nextTier.need,0,1) else 1
-	out.subtitle=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT PER %d MASTERY WITH %s",out.free,out.points,Masters.PointEvery,(if def then KitTexts.name(kit) else Text.upper(kit)))
+	out.subtitle=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT EVERY %d XP WITH %s",out.free,out.points,Masters.PointEvery,(if def then KitTexts.name(kit) else Text.upper(kit)))
 	return out
 end
 
@@ -107,7 +107,7 @@ function V.detail(kit,state,id)
 	local note=nil
 	if status=="tier" then
 		local def=Fighters[kit]
-		note=string.format("TIER %s OPENS AT %d MASTERY WITH %s (NOW %d)",TreeTiers.Names[TreeTiers.of(node)],TreeTiers.need(node),(if def then KitTexts.name(kit) else Text.upper(kit)),state and state.mastery or 0)
+		note=string.format("OPENS AT LEVEL %d WITH %s (NOW LEVEL %d)",Masters.levelFor(TreeTiers.need(node)),(if def then KitTexts.name(kit) else Text.upper(kit)),Masters.level(state and state.mastery or 0))
 		if #names>0 then note..="  •  THEN FIRST: "..table.concat(names,", ") end
 	elseif status=="locked" then note="FIRST: "..table.concat(names,", ")
 	elseif status=="short" then note=string.format("%d MORE POINTS: PLAY DUELS WITH THIS KIT",node.Cost-(state and state.free or 0)) end

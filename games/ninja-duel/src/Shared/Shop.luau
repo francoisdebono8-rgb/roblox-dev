@@ -68,6 +68,11 @@ Shop.Tabs={
 	{id="Titles",name="TITLES",slots={"title"}},
 	{id="Frames",name="FACE-CAM FRAMES",slots={"frame"}},
 }
+-- (pure) The tab a slot is shown in (« YOU CAN BUY… » opens the right one).
+function Shop.tabOf(slot)
+	for _,t in Shop.Tabs do if table.find(t.slots,slot) then return t.name end end
+	return nil
+end
 Shop.OutfitSlots={"top","bottom","arms","feet"}
 -- (26/11, DEC-054: never naked) The base outfit: what anyone wears in what he
 -- left empty when he has no top and no master's outfit (Server/Outfit), and
@@ -142,7 +147,7 @@ end
 
 -- The passes (Roblox game passes: Config.Shop.Passes / Config.Progression).
 Shop.Passes={
-	{id="MasteryPass",name="2X MASTERY",note="Every duel counts double for mastery: masters and tree points come twice as fast."},
+	{id="MasteryPass",name="2X XP",note="Every duel gives twice the XP: levels, masters and tree points come twice as fast."},
 	{id="VIP",name="VIP",note="A golden name and a cape in Konoha, the VIP tag over your head."},
 	-- (23/11, DEC-049) EARLY ACCESS (no 9th prodigy yet) and MORE BUILDS (8
 	-- builds a kit are free) are not sold: out of the list, out of the shop.

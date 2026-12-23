@@ -33,6 +33,8 @@ FaceCam.FOV=30
 -- the hair's outline readable
 FaceCam.DISTANCE=3.7
 FaceCam.LIFT=.14
+-- How much of the head's own tilt the lens takes (0: none, 1: all of it).
+FaceCam.WITH_HEAD=.8
 -- How often the eyes and the mouth are copied from the real face.
 FaceCam.MIRROR=1/24
 -- Parts further than this from the head are not filmed (a long weapon, a
@@ -119,8 +121,17 @@ function FaceCam.lens(head,torso)
 	if front.Magnitude<1e-3 then front=Vector3.new(0,0,-1) end
 	front=front.Unit
 	local target=head.CFrame.Position
-	local at=target+front*FaceCam.DISTANCE+Vector3.new(0,FaceCam.LIFT,0)
-	return CFrame.lookAt(at,target-Vector3.new(0,.08,0))
+	-- (23/12, the playtest F167: a blow threw the head back and the case showed
+	-- a chin, a neck, a collar) the lens goes most of the way with the head: it
+	-- still snaps and tilts, its face stays in the case
+	local k=FaceCam.WITH_HEAD
+	local look,up=head.CFrame.LookVector,head.CFrame.UpVector
+	local toward=front*(1-k)+look*k
+	toward=if toward.Magnitude>.2 then toward.Unit else look
+	local above=Vector3.yAxis*(1-k)+up*k
+	above=if above.Magnitude>.2 and math.abs(above.Unit:Dot(toward))<.96 then above.Unit else up
+	local at=target+toward*FaceCam.DISTANCE+above*FaceCam.LIFT
+	return CFrame.lookAt(at,target-above*.08,above)
 end
 
 -- Where a point of the world is seen in a picture of `size` (pixels) filmed

@@ -45,6 +45,15 @@ local function playerGui()
 	end)
 	return ok and gui or nil
 end
+-- (pure) Whether the band's title already says a blow's word (23/12, the
+-- playtest F106, F207: HIDDEN LOTUS written twice, CHIDORI: RAIKIRI with a big
+-- RAIKIRI over it): one name for one blow. A count (« 64 PALMS ») is not one.
+function UltimateFX.saidBy(title,word)
+	local upper=require(game:GetService("ReplicatedStorage").NinjaDuel.Text).upper
+	local function plain(s) return (string.gsub(upper(tostring(s or "")),"[^%w ]","")) end
+	local w=plain(word)
+	return #w>2 and string.find(" "..plain(title).." "," "..w.." ",1,true)~=nil
+end
 function UltimateFX.banner(fx,name,color,time,subtitle)
 	local gui=playerGui()
 	if not gui then return nil end
@@ -1027,7 +1036,8 @@ local function impact(fx,impact,folder)
 		local SND={clones=K.SOUND.punch,lion=K.SOUND.electric,pyramid=K.SOUND.debris,lotus=K.SOUND.punch,palms=K.SOUND.hit,tsukuyomi=K.SOUND.swish,flash=K.SOUND.swish,raikiri=K.SOUND.electric}
 		K.sound(K.anchorPart(fx.folder,p),SND[impact.kind or ""] or K.SOUND.hit,if impact.heavy then .7 else .4,1+((impact.index or 0)%4)*.06,.6)
 		if impact.heavy then K.sound(K.anchorPart(fx.folder,p),K.SOUND.heavy,.55,.9) end
-		if impact.text and impact.kind~="pyramid" then
+		local band=fx.ultimateScreen
+		if impact.text and impact.kind~="pyramid" and not (band and UltimateFX.saidBy(band.title.Text,impact.text)) then
 			local big=impact.kind=="clones" and #impact.text<=2
 			UltimateFX.textPop(fx,impact.text..(if big then "!" else ""),if impact.kind=="tsukuyomi" then rgb(255,60,60) else look.edge,if big then 110 else 54,if big then .32 else .55)
 		end

@@ -244,7 +244,7 @@ function Leap.standAt(character,to,lift)
 	local hit=Leap.sweep(character,from,lift,Vector3.new(0,-6,0))
 	local stand=if hit and hit.Normal.Y>=.55 then Vector3.new(to.X,from.Y-hit.Distance,to.Z) else to+Vector3.new(0,lift,0)
 	local centre,size=Leap.box(stand,lift)
-	local ok,parts=pcall(function() return workspace:GetPartBoundsInBox(CFrame.new(centre+Vector3.new(0,.2,0)),size-Vector3.new(.4,.6,.4),Leap.overlap(character)) end)
+	local ok,parts=pcall(function() return require(Shared.Room).inBox(CFrame.new(centre+Vector3.new(0,.2,0)),size-Vector3.new(.4,.6,.4),Leap.overlap(character)) end)
 	if ok and type(parts)=="table" then
 		for _,part in parts do if part.CanCollide then return nil end end
 	end

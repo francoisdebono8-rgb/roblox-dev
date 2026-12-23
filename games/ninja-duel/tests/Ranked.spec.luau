@@ -161,7 +161,7 @@ test("a board per kit of the eight: its mastery, titled with the CM's title",fun
 	local Beta=H.load("Shared/BetaRoster")
 	for _,kit in Beta do
 		local b=L.ById["Kit_"..kit]
-		assert(b and b.kit==kit and b.store=="NinjaDuelKit_"..kit and string.find(b.title,"MASTERY",1,true),"no board for "..kit)
+		assert(b and b.kit==kit and b.store=="NinjaDuelKit_"..kit and string.find(b.title,"XP",1,true),"no board for "..kit)
 	end
 	assert(string.find(L.ById.Kit_Flashstep.title,"THE YELLOW FLASH",1,true),"Minato's board: "..L.ById.Kit_Flashstep.title)
 	local l=L.new({ordered=function() return nil end,now=function() return 0 end,name=function(id) return "N"..id end,publish=function() end,encode=function(t) return t end,spawn=function(fn,...) fn(...) end})

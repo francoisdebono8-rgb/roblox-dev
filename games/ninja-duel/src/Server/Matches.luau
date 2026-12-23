@@ -814,6 +814,13 @@ function Matches:roundOver(s,winner,notify,advance)
 		if s.challenge and self.solo then
 			local paid=self.solo:challengeEnded(s.owner,won,s.combat and s.combat.now or 0)
 			s.progress.challenge={kit=s.challenge,won=won,amount=paid and paid.amount,say=Matches.lastWord("challenge",s.challenge,won)}
+			-- (23/12, the playtest F80: the card said 114, the menu 174) what the
+			-- challenge pays is his too: in the card's sum, and his mastery after it
+			if paid and (paid.amount or 0)>0 and (paid.kit==nil or paid.kit==s.playerId) then
+				s.progress.amount=(s.progress.amount or 0)+paid.amount
+				s.progress.gained=true
+				s.progress.mastery=Progression.masteryOf(s.owner,s.playerId)
+			end
 			s.challenge=nil
 		end
 		-- (19/11, DEV 6) what this duel brought closer: the next node, the

@@ -25,7 +25,7 @@ HubPlayers.AGAIN=3
 
 local function nameOf(id) return KitTexts.name(id) end
 
--- The line under a player's name: his kit and its mastery, or do not disturb.
+-- The line under a player's name: his kit and its level, or do not disturb.
 function HubPlayers.line(player)
 	if player:GetAttribute("NinjaDnd") then return "DO NOT DISTURB",true end
 	local kit=player:GetAttribute("NinjaKit")
@@ -35,7 +35,8 @@ function HubPlayers.line(player)
 	-- stand beside it)
 	local rank=player:GetAttribute("NinjaRank")
 	local prefix=if type(rank)=="string" then rank.."  •  " else ""
-	return string.format("%s%s  •  MASTERY %d",prefix,nameOf(kit),if type(mastery)=="number" then mastery else 0),false
+	-- (23/12) a level reads at a glance, « MASTERY 1730 » did not (Shared/Gains)
+	return string.format("%s%s  •  LEVEL %d",prefix,nameOf(kit),require(game:GetService("ReplicatedStorage").NinjaDuel.Gains).level(if type(mastery)=="number" then mastery else 0)),false
 end
 
 -- `kit`: UI.kit; `send(payload)`: the lobby remote (LobbyPanel:send);

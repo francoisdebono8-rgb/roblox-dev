@@ -63,13 +63,24 @@ function Masters.canLearn(kits,id)
 		if m>best then best,via=m,from end
 	end
 	if best>=Masters.Need then return true,via end
-	return false,"Needs "..Masters.Need.." mastery in "..table.concat(rule.from," or "),best
+	return false,"Needs level "..Masters.levelFor(Masters.Need).." with "..table.concat(rule.from," or "),best
 end
 
 -- (DEC-038, 13/11) Skill points come from the kit's own mastery: every
 -- PointEvery mastery is one point of that kit's tree. A kit bought brings no
 -- point: the tree grows by playing it.
 Masters.PointEvery=10
+-- (23/12, DEV, François: « qu'on monte de niveau ») On screen a mastery is a
+-- LEVEL and what a duel adds to it is XP: a level is a hundred of it (ten tree
+-- points). Masters.Need (300) reads « level 4 », the third tier (800) « level 9 ».
+Masters.LEVEL=100
+function Masters.level(mastery):number
+	return 1+math.floor(math.max(0,tonumber(mastery) or 0)/Masters.LEVEL)
+end
+-- The level a mastery opens at.
+function Masters.levelFor(mastery):number
+	return 1+math.ceil(math.max(0,tonumber(mastery) or 0)/Masters.LEVEL)
+end
 Masters.MaxPoints=999
 function Masters.points(mastery)
 	if type(mastery)~="number" or mastery~=mastery then return 0 end
