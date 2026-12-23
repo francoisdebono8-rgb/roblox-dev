@@ -378,12 +378,15 @@ function UI.lastWord(progress)
 end
 -- Who the result names: « ADVANCES » only in the tournament's bracket, and
 -- the final's winner wins it (OUTILLEUR 27/11: « ADVANCES » after a final).
-function UI.resultLine(data,name)
+-- `beaten` (23/12, seen on the page: VICTORY, « X WINS » and WIN, three times the
+-- same news): the one he beat, named, when the winner is the player.
+function UI.resultLine(data,name,beaten)
 	if data and data.cup then
 		local final=(data.cup.next and data.cup.next.round==3) or data.cup.eliminatedIn=="FINAL"
-		return name..(if final then "  WINS THE TOURNAMENT" else "  ADVANCES")
+		if final then return name.."  WINS THE TOURNAMENT" end
+		return if beaten then "YOU BEAT  "..beaten else name.."  ADVANCES"
 	end
-	return name.."  WINS"
+	return if beaten then "YOU BEAT  "..beaten else name.."  WINS"
 end
 function UI.new(parent,send)
 	-- (B1 lot 2) `simple`: the first roster a player sees is PLAY and the
@@ -2415,7 +2418,7 @@ function UI:render(data)
 	self.resultTitle.TextColor3=MANGA.cream
 	self.resultBand.BackgroundColor3=if won then MANGA.red else MANGA.ink
 	self.resultSeal.Text=if won then "WIN" else "LOSS"
-	self.resultName.Text=UI.resultLine(data,fullName(winner))
+	self.resultName.Text=UI.resultLine(data,fullName(winner),if won and not data.spectate then fullName(b) else nil)
 	self.resultNote.Text=if won then (if data.cup then "Next round. Don't cool off." else "Clean. Again?") else "Watch what he does before he swings. Again?"
 	-- (Beta loop) the masters' path: what this duel earned.
 	self.resultProgress.Text=MastersView.result(data.progress,self.kits) or ""
