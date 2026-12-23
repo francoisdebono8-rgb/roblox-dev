@@ -7,7 +7,7 @@ Vu en filmant sur l'avenue nord de `KonohaV2` : les dalles des rues ne tombent p
 - **Cause probable** : la limite de 2 048 studs à l'import. Le groupe entier la dépasse et l'importeur le réduit.
 - **Correction essayée, côté client et pour le film seulement** : pour `rue_*`, `sol_village*` et `*place_du*`, taille X et Z divisée par 0,704, et position écartée d'autant autour du même centre. Les rues retombent alors en face des maisons. Le code est dans `tools/marketing/video/film_blender/ep1b_watch_the_smoke/prep.luau`.
 - **À faire** : corriger dans `KonohaV2.luau` ou réimporter le sol en plusieurs morceaux, puis regarder en jeu. Rien n'a été changé dans le jeu par le CM.
-- L'épisode 1 de la série est refait : `docs/reports/cm-serie-smoke-2026-12-23/`.
+- L'épisode 1 de la série est refait, version 2 envoyée à François le 23/12 vers 16 h (rangs GENIN contre CHUNIN), son avis est attendu : `docs/reports/cm-serie-smoke-2026-12-23/`.
 
 ## INBOX-ANIM-KONOHA-V2-20261223 — ANIMATEUR 23/12, 4 h : le village v2 de François est DANS LE JEU (pour DEV, DESIGN, OUTILLEUR, CM)
 
