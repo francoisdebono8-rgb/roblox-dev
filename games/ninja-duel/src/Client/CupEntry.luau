@@ -19,8 +19,8 @@ E.BUDGET=100
 E.LAYOUT={
 	wide={W=1060,H=680,pad=28,title={28,10,640,64,58},line={28,70,240,6},who={28,82,700,24,18},close={972,14,68,68,34},
 		track={28,116,1004,30,18},body={28,160,1004,420},note={28,588,1004,24,16},clear={28,616,180,52,24},best={220,616,240,52,24},go={732,616,300,52,30},head=20,name=15,cost=20},
-	phone={W=1040,H=520,pad=16,title={18,6,420,46,42},line={18,50,170,5},who={400,16,560,24,17},close={970,8,58,58,30},
-		track={16,74,1008,28,17},body={16,110,1008,312},note={16,426,1008,26,17},clear={16,456,190,56,24},best={220,456,260,56,24},go={704,456,320,56,30},head=22,name=17,cost=22,row=58},
+	phone={W=1040,H=520,pad=16,title={18,6,420,46,42},line={18,50,170,5},who={400,16,560,24,17},close={966,6,66,62,30},
+		track={16,74,1008,28,17},body={16,110,1008,306},note={16,420,1008,26,17},clear={16,450,190,62,24},best={220,450,260,62,24},go={704,450,320,62,30},head=22,name=17,cost=22,row=63},
 }
 function E.isPhone(v):boolean return v.Y<480 and v.X>v.Y end
 function E.layout(v) return if E.isPhone(v) then E.LAYOUT.phone else E.LAYOUT.wide end

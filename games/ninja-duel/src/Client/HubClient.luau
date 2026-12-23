@@ -1147,9 +1147,11 @@ function Hub.cardButtons(second,third)
 	if third then table.insert(list,"third") end
 	table.insert(list,"later")
 	local out={}
+	-- (23/12, tools/ui --lire: 37 px under a finger) one row stands taller
+	local one=#list<=2
 	for i,name in list do
 		local row,col=math.floor((i-1)/2),(i-1)%2
-		out[name]={x=24+col*226,y=284+row*52,w=if i==#list and col==0 then 442 else 216,h=if row==0 then 46 else 40}
+		out[name]={x=24+col*226,y=284+row*48,w=if i==#list and col==0 then 442 else 216,h=if one then 58 else 43}
 	end
 	return out
 end

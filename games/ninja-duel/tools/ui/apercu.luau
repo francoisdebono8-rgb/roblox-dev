@@ -116,6 +116,7 @@ local function village()
 	if not ok then print("(village) "..tostring(hub));return ui end
 	kits.challenges8={count=2,need=8,beaten={Legion=true,Lion=true}}
 	kits.rank={id="Genin",name="GENIN",points=1130}
+	kits.ranked={rank={id="Genin",name="GENIN"},rating=1130}
 	local good,err=pcall(hub.render,hub,{phase="Selection",kits=kits})
 	if not good then print("(village) "..tostring(err)) end
 	return ui,hub

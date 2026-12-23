@@ -41,8 +41,8 @@ function Panel.use(phone)
 		W,H=1060,500
 		GRID_X,GRID_Y,GRID_W,GRID_H=12,68,722,424
 		DETAIL_X=744;BAR_W=180
-		Panel.CLOSE={X=W-66,Y=8,W=56,H=52}
-		Panel.TAB={W=150,H=50,Y=8,X=352}
+		Panel.CLOSE={X=W-74,Y=4,W=68,H=59}
+		Panel.TAB={W=150,H=59,Y=4,X=352}
 	else
 		W,H=1500,800
 		GRID_X,GRID_Y,GRID_W,GRID_H=24,140,1036,592
@@ -53,7 +53,7 @@ function Panel.use(phone)
 	BAR_X=GRID_X
 	TREE_X=GRID_X+BAR_W+(if PHONE then 12 else 16)
 	TREE_W=GRID_X+GRID_W-TREE_X
-	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=18,STATE=15,NAMEH=21,TAG=16}
+	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=66,BRANCH=60,NAME=18,STATE=15,NAMEH=21,TAG=16}
 		-- (23/12, drawn at 1292 x 860, tools/ui: words of 10 px in a page half empty)
 		-- the seals nearer to the trunk, their words larger beside them
 		else {BAR_W=BAR_W,ROW=84,PAD=56,OFF=152,WORD=184,SEAL=66,BIG=76,CROWN=150,FOOT=26,TRUNK=14,GAP=62,NAME=22,STATE=16,NAMEH=26,TAG=20}
@@ -253,7 +253,7 @@ function Panel:build()
 	local track=frame(card,UDim2.fromOffset(tx,if PHONE then 28 else 56),UDim2.fromOffset(tw,12),M.paper,0);corner(track,6);ring(track,2);track.Name="Track"
 	self.tierFill=frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0);corner(self.tierFill,6)
 	local cw,ch=if PHONE then 96 else 120,if PHONE then 52 else 66
-	local chip=frame(card,if PHONE then UDim2.fromOffset(884,8) else UDim2.fromOffset(W-290,20),UDim2.fromOffset(cw,ch),M.paper,0);chip.Rotation=if PHONE then 0 else 2;ring(chip,3)
+	local chip=frame(card,if PHONE then UDim2.fromOffset(880,8) else UDim2.fromOffset(W-290,20),UDim2.fromOffset(cw,ch),M.paper,0);chip.Rotation=if PHONE then 0 else 2;ring(chip,3)
 	self.free=text(chip,"",UDim2.fromOffset(0,if PHONE then 1 else 4),UDim2.fromOffset(cw,if PHONE then 32 else 36),if PHONE then 30 else 36,M.ink,STRONG,Enum.TextXAlignment.Center)
 	-- (23/12, drawn at a phone's size: « POINTS TO SPEND » 9 px high) « 22 TO SPEND » there
 	self.earned=text(chip,"",UDim2.fromOffset(3,if PHONE then 31 else 42),UDim2.fromOffset(cw-6,if PHONE then 19 else 18),if PHONE then 16 else 15,M.brown,STRONG,Enum.TextXAlignment.Center)
@@ -279,7 +279,7 @@ function Panel:build()
 	corner(detail,4);ring(detail,3)
 	local DW=W-DETAIL_X-(if PHONE then 12 else 24)
 	-- (where each piece of the detail stands: y, height, size)
-	local D=if PHONE then {pad=14,kicker={8,18,15},head={26,42,32},stage={72,112},shows={190,74,20},counter={266,48,16},note={316,42,17},act={60,52}}
+	local D=if PHONE then {pad=14,kicker={8,18,15},head={26,42,32},stage={72,112},shows={190,70,20},counter={262,46,16},note={308,40,17},act={70,62}}
 		else {pad=20,kicker={16,20,17},head={38,58,42},stage={102,176},shows={288,102,22},counter={394,50,18},note={448,58,18},act={78,60}}
 	local inner=DW-D.pad*2
 	self.kicker=text(detail,"",UDim2.fromOffset(D.pad,D.kicker[1]),UDim2.fromOffset(inner,D.kicker[2]),D.kicker[3],M.red,STRONG)
@@ -576,7 +576,7 @@ function Panel:drawBranches(branches,extra)
 	for i,item in list do
 		local y=GRID_Y+first+(i-1)*T.GAP
 		local on=item.key==self.branch
-		local b=K.create("TextButton",self.card,{Text="",Position=UDim2.fromOffset(BAR_X,y),Size=UDim2.fromOffset(T.BAR_W,54),
+		local b=K.create("TextButton",self.card,{Text="",Position=UDim2.fromOffset(BAR_X,y),Size=UDim2.fromOffset(T.BAR_W,T.BRANCH or 54),
 			BackgroundColor3=if on then M.ink else M.paper,BorderSizePixel=0,AutoButtonColor=false,ZIndex=77})
 		b.Name="Branch_"..tostring(item.key)
 		table.insert(self.drawn,b);K.corner(b,4)

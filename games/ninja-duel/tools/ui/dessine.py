@@ -13,7 +13,8 @@ chevauchements d'une page, à toutes les tailles, en quelques secondes.
 --lire dit, page par page, les mots trop petits (ligne de moins de 10 px au
 doigt, 12 au clavier) et ceux qui se détachent mal de leur fond (moins de 4,5 pour 1 ;
 3 pour les grands), les mots qui se chevauchent, puis ceux que les boutons de
-Roblox, en haut à gauche, recouvrent (ils passent devant toutes les pages).
+Roblox, en haut à gauche, recouvrent (ils passent devant toutes les pages) ; au
+doigt, les boutons de moins de 40 px.
 Besoin : skia-python, fonttools, brotli (pip) et npm pour les polices, une fois.
 """
 import json, math, os, re, subprocess, sys
@@ -82,7 +83,7 @@ class Painter:
             self.files.setdefault(p.stem.lower(), p)
         self.pictures = {}
         self.missing = set()
-        self.mute, self.words = False, []
+        self.mute, self.words, self.press = False, [], []
 
     def color(self, c, a=1.0):
         return self.sk.Color(int(c[0]), int(c[1]), int(c[2]), max(0, min(255, int(a * 255 + .5))))
@@ -132,6 +133,10 @@ class Painter:
             c.rotate(n['rot'], n['x'] + n['w'] / 2, n['y'] + n['h'] / 2)
         if n.get('group') is not None and n['group'] < 1:
             c.saveLayerAlpha(None, max(0, int(n['group'] * 255)))
+        if self.mute and n['class'] in ('TextButton', 'ImageButton') and n['w'] > 1 and n['h'] > 1:
+            r = c.getTotalMatrix().mapRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h'])); seen = c.getDeviceClipBounds()
+            if min(r.right(), seen.right()) - max(r.left(), seen.left()) > r.width() * .6 and min(r.bottom(), seen.bottom()) - max(r.top(), seen.top()) > r.height() * .6:
+                self.press.append((n['name'], ' '.join((n.get('text') or {}).get('lines') or []), n['w'], n['h'], (r.left(), r.top(), r.right(), r.bottom())))
         if n['bga'] > .004 and n['w'] > 0 and n['h'] > 0:
             p = sk.Paint(AntiAlias=True, Color=self.color(n['bg'], n['bga']))
             self.shade(p, n, n['bg'], n['bga'])
@@ -139,6 +144,7 @@ class Painter:
             if self.mute and n['bga'] > .93 and not n.get('gradient') and self.words and c.getTotalMatrix().isScaleTranslate():
                 # une page pleine posée dessus cache les mots d'avant
                 r = c.getTotalMatrix().mapRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h']))
+                self.press = [b for b in self.press if b[4] == (r.left(), r.top(), r.right(), r.bottom()) or not (r.left() <= b[4][0] + 1 and r.top() <= b[4][1] + 1 and r.right() >= b[4][2] - 1 and r.bottom() >= b[4][3] - 1)]
                 self.words = [m for m in self.words if not (r.left() <= m['boite'][0] + 1 and r.top() <= m['boite'][1] + 1 and r.right() >= m['boite'][2] - 1 and r.bottom() >= m['boite'][3] - 1)]
         for s in n['strokes']:
             if s['border']:
@@ -279,7 +285,7 @@ class Painter:
 
     def read(self):
         """Les défauts de lecture d'une page : [(quoi, mesure, mot)]."""
-        self.mute, self.words = True, []
+        self.mute, self.words, self.press = True, [], []
         ground = self.page().toarray()[:, :, :3][:, :, ::-1]     # sans les mots
         self.mute = False
         touch = self.data.get('touch')
@@ -309,6 +315,10 @@ class Painter:
                 out.append(('petit', round(m['taille'], 1), m['mot']))
             if k < (3 if m['taille'] >= 24 else 4.5) and m['a'] > .25:
                 out.append(('pâle', round(k, 1), m['mot']))
+        if touch:
+            for name, word, w, h, _ in self.press:
+                if min(w, h) < 40:
+                    out.append(('doigt', round(min(w, h)), word or name))
         for m in self.words:
             x0, y0, x1, y1 = m['boite']
             for x, y, w, h in self.buttons():

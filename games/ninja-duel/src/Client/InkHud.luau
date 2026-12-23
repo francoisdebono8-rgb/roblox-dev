@@ -206,7 +206,7 @@ function Ink.new(gui,actions)
 	self.pillHead=label(words,"",19,Ink.CREAM,STRONG)
 	-- (23/12, drawn at a phone's size: 8 px high, and it is the place to go)
 	self.pillSub=label(words,"",16,Ink.CREAM,BODY,{TextTransparency=.2})
-	self.pillFold=create("TextButton",pillRow,{BackgroundTransparency=1,Text="‹",TextSize=20,TextColor3=Ink.CREAM,FontFace=STRONG,Size=UDim2.fromOffset(26,30),LayoutOrder=3,AutoButtonColor=false})
+	self.pillFold=create("TextButton",pillRow,{BackgroundTransparency=1,Text="‹",TextSize=26,TextColor3=Ink.CREAM,FontFace=STRONG,Size=UDim2.fromOffset(64,66),LayoutOrder=3,AutoButtonColor=false})
 	self.pillFold.Activated:Connect(function() self:fold(not self.collapsed) end)
 	self.words=words
 	-- the place's name, a moment when he enters a district
@@ -361,7 +361,7 @@ function Ink:buildPanel()
 	self.meName=label(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",21,Ink.CREAM,STRONG,{LayoutOrder=1})
 	-- his rank beside his name: it opens the tables (23/12: an icon without a
 	-- word stood far right of the duels' row, on the pale ground)
-	local ranks=create("TextButton",who,{Name="Rank",BackgroundTransparency=1,Text="",AutoButtonColor=false,Size=UDim2.fromOffset(10,36),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=2,ZIndex=44})
+	local ranks=create("TextButton",who,{Name="Rank",BackgroundTransparency=1,Text="",AutoButtonColor=false,Size=UDim2.fromOffset(10,70),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=2,ZIndex=44})
 	create("UIListLayout",ranks,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
 	self.meRankIcon=create("ImageLabel",ranks,{BackgroundTransparency=1,Size=UDim2.fromOffset(28,28),Image="",LayoutOrder=1,ZIndex=44})
 	self.meRank=label(ranks,"",14,Ink.CREAM,STRONG,{LayoutOrder=2,ZIndex=44})
@@ -392,9 +392,10 @@ function Ink:buildPanel()
 	local foot=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.fromOffset(330,88),LayoutOrder=90,ZIndex=41})
 	self.panelFoot=foot
 	tinted(foot,"nd_ink_underline",Ink.CREAM,{Position=UDim2.fromOffset(0,8),Size=UDim2.fromOffset(330,10),ImageTransparency=.78})
-	local set=create("TextButton",foot,{BackgroundTransparency=1,Text="",AutoButtonColor=false,Position=UDim2.fromOffset(0,24),Size=UDim2.fromOffset(200,32),ZIndex=42})
-	local si=Ink.icon(set,"reglages",24,Color3.fromRGB(190,184,176),self.chakra);si.Position=UDim2.fromOffset(0,4)
-	label(set,"Settings",16,Color3.fromRGB(205,199,190),BODY,{Position=UDim2.fromOffset(34,3)})
+	-- (23/12: 26 px tall under a finger) the button is taller than what it shows
+	local set=create("TextButton",foot,{BackgroundTransparency=1,Text="",AutoButtonColor=false,Position=UDim2.fromOffset(0,12),Size=UDim2.fromOffset(200,54),ZIndex=42})
+	local si=Ink.icon(set,"reglages",24,Color3.fromRGB(190,184,176),self.chakra);si.Position=UDim2.fromOffset(0,16)
+	label(set,"Settings",16,Color3.fromRGB(205,199,190),BODY,{Position=UDim2.fromOffset(34,15)})
 	set.Activated:Connect(function() if self.actions.settings then self.actions.settings() end end)
 	self.settingsButton=set
 	self.closeHint=label(foot,"",14,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,62)})
@@ -409,8 +410,8 @@ function Ink:columns(two)
 	self.panelCol.Size=UDim2.fromOffset(if two then P.w else 446,2000)
 	self.panelHead.Visible=not two
 	self.faces.Visible=not two
-	self.panelFoot.Size=UDim2.fromOffset(if two then P.w else 330,if two then 58 else 88)
-	self.closeHint.Position=if two then UDim2.fromOffset(P.w-P.col,32) else UDim2.fromOffset(0,62)
+	self.panelFoot.Size=UDim2.fromOffset(if two then P.w else 330,if two then 64 else 88)
+	self.closeHint.Position=if two then UDim2.fromOffset(P.w-P.col,29) else UDim2.fromOffset(0,62)
 	for i,c in self.rowCols do
 		c.Position=UDim2.fromOffset((i-1)*(P.w-P.col),0)
 		c.Size=if two then UDim2.fromOffset(P.col,0) else UDim2.fromScale(1,0)

@@ -372,7 +372,7 @@ function Map:buildBig(phone)
 		kit.text(card,"KONOHA",UDim2.fromOffset(28,10),UDim2.fromOffset(400,64),60,M.ink,kit.TITLE_FONT)
 		kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(180,6),M.red,0)
 	end
-	self.closeBig=kit.button(card,"X",if phone then UDim2.new(1,-96,0,12) else UDim2.new(1,-88,0,14),if phone then UDim2.fromOffset(84,84) else UDim2.fromOffset(68,68),function() self:closeBigMap() end,M.ink)
+	self.closeBig=kit.button(card,"X",if phone then UDim2.new(1,-108,0,8) else UDim2.new(1,-88,0,14),if phone then UDim2.fromOffset(100,100) else UDim2.fromOffset(68,68),function() self:closeBigMap() end,M.ink)
 	self.closeBig.TextColor3=M.cream;self.closeBig.TextSize=34;self.closeBig.ZIndex=5
 	local frame=kit.frame(card,if phone then UDim2.fromOffset(12,12) else UDim2.fromOffset(28,90),UDim2.fromOffset(w,h),M.back or M.paper,0)
 	frame.ClipsDescendants=true

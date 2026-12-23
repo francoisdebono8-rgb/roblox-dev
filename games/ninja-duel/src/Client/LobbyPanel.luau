@@ -40,8 +40,8 @@ end
 Panel.LAYOUT={
 	wide={W=920,H=680,title={28,12,640,64,58},line={28,74,240,6},sub={30,86,640,26,19},close={832,14,68,68,34},dnd={28,602,400,56,22},
 		list={28,126,864,462},row=80,face=62,name=28,info=19,button={214,54,24},top=1},
-	phone={W=1060,H=500,title={18,6,330,42,36},line={18,51,150,5},sub={360,18,250,26,18},close={994,8,56,50,28},dnd={650,8,334,50,20},
-		list={16,72,1028,414},row=76,face=60,name=27,info=18,button={226,56,24},top=.85},
+	phone={W=1060,H=500,title={18,6,330,42,36},line={18,51,150,5},sub={360,18,250,26,18},close={986,3,68,60,28},dnd={650,3,328,60,20},
+		list={16,72,1028,414},row=78,face=60,name=27,info=18,button={226,60,24},top=.85},
 }
 function Panel.isPhone(v):boolean return v.Y<560 and v.X>v.Y end
 function Panel.layout(v) return if Panel.isPhone(v) then Panel.LAYOUT.phone else Panel.LAYOUT.wide end

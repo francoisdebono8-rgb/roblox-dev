@@ -33,9 +33,9 @@ function W.use(phone)
 		W.W,W.H=1060,500
 		W.CASE={x=14,y=66,w=212}
 		W.LIST={x=236,w=212}
-		W.LIST_H,W.PITCH=420,{max=62,min=58}
+		W.LIST_H,W.PITCH=420,{max=68,min=66}
 		W.GRID={x=456,w=590,cw=184,ch=178,draw=88}
-		W.CLOSE={x=1060-66,y=8,w=56,h=50}
+		W.CLOSE={x=1060-74,y=3,w=68,h=59}
 		W.WORDS={title=38,sub=19,band=20,count=18,name=21,tag=18,worn=19}
 	else
 		W.W,W.H=1180,660

@@ -59,15 +59,17 @@ function Panel.use(phone)
 		W,H,SIDE=1060,500,192
 		BODY={x=SIDE+16,y=66};BODY_H=H-66-30;RIGHT=14
 		Panel.PREVIEW.W=212
-		Panel.CLOSE={X=W-66,Y=8,W=56,H=50}
-		Panel.CELL={w=192,h=150,tall=192}
-		Panel.TAB_STEP=50
+		-- (23/12, tools/ui --lire: tabs of 31 px, WEAR IT and the prices of 25 under a
+		-- finger) 40 px at least: 58 of the page's units at a phone's scale
+		Panel.CLOSE={X=W-74,Y=3,W=68,H=59}
+		Panel.CELL={w=192,h=172,tall=214,press=58}
+		Panel.TAB_STEP=65
 	else
 		W,H,SIDE=1500,800,260
 		BODY={x=SIDE+40,y=122};BODY_H=H-170;RIGHT=30
 		Panel.PREVIEW.W=360
 		Panel.CLOSE={X=W-170,Y=26,W=140,H=56}
-		Panel.CELL={w=210,h=148,tall=190}
+		Panel.CELL={w=210,h=148,tall=190,press=36}
 		Panel.TAB_STEP=60
 	end
 	Panel.W,Panel.H=W,H
@@ -274,7 +276,7 @@ function Panel:build()
 	local pad=if PHONE then 10 else 16
 	local half=math.floor((SIDE-pad*2-6)/2)
 	for i,c in {{id="market",word="RYŌ"},{id="shop",word="ROBUX"}} do
-		local b=button(side,c.word,UDim2.fromOffset(pad+(i-1)*(half+6),if PHONE then 68 else 108),UDim2.fromOffset(half,if PHONE then 40 else 38),function()
+		local b=button(side,c.word,UDim2.fromOffset(pad+(i-1)*(half+6),if PHONE then 68 else 108),UDim2.fromOffset(half,if PHONE then 58 else 38),function()
 			if self.counter~=c.id then self:show(self.kits,nil,c.id) end
 		end,M.paper)
 		b.Font=STRONG;b.TextSize=if PHONE then 17 else 18;b.Name="Pay_"..c.id
@@ -284,7 +286,7 @@ function Panel:build()
 	self.tabs={}
 	self.tabMarks={}
 	-- (a phone: the list scrolls under the finger, its tabs a finger tall)
-	self.tabTop=if PHONE then 114 else 156
+	self.tabTop=if PHONE then 134 else 156
 	local list=create("ScrollingFrame",side,{Name="Tabs",Position=UDim2.fromOffset(0,self.tabTop),Size=UDim2.fromOffset(SIDE-4,H-self.tabTop-(if PHONE then 60 else 122)),BackgroundTransparency=1,BorderSizePixel=0,
 		ScrollBarThickness=if PHONE then 3 else 0,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new()})
 	self.tabList=list
@@ -515,23 +517,23 @@ function Panel:drawKits()
 		-- The buttons.
 		local rival=FirstMinute.rival(id) or "Lion"
 		if status=="owned" then
-			press(K,card,"SKILL TREE",UDim2.new(0,14,1,-70),UDim2.new(1,-28,0,56),function() if self.onTree then self.onTree(id) end end,"ink")
+			press(K,card,"SKILL TREE",UDim2.new(0,14,1,-72),UDim2.new(1,-28,0,60),function() if self.onTree then self.onTree(id) end end,"ink")
 		elseif status=="starter" then
 			-- (14/11) the first kit, taken in one press (DECISIONS: the first
 			-- minute, the ninja chosen in one gesture); TRY beside it
-			local take=press(K,card,"TAKE IT",UDim2.new(0,14,1,-70),UDim2.new(.58,-18,0,56),function() self.send("ChooseStarter",{player=id}) end,"red")
+			local take=press(K,card,"TAKE IT",UDim2.new(0,14,1,-72),UDim2.new(.58,-18,0,60),function() self.send("ChooseStarter",{player=id}) end,"red")
 			take.Name="TakeStarter"
-			press(K,card,"TRY",UDim2.new(.58,4,1,-70),UDim2.new(.42,-18,0,56),function()
+			press(K,card,"TRY",UDim2.new(.58,4,1,-72),UDim2.new(.42,-18,0,60),function()
 				self.send("Tutorial",{player=id,bot=rival});self:hide()
 			end,"paper")
 		elseif status~="loading" and status~="open" then
 			local product=products[id]
 			local tryW=if product and product>0 then .42 else 1
-			press(K,card,"TRY",UDim2.new(0,14,1,-70),UDim2.new(tryW,-(if tryW<1 then 18 else 28),0,56),function()
+			press(K,card,"TRY",UDim2.new(0,14,1,-72),UDim2.new(tryW,-(if tryW<1 then 18 else 28),0,60),function()
 				self.send("Tutorial",{player=id,bot=rival});self:hide()
 			end,"paper")
 			if tryW<1 then
-				press(K,card,"LEARN NOW",UDim2.new(.42,4,1,-70),UDim2.new(.58,-18,0,56),function() self.send("BuyKit",{player=id}) end,"red")
+				press(K,card,"LEARN NOW",UDim2.new(.42,4,1,-72),UDim2.new(.58,-18,0,60),function() self.send("BuyKit",{player=id}) end,"red")
 			end
 		end
 	end
@@ -650,12 +652,12 @@ function Panel:drawLooks(slots,title,sub)
 				K.create("UITextSizeConstraint",whose,{MaxTextSize=13,MinTextSize=8})
 				top+=16
 			end
-			local name=K.text(cell,Panel.shortName(item),UDim2.fromOffset(12,top),UDim2.new(1,-24,0,math.max(24,ch-50-top)),17,ink,STRONG)
+			local name=K.text(cell,Panel.shortName(item),UDim2.fromOffset(12,top),UDim2.new(1,-24,0,math.max(24,ch-(Panel.CELL.press+12)-top)),17,ink,STRONG)
 			name.TextScaled=true;name.TextYAlignment=Enum.TextYAlignment.Top
 			K.create("UITextSizeConstraint",name,{MaxTextSize=17,MinTextSize=10})
 			local text,kind,short=Panel.lookButton(state,ryo)
 			if short and (shortest==nil or short<shortest) then shortest=short end
-			local b=press(K,cell,text,UDim2.new(0,12,1,-46),UDim2.new(1,-24,0,36),function()
+			local b=press(K,cell,text,UDim2.new(0,12,1,-(Panel.CELL.press+(if PHONE then 8 else 10))),UDim2.new(1,-24,0,Panel.CELL.press),function()
 				if state.kind=="owned" then self.send("EquipItem",{item=item.id})
 				elseif state.kind=="ryo" and state.afford then
 					-- (DESIGN 23/11, step 5) a Ryō spend is confirmed first (a Robux one by Roblox's own prompt)

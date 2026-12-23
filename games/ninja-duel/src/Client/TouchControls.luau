@@ -144,7 +144,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		local held=os.clock()-(self.skipAt or os.clock())
 		self.send(if held>=1 then "TutorialSkip" else "TutorialStep")
 	end)
-	self.skipButton.AnchorPoint=Vector2.new(.5,0);self.skipButton.Position=UDim2.new(.5,0,1,-52);self.skipButton.Size=UDim2.fromOffset(110,42)
+	self.skipButton.AnchorPoint=Vector2.new(.5,0);self.skipButton.Position=UDim2.new(.5,0,1,-60);self.skipButton.Size=UDim2.fromOffset(124,52)
 	round(self.skipButton,.25)
 	local scales={}
 	for _,group in {cluster,extras,base,self.skipButton} do table.insert(scales,new("UIScale",{Scale=1},group)) end

@@ -105,7 +105,7 @@ end
 Sheet.LAYOUT={
 	wide={W=1256,H=756,pad=36,title={36,12,58},line={36,72,240,6},close={1168,14,68,68,34},effects={884,20,268,56,22},hint={640,34,230,30,18},
 		cols={y=106,head=26,row=35,say=19,cap=17,gap=16},combos={y=402,head=26,row=38,cols=3,say=19},jutsu={y=560,head=26,row=34,cols=2,say=19},village=706},
-	phone={W=1060,H=500,pad=16,title={18,6,38},line={18,51,150,5},close={994,8,56,50,28},effects={720,8,262,50,19},
+	phone={W=1060,H=500,pad=16,title={18,6,38},line={18,51,150,5},close={986,3,68,60,28},effects={716,3,262,60,19},
 		cols={y=72,head=23,row=33,say=18,cap=15,gap=10},combos={y=334,head=23,row=34,cols=3,say=17}},
 }
 function Sheet.isPhone(v):boolean return v.Y<560 and v.X>v.Y end

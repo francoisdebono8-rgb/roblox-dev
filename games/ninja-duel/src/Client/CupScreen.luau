@@ -55,8 +55,9 @@ function Cup.new(ui,send,kit)
 		local s=scale.Scale
 		local x=if K.clearBar then K.clearBar((size.X-1600*s)/2,(size.Y-900*s)/2,s,110,30) else 110
 		title.Position=UDim2.fromOffset(x,30);self.subtitle.Position=UDim2.fromOffset(x+2,88)
+		self:placeNext(K.isPhone and K.isPhone(size))
 	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(clear);clear()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(clear);self.clear=clear
 	for i,name in {"QUARTER-FINALS","SEMI-FINALS","FINAL","CHAMPION"} do
 		local head=K.text(shell,name,UDim2.fromOffset(COLS[i],118),UDim2.fromOffset(W,27),24,P.text or P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center)
 		head.ZIndex=42
@@ -113,6 +114,7 @@ function Cup.new(ui,send,kit)
 	-- and asked twice
 	self.leave=K.button(panel,"LEAVE",UDim2.fromOffset(1226,84),UDim2.fromOffset(180,48),function() self:press("leave") end)
 	self.leave.ZIndex=43
+	clear()
 	-- The champion's card.
 	local champion=K.inkCard(K.frame(root,UDim2.fromScale(.5,.5),UDim2.fromOffset(700,420),K.CARD,0))
 	champion.AnchorPoint=Vector2.new(.5,.5);champion.ZIndex=50;champion.Visible=false
@@ -133,9 +135,9 @@ function Cup.new(ui,send,kit)
 	self.championName=K.text(champion,"",UDim2.fromOffset(30,140),UDim2.fromOffset(640,44),36,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center);self.championName.ZIndex=51
 	local cn=K.text(champion,Cup.CHAMPION_NOTE,UDim2.fromOffset(40,188),UDim2.fromOffset(620,48),20,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center);cn.ZIndex=51
 	self.championNote=cn
-	local again=K.button(champion,"NEW TOURNAMENT",UDim2.fromOffset(40,262),UDim2.fromOffset(620,56),function() self.send("CupStart",{player=self.lastFighter}) end,P.red)
+	local again=K.button(champion,"NEW TOURNAMENT",UDim2.fromOffset(40,250),UDim2.fromOffset(620,70),function() self.send("CupStart",{player=self.lastFighter}) end,P.red)
 	again.ZIndex=51
-	local back=K.button(champion,"BACK TO KONOHA",UDim2.fromOffset(40,330),UDim2.fromOffset(620,56),function() self.send("CupLeave") end)
+	local back=K.button(champion,"BACK TO KONOHA",UDim2.fromOffset(40,330),UDim2.fromOffset(620,70),function() self.send("CupLeave") end)
 	back.ZIndex=51
 	self.championAgain=again
 	-- The spectator's banner over a watched match.
@@ -144,12 +146,15 @@ function Cup.new(ui,send,kit)
 	local bannerScale=K.create("UIScale",banner,{Scale=1})
 	local function fitBanner()
 		local size=workspace.CurrentCamera.ViewportSize
-		bannerScale.Scale=math.min(math.clamp(math.min(size.X/1500,size.Y/860),.55,1.2),K.fitScale(size,680,200,1.2))
+		-- (23/12: SKIP was 25 px tall on a phone)
+		local least=if K.isPhone and K.isPhone(size) then .85 else .55
+		bannerScale.Scale=math.min(math.clamp(math.min(size.X/1500,size.Y/860),least,1.2),K.fitScale(size,680,200,1.2))
+		banner.Position=UDim2.new(.5,0,1,if least>.8 then -78 else -118)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitBanner);fitBanner()
 	self.banner=banner
 	self.bannerText=K.text(banner,"",UDim2.fromOffset(18,8),UDim2.fromOffset(440,54),20,P.paper,K.TITLE_FONT);self.bannerText.ZIndex=46
-	local skip=K.button(banner,"SKIP",UDim2.fromOffset(474,12),UDim2.fromOffset(148,46),function() self.send("CupSkip") end,P.red)
+	local skip=K.button(banner,"SKIP",UDim2.fromOffset(474,8),UDim2.fromOffset(150,54),function() self.send("CupSkip") end,P.red)
 	skip.ZIndex=46
 	self.skip=skip
 	return self
@@ -157,6 +162,21 @@ end
 local function nameOf(id)
 	local def=Fighters[id or ""]
 	return if def then KitTexts.name(id) else "?"
+end
+-- (23/12, tools/ui --lire: WATCH was 24 px tall on a phone, SKIP and LEAVE 21) The next
+-- match's buttons: two rows; on a phone one row, a finger tall, the words beside.
+function Cup:placeNext(phone)
+	local function put(b,x,y,w,h,size) b.Position=UDim2.fromOffset(x,y);b.Size=UDim2.fromOffset(w,h);b.TextSize=size end
+	if phone then
+		put(self.primary,712,22,300,108,40);put(self.secondary,1026,22,190,108,34);put(self.leave,1230,22,180,108,30)
+	else
+		put(self.primary,880,18,526,56,32);put(self.secondary,880,84,256,48,24);put(self.leave,1226,84,180,48,24)
+	end
+	local w=if phone then 670 else 820
+	for _,t in {self.nextTitle,self.lineA,self.lineB} do
+		t.Size=UDim2.fromOffset(w,t.Size.Y.Offset);t.TextScaled=true
+		if not t:FindFirstChildOfClass("UITextSizeConstraint") then self.kit.create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=14}) end
+	end
 end
 function Cup:press(which)
 	local cup=self.cup

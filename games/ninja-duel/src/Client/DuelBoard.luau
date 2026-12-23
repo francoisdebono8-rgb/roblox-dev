@@ -49,10 +49,10 @@ Board.WIDE={compact=false,W=1500,H=800,
 	name=32,line=18,fight={h=84,size=36},second={h=54,size=20},kit={h=56,size=19}}
 Board.COMPACT={compact=true,W=1100,H=500,
 	title={x=146,y=10,size=36},sub=nil,
-	tabs={x=250,y=8,w=182,h=58,gap=8,size=19},close={x=1022,y=8,w=62,h=58,word="X"},
+	tabs={x=250,y=6,w=182,h=62,gap=8,size=19},close={x=1020,y=6,w=66,h=62,word="X"},
 	you={x=18,y=78,w=214,h=408},mid={x=246,y=78,w=534,h=408},him={x=794,y=78,w=290,h=408},
 	cell={gap=8,h=138,face=78,name=15},level={y=314,h=60,label=0},
-	name=23,line=16,fight={h=72,size=32},second={h=58,size=18},kit={h=58,size=18}}
+	name=23,line=16,fight={h=70,size=32},second={h=61,size=18},kit={h=61,size=18}}
 function Board.layout(viewport)
 	local L=table.clone(if viewport.Y<560 or viewport.X<900 then Board.COMPACT else Board.WIDE)
 	L.scale=math.min(viewport.X/(L.W+16),viewport.Y/(L.H+16),1.25)
