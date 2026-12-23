@@ -418,6 +418,32 @@ function District.waterV2(V,at)
 		local c=w(p[1],p[2])
 		pcall(function() T:FillCylinder(CFrame.new(c.X,-.8,c.Z),4,p[3],Enum.Material.Water) end)
 	end
+	pcall(District.lowerWater,at.Position)
+end
+-- (23/12, DEV, seen in Studio: the lake stood 3.7 studs over its banks like a block of glass, and a
+-- walker swam in it to the waist) Whatever the height asked, Roblox fills whole cells of 4 studs with
+-- water. The layer from 0 to 4 keeps only the height meant: the unseen floor's (RoundVillage.WATER),
+-- under the soles of who runs on it. 21 ms for the whole village.
+function District.lowerWater(centre)
+	local T=workspace.Terrain
+	local full=require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage).WATER/4
+	local x1,z1=math.floor(centre.X/4)*4,math.floor(centre.Z/4)*4
+	local lowered=0
+	for x0=x1-896,x1+768,128 do
+		for z0=z1-896,z1+768,128 do
+			local region=Region3.new(Vector3.new(x0,0,z0),Vector3.new(x0+128,4,z0+128))
+			local ch=T:ReadVoxelChannels(region,4,{"SolidMaterial","SolidOccupancy","LiquidOccupancy"})
+			local liquid,any=ch.LiquidOccupancy,false
+			for x=1,#liquid do
+				local row=liquid[x][1]
+				for z=1,#row do if row[z]>full then row[z]=full;any=true;lowered+=1 end end
+			end
+			if any then
+				T:WriteVoxelChannels(region,4,{SolidMaterial=ch.SolidMaterial,SolidOccupancy=ch.SolidOccupancy,LiquidOccupancy=liquid})
+			end
+		end
+	end
+	return lowered
 end
 function District.buildV2(folder,district)
 	local V,at=district.v2,district.v2at

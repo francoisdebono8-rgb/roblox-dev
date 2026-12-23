@@ -59,6 +59,7 @@ local MANGA={paper=Color3.fromRGB(234,225,207),back=Color3.fromRGB(219,207,186),
 	cream=Color3.fromRGB(230,220,200),redSoft=Color3.fromRGB(255,156,138),brown=Color3.fromRGB(94,79,67),mid=Color3.fromRGB(58,47,40),off=Color3.fromRGB(138,124,112)}
 -- (HUD v3, DESIGN validated 14/11) the pink trail of the blows just taken,
 -- the chakra's blue written on paper, a burnt scroll and its ember.
+UI.KO_AT=.54          -- where K.O. is stamped, down the screen
 UI.TRAIL=Color3.fromRGB(255,156,138)
 UI.CHAKRA_INK=Color3.fromRGB(16,70,160)
 UI.CHAR=Color3.fromRGB(43,29,22)
@@ -1090,7 +1091,9 @@ function UI.new(parent,send)
 	-- l'écran ») the key to press now: as large as the cue over it
 	self.hint=text(self.hud,"",UDim2.new(.5,-320,0,170),UDim2.fromOffset(640,38),28,palette.gold,TITLE_FONT,Enum.TextXAlignment.Center)
 	create("UIStroke",self.hint,{Color=palette.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
-	self.ko=text(self.hud,"K.O.",UDim2.new(.5,-300,.3,0),UDim2.fromOffset(600,130),120,palette.paper,TITLE_FONT,Enum.TextXAlignment.Center)
+	-- (23/12, seen in Studio: stamped across the loser's face in the last blow's close
+	-- shot) under their faces, over their chests
+	self.ko=text(self.hud,"K.O.",UDim2.new(.5,-300,UI.KO_AT,0),UDim2.fromOffset(600,130),120,palette.paper,TITLE_FONT,Enum.TextXAlignment.Center)
 	create("UIStroke",self.ko,{Color=palette.red,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.ko.Visible=false
 	-- ---------------------------------------------------------------- intro
@@ -2497,6 +2500,8 @@ function UI:render(data)
 	if data.touch and self.coach and self.coach.Visible then self.hint.Text="";self.cue.Text="" end
 	-- (Tournament, audit 04/11) watching an AI match: its prompts are not his.
 	if data.spectate then self.hint.Text="";self.cue.Text="" end
+	-- (23/12, seen in Studio: « SHIFT — LOCK ON HIM » under K.O.) nothing left to press
+	if data.ko or data.winner then self.hint.Text="";self.cue.Text="" end
 	self.help.Text=if pad then Controls.HelpPad else Controls.Help
 	self.grammar.Text=Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad)
 	-- (Reference quality) The control sheet is for the first seconds of a duel

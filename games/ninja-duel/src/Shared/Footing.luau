@@ -32,6 +32,9 @@ function Footing.params(skip)
 	p.FilterType=Enum.RaycastFilterType.Exclude
 	p.FilterDescendantsInstances=skip or {}
 	pcall(function() p.RespectCanCollide=true end)
+	-- (23/12) on the water one stands on its unseen floor, not on what the ray calls
+	-- its surface (the top of a cell of 4 studs)
+	pcall(function() p.IgnoreWater=true end)
 	return p
 end
 
