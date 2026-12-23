@@ -35,6 +35,10 @@ FaceCam.DISTANCE=3.7
 FaceCam.LIFT=.14
 -- How much of the head's own tilt the lens takes (0: none, 1: all of it).
 FaceCam.WITH_HEAD=.8
+-- (23/12, seen in Studio: one of the two faces always in the shade, and each in
+-- turn as they went round one another) The light of the case comes from its lens,
+-- over its left shoulder, whichever way the fighter stands in the world.
+FaceCam.LIGHT=Vector3.new(.4,-.75,-1)
 -- How often the eyes and the mouth are copied from the real face.
 FaceCam.MIRROR=1/24
 -- Parts further than this from the head are not filmed (a long weapon, a
@@ -223,7 +227,7 @@ function FaceCam.new(parent)
 	local self=setmetatable({},FaceCam)
 	local view=Instance.new("ViewportFrame")
 	view.Name="FaceCam";view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0
-	view.Ambient=Color3.fromRGB(205,195,185);view.LightColor=Color3.fromRGB(255,244,228);view.LightDirection=Vector3.new(-.35,-1,-.55)
+	view.Ambient=Color3.fromRGB(205,195,185);view.LightColor=Color3.fromRGB(255,244,228);view.LightDirection=FaceCam.LIGHT
 	view.ZIndex=(parent.ZIndex or 1)+1
 	view.Parent=parent
 	local lens=Instance.new("Camera");lens.FieldOfView=FaceCam.FOV;lens.Parent=view
@@ -458,17 +462,22 @@ function FaceCam:step(now)
 	local torso=model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
 	local lens=FaceCam.lens(head,torso)
 	self.lens.CFrame=lens
+	self.view.LightDirection=lens:VectorToWorldSpace(FaceCam.LIGHT)
 	local size=self.view.AbsoluteSize
+	-- (23/12, seen in Studio on a phone: the eyes on the headband, the mouth where the
+	-- nose is) The fight's page is scaled to the screen (UIScale), and with it every
+	-- offset in it: the drawings are laid in parts of the case, not in pixels.
+	local w,h=math.max(size.X,1),math.max(size.Y,1)
 	-- the manga face on the head's front, turned with it
 	if self.cartoon then
 		local front=head.CFrame*CFrame.new(0,0,-head.Size.Z*.5)
 		local x,y,perStud,seen=FaceCam.project(lens,FaceCam.FOV,size,front.Position)
-		local toLens=(lens.Position-head.Position)
+		local toLens=(lens.Position-head.CFrame.Position)
 		seen=seen and head.CFrame.LookVector:Dot(toLens.Unit)>.15
 		self.cartoon.Visible=seen
 		if seen then
-			self.cartoon.Position=UDim2.fromOffset(x,y)
-			self.cartoon.Size=UDim2.fromOffset(head.Size.X*perStud,head.Size.Y*perStud)
+			self.cartoon.Position=UDim2.fromScale(x/w,y/h)
+			self.cartoon.Size=UDim2.fromScale(head.Size.X*perStud/w,head.Size.Y*perStud/h)
 			self.cartoon.Rotation=FaceCam.roll(head,lens)
 			local shape=self.mood or "none"
 			if shape~=self.cartoonShape then
@@ -485,8 +494,8 @@ function FaceCam:step(now)
 		local shown=front and part.Parent~=nil and FaceCam.facing(part,lens)
 		plate.holder.Visible=shown
 		if shown then
-			plate.holder.Position=UDim2.fromOffset(x,y)
-			plate.holder.Size=UDim2.fromOffset(part.Size.X*perStud,part.Size.Y*perStud)
+			plate.holder.Position=UDim2.fromScale(x/w,y/h)
+			plate.holder.Size=UDim2.fromScale(part.Size.X*perStud/w,part.Size.Y*perStud/h)
 			plate.holder.Rotation=FaceCam.roll(part,lens)
 			if mirror and not self.mood then
 				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.holder)

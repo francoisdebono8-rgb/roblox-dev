@@ -113,6 +113,25 @@ test("the lens: in front of the chest, looking at the face; a plate seen where i
 	assert(math.abs(math.abs(FaceCam.roll(plate,lens))-20)<2,"the tilt is lost: "..FaceCam.roll(plate,lens))
 end)
 
+-- (23/12, seen in Studio: the eyes on the headband on a phone, one face of the two in
+-- the shade)
+test("the drawn face is laid in parts of the case, the light comes from the lens, whichever way he stands",function()
+	for turn=0,315,45 do
+		local model=Instance.new("Model")
+		local head=part("Head",Vector3.new(0,4.5,0),model);head.Size=Vector3.new(1.5,1.5,1.5)
+		head.CFrame=CFrame.new(0,4.5,0)*CFrame.Angles(0,math.rad(turn),0)
+		part("UpperTorso",Vector3.new(0,3,0),model)
+		local view={AbsoluteSize=Vector2.new(80,80)}
+		local cam=setmetatable({model=model,copies={},plates={},view=view,lens={},overlay={},cartoon={},cartoonShape="none",mirrorAt=0},FaceCam)
+		assert(cam:step(1),"nothing filmed")
+		local at,size=cam.cartoon.Position,cam.cartoon.Size
+		assert(at.X.Offset==0 and at.Y.Offset==0 and size.X.Offset==0 and size.Y.Offset==0,"laid in pixels: a scaled page moves it")
+		assert(math.abs(at.X.Scale-.5)<.03 and math.abs(at.Y.Scale-.5)<.09,turn.." degrees: the face at "..tostring(at))
+		assert(size.Y.Scale>.7 and size.Y.Scale<1.1,"the face is not the head's size: "..tostring(size))
+		assert(view.LightDirection.Unit:Dot(head.CFrame.LookVector)<-.55,turn.." degrees: his face in the shade")
+	end
+end)
+
 test("the drawing is mirrored from the real face, and copied again when its shape changes",function()
 	local source=Instance.new("Folder")
 	local white=Instance.new("Frame");white.Name="White";white.Parent=source
