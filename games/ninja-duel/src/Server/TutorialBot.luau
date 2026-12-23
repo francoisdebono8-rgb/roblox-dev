@@ -39,9 +39,11 @@ local function scripts(s,wait,alive)
 	end
 	S.dodge=function() stick(toward():Cross(Vector3.yAxis));press("Dodge");wait(.6);stick(Vector3.zero) end
 	S.wall=function()
-		-- Into the east wall (Tutorial places the body a few strides from it).
+		-- Into the wall: the stadium's east one, or in the village the one found near
+		-- (Tutorial places the body a few strides from it).
 		local t0=os.clock()
-		while alive() and not A().wall and os.clock()-t0<3 do stick(Vector3.xAxis);wait(.05) end
+		local near=s.tutorial and s.tutorial.wall
+		while alive() and not A().wall and os.clock()-t0<3 do stick(if near then near.dir else Vector3.xAxis);wait(.05) end
 		wait(.15);press("Jump");wait(.6);stick(Vector3.zero)
 	end
 	S.string=function() stick(Vector3.zero);chain((A().def.StringLength or 4)+1,.26);wait(.5) end
