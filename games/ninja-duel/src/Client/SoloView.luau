@@ -44,17 +44,23 @@ function View.endLines(what,time,best,gain,new)
 		-- (22/11) the race's medal (Shared/Solo.Race.medals)
 		local medal=if what=="finish" and time then Solo.medal(time/100) else nil
 		if medal then title=medal.name.."!" end
+		local tone=if medal then medal.id else "done"
 		local line=Solo.clock(time or 0)
 		local sub=if new then "NEW BEST!" elseif best then "BEST "..Solo.clock(best) else ""
 		if gain and gain>0 then sub..=(if sub~="" then "   •   " else "").."+"..gain.." XP" end
-		return {title=title,line=line,sub=sub}
+		return {title=title,line=line,sub=sub,tone=tone}
 	elseif what=="won" or what=="lost" then
 		local sub=if gain and gain>0 then "+"..gain.." XP" else ""
-		return {title=if what=="won" then "CHALLENGE WON" else "CHALLENGE LOST",line="",sub=sub}
+		return {title=if what=="won" then "CHALLENGE WON" else "CHALLENGE LOST",line="",sub=sub,tone=if what=="won" then "gold" else nil}
 	end
 	local why=string.match(tostring(what),"^fail:(.+)$")
 	return {title="NO TIME",line="",sub=View.FAIL[why or ""] or "TRY AGAIN"}
 end
+
+-- (23/12, seen in Studio, a whole race run: « GOLD! » in the red of « NO TIME », as flat)
+-- An end's colour: its medal's, the card's cream once done without one; what did not count
+-- keeps the red (nil).
+View.TONES={gold=Color3.fromRGB(240,190,92),silver=Color3.fromRGB(190,208,224),bronze=Color3.fromRGB(222,148,98),done=Color3.fromRGB(242,237,228)}
 
 -- (pure) What to do now in `kind` ("race", "targets"), `done` rings or boards
 -- behind him, on `input` ("touch", "pad", anything else: the keyboard).
@@ -92,6 +98,9 @@ function View.new(kit,gui,send,walking)
 	self.stampTitle=kit.text(stamp,"",UDim2.fromOffset(16,10),UDim2.new(1,-32,0,56),52,M.red,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.stampTitle.ZIndex=45
 	self.stampLine=kit.text(stamp,"",UDim2.fromOffset(16,66),UDim2.new(1,-32,0,50),44,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.stampLine.ZIndex=45
 	self.stampSub=kit.text(stamp,"",UDim2.fromOffset(16,118),UDim2.new(1,-32,0,40),22,M.brown or M.ink,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center);self.stampSub.ZIndex=45
+	-- (its colour comes by the brush stroke too, on the card's top edge)
+	local stroke=kit.frame(stamp,UDim2.new(.5,-70,0,-5),UDim2.fromOffset(140,9),M.red,0);stroke.Rotation=1;stroke.ZIndex=46
+	self.stampStroke=stroke
 	self.stamp=stamp;self.stampScale=kit.create("UIScale",stamp,{Scale=1})
 	-- (23/12, the playtest: nothing said how a kunai is thrown) what to do,
 	-- under the clock, until he has done it once
@@ -226,8 +235,31 @@ function View:stampShow(lines)
 	self.stampScale.Scale=scale
 	self.stamp.AnchorPoint=Vector2.new(.5,0);self.stamp.Position=UDim2.fromScale(.5,.2)
 	self.stamp.Size=UDim2.fromOffset(460,tall);self.stampSub.Position=UDim2.fromOffset(16,sub)
+	-- (the red it was built with, once the ink's skin has passed over it)
+	self.stampRed=self.stampRed or self.stampTitle.TextColor3
+	local tone=View.TONES[lines.tone or ""]
+	self.stampTitle.TextColor3=tone or self.stampRed
+	if self.stampStroke then self.stampStroke.BackgroundColor3=tone or self.M.red end
 	self.stamp.Visible=true
 	self.stampUntil=os.clock()+stay
+	View.cardUntil=self.stampUntil
+	if tone then self:cheer(scale,tone) end
+end
+-- He did it: the card lands with a spring, and the light of a gain bursts at his feet
+-- (Client/GainFX; EFFECTS: LOW keeps the card and drops both).
+function View:cheer(scale,tone)
+	pcall(function()
+		if require(script.Parent.VfxKit).calm==true then return end
+		self.stampScale.Scale=scale*1.3
+		TweenService:Create(self.stampScale,TweenInfo.new(.38,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=scale}):Play()
+		local character=Players.LocalPlayer.Character
+		require(script.Parent.GainFX).burst(character and character:FindFirstChild("HumanoidRootPart"),tone,1.1)
+	end)
+end
+-- (23/12, seen in Studio: « NO TIME » over the next street's name) the card of an end is
+-- still up: the top of the screen is its own, as it was the clock's (HubClient asks)
+function View.cardUp(now)
+	return (now or os.clock())<(View.cardUntil or 0)
 end
 function View:frame(dt)
 	local me=Players.LocalPlayer
@@ -246,6 +278,8 @@ function View:frame(dt)
 	if self.ending and walking then self:stampShow(self.ending);self.ending=nil end
 	if self.stamp.Visible and os.clock()>(self.stampUntil or 0) then self.stamp.Visible=false end
 	self.case.Visible=kind~=nil and walking
+	-- (his own clock runs: the board of the best times over the post, behind it, waits)
+	if self.board then self.board.Enabled=kind==nil end
 	local left=at-serverNow
 	self.go.Visible=kind~=nil and walking and left>-.6
 	if self.go.Visible then self.go.Text=if left>0 then tostring(math.ceil(left)) else "GO!" end

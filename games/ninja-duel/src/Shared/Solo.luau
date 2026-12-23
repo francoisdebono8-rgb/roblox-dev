@@ -42,6 +42,7 @@ Solo.Race={
 		{id="bronze",name="BRONZE",time=math.floor(45*math.sqrt(HubMap.Grow or 1)+.5)}},
 	limit=240,                 -- given up after (s)
 	maxAcross=90*math.sqrt(HubMap.Grow or 1), -- world studs a second across, at most (more: a teleport)
+	late=.5,                   -- and what he may be late by: this many seconds of it at once (raceStep)
 	rings={
 		{60,10,104},           -- the rooftops' deck
 		{71.6,15,74},          -- the townhouse over the market lane
@@ -123,18 +124,25 @@ function Solo.medal(seconds)
 	for _,m in Solo.Race.medals do if seconds<=m.time then return m end end
 	return nil
 end
--- Whether `pos` (a world position: the body's root) passes ring i.
-function Solo.inRing(i,pos)
+-- Whether `pos` (a world position: the body's root) passes ring i; with `from`, where he
+-- was seen just before, whether he passed it on the way (at a run a ring is half a second
+-- wide: a hiccup of his line jumped over it).
+function Solo.inRing(i,pos,from)
 	local r=Solo.Race.rings[i]
 	if not r then return false end
 	local at=Solo.world(r[1],r[2],r[3])
+	if from then
+		local dx,dz=pos.X-from.X,pos.Z-from.Z
+		local long=dx*dx+dz*dz
+		if long>1e-4 then pos=from:Lerp(pos,math.clamp(((at.X-from.X)*dx+(at.Z-from.Z)*dz)/long,0,1)) end
+	end
 	local across=(Vector3.new(pos.X,0,pos.Z)-Vector3.new(at.X,0,at.Z)).Magnitude
 	local up=pos.Y-at.Y
 	return across<=Solo.Race.radius*S and up>=-1 and up<=Solo.Race.above*S
 end
 -- A new run, started at `now` (the clock starts after the countdown).
 function Solo.newRun(now,pos)
-	return {kind="race",at=now+Solo.Race.countdown,next=1,last=pos,lastAt=now}
+	return {kind="race",at=now+Solo.Race.countdown,next=1,last=pos,lastAt=now,room=Solo.Race.maxAcross*Solo.Race.late}
 end
 -- One sample of a run: the body at `pos` at `now`. Returns what happened:
 -- "ring" (index), "finish" (time, s), "fail" (why), nil.
@@ -149,13 +157,20 @@ function Solo.raceStep(run,pos,now)
 		return nil
 	end
 	local dt=now-run.lastAt
+	local from=run.last
 	if dt>.04 then
 		local across=(Vector3.new(pos.X,0,pos.Z)-Vector3.new(run.last.X,0,run.last.Z)).Magnitude
-		if across/dt>Solo.Race.maxAcross then run.done=true;return "fail","teleport" end
+		-- (23/12, seen in Studio on a loaded Mac: an honest run « OFF COURSE » at its fourth ring)
+		-- His place reaches the server late when his phone or his line hiccups, then all at
+		-- once: 0.3 s was enough to look like a teleport. What he did not use of the last
+		-- moments is still his. Over the run he goes no faster than before.
+		local most=Solo.Race.maxAcross
+		run.room=math.min(run.room or 0,most*Solo.Race.late)+most*dt-across
+		if run.room<0 then run.done=true;return "fail","teleport" end
 		run.last,run.lastAt=pos,now
 	end
 	if now-run.at>Solo.Race.limit then run.done=true;return "fail","time" end
-	if Solo.inRing(run.next,pos) then
+	if Solo.inRing(run.next,pos,from) then
 		local i=run.next
 		run.next+=1
 		if run.next>#Solo.Race.rings then

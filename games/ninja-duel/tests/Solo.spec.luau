@@ -165,6 +165,100 @@ test("what it pays: the first time, a new best, the day's share; the profile's r
 	assert(Style.met(p,"rooftops") and not Style.met(PS.new("dev_none"),"rooftops"),"ROOFTOP RUNNER")
 end)
 
+-- (23/12, seen in Studio on a loaded Mac: « OFF COURSE » at the fourth ring of an honest run)
+test("a run on a bad line: his place comes late and all at once, the run counts; a jump ring to ring does not",function()
+	local post=Solo.startPost()+Vector3.new(0,3,0)
+	-- the way at `speed`, sampled every .1 s; `frozen(t)`: the server still sees him where he was
+	local function race(speed,frozen)
+		local points={post};for i in Solo.Race.rings do table.insert(points,Solo.ring(i)) end
+		local run=Solo.newRun(0,post)
+		local t=Solo.Race.countdown
+		Solo.raceStep(run,post,t-.05)
+		local seen=post
+		local leg,done=1,0
+		while leg<#points do
+			t+=.1
+			local from,to=points[leg],points[leg+1]
+			local len=(Vector3.new(to.X,0,to.Z)-Vector3.new(from.X,0,from.Z)).Magnitude
+			done+=speed*.1
+			-- he waits in a ring until the server has seen him there
+			if done>=len then done=len end
+			local at=from:Lerp(to,if len>0 then done/len else 1)
+			if not frozen(t-Solo.Race.countdown) then seen=at end
+			local what,value=Solo.raceStep(run,seen,t)
+			if what=="fail" then return what,value,run.next end
+			if what=="finish" then return what,value end
+			if done>=len and run.next>leg then leg+=1;done=0 end
+		end
+		return "lost"
+	end
+	local what,value,at=race(48,function() return false end)
+	assert(what=="finish","a clean run: "..tostring(value).." at ring "..tostring(at))
+	-- 0.6 s without news of him, every two seconds and a half
+	what,value,at=race(48,function(t) return t%2.5<.6 end)
+	assert(what=="finish","a run on a bad line: "..tostring(value).." at ring "..tostring(at))
+	-- a whole second, once
+	what,value,at=race(48,function(t) return t>4 and t<5 end)
+	assert(what=="finish","a second without news: "..tostring(value).." at ring "..tostring(at))
+	-- no news just as he runs through a ring: it counts, he was there
+	do
+		local run=Solo.newRun(0,post)
+		local a,b=Solo.ring(1),Solo.ring(2)
+		local flat=Vector3.new(b.X-a.X,0,b.Z-a.Z).Unit
+		local before,after=a-flat*24,a+flat*24
+		run.last=before;run.lastAt=Solo.Race.countdown+1
+		assert(not Solo.inRing(1,before) and not Solo.inRing(1,after),"the two points are in the ring")
+		local w,v=Solo.raceStep(run,after,run.lastAt+.6)
+		assert(w=="ring" and v==1,"the ring he ran through did not count: "..tostring(w).." "..tostring(v))
+		-- beside it, not through it: no
+		local side=Vector3.new(-flat.Z,0,flat.X)*(Solo.Race.radius*S+6)
+		run=Solo.newRun(0,post);run.last=before+side;run.lastAt=Solo.Race.countdown+1
+		assert(Solo.raceStep(run,after+side,run.lastAt+.6)==nil,"a ring passed by its side")
+	end
+	-- ring to ring, a jump every .2 s: no
+	local run=Solo.newRun(0,post)
+	local t=Solo.Race.countdown+.01
+	local w,why
+	for i in Solo.Race.rings do
+		t+=.2;w,why=Solo.raceStep(run,Solo.ring(i),t)
+		if w=="fail" then break end
+	end
+	assert(w=="fail" and why=="teleport" and run.next<=3,"jumps from ring to ring counted up to "..run.next)
+end)
+-- (23/12, seen in Studio: a run stopped as he entered another street, « NO TIME » over « THE
+-- RAMEN STAND », both at the top of the screen)
+test("a run and the card of its end have the top of the screen: the street's name, the goal and his gains wait",function()
+	local V=H.load("Client/SoloView")
+	local Hub=H.load("Client/HubClient")
+	local me=fakePlayer(31)
+	local before=H.Players.LocalPlayer
+	H.Players.LocalPlayer=me
+	local ok,err=pcall(function()
+		V.cardUntil=nil
+		assert(not Hub.soloOn(),"busy with nothing on")
+		me:SetAttribute("NinjaSolo","race")
+		assert(Hub.soloOn(),"the run does not keep the top of the screen")
+		me:SetAttribute("NinjaSolo",nil)
+		assert(not Hub.soloOn(),"still busy after the run")
+		-- the card of the end, then nothing
+		local view=setmetatable({stampTitle={},stampLine={},stampSub={},stampScale={},stamp={}},{__index=V})
+		view:stampShow({title="NO TIME",line="",sub="OFF COURSE"})
+		assert(view.stamp.Visible and Hub.soloOn(),"the street's name comes over the card of the end")
+		assert(V.cardUp(view.stampUntil-.1) and not V.cardUp(view.stampUntil+.1),"the card's time is not the one it keeps")
+	end)
+	H.Players.LocalPlayer=before;V.cardUntil=nil
+	assert(ok,tostring(err))
+	-- a medal in its own colour, never in the red of what did not count
+	for _,m in Solo.Race.medals do
+		local e=V.endLines("finish",m.time*100-10,nil,0,true)
+		assert(e.tone==m.id and V.TONES[e.tone],"no colour for the "..m.name)
+	end
+	assert(V.endLines("finish",Solo.Race.limit*100-10,nil,0).tone=="done" and V.endLines("done",900,nil,0).tone=="done","done without a medal: no colour")
+	assert(V.endLines("fail:teleport").tone==nil and V.endLines("lost").tone==nil,"what did not count is dressed as a gain")
+	local src=require("@lune/fs").readFile("src/Client/HubClient.luau")
+	assert(string.find(src,"busy=Hub.soloOn()",1,true),"the HUD no longer asks")
+	assert(string.find(src,"not Hub.inIntro() and not Hub.soloOn()",1,true),"a gain comes over the run")
+end)
 test("the board of the rooftop race: the fastest first, each time as the clock shows it",function()
 	local L=H.load("Server/Leaderboards")
 	local published={}
@@ -186,7 +280,9 @@ test("the server: a race run and paid, a throw that hits, the challenger in the 
 	local paid={}
 	local function pay(player,kind,args) table.insert(paid,{kind=kind,args=args});return {paid=10,amount=10,best=args and args.time,improved=true} end
 	local shown={}
-	local sp=SoloPlay.new({siteFree=function() return true end},{bodies=bodies,pay=pay,rig=function(c) table.insert(shown,c);return nil end,random=function(a) return a end})
+	-- (23/12: +60 XP said by the card, his level and « YOU CAN LEARN » only after his next duel)
+	local refreshed={}
+	local sp=SoloPlay.new({siteFree=function() return true end,kitsLoaded=function(_,who) table.insert(refreshed,who) end},{bodies=bodies,pay=pay,rig=function(c) table.insert(shown,c);return nil end,random=function(a) return a end})
 	local p=fakePlayer(21)
 	-- far from the post: refused
 	local b,root=body(Solo.startPost()+Vector3.new(60*S,3,0))
@@ -204,6 +300,7 @@ test("the server: a race run and paid, a throw that hits, the challenger in the 
 	for i in Solo.Race.rings do walk(Solo.ring(i)) end
 	assert(p:GetAttribute("NinjaSoloEnd")=="finish" and p:GetAttribute("NinjaSolo")==nil and p:GetAttribute("NinjaSoloSerial")==1,"no finish: "..tostring(p:GetAttribute("NinjaSoloEnd")))
 	assert(#paid==1 and paid[1].kind=="race" and paid[1].args.time==p:GetAttribute("NinjaSoloTime"),"not paid")
+	assert(#refreshed==1 and refreshed[1]==p,"what the race paid does not reach his page")
 	-- the targets
 	root.Position=Solo.targetsMark()+Vector3.new(0,3,0)
 	assert(sp:start(p,"targets",t),"the targets")
@@ -212,6 +309,7 @@ test("the server: a race run and paid, a throw that hits, the challenger in the 
 	assert(sp:throw(p,"far",t+1)==nil,"a throw that is not a direction")
 	sp:stop(p,"quit")
 	assert(p:GetAttribute("NinjaSolo")==nil and p:GetAttribute("NinjaSoloEnd")=="fail:quit","given up")
+	assert(#refreshed==1,"a page sent for a run that paid nothing")
 	-- the challenger comes near a walker, the walker accepts, the duel decided pays
 	t+=Solo.Challenge.every
 	sp:update(t)

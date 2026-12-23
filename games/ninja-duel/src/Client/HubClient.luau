@@ -28,6 +28,7 @@ local Inspirations=require(Shared.Inspirations)
 -- (19/11, vague 2 DEV 1) The walk itself (run, second jump, fall to the gate)
 -- is Client/HubMove (DEV); this module is the village's screen (DESIGN).
 local HubMove=require(script.Parent.HubMove)
+local SoloView=require(script.Parent.SoloView)
 local Hub={}
 Hub.__index=Hub
 -- The walk's numbers, read from HubMove (tools and older tests read them here).
@@ -702,7 +703,7 @@ function Hub:showHud()
 		-- (23/12, drawn, tools/ui: the scroll and its dot through his words) a master who
 		-- talks has the screen: the map, the scroll and the goal wait
 		local heard=talking or (self.card.Visible and inked)
-		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
 	self.runButton.Visible=walking and touch and not panel
@@ -818,11 +819,16 @@ function Hub:closeGate(root)
 	wall.Parent=workspace
 	self.gateClosed=wall
 end
+-- (23/12, seen in Studio) a race, the kunai targets, then the card of their end: the top of
+-- the screen is theirs. The street's name, the goal and what he gained wait for them.
+function Hub.soloOn():boolean
+	return Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil or SoloView.cardUp()
+end
 function Hub:step(dt)
 	if not self.active then return end
 	if self:anyPanel()~=self.panelOpen then self:apply() end
 	if self.gains then
-		pcall(self.gains.step,self.gains,not self.board and not self.panelOpen and not self.menuOpen and not self.card.Visible and not Hub.inIntro()
+		pcall(self.gains.step,self.gains,not self.board and not self.panelOpen and not self.menuOpen and not self.card.Visible and not Hub.inIntro() and not Hub.soloOn()
 			and not (self.racketPanel and self.racketPanel.shown and self.racketPanel:shown()))
 	end
 	local character=Players.LocalPlayer.Character

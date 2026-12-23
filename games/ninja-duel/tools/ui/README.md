@@ -16,7 +16,7 @@ python3 tools/ui/dessine.py --lire arbre marche arbre@749x388t            # le c
 Chaque dessin vérifie aussi les propriétés : « (Roblox refuserait) Frame.Text: no such property » veut dire que la page planterait dans le jeu (propriété absente de la classe, en lecture seule ou de mauvais type, d'après la liste de Roblox fournie par Lune).
 
 - `gui.luau` : des objets qui se comportent comme ceux de Roblox (valeurs de départ, enfants, signaux, place à l'écran).
-- `apercu.luau` : les scènes, avec des données de joueur inventées. `ultime` pose le nom d'un ultime et le mot d'un coup (`ND_UI_ULTIME`, `ND_UI_MOT`, `ND_UI_GRAND`). Pour une nouvelle page, ajouter une ligne à `SCENES`.
+- `apercu.luau` : les scènes, avec des données de joueur inventées. `ultime` pose le nom d'un ultime et le mot d'un coup (`ND_UI_ULTIME`, `ND_UI_MOT`, `ND_UI_GRAND`). `cibles` montre l'horloge d'une course ou des cibles (`ND_UI_SOLO=race`) et la carte de fin (`ND_UI_FIN` : `or`, `argent`, `bronze`, `fini`, `rate`, `gagne`, `perdu`). Pour une nouvelle page, ajouter une ligne à `SCENES`.
 - `dessine.py` : le dessin (skia), les polices prises une fois sur npm, les images d'`assets/ui`.
 
 **Ce qu'on y voit** : les boutons de Roblox à leur place (`GuiService.TopbarInset`, ils passent devant toutes les pages), la composition, les textes trop petits, coupés ou sans contraste, ce qui se chevauche, et la peau d'encre (`Client/InkSkin`) appliquée comme en jeu.

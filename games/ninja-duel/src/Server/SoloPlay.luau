@@ -67,6 +67,9 @@ function SoloPlay:ended(player,what,time,result)
 	set(player,"NinjaSoloGain",result and result.amount or nil)
 	set(player,"NinjaSoloNew",result and result.improved==true or nil)
 	set(player,"NinjaSoloSerial",(player:GetAttribute("NinjaSoloSerial") or 0)+1)
+	-- (23/12) and his page has it at once: his level, what he can learn or buy with it
+	-- (Client/GainFX says it, once the card of the end is gone). It waited for his next duel.
+	if result and self.matches and self.matches.kitsLoaded then pcall(self.matches.kitsLoaded,self.matches,player) end
 end
 function SoloPlay:payFor(player,kind,args)
 	if self.pay then return self.pay(player,kind,args) end

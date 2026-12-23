@@ -148,7 +148,14 @@ local SCENES={
 	cibles=function() local ui,UI=interface();local v=H.load("Client/SoloView").new(UI.kit,ui.gui,function() end);local kind=process.env.ND_UI_SOLO or "targets"
 		player:SetAttribute("NinjaSolo",kind);player:SetAttribute("NinjaSoloAt",988.4);player:SetAttribute("NinjaSoloUp",if process.env.ND_UI_DEBUT then "11111111" else "11001101");player:SetAttribute("NinjaSoloMisses",1);player:SetAttribute("NinjaSoloNext",if process.env.ND_UI_DEBUT then 1 else 4)
 		local ok,err=pcall(v.frame,v,.02);if not ok then print("(cibles) "..tostring(err)) end
-		if process.env.ND_UI_FIN then v:stampShow(H.load("Client/SoloView").endLines("finish",4210,4390,12,true)) end return ui end,
+		-- ND_UI_FIN: the end's card. "or", "argent", "bronze", "fini", "rate", "gagne", "perdu"
+		local fin=process.env.ND_UI_FIN
+		if fin then
+			local E=H.load("Client/SoloView").endLines
+			local ends={["or"]={"finish",2583,2790,60,true},argent={"finish",3310,2790,12},bronze={"finish",4210,4390,12,true},fini={"finish",9120,4390,0},rate={"fail:teleport"},gagne={"won",nil,nil,20},perdu={"lost",nil,nil,8}}
+			v:stampShow(E(table.unpack(ends[fin] or ends["or"],1,5)))
+		end
+		return ui end,
 	champion=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
 	suivi=function() local ui,UI=interface();local d=duel(plate("GentleFist"),plate("Lion"),{spectate=true,cup={next={roundName="QUARTER-FINAL"}}});ui:render(d);local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render(d);return ui end,
 	rideau=function() local ui=interface();H.load("Client/Curtain").start(playerGui,{loading=true,progress=.6});return ui end,
