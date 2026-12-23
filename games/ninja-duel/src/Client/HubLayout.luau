@@ -28,6 +28,7 @@ L.SMALL=.62             -- the minimap's scale while the menu is closed
 -- (DESIGN 18/12, version 2) the ink HUD's pieces, at scale 1
 L.PHONE=500             -- a phone on its side: at most this tall
 L.ARC_TOP=2             -- the jutsu's arc over the jump button, in its widths (Client/InkStreet.arc)
+L.NAME=28   -- the line of the place's name between the map and the scroll (px)
 L.INK={map=176,menu=52,pill={w=470,h=78},title={w=720,h=110},band={w=1460,h=330},panel=700}
 
 -- Roblox's touch jump button (PlayerModule, TouchJump): 70 px on a small
@@ -123,7 +124,9 @@ function L.compute(viewport,insetY,touch)
 			mapSize=math.max(80,math.min(mapSize,jump.y+jump.h/2-L.ARC_TOP*jump.w-top-4))
 		end
 		ink.map={x=X-m-mapSize,y=top,w=mapSize,h=mapSize}
-		ink.menu={x=ink.map.x+mapSize/2-L.INK.menu*k/2,y=ink.map.y+mapSize+24*k,w=L.INK.menu*k,h=L.INK.menu*k}
+		-- (23/12, seen: the scroll's edge on the place's name) under the name, whose letters
+		-- keep their 14 px on every screen (InkHud.mapName: 6 under the map)
+		ink.menu={x=ink.map.x+mapSize/2-L.INK.menu*k/2,y=ink.map.y+mapSize+math.max(L.NAME,L.NAME*k),w=L.INK.menu*k,h=L.INK.menu*k}
 		local pw=math.min(L.INK.pill.w*k,ink.map.x-m-12)
 		ink.pill={x=m,y=top,w=pw,h=L.INK.pill.h*k}
 		-- the place's name: centred, between the goal and the minimap

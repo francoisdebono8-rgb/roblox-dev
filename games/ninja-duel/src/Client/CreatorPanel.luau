@@ -42,12 +42,23 @@ C.STEPS={
 -- ------------------------------------------------------------------ pure
 -- The choices of a slot at the gate: the starter pieces; every hair style and
 -- colour (one given here); hair also offers his own.
+-- (pure) The colour a piece is known by: its hair, cloth or band, else its first in
+-- the alphabet (23/12: « NINJA SANDALS: NONE », their colour is named Sandal).
+function C.colorOf(item)
+	local c=item.colors
+	if not c then return nil end
+	if c.Hair or c.Cloth or c.Band then return c.Hair or c.Cloth or c.Band end
+	local keys={}
+	for k in c do table.insert(keys,k) end
+	table.sort(keys)
+	return c[keys[1] or ""]
+end
 function C.options(slot)
 	local out={}
 	if slot=="hair" then table.insert(out,{id="",name="MY OWN HAIR"}) end
 	for _,item in Shop.Items do
 		if item.slot==slot and (item.base or slot=="hair" or slot=="hairColor") and not item.hidden then
-			table.insert(out,{id=item.id,name=Text.upper(item.name),color=item.colors and (item.colors.Hair or item.colors.Cloth or item.colors.Band)})
+			table.insert(out,{id=item.id,name=Text.upper(item.name),color=C.colorOf(item)})
 		end
 	end
 	return out

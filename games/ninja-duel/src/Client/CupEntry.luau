@@ -13,7 +13,17 @@ local Text=require(Shared.Text)
 local E={}
 E.__index=E
 E.BUDGET=100
-E.W,E.H=1060,680
+-- Two pages, a window's and a phone's (23/12, drawn at 749 x 388: the window's page
+-- shrunk to words of 5 px, half its buttons left unpainted by the ink): each piece
+-- {x, y, w, h}; `row` a technique's height, nil: as high as the longest branch allows.
+E.LAYOUT={
+	wide={W=1060,H=680,pad=28,title={28,10,640,64,58},line={28,70,240,6},who={28,82,700,24,18},close={972,14,68,68,34},
+		track={28,116,1004,30,18},body={28,160,1004,420},note={28,588,1004,24,16},clear={28,616,180,52,24},best={220,616,240,52,24},go={732,616,300,52,30},head=20,name=15,cost=20},
+	phone={W=1040,H=520,pad=16,title={146,6,420,46,42},line={146,50,170,5},who={400,16,560,24,17},close={970,8,58,58,30},
+		track={16,74,1008,28,17},body={16,110,1008,312},note={16,426,1008,26,17},clear={16,456,190,56,24},best={220,456,260,56,24},go={704,456,320,56,30},head=22,name=17,cost=22,row=58},
+}
+function E.isPhone(v):boolean return v.Y<480 and v.X>v.Y end
+function E.layout(v) return if E.isPhone(v) then E.LAYOUT.phone else E.LAYOUT.wide end
 
 -- ------------------------------------------------------------------ pure
 local function byId(kit)
@@ -108,43 +118,10 @@ function E.rowHeight(rows,room) return math.clamp(math.floor(room/math.max(1,row
 
 -- ------------------------------------------------------------------ page
 function E.new(kit,gui,send)
-	local self=setmetatable({kit=kit,send=send,drawn={},nodes={},budget=E.BUDGET},E)
-	local M=kit.MANGA
-	self.M=M
-	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
-	self.root=kit.frame(gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.35)
-	self.root.ZIndex=78;self.root.Visible=false;self.root.Active=true;self.root.Name="CupEntry"
-	local card=kit.frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(E.W,E.H),M.paper,0)
-	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=79
-	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	local scale=kit.create("UIScale",card,{Scale=1})
-	local function fit()
-		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=kit.fitScale(Vector2.new(v.X,v.Y-58),E.W+24,E.H+24,1.1)
-	end
-	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
-	local function z(o,d) o.ZIndex=80+(d or 0);return o end
-	z(kit.text(card,"TOURNAMENT ENTRY",UDim2.fromOffset(28,10),UDim2.fromOffset(640,64),58,M.ink,kit.TITLE_FONT))
-	z(kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(240,6),M.red,0))
-	self.who=z(kit.text(card,"",UDim2.fromOffset(28,82),UDim2.fromOffset(700,24),18,M.brown or M.ink,STRONG))
-	self.close=z(kit.button(card,"X",UDim2.fromOffset(E.W-88,14),UDim2.fromOffset(68,68),function() self:hide() end,M.ink),2)
-	self.close.TextColor3=M.cream;self.close.TextSize=34
-	-- the budget
-	local track=z(kit.frame(card,UDim2.fromOffset(28,116),UDim2.fromOffset(E.W-56,30),M.back or M.paper,0))
-	kit.create("UIStroke",track,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	track.Name="Track"
-	self.fill=z(kit.frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0),1)
-	self.spentText=z(kit.text(track,"",UDim2.fromOffset(10,0),UDim2.new(1,-20,1,0),18,M.ink,STRONG),2)
-	self.body=z(kit.frame(card,UDim2.fromOffset(28,160),UDim2.fromOffset(E.W-56,E.H-260),M.paper,1))
-	self.note=z(kit.text(card,"",UDim2.fromOffset(28,E.H-92),UDim2.fromOffset(E.W-56,24),16,M.red,STRONG))
-	self.clear=z(kit.button(card,"CLEAR",UDim2.fromOffset(28,E.H-64),UDim2.fromOffset(180,52),function() table.clear(self.nodes);self:draw() end,M.paper),1)
-	self.clear.TextColor3=M.ink;self.clear.TextSize=24
-	kit.create("UIStroke",self.clear,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	self.best=z(kit.button(card,"BEST BUILD",UDim2.fromOffset(220,E.H-64),UDim2.fromOffset(240,52),function() self:fillBest() end,M.paper),1)
-	self.best.TextColor3=M.ink;self.best.TextSize=24
-	kit.create("UIStroke",self.best,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	self.go=z(kit.button(card,"ENTER",UDim2.fromOffset(E.W-28-300,E.H-64),UDim2.fromOffset(300,52),function() self:enter(self.nodes) end,M.red),1)
-	self.go.TextColor3=M.cream;self.go.TextSize=30
+	local self=setmetatable({kit=kit,gui=gui,send=send,drawn={},nodes={},budget=E.BUDGET},E)
+	self.M=kit.MANGA
+	self:build()
+	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:build();self:fit() end) end)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
 			if not self.root.Visible then return end
@@ -152,6 +129,59 @@ function E.new(kit,gui,send)
 		end)
 	end)
 	return self
+end
+function E:fit()
+	local v=workspace.CurrentCamera.ViewportSize
+	local L=self.L
+	self.scale.Scale=if E.isPhone(v) then self.kit.fitScale(v,L.W+14,L.H+14,1.1) else self.kit.fitScale(Vector2.new(v.X,v.Y-58),L.W+24,L.H+24,1.1)
+end
+-- The page at this screen's layout (built again when a window changes class).
+function E:build()
+	local L=E.layout(workspace.CurrentCamera.ViewportSize)
+	if self.L==L then return end
+	self.L=L
+	local kit,M=self.kit,self.M
+	local open=self.root~=nil and self.root.Visible
+	if self.root then self.root:Destroy();table.clear(self.drawn) end
+	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
+	local function at(r) return UDim2.fromOffset(r[1],r[2]),UDim2.fromOffset(r[3],r[4]) end
+	self.root=kit.frame(self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),M.ink,.35)
+	self.root.ZIndex=78;self.root.Visible=open;self.root.Active=true;self.root.Name="CupEntry"
+	local card=kit.frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(L.W,L.H),M.paper,0)
+	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=79
+	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.scale=kit.create("UIScale",card,{Scale=1})
+	self:fit()
+	local function z(o,d) o.ZIndex=80+(d or 0);return o end
+	local p,s=at(L.title);z(kit.text(card,"TOURNAMENT ENTRY",p,s,L.title[5],M.ink,kit.TITLE_FONT))
+	p,s=at(L.line);z(kit.frame(card,p,s,M.red,0))
+	p,s=at(L.who);self.who=z(kit.text(card,"",p,s,L.who[5],M.brown or M.ink,STRONG))
+	p,s=at(L.close);self.close=z(kit.button(card,"X",p,s,function() self:hide() end,M.ink),2)
+	self.close.TextColor3=M.cream;self.close.TextSize=L.close[5]
+	-- the budget
+	p,s=at(L.track)
+	local track=z(kit.frame(card,p,s,M.back or M.paper,0))
+	kit.create("UIStroke",track,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	track.Name="Track"
+	self.fill=z(kit.frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0),1)
+	-- (23/12, drawn: ink letters on the red, then on a dark well) cream, an ink edge
+	self.spentText=z(kit.text(track,"",UDim2.fromOffset(10,0),UDim2.new(1,-20,1,0),L.track[5],M.cream,STRONG),2)
+	kit.create("UIStroke",self.spentText,{Color=M.ink,Thickness=1.5,Transparency=.25,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+	p,s=at(L.body)
+	self.body=z(kit.create("ScrollingFrame",card,{Name="Techniques",Position=p,Size=s,BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=if L.row then 6 else 0,ScrollBarImageColor3=M.cream,ScrollBarImageTransparency=.4,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new()}))
+	p,s=at(L.note);self.note=z(kit.text(card,"",p,s,L.note[5],M.red,STRONG))
+	self.note.TextScaled=true;kit.create("UITextSizeConstraint",self.note,{MaxTextSize=L.note[5],MinTextSize=10})
+	local function press(r,label,fn,color,ink)
+		local bp,bs=at(r)
+		local b=z(kit.button(card,label,bp,bs,fn,color),1);b.TextColor3=ink;b.TextSize=r[5]
+		return b
+	end
+	self.clear=press(L.clear,"CLEAR",function() table.clear(self.nodes);self:draw() end,M.paper,M.ink)
+	kit.create("UIStroke",self.clear,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.best=press(L.best,"BEST BUILD",function() self:fillBest() end,M.paper,M.ink)
+	kit.create("UIStroke",self.best,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.go=press(L.go,"ENTER",function() self:enter(self.nodes) end,M.red,M.cream)
+	if open and self.fighter then self:say();self:draw() end
 end
 
 function E:shown() return self.root.Visible end
@@ -161,10 +191,11 @@ function E:show(fighter,state)
 	self.nodes=E.opening(fighter,state,self.budget)
 	self.bestNodes=state and type(state.best)=="table" and state.best or nil
 	self.note.Text=""
-	self.who.Text=Text.upper(KitTexts.name(fighter)).."  •  THE WHOLE TREE IS OPEN  •  "..self.budget.." POINTS TO SPEND"
+	self:build();self:say()
 	self.root.Visible=true
 	self:draw()
 end
+function E:say() self.who.Text=Text.upper(KitTexts.name(self.fighter)).."  •  THE WHOLE TREE IS OPEN  •  "..self.budget.." POINTS TO SPEND" end
 -- The best build put on the grid for him to see and change; ENTER enters.
 -- (Without one from the server, it chooses as he enters, as before.)
 function E:fillBest()
@@ -180,24 +211,25 @@ function E:enter(nodes)
 end
 
 function E:draw()
-	local kit,M=self.kit,self.M
+	local kit,M,L=self.kit,self.M,self.L
 	local STRONG=kit.STRONG_FONT or kit.BODY_FONT
 	for _,d in self.drawn do d:Destroy() end
 	table.clear(self.drawn)
 	local layout=TreeView.layout(self.fighter,nil)
 	local spent=E.spent(self.fighter,self.nodes)
 	self.fill.Size=UDim2.new(math.clamp(spent/self.budget,0,1),0,1,0)
-	self.spentText.Text=string.format("%d / %d POINTS  •  %d NODES",spent,self.budget,#self.nodes)
+	self.spentText.Text=string.format("%d / %d POINTS  •  %d TECHNIQUES",spent,self.budget,#self.nodes)
 	self.chips={}
 	if not layout then return end
 	local n=#layout.branches
-	local colW=math.floor((E.W-56-(n-1)*12)/n)
+	local colW=math.floor((L.body[3]-(if L.row then 12 else 0)-(n-1)*12)/n)
 	local rows=1
 	for _,branch in layout.branches do rows=math.max(rows,#branch.nodes) end
-	local rowH=E.rowHeight(rows,E.H-260-34)
+	local rowH=L.row or E.rowHeight(rows,L.body[4]-34)
+	self.body.CanvasSize=UDim2.fromOffset(0,if L.row then 34+rows*rowH else 0)
 	for b,branch in layout.branches do
 		local x=(b-1)*(colW+12)
-		local head=kit.text(self.body,branch.name,UDim2.fromOffset(x,0),UDim2.fromOffset(colW,24),20,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center)
+		local head=kit.text(self.body,branch.name,UDim2.fromOffset(x,0),UDim2.fromOffset(colW,26),L.head,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center)
 		head.ZIndex=81;table.insert(self.drawn,head)
 		for i,node in branch.nodes do
 			local taken=table.find(self.nodes,node.id)~=nil
@@ -210,10 +242,10 @@ function E:draw()
 			kit.create("UIStroke",chip,{Color=if node.major then M.red else M.ink,Thickness=if node.major then 3 else 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 			chip.BackgroundTransparency=if why and not taken then .45 else 0
 			local ink=if taken then M.cream else M.ink
-			local name=kit.text(chip,Text.upper(node.name),UDim2.fromOffset(8,0),UDim2.new(1,-50,1,0),15,ink,STRONG)
+			local name=kit.text(chip,Text.upper(node.name),UDim2.fromOffset(8,0),UDim2.new(1,-50,1,0),L.name,ink,STRONG)
 			name.ZIndex=83;name.TextScaled=true
-			kit.create("UITextSizeConstraint",name,{MaxTextSize=15,MinTextSize=9})
-			kit.text(chip,tostring(node.cost),UDim2.new(1,-40,0,0),UDim2.new(0,32,1,0),20,if taken then M.cream else M.red,kit.TITLE_FONT,Enum.TextXAlignment.Right).ZIndex=83
+			kit.create("UITextSizeConstraint",name,{MaxTextSize=L.name,MinTextSize=9})
+			kit.text(chip,tostring(node.cost),UDim2.new(1,-40,0,0),UDim2.new(0,32,1,0),L.cost,if taken then M.cream else M.red,kit.TITLE_FONT,Enum.TextXAlignment.Right).ZIndex=83
 			-- what it does, under the mouse (a tap says it too)
 			pcall(function() chip.MouseEnter:Connect(function() self.note.Text=why or E.says(self.fighter,node.id) end) end)
 			self.chips[node.id]=chip

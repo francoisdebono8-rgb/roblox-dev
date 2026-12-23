@@ -159,8 +159,21 @@ function Panel.extras(item)
 	end
 	return out
 end
-local function figure(kit,parent,item,position,size)
+-- (23/12, drawn at the card's size: a pair of sandals, two dark points at the foot of a
+-- whole body) The figure stands nearer to what the piece dresses: {how many times
+-- larger, the height of the body in the middle of the window, 0..1}.
+Panel.NEAR={top={1.55,.29},bottom={1.55,.7},feet={2.7,.86},arms={1.7,.34},mask={2.5,.12},cape={1.12,.48},back={1.35,.36}}
+local function figure(kit,parent,item,position,size,window)
 	local M=mangaOf(kit)
+	local near=Panel.NEAR[item.slot]
+	if near and window then
+		-- (`window`: the plate it is seen in; what goes past it is cut)
+		local clip=kit.frame(parent,window[1],window[2],M.paper,1)
+		clip.ClipsDescendants=true;clip.ZIndex=(parent.ZIndex or 1)+2;clip.Name="Near"
+		size=UDim2.fromOffset(size.X.Offset*near[1],size.Y.Offset*near[1])
+		position=UDim2.new(.5,-size.X.Offset/2,.5,-size.Y.Offset*near[2])
+		parent=clip
+	end
 	local box=kit.frame(parent,position,size,M.paper,1)
 	local by=dressedOf(item)
 	for _,d in Panel.extras(item) do
@@ -441,19 +454,30 @@ function Panel:drawKits()
 	local products=Config.Progression and Config.Progression.Products or {}
 	local cols=if PHONE then 3 else 4
 	local cw,ch=(Panel.room()-(if PHONE then 14 else 0)-(cols-1)*16)/cols,296
+	-- (23/12, drawn: the scroll cut YOURS and READY in two on the first row)
+	local TOP=14
 	for i,id in Masters.Kits do
 		local col,row=(i-1)%cols,math.floor((i-1)/cols)
 		local def=Fighters[id]
 		local status=MastersView.status(kits,id)
 		local act=MastersView.action(kits,id)
 		local mine=status=="owned"
-		local card=self:add(K.frame(self.body,UDim2.fromOffset(col*(cw+16),row*(ch+16)),UDim2.fromOffset(cw,ch),M.paper,0))
+		local card=self:add(K.frame(self.body,UDim2.fromOffset(col*(cw+16),TOP+row*(ch+16)),UDim2.fromOffset(cw,ch),M.paper,0))
 		K.corner(card,4)
 		local edge=ring(K,card,if status=="master" then 4 else 3)
 		if status=="master" then edge.Color=M.red end
 		-- the kit in its own colour, the one colour a case keeps (like the avatar)
 		local banner=K.frame(card,UDim2.fromOffset(6,6),UDim2.new(1,-12,0,108),rgb(def and def.Color or {120,120,120}),0);K.corner(banner,3)
-		K.text(banner,nameOf(id),UDim2.fromOffset(12,62),UDim2.new(1,-24,0,44),42,M.ink,K.TITLE_FONT)
+		-- (F90: a flat of colour) his face on it, as on the page of duels; the name on
+		-- one line or two beside it, never cut
+		local face=InkLogic.FACES[id] and UIAssets and UIAssets.id and UIAssets.id(InkLogic.FACES[id])
+		if face then
+			local head=K.create("ImageLabel",banner,{Name="Face",Image=face,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-4,1,0),Size=UDim2.fromOffset(100,100),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=(banner.ZIndex or 1)+1})
+			head:SetAttribute("OwnColors",true)
+		end
+		local name=K.text(banner,nameOf(id),UDim2.fromOffset(12,8),UDim2.new(1,if face then -112 else -24,1,-14),34,M.ink,K.TITLE_FONT)
+		name.TextWrapped=true;name.TextScaled=true;name.TextYAlignment=Enum.TextYAlignment.Bottom
+		K.create("UITextSizeConstraint",name,{MaxTextSize=34,MinTextSize=16})
 		if mine then tagOn(K,card,"YOURS",M.ink) elseif status=="master" then tagOn(K,card,"READY",M.red) end
 		local tag=if status=="owned" then (if kits and kits.starter==id then "YOUR FIRST KIT" else "YOURS")
 			elseif status=="master" then "READY FOR YOU" elseif status=="starter" then "A FIRST KIT" elseif status=="loading" then "…" elseif status=="open" then "OPEN" else "STILL CLOSED"
@@ -461,7 +485,7 @@ function Panel:drawKits()
 		local line=""
 		if status=="owned" then
 			local tree=kits.trees and kits.trees[id]
-			line=string.format("Mastery %d  •  %d free points",kits.mastery and kits.mastery[id] or 0,tree and tree.free or 0)
+			line=string.format("LEVEL %d  •  %d points to spend",Masters.level(kits.mastery and kits.mastery[id] or 0),tree and tree.free or 0)
 		elseif status=="master" then line="Free: beat him in his duel, at his home in Konoha, with "..nameOf(act.via).."."
 		elseif status=="locked" or status=="starterLocked" then
 			local rule=Masters.Map[id]
@@ -573,10 +597,11 @@ function Panel:drawLooks(slots,title,sub)
 			local top=10
 			-- (23/12, the playtest F153: gloves, sandals and boots drawn dark on a
 			-- dark card) a pale plate under the drawing
-			local plate=K.frame(cell,UDim2.fromOffset(8,8),UDim2.new(1,-16,0,if tall and item.pieces then 86 else 60),Panel.PLATE,0)
+			local plate=K.frame(cell,UDim2.fromOffset(8,8),UDim2.new(1,-16,0,if tall and (item.pieces or item.none) then 86 else 60),Panel.PLATE,0)
 			K.corner(plate,4);plate:SetAttribute("OwnColors",true);plate.Name="Plate"
-			if tall and item.pieces then
-				figure(K,cell,item,UDim2.fromOffset(cw/2-34,8),UDim2.fromOffset(68,84))
+			-- (23/12: « NO CAPE » over a dark bar) nothing worn there: the bare figure
+			if tall and (item.pieces or item.none) then
+				figure(K,cell,item,UDim2.fromOffset(cw/2-34,8),UDim2.fromOffset(68,84),{UDim2.fromOffset(8,8),UDim2.new(1,-16,0,86)})
 				top=98
 			else
 				-- (step 2) its icon when imported, the swatch beside it

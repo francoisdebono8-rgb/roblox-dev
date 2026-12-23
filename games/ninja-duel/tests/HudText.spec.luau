@@ -229,7 +229,7 @@ test("a challenger's words leave his face alone, on every screen",function()
 			local hx,hy=view.X*x,view.Y*top
 			local at=UI.bubbleAt(view,hx,hy,w,h,f)
 			local L,R,T,B=at.x-w/2,at.x+w/2,at.foot-h,at.foot
-			assert(L>=10 and R<=view.X-10 and T>=view.Y*.16 and B<=view.Y,string.format("%dx%d out of the screen",v[1],v[2]))
+			assert(L>=10 and R<=view.X-10 and T>=view.Y*.13 and B<=view.Y,string.format("%dx%d out of the screen",v[1],v[2]))
 			-- his face: 45 px (at scale 1) each side, from its top down
 			local face=45*f
 			assert(B<=hy or R<=hx-face or L>=hx+face,string.format("%dx%d the bubble on his face (head at %.2f %.2f)",v[1],v[2],x,top))

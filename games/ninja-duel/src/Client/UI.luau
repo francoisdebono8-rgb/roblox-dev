@@ -263,6 +263,7 @@ function UI:coachPrompt(tut,data)
 	coach.AnchorPoint=Vector2.new(.5,if at.top then 0 else 1)
 	coach.Position=if at.top then UDim2.fromOffset(at.x,at.y) else UDim2.new(0,at.x,1,-at.y)
 	coach.Size=UDim2.fromOffset(at.w,78)
+	self.coachStep.TextSize=if at.top then 22 else 18
 	local pad=if data.gamepad~=nil then data.gamepad else Controls.isGamepad(UIS:GetLastInputType())
 	local fresh=tut.id~=self.coachId
 	self.coachId=tut.id
@@ -1733,7 +1734,9 @@ local HYUGA=Color3.fromRGB(190,208,255)
 -- forest: « SUB ◆◆ » stood on both bars while a bare fight refuses the
 -- substitution to both fighters) shown=false hides the label and diamonds.
 function UI.subPips(widget,actor,shown:boolean)
-	widget.subLabel.Visible=shown
+	-- (a small screen: « SUB » is 6 px high there, the two diamonds say it alone)
+	local camera=workspace.CurrentCamera
+	widget.subLabel.Visible=shown and not (camera and camera.ViewportSize.Y<600)
 	local charges=actor.subCharges or 0
 	for k,pip in widget.pips do
 		pip.pip.Visible=shown
@@ -1908,8 +1911,8 @@ end
 -- head on the screen, `w`, `h` the bubble, `f` the screen's scale. -> its centre, its
 -- foot, the tail from its centre (over him) or its side (beside him).
 function UI.bubbleAt(view,headX:number,headTop:number,w:number,h:number,f:number)
-	local above=view.Y*.165
-	local foot=headTop-58*f
+	local above=view.Y*.135
+	local foot=headTop-40*f
 	if foot-h>=above then
 		local x=math.clamp(headX-40*f,w/2+12,math.max(w/2+12,view.X-w/2-12))
 		return {x=x,foot=math.min(foot,view.Y*.6),tail=math.clamp(headX-x,-w/2+70*f,w/2-70*f)}
@@ -1921,15 +1924,19 @@ function UI:buildDare()
 	if self.dareBubble then return end
 	local gui=self.gui
 	-- the bubble: upper left of the middle, its tail down to the challenger
-	local bubble=frame(gui,UDim2.new(.5,-40,.36,0),UDim2.fromOffset(560,150),MANGA.paper,0)
-	bubble.AnchorPoint=Vector2.new(.5,1);bubble.ZIndex=70;bubble.Visible=false;bubble.Name="DareBubble";corner(bubble,60)
+	-- (its tail behind its page: a child stands over its parent, and the tail's
+	-- upper half showed in the bubble as a lozenge, F04 F28)
+	local holder=frame(gui,UDim2.new(.5,-40,.36,0),UDim2.fromOffset(560,150),MANGA.paper,1)
+	holder.AnchorPoint=Vector2.new(.5,1);holder.ZIndex=70;holder.Visible=false;holder.Name="DareBubble"
+	local bubble=frame(holder,UDim2.fromScale(0,0),UDim2.fromScale(1,1),MANGA.paper,0)
+	bubble.ZIndex=71;bubble.Name="Page";corner(bubble,60)
 	-- (23/12, the playtest, F223: turned to a clear ink like a menu, his horns in
 	-- it and its tail a lozenge) someone who speaks has a bubble of paper, as in
 	-- the street (Client/SayBubble)
 	bubble:SetAttribute("OwnColors",true)
 	create("UIStroke",bubble,{Color=MANGA.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	create("UIScale",bubble,{Scale=1}).Name="Pop"
-	local tail=frame(bubble,UDim2.new(.62,0,1,-6),UDim2.fromOffset(46,46),MANGA.paper,0);tail.Rotation=35;tail.ZIndex=69;tail:SetAttribute("OwnColors",true)
+	create("UIScale",holder,{Scale=1}).Name="Pop"
+	local tail=frame(holder,UDim2.new(.62,0,1,-27),UDim2.fromOffset(46,46),MANGA.paper,0);tail.Rotation=45;tail.ZIndex=70;tail:SetAttribute("OwnColors",true)
 	create("UIStroke",tail,{Color=MANGA.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.dareTail=tail
 	self.dareWho=text(bubble,"",UDim2.fromOffset(40,14),UDim2.new(1,-80,0,26),22,MANGA.red,TITLE_FONT)
@@ -1937,7 +1944,10 @@ function UI:buildDare()
 	self.dareLine=text(bubble,"",UDim2.fromOffset(40,42),UDim2.new(1,-80,1,-58),34,MANGA.ink,VOICE_FONT or TITLE_FONT,Enum.TextXAlignment.Center)
 	self.dareLine.TextScaled=true;self.dareLine.ZIndex=72
 	create("UITextSizeConstraint",self.dareLine,{MaxTextSize=36,MinTextSize=14})
-	self.dareBubble=bubble
+	-- (the seam: a strip of the page's paper over the tail's own edge)
+	local seam=frame(holder,UDim2.new(.62,0,1,-14),UDim2.fromOffset(40,11),MANGA.paper,0);seam.ZIndex=72;seam:SetAttribute("OwnColors",true)
+	self.dareSeam=seam
+	self.dareBubble=holder
 	-- the VS card
 	local vs=frame(gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),MANGA.ink,0)
 	vs.ZIndex=70;vs.Visible=false;vs.Name="DareVS"
@@ -2004,7 +2014,10 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 			if on then
 				local at=UI.bubbleAt(camera.ViewportSize,p.X-self.gui.AbsolutePosition.X,p.Y,560*f,150*f,f)
 				self.dareBubble.Position=UDim2.fromOffset(at.x,at.foot)
-				self.dareTail.Position=if at.side then UDim2.new(if at.side<0 then 1 else 0,-23,.5,-23) else UDim2.new(.5,at.tail/f-23,1,-6)
+				-- its corner comes out by 27 px at scale 1, under the page or on its side
+				self.dareTail.Position=if at.side then UDim2.new(if at.side<0 then 1 else 0,(if at.side<0 then -6 else 6)-23,.5,-23) else UDim2.new(.5,at.tail/f-23,1,-29)
+				self.dareSeam.Size=if at.side then UDim2.fromOffset(9,44) else UDim2.fromOffset(44,9)
+				self.dareSeam.Position=if at.side then UDim2.new(if at.side<0 then 1 else 0,if at.side<0 then -9 else 0,.5,-22) else UDim2.new(.5,at.tail/f-22,1,-9)
 			end
 		end
 		return

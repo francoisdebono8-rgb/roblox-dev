@@ -69,7 +69,9 @@ function Touch.new(input,send,getState,toggleLock,camera)
 			Position=UDim2.fromOffset(center.X,center.Y),BackgroundColor3=color or INK,BackgroundTransparency=.3,AutoButtonColor=false,
 			TextColor3=PAPER,Font=Enum.Font.BuilderSansExtraBold,TextScaled=true,Active=true},parent)
 		round(b);new("UIStroke",{Color=PAPER,Transparency=.45,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},b)
-		new("UIPadding",{PaddingLeft=UDim.new(.16,0),PaddingRight=UDim.new(.16,0),PaddingTop=UDim.new(.2,0),PaddingBottom=UDim.new(.2,0)},b)
+		-- (23/12, drawn at a phone's size, tools/ui: CHAKRA and ULTIMATE under 7 px)
+		-- the middle line of a round button is nearly as wide as the button
+		new("UIPadding",{PaddingLeft=UDim.new(.1,0),PaddingRight=UDim.new(.1,0),PaddingTop=UDim.new(.2,0),PaddingBottom=UDim.new(.2,0)},b)
 		b.InputBegan:Connect(function(io)
 			if not isPress(io) or self.held[io] then return end
 			self.held[io]={button=b,up=up}
@@ -112,6 +114,8 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		-- (the pictograms are drawn in black: they stand on paper)
 		local paper=new("Frame",{Name="Paper",Size=UDim2.fromScale(.86,.86),Position=UDim2.fromScale(.07,.07),BackgroundColor3=PAPER,BorderSizePixel=0,ZIndex=1},b)
 		round(paper)
+		-- (23/12, seen: Client/InkSkin turned it to ink, black drawings on black)
+		paper:SetAttribute("OwnColors",true)
 		self.jutsuPaper=self.jutsuPaper or {};self.jutsuPaper[i]=paper
 		self.jutsuIcon[i]=new("ImageLabel",{Name="Icon",Size=UDim2.new(.58,0,.58,0),Position=UDim2.fromScale(.21,.09),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Image="",ZIndex=2},b)
 		local word=new("TextLabel",{Name="Word",Size=UDim2.new(1,10,.3,0),Position=UDim2.new(0,-5,.7,0),BackgroundColor3=INK,BackgroundTransparency=0,
@@ -128,7 +132,11 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		{"Seals","SEALS",function() self.page=not self.page;self:refreshPage() end}}
 	for i,e in list do
 		local at=Touch.extraAt(i)
-		button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4])
+		-- (square with round corners: their word takes the whole width, and they do
+		-- not read as blows)
+		local b=button(extras,e[1],e[2],Vector2.new(at[1],at[2]),P.EXTRA,nil,e[3],e[4])
+		local c=b:FindFirstChildOfClass("UICorner");if c then c.CornerRadius=UDim.new(.26,0) end
+		local pad=b:FindFirstChildOfClass("UIPadding");if pad then pad.PaddingLeft=UDim.new(.06,0);pad.PaddingRight=UDim.new(.06,0) end
 	end
 	self.sealsButton=self.buttons.Seals
 	self.extras=extras
@@ -201,7 +209,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 end
 -- (pure) Where each button stands: its centre from the screen's bottom right
 -- (px left, px up, at scale 1) and its size.
-Touch.PLACE={JUTSU=62,EXTRA=50,
+Touch.PLACE={JUTSU=62,EXTRA=54,
 	Attack={64,66,96},Dodge={62,170,66},Heavy={140,138,66},Jump={164,54,66},Guard={238,52,64},Substitute={308,52,58},
 	Ultimate={60,316,70},Awaken={134,304,62}}
 Touch.ARC={r=178,from=88,to=158,n=4}
@@ -212,7 +220,7 @@ function Touch.jutsuAt(i)
 	local a=math.rad(A.from+(A.to-A.from)*(i-1)/(A.n-1))
 	return {Touch.PLACE.Attack[1]-math.cos(a)*A.r,Touch.PLACE.Attack[2]+math.sin(a)*A.r}
 end
-function Touch.extraAt(i) return {26+((i-1)%2)*58,26+math.floor((i-1)/2)*58} end
+function Touch.extraAt(i) return {28+((i-1)%2)*60,28+math.floor((i-1)/2)*60} end
 function Touch.fit(size):number return math.clamp(math.min((size.Y-98)/352,size.X/760),.6,1.5) end
 -- A press with the chakra button held goes out infused (Input: chakraOn).
 function Touch:press(action)

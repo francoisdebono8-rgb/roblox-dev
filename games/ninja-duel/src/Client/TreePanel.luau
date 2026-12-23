@@ -48,13 +48,15 @@ function Panel.use(phone)
 		GRID_X,GRID_Y,GRID_W,GRID_H=24,140,1036,592
 		DETAIL_X=1084;BAR_W=232
 		Panel.CLOSE={X=W-156,Y=22,W=132,H=58}
-		Panel.TAB={W=170,H=48,Y=92,X=816}
+		Panel.TAB={W=170,H=46,Y=88,X=716}
 	end
 	BAR_X=GRID_X
 	TREE_X=GRID_X+BAR_W+(if PHONE then 12 else 16)
 	TREE_W=GRID_X+GRID_W-TREE_X
-	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=17,STATE=14}
-		else {BAR_W=BAR_W,ROW=78,PAD=56,OFF=190,SEAL=60,BIG=70,CROWN=150,FOOT=26,TRUNK=14,GAP=62,NAME=17,STATE=12}
+	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=17,STATE=14,NAMEH=20,TAG=16}
+		-- (23/12, drawn at 1292 x 860, tools/ui: words of 10 px in a page half empty)
+		-- the seals nearer to the trunk, their words larger beside them
+		else {BAR_W=BAR_W,ROW=84,PAD=56,OFF=152,WORD=184,SEAL=66,BIG=76,CROWN=150,FOOT=26,TRUNK=14,GAP=62,NAME=22,STATE=16,NAMEH=26,TAG=20}
 	Panel.TREE_W=TREE_W
 end
 Panel.use(false)
@@ -233,18 +235,18 @@ function Panel:build()
 	self.title=text(card,"",if PHONE then UDim2.fromOffset(18,6) else UDim2.fromOffset(32,12),if PHONE then UDim2.fromOffset(322,42) else UDim2.fromOffset(700,62),if PHONE then 36 else 58,M.ink,kit.TITLE_FONT)
 	if PHONE then fitText(self.title,36,16) end
 	local brush=frame(card,if PHONE then UDim2.fromOffset(20,50) else UDim2.fromOffset(34,72),if PHONE then UDim2.fromOffset(120,5) else UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1
-	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,22),17,M.brown,STRONG);self.subtitle.Visible=not PHONE
+	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,24),20,M.brown,STRONG);self.subtitle.Visible=not PHONE
 	-- Mastery towards the next tier, and the points.
 	local tx,tw=if PHONE then 680 else W-640,if PHONE then 190 else 330
-	self.tierLabel=text(card,"",UDim2.fromOffset(tx,if PHONE then 6 else 28),UDim2.fromOffset(tw,20),16,M.ink,STRONG)
-	self.tierNext=text(card,"",UDim2.fromOffset(tx,if PHONE then 42 else 28),UDim2.fromOffset(tw,20),15,M.brown,STRONG,if PHONE then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right)
+	self.tierLabel=text(card,"",UDim2.fromOffset(tx,if PHONE then 6 else 26),UDim2.fromOffset(tw,22),if PHONE then 16 else 20,M.ink,STRONG)
+	self.tierNext=text(card,"",UDim2.fromOffset(tx,if PHONE then 42 else 26),UDim2.fromOffset(tw,22),if PHONE then 15 else 18,M.brown,STRONG,if PHONE then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right)
 	local track=frame(card,UDim2.fromOffset(tx,if PHONE then 28 else 56),UDim2.fromOffset(tw,12),M.paper,0);corner(track,6);ring(track,2);track.Name="Track"
 	self.tierFill=frame(track,UDim2.fromOffset(0,0),UDim2.new(0,0,1,0),M.red,0);corner(self.tierFill,6)
 	local cw,ch=if PHONE then 96 else 120,if PHONE then 52 else 66
 	local chip=frame(card,if PHONE then UDim2.fromOffset(884,8) else UDim2.fromOffset(W-290,20),UDim2.fromOffset(cw,ch),M.paper,0);chip.Rotation=if PHONE then 0 else 2;ring(chip,3)
 	self.free=text(chip,"",UDim2.fromOffset(0,if PHONE then 1 else 4),UDim2.fromOffset(cw,if PHONE then 32 else 36),if PHONE then 30 else 36,M.ink,STRONG,Enum.TextXAlignment.Center)
-	self.earned=text(chip,"",UDim2.fromOffset(0,if PHONE then 33 else 42),UDim2.fromOffset(cw,if PHONE then 15 else 18),if PHONE then 13 else 12,M.brown,STRONG,Enum.TextXAlignment.Center)
-	if PHONE then fitText(self.earned,13,8) end
+	self.earned=text(chip,"",UDim2.fromOffset(0,if PHONE then 33 else 42),UDim2.fromOffset(cw,if PHONE then 15 else 18),if PHONE then 13 else 15,M.brown,STRONG,Enum.TextXAlignment.Center)
+	fitText(self.earned,if PHONE then 13 else 15,8)
 	-- (step 2) the two tabs
 	self.tab=self.tab or "kit";self.tabs={}
 	for i,t in {{id="kit",name="KIT TREE"},{id="ninja",name="NINJA TREE"}} do
@@ -267,7 +269,7 @@ function Panel:build()
 	local DW=W-DETAIL_X-(if PHONE then 12 else 24)
 	-- (where each piece of the detail stands: y, height, size)
 	local D=if PHONE then {pad=14,kicker={8,18,15},head={26,42,32},stage={72,112},shows={190,74,20},counter={266,48,16},note={316,42,17},act={60,52}}
-		else {pad=20,kicker={18,18,14},head={40,64,40},stage={110,190},shows={310,84,17},counter={398,44,15},note={446,60,15},act={80,60}}
+		else {pad=20,kicker={16,20,17},head={38,58,42},stage={102,176},shows={288,102,22},counter={394,50,18},note={448,58,18},act={78,60}}
 	local inner=DW-D.pad*2
 	self.kicker=text(detail,"",UDim2.fromOffset(D.pad,D.kicker[1]),UDim2.fromOffset(inner,D.kicker[2]),D.kicker[3],M.red,STRONG)
 	self.head=text(detail,"",UDim2.fromOffset(D.pad,D.head[1]),UDim2.fromOffset(inner,D.head[2]),D.head[3],M.ink,kit.TITLE_FONT)
@@ -308,12 +310,12 @@ function Panel:build()
 		local c=frame(legend,UDim2.fromOffset(lx,2),UDim2.fromOffset(18,18),s.fill,0);corner(c,9)
 		create("UIStroke",c,{Color=s.stroke,Thickness=s.thick or 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		if s.dot then local d=frame(c,UDim2.new(1,-6,0,-3),UDim2.fromOffset(9,9),InkLogic.GOLD,0);corner(d,5) end
-		text(legend,s.word,UDim2.fromOffset(lx+26,2),UDim2.fromOffset(#s.word*9,18),14,M.mid,STRONG)
-		lx+=26+#s.word*9+24
+		text(legend,s.word,UDim2.fromOffset(lx+26,1),UDim2.fromOffset(#s.word*11,20),17,M.mid,STRONG)
+		lx+=26+#s.word*11+22
 	end
-	text(legend,"POINT AT A SEAL TO READ IT",UDim2.fromOffset(lx,2),UDim2.fromOffset(300,18),14,M.red,STRONG)
+	text(legend,"POINT AT A SEAL TO READ IT",UDim2.fromOffset(lx,2),UDim2.fromOffset(340,20),17,M.red,STRONG)
 	self.footer=text(card,"Switch nodes between duels. In ranked, everyone has the full kit.",
-		UDim2.fromOffset(GRID_X,H-34),UDim2.fromOffset(W-48,20),13,M.brown,kit.BODY_FONT)
+		UDim2.fromOffset(GRID_X,H-32),UDim2.fromOffset(W-48,20),16,M.brown,kit.BODY_FONT)
 	legend.Visible=not PHONE;self.footer.Visible=not PHONE
 	-- (DESIGN 27/11, François: « un travail d'ombre ») the page and its boxes
 	-- sit on the image: a soft ink shadow under each (UI.kit.shadow)
@@ -509,13 +511,17 @@ function Panel.branchLayout(layout,b,width,minHeight)
 	local height=math.max(total,minHeight or 0)
 	local at={}
 	local y=height-T.FOOT
+	-- (23/12, drawn: every lone seal on the left, half the page empty) the tree climbs
+	-- from one side to the other: a tier that ends on one side, the next starts on the other
+	local start=-1
 	for t,band in bands do
 		band.bottom=y;band.top=y-band.h
 		for i,node in band.cells do
 			local row=math.ceil(i/2)
-			local side=if i%2==1 then -1 else 1
+			local side=if i%2==1 then start else -start
 			at[node.id]={x=trunkX+side*T.OFF,y=band.bottom-(T.PAD+spare)*.5-(row-.5)*T.ROW+8,side=side,t=t,node=node}
 		end
+		if #band.cells%2==1 then start=-start end
 		y=band.top
 	end
 	local crownAt=nil
@@ -546,7 +552,7 @@ function Panel:drawBranches(branches,extra)
 	local STRONG=K.STRONG_FONT or K.BODY_FONT
 	local first=if PHONE then 0 else 22
 	if not PHONE then
-		local head=K.text(self.card,"BRANCHES",UDim2.fromOffset(BAR_X,GRID_Y-2),UDim2.fromOffset(T.BAR_W,18),14,M.red,STRONG)
+		local head=K.text(self.card,"BRANCHES",UDim2.fromOffset(BAR_X,GRID_Y-3),UDim2.fromOffset(T.BAR_W,20),17,M.red,STRONG)
 		head.ZIndex=77;table.insert(self.drawn,head)
 	end
 	local list={}
@@ -565,9 +571,9 @@ function Panel:drawBranches(branches,extra)
 		table.insert(self.drawn,b);K.corner(b,4)
 		K.create("UIStroke",b,{Color=M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		if K.shadow then K.shadow(b,.7) end
-		local name=K.text(b,item.name,UDim2.fromOffset(12,4),UDim2.new(1,-40,0,28),24,if on then M.cream else M.ink,K.TITLE_FONT)
+		local name=K.text(b,item.name,UDim2.fromOffset(12,3),UDim2.new(1,-40,0,26),24,if on then M.cream else M.ink,K.TITLE_FONT)
 		name.ZIndex=78;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=24,MinTextSize=12})
-		local line=K.text(b,item.line,UDim2.fromOffset(12,31),UDim2.new(1,-24,0,14),T.STATE,if on then M.cream else M.brown,STRONG)
+		local line=K.text(b,item.line,UDim2.fromOffset(12,if PHONE then 31 else 29),UDim2.new(1,-24,0,if PHONE then 14 else 17),T.STATE,if on then M.cream else M.brown,STRONG)
 		line.ZIndex=78
 		if item.fill then
 			local track=K.frame(b,UDim2.new(0,12,1,-7),UDim2.new(1,-24,0,3),if on then M.mid else M.back,0);track.ZIndex=78;track.Name="Track"
@@ -596,15 +602,15 @@ function Panel:drawKitNote(card,y)
 	local h=GRID_Y+GRID_H-y-4
 	if h<60 or PHONE then return end
 	-- (23/12) as tall as its words; under them what the tree adds, if it fits
-	local LINE=17
-	local tall=30+#card.starts*LINE
-	local adds=tall+26+#card.adds*LINE<=h and #card.adds>0
-	local box=rect(self,self.card,BAR_X,y+6,T.BAR_W,math.min(h,if adds then tall+26+#card.adds*LINE else tall+4),M.paper,0,77);K.corner(box,4)
+	local LINE=21
+	local tall=32+#card.starts*LINE
+	local adds=tall+30+#card.adds*LINE<=h and #card.adds>0
+	local box=rect(self,self.card,BAR_X,y+6,T.BAR_W,math.min(h,if adds then tall+30+#card.adds*LINE else tall+4),M.paper,0,77);K.corner(box,4)
 	K.create("UIStroke",box,{Color=M.off,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local function list(title,names,at)
-		local t=K.text(box,title,UDim2.fromOffset(10,at),UDim2.new(1,-20,0,14),12,M.red,STRONG);t.ZIndex=78
-		local s=K.text(box,table.concat(names,"\n"),UDim2.fromOffset(10,at+16),UDim2.new(1,-20,0,#names*LINE+4),13,M.ink,STRONG)
-		s.TextWrapped=true;s.TextYAlignment=Enum.TextYAlignment.Top;s.ZIndex=78
+		local t=K.text(box,title,UDim2.fromOffset(12,at),UDim2.new(1,-20,0,17),15,M.red,STRONG);t.ZIndex=78
+		local s=K.text(box,table.concat(names,"\n"),UDim2.fromOffset(12,at+19),UDim2.new(1,-20,0,#names*LINE+4),17,M.ink,STRONG)
+		s.LineHeight=LINE/17;s.TextWrapped=true;s.TextYAlignment=Enum.TextYAlignment.Top;s.ZIndex=78
 	end
 	list("YOU START WITH",card.starts,8)
 	if adds then list("THIS TREE ADDS",card.adds,tall+2) end
@@ -640,7 +646,7 @@ function Panel:drawBranch(layout,b)
 		-- (23/12, seen: said twice, and the seals to come hardly read under the
 		-- veil: what waits for him must make him want it)
 		local word=if band.need==0 then "FROM THE START" elseif band.open then "OPEN" else "OPENS AT "..asks
-		local tag=K.text(g,"TIER "..band.name.."  •  "..word,UDim2.fromOffset(0,band.top+4),UDim2.fromOffset(340,20),16,if band.open then M.red else M.ink,K.TITLE_FONT)
+		local tag=K.text(g,"TIER "..band.name.."  •  "..word,UDim2.fromOffset(0,band.top+4),UDim2.fromOffset(340,24),T.TAG,if band.open then M.red else M.ink,K.TITLE_FONT)
 		tag.ZIndex=86;table.insert(self.drawn,tag)
 		if not band.open then rect(self,g,0,band.top+1,TREE_W-12,band.h-1,M.back,.55,85) end
 	end
@@ -726,16 +732,16 @@ function Panel:seal(p,def,tierNeed)
 	if p.crown then nameX,align=x-150,Enum.TextXAlignment.Center
 	elseif p.side<0 then nameX,align=x-r-12-LW,Enum.TextXAlignment.Right
 	else nameX,align=x+r+12,Enum.TextXAlignment.Left end
-	local nameY=if p.crown then y+r+4 else y-20
+	local nameY=if p.crown then y+r+4 else y-T.NAMEH
 	local nameW=if p.crown then 300 else LW
 	if p.crown then
 		-- the crown's words sit on a strip of the page, over the trunk
-		local strip=K.frame(self.grid,UDim2.fromOffset(nameX-6,nameY-2),UDim2.fromOffset(nameW+12,40),M.back,0);strip.ZIndex=80;K.corner(strip,4)
+		local strip=K.frame(self.grid,UDim2.fromOffset(nameX-6,nameY-2),UDim2.fromOffset(nameW+12,T.NAMEH*2),M.back,0);strip.ZIndex=80;K.corner(strip,4)
 		table.insert(self.drawn,strip)
 	end
-	local name=K.text(self.grid,(if p.crown then "THE CROWN  •  " else "")..Text.upper(node.name),UDim2.fromOffset(nameX,nameY),UDim2.fromOffset(nameW,20),16,if faded then M.off else M.ink,K.TITLE_FONT,align)
+	local name=K.text(self.grid,(if p.crown then "THE CROWN  •  " else "")..Text.upper(node.name),UDim2.fromOffset(nameX,nameY),UDim2.fromOffset(nameW,T.NAMEH),T.NAME,if faded then M.off else M.ink,K.TITLE_FONT,align)
 	name.ZIndex=81;name.TextScaled=true;K.create("UITextSizeConstraint",name,{MaxTextSize=T.NAME,MinTextSize=10});table.insert(self.drawn,name)
-	local state=K.text(self.grid,Panel.sealState(node,tierNeed),UDim2.fromOffset(nameX,nameY+20),UDim2.fromOffset(nameW,16),T.STATE,
+	local state=K.text(self.grid,Panel.sealState(node,tierNeed),UDim2.fromOffset(nameX,nameY+T.NAMEH),UDim2.fromOffset(nameW,T.STATE+3),T.STATE,
 		if st=="learn" or st=="active" then M.red elseif faded then M.off else M.brown,STRONG,align)
 	state.ZIndex=81;table.insert(self.drawn,state)
 	-- under the pointer it grows a little and the panel tells it
@@ -823,27 +829,34 @@ function Panel:drawNinja()
 	local function add(item) table.insert(self.drawn,item);return item end
 	local g=self.grid
 	add(K.text(g,"CHAKRA NATURE  •  ONE AT A TIME",UDim2.fromOffset(0,0),UDim2.fromOffset(TREE_W-12,26),24,M.ink,K.TITLE_FONT))
-	if not PHONE then add(K.text(g,"Your nature runs through your infused kunai and blade. Change it between duels.",UDim2.fromOffset(0,30),UDim2.fromOffset(TREE_W-12,18),14,M.brown,K.BODY_FONT)) end
+	if not PHONE then add(K.text(g,"Your nature runs through your infused kunai and blade. Change it between duels.",UDim2.fromOffset(0,30),UDim2.fromOffset(TREE_W-12,22),18,M.brown,K.BODY_FONT)) end
 	local cols=if PHONE then 1 else 2
 	local cw=if PHONE then TREE_W-12 else math.floor((TREE_W-12-12)/2)
-	local ch,step,top=if PHONE then 70 else 100,if PHONE then 78 else 112,if PHONE then 32 else 62
+	-- (23/12, drawn at 1292 x 860: what an element does in words of 10 px over an empty
+	-- third of the page)
+	local ch,step,top=if PHONE then 70 else 144,if PHONE then 78 else 158,if PHONE then 32 else 66
 	for i,node in layout.natures do
 		local rgb=Panel.NATURE_COLOR[node.nature] or {200,200,200}
 		local color=Color3.fromRGB(rgb[1],rgb[2],rgb[3])
-		local ink=if Panel.NATURE_DARK[node.nature] then M.cream else M.ink
+		local dim=node.status=="locked" or node.status=="tier" or node.status=="short"
+		-- (dimmed, every element is dark: cream words on it)
+		local ink=if dim or Panel.NATURE_DARK[node.nature] then M.cream else M.ink
 		local isChosen=node.status=="active"
 		local col=(i-1)%cols;local row=math.floor((i-1)/cols)
 		local card=K.create("TextButton",g,{Text="",Position=UDim2.fromOffset(col*(cw+12),top+row*step),Size=UDim2.fromOffset(cw,ch),
-			BackgroundColor3=color,BackgroundTransparency=if node.status=="locked" or node.status=="tier" or node.status=="short" then .45 else 0,BorderSizePixel=0,AutoButtonColor=true,ZIndex=77})
+			BackgroundColor3=color,BackgroundTransparency=if dim then .45 else 0,BorderSizePixel=0,AutoButtonColor=true,ZIndex=77})
 		add(card);K.corner(card,4)
 		K.create("UIStroke",card,{Color=if self.selected==node.id then M.red else M.ink,Thickness=if isChosen or self.selected==node.id then 5 else 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		card.Name="Nature"..node.nature
-		K.text(card,Text.upper(node.nature),UDim2.fromOffset(14,if PHONE then 2 else 8),UDim2.new(1,-28,0,if PHONE then 30 else 34),if PHONE then 26 else 32,ink,K.TITLE_FONT).ZIndex=78
-		local line=K.text(card,node.shows or "",UDim2.fromOffset(14,if PHONE then 32 else 42),UDim2.new(1,if PHONE then -160 else -28,0,if PHONE then 36 else 32),if PHONE then 15 else 13,ink,K.BODY_FONT)
+		K.text(card,Text.upper(node.nature),UDim2.fromOffset(14,if PHONE then 2 else 8),UDim2.new(1,-28,0,if PHONE then 30 else 38),if PHONE then 26 else 36,ink,K.TITLE_FONT).ZIndex=78
+		local line=K.text(card,node.shows or "",UDim2.fromOffset(14,if PHONE then 32 else 48),UDim2.new(1,if PHONE then -160 else -28,0,if PHONE then 36 else 62),if PHONE then 15 else 19,ink,K.BODY_FONT)
 		line.TextWrapped=true;line.TextYAlignment=Enum.TextYAlignment.Top;line.ZIndex=78
 		local tag=if isChosen then "YOUR NATURE" elseif node.status=="off" then "LEARNED  •  CHOOSE IT" elseif node.status=="learn" then "LEARN  •  "..node.cost.." PTS" elseif node.status=="short" then node.cost.." PTS" else "LOCKED"
-		local band=K.frame(card,if PHONE then UDim2.new(1,-136,0,0) else UDim2.new(0,0,1,-24),if PHONE then UDim2.new(0,136,1,0) else UDim2.new(1,0,0,24),if isChosen then M.ink else M.paper,0);band.ZIndex=78
-		local word=K.text(band,tag,UDim2.fromOffset(if PHONE then 6 else 0,0),UDim2.new(1,if PHONE then -12 else 0,1,0),if PHONE then 15 else 13,if isChosen then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center);word.ZIndex=79;word.TextWrapped=true
+		local band=K.frame(card,if PHONE then UDim2.new(1,-136,0,0) else UDim2.new(0,0,1,-32),if PHONE then UDim2.new(0,136,1,0) else UDim2.new(1,0,0,32),if isChosen then M.ink else M.paper,0);band.ZIndex=78
+		-- (23/12: cream in a small window, ink in a large one, as the skin counts its height)
+		band:SetAttribute("OwnColors",true)
+		local word=K.text(band,tag,UDim2.fromOffset(if PHONE then 6 else 0,0),UDim2.new(1,if PHONE then -12 else 0,1,0),if PHONE then 15 else 18,if isChosen then M.cream else M.ink,STRONG,Enum.TextXAlignment.Center);word.ZIndex=79;word.TextWrapped=true
+		word:SetAttribute("OwnColors",true)
 		card.Activated:Connect(function() self.selected=node.id;self:draw() end)
 		pcall(function()
 			card.MouseEnter:Connect(function() self:detail(node.id) end)

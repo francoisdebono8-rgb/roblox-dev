@@ -177,7 +177,10 @@ end
 function Shop.state(style,item,ryo,products)
 	local owned=item.base or (style and style.owned and style.owned[item.id]==true)
 	local equipped=style and style.equipped and style.equipped[item.slot]
-	local wearing=if equipped~=nil then equipped==item.id else (item.base and not item.none)
+	-- (23/12, drawn: four tunics and two pairs of sandals all « WORN ») nothing chosen in
+	-- a slot: he wears its first look, and no outfit at all (Shop.default)
+	local default=if equipped==nil then Shop.default(item.slot) else nil
+	local wearing=if equipped~=nil then equipped==item.id else (default~=nil and default.id==item.id)
 	if wearing then return {kind="equipped",label="EQUIPPED"} end
 	if owned then return {kind="owned",label="EQUIP"} end
 	if item.ryo then

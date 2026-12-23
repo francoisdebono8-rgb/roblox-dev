@@ -1,0 +1,144 @@
+-- L'interface sans Studio, 2/3 (DEV, 23/12) : une page du vrai code du jeu,
+-- à la taille d'écran voulue, écrite en JSON pour tools/ui/dessine.py.
+--   lune run tools/ui/apercu.luau SCENE LARGEUR HAUTEUR touch|clavier SORTIE.json
+-- (depuis games/ninja-duel ; dessine.py l'appelle lui-même). Les scènes sont en
+-- bas. Ni les corps, ni la rue, ni les images qui n'ont pas de fichier ici :
+-- c'est la composition d'une page qu'on regarde, pas son rendu final.
+local fs=require("@lune/fs")
+local process=require("@lune/process")
+local serde=require("@lune/serde")
+local roblox=require("@lune/roblox")
+local H=require("../../tests/Harness")
+local Gui=require("./gui")
+local E=roblox.Enum
+local scene,W,HT,input,out=process.args[1],tonumber(process.args[2]) or 1292,tonumber(process.args[3]) or 860,process.args[4] or "clavier",process.args[5]
+local touch=input=="touch"
+Gui.view={X=W,Y=HT}
+local okM,metrics=pcall(function() return serde.decode("json",fs.readFile(process.env.ND_UI_MESURES or "/tmp/nd-ui-mesures.json")) end)
+if okM then Gui.metrics=metrics end
+
+-- ------------------------------------------------------------------ Roblox
+local env=H.envBase
+env.Instance={new=Gui.new}
+for _,k in {"UDim2","UDim","Vector2","Font","ColorSequence","ColorSequenceKeypoint","NumberSequence","NumberSequenceKeypoint","NumberRange","Rect"} do env[k]=roblox[k] end
+local base=typeof
+env.typeof=function(v) if type(v)=="table" and Gui.is(v) then return "Instance" end return base(v) end
+env.warn=function(...) end
+-- time: what is spawned runs, what waits is kept with its hour
+local later,now={},0
+local function queue(t,fn,...) local a=table.pack(...);table.insert(later,{t=now+(t or 0),fn=function() fn(table.unpack(a,1,a.n)) end}) end
+local function run(fn,...) local co=if type(fn)=="thread" then fn else coroutine.create(fn);local ok,err=coroutine.resume(co,...);if not ok and process.env.ND_UI_DIT then print("(fil) "..tostring(err)) end return co end
+env.task={spawn=run,defer=function(fn,...) queue(0,run,fn,...) end,delay=function(t,fn,...) queue(t,run,fn,...) end,wait=function(t) if coroutine.isyieldable() then local co=coroutine.running();queue(t or 0,function() coroutine.resume(co,t or 0) end);return coroutine.yield() end return t or 0 end,cancel=function() end}
+local frames={}
+local function advance(seconds)
+	local stop=now+seconds
+	for _=1,20000 do
+		table.sort(later,function(a,b) return a.t<b.t end)
+		local e=later[1]
+		if not e or e.t>stop then break end
+		table.remove(later,1);now=math.max(now,e.t);pcall(e.fn)
+	end
+	now=stop
+end
+local signal=Gui.signal
+local playerGui=Gui.new("PlayerGui");playerGui.Name="PlayerGui"
+local player=Gui.new("Player");player.Name="ForgeStudio";player.DisplayName="ForgeStudio";player.UserId=1;playerGui.Parent=player
+local mouse={Hit=roblox.CFrame.new(),X=0,Y=0};player.GetMouse=function() return mouse end
+local services={
+	Players={LocalPlayer=player,GetPlayers=function() return {player} end,PlayerAdded=signal(),PlayerRemoving=signal(),GetUserThumbnailAsync=function() return "" end},
+	RunService={IsStudio=function() return false end,IsRunning=function() return true end,IsClient=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function() return {Disconnect=function() end} end},PreSimulation=signal(),BindToRenderStep=function(_,_,_,fn) table.insert(frames,fn) end,UnbindFromRenderStep=function() end},
+	TweenService={Create=function(_,o,_,goal) return {Play=function() for k,v in goal do pcall(function() o[k]=v end) end end,Cancel=function() end,Completed={Connect=function(_,fn) queue(0,fn) end,Once=function(_,fn) queue(0,fn) end,Wait=function() end}} end,GetValue=function(_,a) return a end},
+	UserInputService={TouchEnabled=touch,KeyboardEnabled=not touch,MouseEnabled=not touch,GamepadEnabled=false,GetLastInputType=function() return if touch then E.UserInputType.Touch else E.UserInputType.Keyboard end,GetFocusedTextBox=function() end,IsKeyDown=function() return false end,IsMouseButtonPressed=function() return false end,
+		GetStringForKeyCode=function(_,k) return "" end,GetMouseLocation=function() return roblox.Vector2.new() end,GetConnectedGamepads=function() return {} end,
+		InputBegan=signal(),InputEnded=signal(),InputChanged=signal(),TouchStarted=signal(),TouchMoved=signal(),TouchEnded=signal(),LastInputTypeChanged=signal(),WindowFocused=signal(),WindowFocusReleased=signal(),TextBoxFocused=signal(),GamepadConnected=signal(),GamepadDisconnected=signal(),JumpRequest=signal(),MouseBehavior=E.MouseBehavior.Default,MouseIconEnabled=true,
+		GetPropertyChangedSignal=function() return signal() end},
+	GuiService={TopbarInset=roblox.Rect.new(if touch then 104 else 162,0,W,58),AutoSelectGuiEnabled=false,GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.new() end,GetPropertyChangedSignal=function() return signal() end,IsTenFootInterface=function() return false end},
+	TextService={GetTextSize=function(_,s,size) return roblox.Vector2.new(Gui.width(s,"bold",size),size) end},
+	StarterGui={SetCore=function() end,SetCoreGuiEnabled=function() end},Lighting=Gui.new("Lighting"),SoundService=Gui.new("SoundService"),CollectionService={GetTagged=function() return {} end,GetInstanceAddedSignal=function() return signal() end,HasTag=function() return false end,AddTag=function() end},
+	ContentProvider={PreloadAsync=function() end},HttpService={GenerateGUID=function() return "0" end},MarketplaceService={GetProductInfo=function() error("hors ligne") end},Debris={AddItem=function() end},
+}
+local baseGame=env.game
+services.ReplicatedStorage=setmetatable({FindFirstChild=function() return nil end},{__index=baseGame:GetService("ReplicatedStorage")})
+env.game={GetService=function(_,name) return services[name] or baseGame:GetService(name) end}
+local world=H.workspace
+local camera=Gui.new("Camera");camera.ViewportSize=roblox.Vector2.new(W,HT);world.CurrentCamera=camera
+camera.WorldToViewportPoint=function(_,p) return roblox.Vector3.new(p.X,p.Y,10),true end
+world.GetAttribute=function() return nil end;world.GetServerTimeNow=function() return 1000 end
+world.GetDescendants=function() return {} end;world.DescendantAdded=signal();world.ChildAdded=signal();world.GetChildren=function() return {} end
+world.FindFirstChild=world.FindFirstChild or function() return nil end
+
+-- ------------------------------------------------------------------ données
+local Fighters=H.load("Shared/Fighters")
+local function plate(id,extra)
+	local def=Fighters[id]
+	local techniques={}
+	for _,spec in def.Techniques do table.insert(techniques,{id=spec.Id,name=spec.Name,card=spec.CardName,cost=spec.Cost,remaining=0,condition=true}) end
+	local d={id=id,fighterId=id,health=def.Health,maxHealth=def.Health,chakra=def.Chakra*.8,maxChakra=def.Chakra,stamina=100,state="Neutral",subCharges=2,subRegen=0,cue="",dodge=0,pursuit=0,counter=0,seals={},techniques=techniques,tenketsuPoints={},chakraRegen=1,sealed=0,awaken=0,ultimate=57,ultimateReady=false}
+	for k,v in extra or {} do d[k]=v end
+	return d
+end
+local function duel(h,b,extra)
+	local d={phase="Duel",epoch=1,intro=0,round=1,roundsToWin=2,wins={human=1,bot=0},human=h,bot=b,touch=touch}
+	for k,v in extra or {} do d[k]=v end
+	return d
+end
+local kits={state="ready",owned={Leaf=true},mastery={Leaf=520},starter="Leaf",selected="Leaf",masters={GentleFist={ready=true,via="Leaf"}},masterWins={},beaten={},
+	trees={Leaf={points=52,free=22,unlocked={"Weights","LearnPrimaryLotus","EntryEconomy"},active={"Weights","LearnPrimaryLotus","EntryEconomy"},mastery=520}},ryo=640,
+	style={owned={HeadbandBlue=true,TopTunicNavy=true},equipped={top="TopTunicNavy",headband="HeadbandBlue"}}}
+
+-- ------------------------------------------------------------------ scènes
+-- (l'ancienne salle derrière les pages : au village elle est cachée)
+local function interface() local UI=H.load("Client/UI");local ui=UI.new(playerGui,function() end);for _,k in {"shell","selection","menu"} do if type(ui[k])=="table" and Gui.is(ui[k]) then ui[k].Visible=false end end return ui,UI end
+local function fight(data) local ui=interface();ui:render(data);if touch then
+	local T=H.load("Client/TouchControls")
+	local ok,t=pcall(T.new,{},function() end,function() return data end,function() end,{locked=true,look=roblox.Vector2.zero})
+	if ok then ui.touchPad=t;t.input.touch=true;t.hudOff=ui.hud.Visible==false;pcall(t.render,t,data) else print("(boutons du téléphone) "..tostring(t)) end
+end return ui end
+local SCENES={
+	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
+	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,
+	lecon=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{tutorial={index=3,total=9,title="Run up the wall, then rebound",key="MOVE INTO THE WALL, THEN SPACE",pad="× AT THE WALL",touch="Push into the wall, then JUMP",id="wall"}})) end,
+	coach=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{first={},tutorial={title="He's attacking: guard",key="HOLD F",pad="L1",touch="Hold GUARD",id="guard",first=true,coach=true}})) end,
+	defi=function() local ui=fight(duel(plate("Leaf"),plate("Legion"),{intro=2}))
+		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
+		local head=Gui.new("Part");head.Name="Head";head.Position=roblox.Vector3.new(W*.5,HT*.37,0);head.Size=roblox.Vector3.new(0,0,0)
+		local rival=Gui.new("Model");head.Parent=rival
+		ui.intro.Visible=true
+		ui.dareOver=0
+		ui:dare(duel(plate("Leaf"),plate("Legion"),{dare={kit="Legion",line="Hey! You! Fight me, right here, right now!",lineFor=1.6,vsFor=1.5,at=999.5}}),nil,rival,FaceCam,0)
+		return ui end,
+	vs=function() local ui=fight(duel(plate("Leaf"),plate("Mirage"),{intro=2}))
+		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
+		ui:dare(duel(plate("Leaf"),plate("Mirage"),{dare={kit="Mirage",line="Show me.",lineFor=.4,vsFor=1.5,at=999.4}}),nil,nil,FaceCam,0)
+		return ui end,
+	arbre=function() local ui=interface();ui.treePanel:show("Leaf",kits);local b=tonumber(process.env.ND_UI_BRANCHE or "");if b then ui.treePanel.branch=b;ui.treePanel.selected=nil;ui.treePanel:draw() end return ui end,
+	ninja=function() local ui=interface();ui.treePanel:show("Leaf",kits);ui.treePanel.tab="ninja";ui.treePanel.branch=nil;ui.treePanel.selected=nil;ui.treePanel:draw();return ui end,
+	boutique=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
+	marche=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
+	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
+	creation=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
+	inscription=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,
+	rivaux=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,process.env.ND_UI_ONGLET);return ui end,
+}
+if not scene or not SCENES[scene] then local l={};for k in SCENES do table.insert(l,k) end table.sort(l);print("scènes : "..table.concat(l,", "));process.exit(1) end
+SCENES[scene]()
+advance(1.2)
+-- the ink over the pages (Client/InkSkin), as in the game
+local Skin=H.load("Client/InkSkin")
+local skin=Skin.new()
+for _,d in playerGui:GetDescendants() do local ok,err=pcall(skin.visit,skin,d);if not ok and process.env.ND_UI_DIT then print("(encre) "..tostring(err)) end end
+advance(.1)
+
+local screens={}
+for i,g in playerGui:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled then table.insert(screens,{g=g,i=i}) end end
+table.sort(screens,function(a,b) if a.g.DisplayOrder~=b.g.DisplayOrder then return a.g.DisplayOrder<b.g.DisplayOrder end return a.i<b.i end)
+local list={}
+for _,s in screens do table.insert(list,Gui.dump(s.g)) end
+local images={}
+local okU,Assets=pcall(H.load,"Shared/UIAssets")
+if okU then
+	local function walk(t,depth) for k,v in t do if type(v)=="string" and string.find(v,"rbxassetid") then images[v]=k elseif type(v)=="number" and v>1e6 and type(k)=="string" then images["rbxassetid://"..string.format("%d",v)]=k elseif type(v)=="table" and depth<4 then walk(v,depth+1) end end end
+	walk(Assets,0)
+end
+fs.writeFile(out,serde.encode("json",{w=W,h=HT,scene=scene,screens=list,images=images}))
+print("écrit "..out)
