@@ -37,7 +37,7 @@ Le sol du village est corrigé dans le jeu depuis 16 h 46 : la préparation (`pr
 - **YouTube, titre :** Chunin vs Jonin: count the kunai 🎯 | Naruto-inspired Roblox game
 - **YouTube, description :** He blocked nine. I threw ten. A chunin challenges a jonin of the sand, and the winner takes the rank. Fight 2 of 3. Ninja Duel is a Naruto fan game, soon on Roblox. #naruto #roblox #robloxanime
 - **TikTok :** he blocked 9. i threw 10. 🎯 (fight 2/3) #naruto #roblox #robloxanime #animefight #ninjaduel
-- **Commentaire à épingler :** Did you see the 10th one before it blew up? 👀 Next: the Anbu.
+- **Commentaire à épingler :** How many did you count? 👀 Next: the Anbu.
 
 ## Mesures
 1080 × 1920, 30 images/s, 969 images (32,3 s), aucune répétée, figée ni noire, 23,95 Mo, −14,6 LUFS, crête −2,7 dB. Le son est mesuré, pas écouté.
