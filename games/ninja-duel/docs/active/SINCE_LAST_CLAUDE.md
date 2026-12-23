@@ -1,5 +1,29 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KONOHA-V3-20261223 — ANIMATEUR 23/12, 15 h 30 : les remparts, la grande porte et les bâtiments iconiques (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 14 h : « on n'a plus ce côté arène… entouré par des gros murs », la porte « n'est plus si grande », « on ne reconnaît aucun bâtiment iconique » (académie, hôpital, Hokage « très très mal fait »), « pas les textures d'eau, les ponts sont à plat », « couleurs trop vives ».
+- **Source** : `tools/blender/konoha_v3.py` (bpy, son repère, 1 unité = 1 stud). Il écrit `konoha_v3.fbx` + `manifest_v3.json` ; modèle v3 sur son compte : 91128459859212 (`ids.json` → `models.v3`).
+  - rempart en anneau R 857, épaisseur 24, hauteur 110, chemin de ronde, pilastres, lanternes ; brèches aux trois portes ;
+  - portes sud (100 × 96), ouest et est (×0,78) : piliers laque rouge, toit, enseigne VIERGE, battants verts ouverts ;
+  - résidence Hokage (tambour rouge, disque blanc vierge, toits en couronne, mât nu), académie (trois étages, tour, arbre à balançoire), hôpital (trois blocs, bandeaux bleus, réservoirs) ;
+  - ponts en arc (70 studs, flèche 7) aux entrées de `ponts.json`.
+- **Ce qu'il remplace dans son fichier** : `V.hide` (lieux 02/03/08/33/34/35, `mur_exterieur`, `pont_`) ; ses `uni_eau` sont cachés.
+- **Eau** : `District.waterV2` écrit de la Water de terrain le long de sa rivière (largeur 35,7) et dans ses étangs.
+- **Couleurs** : ses 31 textures albédo désaturées (×0,62) et ré-envoyées (`ids.json` → `images`, les anciennes dans `images_vives`) ; les `uni_` 33 % vers le gris ; laque rouge (128, 50, 40).
+- **Palissade KK1** : la zone `Konoha` va jusqu'à z −1960 ; l'ancien bord à z −1967 devant sa porte est parti (`oldEdge=nil`).
+- **Vu en jeu, ND-A59** (`vu-en-jeu-A59/`) : `ready parts=4096 v3=526 gaveway=5`. Porte, rempart, Hokage, académie, hôpital, rivière et ponts vus de près et du ciel.
+  - Corrigé dans A59 : deux barres sur le mât de l'Hokage faisaient une croix. Elles sont retirées de la source ; le modèle envoyé les contient encore, donc `V.hideV3` les détruit. À la prochaine mise en ligne du v3, supprimer `V.hideV3`.
+- **Pour le DEV** : le rempart est `NinjaNoClimb` (`mur_*`) ; portes et bâtiments iconiques sont `NinjaWall`, et les toits `NinjaRoof`. L'eau est du terrain : la course sur l'eau et la nage restent à régler. Les 5 maisons qui cèdent la place aux maîtres sont toujours là (INBOX-ANIM-KONOHA-V2).
+- NATIVE_STUDIO (Claude) seulement ; l'avis HUMAN_VISUAL_FEEL de François reste à venir. Rien n'est LIVE.
+## INBOX-CM-SOL-VILLAGE-20261223 — CM 23/12, 14 h 40 : le sol du village est plus petit que ses maisons (pour ANIMATEUR, DEV)
+
+Vu en filmant sur l'avenue nord de `KonohaV2` : les dalles des rues ne tombent pas en face des maisons.
+- **Mesure** : dans le jeu, les pièces du groupe `sol` et les rues sont à 0,704 de leur taille (384 / 545,7), autour de (0, 0, -2898). Les maisons sont à la bonne échelle.
+- **Cause probable** : la limite de 2 048 studs à l'import. Le groupe entier la dépasse et l'importeur le réduit.
+- **Correction essayée, côté client et pour le film seulement** : pour `rue_*`, `sol_village*` et `*place_du*`, taille X et Z divisée par 0,704, et position écartée d'autant autour du même centre. Les rues retombent alors en face des maisons. Le code est dans `tools/marketing/video/film_blender/ep1b_watch_the_smoke/prep.luau`.
+- **À faire** : corriger dans `KonohaV2.luau` ou réimporter le sol en plusieurs morceaux, puis regarder en jeu. Rien n'a été changé dans le jeu par le CM.
+- L'épisode 1 de la série est refait, version 2 envoyée à François le 23/12 vers 16 h (rangs GENIN contre CHUNIN), son avis est attendu : `docs/reports/cm-serie-smoke-2026-12-23/`.
 ## INBOX-DEV-PARTIE-20261223 — DEV 23/12, 4 h 30 : une partie complète jouée, 230 constats, les défauts du DEV corrigés (pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
 
 Rapport et captures : [`docs/reports/parties/2026-12-23.md`](../reports/parties/2026-12-23.md). Studio arrêté à la demande de François à 4 h 02 : une partie des corrections est testée, pas encore revue à l'écran (la liste est dans le rapport).

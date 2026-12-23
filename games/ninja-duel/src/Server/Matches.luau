@@ -105,9 +105,23 @@ end
 -- height (who is in the air, where a clone, a hound, a blaze or a kunai's mark
 -- stands) was 2.5 studs under the round village's ground, where a fighter
 -- standing still counted as airborne. The site, its origin on the floor there.
+-- (pure, 23/12, the village's river is water now, .8 over its banks) The height
+-- most of a ring stands at: read at its centre and at six tenths of its radius
+-- all round, the middle one. A ring with a pond in a corner stays on its street,
+-- a ring in the lake stands on the lake.
+function Matches.level(origin,radius,floorAt)
+	local list={}
+	for k=0,8 do
+		local a,r=math.rad(k*45),if k==0 then 0 else (radius or 40)*.6
+		local y=floorAt(origin+Vector3.new(math.cos(a)*r,0,math.sin(a)*r))
+		if type(y)=="number" and math.abs(y-origin.Y)<=12 then table.insert(list,y) end
+	end
+	table.sort(list)
+	return list[math.ceil(#list/2)]
+end
 function Matches.grounded(site)
 	if type(site)~="table" or typeof(site.origin)~="Vector3" then return site end
-	local y=Hub.floorAt and Hub.floorAt(site.origin) or nil
+	local y=Hub.floorAt and Matches.level(site.origin,site.radius,Hub.floorAt) or nil
 	if not y or math.abs(y-site.origin.Y)<.05 or math.abs(y-site.origin.Y)>12 then return site end
 	local out=table.clone(site)
 	out.origin=Vector3.new(site.origin.X,y,site.origin.Z)

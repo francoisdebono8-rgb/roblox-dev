@@ -5,7 +5,7 @@
 -- shared meshes stand (his trees, two house types, the poles, the lanterns). Coordinates are his,
 -- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.
 local V={}
-V.models={templates=107136624093418,lieux=77864144764876,maisons_0=105315165410202,maisons_1=114901406772330,maisons_2=97974305668340,maisons_3=72295955749724,mur=101367450808881,sol=77158637216762,rues=117283463076155}
+V.models={templates=107136624093418,lieux=77864144764876,maisons_0=105315165410202,maisons_1=114901406772330,maisons_2=97974305668340,maisons_3=72295955749724,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=91128459859212}
 V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	bois_laque={rgb={231,231,231},rough=0.5,tex=true},
 	bois_miel={rgb={231,231,231},rough=0.5,tex=true},
@@ -37,24 +37,29 @@ V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	tuile_ocre={rgb={231,231,231},rough=0.5,tex=true},
 	tuile_orange={rgb={231,231,231},rough=0.5,tex=true},
 	tuile_verte={rgb={231,231,231},rough=0.5,tex=true},
-	uni_acier={rgb={143,163,172},rough=0.4,tex=false},
-	uni_bandeau={rgb={186,88,38},rough=0.7,tex=false},
-	uni_bandeau_front={rgb={184,72,58},rough=0.8,tex=false},
-	uni_cheveux={rgb={74,52,40},rough=0.9,tex=false},
-	uni_eau={rgb={79,157,192},rough=0.12,tex=false},
-	uni_fer={rgb={58,63,69},rough=0.7,tex=false},
-	uni_lanterne={rgb={200,69,46},rough=0.7,tex=false},
-	uni_noren={rgb={36,71,110},rough=0.9,tex=false},
-	uni_pantalon={rgb={59,63,74},rough=0.9,tex=false},
-	uni_peau={rgb={217,168,124},rough=0.8,tex=false},
-	uni_pierre={rgb={196,192,180},rough=0.9,tex=false},
-	uni_porte={rgb={92,122,78},rough=0.8,tex=false},
-	uni_rue_terre={rgb={226,207,154},rough=0.95,tex=false},
-	uni_sable={rgb={220,198,140},rough=0.95,tex=false},
-	uni_tunique={rgb={46,74,102},rough=0.9,tex=false},
-	uni_tuyau_rouge={rgb={138,62,42},rough=0.5,tex=false},
-	uni_vitre={rgb={53,80,106},rough=0.2,tex=false},
-	uni_zinc={rgb={74,90,110},rough=0.5,tex=false}}
+	uni_acier={rgb={148,161,167},rough=0.4,tex=false},
+	uni_bandeau={rgb={162,96,62},rough=0.7,tex=false},
+	uni_bandeau_front={rgb={158,83,73},rough=0.8,tex=false},
+	uni_cheveux={rgb={68,54,46},rough=0.9,tex=false},
+	uni_corde={rgb={160,140,104},rough=0.5,tex=false},
+	uni_disque={rgb={222,216,200},rough=0.5,tex=false},
+	uni_eau={rgb={98,151,174},rough=0.12,tex=false},
+	uni_fer={rgb={59,63,67},rough=0.7,tex=false},
+	uni_laiton={rgb={160,134,76},rough=0.5,tex=false},
+	uni_lanterne={rgb={169,81,66},rough=0.7,tex=false},
+	uni_laque_rouge={rgb={128,50,40},rough=0.5,tex=false},
+	uni_laque_verte={rgb={66,96,74},rough=0.5,tex=false},
+	uni_noren={rgb={46,69,95},rough=0.9,tex=false},
+	uni_pantalon={rgb={60,63,70},rough=0.9,tex=false},
+	uni_peau={rgb={204,171,142},rough=0.8,tex=false},
+	uni_pierre={rgb={195,192,184},rough=0.9,tex=false},
+	uni_porte={rgb={97,117,88},rough=0.8,tex=false},
+	uni_rue_terre={rgb={220,207,171},rough=0.95,tex=false},
+	uni_sable={rgb={213,198,159},rough=0.95,tex=false},
+	uni_tunique={rgb={53,72,91},rough=0.9,tex=false},
+	uni_tuyau_rouge={rgb={120,69,55},rough=0.5,tex=false},
+	uni_vitre={rgb={60,78,96},rough=0.2,tex=false},
+	uni_zinc={rgb={78,89,103},rough=0.5,tex=false}}
 V.templates={["arbre_0"]={"T_arbre_0__bois_sombre","T_arbre_0__feuillage_sombre"},["arbre_1"]={"T_arbre_1__bois_sombre","T_arbre_1__feuillage"},["arbre_2"]={"T_arbre_2__bois_sombre","T_arbre_2__feuillage"},["arbre_3"]={"T_arbre_3__bois_sombre","T_arbre_3__feuillage_sombre"},["arbre_4"]={"T_arbre_4__bois_sombre","T_arbre_4__feuillage"},["arbre_5"]={"T_arbre_5__bois_sombre","T_arbre_5__feuillage"},["maison_125"]={"T_maison_125__bois_clair","T_maison_125__bois_sombre","T_maison_125__uni_vitre","T_maison_125__tuile_verte","T_maison_125__uni_porte","T_maison_125__dallage"},["lanterne"]={"T_lanterne__uni_lanterne","T_lanterne__uni_fer"},["maison_217"]={"T_maison_217__enduit_blanc","T_maison_217__bois_sombre","T_maison_217__uni_vitre","T_maison_217__tuile_ocre","T_maison_217__uni_porte","T_maison_217__dallage"},["poteau"]={"T_poteau__bois_sombre","T_poteau__uni_acier"}}
 V.placements={
 	{"arbre_0",-528.253,0,-362.533,-0.83017,0,0.55749,0,1,0,-0.55749,0,-0.83017,1.1972},
@@ -1103,4 +1108,10 @@ V.houses={
 	{-151.714,19.464,737.929,-0.97894,0,0.20426,0,1,0,-0.20426,0,-0.97894,40.61,38.93,42.4,"ilot_52_104"},
 	{-525.036,6.25,556.25,-0.72048,0,0.69347,0,1,0,-0.69347,0,-0.72048,40.61,12.5,42.4,"ilot_53_93"},
 	{-301.214,6.25,710.179,-0.9206,0,0.39051,0,1,0,-0.39051,0,-0.9206,40.61,12.5,42.4,"ilot_54_103"}}
+-- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the
+-- uploaded v3 model 91128459859212; drop this line at its next upload
+V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}
+V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_"}
+V.river={width=35.7,points={{1093.6,869.3},{942.1,485},{780.4,373.9},{703.6,293.2},{648.9,91.1},{483.2,-24.3},{325.4,-76.8},{254.6,-202.1},{133.6,-268.9},{-28.2,-232.5},{-180,-222.5},{-301.1,-293.2},{-422.5,-363.9},{-507.5,-444.6},{-685.4,-458.9},{-907.9,-525.7},{-1089.6,-707.5}}}
+V.ponds={{-291.1,-275,60.7},{-230.4,-230.4,53.6},{-169.6,-198.2,35.7},{-382.1,-327.5,46.4},{319.3,-72.9,39.3},{281.1,-141.4,28.6},{-313.2,392.1,25},{-570,315.4,28.6},{-355.7,137.5,25},{226.4,428.6,21.4},{-177.9,-652.9,25},{272.9,-479.3,25},{697.5,-175.7,25}}
 return V

@@ -28,7 +28,7 @@ R.RADIUS=850
 -- His open ground is seen at .19, his lanes of earth at .37 to .49, his paved
 -- avenues at .52 (his village stands at .3): what a body walks on is unseen
 -- (R.Floors, laid by Server/District), at .3 everywhere, at the paving's own
--- height on the avenues and the bridges.
+-- height on the avenues, at the water's on the river.
 R.GROUND=.3
 local function at(x,z,y) return Vector3.new(x,y or R.GROUND,z)-O end
 local X,Z=Vector3.xAxis,Vector3.zAxis
@@ -44,12 +44,27 @@ R.Floors={
 	{-453,-2898,796.4,46.4,0,.52},{453,-2898,796.4,46.4,0,.52},
 	-- (earth in the middle of both: between the two heights)
 	{0,-2898,167.6,167.6,0,.38,round=true},{0,-3623,264,264,0,.4,round=true},
-	-- the eight bridges
-	{529.1,-2898,93.4,50,0,.87},{1.8,-2656.6,57.1,43.4,-.6,.87},{184.5,-2643,57.8,30.6,-73.8,.87},{342.4,-2832.4,29,42.2,-33.3,.87},
-	{733.6,-3234.3,28.9,50.8,-24.6,.87},{675.1,-3058.4,35.7,54.9,-49.1,.87},{-444.3,-2510.5,35.7,42.3,-45.7,.87},{-664.8,-2440.6,28.9,50.8,-34.5,.87},
 	-- the stadium's sand
 	{-393.2,-3444.4,109,109,0,1.8,round=true},
 }
+-- (23/12, the village v3) His eight bridges are arches a body walks over
+-- (tools/blender/konoha_v3.py, solid as drawn: Server/District.exact) and his
+-- river and ponds are water of the terrain (District.waterV2): a ninja walks on
+-- it. The unseen floor just under the water's face, along the river and round
+-- each pond.
+R.WATER=1.1
+do
+	local V=require(script.Parent.KonohaV2)
+	local points=V.river and V.river.points or {}
+	for i=1,#points-1 do
+		local a,b=points[i],points[i+1]
+		if math.min(math.sqrt(a[1]^2+a[2]^2),math.sqrt(b[1]^2+b[2]^2))<860 then
+			local dx,dz=b[1]-a[1],a[2]-b[2]
+			table.insert(R.Floors,{(a[1]+b[1])/2,R.CENTRE.Z-(a[2]+b[2])/2,math.sqrt(dx*dx+dz*dz)+V.river.width*.6,V.river.width,math.deg(math.atan2(dz,dx)),R.WATER,water=true})
+		end
+	end
+	for _,p in V.ponds or {} do table.insert(R.Floors,{p[1],R.CENTRE.Z-p[2],p[3]*2,p[3]*2,0,R.WATER,round=true,water=true}) end
+end
 
 -- ------------------------------------------------------------------ the fights
 -- `free`: studs from the centre to the nearest house, wall or trunk (the two
@@ -61,21 +76,23 @@ R.Streets={
 	{key="Plaza",at=at(0,-2893),radius=56,free=92,place="THE GREAT CROSSROADS",axis=X,start=22,stand={44,-2936}},
 	{key="Avenue",at=at(4,-2284),radius=46,free=35,place="MAIN STREET",axis=X,start=20,stand={24,-2300}},
 	{key="SouthCrossing",at=at(14,-2487),radius=50,free=48,place="THE SOUTH CROSSING",axis=X,start=20,stand={-14,-2470}},
-	-- (one on the bridge, the other in the street)
-	{key="Bridge",at=at(14,-2633),radius=54,free=50,place="THE SOUTH BRIDGE",axis=Z,start=21,stand={-10,-2620}},
+	-- (at the foot of the arched bridge, in the avenue)
+	{key="Bridge",at=at(2,-2580),radius=44,free=33,place="THE SOUTH BRIDGE",axis=X,start=20,stand={-14,-2566}},
 	{key="Dumplings",at=at(0,-3102),radius=46,free=38,place="DUMPLING CORNER",axis=Z,start=20,stand={-20,-3090}},
-	{key="NorthAvenue",at=at(4,-3340),radius=46,free=40,place="THE NORTH AVENUE",axis=X,start=20,stand={22,-3324}},
-	{key="Hospital",at=at(0,-3427),radius=44,free=35,place="THE HOSPITAL CORNER",axis=X,start=20,stand={-20,-3440}},
-	{key="Council",at=at(80,-3549),radius=54,free=53,place="THE COUNCIL SQUARE",axis=X,start=21,stand={60,-3524}},
-	{key="AcademyYard",at=at(-161,-3491),radius=50,free=45,place="THE ACADEMY YARD",axis=X,start=20,stand={-142,-3478}},
+	{key="NorthAvenue",at=at(6,-3338),radius=46,free=37,place="THE NORTH AVENUE",axis=X,start=20,stand={22,-3324}},
+	-- (the street between the hospital's end and the shops: two walls to run on)
+	{key="Hospital",at=at(10,-3434),radius=40,free=28,place="THE HOSPITAL CORNER",axis=X,start=18,stand={0,-3452}},
+	{key="Council",at=at(80,-3542),radius=54,free=48,place="THE COUNCIL SQUARE",axis=X,start=21,stand={60,-3524}},
+	-- (by the swing tree)
+	{key="AcademyYard",at=at(-142,-3516),radius=44,free=32,place="THE ACADEMY YARD",axis=X,start=20,stand={-130,-3500}},
 	{key="WestCrossing",at=at(-475,-3191),radius=48,free=43,place="THE WEST CROSSING",axis=X,start=20,stand={-450,-3178}},
 	{key="BackStreet",at=at(231,-2957),radius=46,free=39,place="THE BACK STREET",axis=X,start=20,stand={252,-2948}},
 	{key="PondGarden",at=at(287,-2423),radius=48,free=44,place="THE POND GARDEN",axis=X,start=20,stand={296,-2450},water=true},
 	{key="SouthYard",at=at(219,-2311),radius=48,free=46,place="THE SOUTH YARD",axis=X,start=20,stand={240,-2300}},
 	{key="WestRoad",at=at(-545,-2645),radius=46,free=42,place="THE WEST ROAD",axis=X,start=20,stand={-560,-2630},far=true},
-	{key="EastBank",at=at(394,-2868),radius=54,free=53,place="THE EAST BANK",axis=X,start=21,stand={400,-2890},far=true,water=true},
+	{key="EastBank",at=at(396,-2870),radius=54,free=47,place="THE EAST BANK",axis=X,start=21,stand={400,-2890},far=true,water=true},
 	{key="EastCrossing",at=at(579,-3131),radius=54,free=51,place="THE EAST CROSSING",axis=X,start=21,stand={556,-3110},far=true},
-	{key="EastMeadow",at=at(666,-2464),radius=50,free=46,place="THE EAST MEADOW",axis=X,start=21,stand={690,-2440},far=true},
+	{key="EastMeadow",at=at(666,-2464),radius=50,free=43,place="THE EAST MEADOW",axis=X,start=21,stand={690,-2440},far=true},
 	-- by a master's home
 	{key="Legion",at=at(0,-3186),radius=50,free=45,place="THE RAMEN STAND",axis=X,start=20,stand={24,-3170}},
 	-- (a wall to run on within the ring, for the training: Server/Tutorial)
@@ -83,10 +100,10 @@ R.Streets={
 	{key="Lake",at=at(-293,-2635),radius=58,free=70,place="THE LAKE",axis=X,start=22,stand={-300,-2704},water=true},
 	-- (inside his walls: the ring is the yard)
 	{key="GentleFist",at=at(449,-3499),radius=38,free=29,place="THE WALLED ESTATE",axis=X,start=16,stand={466,-3510},far=true},
-	{key="Copycat",at=at(153,-2617),radius=48,free=44,place="THE RIVER BANK",axis=X,start=20,stand={176,-2598},water=true},
+	{key="Copycat",at=at(152,-2596),radius=46,free=34,place="THE RIVER BANK",axis=X,start=20,stand={160,-2576},water=true},
 	{key="Sand",at=at(-305,-3323),radius=54,free=52,place="THE STADIUM YARD",axis=X,start=21,stand={-280,-3310}},
-	-- (the council hall's flat top, 29 studs round, its spires behind)
-	{key="Tower",at=at(0,-3616,112.7),radius=21,free=21,place="THE TOP OF THE TOWER",axis=X,start=11,up=true},
+	-- (the flat roof of the hospital's middle block, between its water tanks)
+	{key="HospitalRoof",at=at(-98,-3394.4,56.3),radius=21,free=21,place="THE HOSPITAL ROOF",axis=X,start=11,up=true},
 }
 local function fight(key)
 	for _,s in R.Streets do if s.key==key then return {key=key,at=s.at,radius=s.radius,start=s.start,axis=s.axis,up=s.up} end end
@@ -105,8 +122,8 @@ R.Masters={
 	Sand={place="THE STADIUM YARD",at=at(-330,-3390),face=Vector3.new(.35,0,.94),duel=fight("Sand")},
 	-- on the flat roof by the great crossroads
 	Mirage={place="THE ROOFS OVER THE CROSSROADS",at=at(-148,-2854,27.1),face=Vector3.new(.97,0,-.25),roof=true},
-	-- the whole village at his feet
-	Flashstep={place="THE TOP OF THE TOWER",at=at(0,-3638.5,112.4),face=Vector3.new(0,0,1),roof=true,duel=fight("Tower")},
+	-- over the avenue, the whole south of the village at his feet
+	Flashstep={place="THE HOSPITAL ROOF",at=at(-138,-3380,56.3),face=Vector3.new(0,0,1),roof=true,duel=fight("HospitalRoof")},
 }
 R.Proctor={at=at(-424,-3366),face=Vector3.new(-.34,0,.94),place="THE STADIUM",line="Duels, the tournament, players from everywhere: it all starts at this door."}
 R.Training={at=at(-98,-2580),place="THE TRAINING GROUNDS",duel=R.Masters.Leaf.duel}
@@ -140,7 +157,7 @@ R.Places={
 	{id="Ichiraku",name="THE RAMEN STAND",at=at(-58,-3198),radius=60},
 	{id="Police",name="THE NORTH AVENUE",at=at(0,-3340),radius=72},
 	{id="Hospital",name="THE HOSPITAL",at=at(-105,-3394),radius=92},
-	{id="Rooftops",name="THE TOP OF THE TOWER",at=at(0,-3624,112.7),radius=40,up=true},
+	{id="Rooftops",name="THE HOSPITAL ROOF",at=at(-105,-3394,56.3),radius=94,up=true},
 	{id="Council",name="THE COUNCIL HALL",at=at(0,-3606),radius=130},
 	{id="Academy",name="THE ACADEMY",at=at(-220,-3540),radius=104},
 	{id="Hall",name="THE STADIUM",at=at(-393,-3424),radius=112},
@@ -178,7 +195,7 @@ R.Targets={mark={-46,R.GROUND,-2698},place="THE SOUTH BRIDGE",boards={
 -- clear of every post above. {x0,z0,x1,z1}.
 R.Lanes={
 	{16,-2150,16,-2262},{-10,-2170,-8,-2290},{18,-2300,18,-2420},{-8,-2330,-8,-2440},{20,-2500,20,-2610},
-	{-8,-2520,-8,-2630},{14,-2690,14,-2800},{-14,-2700,-14,-2805},{-60,-2850,60,-2850},{-64,-2940,66,-2940},
+	{-8,-2520,-8,-2612},{16,-2702,16,-2806},{-14,-2700,-14,-2805},{-60,-2850,60,-2850},{-64,-2940,66,-2940},
 	{-50,-2880,-50,-2940},{52,-2930,52,-2860},{16,-2970,16,-3070},{-6,-2980,-6,-3088},{14,-3090,14,-3180},
 	{-12,-3110,-12,-3180},{18,-3210,18,-3310},{-6,-3215,-6,-3330},{14,-3345,14,-3440},{-12,-3370,-12,-3470},
 	{-16,-3500,40,-3500},{60,-3560,100,-3600},{-60,-3560,-100,-3590},{-90,-2905,-200,-2905},{-110,-2890,-230,-2890},
@@ -192,7 +209,7 @@ R.Lanes={
 -- crowd at the stadium's door, two who talk at the crossroads. {x, z, dx, dz}.
 R.Residents={
 	{-23.5,-3031,1,0},{-97,-3209,-.32,.95},{-88,-3206,-.32,.95},{-12,-2052,.7,.7},{-74,-3098,.75,.66},{-70,-3101,.75,.66},
-	{-438,-3360,.5,-.86},{-434,-3353,.4,-.9},{-96,-3334,-.3,.95},{-14,-3560,.2,1},{34,-2966,.8,.6},{39,-2962,-.8,-.6},
+	{-438,-3360,.5,-.86},{-434,-3353,.4,-.9},{-96,-3334,-.3,.95},{-22,-3538,.2,1},{34,-2966,.8,.6},{39,-2962,-.8,-.6},
 	{-22,-2692,.3,.95},
 }
 
@@ -248,8 +265,7 @@ R.Pois={
 	{id="Market",name="THE OUTFIT SHOP",at={-24,-3031},icon="shop",tier=1,place="Market"},
 	{id="Dumplings",name="DUMPLING CORNER",at={-56,-3084},icon="food",tier=2},
 	{id="Ichiraku",name="THE RAMEN STAND",at={-81,-3214},icon="food",tier=1,place="Ichiraku",master="Legion"},
-	{id="Hospital",name="THE HOSPITAL",at={-60,-3414},icon="landmark",tier=2,place="Hospital"},
-	{id="Tower",name="THE TOP OF THE TOWER",at={0,-3634},icon="master",tier=1,master="Flashstep"},
+	{id="Hospital",name="THE HOSPITAL ROOF",at={-138,-3380},icon="master",tier=1,master="Flashstep",place="Hospital"},
 	{id="Hall",name="THE STADIUM",at={-424,-3366},icon="duel",tier=1,place="Hall",left=true},
 	{id="Yard",name="STADIUM YARD",at={-330,-3390},icon="master",tier=2,master="Sand"},
 	{id="Hyuga",name="THE WALLED ESTATE",at={481,-3527},icon="master",tier=2,master="GentleFist"},

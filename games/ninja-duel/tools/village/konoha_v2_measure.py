@@ -2,12 +2,16 @@
 # (a grid, for the tests and for choosing where people stand and fight) and the plan of its places
 # (for the map). Needs the FBX that tools/blender/konoha_v2_export.py wrote from his .blend
 # (konoha_v2__lieux_0.fbx, __maisons_0..3, __mur_0, __vie_des_rues_0, __templates_0), numpy and cv2:
-#   python3 tools/village/konoha_v2_measure.py <folder of the fbx>
+#   python3 tools/village/konoha_v2_measure.py <folder of the fbx> <konoha_v3.fbx>
+# The second one: what tools/blender/konoha_v3.py (ANIMATEUR, 23/12 15 h: the wall, the gates, the
+# Hokage's residence, the academy, the hospital, the arched bridges) writes; it takes the place of the
+# pieces Shared/KonohaV2's V.hide names.
 # Writes, next to his manifest (docs/reports/village/konoha-v2-2026-12-23/):
 #   mesures.json     each place's walls at a body's height: {n, x, z, w, d, deg, kind}, world studs
 #   sol_libre.txt    the ground, 4 studs a cell, one line a row (north first), run lengths:
-#                    # something stands there, w water, s a street, . open ground, o outside the wall
-import json,math,os,struct,sys,zlib
+#                    # something stands there, w water, s a street, . open ground, o outside the wall,
+#                    b an arched bridge (a body walks up it: no fight, no one standing on it)
+import json,math,os,re,struct,sys,zlib
 import numpy as np,cv2
 HERE=os.path.dirname(os.path.abspath(__file__))
 DOC=os.path.join(HERE,'..','..','docs','reports','village','konoha-v2-2026-12-23')
@@ -70,7 +74,9 @@ def meshes(path):
                 else: poly.append(k)
             w=w+np.array([0,Y0,CZ]);yield name,w,np.array(tris)
 
-def main(src):
+HIDE=re.findall(r'"([^"]+)"',re.search(r'^V\.hide=\{(.*?)\}',open(os.path.join(HERE,'..','..','src','Shared','KonohaV2.luau'),encoding='utf-8').read(),re.M).group(1))
+gone=lambda name: any(name.startswith(h) for h in HIDE) or '__uni_eau' in name
+def main(src,v3):
     F=lambda g: os.path.join(src,'konoha_v2__%s.fbx'%g)
     man=json.load(open(os.path.join(DOC,'manifest.json')));plan=json.load(open(os.path.join(DOC,'konoha_plan.json')))
     # ---- what a body meets between its knees and its head, 2 studs a pixel
@@ -81,7 +87,14 @@ def main(src):
             p=np.stack([(t[:,0]+R)/2,(t[:,2]-CZ+R)/2],1);p=np.round(p*16).astype(np.int32)
             cv2.fillConvexPoly(low,p,1,lineType=8,shift=4);cv2.polylines(low,[p],True,1,1,shift=4)
     for g in ('lieux_0','vie_des_rues_0','mur_0','maisons_0','maisons_1','maisons_2','maisons_3'):
-        for name,w,t in meshes(F(g)): draw(w[t])
+        for name,w,t in meshes(F(g)):
+            if not gone(name): draw(w[t])
+    bridge=np.zeros((N,N),np.uint8);new=list(meshes(v3))
+    for name,w,t in new:
+        if not name.startswith('pont_'): draw(w[t])
+        else:
+            p=np.stack([(w[:,0]+R)/2,(w[:,2]-CZ+R)/2],1)
+            for q in w[t]: cv2.fillConvexPoly(bridge,np.round(np.stack([(q[:,0]+R)/2,(q[:,2]-CZ+R)/2],1)*16).astype(np.int32),1,lineType=8,shift=4)
     T={name:(w-np.array([0,Y0,CZ]),t) for name,w,t in meshes(F('templates_0'))}
     for p in man['placements']:
         w,x,y,z=p['q']
@@ -108,6 +121,7 @@ def main(src):
             c=fill[j:j+2,i:i+2]
             if out[j:j+2,i:i+2].all(): s+='o'
             elif (c!=2).any(): s+='#'
+            elif bridge[j:j+2,i:i+2].any(): s+='b'
             elif street[j,i]: s+='s'
             elif water[j,i]: s+='w'
             else: s+='.'
@@ -120,15 +134,23 @@ def main(src):
     open(os.path.join(DOC,'sol_libre.txt'),'w').write('\n'.join(rows)+'\n')
     # ---- each place's walls, cut at 4.5 studs
     places={}
-    for name,w,t in meshes(F('lieux_0')):
-        n=int(name[5:7])
-        if n in (1,6,17,18,32) or 'vitre' in name or 'porte__' in name.replace('uni_porte','porte__'): continue
-        q=w[t];d=q[:,:,1]-4.5
+    V3={'hokage':2,'academie':3,'hopital':8,'porte_sud':33,'porte_ouest':34,'porte_est':35}
+    def numbered():
+        for name,w,t in meshes(F('lieux_0')):
+            n=int(name[5:7])
+            if not gone(name) and not n in (1,6,17,18,32) and not 'vitre' in name and not 'porte__' in name.replace('uni_porte','porte__'): yield n,w,t,4.5
+        for name,w,t in new:
+            k=re.sub(r'(_c\d+)?__.*','',name);m=name.split('__')[1]
+            # (its walls: no swing tree, post, door leaf nor canopy pole)
+            # above their stone footings; the gates' two red pillars, under the lintel
+            if k in V3 and (m.startswith('enduit') and not k.startswith('porte') or (k.startswith('porte') and m=='uni_laque_rouge')): yield V3[k],w,t,(30 if k.startswith('porte') else 10)
+    for n,w,t,cut in numbered():
+        q=w[t];d=q[:,:,1]-cut
         for a,b in zip(q,d):
             if b.min()>0 or b.max()<0: continue
             p=[a[i]+(a[(i+1)%3]-a[i])*b[i]/(b[i]-b[(i+1)%3]) for i in range(3) if (b[i]>0)!=(b[(i+1)%3]>0)]
             if len(p)==2: places.setdefault(n,[]).append((p[0][[0,2]],p[1][[0,2]]))
-    res=[]
+    res=[];F1=lambda v: round(float(v),1)
     for n,segs in sorted(places.items()):
         pts=np.concatenate([np.array(s) for s in segs]);o=pts.min(0)-4;size=np.ceil((pts.max(0)-o+4)*2).astype(int)
         im=np.zeros((size[1],size[0]),np.uint8)
@@ -139,11 +161,9 @@ def main(src):
             (cx,cy),(w,d),deg=cv2.minAreaRect(h)
             round_=abs(w-d)<.06*max(w,d) and A<.86*w*d
             closed=cv2.contourArea(c)>.6*A
-            res.append({'n':n,'x':round(cx/2+o[0],1),'z':round(cy/2+o[1],1),'w':round(w/2,1),'d':round(d/2,1),'deg':0 if round_ else round(deg,1),
+            res.append({'n':n,'x':F1(cx/2+o[0]),'z':F1(cy/2+o[1]),'w':F1(w/2),'d':F1(d/2),'deg':0 if round_ else F1(deg),
                         'kind':'round' if round_ else ('hall' if closed else 'walls')})
-    # (the council's tower and its annex touch: cut in two by hand)
-    res=[{'n':2,'x':0,'z':-3624,'w':106,'d':106,'deg':0,'kind':'round'},{'n':2,'x':-70.7,'z':-3675,'w':16.4,'d':16.4,'deg':0,'kind':'hall'}]+[r for r in res if r['n']!=2]
     json.dump(res,open(os.path.join(DOC,'mesures.json'),'w'),indent=0)
     print(len(rows),'rows',os.path.getsize(os.path.join(DOC,'sol_libre.txt')),'bytes;',len(res),'walls')
     for r in res: print(r)
-if __name__=='__main__': main(sys.argv[1])
+if __name__=='__main__': main(sys.argv[1],sys.argv[2])

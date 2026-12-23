@@ -27,13 +27,14 @@ for _,h in V2.houses do
 	local cf=CFrame.new(C.X,.3,C.Z)*CFrame.new(h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],h[9],h[10],h[11],h[12])
 	table.insert(houses,{name=h[16],cf=cf,w=h[13]/2,d=h[15]/2,top=cf.Position.Y+h[14]/2})
 end
--- the ground, 4 studs a cell: # something stands there, w water, s a street, . open, o outside the wall
+-- the ground, 4 studs a cell: # something stands there, w water, s a street, . open, o outside the wall,
+-- b an arched bridge
 local CELL=4
 local rows={}
 for _,line in string.split(fs.readFile("docs/reports/village/konoha-v2-2026-12-23/sol_libre.txt"),"\n") do
 	if line~="" then
 		local row={}
-		for n,ch in string.gmatch(line,"(%d*)([#ws%.o])") do for _=1,tonumber(n) or 1 do table.insert(row,ch) end end
+		for n,ch in string.gmatch(line,"(%d*)([#ws%.ob])") do for _=1,tonumber(n) or 1 do table.insert(row,ch) end end
 		table.insert(rows,row)
 	end
 end
@@ -54,7 +55,7 @@ local function inside(p,m,wet)
 	if h then return h.name end
 	for _,dx in {-m,0,m} do for _,dz in {-m,0,m} do
 		local g=ground(p.X+dx,p.Z+dz)
-		if g=="#" then return "a wall or a trunk" elseif g=="o" then return "nothing (outside the wall)" end
+		if g=="#" then return "a wall or a trunk" elseif g=="o" then return "nothing (outside the wall)" elseif g=="b" then return "an arched bridge" end
 	end end
 	if not wet and ground(p.X,p.Z)=="w" then return "the water" end
 	return nil
@@ -85,12 +86,15 @@ test("everyone stands on free ground at his own place: the masters, the proctor,
 			clear(id,p,3)
 		end
 	end
-	-- on the flat roof of a house by the crossroads, and on the council hall's top
+	-- on the flat roof of a house by the crossroads, and on the hospital's (its middle block: 110 x 46
+	-- round (-105.4, -3394.4), 56 high: tools/blender/konoha_v3.py)
 	local M=HubMap.Masters
 	local up=houseAt(O+M.Mirage.at,-8)
 	assert(up and math.abs(up.top+.3-M.Mirage.at.Y)<.5,"the Mirage is on no flat roof")
-	local top=O+M.Flashstep.at-Vector3.new(0,0,-3624)
-	assert(Vector3.new(top.X,0,top.Z).Magnitude<28 and M.Flashstep.at.Y>112,"the Yellow Flash is not on the tower's top")
+	local top=O+M.Flashstep.at-Vector3.new(-105.4,56.3,-3394.4)
+	assert(math.abs(top.X)<52 and math.abs(top.Z)<20 and math.abs(top.Y)<.05,"the Yellow Flash is not on the hospital's roof")
+	local ring=O+M.Flashstep.duel.at-Vector3.new(-105.4,56.3,-3394.4)
+	assert(math.abs(ring.X)+M.Flashstep.duel.radius<=53 and math.abs(ring.Z)+M.Flashstep.duel.radius<=21.5 and math.abs(ring.Y)<.05,"his ring is not on that roof")
 	-- out of their own fights' rings: one of them on screen, not two
 	for id,spot in M do
 		if spot.duel then
@@ -161,7 +165,7 @@ test("the server's rules on them: a master's home, the rogues and thieves near w
 	assert(Matches.villageSite(player,"Flashstep")==nil,"the roof's fight from the street")
 	root.Position=O+HubMap.Masters.Flashstep.at+Vector3.new(0,3,6)
 	site=Matches.villageSite(player,"Flashstep")
-	assert(site and site.key=="Tower" and math.abs(site.origin.Y-112.7)<.1,"no fight on the tower")
+	assert(site and site.key=="HospitalRoof" and math.abs(site.origin.Y-56.3)<.1,"no fight on the hospital's roof")
 	Hub.bodies,Hub.built=was,built
 	local spots=Thugs.spots(HubMap.Streets,20)
 	for _,s in spots do assert(not s.far and not s.up,"a rogue waits at "..s.key) end
@@ -184,6 +188,10 @@ test("the server's rules on them: a master's home, the rogues and thieves near w
 	assert((O+at-c).Magnitude>66 and (d.back.at-at).Magnitude<30,"its host is not at the door, or the way back is far from him")
 	assert((face-at).Magnitude>5 and (face-at).Magnitude<80,"he looks at nothing near")
 	assert(Matches.grounded({key="x",origin=O}).origin==O,"a site moved with no ground to read")
+	-- a ring with a pond in a corner stays on its street; in the lake it stands on the water
+	local function pond(cx,r) return function(p) return if (p.X-cx)^2+p.Z^2<r*r then 1.1 else .3 end end
+	assert(Matches.level(Vector3.new(0,.3,0),50,pond(20,26))==.3 and Matches.level(Vector3.new(0,.3,0),50,pond(0,40))==1.1,"the height of a ring")
+	assert(Matches.level(Vector3.new(0,.3,0),50,function() return nil end)==nil and Matches.level(Vector3.new(0,56.3,0),21,function() return .3 end)==nil,"a height made up")
 end)
 
 test("the things to do: the race on the real roofs, its post in the street; the boards over the river",function()
@@ -231,7 +239,13 @@ test("the floor under the soles: over his whole village, at the height each stre
 		if x*x+z*z<850*850 then assert(floor(x,C.Z+z),"no floor at "..x..", "..(C.Z+z)) end
 	end end
 	for _,p in {{0,-2200},{6,-2450},{0,-2700},{0,-3200},{-400,-2898},{300,-2898}} do assert(floor(p[1],p[2])==.52,"the avenue at "..p[1]..", "..p[2]..": "..tostring(floor(p[1],p[2]))) end
-	for _,p in {{0,-2656},{529,-2898},{184,-2643},{342,-2832},{-444,-2510}} do assert(floor(p[1],p[2])==.87,"the bridge at "..p[1]..", "..p[2]) end
+	-- the river and the ponds: on the water, all along
+	local P=V2.river.points
+	for i=1,#P-1 do for k=0,4 do
+		local x,y=P[i][1]+(P[i+1][1]-P[i][1])*k/4,P[i][2]+(P[i+1][2]-P[i][2])*k/4
+		if math.sqrt(x*x+y*y)<840 then assert(floor(x,C.Z-y)==Round.WATER,"no floor on the river at "..x..", "..(C.Z-y)) end
+	end end
+	for _,p in V2.ponds do assert(floor(p[1],C.Z-p[2])==Round.WATER and floor(p[1]+p[3]*.8,C.Z-p[2])==Round.WATER,"a pond without its floor") end
 	assert(floor(-393,-3444)==1.8 and floor(-150,-2540)==.3,"the sand, the training grounds")
 end)
 
@@ -273,7 +287,7 @@ test("the map: the whole village in its frame, each master and thing to do on it
 	assert(Map.nearest(-75,-812,60).id=="Ichiraku","the nearest place to the ramen stand")
 	assert(L.districtAt(0,-493).name=="THE GREAT CROSSROADS","no name at the crossroads")
 	for _,place in HubMap.Places do assert(place.name==string.upper(place.name),place.name) end
-	assert(HubMap.placeAt(O+HubMap.Masters.Flashstep.at+Vector3.new(0,3,0)).id=="Rooftops","the tower's top has no name of its own")
+	assert(HubMap.placeAt(O+HubMap.Masters.Flashstep.at+Vector3.new(0,3,0)).id=="Rooftops","the hospital's roof has no name of its own")
 	assert(HubMap.placeAt(Vector3.new(0,3,-3560)).id=="Council","the roof's name in the street")
 	-- the drawing itself: his houses, streets, river and places, all inside his wall
 	local Shapes=H.load("Shared/RoundMap")

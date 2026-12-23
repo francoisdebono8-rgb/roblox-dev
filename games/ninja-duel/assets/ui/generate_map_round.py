@@ -40,8 +40,7 @@ roofs.sort(key=lambda r:r[1])
 
 halls=[]
 for w in walls:
-    if w['n'] in (33,34,35): kind=1
-    else: kind={'round':1,'hall':0,'walls':2}[w['kind']]
+    kind={'round':1,'hall':0,'walls':2}[w['kind']]
     halls.append((round(w['x']),round(w['z']),round(w['w']),round(w['d']),round(w['deg'])%180,kind))
 halls.sort(key=lambda h:-(h[5]==2))           # the walled grounds first, what stands in them over them
 
