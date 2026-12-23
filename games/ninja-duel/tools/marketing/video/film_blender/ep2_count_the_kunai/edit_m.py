@@ -114,7 +114,7 @@ def extra(f,sc,t):
         if p[1]>60:put(f,'chu',p,120)
     if sh=='wall':
         p,_,_=headof(foe,sc,1.35);put(f,'jon',p);k=[i for i,x in enumerate(ST) if t>=x-.005]
-        if k and t<Z['down']+.22:i=k[-1];u=t-ST[i];im=scaled('n%d'%i,NUM[i],1.35-.35*min(1,(u+.01)/.07) if u<.07 else 1);over(f,im,W//2-im.width//2,1500-im.height//2)
+        if k and t<Z['down']+.22:i=k[-1];u=t-ST[i];im=scaled('n%d'%i,NUM[i],1.35-.35*min(1,(u+.01)/.07) if u<.07 else 1);over(f,im,800-im.width//2,350-im.height//2)
     if sh=='melee' and sc<KY['j1']+.1:
         for w_,k in((me,'chu'),(foe,'jon')):p,_,_=headof(w_,sc,1.35);put(f,k,p) if -40<p[0]<W+40 else None
     if sh=='giant':p,_,_=headof(foe,sc,1.4);put(f,'jon',p)

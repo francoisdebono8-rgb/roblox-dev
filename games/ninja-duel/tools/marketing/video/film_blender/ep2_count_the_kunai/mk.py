@@ -26,6 +26,7 @@ sub('p.Color, p.Material = Color3.fromRGB(214, 224, 255), Enum.Material.Concrete
 sub('table.insert(list, { p = p, c = info.c, s = p.Size / k })','if name == "Puff" and S.dust then p.Color = S.dust end table.insert(list, { p = p, c = info.c, s = p.Size / k })')
 sub('local fx, G = {}, 42','local fx, G = {}, 42 S.fx = fx')
 sub('S.all = {}','S.all = {} for _, n in { "KonohaRogues", "Thugs" } do for _, x in workspace:GetDescendants() do if x.Name == n then x.Parent = nil end end end')
+sub('UpperTorso = { "Root", "Waist" } }','UpperTorso = { "Root", "Waist" }, RightLowerLeg = { "Root", "RightHip", "RightKnee" }, RightFoot = { "Root", "RightHip", "RightKnee", "RightAnkle" } }')
 i=s.index('function S.throw(names')
 s=s[:i]+'''-- sand in the air: a soft dust and grains that fall (engine particles, slowed with the film)
 function S.grit(t0, t1, pos, o)

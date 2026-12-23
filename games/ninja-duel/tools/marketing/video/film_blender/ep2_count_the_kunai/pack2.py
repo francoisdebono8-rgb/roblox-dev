@@ -8,7 +8,7 @@ def nrm(V,T):
     for k in range(3):np.add.at(N,T[:,k],n)
     return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
 def add(name,on,mat,V,C,T,N=None):V=np.asarray(V,float);T=np.asarray(T);C=np.broadcast_to(np.asarray(C,float),(len(V),3));O[name]=(on,mat,V,C,nrm(V,T) if N is None else np.asarray(N,float),T)
-_,_,V,C,N,T=X['X_Kunai'];add('X_Kunai','-','SmoothPlastic',V,C,T,N)
+_,_,V,C,N,T=X['X_Kunai'];add('X_Kunai','-','SmoothPlastic',V,np.array(C)*.84,T,N)
 # billows: smoke, fire, black smoke with fire in its folds
 def billow(k,sub=4):
     bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1);o=Vector((k*7.3,k*3.1,k*1.7));V=[];H=[]
@@ -27,11 +27,11 @@ def grid(nu,nv,close=False):return [(i*(nu+1)+j,i*(nu+1)+j+1,(i+1)*(nu+1)+j+1,(i
 def tri(q):return [t for a,b,c,d in q for t in((a,b,c),(a,c,d))]
 # ---- the blue hour: a dome seen from inside, the last light at +x; a moon as wide as a hand, a few stars
 nu,nv=64,36;V=[];C=[];T=[]
-st=[(-.25,(40,36,70)),(-.03,(255,168,104)),(.03,(255,150,98)),(.10,(226,110,112)),(.20,(140,78,138)),(.36,(66,62,140)),(.62,(34,42,104)),(1,(18,24,66))]
+st=[(-.25,(60,54,70)),(-.03,(168,122,96)),(.03,(160,110,88)),(.09,(142,98,92)),(.17,(112,86,104)),(.28,(84,76,108)),(.46,(63,67,94)),(.72,(52,57,80)),(1,(47,51,71))]
 for i in range(nv+1):
     el=-.25+(math.pi/2+.25)*(i/nv)**1.25
     for j in range(nu+1):
-        a_=2*math.pi*j/nu;d=np.array([math.cos(el)*math.cos(a_),math.sin(el),math.cos(el)*math.sin(a_)]);V.append(d);side=.5+.5*d[0]/max(.2,math.cos(el));y_=max(-.25,d[1]);c=ramp(np.array([y_*(1.35-.35*side) if y_>0 else y_]),st)[0];C.append(np.clip(c*(.70+.30*side),0,255))
+        a_=2*math.pi*j/nu;d=np.array([math.cos(el)*math.cos(a_),math.sin(el),math.cos(el)*math.sin(a_)]);V.append(d);side=.5+.5*d[0]/max(.2,math.cos(el));y_=max(-.25,d[1]);c=ramp(np.array([y_*(1.35-.35*side) if y_>0 else y_]),st)[0];C.append(np.clip(c*(.90+.10*side),0,255))
 T=tri(grid(nu,nv));V=np.array(V);T=np.array(T)
 if np.einsum('ij,ij->i',np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]),V[T[:,0]]).mean()>0:T=T[:,::-1]
 add('X_Dome','-','Neon',V,np.array(C),T,-V)
@@ -49,7 +49,7 @@ for _ in range(150):
     T+=[(o,o+1,o+2),(o,o+2,o+3)]
 add('X_Stars','-','Neon',V,(255,250,236),T,N)
 # ================================================================= the sand: smooth shapes, combed by fine lines
-LTS,MDS,DKS=np.array((250,224,166.)),np.array((234,196,128.)),np.array((178,130,72.))
+LTS,MDS,DKS=np.array((160,141,106.)),np.array((147,126,91.)),np.array((121,98,67.))
 sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
 def combed(s,light=1.,w=.42):                                             # colour of a combed surface: s counts the lines
     g=np.sin(2*np.pi*np.asarray(s,float));k=sst(-w-.35,-.05,g);l=np.clip(light,0,1);top=MDS+(LTS-MDS)*np.asarray(l)[...,None] if np.ndim(l) else MDS+(LTS-MDS)*l;return DKS+(top-DKS)*k[...,None],g
@@ -143,7 +143,7 @@ for i in range(nv+1):
         V.append((r*math.cos(a),y,r*math.sin(a)));C.append(tuple(c))
 T=tri(grid(nu,nv));N=[(x,0,z) for x,_,z in V];o=len(V);V.append((0,H_,0));C.append((214,176,124));N.append((0,1,0))
 for j in range(nu+1):x,_,z=V[nv*(nu+1)+j];V.append((x,H_,z));C.append((206,166,114));N.append((0,1,0))
-T+=[(o,o+1+j,o+2+j) for j in range(nu)];add('X_Post','-','SmoothPlastic',V,C,T,N)
+T+=[(o,o+1+j,o+2+j) for j in range(nu)];add('X_Post','-','SmoothPlastic',V,np.array(C)*.74,T,N)
 # ---- the metal plates: the surface of the cloth, a little in front of it; the sign is engraved
 def sign(kind,W_=1240,H_=430):
     im=Image.new('L',(W_,H_),0);d=ImageDraw.Draw(im);cx=W_/2;w=30
@@ -205,4 +205,4 @@ def rbxm(mods,out):
     n=len(mods);ids=list(range(n));o=b'<roblox!\x89\xff\r\n\x1a\n'+struct.pack('<HiI',0,1,n)+b'\0'*8+chunk(b'INST',struct.pack('<I',0)+st('ModuleScript')+b'\0'+struct.pack('<I',n)+refs(ids))
     o+=chunk(b'PROP',struct.pack('<I',0)+st('Name')+b'\x01'+b''.join(st(a) for a,_ in mods))+chunk(b'PROP',struct.pack('<I',0)+st('Source')+b'\x01'+b''.join(st(b) for _,b in mods))
     o+=chunk(b'PRNT',b'\0'+struct.pack('<I',n)+refs(ids)+refs([-1]+[0]*(n-1)))+chunk(b'END\0',b'</roblox>');open(out,'wb').write(o);print(out,round(len(o)/1e6,2),'MB')
-if __name__=='__main__':rbxm([('NDCM_Ep2Mesh1',src)]+[('D%02d'%(i+1),'return "%s"'%c) for i,c in enumerate(ch)],'/mnt/user-data/outputs/serie/percepteur/NDCM_EP2M1.rbxm')
+if __name__=='__main__':rbxm([('NDCM_Ep2Mesh2',src)]+[('D%02d'%(i+1),'return "%s"'%c) for i,c in enumerate(ch)],'/mnt/user-data/outputs/serie/percepteur/NDCM_EP2M2.rbxm')
