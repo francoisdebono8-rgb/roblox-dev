@@ -10,7 +10,9 @@ python3 tools/ui/dessine.py --planche planche.jpg arbre marche arbre@749x388t cr
 python3 tools/ui/dessine.py --lire arbre marche arbre@749x388t            # le contrôle de lecture
 ```
 
-`--lire` ne dessine rien : il dit, page par page, les mots trop petits (`petit`, la hauteur de ligne en px : moins de 10 au doigt, 12 au clavier), ceux qui se détachent mal de leur fond (`pâle`, le contraste : moins de 4,5), ceux qui se chevauchent (`dessus`) et ceux que les boutons de Roblox, en haut à gauche, recouvrent (`caché`). Le 23/12, les 29 scènes donnent zéro ligne aux deux tailles : une page changée doit y revenir.
+`--lire` ne dessine rien : il dit, page par page, les mots trop petits (`petit`, la hauteur de ligne en px : moins de 10 au doigt, 12 au clavier), ceux qui se détachent mal de leur fond (`pâle`, le contraste : moins de 4,5), ceux qui se chevauchent (`dessus`) et ceux que les boutons de Roblox, en haut à gauche, recouvrent (`caché`). Le 23/12, les 38 scènes donnent zéro ligne aux deux tailles : une page changée doit y revenir.
+
+Chaque dessin vérifie aussi les propriétés : « (Roblox refuserait) Frame.Text: no such property » veut dire que la page planterait dans le jeu (propriété absente de la classe, en lecture seule ou de mauvais type, d'après la liste de Roblox fournie par Lune).
 
 - `gui.luau` : des objets qui se comportent comme ceux de Roblox (valeurs de départ, enfants, signaux, place à l'écran).
 - `apercu.luau` : les scènes, avec des données de joueur inventées. Pour une nouvelle page, ajouter une ligne à `SCENES`.

@@ -206,4 +206,5 @@ if okU then
 	walk(Assets,0)
 end
 fs.writeFile(out,serde.encode("json",{w=W,h=HT,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
+for line in Gui.refused do print("(Roblox refuserait) "..line) end
 print("écrit "..out)

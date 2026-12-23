@@ -67,8 +67,39 @@ local raw=setmetatable({},{__mode="k"})
 -- (a page is laid out again only after a change that moves something)
 local STILL={BackgroundColor3=true,BackgroundTransparency=true,TextColor3=true,TextTransparency=true,ImageColor3=true,ImageTransparency=true,Color=true,Transparency=true,ZIndex=true,Rotation=true,Name=true,Image=true,Active=true,Thickness=true}
 local version,kept=0,setmetatable({},{__mode="k"})
+-- What Roblox would refuse: a property its class does not have, read only, or a value of
+-- another type (Roblox's own list, from Lune). {["TextLabel.Foo: …"]=true}
+Gui.refused={}
+local TYPES={Bool="boolean",Float32="number",Float64="number",Int32="number",Int64="number",String="string",ContentId="string",Content="string",BinaryString="string"}
+local dbOk,db=pcall(function() return roblox.getReflectionDatabase() end)
+local known={}
+local function propertyOf(class,k)
+	local at=class.."."..k
+	if known[at]==nil then
+		known[at]=false
+		local c=db:GetClass(class)
+		while c do
+			local p=c.Properties[k]
+			if p then known[at]={type=p.Datatype,how=p.Scriptability};break end
+			c=if c.Superclass and c.Superclass~="" then db:GetClass(c.Superclass) else nil
+		end
+	end
+	return known[at]
+end
+local function check(class,k,v)
+	if not dbOk or not (OBJECT[class] or LAYER[class] or string.sub(class,1,2)=="UI") then return end
+	local p=propertyOf(class,k)
+	if not p then Gui.refused[class.."."..k..": no such property"]=true return end
+	if p.how=="Read" or p.how=="None" then Gui.refused[class.."."..k..": read only"]=true return end
+	if v==nil then return end
+	local want,have=TYPES[p.type] or p.type,typeof(v)
+	if string.sub(want,1,5)=="Enum:" or string.sub(want,1,4)=="Enum" then want="EnumItem" end
+	if have=="table" or have=="userdata" then return end
+	if want~=have and not (want=="Ref" or want=="Instance") then Gui.refused[class.."."..k..": wants "..tostring(p.type)..", given "..have]=true end
+end
 local function set(o,k,v)
 	local r=raw[o]
+	check(r.class,k,v)
 	if r.props[k]==v then return end
 	r.props[k]=v
 	if not STILL[k] then version+=1 end
