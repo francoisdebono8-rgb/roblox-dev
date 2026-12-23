@@ -470,7 +470,10 @@ function District.buildV2(folder,district)
 		local k=1
 		local wide=District.V2WIDE[group]
 		local measure=wide and model:FindFirstChild(wide[1],true)
-		if measure then k=District.v2scale(math.max(measure.Size.X,measure.Size.Y,measure.Size.Z),wide[2]) end
+		if measure then k=District.v2scale(math.max(measure.Size.X,measure.Size.Y,measure.Size.Z),wide[2])
+		-- (23/12, the ANIMATEUR measured the same shrinking: Shared/KonohaV2.importScale; once only,
+		-- measured in the model itself where it can be: a file imported whole tomorrow stays as it is)
+		elseif V.importScale and V.importScale[group] then k=V.importScale[group] end
 		root:SetAttribute("Scale_"..group,k)
 		for _,d in model:GetDescendants() do
 			if d:IsA("MeshPart") then

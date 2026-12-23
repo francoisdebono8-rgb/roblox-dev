@@ -1108,10 +1108,14 @@ V.houses={
 	{-151.714,19.464,737.929,-0.97894,0,0.20426,0,1,0,-0.20426,0,-0.97894,40.61,38.93,42.4,"ilot_52_104"},
 	{-525.036,6.25,556.25,-0.72048,0,0.69347,0,1,0,-0.69347,0,-0.72048,40.61,12.5,42.4,"ilot_53_93"},
 	{-301.214,6.25,710.179,-0.9206,0,0.39051,0,1,0,-0.39051,0,-0.9206,40.61,12.5,42.4,"ilot_54_103"}}
+-- (INBOX-CM-SOL-VILLAGE: « le sol du village est plus petit que ses maisons ») Roblox shrinks a model whose
+-- extent passes 2 048 studs: sol came in at 2048/2909.79 (berge) and lieux at 2048/2367.56 (the cliff grass),
+-- measured against the FBX in ND-A59. buildV2 scales them back about the village centre (a piece stays <= 2 048).
+V.importScale={sol=2909.79/2048,lieux=2367.56/2048}
 -- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the
 -- uploaded v3 model 91128459859212; drop this line at its next upload
 V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}
-V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_"}
+V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}
 V.river={width=35.7,points={{1093.6,869.3},{942.1,485},{780.4,373.9},{703.6,293.2},{648.9,91.1},{483.2,-24.3},{325.4,-76.8},{254.6,-202.1},{133.6,-268.9},{-28.2,-232.5},{-180,-222.5},{-301.1,-293.2},{-422.5,-363.9},{-507.5,-444.6},{-685.4,-458.9},{-907.9,-525.7},{-1089.6,-707.5}}}
 V.ponds={{-291.1,-275,60.7},{-230.4,-230.4,53.6},{-169.6,-198.2,35.7},{-382.1,-327.5,46.4},{319.3,-72.9,39.3},{281.1,-141.4,28.6},{-313.2,392.1,25},{-570,315.4,28.6},{-355.7,137.5,25},{226.4,428.6,21.4},{-177.9,-652.9,25},{272.9,-479.3,25},{697.5,-175.7,25}}
 return V
