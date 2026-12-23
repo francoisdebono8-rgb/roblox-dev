@@ -157,10 +157,17 @@ function SoloPlay:walkers()
 	local out={}
 	local bodies=self.bodies or (function() local ok,Hub=pcall(function() return require(script.Parent.Hub) end);return ok and Hub.bodies or nil end)()
 	for player in bodies or {} do
-		if not self.runs[player] and self:root(player) then table.insert(out,player) end
+		-- (23/12, F29c) nobody dares a newcomer who has not met the three at the gate
+		if not self.runs[player] and self:root(player) and not self:newcomer(player) then table.insert(out,player) end
 	end
 	table.sort(out,function(a,b) return a.UserId<b.UserId end)
 	return out
+end
+function SoloPlay:newcomer(player)
+	local ok,out=pcall(function()
+		return require(script.Parent.Thugs).spares(require(script.Parent.Progression).view(player))
+	end)
+	return ok and out==true
 end
 -- The free street place nearest to `pos`, or nil.
 function SoloPlay:siteNear(pos)
@@ -202,6 +209,18 @@ function SoloPlay.forSeals(kits,beaten)
 	for _,kit in kits do if not (beaten and beaten[kit]) then table.insert(out,kit) end end
 	return if #out>0 then out else kits
 end
+-- (pure, 23/12, the playtest, F29c: two Lees in one street, one who dared and
+-- one at home) The kits whose home is out of sight of the street `at` (relative
+-- to HubMap.Origin); all of them where none is.
+SoloPlay.SIGHT=260
+function SoloPlay.away(kits,at)
+	local out={}
+	for _,kit in kits do
+		local home=HubMap.Masters[kit]
+		if not home or (Vector3.new(home.at.X-at.X,0,home.at.Z-at.Z)).Magnitude>SoloPlay.SIGHT then table.insert(out,kit) end
+	end
+	return if #out>0 then out else kits
+end
 -- One inspiration in the street at a time: he comes when the last one is gone
 -- for `every` s, near a walker, and leaves after `stay` s if nobody accepts.
 function SoloPlay:challengeStep(now)
@@ -221,7 +240,7 @@ function SoloPlay:challengeStep(now)
 	local site=root and self:siteNear(root.Position)
 	if not site then self.nextChallenge=now+10;return end
 	local own=who:GetAttribute("NinjaKit")
-	local kits=SoloPlay.forSeals(SoloPlay.challengers(own),self:beatenOf(who))
+	local kits=SoloPlay.away(SoloPlay.forSeals(SoloPlay.challengers(own),self:beatenOf(who)),site.at)
 	local kit=kits[self.random(1,#kits)]
 	self.challenge={kit=kit,site=site,at=now,leaveAt=now+Solo.Challenge.stay,line=Solo.Challenge.lines[kit]}
 	self:showChallenger(self.challenge,root.Position)

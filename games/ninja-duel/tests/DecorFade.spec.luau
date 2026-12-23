@@ -75,6 +75,20 @@ test("an ultimate's lens: turned about the bodies to a clear side, brought in be
 	local off=Camera.keepOff(Vector3.new(1,5,0),{Vector3.new(0,5,0),Vector3.new(30,5,0)})
 	assert(math.abs((off-Vector3.new(0,5,0)).Magnitude-Camera.KEEP_OFF)<1e-3,"the lens in a body")
 	assert(Camera.keepOff(Vector3.new(12,5,0),{Vector3.new(0,5,0)})==Vector3.new(12,5,0),"a lens far off moved")
+	-- (23/12, F225, F223) a bigger body keeps the lens further, a taller one is looked at higher
+	local far=Camera.keepOff(Vector3.new(1,5,0),{Vector3.new(30,5,0),Vector3.new(0,5,0)},{4.2,6})
+	assert(math.abs((far-Vector3.new(0,5,0)).Magnitude-6)<1e-3,"the lens in his hair")
+	local least,tall=Camera.sizeOf(4,2.4,2.9)
+	assert(least==Camera.KEEP_OFF and tall==0,"a fighter's size")
+	least,tall=Camera.sizeOf(8.4,5,4.6)
+	assert(math.abs(least-5.6)<1e-6 and math.abs(tall-1.5)<1e-6,"the boss's size: "..least..", "..tall)
+	-- (F204) both in the frame of the stands' lens (55 degrees), and large enough
+	for _,gap in {3,12,25,44} do
+		local dist=Camera.stand(gap)
+		local high=2*dist*math.tan(math.rad(27.5))
+		assert(high*1.6>=gap+6,"one of them out of the frame at "..gap)
+		if gap<=12 then assert(5.6/high>.24,string.format("he is %.0f %% of the frame at %d",560/high,gap)) end
+	end
 end)
 -- (23/12, Shared/Room) the village's wall is one mesh whose box is the whole village
 test("is there room: a wide mesh counts by its shape, the rest by their box as before",function()

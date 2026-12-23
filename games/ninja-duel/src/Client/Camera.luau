@@ -151,16 +151,31 @@ end
 -- body. KEEP_OFF: the nearest its lens comes to a body's middle.
 Camera.KEEP_OFF=4.2
 Camera.SHOT_TURNS={0,25,-25,50,-50,80,-80,120,-120}
--- (pure) `eye` pushed out of the bodies at `bodies` (their middles).
+-- (pure) `eye` pushed out of the bodies at `bodies` (their middles). `least`:
+-- one distance for all, or a list of each one's.
 function Camera.keepOff(eye,bodies,least)
-	least=least or Camera.KEEP_OFF
-	for _,p in bodies do
+	for i,p in bodies do
+		local need=(if type(least)=="table" then least[i] else least) or Camera.KEEP_OFF
 		local off=eye-p
-		if off.Magnitude<least then
-			eye=p+(if off.Magnitude>.05 then off.Unit else Vector3.new(0,.3,1).Unit)*least
+		if off.Magnitude<need then
+			eye=p+(if off.Magnitude>.05 then off.Unit else Vector3.new(0,.3,1).Unit)*need
 		end
 	end
 	return eye
+end
+-- (23/12, the playtest, F225: the Ōtsutsuki's hair, then his back, over the whole
+-- screen of an ultimate; F223: his horns in his own bubble) A body's size: how
+-- far a lens keeps from its middle, how much taller than a fighter it stands.
+Camera.STANDS=3.1 -- a fighter's hair over his root
+function Camera.bodySize(model)
+	local ok,cf,size=pcall(function() return model:GetBoundingBox() end)
+	local root=model and model:FindFirstChild("HumanoidRootPart")
+	if not (ok and cf and root) then return Camera.KEEP_OFF,0 end
+	return Camera.sizeOf(size.X,size.Z,cf.Position.Y+size.Y/2-root.Position.Y)
+end
+-- (pure) from the box's width and depth, and its top over his root
+function Camera.sizeOf(x,z,top)
+	return math.clamp(math.max(x,z)/2+1.4,Camera.KEEP_OFF,6.4),math.clamp(top-Camera.STANDS,0,3)
 end
 -- A shot's lens with a clear line to what it films: turned about it (the same
 -- turn for the whole shot: `turn`, nil on its first frame), then brought in
@@ -184,6 +199,10 @@ function Camera.clearShot(eye,at,blocked,turn)
 		reach=reach.Unit*math.max(math.min(length,2.6),length*free-1.2)
 	end
 	return at+reach,turn or 0
+end
+-- (pure) The stands' lens: how far and how high, for a pair `gap` studs apart.
+function Camera.stand(gap)
+	return math.max(19,gap*.8+12),6+gap*.16
 end
 -- (27/11, passe 4) the heights a street duel's lens may rise to over a house
 -- in its way (Camera:update)
@@ -804,11 +823,17 @@ function Camera:update(data,dt)
 		local shown=total-left
 		local split=total*.5
 		local first=shown<split
+		-- (23/12, the playtest, F130: rounds two and three open in 1.8 s: the other,
+		-- then him for a blink before BEGIN) a round after the first shows one face
+		-- up to BEGIN: his in the second, the other's in the third
+		local round=data.round or 1
+		local short=round>1 and data.dare==nil
+		if short then split=math.max(.1,total-(Config.IntroBegin or .75));first=true end
 		-- (24/11, an inspiration's challenge, Matches.challengeStart) he who
 		-- dares is shown first, for his line; then the player, under the VS card
 		local dare=data.dare
 		if dare and dare.lineFor then split=math.min(dare.lineFor,total-.2);first=shown<split end
-		local mine=(first and not dare) or (not first and dare~=nil)
+		local mine=if short then round%2==0 else (first and not dare) or (not first and dare~=nil)
 		local subject=if mine then a else target
 		local other=if mine then target else a
 		local toward=Vector3.new(other.X-subject.X,0,other.Z-subject.Z)
@@ -820,8 +845,15 @@ function Camera:update(data,dt)
 		-- during his line the lens stands back and looks over his head: he
 		-- stands whole under his bubble, in the lower half of the frame
 		local dareShot=first and dare~=nil
-		local closeFocus=subject+Vector3.new(0,(if dareShot then Camera.DARE_LOOK else 1.3)-u*.3,0)
-		local reach=if dareShot then Camera.DARE_REACH+u*1 else 6.2+u*1.2
+		-- (23/12, F223) one taller than a fighter: the lens looks higher, from further
+		if self.tallFor~=data.epoch then
+			self.tallFor=data.epoch
+			local _,tall=Camera.bodySize(bot)
+			self.tall=tall
+		end
+		local tall=if mine then 0 else self.tall or 0
+		local closeFocus=subject+Vector3.new(0,(if dareShot then Camera.DARE_LOOK+tall*.8 else 1.3+tall*.4)-u*.3,0)
+		local reach=(if dareShot then Camera.DARE_REACH+u*1 else 6.2+u*1.2)+tall*1.6
 		local close=closeFocus+toward*reach+across*sign*(2.6-u*1.6)+Vector3.new(0,(if dareShot then .1 else .4)+u*.3,0)
 		-- (QA 12/11: at BEGIN only the opponent was in the frame, far, the
 		-- player behind the lens) BEGIN cuts to the duel frame, as a fighting
@@ -1034,7 +1066,8 @@ function Camera:update(data,dt)
 				-- (23/12) out of the houses and of the bodies
 				if cine.shotIndex~=index then cine.shotIndex=index;cine.turn=nil end
 				weye,cine.turn=Camera.clearShot(weye,wat,self:shotBlocked(character,bot,folder),cine.turn)
-				weye=Camera.keepOff(weye,{a,target})
+				if not cine.least then cine.least={(Camera.bodySize(character)),(Camera.bodySize(bot))} end
+				weye=Camera.keepOff(weye,{a,target},cine.least)
 				if (wat-weye).Magnitude<.2 then wat=weye+frame.f end
 				local cf=CFrame.lookAt(weye,wat)*shake
 				-- The first shot eases in from the fight's lens; every later
@@ -1056,7 +1089,8 @@ function Camera:update(data,dt)
 		local eye=mid+Vector3.new(math.sin(angle)*look.dist,look.height,math.cos(angle)*look.dist)
 		if look.follow then eye=Vector3.new(eye.X,cine.floorY+look.height,eye.Z) end
 		eye=Camera.clearShot(eye,mid+Vector3.new(0,1,0),self:shotBlocked(character,bot,folder),0)
-		eye=Camera.keepOff(eye,{a,target})
+		if not cine.least then cine.least={(Camera.bodySize(character)),(Camera.bodySize(bot))} end
+		eye=Camera.keepOff(eye,{a,target},cine.least)
 		local cf=CFrame.lookAt(eye,mid+Vector3.new(0,1,0))*shake
 		local ease=math.clamp(t/.3,0,1)
 		camera.CFrame=(self.rigCF or camera.CFrame):Lerp(cf,ease)
@@ -1079,8 +1113,9 @@ function Camera:update(data,dt)
 		self.spectateSide=side
 		local drift=math.sin(clock*.12)*.35
 		local dir=(side*math.cos(drift)+line.Unit*math.sin(drift)).Unit
-		local dist=math.max(30,line.Magnitude*.9+22)
-		local eye=mid+dir*dist+Vector3.new(0,13+line.Magnitude*.15,0)
+		-- (23/12, the playtest, F204: fighters an eighth of the screen's height)
+		local dist,high=Camera.stand(line.Magnitude)
+		local eye=mid+dir*dist+Vector3.new(0,high,0)
 		local look=mid+Vector3.new(0,2,0)
 		-- (Studio 04/11: one of the arena's trees stood between the stands' lens
 		-- and the pair) Props in the way fade, as for the player's own lens; the

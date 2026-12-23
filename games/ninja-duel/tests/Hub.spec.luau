@@ -875,6 +875,10 @@ test("the run up a wall in the village: up it, over onto the roof, a kick off it
 	assert(k and k.X<0 and k.Y==Move.KICK.Y and m.climb==nil and not m.climbUsed and not m.leapUsed,"the kick")
 	assert(Move.climbStep(m,3.1,{wall=wall,into=1,air=true})==nil,"the same wall again at once")
 	assert(select(2,Move.climbStep(m,3.1,{wall={normal=Vector3.new(1,0,0),part={}},into=1,air=true}))=="start","the alley's other wall")
+	-- (23/12, F196) running into a trunk: round it by the side he is on, still going on
+	local way=Move.roundPost(Vector3.new(0,0,-1),.6)
+	assert(way.X>.9 and way.Z<-.2 and math.abs(way.Magnitude-1)<1e-4,"round a trunk by its right: "..tostring(way))
+	assert(Move.roundPost(Vector3.new(0,0,-1),-.6).X<-.9,"round a trunk by its left")
 	-- high enough for a three-storey house of the plan; the hop clears the feet
 	assert(Move.CLIMB*Move.CLIMB_TIME>=21*(HubMap.Scale or 1)+2,"the run up is short of the tallest houses")
 	assert(Move.MANTLE.Y^2/(2*196.2)>=3.5,"the hop at the top does not clear the feet")

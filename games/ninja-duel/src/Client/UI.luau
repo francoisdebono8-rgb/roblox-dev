@@ -1874,9 +1874,13 @@ function UI:buildDare()
 	-- the bubble: upper left of the middle, its tail down to the challenger
 	local bubble=frame(gui,UDim2.new(.5,-40,.2,0),UDim2.fromOffset(560,150),MANGA.paper,0)
 	bubble.AnchorPoint=Vector2.new(.5,0);bubble.ZIndex=70;bubble.Visible=false;bubble.Name="DareBubble";corner(bubble,60)
+	-- (23/12, the playtest, F223: turned to a clear ink like a menu, his horns in
+	-- it and its tail a lozenge) someone who speaks has a bubble of paper, as in
+	-- the street (Client/SayBubble)
+	bubble:SetAttribute("OwnColors",true)
 	create("UIStroke",bubble,{Color=MANGA.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	create("UIScale",bubble,{Scale=1}).Name="Pop"
-	local tail=frame(bubble,UDim2.new(.62,0,1,-6),UDim2.fromOffset(46,46),MANGA.paper,0);tail.Rotation=35;tail.ZIndex=69
+	local tail=frame(bubble,UDim2.new(.62,0,1,-6),UDim2.fromOffset(46,46),MANGA.paper,0);tail.Rotation=35;tail.ZIndex=69;tail:SetAttribute("OwnColors",true)
 	create("UIStroke",tail,{Color=MANGA.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.dareWho=text(bubble,"",UDim2.fromOffset(40,14),UDim2.new(1,-80,0,26),22,MANGA.red,TITLE_FONT)
 	self.dareWho.ZIndex=72

@@ -552,7 +552,8 @@ CUE.gates=function(ctx)
 		task.delay(.7,function() if rock.Parent then K.tween(rock,.3,{CFrame=CFrame.new(at),Transparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In) end end)
 		Debris:AddItem(rock,1.1)
 	end
-	UltimateFX.textPop(ctx.fx,"GATE OF LIMIT: OPEN",rgb(150,255,160),44,.6)
+	-- (23/12, the playtest, F227: « GATE OF LIMIT: OPEN » over « HIDDEN LOTUS »,
+	-- two texts for one blow) the blow's own name is enough
 	K.sound(K.anchorPart(ctx.fx.folder,p),K.SOUND.boom,.6,1.3)
 end
 CUE.airTrail=function(ctx)

@@ -345,4 +345,19 @@ test("the AI's plan: pressing first, a short turn at range or in wait, a beating
 	end
 end)
 
+-- (23/12, the playtest, F29c) two Lees in one street: one who dared, one at home
+test("he who dares in a street does not live in it",function()
+	local Play=H.load("Server/SoloPlay")
+	local kits=Play.challengers()
+	for id,spot in HubMap.Masters do
+		local out=Play.away(kits,spot.at)
+		assert(not table.find(out,id),id.." dares at his own door")
+		assert(#out>0,"nobody left to dare by "..id)
+		for _,kit in out do
+			local home=HubMap.Masters[kit].at
+			assert(Vector3.new(home.X-spot.at.X,0,home.Z-spot.at.Z).Magnitude>Play.SIGHT or #out==#kits,kit.." in sight of his home")
+		end
+	end
+	assert(#Play.away({"Leaf"},HubMap.Masters.Leaf.at)==1,"the only one left does not come")
+end)
 print(string.format("NinjaDuel things to do alone (DEC-047): %d PASS",passed))

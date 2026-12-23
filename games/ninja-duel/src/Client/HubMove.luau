@@ -395,6 +395,34 @@ local function overhang(character,root,normal)
 	return {out=out,top=down.Position.Y,low=under}
 end
 
+-- (23/12, the playtest, F196: running, a trunk stopped him dead, three seconds
+-- against it, its crown over the screen) What is thin (a trunk, a post: both
+-- sides of it free) is not run up from the ground: he goes round it, the stick
+-- untouched. From a jump he still catches it.
+Move.THIN=2.6              -- its sides are looked for this far beside him
+Move.POST_REACH=3.4
+-- (pure) His way round it: `dir` where he runs, `side` where he already is of
+-- its middle (the studs to its right, < 0: to its left).
+function Move.roundPost(dir,side)
+	local right=dir:Cross(Vector3.yAxis)
+	return (right*(if side<0 then -1 else 1)+dir*.3).Unit
+end
+local function postAhead(character,root,dir)
+	local p=rays(character)
+	local from=root.Position-Vector3.new(0,.6,0)
+	local hit=workspace:Raycast(from,dir*Move.POST_REACH,p)
+	if not hit or not hit.Instance.CanCollide or math.abs(hit.Normal.Y)>.4 then return nil end
+	local right=dir:Cross(Vector3.yAxis)
+	for _,s in {-1,1} do
+		local there=workspace:Raycast(from+right*s*Move.THIN,dir*(Move.POST_REACH+2.4),p)
+		if there and there.Instance.CanCollide then return nil end
+	end
+	-- a round trunk's face says which side of it he is on, a square one its middle
+	local side=hit.Normal:Dot(right)
+	if math.abs(side)<.05 then side=(root.Position-hit.Instance.Position):Dot(right) end
+	return Move.roundPost(dir,side)
+end
+
 -- The wall beside him (left or right, at the chest), for the run along it.
 local function beside(character,root,direction)
 	local flat=Vector3.new(direction.X,0,direction.Z)
@@ -666,6 +694,13 @@ function Move:step(dt)
 		-- the run up a wall
 		local direction=if self.climb then -self.climb.normal else hum.MoveDirection
 		local wall=look(character,root,direction)
+		if run and grounded and not self.climb and not busy and hum.MoveDirection.Magnitude>.1 then
+			local round=postAhead(character,root,Vector3.new(hum.MoveDirection.X,0,hum.MoveDirection.Z).Unit)
+			if round then
+				root.AssemblyLinearVelocity=round*hum.WalkSpeed+Vector3.new(0,root.AssemblyLinearVelocity.Y,0)
+				wall=nil
+			end
+		end
 		local near,ledge,over=nil,nil,nil
 		if self.climb then
 			if wall then
