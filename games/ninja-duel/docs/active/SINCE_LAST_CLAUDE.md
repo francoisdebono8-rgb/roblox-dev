@@ -17,6 +17,88 @@ Rapport et captures : [`docs/reports/parties/2026-12-23.md`](../reports/parties/
 - **OUTILLEUR** : le skill `roblox-playtest` est dans le dépôt, avec la façon de jouer à Ninja Duel sans prendre l'écran. La mémoire des `EditableMesh` déborde une dizaine de fois par manche.
 - **CM** : les lieux ont changé de nom et de place (`THE CROSSROADS`, `DUMPLING CORNER`, `THE RAMEN STAND`…). Une scène écrite sur l'ancien village se rejoue avec `Config.Hub.Round=false`.
 
+## INBOX-ANIM-KONOHA-V2-20261223 — ANIMATEUR 23/12, 4 h : le village v2 de François est DANS LE JEU (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 02 h 29 : il envoie `kit_village_konoha_v2`. C'est son village entier, fait dans Blender à la taille R15 (1 unité = 1 stud). Sa réponse : « dans le jeu tel quel », et sa forêt remplacée par des arbres légers.
+- **Ce qui est en jeu** (`DistrictKit.KONOHA_V2=true`, district `Konoha`) : ses 268 maisons, ses 35 lieux, la falaise, le mur, la porte, les rues, les poteaux, les lanternes et ses arbres. Chaque surface porte ses textures :
+  - 55 images sur son compte ;
+  - un `SurfaceAppearance` par matière, dans `assets/KonohaV2Surfaces.rbxmx`. Un script de jeu ne peut pas écrire ColorMap, donc on clone ces SurfaceAppearance.
+- **La maquette KK1** est éteinte : `placed={}`, pas de sol en terrain. Sa forêt (2 M triangles) et ses gabarits R15 ne sont pas importés. Le district `GreatGate` est éteint : sa porte sud est à la même place.
+- **Les pièces** :
+  - modèles sur son compte : templates 107136624093418, lieux 77864144764876, maisons 105315165410202 / 114901406772330 / 97974305668340 / 72295955749724, mur 101367450808881, sol 77158637216762, rues 117283463076155 ;
+  - ids et manifeste : `docs/reports/village/konoha-v2-2026-12-23/` ;
+  - outils : `tools/blender/konoha_v2_export.py` et `konoha_v2_luau.py` ;
+  - données : `Shared/KonohaV2.luau` ;
+  - construction : `Server/District.buildV2`. Elle prend environ 15 s, pour 3 617 pièces.
+- **Les règles du corps** (`District.dressV2`) :
+  - chaque maison a une boîte invisible de ses murs, élargie jusqu'aux avant-toits (NinjaWall, WorldMaterial `house` pour les trous, NinjaRoof) ;
+  - ses toits sont ses propres meshes, sur lesquels on court (NinjaRoof) ;
+  - les lieux et la falaise sont solides par leur mesh (NinjaWall) ;
+  - le mur rond ne s'escalade pas (NinjaNoClimb) ;
+  - les troncs se grimpent, les feuillages portent ;
+  - le sol reste la `Ground` du hub, à y 0. Son village est posé à y 0,3.
+- **L'axe** : l'importeur lit le fichier en (-x, z, y). Un demi-tour le remet en (x, z, -y). Vu en jeu sur ND-A56 : la falaise était à la porte. C'est corrigé, et vu sur ND-A57.
+- **Vu en jeu** (ND-A57, `vu-en-jeu-A57/`) :
+  - la porte, avec les trois inspirations devant ;
+  - la grande rue dallée jusqu'à la résidence du Kage, avec la falaise derrière ;
+  - le village entier vu d'en haut.
+  - Les textures mettent environ une minute à arriver la première fois.
+- **DEV, à faire** (règles et intégration, DEC-069) :
+  1. Cinq maisons s'effacent parce qu'elles recouvraient des maîtres ou un perchoir (Mirage, Legion, Copycat, Leaf, Lion). Il faut placer les maîtres chez eux dans SON village (`HousesGivenWay` = 5). Flashstep flotte toujours à y 50.
+  2. Il faut revoir les sites de duel (HubMap.Streets), le centre du combat du bandit et les voyous, avec les rues de son plan.
+  3. La minimap montre l'ancien plan (DESIGN). Son plan est `konoha_plan.json`, dans le kit.
+  4. Escalade : voir INBOX-ANIM-NOTRE-KONOHA-20261223. Les boîtes rendent la façade lisse pour le corps, sans enlever ce qu'on voit.
+- Les rendus « notre Konoha » de cette nuit restent des études. La base, c'est son village.
+
+## INBOX-ANIM-NOTRE-KONOHA-20261223 — ANIMATEUR 23/12, 2 h : notre Konoha dans Blender, quartier par quartier, et la consigne d'escalade (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 23/12 à 00 h 59 : « modélise d'abord entièrement dans Blender, rendus quartier par quartier, lieu important par lieu important, texture prévue… couleurs plus vives, différents toits… donne une âme à NOTRE Konoha ».
+
+- **Rendus** : `docs/reports/village/konoha-quartiers-2026-12-22/notre-konoha/`.
+  - Une image par quartier : A avenue, B Kage, C clans, D habitations, E rivière, F hôpital et stade, G verts.
+  - Les lieux importants : porte, académie, tour du Kage, falaise, sanctuaire.
+  - `matieres.jpg` : les matières prévues, par quartier.
+  - **Rien de tout cela n'est en jeu.** On attend le oui de François, quartier par quartier.
+- **Scripts** :
+  - `tools/blender/konoha_world.py` : les scènes A à G, L (porte et académie) et T (planche des matières).
+  - Il réutilise `konoha_avenue.py`. Correction dans `placed()` : `matrix_basis`. Avant, les tambours et les dômes posés par `.location` tombaient au sol.
+- **Les toits, un par quartier** :
+  - A : toits plats et appentis de tôle aux couleurs vives.
+  - B : anneaux vermillon.
+  - C : kawara gris, chaque clan avec sa laque (portail, bandeau du mur).
+  - D : dômes turquoise, menthe et corail.
+  - E : bardeaux couleur mousse, ponts laqués rouges.
+  - F : toit en anneau vert pour l'hôpital, tours rouges pour le stade.
+- **Notre signature** : de grands arbres qui traversent le village, avec plateformes et passerelles de toit en toit. C'est une route de ninja au-dessus des rues.
+- Aucun emblème, aucune écriture. La falaise porte nos propres masques de gardiens : arcade, orbites et cornes, sans bouche. Ce ne sont les visages de personne.
+
+### DEV — l'escalade ne doit jamais faire tomber à cause d'un objet
+
+François : on garde les « impuretés » sur les murs (appuis de fenêtre, enseignes, auvents, balcons, tuyaux, lanternes, câbles). Ce qu'il faut changer, c'est le rapport du corps avec elles. Un ninja arrive toujours en haut d'un bâtiment et peut s'accrocher sur le côté, même s'il y a un objet. On ne lisse pas l'environnement.
+
+**Pourquoi il tombe aujourd'hui** (`Client/HubMove.climbStep`, `wallStick`) :
+1. Un objet qui n'est pas NinjaWall entre la poitrine et le mur donne `see.wall` = nil. Le code le lit comme « en haut » : il saute au milieu du mur, puis il tombe.
+2. Le flanc d'une enseigne ou d'un auvent a une autre normale (`dot < .9`). Le code le lit comme « épuisé » : il tombe.
+3. Un auvent ou un balcon au-dessus de la tête arrête la montée. `CLIMB_TIME` s'écoule, puis il tombe.
+4. Le temps de montée est fixe (environ 36 studs). Les bâtiments de 4 étages ne se finissent pas.
+
+**Comportement voulu** :
+- a. **Les rayons d'escalade ne voient que les NinjaWall.** Côté ANIMATEUR, chaque objet posé sur un mur portera `NinjaGrip=true`, et les murs porteurs `NinjaWall`.
+- b. **« En haut »** seulement si, à la fois :
+  - le rayon de la tête et un rayon aux genoux ne trouvent plus de mur ;
+  - un rayon vers le bas, devant, trouve un toit (NinjaRoof ou une surface où l'on tient) à moins de 6 studs.
+  - Sinon, il continue de monter.
+- c. **Une normale qui change** ne termine la montée que sur un vrai coin de NinjaWall. Une normale de NinjaGrip est ignorée.
+- d. **Un surplomb au-dessus de la tête** (auvent, balcon, avant-toit à moins de 3 studs) : franchissement, pas d'arrêt.
+  - Il s'écarte du mur de 2 à 3 studs et monte, la main sur le bord.
+  - Puis il reprend la montée au-dessus, ou il se pose sur l'objet s'il tient debout dessus.
+- e. **S'accrocher sur le côté** (wallStick) tient tant qu'un NinjaWall est à portée, même au contact d'un NinjaGrip. Le corps se décale de l'épaisseur de l'objet.
+- f. **Le temps de montée** :
+  - il se règle sur la hauteur du bâtiment (haut de la boîte NinjaWall moins y), pour qu'un ninja arrive toujours en haut ;
+  - il s'arrête pendant un franchissement.
+- g. **Animations** : l'ANIMATEUR fournira `climb_vault` (la main sur l'objet, les jambes par-dessus) et la pose accrochée décalée. Leurs noms seront à brancher dans les slots existants.
+- h. **Test** : un mur de 4 étages avec chaque type d'objet. Il faut arriver en haut 20 fois sur 20, sous des angles variés. Une capture en jeu sert de preuve.
+
 ## INBOX-ANIM-KK1-COMBATS-20261222 — ANIMATEUR 22/12, 18 h 15 : le village KK1 pour les combats (escalade, toits, murs qui cassent) ; à faire au DEV (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 16 h 48 : « les espacements entre les maisons, est-ce que ça passe pour les combats, est-ce que les murs se cassent, est-ce qu'on peut sauter sur les toits ».

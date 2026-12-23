@@ -85,14 +85,17 @@ function Map.todoList()
 end
 
 -- ------------------------------------------------------------------ drawing
--- (23/12) The round village drawn by the map itself, from Shared/RoundMap (its
--- roofs, woods and water where they stand; assets/ui/generate_map_round.py).
+-- (23/12) The round village drawn by the map itself, from Shared/RoundMap: the
+-- streets, the river, the roofs, the places and the trees of François's own
+-- plan, where they stand (assets/ui/generate_map_round.py).
 -- In tiles of TILE studs: the round map only shows the ones near him.
 Map.TILE=240
-Map.WOOD=Color3.fromRGB(108,138,84)
+Map.WOOD=Color3.fromRGB(116,146,92)
 Map.WATER=Color3.fromRGB(112,158,186)
-Map.LAWN=Color3.fromRGB(205,201,158)
-Map.ROAD=Color3.fromRGB(232,214,176)
+Map.LAWN=Color3.fromRGB(222,206,164)
+Map.ROAD=Color3.fromRGB(238,224,190)
+Map.PAVED=Color3.fromRGB(196,190,178)
+Map.WALLED=Color3.fromRGB(176,186,132)
 Map.GREAT=Color3.fromRGB(92,78,68)
 local function drawRound(kit,village,zoom)
 	local okR,Shapes=pcall(function() return require(Shared.RoundMap) end)
@@ -101,45 +104,55 @@ local function drawRound(kit,village,zoom)
 	local O=HubMap.Origin
 	local function px(x,z) return Map.toPixels(x-O.X,z-O.Z,zoom) end
 	local tiles={}
-	local function tileOf(x,z)
-		local k=math.floor(x/Map.TILE)..","..math.floor(z/Map.TILE)
+	-- `layer`: what lies over what across the whole map (a tile's frame draws all
+	-- it holds at its own height): 2 water, 3 roads, 4 paved, 5 trees, 6 roofs
+	local function tileOf(x,z,layer)
+		local k=math.floor(x/Map.TILE)..","..math.floor(z/Map.TILE)..","..layer
 		local t=tiles[k]
 		if not t then
 			local ox,oy=px(math.floor(x/Map.TILE)*Map.TILE,math.floor(z/Map.TILE)*Map.TILE)
 			local f=kit.frame(village,UDim2.fromOffset(ox,oy),UDim2.fromOffset(Map.TILE*zoom,Map.TILE*zoom),M.paper,1)
-			f.Name="Tile";f.BorderSizePixel=0
+			f.Name="Tile";f.BorderSizePixel=0;f.ZIndex=layer
 			t={frame=f,ox=ox,oy=oy,x=(math.floor(x/Map.TILE)+.5)*Map.TILE-O.X,z=(math.floor(z/Map.TILE)+.5)*Map.TILE-O.Z}
 			tiles[k]=t
 		end
 		return t
 	end
-	local function shape(x,z,w,h,color,round,turn,order)
-		local t=tileOf(x,z)
+	local function shape(x,z,w,h,color,round,turn,layer)
+		local t=tileOf(x,z,layer)
 		local cx,cy=px(x,z)
 		local f=kit.frame(t.frame,UDim2.fromOffset(cx-t.ox,cy-t.oy),UDim2.fromOffset(math.max(2,w*zoom),math.max(2,h*zoom)),color,0)
-		f.AnchorPoint=Vector2.new(.5,.5);f.BorderSizePixel=0;f.ZIndex=order
+		f.AnchorPoint=Vector2.new(.5,.5);f.BorderSizePixel=0
 		if turn and turn~=0 then f.Rotation=turn end
 		if round then kit.create("UICorner",f,{CornerRadius=UDim.new(.5,0)}) end
 		return f
 	end
-	-- the ground inside the wall, the avenue
-	local cx,cy=px(0,-2898)
-	local ground=kit.frame(village,UDim2.fromOffset(cx,cy),UDim2.fromOffset(1796*zoom,1796*zoom),Map.LAWN,0)
-	ground.AnchorPoint=Vector2.new(.5,.5);ground.ZIndex=1
-	kit.create("UICorner",ground,{CornerRadius=UDim.new(.5,0)})
-	kit.create("UIStroke",ground,{Color=M.red,Thickness=math.max(2,14*zoom),ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-	local ax,ay=px(0,-2790)
-	local avenue=kit.frame(village,UDim2.fromOffset(ax,ay),UDim2.fromOffset(36*zoom,1560*zoom),Map.ROAD,0)
-	avenue.AnchorPoint=Vector2.new(.5,.5);avenue.ZIndex=2;avenue.BorderSizePixel=0
-	for _,w in Shapes.Water do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WATER,true,nil,2) end
-	for _,w in Shapes.Woods do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WOOD,true,nil,3) end
+	-- a round street, or the wall: an empty disc under a stroke as wide as it is
+	local function ring(x,z,inner,width,color,order,fill)
+		local cx,cy=px(x,z)
+		local f=kit.frame(village,UDim2.fromOffset(cx,cy),UDim2.fromOffset(inner*2*zoom,inner*2*zoom),fill or color,if fill then 0 else 1)
+		f.AnchorPoint=Vector2.new(.5,.5);f.BorderSizePixel=0;f.ZIndex=order
+		kit.create("UICorner",f,{CornerRadius=UDim.new(.5,0)})
+		kit.create("UIStroke",f,{Color=color,Thickness=math.max(2,width*zoom),ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+		return f
+	end
+	-- the ground inside the wall
+	ring(0,-2898,Shapes.Wall,12,M.red,1,Map.LAWN)
+	for _,w in Shapes.Ponds do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WATER,true,nil,2) end
+	for _,r in Shapes.River do shape(r[1],r[2],r[3],r[4],Map.WATER,false,r[5],2) end
+	for _,r in Shapes.Rings do ring(r[1],r[2],r[3]-r[4]/2,r[4],if r[5]==1 then Map.PAVED else Map.ROAD,if r[5]==1 then 4 else 3) end
+	for _,r in Shapes.Streets do shape(r[1],r[2],r[3],r[4],if r[6]==1 then Map.PAVED else Map.ROAD,false,r[5],if r[6]==1 then 4 else 3) end
+	for _,w in Shapes.Woods do shape(w[1],w[2],w[3]*2,w[3]*2,Map.WOOD,true,nil,5) end
 	for _,r in Shapes.Roofs do
 		local c=Shapes.Colors[r[6]]
-		shape(r[1],r[2],r[3],r[4],Color3.fromRGB(c[1],c[2],c[3]),r[7]==1,r[5],4)
+		shape(r[1],r[2],r[3],r[4],Color3.fromRGB(c[1],c[2],c[3]),r[7]==1,r[5],6)
 	end
-	-- the great buildings, plain: a plate where each stands (its seal says which)
-	for _,b in {{0,-3668,140,140,true,0},{64,-3495,150,60,false,-6},{-159,-2884,57,150,false,-5},{-271,-2915,114,114,true,0}} do
-		shape(b[1],b[2],b[3],b[4],Map.GREAT,b[5],b[6],5)
+	-- the great places, plain: a plate where each stands (its seal says which),
+	-- on its own green when it has a wall round it
+	for _,h in Shapes.Halls do
+		local walled=h[6]==2
+		local f=shape(h[1],h[2],h[3],h[4],if walled then Map.WALLED else Map.GREAT,h[6]==1,h[5],if walled then 4 else 6)
+		if walled then kit.create("UIStroke",f,{Color=Map.GREAT,Thickness=math.max(1,3*zoom),ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
 	end
 	return tiles
 end
@@ -204,6 +217,7 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 			local seal=kit.frame(village,UDim2.fromOffset(x,y),UDim2.fromOffset(size,size),
 				if kind=="todo" then (M.gold or Color3.fromRGB(232,178,48)) elseif kind=="master" then M.red else M.ink,0)
 			seal.AnchorPoint=Vector2.new(.5,.5);seal.Rotation=if kind=="todo" then 45 else 0
+			seal.ZIndex=12 -- over the drawn village's layers
 			kit.create("UIStroke",seal,{Color=M.paper,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 			if kind~="todo" then
 				local round=kit.create("UICorner",seal,{});round.CornerRadius=UDim.new(.5,0)
@@ -215,6 +229,7 @@ local function drawVillage(kit,parent,zoom,tier,labels)
 				local east=x>w-230
 				local t=kit.text(village,(if kind=="todo" then Map.TODO[p.id][1].."  •  " else "")..p.name,UDim2.fromOffset(if east then x-252 else x+12,y-9),UDim2.fromOffset(240,18),13,M.ink,kit.STRONG_FONT or kit.BODY_FONT,
 					if east then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left)
+				t.ZIndex=13
 				kit.create("UIStroke",t,{Color=M.paper,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 			end
 		end

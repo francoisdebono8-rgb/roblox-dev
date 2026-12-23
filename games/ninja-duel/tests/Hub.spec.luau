@@ -880,6 +880,51 @@ test("the run up a wall in the village: up it, over onto the roof, a kick off it
 	assert(Move.MANTLE.Y^2/(2*196.2)>=3.5,"the hop at the top does not clear the feet")
 end)
 
+-- (23/12, François: « un ninja arrive toujours en haut d'un bâtiment et peut
+-- s'accrocher sur le côté, même s'il y a un objet ») Client/HubMove.climbStep.
+test("a wall as it is: a window's hollow, a gap, a tall building and what hangs over him never drop him",function()
+	local Move=H.load("Client/HubMove")
+	local wall={normal=Vector3.new(-1,0,0),part={}}
+	local m=Move.new()
+	-- a building of 80 studs: the run lasts to its top
+	local _,what=Move.climbStep(m,0,{wall=wall,into=1,run=true,high=80})
+	assert(what=="start","he does not take it")
+	_,what=Move.climbStep(m,80/Move.CLIMB,{wall=wall,into=1,air=true})
+	assert(what=="climb","out of breath before the top of a tall building")
+	-- the chest over a window's hollow, his head still at the wall: on he goes
+	local v
+	v,what=Move.climbStep(m,80/Move.CLIMB,{wall=nil,near=wall,ledge=false})
+	assert(what=="climb" and v.Y==Move.CLIMB and m.climb,"a window's hollow threw him off")
+	-- the head is past the wall, the knees are not, and the roof is there: the hop
+	v,what=Move.climbStep(m,80/Move.CLIMB,{wall=nil,near=wall,ledge=true})
+	assert(what=="top" and v.X>0,"no hop with the roof before him")
+	-- nothing of the wall, no roof seen: a moment more, then the hop all the same
+	m=Move.new()
+	Move.climbStep(m,0,{wall=wall,into=1,run=true,high=20})
+	assert(select(2,Move.climbStep(m,.2,{wall=nil,ledge=false}))=="climb","a gap at once taken for the top")
+	assert(select(2,Move.climbStep(m,.2+Move.GAP_TIME+.02,{wall=nil,ledge=false}))=="top","up into the sky")
+	-- an eave over his head: round it, not stopped under it
+	m=Move.new()
+	Move.climbStep(m,0,{wall=wall,into=1,run=true})
+	v,what=Move.climbStep(m,.3,{wall=wall,over={out=6,top=44}})
+	assert(what=="over" and v==nil and m.climb==nil and m.over and m.over.top==44,"stopped under the eave")
+	local path=Move.overPath(Vector3.new(0,38,0),wall.normal,6,44,3)
+	assert(path[2].X==-6 and path[2].Y==38,"not out past its edge")
+	assert(path[3].Y>=44+3 and path[4].X>-6,"not over it and onto it")
+	local gone,last,done=0,38,false
+	while not done and gone<60 do
+		local at,way
+		at,way,done=Move.overAt(path,gone);gone+=.5
+		assert(at.Y>=last-1e-3 and math.abs(way.Magnitude-1)<1e-3,"down again on the way");last=at.Y
+	end
+	assert(done and gone<30,"the way round never ends")
+	-- up again from the eave, the stick still into the wall, no press asked
+	m.over=nil;m.climbUsed=false;m.againUntil=2
+	assert(select(2,Move.climbStep(m,1.5,{wall=wall,into=1,air=false,run=false}))=="start","he stops on the eave")
+	Move.landed(m)
+	assert(Move.climbStep(m,2.5,{wall=wall,into=1,air=false,run=false})==nil,"walking into a wall climbs it, long after")
+end)
+
 -- (23/11, step 4, DEC-048; François: « pas du tout ninja feel ») the walker's
 -- body posed by the kit's own clips (Client/HubBody): the gait by the ground
 -- covered, the wall run leaning off the wall, the bound, the roll.

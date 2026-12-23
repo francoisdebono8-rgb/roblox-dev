@@ -219,7 +219,7 @@ function Matches:finalFight(player,rematch)
 	s.masterTrial=nil;s.firstStage=nil;s.challenge=nil;s.thug=nil;s.firstFight=nil;s.coach=nil
 	s.final={level=story.final.level,won=story.final.won}
 	s.aiLevel=B.level
-	s.nextSite={key=d.key,origin=HubMap.Origin+d.at,radius=d.radius,place=d.place,street=true,axis=d.axis,start=d.start,final=true}
+	s.nextSite={key=d.key,origin=HubMap.Origin+d.at,radius=d.radius,place=d.place,street=true,axis=d.axis,start=d.start,final=true,back=d.back}
 	local ok=self:start(player,own,B.kit,false)
 	s.nextSite=nil
 	if ok~=true then s.final=nil;return false,"start" end
@@ -622,7 +622,8 @@ function Matches:start(player,playerId,botId,training,options)
 	if site then
 		s.origin=site.origin
 		local axis=site.axis or Vector3.zAxis
-		s.returnTo={at=site.origin-HubMap.Origin+axis*site.radius*.5,face=-axis}
+		-- (23/12) `back`: a place with no way out (the stadium's sand) sends him back to its door
+		s.returnTo=site.back or {at=site.origin-HubMap.Origin+axis*site.radius*.5,face=-axis}
 	else
 		-- (QA 12/11) The lane's stadium is the one already in the world, its
 		-- last duel's damage undone: only the two bodies are new at BEGIN.

@@ -1373,6 +1373,25 @@ function Hub.ringSetup()
 	Hub.ringReady=ok==true
 	return Hub.ringReady
 end
+-- (23/12) A master whose place is being fought on steps out, and is back once
+-- it is over: he was in the ring and beside it at once (as the Ōtsutsuki's
+-- final already did, Server/StoryPlay.step). `want`: the rings standing, by name.
+Hub.outside={} -- [master id] = his model
+function Hub.stepOut(want)
+	local holder=Hub.folder and Hub.folder:FindFirstChild("Masters")
+	if not holder then return end
+	for id,spot in HubMap.Masters do
+		local busy=spot.duel~=nil and want["DuelRing_"..tostring(spot.duel.key or id)]~=nil
+		local model=Hub.outside[id]
+		if busy and not model then
+			model=holder:FindFirstChild(id)
+			if model then Hub.outside[id]=model;model.Parent=nil end
+		elseif model and not busy then
+			Hub.outside[id]=nil
+			model.Parent=holder
+		end
+	end
+end
 -- The rings of the duels fought now: `active` = {{key, origin, radius}}.
 -- Raised for a new one, taken down for one over; the walkers inside set out.
 function Hub.duelRings(active)
@@ -1411,13 +1430,15 @@ function Hub.duelRings(active)
 			end
 		end
 	end
+	Hub.stepOut(want)
 	-- the passers-by inside: set down outside, facing the fight
 	for _,body in Hub.bodies do
 		local root=body.character and body.character:FindFirstChild("HumanoidRootPart")
 		if root then
 			for _,site in want do
 				local d=Vector3.new(root.Position.X-site.origin.X,0,root.Position.Z-site.origin.Z)
-				if d.Magnitude<site.radius+1 then
+				-- (23/12) a ring up on a roof is not round the walkers of the street under it
+				if d.Magnitude<site.radius+1 and math.abs(root.Position.Y-site.origin.Y)<20 then
 					local out=if d.Magnitude>.1 then d.Unit else Vector3.xAxis
 					local at=Vector3.new(site.origin.X,root.Position.Y,site.origin.Z)+out*(site.radius+3)
 					pcall(function() body.character:PivotTo(CFrame.lookAt(at,Vector3.new(site.origin.X,at.Y,site.origin.Z))) end)

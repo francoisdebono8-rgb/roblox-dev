@@ -51,6 +51,22 @@ Move.CLIMB_INTO=.55        -- how straight into the wall he must be moving
 Move.MANTLE=Vector2.new(q(18*R),q(42*R)) -- the hop over the top: forward, up (feet over the edge)
 Move.KICK=Vector2.new(q(34*R),q(50*R))   -- the kick off the wall: away, up
 Move.REGRAB=.3             -- after a kick, the same wall again not before
+-- (23/12, François: « un ninja arrive toujours en haut d'un bâtiment et peut
+-- s'accrocher sur le côté, même s'il y a un objet ») What is on a wall (a sign,
+-- a sill, a pipe, a window's hollow) never drops him: his rays look through
+-- all but the walls to run on; he is at the top only with nothing more of the
+-- wall at his chest, his head nor his knees, and a roof to stand on ahead; the
+-- run lasts as long as the wall is high; what hangs over him (an eave, an
+-- awning, a balcony) he goes round, out past its edge, up and onto it, and
+-- runs on up from there while the stick stays into the wall.
+Move.HEAD,Move.KNEES=2.1,-2.1   -- the two other rays, from the body's centre
+Move.LEDGE=6               -- a roof he can stand on, this far under his head at most
+Move.GAP_TIME=.25          -- nothing of the wall and no roof: still up this long
+Move.OVERHANG=3            -- what hangs this near over his head is in the way
+Move.OVER_OUT=11           -- as deep as this he goes round it
+Move.OVER_HIGH=9           -- and as thick as this
+Move.OVER_SPEED=q(40*R)    -- his speed round it
+Move.AGAIN=.7              -- up the wall again from its top within this, no press asked
 
 -- (27/11, François: « course latérale sur les murs, une vraie adaptation au
 -- mur, qu'on puisse combattre sur les murs à la perpendiculaire ») Two more
@@ -147,16 +163,35 @@ end
 -- off the ground, run = running, scale = the tree's share}. Returns the velocity to give the body
 -- this frame (nil: leave it to the humanoid) and what happened ("start",
 -- "climb", "top", "spent", nil).
+-- (23/12) and `near` (the wall at his head or his knees: a window's hollow is
+-- still the wall), `ledge` (true, false or nil when not looked for: a roof to
+-- stand on ahead), `over` (the way round what hangs over him, {out, top}),
+-- `high` (how far up the wall goes over his chest).
 function Move.climbStep(m,now,see)
 	local c=m.climb
 	if c then
+		if see.over then
+			m.climb=nil;m.leapUsed=false
+			m.over={at=now,normal=c.normal,out=see.over.out,top=see.over.top}
+			return nil,"over"
+		end
 		-- the chest over the top: a hop onto the roof
 		if not see.wall then
+			if see.near and see.ledge~=true then
+				c.gapAt=nil
+				return -c.normal*2+Vector3.yAxis*Move.CLIMB,"climb"
+			end
+			-- nothing of the wall, and no roof seen ahead: a little more of the way up
+			if see.ledge==false then
+				c.gapAt=c.gapAt or now
+				if now-c.gapAt<Move.GAP_TIME then return -c.normal*2+Vector3.yAxis*Move.CLIMB,"climb" end
+			end
 			m.climb=nil
 			return -c.normal*Move.MANTLE.X+Vector3.yAxis*Move.MANTLE.Y,"top"
 		end
+		c.gapAt=nil
 		-- round a corner, or spent: he falls, his second jump given back
-		if see.wall.normal:Dot(c.normal)<.9 or now-c.at>=Move.CLIMB_TIME*(c.scale or 1) then
+		if see.wall.normal:Dot(c.normal)<.9 or now-c.at>=math.max(Move.CLIMB_TIME*(c.scale or 1),c.high or 0) then
 			m.climb=nil;m.leapUsed=false
 			return nil,"spent"
 		end
@@ -164,11 +199,32 @@ function Move.climbStep(m,now,see)
 		return -c.normal*6+Vector3.yAxis*Move.CLIMB,"climb"
 	end
 	if m.climbUsed or not see.wall or (see.into or 0)<Move.CLIMB_INTO then return nil,nil end
-	if not (see.air or see.run) then return nil,nil end
+	if not (see.air or see.run or (m.againUntil~=nil and now<m.againUntil)) then return nil,nil end
 	if m.kickedFrom==see.wall.part and now-m.kickedAt<Move.REGRAB then return nil,nil end
-	m.climb={at=now,normal=see.wall.normal,part=see.wall.part,scale=see.scale or 1}
+	-- `high`: the time it takes to its very top, a second over
+	m.climb={at=now,normal=see.wall.normal,part=see.wall.part,scale=see.scale or 1,
+		high=if see.high then see.high/Move.CLIMB+1 else nil}
 	m.climbUsed=true
 	return -see.wall.normal*6+Vector3.yAxis*Move.CLIMB,"start"
+end
+-- (pure, 23/12) The way round what hangs over him: from `from` out past its
+-- edge, up over it, back onto it, the soles `lift` under the body's centre.
+function Move.overPath(from,normal,out,top,lift)
+	local side=from+normal*out
+	local over=Vector3.new(side.X,top+lift+.4,side.Z)
+	return {from,side,over,over-normal*2.6}
+end
+-- (pure) Where he is on that way after `gone` studs: the point, the way he
+-- moves (unit), and whether it is done.
+function Move.overAt(path,gone)
+	for i=2,#path do
+		local leg=path[i]-path[i-1]
+		local long=leg.Magnitude
+		if gone<long then return path[i-1]+leg.Unit*gone,leg.Unit,false end
+		gone-=long
+	end
+	local last=path[#path]-path[#path-1]
+	return path[#path],last.Unit,true
 end
 -- The jump pressed on the wall: the kick (pure). Returns the velocity or nil.
 function Move.kick(m,now)
@@ -261,32 +317,86 @@ function Move.climbable(part,normal)
 	if not part or part:GetAttribute("NinjaWall")~=true or part:GetAttribute("NinjaNoClimb")==true then return false end
 	return math.abs(normal.Y)<.3
 end
--- The ray of a frame: the wall ahead at the chest (only parts tagged
--- NinjaWall, in the village).
 local params
-local function look(character,root,direction)
+local function rays(character)
 	if not params then params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude end
 	params.FilterDescendantsInstances={character}
+	return params
+end
+-- The first wall to run on along `way`, through whatever is hung on it (three
+-- things at most); nil when there is none, or its face there is not upright.
+Move.THROUGH=3
+local function wallAlong(character,from,way)
+	local p=rays(character)
+	local ignore={character}
+	for _=0,Move.THROUGH do
+		local hit=workspace:Raycast(from,way,p)
+		if not hit then return nil end
+		if hit.Instance:GetAttribute("NinjaWall")==true then
+			return if Move.climbable(hit.Instance,hit.Normal) then hit else nil
+		end
+		table.insert(ignore,hit.Instance);p.FilterDescendantsInstances=ignore
+	end
+	return nil
+end
+-- The ray of a frame: the wall ahead at the chest, `up` studs over it (only
+-- parts tagged NinjaWall, in the village).
+local function look(character,root,direction,up,reach)
 	local flat=Vector3.new(direction.X,0,direction.Z)
 	if flat.Magnitude<.1 then return nil end
-	flat=flat.Unit
-	local hit=workspace:Raycast(root.Position,flat*Move.CLIMB_REACH,params)
-	if not (hit and Move.climbable(hit.Instance,hit.Normal)) then return nil end
+	local hit=wallAlong(character,root.Position+Vector3.new(0,up or 0,0),flat.Unit*(reach or Move.CLIMB_REACH))
+	if not hit then return nil end
 	return {normal=Vector3.new(hit.Normal.X,0,hit.Normal.Z).Unit,part=hit.Instance}
+end
+-- How far up the wall goes over `y` (its part's own top).
+local function heightLeft(part,y)
+	local s,cf=part.Size,part.CFrame
+	local half=(math.abs(cf.RightVector.Y)*s.X+math.abs(cf.UpVector.Y)*s.Y+math.abs(cf.LookVector.Y)*s.Z)/2
+	return part.Position.Y+half-y
+end
+-- A roof he can stand on just past the wall `normal` faces: true or false.
+local function ledgeAhead(character,root,normal)
+	local head=root.Position+Vector3.new(0,Move.HEAD+1.6,0)
+	for _,far in {2.2,3.6,5} do
+		local hit=workspace:Raycast(head-normal*far,Vector3.new(0,-Move.LEDGE-1.6,0),rays(character))
+		if hit and hit.Normal.Y>.5 and hit.Instance.CanCollide then return true end
+	end
+	return false
+end
+-- What hangs over his head while he runs up, and the way round it: {out, top},
+-- or nil (nothing there, or no way).
+local function overhang(character,root,normal)
+	local p=rays(character)
+	local head=root.Position+Vector3.new(0,1.6,0)
+	local over=workspace:Raycast(head+normal*.3,Vector3.new(0,Move.OVERHANG,0),p)
+	if not (over and over.Instance.CanCollide) then return nil end
+	-- out to where the sky is clear, his own body's width past it
+	local edge=nil
+	for out=1.5,Move.OVER_OUT,.75 do
+		local hit=workspace:Raycast(head+normal*out,Vector3.new(0,Move.OVERHANG+Move.OVER_HIGH,0),p)
+		if not (hit and hit.Instance.CanCollide and hit.Position.Y-over.Position.Y<Move.OVER_HIGH) then edge=out;break end
+	end
+	if not edge then return nil end
+	local out=edge+1.4
+	local side=workspace:Raycast(root.Position,normal*(out+1),p)
+	if side and side.Instance.CanCollide then return nil end
+	-- its top, just inside that edge
+	local down=workspace:Raycast(Vector3.new(0,over.Position.Y+Move.OVER_HIGH,0)+Vector3.new(root.Position.X,0,root.Position.Z)+normal*(edge-1.2),
+		Vector3.new(0,-Move.OVER_HIGH-1,0),p)
+	if not (down and down.Instance.CanCollide and down.Normal.Y>.4) then return nil end
+	return {out=out,top=down.Position.Y}
 end
 
 -- The wall beside him (left or right, at the chest), for the run along it.
 local function beside(character,root,direction)
-	if not params then params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude end
-	params.FilterDescendantsInstances={character}
 	local flat=Vector3.new(direction.X,0,direction.Z)
 	if flat.Magnitude<.1 then return nil end
 	flat=flat.Unit
 	local right=flat:Cross(Vector3.yAxis)
 	local best=nil
 	for _,dir in {right,-right,(right+flat).Unit,(-right+flat).Unit} do
-		local hit=workspace:Raycast(root.Position,dir*Move.SIDE_REACH,params)
-		if hit and Move.climbable(hit.Instance,hit.Normal) and (not best or hit.Distance<best.distance) then
+		local hit=wallAlong(character,root.Position,dir*Move.SIDE_REACH)
+		if hit and (not best or hit.Distance<best.distance) then
 			best={normal=Vector3.new(hit.Normal.X,0,hit.Normal.Z).Unit,part=hit.Instance,distance=hit.Distance,position=hit.Position}
 		end
 	end
@@ -294,10 +404,8 @@ local function beside(character,root,direction)
 end
 -- The wall under his feet while he stands on it (a ray from the root back to it).
 local function under(character,root,normal,reach)
-	if not params then params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude end
-	params.FilterDescendantsInstances={character}
-	local hit=workspace:Raycast(root.Position,-normal*reach,params)
-	if not (hit and Move.climbable(hit.Instance,hit.Normal)) then return nil end
+	local hit=wallAlong(character,root.Position,-normal*reach)
+	if not hit then return nil end
 	return {normal=Vector3.new(hit.Normal.X,0,hit.Normal.Z).Unit,part=hit.Instance,position=hit.Position}
 end
 
@@ -390,6 +498,7 @@ function Move:standFrame(character,hum,root,dt,busy)
 	if not wall then self:leaveWall(hum,root);return "lost",0 end
 	st.normal,st.part=wall.normal,wall.part
 	local up=Move.wallAxes(wall.normal)
+	rays(character) -- (what hangs on the wall no longer left out: the floor under it counts)
 	local walk=if busy then Vector3.zero else Move.wallStick(hum.MoveDirection,wall.normal)
 	local motion=walk*Move.STAND_SPEED
 	local foot=wall.position+motion*dt
@@ -405,7 +514,7 @@ function Move:standFrame(character,hum,root,dt,busy)
 		end
 	end
 	-- the top: over it onto the roof
-	local top=wall.part.Position.Y+wall.part.Size.Y*.5
+	local top=foot.Y+heightLeft(wall.part,foot.Y)
 	if foot.Y>top-.4 then
 		self:leaveWall(hum,root)
 		root.AssemblyLinearVelocity=-wall.normal*Move.MANTLE.X+Vector3.yAxis*Move.MANTLE.Y
@@ -438,7 +547,7 @@ function Move:step(dt)
 	-- (21/12) a new body: nothing of the old one's jump, wall or fall goes on
 	if self.of~=character then
 		self.of=character
-		Move.landed(self);self.stand=nil;self.leapAt=nil;self.kickedAt=-1;self.mantleAt=nil;self.lungeAt=nil;self.fallAt=nil;self.jumpedAt=nil;self.released=true
+		Move.landed(self);self.stand=nil;self.over=nil;self.leapAt=nil;self.kickedAt=-1;self.mantleAt=nil;self.lungeAt=nil;self.fallAt=nil;self.jumpedAt=nil;self.released=true
 	end
 	-- Shift held, or the run latched (L3, the touch RUN button) until he stops.
 	-- (Latched standing still, it waits for him to move: the rest that ends
@@ -466,13 +575,13 @@ function Move:step(dt)
 		if away.Magnitude<.1 then away=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z) end
 		if away.Magnitude>.01 then away=away.Unit end
 		if self.stand then self:leaveWall(hum,root) end
-		self.climb=nil;self.side=nil;self.stand=nil;self.queued=nil
+		self.climb=nil;self.side=nil;self.stand=nil;self.queued=nil;self.over=nil
 		root.AssemblyLinearVelocity=away*Move.FALL_PUSH+Vector3.new(0,Move.FALL_UP,0)
 		pcall(function() hum:ChangeState(Enum.HumanoidStateType.Freefall) end)
 	end
 	local falling=Move.falling(self,os.clock())
 	if falling then hum.WalkSpeed=0;hum.JumpPower=0 end
-	if grounded and not self.climb and not self.stand then Move.landed(self) end
+	if grounded and not self.climb and not self.stand and not self.over then Move.landed(self) end
 	local share=tonumber(Players.LocalPlayer:GetAttribute("NinjaWallRun")) or 1
 	local now=os.clock()
 	local what=nil
@@ -502,7 +611,7 @@ function Move:step(dt)
 			if happened=="start" then
 				self.lungeAt,self.lungeTime=now,time
 				if self.stand then self:leaveWall(hum,root) end
-				self.climb=nil;self.side=nil;self.stand=nil
+				self.climb=nil;self.side=nil;self.stand=nil;self.over=nil
 			end
 		end
 	end
@@ -510,6 +619,22 @@ function Move:step(dt)
 		-- carried on the arc: no wall to run on until he lands
 	elseif falling then
 		-- (19/12) down: no wall either
+	elseif self.over then
+		-- (23/12) round what hung over him: out, up, onto it
+		local o=self.over
+		if not o.path then
+			o.path=Move.overPath(root.Position,o.normal,o.out,o.top,hum.HipHeight+root.Size.Y/2)
+			hum:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+		local spot,way,done=Move.overAt(o.path,(now-o.at)*Move.OVER_SPEED)
+		root.CFrame=CFrame.lookAt(spot,spot-o.normal)
+		root.AssemblyLinearVelocity=way*(if done then 8 else Move.OVER_SPEED)
+		root.AssemblyAngularVelocity=Vector3.zero
+		if done then
+			self.over=nil;self.climbUsed=false;self.sideUsed=false
+			self.againUntil=now+Move.AGAIN
+			self.mantleAt=now;what="top"
+		end
 	elseif self.stand then
 		-- standing on the wall (27/11)
 		local happened,speed=self:standFrame(character,hum,root,dt,busy)
@@ -533,13 +658,23 @@ function Move:step(dt)
 		-- the run up a wall
 		local direction=if self.climb then -self.climb.normal else hum.MoveDirection
 		local wall=look(character,root,direction)
+		local near,ledge,over=nil,nil,nil
+		if self.climb then
+			if wall then
+				over=overhang(character,root,self.climb.normal)
+			else
+				near=look(character,root,direction,Move.HEAD,Move.CLIMB_REACH+.8) or look(character,root,direction,Move.KNEES,Move.CLIMB_REACH+.8)
+				ledge=ledgeAhead(character,root,self.climb.normal)
+			end
+		end
 		local into=0
 		if wall and hum.MoveDirection.Magnitude>.1 then into=hum.MoveDirection.Unit:Dot(-wall.normal) end
 		local stickInto=into
 		if self.climb then into=1 end
 		local climbWall=self.climb
 		local velocity
-		velocity,what=Move.climbStep(self,now,{wall=wall,into=into,air=not grounded,run=run,scale=share*Move.breath(wall and wall.part)})
+		velocity,what=Move.climbStep(self,now,{wall=wall,into=into,air=not grounded,run=run,scale=share*Move.breath(wall and wall.part),
+			near=near,ledge=ledge,over=over,high=if wall then heightLeft(wall.part,root.Position.Y) else nil})
 		if velocity then
 			root.AssemblyLinearVelocity=velocity
 			if what=="start" then
@@ -578,9 +713,9 @@ function Move:step(dt)
 		self.seenSeq=seq
 		if character:GetAttribute("NinjaPose")=="emote" then self.emoteClip,self.emoteAt=character:GetAttribute("NinjaEmote"),os.clock() end
 	end
-	self.climbing=self.climb~=nil
+	self.climbing=self.climb~=nil or self.over~=nil
 	-- (23/11, step 5) what the others need to pose him: his move, sent on change
-	local pose=if self.climb then "climb" elseif self.stand then "wallstand"
+	local pose=if self.climb or self.over then "climb" elseif self.stand then "wallstand"
 		elseif self.side then (if self.side.side>0 then "siderunR" else "siderunL") else "none"
 	if self.lungeAt and self.lungeAt>(self.sentLunge or 0) then pose="lunge";self.sentLunge=self.lungeAt
 	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose="leap";self.sentLeap=self.leapAt
@@ -613,7 +748,7 @@ function Move:step(dt)
 		pcall(require(script.Parent.HubBody).poseOthers,poser.Authored,dt,root.Position)
 		local v=root.AssemblyLinearVelocity
 		local okP,why=pcall(poser.step,poser,character,hum,{now=os.clock(),dt=dt,speed=wallSpeed or Vector3.new(v.X,0,v.Z).Magnitude,vy=if self.stand then 0 else v.Y,
-			grounded=(grounded and not self.climb and not self.side) or self.stand~=nil,climbing=self.climb~=nil,climbSpeed=Move.CLIMB,
+			grounded=(grounded and not self.climb and not self.side and not self.over) or self.stand~=nil,climbing=self.climbing,climbSpeed=Move.CLIMB,
 			sideRun=self.side and self.side.side,sideSpeed=self.side and self.side.speed,onWall=self.stand~=nil,
 			leapAt=self.leapAt,kickAt=if self.kickedAt and self.kickedAt>0 then self.kickedAt else nil,mantleAt=self.mantleAt,
 			lungeAt=self.lungeAt,lungeTime=self.lungeTime,aimAt=self.aimAt,

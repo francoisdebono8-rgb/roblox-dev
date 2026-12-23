@@ -1,67 +1,112 @@
-# The round village as plain shapes for the map (23/12, DEV: the minimap still
-# showed the streets of the village before it). Read from the game's own data:
-# the footprint of every house of Shared/KonohaKK1 where it stands, the trees
-# in clumps, the water of Shared/KonohaKK1Ground. Client/MiniMap draws them.
+# François's village v2 as plain shapes for the map (23/12, DEV: the minimap
+# still showed the streets of the village before it). Read from his own files:
+# his plan (konoha_plan.json: streets, river, ponds, the wall), his houses and
+# trees (manifest.json) and the walls of his places as measured in his geometry
+# (mesures.json, tools/village/konoha_v2_measure.py), all in
+# docs/reports/village/konoha-v2-2026-12-23/. Client/MiniMap draws them.
 # It writes src/Shared/RoundMap.luau; run it again after a change of the
 # village:   python3 assets/ui/generate_map_round.py
-import math,os,re
+import json,math,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 SRC=os.path.join(HERE,'..','..','src','Shared')
-X0,Z0,CELL=-900,-3800,4                       # the ground's grid (its corner, a cell)
-BASE={'KH0':(35,28),'KH1':(35,28),'KH2':(28,25),'KH3':(31,31),'KH4':(33,31),'KH5':(39,30),'KShop0':(31,27),'KShop1':(31,27),'KRamen':(37,27),'KPolice':(69,49)}
-SHOP=(214,156,84)
-def mix(c,o,t): return tuple(round(a+(b-a)*t) for a,b in zip(c,o))
-
-ground=open(os.path.join(SRC,'KonohaKK1Ground.luau'),encoding='utf-8').read()
-rows=re.findall(r'^\t"([^"]+)"',ground,re.M)
-grid=[''.join(ch*int(n) for n,ch in re.findall(r'(\d+)([a-z.])',r)) for r in rows]        # [x][z]
-
-village=open(os.path.join(SRC,'KonohaKK1.luau'),encoding='utf-8').read()
-village=village[village.index('K.placed={'):]
-placed=[]
-for m in re.finditer(r'\{"(\w+)",CFrame\.new\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)\*CFrame\.Angles\(0,(-?[\d.]+),0\),([\d.]+),([\d.]+)(?:,\{([^}]*)\})?\}',village):
-    cols=dict((n,tuple(map(int,c.split(',')))) for n,c in re.findall(r'(\w+)=Color3\.fromRGB\(([\d, ]+)\)',m.group(8) or ''))
-    placed.append((m.group(1),float(m.group(2)),float(m.group(4)),float(m.group(5)),float(m.group(6)),float(m.group(7)),cols))
+DOC=os.path.join(HERE,'..','..','docs','reports','village','konoha-v2-2026-12-23')
+K,CZ=25/7,-2898                               # his plan is in metres; the village's centre (Shared/DistrictKit)
+PIECE=110                                     # a street is cut in pieces this long (studs), a tile of the map each
+# a roof's colour on the paper map, by its material: his roofs, a little faded
+ROOF={'tuile_ocre':(214,164,84),'tuile_orange':(212,126,66),'tuile_corail':(206,108,84),'tuile_brun_rouge':(158,78,60),
+	'tuile_verte':(112,142,92),'tuile_ardoise':(92,100,118),'tole_bleue':(96,134,176),'tole_turquoise':(108,164,164),'toit_planches':(158,146,126)}
+DECK=(196,186,168)                            # a flat roof
+def load(n): return json.load(open(os.path.join(DOC,n),encoding='utf-8'))
+plan,man,walls=load('konoha_plan.json'),load('manifest.json'),load('mesures.json')
+def world(x,y): return x*K,-y*K+CZ
 
 colours=[]
 def colour(c):
-    c=tuple(round(v/12)*12 for v in c)
     if c not in colours: colours.append(c)
     return colours.index(c)+1
+mats={}
+for p in man['parts']:
+    if p['group'].startswith('maisons'): mats.setdefault(p['name'].split('__')[0],set()).add(p['mat'])
+def axis(q):                                  # the house's own x in the world: its turn, clockwise on the map
+    w,x,y,z=q
+    return math.degrees(math.atan2(-2*(x*y+z*w),1-2*(y*y+z*z)))
 roofs=[]
-for name,x,z,yaw,sx,sy,cols in sorted((p for p in placed if p[0].split('_')[0] in BASE),key=lambda p:p[2]):
-    kind=name.split('_')[0];w,h=BASE[kind]
-    c=mix(cols.get('roof',(150,84,58)) if kind.startswith('KH') else SHOP,(170,120,84),.14)
-    r=(round(x),round(z),round(w*sx),round(h*sy),round(-math.degrees(yaw))%180,colour(c),1 if kind=='KH3' else 0)
-    if r not in roofs: roofs.append(r)
+for h in man['houses']:
+    kinds=[m for m in mats.get(h['name'],()) if m in ROOF]
+    x,z=h['c'][0],-h['c'][1]+CZ;w,d=h['size'][0],h['size'][1]
+    # his round houses: the small square boxes (28.9 and 32.5 studs), under a cone
+    roofs.append((round(x),round(z),round(w),round(d),round(axis(h['q']))%180,colour(ROOF[sorted(kinds)[0]] if kinds else DECK),1 if abs(w-d)<.1 and w<34 else 0))
+roofs.sort(key=lambda r:r[1])
 
-def clumps(points,cell,base,grow,least=1):
+halls=[]
+for w in walls:
+    if w['n'] in (33,34,35): kind=1
+    else: kind={'round':1,'hall':0,'walls':2}[w['kind']]
+    halls.append((round(w['x']),round(w['z']),round(w['w']),round(w['d']),round(w['deg'])%180,kind))
+halls.sort(key=lambda h:-(h[5]==2))           # the walled grounds first, what stands in them over them
+
+def pieces(points,width):
+    out=[]
+    for a,b in zip(points,points[1:]):
+        (ax,az),(bx,bz)=world(*a),world(*b);L=math.hypot(bx-ax,bz-az);n=max(1,math.ceil(L/PIECE))
+        for i in range(n):
+            u=(i+.5)/n;out.append((round(ax+(bx-ax)*u),round(az+(bz-az)*u),round(L/n+width*.36),round(width),round(math.degrees(math.atan2(bz-az,bx-ax)))%180))
+    return out
+streets,rings=[],[]
+for r in sorted(plan['rues'],key=lambda r:r['sol']=='dallage'):
+    paved=1 if r['sol']=='dallage' else 0;w=r['largeur']*K
+    if 'cercle' in r:
+        cx,cy,rad=r['cercle']
+        if paved: x,z=world(cx,cy);rings.append((round(x),round(z),round(rad*K,1),round(w,1),paved))
+        else:                                 # the round walk by the wall: in straight pieces, the river passes under them
+            n=math.ceil(2*math.pi*rad*K/90);streets+=[p+(paved,) for i in range(n) for p in pieces([(cx+rad*math.cos(2*math.pi*(i+k)/n),cy+rad*math.sin(2*math.pi*(i+k)/n)) for k in (0,1)],w)]
+    else: streets+=[p+(paved,) for p in pieces(r['points'],w)]
+inside=[p for p in plan['riviere']['points']]
+river=[p for p in pieces(inside,plan['riviere']['largeur']*K) if math.hypot(p[0],p[1]-CZ)<plan['rayon_mur']*K-10]
+ponds=[(round(world(x,y)[0]),round(world(x,y)[1]),round(r*K)) for x,y,r in plan['eaux']]
+
+def clumps(points,cell,base,grow):
     cells={}
     for x,z in points: cells.setdefault((math.floor(x/cell),math.floor(z/cell)),[]).append((x,z))
-    return [(round(sum(a for a,_ in l)/len(l)),round(sum(b for _,b in l)/len(l)),round(base+grow*math.sqrt(len(l)))) for l in cells.values() if len(l)>=least]
-woods=clumps([(p[1],p[2]) for p in placed if p[0].startswith('KTree')],56,10,7.6)
-water=clumps([(X0+i*CELL,Z0+j*CELL) for i,col in enumerate(grid) for j,ch in enumerate(col) if ch=='w'],26,5,2.6,3)
+    return [(round(sum(a for a,_ in l)/len(l)),round(sum(b for _,b in l)/len(l)),round(base+grow*math.sqrt(len(l)))) for l in cells.values()]
+trees=[(p['p'][0],-p['p'][1]+CZ) for p in man['placements'] if p['t'].startswith('arbre')]
+woods=clumps(trees,44,4,8)
 
 def lines(l,per):
     return ',\n'.join('\t'+','.join('{'+','.join(map(str,r))+'}' for r in l[i:i+per]) for i in range(0,len(l),per))
 out=os.path.join(SRC,'RoundMap.luau')
 open(out,'w',encoding='utf-8').write(f"""-- GENERATED by assets/ui/generate_map_round.py. Do not edit by hand.
--- The round village as plain shapes, for Client/MiniMap (world studs):
--- R.Roofs {{x, z, width, depth, turn in degrees, colour, 1 = a round house}},
--- R.Woods and R.Water {{x, z, radius}}, R.Colors the roofs' colours.
+-- François's village v2 as plain shapes, for Client/MiniMap (world studs, turns in degrees):
+-- R.Roofs {{x, z, width, depth, turn, colour, 1 = a round house}}, R.Colors the roofs' colours,
+-- R.Halls his places {{x, z, width, depth, turn, 0 a building, 1 a round one, 2 a walled ground}},
+-- R.Streets and R.River {{x, z, length, width, turn}} (a street: + 1 = paved), R.Rings the round
+-- streets {{x, z, radius, width, 1 = paved}}, R.Ponds and R.Woods {{x, z, radius}}, R.Wall its radius.
 local R={{}}
+R.Wall={round(plan['rayon_mur']*K)}
 R.Colors={{
 {lines(colours,8)}
 }}
 R.Roofs={{
 {lines(roofs,8)}
 }}
+R.Halls={{
+{lines(halls,8)}
+}}
+R.Streets={{
+{lines(streets,8)}
+}}
+R.Rings={{
+{lines(rings,8)}
+}}
+R.River={{
+{lines(river,8)}
+}}
+R.Ponds={{
+{lines(ponds,12)}
+}}
 R.Woods={{
 {lines(woods,12)}
 }}
-R.Water={{
-{lines(water,12)}
-}}
 return R
 """)
-print(os.path.relpath(out,os.getcwd()),len(roofs),'roofs',len(woods),'woods',len(water),'water',len(colours),'colours',os.path.getsize(out),'bytes')
+print(os.path.relpath(out,os.getcwd()),len(roofs),'roofs',len(halls),'halls',len(streets),'streets',len(rings),'rings',len(river),'river',len(ponds),'ponds',len(woods),'woods',os.path.getsize(out),'bytes')
