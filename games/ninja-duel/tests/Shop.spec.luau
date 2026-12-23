@@ -348,8 +348,9 @@ test("every overlay fits a narrow or portrait window: its CLOSE on screen, a cor
 				assert((if phone then 1060 else 1500)*r.scale<=v.X and (if phone then 500 else 800)*r.scale<=v.Y,name.." card wider than the window at "..size[1])
 			end
 			inside(Lobby.closeRect(v,kit),v,"Players online")
-			local sheet=kit.fitScale(v,1220,720,1.2)
-			assert(1120*sheet<=v.X and 640*sheet<=v.Y,"the controls sheet is wider than the window at "..size[1])
+			local Sheet=H.load("Client/ControlsSheet")
+			local sheet,L=Sheet.fit(v,kit),Sheet.layout(v)
+			assert(L.W*sheet<=v.X and L.H*sheet<=v.Y,"the controls sheet is wider than the window at "..size[1])
 			-- small: the large corner close shows (and stays inside the window)
 			local small=ShopPanel.fit(v,kit)<kit.SMALL and not ShopPanel.isPhone(v)
 			assert(ui.shopPanel.corner.Visible==small and ui.treePanel.corner.Visible==small,
@@ -812,6 +813,8 @@ test("settings: sound and camera steps, the report sent with its place",function
 		page.volumeMinus.click();assert(page.volumeText.Text=="90%","SOUND −")
 		page.forceReport=true;page:draw();assert(page.reportButton.Visible,"REPORT on the test place")
 		page.reportButton.click();page.field.Text="Stuck on a roof";page.sendButton.click()
+		local asked=0;page.onControls=function() asked+=1 end
+		page.controls.click();assert(asked==1 and not page:shown(),"CONTROLS opens their page, the settings away");page:show("x")
 		assert(sent[1][1]=="Report" and sent[1][2].text=="Stuck on a roof" and sent[1][2].where=="KONOHA • THE PLAZA","the report")
 		page.close.click();assert(not page:shown(),"X")
 	end)

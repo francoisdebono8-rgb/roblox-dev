@@ -150,6 +150,13 @@ local SCENES={
 	champion=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
 	suivi=function() local ui,UI=interface();local d=duel(plate("GentleFist"),plate("Lion"),{spectate=true,cup={next={roundName="QUARTER-FINAL"}}});ui:render(d);local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render(d);return ui end,
 	rideau=function() local ui=interface();H.load("Client/Curtain").start(playerGui,{loading=true,progress=.6});return ui end,
+	touches=function() local ui=fight(duel(plate("Leaf"),plate("Mirage")));ui:toggleControls()
+		-- (Main.client: his buttons go under a sheet)
+		for _,g in playerGui:GetChildren() do if g.Name=="NinjaTouch" then g.Enabled=false end end
+		if process.env.ND_UI_MANETTE then ui:buildControls("pad") end
+		return ui end,
+	attente=function() local ui=interface();ui:render({phase="Queue",queue={since=12,fighter="Leaf",code=process.env.ND_UI_CODE}});return ui end,
+	entrainement=function() return fight(duel(plate("Leaf"),plate("Mirage"),{tutorial={index=3,total=9,title="Break his guard",key="RMB",pad="△",touch="HEAVY",id="break"}})) end,
 	voyou=function() local ui,UI=interface();H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end):show({id=7,name="Ryoji",line="Your Ryō or we fight.",ask=120,win=200,lose=60,ryo=640},0);return ui end,
 	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,

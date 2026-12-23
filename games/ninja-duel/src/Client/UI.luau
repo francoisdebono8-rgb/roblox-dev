@@ -162,7 +162,9 @@ local CARD=MANGA.ink
 local function inkCard(card,radius)
 	card.BackgroundColor3=CARD;card.BackgroundTransparency=0
 	create("UICorner",card,{CornerRadius=UDim.new(0,math.min(radius or 4,4))})
-	create("UIStroke",card,{Color=MANGA.paper,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	-- (23/12, drawn beside the others, tools/ui: a thick cream frame, the manga's, on the
+	-- last seven cards the ink skin does not reach) the ink's faint line (Client/InkSkin)
+	create("UIStroke",card,{Color=MANGA.paper,Thickness=2,Transparency=.72,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local line=create("Frame",card,{Position=UDim2.fromOffset(18,-4),Size=UDim2.new(.32,0,0,8),BackgroundColor3=MANGA.red,BorderSizePixel=0,Rotation=-1})
 	create("UICorner",line,{CornerRadius=UDim.new(0,4)})
 	return card
@@ -692,7 +694,10 @@ function UI.new(parent,send)
 		local okS,SettingsPanel=pcall(function() return require(script.Parent.SettingsPanel) end)
 		if okS and SettingsPanel then
 			local made,panel=pcall(SettingsPanel.new,UI.kit,self.gui,send)
-			if made then self.settings=panel end
+			if made then
+				self.settings=panel
+				panel.onControls=function() if not self.controls.Visible then self:toggleControls() end end
+			end
 		end
 		-- (DESIGN 23/11, step 4) the tournament's entry: his build of 100 points
 		local okE,CupEntry=pcall(function() return require(script.Parent.CupEntry) end)
@@ -1216,43 +1221,19 @@ function UI.new(parent,send)
 	-- screen: the moves grouped by what they are for, then the fighter's own
 	-- strings and jutsu. A small chip on the HUD and a button on the roster say
 	-- where it is; nothing else lists keys during a fight.
-	self.controls=frame(self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),Color3.fromRGB(6,5,8),.25)
-	-- (UI review 04/11, finding 11) over the bracket (40-52) and the players
-	-- list (70), under an invitation (80).
-	self.controls.ZIndex=75;self.controls.Visible=false
-	-- (Audit 04/11) the sheet takes the clicks (they went through to the roster).
-	self.controls.Active=true
-	local sheet=inkCard(frame(self.controls,UDim2.fromScale(.5,.5),UDim2.fromOffset(1120,640),CARD,0))
-	sheet.AnchorPoint=Vector2.new(.5,.5);sheet.ZIndex=76
-	local sheetScale=create("UIScale",sheet,{Scale=1})
-	-- (14/11) the sheet fits a narrow window too; small, a corner close.
-	local sheetCorner=cornerClose(self.controls,function() if self.controls.Visible then self:toggleControls() end end)
-	local function fitSheet()
-		local v=workspace.CurrentCamera.ViewportSize
-		sheetScale.Scale=fitScale(v,1220,720,1.2)
-		sheetCorner.Visible=sheetScale.Scale<SMALL
-	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitSheet);fitSheet()
-	local sheetTitle=text(sheet,"CONTROLS",UDim2.fromOffset(36,20),UDim2.fromOffset(600,52),48,palette.paper,TITLE_FONT)
-	sheetTitle.ZIndex=42
-	self.controlsClose=text(sheet,"",UDim2.fromOffset(1120-900,30),UDim2.fromOffset(400,30),16,palette.muted,BODY_FONT,Enum.TextXAlignment.Right)
-	self.controlsClose.ZIndex=77
-	-- (UI review 04/11, finding 1) a phone had no TAB: the sheet could not be
-	-- closed. A real button, which the pad's focus takes when the sheet opens.
-	self.controlsCloseButton=button(sheet,"CLOSE",UDim2.fromOffset(1120-236,14),UDim2.fromOffset(200,64),function() if self.controls.Visible then self:toggleControls() end end,palette.red)
-	self.controlsCloseButton.ZIndex=78
-	-- (B1 lot 3, B0 defect 8) EFFECTS FULL / LOW: fewer particles, no screen
-	-- tint, a calmer lens (lighter phones; a duel judged with and without).
-	self.effectsButton=button(sheet,"EFFECTS: FULL",UDim2.fromOffset(1120-476,14),UDim2.fromOffset(228,64),function()
-		local low=not (FXKit and FXKit.calm)
-		if FXKit then FXKit.setLow(low) end
-		self.effectsButton.Text=if low then "EFFECTS: LOW" else "EFFECTS: FULL"
-		if self.onEffects then self.onEffects(low) end
-	end)
-	self.effectsButton.ZIndex=78;self.effectsButton.TextSize=22
-	frame(sheet,UDim2.fromOffset(36,78),UDim2.fromOffset(1048,3),palette.red,0).ZIndex=42
-	self.controlsBody=frame(sheet,UDim2.fromOffset(36,96),UDim2.fromOffset(1048,520),palette.ink,1)
-	self.controlsBody.ZIndex=42
+	-- (23/12: Client/ControlsSheet, for the device in hand; a phone opens it from
+	-- the settings)
+	self.controlsSheet=require(script.Parent.ControlsSheet).new(UI.kit,self.gui,{
+		close=function() if self.controls.Visible then self:toggleControls() end end,
+		-- (B1 lot 3, B0 defect 8) EFFECTS FULL / LOW: fewer particles, no screen
+		-- tint, a calmer lens (lighter phones; a duel judged with and without).
+		effects=function()
+			local low=not (FXKit and FXKit.calm)
+			if FXKit then FXKit.setLow(low) end
+			if self.onEffects then self.onEffects(low) end
+			return if low then "EFFECTS: LOW" else "EFFECTS: FULL"
+		end})
+	self.controls=self.controlsSheet.root
 	-- The HUD chip that says where the sheet is.
 	-- (23/12, the playtest F10: too small to be read, in an empty band)
 	self.controlsChip=text(self.hud,"",UDim2.new(0,24,1,-60),UDim2.fromOffset(172,36),22,palette.paper,TITLE_FONT)
@@ -1427,60 +1408,16 @@ function UI:refreshSelection()
 	end
 	self.routeNote.Text=if p.Routes then KitTexts.name(self.player).." STRINGS  "..Controls.localize(p.Routes) else ""
 end
--- The controls sheet: opened over any screen, built for the device in hand
--- and the fighter being played.
-local GROUPS={
-	{"MOVE",{{"Move","WASD","L stick"},{"Sprint","Sprint"},{"Jump","Jump"},{"Lock / unlock","Lock"},{"Wall run: into a wall","—","—"},{"Off the wall","WallDetach"}}},
-	{"ATTACK",{{"Light strike (string)","Light"},{"Heavy strike","Heavy"},{"Grab, then throw","Grab"},{"Tool","Tool"},{"Kunai: draw / sheathe","Arm"},{"Chase / chakra dash","Pursuit"}}},
-	{"DEFEND",{{"Guard (hold)","Guard"},{"Dodge","Dodge"},{"Escape when hit (substitution)","Substitute"},{"Feint a heavy","Feint"},{"Break a grab","Grab"}}},
-	{"NINJA ARTS",{{"Jutsu 1-4","1  2  3  4","R1 + □ △ ○ ×"},{"Seal jutsu (hold the 2nd page)","hold C + 1-5","hold L2 + R1 + □△○× / D↑"},{"Jutsu 5","Technique5"},{"Chakra-infuse (hold + action)","Chakra"},{"Awaken (low health)","Awaken"},{"Ultimate (bar full)","Ultimate"}}},
-}
-function UI:buildControls(pad)
-	local body=self.controlsBody
-	body:ClearAllChildren()
-	local K,P=Controls.KeyLabel,Controls.PadLabel
-	local function key(entry)
-		-- (OUTILLEUR 27/11, AZERTY: « WASD » next to the dodge « A ») keys in his own labels
-		if entry[3] then return if pad then entry[3] else Controls.localize(entry[2]) end
-		local label=if pad then P[entry[2]] else K[entry[2]]
-		return label or entry[2]
-	end
-	for g,group in GROUPS do
-		local x=(g-1)%2*530;local y=math.floor((g-1)/2)*200
-		local head=text(body,group[1],UDim2.fromOffset(x,y),UDim2.fromOffset(500,28),24,palette.gold,TITLE_FONT);head.ZIndex=43
-		for r,entry in group[2] do
-			local row=y+30+(r-1)*27
-			local chip=text(body,key(entry),UDim2.fromOffset(x,row),UDim2.fromOffset(150,23),15,palette.paper,TITLE_FONT,Enum.TextXAlignment.Center)
-			chip.BackgroundColor3=palette.red;chip.BackgroundTransparency=.1;chip.ZIndex=43;corner(chip,4)
-			chip.TextScaled=true;create("UITextSizeConstraint",chip,{MaxTextSize=15})
-			local label=text(body,entry[1],UDim2.fromOffset(x+162,row),UDim2.fromOffset(350,23),15,palette.text,BODY_FONT);label.ZIndex=43
-		end
-	end
+-- The controls sheet (Client/ControlsSheet): opened over any screen, built for the
+-- device in hand ("keys", "pad", "touch") and the fighter being played.
+function UI:buildControls(device)
 	-- The fighter in play (on the roster: the one picked): his strings, his jutsu.
 	local h=self.lastHuman
 	-- (Audit 04/11) his own fighter: in his own duel the one he plays, else
 	-- the one picked (a watched match or the bracket showed someone else's).
 	local own=h~=nil and not self.lastSpectate and (self.lastPhaseSeen=="Duel" or self.lastPhaseSeen=="Result")
 	local id=if self.selection.Visible or not own then self.player else h.fighterId
-	local def=Fighters[id or ""]
-	local y=410
-	local head=text(body,if def then KitTexts.fullName(id) else "YOUR FIGHTER",UDim2.fromOffset(0,y),UDim2.fromOffset(1048,28),24,palette.gold,TITLE_FONT);head.ZIndex=43
-	local combo=Controls.comboHelp(MoveGraphs[id or ""] or {},pad)
-	local strings=text(body,combo,UDim2.fromOffset(0,y+32),UDim2.fromOffset(1048,40),15,palette.text,BODY_FONT);strings.ZIndex=43
-	if def and def.Techniques then
-		local names={}
-		for i,spec in def.Techniques do if i<=5 then table.insert(names,(if pad then Controls.TechniquePad[i] else tostring(i)).."  "..Text.upper(spec.Name or spec.Id or "")) end end
-		local jutsu=text(body,table.concat(names,"     "),UDim2.fromOffset(0,y+78),UDim2.fromOffset(1048,22),15,palette.paper,TITLE_FONT);jutsu.ZIndex=43
-		jutsu.TextScaled=true;create("UITextSizeConstraint",jutsu,{MaxTextSize=15})
-		if def.SealJutsu then
-			local key=if pad then {"□","△","○","×","D↑"} else {"1","2","3","4","5"}
-			local seals={}
-			for i,spec in def.SealJutsu do table.insert(seals,key[i].."  "..Text.upper(spec.Name)) end
-			local sealRow=text(body,(if pad then "HOLD L2 + R1  " else "HOLD C  ")..table.concat(seals,"     "),UDim2.fromOffset(0,y+104),UDim2.fromOffset(1048,22),15,palette.gold,BODY_FONT);sealRow.ZIndex=43
-			sealRow.TextScaled=true;create("UITextSizeConstraint",sealRow,{MaxTextSize=15})
-		end
-	end
-	self.controlsClose.Text=(if pad then "START" else "TAB").." to close"
+	self.controlsSheet:draw(device,id,Fighters[id or ""],MoveGraphs[id or ""] or {})
 end
 -- (DEC-032) The seal slip. (04/11, user: « une 2e page de jutsu ») The seal
 -- jutsu are a second page of the four jutsu keys: keyboard C held + 1-5, pad
@@ -1549,13 +1486,17 @@ function UI:toggleControls()
 	local open=not self.controls.Visible
 	if open and not self:controlsAllowed() then return end
 	if open then
-		local pad=false
-		pcall(function() pad=Controls.isGamepad(UIS:GetLastInputType()) end)
-		self:buildControls(pad)
+		local device="keys"
+		pcall(function()
+			local last=UIS:GetLastInputType()
+			if Controls.isGamepad(last) then device="pad" elseif last==Enum.UserInputType.Touch or UIS.TouchEnabled and not UIS.KeyboardEnabled then device="touch" end
+		end)
+		self:buildControls(device)
 	end
 	self.controls.Visible=open
-	if open then pcall(function() GuiService.SelectedObject=self.controlsCloseButton end)
-	elseif GuiService.SelectedObject==self.controlsCloseButton then pcall(function() GuiService.SelectedObject=nil end) end
+	local close=self.controlsSheet.close
+	if open then pcall(function() GuiService.SelectedObject=close end)
+	elseif GuiService.SelectedObject==close then pcall(function() GuiService.SelectedObject=nil end) end
 end
 -- The ink stroke crosses the screen (0.5 s): the new screen is already under
 -- it, uncovered by its trailing edge.

@@ -1,27 +1,18 @@
--- SETTINGS (DESIGN, step 5, DEC-049): the sound, the camera's sensitivity,
--- the controls, and on the test place REPORT A PROBLEM. A page of the manga.
+-- SETTINGS (DESIGN, step 5, DEC-049): the sound, the camera's sensitivity, the way
+-- to the controls (Client/ControlsSheet), and on the test place REPORT A PROBLEM. A
+-- page of the manga.
 --
 -- What it sets, for the DEV to read (attributes on the LocalPlayer, kept for
 -- the session): NinjaVolume (0..1, also applied to SoundService's groups and
 -- loose sounds here) and NinjaCameraSensitivity (0.4..2). REPORT sends
 -- "Report" {text, where} — the DEV records it (the test place's button).
-local Shared=game:GetService("ReplicatedStorage").NinjaDuel
-local Controls=require(Shared.Controls)
-
 local S={}
 S.__index=S
-S.W,S.H=860,760
+-- (23/12) five rows for every screen; the report's button under them on the test place.
+S.W,S.H,S.REPORT_H=860,416,76
 S.STEPS={volume=.1,sensitivity=.2,music=.1,ambience=.1}
 S.LIMITS={volume={0,1},sensitivity={.4,2},music={0,1},ambience={0,1}}
 S.MAX_REPORT=300
--- What the CONTROLS block lists: the action, its key, its pad button
--- (keys written QWERTY, shown with the player's own labels: Controls.localize).
-S.ROWS={
-	{"MOVE","WASD","LEFT STICK"},{"LIGHT / HEAVY","LMB / RMB","X / Y"},{"GUARD","F","L1"},{"DODGE","Q","B"},
-	{"JUMP","SPACE","A"},{"KUNAI","R","R2"},{"CHAKRA","Z","L2"},{"SUBSTITUTE","X","D-PAD RIGHT"},
-	{"TECHNIQUES","1 2 3 4","R1 + X Y A B"},{"MAP","M","—"},
-}
-
 -- ------------------------------------------------------------------ pure
 function S.step(value,kind,dir)
 	local lo,hi=S.LIMITS[kind][1],S.LIMITS[kind][2]
@@ -53,23 +44,26 @@ function S.new(kit,gui,send)
 	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=79
 	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local scale=kit.create("UIScale",card,{Scale=1})
-	-- (23/12, seen at 844 x 390: a list of keys on a phone, buttons of 24 px) a
-	-- phone's page is the four rows, as large as the screen lets them
-	local keys=kit.frame(card,UDim2.fromOffset(0,340),UDim2.fromOffset(S.W,330),M.paper,1);keys.ZIndex=80
-	self.keysBox=keys
+	-- (23/12, seen at 844 x 390: a list of keys on a phone, buttons of 24 px) the rows
+	-- as large as the screen lets them; the keys have their own page
+	local title,stroke
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		local phone=v.Y<560 and v.X>v.Y
-		local h=if phone then (if S.testPlace() then 424 else 352) else S.H
-		keys.Visible=not phone
+		local h=S.H+(if S.testPlace() or self.forceReport then S.REPORT_H else 0)
 		card.Size=UDim2.fromOffset(S.W,h)
-		scale.Scale=if phone then kit.fitScale(Vector2.new(v.X,v.Y),S.W+24,h+24,1.1) else kit.fitScale(Vector2.new(v.X,v.Y-58),S.W+24,S.H+24,1.1)
+		local s=(kit.pageFit or kit.fitScale)(v,S.W,h)
+		scale.Scale=s
+		if title then
+			local x=if kit.clearBar then kit.clearBar((v.X-S.W*s)/2,(v.Y-h*s)/2,s,28,10) else 28
+			title.Position=UDim2.fromOffset(x,10);stroke.Position=UDim2.fromOffset(x,70)
+		end
 	end
+	self.fit=fit
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
 	local function z(o,d) o.ZIndex=80+(d or 0);return o end
 	local function ring(o,t) kit.create("UIStroke",o,{Color=M.ink,Thickness=t or 3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border});return o end
-	z(kit.text(card,"SETTINGS",UDim2.fromOffset(28,10),UDim2.fromOffset(500,64),60,M.ink,kit.TITLE_FONT))
-	z(kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(180,6),M.red,0))
+	title=z(kit.text(card,"SETTINGS",UDim2.fromOffset(28,10),UDim2.fromOffset(500,64),60,M.ink,kit.TITLE_FONT))
+	stroke=z(kit.frame(card,UDim2.fromOffset(28,70),UDim2.fromOffset(180,6),M.red,0))
 	self.close=z(kit.button(card,"X",UDim2.fromOffset(S.W-88,14),UDim2.fromOffset(68,68),function() self:hide() end,M.ink),2)
 	self.close.TextColor3=M.cream;self.close.TextSize=34
 	-- a row: its name, − value +
@@ -87,16 +81,12 @@ function S.new(kit,gui,send)
 	self.musicText,self.musicMinus,self.musicPlus=stepper(152,"MUSIC","music")
 	self.ambText,self.ambMinus,self.ambPlus=stepper(212,"STREET","ambience")
 	self.sensText,self.sensMinus,self.sensPlus=stepper(272,"CAMERA","sensitivity")
-	-- the controls
-	z(kit.text(keys,"CONTROLS",UDim2.fromOffset(28,4),UDim2.fromOffset(300,34),28,M.ink,kit.TITLE_FONT))
-	z(kit.text(keys,"KEYBOARD",UDim2.fromOffset(330,10),UDim2.fromOffset(200,24),15,M.red,STRONG))
-	z(kit.text(keys,"PAD",UDim2.fromOffset(560,10),UDim2.fromOffset(200,24),15,M.red,STRONG))
-	for i,row in S.ROWS do
-		local y=42+(i-1)*28
-		z(kit.text(keys,row[1],UDim2.fromOffset(28,y),UDim2.fromOffset(290,22),16,M.ink,STRONG))
-		z(kit.text(keys,Controls.localize(row[2]),UDim2.fromOffset(330,y),UDim2.fromOffset(220,22),16,M.mid or M.ink,STRONG))
-		z(kit.text(keys,row[3],UDim2.fromOffset(560,y),UDim2.fromOffset(260,22),16,M.mid or M.ink,STRONG))
-	end
+	-- (23/12) the controls: their page, for the device in hand
+	z(kit.text(card,"CONTROLS",UDim2.fromOffset(28,332),UDim2.fromOffset(330,56),28,M.ink,kit.TITLE_FONT))
+	self.controls=z(kit.button(card,"SEE THE CONTROLS",UDim2.fromOffset(370,332),UDim2.fromOffset(268,56),function()
+		self:hide();if self.onControls then self.onControls() end
+	end,M.paper),1)
+	self.controls.TextSize=24;self.controls.TextColor3=M.ink;ring(self.controls)
 	-- REPORT A PROBLEM (the test place)
 	self.reportButton=z(kit.button(card,"REPORT A PROBLEM",UDim2.new(0,28,1,-76),UDim2.fromOffset(320,56),function() self:openReport() end,M.red),1)
 	self.reportButton.TextColor3=M.cream;self.reportButton.TextSize=24
@@ -123,7 +113,7 @@ function S.new(kit,gui,send)
 			if input.KeyCode==Enum.KeyCode.ButtonB or (input.KeyCode==Enum.KeyCode.Escape and not processed) then self:hide() end
 		end)
 	end)
-	self:draw()
+	fit();self:draw()
 	return self
 end
 
@@ -136,6 +126,7 @@ function S:draw()
 	self.ambText.Text=S.percent(self.ambience)
 	self.sensText.Text=string.format("×%.1f",self.sensitivity)
 	self.reportButton.Visible=S.testPlace() or self.forceReport==true
+	self.fit()
 end
 function S:set(kind,dir)
 	self[kind]=S.step(self[kind],kind,dir)
