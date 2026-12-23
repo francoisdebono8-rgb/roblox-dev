@@ -224,6 +224,10 @@ function Panel.new(kit,gui,send,onTree)
 			if self.root.Visible then self:draw() end
 		end
 		self.scale.Scale=Panel.fit(v,kit)
+		if not phone and kit.underBar then
+			local s,down=kit.underBar(v,W,H,self.scale.Scale)
+			self.scale.Scale=s;self.card.Position=UDim2.new(.5,0,.5,math.floor(down+.5))
+		end
 		-- (a phone's page has its own large mark)
 		self.corner.Visible=not phone and self.scale.Scale<kit.SMALL
 	end

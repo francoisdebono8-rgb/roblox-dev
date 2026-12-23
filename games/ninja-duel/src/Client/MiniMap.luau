@@ -382,7 +382,7 @@ function Map:buildBig(phone)
 	self.you=arrow(kit,self.bigVillage,if phone then 40 else 26)
 	do
 		-- the faces say whose home it is; the other names as large as there is room
-		local size=if phone then 24 else 19
+		local size=if phone then 24 else 20
 		local ask={}
 		for i,n in names do ask[i]={x=n.x,y=n.y,east=n.east,kind=n.kind,tier=n.poi.tier,face=n.face,chars=utf8.len(n.label.Text) or #n.label.Text} end
 		local said=Map.written(ask,size,if phone then 2 else 3,w)
@@ -408,10 +408,14 @@ function Map:buildBig(phone)
 		local star=kit.frame(list,UDim2.fromOffset(26,y+px(14)-4),UDim2.fromOffset(18,18),M.gold or Color3.fromRGB(232,178,48),0);star.Rotation=45
 		kit.text(list,t.title,UDim2.fromOffset(58,y),UDim2.new(1,-66,0,px(28)),if phone then 34 else 24,M.cream,kit.TITLE_FONT)
 		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-62,0,px(22)),if phone then 25 else 20,M.cream,kit.BODY_FONT)
-		if not phone then kit.text(list,t.place,UDim2.fromOffset(58,y+51),UDim2.new(1,-60,0,22),18,M.redSoft or M.red,STRONG) end
+		if not phone then
+			-- (one line, smaller when it is long: « THE CROSSROADS ROOFS »)
+			local place=kit.text(list,t.place,UDim2.fromOffset(58,y+52),UDim2.new(1,-60,0,20),20,M.redSoft or M.red,STRONG)
+			place.TextScaled=true;kit.create("UITextSizeConstraint",place,{MaxTextSize=20,MinTextSize=12})
+		end
 	end
 	-- the two marks, one line each
-	local ls,lh=if phone then 25 else 18,if phone then 34 else 25
+	local ls,lh=if phone then 25 else 20,if phone then 34 else 27
 	kit.text(list,"FACES: THE EIGHT, AT HOME",UDim2.new(0,16,1,-lh*2-10),UDim2.new(1,-24,0,lh),ls,M.cream,STRONG)
 	local mark=kit.frame(list,UDim2.new(0,20,1,-lh-10+math.floor(lh/2)-6),UDim2.fromOffset(12,12),M.gold or Color3.fromRGB(232,178,48),0);mark.Rotation=45
 	kit.text(list,"SOMETHING TO DO",UDim2.new(0,44,1,-lh-10),UDim2.new(1,-52,0,lh),ls,M.cream,STRONG)

@@ -397,7 +397,7 @@ function Ink:buildPanel()
 	label(set,"Settings",16,Color3.fromRGB(205,199,190),BODY,{Position=UDim2.fromOffset(34,3)})
 	set.Activated:Connect(function() if self.actions.settings then self.actions.settings() end end)
 	self.settingsButton=set
-	self.closeHint=label(foot,"",13,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,62)})
+	self.closeHint=label(foot,"",14,Color3.fromRGB(190,184,176),BODY,{Position=UDim2.fromOffset(0,62)})
 end
 -- One column of rows (a window), or two without the head and the eight's faces
 -- (a phone): the whole menu in the screen.

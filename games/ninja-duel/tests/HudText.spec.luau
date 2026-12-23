@@ -250,6 +250,12 @@ test("a page's title stands clear of Roblox's own buttons, a phone gives a page 
 	assert(1080*phone<=749 and 520*phone<=388 and phone>.66,"the whole window for the page: "..phone)
 	local desk=UI.pageFit(H.envBase.Vector2.new(1292,860),1080,520)
 	assert(520*desk<=860-58 and desk>1,"a large window keeps the bar's room: "..desk)
+	-- the wide pages on a small laptop's window: under the buttons, still whole
+	local s,down=UI.underOf(162,58,H.envBase.Vector2.new(1366,768),1500,800,1366/1560)
+	local top=(768-800*s)/2+down
+	assert(top>=58 and top+800*s<=768 and s>.85,string.format("the page from %d to %d at %.3f",top,top+800*s,s))
+	local same,still=UI.underOf(162,58,H.envBase.Vector2.new(1292,860),1500,800,1292/1560)
+	assert(same==1292/1560 and still==0,"a page low enough stays where it was")
 	-- the wardrobe's two layouts: three pieces a row, the bands' column in the page
 	local W=H.load("Client/Wardrobe")
 	for _,phoned in {true,false} do

@@ -367,10 +367,26 @@ function UI.clearOf(barX:number,barY:number,left:number,top:number,scale:number,
 	if barX<=0 or top+y*scale>=barY-6 then return x end
 	return math.max(x,math.ceil((barX+8-left)/math.max(.05,scale)))
 end
-local function clearBar(left,top,scale,x,y)
+-- (pure) A wide page on a desktop (1366 x 768: its name under the buttons too): when
+-- its corner would meet them it goes down under the bar, a hair smaller if it must.
+-- `s` the scale it asked for; gives its scale and how far down from the middle (px).
+function UI.underOf(barX:number,barY:number,v,w:number,h:number,s:number):(number,number)
+	if barX<=0 or (v.X-w*s)/2>=barX+8 or (v.Y-h*s)/2>=barY-6 then return s,0 end
+	local small=math.min(s,(v.Y-barY-12)/h)
+	return small,math.max(0,barY+6-(v.Y-h*small)/2)
+end
+local function barOf()
 	local barX,barY=0,0
 	pcall(function() local r=GuiService.TopbarInset;barX,barY=r.Min.X,r.Max.Y end)
+	return barX,barY
+end
+local function clearBar(left,top,scale,x,y)
+	local barX,barY=barOf()
 	return UI.clearOf(barX,barY,left,top,scale,x,y)
+end
+local function underBar(v,w,h,s)
+	local barX,barY=barOf()
+	return UI.underOf(barX,barY,v,w,h,s)
 end
 -- (pure) A small page's scale: a phone gives it the whole window, a larger window
 -- keeps Roblox's bar its room.
@@ -380,7 +396,7 @@ local function pageFit(v,w,h)
 	return fitScale(Vector2.new(v.X,v.Y-58),w+24,h+24,1.1)
 end
 UI.pageFit=pageFit
-UI.kit={palette=palette,create=create,clearBar=clearBar,pageFit=pageFit,isPhone=isPhone,frame=frame,text=text,corner=corner,shadow=shadow,inkCard=inkCard,inkTitle=inkTitle,button=button,
+UI.kit={palette=palette,create=create,clearBar=clearBar,underBar=underBar,pageFit=pageFit,isPhone=isPhone,frame=frame,text=text,corner=corner,shadow=shadow,inkCard=inkCard,inkTitle=inkTitle,button=button,
 	TITLE_FONT=TITLE_FONT,BODY_FONT=BODY_FONT,STRONG_FONT=STRONG_FONT,VOICE_FONT=VOICE_FONT,NOTE_FONT=NOTE_FONT,MANGA=MANGA,CARD=CARD,fitScale=fitScale,cornerClose=cornerClose,SMALL=SMALL,rankBadge=rankBadge,Ranked=Ranked}
 local function accentOf(def) return Color3.fromRGB(table.unpack(def.Color)) end
 -- (15/11, audit: a duel at a master's home still said « PRODIGY TOURNAMENT »)

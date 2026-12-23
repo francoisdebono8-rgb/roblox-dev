@@ -48,7 +48,7 @@ Board.WIDE={compact=false,W=1500,H=800,
 	cell={gap=12,h=222,face=126,name=17},level={y=512,h=62,label=22},
 	name=32,line=18,fight={h=84,size=36},second={h=54,size=20},kit={h=56,size=19}}
 Board.COMPACT={compact=true,W=1100,H=500,
-	title={x=146,y=8,size=40},sub=nil,
+	title={x=146,y=10,size=36},sub=nil,
 	tabs={x=250,y=8,w=182,h=58,gap=8,size=19},close={x=1022,y=8,w=62,h=58,word="X"},
 	you={x=18,y=78,w=214,h=408},mid={x=246,y=78,w=534,h=408},him={x=794,y=78,w=290,h=408},
 	cell={gap=8,h=138,face=78,name=15},level={y=314,h=60,label=0},
@@ -198,16 +198,27 @@ function Board:chakra() local n=self.kits and self.kits.ninja;return Ink.chakraO
 function Board:build()
 	local view=workspace.CurrentCamera.ViewportSize
 	local L=Board.layout(view)
+	-- (23/12, drawn with Roblox's own buttons, tools/ui) the page under them on a
+	-- desktop, its name beside them on a phone
+	local kit=self.kit
+	local down=0
+	if not L.compact and kit and kit.underBar then L.scale,down=kit.underBar(view,L.W,L.H,L.scale) end
 	self.scale.Scale=L.scale
-	if self.L and self.L.compact==L.compact then self.L=L return end
+	self.page.Position=UDim2.new(.5,0,.5,math.floor(down+.5))
+	local titleX=if L.compact and kit and kit.clearBar then kit.clearBar((view.X-L.W*L.scale)/2,(view.Y-L.H*L.scale)/2,L.scale,18,L.title.y) else L.title.x
+	if self.L and self.L.compact==L.compact then
+		self.L=L
+		if self.titleWord then self.titleWord.Position=UDim2.fromOffset(titleX,L.title.y);self.titleBrush.Position=UDim2.fromOffset(titleX+2,L.title.y+L.title.size+6) end
+		return
+	end
 	self.L=L
 	self:clearBodies()
 	for _,c in self.page:GetChildren() do if c:IsA("GuiObject") then c:Destroy() end end
 	self.page.Size=UDim2.fromOffset(L.W,L.H)
 	local page=self.page
-	local title=words(page,"DUELS",L.title.x,L.title.y,360,L.title.size+8,L.title.size,Ink.CREAM,TITLE)
-	title.TextWrapped=false
-	local brush=box(page,L.title.x+2,L.title.y+L.title.size+6,if L.compact then 90 else 150,if L.compact then 5 else 7,Ink.SEAL,0,4);brush.Rotation=-1
+	local title=words(page,"DUELS",titleX,L.title.y,360,L.title.size+8,L.title.size,Ink.CREAM,TITLE)
+	title.TextWrapped=false;self.titleWord=title
+	local brush=box(page,titleX+2,L.title.y+L.title.size+6,if L.compact then 90 else 150,if L.compact then 5 else 7,Ink.SEAL,0,4);brush.Rotation=-1;self.titleBrush=brush
 	if L.sub then self.sub=words(page,"",L.sub.x,L.sub.y,660,26,L.sub.size,Board.SOFT) else self.sub=nil end
 	-- the tabs
 	self.tabs={}

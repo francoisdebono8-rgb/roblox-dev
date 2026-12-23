@@ -19,7 +19,7 @@ E.BUDGET=100
 E.LAYOUT={
 	wide={W=1060,H=680,pad=28,title={28,10,640,64,58},line={28,70,240,6},who={28,82,700,24,18},close={972,14,68,68,34},
 		track={28,116,1004,30,18},body={28,160,1004,420},note={28,588,1004,24,16},clear={28,616,180,52,24},best={220,616,240,52,24},go={732,616,300,52,30},head=20,name=15,cost=20},
-	phone={W=1040,H=520,pad=16,title={146,6,420,46,42},line={146,50,170,5},who={400,16,560,24,17},close={970,8,58,58,30},
+	phone={W=1040,H=520,pad=16,title={18,6,420,46,42},line={18,50,170,5},who={400,16,560,24,17},close={970,8,58,58,30},
 		track={16,74,1008,28,17},body={16,110,1008,312},note={16,426,1008,26,17},clear={16,456,190,56,24},best={220,456,260,56,24},go={704,456,320,56,30},head=22,name=17,cost=22,row=58},
 }
 function E.isPhone(v):boolean return v.Y<480 and v.X>v.Y end
@@ -133,7 +133,18 @@ end
 function E:fit()
 	local v=workspace.CurrentCamera.ViewportSize
 	local L=self.L
-	self.scale.Scale=if E.isPhone(v) then self.kit.fitScale(v,L.W+14,L.H+14,1.1) else self.kit.fitScale(Vector2.new(v.X,v.Y-58),L.W+24,L.H+24,1.1)
+	local s=if E.isPhone(v) then self.kit.fitScale(v,L.W+14,L.H+14,1.1) else self.kit.fitScale(Vector2.new(v.X,v.Y-58),L.W+24,L.H+24,1.1)
+	self.scale.Scale=s
+	-- (clear of Roblox's own buttons, on a small phone)
+	if self.titleWord and self.kit.clearBar then
+		local x=self.kit.clearBar((v.X-L.W*s)/2,(v.Y-L.H*s)/2,s,L.title[1],L.title[2])
+		self.titleWord.Position=UDim2.fromOffset(x,L.title[2]);self.titleLine.Position=UDim2.fromOffset(x+L.line[1]-L.title[1],L.line[2])
+		-- (his kit and his points after it, where they stand on its line)
+		if self.who and L.who[2]<L.line[2] then
+			local at=math.max(L.who[1],x+262)
+			self.who.Position=UDim2.fromOffset(at,L.who[2]);self.who.Size=UDim2.fromOffset(L.close[1]-12-at,L.who[4])
+		end
+	end
 end
 -- The page at this screen's layout (built again when a window changes class).
 function E:build()
@@ -153,9 +164,10 @@ function E:build()
 	self.scale=kit.create("UIScale",card,{Scale=1})
 	self:fit()
 	local function z(o,d) o.ZIndex=80+(d or 0);return o end
-	local p,s=at(L.title);z(kit.text(card,"TOURNAMENT ENTRY",p,s,L.title[5],M.ink,kit.TITLE_FONT))
-	p,s=at(L.line);z(kit.frame(card,p,s,M.red,0))
+	local p,s=at(L.title);self.titleWord=z(kit.text(card,"TOURNAMENT ENTRY",p,s,L.title[5],M.ink,kit.TITLE_FONT))
+	p,s=at(L.line);self.titleLine=z(kit.frame(card,p,s,M.red,0))
 	p,s=at(L.who);self.who=z(kit.text(card,"",p,s,L.who[5],M.brown or M.ink,STRONG))
+	self:fit()
 	p,s=at(L.close);self.close=z(kit.button(card,"X",p,s,function() self:hide() end,M.ink),2)
 	self.close.TextColor3=M.cream;self.close.TextSize=L.close[5]
 	-- the budget

@@ -62,14 +62,18 @@ function Q.new(kit,gui)
 	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.card=card
 	local scale=kit.create("UIScale",card,{Scale=1})
+	local function z(o,d) o.ZIndex=80+(d or 0);return o end
+	local title=z(kit.text(card,"TODAY'S QUESTS",UDim2.fromOffset(28,12),UDim2.fromOffset(520,64),60,M.ink,kit.TITLE_FONT))
+	local stroke=z(kit.frame(card,UDim2.fromOffset(28,72),UDim2.fromOffset(240,6),M.red,0))
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=(kit.pageFit or kit.fitScale)(v,Q.W,Q.H)
+		local s=(kit.pageFit or kit.fitScale)(v,Q.W,Q.H)
+		scale.Scale=s
+		-- (clear of Roblox's own buttons, on a small phone)
+		local x=if kit.clearBar then kit.clearBar((v.X-Q.W*s)/2,(v.Y-Q.H*s)/2,s,28,12) else 28
+		title.Position=UDim2.fromOffset(x,12);stroke.Position=UDim2.fromOffset(x,72)
 	end
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
-	local function z(o,d) o.ZIndex=80+(d or 0);return o end
-	z(kit.text(card,"TODAY'S QUESTS",UDim2.fromOffset(28,12),UDim2.fromOffset(520,64),60,M.ink,kit.TITLE_FONT))
-	z(kit.frame(card,UDim2.fromOffset(28,72),UDim2.fromOffset(240,6),M.red,0))
 	self.reset=z(kit.text(card,"",UDim2.fromOffset(28,84),UDim2.fromOffset(520,22),16,M.brown or M.ink,STRONG))
 	self.close=z(kit.button(card,"X",UDim2.fromOffset(Q.W-88,14),UDim2.fromOffset(68,68),function() self:hide() end,M.ink),2)
 	self.close.TextColor3=M.cream;self.close.TextSize=34

@@ -203,6 +203,9 @@ function Panel.new(kit,gui,send)
 			local x=if kit.clearBar then kit.clearBar((v.X-W*s)/2,(v.Y-H*s)/2,s,18,6) else 18
 			self.title.Position=UDim2.fromOffset(x,6);self.title.Size=UDim2.fromOffset(Panel.TAB.X-10-x,42)
 			self.brush.Position=UDim2.fromOffset(x+2,51)
+		elseif kit.underBar then
+			local s,down=kit.underBar(v,W,H,self.scale.Scale)
+			self.scale.Scale=s;self.card.Position=UDim2.new(.5,0,.5,math.floor(down+.5))
 		end
 		-- (a phone's page has its own large mark)
 		self.corner.Visible=not phone and self.scale.Scale<kit.SMALL
