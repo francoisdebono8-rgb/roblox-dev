@@ -246,10 +246,23 @@ function UI.coachCapWidth(key)
 	if n<=7 then return UI.COACH_CAP[1] elseif n<=13 then return UI.COACH_CAP[2] end
 	return UI.COACH_CAP[3]
 end
+-- Where the lesson's line stands (pure, in the HUD's units): low in the middle, and
+-- as far left as the scrolls ask (23/12, the playtest F32: it lay over the
+-- ultimate's). On a phone high, under ROUND: the bottom is the thumbs'.
+function UI.coachAt(width:number,shown:number,touch:boolean?)
+	if touch then return {x=width/2,y=142,w=500,top=true} end
+	local T=UI.TAG
+	local row=if shown>0 then T.margin+shown*T.step+T.ultW+30 else 0
+	return {x=math.min(width/2,width-row-280),y=UI.COACH_BOTTOM,w=560,top=false}
+end
 function UI:coachPrompt(tut,data)
 	local coach=self.coach
 	if not coach then return end
 	if not tut then coach.Visible=false;self.coachId=nil;return end
+	local at=UI.coachAt(self.hudWide or 1500,#(data.human and data.human.techniques or {}),data.touch)
+	coach.AnchorPoint=Vector2.new(.5,if at.top then 0 else 1)
+	coach.Position=if at.top then UDim2.fromOffset(at.x,at.y) else UDim2.new(0,at.x,1,-at.y)
+	coach.Size=UDim2.fromOffset(at.w,78)
 	local pad=if data.gamepad~=nil then data.gamepad else Controls.isGamepad(UIS:GetLastInputType())
 	local fresh=tut.id~=self.coachId
 	self.coachId=tut.id
@@ -271,7 +284,7 @@ function UI:coachPrompt(tut,data)
 	local training=tut.coach~=true and tut.total~=nil
 	local who=data.human and data.human.fighterId and KitTexts.name(data.human.fighterId) or ""
 	self.coachStep.Text=if training then Text.upper("TRAINING  •  "..who.."  •  "..(tut.index or 1).." / "..tut.total) else ""
-	self.coachSkip.Text=if not training then "" elseif data.touch then "SKIP STEP: TOP LEFT" elseif pad then "TOUCHPAD: NEXT STEP  •  HOLD: LEAVE" else "BACKSPACE: NEXT STEP  •  HOLD: LEAVE"
+	self.coachSkip.Text=if not training then "" elseif data.touch then "" elseif pad then "TOUCHPAD: NEXT STEP  •  HOLD: LEAVE" else "BACKSPACE: NEXT STEP  •  HOLD: LEAVE"
 	coach.BackgroundColor3=if tut.done then MANGA.red else MANGA.ink
 	if fresh then
 		self.coachScale.Scale=.82
@@ -748,10 +761,15 @@ function UI.new(parent,send)
 	-- under it, the status line, the round seals under the medallion.
 	local function plate(side)
 		local right=side=="right"
-		local box=frame(self.hud,if right then UDim2.new(1,-20,0,16) else UDim2.fromOffset(20,16),UDim2.fromOffset(560,124),palette.ink,1)
+		local box=frame(self.hud,if right then UDim2.new(1,-20,0,16) else UDim2.fromOffset(20,16),UDim2.fromOffset(UI.PLATE,124),palette.ink,1)
 		box.AnchorPoint=Vector2.new(if right then 1 else 0,0)
 		local align=if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
-		local function X(x,w) return if right then 560-x-w else x end
+		-- (23/12, F02 F164) the plate is as long as the screen allows (UI.bars): what
+		-- hangs by the face is placed from its side, what hangs by the bar's end from
+		-- the other, and what runs between the two stretches
+		local function NEAR(x,w,y) return if right then UDim2.new(1,-x-w,0,y) else UDim2.fromOffset(x,y) end
+		local function FAR(x,w,y) return if right then UDim2.fromOffset(x,y) else UDim2.new(1,-x-w,0,y) end
+		local function RUN(x,e,y,h) return UDim2.fromOffset(if right then e else x,y),UDim2.new(1,-x-e,0,h) end
 		-- The medallion.
 		-- (HUD v3, DESIGN validated 14/11) a case of the manga page: ink inside,
 		-- the white between two panels around it, a little tilt.
@@ -760,7 +778,7 @@ function UI.new(parent,send)
 		-- (DESIGN 27/11: « faut que ça soit visuel ») the head big: a 148 px case,
 		-- a little lower than the bars so it reads as the plate's face
 		local MW=UI.PORTRAIT
-		local medallion=frame(box,UDim2.fromOffset(X(0,MW),-4),UDim2.fromOffset(MW,MW),MANGA.paper,0)
+		local medallion=frame(box,NEAR(0,MW,-4),UDim2.fromOffset(MW,MW),MANGA.paper,0)
 		medallion.ClipsDescendants=true
 		create("UICorner",medallion,{CornerRadius=UDim.new(0,3)})
 		-- (DESIGN 26/11, seen in the game) never turned: Roblox stops clipping a
@@ -776,9 +794,13 @@ function UI.new(parent,send)
 		-- the faces: they are SurfaceGuis).
 		local initial=text(medallion,"",UDim2.fromScale(0,.04),UDim2.fromScale(1,1),58,MANGA.ink,TITLE_FONT,Enum.TextXAlignment.Center)
 		-- Name, title, substitution diamonds.
-		local name=text(box,"",UDim2.fromOffset(X(MW+14,330),4),UDim2.fromOffset(330,32),28,MANGA.cream,STRONG_FONT,align)
+		local nameAt,nameSize=RUN(MW+14,UI.PLATE_SUBS,4,32)
+		local name=text(box,"",nameAt,nameSize,28,MANGA.cream,STRONG_FONT,align)
+		-- a long name shrinks before it reaches his substitutions
+		name.TextScaled=true;create("UITextSizeConstraint",name,{MaxTextSize=28,MinTextSize=14})
 		create("UIStroke",name,{Color=palette.ink,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
-		local title=text(box,"",UDim2.fromOffset(X(102,400),32),UDim2.fromOffset(400,16),13,palette.paper,STRONG_FONT,align)
+		local titleAt,titleSize=RUN(MW+14,14,32,16)
+		local title=text(box,"",titleAt,titleSize,13,palette.paper,STRONG_FONT,align)
 		create("UIStroke",title,{Color=palette.ink,Thickness=1,Transparency=.3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (HUD v3: « retiré du HUD : le sous-titre kit/maîtrise ») only an
 		-- online opponent's name is said there (UI:render)
@@ -788,7 +810,8 @@ function UI.new(parent,send)
 		-- (HUD v3) no dark plate behind: the ink of each piece carries it.
 		-- Health is one brush stroke, cream for you and red for the opponent,
 		-- the pink trail the blows just taken.
-		local track=frame(box,UDim2.fromOffset(X(MW+12,548-MW-12),42),UDim2.fromOffset(548-MW-12,24),MANGA.ink,0)
+		local trackAt,trackSize=RUN(MW+12,12,42,24)
+		local track=frame(box,trackAt,trackSize,MANGA.ink,0)
 		corner(track,11)
 		track.Rotation=if right then .8 else -.8
 		create("UIStroke",track,{Color=MANGA.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
@@ -798,13 +821,14 @@ function UI.new(parent,send)
 		local fill=frame(track,UDim2.fromScale(0,0),UDim2.fromScale(1,1),base)
 		corner(fill,11)
 		if right then lag.AnchorPoint=Vector2.new(1,0);lag.Position=UDim2.fromScale(1,0);fill.AnchorPoint=Vector2.new(1,0);fill.Position=UDim2.fromScale(1,0) end
-		local chakraTrack=frame(box,UDim2.fromOffset(X(MW+14,280),76),UDim2.fromOffset(280,6),MANGA.ink)
+		local chakraAt,chakraSize=RUN(MW+14,118,76,6)
+		local chakraTrack=frame(box,chakraAt,chakraSize,MANGA.ink)
 		corner(chakraTrack,3)
 		local chakra=frame(chakraTrack,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.blue)
 		if right then chakra.AnchorPoint=Vector2.new(1,0);chakra.Position=UDim2.fromScale(1,0) end
 		-- (Stage 6) the ultimate gauge: it fills by hitting and being hit; full,
 		-- it burns and the plate says how to fire it.
-		local ultimateTrack=frame(box,UDim2.fromOffset(X(96,400),87),UDim2.fromOffset(400,6),MANGA.ink)
+		local ultimateTrack=frame(box,NEAR(96,400,87),UDim2.fromOffset(400,6),MANGA.ink)
 		-- (DESIGN 15/11) the ultimate lives on its red scroll only
 		ultimateTrack.Visible=false
 		local ultimate=frame(ultimateTrack,UDim2.fromScale(0,0),UDim2.fromScale(0,1),MANGA.red)
@@ -812,13 +836,14 @@ function UI.new(parent,send)
 		-- (HUD v3: « les crans d'ultime en double » retirés)
 		-- (23/12, the playtest: written over the round's dots) between the chakra
 		-- bar and them
-		local status=text(box,"",UDim2.fromOffset(X(MW+14,384),84),UDim2.fromOffset(384,16),14,MANGA.cream,STRONG_FONT,align)
+		local statusAt,statusSize=RUN(MW+14,14,84,16)
+		local status=text(box,"",statusAt,statusSize,14,MANGA.cream,STRONG_FONT,align)
 		create("UIStroke",status,{Color=palette.ink,Thickness=1,Transparency=.3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- Neji's chakra points closed on this fighter: four pips at the far end of
 		-- the chakra bar (both players read them), each lit as it closes.
 		local points={}
 		for k=1,4 do
-			local pip=frame(box,UDim2.fromOffset(X(506+(k-1)*13,9),79),UDim2.fromOffset(9,9),palette.track)
+			local pip=frame(box,FAR(45-(k-1)*13,9,79),UDim2.fromOffset(9,9),palette.track)
 			pip.AnchorPoint=Vector2.new(.5,.5);pip.Visible=false
 			corner(pip,5)
 			points[k]=pip
@@ -826,13 +851,13 @@ function UI.new(parent,send)
 		-- Substitution charges: two diamonds at the far end of the name line.
 		local pips={}
 		for k=1,2 do
-			local pip=frame(box,UDim2.fromOffset(X(526-(k-1)*24,16),12),UDim2.fromOffset(16,16),palette.track)
+			local pip=frame(box,FAR(18+(k-1)*24,16,12),UDim2.fromOffset(16,16),palette.track)
 			pip.Rotation=45;pip.ClipsDescendants=true
 			local pfill=frame(pip,UDim2.fromScale(0,1),UDim2.fromScale(1,1),palette.paper)
 			pfill.AnchorPoint=Vector2.new(0,1)
 			pips[k]={pip=pip,fill=pfill}
 		end
-		local subLabel=text(box,"SUB",UDim2.fromOffset(X(456,40),12),UDim2.fromOffset(40,14),12,palette.paper,BODY_FONT,
+		local subLabel=text(box,"SUB",FAR(64,40,12),UDim2.fromOffset(40,14),12,palette.paper,BODY_FONT,
 			if right then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right)
 		-- Round wins: seals under the medallion.
 		local medals={}
@@ -840,7 +865,7 @@ function UI.new(parent,send)
 			-- (DESIGN 15/11) round wins: red ink dots under the case
 			-- (23/12, the playtest F76: ringed in red, a round not won looked won)
 			-- larger; empty: ink in a thin cream ring; won: full red, a cream heart
-			local m=frame(box,UDim2.fromOffset(X(MW+12+(k-1)*30,22),102),UDim2.fromOffset(22,22),MANGA.ink)
+			local m=frame(box,NEAR(MW+12+(k-1)*30,22,102),UDim2.fromOffset(22,22),MANGA.ink)
 			corner(m,11);create("UIStroke",m,{Color=MANGA.cream,Thickness=2,Transparency=.35,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 			local heart=frame(m,UDim2.fromScale(.5,.5),UDim2.fromOffset(8,8),MANGA.cream,1)
 			heart.AnchorPoint=Vector2.new(.5,.5);corner(heart,4)
@@ -849,7 +874,7 @@ function UI.new(parent,send)
 		-- The awakening while it burns: its name, the time left and what it
 		-- changes in the fight (UI.awakening), under the plate.
 		-- (23/12: it began on the portrait, 148 px since 27/11) beside the dots
-		local awake=text(box,"",UDim2.fromOffset(X(MW+82,330),101),UDim2.fromOffset(330,26),20,palette.gold,TITLE_FONT,align)
+		local awake=text(box,"",NEAR(MW+82,330,101),UDim2.fromOffset(330,26),20,palette.gold,TITLE_FONT,align)
 		create("UIStroke",awake,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (27/11) the case reacts: a red flash and a shake on a blow, grey and a
 		-- red X at K.O., a gold ring when he wins
@@ -862,7 +887,7 @@ function UI.new(parent,send)
 	end
 	self.hp=plate("left")
 	self.enemy=plate("right")
-	self.round=text(self.hud,"ROUND 1",UDim2.new(.5,-80,0,18),UDim2.fromOffset(160,42),36,MANGA.cream,TITLE_FONT,Enum.TextXAlignment.Center)
+	self.round=text(self.hud,"ROUND 1",UDim2.new(.5,-UI.ROUND_W/2,0,18),UDim2.fromOffset(UI.ROUND_W,42),36,MANGA.cream,TITLE_FONT,Enum.TextXAlignment.Center)
 	-- (DESIGN 15/11, Mix-Duel) ROUND on a band of ink, a little tilted
 	self.round.BackgroundColor3=MANGA.ink;self.round.BackgroundTransparency=0;self.round.Rotation=-2
 	self.roundSub=text(self.hud,"PRODIGY TOURNAMENT",UDim2.new(.5,-190,0,55),UDim2.fromOffset(380,16),13,palette.paper,BODY_FONT,Enum.TextXAlignment.Center)
@@ -1183,7 +1208,8 @@ function UI.new(parent,send)
 	self.controlsBody=frame(sheet,UDim2.fromOffset(36,96),UDim2.fromOffset(1048,520),palette.ink,1)
 	self.controlsBody.ZIndex=42
 	-- The HUD chip that says where the sheet is.
-	self.controlsChip=text(self.hud,"",UDim2.new(0,24,1,-48),UDim2.fromOffset(260,26),15,palette.paper,TITLE_FONT)
+	-- (23/12, the playtest F10: too small to be read, in an empty band)
+	self.controlsChip=text(self.hud,"",UDim2.new(0,24,1,-60),UDim2.fromOffset(172,36),22,palette.paper,TITLE_FONT)
 	self.controlsChip.BackgroundColor3=Color3.fromRGB(16,14,19);self.controlsChip.BackgroundTransparency=.25;corner(self.controlsChip,6)
 	create("UIPadding",self.controlsChip,{PaddingLeft=UDim.new(0,10)})
 	pcall(function()
@@ -1250,7 +1276,7 @@ function UI.new(parent,send)
 	-- HUD scale follows the viewport so plates and slots never leave the screen.
 	local function fitHud()
 		local size=workspace.CurrentCamera.ViewportSize
-		local s=math.clamp(math.min(size.X/1500,size.Y/860),.55,1.25)
+		local s=UI.hudFit(size)
 		-- Studio capture aid (see Camera): shrink the HUD into the visible region.
 		if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("NinjaDuelCaptureShift") then s*=.66 end
 		hudScale.Scale=s
@@ -1262,7 +1288,12 @@ function UI.new(parent,send)
 		-- in the top-left corner (they covered his medallion and name).
 		local inset=0
 		pcall(function() inset=GuiService.TopbarInset.Min.X end)
-		if self.hp and self.hp.box then self.hp.box.Position=UDim2.fromOffset(math.max(20,(inset+8)/s),16) end
+		local left=math.max(20,(inset+8)/s)
+		local span,middle=UI.bars(size.X/s,left)
+		if self.hp and self.hp.box then self.hp.box.Position=UDim2.fromOffset(left,16);self.hp.box.Size=UDim2.fromOffset(span,124) end
+		if self.enemy and self.enemy.box then self.enemy.box.Size=UDim2.fromOffset(span,124) end
+		if self.round then self.round.Position=UDim2.fromOffset(middle-UI.ROUND_W/2,18) end
+		self.hudWide=size.X/s
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHud);fitHud()
 	pcall(function() GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fitHud) end)
@@ -1871,12 +1902,27 @@ function UI.darePhase(dare,now)
 	if t<(dare.lineFor or 1.6)+(dare.vsFor or 1.5) then return "vs",t-(dare.lineFor or 1.6) end
 	return nil
 end
+-- (23/12, the playtest F126: his words on his own forehead, the tail in his eye) Where
+-- a challenger's bubble stands (pure): over his head, its tail stopping above him; no
+-- room up there (a phone, a tall one), beside him. `headX`, `headTop`: the top of his
+-- head on the screen, `w`, `h` the bubble, `f` the screen's scale. -> its centre, its
+-- foot, the tail from its centre (over him) or its side (beside him).
+function UI.bubbleAt(view,headX:number,headTop:number,w:number,h:number,f:number)
+	local above=view.Y*.165
+	local foot=headTop-58*f
+	if foot-h>=above then
+		local x=math.clamp(headX-40*f,w/2+12,math.max(w/2+12,view.X-w/2-12))
+		return {x=x,foot=math.min(foot,view.Y*.6),tail=math.clamp(headX-x,-w/2+70*f,w/2-70*f)}
+	end
+	local side=if headX>=view.X/2-1 then -1 else 1
+	return {x=math.clamp(headX+side*(w/2+100*f),w/2+12,math.max(w/2+12,view.X-w/2-12)),foot=math.max(above+h,headTop+h*.75),side=side}
+end
 function UI:buildDare()
 	if self.dareBubble then return end
 	local gui=self.gui
 	-- the bubble: upper left of the middle, its tail down to the challenger
-	local bubble=frame(gui,UDim2.new(.5,-40,.2,0),UDim2.fromOffset(560,150),MANGA.paper,0)
-	bubble.AnchorPoint=Vector2.new(.5,0);bubble.ZIndex=70;bubble.Visible=false;bubble.Name="DareBubble";corner(bubble,60)
+	local bubble=frame(gui,UDim2.new(.5,-40,.36,0),UDim2.fromOffset(560,150),MANGA.paper,0)
+	bubble.AnchorPoint=Vector2.new(.5,1);bubble.ZIndex=70;bubble.Visible=false;bubble.Name="DareBubble";corner(bubble,60)
 	-- (23/12, the playtest, F223: turned to a clear ink like a menu, his horns in
 	-- it and its tail a lozenge) someone who speaks has a bubble of paper, as in
 	-- the street (Client/SayBubble)
@@ -1885,6 +1931,7 @@ function UI:buildDare()
 	create("UIScale",bubble,{Scale=1}).Name="Pop"
 	local tail=frame(bubble,UDim2.new(.62,0,1,-6),UDim2.fromOffset(46,46),MANGA.paper,0);tail.Rotation=35;tail.ZIndex=69;tail:SetAttribute("OwnColors",true)
 	create("UIStroke",tail,{Color=MANGA.ink,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.dareTail=tail
 	self.dareWho=text(bubble,"",UDim2.fromOffset(40,14),UDim2.new(1,-80,0,26),22,MANGA.red,TITLE_FONT)
 	self.dareWho.ZIndex=72
 	self.dareLine=text(bubble,"",UDim2.fromOffset(40,42),UDim2.new(1,-80,1,-58),34,MANGA.ink,VOICE_FONT or TITLE_FONT,Enum.TextXAlignment.Center)
@@ -1929,16 +1976,36 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	self.dareVS.Visible=phase=="vs"
 	-- the bands of the usual intro wait behind the dare
 	if self.introLeft then self.introLeft.Visible=phase==nil;self.introRight.Visible=phase==nil end
+	-- (23/12: its « VS » stayed, alone, at the challenger's feet)
+	if self.introVs then self.introVs.Visible=phase==nil end
 	if not phase then return end
 	-- (DEV 26/11) a dare may name its speaker (the forest's bandit is no prodigy)
 	local who=Text.upper(dare.who or KitTexts.name(dare.kit) or "")
 	if phase=="line" then
 		self.dareWho.Text=who
 		self.dareLine.Text=dare.line or ""
+		local camera=workspace.CurrentCamera
+		local f=UI.hudFit(camera.ViewportSize)
+		local head=theirs and theirs:FindFirstChild("Head")
 		if self.dareShown~=dare.at then
 			self.dareShown=dare.at
 			local pop=self.dareBubble:FindFirstChild("Pop")
-			if pop then pop.Scale=.6;pcall(function() Tween:Create(pop,TweenInfo.new(.22,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play() end) end
+			if pop then pop.Scale=.6*f;pcall(function() Tween:Create(pop,TweenInfo.new(.22,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=f}):Play() end) end
+			-- how high his hair or his horns stand over his head's middle
+			self.dareOver=1.4
+			if head then
+				for _,d in theirs:GetDescendants() do
+					if d:IsA("BasePart") and d.Transparency<1 and (d.Position-head.Position).Magnitude<2.5 then self.dareOver=math.clamp(d.Position.Y+d.Size.Y/2-head.Position.Y,self.dareOver,2.4) end
+				end
+			end
+		end
+		if head then
+			local p,on=camera:WorldToViewportPoint(head.Position+camera.CFrame.UpVector*(self.dareOver or 1.4))
+			if on then
+				local at=UI.bubbleAt(camera.ViewportSize,p.X-self.gui.AbsolutePosition.X,p.Y,560*f,150*f,f)
+				self.dareBubble.Position=UDim2.fromOffset(at.x,at.foot)
+				self.dareTail.Position=if at.side then UDim2.new(if at.side<0 then 1 else 0,-23,.5,-23) else UDim2.new(.5,at.tail/f-23,1,-6)
+			end
 		end
 		return
 	end
@@ -1962,6 +2029,22 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 end
 
 UI.PORTRAIT=148
+UI.PLATE=560        -- a fighter's plate at its longest: his face, then his bar
+UI.PLATE_SUBS=112   -- kept at its far end for his two substitutions
+UI.ROUND_W=160
+-- The fight screen's scale (pure).
+function UI.hudFit(size):number return math.clamp(math.min(size.X/1500,size.Y/860),.55,1.25) end
+-- (23/12, the playtest F02 F164: « la barre de vie du joueur passe sous la plaque
+-- ROUND ») Roblox's own buttons push his plate `left` from the corner: the first
+-- blows he took and his two substitutions went under ROUND. Both plates are as long
+-- as what is between them allows, one length for the two, and ROUND stands in the
+-- middle of what is left. In the HUD's units: the plates' length, ROUND's centre.
+function UI.bars(width:number,left:number):(number,number)
+	local gap,right=10,20
+	local room=width-left-right
+	local span=math.clamp((room-UI.ROUND_W-2*gap)/2,340,UI.PLATE)
+	return span,left+room/2
+end
 -- (DESIGN 27/11) How the case shows an expression (pure): its ring colour and
 -- thickness, a flash (0..1), a shake (px), the K.O. mark.
 function UI.portraitLook(expression,age)
@@ -2398,6 +2481,8 @@ function UI:render(data)
 		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
 		else ""
 	if data.touch then self.hint.Text=UI.touchCue(self.hint.Text);self.cue.Text=UI.touchCue(self.cue.Text) end
+	-- (23/12) a phone has room for one line up there: the lesson's, while there is one
+	if data.touch and self.coach and self.coach.Visible then self.hint.Text="";self.cue.Text="" end
 	-- (Tournament, audit 04/11) watching an AI match: its prompts are not his.
 	if data.spectate then self.hint.Text="";self.cue.Text="" end
 	self.help.Text=if pad then Controls.HelpPad else Controls.Help

@@ -226,6 +226,8 @@ end
 -- height (an avatar grown to the prodigies', a tall hair style, a hat), with a
 -- margin; the frame's shape (a tall card, a wide one) counts.
 Preview.MARGIN=1.14
+Preview.WINGS=600    -- how far under the stage a copy is dressed (studs)
+Preview.PATIENCE=3   -- after this long he comes as he is (s)
 -- (pure) Where the lens stands and looks for a body's box (its centre and
 -- size, the body facing -Z) in a frame `aspect` wide for 1 high.
 function Preview.fit(center,size,aspect,fov)
@@ -300,12 +302,31 @@ function Preview:show(itemId,character,paint,whole)
 	-- (what he wears counts: re-dressed by the server, his copy is taken again)
 	local worn,wornPaint=Preview.worn(character)
 	local key=(if whole then "=" else "")..tostring(itemId)..tostring(paint).."|"..table.concat(worn,",")..tostring(wornPaint)
-	if key==self.key and self.model then return true end
-	if self.model then self.model:Destroy();self.model=nil end
-	self.key=nil;self.item=nil
+	if key==self.key and (self.model or self.coming) then return true end
 	local copy=Preview.copy(character)
-	if not copy then return false end
-	copy.Parent=self.view;self.model=copy
+	if not copy then
+		self.key=nil;self.item=nil;self.coming=nil
+		if self.model then self.model:Destroy();self.model=nil end
+		return false
+	end
+	-- (23/12, the playtest F150 F155: naked and bald with one sleeve each time a card
+	-- was pointed at, two bodies in one after a purchase) The new copy is dressed out
+	-- of the lens's sight; the one on show stays until it is ready.
+	self.serial=(self.serial or 0)+1
+	local mine=self.serial
+	if self.coming then self.coming:Destroy() end
+	self.coming=copy
+	pcall(function() copy:PivotTo(CFrame.new(0,-Preview.WINGS,0)) end)
+	copy.Parent=self.view
+	local function enter()
+		if self.serial~=mine or self.coming~=copy then return end
+		self.coming=nil
+		local old=self.model
+		self.model=copy
+		pcall(function() copy:PivotTo(CFrame.new(0,3,0)*CFrame.Angles(0,if self.turning then math.rad(180+(self.angle or 0)) else math.rad(-20),0)) end)
+		if old then old:Destroy() end
+		self:frame()
+	end
 	self.key=key
 	self.item=itemId
 	local ids,itemPaint
@@ -320,8 +341,7 @@ function Preview:show(itemId,character,paint,whole)
 	for _,id in ids do if slotOf(id)=="hair" then styled=true end end
 	pcall(Preview.hair,copy,styled,paint)
 	local okLayered,layered=pcall(Preview.layered,copy,ids,Preview.published)
-	self:frame()
-	if #ids==0 then return true end
+	if #ids==0 then enter();return true end
 	local holder=Instance.new("Model")
 	holder.Name="NinjaOutfit";holder:SetAttribute("NinjaOutfit",table.concat(ids,","));holder:SetAttribute("NinjaPreview",true)
 	if okLayered and #layered>0 then holder:SetAttribute("NinjaLayered",table.concat(layered,",")) end
@@ -331,11 +351,13 @@ function Preview:show(itemId,character,paint,whole)
 	task.spawn(function()
 		pcall(function() require(script.Parent.OutfitDress).wear(holder) end)
 		-- the copy is still: its new pieces too; the lens takes them in
-		if self.model==copy then
+		if self.coming==copy or self.model==copy then
 			for _,d in copy:GetDescendants() do if d:IsA("BasePart") then d.Anchored=true end end
-			self:frame()
+			if self.model==copy then self:frame() else enter() end
 		end
 	end)
+	-- (a piece that never comes does not leave the stage empty)
+	pcall(function() task.delay(Preview.PATIENCE,enter) end)
 	return true
 end
 

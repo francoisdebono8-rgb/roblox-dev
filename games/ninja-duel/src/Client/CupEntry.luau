@@ -34,8 +34,21 @@ function E.why(kit,nodes,id,budget)
 	if not node then return "NOT IN THIS TREE" end
 	local have={}
 	for _,n in nodes do have[n]=true end
+	local function named(other) return Text.upper(all[other] and all[other].Name or other) end
 	for _,need in node.Requires or {} do
-		if not have[need] then return "NEEDS "..Text.upper(all[need] and all[need].Name or need) end
+		if not have[need] then return "NEEDS "..named(need) end
+	end
+	-- (23/12, the playtest F213: taken here without a word of its condition) the tree's
+	-- two other rules, which the server applies too: one of several, one or the other
+	if node.RequiresAny then
+		local any,names=false,{}
+		for _,need in node.RequiresAny do any=any or have[need]==true;table.insert(names,named(need)) end
+		if not any then return "NEEDS "..table.concat(names," OR ") end
+	end
+	if node.Exclusive then
+		for _,other in nodes do
+			if other~=id and all[other] and all[other].Exclusive==node.Exclusive then return "NOT WITH "..named(other)..": ONE OR THE OTHER" end
+		end
 	end
 	if E.spent(kit,nodes)+node.Cost>(budget or E.BUDGET) then return "OVER THE BUDGET" end
 	return nil
@@ -51,9 +64,14 @@ function E.toggle(kit,nodes,id,budget)
 			changed=false
 			for j=#nodes,1,-1 do
 				local n=all[nodes[j]]
-				for _,need in (n and n.Requires) or {} do
-					if not table.find(nodes,need) then table.remove(nodes,j);changed=true;break end
+				local kept=true
+				for _,need in (n and n.Requires) or {} do kept=kept and table.find(nodes,need)~=nil end
+				if n and n.RequiresAny then
+					local any=false
+					for _,need in n.RequiresAny do any=any or table.find(nodes,need)~=nil end
+					kept=kept and any
 				end
+				if not kept then table.remove(nodes,j);changed=true end
 			end
 		end
 		return true

@@ -195,4 +195,46 @@ test("the card's bar runs from what he had to what he has, through the level he 
 	assert(UI.wishLine(nil,50)==nil and UI.wishLine({state="loading"},50)==nil,"no profile, no promise")
 end)
 
+-- (23/12, the playtest F02 F164 F32: his bar and his two substitutions under ROUND,
+-- the lesson's line over the ultimate's scroll)
+test("both bars whole on each side of ROUND, the lesson's line clear of the scrolls and of the thumbs",function()
+	local UI=H.load("Client/UI")
+	for _,case in {{1500,197,"a window"},{1500,20,"no buttons of Roblox's"},{1536,150,"a full screen"},{1362,203,"a phone"},{1870,190,"a long phone"},{1500,300,"a small window"}} do
+		local width,left=case[1],case[2]
+		local span,middle=UI.bars(width,left)
+		local leftEnd,rightStart=left+span,width-20-span
+		assert(leftEnd<=middle-UI.ROUND_W/2 and rightStart>=middle+UI.ROUND_W/2,case[3]..": ROUND over a bar")
+		assert(math.abs((middle-leftEnd)-(rightStart-middle))<.01,case[3]..": ROUND not between the two")
+		assert(span-UI.PORTRAIT-24>=160,case[3]..": a bar too short to be read "..span)
+	end
+	assert(UI.bars(1536,20)==UI.PLATE,"a plate longer than its best")
+	for shown=0,5 do
+		local at=UI.coachAt(1500,shown,false)
+		local cards=if shown>0 then 1500-(UI.TAG.margin+shown*UI.TAG.step+UI.TAG.ultW) else 1500
+		assert(at.x+at.w/2<=cards and at.x-at.w/2>=200,"the lesson's line over the scrolls or the keys, with "..shown)
+	end
+	assert(UI.coachAt(1500,0,false).x==750,"alone, it is in the middle")
+	local phone=UI.coachAt(1362,4,true)
+	assert(phone.top and phone.y-30>=60 and phone.x-phone.w/2>280 and phone.x+phone.w/2<1362-280,"a phone's lesson under the thumbs or the plates")
+end)
+
+-- (23/12, the playtest F126)
+test("a challenger's words leave his face alone, on every screen",function()
+	local UI=H.load("Client/UI")
+	for _,v in {{1292,853},{1000,660},{749,388},{1920,1080},{844,390},{1024,768}} do
+		local view={X=v[1],Y=v[2]}
+		local f=UI.hudFit(view)
+		local w,h=560*f,150*f
+		for _,top in {.18,.26,.34,.41,.5} do for _,x in {.35,.5,.62} do
+			local hx,hy=view.X*x,view.Y*top
+			local at=UI.bubbleAt(view,hx,hy,w,h,f)
+			local L,R,T,B=at.x-w/2,at.x+w/2,at.foot-h,at.foot
+			assert(L>=10 and R<=view.X-10 and T>=view.Y*.16 and B<=view.Y,string.format("%dx%d out of the screen",v[1],v[2]))
+			-- his face: 45 px (at scale 1) each side, from its top down
+			local face=45*f
+			assert(B<=hy or R<=hx-face or L>=hx+face,string.format("%dx%d the bubble on his face (head at %.2f %.2f)",v[1],v[2],x,top))
+		end end
+	end
+end)
+
 print(string.format("NinjaDuel fight screen words (QA 12/11): %d PASS",passed))

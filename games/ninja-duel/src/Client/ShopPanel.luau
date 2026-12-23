@@ -129,15 +129,54 @@ local function dressedOf(item)
 	return by
 end
 Panel.dressedOf=dressedOf
+-- (23/12, the playtest F156: nothing on a mask's, a cape's or a back's card, it had to
+-- be bought to be seen) What an accessory adds to the little figure: its middle, its
+-- top, its width and height (shares of the figure's box), its colours by preference;
+-- `back` behind the body, `turn` in degrees, `round` in px.
+local function face(ear) return {{.5-ear,-.025,.1,.08,{"Mask"},turn=45},{.5+ear,-.025,.1,.08,{"Mask"},turn=45},{.5,.012,.3,.175,{"Mask"},round=6},
+	{.42,.07,.075,.022,{"Paint"}},{.58,.07,.075,.022,{"Paint"}},{.5,.125,.06,.022,{"Paint"}}} end
+local function cloth(down) return {{.5,.19,.68,down,{"Cape","Cloth"},back=true,round=4},{.5,.155+down,.68,.035,{"Trim"},back=true},{.5,.172,.36,.045,{"Trim","Cape","Cloth"},round=3}} end
+Panel.EXTRA={
+	MaskCloth={{.5,.1,.29,.09,{"Cloth"},round=3}},
+	MaskFox=face(.12),MaskCat=face(.09),
+	MaskRespirator={{.5,.06,.29,.022,{"Strap"}},{.5,.1,.21,.09,{"Metal"},round=4},{.39,.115,.08,.055,{"Strap"},round=6},{.61,.115,.08,.055,{"Strap"},round=6}},
+	CapeTravel=cloth(.55),CapeShortRed=cloth(.3),CapeLongWhite=cloth(.68),CapeVIP=cloth(.68),
+	CloakHooded={{.5,-.015,.42,.23,{"Cape"},back=true,round=10},{.5,.19,.68,.68,{"Cape"},back=true,round=4},{.5,.172,.36,.05,{"Cape"},round=3}},
+	ScarfRed={{.5,.165,.38,.06,{"Scarf"},round=4},{.7,.2,.1,.38,{"Scarf"},turn=-8,round=2}},
+	BackScroll={{.5,.3,.78,.1,{"Paper","Roll"},back=true,turn=-18,round=4},{.87,.187,.08,.13,{"Cap"},back=true,turn=-18,round=2},{.13,.382,.08,.13,{"Cap"},back=true,turn=-18,round=2}},
+	BackSword={{.5,.3,.9,.06,{"Sheath"},back=true,turn=-40,round=2},{.93,0,.2,.06,{"Grip"},back=true,turn=-40,round=2}},
+	BackFuma={{.5,.29,.86,.065,{"Metal"},back=true,turn=45},{.5,.29,.86,.065,{"Metal"},back=true,turn=-45}},
+	BackPouch={{.73,.4,.22,.13,{"Leather"},round=3},{.73,.4,.22,.035,{"Metal"}}},
+}
+-- (pure) what is drawn for `item`, each with its colour ({r,g,b})
+function Panel.extras(item)
+	local out={}
+	for _,e in Panel.EXTRA[item and item.id or ""] or {} do
+		for _,key in e[5] do
+			local color=item.colors and item.colors[key]
+			if color then table.insert(out,{e=e,color=color}) break end
+		end
+	end
+	return out
+end
 local function figure(kit,parent,item,position,size)
 	local M=mangaOf(kit)
 	local box=kit.frame(parent,position,size,M.paper,1)
 	local by=dressedOf(item)
+	for _,d in Panel.extras(item) do
+		local e=d.e
+		local f=kit.frame(box,UDim2.fromScale(e[1],e[2]),UDim2.fromScale(e[3],e[4]),Color3.fromRGB(d.color[1],d.color[2],d.color[3]),0)
+		f.AnchorPoint=Vector2.new(.5,0);f.Rotation=e.turn or 0;f.Name="Extra"
+		f:SetAttribute("OwnColors",true)
+		if e.round then kit.corner(f,e.round) end
+		f.ZIndex=(box.ZIndex or 1)+(if e.back then 0 else 6)
+		kit.create("UIStroke",f,{Color=Color3.fromRGB(30,26,30),Transparency=.45,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	end
 	for part,r in FIGURE do
 		local key=part:gsub("^Left",""):gsub("^Right","")
 		local color=by[key]
 		local f=kit.frame(box,UDim2.fromScale(r[1],r[2]),UDim2.fromScale(r[3],r[4]),if color then Color3.fromRGB(color[1],color[2],color[3]) else M.ink,0)
-		f.AnchorPoint=Vector2.new(.5,0)
+		f.AnchorPoint=Vector2.new(.5,0);f.ZIndex=(box.ZIndex or 1)+3
 		if part=="Head" then kit.corner(f,40) else kit.corner(f,3) end
 	end
 	return box

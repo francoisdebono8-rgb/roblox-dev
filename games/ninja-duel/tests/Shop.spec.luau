@@ -689,6 +689,26 @@ test("the tournament's entry: the budget, what a node needs, ENTER sends the nod
 	local all={}
 	for _,n in tree do E.toggle(kit,all,n.Id) end
 	assert(E.spent(kit,all)<=E.BUDGET,"never over the budget")
+	-- (23/12, the playtest F213) every rule of the server's is said on the page: what this
+	-- page lets him take, SkillBuilds admits, for the eight
+	local flash={}
+	assert(E.why("Flashstep",flash,"AirExit"):find("SWITCH SEAL OR SPIKE ANCHOR"),"one of several is not said")
+	assert(E.toggle("Flashstep",flash,"FlashEconomy") and E.toggle("Flashstep",flash,"AirSwitchSeal"),"the seal of the air")
+	assert(E.why("Flashstep",flash,"SpikeAnchor"):find("^NOT WITH SWITCH SEAL"),"one or the other is not said")
+	assert(E.toggle("Flashstep",flash,"AirExit") and #flash==3,"its one of several is there")
+	assert(E.toggle("Flashstep",flash,"AirSwitchSeal") and #flash==1,"what needed it stays without it")
+	local Builds=H.load("Server/SkillBuilds")
+	for _,k in {"Flashstep","Mirage","GentleFist","Lion","Legion","Sand","Leaf","Copycat"} do
+		local list=TV.tree(k)
+		assert(#list>0,k);do
+			for pass=1,2 do
+				local nodes={}
+				for i=(if pass==1 then 1 else #list),(if pass==1 then #list else 1),(if pass==1 then 1 else -1) do E.toggle(k,nodes,list[i].Id) end
+				local good,why=Builds.validate(k,nodes,{budget=E.BUDGET})
+				assert(good,k..": the page lets him enter with what the server refuses: "..tostring(why))
+			end
+		end
+	end
 	H.workspace.GetAttribute=function() return nil end
 	local saved=H.envBase.Instance
 	local baseNew=harnessInstance.new
@@ -921,6 +941,26 @@ test("the gate's creation on a window and on a phone: every part inside, apart, 
 	end
 	assert(C.blank("hair")=="YOURS" and C.blank("headband")=="NONE","an empty swatch")
 	assert(C.picked({hair=""},C.STEPS[2])=="MY OWN HAIR" and C.picked({hair="nope"},C.STEPS[2])=="","what he picked, under the step")
+end)
+
+-- (F156) a mask's, a cape's, a back's card shows it
+test("an accessory is drawn on its card, in its own colours",function()
+	local Panel=H.load("Client/ShopPanel")
+	local n=0
+	for _,item in Shop.Items do
+		if (item.slot=="mask" or item.slot=="cape" or item.slot=="back") and not item.none then
+			local drawn=Panel.extras(item)
+			assert(#drawn>=1,item.id.." is not drawn")
+			assert(type(item.pieces)=="table",item.id.." has no figure to be drawn on")
+			for _,d in drawn do
+				local e=d.e
+				assert(#d.color==3 and e[1]>=0 and e[1]<=1 and e[2]>-.1 and e[2]+e[4]<=1 and e[3]>0,item.id.." out of its card")
+			end
+			n+=1
+		end
+	end
+	assert(n>=14 and #Panel.extras({id="HairSpiky",colors={}})==0,"only "..n)
+	for id in Panel.EXTRA do assert(Shop.item(id),id.." is drawn but not sold") end
 end)
 
 -- (F91) « THE AVENGER'S HIGH »: whose it is stands on the line above
