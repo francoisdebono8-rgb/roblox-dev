@@ -640,6 +640,13 @@ function UI.new(parent,send)
 			local made,panel=pcall(CupEntry.new,UI.kit,self.gui,send)
 			if made then self.cupEntry=panel end
 		end
+		-- (23/12) the page of duels, over the village (the old roster stays for the
+		-- online pick and a build without the village)
+		local okD,DuelBoard=pcall(function() return require(script.Parent.DuelBoard) end)
+		if okD and DuelBoard then
+			local made,panel=pcall(DuelBoard.new,UI.kit,self.gui,send,self)
+			if made then self.duelBoard=panel else warn("[NinjaDuel] DuelBoard: "..tostring(panel)) end
+		end
 		-- (DESIGN 19/11) MY NINJA: the wardrobe, every slot and every piece
 		local okW,Wardrobe=pcall(function() return require(script.Parent.Wardrobe) end)
 		if okW and Wardrobe then
@@ -1552,6 +1559,7 @@ function UI:setKits(kits)
 	if self.shopPanel then self.shopPanel:refresh(kits) end
 	if self.outfitPanel then self.outfitPanel:refresh(kits) end
 	if self.wardrobe then self.wardrobe:refresh(kits) end
+	if self.duelBoard then self.duelBoard:refresh(kits) end
 	if type(kits)~="table" or kits.state~="ready" then return end
 	local want=nil
 	if kits.selected and kits.owned and kits.owned[kits.selected] then want=kits.selected

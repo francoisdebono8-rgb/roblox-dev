@@ -81,8 +81,23 @@ function V.layout(kit,state)
 	for _,row in out.tiers do if not row.open then nextTier=row break end end
 	out.nextTier=nextTier
 	out.progress=if nextTier then math.clamp(mastery/nextTier.need,0,1) else 1
-	out.subtitle=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT EVERY %d XP WITH %s",out.free,out.points,Masters.PointEvery,(if def then KitTexts.name(kit) else Text.upper(kit)))
+	out.subtitle=string.format("1 POINT EVERY %d XP WITH %s",Masters.PointEvery,(if def then KitTexts.name(kit) else Text.upper(kit)))
 	return out
+end
+
+-- What a node gives, in a player's words (23/12, the playtest F50: « TIER II •
+-- OBJECT • KIT OBJECT, ANSWER… », words nobody knows). Pure.
+local PLAIN={stat="A STRONGER BODY",property="A STRONGER MOVE",route="A NEW COMBO",airwall="FOR THE AIR AND THE WALLS",counter="A COUNTER",
+	substitution="AN ESCAPE",tool="KUNAI AND TOOLS",jutsu="A STRONGER TECHNIQUE",awakening="A STRONGER AWAKENING"}
+function V.plain(kit,node)
+	local item=node.Item or node.Unlock
+	if item=="Awakening" then return "HIS AWAKENING" end
+	if item then
+		local def=Fighters[kit]
+		for _,t in def and def.Techniques or {} do if t.Id==item then return "A NEW TECHNIQUE" end end
+		return "HIS OWN OBJECT"
+	end
+	return PLAIN[node.Kind] or ""
 end
 
 -- The strip under the tree for one node: what it does, what answers it,
@@ -119,7 +134,7 @@ function V.detail(kit,state,id)
 		local choice="ONE OR THE OTHER: "..table.concat(others,", ")
 		note=if note then note.."  •  "..choice else choice
 	end
-	return {id=node.Id,head=head,shows=node.Shows,counter="ANSWER: "..node.Counter,note=note,status=status,action=action,item=node.Item}
+	return {id=node.Id,head=head,shows=node.Shows,counter="HOW TO STOP IT: "..node.Counter,plain=V.plain(kit,node),note=note,status=status,action=action,item=node.Item}
 end
 
 return V

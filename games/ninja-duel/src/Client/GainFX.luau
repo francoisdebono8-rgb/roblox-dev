@@ -38,15 +38,24 @@ FX.MOST=2         -- the news shown in a row: the others are dots
 function FX.band(g)
 	if g.kind=="level" then
 		local sub=if (g.points or 0)>0 then string.format("+%d TREE POINTS",g.points) else "YOU ARE GETTING STRONGER"
-		if g.tier then sub..=if g.tier>=3 then "   •   HIS BEST TECHNIQUES OPEN" else "   •   NEW TECHNIQUES OPEN" end
+		if g.tier then sub..=if g.tier>=3 then "   •   THE BEST TECHNIQUES OPEN" else "   •   NEW TECHNIQUES OPEN" end
 		return KitTexts.name(g.kit),"LEVEL "..g.level,sub
 	elseif g.kind=="rank" then return "NEW RANK",g.name,"EVERYONE IN KONOHA SEES IT OVER YOUR HEAD"
 	elseif g.kind=="aura" then return "EARNED, NEVER SOLD",g.name or "A NEW AURA","IT BURNS AROUND YOU NOW" end
 	return nil
 end
+-- How a large moment is dressed: the new number (or the rank) in his chakra's
+-- colour, what it gave in gold, the light behind it. Pure.
+function FX.dress(g,head,chakra,gold,calm)
+	local function hex(c) return string.format("#%02X%02X%02X",math.floor(c.R*255+.5),math.floor(c.G*255+.5),math.floor(c.B*255+.5)) end
+	local rich
+	if g.kind=="level" then rich=string.format('LEVEL <font color="%s">%d</font>',hex(chakra),g.level)
+	else rich=string.format('<font color="%s">%s</font>',hex(gold),Text.upper(head or "")) end
+	return {rich=rich,tone=gold,shine=not calm}
+end
 -- The news card: {head, title, foot, icon, open}. Pure.
 function FX.cardOf(n)
-	local more=if (n.more or 0)>0 then string.format("  •  %d MORE",n.more) else ""
+	local more=if (n.more or 0)>0 then string.format("  •  AND %d MORE",n.more) else ""
 	if n.kind=="learn" then return {head="YOU CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="tree"}
 	elseif n.kind=="ninja" then return {head="YOUR NINJA CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="ninja"}
 	elseif n.kind=="wear" then return {head="YOU CAN BUY",title=Text.upper(n.name),foot=string.format("%d RYŌ%s",n.price,more),icon="boutique",open="market"}
@@ -136,7 +145,7 @@ function FX.new(ink,actions)
 	self.ryo=label(purse,"0",28,I.GOLD,I.STRONG_FONT,{Position=UDim2.fromOffset(62,9),ZIndex=23})
 	self.plus=label(purse,"",20,I.CREAM,I.STRONG_FONT,{Position=UDim2.fromOffset(170,13),ZIndex=23})
 	self.levelWord=label(purse,"",15,I.CREAM,I.STRONG_FONT,{Position=UDim2.fromOffset(24,54),ZIndex=23})
-	local track=create("Frame",purse,{BackgroundColor3=Color3.fromRGB(70,60,56),BorderSizePixel=0,Position=UDim2.fromOffset(110,60),Size=UDim2.fromOffset(140,9),ZIndex=23})
+	local track=create("Frame",purse,{BackgroundColor3=Color3.fromRGB(70,60,56),BorderSizePixel=0,Position=UDim2.fromOffset(106,60),Size=UDim2.fromOffset(118,9),ZIndex=23})
 	create("UICorner",track,{CornerRadius=UDim.new(.5,0)})
 	self.track=track
 	self.fill=create("Frame",track,{BackgroundColor3=ink.chakra,BorderSizePixel=0,Size=UDim2.fromScale(0,1),ZIndex=24})
@@ -157,11 +166,12 @@ function FX.new(ink,actions)
 	self.glint=create("Frame",body,{BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(0,-70,.5,0),Size=UDim2.fromOffset(46,220),Rotation=18,ZIndex=33})
 	create("UIGradient",self.glint,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,.72),NumberSequenceKeypoint.new(1,1)})})
 	card.Activated:Connect(function() self:take() end)
-	-- the dot on the scroll
-	self.dot=self:makeDot(ink.menuButton,UDim2.new(1,-2,0,4),24,28)
-	-- and on the menu's rows
-	self.dots.tree=self:makeDot(ink.rows.tree.row,UDim2.new(1,-20,0,31),24,45)
-	self.dots.shop=self:makeDot(ink.rows.shop.row,UDim2.new(1,-20,0,31),24,45)
+	-- the dot on the scroll (23/12, seen: at its top it covered the place's
+	-- name; no number: « 9+ » says nothing, the pages say what waits)
+	self.dot=self:makeDot(ink.menuButton,UDim2.new(1,-5,1,-5),16,28)
+	-- and on the menu's icons (23/12: at the rows' end they stood on the ground)
+	self.dots.tree=self:makeDot(ink.rows.tree.row,UDim2.fromOffset(32,17),15,45)
+	self.dots.shop=self:makeDot(ink.rows.shop.row,UDim2.fromOffset(32,17),15,45)
 	return self
 end
 function FX:makeDot(parent,at,size,z)
@@ -232,16 +242,15 @@ function FX:countDots(quiet)
 	local w=Gains.waiting(self.picture)
 	local tree=w.tree+w.ninja
 	local shop=if self.newLook then 1 else 0
-	self:setDot(self.dots.tree,tree,nil,true)
-	self:setDot(self.dots.shop,shop,"!",true)
+	self:setDot(self.dots.tree,tree,true)
+	self:setDot(self.dots.shop,shop,true)
 	-- (the scroll's own dot grows when a card flies into it, not before)
 	if not (quiet and #self.queue>0) then self:setDot(self.dot,tree+shop) end
 end
-function FX:setDot(d,n,word,still)
+function FX:setDot(d,n,still)
 	local grew=n>d.n
 	d.n=n
 	d.label.Visible=n>0
-	d.label.Text=word or (if n>9 then "9+" else tostring(n))
 	if grew and not still then
 		d.scale.Scale=.2
 		TweenService:Create(d.scale,TweenInfo.new(.34,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
@@ -316,7 +325,9 @@ function FX:showMoment(g)
 	local chapter,head,sub=FX.band(g)
 	if not head then return 0 end
 	self.momentUntil=os.clock()+FX.MOMENT+.5
-	self.ink:announce(chapter,head,sub,FX.MOMENT)
+	local calm=false
+	pcall(function() calm=require(script.Parent.VfxKit).calm==true end)
+	self.ink:announce(chapter,head,sub,FX.MOMENT,FX.dress(g,head,self.ink.chakra,self.ink.GOLD,calm))
 	play("rise",if g.kind=="level" then 1 else .92,2)
 	local character=Players.LocalPlayer and Players.LocalPlayer.Character
 	FX.burst(character and character:FindFirstChild("HumanoidRootPart"),self.ink.chakra,if g.kind=="level" and not g.tier then 1 else 1.3)

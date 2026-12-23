@@ -136,7 +136,9 @@ local function links(model)
 	local function add(a,b,e) adj[a]=adj[a] or {};table.insert(adj[a],{b,e}) end
 	for _,j in model:GetDescendants() do
 		local p0,p1,c0,c1
-		if j:IsA("JointInstance") and j.Part0 and j.Part1 then p0,p1,c0,c1=j.Part0,j.Part1,j.C0,j.C1
+		-- (a portrait is posed through its joints' C0: Server/Portraits keeps the
+		-- joint's own as « Rest »)
+		if j:IsA("JointInstance") and j.Part0 and j.Part1 then p0,p1,c0,c1=j.Part0,j.Part1,j:GetAttribute("Rest") or j.C0,j.C1
 		elseif (j:IsA("AnimationConstraint") or j:IsA("RigidConstraint")) and j.Attachment0 and j.Attachment1 then
 			local a0,a1=j.Attachment0,j.Attachment1
 			if a0.Parent and a1.Parent and a0.Parent:IsA("BasePart") and a1.Parent:IsA("BasePart") then p0,p1,c0,c1=a0.Parent,a1.Parent,a0.CFrame,a1.CFrame end
@@ -166,8 +168,18 @@ end
 
 -- A frame with the avatar in it: {vp, model, order, root}. `full`: the
 -- panel's (the whole body and room for the move); else a seal's (tighter).
-function Preview.frame(parent,full)
-	local body=Preview.body()
+function Preview.frame(parent,full) return Preview.shot(parent,Preview.body(),full) end
+-- (23/12) another's body in a frame, the whole of it (a prodigy's portrait,
+-- ReplicatedStorage.NinjaDuelPortraits: Client/DuelBoard).
+function Preview.frameOf(parent,source)
+	local ok,f=pcall(function()
+		local root=source:FindFirstChild("HumanoidRootPart") or source.PrimaryPart
+		if not root then return nil end
+		return Preview.shot(parent,source,true)
+	end)
+	return if ok then f else nil
+end
+function Preview.shot(parent,body,full)
 	if not body or not Authored then return nil end
 	local vp=Instance.new("ViewportFrame")
 	vp.BackgroundTransparency=1;vp.BorderSizePixel=0;vp.Ambient=Color3.fromRGB(215,206,196);vp.LightColor=Color3.fromRGB(255,250,242)
@@ -175,6 +187,11 @@ function Preview.frame(parent,full)
 	vp.LightDirection=Vector3.new(.3,-.8,.6)
 	local model=body:Clone()
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.Anchored=true end end
+	pcall(function()
+		local at=model:FindFirstChild("HumanoidRootPart")
+		if at and not model.PrimaryPart then model.PrimaryPart=at end
+		if at and at.Position.Magnitude>.01 then model:PivotTo(CFrame.new()) end
+	end)
 	model.Parent=vp
 	local cam=Instance.new("Camera");cam.FieldOfView=if full then 30 else 28;cam.Parent=vp
 	vp.CurrentCamera=cam
@@ -184,7 +201,73 @@ function Preview.frame(parent,full)
 	local dist=if full then 14 else 10
 	cam.CFrame=CFrame.lookAt(centre+Vector3.new(-.5,.15,-1).Unit*dist,centre)
 	vp.Parent=parent
-	return {vp=vp,model=model,root=root,home=root and root.CFrame or CFrame.identity,order=links(model),centre=centre,full=full}
+	local f={vp=vp,cam=cam,model=model,root=root,home=root and root.CFrame or CFrame.identity,order=links(model),centre=centre,full=full}
+	if full then pcall(Preview.face,f) end
+	return f
+end
+-- (23/12, seen: the Yellow Flash without eyes nor mouth) A ViewportFrame does
+-- not draw the SurfaceGuis that make a prodigy's face, nor the face of a
+-- dynamic Roblox head: as the duel's portraits do (Client/FaceCam), they are
+-- copied into frames over the picture, where the lens sees them.
+function Preview.face(f)
+	local okC,FaceCam=pcall(function() return require(script.Parent.FaceCam) end)
+	if not okC then return end
+	f.FaceCam=FaceCam;f.plates={}
+	local overlay=Instance.new("Frame");overlay.Name="Face";overlay.BackgroundTransparency=1;overlay.Size=UDim2.fromScale(1,1);overlay.ClipsDescendants=true;overlay.ZIndex=(f.vp.ZIndex or 1)+1;overlay.Parent=f.vp
+	f.overlay=overlay
+	local function holder(name)
+		local h=Instance.new("Frame");h.Name=name;h.BackgroundTransparency=1;h.AnchorPoint=Vector2.new(.5,.5);h.ZIndex=overlay.ZIndex+1;h.Parent=overlay
+		return h
+	end
+	for _,p in f.model:GetChildren() do
+		local drawing=FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing")
+		if drawing then
+			local h=holder("Plate")
+			pcall(FaceCam.drawn,drawing,h)
+			table.insert(f.plates,{part=p,holder=h,size=p.Size})
+		end
+	end
+	local head=f.model:FindFirstChild("Head")
+	-- (a dynamic head whose face is its own texture shows as it is: only one
+	-- drawn by a SurfaceAppearance, or without any, gets the drawn face)
+	local bare=head and head:IsA("MeshPart") and (head.TextureID=="" or head:FindFirstChildOfClass("SurfaceAppearance")~=nil)
+	if head and #f.plates==0 and bare and FaceCam.needsCartoon(head) then
+		if head:IsA("MeshPart") then pcall(function() head.TextureID="" end) end
+		local h=holder("Cartoon")
+		FaceCam.drawCartoon(h,FaceCam.CARTOON.none)
+		table.insert(f.plates,{part=head,holder=h,size=head.Size,front=true})
+	end
+end
+-- The face's frames where the lens sees them now (in parts of the picture: the
+-- page's own scale does not matter).
+function Preview.faceAt(f)
+	if not f.plates or #f.plates==0 then return end
+	local size=f.vp.AbsoluteSize
+	if size.X<2 or size.Y<2 then return end
+	local lens,fov=f.cam.CFrame,f.cam.FieldOfView
+	for _,p in f.plates do
+		local at=if p.front then p.part.CFrame*CFrame.new(0,0,-p.size.Z*.5) else p.part.CFrame
+		local x,y,perStud,seen=f.FaceCam.project(lens,fov,size,at.Position)
+		seen=seen and f.FaceCam.facing(p.part,lens)
+		p.holder.Visible=seen
+		if seen then
+			p.holder.Position=UDim2.fromScale(x/size.X,y/size.Y)
+			p.holder.Size=UDim2.fromScale(p.size.X*perStud/size.X,p.size.Y*perStud/size.Y)
+			p.holder.Rotation=f.FaceCam.roll(p.part,lens)
+		end
+	end
+end
+-- (23/12) The lens as far as the whole body asks, in a frame `aspect` wide for
+-- one high; `room`: the air round him.
+function Preview.fit(f,aspect,room)
+	local ok,cf,size=pcall(function() return f.model:GetBoundingBox() end)
+	if not ok or not cf then return end
+	local tan=math.tan(math.rad(f.cam.FieldOfView)/2)
+	local wide=math.max(size.X,size.Z)
+	local d=math.max(size.Y/2/tan,wide/2/(tan*math.max(aspect or 1,.1)))*(room or 1.08)+wide*.3
+	-- (his feet near the frame's foot, the air over his head)
+	f.centre=Vector3.new(cf.Position.X,cf.Position.Y-size.Y/2+2*d*tan*.45,cf.Position.Z)
+	f.cam.CFrame=CFrame.lookAt(f.centre+Vector3.new(-.5,.12,-1).Unit*d,f.centre)
 end
 
 local NAME={Right="RightShoulder",Left="LeftShoulder"}
@@ -215,6 +298,7 @@ function Preview.pose(f,clip,t)
 			f.root.CFrame=f.root.CFrame-shift
 		end
 	end
+	Preview.faceAt(f)
 end
 
 -- A seal's still: the node's key frame, or nil when nothing is authored.

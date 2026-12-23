@@ -62,12 +62,12 @@ function L.read()
 end
 
 -- The rows to draw: the top L.ROWS, and the player's own row after them when
--- he is lower (pure).
-function L.rows(list,me)
+-- he is lower (pure). `most`: fewer rows (a phone: Client/DuelBoard).
+function L.rows(list,me,most)
 	local out,mine={},nil
 	for i,row in list or {} do
 		row.you=row.you or (me~=nil and row.id==me)
-		if i<=L.ROWS then table.insert(out,row) elseif row.you then mine=row end
+		if i<=(most or L.ROWS) then table.insert(out,row) elseif row.you then mine=row end
 	end
 	if mine then table.insert(out,mine) end
 	return out

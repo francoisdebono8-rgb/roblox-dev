@@ -26,6 +26,7 @@ local okP,MovePreview=pcall(function() return require(script.Parent.MovePreview)
 if not okP then MovePreview=nil end
 local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 if not okA then UIAssets=nil end
+local InkLogic=require(script.Parent.InkLogic)
 local Panel={}
 Panel.__index=Panel
 
@@ -127,7 +128,10 @@ function Panel.ninjaDetail(view,id)
 			local note=if node.why then Text.upper(node.why) else nil
 			if status=="active" and node.nature then note="YOUR NATURE: YOUR INFUSED KUNAI AND BLADE CARRY IT. CHANGE IT BETWEEN DUELS." end
 			return {id=id,head=node.name.."  •  "..node.cost.." POINTS  •  TIER "..NinjaTree.TierNames[node.tier].."  •  "..Text.upper(node.branch),
-				shows=node.shows,counter=if answer then "ANSWER: "..answer elseif node.nature==nil and node.branch=="Infusion" then "NEEDS A NATURE" else "",
+				shows=node.shows,plain=if node.nature then "YOUR CHAKRA'S NATURE" else nil,
+				-- (23/12, F112: « NEEDS A NATURE » on the sheet of a player who has Fire)
+				counter=if answer then "HOW TO STOP IT: "..answer
+					elseif node.nature==nil and node.branch=="Infusion" then (if view.nature then "IT CARRIES YOUR NATURE: "..Text.upper(view.nature) else "CHOOSE A NATURE FIRST: IT CARRIES IT") else "",
 				note=note,status=status,action=action}
 		end
 	end
@@ -253,13 +257,13 @@ function Panel.new(kit,gui,send)
 	local legend=frame(card,UDim2.fromOffset(GRID_X,H-58),UDim2.fromOffset(GRID_W,22),M.back,1)
 	self.legend=legend
 	-- (27/11) as the seals now look: the avatar on a light disc, the ring says it
-	local samples={{fill=M.cream,stroke=M.ink,thick=4,word="YOURS"},{fill=M.cream,stroke=M.red,thick=4,word="ON"},{fill=M.cream,stroke=M.ink,dot=true,word="YOU CAN LEARN IT"},
+	local samples={{fill=M.cream,stroke=M.ink,thick=4,word="YOURS"},{fill=M.cream,stroke=InkLogic.chakraOf(nil),thick=4,word="ON"},{fill=M.cream,stroke=M.ink,dot=true,word="YOU CAN LEARN IT"},
 		{fill=M.paper,stroke=M.off,word="NOT YET"}}
 	local lx=0
 	for _,s in samples do
 		local c=frame(legend,UDim2.fromOffset(lx,2),UDim2.fromOffset(18,18),s.fill,0);corner(c,9)
 		create("UIStroke",c,{Color=s.stroke,Thickness=s.thick or 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		if s.dot then local d=frame(c,UDim2.new(1,-5,0,-3),UDim2.fromOffset(8,8),M.red,0);corner(d,4) end
+		if s.dot then local d=frame(c,UDim2.new(1,-6,0,-3),UDim2.fromOffset(9,9),InkLogic.GOLD,0);corner(d,5) end
 		text(legend,s.word,UDim2.fromOffset(lx+26,2),UDim2.fromOffset(#s.word*9,18),14,M.mid,STRONG)
 		lx+=26+#s.word*9+24
 	end
@@ -360,7 +364,7 @@ function Panel:draw()
 	self.title.Text=layout.title
 	self.subtitle.Text=layout.subtitle
 	self.free.Text=tostring(layout.free)
-	self.earned.Text="FREE / "..layout.points.." POINTS"
+	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
 	self.tierLabel.Text="LEVEL "..Masters.level(layout.mastery)
 	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
@@ -385,9 +389,11 @@ end
 -- seal on a twig, left and right of the trunk, its name and its price or
 -- state written beside it; a closed tier under a veil that says what opens
 -- it; on the right, the panel. The ink, the paper and the red of the shop.
-Panel.TREE={BAR_W=BAR_W,ROW=78,PAD=56,OFF=190,SEAL=54,BIG=62,CROWN=150,FOOT=26,TRUNK=12}
+Panel.TREE={BAR_W=BAR_W,ROW=78,PAD=56,OFF=190,SEAL=60,BIG=70,CROWN=150,FOOT=26,TRUNK=14}
 Panel.TREE_W=TREE_W
-local BARK=Color3.fromRGB(58,40,28)
+-- (23/12, the playtest F49: a dark brown trunk on a dark page) the wood is seen;
+-- what he learned lights it with his chakra, from the foot up (Panel:drawBranch)
+local BARK=Color3.fromRGB(126,104,84)
 local KIND_ICON={jutsu="scroll",property="weights",stat="fist",route="flash",airwall="wind",counter="palm",substitution="clone",awakening="fire",tool="kunai"}
 local WORD_ICON={{"rasengan","spiral"},{"clone","clone"},{"kunai","kunai"},{"shuriken","shuriken"},{"chidori","bolt"},{"lightning","bolt"},
 	{"sand","sand"},{"water","water"},{"fire","fire"},{"wind","wind"},{"eye","eye"},{"sharingan","eye"},{"byakugan","eye"},{"palm","palm"},
@@ -442,6 +448,10 @@ function Panel.branchLayout(layout,b,width,minHeight)
 		total+=bands[t].h
 	end
 	total+=if crown then T.CROWN else 20
+	-- (23/12) a short branch takes the whole page: its tiers breathe
+	local spare=math.max(0,(minHeight or 0)-total)/math.max(1,#bands)
+	for _,band in bands do band.h+=spare end
+	total+=spare*#bands
 	local height=math.max(total,minHeight or 0)
 	local at={}
 	local y=height-T.FOOT
@@ -450,7 +460,7 @@ function Panel.branchLayout(layout,b,width,minHeight)
 		for i,node in band.cells do
 			local row=math.ceil(i/2)
 			local side=if i%2==1 then -1 else 1
-			at[node.id]={x=trunkX+side*T.OFF,y=band.bottom-T.PAD*.5-(row-.5)*T.ROW+8,side=side,t=t,node=node}
+			at[node.id]={x=trunkX+side*T.OFF,y=band.bottom-(T.PAD+spare)*.5-(row-.5)*T.ROW+8,side=side,t=t,node=node}
 		end
 		y=band.top
 	end
@@ -507,7 +517,7 @@ function Panel:drawBranches(branches,extra)
 			local fill=K.frame(track,UDim2.fromOffset(0,0),UDim2.fromScale(item.fill,1),M.red,0);fill.ZIndex=79
 		end
 		if (item.can or 0)>0 then
-			local dot=K.frame(b,UDim2.new(1,-22,0,10),UDim2.fromOffset(12,12),M.red,0);dot.ZIndex=79;K.corner(dot,6)
+			local dot=K.frame(b,UDim2.new(1,-22,0,10),UDim2.fromOffset(12,12),InkLogic.GOLD,0);dot.ZIndex=79;K.corner(dot,6)
 		end
 		b.Activated:Connect(function()
 			if self.branch~=item.key then self.branch=item.key;self.selected=nil;self:draw() end
@@ -554,6 +564,15 @@ function Panel:drawBranch(layout,b)
 	local trunk=rect(self,g,L.trunkX-T.TRUNK/2,trunkTop,T.TRUNK,L.foot-trunkTop+10,BARK,0,76);K.corner(trunk,6)
 	local foot=rect(self,g,L.trunkX-T.TRUNK,L.foot-30,T.TRUNK*2,40,BARK,0,76);K.corner(foot,8)
 	local ground=rect(self,g,L.trunkX-130,L.foot+8,260,3,BARK,.3,76);K.corner(ground,2)
+	-- his chakra runs up to the highest seal he has here
+	local chakra=InkLogic.chakraOf(self:nature())
+	local lit=nil
+	for _,p in L.at do
+		if p.node.status=="active" or p.node.status=="off" then lit=math.min(lit or p.y,p.y) end
+	end
+	if lit then
+		local sap=rect(self,g,L.trunkX-3,lit-2,6,L.foot-lit+6,chakra,0,77);K.corner(sap,3);sap.Name="Sap"
+	end
 	-- the tiers: a rule and its numeral in the margin, what opens it
 	for t,band in L.bands do
 		-- (23/12) the kit's tiers open with its level (Masters.level), the ninja's
@@ -575,7 +594,8 @@ function Panel:drawBranch(layout,b)
 		local def=if self.tab=="ninja" then nil else TreeView.node(self.kitId,id)
 		if not p.crown then
 			local x0=math.min(L.trunkX,p.x);local w=math.abs(p.x-L.trunkX)
-			rect(self,g,x0,p.y-2,w,4,BARK,0,77)
+			local mine=p.node.status=="active" or p.node.status=="off"
+			rect(self,g,x0,p.y-(if mine then 3 else 2),w,if mine then 6 else 4,if mine then chakra else BARK,0,77).Name=if mine then "Sap" else "Twig"
 		end
 		self:seal(p,def)
 	end
@@ -611,7 +631,7 @@ function Panel:seal(p,def)
 	b.Name="Seal_"..tostring(node.id)
 	table.insert(self.drawn,b);K.corner(b,r)
 	if K.shadow and not faded then K.shadow(b,.7) end
-	K.create("UIStroke",b,{Color=if st=="active" then M.red elseif mine or st=="learn" or p.crown then M.ink else M.off,
+	K.create("UIStroke",b,{Color=if st=="active" then InkLogic.chakraOf(self:nature()) elseif mine or st=="learn" or p.crown then M.ink else M.off,
 		Thickness=if st=="active" then 4 else 3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local icon=Panel.sealIcon(node,def)
 	local light=mine or (p.crown and not mine)
@@ -619,9 +639,9 @@ function Panel:seal(p,def)
 	-- its key frame (Client/MovePreview); the pictogram moves to a small badge
 	local thumb=self:thumb(b,node.id,r)
 	if thumb then
-		thumb.ImageTransparency=if faded then .5 else 0
-		thumb.BackgroundTransparency=if faded then .5 else 0
-		-- his own seal: a thick ink ring (red when on)
+		thumb.ImageTransparency=if faded then .35 else 0
+		thumb.BackgroundTransparency=if faded then .62 else 0
+		-- his own seal: a thick ink ring (his chakra when on)
 		local ring=b:FindFirstChildOfClass("UIStroke")
 		if ring and mine then ring.Thickness=5 end
 		if icon and icon~="" then
@@ -635,7 +655,8 @@ function Panel:seal(p,def)
 			ImageColor3=if light then M.cream else M.ink,ImageTransparency=if faded then .55 else 0,ZIndex=81})
 	end
 	if st=="learn" then
-		local dot=K.frame(b,UDim2.new(1,-8,0,-2),UDim2.fromOffset(14,14),M.red,0);dot.ZIndex=82;K.corner(dot,7)
+		-- (gold: what waits for him, as the dot on the menu's scroll)
+		local dot=K.frame(b,UDim2.new(1,-10,0,-2),UDim2.fromOffset(15,15),InkLogic.GOLD,0);dot.ZIndex=82;K.corner(dot,8)
 		K.create("UIStroke",dot,{Color=M.paper,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	end
 	if self.selected==node.id then
@@ -719,6 +740,7 @@ function Panel:drawKit(layout)
 	self:detail()
 end
 function Panel:ninjaView() return self.kits and self.kits.ninja end
+function Panel:nature() local v=self:ninjaView();return v and v.nature or nil end
 -- The ninja's tab: the natures first, then his three branches.
 function Panel:drawNinja()
 	local K,M=self.kit,self.M
@@ -726,10 +748,10 @@ function Panel:drawNinja()
 	local view=self:ninjaView()
 	local layout=Panel.ninjaLayout(view)
 	self.title.Text="YOUR NINJA'S TREE"
-	self.subtitle.Text=string.format("%d POINTS FREE  •  %d EARNED  •  1 POINT EVERY %d XP, ALL KITS TOGETHER",layout.free or 0,layout.points or 0,NinjaTree.PointEvery)
+	self.subtitle.Text=string.format("1 POINT EVERY %d XP, WITH ANY KIT",NinjaTree.PointEvery)
 	self.free.Text=tostring(layout.free or 0)
-	self.earned.Text="FREE / "..(layout.points or 0).." POINTS"
-	self.tierLabel.Text="NINJA POINTS "..(layout.points or 0)
+	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
+	self.tierLabel.Text="POINTS EARNED "..(layout.points or 0)
 	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
 	if self.branch~="nature" and not (type(self.branch)=="number" and layout.branches[self.branch]) then self.branch="nature" end
@@ -854,17 +876,16 @@ function Panel:detail(shown)
 	for piece in string.gmatch(d.head,"[^•]+") do table.insert(pieces,(string.gsub(piece,"^%s*(.-)%s*$","%1"))) end
 	self.head.Text=pieces[1] or ""
 	table.remove(pieces,1)
-	self.kicker.Text=table.concat(pieces,"  •  ")
+	self.kicker.Text=if d.plain and d.plain~="" then d.plain else table.concat(pieces,"  •  ")
 	self.shows.Text=d.shows
-	self.counter.Text=d.counter
 	-- What this node opens next in the tree.
 	local opens={}
 	for _,other in (if ninja then NinjaTree.Nodes else TreeView.tree(self.kitId)) do
 		for _,need in other.Requires or {} do if need==id then table.insert(opens,Text.upper(other.Name)) end end
 	end
-	local note=d.note or ""
-	if #opens>0 then note=(if note~="" then note.."\n" else "").."OPENS NEXT: "..table.concat(opens,", ") end
-	self.note.Text=note
+	self.note.Text=d.note or ""
+	-- (what comes after is said quietly: the red line is for what is missing)
+	self.counter.Text=(d.counter or "")..(if #opens>0 then (if (d.counter or "")~="" then "\n" else "").."THEN: "..table.concat(opens,", ") else "")
 	-- the button acts on the picked seal: a seal only pointed at shows none
 	if shown and shown~=self.selected then self.action.Visible=false;return end
 	self.pending=d.action

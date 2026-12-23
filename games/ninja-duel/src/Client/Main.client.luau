@@ -110,6 +110,7 @@ pcall(function() require(script.Parent.PadFocus).start() end)
 -- (04/11) Players online and challenges between them (Server/Lobby).
 local lobbyPanel=nil
 pcall(function() lobbyPanel=require(script.Parent.LobbyPanel).new(ui,shared:WaitForChild("Lobby",20),UI.kit) end)
+ui.lobbyPanel=lobbyPanel -- (Client/DuelBoard opens it)
 -- (04/11) The Prodigy Tournament: bracket, spectator banner, champion (Server/Tournament).
 local cupScreen=require(script.Parent.CupScreen).new(ui,send,UI.kit)
 -- (B1 lot 3) the controls sheet's EFFECTS switch also calms the lens.

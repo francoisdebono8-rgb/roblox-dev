@@ -334,6 +334,8 @@ function Hub.new(ui,camera,send,controls)
 	UIS.InputBegan:Connect(function(input,processed)
 		if not self.active or self.board then return end
 		local key=input.KeyCode
+		local page=self.ui.duelBoard
+		if key==Enum.KeyCode.B and not processed and page and page:shown() then page:hide() return end
 		if (key==Enum.KeyCode.ButtonR1 or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
 			self:openBoard()
 		elseif (key==Enum.KeyCode.N and not processed or key==Enum.KeyCode.DPadDown) and not self.panelOpen and not self.card.Visible then
@@ -480,7 +482,10 @@ function Hub:render(data)
 		self.active=walk
 		-- (the walk ends: what its lens faded comes back)
 		if not walk and self.sight then pcall(self.sight.clear,self.sight) end
-		if not walk then self.board=false;self:hideCard() end
+		if not walk then
+			self.board=false;self:hideCard()
+			if self.ui.duelBoard then self.ui.duelBoard:hide() end
+		end
 	end
 	self:apply()
 	if self.cardId then self:fillCard() end
@@ -518,6 +523,7 @@ function Hub:screenName()
 	local ui=self.ui
 	local function on(p) return p~=nil and p:shown() end
 	if self.racketPanel and on(self.racketPanel) then return "Racket" end
+	if on(ui.duelBoard) then return "Duels" end
 	if on(self.story) then return "Story" end
 	if on(ui.settings) then return "Settings" end
 	if on(ui.creator) then return "Creator" end
@@ -574,7 +580,7 @@ end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()
 	local ui=self.ui
-	return (ui.treePanel and ui.treePanel:shown()) or (ui.shopPanel and ui.shopPanel:shown()) or (ui.outfitPanel and ui.outfitPanel:shown())
+	return (ui.duelBoard and ui.duelBoard:shown()) or (ui.treePanel and ui.treePanel:shown()) or (ui.shopPanel and ui.shopPanel:shown()) or (ui.outfitPanel and ui.outfitPanel:shown())
 		or (self.quests and self.quests:shown()) or (self.map and self.map:shown()) or (ui.leaderboard and ui.leaderboard:shown())
 		or (self.story and self.story:shown()) or (ui.settings and ui.settings:shown()) or (ui.creator and ui.creator:shown()) or (self.eight and self.eight:shown()) or false
 end
@@ -696,6 +702,12 @@ function Hub:openQuests()
 end
 function Hub:openRanks()
 	if Hub.inIntro() then return end
+	-- (23/12) the duels page's fourth tab: his rank and the tables
+	if self.ui.duelBoard then
+		if self.ui.duelBoard:shown() then self.ui.duelBoard:hide() end
+		self:openBoard("ranks")
+		return
+	end
 	self:closePanels()
 	self:hideCard()
 	if self.ui.leaderboard then self.ui.leaderboard.onHide=function() self:apply() end end
@@ -716,14 +728,23 @@ end
 -- time: opening one closes the others (the board, the pages, the big map).
 function Hub:closePanels()
 	local ui=self.ui
-	for _,p in {ui.treePanel,ui.shopPanel,ui.outfitPanel,self.quests,ui.leaderboard,ui.settings,self.eight} do
+	for _,p in {ui.treePanel,ui.shopPanel,ui.outfitPanel,self.quests,ui.leaderboard,ui.settings,self.eight,ui.duelBoard} do
 		if p then pcall(function() if p:shown() then p:hide() end end) end
 	end
 	if self.map then pcall(function() if self.map:shown() then self.map:closeBigMap() end end) end
 	if self.board then self.board=false end
 end
-function Hub:openBoard()
+function Hub:openBoard(tab)
 	if Hub.inIntro() then return end
+	-- (23/12, F83–F88) the page of duels over the village; the old roster only
+	-- where the page could not be built
+	local page=self.ui.duelBoard
+	if page then
+		if page:shown() then page:hide() return end
+		self:closePanels();self:hideCard()
+		page:show(self.kits,tab);self:apply()
+		return
+	end
 	self:closePanels()
 	self.board=true;self:hideCard();self:apply()
 	if self.ui.lastLobby then self.ui:render(self.ui.lastLobby) end
@@ -887,14 +908,13 @@ function Hub:fillInk(goal,kitLine,input,position)
 	end
 	place=place or self.inkPlace
 	self.inkPlace=place
-	local sub=goal.sub
-	if sub and #sub>48 then sub=nil end
+	local sub=Hub.goalLine(goal)
 	ink:fill({
 		head=goal.head,sub=sub,ryo=kits and kits.ryo or 0,place=place and Hub.title(place) or "Konoha",
 		duelsLine=kitLine,
 		treeLine=Hub.treeLine(kits),
 		questsLine=if qall>0 then string.format("%d of %d done today",qn,qall) else "Today's quests",
-		questsDot=if qall>0 and qn<qall then string.format("%d/%d",qn,qall) else nil,
+		rank=if kits and type(kits.ranked)=="table" then kits.ranked.rank else nil,
 		eightCount=string.format("%d / %d",(c8 and c8.count) or 0,(c8 and c8.need) or 8),
 		eightLine=if nextName then "Next: "..nextName else (if ((c8 and c8.count) or 0)==0 then "Next: one of the three, at the gate" else ""),
 		eight=states,
@@ -909,6 +929,19 @@ function Hub:fillInk(goal,kitLine,input,position)
 		ink:announce(self.chapter.Visible and self.chapter.Text or nil,goal.head,sub,5)
 	end
 	if place and not Hub.inIntro() then ink:showPlace(place) end
+end
+-- (pure, 23/12) The line under the goal, as much of it as fits. A long one was
+-- dropped whole: « YOUR FIRST DUEL » said neither with whom nor where, and the
+-- thief's hunt hid his place. All of it, else its first item, else who.
+Hub.SUB=48
+function Hub.goalLine(goal)
+	local function fits(t) return type(t)=="string" and t~="" and (utf8.len(t) or #t)<=Hub.SUB end
+	if type(goal)~="table" then return nil end
+	if fits(goal.sub) then return goal.sub end
+	local first=type(goal.items)=="table" and goal.items[1] or nil
+	if fits(first) then return first end
+	local who=type(first)=="string" and string.match(first,"^(.-)%s+•") or nil
+	return if fits(who) then who else nil
 end
 -- (pure) A district's name in sentence case for the map's caption
 -- (« MAIN STREET » reads « Main street »; the cut titles stay in capitals).

@@ -103,6 +103,8 @@ function S:skipped(gui)
 	if gui:FindFirstAncestor("InkHud") or gui.Name=="InkHud" then return true end
 	-- (the round minimap: Client/MiniMap's own ink style)
 	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
+	-- (the page of duels: painted in ink by its own module)
+	if gui.Name=="DuelBoard" or gui:FindFirstAncestor("DuelBoard") then return true end
 	-- (the jutsu's paper scrolls: black pictograms, their cost in blue)
 	if gui.Name=="PaperTag" or gui:FindFirstAncestor("PaperTag") then return true end
 	-- (23/12, seen in the game: cream names on a cream map) the names written on

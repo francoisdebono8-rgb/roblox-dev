@@ -117,7 +117,8 @@ end
 function Ink.cutTitle(parent,text,size,color,chakra)
 	local holder=create("Frame",parent,{BackgroundTransparency=1,Size=UDim2.fromOffset(10,10)})
 	local self={holder=holder,size=size,color=color,chakra=chakra,parts={}}
-	function self.set(t)
+	-- `rich`: the same words with their colours (rich text), when one is another
+	function self.set(t,rich)
 		for _,p in self.parts do p:Destroy() end
 		self.parts={}
 		local w=math.max(10,game:GetService("TextService"):GetTextSize(t,size,Enum.Font.Oswald,Vector2.new(4000,size*2)).X*1.04+10)
@@ -133,7 +134,7 @@ function Ink.cutTitle(parent,text,size,color,chakra)
 				Position=UDim2.fromOffset(wc.X-ws.X/2,wc.Y-ws.Y/2),Rotation=Ink.CUT.angle,GroupTransparency=0})
 			local slide=Ink.CUT.slide*(if half=="top" then -1 else 1)
 			local at=Ink.unturn(Vector2.new(slide,0),cs,wc,ws,Ink.CUT.angle)
-			local lbl=create("TextLabel",win,{BackgroundTransparency=1,Text=t,TextSize=size,FontFace=TITLE,TextColor3=color,
+			local lbl=create("TextLabel",win,{BackgroundTransparency=1,Text=rich or t,RichText=rich~=nil,TextSize=size,FontFace=TITLE,TextColor3=color,
 				Size=UDim2.fromOffset(w,h),Position=UDim2.fromOffset(at.X,at.Y),Rotation=-Ink.CUT.angle,TextXAlignment=Enum.TextXAlignment.Center})
 			create("UIStroke",lbl,{Color=Ink.INK,Thickness=1.5,Transparency=.55,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 			table.insert(self.parts,win)
@@ -180,6 +181,7 @@ function Ink.face(parent,kit,size,state,chakra)
 		end)
 	elseif state=="beaten" then
 		Ink.emblem(holder,size*.5,Ink.SEAL,Ink.CREAM,{Position=UDim2.fromScale(.62,.62)})
+	elseif state=="open" then -- (Client/DuelBoard) plain: anyone can be fought
 	else
 		img.ImageColor3=Color3.fromRGB(70,64,60)
 	end
@@ -266,7 +268,39 @@ function Ink:buildBand()
 	local holder=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.fromOffset(10,110),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=2})
 	self.bandTitle=Ink.cutTitle(holder,"",92,Ink.CREAM,self.chakra)
 	self.bandSub=label(col,"",21,Ink.CREAM,BODY,{TextTransparency=.1,LayoutOrder=3})
+	-- (23/12) a level, a rank (Client/GainFX): the title springs, light behind it
+	self.bandPop=create("UIScale",self.bandTitle.holder,{Scale=1})
+	local rays=create("Frame",band,{Name="Rays",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,146),Size=UDim2.fromOffset(2,2),Visible=false,ZIndex=22})
+	self.rays=rays;self.rayList={}
+	for i=1,Ink.RAYS do
+		local long=i%2==1
+		local a=(i-1)/Ink.RAYS*math.pi*2
+		local length=if long then 430 else 300
+		-- (a GUI object turns round its own middle: each ray's is half its length away)
+		local ray=create("Frame",rays,{BorderSizePixel=0,BackgroundColor3=self.chakra,BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),
+			Position=UDim2.new(.5,math.cos(a)*length/2,.5,math.sin(a)*length/2),Size=UDim2.fromOffset(length,if long then 26 else 12),Rotation=math.deg(a),ZIndex=22})
+		create("UIGradient",ray,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.25),NumberSequenceKeypoint.new(.35,.55),NumberSequenceKeypoint.new(1,1)})})
+		table.insert(self.rayList,ray)
+	end
 end
+Ink.RAYS=16
+-- The light behind the title: it opens, turns a little, fades.
+function Ink:shine()
+	local rays=self.rays
+	if not rays then return end
+	rays.Visible=true;rays.Rotation=-14
+	tween(rays,TweenInfo.new(1.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Rotation=16})
+	for i,ray in self.rayList do
+		ray.BackgroundColor3=self.chakra:Lerp(Color3.new(1,1,1),if i%2==1 then .2 else .5)
+		ray.BackgroundTransparency=1
+		tween(ray,TweenInfo.new(.16,Enum.EasingStyle.Quad,Enum.EasingDirection.Out,0,false,.3),{BackgroundTransparency=.35})
+	end
+	task.delay(.62,function() for _,ray in self.rayList do tween(ray,TweenInfo.new(1.3,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{BackgroundTransparency=1}) end end)
+	task.delay(2.1,function() rays.Visible=false end)
+end
+-- The wash behind the band's words: as wide as they need (pure).
+Ink.WASH={room=560,min=860,max=1460}
+function Ink.washWidth(title,sub) return math.clamp(math.max(title or 0,sub or 0)+Ink.WASH.room,Ink.WASH.min,Ink.WASH.max) end
 
 -- The menu: a frayed column of ink on the left, the game blurred behind it.
 local ROWS={
@@ -309,7 +343,17 @@ function Ink:buildPanel()
 		local ok,img=pcall(function() return Players:GetUserThumbnailAsync(p.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150) end)
 		if ok then face.Image=img end
 	end)
-	self.meName=label(me,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",21,Ink.CREAM,STRONG,{Position=UDim2.fromOffset(76,10)})
+	local who=create("Frame",me,{BackgroundTransparency=1,Position=UDim2.fromOffset(76,2),Size=UDim2.fromOffset(10,36),AutomaticSize=Enum.AutomaticSize.X,ZIndex=43})
+	create("UIListLayout",who,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,12),SortOrder=Enum.SortOrder.LayoutOrder})
+	self.meName=label(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",21,Ink.CREAM,STRONG,{LayoutOrder=1})
+	-- his rank beside his name: it opens the tables (23/12: an icon without a
+	-- word stood far right of the duels' row, on the pale ground)
+	local ranks=create("TextButton",who,{Name="Rank",BackgroundTransparency=1,Text="",AutoButtonColor=false,Size=UDim2.fromOffset(10,36),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=2,ZIndex=44})
+	create("UIListLayout",ranks,{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
+	self.meRankIcon=create("ImageLabel",ranks,{BackgroundTransparency=1,Size=UDim2.fromOffset(28,28),Image="",LayoutOrder=1,ZIndex=44})
+	self.meRank=label(ranks,"",14,Ink.CREAM,STRONG,{LayoutOrder=2,ZIndex=44})
+	ranks.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
+	self.ranksButton=ranks
 	self.meRyo=label(me,"0 Ryō",15,Ink.GOLD,STRONG,{Position=UDim2.fromOffset(76,40)})
 	self.meChakra=label(me,"",14,self.chakra,STRONG,{Position=UDim2.fromOffset(170,40)})
 	table.insert(self.chakraParts,{self.meChakra,"TextColor3"})
@@ -323,18 +367,6 @@ function Ink:buildPanel()
 	local faces=create("Frame",self.rows.eight.words,{BackgroundTransparency=1,Size=UDim2.fromOffset(8*42,42),LayoutOrder=3})
 	create("UIListLayout",faces,{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,4),VerticalAlignment=Enum.VerticalAlignment.Center})
 	self.faces=faces
-	-- the ranks, on the duels' row
-	local ranks=create("TextButton",self.rows.duels.row,{BackgroundTransparency=1,Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,0,.5,0),Size=UDim2.fromOffset(52,40),ZIndex=44})
-	local ri,rk=Ink.icon(ranks,"classement",24,Ink.CREAM,self.chakra);ri.Position=UDim2.fromOffset(4,8);ri.ZIndex=44
-	table.insert(self.chakraParts,{rk,"ImageColor3"})
-	label(ranks,"›",18,Ink.CREAM,STRONG,{Position=UDim2.fromOffset(32,8)})
-	ranks.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
-	self.ranksButton=ranks
-	-- the quests' dot
-	self.questsDot=label(self.rows.quests.row,"",12,Ink.INK,STRONG,{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-4,.5,0),BackgroundTransparency=0,BackgroundColor3=Ink.GOLD,
-		AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(22,22),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=44,Visible=false})
-	create("UICorner",self.questsDot,{CornerRadius=UDim.new(.5,0)})
-	create("UIPadding",self.questsDot,{PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)})
 	-- settings, after a line, and how to close: the column's end
 	local foot=create("Frame",col,{BackgroundTransparency=1,Size=UDim2.fromOffset(330,88),LayoutOrder=90,ZIndex=41})
 	self.panelFoot=foot
@@ -455,7 +487,10 @@ function Ink:fill(d)
 	r.eight.sub.Text=d.eightLine or ""
 	r.shop.sub.Text="Outfits, weapons, Ryō"
 	r.map.sub.Text=d.place or "Konoha"
-	self.questsDot.Text=d.questsDot or "";self.questsDot.Visible=(d.questsDot or "")~=""
+	if d.rank then
+		self.meRank.Text=(d.rank.name or "").."  ›"
+		self.meRankIcon.Image=id("rank_"..string.lower(d.rank.id or "")) or ""
+	end
 	self.closeHint.Text=d.closeHint or ""
 	self.menuKey.Text=d.menuKey or "N"
 	if d.eight then self:fillFaces(d.eight) end
@@ -481,12 +516,26 @@ function Ink:fold(on)
 end
 -- A new goal: the band of ink sweeps in, the halves of the title meet, the
 -- cut lights up; after `hold` seconds it folds back into the brush stroke.
-function Ink:announce(chapter,head,sub,hold)
-	self.lastBand={chapter,head,sub,hold}
+-- `style` (a level, a rank): rich (the title's words with their colours), tone
+-- (the line under it), shine (it springs, light behind it).
+function Ink:announce(chapter,head,sub,hold,style)
+	self.lastBand={chapter,head,sub,hold,style}
+	style=style or {}
 	self.bandChapter.Text=chapter and Text.upper(chapter) or ""
 	self.bandChapter.Visible=(chapter or "")~=""
-	self.bandTitle.set(Text.upper(head or ""))
-	self.bandSub.Text=sub or ""
+	self.bandTitle.set(Text.upper(head or ""),style.rich)
+	self.bandSub.Text=sub or "";self.bandSub.TextColor3=style.tone or Ink.CREAM
+	do
+		local under=game:GetService("TextService"):GetTextSize(sub or "",21,Enum.Font.GothamBold,Vector2.new(4000,60)).X
+		local w=Ink.washWidth(self.bandTitle.holder.Size.X.Offset,under)
+		self.bandWash.Size=UDim2.fromOffset(w,self.bandWash.Size.Y.Offset)
+		self.bandWash.Position=UDim2.fromOffset((self.band.Size.X.Offset-w)/2,self.bandWash.Position.Y.Offset)
+	end
+	self.bandPop.Scale=if style.shine then 1.7 else 1
+	if style.shine then
+		tween(self.bandPop,TweenInfo.new(.42,Enum.EasingStyle.Back,Enum.EasingDirection.Out,0,false,.06),{Scale=1})
+		self:shine()
+	end
 	self.announcing=os.clock()+(hold or 5)
 	self.band.Visible=true
 	local W=self.band.Size.X.Offset
@@ -580,7 +629,7 @@ function Ink:show(s)
 		self.pendingBand=self.lastBand;self.announcing=nil;self.band.Visible=false
 	elseif clear and self.pendingBand and s.village then
 		local b=self.pendingBand;self.pendingBand=nil
-		self:announce(b[1],b[2],b[3],b[4])
+		self:announce(b[1],b[2],b[3],b[4],b[5])
 	end
 	if self.announcing then self.band.Visible=clear end
 	self.pill.Visible=clear and (s.goal or "")~="" and not self.announcing

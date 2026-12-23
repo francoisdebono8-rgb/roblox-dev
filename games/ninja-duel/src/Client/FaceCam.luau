@@ -175,6 +175,33 @@ local PROPS={
 	UICorner={"CornerRadius"},
 }
 FaceCam.PROPS=PROPS
+-- (23/12, the playtest: the Yellow Flash's and the Loudmouth's mouth a brown
+-- ring) A smile is an arc seen through a box that hides the rest of its circle
+-- (ClipsDescendants), and Roblox stops hiding once a drawing is turned: with
+-- the head tilted the whole circle showed. In the copy such a box is a
+-- CanvasGroup, which cuts its content however it is turned. Same tree, same
+-- order: FaceCam.mirror follows it.
+local function drawn(source,parent,inBox)
+	for _,child in source:GetChildren() do
+		local copy
+		if child:IsA("Frame") and child.ClipsDescendants then
+			copy=Instance.new("CanvasGroup");copy.Name=child.Name;copy.BorderSizePixel=0;copy.ZIndex=child.ZIndex
+			for _,prop in PROPS.Frame do copy[prop]=child[prop] end
+			for k,v in child:GetAttributes() do copy:SetAttribute(k,v) end
+		else
+			copy=child:Clone()
+			copy:ClearAllChildren()
+			-- the arc's line sits on the box's own edge: drawn inside its circle,
+			-- or the cut would take the whole bottom of the smile
+			if inBox and copy:IsA("UIStroke") then pcall(function() copy.BorderStrokePosition=Enum.BorderStrokePosition.Inner end) end
+		end
+		drawn(child,copy,inBox or copy:IsA("CanvasGroup"))
+		copy.Parent=parent
+	end
+end
+FaceCam.drawn=drawn
+-- (pure) A copy's class is its source's, a cut box's apart.
+function FaceCam.sameKind(from,to) return from==to or (from=="Frame" and to=="CanvasGroup") end
 -- Copies the drawing `source` onto `copy` (same shape: a copy of it). Returns
 -- false when their shapes differ (a Sharingan drawn since: copy it again).
 function FaceCam.mirror(source,copy)
@@ -182,7 +209,7 @@ function FaceCam.mirror(source,copy)
 	if #a~=#b then return false end
 	for i,from in a do
 		local to=b[i]
-		if from.ClassName~=to.ClassName then return false end
+		if not FaceCam.sameKind(from.ClassName,to.ClassName) then return false end
 		for _,prop in PROPS[from.ClassName] or {} do
 			local value=(from::any)[prop]
 			if (to::any)[prop]~=value then (to::any)[prop]=value end
@@ -373,10 +400,7 @@ function FaceCam:draw(plate)
 	local holder=Instance.new("Frame")
 	holder.Name="Plate";holder.BackgroundTransparency=1;holder.AnchorPoint=Vector2.new(.5,.5)
 	holder.ZIndex=self.overlay.ZIndex+1
-	for _,child in plate.drawing:GetChildren() do
-		local ok,copy=pcall(function() return child:Clone() end)
-		if ok and copy then copy.Parent=holder end
-	end
+	pcall(drawn,plate.drawing,holder)
 	holder.Parent=self.overlay
 	plate.holder=holder
 end

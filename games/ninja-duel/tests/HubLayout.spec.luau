@@ -329,6 +329,13 @@ test("the bar's line and the clean screen (passe commune 4)",function()
 	assert(string.find(line,"240",1,true) and string.find(line,"CHAPTER 2",1,true) and string.find(line,"NEXT: FIND ROCK LEE",1,true),line)
 	assert(string.find(line,"H HIDE",1,true),"the keys' bar says how to clear the screen")
 	assert(not string.find(Hub.barText(0,nil,"","touch"),"NEXT",1,true),"no target, no NEXT")
+	-- (23/12) the line under the goal: what fits, never nothing
+	assert(Hub.goalLine({sub="THE PROCTOR  •  THE EXAM HALL",items={"THE PROCTOR  •  THE EXAM HALL"}})=="THE PROCTOR  •  THE EXAM HALL","a short one whole")
+	local long="TALK TO THE YELLOW FLASH  •  UNDER THE GREAT STONE FACES"
+	assert(Hub.goalLine({sub=long,items={long}})=="TALK TO THE YELLOW FLASH","a long one: with whom")
+	local thief="THE THIEF HIDES  •  THE MARKET STREETS"
+	assert(Hub.goalLine({sub=thief.."      THEN  •  WIN THE EXAM",items={thief,"THEN  •  WIN THE EXAM"}})==thief,"two items: the first, whole")
+	assert(Hub.goalLine(nil)==nil and Hub.goalLine({sub="",items={}})==nil,"no goal, no line")
 	local UI=H.load("Client/UI")
 	local kids={{ClassName="ScreenGui",Name="NinjaDuelUI",Enabled=true},{ClassName="BillboardGui",Name="NinjaHubMarker",Enabled=true},
 		{ClassName="ScreenGui",Name="ClipAssistPanel",Enabled=true,GetAttribute=function(_,k) return k=="CleanKeep" end},{ClassName="ScreenGui",Name="Off",Enabled=false},{ClassName="Folder",Name="X"}}

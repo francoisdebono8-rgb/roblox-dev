@@ -67,7 +67,10 @@ function Portraits.build()
 				-- every frame); one physics step lays the limbs on the joints.
 				for name,angles in STANCE do
 					local joint=joints[name] or model:FindFirstChild(name,true)
-					if joint and joint:IsA("Motor6D") then joint.C0=joint.C0*angles end
+					if joint and joint:IsA("Motor6D") then
+						joint:SetAttribute("Rest",joint.C0) -- (Client/MovePreview poses it by his clips)
+						joint.C0=joint.C0*angles
+					end
 				end
 				RunService.Heartbeat:Wait();RunService.Heartbeat:Wait()
 				strip(model)

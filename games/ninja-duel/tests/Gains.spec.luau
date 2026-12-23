@@ -120,7 +120,12 @@ test("each moment has its words, in capitals, short",function()
 	assert(head=="LEVEL 4" and #chapter>0 and string.find(sub,"+10 TREE POINTS",1,true) and string.find(sub,"NEW TECHNIQUES",1,true),sub)
 	assert(select(2,FX.band({kind="rank",name="GENIN"}))=="GENIN" and select(2,FX.band({kind="aura",name="EMBER AURA"}))=="EMBER AURA")
 	assert(FX.band({kind="ryo"})==nil,"a few Ryō take the whole screen")
-	local c=FX.cardOf({kind="learn",name="Primary Lotus",cost=6,more=2});assert(c.title=="PRIMARY LOTUS" and c.foot=="6 POINTS  •  2 MORE" and c.open=="tree")
+	-- the new number alone in his chakra's colour; no light with EFFECTS: LOW
+	local Color3=H.roblox.Color3
+	local d=FX.dress({kind="level",level=4},"LEVEL 4",Color3.fromRGB(100,230,180),Color3.fromRGB(232,190,96),false)
+	assert(d.rich=='LEVEL <font color="#64E6B4">4</font>' and d.shine==true,"the level is dressed "..d.rich)
+	assert(FX.dress({kind="rank"},"Genin",Color3.new(),Color3.fromRGB(232,190,96),true).rich=='<font color="#E8BE60">GENIN</font>' and not FX.dress({kind="rank"},"Genin",Color3.new(),Color3.new(),true).shine)
+	local c=FX.cardOf({kind="learn",name="Primary Lotus",cost=6,more=2});assert(c.title=="PRIMARY LOTUS" and c.foot=="6 POINTS  •  AND 2 MORE" and c.open=="tree")
 	c=FX.cardOf({kind="wear",name="Travel cape",price=300,more=0});assert(c.title=="TRAVEL CAPE" and c.foot=="300 RYŌ" and c.open=="market")
 	c=FX.cardOf({kind="ninja",name="Wind",cost=1,more=0});assert(c.foot=="1 POINT" and c.open=="ninja")
 	assert(FX.cardOf({kind="near",name="GENIN"}).title=="RANK GENIN" and FX.cardOf({kind="level"})==nil)
