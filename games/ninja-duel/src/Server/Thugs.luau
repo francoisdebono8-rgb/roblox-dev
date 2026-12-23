@@ -125,16 +125,24 @@ local function darken(model)
 end
 local function label(root,who,line)
 	local gui=Instance.new("BillboardGui")
-	gui.Name="ThugTag";gui.Size=UDim2.fromOffset(220,46);gui.StudsOffset=Vector3.new(0,4.2,0)
+	-- (23/12, seen in Studio: « YOUR RYŌ OR A FIGHT » with his head in the middle of
+	-- it, red letters on a red house) over his hair whatever the distance, in the
+	-- game's own letters edged with ink, like the masters' names (Client/HubClient)
+	gui.Name="ThugTag";gui.Size=UDim2.fromOffset(300,54)
+	gui.StudsOffset=Vector3.new(0,3.2,0);gui.SizeOffset=Vector2.new(0,.5)
 	gui.MaxDistance=60;gui.AlwaysOnTop=false;gui.LightInfluence=0
-	local name=Instance.new("TextLabel")
-	name.Size=UDim2.new(1,0,.5,0);name.BackgroundTransparency=1;name.Font=Enum.Font.GothamBlack
-	name.TextScaled=true;name.Text=who or Thugs.NAME;name.TextColor3=Color3.fromRGB(226,64,52)
-	name.TextStrokeTransparency=.2;name.Parent=gui
-	local said=Instance.new("TextLabel")
-	said.Position=UDim2.fromScale(0,.5);said.Size=UDim2.new(1,0,.5,0);said.BackgroundTransparency=1
-	said.Font=Enum.Font.GothamBold;said.TextScaled=true;said.Text=line or Thugs.LINE
-	said.TextColor3=Color3.fromRGB(245,238,224);said.TextStrokeTransparency=.2;said.Parent=gui
+	local function words(text,y,h,size,color,family,edge)
+		local t=Instance.new("TextLabel")
+		t.BackgroundTransparency=1;t.Position=UDim2.fromOffset(0,y);t.Size=UDim2.new(1,0,0,h)
+		t.Text=text;t.TextSize=size;t.TextColor3=color
+		pcall(function() t.FontFace=Font.new("rbxasset://fonts/families/"..family..".json",Enum.FontWeight.Bold) end)
+		local stroke=Instance.new("UIStroke")
+		stroke.Color=Color3.fromRGB(20,16,17);stroke.Thickness=edge;stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual;stroke.Parent=t
+		t.Parent=gui
+		return t
+	end
+	words(who or Thugs.NAME,0,32,26,Color3.fromRGB(255,128,110),"Oswald",2.5)
+	words(line or Thugs.LINE,31,20,15,Color3.fromRGB(245,238,224),"BuilderSans",2)
 	gui.Parent=root
 	return gui
 end

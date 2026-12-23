@@ -190,14 +190,15 @@ FX.CARD_SIZE={w=356,h=98}
 -- (Client/HubLayout's `ink`): the purse under the goal, the card under the
 -- scroll; left of the map when there is no room under it (a phone).
 -- `left`: on a phone, where his moves' arcs begin: below `bottom`, left of it.
-function FX.places(I,bottom,left)
+-- `reach`: how far the goal's words go, when they run past their place.
+function FX.places(I,bottom,left,reach)
 	local k=I.scale
 	local card={w=FX.CARD_SIZE.w*k,h=FX.CARD_SIZE.h*k}
 	card.x=I.map.x+I.map.w-card.w;card.y=math.max(I.map.y+I.map.h,I.menu.y+I.menu.h)+18*k
 	if card.y+card.h>bottom then
 		card.x=math.min(I.map.x,I.menu.x)-14*k-card.w;card.y=I.map.y
 		-- (never over the goal's brush stroke: under it)
-		if card.x<I.pill.x+I.pill.w then card.y=I.pill.y+I.pill.h+8*k end
+		if card.x<I.pill.x+math.max(I.pill.w,reach or 0) then card.y=I.pill.y+I.pill.h+8*k end
 	end
 	if left and card.y+card.h>bottom then card.x=math.min(card.x,left-card.w) end
 	local purse={w=FX.PURSE_SIZE.w*k,h=FX.PURSE_SIZE.h*k,x=I.pill.x,y=I.pill.y+I.pill.h+8*k}
@@ -208,7 +209,8 @@ end
 function FX:place(L,bottom,left)
 	local I=L and L.ink
 	if not I then return end
-	local at=FX.places(I,bottom or math.huge,left)
+	self.placedFrom={L,bottom,left}
+	local at=FX.places(I,bottom or math.huge,left,self.ink.goalReach and self.ink:goalReach() or nil)
 	self.k=at.k
 	self.purseScale.Scale=at.k;self.cardScale.Scale=at.k
 	self.purseAt=UDim2.fromOffset(math.floor(at.purse.x+.5),math.floor(at.purse.y+.5))
@@ -339,6 +341,8 @@ function FX:showNews(n)
 	local c=FX.cardOf(n)
 	if not c then return 0 end
 	self.showing=c;self.news=n
+	-- (the goal may have changed since: a longer line moves the card under it)
+	if self.placedFrom then self:place(self.placedFrom[1],self.placedFrom[2],self.placedFrom[3]) end
 	local I=self.ink
 	for _,x in self.cardIcon:GetChildren() do x:Destroy() end
 	local icon=I.icon(self.cardIcon,c.icon,46,I.CREAM,I.chakra)

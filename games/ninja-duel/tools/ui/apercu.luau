@@ -192,6 +192,13 @@ for _=1,2 do Gui.settle(playerGui) end
 local Skin=H.load("Client/InkSkin")
 local skin=Skin.new()
 for _,d in playerGui:GetDescendants() do local ok,err=pcall(skin.visit,skin,d);if not ok and process.env.ND_UI_DIT then print("(encre) "..tostring(err)) end end
+-- the largest sizes in step with their page (Client/TextFit), as in the game
+do
+	local Fit=H.load("Client/TextFit")
+	for _,d in playerGui:GetDescendants() do
+		if d.ClassName=="UITextSizeConstraint" then d.MaxTextSize=Fit.cap(d.MaxTextSize,Fit.product(Fit.scalesOver(d,playerGui))) end
+	end
+end
 Gui.settle(playerGui)
 advance(.1)
 

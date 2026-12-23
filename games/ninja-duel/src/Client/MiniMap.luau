@@ -410,7 +410,9 @@ function Map:buildBig(phone)
 		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-62,0,px(22)),if phone then 25 else 20,M.cream,kit.BODY_FONT)
 		if not phone then
 			-- (one line, smaller when it is long: « THE CROSSROADS ROOFS »)
-			local place=kit.text(list,t.place,UDim2.fromOffset(58,y+52),UDim2.new(1,-60,0,20),20,M.redSoft or M.red,STRONG)
+			-- (24 high, not 20: seen in Studio, the real font is taller than its size and
+			-- « ROOFS » fell to a second line nobody saw)
+			local place=kit.text(list,t.place,UDim2.fromOffset(58,y+50),UDim2.new(1,-60,0,26),20,M.redSoft or M.red,STRONG)
 			place.TextScaled=true;kit.create("UITextSizeConstraint",place,{MaxTextSize=20,MinTextSize=12})
 		end
 	end

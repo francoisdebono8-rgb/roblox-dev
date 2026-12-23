@@ -846,7 +846,9 @@ function UI.new(parent,send)
 		local nameAt,nameSize=RUN(MW+14,UI.PLATE_SUBS,4,32)
 		local name=text(box,"",nameAt,nameSize,28,MANGA.cream,STRONG_FONT,align)
 		-- a long name shrinks before it reaches his substitutions
-		name.TextScaled=true;create("UITextSizeConstraint",name,{MaxTextSize=28,MinTextSize=14})
+		-- (its least 11, not 14: in screen px on a phone, « THE PERFECT BROTHER » went to
+		-- a second line over his life)
+		name.TextScaled=true;create("UITextSizeConstraint",name,{MaxTextSize=28,MinTextSize=9})
 		create("UIStroke",name,{Color=palette.ink,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		local titleAt,titleSize=RUN(MW+14,14,32,16)
 		local title=text(box,"",titleAt,titleSize,13,palette.paper,STRONG_FONT,align)
@@ -1416,7 +1418,10 @@ function UI:buildControls(device)
 	-- (Audit 04/11) his own fighter: in his own duel the one he plays, else
 	-- the one picked (a watched match or the bracket showed someone else's).
 	local own=h~=nil and not self.lastSpectate and (self.lastPhaseSeen=="Duel" or self.lastPhaseSeen=="Result")
-	local id=if self.selection.Visible or not own then self.player else h.fighterId
+	-- (23/12, seen in Studio: « THE LOUDMOUTH » on the page of one who plays THE HARD
+	-- WORKER) in the village: the kit he walks with (Client/HubClient)
+	local walks=if not own and not self.selection.Visible and self.walkKit then self.walkKit() else nil
+	local id=walks or (if self.selection.Visible or not own then self.player else h.fighterId)
 	self.controlsSheet:draw(device,id,Fighters[id or ""],MoveGraphs[id or ""] or {})
 end
 -- (DEC-032) The seal slip. (04/11, user: « une 2e page de jutsu ») The seal
@@ -1650,6 +1655,11 @@ local function fullName(actor)
 	if actor.who then return actor.who end
 	local def=Fighters[actor.fighterId]
 	return if def then KitTexts.fullName(actor.fighterId) else Text.upper(actor.fighter or "")
+end
+-- (pure) The name over a life bar: on a phone, where it has 100 px, without its THE.
+function UI.plateName(name,phone)
+	if not phone then return name end
+	return (string.gsub(name or "","^THE ",""))
 end
 local function subtitle(actor)
 	if actor.whoSub then return actor.whoSub end
@@ -2212,8 +2222,9 @@ function UI:render(data)
 	-- (in the tournament, the stage of the bracket under the round)
 	self.roundSub.Text=if data.cup and data.cup.next and data.cup.next.roundName then data.cup.next.roundName else UI.stageName(data)
 	-- (a match watched in the tournament: neither fighter is the player)
-	self.hp.name.Text=fullName(h);self.hp.title.Text=if data.spectate then "AI  •  "..subtitle(h) else subtitle(h).."  •  YOU"
-	self.enemy.name.Text=fullName(b);self.enemy.title.Text=(if data.online then Text.upper(data.online.opponent or "OPPONENT") else "AI").."  •  "..subtitle(b)
+	local phone=isPhone(workspace.CurrentCamera.ViewportSize)
+	self.hp.name.Text=UI.plateName(fullName(h),phone);self.hp.title.Text=if data.spectate then "AI  •  "..subtitle(h) else subtitle(h).."  •  YOU"
+	self.enemy.name.Text=UI.plateName(fullName(b),phone);self.enemy.title.Text=(if data.online then Text.upper(data.online.opponent or "OPPONENT") else "AI").."  •  "..subtitle(b)
 	-- (HUD v3) the only subtitle left: the player you are fighting
 	self.enemy.title.Visible=data.online~=nil
 	for _,pair in {{self.hp,h},{self.enemy,b}} do

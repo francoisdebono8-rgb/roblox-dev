@@ -584,6 +584,10 @@ function Ink:fold(on)
 	self.pillFold.Text=if self.collapsed then "›" else "‹"
 	self:stroke()
 end
+-- How far the goal goes on the screen (px): its words and the arrow that folds it.
+function Ink:goalReach()
+	return if self.collapsed then 110*(self.k or 1) else ((self.wordsW or 0)+44)*(self.k or 1)
+end
 -- The stroke under the goal, as long as its words (Client/InkLogic).
 Ink.PILL_WORDS=60 -- where they start: the margin, the diamond, a gap
 function Ink:stroke()
@@ -593,6 +597,7 @@ function Ink:stroke()
 	local T=game:GetService("TextService")
 	local head=T:GetTextSize(self.pillHead.Text,19,Enum.Font.GothamBold,Vector2.new(4000,40)).X
 	local sub=if self.pillSub.Visible then T:GetTextSize(self.pillSub.Text,16,Enum.Font.GothamBold,Vector2.new(4000,40)).X else 0
+	self.wordsW=Ink.PILL_WORDS+math.max(head,sub)
 	self.pillWash.Size=UDim2.new(0,Ink.strokeWidth(Ink.PILL_WORDS+math.max(head,sub),width,self.pillRoom),1,0)
 end
 -- A new goal: the band of ink sweeps in, the halves of the title meet, the

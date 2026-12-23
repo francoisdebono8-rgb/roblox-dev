@@ -246,7 +246,8 @@ function Gui.textSize(o,width,scale)
 		local pl,pr,pt,pb=Gui.pads(o,scale,b.w,b.h)
 		local w,h=b.w-pl-pr,b.h-pt-pb
 		local c=o:FindFirstChildOfClass("UITextSizeConstraint")
-		local lo,hi=(if c then c.MinTextSize else 1)*scale,(if c then c.MaxTextSize else 100)*scale
+		-- (Roblox: the constraint counts after UIScale, in screen px; measured in Studio 23/12)
+		local lo,hi=(if c then c.MinTextSize else 1),(if c then c.MaxTextSize else 100)
 		size=hi
 		while size>lo do
 			local lines=Gui.lines(s,font,size,w)

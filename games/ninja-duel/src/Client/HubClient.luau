@@ -42,6 +42,7 @@ function Hub.new(ui,camera,send,controls)
 	local self=setmetatable({ui=ui,camera=camera,send=send,controls=controls,active=false,board=false,markers={},kits=nil,move=HubMove.new()},Hub)
 	-- (26/11, DEC-054) a new player's first steps in the forest, the creation at the gate
 	self.intro=require(script.Parent.ForestIntro).new(self)
+	ui.walkKit=function() return if self.active then Hub.treeKit(self.kits) else nil end
 	-- (26/11, the CM) an inspiration's dare: the avatar walks up, filmed from the front
 	self.encounter=require(script.Parent.Encounter).new(self)
 	-- (26/11, passe 3) the walk's lens: what stands in its way fades
@@ -590,7 +591,10 @@ function Hub:anyPanel()
 	local ui=self.ui
 	return (ui.duelBoard and ui.duelBoard:shown()) or (ui.treePanel and ui.treePanel:shown()) or (ui.shopPanel and ui.shopPanel:shown()) or (ui.outfitPanel and ui.outfitPanel:shown())
 		or (self.quests and self.quests:shown()) or (self.map and self.map:shown()) or (ui.leaderboard and ui.leaderboard:shown())
-		or (self.story and self.story:shown()) or (ui.settings and ui.settings:shown()) or (ui.creator and ui.creator:shown()) or (self.eight and self.eight:shown()) or false
+		or (self.story and self.story:shown()) or (ui.settings and ui.settings:shown()) or (ui.creator and ui.creator:shown()) or (self.eight and self.eight:shown())
+		-- (23/12, seen in Studio: PLAYERS ONLINE over the goal, the map and the scroll)
+		or (ui.lobbyPanel and ui.lobbyPanel:shown()) or (ui.wardrobe and ui.wardrobe:shown()) or (ui.cupEntry and ui.cupEntry:shown())
+		or (ui.controls and ui.controls.Visible) or false
 end
 -- Controls and lens: the village walk, or the board (the roster) over it.
 function Hub:apply()
@@ -1008,7 +1012,10 @@ function Hub:marker(model,id,title,place)
 	local head=model:FindFirstChild("Head",true) or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart",true)
 	if not head then return nil end
 	local gui=Instance.new("BillboardGui")
-	gui.Name="NinjaHubMarker";gui.Adornee=head;gui.Size=UDim2.fromOffset(220,74);gui.StudsOffset=Vector3.new(0,3.6,0)
+	gui.Name="NinjaHubMarker";gui.Adornee=head;gui.Size=UDim2.fromOffset(220,74)
+	-- (23/12, seen in Studio: from afar the words slid down over his face) the words
+	-- stand on a point over his hair: their foot is there, near or far
+	gui.StudsOffset=Vector3.new(0,1.7,0);gui.SizeOffset=Vector2.new(0,.5)
 	gui.LightInfluence=0;gui.MaxDistance=1000;gui.ResetOnSpawn=false
 	gui.Parent=Players.LocalPlayer:WaitForChild("PlayerGui")
 	local name=K.text(gui,title,UDim2.fromOffset(0,0),UDim2.fromOffset(220,30),26,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center)

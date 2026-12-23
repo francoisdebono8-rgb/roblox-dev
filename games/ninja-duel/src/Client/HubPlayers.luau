@@ -79,7 +79,7 @@ function HubPlayers:tag(other,character)
 	if not head or not root then return nil end
 	local gui=Instance.new("BillboardGui")
 	gui.Name="NinjaTag_"..other.Name
-	gui.Adornee=head;gui.Size=UDim2.fromOffset(260,78);gui.StudsOffset=Vector3.new(0,3,0)
+	gui.Adornee=head;gui.Size=UDim2.fromOffset(260,78);gui.StudsOffset=Vector3.new(0,1.6,0);gui.SizeOffset=Vector2.new(0,.5)
 	gui.MaxDistance=HubPlayers.SEEN;gui.LightInfluence=0;gui.AlwaysOnTop=false;gui.ResetOnSpawn=false
 	-- (19/11, vague 2 DEV 5) his title of the week's exam (NinjaTitle, Server/
 	-- WeeklyExam): EXAM PASSED, TOP 3 OF THE WEEK

@@ -227,6 +227,19 @@ function W:open(slot)
 	self:draw()
 end
 
+-- (pure) The keys of a look's colours, the one it is known by first.
+local FIRST={Hair=1,Cloth=2,Band=3,Blade=4,Body=5}
+function W.colourKeys(colors)
+	local out={}
+	for k in colors or {} do table.insert(out,k) end
+	table.sort(out,function(a,b)
+		local x,y=FIRST[a] or 9,FIRST[b] or 9
+		if x~=y then return x<y end
+		return tostring(a)<tostring(b)
+	end)
+	return out
+end
+
 local SAY={worn="WORN",owned="WEAR IT",market="MARKET",shop="SHOP",earned="EARNED"}
 
 function W:makeCard(item)
@@ -253,8 +266,11 @@ function W:makeCard(item)
 	-- the swatch: its colours as two blocks (the item's icon once rendered)
 	local sw=kit.frame(b,UDim2.fromOffset(10,10),UDim2.new(1,-20,0,W.GRID.draw),M.cream,0)
 	sw.ZIndex=78
+	-- (23/12, seen in Studio: a pale hair in ink like the page, a black one lost on
+	-- it) what it is known by first, its own colours whatever the page's, a thin edge
 	local colours={}
-	for _,c in item.colors or {} do table.insert(colours,c) end
+	for _,k in W.colourKeys(item.colors) do table.insert(colours,item.colors[k]) end
+	sw:SetAttribute("OwnColors",true)
 	if #colours==0 then sw.BackgroundColor3=M.back or M.cream end
 	-- (23/12, drawn, tools/ui: three blocks of colour for a tunic, NONE for bare feet)
 	-- the piece on the little figure, near, on a pale plate, as in the shop
@@ -267,8 +283,9 @@ function W:makeCard(item)
 	for i,c in if drawn then {} else colours do
 		if i>3 then break end
 		local part=kit.frame(sw,UDim2.fromScale((i-1)/math.min(#colours,3),0),UDim2.fromScale(1/math.min(#colours,3),1),rgb(c),0)
-		part.ZIndex=79
+		part.ZIndex=79;part:SetAttribute("OwnColors",true)
 	end
+	if not drawn then kit.create("UIStroke",sw,{Color=M.cream,Transparency=.7,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
 	if item.none and not drawn then kit.text(sw,"NONE",UDim2.fromScale(0,0),UDim2.fromScale(1,1),20,M.off or M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center).ZIndex=80 end
 	local T=W.WORDS
 	local name=kit.text(b,item.name or item.id,UDim2.fromOffset(6,W.GRID.draw+13),UDim2.new(1,-12,0,if W.PHONE then 42 else 42),T.name,if s=="worn" then M.cream else M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center)

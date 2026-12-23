@@ -105,6 +105,8 @@ task.wait()
 if hubOn then ui.selection.Visible=false end
 -- (DESIGN 18/12) the ink identity over every screen (Client/InkSkin)
 pcall(function() require(script.Parent.InkSkin).start() end)
+-- (23/12) names and titles keep their size beside the rest on a wide screen (Client/TextFit)
+pcall(function() require(script.Parent.TextFit).start() end)
 -- (23/12) the gamepad's gold ring, only with a gamepad in hand (Client/PadFocus)
 pcall(function() require(script.Parent.PadFocus).start() end)
 -- (04/11) Players online and challenges between them (Server/Lobby).

@@ -178,7 +178,7 @@ end
 function Sheet:putWords(word,x,y,w,h,size,color,font)
 	local kit,M=self.kit,self.kit.MANGA
 	local t=kit.text(self.card,word,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),size,color or M.ink,font or kit.BODY_FONT)
-	t.ZIndex=77;t.TextScaled=true;kit.create("UITextSizeConstraint",t,{MaxTextSize=size,MinTextSize=11})
+	t.ZIndex=77;t.TextScaled=true;kit.create("UITextSizeConstraint",t,{MaxTextSize=size,MinTextSize=10})
 	table.insert(self.drawn,t)
 	return t
 end

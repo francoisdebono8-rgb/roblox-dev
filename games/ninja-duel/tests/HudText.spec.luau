@@ -238,6 +238,15 @@ test("a challenger's words leave his face alone, on every screen",function()
 end)
 
 -- (23/12, drawn with Roblox's own buttons, tools/ui) they stand in front of every page
+test("a text's largest size follows its page, never under what is read; a phone's bar names him without THE",function()
+	local Fit=H.load("Client/TextFit")
+	assert(Fit.cap(24,1.5)==36,"a wide screen: the title grows with the page")
+	assert(Fit.cap(34,.5)==17,"a small window: it shrinks with it")
+	assert(Fit.cap(16,.5)==Fit.READ and Fit.cap(10,.5)==10,"never under the floor, nor over its own largest")
+	assert(UI.plateName("THE PERFECT BROTHER",true)=="PERFECT BROTHER" and UI.plateName("THE PERFECT BROTHER",false)=="THE PERFECT BROTHER")
+	assert(UI.plateName("FOREST BANDIT",true)=="FOREST BANDIT" and UI.plateName("THEO",true)=="THEO")
+end)
+
 test("a page's title stands clear of Roblox's own buttons, a phone gives a page its window",function()
 	local UI=H.load("Client/UI")
 	-- the eight's page on a phone: its corner at 5,16 px, scale .68, the title at 28,10
@@ -267,6 +276,9 @@ test("a page's title stands clear of Roblox's own buttons, a phone gives a page 
 		assert(G.draw+13+42+34<=G.ch+2,"a piece's picture, its name and its tag one under the other")
 	end
 	W.use(false)
+	-- a look's colours: what it is known by first, the same order each time
+	local keys=W.colourKeys({Tie={1,1,1},Hair={2,2,2},Aglet={3,3,3}})
+	assert(keys[1]=="Hair" and keys[2]=="Aglet" and keys[3]=="Tie" and #W.colourKeys(nil)==0)
 end)
 
 print(string.format("NinjaDuel fight screen words (QA 12/11): %d PASS",passed))

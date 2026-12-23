@@ -187,4 +187,11 @@ test("the purse and the card: inside the window, clear of the map, the scroll, t
 		end
 	end
 end)
+test("a goal whose words run past their place: the card goes under it",function()
+	local o=L.compute({X=667,Y=375},58,true)
+	local short=FX.places(o.ink,300,nil,0)
+	local long=FX.places(o.ink,300,nil,o.ink.menu.x-o.ink.pill.x)
+	assert(long.card.y>=o.ink.pill.y+o.ink.pill.h,"under a long goal")
+	assert(long.card.x==short.card.x,"at the same distance from the map")
+end)
 print(string.format("NinjaDuel gains and what they open (23/12): %d PASS",passed))

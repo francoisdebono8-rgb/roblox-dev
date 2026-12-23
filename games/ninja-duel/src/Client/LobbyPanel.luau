@@ -183,6 +183,7 @@ function Panel:build()
 	end
 end
 function Panel:send(payload) pcall(function() self.remote:FireServer(payload) end) end
+function Panel:shown() return self.overlay.Visible end
 function Panel:toggle(open)
 	self.open=open
 	self.overlay.Visible=open

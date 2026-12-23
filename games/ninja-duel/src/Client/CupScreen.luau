@@ -72,7 +72,7 @@ function Cup.new(ui,send,kit)
 		local face=K.create("ImageLabel",f,{Name="Face",Position=UDim2.fromOffset(12,1),Size=UDim2.fromOffset(H-2,H-2),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Visible=false,ZIndex=43})
 		face:SetAttribute("OwnColors",true)
 		local label=K.text(f,"",UDim2.fromOffset(16,0),UDim2.fromOffset(W-70,H),26,P.paper,K.TITLE_FONT);label.ZIndex=43
-		label.TextScaled=true;K.create("UITextSizeConstraint",label,{MaxTextSize=26,MinTextSize=14})
+		label.TextScaled=true;K.create("UITextSizeConstraint",label,{MaxTextSize=26,MinTextSize=10})
 		local tag=K.text(f,"",UDim2.fromOffset(W-60,0),UDim2.fromOffset(52,H),24,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Right);tag.ZIndex=43
 		return {frame=f,edge=edge,bar=bar,label=label,tag=tag,face=face}
 	end

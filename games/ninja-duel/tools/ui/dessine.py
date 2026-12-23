@@ -281,7 +281,7 @@ class Painter:
         if out.width() <= 1 or out.height() <= box.height() * .4:
             return
         edge = [s for s in n['strokes'] if not s['border'] and s['a'] > .4 and s['t'] >= .8]
-        self.words.append({'mot': ' '.join(t['lines']), 'boite': (out.left(), out.top(), out.right(), out.bottom()), 'taille': t['size'], 'c': t['c'], 'a': t['a'], 'bord': edge[0]['c'] if edge else None})
+        self.words.append({'mot': ' '.join(t['lines']), 'manque': total - H, 'boite': (out.left(), out.top(), out.right(), out.bottom()), 'taille': t['size'], 'c': t['c'], 'a': t['a'], 'bord': edge[0]['c'] if edge else None})
 
     def read(self):
         """Les défauts de lecture d'une page : [(quoi, mesure, mot)]."""
@@ -313,6 +313,10 @@ class Painter:
             m['k'] = k
             if m['taille'] < least:
                 out.append(('petit', round(m['taille'], 1), m['mot']))
+            # (Roblox ne montre pas une ligne plus haute que son étiquette, ou n'en
+            # montre que le premier morceau : vu dans Studio sur la carte)
+            if m['manque'] > max(1, m['taille'] * .08):
+                out.append(('coupé', round(m['manque'], 1), m['mot']))
             if k < (3 if m['taille'] >= 24 else 4.5) and m['a'] > .25:
                 out.append(('pâle', round(k, 1), m['mot']))
         if touch:

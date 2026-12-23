@@ -243,7 +243,7 @@ function Panel:build()
 	self.scale=create("UIScale",card,{Scale=1})
 	local function fitText(t,most,least) t.TextScaled=true;create("UITextSizeConstraint",t,{MaxTextSize=most,MinTextSize=least});return t end
 	self.title=text(card,"",if PHONE then UDim2.fromOffset(18,6) else UDim2.fromOffset(32,12),if PHONE then UDim2.fromOffset(322,42) else UDim2.fromOffset(700,62),if PHONE then 36 else 58,M.ink,kit.TITLE_FONT)
-	if PHONE then fitText(self.title,36,16) end
+	if PHONE then fitText(self.title,36,12) end
 	local brush=frame(card,if PHONE then UDim2.fromOffset(20,50) else UDim2.fromOffset(34,72),if PHONE then UDim2.fromOffset(120,5) else UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1;self.brush=brush
 	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,24),20,M.brown,STRONG);self.subtitle.Visible=not PHONE
 	-- Mastery towards the next tier, and the points.

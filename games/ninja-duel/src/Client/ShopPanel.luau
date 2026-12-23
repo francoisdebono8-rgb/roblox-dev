@@ -592,7 +592,9 @@ function Panel:drawLooks(slots,title,sub)
 		local info=Shop.Slots[slot]
 		local label=info.name..(if info.kit then "  •  "..nameOf(info.kit) else "")
 		self:add(K.text(self.body,label,UDim2.fromOffset(0,y),UDim2.fromOffset(600,28),24,M.ink,K.TITLE_FONT))
-		y+=34
+		-- (the tag of a card, OWNED or WORN, stands 12 over it: clear of the title,
+		-- seen in Studio on « INSPIRATION'S OUTFIT »)
+		y+=44
 		-- (DEC-040) a slot of many looks (the masters' outfits) wraps; an outfit
 		-- shows its figure in the set's colours (Mix-Shop)
 		local tall=info.outfit==true
