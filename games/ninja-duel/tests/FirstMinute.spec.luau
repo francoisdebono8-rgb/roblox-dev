@@ -94,10 +94,16 @@ test("PLAY: one real round against his rival played by the novice, the coach's p
 	for _=1,5 do s.combat:relocate(s.human,s.human.root.Position+H.V.new(0,0,-3));step(m,.04) end
 	assert(s.coach.done.move,"the walk did not count")
 	step(m,Coach.DoneHold+.1)
+	-- (23/12, F60) a moment without any, then the next
+	assert(s.coach.current==nil,"the next prompt came at once")
+	step(m,Coach.Gap)
 	-- he winds up a strike close by: GUARD; a blocked blow ends it
 	s.combat:relocate(s.human,s.bot.root.Position+H.V.new(0,0,4))
 	s.bot.attackName="Light1";s.bot.state="Startup";s.bot.untilTime=s.combat.now+5
 	step(m,.1)
+	-- (F60) the one on screen has the time to be read, then the more urgent one
+	assert(s.coach.current and s.coach.current.id=="strike","the prompt changed at once: "..tostring(s.coach.current and s.coach.current.id))
+	step(m,Coach.MinRead)
 	assert(s.coach.current and s.coach.current.id=="guard","no guard prompt as he winds up: "..tostring(s.coach.current and s.coach.current.id))
 	s.human.events=s.human.events or {};s.human.events.GuardHit=(s.human.events.GuardHit or 0)+1
 	step(m,.1)

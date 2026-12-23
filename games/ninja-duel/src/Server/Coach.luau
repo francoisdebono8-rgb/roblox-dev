@@ -39,6 +39,11 @@ Coach.DoneHold=.6
 -- next chance) A prompt whose moment passed stays this long before it goes:
 -- the reactive ones (guard, escape: `stay`) until his next chance.
 Coach.Stay=3.5
+-- (23/12, the playtest, F60: four prompts in five seconds, none read) A more
+-- urgent one takes the place of the one on screen only once that one had the
+-- time to be read; and between two there is a moment without any.
+Coach.MinRead=1.8
+Coach.Gap=.5
 
 -- The prompts, in priority order. when(c,a,b,coach,now): its situation is
 -- here; done(c,a,b,coach,now): the player did it (since the prompt came).
@@ -137,7 +142,7 @@ function Coach.update(s,now,dt)
 	local p=k.current
 	-- A more urgent moment (he winds up, you are caught) takes the place of
 	-- the prompt on screen; the other comes back when its moment does.
-	if p and not k.doneAt then
+	if p and not k.doneAt and now-k.shownAt>=Coach.MinRead then
 		for _,prompt in Coach.Prompts do
 			if prompt==p then break end
 			if not k.done[prompt.id] and prompt.when(c,a,b,k,now) then show(k,a,prompt,now);return end
@@ -150,13 +155,14 @@ function Coach.update(s,now,dt)
 		end
 		if k.doneAt then
 			if now-k.doneAt<Coach.DoneHold then return end
-			k.current=nil
+			k.current=nil;k.freeAt=now+Coach.Gap
 		elseif now-k.shownAt<Coach.MinShow then return
 		elseif not p.when(c,a,b,k,now) and now-k.shownAt>(p.stay or Coach.Stay) then
 			-- its moment passed: it comes back when its situation does
-			k.current=nil
+			k.current=nil;k.freeAt=now+Coach.Gap
 		else return end
 	end
+	if now<(k.freeAt or 0) then return end
 	for _,prompt in Coach.Prompts do
 		if not k.done[prompt.id] and prompt.when(c,a,b,k,now) then show(k,a,prompt,now);return end
 	end

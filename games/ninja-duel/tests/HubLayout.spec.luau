@@ -384,4 +384,43 @@ test("the rooftop race's board: in studs, seen near its post, not from the gate"
 	assert(self.boardRows.TextScaled and self.boardMine.TextScaled,"a fixed text size on the board")
 end)
 
+-- (23/12, seen in the game, F29b) the card stood on the two who talk, LATER astride its corner
+test("the master's card stands beside the two who talk: on the right, the lens steps aside, its buttons in rows",function()
+	local Hub=H.load("Client/HubClient")
+	for _,size in SIZES do
+		local X,Y=size[1],size[2]
+		local card=L.compute(v(X,Y),58,size[3]).card
+		if X>Y and (X>=L.BESIDE or size[3]) then
+			assert(card.beside,"the card is over them at "..X.."x"..Y)
+			if not size[3] then assert(card.x>=X*.5,"the card past the middle at "..X.."x"..Y..": "..fmt(card)) end
+			local shift=Hub.talkShift(v(X,Y),card,18,70)
+			assert(shift>2 and shift<=Hub.SHIFT,"the lens steps "..shift.." at "..X)
+		end
+	end
+	assert(Hub.talkShift(v(390,844),L.compute(v(390,844),58,true).card,18,70)==0 and Hub.talkShift(v(1280,720),nil,18)==0,"a step with nothing beside")
+	-- one, two, three buttons under the first: apart, inside the card, none half a row alone
+	for _,case in {{false,false},{true,false},{true,true}} do
+		local b=Hub.cardButtons(case[1],case[2])
+		assert(b.later and (b.second~=nil)==case[1] and (b.third~=nil)==case[2])
+		for n,p in b do
+			assert(p.x>=24 and p.x+p.w<=466 and p.y>=284 and p.y+p.h<=L.CARD.h,n.." out of the card")
+			for m,q in b do if n<m then assert(not L.overlap(p,q),n.." over "..m) end end
+		end
+	end
+	assert(Hub.cardButtons(false,false).later.w==442 and Hub.cardButtons(true,false).later.w==216 and Hub.cardButtons(true,true).later.w==442)
+end)
+
+-- (F122) a line said at the screen's edge ran under the round map and the scroll
+test("a speech bubble keeps clear of the map, the scroll and the screen's edges",function()
+	local Say=H.load("Client/SayBubble")
+	local keep={{x=850,y=60,w=130,h=130},{x=900,y=200,w=52,h=52}}
+	assert(Say.aside(400,120,212,60,keep,978)==0,"moved with nothing near")
+	local left=Say.aside(880,120,212,60,keep,978)
+	assert(880-left+106<=850-7,"still under the map")
+	left=Say.aside(880,226,212,60,keep,978)
+	assert(880-left+106<=900-7,"still under the scroll")
+	assert(Say.aside(60,400,212,60,keep,978)<0 and 60-Say.aside(60,400,212,60,keep,978)-106>=7.9,"off the left edge")
+	assert(Say.aside(950,500,212,60,keep,978)==950+106-970,"off the right edge")
+end)
+
 print(string.format("NinjaDuel Konoha HUD layout: %d PASS",passed))

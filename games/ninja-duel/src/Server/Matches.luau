@@ -684,7 +684,8 @@ function Matches:start(player,playerId,botId,training,options)
 	s.finish=function(winner,_loser)
 		self:roundOver(s,winner,function() self:snapshot(player,s) end,function() self:nextRound(player,s) end)
 	end
-	s.tutorial=nil; if training then Tutorial.new(s,if s.firstStage=="intro" then "first" else nil) end
+	-- (23/12) a kit he does not have: what makes it, not the thirty lessons
+	s.tutorial=nil; if training then Tutorial.new(s,if s.firstStage=="intro" then "first" elseif not Progression.owns(player,playerId) then "trial" else nil) end
 	-- (21/11, DEC-047) the first combat: one real round against the novice,
 	-- the coach's prompts when their moment comes (Server/Coach).
 	s.coach=nil; if s.firstFight and not training then Coach.new(s,s.combat.now) end

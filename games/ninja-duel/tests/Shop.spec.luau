@@ -898,6 +898,57 @@ test("the gate's creation: starter pieces, his own hair, ENTER sends Create",fun
 	assert(ok,tostring(err))
 end)
 
+-- (23/12, the playtest: F14, F16, F17; and the page at 7 px on a phone)
+test("the gate's creation on a window and on a phone: every part inside, apart, finger-sized, its words readable",function()
+	local C=H.load("Client/CreatorPanel")
+	for _,case in {{1280,720,"wide"},{978,646,"wide"},{749,388,"phone"},{667,375,"phone"},{932,430,"phone"}} do
+		local v={X=case[1],Y=case[2]}
+		local P=C.layout(v)
+		assert(P==C.LAYOUT[case[3]],"the wrong page at "..v.X.."x"..v.Y)
+		local k=math.min(1.1,v.X/(P.W+P.room),(v.Y-P.bar)/(P.H+P.room))
+		local parts={stage=P.stage,body=P.body,random=P.random,next=P.next,enter=P.enter,title=P.title}
+		for i=1,#C.STEPS do parts["tab "..i]={P.tab[1],P.tab[2]+(i-1)*P.tab[6],P.tab[3],P.tab[4]} end
+		for name,r in parts do
+			assert(r[1]>=0 and r[2]>=0 and r[1]+r[3]<=P.W and r[2]+r[4]<=P.H,name.." off the page at "..v.X)
+			for other,q in parts do
+				if name<other then assert(r[1]>=q[1]+q[3] or q[1]>=r[1]+r[3] or r[2]>=q[2]+q[4] or q[2]>=r[2]+r[4],name.." over "..other.." at "..v.X) end
+			end
+		end
+		if case[3]=="phone" then
+			for _,r in {P.tab,P.random,P.next,P.enter} do assert(r[4]*k>=40,"a button "..math.floor(r[4]*k).." px high at "..v.X) end
+			assert(P.word*k>=10,string.format("a choice's name at %.1f px at %d",P.word*k,v.X))
+		end
+	end
+	assert(C.blank("hair")=="YOURS" and C.blank("headband")=="NONE","an empty swatch")
+	assert(C.picked({hair=""},C.STEPS[2])=="MY OWN HAIR" and C.picked({hair="nope"},C.STEPS[2])=="","what he picked, under the step")
+end)
+
+-- (F91) « THE AVENGER'S HIGH »: whose it is stands on the line above
+test("a master's look: whose on its line, what it is on the next, whole",function()
+	local Panel=H.load("Client/ShopPanel")
+	local n=0
+	for _,item in Shop.Items do
+		local short=Panel.shortName(item)
+		assert(short~="" and string.find(item.name,short,1,true),item.id..": "..short)
+		if item.kit then n+=1;assert(#short<=18 and not string.find(short,"'S",1,true),item.id..": "..short)
+		else assert(short==item.name,item.id.." lost its name") end
+	end
+	assert(n>=8,"only "..n.." looks of the masters")
+end)
+
+-- (F13, F151) the copy kept the bending sleeves of the outfit taken off
+test("the preview's copy leaves the old outfit's sleeves and legs with it",function()
+	local Preview=H.load("Client/StylePreview")
+	local Instance=roblox.Instance
+	local character=Instance.new("Model")
+	local root=Instance.new("Part");root.Name="HumanoidRootPart";root.Parent=character
+	local arm=Instance.new("Part");arm.Name="LeftUpperArm";arm.Parent=character
+	local sleeve=Instance.new("Part");sleeve.Name="LeftArm_Skin_1";sleeve:SetAttribute("Skinned",true);sleeve.Parent=character
+	local copy=Preview.copy(character)
+	assert(copy:FindFirstChild("LeftUpperArm") and not copy:FindFirstChild("LeftArm_Skin_1"),"the old sleeve is still on")
+	assert(character:FindFirstChild("LeftArm_Skin_1"),"his own sleeve was taken")
+end)
+
 -- (DESIGN 26/11, passe 3) the story's scenes, the challenge's words
 test("a scene in bubbles: one at a time, then StorySeen; the challenge's prompt",function()
 	local Mark=H.load("Client/ChallengeMark")

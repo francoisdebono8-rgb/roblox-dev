@@ -14,7 +14,22 @@ local S={}
 S.__index=S
 
 -- A scene's bubbles (pure): {who, line} each.
-function S.lines(id) return Story.lines(id,Banter) end
+function S.lines(id,facts) return Story.lines(id,Banter,facts) end
+-- What the lines may know of him: whether he wears a headband.
+function S.facts()
+	local bare=false
+	pcall(function()
+		local Shop=require(game:GetService("ReplicatedStorage").NinjaDuel.Shop)
+		local worn=require(script.Parent.StylePreview).worn(game:GetService("Players").LocalPlayer.Character)
+		if #worn==0 then return end
+		bare=true
+		for _,id in worn do
+			local item=Shop.item(id)
+			if item and item.slot=="headband" and not item.none then bare=false end
+		end
+	end)
+	return {bareHead=bare}
+end
 
 -- (23/12, the playtest: a voice with nobody on the screen, a tail that hung
 -- loose under the balloon) Who speaks is seen: his head live in a case at the
@@ -108,7 +123,7 @@ function S:film(who)
 end
 function S:play(id,chapterName)
 	self.id=id
-	self.lines=S.lines(id)
+	self.lines=S.lines(id,S.facts())
 	self.at=1
 	if #self.lines==0 then self:finish() return false end
 	self.title.Text=Text.upper(chapterName or "")

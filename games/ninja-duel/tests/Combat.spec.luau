@@ -210,6 +210,26 @@ test("the training never asks for a technique or an awakening his tree has not t
  for _,spec in open do all[spec.id]=true end
  assert(all.jutsu2 and (a.def.Awakening==nil or all.awaken),"an unlocked one left out")
 end)
+-- (23/12, the playtest, F34, F41) thirty lessons to try a kit; the jump's one passed by the fall he is set down from
+test("a kit he only tries: its string, its launch, its jutsu, its ultimate, a fight; the jump's lesson needs a jump",function()
+ local Fighters=loadModule("Shared/Fighters")
+ for _,id in loadModule("Shared/BetaRoster") do
+  local _,x=pair()
+  local plan=Tutorial.trialPlan({def=Fighters[id],fighterId=id,id=x.id,root=x.root,model=x.model})
+  assert(#plan>=4 and #plan<=11,id..": "..#plan.." lessons")
+  assert(plan[1].id=="string" and plan[#plan].id=="win",id.." starts or ends elsewhere")
+  local jutsu=0 for _,spec in plan do if string.sub(spec.id,1,5)=="jutsu" then jutsu+=1 end end
+  assert(jutsu>=1,id.." without a jutsu")
+ end
+ local c,a,b=pair();local s=c.match;s.combat=c;s.human=a;s.bot=b;s.ai={update=function() end};Tutorial.new(s)
+ s.tutorial.index=Tutorial.indexOf(s,"jump");Tutorial.enter(s,c.now)
+ local at=s.tutorial.index
+ a.airborne=true;Tutorial.update(s,c.now+.1,.02);a.airborne=false;Tutorial.update(s,c.now+.2,.02);Tutorial.update(s,c.now+.6,.02)
+ assert(s.tutorial.index==at,"a small fall passed for a jump")
+ a.airborne=true;a.root.CFrame=roblox.CFrame.new(a.root.Position.X,(s.origin and s.origin.Y or 0)+7,a.root.Position.Z);Tutorial.update(s,c.now+.7,.02)
+ a.airborne=false;Tutorial.update(s,c.now+.8,.02);Tutorial.update(s,c.now+1.2,.02)
+ assert(s.tutorial.index==at+1,"a jump did not pass")
+end)
 test("tutorial launcher-to-slam objectives observe completed real actions",function()
  local c,a,b=pair();local s=c.match;s.combat=c;s.human=a;s.bot=b;s.ai={update=function() end}
  Tutorial.new(s);s.tutorial.index=Tutorial.indexOf(s,"launch");Tutorial.enter(s,c.now)

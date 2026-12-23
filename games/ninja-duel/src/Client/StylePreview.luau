@@ -19,7 +19,11 @@ local function strip(model)
 		elseif d:IsA("BasePart") then d.Anchored=true;d.CanCollide=false;d.CanQuery=false;d.CanTouch=false end
 	end
 	for _,c in model:GetChildren() do
-		if c.Name=="NinjaOutfit" or c.Name=="NinjaOutfitMesh" or c:IsA("Humanoid") then
+		-- (23/12, the playtest, F13 and F151: a sleeveless top kept the sleeves of
+		-- the tunic before it, new shoes the trousers of another look) the outfit's
+		-- bending sleeves and legs stand in the body itself, not in its folder
+		-- (Client/OutfitDress.skinChain): they go too
+		if c.Name=="NinjaOutfit" or c.Name=="NinjaOutfitMesh" or (c:IsA("BasePart") and c:GetAttribute("Skinned")) or c:IsA("Humanoid") then
 			if c:IsA("Humanoid") then c.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None else c:Destroy() end
 		end
 	end

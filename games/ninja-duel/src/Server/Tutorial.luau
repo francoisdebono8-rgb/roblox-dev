@@ -44,6 +44,22 @@ local TECH_KEY={"1","2","3","4","5"}
 -- "grab" | "fight"), setup(s,t,now), check(s,t,now) -> done, timeout (s).
 local function step(spec) spec.timeout=spec.timeout or 40;spec.place=spec.place or "far";spec.bot=spec.bot or "idle";return spec end
 
+-- A body's root this high over the ground has jumped (it stands at 3).
+Tutorial.JUMPED=4.6
+-- (23/12, the playtest, F34: thirty lessons to « try » a kit) A kit he only
+-- tries: what makes it his own, then a fight. The dummy's training keeps all.
+Tutorial.TRIAL={string=true,launch=true,awaken=true,ultimate=true,win=true}
+function Tutorial.trialPlan(a)
+	local out={}
+	for _,spec in Tutorial.plan(a) do
+		if Tutorial.TRIAL[spec.id] or string.sub(spec.id,1,5)=="jutsu" then
+			if spec.id=="win" then spec.title="Now fight with it" end
+			table.insert(out,spec)
+		end
+	end
+	return out
+end
+
 -- The adapted curriculum for this actor (its own copy of every spec).
 function Tutorial.plan(a)
 	local def=a.def
@@ -56,7 +72,14 @@ function Tutorial.plan(a)
 	add({id="sprint",title="Sprint",key="Hold "..K.Sprint.." + move",pad=P.Sprint..", then move",
 		check=function(s,t) return s.human.sprinting and s.human.locomotion.Magnitude>28 end})
 	add({id="jump",title="Jump and land",key=K.Jump,pad=P.Jump,
-		check=function(s,t) local a=s.human;t.seenAir=t.seenAir or a.airborne;return t.seenAir and not a.airborne end})
+		-- (23/12, the playtest, F41: passed without a jump, by the fall of the three
+		-- studs he is set down from) up from where he stands
+		check=function(s,t)
+			local a=s.human
+			local floor=s.origin and s.origin.Y or 0
+			t.seenAir=t.seenAir or (a.airborne and a.root.Position.Y-floor>Tutorial.JUMPED)
+			return t.seenAir and not a.airborne
+		end})
 	add({id="lock",title="Unlock, then lock the target",key=K.Lock.." twice",pad=P.Lock.." twice",
 		check=function(s,t) local a=s.human;t.unlocked=t.unlocked or not a.locked;return (t.unlocked or t.ev("Unlock")) and a.locked and t.ev("Lock") end})
 	add({id="dodge",title=if def.SandFlicker then "Sand body-flicker" else "Directional dash",key="Direction + "..K.Dodge,pad="L stick + "..P.Dodge,
@@ -219,7 +242,7 @@ end
 -- ----------------------------------------------------------------- driver
 function Tutorial.new(s,kind)
 	local t={index=1,entered=0,baseline={},travel=0,attackAt=0,report={},timeoutScale=1,first=kind=="first"}
-	t.steps=if t.first then Tutorial.firstPlan(s.human) else Tutorial.plan(s.human)
+	t.steps=if t.first then Tutorial.firstPlan(s.human) elseif kind=="trial" then Tutorial.trialPlan(s.human) else Tutorial.plan(s.human)
 	-- (23/12, the playtest: « Run up the wall » lost on the spot three times out
 	-- of three in the village: he was put at the stadium's wall, 145 studs off,
 	-- in a house) at a place of the village, a wall of it within the ring; with

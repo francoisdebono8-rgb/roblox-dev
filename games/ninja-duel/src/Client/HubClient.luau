@@ -283,8 +283,8 @@ function Hub.new(ui,camera,send,controls)
 	self.cardScale=K.create("UIScale",card,{Scale=1})
 	local bubble=K.frame(card,UDim2.fromOffset(0,24),UDim2.fromOffset(490,176),M.paper,0)
 	bubble.ZIndex=30;K.corner(bubble,46);inkRing(bubble,4)
-	local tail=K.frame(card,UDim2.fromOffset(60,186),UDim2.fromOffset(26,26),M.paper,0)
-	tail.Rotation=45;tail.ZIndex=29;inkRing(tail,4)
+	-- (23/12, seen in the game, F29b: on the ink its tail was a lozenge across the
+	-- bubble's edge, under the button) no tail: his name is on it
 	self.cardBubble=bubble
 	local tag=K.frame(card,UDim2.fromOffset(6,6),UDim2.fromOffset(300,36),M.ink,0)
 	tag.Rotation=-3;tag.ZIndex=33
@@ -308,11 +308,10 @@ function Hub.new(ui,camera,send,controls)
 	self.second=K.button(card,"",UDim2.fromOffset(24,284),UDim2.fromOffset(216,46),function() self:press("second") end,M.paper)
 	self.third=K.button(card,"",UDim2.fromOffset(250,284),UDim2.fromOffset(216,46),function() self:press("third") end,M.paper)
 	for _,b in {self.second,self.third} do b.TextColor3=M.ink;b.Font=STRONG;b.TextSize=18;inkRing(b,3) end
-	-- (the mock-up's « Later »: B on a pad, or walk away)
-	self.closeCard=K.button(card,"LATER",UDim2.fromOffset(490-118,0),UDim2.fromOffset(112,44),function() self:hideCard() end,M.paper)
-	self.closeCard.TextColor3=M.ink;self.closeCard.Font=STRONG;self.closeCard.TextSize=18;self.closeCard.ZIndex=34;inkRing(self.closeCard,3)
-	self.cardFoot=K.text(card,"",UDim2.fromOffset(24,338),UDim2.fromOffset(442,24),14,M.cream,K.BODY_FONT,Enum.TextXAlignment.Center)
-	K.create("UIStroke",self.cardFoot,{Color=M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+	-- (the mock-up's « Later »: B on a pad, or walk away) In the row under the
+	-- first button (Hub.cardButtons), not astride the bubble's corner.
+	self.closeCard=K.button(card,"LATER",UDim2.fromOffset(250,284),UDim2.fromOffset(216,46),function() self:hideCard() end,M.paper)
+	self.closeCard.TextColor3=M.ink;self.closeCard.Font=STRONG;self.closeCard.TextSize=18;inkRing(self.closeCard,3)
 	-- Prompts: a master, the proctor.
 	PPS.PromptTriggered:Connect(function(prompt)
 		if not self.active then return end
@@ -400,6 +399,8 @@ function Hub:layout()
 		self.bar.Size=UDim2.fromOffset(L.bar.w/L.scale,L.bar.h/L.scale)
 	end
 	if self.ink then pcall(self.ink.place,self.ink,L,touch) end
+	-- (F122: a master's line ran under the round map and the scroll)
+	if L.ink then require(script.Parent.SayBubble).keep={L.ink.map,L.ink.menu} end
 	-- (a phone: his moves own the right side under the map, the card goes left)
 	if self.gains then
 		local Street=require(script.Parent.InkStreet)
@@ -618,7 +619,23 @@ function Hub:apply()
 		if camera.CameraType~=Enum.CameraType.Custom then camera.CameraType=Enum.CameraType.Custom end
 		if hum and camera.CameraSubject~=hum then camera.CameraSubject=hum end
 		camera.FieldOfView=70
+		Hub.walkLens(Players.LocalPlayer)
 	end
+end
+-- (23/12, the playtest, F148: in the streets he took a third of the screen and
+-- hid where he was going) The walk opens with the lens this far behind him; the
+-- wheel does the rest (build.py's limits come back at once). Once a session: his
+-- own distance is his.
+Hub.LENS=18
+function Hub.walkLens(player)
+	if Hub.lensSet or not player then return end
+	Hub.lensSet=true
+	pcall(function()
+		local near,far=player.CameraMinZoomDistance,player.CameraMaxZoomDistance
+		player.CameraMaxZoomDistance=math.max(Hub.LENS,near)
+		player.CameraMinZoomDistance=math.min(Hub.LENS,far)
+		task.delay(.4,function() player.CameraMinZoomDistance=near;player.CameraMaxZoomDistance=far end)
+	end)
 end
 -- (DESIGN 27/11, passe commune 4) Where the goal and the minimap sit: the
 -- menu open, the full stack (Client/HubLayout); closed, the goal's flash under
@@ -820,6 +837,7 @@ function Hub:step(dt)
 	local root,ended=self.move:step(dt)
 	if ended then self:paintRun() end
 	if not root then return end
+	pcall(self.stepTalk,self,dt,hum,root)
 	pcall(self.encounter.step,self.encounter,dt,hum,root)
 	pcall(self.sight.step,self.sight,dt,character,character:FindFirstChild("Head"))
 	-- The card closes when he walks away from the master.
@@ -889,7 +907,7 @@ function Hub:refreshHud(position)
 	if self.ink and self.map and self.map.setGoal then
 		pcall(function() self.map:setGoal(require(script.Parent.MiniMap).goalSpot(kits)) end)
 	end
-	self.cardFoot.Text=if input=="pad" then "B: CLOSE" elseif input=="touch" then "✕ OR WALK AWAY TO CLOSE" else "E: TALK  •  WALK AWAY TO CLOSE"
+	self.closeCard.Text=if input=="pad" then "LATER  (B)" else "LATER"
 end
 
 -- (DESIGN 18/12, version 2) The ink HUD's words, its chakra, a new goal
@@ -1117,6 +1135,49 @@ function Hub:train()
 end
 
 -- ------------------------------------------------------------------ the card
+-- (pure) The buttons under the first one, two a row: what else he offers, then
+-- LATER; the last one alone takes its whole row.
+function Hub.cardButtons(second,third)
+	local list={}
+	if second then table.insert(list,"second") end
+	if third then table.insert(list,"third") end
+	table.insert(list,"later")
+	local out={}
+	for i,name in list do
+		local row,col=math.floor((i-1)/2),(i-1)%2
+		out[name]={x=24+col*226,y=284+row*52,w=if i==#list and col==0 then 442 else 216,h=if row==0 then 46 else 40}
+	end
+	return out
+end
+function Hub:placeButtons()
+	local places=Hub.cardButtons(self.second.Visible,self.third.Visible)
+	for name,b in {second=self.second,third=self.third,later=self.closeCard} do
+		local p=places[name]
+		if p then b.Position=UDim2.fromOffset(p.x,p.y);b.Size=UDim2.fromOffset(p.w,p.h) end
+	end
+end
+-- (pure, 23/12, F29b: the card stood on the two who talk) How far the lens steps
+-- to its right (studs), `dist` behind him, so both stand in what the card leaves.
+Hub.SHIFT=8
+function Hub.talkShift(view,card,dist,fov)
+	if not (card and card.beside) then return 0 end
+	local studs=2*dist*math.tan(math.rad(fov or 70)/2)/math.max(1,view.Y)
+	return math.clamp((view.X-card.x)/2*studs,0,Hub.SHIFT)
+end
+-- Each frame of the walk: the lens slides aside with the card, and back.
+function Hub:stepTalk(dt,hum,root)
+	local camera=workspace.CurrentCamera
+	local want=if self.card.Visible and self.cardId then Hub.talkShift(camera.ViewportSize,self.lay and self.lay.card,(camera.CFrame.Position-root.Position).Magnitude,camera.FieldOfView) else 0
+	local now=self.shift or 0
+	now+=(want-now)*math.min(1,dt*7)
+	self.shift=now
+	if now>.03 then
+		local right=camera.CFrame.RightVector*Vector3.new(1,0,1)
+		if right.Magnitude>.01 then hum.CameraOffset=root.CFrame:VectorToObjectSpace(right.Unit*now);self.shifted=true end
+	elseif self.shifted then
+		self.shifted=false;self.shift=0;hum.CameraOffset=Vector3.zero
+	end
+end
 function Hub:showCard(id)
 	self.cardId=id
 	local character=Players.LocalPlayer.Character
@@ -1145,6 +1206,10 @@ end
 function Hub:cardActions(id) return MastersView.card(self.kits,id) end
 Hub.CARD_TAG="INSPIRATION"
 function Hub:fillCard()
+	self:fillWords()
+	if self.cardId then self:placeButtons() end
+end
+function Hub:fillWords()
 	local id=self.cardId
 	if not id then return end
 	if id=="Proctor" then self:fillProctor() return end
@@ -1168,7 +1233,7 @@ function Hub:fillCard()
 	local about=Inspirations.of(id)
 	if a.kind=="choose" and about then
 		tag("INSPIRATION")
-		self.cardPlace.Text=about.title.."  •  LIVES AT "..(spot and spot.place or "")
+		self.cardPlace.Text="LIVES AT "..(spot and spot.place or "")
 		self.cardLine.Text=about.line
 		self.cardNote.Text=about.with
 		self.primary.Text=a.primary and a.primary.label or ""

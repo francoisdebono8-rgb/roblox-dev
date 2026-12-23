@@ -184,11 +184,22 @@ end
 
 -- (pure) A scene's bubbles: the CM's words (Banter.Story[id], a list of
 -- {who, line}) when written, else the stand-ins.
-function Story.lines(id,banter)
+-- `facts` (23/12, the playtest, F23: « He can't even tie his headband! », said to
+-- a bare forehead): {bareHead=true}... a line with those words says them instead.
+function Story.lines(id,banter,facts)
 	local mine=banter and type(banter.Story)=="table" and banter.Story[id]
-	if type(mine)=="table" and #mine>0 then return mine end
 	local scene=Story.Scenes[id]
-	return scene and scene.lines or {}
+	local lines=if type(mine)=="table" and #mine>0 then mine else scene and scene.lines or {}
+	if not facts then return lines end
+	local out={}
+	for _,l in lines do
+		local said=l
+		for fact,true_ in facts do
+			if true_ and type(l[fact])=="string" then said=table.clone(l);said.line=l[fact] end
+		end
+		table.insert(out,said)
+	end
+	return out
 end
 
 return Story

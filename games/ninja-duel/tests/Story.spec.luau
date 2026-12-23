@@ -92,6 +92,11 @@ test("the scenes: a few bubbles each, under a phone's width, the CM's words firs
 	local mine={{who="X",line="Y"}}
 	assert(Story.lines("invitation",{Story={invitation=mine}})==mine,"the CM's words")
 	assert(Story.lines("invitation",{})==Story.Scenes.invitation.lines,"the stand-ins")
+	-- (23/12, F23: « he can't even tie his headband! », to a bare forehead)
+	local two={{who="A",line="Tie it!",bareHead="Where is it?"},{who="B",line="Go."}}
+	local words=Story.lines("invitation",{Story={invitation=two}},{bareHead=true})
+	assert(words[1].line=="Where is it?" and words[1].who=="A" and words[2].line=="Go." and two[1].line=="Tie it!","the words of a bare forehead")
+	assert(Story.lines("invitation",{Story={invitation=two}},{bareHead=false})[1].line=="Tie it!","a headband on")
 	for n,id in Story.SceneOf do assert(Story.Scenes[id] and Story.Scenes[id].chapter==n,"chapter "..n.."'s scene") end
 end)
 

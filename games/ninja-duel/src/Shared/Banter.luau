@@ -220,7 +220,8 @@ B.Story={
 		{who=O,line="Hm. The forest let one through."},
 		{who=O,line="I am the Ōtsutsuki. This tournament is mine."},
 		{who=O,line="Beat the Eight. Bring me their seals."},
-		{who="THE LOUDMOUTH",line="HIM? He can't even tie his headband!"},
+		-- (`bareHead`: for the one who took NO HEADBAND, Story.lines; F23, DEV 23/12)
+		{who="THE LOUDMOUTH",line="HIM? He can't even tie his headband!",bareHead="HIM? He forgot his headband!"},
 		{who=O,line="Pick a teacher. Try not to embarrass them."},
 	},
 	seals={ -- the eighth seal won: the exam opens

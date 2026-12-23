@@ -19,7 +19,7 @@ L.STACK=700             -- narrower (in the goal's own units), one place a line
 L.CARD={w=490,h=380}    -- a master's card
 L.RUN=14                -- the gap between the touch RUN and jump buttons
 L.ROW=600               -- the goal shares the top row when it gets this much
-L.WIDE=1100             -- a narrower window centres the master's card
+L.BESIDE=820            -- a narrower window centres the master's card (23/12: 1100 before, it hid them both)
 -- (DESIGN 27/11, passe commune 4: « l'interface ne gêne plus l'image ») In a
 -- walk, one thin bar (Ryō, chapter, next target) and a small minimap; the
 -- boxes above come back behind the MENU key or button.
@@ -146,9 +146,9 @@ function L.compute(viewport,insetY,touch)
 		end
 		out.ink=ink
 	end
-	-- The master's card: on the right of a wide window (the village stays in
-	-- view), centred on a narrow one or with touch controls (clear of the
-	-- thumbstick's corner and the jump button).
+	-- The master's card: on the right (`beside`: the lens steps aside with it,
+	-- Client/HubClient.talkShift, so the two who talk stay in view), centred on a
+	-- portrait phone; clear of the thumbstick's corner and the jump button.
 	-- Touch: a RUN button left of Roblox's jump button, the same size; the
 	-- key line at the bottom only without touch.
 	if touch then
@@ -158,10 +158,10 @@ function L.compute(viewport,insetY,touch)
 	else
 		out.keys={x=X/2-360*s,y=Y-34*s,w=720*s,h=22*s}
 	end
-	if X>=L.WIDE and not touch then
-		local cs=math.min(s,(Y-below-m)/L.CARD.h)
+	if X>=L.BESIDE and not touch then
+		local cs=math.min(math.max(s,.86),(out.keys.y-8-below)/L.CARD.h)
 		local h=L.CARD.h*cs
-		out.card={x=X-30*s-L.CARD.w*cs,y=math.max(below,Y/2-h/2),w=L.CARD.w*cs,h=h,scale=cs}
+		out.card={x=X-30*s-L.CARD.w*cs,y=math.max(below,math.min(Y/2-h/2,out.keys.y-8-h)),w=L.CARD.w*cs,h=h,scale=cs,beside=true}
 	else
 		-- Centred in what is left: under the top row, left of the RUN and
 		-- jump buttons (with touch), above the key line (without).
@@ -179,6 +179,7 @@ function L.compute(viewport,insetY,touch)
 			local left,above=fit(out.run.x-8,Y-m,top),fit(X-m,math.min(out.run.y,out.jump.y)-8,top)
 			out.card=if above.scale>left.scale then above else left
 			out.card.overTop=true
+			if out.card==left then left.x=out.run.x-8-left.w;left.beside=true end
 		else
 			out.card=fit(X-m,out.keys.y-8)
 		end

@@ -490,6 +490,13 @@ Panel.SUB={
 	Titles="Over your head.",
 	Frames="Round your face-cam.",
 }
+-- (pure, 23/12, the playtest F91: « THE AVENGER'S HIGH », « THE LOUDMOUTH'S »,
+-- the end cut) Whose look it is stands on the line above: the name says the rest.
+function Panel.shortName(item):string
+	if not item.kit then return item.name end
+	local rest=string.match(item.name,"^THE .-['’]S? (.+)$") or string.match(item.name,"^.-['’]S? (.+)$")
+	return rest or item.name
+end
 function Panel:drawLooks(slots,title,sub)
 	local K,M=self.kit,self.M
 	local STRONG=K.STRONG_FONT or K.BODY_FONT
@@ -562,12 +569,12 @@ function Panel:drawLooks(slots,title,sub)
 			-- PERFECT BROTHER'S » cut) one line for whose it is, made smaller to
 			-- fit; the name on up to two lines down to the button
 			if item.kit then
-				local whose=K.text(cell,nameOf(item.kit).." · INSPIRATION",UDim2.fromOffset(12,top),UDim2.new(1,-24,0,16),13,if state.kind=="equipped" then (M.redSoft or M.cream) else (M.brown or M.ink),STRONG)
+				local whose=K.text(cell,nameOf(item.kit),UDim2.fromOffset(12,top),UDim2.new(1,-24,0,16),13,if state.kind=="equipped" then (M.redSoft or M.cream) else (M.brown or M.ink),STRONG)
 				whose.TextWrapped=false;whose.TextScaled=true
 				K.create("UITextSizeConstraint",whose,{MaxTextSize=13,MinTextSize=8})
 				top+=16
 			end
-			local name=K.text(cell,item.name,UDim2.fromOffset(12,top),UDim2.new(1,-24,0,math.max(24,ch-50-top)),17,ink,STRONG)
+			local name=K.text(cell,Panel.shortName(item),UDim2.fromOffset(12,top),UDim2.new(1,-24,0,math.max(24,ch-50-top)),17,ink,STRONG)
 			name.TextScaled=true;name.TextYAlignment=Enum.TextYAlignment.Top
 			K.create("UITextSizeConstraint",name,{MaxTextSize=17,MinTextSize=10})
 			local text,kind,short=Panel.lookButton(state,ryo)
@@ -621,10 +628,20 @@ function Panel:preview(itemId)
 			self.stage=stage
 			self.stylePreview=Preview.new(stage,UDim2.fromOffset(0,0),UDim2.fromScale(1,1))
 			self.stylePreview:turn(true)
+			-- (23/12, F151: a piece tried on, still on him after, « changed by itself »)
+			-- what he sees said under him: a try, or himself
+			local said=K0.text(stage,"",UDim2.new(0,8,1,-(if PHONE then 26 else 34)),UDim2.new(1,-16,0,if PHONE then 22 else 28),if PHONE then 15 else 18,self.M.ink,K0.STRONG_FONT or K0.BODY_FONT,Enum.TextXAlignment.Center)
+			said.ZIndex=(stage.ZIndex or 1)+6;said.TextScaled=true
+			K0.create("UITextSizeConstraint",said,{MaxTextSize=if PHONE then 15 else 18,MinTextSize=9})
+			self.stageSaid=said
 		end
 		self.stylePreview.view.Visible=character~=nil
 		if self.stage then self.stage.Visible=true end
 		if character then self.stylePreview:show(itemId,character) end
+		if self.stageSaid then
+			local item=itemId and Shop.item(itemId)
+			self.stageSaid.Text=if item then "TRYING: "..item.name else "YOU, NOW"
+		end
 	end)
 	return ok,err
 end

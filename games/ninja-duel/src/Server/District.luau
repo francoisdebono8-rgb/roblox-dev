@@ -387,6 +387,8 @@ function District.floors(folder,list)
 			p.CFrame=CFrame.new(f[1],f[6]-.5,f[2])*CFrame.Angles(0,-math.rad(f[5]),0)
 		end
 		p:SetAttribute("KitPiece","VillageFloor")
+		-- (one runs on the water: Client/WaterRunFX draws the rings under his feet)
+		if f.water then p.Name="WaterSheet";pcall(function() p:AddTag("NinjaWater") end) end
 		p.Parent=holder
 	end
 	return holder
