@@ -102,7 +102,7 @@ def wall(t):
     if not UPW[0]-.02<t<DNW+.34:return None
     k=back((t-UPW[0])/(UPW[1]-UPW[0]))-EZ['in'](cl((t-DNW)/.32));j=sum(.07*math.exp(-(t-x)*22) for x in STOP if t>=x)
     return yawR(90),np.array([WX+j,3.3*(min(k,1.12)-1)-.05,0]),(1.,1.,1.)
-STOP=[B0+.46+.075*i for i in range(9)];PASS=B0+1.24;TGT=[(.9,.2),(2.3,-1.5),(1.5,1.7),(2.6,.9),(.8,-1.9),(1.9,-.4),(2.75,-2.4),(.7,2.6),(2.2,2.5)]
+STOP=[B0+.46+.075*i for i in range(9)];PASS=B0+1.24;TGT=[(0.75, 0.05), (2.45, -1.3), (1.6, 1.3), (2.65, 0.25), (0.7, -1.4), (1.75, -0.2), (1.6, -1.55), (0.6, 1.2), (2.4, 1.4)]
 prop('X_Wall',wall,B0,DNW+.4)
 def stuck(i):
     y,z=TGT[i];T=STOP[i];e=np.array([WX-.52+.10*(z/2.6)**2,y,z]);d=np.array([1.,-.10-.05*(y-1.6),-z*.05]);d/=np.linalg.norm(d)
@@ -184,9 +184,9 @@ def star(i):
 for i in range(6):prop('X_Star',star(i),E0-.1,E0+1.6)
 # ================================================================= F 10.00 hand to hand: once, twice, three times the sand
 F0=10.0;foe.at(9.6,x=0,y=0,z=0,face=LT+24);foe.pose(9.6,CROSS,bl=0);J1,J2,J3,J4=F0+.32,F0+.66,F0+1.12,F0+1.62;REL=F0+2.36
-FM=RT-18;me.at(9.6,x=-13.4,y=0,z=.15,face=FM,pit=0,rol=0);me.clip(9.6,'Copycat.Sprint',at=.1,sp=1.55,bl=0,ik=0);me.go(9.6,J1-.10,'lin',x=-4.3);me.clip(J1-.12,'Copycat.Light1',bl=.06);me.go(J1-.10,J1,'out',x=-3.35)
-PX=-1.80;me.hand(J1-.07,J1+.12,'Right',lambda t:np.array([PX-.32,4.75,.15]),up=.06,dn=.09)
-me.clip(J2-.16,'Copycat.Light2',bl=.09);me.go(J2-.14,J2,'io',x=-3.25,y=-.5);me.hand(J2-.08,J2+.12,'Left',lambda t:np.array([PX-.32,3.05,.3]),up=.07,dn=.09)
+FM=RT-18;me.at(9.6,x=-13.4,y=0,z=.15,face=FM,pit=0,rol=0);me.clip(9.6,'Copycat.Sprint',at=.1,sp=1.55,bl=0,ik=0);me.go(9.6,J1-.10,'lin',x=-5.8);me.clip(J1-.12,'Copycat.Light1',bl=.06);me.go(J1-.10,J1,'out',x=-4.85)
+PX=-1.80;me.hand(J1-.07,J1+.12,'Left',lambda t:np.array([PX-.32,4.75,.15]),up=.06,dn=.09)
+me.clip(J2-.16,'Copycat.Light2',bl=.09);me.go(J2-.14,J2,'io',x=-4.70,y=-.5);me.hand(J2-.08,J2+.12,'Right',lambda t:np.array([PX-.32,3.05,.3]),up=.07,dn=.09)
 SPIN=dict(Waist=(16,-30,0),Neck=(-6,34,0),Right=(20,0,50),RightElbow=(60,0,0),Left=(50,0,-50),LeftElbow=(70,0,0),RightHip=(96,0,34),RightKnee=(-14,0,0),LeftHip=(-4,0,-10),LeftKnee=(-16,0,0))
 PRE=dict(Waist=(-10,60,0),Neck=(4,-50,0),Right=(40,0,20),RightElbow=(90,0,0),Left=(50,0,-30),LeftElbow=(90,0,0),RightHip=(30,0,14),RightKnee=(-80,0,0),LeftHip=(10,0,-8),LeftKnee=(-30,0,0))
 me.pose(J3-.30,PRE,bl=.12);me.go(J3-.30,J3-.04,'io',face=FM-360,x=-3.95,y=.85);me.pose(J3-.09,SPIN,bl=.08,ik=0);me.at(J3+.2,face=FM);me.go(J3+.10,J3+.26,'in',y=0)
@@ -310,7 +310,7 @@ ARCH=dict(Waist=(38,0,0),Neck=(-44,0,0),Right=(150,0,50),RightElbow=(10,0,0),Lef
 foe.pose(R1,ARCH,bl=.05,ik=0);foe.go(R1,R1+.06,'out',y=1.3,pit=-10);foe.go(R1+.06,R1+.60,'lin',y=27,x=KX+1.4);foe.go(R1+.06,R1+.6,'lin',pit=60);HITS.append((R1,(KX+.9,3.5,.7),2.4));DUST+=[(R1-.1,(KX-1.2,.2,.2),1.2,7)]
 me.go(R1+.24,R1+.34,'out',y=-.8);me.pose(R1+.22,u(FALL,dict(Waist=(-30,0,0))),bl=.10)
 # ================================================================= S 36.00 above the roofs
-S0_=36.0;SY=34.0;S1=S0_+.52;foe.at(35.7,x=.3,y=SY-3.2,z=0,face=LT,pit=74);LIMP=dict(Waist=(20,0,0),Neck=(-30,0,10),Right=(120,0,60),RightElbow=(20,0,0),Left=(100,0,-60),LeftElbow=(20,0,0),RightHip=(20,0,12),RightKnee=(-40,0,0),LeftHip=(4,0,-14),LeftKnee=(-20,0,0));foe.pose(35.7,LIMP,bl=0,ik=0);foe.go(35.7,S1,'out',y=SY)
+S0_=36.0;SY=34.0;S1=S0_+.52;foe.at(35.7,x=.3,y=SY-3.2,z=0,face=LT,pit=74);LIMP=dict(Waist=(20,0,0),Neck=(-30,0,10),Right=(-34,0,40),RightElbow=(24,0,0),Left=(-24,0,-46),LeftElbow=(30,0,0),RightHip=(20,0,12),RightKnee=(-40,0,0),LeftHip=(4,0,-14),LeftKnee=(-20,0,0));foe.pose(35.7,LIMP,bl=0,ik=0);foe.go(35.7,S1,'out',y=SY)
 foe.go(35.7,S1,'lin',pit=84)
 me.at(35.7,x=-1.9,y=SY-6.5,z=.0,face=RT,pit=0);AXE0=dict(Waist=(26,0,0),Neck=(-34,0,0),Right=(-30,0,74),RightElbow=(20,0,0),Left=(-30,0,-74),LeftElbow=(20,0,0),RightHip=(134,0,2),RightKnee=(-4,0,0),LeftHip=(10,0,-8),LeftKnee=(-60,0,0));AXE1=dict(Waist=(-30,0,0),Neck=(20,0,0),Right=(-50,0,60),RightElbow=(20,0,0),Left=(-40,0,-60),LeftElbow=(20,0,0),RightHip=(40,0,2),RightKnee=(0,0,0),LeftHip=(-16,0,-8),LeftKnee=(-70,0,0))
 me.pose(35.7,FALL,bl=0,ik=0);me.go(35.7,S1-.16,'out',y=SY+3.6,x=-1.7);me.go(S0_-.1,S0_+.30,'io',pit=360);me.at(S0_+.31,pit=0);me.pose(S0_+.22,AXE0,bl=.12,ik=0);me.pose(S1-.07,AXE1,bl=.07,ik=0);me.go(S1-.07,S1,'in',y=SY+2.6);HITS.append((S1,(-.2,SY+3.5,.5),2.6))

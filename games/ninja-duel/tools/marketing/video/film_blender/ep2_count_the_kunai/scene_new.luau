@@ -1,7 +1,7 @@
 --@@
 do for k, pants in { false, true } do for _, x in foe.m:GetDescendants() do if x:IsA("SurfaceAppearance") and x.Parent:FindFirstChildOfClass("WrapLayer") and (x.Parent.Parent.Name == "SeriesPants") == pants then x.Color = S.DYE.sand[k] end end end end
 -- ---------------------------------------------------------------- the blue hour
-local dome = tpl.X_Dome[2]:Clone() dome.Size = tpl.X_Dome[1].h * 2 * 1000 dome.CFrame = HOME * C(tpl.X_Dome[1].c * 1000) dome.CastShadow = false dome.DoubleSided = true dome.Color = LK.dome or Color3.fromRGB(150, 146, 156) dome.Parent = stage
+local dome = tpl.X_Dome[2]:Clone() dome.Size = tpl.X_Dome[1].h * 2 * 1000 dome.CFrame = HOME * C(tpl.X_Dome[1].c * 1000) dome.CastShadow = false dome.DoubleSided = true dome.Color = LK.dome or Color3.new(1, 1, 1) dome.Parent = stage
 local stars = tpl.X_Stars[2]:Clone() stars.Size = tpl.X_Stars[1].h * 2 * 1000 stars.CFrame = HOME * C(tpl.X_Stars[1].c * 1000) stars.CastShadow = false stars.DoubleSided = true stars.Color = Color3.fromRGB(214, 214, 230) stars.Parent = stage
 local moon = tpl.X_Moon[2]:Clone() moon.CastShadow = false moon.DoubleSided = true moon.Color = LK.moon or Color3.fromRGB(204, 200, 190) moon.Size = tpl.X_Moon[1].h * 2 * 118 moon.Parent = stage
 local function moonAt(d) local p = HOME * (d.Unit * 900) moon.CFrame = CFrame.lookAt(p, HOME.Position) * A(0, math.pi, 0) end
@@ -30,7 +30,7 @@ end
 -- ---------------------------------------------------------------- sand in the air
 local W = function(x, y, z) return HOME * V(x, y, z) end
 local function grit(t0, t1, pos, o) S.grit(t0, t1, typeof(pos) == "Vector3" and HOME * C(pos) or function(now) local p = pos(now) return p and HOME * C(p) end, o) end
-local function ring(t0, pos, r0, r1, n, size, life, only, seed, kind) local r = Random.new(seed or 9) for i = 1, n do local a = i / n * 6.283 + r:NextNumber(-0.1, 0.1) local q, b, l = puff(kind or "Smoke", i), r:NextNumber(0.75, 1.25) * size, r:NextNumber(0.85, 1.15) if not kind then q.p.Color = Color3.fromRGB(236, 204, 150) end
+local function ring(t0, pos, r0, r1, n, size, life, only, seed, kind) local r = Random.new(seed or 9) for i = 1, n do local a = i / n * 6.283 + r:NextNumber(-0.1, 0.1) local q, b, l = puff(kind or "Smoke", i), r:NextNumber(0.75, 1.25) * size, r:NextNumber(0.85, 1.15) if not kind then q.p.Color = Color3.fromRGB(194, 167, 124) end
 	table.insert(fxs, function(now) local e = (now - t0) / (life * l) if S.nm ~= only or e < 0 or e >= 1 then q:set(nil, 0) return end local d = r0 + (r1 - r0) * out3(e) q:set(HOME * C(pos + V(d * math.cos(a), size * 0.35, d * math.sin(a))) * A(a + e * 2, i, e), b * (0.35 + 0.75 * out2(e * 2)) * (1 - 0.8 * ease((e - 0.35) / 0.65)), 0.9 * ease((e - 0.55) / 0.45)) end) end end
 local DUSTC, DUSTD = Color3.fromRGB(238, 206, 150), Color3.fromRGB(196, 158, 112)
 local function haze(t0, pos, size, n, box, up) burst(emitter(pos, SMOKE, NS({ NK(0, size * 0.6), NK(0.5, size * 1.4), NK(1, size * 1.9) }), NumberRange.new(0.5, 1.2), NumberRange.new(3, 14), DUSTC, DUSTD, NS({ NK(0, 0.42), NK(0.45, 0.62), NK(1, 1) }), 0.05, V(0, up or 3, 0), box or V(2, 1, 2)), t0, n) end
@@ -38,7 +38,7 @@ local function haze(t0, pos, size, n, box, up) burst(emitter(pos, SMOKE, NS({ NK
 local WH, WH2 = Color3.fromRGB(226, 222, 230), Color3.fromRGB(176, 170, 190)
 for i, q in D.bursts do local p, s = V(q[2], q[3], q[4]), q[5] cloud("Smoke", q[1] - 0.012, p, s * 1.15, 9, q[6] < 0.9 and 1.3 or 0.8, i * 7, { flat = 0.8 })
 	burst(emitter(p, SMOKE, NS({ NK(0, s * 0.9), NK(0.4, s * 2.1), NK(1, s * 2.9) }), NumberRange.new(0.4, 0.8), NumberRange.new(2, 11), WH, WH2, NS({ NK(0, 0.45), NK(0.5, 0.72), NK(1, 1) }), 0.05, V(0, 2, 0)), q[1] - 0.01, 11) end
-for i, q in D.dust do S.dust = Color3.fromRGB(230, 198, 150) S.smoke(q[1], HOME * V(q[2], q[3], q[4]), q[5] * 0.7, q[6], q[7] < 0.5 and 1.4 or 0.62, i + 3) end S.dust = nil
+for i, q in D.dust do S.dust = Color3.fromRGB(190, 163, 122) S.smoke(q[1], HOME * V(q[2], q[3], q[4]), q[5] * 0.7, q[6], q[7] < 0.5 and 1.4 or 0.62, i + 3) end S.dust = nil
 for i, q in D.hits do local p, s = V(q[2], q[3], q[4]), q[5] rays(q[1], p, s * 0.85, s > 1.5 and 40 or 18, Color3.fromRGB(255, 238, 200), 3 + i, s > 1.5 and 0.6 or 0.32, 0.8) end
 -- sand that breaks: lumps thrown, in the time of the action (they slow down with it)
 do local r = Random.new(11) for g, q in D.chunks do local l = {} for i = 1, q[9] do local e = tpl["X_Chunk" .. (i % 3)] local p = e[2]:Clone() p.CastShadow = false p.CFrame = AWAY p.Parent = MS local s = r:NextNumber(0.35, 1.0) ^ 1.4 * 0.62 * q[8] ^ 0.6
@@ -47,7 +47,7 @@ do local r = Random.new(11) for g, q in D.chunks do local l = {} for i = 1, q[9]
 -- 1. the wall gets up, the nine kunai knock at it
 for _, z in { -3, -1, 1, 3 } do grit(K.up - 0.02, K.up + 0.34, V(D.wx, 0.4, z), { box = V(1, 0.5, 2), burst = 8, size = 0.9 }) grit(K.down, K.down + 0.32, V(D.wx, 1.2, z), { box = V(1, 2, 2), burst = 10, size = 1.1 }) end
 haze(K.up, V(D.wx, 0.6, 0), 1.6, 14, V(1, 0.5, 7)) haze(K.down + 0.05, V(D.wx, 1.0, 0), 2.0, 18, V(1, 2, 7))
-do local TY = { { 0.9, 0.2 }, { 2.3, -1.5 }, { 1.5, 1.7 }, { 2.6, 0.9 }, { 0.8, -1.9 }, { 1.9, -0.4 }, { 2.75, -2.4 }, { 0.7, 2.6 }, { 2.2, 2.5 } } for i, t in D.stops do local q = TY[i] local p = V(D.wx - 0.55, q[1], q[2]) grit(t - 0.005, t + 0.05, p, { box = V(0.2, 0.3, 0.3), burst = 5, size = 0.45, dust = 10, grain = 60 }) rays(t, p, 0.32, 9, HOT, 60 + i, 0.2) end end
+do local TY = { { 0.75, 0.05 }, { 2.45, -1.3 }, { 1.6, 1.3 }, { 2.65, 0.25 }, { 0.7, -1.4 }, { 1.75, -0.2 }, { 1.6, -1.55 }, { 0.6, 1.2 }, { 2.4, 1.4 } } for i, t in D.stops do local q = TY[i] local p = V(D.wx - 0.55, q[1], q[2]) grit(t - 0.005, t + 0.05, p, { box = V(0.2, 0.3, 0.3), burst = 5, size = 0.45, dust = 10, grain = 60 }) rays(t, p, 0.32, 9, HOT, 60 + i, 0.2) end end
 -- 2. the brawl: fists out of the ground, the flat of a hand, the ring of spikes
 grit(K.k1 - 0.05, K.k1 + 0.3, V(-3, 0.4, 0), { box = V(1.4, 0.4, 1.4), burst = 14 }) haze(K.k1, V(-3, 0.6, 0), 1.3, 9)
 grit(K.k2 - 0.06, K.k2 + 0.3, V(3.4, 0.7, 0), { box = V(4, 0.4, 3), burst = 24, size = 1.2 }) haze(K.k2, V(3.4, 0.6, 0), 1.9, 14, V(4, 0.5, 3)) ring(K.k2, V(3.2, 0, 0), 1.2, 5.5, 14, 0.8, 0.5, "brawl", 31)
@@ -85,7 +85,7 @@ end
 do local balls = {} for i = 1, 18 do local r = Random.new(i * 5) balls[i] = { q = puff("Fire", i), d = V(r:NextNumber(-1, 0.6), r:NextNumber(-0.7, 0.7), r:NextNumber(-0.7, 0.7)), s = r:NextNumber(0.55, 0.85), w = r:NextNumber(-5, 5), a = i / 18 * 6.283 * 2 + r:NextNumber(-0.2, 0.2), r = i % 2 == 0 and 1 or 0.55 } end
 	local es, hs = {}, {} for i = 1, 3 do es[i], hs[i] = emitter(V(0, 0, 0), FLAME, NS({ NK(0, 2.0), NK(0.4, 3.4), NK(1, 0.8) }), NumberRange.new(0.2, 0.46), NumberRange.new(1, 7), Color3.fromRGB(255, 226, 140), Color3.fromRGB(255, 90, 20), NS({ NK(0, 0.25), NK(1, 1) }), 0.95, V(0, 7, 0), V(2, 2, 2)) table.insert(ems, es[i]) end local li = Instance.new("PointLight") li.Color, li.Range, li.Brightness, li.Shadows = Color3.fromRGB(255, 140, 50), 40, 0, false li.Parent = hs[1] local BA = D.ball
 	table.insert(fxs, function(now)
-		local q for i, x in BA do if now >= x[1] then q = x end end if q and now > q[1] + 0.05 then q = nil end local on = q ~= nil if es[1].Enabled ~= on then for _, e in es do e.Enabled, e.Rate = on, 90 if not on then e:Clear() end end end li.Brightness = q and 2.4 or 0
+		local q for i, x in BA do if now >= x[1] then q = x end end if q and now > q[1] + 0.05 then q = nil end local on = q ~= nil if es[1].Enabled ~= on then for _, e in es do e.Enabled, e.Rate = on, 90 if not on then e:Clear() end end end li.Brightness = q and 1.5 or 0
 		if not q then for _, x in balls do x.q:set(nil, 0) end return end
 		local i = table.find(BA, q) local z = BA[i + 1] or q local u = clamp((now - q[1]) * D.fps) local c, s, h = V(lerp(q[2], z[2], u), lerp(q[3], z[3], u), lerp(q[4], z[4], u)), lerp(q[5], z[5], u), lerp(q[6], z[6], u) local cut = h > 0.05
 		for k, x in balls do local o = cut and c + V(-0.35 * math.abs(x.d.X), math.sin(x.a) * h * 0.92 * x.r + 0.6, math.cos(x.a) * h * x.r) or c + x.d * s * 0.62 x.q:set(HOME * C(o) * A(now * x.w, k, now * x.w * 0.7), s * x.s * (cut and 0.72 * (0.9 + 0.2 * math.sin(now * 23 + k)) or 1), 0) end
@@ -102,7 +102,7 @@ do local jet = {} for i = 1, 11 do local r = Random.new(70 + i) jet[i] = { q = p
 -- 8. close to him: the glow of the fire he holds; behind him, a paper that burns
 local heat do local p = Instance.new("Part") p.Anchored, p.CanCollide, p.CanQuery, p.Transparency, p.Size = true, false, false, 1, V(1, 1, 1) p.CFrame = HOME * C(-4.6, 4.2, 0.6) p.Parent = stage heat = Instance.new("PointLight") heat.Color, heat.Range, heat.Brightness, heat.Shadows = Color3.fromRGB(255, 124, 44), 13, 0, false heat.Parent = p end
 do local e = emitter(V(-3.4, 2.6, 0), STAR, NS({ NK(0, 0.16), NK(1, 0) }), NumberRange.new(0.5, 1.0), NumberRange.new(2, 7), HOT, HOT2, NS(0), 1, V(5, 5, 0), V(1, 5, 5)) during(e, K.s_hold, K.s_tenth, 40) end
-local fuse, fuseAt = emitter(V(0, 0, 0), FLAME, NS({ NK(0, 0.5), NK(0.4, 0.85), NK(1, 0.1) }), NumberRange.new(0.16, 0.34), NumberRange.new(0.5, 2), Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 96, 20), NS({ NK(0, 0.1), NK(1, 1) }), 1, V(0, 6, 0), V(0.35, 0.1, 0.35)) during(fuse, K.burn, K.boom, 60)
+local fuse, fuseAt = emitter(V(0, 0, 0), FLAME, NS({ NK(0, 0.28), NK(0.4, 0.5), NK(1, 0.06) }), NumberRange.new(0.16, 0.34), NumberRange.new(0.5, 2), Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 96, 20), NS({ NK(0, 0.1), NK(1, 1) }), 1, V(0, 6, 0), V(0.35, 0.1, 0.35)) fuse.LightEmission = 0.55 during(fuse, K.burn, K.boom, 26)
 local spit, spitAt = emitter(V(0, 0, 0), STAR, NS({ NK(0, 0.20), NK(1, 0) }), NumberRange.new(0.2, 0.5), NumberRange.new(3, 11), HOT, HOT2, NS(0), 1, V(0, -16, 0), V(0.3, 0.1, 0.3)) during(spit, K.burn, K.boom, 90)
 local wisp, wispAt = emitter(V(0, 0, 0), SMOKE, NS({ NK(0, 0.3), NK(1, 1.5) }), NumberRange.new(0.6, 1.2), NumberRange.new(0.5, 1.5), Color3.fromRGB(214, 206, 214), Color3.fromRGB(150, 140, 156), NS({ NK(0, 0.6), NK(1, 1) }), 0.1, V(0, 4, 0), V(0.2, 0.1, 0.2)) during(wisp, K.burn, K.boom, 24)
 local flick = Instance.new("PointLight") flick.Color, flick.Range, flick.Brightness, flick.Shadows = Color3.fromRGB(255, 150, 60), 12, 0, false flick.Parent = fuseAt
@@ -110,7 +110,7 @@ local coal = Instance.new("Part") coal.Anchored, coal.CanCollide, coal.CanQuery,
 S.fuse = function(now) local x = things.PAPER1 if not x or not x.busy or now < K.burn then for n, y in things do if y.paper and y.busy then x = y end end end
 	if not x or not x.busy or now < K.burn or now > K.boom + 0.02 then coal.CFrame = AWAY flick.Brightness = 0 return end
 	local g = 0.8 * ease((now - K.burn) / (K.boom - K.burn)) local h = x.h * x.s local full = h.Y local cf = HOME * x.at -- it burns from its foot: the sheet gets shorter
-	x.p.Size = V(h.X, full * (1 - g), h.Z) x.p.CFrame = cf * C(0, full * 0.5 * g, 0) local e = cf * C(0, -full * 0.5 + full * g, 0) coal.Size = V(h.X * 1.04, 0.10, 0.10) coal.CFrame = e * C(0, 0.02 * math.sin(now * 40), 0) for _, q in { fuseAt, spitAt, wispAt } do q.CFrame = e end flick.Brightness = 1.5 + 0.7 * math.sin(now * 43) * math.sin(now * 29) end
+	x.p.Size = V(h.X, full * (1 - g), h.Z) x.p.CFrame = cf * C(0, full * 0.5 * g, 0) local e = cf * C(0, -full * 0.5 + full * g, 0) coal.Size = V(h.X * 1.04, 0.10, 0.10) coal.CFrame = e * C(0, 0.02 * math.sin(now * 40), 0) for _, q in { fuseAt, spitAt, wispAt } do q.CFrame = e end flick.Brightness = 0.9 + 0.5 * math.sin(now * 43) * math.sin(now * 29) end
 -- 9. the tenth
 local PX, PZ = D.post[1], D.post[3]
 local B_ = { { 0, 0, 0, 6.4 }, { 0.04, 2.5, 4, 5.4 }, { 0.07, 1.5, -5, 5.6 }, { 0.12, 6, 1, 7.5 }, { 0.20, 5, -8, 5.2 }, { 0.42, 3, -3, 5.4 }, { 0.62, 5, 4, 5.8 } }
@@ -131,7 +131,7 @@ for i, a in next2 do local q = D.wait[i] cloud("Smoke", K.wait - 0.02, V(q[2] + 
 S.trails = {}
 -- ---------------------------------------------------------------- one frame of film
 --@@
-local WHERE = { giant = V(1, 0.60, -0.10), sky = V(-0.10, 0.50, -1) }
+local WHERE = { giant = V(1, 0.60, -0.10), sky = V(-0.52, 0.50, -0.68) }
 local function act(t)
 	local x = math.clamp(t * D.fps, 0, D.n - 1.001) local i = math.floor(x) local u = x - i if cuts[i + 1] then u = 0 end
 	local a, b = i * D.stride, (i + 1) * D.stride local nm, sh = inShot(i / D.fps + 1e-4) if S.nm ~= nm then S.nm = nm moonAt(WHERE[nm] or V(1, 0.60, -0.10)) end
@@ -142,7 +142,7 @@ local function act(t)
 	local busy = {}
 	for _, q in D.clones do if i >= q[2] and i <= q[3] then local c = crowd[q[1]] local o = q[4] + (i - q[2]) * BODY pose_(c, o, i < q[3] and o + BODY or o, i < q[3] and u or 0) busy[q[1]] = true end end
 	for k, c in crowd do if not busy[k] and c.out ~= true then c.root.CFrame = AWAY c.out = true elseif busy[k] then c.out = false end end
-	S.ev = nm == "far" and -0.45 * ease((t - K.aura) / 0.12) or nm == "breath" and t < K.fire0 and -0.3 or 0
+	S.ev = nm == "far" and -0.45 * ease((t - K.aura) / 0.12) or nm == "breath" and (t < K.fire0 and -0.3 or -0.12) or nm == "wall" and -0.08 or 0
 	S.face(me, (nm == "land" and t > K.fell + 0.55 or nm == "slam" and t < K.slam - 0.1) and "Wide" or nm == "melee" and t > K.j3 and "Yell" or nm == "catch" and t > K.j4 + 0.3 and "Yell" or "Angry")
 	S.face(foe, (nm == "melee" and t > K.j3 or nm == "hold" and t > K.hear or t > K.s_tenth and t < K.s_end + 9) and "Shock" or "Calm")
 	for _, w in next2 do w.root.CFrame = t >= K.wait and w.home or AWAY end

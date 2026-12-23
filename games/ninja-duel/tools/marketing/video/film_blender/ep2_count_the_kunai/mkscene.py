@@ -3,7 +3,7 @@ s=open('/home/claude/cm/serie/j24/scene_k.luau').read()
 def cut(a,b):i=s.index(a);j=s.index(b,i);return s[i:j]
 H='''-- ================================================================ « COUNT THE KUNAI. » (fight 2), read from fight.py / the Blender file
 -- X = along the street, Z = toward the lens of a profile. His sand is ours: smooth shapes combed by fine lines, made in Blender.
-local D = require(R[_G.FightData or "NDCM_Ep2Data1"]) local E = require(R[_G.FightMesh or "NDCM_Ep2Mesh1"]) local K = D.key
+local D = require(R[_G.FightData or "NDCM_Ep2Data5"]) local E = require(R[_G.FightMesh or "NDCM_Ep2Mesh2"]) local K = D.key
 local HOME = _G.FightHome or CFrame.fromMatrix(V(0, 0.46, -3345), V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0))
 '''
 raw=cut('local raw do','local BODY, LENS')
@@ -15,7 +15,7 @@ who=who.replace('tide = { Color3.fromRGB(150, 190, 255), Color3.fromRGB(140, 170
 sheet=cut('-- ---------------------------------------------------------------- the papers: our own drawing','local PW = 0.80')
 fxh=cut('-- ---------------------------------------------------------------- smoke and fire: Blender','for i, q in D.bursts do')
 fxh=fxh.replace('local gone = S.nm == "blade" and t0 < K.blade_ - 0.02 or S.nm == "stab" and t0 < K.stab - 0.4 or o.only and not o.only[S.nm]','local gone = o.only and not o.only[S.nm]')
-rays=cut('-- rays of a blow, and a light','local HOT, HOT2')
+rays=cut('-- rays of a blow, and a light','local HOT, HOT2').replace('2.4 * (1 - e) ^ 2','1.3 * (1 - e) ^ 2').replace('0.07 * (1 - e) + 0.015','0.05 * (1 - e) + 0.012')
 fills=cut('-- the lamps of the street and a soft light','-- ---------------------------------------------------------------- one frame of film')
 pose=cut('local function pose_(who','local function act(t)')
 new=open('scene_new.luau').read();P=new.split('--@@')
