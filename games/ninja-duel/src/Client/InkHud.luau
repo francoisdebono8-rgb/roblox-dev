@@ -317,7 +317,16 @@ Ink.ROWS=ROWS
 function Ink:buildPanel()
 	local panel=create("Frame",self.root,{Name="InkMenu",BackgroundTransparency=1,Size=UDim2.new(0,560,1,0),Visible=false,ZIndex=40,ClipsDescendants=true})
 	self.panel=panel
-	self.panelWash=tinted(panel,"nd_ink_edge",Ink.INK,{Size=UDim2.fromScale(1,1),ImageTransparency=.34,ZIndex=40},function(p)
+	-- (23/12, seen on a phone: the ink stopped square at the notch, a strip of the
+	-- street beside it) The ink is a sheet of its own just under the HUD, from the
+	-- glass's own edge; it slides with the column.
+	pcall(function()
+		local under=self.gui:IsA("ScreenGui") and self.gui.Parent
+		if not under then return end
+		self.washGui=create("ScreenGui",under,{Name="InkHud",ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.None,ClipToDeviceSafeArea=false,
+			DisplayOrder=self.gui.DisplayOrder-1,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,Enabled=false})
+	end)
+	self.panelWash=tinted(self.washGui or panel,"nd_ink_edge",Ink.INK,{Size=UDim2.fromScale(1,1),ImageTransparency=.34,ZIndex=40},function(p)
 		local f=create("Frame",p,{BackgroundColor3=Ink.INK,BackgroundTransparency=.4,BorderSizePixel=0,Size=UDim2.new(0,560,1,0),ZIndex=40})
 		create("UIGradient",f,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.78,0),NumberSequenceKeypoint.new(1,1)})})
 		return f
@@ -391,7 +400,7 @@ function Ink:buildPanel()
 end
 -- One column of rows (a window), or two without the head and the eight's faces
 -- (a phone): the whole menu in the screen.
-Ink.PHONE={w=520,col=250,bleed=90}
+Ink.PHONE={w=520,col=250}
 function Ink:columns(two)
 	if self.twoCols==two then return end
 	self.twoCols=two
@@ -493,14 +502,11 @@ function Ink:place(L,touch)
 	self.touch=touch==true
 	local two=self.touch and I.panel.two==true
 	self:columns(two)
-	-- (a phone's notch: the ink runs under it, to the screen's own edge)
-	local bleed=if self.touch then Ink.PHONE.bleed else 0
-	self.panelX=-bleed
 	-- (the drawing frays from six tenths of its width: wide enough for both
 	-- columns to stand on its full ink)
-	self.panel.Size=UDim2.new(0,if two then math.floor((I.panel.w+bleed)/.6) else I.panel.w+bleed,1,0)
-	if not self.open then self.panel.Position=UDim2.fromOffset(-bleed,0) end
-	self.scroller.Position=UDim2.fromOffset(bleed+math.floor((if two then 24 else 44)*k),math.floor(I.panel.top+(if two then 2 else 12)*k))
+	self.panel.Size=UDim2.new(0,if two then math.floor(I.panel.w/.6) else I.panel.w,1,0)
+	self:placeWash()
+	self.scroller.Position=UDim2.fromOffset(math.floor((if two then 24 else 44)*k),math.floor(I.panel.top+(if two then 2 else 12)*k))
 	self.scroller.Size=UDim2.fromOffset(if two then I.panel.w-20 else math.floor(470*k+20),math.max(100,I.panel.h-I.panel.top-(if two then 6 else 24)*k))
 	self.panelK=k;self.panelH=I.panel.h;self.panelTop=I.panel.top
 	self:fitPanel()
@@ -508,6 +514,14 @@ function Ink:place(L,touch)
 	-- (a phone: the arc of his moves stands where the name was)
 	self.mapName.Visible=not touch
 	self.mapRect=I.map
+end
+-- The ink's sheet: from the glass's edge to the column's (the notch's width
+-- more than the column where there is one).
+function Ink:placeWash()
+	if not self.washGui then return end
+	local notch=0
+	pcall(function() notch=math.max(0,self.root.AbsolutePosition.X-self.washGui.AbsolutePosition.X) end)
+	self.panelWash.Size=UDim2.new(0,self.panel.Size.X.Offset+notch,1,0)
 end
 -- The menu's column fits the window's height (a short window shrinks it,
 -- the settings stay clear under it).
@@ -649,8 +663,12 @@ function Ink:setOpen(on,village)
 	if blur then tween(blur,TweenInfo.new(.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=if on then 8 else 0}) end
 	if on then
 		self.panel.Visible=true
-		self.panel.Position=UDim2.fromOffset(-self.panel.AbsoluteSize.X*.35,0)
-		tween(self.panel,TweenInfo.new(.3,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(self.panelX or 0,0)})
+		self:placeWash()
+		if self.washGui then self.washGui.Enabled=true end
+		for _,g in {self.panel,if self.washGui then self.panelWash else nil} do
+			g.Position=UDim2.fromOffset(-self.panel.AbsoluteSize.X*.35,0)
+			tween(g,TweenInfo.new(.3,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(0,0)})
+		end
 		for i,r in ROWS do
 			local row=self.rows[r.key].row
 			row.Visible=true
@@ -662,8 +680,14 @@ function Ink:setOpen(on,village)
 			if game:GetService("UserInputService"):GetLastInputType().Name:sub(1,7)=="Gamepad" then GS.SelectedObject=self.rows[self.selected or "duels"].row end
 		end)
 	else
-		local t=tween(self.panel,TweenInfo.new(.22,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=UDim2.fromOffset(-self.panel.AbsoluteSize.X,0)})
-		task.delay(.23,function() if not self.open then self.panel.Visible=false end end)
+		local away=TweenInfo.new(.22,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+		tween(self.panel,away,{Position=UDim2.fromOffset(-self.panel.AbsoluteSize.X,0)})
+		if self.washGui then tween(self.panelWash,away,{Position=UDim2.new(0,-self.panelWash.Size.X.Offset,0,0)}) end
+		task.delay(.23,function()
+			if self.open then return end
+			self.panel.Visible=false
+			if self.washGui then self.washGui.Enabled=false end
+		end)
 		pcall(function() local GS=game:GetService("GuiService");if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(self.panel) then GS.SelectedObject=nil end end)
 	end
 	pcall(function() self.menuLine.ImageColor3=if on then self.chakra else Ink.CREAM end)
@@ -674,6 +698,7 @@ function Ink:show(s)
 	-- (`busy`: a race, the targets: their own clock has the top of the screen)
 	local clear=walk and not s.panel and not s.menu and not s.busy
 	self.root.Visible=s.village==true
+	if self.washGui and not s.village then self.washGui.Enabled=false end
 	local now=os.clock()
 	-- the new goal's band: its five seconds run even behind a page; over,
 	-- it folds into the brush stroke
