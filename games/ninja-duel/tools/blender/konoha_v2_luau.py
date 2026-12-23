@@ -43,6 +43,18 @@ out.append("-- shared meshes stand (his trees, two house types, the poles, the l
 out.append("-- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.")
 out.append("local V={}")
 out.append("V.models={" + ",".join('%s=%s' % (k, v) for k, v in ids["models"].items()) + "}")
+# (23/12, 14 h, « couleurs trop vives par rapport à ce que Konoha est vraiment ») the plain colours a
+# third toward their grey, as his textures were (their albedos re-sent muted, ids.json "images");
+# the new lacquers of the wall, gates and landmarks (konoha_v3.py)
+EXTRA = {"uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
+for k, c in EXTRA.items():
+	man["materials"].setdefault(k, {"rgb": c, "rough": .5, "textured": False})
+def mute(c, k=.33):
+	g = .3 * c[0] + .59 * c[1] + .11 * c[2]
+	return [int(round(v * (1 - k) + g * k)) for v in c]
+for k, m in man["materials"].items():
+	if not m["textured"] and k not in EXTRA:
+		m["rgb"] = mute(m["rgb"])
 mats = []
 for k, m in sorted(man["materials"].items()):
 	mats.append('%s={rgb={%d,%d,%d},rough=%s,tex=%s}' % (k, *m["rgb"], f(m["rough"]), "true" if m["textured"] else "false"))
@@ -64,6 +76,16 @@ for h in man["houses"]:
 	sx, sy, sz = h["size"]
 	hs.append('{%s,%s,%s,%s,"%s"}' % (",".join(f(v) for v in cf), f(round(sx + 2 * EAVE, 2)), f(round(sz, 2)), f(round(sy + 2 * EAVE, 2)), h["name"]))
 out.append("V.houses={\n\t" + ",\n\t".join(hs) + "}")
+# (23/12, 14 h) what the landmarks of konoha_v3.py replace in his file, and his water
+out.append('-- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the')
+out.append('-- uploaded v3 model 91128459859212; drop this line at its next upload')
+out.append('V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}')
+out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_"}')
+plan = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "konoha_plan.json")))
+S = plan["studs_par_metre"]
+riv = plan["riviere"]
+out.append("V.river={width=%s,points={%s}}" % (f(round(riv["largeur"] * S, 1)), ",".join("{%s,%s}" % (f(round(p[0] * S, 1)), f(round(p[1] * S, 1))) for p in riv["points"])))
+out.append("V.ponds={%s}" % ",".join("{%s,%s,%s}" % (f(round(e[0] * S, 1)), f(round(e[1] * S, 1)), f(round(e[2] * S, 1))) for e in plan["eaux"]))
 out.append("return V")
 open(os.path.join(ROOT, "src", "Shared", "KonohaV2.luau"), "w").write("\n".join(out) + "\n")
 

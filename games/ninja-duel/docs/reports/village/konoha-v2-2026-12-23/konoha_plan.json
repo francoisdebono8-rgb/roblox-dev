@@ -1,0 +1,489 @@
+{
+ "info": "Plan en metres : 1 m = 25/7 studs (norme Roblox). x = est, y = nord. angle en degres.",
+ "studs_par_metre": 3.5714285714285716,
+ "gabarits_r15": true,
+ "graine": 7,
+ "echelle_batiments": 1.0,
+ "rayon_mur": 240,
+ "riviere": {
+  "largeur": 10,
+  "points": [
+   [306.2, 243.4],
+   [263.8, 135.8],
+   [218.5, 104.7],
+   [197.0, 82.1],
+   [181.7, 25.5],
+   [135.3, -6.8],
+   [91.1, -21.5],
+   [71.3, -56.6],
+   [37.4, -75.3],
+   [-7.9, -65.1],
+   [-50.4, -62.3],
+   [-84.3, -82.1],
+   [-118.3, -101.9],
+   [-142.1, -124.5],
+   [-191.9, -128.5],
+   [-254.2, -147.2],
+   [-305.1, -198.1]
+  ]
+ },
+ "eaux": [
+  [-81.5, -77.0, 17],
+  [-64.5, -64.5, 15],
+  [-47.5, -55.5, 10],
+  [-107.0, -91.7, 13],
+  [89.4, -20.4, 11],
+  [78.7, -39.6, 8],
+  [-87.7, 109.8, 7],
+  [-159.6, 88.3, 8],
+  [-99.6, 38.5, 7],
+  [63.4, 120.0, 6],
+  [-49.8, -182.8, 7],
+  [76.4, -134.2, 7],
+  [195.3, -49.2, 7]
+ ],
+ "rues": [
+  {
+   "id": "place_du_feu",
+   "largeur": 12,
+   "sol": "dallage",
+   "cercle": [0, 203, 31]
+  },
+  {
+   "id": "place_du_marche",
+   "largeur": 15,
+   "sol": "dallage",
+   "cercle": [0, 0, 16]
+  },
+  {
+   "id": "avenue_nord",
+   "largeur": 15,
+   "sol": "dallage",
+   "points": [
+    [0.0, 169.8],
+    [0.0, 17.0]
+   ]
+  },
+  {
+   "id": "avenue_sud",
+   "largeur": 15,
+   "sol": "dallage",
+   "points": [
+    [0.0, -17.0],
+    [1.1, -118.9],
+    [2.8, -226.4]
+   ]
+  },
+  {
+   "id": "avenue_ouest",
+   "largeur": 13,
+   "sol": "dallage",
+   "points": [
+    [-238.3, 0.0],
+    [-129.6, 0.0],
+    [-15.3, 0.0]
+   ]
+  },
+  {
+   "id": "avenue_est",
+   "largeur": 13,
+   "sol": "dallage",
+   "points": [
+    [15.3, 0.0],
+    [125.1, 0.0],
+    [238.3, 0.0]
+   ]
+  },
+  {
+   "id": "diag_nord_ouest",
+   "largeur": 9,
+   "sol": "terre",
+   "points": [
+    [-24.9, 184.0],
+    [-92.3, 120.0],
+    [-163.6, 61.1],
+    [-228.1, 7.9]
+   ]
+  },
+  {
+   "id": "diag_nord_est",
+   "largeur": 9,
+   "sol": "terre",
+   "points": [
+    [24.9, 184.0],
+    [77.0, 141.5],
+    [125.1, 100.2],
+    [230.4, 9.1]
+   ]
+  },
+  {
+   "id": "diag_sud_ouest",
+   "largeur": 9,
+   "sol": "terre",
+   "points": [
+    [-228.1, -9.1],
+    [-172.1, -62.3],
+    [-112.6, -120.0],
+    [-9.6, -220.8]
+   ]
+  },
+  {
+   "id": "diag_sud_est",
+   "largeur": 9,
+   "sol": "terre",
+   "points": [
+    [230.4, -9.1],
+    [170.4, -65.1],
+    [113.8, -116.6],
+    [14.7, -220.8]
+   ]
+  },
+  {
+   "id": "traverse_nord_ouest",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-1.7, 82.1],
+    [-92.3, 120.0],
+    [-186.2, 152.3]
+   ]
+  },
+  {
+   "id": "traverse_nord_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [1.7, 82.1],
+    [65.7, 108.7],
+    [96.8, 124.5]
+   ]
+  },
+  {
+   "id": "coeur_nord_ouest",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-2.8, 80.9],
+    [-44.7, 39.6],
+    [-85.5, 2.3]
+   ]
+  },
+  {
+   "id": "coeur_nord_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [2.8, 80.9],
+    [43.0, 42.5],
+    [83.2, 2.3]
+   ]
+  },
+  {
+   "id": "lien_ouest",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-92.3, 118.9],
+    [-89.4, 62.3],
+    [-86.6, 2.3]
+   ]
+  },
+  {
+   "id": "lien_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [67.4, 107.5],
+    [77.0, 53.8],
+    [85.5, 2.3]
+   ]
+  },
+  {
+   "id": "rue_ouest_haute",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-88.9, 62.3],
+    [-157.9, 82.1],
+    [-210.0, 98.5]
+   ]
+  },
+  {
+   "id": "rue_est_haute",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [77.5, 53.8],
+    [130.8, 67.9],
+    [170.4, 61.1]
+   ]
+  },
+  {
+   "id": "traverse_sud",
+   "largeur": 8,
+   "sol": "terre",
+   "points": [
+    [-111.5, -120.0],
+    [1.1, -121.1],
+    [112.6, -116.6]
+   ]
+  },
+  {
+   "id": "sud_ouest",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-87.7, -2.3],
+    [-121.1, -45.3],
+    [-156.8, -77.0]
+   ]
+  },
+  {
+   "id": "sud_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [85.5, -2.3],
+    [108.1, -34.0],
+    [156.2, -77.0]
+   ]
+  },
+  {
+   "id": "coeur_sud_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [2.8, -120.0],
+    [40.2, -93.4],
+    [52.6, -53.8],
+    [17.5, -12.5]
+   ]
+  },
+  {
+   "id": "sud_bas_ouest",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [-0.6, -123.4],
+    [-30.6, -152.8],
+    [-73.0, -159.6]
+   ]
+  },
+  {
+   "id": "sud_bas_est",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [4.0, -123.4],
+    [34.5, -155.7],
+    [65.7, -166.4]
+   ]
+  },
+  {
+   "id": "nara",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [114.9, -117.7],
+    [156.2, -124.5],
+    [190.2, -114.3]
+   ]
+  },
+  {
+   "id": "hyuga",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [47.0, 184.0],
+    [82.6, 167.0],
+    [96.8, 130.2]
+   ]
+  },
+  {
+   "id": "inuzuka",
+   "largeur": 7,
+   "sol": "terre",
+   "points": [
+    [167.5, 124.5],
+    [167.5, 84.9],
+    [156.2, 48.1]
+   ]
+  },
+  {
+   "id": "chemin_de_ronde",
+   "largeur": 7,
+   "sol": "terre",
+   "cercle": [0, 0, 226]
+  }
+ ],
+ "quartiers": [
+  {
+   "id": "clan_hyuga",
+   "polygone": [
+    [48.1, 238.9],
+    [37.4, 186.8],
+    [50.4, 138.1],
+    [98.5, 101.9],
+    [181.7, 155.1]
+   ],
+   "toits": ["tuile_ardoise", "tuile_ardoise", "tole_bleue"],
+   "murs": ["enduit_blanc", "enduit_creme", "enduit_blanc"],
+   "etages": [1, 2],
+   "densite": 0.85
+  },
+  {
+   "id": "clan_inuzuka",
+   "polygone": [
+    [197.0, 137.5],
+    [126.8, 84.9],
+    [157.9, 11.3],
+    [240.0, 11.3],
+    [238.3, 96.2]
+   ],
+   "toits": ["toit_planches", "tuile_verte", "tuile_brun_rouge"],
+   "murs": ["bois_miel", "bois_sombre", "enduit_creme"],
+   "etages": [1, 2],
+   "densite": 0.8
+  },
+  {
+   "id": "clan_akimichi",
+   "polygone": [
+    [149.4, -17.0],
+    [232.6, -14.2],
+    [227.0, -90.6],
+    [176.0, -96.2],
+    [122.3, -70.8]
+   ],
+   "toits": ["tuile_corail", "tuile_orange", "tuile_ocre"],
+   "murs": ["enduit_jaune", "enduit_creme", "enduit_rose"],
+   "etages": [1, 3],
+   "densite": 0.9
+  },
+  {
+   "id": "clan_nara",
+   "polygone": [
+    [136.4, -78.1],
+    [215.7, -114.3],
+    [176.0, -175.5],
+    [127.9, -203.8],
+    [112.6, -150.0],
+    [88.3, -144.3],
+    [103.6, -113.2]
+   ],
+   "toits": ["tuile_verte", "toit_planches", "tuile_verte"],
+   "murs": ["bois_clair", "bois_sombre", "enduit_creme"],
+   "etages": [1, 2],
+   "densite": 0.8
+  },
+  {
+   "id": "clan_yamanaka",
+   "polygone": [
+    [88.3, -147.2],
+    [50.4, -180.0],
+    [56.0, -232.1],
+    [116.6, -209.4]
+   ],
+   "toits": ["tuile_brun_rouge", "tuile_corail", "tole_turquoise"],
+   "murs": ["enduit_jaune", "enduit_rose", "enduit_creme"],
+   "etages": [1, 2],
+   "densite": 0.85
+  },
+  {
+   "id": "clan_aburame",
+   "polygone": [
+    [-237.2, -50.9],
+    [-190.8, -72.5],
+    [-143.8, -104.7],
+    [-140.9, -131.9],
+    [-169.2, -186.8],
+    [-225.8, -124.5]
+   ],
+   "toits": ["toit_planches", "tuile_ardoise"],
+   "murs": ["enduit_sombre", "bois_sombre", "enduit_gris"],
+   "etages": [1, 2],
+   "densite": 0.75
+  },
+  {
+   "id": "clan_uchiha",
+   "polygone": [
+    [-242.8, 96.2],
+    [-169.2, 96.2],
+    [-160.8, 4.5],
+    [-242.8, 4.5]
+   ],
+   "toits": ["tuile_ardoise", "tuile_ardoise", "tole_bleue"],
+   "murs": ["enduit_blanc", "enduit_gris", "enduit_blanc"],
+   "etages": [1, 2],
+   "densite": 0.88
+  },
+  {
+   "id": "administratif",
+   "centre": [0.0, 158.5],
+   "toits": ["tuile_ocre", "tuile_orange", "tole_turquoise", "tuile_brun_rouge"],
+   "murs": ["enduit_creme", "enduit_blanc", "enduit_rouge", "enduit_rose"],
+   "etages": [2, 3],
+   "densite": 0.92
+  },
+  {
+   "id": "centre",
+   "centre": [0.0, 22.6],
+   "toits": ["tuile_orange", "tuile_ocre", "tuile_corail", "tuile_verte", "tole_bleue", "toit_planches", "tuile_brun_rouge"],
+   "murs": ["enduit_creme", "enduit_jaune", "enduit_blanc", "bois_clair", "enduit_rose", "enduit_creme"],
+   "etages": [2, 4],
+   "densite": 0.97
+  },
+  {
+   "id": "nord_ouest",
+   "centre": [-118.3, 130.2],
+   "toits": ["tuile_ocre", "tuile_orange", "tole_turquoise", "tuile_ardoise"],
+   "murs": ["enduit_creme", "enduit_vert", "enduit_blanc", "enduit_rouge"],
+   "etages": [2, 3],
+   "densite": 0.92
+  },
+  {
+   "id": "sud",
+   "centre": [-16.4, -169.8],
+   "toits": ["toit_planches", "tuile_ocre", "tuile_verte", "tuile_brun_rouge", "tuile_orange"],
+   "murs": ["bois_clair", "bois_miel", "enduit_creme", "bois_sombre", "enduit_jaune"],
+   "etages": [1, 3],
+   "densite": 0.92
+  }
+ ],
+ "lieux": [
+  {"n": 1, "id": "falaise", "nom": "Falaise des Hokage", "pos": [0.0, 266.0], "taille": [1, 1], "hauteur": 9, "forme": "falaise", "angle": null, "verrouille": true},
+  {"n": 2, "id": "residence_hokage", "nom": "Résidence du Hokage", "pos": [0.0, 203.2], "taille": [32, 32], "hauteur": 34, "forme": "ronde", "angle": 0, "verrouille": true},
+  {"n": 3, "id": "academie", "nom": "Académie", "pos": [-64.7, 190.2], "taille": [40, 22], "hauteur": 13, "forme": "grand", "angle": 0, "verrouille": true},
+  {"n": 4, "id": "hotel", "nom": "Hôtel", "pos": [46.2, 202.6], "taille": [18, 15], "hauteur": 15, "forme": "ronde", "angle": 268, "verrouille": true},
+  {"n": 5, "id": "bains", "nom": "Sources chaudes", "pos": [-149.0, 120.0], "taille": [28, 20], "hauteur": 9, "forme": "grand", "angle": 0, "verrouille": true},
+  {"n": 6, "id": "zoo", "nom": "Zoo Kaguraoka", "pos": [-188.9, 76.0], "taille": [28, 20], "hauteur": 9, "forme": "parc", "angle": 161, "verrouille": true},
+  {"n": 7, "id": "bibliotheque", "nom": "Musée et bibliothèque", "pos": [-71.3, 160.3], "taille": [22, 15], "hauteur": 9, "forme": "grand", "angle": 49, "verrouille": true},
+  {"n": 8, "id": "hopital", "nom": "Hôpital", "pos": [-29.5, 139.0], "taille": [40, 24], "hauteur": 16, "forme": "grand", "angle": 0, "verrouille": true},
+  {"n": 9, "id": "jonin", "nom": "Poste des jônin", "pos": [16.0, 155.8], "taille": [15, 13], "hauteur": 14, "forme": "ronde", "angle": 263, "verrouille": true},
+  {"n": 10, "id": "police", "nom": "Police militaire", "pos": [-17.5, 114.8], "taille": [18, 15], "hauteur": 10, "forme": "grand", "angle": 92, "verrouille": true},
+  {"n": 11, "id": "recherche", "nom": "Centre de recherche", "pos": [40.0, 152.8], "taille": [24, 17], "hauteur": 11, "forme": "grand", "angle": 143, "verrouille": true},
+  {"n": 12, "id": "arene", "nom": "Stade de l'examen Chûnin", "pos": [-110.1, 153.0], "taille": [40, 40], "hauteur": 14, "forme": "arene", "angle": 339, "verrouille": true},
+  {"n": 13, "id": "poste_centre", "nom": "Poste de police, centre", "pos": [14.7, 29.4], "taille": [11, 10], "hauteur": 7, "forme": "maison", "angle": 264, "verrouille": true},
+  {"n": 14, "id": "poste_ouest", "nom": "Poste de police, ouest", "pos": [-203.2, -12.5], "taille": [11, 10], "hauteur": 7, "forme": "maison", "angle": 176, "verrouille": true},
+  {"n": 15, "id": "poste_est", "nom": "Poste de police, est", "pos": [195.8, -14.0], "taille": [11, 10], "hauteur": 7, "forme": "maison", "angle": 172, "verrouille": true},
+  {"n": 16, "id": "poste_sud", "nom": "Poste de police, sud", "pos": [-13.6, -187.4], "taille": [11, 10], "hauteur": 7, "forme": "maison", "angle": 89, "verrouille": true},
+  {"n": 17, "id": "parc_du_lac", "nom": "Parc du lac", "pos": [-93.0, -46.6], "taille": [28, 16], "hauteur": 9, "forme": "parc", "angle": 229, "verrouille": true},
+  {"n": 18, "id": "cimetiere", "nom": "Cimetière", "pos": [-121.1, -164.2], "taille": [36, 28], "hauteur": 9, "forme": "cimetiere", "angle": 318, "verrouille": true},
+  {"n": 19, "id": "hyuga", "nom": "Domaine Hyûga", "pos": [120.6, 162.1], "taille": [44, 34], "hauteur": 7, "forme": "domaine", "angle": 143, "verrouille": true},
+  {"n": 20, "id": "inuzuka", "nom": "Domaine Inuzuka", "pos": [132.7, 46.4], "taille": [32, 28], "hauteur": 6, "forme": "domaine", "angle": 185, "verrouille": true},
+  {"n": 21, "id": "akimichi", "nom": "Domaine Akimichi", "pos": [160.2, -39.6], "taille": [32, 28], "hauteur": 7, "forme": "domaine", "angle": 43, "verrouille": true},
+  {"n": 22, "id": "nara", "nom": "Domaine Nara", "pos": [132.7, -153.2], "taille": [40, 32], "hauteur": 6, "forme": "domaine", "angle": 39, "verrouille": true},
+  {"n": 23, "id": "yamanaka", "nom": "Domaine Yamanaka", "pos": [77.0, -189.6], "taille": [30, 26], "hauteur": 6, "forme": "domaine", "angle": 26, "verrouille": true},
+  {"n": 24, "id": "aburame", "nom": "Domaine Aburame", "pos": [-174.9, -98.9], "taille": [30, 26], "hauteur": 6, "forme": "domaine", "angle": 306, "verrouille": true},
+  {"n": 25, "id": "uchiha", "nom": "Domaine Uchiha", "pos": [-155.4, 36.8], "taille": [42, 34], "hauteur": 7, "forme": "domaine", "angle": 218, "verrouille": true},
+  {"n": 26, "id": "naka", "nom": "Sanctuaire Naka", "pos": [-203.2, 55.1], "taille": [20, 20], "hauteur": 9, "forme": "temple", "angle": 250, "verrouille": true},
+  {"n": 27, "id": "ichiraku", "nom": "Ramen Ichiraku", "pos": [-26.9, 82.6], "taille": [11, 9], "hauteur": 5, "forme": "echoppe", "angle": 161, "verrouille": true},
+  {"n": 28, "id": "yakiniku_q", "nom": "Yakiniku Q", "pos": [16.4, 113.2], "taille": [14, 11], "hauteur": 8, "forme": "maison", "angle": 262, "verrouille": true},
+  {"n": 29, "id": "fleuriste", "nom": "Fleuriste Yamanaka", "pos": [17.9, 51.8], "taille": [13, 11], "hauteur": 7, "forme": "maison", "angle": 137, "verrouille": true},
+  {"n": 30, "id": "dango", "nom": "Boutique de dango", "pos": [-16.4, 52.3], "taille": [11, 9], "hauteur": 5, "forme": "echoppe", "angle": 229, "verrouille": true},
+  {"n": 31, "id": "naruto", "nom": "Appartement de Naruto", "pos": [-45.1, 88.7], "taille": [14, 12], "hauteur": 17, "forme": "ronde", "angle": 154, "verrouille": true},
+  {"n": 32, "id": "terrain_3", "nom": "Terrain d'entraînement 3", "pos": [-39.1, -99.1], "taille": [34, 22], "hauteur": 9, "forme": "terrain", "angle": 0, "verrouille": true},
+  {"n": 33, "id": "porte_sud", "nom": "Porte sud", "pos": [2, -240], "taille": [30, 8], "hauteur": 18, "forme": "porte", "angle": 0, "verrouille": true},
+  {"n": 34, "id": "porte_ouest", "nom": "Porte ouest", "pos": [-240.0, 0.0], "taille": [30, 8], "hauteur": 18, "forme": "porte", "angle": 270, "verrouille": true},
+  {"n": 35, "id": "porte_est", "nom": "Porte est", "pos": [240.0, 0.0], "taille": [30, 8], "hauteur": 18, "forme": "porte", "angle": 90, "verrouille": true}
+ ]
+}

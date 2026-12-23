@@ -1,5 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KONOHA-V3-20261223 — ANIMATEUR 23/12, 15 h 30 : les remparts, la grande porte et les bâtiments iconiques (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 14 h : « on n'a plus ce côté arène… entouré par des gros murs », la porte « n'est plus si grande », « on ne reconnaît aucun bâtiment iconique » (académie, hôpital, Hokage « très très mal fait »), « pas les textures d'eau, les ponts sont à plat », « couleurs trop vives ».
+- **Source** : `tools/blender/konoha_v3.py` (bpy, son repère, 1 unité = 1 stud). Il écrit `konoha_v3.fbx` + `manifest_v3.json` ; modèle v3 sur son compte : 91128459859212 (`ids.json` → `models.v3`).
+  - rempart en anneau R 857, épaisseur 24, hauteur 110, chemin de ronde, pilastres, lanternes ; brèches aux trois portes ;
+  - portes sud (100 × 96), ouest et est (×0,78) : piliers laque rouge, toit, enseigne VIERGE, battants verts ouverts ;
+  - résidence Hokage (tambour rouge, disque blanc vierge, toits en couronne, mât nu), académie (trois étages, tour, arbre à balançoire), hôpital (trois blocs, bandeaux bleus, réservoirs) ;
+  - ponts en arc (70 studs, flèche 7) aux entrées de `ponts.json`.
+- **Ce qu'il remplace dans son fichier** : `V.hide` (lieux 02/03/08/33/34/35, `mur_exterieur`, `pont_`) ; ses `uni_eau` sont cachés.
+- **Eau** : `District.waterV2` écrit de la Water de terrain le long de sa rivière (largeur 35,7) et dans ses étangs.
+- **Couleurs** : ses 31 textures albédo désaturées (×0,62) et ré-envoyées (`ids.json` → `images`, les anciennes dans `images_vives`) ; les `uni_` 33 % vers le gris ; laque rouge (128, 50, 40).
+- **Palissade KK1** : la zone `Konoha` va jusqu'à z −1960 ; l'ancien bord à z −1967 devant sa porte est parti (`oldEdge=nil`).
+- **Vu en jeu, ND-A59** (`vu-en-jeu-A59/`) : `ready parts=4096 v3=526 gaveway=5`. Porte, rempart, Hokage, académie, hôpital, rivière et ponts vus de près et du ciel.
+  - Corrigé dans A59 : deux barres sur le mât de l'Hokage faisaient une croix. Elles sont retirées de la source ; le modèle envoyé les contient encore, donc `V.hideV3` les détruit. À la prochaine mise en ligne du v3, supprimer `V.hideV3`.
+- **Pour le DEV** : le rempart est `NinjaNoClimb` (`mur_*`) ; portes et bâtiments iconiques sont `NinjaWall`, et les toits `NinjaRoof`. L'eau est du terrain : la course sur l'eau et la nage restent à régler. Les 5 maisons qui cèdent la place aux maîtres sont toujours là (INBOX-ANIM-KONOHA-V2).
+- NATIVE_STUDIO (Claude) seulement ; l'avis HUMAN_VISUAL_FEEL de François reste à venir. Rien n'est LIVE.
 ## INBOX-CM-SOL-VILLAGE-20261223 — CM 23/12, 14 h 40 : le sol du village est plus petit que ses maisons (pour ANIMATEUR, DEV)
 
 Vu en filmant sur l'avenue nord de `KonohaV2` : les dalles des rues ne tombent pas en face des maisons.

@@ -159,7 +159,7 @@ if DistrictKit.KONOHA_V2 then
 			d.placed={};d.ground=nil
 			d.v2=require(script.Parent.KonohaV2)
 			d.v2at=CFrame.new(0,0.3,-2898)
-			d.area={-1200,-4260,1200,-1990}
+			d.area={-1200,-4260,1200,-1960}   -- (ND-A58: the old square edge, a palisade at z -1967, stood in front of his gate)
 		elseif d.id=="GreatGate" then
 			d.enabled=false
 		end

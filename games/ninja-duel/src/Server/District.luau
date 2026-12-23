@@ -232,6 +232,17 @@ function District.dressV2(part,group,V,surfaces)
 		if mat=="uni_eau" then part.Transparency=.15 end
 		if mat=="uni_lanterne" then part.Material=Enum.Material.Neon;part.CastShadow=false end
 	end
+	if mat=="uni_eau" then part.Transparency=1;part.CanCollide=false;part.CanQuery=false;return end
+	if group=="v3" then
+		-- (23/12, 14 h) the wall, the gates and the landmarks of konoha_v3.py: what has body is solid
+		local wall=string.sub(part.Name,1,4)=="mur_"
+		local roof=starts(mat,V2ROOF)
+		local solid=roof or starts(mat,V2WALL) or starts(mat,{"uni_laque","uni_disque","tuile"})
+		part.CanCollide=solid;part.CanQuery=solid
+		if solid and not roof then part:SetAttribute(wall and "NinjaNoClimb" or "NinjaWall",true) end
+		if roof and solid then part:SetAttribute("NinjaRoof",true) end
+		return
+	end
 	local house=string.sub(group,1,7)=="maisons" or string.find(part.Name,"^T_maison")~=nil
 	local roof=starts(mat,V2ROOF)
 	local solid=false
@@ -246,6 +257,32 @@ function District.dressV2(part,group,V,surfaces)
 	end
 	if roof and solid then part:SetAttribute("NinjaRoof",true) end
 	part.CanCollide=solid;part.CanQuery=solid
+end
+-- (23/12, 14 h) his pieces that the landmarks of konoha_v3.py replace (Hokage, academy, hospital, gates,
+-- wall, flat bridges)
+function District.hiddenV2(name,V)
+	for _,p in V.hide or {} do if string.sub(name,1,#p)==p then return true end end
+	return false
+end
+-- his river and ponds as Roblox water (« pas les textures d'eau »): a shallow band over the ground
+function District.waterV2(V,at)
+	local T=workspace.Terrain
+	local function w(x,y) return (at*CFrame.new(x,0,-y)).Position end
+	local pts=V.river and V.river.points or {}
+	for i=1,#pts-1 do
+		local a,b=pts[i],pts[i+1]
+		local ra,rb=math.sqrt(a[1]*a[1]+a[2]*a[2]),math.sqrt(b[1]*b[1]+b[2]*b[2])
+		if math.min(ra,rb)<860 then
+			local pa,pb=w(a[1],a[2]),w(b[1],b[2])
+			local mid=(pa+pb)/2
+			local len=(pb-pa).Magnitude+V.river.width*.6
+			pcall(function() T:FillBlock(CFrame.lookAt(Vector3.new(mid.X,-.8,mid.Z),Vector3.new(pb.X,-.8,pb.Z)),Vector3.new(V.river.width,4,len),Enum.Material.Water) end)
+		end
+	end
+	for _,p in V.ponds or {} do
+		local c=w(p[1],p[2])
+		pcall(function() T:FillCylinder(CFrame.new(c.X,-.8,c.Z),4,p[3],Enum.Material.Water) end)
+	end
 end
 function District.buildV2(folder,district)
 	local V,at=district.v2,district.v2at
@@ -297,7 +334,7 @@ function District.buildV2(folder,district)
 				District.dressV2(d,group,V,surfaces)
 				if group=="templates" then
 					templates[d.Name]=d
-				elseif gone[string.match(d.Name,"^(.-)__") or ""] then
+				elseif gone[string.match(d.Name,"^(.-)__") or ""] or (group~="v3" and District.hiddenV2(d.Name,V)) or (group=="v3" and table.find(V.hideV3 or {},d.Name)) then
 					d:Destroy()
 				else
 					d.CFrame=at*FLIP*d.CFrame
@@ -335,6 +372,7 @@ function District.buildV2(folder,district)
 		b:SetAttribute("KitPiece","HouseBox")
 		put(b,boxes)
 	end
+	District.waterV2(V,at)
 	local g=0 for _ in gone do g+=1 end
 	root:SetAttribute("HousesGivenWay",g)
 	root:SetAttribute("Parts",n)
