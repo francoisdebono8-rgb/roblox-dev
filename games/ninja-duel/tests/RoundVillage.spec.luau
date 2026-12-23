@@ -302,4 +302,41 @@ test("a body on its floor: sunk, floating, right",function()
 	assert(F.shift(3,2.5)==2.5 and F.shift(47.1,2.5)==-41.6 and F.shift(5.5,2.5)==0 and F.shift(5.4,2.5)==0,"the shift")
 	assert(F.shift(3,nil)==0,"a body moved with no floor read")
 end)
+-- (23/12, seen in Studio: Roblox fills whole cells of 4 studs, his lake stood 3.7 over its banks)
+test("the water of the village is brought down under the soles of who runs on it, all of it, once",function()
+	H.envBase.Region3={new=function(a,b) return {lo=a,hi=b} end}
+	local District=H.load("Server/District")
+	-- a pond of 5 x 5 cells round (300, -2420): full to the top of its cell, one cell half empty already
+	local filled,writes={},0
+	for x=0,4 do for z=0,4 do filled[(292+x*4)..","..(-2432+z*4)]=1 end end
+	filled["292,-2432"]=.1
+	local T={}
+	function T:ReadVoxelChannels(r)
+		assert(r.lo.Y==0 and r.hi.Y==4,"the layer over the ground")
+		assert(r.lo.X%4==0 and r.lo.Z%4==0,"on the grid")
+		local L,M,S={},{},{}
+		for x=1,(r.hi.X-r.lo.X)/4 do
+			L[x],M[x],S[x]={{}},{{}},{{}}
+			for z=1,(r.hi.Z-r.lo.Z)/4 do
+				L[x][1][z]=filled[(r.lo.X+(x-1)*4)..","..(r.lo.Z+(z-1)*4)] or 0;M[x][1][z]="Air";S[x][1][z]=0
+			end
+		end
+		return {SolidMaterial=M,SolidOccupancy=S,LiquidOccupancy=L}
+	end
+	function T:WriteVoxelChannels(r,_,ch)
+		writes+=1
+		for x,row in ch.LiquidOccupancy do for z,v in row[1] do
+			local k=(r.lo.X+(x-1)*4)..","..(r.lo.Z+(z-1)*4)
+			if v>0 then filled[k]=v end
+		end end
+	end
+	local was=H.workspace.Terrain
+	H.workspace.Terrain=T
+	local n=District.lowerWater(C)
+	assert(n==24 and writes>=1 and writes<=4,"cells lowered: "..n.." in "..writes.." writes")
+	for k,v in filled do assert(v*4<=Round.WATER+1e-6,k.." still at "..v*4) end
+	assert(filled["292,-2432"]==.1,"what was low stays")
+	assert(District.lowerWater(C)==0,"nothing left to lower")
+	H.workspace.Terrain=was
+end)
 print("NinjaDuel round village: "..passed.." PASS")
