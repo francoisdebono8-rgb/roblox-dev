@@ -8,12 +8,20 @@ local remote=shared:WaitForChild("Action")
 local heard=false -- the server's first word came (the curtain waits for it)
 local hubOn=false
 pcall(function() local Config=require(shared:WaitForChild("Config"));hubOn=Config.Hub~=nil and Config.Hub.Enabled==true end)
-pcall(function()
-	require(script.Parent.Curtain).start(player:WaitForChild("PlayerGui"),{
-		heard=function() return heard end,font=require(script.Parent.InkHud).TITLE_FONT,
-		hub=hubOn,meshKit=require(script.Parent.MeshKit),hubDress=require(script.Parent.HubDress),
-		effects=require(script.Parent.Effects),shared=shared})
-end)
+-- (23/12, F231) the curtain first, then the client's data in slices behind it
+-- (Client/Preload): it was all loaded before the curtain, in one go
+local curtain={heard=function() return heard end,hub=hubOn,shared=shared,loading=true,progress=0}
+pcall(function() require(script.Parent.Curtain).start(player:WaitForChild("PlayerGui"),curtain) end)
+do
+	local ok,why=pcall(function()
+		require(script.Parent.Preload).run(script.Parent,shared,{progress=function(p) curtain.progress=p end})
+	end)
+	if not ok then warn("[NinjaDuel] Preload: "..tostring(why)) end
+end
+-- (each big step gives the frame back: a slow machine is never stopped)
+pcall(function() curtain.meshKit=require(script.Parent.MeshKit) end);task.wait()
+pcall(function() curtain.effects=require(script.Parent.Effects) end);task.wait()
+pcall(function() curtain.hubDress=require(script.Parent.HubDress) end);task.wait()
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health,false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat,false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList,false) end)
 -- (Audit B01) Key names as printed on this keyboard (AZERTY: ZQSD to move,
 -- A to dodge), before any text that names a key is built.
@@ -22,10 +30,12 @@ pcall(function()
 	require(shared:WaitForChild("Controls")).useLayout(function(code) return UIS:GetStringForKeyCode(code) end)
 end)
 local UI=require(script.Parent.UI)
+task.wait()
 local Input=require(script.Parent.Input)
 local TouchControls=require(script.Parent.TouchControls)
 local Camera=require(script.Parent.Camera)
 local Presentation=require(script.Parent.Presentation)
+task.wait()
 local presentation=Presentation.new()
 local camera=Camera.new(); local current={phase="Selection",epoch=0}; local ui; local input
 camera.presentation=presentation
@@ -90,6 +100,7 @@ local function send(action,extra)
 	if current.phase=="Duel" and not current.spectate and (action=="Dodge" or action=="Jump" or action=="PadJump") then presentation:predictMove(action,current) end
 end
 ui=UI.new(player:WaitForChild("PlayerGui"),send)
+task.wait()
 -- (23/12) no roster before the server says so: with the village on, he never picks from it on arrival
 if hubOn then ui.selection.Visible=false end
 -- (DESIGN 18/12) the ink identity over every screen (Client/InkSkin)
@@ -335,5 +346,6 @@ if devModule then
 		if not ok then warn("[NinjaDuel] dev panel unavailable: "..tostring(err)) end
 	end)
 end
+curtain.loading=false
 send("Ready")
 print("[NinjaDuel] Client ready")

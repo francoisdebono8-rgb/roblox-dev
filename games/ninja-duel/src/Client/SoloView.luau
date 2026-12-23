@@ -71,16 +71,18 @@ function View.new(kit,gui,send,walking)
 	local M=kit.MANGA
 	self.M=M
 	-- the clock: an ink case at the top, the page's paper text
-	local case=kit.frame(gui,UDim2.new(.5,-170,0,18),UDim2.fromOffset(340,108),M.ink,0)
+	-- (23/12, the playtest F160: the black case covered the top of the screen)
+	-- slimmer; the district's name and the goal wait while it runs (InkHud.show)
+	local case=kit.frame(gui,UDim2.new(.5,-140,0,12),UDim2.fromOffset(280,88),M.ink,.08)
 	case.Name="SoloClock";case.Visible=false;case.ZIndex=40
 	kit.create("UIStroke",case,{Color=M.paper,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local brush=kit.frame(case,UDim2.fromOffset(18,-4),UDim2.new(.32,0,0,8),M.red,0);brush.Rotation=-1;brush.ZIndex=41
-	self.what=kit.text(case,"",UDim2.fromOffset(16,8),UDim2.new(1,-32,0,22),18,M.redSoft,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center);self.what.ZIndex=41
-	self.clock=kit.text(case,"0:00.00",UDim2.fromOffset(16,28),UDim2.new(1,-32,0,50),46,M.paper,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.clock.ZIndex=41
-	self.count=kit.text(case,"",UDim2.fromOffset(16,78),UDim2.new(1,-32,0,24),18,M.cream,kit.BODY_FONT,Enum.TextXAlignment.Center);self.count.ZIndex=41
+	self.what=kit.text(case,"",UDim2.fromOffset(12,7),UDim2.new(1,-24,0,18),15,M.redSoft,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center);self.what.ZIndex=41
+	self.clock=kit.text(case,"0:00.00",UDim2.fromOffset(12,22),UDim2.new(1,-24,0,42),38,M.paper,kit.TITLE_FONT,Enum.TextXAlignment.Center);self.clock.ZIndex=41
+	self.count=kit.text(case,"",UDim2.fromOffset(12,63),UDim2.new(1,-24,0,20),16,M.cream,kit.BODY_FONT,Enum.TextXAlignment.Center);self.count.ZIndex=41
 	self.case=case
-	-- the countdown, big in the middle
-	self.go=kit.text(gui,"",UDim2.new(.5,-150,.32,0),UDim2.fromOffset(300,140),120,M.paper,kit.TITLE_FONT,Enum.TextXAlignment.Center)
+	-- the countdown, big, under the clock (23/12, F161: it sat on his ninja's head)
+	self.go=kit.text(gui,"",UDim2.new(.5,-150,0,136),UDim2.fromOffset(300,120),104,M.paper,kit.TITLE_FONT,Enum.TextXAlignment.Center)
 	self.go.Visible=false;self.go.ZIndex=42
 	kit.create("UIStroke",self.go,{Color=M.ink,Thickness=6,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	-- the end: a red stamp on a paper case
@@ -93,7 +95,7 @@ function View.new(kit,gui,send,walking)
 	self.stamp=stamp
 	-- (23/12, the playtest: nothing said how a kunai is thrown) what to do,
 	-- under the clock, until he has done it once
-	self.how=kit.text(gui,"",UDim2.new(.5,-260,0,132),UDim2.fromOffset(520,30),20,M.paper,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
+	self.how=kit.text(gui,"",UDim2.new(.5,-260,0,106),UDim2.fromOffset(520,30),20,M.paper,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
 	self.how.Visible=false;self.how.ZIndex=41
 	kit.create("UIStroke",self.how,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	-- the crosshair and THROW (a phone, a pad) while the targets run

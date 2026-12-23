@@ -568,7 +568,8 @@ end
 -- What shows: `s` {village, panel, talking, menu, goal}.
 function Ink:show(s)
 	local walk=s.village and not s.talking
-	local clear=walk and not s.panel and not s.menu
+	-- (`busy`: a race, the targets: their own clock has the top of the screen)
+	local clear=walk and not s.panel and not s.menu and not s.busy
 	self.root.Visible=s.village==true
 	local now=os.clock()
 	-- the new goal's band: its five seconds run even behind a page; over,

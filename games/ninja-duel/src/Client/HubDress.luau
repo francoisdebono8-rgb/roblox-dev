@@ -231,6 +231,23 @@ function HubDress.sync(unit,kit,holder,done)
 	return true
 end
 
+-- (23/12) The models the village asks for that are not built (names, sorted):
+-- what stands there (Dress) and its stand-in (DressFallback).
+function HubDress.asked(root,kit)
+	local seen,list={},{}
+	for _,unit in HubDress.units(root) do
+		for _,key in {"Dress","DressFallback"} do
+			local name=unit:GetAttribute(key)
+			if type(name)=="string" and not seen[name] then
+				seen[name]=true
+				if not kit.has(name) and kit.Data[name] then table.insert(list,name) end
+			end
+		end
+	end
+	table.sort(list)
+	return list
+end
+
 -- (21/12) A building of the plan's village whose meshes are not there (not
 -- published, not loaded): its solids shown, plain, rather than a wall nobody
 -- sees. Returns how many units it showed.
@@ -312,12 +329,23 @@ function HubDress.start()
 		-- The village is dressed in one go once every model is built: it was
 		-- dressed once a second as they came, in waves for 12 s.
 		while root.Parent and MeshKit.state~="ready" and MeshKit.state~="failed" do task.wait(.1) end
+		-- (23/12) in François's village: only the models it asks for
+		if root.Parent and MeshKit.onDemand then MeshKit.late(HubDress.asked(root,MeshKit)) end
 		if root.Parent then
 			HubDress.apply(root,MeshKit,holder,done,watch)
 			local bare=HubDress.bare(root,done)
 			if bare>0 then warn("[NinjaDuel] the village: "..bare.." buildings and props without their meshes") end
 		end
 		HubDress.dressed=true
+		-- what came into the village after (still on its way when it was read)
+		if MeshKit.onDemand then
+			for _,pause in {4,12,40} do
+				task.wait(pause)
+				if not root.Parent then return end
+				MeshKit.late(HubDress.asked(root,MeshKit))
+				HubDress.apply(root,MeshKit,holder,done,watch)
+			end
+		end
 	end)
 end
 

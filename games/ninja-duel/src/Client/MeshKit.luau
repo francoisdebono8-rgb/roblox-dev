@@ -329,6 +329,37 @@ end
 function MeshKit.build(spec) return build(spec) end
 -- Builds every template (yields between models so a frame never stalls).
 MeshKit.WORKERS=4
+-- (23/12, DEV, measured in Studio: in François's village 5 of the old one's 76
+-- models stand, and all 76 were built at every arrival: seconds of loading, and
+-- the engine's EditableMesh budget spent for nothing, F38, F230) On demand:
+-- prepare() builds the weapons and effects; the village's are built when
+-- Client/HubDress asks for them by name (MeshKit.late).
+MeshKit.onDemand=false
+pcall(function() MeshKit.onDemand=require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage).on==true end)
+-- The names of a pass still to build (pure): the weapons first, then the
+-- village's (Late), or only those asked for.
+function MeshKit.queue(pass,names,data,late,ready,onDemand)
+	local queue={}
+	for name in data do
+		local isLate=late[name]==true
+		if (pass==1)==isLate or ready[name] then continue end
+		if names then
+			if not table.find(names,name) then continue end
+		elseif isLate and onDemand then continue end
+		table.insert(queue,name)
+	end
+	table.sort(queue)
+	return queue
+end
+-- Builds these village models (yields); the ones built or unknown are skipped.
+function MeshKit.late(names)
+	local queue=MeshKit.queue(2,names,MeshKit.Data,MeshKit.Late,MeshKit.ready,MeshKit.onDemand)
+	if #queue==0 then return 0 end
+	while MeshKit.state=="loading" do task.wait() end
+	if MeshKit.state=="failed" then return 0 end
+	MeshKit.prepare(queue)
+	return #queue
+end
 function MeshKit.prepare(names)
 	if MeshKit.state=="loading" or MeshKit.state=="failed" then return end
 	MeshKit.state="loading"
@@ -339,13 +370,7 @@ function MeshKit.prepare(names)
 	-- builds MeshKit.WORKERS models at once (each build waits on the engine,
 	-- not on the frame).
 	for pass=1,2 do
-		local queue={}
-		for name in MeshKit.Data do
-			if (pass==1)==(MeshKit.Late[name]==true) then continue end
-			if MeshKit.ready[name] or (names and not table.find(names,name)) then continue end
-			table.insert(queue,name)
-		end
-		table.sort(queue)
+		local queue=MeshKit.queue(pass,names,MeshKit.Data,MeshKit.Late,MeshKit.ready,MeshKit.onDemand)
 		local failed=nil
 		local running=0
 		local function one(name)

@@ -22,6 +22,7 @@ Curtain.FADE=.4
 -- server's first word, on the old roster and its PLAY) it waits for that word,
 -- WAIT s at most; past MAX, only that word holds it.
 Curtain.WAIT=30
+Curtain.LOAD=120 -- (a client that broke on the way shows what it has)
 -- What the first screens show (each optional; the menu's set is made of the
 -- portraits' copies). Not waited for one after the other: a missing one held
 -- the fetch for 3 s each (measured: the assets came at 7.5 s instead of 2 s).
@@ -42,10 +43,12 @@ end
 function Curtain.ready(state)
 	local meshes=state.meshes==nil or state.meshes=="ready" or state.meshes=="failed"
 	local dressed=not state.hub or state.dressed==true
-	return state.fetched==true and meshes and dressed and state.heard~=false
+	return state.fetched==true and meshes and dressed and state.heard~=false and state.loading~=true
 end
--- Whether it still holds after `t` s (pure).
+-- Whether it still holds after `t` s (pure). While the client's data loads
+-- (Client/Preload: `loading`) it holds, whatever the time: nothing is under it.
 function Curtain.holds(state,t)
+	if state.loading==true then return t<Curtain.LOAD end
 	if t>=Curtain.WAIT or Curtain.ready(state) then return false end
 	return t<Curtain.MAX or state.heard==false
 end
@@ -60,13 +63,13 @@ function Curtain.start(playerGui,options)
 	title.AnchorPoint=Vector2.new(.5,.5);title.Position=UDim2.fromScale(.5,.5);title.Size=UDim2.fromScale(.5,.12)
 	title.BackgroundTransparency=1;title.Font=Enum.Font.Bangers;title.TextScaled=true
 	title.TextColor3=Color3.fromRGB(240,232,214);title.Text="NINJA DUEL";title.Parent=back
-	pcall(function() title.FontFace=options.font end)
+	pcall(function() title.FontFace=Font.new("rbxasset://fonts/families/Oswald.json",Enum.FontWeight.Bold) end)
 	local stroke=Instance.new("Frame")
 	stroke.Name="Stroke";stroke.AnchorPoint=Vector2.new(0,.5);stroke.Position=UDim2.fromScale(.37,.575);stroke.Size=UDim2.new(0,0,0,5)
 	stroke.BackgroundColor3=Color3.fromRGB(196,36,36);stroke.BorderSizePixel=0;stroke.Rotation=-1;stroke.Parent=back
 	gui.Parent=playerGui
 	local CP=game:GetService("ContentProvider")
-	local state={fetched=false,hub=options.hub==true}
+	local state={fetched=false,hub=options.hub==true,loading=options.loading==true}
 	local left=0
 	local function fetch(get)
 		left+=1
@@ -88,16 +91,21 @@ function Curtain.start(playerGui,options)
 	end
 	task.spawn(function()
 		local t0=os.clock()
+		local shown,drawn=0,0
 		while true do
 			local MeshKit=options.meshKit
 			state.meshes=MeshKit and MeshKit.state or nil
 			state.dressed=options.hubDress and options.hubDress.dressed
 			if options.heard then state.heard=options.heard()==true end
+			-- (its time counts from the end of the loading)
+			if state.loading and options.loading~=true then state.loading=false;t0=os.clock() end
 			local t=os.clock()-t0
 			if not Curtain.holds(state,t) then break end
-			-- the brush stroke fills as it waits: the game is not stuck
-			stroke.Size=UDim2.new(.26*(1-math.exp(-t/3.5)),0,0,5)
-			task.wait(.05)
+			-- the brush stroke: the data's real progress, then what is left
+			local part=if state.loading then .75*(options.progress or 0) else .75+.25*(1-math.exp(-t/2.5))
+			shown=math.max(shown,part);drawn+=(shown-drawn)*.2
+			stroke.Size=UDim2.new(.26*drawn,0,0,5)
+			task.wait()
 		end
 		TweenService:Create(back,TweenInfo.new(Curtain.FADE),{BackgroundTransparency=1}):Play()
 		TweenService:Create(title,TweenInfo.new(Curtain.FADE),{TextTransparency=1}):Play()

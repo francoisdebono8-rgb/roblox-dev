@@ -665,7 +665,7 @@ function Hub:showHud()
 	self.bar.Visible=village and not talking and not panel and not menu and not inked
 	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
 	if self.ink then
-		pcall(self.ink.show,self.ink,{village=village and inked,talking=talking,panel=panel,menu=menu,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+		pcall(self.ink.show,self.ink,{village=village and inked,talking=talking,panel=panel,menu=menu,busy=Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not talking and not panel and not menu) end
 	end
 	self.runButton.Visible=walking and touch and not panel

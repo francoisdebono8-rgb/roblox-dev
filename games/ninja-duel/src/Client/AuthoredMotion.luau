@@ -83,6 +83,12 @@ end
 Authored.resolve=resolve
 -- Decoded once: per clip, per joint, an array of CFrames (one per sample).
 local decoded={}
+-- A joint's k-th number: a table of numbers, or the buffer Client/Preload packed it in.
+local function at(rows,k)
+	if type(rows)=="buffer" then return buffer.readf32(rows,(k-1)*4) end
+	return rows[k]
+end
+Authored.at=at
 local function decode(name)
 	name=remap(name)
 	local cached=decoded[name]
@@ -98,12 +104,12 @@ local function decode(name)
 			if joint=="Root" then
 				for i=0,c.frames-1 do
 					local b=i*7
-					list[i+1]=CFrame.new(rows[b+1],rows[b+2],rows[b+3],rows[b+4],rows[b+5],rows[b+6],rows[b+7])
+					list[i+1]=CFrame.new(at(rows,b+1),at(rows,b+2),at(rows,b+3),at(rows,b+4),at(rows,b+5),at(rows,b+6),at(rows,b+7))
 				end
 			else
 				for i=0,c.frames-1 do
 					local b=i*4
-					list[i+1]=CFrame.new(0,0,0,rows[b+1],rows[b+2],rows[b+3],rows[b+4])
+					list[i+1]=CFrame.new(0,0,0,at(rows,b+1),at(rows,b+2),at(rows,b+3),at(rows,b+4))
 				end
 			end
 			out.joints[joint]=list
