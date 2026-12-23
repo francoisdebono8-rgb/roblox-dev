@@ -237,4 +237,30 @@ test("a challenger's words leave his face alone, on every screen",function()
 	end
 end)
 
+-- (23/12, drawn with Roblox's own buttons, tools/ui) they stand in front of every page
+test("a page's title stands clear of Roblox's own buttons, a phone gives a page its window",function()
+	local UI=H.load("Client/UI")
+	-- the eight's page on a phone: its corner at 5,16 px, scale .68, the title at 28,10
+	local x=UI.clearOf(104,58,5,16,.68,28,10)
+	assert(5+x*.68>=104+4,"the title under the buttons")
+	assert(UI.clearOf(104,58,300,16,.68,28,10)==28,"a page far enough right keeps its title")
+	assert(UI.clearOf(104,58,5,60,.68,28,10)==28,"a page under the bar keeps its title")
+	assert(UI.clearOf(0,0,5,16,.68,28,10)==28,"no buttons, nothing moved")
+	local phone=UI.pageFit(H.envBase.Vector2.new(749,388),1080,520)
+	assert(1080*phone<=749 and 520*phone<=388 and phone>.66,"the whole window for the page: "..phone)
+	local desk=UI.pageFit(H.envBase.Vector2.new(1292,860),1080,520)
+	assert(520*desk<=860-58 and desk>1,"a large window keeps the bar's room: "..desk)
+	-- the wardrobe's two layouts: three pieces a row, the bands' column in the page
+	local W=H.load("Client/Wardrobe")
+	for _,phoned in {true,false} do
+		W.use(phoned)
+		local G=W.GRID
+		assert(3*G.cw+2*10+4+8<=G.w and 4*G.cw+3*10>G.w,"three pieces a row fill the grid")
+		assert(G.x+G.w<=W.W-8 and W.LIST.x+W.LIST.w<=G.x and W.CASE.x+W.CASE.w<=W.LIST.x,"the columns side by side")
+		assert(W.CASE.y+W.LIST_H<=W.H-10 and W.CLOSE.x+W.CLOSE.w<=W.W and W.CLOSE.y+W.CLOSE.h<=W.CASE.y,"in the page")
+		assert(G.draw+13+42+34<=G.ch+2,"a piece's picture, its name and its tag one under the other")
+	end
+	W.use(false)
+end)
+
 print(string.format("NinjaDuel fight screen words (QA 12/11): %d PASS",passed))

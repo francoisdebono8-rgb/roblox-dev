@@ -53,7 +53,7 @@ function Panel.use(phone)
 	BAR_X=GRID_X
 	TREE_X=GRID_X+BAR_W+(if PHONE then 12 else 16)
 	TREE_W=GRID_X+GRID_W-TREE_X
-	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=17,STATE=14,NAMEH=20,TAG=16}
+	Panel.TREE=if PHONE then {BAR_W=BAR_W,ROW=78,PAD=46,OFF=96,WORD=116,SEAL=58,BIG=68,CROWN=138,FOOT=22,TRUNK=12,GAP=58,NAME=18,STATE=15,NAMEH=21,TAG=16}
 		-- (23/12, drawn at 1292 x 860, tools/ui: words of 10 px in a page half empty)
 		-- the seals nearer to the trunk, their words larger beside them
 		else {BAR_W=BAR_W,ROW=84,PAD=56,OFF=152,WORD=184,SEAL=66,BIG=76,CROWN=150,FOOT=26,TRUNK=14,GAP=62,NAME=22,STATE=16,NAMEH=26,TAG=20}
@@ -197,6 +197,13 @@ function Panel.new(kit,gui,send)
 			if self.root.Visible then self:draw() end
 		end
 		self.scale.Scale=Panel.fit(v,kit)
+		if phone then
+			-- (23/12, drawn: the tree's name under Roblox's own buttons) beside them
+			local s=self.scale.Scale
+			local x=if kit.clearBar then kit.clearBar((v.X-W*s)/2,(v.Y-H*s)/2,s,18,6) else 18
+			self.title.Position=UDim2.fromOffset(x,6);self.title.Size=UDim2.fromOffset(Panel.TAB.X-10-x,42)
+			self.brush.Position=UDim2.fromOffset(x+2,51)
+		end
 		-- (a phone's page has its own large mark)
 		self.corner.Visible=not phone and self.scale.Scale<kit.SMALL
 	end
@@ -234,7 +241,7 @@ function Panel:build()
 	local function fitText(t,most,least) t.TextScaled=true;create("UITextSizeConstraint",t,{MaxTextSize=most,MinTextSize=least});return t end
 	self.title=text(card,"",if PHONE then UDim2.fromOffset(18,6) else UDim2.fromOffset(32,12),if PHONE then UDim2.fromOffset(322,42) else UDim2.fromOffset(700,62),if PHONE then 36 else 58,M.ink,kit.TITLE_FONT)
 	if PHONE then fitText(self.title,36,16) end
-	local brush=frame(card,if PHONE then UDim2.fromOffset(20,50) else UDim2.fromOffset(34,72),if PHONE then UDim2.fromOffset(120,5) else UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1
+	local brush=frame(card,if PHONE then UDim2.fromOffset(20,50) else UDim2.fromOffset(34,72),if PHONE then UDim2.fromOffset(120,5) else UDim2.fromOffset(200,7),M.red,0);corner(brush,4);brush.Rotation=-1;self.brush=brush
 	self.subtitle=text(card,"",UDim2.fromOffset(34,84),UDim2.fromOffset(760,24),20,M.brown,STRONG);self.subtitle.Visible=not PHONE
 	-- Mastery towards the next tier, and the points.
 	local tx,tw=if PHONE then 680 else W-640,if PHONE then 190 else 330
@@ -245,8 +252,9 @@ function Panel:build()
 	local cw,ch=if PHONE then 96 else 120,if PHONE then 52 else 66
 	local chip=frame(card,if PHONE then UDim2.fromOffset(884,8) else UDim2.fromOffset(W-290,20),UDim2.fromOffset(cw,ch),M.paper,0);chip.Rotation=if PHONE then 0 else 2;ring(chip,3)
 	self.free=text(chip,"",UDim2.fromOffset(0,if PHONE then 1 else 4),UDim2.fromOffset(cw,if PHONE then 32 else 36),if PHONE then 30 else 36,M.ink,STRONG,Enum.TextXAlignment.Center)
-	self.earned=text(chip,"",UDim2.fromOffset(0,if PHONE then 33 else 42),UDim2.fromOffset(cw,if PHONE then 15 else 18),if PHONE then 13 else 15,M.brown,STRONG,Enum.TextXAlignment.Center)
-	fitText(self.earned,if PHONE then 13 else 15,8)
+	-- (23/12, drawn at a phone's size: « POINTS TO SPEND » 9 px high) « 22 TO SPEND » there
+	self.earned=text(chip,"",UDim2.fromOffset(3,if PHONE then 31 else 42),UDim2.fromOffset(cw-6,if PHONE then 19 else 18),if PHONE then 16 else 15,M.brown,STRONG,Enum.TextXAlignment.Center)
+	fitText(self.earned,if PHONE then 16 else 15,8)
 	-- (step 2) the two tabs
 	self.tab=self.tab or "kit";self.tabs={}
 	for i,t in {{id="kit",name="KIT TREE"},{id="ninja",name="NINJA TREE"}} do
@@ -410,7 +418,7 @@ function Panel:draw()
 	self.title.Text=layout.title
 	self.subtitle.Text=layout.subtitle
 	self.free.Text=tostring(layout.free)
-	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
+	self.earned.Text=if PHONE then "TO SPEND" elseif layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
 	self.tierLabel.Text="LEVEL "..Masters.level(layout.mastery)
 	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT LEVEL "..Masters.levelFor(layout.nextTier.need) else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
@@ -808,7 +816,7 @@ function Panel:drawNinja()
 	self.title.Text="YOUR NINJA'S TREE"
 	self.subtitle.Text=string.format("1 POINT EVERY %d XP, WITH ANY KIT",NinjaTree.PointEvery)
 	self.free.Text=tostring(layout.free or 0)
-	self.earned.Text=if layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
+	self.earned.Text=if PHONE then "TO SPEND" elseif layout.free==1 then "POINT TO SPEND" else "POINTS TO SPEND"
 	self.tierLabel.Text="POINTS EARNED "..(layout.points or 0)
 	self.tierNext.Text=if layout.nextTier then "TIER "..layout.nextTier.name.." AT "..layout.nextTier.need.." POINTS" else "EVERY TIER OPEN"
 	self.tierFill.Size=UDim2.new(layout.progress,0,1,0)
@@ -844,7 +852,7 @@ function Panel:drawNinja()
 		local isChosen=node.status=="active"
 		local col=(i-1)%cols;local row=math.floor((i-1)/cols)
 		local card=K.create("TextButton",g,{Text="",Position=UDim2.fromOffset(col*(cw+12),top+row*step),Size=UDim2.fromOffset(cw,ch),
-			BackgroundColor3=color,BackgroundTransparency=if dim then .45 else 0,BorderSizePixel=0,AutoButtonColor=true,ZIndex=77})
+			BackgroundColor3=color,BackgroundTransparency=if dim then .62 else 0,BorderSizePixel=0,AutoButtonColor=true,ZIndex=77})
 		add(card);K.corner(card,4)
 		K.create("UIStroke",card,{Color=if self.selected==node.id then M.red else M.ink,Thickness=if isChosen or self.selected==node.id then 5 else 2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		card.Name="Nature"..node.nature

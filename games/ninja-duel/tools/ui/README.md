@@ -7,13 +7,16 @@ python3 tools/ui/dessine.py                       # la liste des scènes
 python3 tools/ui/dessine.py arbre --sortie arbre.png
 python3 tools/ui/dessine.py duel@749x388t --sortie duel-telephone.png   # t : au doigt
 python3 tools/ui/dessine.py --planche planche.jpg arbre marche arbre@749x388t creation
+python3 tools/ui/dessine.py --lire arbre marche arbre@749x388t            # le contrôle de lecture
 ```
+
+`--lire` ne dessine rien : il dit, page par page, les mots trop petits (`petit`, la hauteur de ligne en px : moins de 10 au doigt, 12 au clavier), ceux qui se détachent mal de leur fond (`pâle`, le contraste : moins de 4,5), ceux qui se chevauchent (`dessus`) et ceux que les boutons de Roblox, en haut à gauche, recouvrent (`caché`). Le 23/12, les 29 scènes donnent zéro ligne aux deux tailles : une page changée doit y revenir.
 
 - `gui.luau` : des objets qui se comportent comme ceux de Roblox (valeurs de départ, enfants, signaux, place à l'écran).
 - `apercu.luau` : les scènes, avec des données de joueur inventées. Pour une nouvelle page, ajouter une ligne à `SCENES`.
 - `dessine.py` : le dessin (skia), les polices prises une fois sur npm, les images d'`assets/ui`.
 
-**Ce qu'on y voit** : la composition, les textes trop petits, coupés ou sans contraste, ce qui se chevauche, et la peau d'encre (`Client/InkSkin`) appliquée comme en jeu.
+**Ce qu'on y voit** : les boutons de Roblox à leur place (`GuiService.TopbarInset`, ils passent devant toutes les pages), la composition, les textes trop petits, coupés ou sans contraste, ce qui se chevauche, et la peau d'encre (`Client/InkSkin`) appliquée comme en jeu.
 
 **Ce qu'on n'y voit pas** : les corps (une silhouette grise à leur place), la rue, les animations, et la police exacte (Figtree remplace Builder Sans). Une page se regarde encore en jeu avant d'être dite finie.
 

@@ -695,12 +695,15 @@ function Hub:showHud()
 	self.bar.Visible=village and not talking and not panel and not menu and not inked
 	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
 	if self.ink then
-		pcall(self.ink.show,self.ink,{village=village and inked,talking=talking,panel=panel,menu=menu,busy=Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
-		if self.street then self.street:setWalking(village and inked and not talking and not panel and not menu) end
+		-- (23/12, drawn, tools/ui: the scroll and its dot through his words) a master who
+		-- talks has the screen: the map, the scroll and the goal wait
+		local heard=talking or (self.card.Visible and inked)
+		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil,goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
 	self.runButton.Visible=walking and touch and not panel
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
-	if self.map then self.map:setVisible(village and not talking and not panel and self.mapRoom~=false) end
+	if self.map then self.map:setVisible(village and not talking and not (inked and self.card.Visible) and not panel and self.mapRoom~=false) end
 	local c8=self.kits and self.kits.challenges8
 	self.eightButton.Text=if c8 then string.format("THE 8   %d / %d BEATEN",c8.count or 0,c8.need or 8) else "THE 8"
 	-- the quests button: how many are done today
@@ -880,7 +883,8 @@ function Hub:refreshHud(position)
 	if kits and kits.state=="ready" then
 		local selected=kits.selected
 		if selected and kits.owned[selected] then
-			kitLine=string.format("YOUR KIT: %s  •  LEVEL %d",nameOf(selected),Masters.level(kits.mastery and kits.mastery[selected] or 0))
+			-- (23/12: « YOUR KIT: … • » left its dot at the line's end on a phone) under DUELS
+			kitLine=string.format("As %s, level %d",nameOf(selected),Masters.level(kits.mastery and kits.mastery[selected] or 0))
 		else
 			kitLine="NO KIT YET"
 		end

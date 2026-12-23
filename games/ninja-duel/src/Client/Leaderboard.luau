@@ -86,7 +86,7 @@ function L.new(kit,gui)
 	local scale=kit.create("UIScale",card,{Scale=1})
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=kit.fitScale(Vector2.new(v.X,v.Y-58),L.W+24,L.H+24,1.1)
+		scale.Scale=(kit.pageFit or kit.fitScale)(v,L.W,L.H)
 	end
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
 	local function z(o,d) o.ZIndex=80+(d or 0);return o end

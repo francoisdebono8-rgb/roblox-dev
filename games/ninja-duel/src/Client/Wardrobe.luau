@@ -16,19 +16,39 @@ local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
+local okShop,ShopPanel=pcall(function() return require(script.Parent.ShopPanel) end)
 
 local W={}
 W.__index=W
-W.W,W.H=1180,660
 -- The slots, in the order they are read (the future ones after).
 W.SLOTS={"set","top","bottom","arms","feet","mask","cape","back","headband","kunai","shuriken","tanto","gourd"}
 -- (19/11, DEV: the catalogue has mask, cape and back now; they leave W.FUTURE by themselves)
 W.FUTURE={{id="mask",name="MASK"},{id="cape",name="CAPE"},{id="back",name="ON THE BACK"},{id="weapon",name="NINJA WEAPON"},{id="pose",name="VICTORY POSE"}}
-W.CARD=152
-W.COLS=4
--- The slot bands' column: its height (the avatar's case's), a band's pitch.
-W.LIST_H=536
-W.PITCH={max=50,min=42}
+-- Two layouts (23/12, drawn at a phone's size, tools/ui: the page shrunk to .58, its
+-- words 6 to 8 px high), a window's and a phone's, as the shop's: the page, his case,
+-- the slot bands' column (its height the case's; a band's pitch), the pieces' cells.
+function W.use(phone)
+	W.PHONE=phone==true
+	if W.PHONE then
+		W.W,W.H=1060,500
+		W.CASE={x=14,y=66,w=212}
+		W.LIST={x=236,w=212}
+		W.LIST_H,W.PITCH=420,{max=62,min=58}
+		W.GRID={x=456,w=590,cw=184,ch=178,draw=88}
+		W.CLOSE={x=1060-66,y=8,w=56,h=50}
+		W.WORDS={title=38,sub=19,band=20,count=18,name=21,tag=18,worn=19}
+	else
+		W.W,W.H=1180,660
+		W.CASE={x=28,y=96,w=330}
+		W.LIST={x=372,w=244}
+		W.LIST_H,W.PITCH=536,{max=50,min=42}
+		-- (23/12, drawn: four columns asked for, three fitted, the fourth's place empty)
+		W.GRID={x=618,w=534,cw=166,ch=186,draw=90}
+		W.CLOSE={x=1180-92,y=14,w=72,h=72}
+		W.WORDS={title=64,sub=18,band=18,count=16,name=18,tag=17,worn=20}
+	end
+end
+W.use(false)
 function W.pitch(n) return math.clamp(math.floor((W.LIST_H-8)/math.max(1,n)),W.PITCH.min,W.PITCH.max) end
 
 -- Where an item is had: "worn", "owned" (free or bought), "market" (Ryō),
@@ -74,30 +94,59 @@ function W.new(kit,gui,send,ui)
 	-- (OUTILLEUR 27/11, robot humain) the page swallows clicks: none reach the screen behind
 	self.root.Active=true
 	self.root.ZIndex=74;self.root.Visible=false;self.root.Active=true
+	local function fit()
+		local v=workspace.CurrentCamera.ViewportSize
+		local phone=if kit.isPhone then kit.isPhone(v) else false
+		if self.phone~=phone then
+			self.phone=phone
+			W.use(phone);self:build()
+			if self.root.Visible then self:draw() end
+		end
+		-- under Roblox's top bar (a phone gives the page its whole window, his name's
+		-- place clear of Roblox's buttons); the whole card always in the window
+		local s=if phone then kit.fitScale(v,W.W+16,W.H+14,1.15) else kit.fitScale(Vector2.new(v.X,v.Y-58),W.W+24,W.H+24,1.15)
+		self.scale.Scale=s
+		if phone then
+			local x=if kit.clearBar then kit.clearBar((v.X-W.W*s)/2,(v.Y-W.H*s)/2,s,18,6) else 18
+			self.title.Position=UDim2.fromOffset(x,6);self.stroke.Position=UDim2.fromOffset(x+2,51)
+		end
+	end
+	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
+	pcall(function()
+		UIS.InputBegan:Connect(function(input,processed)
+			if not self.root.Visible then return end
+			if input.KeyCode==Enum.KeyCode.ButtonB or (input.KeyCode==Enum.KeyCode.Escape and not processed) then self:hide() end
+		end)
+	end)
+	pcall(function()
+		RunService.RenderStepped:Connect(function(dt) self:turn(dt) end)
+	end)
+	return self
+end
+-- The page for the layout in use (W.use): built once, and again when the window goes
+-- from one to the other.
+function W:build()
+	local kit,M=self.kit,self.M
+	local T=W.WORDS
+	if self.card then self.card:Destroy() end
+	self.tabs={};self.cards={};self.preview=nil
 	local card=kit.frame(self.root,UDim2.fromScale(.5,.5),UDim2.fromOffset(W.W,W.H),M.paper,0)
 	card.AnchorPoint=Vector2.new(.5,.5);card.ZIndex=75
 	kit.create("UIStroke",card,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.card=card
-	local scale=kit.create("UIScale",card,{Scale=1})
-	local function fit()
-		-- under Roblox's top bar; the whole card always in the window
-		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=kit.fitScale(Vector2.new(v.X,v.Y-58),W.W+24,W.H+24,1.15)
-	end
-	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
-	self.scale=scale
+	self.scale=kit.create("UIScale",card,{Scale=1})
 	local function z(o,d) o.ZIndex=76+(d or 0);return o end
-	z(kit.text(card,"MY NINJA",UDim2.fromOffset(28,14),UDim2.fromOffset(420,64),64,M.ink,kit.TITLE_FONT))
-	z(kit.frame(card,UDim2.fromOffset(28,74),UDim2.fromOffset(220,6),M.red,0))
-	self.sub=z(kit.text(card,"",UDim2.fromOffset(470,30),UDim2.fromOffset(560,40),18,M.mid or M.ink,kit.BODY_FONT,Enum.TextXAlignment.Right))
-	-- close: big, in the corner (44 px and more on a phone after the scale)
-	self.close=z(kit.button(card,"X",UDim2.fromOffset(W.W-92,14),UDim2.fromOffset(72,72),function() self:hide() end,M.ink),2)
-	self.close.TextColor3=M.cream;self.close.TextSize=36
+	self.title=z(kit.text(card,"MY NINJA",UDim2.fromOffset(28,14),UDim2.fromOffset(420,T.title),T.title,M.ink,kit.TITLE_FONT))
+	self.stroke=z(kit.frame(card,UDim2.fromOffset(28,74),UDim2.fromOffset(if W.PHONE then 120 else 220,if W.PHONE then 5 else 6),M.red,0))
+	self.sub=z(kit.text(card,"",UDim2.fromOffset(W.CLOSE.x-618,if W.PHONE then 14 else 30),UDim2.fromOffset(600,40),T.sub,M.mid or M.ink,kit.BODY_FONT,Enum.TextXAlignment.Right))
+	-- close: big, in the corner
+	self.close=z(kit.button(card,"X",UDim2.fromOffset(W.CLOSE.x,W.CLOSE.y),UDim2.fromOffset(W.CLOSE.w,W.CLOSE.h),function() self:hide() end,M.ink),2)
+	self.close.TextColor3=M.cream;self.close.TextSize=if W.PHONE then 28 else 36
 	-- the avatar's case, turning
-	local case=z(kit.frame(card,UDim2.fromOffset(28,96),UDim2.fromOffset(330,536),M.cream,0))
+	local case=z(kit.frame(card,UDim2.fromOffset(W.CASE.x,W.CASE.y),UDim2.fromOffset(W.CASE.w,W.LIST_H),M.cream,0))
 	kit.create("UIStroke",case,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.case=case
-	self.wornName=z(kit.text(case,"",UDim2.new(0,10,1,-58),UDim2.new(1,-20,0,48),20,M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center),3)
+	self.wornName=z(kit.text(case,"",UDim2.new(0,8,1,-58),UDim2.new(1,-16,0,48),T.worn,M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center),3)
 	self.wornName.TextWrapped=true
 	local okP,Preview=pcall(function() return require(script.Parent.StylePreview) end)
 	if okP and Preview then
@@ -113,25 +162,26 @@ function W.new(kit,gui,send,ui)
 	for _,slot in W.SLOTS do if Shop.Slots[slot] then table.insert(bands,{slot,Shop.Slots[slot].name}) end end
 	for _,f in W.FUTURE do if not Shop.Slots[f.id] then table.insert(bands,{f.id,f.name,true}) end end
 	local pitch=W.pitch(#bands)
-	local column=kit.create("ScrollingFrame",card,{Position=UDim2.fromOffset(372,96),Size=UDim2.fromOffset(244,W.LIST_H),BackgroundTransparency=1,BorderSizePixel=0,
+	local column=kit.create("ScrollingFrame",card,{Position=UDim2.fromOffset(W.LIST.x,W.CASE.y),Size=UDim2.fromOffset(W.LIST.w,W.LIST_H),BackgroundTransparency=1,BorderSizePixel=0,
 		ScrollBarThickness=6,ScrollBarImageColor3=M.ink,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=76})
 	self.column=column
 	local y=4
 	local function tab(id,name,future)
-		local b=z(kit.button(column,"",UDim2.fromOffset(6,y),UDim2.fromOffset(220,pitch-4),function() if not future then self:open(id) end end,M.paper),1)
+		local b=z(kit.button(column,"",UDim2.fromOffset(6,y),UDim2.fromOffset(W.LIST.w-(if W.PHONE then 16 else 24),pitch-(if W.PHONE then 8 else 4)),function() if not future then self:open(id) end end,M.paper),1)
 		b.AutoButtonColor=not future
 		kit.create("UIStroke",b,{Color=M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		local label=z(kit.text(b,name,UDim2.fromOffset(12,0),UDim2.new(1,-80,1,0),18,M.ink,kit.STRONG_FONT),2)
-		local count=z(kit.text(b,"",UDim2.new(1,-74,0,0),UDim2.new(0,64,1,0),16,M.mid or M.ink,kit.BODY_FONT,Enum.TextXAlignment.Right),2)
+		local label=z(kit.text(b,name,UDim2.fromOffset(12,2),UDim2.new(1,-(if W.PHONE then 66 else 80),1,-4),T.band,M.ink,kit.STRONG_FONT),2)
+		label.TextScaled=true;kit.create("UITextSizeConstraint",label,{MaxTextSize=T.band,MinTextSize=12})
+		local count=z(kit.text(b,"",UDim2.new(1,-74,0,0),UDim2.new(0,64,1,0),T.count,M.mid or M.ink,kit.BODY_FONT,Enum.TextXAlignment.Right),2)
 		if future then b.BackgroundColor3=M.back or M.paper;label.TextColor3=M.off or M.ink;count.Text="SOON" end
 		self.tabs[id]={button=b,label=label,count=count,future=future}
 		y+=pitch
 	end
 	for _,band in bands do tab(band[1],band[2],band[3]) end
 	-- the pieces: a scrolling grid
-	local grid=kit.create("ScrollingFrame",card,{Position=UDim2.fromOffset(618,96),Size=UDim2.fromOffset(W.W-646,536),BackgroundTransparency=1,BorderSizePixel=0,
+	local grid=kit.create("ScrollingFrame",card,{Position=UDim2.fromOffset(W.GRID.x,W.CASE.y),Size=UDim2.fromOffset(W.GRID.w,W.LIST_H),BackgroundTransparency=1,BorderSizePixel=0,
 		ScrollBarThickness=8,ScrollBarImageColor3=M.ink,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=76})
-	kit.create("UIGridLayout",grid,{CellSize=UDim2.fromOffset(W.CARD-24,W.CARD+18),CellPadding=UDim2.fromOffset(10,10),SortOrder=Enum.SortOrder.LayoutOrder})
+	kit.create("UIGridLayout",grid,{CellSize=UDim2.fromOffset(W.GRID.cw,W.GRID.ch),CellPadding=UDim2.fromOffset(10,10),SortOrder=Enum.SortOrder.LayoutOrder})
 	kit.create("UIPadding",grid,{PaddingTop=UDim.new(0,4),PaddingLeft=UDim.new(0,4)})
 	self.grid=grid
 	-- (26/11, passe 2) the look pointed at is worn by the turning copy; out of
@@ -141,16 +191,6 @@ function W.new(kit,gui,send,ui)
 			if self.root.Visible and self.preview then pcall(function() self.preview:show(nil,Players.LocalPlayer.Character) end) end
 		end)
 	end)
-	pcall(function()
-		UIS.InputBegan:Connect(function(input,processed)
-			if not self.root.Visible then return end
-			if input.KeyCode==Enum.KeyCode.ButtonB or (input.KeyCode==Enum.KeyCode.Escape and not processed) then self:hide() end
-		end)
-	end)
-	pcall(function()
-		RunService.RenderStepped:Connect(function(dt) self:turn(dt) end)
-	end)
-	return self
 end
 
 function W:shown() return self.root.Visible end
@@ -223,24 +263,36 @@ function W:makeCard(item)
 	end
 	kit.create("UIStroke",b,{Color=if s=="worn" then M.red else M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	-- the swatch: its colours as two blocks (the item's icon once rendered)
-	local sw=kit.frame(b,UDim2.fromOffset(10,10),UDim2.new(1,-20,0,74),M.cream,0)
+	local sw=kit.frame(b,UDim2.fromOffset(10,10),UDim2.new(1,-20,0,W.GRID.draw),M.cream,0)
 	sw.ZIndex=78
 	local colours={}
 	for _,c in item.colors or {} do table.insert(colours,c) end
 	if #colours==0 then sw.BackgroundColor3=M.back or M.cream end
-	for i,c in colours do
+	-- (23/12, drawn, tools/ui: three blocks of colour for a tunic, NONE for bare feet)
+	-- the piece on the little figure, near, on a pale plate, as in the shop
+	local drawn=info and info.outfit and (item.pieces or item.none) and okShop and ShopPanel.figure
+	if drawn then
+		sw.BackgroundColor3=ShopPanel.PLATE;sw:SetAttribute("OwnColors",true);kit.corner(sw,4)
+		drawn(kit,b,item,UDim2.fromOffset(0,0),UDim2.fromOffset(60,74),{UDim2.fromOffset(10,10),UDim2.new(1,-20,0,W.GRID.draw)})
+		for _,d in b:GetChildren() do if d.Name=="Near" then d.ZIndex=79 end end
+	end
+	for i,c in if drawn then {} else colours do
 		if i>3 then break end
 		local part=kit.frame(sw,UDim2.fromScale((i-1)/math.min(#colours,3),0),UDim2.fromScale(1/math.min(#colours,3),1),rgb(c),0)
 		part.ZIndex=79
 	end
-	if item.none then kit.text(sw,"NONE",UDim2.fromScale(0,0),UDim2.fromScale(1,1),20,M.off or M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center).ZIndex=80 end
-	local name=kit.text(b,item.name or item.id,UDim2.fromOffset(8,88),UDim2.new(1,-16,0,40),16,if s=="worn" then M.cream else M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center)
+	if item.none and not drawn then kit.text(sw,"NONE",UDim2.fromScale(0,0),UDim2.fromScale(1,1),20,M.off or M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center).ZIndex=80 end
+	local T=W.WORDS
+	local name=kit.text(b,item.name or item.id,UDim2.fromOffset(6,W.GRID.draw+13),UDim2.new(1,-12,0,if W.PHONE then 42 else 42),T.name,if s=="worn" then M.cream else M.ink,kit.STRONG_FONT,Enum.TextXAlignment.Center)
 	name.ZIndex=78;name.TextScaled=true;name.TextWrapped=true
-	kit.create("UITextSizeConstraint",name,{MaxTextSize=17,MinTextSize=11})
-	local tag=kit.text(b,SAY[s],UDim2.new(0,8,1,-34),UDim2.new(1,-16,0,26),15,M.cream,kit.STRONG_FONT,Enum.TextXAlignment.Center)
+	kit.create("UITextSizeConstraint",name,{MaxTextSize=T.name,MinTextSize=11})
+	local tag=kit.text(b,SAY[s],UDim2.new(0,8,1,-34),UDim2.new(1,-16,0,26),T.tag,M.cream,kit.STRONG_FONT,Enum.TextXAlignment.Center)
 	tag.ZIndex=78;tag.BackgroundTransparency=0
-	tag.BackgroundColor3=if s=="worn" then M.red elseif s=="owned" then M.ink else (M.off or M.ink)
-	if s=="market" then tag.Text=string.format("MARKET  %s RYŌ",tostring(item.ryo)) end
+	tag.BackgroundColor3=if s=="worn" then M.red elseif s=="owned" then M.ink else (okShop and ShopPanel.DULL or M.off or M.ink)
+	-- (a phone: his price alone, « MARKET 600 RYŌ » was 6 px high)
+	if s=="market" then tag.Text=string.format(if W.PHONE then "%s RYŌ" else "MARKET  %s RYŌ",tostring(item.ryo)) end
+	tag.TextScaled=true;kit.create("UITextSizeConstraint",tag,{MaxTextSize=T.tag,MinTextSize=9})
+	kit.create("UIPadding",tag,{PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4),PaddingTop=UDim.new(0,3),PaddingBottom=UDim.new(0,3)})
 	if not mine then b.BackgroundColor3=M.back or M.paper;name.TextColor3=M.mid or M.ink end
 	return b,s
 end

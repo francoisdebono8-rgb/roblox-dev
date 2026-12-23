@@ -1260,4 +1260,22 @@ test("a tall building's ladder stands at its back; the great gate's up the side 
 	assert(shown>=5,"wooden ladders: "..shown)
 end)
 
+-- (23/12) the big map's names (Client/MiniMap.written)
+test("the big map: no name over another nor over a face, none out of the drawing, the things to do first",function()
+	local Map=H.load("Client/MiniMap")
+	local names={
+		{x=100,y=100,kind="todo",tier=1,chars=12},{x=130,y=104,kind="master",tier=1,face=true,chars=10},
+		{x=100,y=160,kind="place",tier=2,chars=14},{x=110,y=166,kind="place",tier=1,chars=14},
+		{x=480,y=300,kind="place",tier=1,chars=13},{x=250,y=400,kind="place",tier=3,chars=8}}
+	local said=Map.written(names,19,3,500)
+	assert(said[2]==false,"a face needs no name")
+	assert(said[4] and (said[3]==false or said[3]~=said[4]),"the great place keeps its name, the other gives way or turns")
+	assert(said[5]=="east","a name at the edge reads inwards")
+	assert(said[6]=="west" and Map.written(names,23,2,500)[6]==false,"a phone writes the great places only")
+	local function box(i) local n,w=names[i],names[i].chars*19*.62+4;return if said[i]=="east" then {n.x-14-w,n.y-10,n.x-14,n.y+10} else {n.x+14,n.y-10,n.x+14+w,n.y+10} end
+	for i=1,#names do for j=i+1,#names do
+		if said[i] and said[j] then local a,b=box(i),box(j);assert(a[1]>=b[3] or a[3]<=b[1] or a[2]>=b[4] or a[4]<=b[2],i.." over "..j) end
+	end end
+end)
+
 print(string.format("NinjaDuel hub Konoha (DEC-038): %d PASS",passed))

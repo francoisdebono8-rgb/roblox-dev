@@ -48,7 +48,7 @@ Board.WIDE={compact=false,W=1500,H=800,
 	cell={gap=12,h=222,face=126,name=17},level={y=512,h=62,label=22},
 	name=32,line=18,fight={h=84,size=36},second={h=54,size=20},kit={h=56,size=19}}
 Board.COMPACT={compact=true,W=1100,H=500,
-	title={x=128,y=8,size=40},sub=nil,
+	title={x=146,y=8,size=40},sub=nil,
 	tabs={x=250,y=8,w=182,h=58,gap=8,size=19},close={x=1022,y=8,w=62,h=58,word="X"},
 	you={x=18,y=78,w=214,h=408},mid={x=246,y=78,w=534,h=408},him={x=794,y=78,w=290,h=408},
 	cell={gap=8,h=138,face=78,name=15},level={y=314,h=60,label=0},

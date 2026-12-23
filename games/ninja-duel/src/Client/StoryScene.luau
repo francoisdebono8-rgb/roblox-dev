@@ -64,8 +64,12 @@ function S.new(kit,gui,send)
 	self.pop=kit.create("UIScale",bubble,{Scale=1})
 	local scale=kit.create("UIScale",root,{Scale=1})
 	pcall(function()
-		local function fit() local v=workspace.CurrentCamera.ViewportSize;self.pop.Scale=math.min(1,(v.X-24)/620) end
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
+		local function fit()
+			local v=workspace.CurrentCamera.ViewportSize;self.pop.Scale=math.min(1,(v.X-24)/620)
+			-- (23/12, drawn: the chapter's name under Roblox's own buttons)
+			if self.title then self.title.Position=UDim2.new(0,if kit.clearBar then kit.clearBar(0,0,1,24,8) else 24,0,8) end
+		end
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit();self.fit=fit
 	end)
 	local case=kit.frame(bubble,UDim2.new(0,-S.CASE*.55,.5,-S.CASE/2),UDim2.fromOffset(S.CASE,S.CASE),M.cream,0)
 	case.ZIndex=77;case.ClipsDescendants=true;case.Visible=false;case.Name="Speaker"
@@ -84,6 +88,7 @@ function S.new(kit,gui,send)
 	kit.create("UIStroke",self.skip,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.title=kit.text(root,"",UDim2.new(0,24,0,8),UDim2.new(.6,0,.07,0),40,M.cream,kit.TITLE_FONT);self.title.ZIndex=76
 	self.title.TextScaled=true
+	if self.fit then pcall(self.fit) end
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
 			if processed or not root.Visible then return end

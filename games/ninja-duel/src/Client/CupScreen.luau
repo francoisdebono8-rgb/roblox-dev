@@ -8,6 +8,11 @@ local Text=require(Shared.Text)
 local Fighters=require(Shared.Fighters)
 -- (DEC-043, CM) a prodigy is shown by the CM's title (Shared/KitTexts); Fighters[id].Name stays the key
 local KitTexts=require(Shared.KitTexts)
+-- The picture of a prodigy's face (assets/ui/v2), nil where there is none.
+local function FACE(id)
+	local ok,image=pcall(function() return require(Shared.UIAssets).id(require(script.Parent.InkLogic).FACES[id] or "") end)
+	return if ok and image and image~="" then image else nil
+end
 local Cup={};Cup.__index=Cup
 Cup.CHAMPION_NOTE="Eight came in. You walk out."
 -- (19/11, vague 2 DEV 5) The champion card's line for the week's exam
@@ -43,9 +48,17 @@ function Cup.new(ui,send,kit)
 	self.shell=shell
 	local title=K.inkTitle(K.text(shell,"PRODIGY TOURNAMENT",UDim2.fromOffset(110,30),UDim2.fromOffset(900,64),60,P.paper,K.TITLE_FONT))
 	title.ZIndex=42;self.title=title
-	self.subtitle=K.text(shell,"",UDim2.fromOffset(112,92),UDim2.fromOffset(1100,22),16,P.gold,K.BODY_FONT);self.subtitle.ZIndex=42
+	self.subtitle=K.text(shell,"",UDim2.fromOffset(112,88),UDim2.fromOffset(1300,28),25,P.gold,K.BODY_FONT);self.subtitle.ZIndex=42
+	-- (23/12, drawn with Roblox's own buttons: they covered its first letters on a phone)
+	local function clear()
+		local size=workspace.CurrentCamera.ViewportSize
+		local s=scale.Scale
+		local x=if K.clearBar then K.clearBar((size.X-1600*s)/2,(size.Y-900*s)/2,s,110,30) else 110
+		title.Position=UDim2.fromOffset(x,30);self.subtitle.Position=UDim2.fromOffset(x+2,88)
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(clear);clear()
 	for i,name in {"QUARTER-FINALS","SEMI-FINALS","FINAL","CHAMPION"} do
-		local head=K.text(shell,name,UDim2.fromOffset(COLS[i],118),UDim2.fromOffset(W,24),18,P.muted,K.TITLE_FONT,Enum.TextXAlignment.Center)
+		local head=K.text(shell,name,UDim2.fromOffset(COLS[i],118),UDim2.fromOffset(W,27),24,P.text or P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center)
 		head.ZIndex=42
 	end
 	-- 8 + 4 + 2 + 1 plates: a seat's fighter, lit as it advances.
@@ -54,9 +67,13 @@ function Cup.new(ui,send,kit)
 		K.corner(f,6);f.ZIndex=42
 		local edge=K.create("UIStroke",f,{Color=P.paper,Thickness=1.5,Transparency=.75,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local bar=K.frame(f,UDim2.fromOffset(0,0),UDim2.new(0,6,1,0),P.muted,0);bar.ZIndex=43
-		local label=K.text(f,"",UDim2.fromOffset(16,0),UDim2.fromOffset(W-70,H),24,P.paper,K.TITLE_FONT);label.ZIndex=43
-		local tag=K.text(f,"",UDim2.fromOffset(W-60,0),UDim2.fromOffset(52,H),14,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Right);tag.ZIndex=43
-		return {frame=f,edge=edge,bar=bar,label=label,tag=tag}
+		-- (23/12, drawn, tools/ui: eight names in thin boxes) his face before his name
+		local face=K.create("ImageLabel",f,{Name="Face",Position=UDim2.fromOffset(12,1),Size=UDim2.fromOffset(H-2,H-2),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Visible=false,ZIndex=43})
+		face:SetAttribute("OwnColors",true)
+		local label=K.text(f,"",UDim2.fromOffset(16,0),UDim2.fromOffset(W-70,H),26,P.paper,K.TITLE_FONT);label.ZIndex=43
+		label.TextScaled=true;K.create("UITextSizeConstraint",label,{MaxTextSize=26,MinTextSize=14})
+		local tag=K.text(f,"",UDim2.fromOffset(W-60,0),UDim2.fromOffset(52,H),24,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Right);tag.ZIndex=43
+		return {frame=f,edge=edge,bar=bar,label=label,tag=tag,face=face}
 	end
 	self.qf,self.sf,self.f={},{},{}
 	for i,y in QF_Y do self.qf[i]=plate(COLS[1],y) end
@@ -86,8 +103,8 @@ function Cup.new(ui,send,kit)
 	local panel=K.inkCard(K.frame(shell,UDim2.fromOffset(110,722),UDim2.fromOffset(1430,150),K.CARD,0),10)
 	panel.ZIndex=42
 	self.nextTitle=K.inkTitle(K.text(panel,"",UDim2.fromOffset(24,12),UDim2.fromOffset(820,40),34,P.paper,K.TITLE_FONT));self.nextTitle.ZIndex=43
-	self.lineA=K.text(panel,"",UDim2.fromOffset(26,58),UDim2.fromOffset(820,36),15,P.text,K.BODY_FONT);self.lineA.ZIndex=43
-	self.lineB=K.text(panel,"",UDim2.fromOffset(26,96),UDim2.fromOffset(820,36),15,P.muted,K.BODY_FONT);self.lineB.ZIndex=43
+	self.lineA=K.text(panel,"",UDim2.fromOffset(26,58),UDim2.fromOffset(820,36),25,P.text,K.BODY_FONT);self.lineA.ZIndex=43
+	self.lineB=K.text(panel,"",UDim2.fromOffset(26,98),UDim2.fromOffset(820,36),25,P.muted,K.BODY_FONT);self.lineB.ZIndex=43
 	self.primary=K.button(panel,"FIGHT",UDim2.fromOffset(880,18),UDim2.fromOffset(526,56),function() self:press("primary") end,P.red)
 	self.primary.ZIndex=43;self.primary.TextSize=32
 	self.secondary=K.button(panel,"SKIP",UDim2.fromOffset(880,84),UDim2.fromOffset(256,48),function() self:press("secondary") end)
@@ -109,7 +126,7 @@ function Cup.new(ui,send,kit)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitChampion);fitChampion()
 	self.championCard=champion
-	local seal=K.text(champion,"勝",UDim2.fromOffset(700-90,-40),UDim2.fromOffset(120,120),84,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center)
+	local seal=K.text(champion,"1ST",UDim2.fromOffset(700-90,-40),UDim2.fromOffset(120,120),60,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center)
 	seal.BackgroundColor3=P.red;seal.BackgroundTransparency=0;seal.Rotation=12;seal.ZIndex=52;K.corner(seal,12)
 	K.create("UIStroke",seal,{Color=P.paper,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local ct=K.inkTitle(K.text(champion,"CHAMPION",UDim2.fromOffset(30,40),UDim2.fromOffset(640,90),88,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Center));ct.ZIndex=51
@@ -162,6 +179,10 @@ function Cup:press(which)
 end
 function Cup:fill(p,seat,cup,alive)
 	local P=self.kit.palette
+	local face=seat and FACE(cup.seats[seat])
+	p.face.Visible=face~=nil
+	if face then p.face.Image=face;p.face.ImageTransparency=if alive then 0 else .6 end
+	p.label.Position=UDim2.fromOffset(if face then H+18 else 16,0);p.label.Size=UDim2.fromOffset(W-(if face then H+76 else 70),H)
 	if not seat then
 		p.label.Text="—";p.tag.Text="";p.bar.BackgroundColor3=P.muted;p.label.TextColor3=P.muted;p.edge.Transparency=.85
 		return

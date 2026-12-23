@@ -102,6 +102,8 @@ meta.__index=function(o,k)
 	if v~=nil then return v end
 	if EVENTS[k] then local s=r.events[k];if not s then s=Gui.signal();r.events[k]=s end;return s end
 	if k=="AbsoluteSize" or k=="AbsolutePosition" then local b=Gui.box(o);return if k=="AbsoluteSize" then Vector2.new(b.w,b.h) else Vector2.new(b.x,b.y) end
+	-- (a list's own content, from its last layout)
+	if k=="AbsoluteContentSize" then local b=Gui.box(o);return Vector2.new(b.w,b.h) end
 	if k=="AbsoluteWindowSize" or k=="AbsoluteCanvasSize" then local b=Gui.box(o);return Vector2.new(b.w,b.h) end
 	if k=="TextBounds" then local w,h=Gui.textSize(o,if o.TextWrapped then Gui.box(o).w else nil,Gui.scaleOf(o));return Vector2.new(w,h) end
 	local d=DEFAULT[r.class];if d and d[k]~=nil then return d[k] end
@@ -329,6 +331,11 @@ function Gui.layout(root)
 			end
 			local pad=list.Padding.Offset*s+list.Padding.Scale*(if vertical then ch else cw)
 			total+=math.max(0,#kids-1)*pad
+			do
+				local across=0
+				for _,k in kids do across=math.max(across,if vertical then k.w else k.h) end
+				out[list]={x=cx,y=cy,w=if vertical then across else total,h=if vertical then total else across,s=s}
+			end
 			local HA,VA=list.HorizontalAlignment,list.VerticalAlignment
 			local at=if vertical then (if VA==E.VerticalAlignment.Center then (ch-total)/2 elseif VA==E.VerticalAlignment.Bottom then ch-total else 0)
 				else (if HA==E.HorizontalAlignment.Center then (cw-total)/2 elseif HA==E.HorizontalAlignment.Right then cw-total else 0)
@@ -349,6 +356,7 @@ function Gui.layout(root)
 			local used=math.min(per,#kids)*(gw+px)-px
 			local x0=if grid.HorizontalAlignment==E.HorizontalAlignment.Center then (cw-used)/2 elseif grid.HorizontalAlignment==E.HorizontalAlignment.Right then cw-used else 0
 			for i,e in kids do fill(e.c,cx+x0+((i-1)%per)*(gw+px),cy+math.floor((i-1)/per)*(gh+py),gw,gh,s) end
+			out[grid]={x=cx,y=cy,w=math.max(0,used),h=math.max(0,math.ceil(#kids/per)*(gh+py)-py),s=s}
 			return
 		end
 		for _,c in raw[o].children do
@@ -376,6 +384,16 @@ function Gui.box(o)
 	end
 	local r=k.at[o]
 	return r or {x=0,y=0,w=0,h=0,s=1}
+end
+
+-- A page that follows its own size (a column fitted to its lines): told its sizes,
+-- as Roblox does after each frame.
+function Gui.settle(root)
+	for _,d in root:GetDescendants() do
+		for _,k in {"AbsoluteContentSize","AbsoluteSize","TextBounds"} do
+			local s=raw[d] and raw[d].changed[k];if s then pcall(function() s:Fire() end) end
+		end
+	end
 end
 
 -- ------------------------------------------------------------------ out

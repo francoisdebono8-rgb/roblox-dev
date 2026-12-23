@@ -204,7 +204,8 @@ function Ink.new(gui,actions)
 	local words=create("Frame",pillRow,{BackgroundTransparency=1,Size=UDim2.fromOffset(10,46),AutomaticSize=Enum.AutomaticSize.X,LayoutOrder=2})
 	create("UIListLayout",words,{FillDirection=Enum.FillDirection.Vertical,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,3)})
 	self.pillHead=label(words,"",19,Ink.CREAM,STRONG)
-	self.pillSub=label(words,"",13,Ink.CREAM,BODY,{TextTransparency=.28})
+	-- (23/12, drawn at a phone's size: 8 px high, and it is the place to go)
+	self.pillSub=label(words,"",16,Ink.CREAM,BODY,{TextTransparency=.2})
 	self.pillFold=create("TextButton",pillRow,{BackgroundTransparency=1,Text="‹",TextSize=20,TextColor3=Ink.CREAM,FontFace=STRONG,Size=UDim2.fromOffset(26,30),LayoutOrder=3,AutoButtonColor=false})
 	self.pillFold.Activated:Connect(function() self:fold(not self.collapsed) end)
 	self.words=words
@@ -460,7 +461,9 @@ function Ink:select(key)
 	for k,r in self.rows do
 		local on=k==key
 		local hlProp=if r.hl:IsA("ImageLabel") then "ImageTransparency" else "BackgroundTransparency"
-		tween(r.hl,QUICK,{[hlProp]=if on then .74 else 1})
+		-- (23/12, drawn, tools/ui: its second line pale on the wash)
+		tween(r.hl,QUICK,{[hlProp]=if on then .8 else 1})
+		tween(r.sub,QUICK,{TextTransparency=if on then 0 else .28})
 		tween(r.blade,QUICK,{BackgroundTransparency=if on then 0 else 1})
 		r.under.Visible=on
 		if on and r.under:IsA("ImageLabel") then

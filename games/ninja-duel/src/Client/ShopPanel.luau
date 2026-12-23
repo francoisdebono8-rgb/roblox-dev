@@ -89,6 +89,9 @@ local function amount(n)
 end
 Panel.amount=amount
 local OFF=Color3.fromRGB(138,124,112)
+-- (23/12, drawn, tools/ui: cream words on the grey brown, 3 for 1) a button one
+-- cannot press yet, a tag that says where a piece is had: darker under cream words
+Panel.DULL=Color3.fromRGB(92,80,72)
 local function mangaOf(kit) return kit.MANGA or {paper=Color3.fromRGB(255,253,248),back=Color3.fromRGB(242,235,221),ink=Color3.fromRGB(20,16,17),red=Color3.fromRGB(195,18,29),cream=Color3.fromRGB(246,238,222),redSoft=Color3.fromRGB(255,156,138),brown=Color3.fromRGB(94,79,67),mid=Color3.fromRGB(58,47,40),off=OFF} end
 -- (DA v3, DESIGN, validated 14/11: Mix-Shop) one ink ring around a paper case
 local function ring(kit,gui,thick) return kit.create("UIStroke",gui,{Color=mangaOf(kit).ink,Thickness=thick or 3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
@@ -96,7 +99,7 @@ local function ring(kit,gui,thick) return kit.create("UIStroke",gui,{Color=manga
 -- "off" (what cannot be pressed yet: grey, never red).
 local function press(kit,parent,label,position,size,callback,kind)
 	local M=mangaOf(kit)
-	local back=if kind=="red" then M.red elseif kind=="ink" then M.ink elseif kind=="off" then (M.off or OFF) else M.paper
+	local back=if kind=="red" then M.red elseif kind=="ink" then M.ink elseif kind=="off" then Panel.DULL else M.paper
 	local b=kit.button(parent,label,position,size,callback,back)
 	b.Font=kit.STRONG_FONT or kit.BODY_FONT;b.TextSize=20
 	b.TextColor3=if kind=="paper" then M.ink else M.cream
@@ -108,7 +111,7 @@ Panel.press=press
 -- A tag on a card's corner: WORN (red), OWNED (ink).
 local function tagOn(kit,parent,label,color)
 	local M=mangaOf(kit)
-	local t=kit.text(parent,label,UDim2.new(1,-96,0,-10),UDim2.fromOffset(88,24),14,M.cream,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
+	local t=kit.text(parent,label,UDim2.new(1,-102,0,-12),UDim2.fromOffset(94,27),17,M.cream,kit.STRONG_FONT or kit.BODY_FONT,Enum.TextXAlignment.Center)
 	t.BackgroundTransparency=0;t.BackgroundColor3=color;t.Rotation=3;t.ZIndex=(parent.ZIndex or 1)+3
 	return t
 end
@@ -195,6 +198,8 @@ local function figure(kit,parent,item,position,size,window)
 	return box
 end
 
+-- (the wardrobe draws his pieces the same way, Client/Wardrobe)
+Panel.figure=figure
 function Panel.new(kit,gui,send,onTree)
 	local self=setmetatable({kit=kit,send=send,onTree=onTree,tab="KITS",drawn={}},Panel)
 	local P,frame=kit.palette,kit.frame
@@ -253,6 +258,9 @@ function Panel:build()
 	seam.ZIndex=75
 	self.title=text(side,"SHOP",if PHONE then UDim2.fromOffset(16,4) else UDim2.fromOffset(22,10),UDim2.fromOffset(SIDE-(if PHONE then 24 else 40),if PHONE then 42 else 92),if PHONE then 38 else 88,M.ink,kit.TITLE_FONT)
 	local brush=frame(side,if PHONE then UDim2.fromOffset(18,46) else UDim2.fromOffset(26,94),if PHONE then UDim2.fromOffset(90,5) else UDim2.fromOffset(150,8),M.red,0);corner(brush,4);brush.Rotation=-2
+	-- (23/12, drawn with Roblox's own buttons, tools/ui: they cover this corner of a
+	-- phone) no name there: the two counters under it say it
+	self.title.Visible=not PHONE;brush.Visible=not PHONE
 	-- (DESIGN 19/11, vague 2 § DESIGN 4: « la SHOP en Robux et le marché en
 	-- Ryō bien séparés ») each counter says what it takes, on a band under
 	-- its name: red for Robux (the SHOP), ink for Ryō (the market)
@@ -262,7 +270,7 @@ function Panel:build()
 	local pad=if PHONE then 10 else 16
 	local half=math.floor((SIDE-pad*2-6)/2)
 	for i,c in {{id="market",word="RYŌ"},{id="shop",word="ROBUX"}} do
-		local b=button(side,c.word,UDim2.fromOffset(pad+(i-1)*(half+6),if PHONE then 58 else 108),UDim2.fromOffset(half,if PHONE then 40 else 38),function()
+		local b=button(side,c.word,UDim2.fromOffset(pad+(i-1)*(half+6),if PHONE then 68 else 108),UDim2.fromOffset(half,if PHONE then 40 else 38),function()
 			if self.counter~=c.id then self:show(self.kits,nil,c.id) end
 		end,M.paper)
 		b.Font=STRONG;b.TextSize=if PHONE then 17 else 18;b.Name="Pay_"..c.id
@@ -272,7 +280,7 @@ function Panel:build()
 	self.tabs={}
 	self.tabMarks={}
 	-- (a phone: the list scrolls under the finger, its tabs a finger tall)
-	self.tabTop=if PHONE then 104 else 156
+	self.tabTop=if PHONE then 114 else 156
 	local list=create("ScrollingFrame",side,{Name="Tabs",Position=UDim2.fromOffset(0,self.tabTop),Size=UDim2.fromOffset(SIDE-4,H-self.tabTop-(if PHONE then 60 else 122)),BackgroundTransparency=1,BorderSizePixel=0,
 		ScrollBarThickness=if PHONE then 3 else 0,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.new()})
 	self.tabList=list
@@ -290,7 +298,7 @@ function Panel:build()
 	end
 	local wallet=frame(side,if PHONE then UDim2.new(0,10,1,-54) else UDim2.new(0,20,1,-110),if PHONE then UDim2.new(1,-20,0,46) else UDim2.new(1,-40,0,84),M.paper,0)
 	wallet.Rotation=if PHONE then 0 else 2;ring(kit,wallet,3)
-	text(wallet,if PHONE then "RYŌ" else "YOUR RYŌ",if PHONE then UDim2.fromOffset(12,0) else UDim2.fromOffset(16,10),if PHONE then UDim2.new(0,50,1,0) else UDim2.fromOffset(180,18),if PHONE then 16 else 14,M.brown or M.ink,STRONG)
+	text(wallet,if PHONE then "RYŌ" else "YOUR RYŌ",if PHONE then UDim2.fromOffset(12,0) else UDim2.fromOffset(16,10),if PHONE then UDim2.new(0,50,1,0) else UDim2.fromOffset(180,20),if PHONE then 16 else 17,M.brown or M.ink,STRONG)
 	self.ryo=text(wallet,"0",if PHONE then UDim2.fromOffset(56,0) else UDim2.fromOffset(16,30),if PHONE then UDim2.new(1,-66,1,0) else UDim2.new(1,-32,0,44),if PHONE then 28 else 40,M.ink,STRONG)
 	-- The content.
 	self.heading=text(card,"",UDim2.fromOffset(BODY.x,if PHONE then 6 else 18),UDim2.fromOffset(if PHONE then 420 else 800,if PHONE then 42 else 62),if PHONE then 38 else 60,M.ink,kit.TITLE_FONT)

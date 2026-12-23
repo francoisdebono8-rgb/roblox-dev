@@ -49,7 +49,8 @@ function R.new(kit,gui,send)
 	local function z(o,d) o.ZIndex=61+(d or 0);return o end
 	-- the ink band with his name, a red seal « STREET FIGHT »
 	local band=z(kit.frame(root,UDim2.fromOffset(0,0),UDim2.new(1,0,0,52),M.ink,0))
-	self.name=z(kit.text(band,"",UDim2.fromOffset(20,4),UDim2.new(1,-260,1,-8),36,M.cream,kit.TITLE_FONT),1)
+	self.name=z(kit.text(band,"",UDim2.fromOffset(20,4),UDim2.new(1,-510,1,-8),36,M.cream,kit.TITLE_FONT),1)
+	self.name.TextScaled=true;kit.create("UITextSizeConstraint",self.name,{MaxTextSize=36,MinTextSize=16})
 	local seal=z(kit.text(band,"STREET FIGHT",UDim2.new(1,-220,0,8),UDim2.fromOffset(200,36),24,M.cream,kit.TITLE_FONT,Enum.TextXAlignment.Center),1)
 	seal.BackgroundTransparency=0;seal.BackgroundColor3=M.red;seal.Rotation=-4
 	-- (OUTILLEUR 24/11: « sa ligne écrite deux fois », half the screen) his
@@ -73,7 +74,8 @@ function R.new(kit,gui,send)
 	local track=z(kit.frame(root,UDim2.fromOffset(20,R.H-36),UDim2.new(1,-40,0,12),M.back or M.paper,0))
 	kit.create("UIStroke",track,{Color=M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.fuse=z(kit.frame(track,UDim2.fromOffset(0,0),UDim2.fromScale(1,1),M.red,0),1)
-	self.fuseText=z(kit.text(root,"",UDim2.new(1,-260,1,-58),UDim2.fromOffset(240,20),14,M.red,STRONG,Enum.TextXAlignment.Right),1)
+	-- (23/12, drawn, tools/ui: written over « LOSE −60 ») in the band, before the seal
+	self.fuseText=z(kit.text(band,"",UDim2.new(1,-480,0,12),UDim2.fromOffset(240,28),20,M.redSoft or M.cream,STRONG,Enum.TextXAlignment.Right),1)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
 			if processed or not root.Visible then return end

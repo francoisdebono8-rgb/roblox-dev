@@ -60,7 +60,7 @@ local MANGA={paper=Color3.fromRGB(234,225,207),back=Color3.fromRGB(219,207,186),
 -- (HUD v3, DESIGN validated 14/11) the pink trail of the blows just taken,
 -- the chakra's blue written on paper, a burnt scroll and its ember.
 UI.TRAIL=Color3.fromRGB(255,156,138)
-UI.CHAKRA_INK=Color3.fromRGB(24,86,186)
+UI.CHAKRA_INK=Color3.fromRGB(16,70,160)
 UI.CHAR=Color3.fromRGB(43,29,22)
 UI.EMBER=Color3.fromRGB(255,138,40)
 UI.OFF=Color3.fromRGB(138,124,112)
@@ -249,17 +249,22 @@ end
 -- Where the lesson's line stands (pure, in the HUD's units): low in the middle, and
 -- as far left as the scrolls ask (23/12, the playtest F32: it lay over the
 -- ultimate's). On a phone high, under ROUND: the bottom is the thumbs'.
-function UI.coachAt(width:number,shown:number,touch:boolean?)
+-- `bare`: his first duels, no ultimate's scroll at the head of the rope.
+function UI.coachAt(width:number,shown:number,touch:boolean?,bare:boolean?)
 	if touch then return {x=width/2,y=142,w=500,top=true} end
 	local T=UI.TAG
-	local row=if shown>0 then T.margin+shown*T.step+T.ultW+30 else 0
+	local row=if shown>0 then T.margin+shown*T.step+(if bare then 0 else T.ultW)+30 else 0
 	return {x=math.min(width/2,width-row-280),y=UI.COACH_BOTTOM,w=560,top=false}
 end
 function UI:coachPrompt(tut,data)
 	local coach=self.coach
 	if not coach then return end
 	if not tut then coach.Visible=false;self.coachId=nil;return end
-	local at=UI.coachAt(self.hudWide or 1500,#(data.human and data.human.techniques or {}),data.touch)
+	local n=#(data.human and data.human.techniques or {})
+	-- (a first duel shows the one scroll the coach asks for, or none)
+	local first=data.first~=nil
+	if first then n=if data.firstSlot then math.max(0,n-data.firstSlot+1) else 0 end
+	local at=UI.coachAt(self.hudWide or 1500,n,data.touch,first)
 	coach.AnchorPoint=Vector2.new(.5,if at.top then 0 else 1)
 	coach.Position=if at.top then UDim2.fromOffset(at.x,at.y) else UDim2.new(0,at.x,1,-at.y)
 	coach.Size=UDim2.fromOffset(at.w,78)
@@ -353,7 +358,29 @@ function UI.rankLine(r)
 	if nextRank then line..=string.format("  •  %d to %s",math.max(0,nextRank.from-rating),nextRank.name) end
 	return line
 end
-UI.kit={palette=palette,create=create,frame=frame,text=text,corner=corner,shadow=shadow,inkCard=inkCard,inkTitle=inkTitle,button=button,
+-- (23/12, drawn with Roblox's own buttons, tools/ui: « THE 8 », « MARKET », the
+-- tree's name lay under them on a phone) Roblox's buttons stand in front of every
+-- page, top left. How far right a page's title starts, in the page's units, to stand
+-- clear of them: `left`, `top` the page's corner and `scale` its size in the window
+-- (px); `x`, `y` where the title would stand. (pure)
+function UI.clearOf(barX:number,barY:number,left:number,top:number,scale:number,x:number,y:number):number
+	if barX<=0 or top+y*scale>=barY-6 then return x end
+	return math.max(x,math.ceil((barX+8-left)/math.max(.05,scale)))
+end
+local function clearBar(left,top,scale,x,y)
+	local barX,barY=0,0
+	pcall(function() local r=GuiService.TopbarInset;barX,barY=r.Min.X,r.Max.Y end)
+	return UI.clearOf(barX,barY,left,top,scale,x,y)
+end
+-- (pure) A small page's scale: a phone gives it the whole window, a larger window
+-- keeps Roblox's bar its room.
+local function isPhone(v) return v.Y<560 and v.X>v.Y end
+local function pageFit(v,w,h)
+	if isPhone(v) then return fitScale(v,w+14,h+14,1.1) end
+	return fitScale(Vector2.new(v.X,v.Y-58),w+24,h+24,1.1)
+end
+UI.pageFit=pageFit
+UI.kit={palette=palette,create=create,clearBar=clearBar,pageFit=pageFit,isPhone=isPhone,frame=frame,text=text,corner=corner,shadow=shadow,inkCard=inkCard,inkTitle=inkTitle,button=button,
 	TITLE_FONT=TITLE_FONT,BODY_FONT=BODY_FONT,STRONG_FONT=STRONG_FONT,VOICE_FONT=VOICE_FONT,NOTE_FONT=NOTE_FONT,MANGA=MANGA,CARD=CARD,fitScale=fitScale,cornerClose=cornerClose,SMALL=SMALL,rankBadge=rankBadge,Ranked=Ranked}
 local function accentOf(def) return Color3.fromRGB(table.unpack(def.Color)) end
 -- (15/11, audit: a duel at a master's home still said « PRODIGY TOURNAMENT »)
@@ -858,8 +885,10 @@ function UI.new(parent,send)
 			pfill.AnchorPoint=Vector2.new(0,1)
 			pips[k]={pip=pip,fill=pfill}
 		end
-		local subLabel=text(box,"SUB",FAR(64,40,12),UDim2.fromOffset(40,14),12,palette.paper,BODY_FONT,
+		-- (23/12, drawn, tools/ui: 10 px high, pale on a bright street)
+		local subLabel=text(box,"SUB",FAR(64,44,11),UDim2.fromOffset(44,18),16,palette.paper,STRONG_FONT,
 			if right then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right)
+		create("UIStroke",subLabel,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- Round wins: seals under the medallion.
 		local medals={}
 		for k=1,2 do
@@ -875,7 +904,7 @@ function UI.new(parent,send)
 		-- The awakening while it burns: its name, the time left and what it
 		-- changes in the fight (UI.awakening), under the plate.
 		-- (23/12: it began on the portrait, 148 px since 27/11) beside the dots
-		local awake=text(box,"",NEAR(MW+82,330,101),UDim2.fromOffset(330,26),20,palette.gold,TITLE_FONT,align)
+		local awake=text(box,"",NEAR(MW+82,330,101),UDim2.fromOffset(330,28),24,palette.gold,TITLE_FONT,align)
 		create("UIStroke",awake,{Color=palette.ink,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		-- (27/11) the case reacts: a red flash and a shake on a blow, grey and a
 		-- red X at K.O., a gold ring when he wins
@@ -1118,7 +1147,7 @@ function UI.new(parent,send)
 	local gains=frame(resultBox,UDim2.fromOffset(30,226),UDim2.new(1,-60,0,206),MANGA.cream,0)
 	create("UIStroke",gains,{Color=MANGA.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.resultGains=gains
-	self.resultGainsHead=text(gains,"WHAT YOU EARNED",UDim2.fromOffset(18,10),UDim2.fromOffset(400,22),18,MANGA.red,STRONG_FONT)
+	self.resultGainsHead=text(gains,"WHAT YOU EARNED",UDim2.fromOffset(18,9),UDim2.fromOffset(400,24),20,MANGA.red,STRONG_FONT)
 	self.resultRyo=text(gains,"",UDim2.fromOffset(18,34),UDim2.fromOffset(300,50),46,MANGA.ink,TITLE_FONT)
 	-- (23/12, the playtest: « HE GOT AWAY AGAIN, WITH YOUR RY… ») the whole
 	-- sentence, smaller when it is long; the row to its end when nothing is
@@ -1128,7 +1157,7 @@ function UI.new(parent,send)
 	-- (23/11, DEV) the multiplier as the rule says it (Shared/Shop: ×3 since step 5)
 	local okS,ShopRules=pcall(require,Shared.Shop)
 	local firstWinX=okS and ShopRules.Ryo and ShopRules.Ryo.FirstWinOfDay or 3
-	self.resultFirstWin=text(gains,"FIRST WIN OF THE DAY  ×"..tostring(firstWinX),UDim2.new(1,-300,0,44),UDim2.fromOffset(282,32),18,MANGA.cream,STRONG_FONT,Enum.TextXAlignment.Center)
+	self.resultFirstWin=text(gains,"FIRST WIN OF THE DAY  ×"..tostring(firstWinX),UDim2.new(1,-318,0,42),UDim2.fromOffset(300,36),20,MANGA.cream,STRONG_FONT,Enum.TextXAlignment.Center)
 	self.resultFirstWin.BackgroundColor3=MANGA.red;self.resultFirstWin.BackgroundTransparency=0;self.resultFirstWin.Rotation=2
 	self.resultKit=text(gains,"",UDim2.fromOffset(18,92),UDim2.new(1,-120,0,24),20,MANGA.ink,STRONG_FONT)
 	self.resultGain=text(gains,"",UDim2.new(1,-118,0,92),UDim2.fromOffset(100,24),24,MANGA.red,TITLE_FONT,Enum.TextXAlignment.Right)
@@ -1140,7 +1169,7 @@ function UI.new(parent,send)
 	self.resultNext=text(gains,"",UDim2.fromOffset(18,152),UDim2.new(1,-36,0,46),19,MANGA.mid,BODY_FONT)
 	-- (19/11, DEV 5) with the day's quests it may need three lines: smaller, never cut
 	self.resultNext.TextWrapped=true;self.resultNext.TextScaled=true
-	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=19,MinTextSize=12})
+	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=22,MinTextSize=12})
 	self.resultNext.RichText=true
 	-- (DESIGN 20/11, step 1) the rank: its emblem and its line (rating, this
 	-- duel's change, what is left to the next rank). Shown when the server
@@ -2273,7 +2302,9 @@ function UI:render(data)
 		UI.network(widget,actor,if actor==h then b else h)
 		widget.awake.Text=UI.awakening(actor)
 		local tone=Fighters[actor.fighterId] and Fighters[actor.fighterId].Awakening and Fighters[actor.fighterId].Awakening.Color
-		widget.awake.TextColor3=if tone then Color3.fromRGB(table.unpack(tone)) else palette.gold
+		-- (23/12, drawn, tools/ui: red letters in a black edge) half way to white: his
+		-- colour still, and a line one reads in a fight
+		widget.awake.TextColor3=if tone then Color3.fromRGB(table.unpack(tone)):Lerp(Color3.new(1,1,1),.5) else palette.gold
 		if (actor.sealed or 0)>0 then widget.status.Text..=string.format("   •   JUTSU SEALED %.1fs",actor.sealed)
 		elseif (actor.chakraRegen or 1)<1 then widget.status.Text..=(if actor.tenketsuSevere then "   •   CHAKRA ALMOST SEALED" else "   •   CHAKRA SLOWED") end
 		-- Naruto: his shadow clones out (a route's own clone is not counted).

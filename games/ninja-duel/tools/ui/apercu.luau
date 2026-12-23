@@ -94,11 +94,52 @@ local function fight(data) local ui=interface();ui:render(data);if touch then
 	local ok,t=pcall(T.new,{},function() end,function() return data end,function() end,{locked=true,look=roblox.Vector2.zero})
 	if ok then ui.touchPad=t;t.input.touch=true;t.hudOff=ui.hud.Visible==false;pcall(t.render,t,data) else print("(boutons du téléphone) "..tostring(t)) end
 end return ui end
+local function result(won,extra)
+	local ui,UI=interface()
+	kits.mastery.Leaf=520
+	ui.kits=kits
+	local me,him=plate("Leaf",{health=if won then 61 else 0}),plate("Mirage",{health=if won then 0 else 38})
+	me.id="PlayerFighter";him.id="AIFighter"
+	local p={fighter="Leaf",amount=if won then 110 else 60,mastery=520,need=300,ryo=if won then 235 else 20,firstWin=won or nil,daily={{text="Use 5 jutsu in your duels",ryo=60}},ahead={node={name="Faster Lotus",mastery=0}},streak={days=1,ryo=25}}
+	for k,v in extra or {} do p[k]=v end
+	ui:render({phase="Result",epoch=2,intro=0,round=3,roundsToWin=2,wins={human=if won then 2 else 1,bot=if won then 1 else 2},human=me,bot=him,winner=if won then me.id else him.id,progress=p,touch=touch})
+	return ui,UI
+end
+-- the village's walk (Client/HubClient over the map), its own screens
+local function village()
+	local ui=interface()
+	local pp={PromptTriggered=signal(),PromptShown=signal(),PromptHidden=signal()}
+	services.ProximityPromptService=pp
+	local Config=H.load("Shared/Config");Config.Hub=Config.Hub or {};Config.Hub.Enabled=true
+	local Hub=H.load("Client/HubClient")
+	local ok,hub=pcall(Hub.new,ui,{},function() end,{Enable=function() end,Disable=function() end})
+	if not ok then print("(village) "..tostring(hub));return ui end
+	kits.challenges8={count=2,need=8,beaten={Legion=true,Lion=true}}
+	kits.rank={id="Genin",name="GENIN",points=1130}
+	local good,err=pcall(hub.render,hub,{phase="Selection",kits=kits})
+	if not good then print("(village) "..tostring(err)) end
+	return ui,hub
+end
 local SCENES={
+	resultat=function() return (result(true)) end,
+	defaite=function() return (result(false)) end,
+	reglages=function() local ui=interface();local p=ui.settings or ui.settingsPanel;if p then p:show("village") end;return ui end,
+	quetes=function() local ui,UI=interface();local q=H.load("Client/QuestPanel").new(UI.kit,ui.gui);local D=H.load("Shared/DailyQuests");local list={};for i,t in D.Tiers do table.insert(list,{id="q"..i,text=({"Use 5 jutsu in your duels","Win 2 duels","Win against a rival on HARD"})[i] or "A duel",have=({5,1,0})[i] or 0,need=({5,2,1})[i] or 1,ryo=t.ryo,goal=({5,2,1})[i] or 1,progress=({5,1,0})[i] or 0,done=i==1,tier=({"EASY","MEDIUM","HARD"})[i]}) end;q:show({quests=list,list=list,streak={days=2,counted=false,today=50,tomorrow=75}});return ui end,
+	huit=function() local ui,UI=interface();H.load("Client/EightBoard").new(UI.kit,ui.gui):show({beaten={Legion=true,Lion=true},count=2,need=8});return ui end,
+	tableau=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=3,a=5,b=6,roundName="QUARTER-FINAL",lines={}},spent=100,budget=100}});return ui end,
+	histoire=function() local ui,UI=interface();local s=H.load("Client/StoryScene").new(UI.kit,ui.gui,function() end);local ids={};for k in H.load("Shared/Story").Scenes or {} do table.insert(ids,k) end table.sort(ids);s:play(process.env.ND_UI_SCENE or ids[1],"Chapter 1  •  The invitation");return ui end,
+	village=function() local ui=village();advance(tonumber(process.env.ND_UI_APRES or "8"));return ui end,
+	menu=function() local ui,hub=village();if hub then hub:toggleMenu(true) end;advance(1);return ui end,
+	carte=function() local ui,hub=village();if hub and hub.map then hub.map:openBig() end;return ui end,
+	maitre=function() local ui,hub=village();if hub then advance(8);local ok,err=pcall(hub.showCard,hub,process.env.ND_UI_MAITRE or "GentleFist");if not ok then print("(fiche) "..tostring(err)) end;advance(.5);pcall(hub.showHud,hub) end;return ui end,
+	vestiaire=function() local ui=interface();if ui.wardrobe then ui.wardrobe:show(kits) end;return ui end,
+	foret=function() local ui=fight(duel(plate("Leaf",{name="FORGESTUDIO",subCharges=0}),plate("Lion",{name="FOREST BANDIT",cue="HIT = Q TO ESCAPE"}),{first={title="WATCH OUT!",line="He's faster than he looks."},firstSlot=nil,tutorial={index=2,total=6,title="He's open: hit him",key="LMB X3",pad="□ ×3",touch="STRIKE three times",id="hit",first=true,coach=true}}));return ui end,
+	mots=function() return fight(duel(plate("Leaf",{awakenReady=true,cue="PARRY • HIT BACK",ultimate=100,ultimateReady=true,health=30}),plate("Mirage",{health=88,awaken=7.2}),{round=2,wins={human=1,bot=1}})) end,
+	voyou=function() local ui,UI=interface();H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end):show({id=7,name="Ryoji",line="Your Ryō or we fight.",ask=120,win=200,lose=60,ryo=640},0);return ui end,
 	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,
 	lecon=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{tutorial={index=3,total=9,title="Run up the wall, then rebound",key="MOVE INTO THE WALL, THEN SPACE",pad="× AT THE WALL",touch="Push into the wall, then JUMP",id="wall"}})) end,
-	coach=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{first={},tutorial={title="He's attacking: guard",key="HOLD F",pad="L1",touch="Hold GUARD",id="guard",first=true,coach=true}})) end,
+	coach=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{first={title="WATCH OUT!",line=""},tutorial={index=1,total=6,title="He's attacking: guard",key="HOLD F",pad="L1",touch="Hold GUARD",id="guard",first=true,coach=true}})) end,
 	defi=function() local ui=fight(duel(plate("Leaf"),plate("Legion"),{intro=2}))
 		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
 		local head=Gui.new("Part");head.Name="Head";head.Position=roblox.Vector3.new(W*.5,HT*.37,0);head.Size=roblox.Vector3.new(0,0,0)
@@ -123,10 +164,12 @@ local SCENES={
 if not scene or not SCENES[scene] then local l={};for k in SCENES do table.insert(l,k) end table.sort(l);print("scènes : "..table.concat(l,", "));process.exit(1) end
 SCENES[scene]()
 advance(1.2)
+for _=1,2 do Gui.settle(playerGui) end
 -- the ink over the pages (Client/InkSkin), as in the game
 local Skin=H.load("Client/InkSkin")
 local skin=Skin.new()
 for _,d in playerGui:GetDescendants() do local ok,err=pcall(skin.visit,skin,d);if not ok and process.env.ND_UI_DIT then print("(encre) "..tostring(err)) end end
+Gui.settle(playerGui)
 advance(.1)
 
 local screens={}
@@ -140,5 +183,5 @@ if okU then
 	local function walk(t,depth) for k,v in t do if type(v)=="string" and string.find(v,"rbxassetid") then images[v]=k elseif type(v)=="number" and v>1e6 and type(k)=="string" then images["rbxassetid://"..string.format("%d",v)]=k elseif type(v)=="table" and depth<4 then walk(v,depth+1) end end end
 	walk(Assets,0)
 end
-fs.writeFile(out,serde.encode("json",{w=W,h=HT,scene=scene,screens=list,images=images}))
+fs.writeFile(out,serde.encode("json",{w=W,h=HT,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
 print("écrit "..out)

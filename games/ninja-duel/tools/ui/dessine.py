@@ -3,12 +3,17 @@
 
     python3 tools/ui/dessine.py SCENE [--taille 1292x860] [--touch] [--sortie page.png]
     python3 tools/ui/dessine.py --planche planche.jpg duel arbre@749x388t marche ...
+    python3 tools/ui/dessine.py --lire duel arbre@749x388t ...
 
 (depuis games/ninja-duel). SCENE seule, sans rien d'autre, liste les scènes. Une
 scène suivie de @LARGEURxHAUTEUR choisit l'écran, un « t » à la fin : au doigt.
 Pas de corps, pas de rue, pas la police exacte de Roblox (Builder Sans est
 remplacée par Figtree) : on y voit la composition, les débordements et les
 chevauchements d'une page, à toutes les tailles, en quelques secondes.
+--lire dit, page par page, les mots trop petits (ligne de moins de 10 px au
+doigt, 12 au clavier) et ceux qui se détachent mal de leur fond (moins de 4,5 pour 1 ;
+3 pour les grands), les mots qui se chevauchent, puis ceux que les boutons de
+Roblox, en haut à gauche, recouvrent (ils passent devant toutes les pages).
 Besoin : skia-python, fonttools, brotli (pip) et npm pour les polices, une fois.
 """
 import json, math, os, re, subprocess, sys
@@ -56,7 +61,7 @@ def fonts():
 
 def scene(name, w, h, touch, env=None):
     out = Path(f'/tmp/nd-ui-{name}-{w}x{h}{"t" if touch else ""}.json')
-    e = dict(os.environ, ND_UI_MESURES=str(METRICS), **(env or {}))
+    e = dict({'NINJA_ROUND': 'on'}, **os.environ, ND_UI_MESURES=str(METRICS), **(env or {}))
     r = subprocess.run([str(LUNE), 'run', 'tools/ui/apercu.luau', name, str(w), str(h), 'touch' if touch else 'clavier', str(out)], cwd=ROOT, env=e, capture_output=True, text=True)
     if r.returncode:
         sys.exit((r.stdout + r.stderr)[-1800:])
@@ -77,6 +82,7 @@ class Painter:
             self.files.setdefault(p.stem.lower(), p)
         self.pictures = {}
         self.missing = set()
+        self.mute, self.words = False, []
 
     def color(self, c, a=1.0):
         return self.sk.Color(int(c[0]), int(c[1]), int(c[2]), max(0, min(255, int(a * 255 + .5))))
@@ -130,6 +136,10 @@ class Painter:
             p = sk.Paint(AntiAlias=True, Color=self.color(n['bg'], n['bga']))
             self.shade(p, n, n['bg'], n['bga'])
             c.drawRRect(self.rrect(n), p)
+            if self.mute and n['bga'] > .93 and not n.get('gradient') and self.words and c.getTotalMatrix().isScaleTranslate():
+                # une page pleine posée dessus cache les mots d'avant
+                r = c.getTotalMatrix().mapRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h']))
+                self.words = [m for m in self.words if not (r.left() <= m['boite'][0] + 1 and r.top() <= m['boite'][1] + 1 and r.right() >= m['boite'][2] - 1 and r.bottom() >= m['boite'][3] - 1)]
         for s in n['strokes']:
             if s['border']:
                 p = sk.Paint(AntiAlias=True, Color=self.color(s['c'], s['a']), Style=sk.Paint.kStroke_Style, StrokeWidth=s['t'])
@@ -226,6 +236,9 @@ class Painter:
         sk, t = self.sk, n['text']
         if t['a'] <= .004 or not any(t['lines']):
             return
+        if self.mute:
+            self.note(c, n)
+            return
         em = t['size'] / self.table[t['font']]['ligne']
         f = sk.Font(self.faces[t['font']], em); f.setSubpixel(True); f.setEdging(sk.Font.Edging.kAntiAlias)
         m = f.getMetrics()
@@ -234,7 +247,8 @@ class Painter:
         y = {'Top': Y, 'Center': Y + (H - total) / 2, 'Bottom': Y + H - total}[t['ay']]
         spans = None
         if t.get('rich'):
-            spans = re.findall(r'<font color="rgb\((\d+),\s*(\d+),\s*(\d+)\)">(.*?)</font>|<[^>]+>|([^<]+)', t['rich'].replace('<br/>', '\n'))
+            rich = re.sub(r'color="#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})"', lambda m: 'color="rgb(%d,%d,%d)"' % tuple(int(v, 16) for v in m.groups()), t['rich'].replace('<br/>', '\n'))
+            spans = re.findall(r'<font color="rgb\((\d+),\s*(\d+),\s*(\d+)\)">(.*?)</font>|<[^>]+>|([^<]+)', rich)
         for line in t['lines']:
             w = sum(self.width(ch, t['font'], t['size'], f) for ch in line)
             x = {'Left': X, 'Center': X + (W - w) / 2, 'Right': X + W - w}[t['ax']]
@@ -246,6 +260,68 @@ class Painter:
             self.shade(p, n, t['c'], t['a'])
             self.line(c, line, x, base, t, f, p, spans)
             y += lh
+
+    def note(self, c, n):
+        """Où tombe un texte sur l'écran, sa taille et ses couleurs (pour --lire)."""
+        t = n['text']; f = None
+        lh = t['size'] * t['lh']; total = lh * len(t['lines'])
+        X, Y, W, H = n['x'] + t['l'], n['y'] + t['t'], n['w'] - t['l'] - t['r'], n['h'] - t['t'] - t['b']
+        y = {'Top': Y, 'Center': Y + (H - total) / 2, 'Bottom': Y + H - total}[t['ay']]
+        w = max(sum(self.width(ch, t['font'], t['size'], f) for ch in line) for line in t['lines'])
+        x = {'Left': X, 'Center': X + (W - w) / 2, 'Right': X + W - w}[t['ax']]
+        box = c.getTotalMatrix().mapRect(self.sk.Rect.MakeXYWH(x, y, w, total))
+        seen = c.getDeviceClipBounds()
+        out = self.sk.Rect(max(box.left(), seen.left()), max(box.top(), seen.top()), min(box.right(), seen.right()), min(box.bottom(), seen.bottom()))
+        if out.width() <= 1 or out.height() <= box.height() * .4:
+            return
+        edge = [s for s in n['strokes'] if not s['border'] and s['a'] > .4 and s['t'] >= .8]
+        self.words.append({'mot': ' '.join(t['lines']), 'boite': (out.left(), out.top(), out.right(), out.bottom()), 'taille': t['size'], 'c': t['c'], 'a': t['a'], 'bord': edge[0]['c'] if edge else None})
+
+    def read(self):
+        """Les défauts de lecture d'une page : [(quoi, mesure, mot)]."""
+        self.mute, self.words = True, []
+        ground = self.page().toarray()[:, :, :3][:, :, ::-1]     # sans les mots
+        self.mute = False
+        touch = self.data.get('touch')
+        least = 10 if touch else 12
+
+        def light(c):
+            v = [(x / 255) / 12.92 if x / 255 <= .04045 else ((x / 255 + .055) / 1.055) ** 2.4 for x in c]
+            return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+
+        def ratio(a, b):
+            a, b = sorted((light(a), light(b)))
+            return (b + .05) / (a + .05)
+        import numpy as np
+        out = []
+        for m in self.words:
+            x0, y0, x1, y1 = (int(round(v)) for v in m['boite'])
+            part = ground[max(0, y0):max(y0 + 1, y1), max(0, x0):max(x0 + 1, x1)].reshape(-1, 3)
+            if not len(part):
+                continue
+            back = np.median(part, axis=0)
+            ink = [m['a'] * m['c'][i] + (1 - m['a']) * back[i] for i in range(3)]
+            k = ratio(ink, back)
+            if m['bord']:
+                k = max(k, ratio(ink, m['bord']))
+            m['k'] = k
+            if m['taille'] < least:
+                out.append(('petit', round(m['taille'], 1), m['mot']))
+            if k < (3 if m['taille'] >= 24 else 4.5) and m['a'] > .25:
+                out.append(('pâle', round(k, 1), m['mot']))
+        for m in self.words:
+            x0, y0, x1, y1 = m['boite']
+            for x, y, w, h in self.buttons():
+                if min(x1, x + w) - max(x0, x) > 3 and min(y1, y + h) - max(y0, y) > 3:
+                    out.append(('caché', 0, m['mot'])); break
+        for i, a in enumerate(self.words):
+            for b in self.words[i + 1:]:
+                A, B = a['boite'], b['boite']
+                w = min(A[2], B[2]) - max(A[0], B[0]); h = min(A[3], B[3]) - max(A[1], B[1])
+                small = min((A[2] - A[0]) * (A[3] - A[1]), (B[2] - B[0]) * (B[3] - B[1]))
+                if w > 2 and h > min(a['taille'], b['taille']) * .4 and w * h > small * .08 and a['mot'] != b['mot']:
+                    out.append(('dessus', round(w * h / small, 2), a['mot'] + '  ×  ' + b['mot']))
+        return out
 
     def width(self, ch, font, size, f):
         return self.table[font].get(str(ord(ch)), self.table[font].get('110', .5)) * size
@@ -279,7 +355,17 @@ class Painter:
         for scr in d['screens']:
             for k in scr['kids']:
                 self.draw(c, k)
+        if not self.mute:
+            for x, y, w, h in self.buttons():
+                c.drawRoundRect(sk.Rect.MakeXYWH(x, y, w, h), h / 2, h / 2, sk.Paint(AntiAlias=True, Color=sk.Color(18, 18, 21, 215)))
+                c.drawRoundRect(sk.Rect.MakeXYWH(x + w * .32, y + h * .32, w * .36, h * .36), 3, 3, sk.Paint(AntiAlias=True, Color=sk.Color(247, 247, 248), Style=sk.Paint.kStroke_Style, StrokeWidth=2.5))
         return s.makeImageSnapshot()
+
+    def buttons(self):
+        """Les boutons de Roblox (GuiService.TopbarInset), hors du jeu, devant lui."""
+        bar = self.data.get('bar') or [0, 0]
+        n = max(0, int((bar[0] + 4) // 52))
+        return [(8 + i * 48, 7, 44, 44) for i in range(n)]
 
 
 def parse(word):
@@ -296,6 +382,18 @@ def main():
         print(__doc__); print(r.stdout); return
     table = fonts()
     import skia
+    if a[0] == '--lire':
+        total = 0
+        for w in a[1:]:
+            name, wide, high, touch = parse(w)
+            data = scene(name, wide, high, touch); data['touch'] = touch
+            same = {}
+            for what, size, word in Painter(data, table).read():
+                same.setdefault((what, size), []).append(word)
+            for (what, size), said in sorted(same.items()):
+                total += len(said)
+                print(f'{w:20} {what:6} {size:>5} ×{len(said):<3}', ' | '.join(dict.fromkeys(v[:60] for v in said))[:150])
+        print(f'{total} à regarder'); return
     if a[0] == '--planche':
         out, words = a[1], a[2:]
         ims = []

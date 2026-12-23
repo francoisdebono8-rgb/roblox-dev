@@ -320,6 +320,36 @@ function Map.new(kit,gui)
 	return self
 end
 
+-- (23/12, drawn at 1292 x 860, tools/ui: thirty names of 8 px, some over the faces) Which
+-- names are written on the big map, and on which side of their dot (pure): the things to
+-- do, the great places, then the others while there is room; none over another nor over
+-- a face, the faces need none. `names`: {x, y, east, kind, tier, face, chars}; `size` the
+-- letters' height; `most` the last rank written (3 all, 2 the great places); `wide` the
+-- drawing's width, which a name does not leave.
+function Map.written(names,size:number,most:number,wide:number?)
+	local order={}
+	for i,n in names do table.insert(order,{i=i,rank=if n.kind=="todo" then 1 elseif n.tier==1 then 2 else 3}) end
+	table.sort(order,function(a,b) if a.rank~=b.rank then return a.rank<b.rank end return a.i<b.i end)
+	local boxes={}
+	for _,n in names do table.insert(boxes,if n.face then {n.x-22,n.y-22,n.x+22,n.y+22,n} else {n.x-9,n.y-9,n.x+9,n.y+9,n}) end
+	local out={}
+	for _,o in order do
+		local n=names[o.i]
+		out[o.i]=false
+		if n.face or o.rank>most then continue end
+		local w=n.chars*size*.62+4
+		for _,east in {n.east==true,n.east~=true} do
+			local x0=if east then n.x-14-w else n.x+14
+			local box={x0,n.y-size*.55,x0+w,n.y+size*.55,n}
+			local free=box[1]>=2 and (wide==nil or box[3]<=wide-2)
+			for _,b in boxes do
+				if b[5]~=n and box[1]<b[3] and box[3]>b[1] and box[2]<b[4] and box[4]>b[2] then free=false break end
+			end
+			if free then out[o.i]=if east then "east" else "west";table.insert(boxes,box) break end
+		end
+	end
+	return out
+end
 -- The big map's page: a window's, or a phone's (23/12, seen at 844 x 390: a map
 -- of 230 px under names of 5) the map as tall as the screen, the eight by their
 -- faces, only the great places named, the things to do beside it.
@@ -350,16 +380,21 @@ function Map:buildBig(phone)
 	local village,seals,_,names=drawVillage(kit,frame,Map.BIG,3,true)
 	self.bigVillage,self.bigSeals=village,seals
 	self.you=arrow(kit,self.bigVillage,if phone then 40 else 26)
-	if phone then
-		for _,n in names do
-			-- the faces say whose home it is; the great places keep their name, large
-			local keep=n.kind=="todo" or (n.kind=="place" and n.poi.tier==1)
-			n.label.Visible=keep and not n.face
+	do
+		-- the faces say whose home it is; the other names as large as there is room
+		local size=if phone then 24 else 19
+		local ask={}
+		for i,n in names do ask[i]={x=n.x,y=n.y,east=n.east,kind=n.kind,tier=n.poi.tier,face=n.face,chars=utf8.len(n.label.Text) or #n.label.Text} end
+		local said=Map.written(ask,size,if phone then 2 else 3,w)
+		for i,n in names do
+			local side=said[i]
+			n.label.Visible=side~=false
 			-- (a dot nobody names says nothing)
-			if not keep and not n.face then self.bigSeals[n.poi.id].Visible=false end
-			n.label.TextSize=23;n.label.Size=UDim2.fromOffset(300,28)
-			n.label.Position=UDim2.fromOffset(if n.east then n.x-316 else n.x+16,n.y-14)
-			if n.face then self.bigSeals[n.poi.id].Size=UDim2.fromOffset(50,50) end
+			if side==false and not n.face then self.bigSeals[n.poi.id].Visible=n.kind=="todo" end
+			n.label.TextSize=size;n.label.Size=UDim2.fromOffset(300,size+5)
+			n.label.TextXAlignment=if side=="east" then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+			n.label.Position=UDim2.fromOffset(if side=="east" then n.x-314 else n.x+14,n.y-math.floor((size+5)/2))
+			if n.face then self.bigSeals[n.poi.id].Size=UDim2.fromOffset(if phone then 50 else 44,if phone then 50 else 44) end
 		end
 	end
 	-- the things to do alone
@@ -372,11 +407,14 @@ function Map:buildBig(phone)
 		local y=top+(i-1)*step
 		local star=kit.frame(list,UDim2.fromOffset(26,y+px(14)-4),UDim2.fromOffset(18,18),M.gold or Color3.fromRGB(232,178,48),0);star.Rotation=45
 		kit.text(list,t.title,UDim2.fromOffset(58,y),UDim2.new(1,-66,0,px(28)),if phone then 34 else 24,M.cream,kit.TITLE_FONT)
-		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-66,0,px(22)),if phone then 23 else 15,M.cream,kit.BODY_FONT)
-		if not phone then kit.text(list,t.place,UDim2.fromOffset(58,y+50),UDim2.new(1,-66,0,18),12,M.redSoft or M.red,STRONG) end
+		kit.text(list,t.line,UDim2.fromOffset(58,y+px(27)),UDim2.new(1,-62,0,px(22)),if phone then 25 else 20,M.cream,kit.BODY_FONT)
+		if not phone then kit.text(list,t.place,UDim2.fromOffset(58,y+51),UDim2.new(1,-60,0,22),18,M.redSoft or M.red,STRONG) end
 	end
-	local legend=kit.text(list,"THE FACES: THE EIGHT, AT HOME     ◆ SOMETHING TO DO",UDim2.new(0,16,1,if phone then -66 else -56),UDim2.new(1,-32,0,if phone then 56 else 44),if phone then 20 else 13,M.cream,STRONG)
-	legend.TextWrapped=true
+	-- the two marks, one line each
+	local ls,lh=if phone then 25 else 18,if phone then 34 else 25
+	kit.text(list,"FACES: THE EIGHT, AT HOME",UDim2.new(0,16,1,-lh*2-10),UDim2.new(1,-24,0,lh),ls,M.cream,STRONG)
+	local mark=kit.frame(list,UDim2.new(0,20,1,-lh-10+math.floor(lh/2)-6),UDim2.fromOffset(12,12),M.gold or Color3.fromRGB(232,178,48),0);mark.Rotation=45
+	kit.text(list,"SOMETHING TO DO",UDim2.new(0,44,1,-lh-10),UDim2.new(1,-52,0,lh),ls,M.cream,STRONG)
 end
 
 function Map:shown() return self.root.Visible end

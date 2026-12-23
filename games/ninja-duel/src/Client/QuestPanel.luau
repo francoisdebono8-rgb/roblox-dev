@@ -37,7 +37,7 @@ function Q.done(view)
 	return n,all
 end
 -- The seven boxes: a day already paid, a day to come (today's is red).
-Q.PAST,Q.PAST_WORD=Color3.fromRGB(48,42,40),Color3.fromRGB(150,142,132)
+Q.PAST,Q.PAST_WORD=Color3.fromRGB(48,42,40),Color3.fromRGB(168,160,150)
 Q.TO_COME,Q.TO_COME_WORD=Color3.fromRGB(70,60,56),Color3.fromRGB(232,184,72)
 -- The streak band's words (pure).
 function Q.streakLine(view)
@@ -64,7 +64,7 @@ function Q.new(kit,gui)
 	local scale=kit.create("UIScale",card,{Scale=1})
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
-		scale.Scale=kit.fitScale(Vector2.new(v.X,v.Y-58),Q.W+24,Q.H+24,1.1)
+		scale.Scale=(kit.pageFit or kit.fitScale)(v,Q.W,Q.H)
 	end
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end);fit()
 	local function z(o,d) o.ZIndex=80+(d or 0);return o end
@@ -83,7 +83,7 @@ function Q.new(kit,gui)
 		local box=z(kit.frame(band,UDim2.fromOffset(16+(i-1)*(bw+8),44),UDim2.fromOffset(bw,48),M.cream,0),1)
 		-- (23/12, seen: cream words on cream boxes under the ink skin) its own colours
 		box:SetAttribute("OwnColors",true)
-		local head=z(kit.text(box,"DAY "..i,UDim2.fromOffset(0,2),UDim2.new(1,0,0,18),14,M.ink,STRONG,Enum.TextXAlignment.Center),2)
+		local head=z(kit.text(box,"DAY "..i,UDim2.fromOffset(0,2),UDim2.new(1,0,0,18),16,M.ink,STRONG,Enum.TextXAlignment.Center),2)
 		local pay=z(kit.text(box,"+"..ryo,UDim2.fromOffset(0,20),UDim2.new(1,0,0,26),22,M.ink,kit.TITLE_FONT,Enum.TextXAlignment.Center),2)
 		head:SetAttribute("OwnColors",true);pay:SetAttribute("OwnColors",true)
 		self.dayWords=self.dayWords or {};self.dayWords[i]={head,pay}
@@ -120,7 +120,7 @@ function Q:draw()
 		line.ZIndex=81;table.insert(self.drawn,line)
 		kit.create("UIStroke",line,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local tier=kit.frame(line,UDim2.fromOffset(12,12),UDim2.fromOffset(96,28),M.ink,0);tier.ZIndex=82
-		kit.text(tier,row.tier,UDim2.fromScale(0,0),UDim2.fromScale(1,1),15,M.cream,STRONG,Enum.TextXAlignment.Center).ZIndex=83
+		kit.text(tier,row.tier,UDim2.fromScale(0,0),UDim2.fromScale(1,1),17,M.cream,STRONG,Enum.TextXAlignment.Center).ZIndex=83
 		local words=kit.text(line,row.text,UDim2.fromOffset(122,10),UDim2.new(1,-300,0,32),24,M.ink,kit.TITLE_FONT)
 		words.ZIndex=83;words.TextScaled=true
 		kit.create("UITextSizeConstraint",words,{MaxTextSize=24,MinTextSize=14})
