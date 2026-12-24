@@ -19,7 +19,7 @@ Chaque texte nomme une chose que le joueur peut faire. L'interface du jeu reste 
 - L'attaque du toit et la course du ninja dans le village : sa statue est déplacée par script, avec les clips du voleur du jeu.
 - Le duel : `sceneFilm`, les vrais coups du moteur, dans un ordre écrit. Le ninja a la tenue du voleur et le kit Copycat.
 - La caméra n'est pas celle du joueur. Tenue bleu canard mise à la main. Passants, bandeau d'objectif et musique du jeu retirés.
-- Le duel est monté de six prises. La dernière boule de feu vient de la nuit précédente (« ROUND 2 » à l'écran), son après-coup d'une autre prise ; la coupe est dans les flammes.
+- Le duel est monté de six prises. La dernière boule de feu vient du tournage de « I GOT ROBBED. », une heure plus tôt (« ROUND 2 » à l'écran), son après-coup d'une autre prise ; la coupe est dans les flammes.
 - Deux arrêts sur image voulus (dragon sous les pieds, feu contre dragon). Les accrocs de Studio sont refermés au montage.
 
 ## Pour le DEV
