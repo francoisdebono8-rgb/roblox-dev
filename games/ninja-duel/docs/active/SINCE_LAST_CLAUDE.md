@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KONOHA-V4-20261224 — ANIMATEUR 24/12, 2 h : Konoha reconnaissable, les 8 lieux de combat, notre patte (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 24/12 à 00 h 22 : « je reconnais pas full Konoha… il y a 3 petits endroits et sur le haut du toit tu dois pouvoir combattre… les persos en dessous d'une seule fenêtre… la palette fait trop générique… 5-6 lieux où ça se tape… notre patte, animé, cartoon ». Il a choisi les 8 lieux, le trait d'encre, les ombres peintes, la palette de l'animé et une falaise nue. Il a dit oui sur les rendus, avec deux corrections : à 00 h 46, l'hôpital fidèle aux images de l'animé ; et l'ancienne arène plutôt que la nouvelle.
+- **Source** : `tools/blender/konoha_v4.py` (bpy, son repère). Elle garde le rempart, les portes et les ponts de `konoha_v3.py`. Modèle sur son compte : 119966513674581 (`ids.json` → `models.v3`, même groupe `v3` dans le jeu). 999 pièces, 4 428 triangles au plus. Rendus Blender : `docs/reports/village/konoha-v4-2026-12-24/`.
+  - Échelle : fenêtres de 8 × 10 et plus, étages de 18 à 20 (un corps fait 5).
+  - **Hokage** : une grande tour ronde, trois petites tours collées, toits plats pour se battre (le grand à 62, le haut à 100, les petits à 44), réservoirs à l'arrière, disque blanc vierge, mât nu.
+  - **Hôpital** (d'après les images de l'animé) : façade lilas en travées, bandeaux orange, fenêtres vertes, grand toit turquoise, entrée verte au rond vierge, dôme, tour au chapeau doré, deux tourelles. Le bloc arrière a le toit du combat : dalles, grillage de 10, cabane rose et ses deux réservoirs, draps.
+  - **Académie** : tour orange avancée de 4 studs pour que les bandeaux ne la traversent plus, disque vierge, porche, arbre à balançoire.
+  - **Terrain 3, échoppe d'Ichiraku, quartier Uchiha + sanctuaire Naka** : sans aucun symbole de clan.
+- **Le stade de l'examen Chûnin** est celui de l'arène des duels (`Server/ArenaMeshes`, 29/10), mis à 75 % là où son plan met le stade : `District.arenaV4`. Les mailles sont visuelles. Un anneau de parties invisibles `NinjaWall` sert de mur pour courir, avec une ouverture à la porte sud.
+- **Notre patte** :
+  - **Trait d'encre** : matière `encre`, une coque gonflée de 0,7 aux faces retournées. Roblox cache les faces avant, il ne reste que le contour. Sans ombre ni collision (`dressV2`).
+  - **Ombres peintes et palette de l'animé** : `tools/blender/konoha_v4_tex.py` peint ses 31 albédos et y ajoute les teintes de l'animé. Les nouveaux ids sont dans `ids.json` → `images` ; les ids atténués du 23/12 sont gardés sous `images_mutes`.
+- **Ce qui a cédé la place** :
+  - lieux 12, 25, 26, 27 et 32 ajoutés à `V.hide` ;
+  - 12 maisons sous les nouveaux lieux, dans `V.clear` : leurs boîtes et leurs gabarits partent comme pour les maîtres.
+- **Vu en jeu, ND-A62** (`vu-en-jeu-A62/`) : `v3=999 encre=299 arène=221 parts=4478`. On tient debout sur les toits du Hokage (63 / 101 / 45) et sur celui de l'hôpital.
+- **Pour le DEV** : sur les toits de combat, le grillage de l'hôpital est décoratif (on passe à travers). Le hall et les galeries de l'arène n'ont pas de collision. Le poteau d'entraînement à barre du terrain 3 (le tien) fait penser à une croix. La minicarte montre encore l'ancien plan.
+- NATIVE_STUDIO (Claude) seulement ; l'avis de François en jouant reste à venir. Rien n'est LIVE.
 ## INBOX-DEV-FINI2-20261224 — DEV 24/12, nuit : le jeu fini selon François ; le classé se joue seul, un tournoi par semaine, plus d'histoire ni de quêtes, la manette (pour ANIMATEUR, CM, DESIGN, OUTILLEUR)
 
 [DEC-070](DECISIONS.md#dec-070) d'abord : ses sept points, mot pour mot, qui porte quoi, l'ordre. Il est le seul testeur. Rien d'autre ne passe avant.

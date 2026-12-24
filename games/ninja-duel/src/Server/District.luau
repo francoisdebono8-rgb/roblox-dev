@@ -266,6 +266,10 @@ function District.dressV2(part,group,V,surfaces)
 		if mat=="uni_lanterne" then part.Material=Enum.Material.Neon;part.CastShadow=false end
 	end
 	if mat=="uni_eau" then part.Transparency=1;part.CanCollide=false;part.CanQuery=false;return end
+	-- (24/12, « notre patte, animé, cartoon ») konoha_v4.py's ink: a shell round each volume, its faces
+	-- turned in; Roblox culls the near ones and only the rim round the silhouette shows. It is a line:
+	-- no shadow (it would shade its own building), nothing to stand on or to hit
+	if mat=="encre" then part.CastShadow=false;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;return end
 	if group=="v3" then
 		-- (23/12, 14 h) the wall, the gates and the landmarks of konoha_v3.py: what has body is solid
 		local wall=string.sub(part.Name,1,4)=="mur_"
@@ -399,6 +403,69 @@ function District.hiddenV2(name,V)
 	for _,p in V.hide or {} do if string.sub(name,1,#p)==p then return true end end
 	return false
 end
+-- (24/12, « on en avait fait une déjà d'arène… celle qu'on avait était plutôt pas mal ») the Chûnin
+-- stadium of the village is the duel arena's (Server/ArenaMeshes, tools/blender/arena_assets.py, 29/10):
+-- its bowl, its smooth wall to run on, its hall and wings, its trees, at V.arena.scale, where his plan puts
+-- the stadium. The meshes are visual (ArenaMeshes.place); the wall you run on is a ring of unseen parts
+-- (as World's Boundary), the field is earth. Built when the meshes are ready (they load once).
+function District.arenaV4(V,at,root)
+	local A=V.arena
+	if not A then return end
+	local ok,ArenaMeshes=pcall(require,script.Parent.ArenaMeshes)
+	if not ok or not ArenaMeshes then return end
+	local s=A.scale or 1
+	local origin=(at*CFrame.new(A.x,0,-A.y)).Position
+	local R,wallH=145*s,40*s
+	local folder=Instance.new("Folder");folder.Name="arene";folder.Parent=root
+	local floor=Instance.new("Part");floor.Name="Arena floor";floor.Anchored=true;floor.Shape=Enum.PartType.Cylinder
+	floor.Size=Vector3.new(1,2*R+4,2*R+4);floor.CFrame=CFrame.new(origin+Vector3.new(0,.15,0))*CFrame.Angles(0,0,math.pi/2)
+	floor.Color=Color3.fromRGB(196,170,124);floor.Material=Enum.Material.SmoothPlastic;   -- (ND-A61: Ground read dark brown)
+	floor.TopSurface=Enum.SurfaceType.Smooth
+	floor:SetAttribute("WorldMaterial","earth");floor.Parent=folder
+	local segments=72
+	local width=2*math.pi*(R+1)/segments+.3
+	for k=0,segments-1 do
+		local a=k/segments*math.pi*2
+		if k<=1 or k==segments-1 then continue end   -- the gate, south (+Z): the way in on foot
+		local dir=Vector3.new(math.sin(a),0,math.cos(a))
+		local mid=origin+dir*(R+1+9*s)+Vector3.new(0,wallH/2,0)
+		local w=Instance.new("Part");w.Name="Boundary";w.Anchored=true;w.Transparency=1;w.CastShadow=false;w.CanTouch=false
+		w.Size=Vector3.new(width,wallH,2+18*s);w.CFrame=CFrame.lookAt(mid,origin+Vector3.new(0,wallH/2,0))
+		w:SetAttribute("NinjaWall",true);w.Parent=folder
+	end
+	local decor=Instance.new("Folder");decor.Name="Decor";decor.Parent=folder
+	task.spawn(function()
+		ArenaMeshes.preload()
+		local t0=os.clock()
+		while not ArenaMeshes.ready() and os.clock()-t0<90 do task.wait(.5) end
+		if not ArenaMeshes.ready() then root:SetAttribute("Arena","meshes not ready");return end
+		local function asset(name,cf,sc) return ArenaMeshes.place(decor,name,cf,(sc or 1)*s) end
+		for k=0,7 do
+			local slice=CFrame.new(origin)*CFrame.Angles(0,k*math.pi/4,0)
+			asset("WallSector",slice);asset("ShellSector",slice)
+		end
+		local HS=1.35
+		local kage=origin+Vector3.new(0,(40+16*HS)*s,-(145-.5+11*HS)*s)
+		asset("Hall",CFrame.lookAt(kage,Vector3.new(origin.X,kage.Y,origin.Z)),HS)
+		for _,w in {{.34,1},{.7,.8}} do
+			for _,sg in {-1,1} do
+				local az=math.pi+sg*w[1]
+				local p=origin+Vector3.new(math.sin(az)*(145+9)*s,41.2*s,math.cos(az)*(145+9)*s)
+				asset("Wing",CFrame.lookAt(p,Vector3.new(origin.X,p.Y,origin.Z)),w[2])
+			end
+		end
+		asset("Gate",CFrame.new(origin+Vector3.new(0,8*s,(145-.4)*s)))
+		for k=0,35 do
+			local a=k/36*math.pi*2
+			asset("Bush",CFrame.new(origin+Vector3.new(math.sin(a),0,math.cos(a))*(R-4))*CFrame.Angles(0,a*7,0),1+(k%3)*.2)
+		end
+		for _,sp in {{.55,112,.9},{1.6,104,.8},{2.4,110,.85},{3.3,98,.75},{3.9,116,.95},{5.3,106,.85},{6.0,92,.75}} do
+			asset("Tree",CFrame.new(origin+Vector3.new(math.sin(sp[1])*sp[2]*s,0,math.cos(sp[1])*sp[2]*s))*CFrame.Angles(0,sp[1]*3,0),sp[3])
+		end
+		root:SetAttribute("Arena",#decor:GetChildren())
+	end)
+end
+
 -- his river and ponds as Roblox water (« pas les textures d'eau »): a shallow band over the ground
 function District.waterV2(V,at)
 	local T=workspace.Terrain
@@ -482,6 +549,13 @@ function District.buildV2(folder,district)
 			end
 		end
 	end
+	-- (24/12) the houses under konoha_v4.py's bigger places give way too (Shared/KonohaV2.clear)
+	for _,h in V.houses do
+		if table.find(V.clear or {},h[16]) and not gone[h[16]] then
+			gone[h[16]]=true
+			table.insert(goneBoxes,{cf=at*CFrame.new(h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],h[9],h[10],h[11],h[12]),size=Vector3.new(h[13],h[14],h[15])})
+		end
+	end
 	local function inGone(pos)
 		for _,b in goneBoxes do
 			local l=b.cf:PointToObjectSpace(pos)
@@ -550,6 +624,7 @@ function District.buildV2(folder,district)
 	end
 	District.floors(folder,require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage).Floors)
 	District.waterV2(V,at)
+	District.arenaV4(V,at,root)
 	local g=0 for _ in gone do g+=1 end
 	root:SetAttribute("HousesGivenWay",g)
 	task.spawn(function() root:SetAttribute("Exact",District.exact(exact)) end)
