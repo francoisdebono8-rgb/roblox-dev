@@ -186,6 +186,9 @@ test("how hard they fight follows their rating; what they learned fits their mas
 	for _,r in List.LIST do
 		local x=List.strength(r.rating)
 		assert(x>=last and x>=0 and x<=#AI.STEPS-1,"strength of "..r.id..": "..x);last=x
+		assert(x<=0 or x>=#AI.STEPS-1 or math.abs(List.ratingAt(x)-r.rating)<1e-6,"the rating back from the strength of "..r.id)
+		local own=List.strength(r.rating,r.kit)
+		assert(own>=0 and own<=#AI.STEPS-1 and (List.EDGE[r.kit]>0)==(own<x) or x==own,"his kit's weight: "..r.id)
 	end
 	local slow=math.huge
 	for k=0,(#AI.STEPS-1)*4 do
@@ -249,6 +252,18 @@ test("in the streets: up to three around a walker who has a kit, the next one fi
 	assert(other and other.key~=free.key,"by the rogue")
 	local all={};for _,x in near do all[x.key]=true end
 	assert(SoloPlay.rivalSite(root.Position,near,{},nil,all)==free,"nowhere when every place has a rogue")
+	-- (24/12, Studio: a challenger on a rival's very spot) one person a place
+	local held=sp:standing()
+	for _,c in sp.rivals do assert(held[c.site.key],"a rival's place is free") end
+	sp.nextChallenge=0
+	sp:challengeStep(t)
+	assert(sp.challenge and not held[sp.challenge.site.key] and sp:standing()[sp.challenge.site.key],"the challenger stands on a rival")
+	local first=sp.rivals[#sp.rivals]
+	sp:summon("Lion",first.site,root.Position,t)
+	assert(sp.challenge.site==first.site and table.find(sp.rivals,first)==nil,"the one who stood there stays")
+	sp:challengeGone(t);sp.nextChallenge=math.huge
+	sp.nextRival=0;sp:rivalsStep(t)
+	assert(#sp.rivals==SoloPlay.Rivals.most,"nobody came in his place")
 	-- from afar: no; beside him: the place, and he leaves the street
 	assert(sp:acceptRival(q,shown[1].id)==nil,"taken from afar")
 	root.Position=HubMap.Origin+shown[1].site.at+V.new(0,3,4)
@@ -366,6 +381,9 @@ test("the screens: the page's rows, what is at stake, the card's news, the tag o
 	table.remove(streets,1);jun.Parent=nil
 	tags:refresh(world,V.new(0,0,0))
 	assert(#told==1 and tags:where("jun")==nil,"he left: his dot stays")
+	-- (24/12, Studio) down a street, the nearest name only where two would cover each other
+	local room=Tags.room({{x=500,y=200,w=150,h=64},{x=540,y=230,w=150,h=64},{x=700,y=200,w=150,h=64},{x=560,y=180,w=150,h=64}})
+	assert(room[1] and not room[2] and room[3] and not room[4],"one name over another")
 	local yaw=3
 	for _=1,200 do yaw=Tags.turn(yaw,-3,1/60) end
 	assert(math.abs(((yaw+3+math.pi)%(2*math.pi))-math.pi)<.05 and yaw>3,"turned the long way round: "..yaw)

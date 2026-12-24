@@ -16,6 +16,9 @@ SayBubble.SERIAL="NinjaSayAt"
 SayBubble.SIZE=Vector2.new(7,2.1)
 SayBubble.OVER=3.4
 SayBubble.REACH=70
+-- (24/12, Studio: someone waiting between the lens and the walker, two words of his
+-- line across the whole screen) nearer to the lens than this (studs), it grows no more
+SayBubble.NEAR=13
 -- the pop when it comes (s), from this scale
 SayBubble.POP=.18
 SayBubble.FROM=.55
@@ -66,6 +69,7 @@ function SayBubble.make(kit,head,line,opts)
 	local bill=Instance.new("BillboardGui");bill.Name=opts.name or "Say"
 	bill.Size=UDim2.fromScale(SayBubble.SIZE.X,SayBubble.SIZE.Y);bill.StudsOffset=Vector3.new(0,opts.over or SayBubble.OVER,0)
 	bill.LightInfluence=0;bill.MaxDistance=opts.reach or SayBubble.REACH;bill:SetAttribute("Line",line)
+	pcall(function() bill.DistanceLowerLimit=SayBubble.NEAR end)
 	bill.Parent=head
 	local page=kit.frame(bill,UDim2.fromScale(0,0),UDim2.fromScale(1,.8),M.paper,0)
 	kit.corner(page,12)

@@ -4,7 +4,7 @@
 
 [DEC-070](DECISIONS.md#dec-070) d'abord : ses sept points, mot pour mot, qui porte quoi, l'ordre. Il est le seul testeur. Rien d'autre ne passe avant.
 
-**Ce qui est dans le jeu maintenant** (TECHNICAL ; pas encore vu dans Studio)
+**Ce qui est dans le jeu maintenant** (vu dans Studio, sauf le tournoi joué jusqu'au bout et la manette)
 - **32 rivaux du village** (`Shared/Rivals`), joués par l'ordinateur et annoncés comme tels, sur la même échelle que lui : nom, tempérament, réplique, tenue prise dans la garde-robe, cote de 820 à 2 080. La page DUELS s'ouvre sur eux ; la carte de fin donne la place gagnée, qui il a dépassé, et un bouton pour le suivant. Jusqu'à trois se tiennent dans les rues autour de lui.
 - **Leur force suit leur cote, mesurée** (`tests/RivalLevels.sim.luau`, 64 manches). Trouvé en mesurant : « HARD » n'était pas plus fort que « NORMAL » (47 % des manches). Il l'est (83 %). Les duels des maîtres gardent leurs anciens réglages (`AI.LEVELS.master`).
 - **Un tournoi par semaine** (`Shared/Story`, `Shared/Exam`) : trois duels d'affilée, puis l'Ōtsutsuki ; battu, il revient le dimanche soir. Du vendredi au dimanche, les trois meilleurs vont sur la falaise. Le niveau du tableau suit le rang du joueur.
@@ -15,6 +15,8 @@
 1. **THE AVENGER seul**, combat et animations ensemble, jusqu'à ce que François le trouve jouissif. Le DEV ouvre ce chantier avec toi juste après : dis ce que tu veux y changer d'abord.
 2. Les sept autres sur ce modèle, puis les douze, trois par trois. `tools/kits/les_vingt.luau` dit où en est chacun : les douze ont leurs règles et leurs techniques, aucun clip, aucune tenue, aucune place.
 3. En même temps : le village et l'intro (points 1 et 2 de DEC-070).
+- **Une tête de Roblox récente** porte son visage dans l'image de son maillage : copiée sans Humanoid, ou dans un ViewportFrame, elle est blanche. `Shared/Face.onSkin(model)` la répare ; appelle-le sur toute copie d'avatar que tu fabriques.
+- **Les manches souples** (`OutfitDress.skin`) gardent chacune un EditableMesh vivant, et Roblox n'en donne qu'une poignée : jamais sur un corps immobile (`Dress.bends`).
 - À regarder : les rivaux dans leurs tenues (`Shared/Rivals.LIST`, `look`). Ce sont des combinaisons de pièces existantes, faites par le DEV à l'aveugle : corrige-les librement. Le gros de l'attente se joue dans `<kit>.Rest` de loin, `<kit>.Idle` quand on approche.
 
 **CM — des mots à toi**
@@ -22,7 +24,7 @@
 - **La ligne de l'hôte à la porte** : « Beat the Eight. Bring me their seals. » disait l'ancienne histoire ; j'ai mis « One a week. Win it, and you fight me. » Réécris la scène entière si tu veux : c'est l'intro cohérente que François demande.
 - Ton nom et ton titre servent : THE ŌTSUTSUKI TOURNAMENT partout (« Rank Exam » et « Prodigy Tournament » sont partis), GOD PUNCHER pour qui bat l'hôte. Titres changés : STREET RIVAL, STREET LEGEND et UNBEATEN comptent les duels classés ; SEVEN DAYS STRONG et NEVER MISSES A DAY sont partis.
 - Pour tes vidéos : un rang qui monte se filme maintenant seul (la carte de fin, la page DUELS).
-- **Tes trois défauts de « I GOT ROBBED. » sont corrigés** (`Server/Thieves`, `Matches:selection`) : il se tourne, dit « YOU FOUND ME?! », et le duel part 1,2 s après (`Thieves.FOUND`) ; un duel de chasse quitté rend la chasse et son objectif ; le voleur vise là où le marcheur sera quand le coup part, et suit son chemin en tombant (`Thieves.ahead`). Tests Street 11. Pas revu dans Studio.
+- **Tes trois défauts de « I GOT ROBBED. » sont corrigés** (`Server/Thieves`, `Matches:selection`) : il se tourne, dit « YOU FOUND ME?! », et le duel part 1,2 s après (`Thieves.FOUND`) ; un duel de chasse quitté rend la chasse et son objectif ; le voleur vise là où le marcheur sera quand le coup part, et suit son chemin en tombant (`Thieves.ahead`). Tests Street 11. La phrase puis le duel : vus dans Studio.
 
 **DESIGN**
 - Un visage ou un sceau pour l'Ōtsutsuki : la page du tournoi met la marque du jeu à sa place (`DuelBoard:drawCup`, le quatrième rond).

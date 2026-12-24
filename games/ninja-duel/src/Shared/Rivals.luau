@@ -252,7 +252,13 @@ end
 -- passes normal, an ANBU ends at hard, KAGE is past it. The steps are measured
 -- (tests/RivalLevels.sim.luau, Server/AI.LEVELS): the same kit on both sides.
 R.STRENGTH={{780,0},{1000,.4},{1100,.65},{1250,1},{1450,1.5},{1700,2.1},{2000,3.1},{2100,4}}
-function R.strength(rating)
+-- What a kit alone is worth in the computer's hands, in points: at the same strength on
+-- both sides Sand wins 78 rounds in 100, Lion 33 (measured, 24/12, easy and normal, 168
+-- rounds a kit: tests/KitMatrix.sim.luau). Taken off, so that two rivals of one rating are
+-- as hard. To be measured again when a kit's blows change.
+R.EDGE={Sand=200,Legion=95,Copycat=60,Leaf=0,Flashstep=-30,Mirage=-90,GentleFist=-105,Lion=-120}
+function R.strength(rating,kit)
+	rating-=kit and R.EDGE[kit] or 0
 	local t=R.STRENGTH
 	if rating<=t[1][1] then return t[1][2] end
 	for i=2,#t do
@@ -262,6 +268,18 @@ function R.strength(rating)
 		end
 	end
 	return t[#t][2]
+end
+-- (pure) The rating that plays at the strength `x`.
+function R.ratingAt(x)
+	local t=R.STRENGTH
+	if x<=t[1][2] then return t[1][1] end
+	for i=2,#t do
+		if x<=t[i][2] then
+			local a,b=t[i-1],t[i]
+			return a[1]+(b[1]-a[1])*(x-a[2])/(b[2]-a[2])
+		end
+	end
+	return t[#t][1]
 end
 -- (pure) The name of the nearest level: what a win pays (Masters.duelGain).
 function R.level(rating)

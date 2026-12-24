@@ -376,8 +376,36 @@ function Board:pose(b,dt)
 	local len=math.max(MovePreview.Authored.length(b.clip),.1)
 	pcall(MovePreview.pose,b.frame,b.clip,b.t%len)
 end
+-- (24/12, Studio: across from his ninja on guard, the rival stood like a post) The
+-- picked rival takes his kit's guard, as he does in the street. His clothes come
+-- after him, piece by piece: his joints are read again when they do.
+Board.HIS_TURN=18
+function Board:rivalGuard(dt)
+	local s=self.stage
+	local model=s and s.preview and s.preview.model
+	if not model or not MovePreview or not s.kit then return end
+	if s.held~=model then
+		s.held=model;s.pieces=nil
+		for _,c in s.watch or {} do c:Disconnect() end
+		s.watch={}
+		pcall(function()
+			s.watch={model.DescendantAdded:Connect(function() s.pieces=nil end),model.DescendantRemoving:Connect(function() s.pieces=nil end)}
+		end)
+	end
+	if s.pieces==nil and os.clock()>=(s.readAt or 0) then
+		s.pieces=true;s.readAt=os.clock()+.2
+		local f=MovePreview.hold(s.preview.view,s.preview.lens,model)
+		if not f then return end
+		f.home=CFrame.Angles(0,math.rad(Board.HIS_TURN),0)
+		s.his={frame=f,clip=idleClip(s.kit),t=s.his and s.his.t or 0}
+		self:pose(s.his,0)
+		local size=s.preview.view.AbsoluteSize
+		pcall(MovePreview.fit,f,size.X/math.max(1,size.Y),1.04)
+	end
+	self:pose(s.his,dt)
+end
 function Board:step(dt)
-	if self.tab=="ladder" then self:pose(self.mine,dt) end
+	if self.tab=="ladder" then self:pose(self.mine,dt);self:rivalGuard(dt) end
 	if self.tab~="rivals" then return end
 	self:pose(self.mine,dt);self:pose(self.his,dt)
 	-- the portraits come a few seconds after the server starts
@@ -486,7 +514,7 @@ function Board:rivalStage(at,w,h,r)
 	local paint=nil
 	pcall(function() local c=Shop.item(r.look.hairColor).colors.Hair;paint=Color3.fromRGB(c[1],c[2],c[3]) end)
 	local ok,shown=pcall(function() return s.preview:show(table.concat(Ladder.items(r.id),","),body,paint,true) end)
-	if ok and shown then s.id=r.id end
+	if ok and shown then s.id=r.id;s.kit=r.kit end
 end
 function Board:drawLadder(L,ck)
 	local kits=self.kits

@@ -206,6 +206,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 24/12 DEV (TECHNICAL) : `tools/kits/les_vingt.luau` dit où en est chacun des 20. Les 8 ont de 139 à 161 clips Blender, un arbre, une tenue ; les 12 autres ont leurs règles et leurs techniques, et rien d'autre.
 - outcome: PENDING
 
+<a id="bal-002"></a>
+## BAL-002 — L'équilibre des huit, mesuré : Sand gagne 78 manches sur 100, Lion 33
+
+- status: OPEN
+- priority: P1
+- dependencies: NONE
+- subsystem: combat
+- character: ALL
+- summary: Même force d'ordinateur des deux côtés, chaque kit contre les sept autres (`tests/KitMatrix.sim.luau`, 168 manches par kit, forces EASY et NORMAL) : Sand 78 %, Legion 64, Copycat 59, Leaf 49, Flashstep 46, Mirage 38, GentleFist 35, Lion 33. L'écart vient du kit seul, joué par l'ordinateur ; entre deux humains il n'est pas connu. En attendant, il est retiré de la force des rivaux et des adversaires du tournoi (`Shared/Rivals.EDGE`). À reprendre avec THE AVENGER (DEC-070, points 3 et 4), qui est le dernier des huit.
+- sources: [DEC-070](DECISIONS.md#dec-070) · [CURRENT_STATE](CURRENT_STATE.md)
+- validation: chaque kit entre 42 et 58 % contre les sept autres dans le même calcul, sans retirer à aucun ce qui le rend lui-même ; puis des duels joués par François avec Lion et contre Sand.
+- evidence: 24/12 DEV (TECHNICAL) : les deux tableaux.
+- outcome: PENDING
+
 <a id="rank-001"></a>
 ## RANK-001 — Le classé jouable seul, le tournoi de la semaine, plus d'histoire ni de quêtes
 
@@ -217,7 +231,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: DEC-070, point 7. (1) Des rivaux du village joués par l'ordinateur, à la cote vraie, font bouger le rang ; (2) la page DUELS s'ouvre sur l'échelle autour du joueur, le combat suivant est à un bouton ; (3) des rivaux se tiennent dans les rues et le défient ; (4) chapitres, sceaux, quêtes du jour et jours d'affilée disparaissent du jeu ; (5) le tournoi de la semaine est le grand rendez-vous, l'Ōtsutsuki son dernier combat.
 - sources: [DEC-070](DECISIONS.md#dec-070) · [DEC-043](DECISIONS.md)
 - validation: seul, un joueur neuf voit son rang bouger dès son premier combat classé, sait qui battre ensuite et enchaîne sans repasser par un menu ; la force de chaque rival suit sa cote (mesurée) ; plus un mot de chapitre ni de quête à l'écran ; vu dans Studio, puis François en jouant.
-- evidence: 24/12 DEV (TECHNICAL) : (1) à (5) faits. Tests Rivals 8, Story 7, Tournament, MastersView, Shop, Ranked, HubLayout, InkSkin (manette) ; force mesurée par `tests/RivalLevels.sim.luau`. Pages dessinées à 1920 × 1080, 1292 × 860 et 749 × 388 (`tools/ui`). Reste : le voir dans Studio, une partie entière à la manette, l'avis de François.
+- evidence: 24/12 DEV (TECHNICAL) : (1) à (5) faits. Tests Rivals 8, Story 7, Tournament, MastersView, Shop, Ranked, HubLayout, InkSkin (manette) ; force mesurée par `tests/RivalLevels.sim.luau`. Pages dessinées à 1920 × 1080, 1292 × 860 et 749 × 388 (`tools/ui`). 24/12, 1 h 37 – 2 h 50 (NATIVE_STUDIO) : la rue, le duel, la carte de fin, RANKED et TOURNAMENT vus ; François y a joué. Reste : un tournoi jusqu'à l'Ōtsutsuki, une partie entière à la manette, l'avis de François.
 - outcome: PENDING
 
 <a id="fini-001"></a>

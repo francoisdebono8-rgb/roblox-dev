@@ -70,4 +70,10 @@ function Ink.strokeWidth(right:number,width:number,room:number?):number
 end
 
 Ink.ORDER={"Legion","Lion","Leaf","GentleFist","Sand","Copycat","Mirage","Flashstep"}
+-- (24/12, Studio: « YOUR FIRST DUEL » across the screen, coming back from it) (pure) A
+-- goal's band {chapter, head, sub, hold, style} that waited behind a page, and is no
+-- longer the goal (`goal`): not said. A level, a rank (its style) is always said.
+function Ink.stale(b:any,goal:any):boolean
+	return b~=nil and b[1]==nil and b[5]==nil and type(goal)=="string" and goal~="" and string.upper(b[2] or "")~=string.upper(goal)
+end
 return Ink

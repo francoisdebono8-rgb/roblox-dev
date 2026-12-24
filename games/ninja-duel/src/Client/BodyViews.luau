@@ -63,6 +63,7 @@ function BodyViews.copy(source)
 		local Face=require(game:GetService("ReplicatedStorage").NinjaDuel.Face)
 		local face=Face.find(copy)
 		if face then Face.tint(face,nil);Face.set(face,"calm") end
+		Face.onSkin(copy)
 		for _,d in copy:GetDescendants() do
 			if d.Name=="Iris" and d:IsA("BasePart") then
 				local color,material=d:GetAttribute("NDIrisColor"),d:GetAttribute("NDIrisMaterial")

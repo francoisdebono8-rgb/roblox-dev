@@ -227,6 +227,14 @@ end
 
 -- Dresses the body that holds `holder` (a server "NinjaOutfit"); returns the
 -- number of pieces put on.
+-- (24/12, Studio: on the page DUELS, a rival dressed, then his sleeves and his tunic
+-- twisted off him a second later; « Failed to create empty EditableMesh » at every duel)
+-- Who gets the sleeves that bend (Dress.skin): a body that moves. A ViewportFrame does
+-- not drive their bones, and each keeps a live EditableMesh, of which a client has a
+-- handful: not for a page's still body, nor for a rival who waits in the street.
+function Dress.bends(holder,body)
+	return not (holder:GetAttribute("NinjaPreview")==true or body:GetAttribute("NinjaRival")~=nil)
+end
 function Dress.wear(holder)
 	if not okMeshes then return 0 end
 	local body=holder.Parent
@@ -292,9 +300,10 @@ function Dress.wear(holder)
 	for _,piece in holder:GetChildren() do hide(piece) end
 	holder.ChildAdded:Connect(hide)
 	Dress.dressed[holder]=folder
+	local bends=Dress.bends(holder,body)
 	if #later>0 and okFit and OutfitFit.enabled then
-		task.spawn(function() Dress.refit(folder,body,later);pcall(Dress.skin,folder,body) end)
-	else
+		task.spawn(function() Dress.refit(folder,body,later);if bends then pcall(Dress.skin,folder,body) end end)
+	elseif bends then
 		task.spawn(function() pcall(Dress.skin,folder,body) end)
 	end
 	-- re-dressed by the server (the old holder goes): this one goes too

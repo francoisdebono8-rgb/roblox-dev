@@ -733,7 +733,7 @@ function Ink:show(s)
 		self.pendingBand=self.lastBand;self.announcing=nil;self.band.Visible=false
 	elseif clear and self.pendingBand and s.village then
 		local b=self.pendingBand;self.pendingBand=nil
-		self:announce(b[1],b[2],b[3],b[4],b[5])
+		if not Ink.stale(b,s.goal) then self:announce(b[1],b[2],b[3],b[4],b[5]) end
 	end
 	if self.announcing then self.band.Visible=clear end
 	self.pill.Visible=clear and (s.goal or "")~="" and not self.announcing

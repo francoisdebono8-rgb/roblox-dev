@@ -440,7 +440,8 @@ function Map:inkStyle(on,chakra)
 	if on and not self.round then
 		local round=Instance.new("CanvasGroup")
 		round.Name="Round";round.BackgroundColor3=self.window.BackgroundColor3;round.BorderSizePixel=0
-		round.Position=self.window.Position;round.Size=self.window.Size;round.ZIndex=self.window.ZIndex;round.GroupTransparency=.06
+		-- (24/12, Studio: a street board's words read through the map) nothing shows through it
+		round.Position=self.window.Position;round.Size=self.window.Size;round.ZIndex=self.window.ZIndex
 		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=round
 		round.Parent=self.mini
 		self.window.Parent=round;self.window.Position=UDim2.new();self.window.BackgroundTransparency=1

@@ -89,6 +89,7 @@ function Preview.copy(character)
 	character.Archivable=was
 	if not ok or not copy then return nil end
 	strip(copy)
+	pcall(function() require(game:GetService("ReplicatedStorage").NinjaDuel.Face).onSkin(copy) end)
 	pcall(Preview.rest,copy)
 	local root=copy:FindFirstChild("HumanoidRootPart")
 	if root then

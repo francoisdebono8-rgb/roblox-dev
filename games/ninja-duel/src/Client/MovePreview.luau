@@ -179,6 +179,13 @@ function Preview.frameOf(parent,source)
 	end)
 	return if ok then f else nil
 end
+-- (24/12) A body another page dressed on its own stage (Client/StylePreview: its frame,
+-- its lens, the copy), to be moved here. Asked again when its pieces change.
+function Preview.hold(vp,cam,model)
+	local root=model and model:FindFirstChild("HumanoidRootPart")
+	if not Authored or not root or not vp or not cam then return nil end
+	return {vp=vp,cam=cam,model=model,root=root,home=CFrame.identity,order=links(model),centre=Vector3.zero,full=true}
+end
 function Preview.shot(parent,body,full)
 	if not body or not Authored then return nil end
 	local vp=Instance.new("ViewportFrame")
@@ -186,6 +193,7 @@ function Preview.shot(parent,body,full)
 	-- (27/11, « peu lisible ») lit from the front and above, as the lens sees it
 	vp.LightDirection=Vector3.new(.3,-.8,.6)
 	local model=body:Clone()
+	pcall(function() require(game:GetService("ReplicatedStorage").NinjaDuel.Face).onSkin(model) end)
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.Anchored=true end end
 	pcall(function()
 		local at=model:FindFirstChild("HumanoidRootPart")

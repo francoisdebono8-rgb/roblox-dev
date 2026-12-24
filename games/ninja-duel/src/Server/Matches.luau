@@ -973,23 +973,24 @@ Matches.LEVELS={easy=true,normal=true,hard=true,first=true,master=true}
 -- the match `m` of the bracket (1-4 the quarters, 5-6 the semis, 7 the final, 8 the
 -- host's own) of a player rated `rating`. Never under what the round is worth to a
 -- newcomer; at his own level's in the semis, a step above it in the final: a title
--- he has to fight for, whatever his rank.
-function Matches.cupStrength(m,rating)
-	local x=function(gap) return Ladder.strength((rating or 0)+gap) end
-	if m<=4 then return math.max(1,x(-200)) end
-	if m<=6 then return math.max(2,x(0)) end
-	return math.max(2.35,x(if m==7 then 120 else 200))
+-- he has to fight for, whatever his rank. (`kit`: the opponent's, what it is worth
+-- alone counted, Shared/Rivals.EDGE)
+Matches.CUP={1,2,2.35}   -- the least of the quarters, the semis, the final
+function Matches.cupStrength(m,rating,kit)
+	local r=rating or 0
+	local least=Ladder.ratingAt(Matches.CUP[if m<=4 then 1 elseif m<=6 then 2 else 3])
+	return Ladder.strength(math.max(least,r+(if m<=4 then -200 elseif m<=6 then 0 elseif m==7 then 120 else 200)),kit)
 end
 function Matches.aiLevel(s)
 	-- (DEC-037) A master's duel: the prodigy at his level.
 	if s.masterTrial then return Masters.DuelLevel end
 	-- (24/12) the host's own duel, the tournament's last
-	if s.final then return AI.between(Matches.cupStrength(8,Progression.rating(s.owner))) end
+	if s.final then return AI.between(Matches.cupStrength(8,Progression.rating(s.owner),s.botId)) end
 	-- (24/12, DEC-070) a rival: as strong as his rating
-	if s.rival then return Rivals.tune(s.rival.rating) end
+	if s.rival then return Rivals.tune(s.rival.rating,s.rival.kit) end
 	if s.cup then
 		if s.spectate then return "normal" end
-		return AI.between(Matches.cupStrength(s.cup.match or 1,Progression.rating(s.owner)))
+		return AI.between(Matches.cupStrength(s.cup.match or 1,Progression.rating(s.owner),s.botId))
 	end
 	return if Matches.LEVELS[s.aiLevel or ""] then s.aiLevel else "easy"
 end

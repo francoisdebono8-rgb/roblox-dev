@@ -29,6 +29,23 @@ function Tags.facts(id,rating,ladder)
 	local rank=Ranked.rank(rating or r.rating)
 	return {name=r.name,rank=rank.id,rating=rating or r.rating,next=type(ladder)=="table" and ladder.next==id}
 end
+-- (24/12, Studio: down a street, one name over another, and an emblem in the middle of a
+-- line said nearby) (pure) What shows of `list` ({x, y, far, w, h}: px on the screen, the
+-- nearest first): each one that does not cover a nearer one. Returns {[i]=shown}.
+Tags.BOX=Vector2.new(150,64)
+Tags.LINE=Vector2.new(250,84)
+function Tags.room(list)
+	local out,kept={},{}
+	for i,a in list do
+		local clear=true
+		for _,b in kept do
+			if math.abs(a.x-b.x)<(a.w+b.w)/2 and math.abs(a.y-b.y)<(a.h+b.h)/2 then clear=false break end
+		end
+		out[i]=clear
+		if clear then table.insert(kept,a) end
+	end
+	return out
+end
 -- (pure) His yaw after `dt` seconds, turning to `goal` the short way round.
 function Tags.turn(yaw,goal,dt)
 	local d=(goal-yaw+math.pi)%(2*math.pi)-math.pi
@@ -96,16 +113,44 @@ function Tags:refresh(root,eye)
 			e.line.TextColor3=if facts.next then self.colour() else self.kit.palette.gold
 		end
 		if e.gui then
-			local far=eye==nil or e.body==nil or (e.body.Position-eye).Magnitude>Tags.CLOSE
-			e.gui.Enabled=active and far
+			e.far=if eye and e.body then (e.body.Position-eye).Magnitude else 0
+			e.shown=active and e.far>Tags.CLOSE
+			if not self.lens then e.gui.Enabled=e.shown end
 		end
 	end
 	for model in table.clone(self.live) do if not seen[model] or not model.Parent then self:drop(model) end end
+	if self.lens then self:spread(holder,eye) end
 	if self.seen then
 		local list={}
 		for _,e in self.live do if e.body then table.insert(list,{id=e.id,position=e.body.Position,next=e.next}) end end
 		self.seen(list)
 	end
+end
+-- Who shows his name now: not over a nearer one's, nor over a line said close by (his
+-- own, or a challenger's). `self.lens(point)`: px on the screen and whether it is seen.
+function Tags:spread(holder,eye)
+	local list={}
+	local function put(at,far,size,e)
+		local x,y,front=self.lens(at)
+		if front then table.insert(list,{x=x,y=y,far=far,w=size.X,h=size.Y,e=e}) elseif e then e.gui.Enabled=false end
+	end
+	for _,e in self.live do
+		if not e.gui or not e.body then continue end
+		if e.shown and e.far<=Tags.SEEN then put(e.body.Position+Vector3.new(0,4.6,0),e.far,Tags.BOX,e)
+		else
+			e.gui.Enabled=e.shown==true
+			if e.far<=Tags.CLOSE then put(e.body.Position+Vector3.new(0,4.6,0),e.far,Tags.LINE) end
+		end
+	end
+	for _,m in (holder and holder:GetChildren()) or {} do
+		if m:GetAttribute("NinjaChallenge")~=nil and m:GetAttribute("NinjaRival")==nil then
+			local body=m.PrimaryPart or m:FindFirstChild("HumanoidRootPart")
+			local far=body and eye and (body.Position-eye).Magnitude or math.huge
+			if far<90 then put(body.Position+Vector3.new(0,5,0),far,Tags.LINE) end
+		end
+	end
+	table.sort(list,function(a,b) return a.far<b.far end)
+	for i,shown in Tags.room(list) do local e=list[i].e;if e then e.gui.Enabled=shown end end
 end
 -- One frame: the bodies near the lens breathe; near the walker, he faces him.
 function Tags:step(dt,now,eye,me)
@@ -153,6 +198,12 @@ function Tags:start()
 	local okA,Authored=pcall(require,script.Parent.AuthoredMotion)
 	local okB,Body=pcall(require,script.Parent.HubBody)
 	if okA and okB then self.Authored,self.Body=Authored,Body end
+	self.lens=function(point)
+		local camera=workspace.CurrentCamera
+		if not camera then return 0,0,false end
+		local at,_=camera:WorldToViewportPoint(point)
+		return at.X,at.Y,at.Z>0
+	end
 	local slow=0
 	local event=RunService.PreSimulation or RunService.Stepped
 	event:Connect(function(a,b)

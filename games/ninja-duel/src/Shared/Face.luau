@@ -544,4 +544,24 @@ function Face.tint(face,tint,kind,only,count)
 	end
 end
 Face.look=look
+-- (24/12, Studio: a rival's head white on the page, in the street, on his clone) A new
+-- Roblox head wears its face as its mesh's picture, with clear parts where the skin
+-- shows; the engine fills them with the skin's colour only in a living model (a Humanoid
+-- in it, in the world). A copy without one, or in a ViewportFrame, is white there. The
+-- skin's colour then, and the same picture laid on it as a Decal, which keeps its clear
+-- parts. Returns whether it changed anything.
+function Face.pictured(head)
+	local ok,id=pcall(function() return head:IsA("MeshPart") and head.TextureID or "" end)
+	return ok and type(id)=="string" and id~=""
+end
+function Face.onSkin(model)
+	local head=model and model:FindFirstChild("Head")
+	if not head or not Face.pictured(head) or head:FindFirstChildOfClass("SurfaceAppearance") then return false end
+	local decal=Instance.new("Decal")
+	decal.Name="face";decal.Face=Enum.NormalId.Front;decal.Texture=head.TextureID
+	head.TextureID=""
+	decal.Parent=head
+	return true
+end
+
 return Face

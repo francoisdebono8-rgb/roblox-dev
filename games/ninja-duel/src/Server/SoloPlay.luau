@@ -177,10 +177,11 @@ function SoloPlay:newcomer(player)
 	end)
 	return ok and out==true
 end
--- The free street place nearest to `pos`, or nil.
-function SoloPlay:siteNear(pos)
+-- The free street place nearest to `pos`, none of `taken` (keys), or nil.
+function SoloPlay:siteNear(pos,taken)
 	local best,bestD=nil,math.huge
 	for _,street in HubMap.Streets or {} do
+		if taken and taken[street.key] then continue end
 		local c=HubMap.Origin+street.at
 		local d=(Vector3.new(c.X,0,c.Z)-Vector3.new(pos.X,0,pos.Z)).Magnitude
 		local free=not self.matches or not self.matches.siteFree or self.matches:siteFree(street.key)
@@ -245,7 +246,8 @@ function SoloPlay:challengeStep(now)
 	if #walkers==0 then self.nextChallenge=now+10;return end
 	local who=walkers[self.random(1,#walkers)]
 	local root=self:root(who)
-	local site=root and self:siteNear(root.Position)
+	-- (24/12, Studio: the Copycat came to dare on the very spot where a rival stood)
+	local site=root and self:siteNear(root.Position,self:standing())
 	if not site then self.nextChallenge=now+10;return end
 	local own=who:GetAttribute("NinjaKit")
 	local kits=SoloPlay.away(SoloPlay.forSeals(SoloPlay.challengers(own),self:beatenOf(who)),site.at)
@@ -284,9 +286,19 @@ end
 function SoloPlay:summon(kit,site,toward,now)
 	if not (Solo.Challenge.lines[kit] and site) then return nil end
 	if self.challenge then self:challengeGone(now) end
+	for _,r in table.clone(self.rivals) do if r.site.key==site.key then self:rivalGone(r) end end
 	self.challenge={kit=kit,site=site,at=now,leaveAt=now+Solo.Challenge.stay,line=Solo.Challenge.lines[kit]}
 	self:showChallenger(self.challenge,toward)
 	return self.challenge
+end
+-- The street places where someone waits for a duel: the rivals, the challenger, a
+-- thief who hides (Server/Thieves) (keys). One person a place, or two lines at once.
+function SoloPlay:standing()
+	local out={}
+	for _,r in self.rivals do out[r.site.key]=true end
+	if self.challenge then out[self.challenge.site.key]=true end
+	pcall(function() for _,h in require(script.Parent.Thieves).hunts do if h.key then out[h.key]=true end end end)
+	return out
 end
 function SoloPlay:challengeGone(now)
 	local c=self.challenge
@@ -365,9 +377,8 @@ function SoloPlay:rivalsStep(now)
 	for _,c in table.clone(self.rivals) do if now>=c.leaveAt then self:rivalGone(c) end end
 	if now<(self.nextRival or 0) then return end
 	self.nextRival=now+SoloPlay.Rivals.every
-	local out,taken={},{}
-	for _,c in self.rivals do out[c.id]=true;taken[c.site.key]=true end
-	if self.challenge then taken[self.challenge.site.key]=true end
+	local out,taken={},self:standing()
+	for _,c in self.rivals do out[c.id]=true end
 	for _,player in self:walkers() do
 		if player:GetAttribute("NinjaKit")==nil then continue end
 		local root=self:root(player)

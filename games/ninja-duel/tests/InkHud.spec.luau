@@ -69,6 +69,13 @@ test("the eight: the three at the gate first, then the next one, seals on the be
 	for _,kit in I.ORDER do assert(I.FACES[kit],"a face for "..kit) end
 end)
 
+test("a goal that waited behind a page and is done by then is not announced",function()
+	-- (24/12, Studio: « YOUR FIRST DUEL », coming back from it)
+	assert(I.stale({nil,"YOUR FIRST DUEL","TALK TO THE HARD WORKER",5},"BEAT ONIGIRI KEN"),"an old goal is said")
+	assert(not I.stale({nil,"Beat Onigiri Ken","",5},"BEAT ONIGIRI KEN") and not I.stale({nil,"X","",5},"") and not I.stale(nil,"X"),"the goal of now is not")
+	assert(not I.stale({"THE HARD WORKER","LEVEL 4","",3,{shine=true}},"BEAT ONIGIRI KEN"),"a level is always said")
+end)
+
 test("the cut title: a half turned with its window lands where it must",function()
 	local V2=H.envBase.Vector2
 	for _,deg in {-4,0,7} do

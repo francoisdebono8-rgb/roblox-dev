@@ -13,6 +13,7 @@ local Players=game:GetService("Players")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local List=require(Shared.Rivals)
 local AvatarBody=require(script.Parent.AvatarBody)
+local Face=require(Shared.Face)
 local Rivals={templates={},state="none"}
 
 -- A new account's avatar in the skin `rgb` (AvatarBody's "default" look: the
@@ -48,7 +49,7 @@ function Rivals.prepare()
 			local model,why=Rivals.build(skin)
 			if model then
 				Rivals.templates[skin]=model
-				pcall(function() local shown=model:Clone();shown.Name="Skin"..skin;shown.Parent=shelf end)
+				pcall(function() local shown=model:Clone();shown.Name="Skin"..skin;Face.onSkin(shown);shown.Parent=shelf end)
 			else warn("[Rivals] skin "..skin..": "..tostring(why)) end
 		end
 		Rivals.state="ready"
@@ -98,8 +99,8 @@ function Rivals.spec(id,rating)
 	for _,node in nodes do unlocked[node]=true end
 	return {nodes=nodes,unlocked=unlocked,gated=true}
 end
--- How the computer plays him (Server/AI.new's `level`).
-function Rivals.tune(rating) return require(script.Parent.AI).between(List.strength(rating)) end
+-- How the computer plays him (Server/AI.new's `level`), his kit counted.
+function Rivals.tune(rating,kit) return require(script.Parent.AI).between(List.strength(rating,kit)) end
 
 -- He stands in the village: his body at `cf` (his root's frame), held still, with
 -- no Humanoid (the client moves his joints), his number read by the client.
@@ -115,6 +116,7 @@ function Rivals.figure(id,holder,cf,row)
 	model:SetAttribute("NinjaRival",id)
 	model:SetAttribute("NinjaRivalRating",row and row.rating or r.rating)
 	if hum then pcall(function() hum:Destroy() end) end
+	pcall(Face.onSkin,model)
 	return model,root
 end
 

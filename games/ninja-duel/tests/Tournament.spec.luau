@@ -342,13 +342,15 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 	-- the cup: easy in the quarter-final, harder after
 	m:selection(player)
 	send(m,player,"CupStart",{player="Leaf"})
-	local seen={}
+	local seen,due={},{}
 	for _=1,7 do
 		if s.cup.over then break end
 		local n=last(player).cup.next
 		if n.mine then
 			send(m,player,"CupFight")
 			table.insert(seen,Matches.aiLevel(s).Reaction)
+			-- (24/12) what his opponent's kit is worth alone is counted
+			table.insert(due,AI.between(Matches.cupStrength(s.cup.match,1000,s.botId)).Reaction)
 			finish(m,player,true);send(m,player,"CupBracket")
 		else
 			send(m,player,"CupFight")
@@ -357,14 +359,18 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 			if s.phase~="Bracket" then send(m,player,"CupBracket") end
 		end
 	end
-	assert(#seen==3 and seen[1]==AI.LEVELS.easy.Reaction and seen[2]==Config.AI.Reaction and seen[3]<seen[2],"the cup does not climb: "..table.concat(seen,","))
+	assert(#seen==3 and table.concat(seen,",")==table.concat(due,","),"the cup's levels: "..table.concat(seen,",").." for "..table.concat(due,","))
 	local last=0
 	for _,rating in {0,1000,1300,1600,1900,2200} do
 		local quarter,semi,final,host=Matches.cupStrength(1,rating),Matches.cupStrength(5,rating),Matches.cupStrength(7,rating),Matches.cupStrength(8,rating)
 		assert(quarter>=1 and quarter<=semi and semi<=final and final<=host and host<=#AI.STEPS-1,"the rounds at "..rating)
 		assert(final>=last,"easier with a better rank at "..rating);last=final
 	end
-	assert(Matches.cupStrength(1,1000)==1 and Matches.cupStrength(5,1000)==2,"a newcomer's bracket is harder than it was")
+	local function near(a,b) return math.abs(a-b)<1e-6 end
+	assert(near(Matches.cupStrength(1,1000),1) and near(Matches.cupStrength(5,1000),2) and near(Matches.cupStrength(7,1000),2.35),"a newcomer's bracket is harder than it was")
+	assert(AI.between(1).Reaction==AI.LEVELS.easy.Reaction and AI.between(2).Reaction==Config.AI.Reaction,"easy, normal")
+	local edge=H.load("Shared/Rivals").EDGE
+	assert(Matches.cupStrength(5,1000,"Sand")<2 and Matches.cupStrength(5,1000,"GentleFist")>2 and edge.Leaf==0,"a kit's own weight is not counted")
 	assert(Matches.cupStrength(7,1900)>3,"an ANBU's final is not hard")
 end)
 

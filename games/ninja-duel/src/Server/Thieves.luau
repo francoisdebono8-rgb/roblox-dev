@@ -210,6 +210,8 @@ function Thieves.hide(player,hunt,from)
 	for key in Thugs().live do taken[key]=true end
 	for other,h in Thieves.hunts do if other~=player and h.key then taken[h.key]=true end end
 	if hunt.key then taken[hunt.key]=true end
+	-- (24/12) nor where a rival or a challenger waits (Server/SoloPlay)
+	pcall(function() for key in Thieves.matches.solo:standing() do taken[key]=true end end)
 	local street=Thieves.hideout(M.Streets,from,taken,Thieves.FAR,function(n) return math.random(1,n) end)
 	if not street then return false end
 	hunt.key,hunt.place,hunt.at=street.key,street.place,street.at

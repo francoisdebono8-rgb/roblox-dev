@@ -19,6 +19,7 @@
 -- with avatarBody set (DevHooks « avatar », for the Studio trial).
 local Players=game:GetService("Players")
 local Appearance=require(game:GetService("ReplicatedStorage").NinjaDuel.Appearance)
+local Face=require(game:GetService("ReplicatedStorage").NinjaDuel.Face)
 local AvatarBody={cache=setmetatable({},{__mode="k"})}
 AvatarBody.SCALES={HeightScale=1,WidthScale=1,DepthScale=1,HeadScale=1,BodyTypeScale=0,ProportionScale=0}
 
@@ -108,10 +109,12 @@ end
 -- front, as Roblox puts it. A face already there is left alone, and so is a
 -- dynamic head (its face is its mesh, FaceControls) unless `always`: (18/12,
 -- Studio) the default look comes out as a dynamic head with FaceControls and
--- no face on its mesh at all. Returns whether it drew one.
+-- no face on its mesh at all. (24/12, Studio: a rival with two mouths, one over the
+-- other) Its mesh has a picture now, and that picture is its face: left alone too.
+-- Returns whether it drew one.
 function AvatarBody.ensureFace(model,always)
 	local head=model and model:FindFirstChild("Head")
-	if not head then return false end
+	if not head or Face.pictured(head) then return false end
 	for _,child in head:GetChildren() do
 		if child:IsA("Decal") and string.lower(child.Name)=="face" then return false end
 	end

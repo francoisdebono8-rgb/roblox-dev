@@ -368,6 +368,18 @@ test("the default look has Roblox's classic face: asked of Roblox, drawn on a he
 	assert(AvatarBody.ensureFace(other,true)==true and h2:FindFirstChild("face")~=nil,"the default look's dynamic head stays faceless")
 	local fs=require("@lune/fs")
 	assert(string.find(fs.readFile("src/Server/AvatarBody.luau"),'look=="default" then pcall(AvatarBody.ensureFace,model,true)',1,true),"the default look's head is not given its face")
+	-- (24/12, Studio: a rival with two mouths) a head whose mesh has its picture has its
+	-- face; on a page, its skin's colour with that picture laid on it
+	local third=roblox.Instance.new("Model")
+	local h3=roblox.Instance.new("MeshPart");h3.Name="Head";h3.TextureID="rbxassetid://111092388570647";h3.Parent=third
+	assert(AvatarBody.ensureFace(third,true)==false and h3:FindFirstChild("face")==nil,"a second face over the head's own picture")
+	local Face=H.load("Shared/Face")
+	assert(Face.onSkin(third)==true and h3.TextureID=="" and h3.face.Texture=="rbxassetid://111092388570647","a copy's head keeps its white picture")
+	assert(Face.onSkin(third)==false and #h3:GetChildren()==1,"done twice")
+	assert(Face.onSkin(other)==false and Face.onSkin(model)==false,"a head without a picture changed")
+	for _,file in {"src/Client/BodyViews.luau","src/Client/MovePreview.luau","src/Client/StylePreview.luau","src/Server/Rivals.luau"} do
+		assert(string.find(fs.readFile(file),"onSkin",1,true),"a copy without a Humanoid keeps a white head: "..file)
+	end
 end)
 
 print(string.format("NinjaDuel avatar body (DEC-036): %d PASS",passed))
