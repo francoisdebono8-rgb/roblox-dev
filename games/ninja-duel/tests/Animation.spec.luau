@@ -892,7 +892,8 @@ test("É7: a light pressed in reach steps the body in at once, never past the st
  local out
  for _=1,20 do out=P.leadLocal(p,data.human,H.C.new(0,3,0),1/60) end
  local moved=-out.Position.Z
- assert(moved>.5,string.format("the body did not step in (%.2f)",moved))
+ -- (24/12: THE AVENGER's first blow takes .26 s, not .2: its step-in is as long, a little slower)
+ assert(moved>.35,string.format("the body did not step in (%.2f)",moved))
  assert(moved<8-3,"the step-in ran into the opponent")
  -- Up close: nothing to close.
  p.smooth.bot.pos=V.new(0,3,-3.5);p.movePrediction=nil;p.lead=nil

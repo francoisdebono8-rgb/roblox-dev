@@ -52,7 +52,9 @@ test("B03 (audit 03/11): a full bar, the bot fires its ultimate on an opening, o
   c.request=function(self,actor,action,...) if actor==a and action=="Ultimate" then fired+=1 end;return request(self,actor,action,...) end
   local function run(seconds,open)
    for _=1,math.floor(seconds*100) do
-    if open then b.state="Recovery";b.untilTime=c.now+.3 end
+    -- (an opening is a blow he missed, not the stun the bot just dealt: 24/12, THE AVENGER's
+    -- blows hold .7 s, and a body struck again and again was never seen open)
+    if open then b.state="Recovery";b.untilTime=c.now+.3;b.reaction=nil;b.reactionUntil=0 end
     brain:update(c.now);H.step(c,.01)
     if not a.ultimateRunning then c:relocate(a,V.new(0,3,2.5));c:relocate(b,V.new(0,3,-2.5));a.health=a.def.Health;b.health=b.def.Health end
    end
