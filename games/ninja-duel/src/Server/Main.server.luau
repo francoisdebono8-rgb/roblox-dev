@@ -22,6 +22,8 @@ start("LookMeshes",function() require(script.Parent.LookMeshes).preload() end)
 start("ArenaMeshes",function() require(script.Parent.ArenaMeshes).preload() end)
 -- (20/12, DEC-061) the layered garments, built once in the background (Server/Garment)
 start("Garment",function() task.spawn(function() require(script.Parent.Garment).preload() end) end)
+-- (24/12, DEC-070) the village's rivals: a body per skin, built once in the background
+start("Rivals",function() require(script.Parent.Rivals).prepare() end)
 -- The select screen's fighters, built once with the duel's rig (Server/Portraits).
 start("Portraits",function() require(script.Parent.Portraits).start() end)
 local matches=Matches.new(remote)

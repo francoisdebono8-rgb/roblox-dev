@@ -23,7 +23,7 @@ local Exam=require(Shared.Exam)
 local function weekly() return require(script.Parent.WeeklyExam).get() end
 local Tournament={};Tournament.__index=Tournament
 
--- The story's pairings in the quarter-finals (seats 1-2, 3-4, 5-6, 7-8):
+-- The pairings of the quarter-finals (seats 1-2, 3-4, 5-6, 7-8):
 -- Naruto–Neji and Sasuke–Gaara (the exam's finals), Lee–Minato (speed
 -- against speed), Itachi–Kakashi (Sharingan against Sharingan).
 Tournament.Seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"}
@@ -148,6 +148,8 @@ function Tournament:view(cup)
 		-- (19/11, DEV 5) the week's exam: `examName` while this tournament
 		-- counts for it, `exam` its result once over {name,score,best,improved,passed}
 		examName=cup.exam and cup.exam.name or nil,exam=cup.examResult,
+		-- (24/12, DEC-070) won: whether its host fights him now (Shared/Story)
+		host=cup.host,
 		-- (23/11, DEC-048) the build he entered with: {nodes, spent, budget}
 		build=cup.build and {nodes=table.clone(cup.build.nodes),spent=cup.build.spent,budget=cup.build.budget} or nil}
 end
@@ -298,9 +300,17 @@ function Tournament:advance(player,s)
 			if not Exam.config().Enabled then pcall(function() require(script.Parent.ChampionCliff).champion(player) end) end
 			-- (DEC-040) the champion's bonus to his kit, and his Ryō
 			if not cup.reward then cup.reward=require(script.Parent.Progression).cupEnded(player,cup.seats[cup.me],true) end
-			-- (26/11, passe 3, STORY-001) the Exam's bracket won: the
-			-- Ōtsutsuki's final is open (Shared/Story, chapter 4)
-			if not cup.story then cup.story=true;pcall(function() require(script.Parent.Progression).storyExam(player) end) end
+			-- (26/11, passe 3; 24/12, DEC-070) this week's bracket won: its host
+			-- waits for him (Shared/Story), unless he beat him already this week
+			if not cup.story then
+				cup.story=true
+				pcall(function()
+					local P=require(script.Parent.Progression)
+					P.storyExam(player)
+					local story=P.story(player)
+					cup.host=story~=nil and story.final.open==true
+				end)
+			end
 			s.epoch+=1
 			s.autopilot=nil;s.spectate=nil;s.cupPilot=nil
 			self.matches:destroy(s)

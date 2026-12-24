@@ -78,7 +78,7 @@ run MastersView "$LUNE" run tests/MastersView.spec.luau
 run Trees "$LUNE" run tests/Trees.spec.luau
 run Hub "$LUNE" run tests/Hub.spec.luau
 run Shop "$LUNE" run tests/Shop.spec.luau
-run Daily      "$LUNE" run tests/DailyQuests.spec.luau
+run Rivals     "$LUNE" run tests/Rivals.spec.luau
 run Exam       "$LUNE" run tests/Exam.spec.luau
 run Codes      "$LUNE" run tests/Codes.spec.luau
 run VillageDuel "$LUNE" run tests/VillageDuel.spec.luau

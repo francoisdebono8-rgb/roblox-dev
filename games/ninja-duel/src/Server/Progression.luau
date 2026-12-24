@@ -30,6 +30,7 @@ local Daily=require(Shared.DailyQuests)
 local Exam=require(Shared.Exam)
 local Codes=require(Shared.Codes)
 local Ranked=require(Shared.Ranked)
+local Rivals=require(Shared.Rivals)
 local Merit=require(Shared.Merit)
 -- (21/11, DEC-047) the personalization looks: titles, auras, frames earned
 local Style=require(Shared.CatalogStyle)
@@ -246,12 +247,12 @@ function P.view(player)
 	-- (19/11) a code's mastery ×2: the seconds it still runs (0: none)
 	local codes=h.data.codes
 	out.codeBoost=if codes then math.max(0,codes.boostUntil-P.now()) else 0
-	-- (19/11, vague 2 DEV 5) the day's quests and the days in a row, the
-	-- week's exam: what the DESIGN's panels in Konoha show
-	out.daily=Daily.view(h.data.daily,P.now())
+	-- (19/11, vague 2 DEV 5) the week's tournament: its hours, his best (Shared/Exam)
 	out.exam=Exam.view(h.data.exam,P.now())
 	-- (20/11, DEC-043) his rank and his merit (the DESIGN's emblems and auras)
 	out.ranked=Ranked.view(h.data.ranked)
+	-- (24/12, DEC-070) the ladder around him: the village's rivals (Shared/Rivals)
+	out.ladder=Rivals.view(P.week(),h.data.rivals,h.data.ranked,player.DisplayName or player.Name)
 	out.merit=Merit.view(h.data.merit)
 	-- (21/11, DEC-045) the ninja's tree, for the DESIGN's NINJA tab
 	out.ninja=NinjaTree.view(h.data.ninja,NinjaTree.points(h.data.kits.mastery))
@@ -260,7 +261,7 @@ function P.view(player)
 	-- (24/11, the CM's series § 3.4) the board of the eight in Konoha: the
 	-- inspirations whose challenge he won, toward STUDENT OF THE EIGHT
 	out.challenges8=P.challenges8(h.data.solo)
-	-- (26/11, passe 3, STORY-001) his chapter of the Ōtsutsuki's tournament
+	-- (26/11, passe 3; 24/12, DEC-070) where he stands in the week's tournament
 	out.story=P.storyOf(h.data,P.now())
 	-- (19/12) the one who robbed him, where he hides (Server/Thieves)
 	local okT,Thieves=pcall(require,script.Parent.Thieves)
@@ -419,9 +420,8 @@ function P.duelEnded(player,s,won)
 	if s.tutorial or s.spectate or s.autopilot or s.scripted or s.online or s.cupPilot then return nil end
 	local id=s.playerId
 	-- (24/11, the OUTILLEUR's new-player robot: « la victoire du premier duel
-	-- ne donne ni n'affiche rien », the quests promising « finish a duel: +25
-	-- Ryō ») a kit he does not own yet (his first duels, with Lee's) earns no
-	-- mastery, but the duel's Ryō and the day's quests count all the same
+	-- ne donne ni n'affiche rien ») a kit he does not own yet (his first duels,
+	-- with Lee's) earns no mastery, but the duel's Ryō counts all the same
 	local owned=P.owns(player,id)
 	-- (19/12, François: « Faut plafonner ») past the day's paid defeats
 	-- (Shop.LossesPaid), a lost duel pays neither Ryō nor mastery; a rogue's
@@ -448,7 +448,8 @@ function P.duelEnded(player,s,won)
 	local h=P.handles[player]
 	local today=os.date("!%Y-%m-%d")
 	local first=won and h.data.wallet and h.data.wallet.winDay~=today
-	local ryo=Shop.duelRyo({won=won,firstWinToday=first,master=s.masterTrial~=nil})
+	-- (24/12, DEC-070) a rival beaten pays his rank's share on top (Shared/Ranked)
+	local ryo=Shop.duelRyo({won=won,firstWinToday=first,master=s.masterTrial~=nil,ranked=s.rival and Ranked.rank(s.rival.rating).win or nil})
 	-- (24/11, the OUTILLEUR: a racket lost paid +20 like any duel, the rogue's
 	-- toll gone) a rogue's fight pays its purse only (Server/Thugs.ended)
 	if s.thug then ryo=0;first=false end
@@ -462,35 +463,17 @@ function P.duelEnded(player,s,won)
 			out.ryo=ryo;out.ryoTotal=result.ryo;out.firstWin=first
 		end
 	end
-	-- (19/11, vague 2 DEV 5) the day's quests and the days in a row
-	local lost=s.wins and s.bot and s.wins[s.bot.id] or 0
-	-- (18/12, JOUEUR-004, audit du 17: « cinq utilisations […] font avancer la
-	-- quête Use 5 jutsu à 1/5 ») the quests count every jutsu cast (the duel's
-	-- "Technique" events); mastery keeps counting the different ones (`used`)
-	local casts=(s.human and s.human.events and s.human.events.Technique) or used
-	return P.daily(player,out,{duel=1,win=if won then 1 else 0,jutsu=casts,flawless=if won and lost==0 then 1 else 0,cup=if won and s.cup then 1 else 0})
+	return P.counted(player,out,won,false)
 end
--- (19/11, vague 2 DEV 5) A counted duel's events for the day's quests and
--- the days in a row (Shared/DailyQuests); what they paid joins the result
--- screen's table `out` as out.daily {ryo, completed, streak, total}.
-function P.daily(player,out,events)
+-- A counted duel's other gains, on the result screen's table `out`: merit for a win
+-- (20/11, DEC-043; `pvp`: against a player), and the looks earned on the way (21/11,
+-- DEC-047: a title, an aura, a frame). (24/12, DEC-070: no quests of the day.)
+function P.counted(player,out,won,pvp)
 	if not P.enabled() or not P.ready(player) then return out end
-	local clean={}
-	for name,n in events do if Daily.Events[name] and type(n)=="number" and n>0 then clean[name]=math.min(100,math.floor(n)) end end
-	local ok,result=P.run(player,"dailyRecord",{day=Daily.day(P.now()),events=clean})
-	if ok and type(result)=="table" then
-		out=out or {}
-		out.daily=result
-		if (result.ryo or 0)>0 then out.ryoTotal=result.total end
-		local L=boards()
-		if L and result.streak then L:submit("Streak",player,result.streak.days) end
-	end
-	-- (20/11, DEC-043) a duel won: merit (`pvp` against a player)
-	if (events.win or 0)>0 then
-		local merit=P.merit(player,events.pvp==true)
+	if won then
+		local merit=P.merit(player,pvp==true)
 		if merit then out=out or {};out.merit=merit end
 	end
-	-- (21/11, DEC-047) a title, an aura or a frame earned on the way
 	local earned=P.earnLooks(player)
 	if #earned>0 then out=out or {};out.earned=earned end
 	return out
@@ -591,6 +574,41 @@ function P.rankedDuel(winner,loser)
 	end
 	return out
 end
+-- (24/12, DEC-070) The week the rivals' ladder and the tournament turn on
+-- (Shared/Exam: from one Sunday's close to the next).
+function P.week() return Exam.current(P.now()).key end
+-- His ladder now (Shared/Rivals.ladder): the rows, his place, his record.
+function P.ladder(player)
+	local h=P.handles[player]
+	local data=h and h.data
+	local rows,at=Rivals.ladder(P.week(),data and data.rivals,P.rating(player),player.DisplayName or player.Name)
+	return rows,at,data and data.rivals
+end
+-- A duel against a rival of the village, decided: both ratings move on his
+-- ladder. Returns the ranked result (Shared/Ranked.record: before, after,
+-- delta, rank, rankUp…, `purse` the rank's), with `rival` what the result
+-- screen says of it: his place before and after, who he went past, who is
+-- next. nil when the profile is not there.
+function P.rivalDuel(player,id,won)
+	if not P.enabled() or not P.ready(player) or not Rivals.of(id) then return nil end
+	local was,placeBefore=P.ladder(player)
+	local ok,result=P.run(player,"rivalResult",{id=id,week=P.week(),won=won==true})
+	if not ok or type(result)~="table" then return nil end
+	P.badges(player)
+	local L=boards()
+	if L then
+		L:submit("Rating",player,result.after)
+		if won then L:add("WeekWins",player,1) end
+	end
+	local rows,place,record=P.ladder(player)
+	local nextRow,why=Rivals.next(rows,place,record)
+	result.rival={id=id,before=placeBefore,place=place,of=#rows,
+		passed=if won then Rivals.passed(was,placeBefore,rows,place) else {},
+		next=nextRow and {id=nextRow.id,name=nextRow.name,kit=nextRow.kit,rating=nextRow.rating,why=why} or nil}
+	-- (a rank's title comes with the rank)
+	result.earned=P.earnLooks(player)
+	return result
+end
 -- (20/11, DEC-043) A won duel the profile counts: merit (Shared/Merit).
 function P.merit(player,pvp)
 	if not P.enabled() or not P.ready(player) then return nil end
@@ -627,8 +645,8 @@ function P.examRecord(player)
 	local h=P.handles[player]
 	return h and h.data.exam
 end
--- (26/11, passe 3, STORY-001, DEC-055) The Ōtsutsuki's tournament
--- (Shared/Story): his chapter, worked out from the profile `data` at `now`.
+-- (26/11, passe 3, DEC-055; 24/12, DEC-070) The week's tournament (Shared/Story):
+-- where he stands in it, worked out from the profile `data` at `now`.
 function P.storyOf(data,now)
 	if type(data)~="table" then return nil end
 	local kits=data.kits or {}
@@ -636,10 +654,8 @@ function P.storyOf(data,now)
 	return Story.of({
 		intro=data.intro==true or kits.selected~=nil,
 		starter=kits.starter or kits.selected,
-		beaten=data.solo and data.solo.beaten,
-		order=require(Shared.KitTexts).Order,
 		record=data.story,
-		examWon=exam and exam.passed==true,
+		passed=exam and exam.passed==true,
 		week=Exam.current(now).key,
 	})
 end
@@ -647,33 +663,35 @@ function P.story(player)
 	local h=P.handles[player]
 	return h and P.storyOf(h.data,P.now()) or nil
 end
--- His chapter on the player, for the journal in Konoha's HUD (the DESIGN):
--- NinjaChapter (0 to 5), NinjaSeals (the eight's challenges won),
--- NinjaStoryNext (Story.nextString: "challenge:Lion", "exam", "final"…),
--- NinjaFinalOpen (the Ōtsutsuki fights him now), NinjaStoryScene (a scene of
--- bubbles not seen yet, or nil).
+-- The week whose bracket he won last, for the title over his head (Server/WeeklyExam).
+function P.cupWeek(player)
+	local h=P.handles[player]
+	return h and h.data and h.data.story and h.data.story.cupWeek or nil
+end
+-- What Konoha's HUD reads on the player: NinjaStoryNext (Story.nextString: "cup",
+-- "final", "free"…), NinjaFinalOpen (the host fights him now), NinjaStoryScene (the
+-- scene of bubbles not seen yet, or nil).
 function P.storyMark(player)
 	local v=P.story(player)
 	if not v then return nil end
 	local function set(name,value) if player:GetAttribute(name)~=value then player:SetAttribute(name,value) end end
-	set("NinjaChapter",v.n)
-	set("NinjaSeals",v.seals)
 	set("NinjaStoryNext",Story.nextString(v))
 	set("NinjaFinalOpen",v.final.open==true)
 	set("NinjaStoryScene",v.scene)
 	return v
 end
--- The Exam's bracket won (Server/Tournament): the final is open.
+-- This week's bracket won (Server/Tournament): its host waits for him.
 function P.storyExam(player)
 	if not P.enabled() or not P.ready(player) then return nil end
-	local ok,result=P.run(player,"storyExam",{})
+	local ok,result=P.run(player,"storyExam",{week=Exam.current(P.now()).key})
 	if ok and P.repo then pcall(P.repo.save,P.repo,P.handles[player]) end
 	return if ok then result else nil
 end
--- A final against the Ōtsutsuki decided (Server/Matches).
+-- The host's duel decided (Server/Matches): his purse the first time in the week.
 function P.storyFinal(player,won)
 	if not P.enabled() or not P.ready(player) then return nil end
 	local ok,result=P.run(player,"storyFinal",{week=Exam.current(P.now()).key,won=won==true})
+	if ok and won and type(result)=="table" then result.earned=P.earnLooks(player) end
 	if ok and won and P.repo then pcall(P.repo.save,P.repo,P.handles[player]) end
 	return if ok then result else nil
 end
@@ -682,7 +700,7 @@ function P.storySeen(player,scene)
 	if not P.enabled() or not P.ready(player) then return nil end
 	local v=P.story(player)
 	if not v or v.scene~=scene then return nil end
-	local ok,result=P.run(player,"storySeen",{scene=scene,week=Exam.current(P.now()).key})
+	local ok,result=P.run(player,"storySeen",{scene=scene})
 	return if ok then result else nil
 end
 -- (DEC-040) Mastery and Ryō for the kit `kit`: `amount` of mastery (the
@@ -742,19 +760,20 @@ end
 -- (DEC-040, user 14/11: « t'es censé la gagner en affrontant des gens ») A
 -- duel against another player, decided: mastery for the kit he fought with
 -- when he has learned it (twice a duel against the AI), and a duel's Ryō.
-function P.versusEnded(player,kit,won,techniques,lost)
+-- (24/12) `theirs`: the other player's rating, whose rank pays its share of a win.
+function P.versusEnded(player,kit,won,techniques,theirs)
 	if not P.enabled() or not P.ready(player) or not P.owns(player,kit) then return nil end
 	local h=P.handles[player]
 	local today=os.date("!%Y-%m-%d")
 	local first=won and h.data.wallet and h.data.wallet.winDay~=today
 	local amount=Masters.versusGain({won=won,techniques=techniques})
-	local ryo=Shop.duelRyo({won=won,firstWinToday=first})
+	local ryo=Shop.duelRyo({won=won,firstWinToday=first,ranked=if theirs then Ranked.rank(theirs).win else nil})
 	-- (19/12) the day's paid defeats count against a player too (Shop.LossesPaid)
 	local capped=not won and not Shop.lossPays(h.data.wallet,today)
 	if capped then amount=0;ryo=0 elseif not won then P.run(player,"countLoss",{day=today}) end
 	local out=reward(player,kit,amount,ryo,if first then today else nil)
 	if capped then out=out or {};out.lossCap=Shop.LossesPaid end
-	return P.daily(player,out,{duel=1,win=if won then 1 else 0,jutsu=techniques or 0,flawless=if won and (lost or 0)==0 then 1 else 0,pvp=true})
+	return P.counted(player,out,won,true)
 end
 -- (DEC-040) The tournament's end for him: the champion's kit gets its bonus
 -- and the champion's Ryō; a lost final, the finalist's.

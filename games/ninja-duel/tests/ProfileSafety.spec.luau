@@ -267,7 +267,7 @@ test("the creation is kept until the profile takes it; a rogue's purse shown is 
 	assert(purse>0 and purse==hq.data.wallet.ryo-coins,"the purse not credited")
 end)
 
-test("the next round starts out of guard; Ready sends the roster's kits; the quest of 5 jutsu counts each cast",function()
+test("the next round starts out of guard; Ready sends the roster's kits; an older profile's quests stay as they were",function()
 	fresh("A")
 	local m=M.new({FireClient=function() end})
 	local combat,x=H.duel("Leaf","Lion")
@@ -283,15 +283,12 @@ test("the next round starts out of guard; Ready sends the roster's kits; the que
 	server:session(p)
 	server:request(p,{action="Ready"})
 	assert(received and received.phase=="Selection" and received.kits and received.kits.selected=="Leaf","Ready without the kits")
-	local D=H.load("Shared/DailyQuests")
-	local day=20000
-	while D.today(day)[1].id~="Jutsu5" do day+=1 end
-	local was=P.now
-	P.now=function() return day*86400 end
-	local actor={usedJutsu={Technique1=true},events={Technique=5}}
-	P.duelEnded(p,{playerId="Leaf",human=actor,aiLevel="easy"},true)
-	assert(hp.data.daily.progress.Jutsu5==5,"five casts count "..tostring(hp.data.daily.progress.Jutsu5))
-	P.now=was
+	-- (24/12, DEC-070) an older profile's quests are read, never written; a broken
+	-- record of them goes, not the profile
+	hp.data.daily={day=20000,progress={Jutsu5=4},done={},streak=3,streakDay=20000}
+	assert(H.load("Server/ProfileSchema").validate(hp.data),"an older record refused")
+	P.duelEnded(p,{playerId="Leaf",human={usedJutsu={},events={}},aiLevel="easy"},true)
+	assert(hp.data.daily.progress.Jutsu5==4 and hp.data.daily.streak==3,"a quest of the day still counts")
 end)
 
 test("the week's exam is closed once its result is written; a failed write is tried again",function()

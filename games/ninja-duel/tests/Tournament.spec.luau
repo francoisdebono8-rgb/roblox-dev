@@ -319,7 +319,8 @@ end)
 
 -- (B1, 04/11) The AI's level: a duel takes the roster's choice (easy unless
 -- said otherwise, kept for the rematch, an unknown word refused); in the cup
--- his matches climb easy, normal, hard; a watched match is normal.
+-- his matches climb from easy to past normal; a watched match is normal. (24/12,
+-- DEC-070) and they rise with his rank (Matches.cupStrength).
 test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 	local AI=H.load("Server/AI")
 	local Config=H.load("Shared/Config")
@@ -347,7 +348,7 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 		local n=last(player).cup.next
 		if n.mine then
 			send(m,player,"CupFight")
-			table.insert(seen,Matches.aiLevel(s))
+			table.insert(seen,Matches.aiLevel(s).Reaction)
 			finish(m,player,true);send(m,player,"CupBracket")
 		else
 			send(m,player,"CupFight")
@@ -356,7 +357,15 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 			if s.phase~="Bracket" then send(m,player,"CupBracket") end
 		end
 	end
-	assert(table.concat(seen,",")=="easy,normal,hard","the cup does not climb: "..table.concat(seen,","))
+	assert(#seen==3 and seen[1]==AI.LEVELS.easy.Reaction and seen[2]==Config.AI.Reaction and seen[3]<seen[2],"the cup does not climb: "..table.concat(seen,","))
+	local last=0
+	for _,rating in {0,1000,1300,1600,1900,2200} do
+		local quarter,semi,final,host=Matches.cupStrength(1,rating),Matches.cupStrength(5,rating),Matches.cupStrength(7,rating),Matches.cupStrength(8,rating)
+		assert(quarter>=1 and quarter<=semi and semi<=final and final<=host and host<=#AI.STEPS-1,"the rounds at "..rating)
+		assert(final>=last,"easier with a better rank at "..rating);last=final
+	end
+	assert(Matches.cupStrength(1,1000)==1 and Matches.cupStrength(5,1000)==2,"a newcomer's bracket is harder than it was")
+	assert(Matches.cupStrength(7,1900)>3,"an ANBU's final is not hard")
 end)
 
 -- (Security review 04/11, finding 1) the cup's arena builds share the

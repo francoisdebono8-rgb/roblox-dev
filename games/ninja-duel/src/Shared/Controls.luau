@@ -79,6 +79,39 @@ local Controls = {
 	TechniquePad = {"R1 + □","R1 + △","R1 + ○","R1 + ×","D-pad ↑"},
 }
 
+-- (24/12, DEC-070) The pad in hand. The labels are written for a PlayStation's (□ △ ○
+-- ×, L1, R1…), as the duel always was; the village said « A », « X », « Y », « B »,
+-- another pad's. On an Xbox's they are read as its letters. `Controls.face("A")`: the
+-- button by its place (A the bottom one, B the right, X the left, Y the top).
+Controls.PadFace={"□","△","○","×","D↑"}
+Controls.padStyle="ps"
+local PS={A="×",B="○",X="□",Y="△"}
+local XBOX={["□"]="X",["△"]="Y",["○"]="B",["×"]="A"}
+local SHOULDER={L1="LB",R1="RB",L2="LT",R2="RT",L3="LS",R3="RS",OPTIONS="MENU",TOUCHPAD="VIEW"}
+function Controls.face(letter) return if Controls.padStyle=="xbox" then letter else PS[letter] or letter end
+-- (pure) A line that names pad buttons, for the pad in hand.
+function Controls.padText(text,style)
+	if (style or Controls.padStyle)~="xbox" or type(text)~="string" then return text end
+	for from,to in XBOX do text=string.gsub(text,from,to) end
+	return (string.gsub(text,"%f[%w](%u+%d?)%f[%W]",function(w) return SHOULDER[w] end))
+end
+-- `read(KeyCode)`: UserInputService:GetStringForKeyCode, which answers for the pad
+-- connected last (« ButtonCross » on a PlayStation's). Returns the style, and puts the
+-- labels in it.
+local WRITTEN=nil
+function Controls.usePad(read)
+	local ok,name=pcall(read,Enum.KeyCode.ButtonA)
+	local style=if ok and name=="ButtonA" then "xbox" else "ps"
+	if not WRITTEN then
+		WRITTEN={PadLabel=table.clone(Controls.PadLabel),TechniquePad=table.clone(Controls.TechniquePad),PadFace=table.clone(Controls.PadFace),HelpPad=Controls.HelpPad,GrammarPad=Controls.GrammarPad}
+	end
+	if style==Controls.padStyle then return style end
+	Controls.padStyle=style
+	for _,key in {"PadLabel","TechniquePad","PadFace"} do for k,v in WRITTEN[key] do Controls[key][k]=Controls.padText(v,style) end end
+	Controls.HelpPad=Controls.padText(WRITTEN.HelpPad,style);Controls.GrammarPad=Controls.padText(WRITTEN.GrammarPad,style)
+	return style
+end
+
 function Controls.comboHelp(graph,pad)
  local K,P=Controls.KeyLabel,Controls.PadLabel
  local heavy=if pad then P.Heavy else K.Heavy

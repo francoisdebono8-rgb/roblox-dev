@@ -124,3 +124,13 @@ Ce qui est mesuré :
 - Ce sont les chiffres de la donnée, avec les règles du combat. Ils ne disent pas le ressenti, ni qui gagne : l'IA, l'adresse et les contres n'y sont pas.
 - Le chakra chargé, le kunai sorti et l'éveil ne sont pas comptés dans les coups.
 - Une technique de la famille `Sequence` (le Rendan de Naruto, le Lotus de Lee) fait ses dégâts par les coups qu'elle enchaîne : l'empreinte la compte à 0.
+
+## Où en sont les vingt maîtres (`les_vingt.luau`, 24/12)
+
+DEC-070 : les vingt sont à obtenir, chacun complet. Ce tableau les compte dans le code du jeu : techniques, jutsu de signes, clips de Blender, arbre, maître au village, tenue.
+
+```
+lune run tools/kits/les_vingt.luau
+```
+
+Le 24/12 : les huit ont de 139 à 161 clips ; les douze autres (Haku, Zabuza, Kimimaro, Shisui, Orochimaru, Deidara, Sasori, Nagato, Killer Bee, Madara, Hashirama, Hiruzen) ont 2 à 4 techniques et leurs règles, et rien d'autre.

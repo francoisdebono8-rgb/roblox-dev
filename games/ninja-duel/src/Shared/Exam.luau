@@ -1,6 +1,10 @@
--- The exam of the week (19/11, plan « vague 2 », DEV 5; the CM's proposal,
--- claude/cm-vague-2-2026-11-19 § 3): the prodigies' tournament (Server/
--- Tournament) played during a weekly window counts for the week.
+-- The tournament of the week (19/11, plan « vague 2 », DEV 5; the CM's proposal,
+-- claude/cm-vague-2-2026-11-19 § 3; 24/12, DEC-070: it is the village's one event,
+-- « the exam » in the code only). The bracket (Server/Tournament) can be entered any
+-- day; there is one title to take a week, and its host to beat (Shared/Story).
+--  * THE WEEK: from one Sunday's close to the next (E.current, its key the opening
+--    day's date).
+--  * THE RANKED HOURS: a bracket entered then has a score, and the week a top three.
 --  * WHEN: from Friday 18:00 to Sunday 21:00, Paris time (summer and winter
 --    time both: the European rule, last Sunday of March and of October).
 --  * SCORE of an attempt (a tournament started while the window is open):
@@ -8,14 +12,13 @@
 --    kept in the matches won, then the time spent in his own duels (less is
 --    better). Only the week's best counts.
 --  * TITLES, over his head in Konoha (player attribute NinjaTitle):
---      EXAM PASSED        he won the final during the latest exam, until the
---                         next one opens;
---      TOP 3 OF THE WEEK  among the three best of the last exam closed,
---                         until the next one closes.
---  * THE CLIFF: the last exam's three best take places 2 to 4 on Konoha's
---    cliff (the number 1 first), for the week after (Server/ChampionCliff).
--- Its name and hours are Config.Exam (THE RANK EXAM while the names of the
--- work are not decided; THE CHUNIN EXAM if they are kept: CM § 1).
+--      CHAMPION OF THE WEEK  he won the bracket, any day of the week, until the
+--                            ranked hours of the next one open;
+--      TOP 3 OF THE WEEK     among the three best of the last ranked hours,
+--                            until the next ones close.
+--  * THE CLIFF: the week's three best take places 2 to 4 on Konoha's cliff (the
+--    number 1 first), for the week after (Server/ChampionCliff).
+-- Its name and hours are Config.Exam.
 -- Pure: the calendar and the rules. The server side is Server/WeeklyExam.
 local Config=require(script.Parent.Config)
 local E={}
@@ -24,10 +27,10 @@ E.DAY=86400
 E.HOUR=3600
 function E.config()
 	local c=Config.Exam or {}
-	return {Enabled=c.Enabled~=false,Name=c.Name or "THE RANK EXAM",OpenDay=c.OpenDay or 5,OpenHour=c.OpenHour or 18,
+	return {Enabled=c.Enabled~=false,Name=c.Name or "THE TOURNAMENT",OpenDay=c.OpenDay or 5,OpenHour=c.OpenHour or 18,
 		CloseDay=c.CloseDay or 0,CloseHour=c.CloseHour or 21}
 end
-E.PASSED="EXAM PASSED"
+E.PASSED="CHAMPION OF THE WEEK"
 E.TOP="TOP 3 OF THE WEEK"
 E.TOP_COUNT=3
 
@@ -139,8 +142,9 @@ function E.valid(r)
 	return true
 end
 -- His title at t: `record` his profile's, `top` the last closed exam's best
--- ({{id,...}}, the number 1 first), `userId` his.
-function E.title(record,top,userId,t,c)
+-- ({{id,...}}, the number 1 first), `userId` his; `cupWeek` (24/12) the week whose
+-- bracket he won last, any day of it (p.story, Shared/Story).
+function E.title(record,top,userId,t,c,cupWeek)
 	c=c or E.config()
 	if not c.Enabled then return nil end
 	for i=1,math.min(E.TOP_COUNT,#(top or {})) do
@@ -148,6 +152,7 @@ function E.title(record,top,userId,t,c)
 	end
 	local latest=E.latest(t,c)
 	if record and record.passed and record.week==latest.key then return E.PASSED end
+	if cupWeek~=nil and (cupWeek==latest.key or cupWeek==E.current(t,c).key) then return E.PASSED end
 	return nil
 end
 

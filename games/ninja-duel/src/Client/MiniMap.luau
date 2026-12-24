@@ -545,13 +545,16 @@ function Map.goalSpot(kits)
 	local kind=story and story.next and story.next.kind
 	-- (21/12) in the plan's village the final is fought in the arena
 	if kind=="final" and Layout.Plan then return "Arena" end
-	if kind=="exam" or kind=="final" or kind=="weekly" then return "Hall" end
+	if kind=="final" then return "Hall" end
 	local okM,Masters=pcall(function() return require(Shared.Masters) end)
 	for _,id in (okM and Masters.Kits) or {} do
 		local m=kits.masters and kits.masters[id]
 		if m and m.ready and not (kits.owned and kits.owned[id]) then return home(id) end
 	end
-	if kind=="challenge" then return nil end
+	-- (24/12, DEC-070) the next one on his ladder: he may stand anywhere (his dot,
+	-- Client/RivalTags); the tournament is entered at the proctor's, or from the menu
+	local goalKind=okV and MastersView.nextRival and MastersView.nextRival(kits)
+	if goalKind and (kind~="cup" or ((kits.ranked and kits.ranked.games or 0)<MastersView.CUP_AFTER)) then return nil end
 	return "Hall"
 end
 -- His goal's place ringed with his chakra on the round map (nil: none).
@@ -572,8 +575,52 @@ function Map:setGoal(poiId)
 	r.Parent=seal.Parent;r.Position=seal.Position;r.Visible=self.inked==true
 	r:FindFirstChildOfClass("UIStroke").Color=self.inkChakra or Color3.new(1,1,1)
 end
+-- (24/12, DEC-070) The rivals standing in the streets (Client/RivalTags, four times a
+-- second): a gold dot each on the round map; the next one on his ladder in his chakra,
+-- larger, a ring that breathes round it.
+Map.RIVAL_PX=9
+Map.NEXT_PX=13
+function Map:people(list,chakra)
+	self.dots=self.dots or {}
+	local next_=nil
+	for i,p in list do
+		local d=self.dots[i]
+		if not d then
+			d=Instance.new("Frame");d.Name="Rival";d.BorderSizePixel=0;d.AnchorPoint=Vector2.new(.5,.5);d.ZIndex=26
+			local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=d
+			local st=Instance.new("UIStroke");st.Color=Color3.fromRGB(22,17,16);st.Thickness=1.5;st.Parent=d
+			d.Parent=self.village
+			self.dots[i]=d
+		end
+		local x,z=Map.toBase(p.position)
+		local px,py=Map.toPixels(x,z,Map.ZOOM)
+		local size=if p.next then Map.NEXT_PX else Map.RIVAL_PX
+		d.Position=UDim2.fromOffset(px,py);d.Size=UDim2.fromOffset(size,size)
+		d.BackgroundColor3=if p.next then chakra or Color3.new(1,1,1) else Color3.fromRGB(230,184,86)
+		d.Visible=self.inked==true
+		if p.next then next_=d end
+	end
+	for i=#list+1,#self.dots do self.dots[i].Visible=false end
+	if next_ and not self.nextRing then
+		local r=Instance.new("Frame");r.Name="NextRing";r.BackgroundTransparency=1;r.AnchorPoint=Vector2.new(.5,.5);r.ZIndex=25
+		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=r
+		local st=Instance.new("UIStroke");st.Thickness=2;st.Parent=r
+		r.Parent=self.village
+		self.nextRing=r
+	end
+	if self.nextRing then
+		self.nextRing.Visible=next_~=nil and self.inked==true
+		if next_ then self.nextRing.Position=next_.Position;self.nextRing:FindFirstChildOfClass("UIStroke").Color=chakra or Color3.new(1,1,1) end
+	end
+end
 -- (every frame) the goal's ring breathes
 function Map:breathe(now)
+	local n=self.nextRing
+	if n and n.Visible then
+		local k=(now*1.4)%1
+		local size=Map.NEXT_PX+4+k*16
+		n.Size=UDim2.fromOffset(size,size);n:FindFirstChildOfClass("UIStroke").Transparency=.1+.85*k
+	end
 	local r=self.goalRing
 	if not r or not r.Visible then return end
 	local k=(now*1.4)%1

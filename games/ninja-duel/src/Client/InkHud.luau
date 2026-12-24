@@ -247,7 +247,8 @@ function Ink.new(gui,actions)
 	return self
 end
 
--- The new goal: a band of ink across the top, the chapter, the cut title.
+-- The new goal: a band of ink across the top, a word over it (`chapter`: a gain's,
+-- Client/GainFX), the cut title.
 function Ink:buildBand()
 	local band=create("Frame",self.root,{Name="NewGoal",BackgroundTransparency=1,Size=UDim2.fromOffset(1460,330),Visible=false,ZIndex=22})
 	self.band=band;self.bandScale=create("UIScale",band,{})
@@ -309,7 +310,8 @@ function Ink.washWidth(title,sub) return math.clamp(math.max(title or 0,sub or 0
 local ROWS={
 	{key="duels",icon="duels",title="Duels"},
 	{key="tree",icon="objectif",title="Skill tree"},
-	{key="quests",icon="missions",title="Quests"},
+	-- (24/12, DEC-070: no quests; the week's tournament in their place)
+	{key="cup",icon="classement",title="Tournament"},
 	{key="eight",icon="huit",title="The 8"},
 	{key="shop",icon="boutique",title="Shop"},
 	{key="map",icon="carte",title="Map"},
@@ -552,7 +554,7 @@ function Ink:fill(d)
 	local r=self.rows
 	r.duels.sub.Text=d.duelsLine or ""
 	r.tree.sub.Text=d.treeLine or ""
-	r.quests.sub.Text=d.questsLine or ""
+	r.cup.sub.Text=d.cupLine or ""
 	r.eight.count.Text=d.eightCount or ""
 	r.eight.sub.Text=d.eightLine or ""
 	r.shop.sub.Text="Outfits, weapons, Ryō"

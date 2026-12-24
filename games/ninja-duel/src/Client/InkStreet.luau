@@ -26,6 +26,7 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 local Logic=require(script.Parent.InkLogic)
 local Text=require(Shared.Text)
+local Controls=require(Shared.Controls)
 
 local Street={}
 Street.__index=Street
@@ -110,13 +111,19 @@ function Street.left(jump) local moves=Street.moves(jump);return moves.Dodge.x-m
 -- His moves, one at a time, in the order they are worth learning: the key (a
 -- computer's, nil on a phone: the button is there) and the word.
 Street.LESSON={
-	{id="Light",key="CLICK",word="STRIKE"},
-	{id="Flip",key="SPACE x2",word="FLIP IN THE AIR",touch="JUMP TWICE"},
-	{id="Tech",key="1  2  3  4",word="YOUR JUTSU",touch="A SEAL"},
-	{id="Dodge",key="Q",word="DASH"},
-	{id="Leap",key="HOLD SPACE",word="LEAP TO A ROOF",touch="HOLD JUMP"},
-	{id="Charge",key="HOLD Z",word="GATHER CHAKRA",touch="HOLD CHAKRA",touchWord="FILL YOUR LINE"},
+	{id="Light",key="CLICK",pad="□",word="STRIKE"},
+	{id="Flip",key="SPACE x2",pad="×  ×",word="FLIP IN THE AIR",touch="JUMP TWICE"},
+	{id="Tech",key="1  2  3  4",pad="R1 + □△○×",word="YOUR JUTSU",touch="A SEAL"},
+	{id="Dodge",key="Q",pad="○",word="DASH"},
+	{id="Leap",key="HOLD SPACE",pad="HOLD ×",word="LEAP TO A ROOF",touch="HOLD JUMP"},
+	{id="Charge",key="HOLD Z",pad="HOLD L2",word="GATHER CHAKRA",touch="HOLD CHAKRA",touchWord="FILL YOUR LINE"},
 }
+-- (24/12) The key of a lesson for what he has in hand: a phone, a pad (its own names,
+-- Shared/Controls), a keyboard (its own letters).
+function Street.keyOf(lesson,touch,pad)
+	if touch then return lesson.touch or "TAP" end
+	return if pad then Controls.padText(lesson.pad) else Controls.localize(lesson.key)
+end
 Street.LESSON_UNTIL=10 -- his kit's mastery: past it he knows his moves
 -- (pure) The next move to show: the first of LESSON not in `done`; nil when he
 -- has done them all, or knows his kit.
@@ -317,10 +324,17 @@ function Street:step()
 	local done=(f and f.done) or {}
 	if move then if move.leapAt then done.Flip=true end;if move.lungeAt then done.Leap=true end end
 	local lesson=if hasKit and self.walking then Street.lesson(done,me:GetAttribute("NinjaMastery")) else nil
+	-- (24/12) a pad in hand: his jutsu's face buttons, the lesson's own
+	local okPad,pad=pcall(function() return Controls.isGamepad(game:GetService("UserInputService"):GetLastInputType()) end)
+	pad=okPad and pad and not self.touch
+	if pad~=self.pad then
+		self.pad=pad;self.lessonShown=nil
+		for i,s in self.seals do s.key.Text=if pad then Controls.PadFace[i] or tostring(i) else tostring(i) end
+	end
 	if lesson~=self.lessonShown then
 		self.lessonShown=lesson
 		if lesson then
-			self.lessonKey.Text=if self.touch then (lesson.touch or "TAP") else lesson.key
+			self.lessonKey.Text=Street.keyOf(lesson,self.touch,pad)
 			self.lessonWord.Text=if self.touch then lesson.touchWord or lesson.word else lesson.word
 		end
 	end

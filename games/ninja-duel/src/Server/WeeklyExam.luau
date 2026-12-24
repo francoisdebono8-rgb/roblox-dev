@@ -9,8 +9,8 @@
 --  * The week closed: the first server that sees it reads the three best,
 --    writes them once in the cliff's store (week_v1) and puts them on the
 --    cliff (Server/ChampionCliff.week); the other servers read week_v1.
---  * Titles: every player's NinjaTitle attribute (EXAM PASSED, TOP 3 OF THE
---    WEEK), read by Client/HubPlayers over his head in Konoha.
+--  * Titles: every player's NinjaTitle attribute (CHAMPION OF THE WEEK, TOP 3
+--    OF THE WEEK), read by Client/HubPlayers over his head in Konoha.
 -- Studio only: workspace attribute NinjaExamOpen=true opens the window at
 -- once (to try it before Friday); a live server never reads it.
 -- Roblox services are injected (WeeklyExam.new(svc)) so the suite runs it on
@@ -115,7 +115,7 @@ end
 function W:retitle(player)
 	local P=self.svc.progression()
 	local record=P.examRecord and P.examRecord(player) or nil
-	local title=Exam.title(record,self.top,player.UserId,self.svc.now())
+	local title=Exam.title(record,self.top,player.UserId,self.svc.now(),nil,P.cupWeek and P.cupWeek(player) or nil)
 	-- (22/11) the exam's title under his name unless he chose one (Progression.showTitle)
 	if player:GetAttribute("NinjaExamTitle")~=title then player:SetAttribute("NinjaExamTitle",title) end
 	if not (P.showTitle and P.showTitle(player)) and player:GetAttribute("NinjaTitle")~=title then player:SetAttribute("NinjaTitle",title) end

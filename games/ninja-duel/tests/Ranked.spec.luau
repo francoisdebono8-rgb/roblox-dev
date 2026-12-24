@@ -111,16 +111,16 @@ test("a duel between two players moves both ratings; everybody sees the rank; a 
 	local r=Progression.rankedDuel(a,c)
 	assert(r[a] and r[c]==nil,"a player not loaded")
 	-- merit: a won duel against a player
-	local d=Progression.daily(a,nil,{duel=1,win=1,pvp=true})
+	local d=Progression.counted(a,nil,true,true)
 	assert(d.merit and d.merit.gained==3,"merit against a player")
-	d=Progression.daily(b,nil,{duel=1,win=1})
+	d=Progression.counted(b,nil,true,false)
 	assert(d.merit and d.merit.gained==1,"merit against the AI")
 	-- the boards
 	L.current:refresh()
 	local rating=published.Rating
 	assert(rating and rating.rows[1].id==901 and rating.rows[1].value==a:GetAttribute("NinjaRating") and rating.rows[2].id==902,"the ranked board")
 	assert(published.WeekWins.rows[1].id==901 and published.WeekWins.rows[1].value==duels+1,"wins this week: "..tostring(published.WeekWins.rows[1] and published.WeekWins.rows[1].value))
-	assert(published.Merit.rows[1].value==3 and published.Streak and published.Exam,"merit, streak and exam boards")
+	assert(published.Merit.rows[1].value==3 and published.Exam and published.Streak==nil,"merit and the week's boards; no days in a row")
 	L.current=nil
 	Config.Progression.Enabled=false
 end)

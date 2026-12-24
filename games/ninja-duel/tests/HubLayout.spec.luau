@@ -145,18 +145,18 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		local sent={}
 		local ui=UI.new(H.envBase.Instance.new("PlayerGui"),function(action,payload) table.insert(sent,{action,payload}) end)
 		local Hub=H.load("Client/HubClient")
-		-- (DESIGN 26/11) the journal: the chapter's tab and the seals
-		local Story=H.load("Shared/Story")
-		assert(Hub.journalOf(nil,0,Story)==nil,"no chapter, no journal")
-		local j=Hub.journalOf(2,3,Story)
-		assert(j.tab=="CHAPTER 2  •  THE EIGHT SEALS" and j.seals==3,"the seals' chapter")
-		assert(Hub.journalOf(1,0,Story).seals==nil,"no seals before chapter 2")
+		-- (24/12, DEC-070) the tournament's row of the menu
+		assert(string.find(Hub.cupLine({story={next={kind="final"}}}),"waiting for you",1,true),"the host waits")
+		assert(string.find(Hub.cupLine({story={next={kind="free"}}}),"Sunday",1,true),"won: when the next one comes")
+		assert(string.find(Hub.cupLine({story={next={kind="cup"}},exam={open=true}}),"Sunday",1,true) and string.find(Hub.cupLine(nil),"Three duels",1,true),"to win")
 		local hub=Hub.new(ui,{},function(action,payload) table.insert(sent,{action,payload}) end,{Enable=function() end,Disable=function() end})
 		-- (27/11, the OUTILLEUR's human robot) in the way in, the keys' banner
 		-- has no shop nor duels; one menu at a time; the controls' sheet frees
 		-- the cursor and does not open under the creation card
 		assert(not string.find(Hub.keysText("keys",true),"DUELS",1,true) and not string.find(Hub.keysText("pad",true),"SHOP",1,true),"the way in shows the village's menus")
-		assert(string.find(Hub.keysText("keys",false),"B DUELS",1,true) and string.find(Hub.keysText("pad",false),"R1 DUELS",1,true),"the village lost its keys")
+		assert(string.find(Hub.keysText("keys",false),"B DUELS",1,true) and string.find(Hub.keysText("pad",false),"↑ DUELS",1,true),"the village lost its keys")
+		-- (24/12) a pad's button says and does one thing: the duel's
+		assert(string.find(Hub.keysText("pad",false),"R1 JUTSU",1,true) and not string.find(Hub.keysText("pad",false),"SHOP",1,true),"R1 or △ has two meanings")
 		hub:closePanels()
 		assert(ui:overDuel()==false and ui:controlsAllowed()==true,"nothing open: the cursor held, the controls allowed")
 		-- (27/11, the human robot: back out through the gate after the way in)
@@ -231,7 +231,8 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		assert(hub.cardScale.Scale>=.75,"the phone's card scale: "..hub.cardScale.Scale)
 		hub:hideCard()
 		assert(hub.hud.Visible and hub.shopBox.Visible,"the top row is back")
-		-- a pad: the card's first button takes the focus, B closes, Y opens the shop
+		-- a pad: the card's first button takes the focus, B closes; (24/12) Y is the
+		-- heavy blow, it no longer opens the shop on top of it
 		last=Enum.UserInputType.Gamepad1
 		camera.ViewportSize=roblox.Vector2.new(1920,1080)
 		hub:layout()
@@ -241,15 +242,16 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.ButtonB}) end
 		assert(not hub.card.Visible and selected.value==nil,"B closes the card and gives the focus back")
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.ButtonY}) end
-		assert(ui.shopPanel:shown(),"Y opens the shop")
-		ui.shopPanel:hide()
+		assert(not ui.shopPanel:shown(),"Y strikes and opens the shop")
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.ButtonL3}) end
 		assert(hub.move.runLatch==false,"L3 toggles the latch (it was on)")
-		assert(string.find(hub.keys.Text,"Y SHOP",1,true) and string.find(hub.keys.Text,"R1 DUELS",1,true),"the pad's key line: "..hub.keys.Text)
-		-- (14/11) the board of duels from anywhere: R1, the keyboard's B (not
+		assert(string.find(hub.keys.Text,"↑ DUELS",1,true) and string.find(hub.keys.Text,"↓ MENU",1,true),"the pad's key line: "..hub.keys.Text)
+		-- (14/11) the board of duels from anywhere: the pad's up, the keyboard's B (not
 		-- while typing), the DUELS button; never over a master's card
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.ButtonR1}) end
-		assert(hub.board,"R1 opens the board of duels")
+		assert(not hub.board,"R1, the jutsu's, opens the board of duels")
+		for _,fn in began do fn({KeyCode=Enum.KeyCode.DPadUp}) end
+		assert(hub.board,"up opens the board of duels")
 		hub:closeBoard()
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.B},true) end
 		assert(not hub.board,"B typed in the chat opened the board")
@@ -257,8 +259,8 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		assert(hub.board,"B opens the board of duels")
 		hub:closeBoard()
 		hub:showCard("Leaf")
-		for _,fn in began do fn({KeyCode=Enum.KeyCode.ButtonR1}) end
-		assert(not hub.board,"R1 opened the board over the card")
+		for _,fn in began do fn({KeyCode=Enum.KeyCode.DPadUp}) end
+		assert(not hub.board,"up opened the board over the card")
 		hub:hideCard()
 		hub.duelsButton.click()
 		assert(hub.board and not hub.shopBox.Visible,"the DUELS button opens the board")
@@ -325,10 +327,10 @@ end)
 
 test("the bar's line and the clean screen (passe commune 4)",function()
 	local Hub=H.load("Client/HubClient")
-	local line=Hub.barText(240,"Chapter 2 • The tournament","Find Rock Lee","keys")
-	assert(string.find(line,"240",1,true) and string.find(line,"CHAPTER 2",1,true) and string.find(line,"NEXT: FIND ROCK LEE",1,true),line)
+	local line=Hub.barText(240,"Find Rock Lee","keys")
+	assert(string.find(line,"240",1,true) and string.find(line,"NEXT: FIND ROCK LEE",1,true),line)
 	assert(string.find(line,"H HIDE",1,true),"the keys' bar says how to clear the screen")
-	assert(not string.find(Hub.barText(0,nil,"","touch"),"NEXT",1,true),"no target, no NEXT")
+	assert(not string.find(Hub.barText(0,"","touch"),"NEXT",1,true),"no target, no NEXT")
 	-- (23/12) the line under the goal: what fits, never nothing
 	assert(Hub.goalLine({sub="THE PROCTOR  •  THE EXAM HALL",items={"THE PROCTOR  •  THE EXAM HALL"}})=="THE PROCTOR  •  THE EXAM HALL","a short one whole")
 	local long="TALK TO THE YELLOW FLASH  •  UNDER THE GREAT STONE FACES"

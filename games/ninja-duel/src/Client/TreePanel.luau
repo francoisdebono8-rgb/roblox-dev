@@ -382,6 +382,8 @@ function Panel:setTab(id)
 	self.tab=id;self.selected=nil;self.branch=nil
 	if self.root.Visible then self:draw() end
 end
+-- (24/12) The other tree: a pad's L1 or R1 (Client/PadFocus).
+function Panel:turn() self:setTab(if self.tab=="kit" then "ninja" else "kit") end
 function Panel:refresh(kits)
 	self.kits=kits
 	if self.root.Visible then self:draw() end

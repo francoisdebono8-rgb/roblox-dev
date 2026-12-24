@@ -68,13 +68,12 @@ Style.Items={
 	-- TITLE: the line under his name. Earned only.
 	{id="TitleNone",slot="title",name="NO TITLE",base=true,none=true},
 	{id="TitleGraduate",slot="title",name="ACADEMY GRADUATE",earned="wins1",how="Win your first duel"},
-	{id="TitleStreet",slot="title",name="STREET FIGHTER",earned="pvp10",how="Win 10 duels against players"},
+	{id="TitleStreet",slot="title",name="STREET FIGHTER",earned="ranked10",how="Win 10 ranked duels"},
 	{id="TitleGenin",slot="title",name="THE GENIN",earned="rank2",how="Reach GENIN in ranked"},
 	{id="TitleChunin",slot="title",name="THE CHUNIN",earned="rank3",how="Reach CHUNIN in ranked"},
 	{id="TitleJonin",slot="title",name="THE JONIN",earned="rank4",how="Reach JONIN in ranked"},
 	{id="TitleAnbu",slot="title",name="ANBU",earned="rank5",how="Reach ANBU in ranked"},
 	{id="TitleKage",slot="title",name="THE KAGE",earned="rank6",how="Reach KAGE in ranked"},
-	{id="TitleSevenDays",slot="title",name="SEVEN DAYS STRONG",earned="days7",how="Play 7 days in a row"},
 	{id="TitleRooftops",slot="title",name="ROOFTOP RUNNER",earned="rooftops",how="Finish the rooftop course"},
 	{id="TitleHundred",slot="title",name="HUNDRED VICTORIES",earned="wins100",how="Win 100 duels"},
 	-- FACE-CAM FRAME: the frame of his head in the duel's HUD (the DESIGN).
@@ -98,7 +97,9 @@ Style.Items={
 -- earned here (Style.COUNTED); the others wait for what they need (a streak
 -- of wins against players, the ranks of who you beat, the week's best race,
 -- the duels won per nature), and the exam's are set by Server/WeeklyExam.
-Style.COUNTED={wins1=true,wins100=true,pvp10=true,pvp50=true,days7=true,days30=true,rooftops=true,targetsAll=true,
+-- (24/12, DEC-070: no days in a row any more; ranked wins, against a player or a
+-- rival of the village, the ranked wins in a row, the tournament's host beaten)
+Style.COUNTED={wins1=true,wins100=true,pvp10=true,pvp50=true,ranked10=true,ranked50=true,run10=true,host1=true,rooftops=true,targetsAll=true,
 	challenges8=true,dummies7=true,kits300=true,comeback=true,untouched=true}
 function Style.counted(rule)
 	if Style.COUNTED[rule] then return true end
@@ -120,7 +121,7 @@ do
 end
 
 -- The earned rules: whether a profile has met `rule` (pure, from the
--- profile's merit, ranked and daily records).
+-- profile's merit and ranked records).
 local Ranked,Merit
 local function ranked() Ranked=Ranked or require(script.Parent.Ranked);return Ranked end
 local function merit() Merit=Merit or require(script.Parent.Merit);return Merit end
@@ -137,11 +138,14 @@ function Style.met(p,rule)
 	-- (23/11, step 5, DEC-049) the VIP pass (the ANIMATEUR's CapeVIP): the
 	-- server marks the profile when the pass is his (Server/Progression.grantVip)
 	if rule=="vip" then return p.vip==true end
-	if rule=="days7" then return p.daily~=nil and (p.daily.streak or 0)>=7 end
+	local r=p.ranked or {}
+	if rule=="ranked10" then return (r.wins or 0)>=10 end
+	if rule=="ranked50" then return (r.wins or 0)>=50 end
+	if rule=="run10" then return (r.best or 0)>=10 end
+	if rule=="host1" then return p.story~=nil and (p.story.final or 0)>=1 end
 	if rule=="rooftops" then return p.solo~=nil and (p.solo.rooftops.best or 0)>0 end
 	-- (22/11, the CM's titles)
 	if rule=="pvp50" then return pvp>=50 end
-	if rule=="days30" then return p.daily~=nil and (p.daily.streak or 0)>=30 end
 	local solo=p.solo
 	if rule=="targetsAll" then return solo~=nil and (solo.targets.best or 0)>0 end
 	if rule=="dummies7" then return solo~=nil and solo.dummy~=nil and solo.dummy.streak>=7 end

@@ -2,13 +2,16 @@
 -- black screen for a second, « YOU » a kit he does not have, another's body,
 -- buttons one over another, tiny lines of jargon; and it is the menu's first
 -- row). One decision a page: against whom?
---   RIVALS      his own ninja on the left, in his clothes and his kit's guard;
+--   RANKED      (24/12, DEC-070; François: « l'envie de faire plus de matchs, de
+--               jouer en ranked ») the page it opens on: his rank and what is
+--               missing to the next one, the ladder around him (Shared/Rivals),
+--               who is next, what the fight moves, FIGHT.
+--   THE 8       his own ninja on the left, in his clothes and his kit's guard;
 --               the eight in the middle; the picked one on the right, how
---               strong, what a win gives, FIGHT.
+--               strong, what a win gives, FIGHT. His rank does not move here.
 --   PLAYERS     whoever is looking, whoever is here, a friend by his code.
---   TOURNAMENT  the bracket of the eight (the story's exam when it asks for it).
---   RANKING     his rank's emblem, what is missing to the next one and what it
---               gives; the tables (Client/Leaderboard reads them).
+--   TOURNAMENT  the week's tournament: the bracket of the eight, then its host.
+--   TABLES      the best of every player (Client/Leaderboard reads them).
 -- In the ink identity of Konoha's menu (Client/InkHud: its colours, faces,
 -- fonts), painted here (Client/InkSkin leaves it). A page over the village like
 -- the tree and the shop. Two layouts: a window, and a phone on its side
@@ -29,6 +32,7 @@ local Roster=require(Shared.BetaRoster)
 local Shop=require(Shared.Shop)
 local Protocol=require(Shared.OnlineProtocol)
 local Ranked=require(Shared.Ranked)
+local Ladder=require(Shared.Rivals)
 local Tables=require(script.Parent.Leaderboard)
 local okP,MovePreview=pcall(function() return require(script.Parent.MovePreview) end)
 if not okP then MovePreview=nil end
@@ -43,13 +47,15 @@ Board.SOFT=Color3.fromRGB(188,180,170)
 -- The two layouts: every place in the page's own pixels. `viewport`: the window.
 Board.WIDE={compact=false,W=1500,H=800,
 	title={x=36,y=12,size=62},sub={x=38,y=88,size=18},
-	tabs={x=554,y=24,w=182,h=58,gap=10,size=21},close={x=1332,y=24,w=132,h=58,word="CLOSE"},
+	tabs={x=554,y=24,w=144,h=58,gap=10,size=18},close={x=1332,y=24,w=132,h=58,word="CLOSE"},
+	ladder={head=118,row=78,gap=6,n=6,emblem=46,big=96,name=23,small=16,rating=27},
 	you={x=36,y=130,w=322,h=634},mid={x=382,y=130,w=678,h=634},him={x=1084,y=130,w=380,h=634},
 	cell={gap=12,h=222,face=126,name=17},level={y=512,h=62,label=22},
 	name=32,line=18,fight={h=84,size=36},second={h=54,size=20},kit={h=56,size=19}}
 Board.COMPACT={compact=true,W=1100,H=500,
 	title={x=146,y=10,size=36},sub=nil,
-	tabs={x=250,y=6,w=182,h=62,gap=8,size=19},close={x=1020,y=6,w=66,h=62,word="X"},
+	tabs={x=250,y=6,w=144,h=62,gap=8,size=17},close={x=1020,y=6,w=66,h=62,word="X"},
+	ladder={head=72,row=62,gap=5,n=5,emblem=38,big=62,name=20,small=15,rating=23},
 	you={x=18,y=78,w=214,h=408},mid={x=246,y=78,w=534,h=408},him={x=794,y=78,w=290,h=408},
 	cell={gap=8,h=138,face=78,name=15},level={y=314,h=60,label=0},
 	name=23,line=16,fight={h=70,size=32},second={h=61,size=18},kit={h=61,size=18}}
@@ -69,11 +75,11 @@ function Board.cells(L,n)
 	end
 	return out
 end
-Board.TABS={{id="rivals",name="RIVALS"},{id="players",name="PLAYERS"},{id="cup",name="TOURNAMENT"},{id="ranks",name="RANKING"}}
+Board.TABS={{id="ladder",name="RANKED"},{id="rivals",name="THE 8"},{id="players",name="PLAYERS"},{id="cup",name="TOURNAMENT"},{id="ranks",name="TABLES"}}
 Board.LEVELS={"easy","normal","hard"}
 Board.LEVEL_WORD={easy="EASY",normal="NORMAL",hard="HARD"}
 Board.LEVEL_LINE={easy="He takes his time. Good to learn.",normal="He blocks and hits back.",hard="He punishes every mistake."}
-Board.SEAL="His seal is won in the street."
+Board.SEAL="For THE 8, beat him in the street."
 -- His kit for a duel: the one he picked, else one he has.
 function Board.kitOf(kits)
 	if type(kits)~="table" or kits.needStarter then return nil end
@@ -110,6 +116,57 @@ function Board.actions(kits,rival,level)
 	else out.second={label="TRY HIS KIT",send={"Tutorial",{player=rival,bot=FirstMinute.rival(rival) or kit}}} end
 	return out
 end
+-- (pure, 24/12, DEC-070) The ladder's rows for a page with room for `n`: the
+-- server's (Shared/Rivals.view), the ones furthest from him left out first; never
+-- himself nor who is next for him.
+function Board.ladderRows(ladder,n)
+	local rows=table.clone(type(ladder)=="table" and ladder.rows or {})
+	local function kept(r) return r.me==true or (r.id~=nil and r.id==ladder.next) end
+	while #rows>n do
+		local at=1
+		for i,r in rows do if r.me then at=i end end
+		local out=if at-1>#rows-at then 1 else #rows
+		if kept(rows[out]) then out=if out==1 then #rows else 1 end
+		if kept(rows[out]) then out=2 end
+		table.remove(rows,out)
+	end
+	return rows
+end
+-- (pure) Who is picked: `want` when he is on the rows and can be fought, else who is
+-- next for him, else anyone he can fight.
+function Board.pickOf(ladder,want)
+	local rows=type(ladder)=="table" and ladder.rows or {}
+	local any=nil
+	for _,r in rows do
+		if r.id and r.id==want then return r end
+	end
+	for _,r in rows do
+		if r.id and r.id==ladder.next then return r end
+		if r.id and r.can and not any then any=r end
+	end
+	return any
+end
+-- (pure) Why he is the one: said under his name.
+function Board.whyLine(ladder,row)
+	if not row then return "" end
+	if row.can==false then return "Too far on the ladder: climb closer." end
+	if ladder.next==row.id and ladder.why=="revenge" then return "You lost last time. Take it back." end
+	local me=nil
+	for _,r in ladder.rows do if r.me then me=r end end
+	local gap=me and row.rating-me.rating or 0
+	if gap>0 then return string.format("%d points above you.",gap) elseif gap<0 then return string.format("%d points below you.",-gap) end
+	return "Same points as you."
+end
+-- (pure) What the fight moves: « WIN +24    LOSE -12 ».
+function Board.stakes(row)
+	if not row or not row.win then return "" end
+	return string.format("WIN +%d    LOSE %d",row.win,row.loss)
+end
+-- (pure) What they did to each other: nil when they never met.
+function Board.score(row)
+	if not row or (row.won or 0)+(row.lost or 0)==0 then return nil end
+	return string.format("WON %d, LOST %d",row.won or 0,row.lost or 0)
+end
 -- What a win gives, before he fights: « A WIN GIVES +30 XP • +50 RYŌ ».
 function Board.reward(level)
 	return string.format("A win: +%d XP  and  +%d Ryō",Masters.duelGain({won=true,techniques=0,level=level}),Shop.duelRyo({won=true}))
@@ -118,13 +175,12 @@ end
 -- The tables (Server/Leaderboards): `line` what it counts, `none` when nobody is
 -- on it yet. « kit »: the one of the kit he plays.
 Board.TABLES={
-	{id="Rating",name="RANKED",line="Points won and lost in duels between players.",none="Win a duel against a player: your name opens the table."},
-	{id="WeekWins",name="THIS WEEK",line="Duels won against players since Monday.",none="Nobody has won a duel against a player this week."},
+	{id="Rating",name="RANKED",line="The highest ranks of every player.",none="Win a ranked duel: your name opens the table."},
+	{id="WeekWins",name="THIS WEEK",line="Ranked duels won since Monday.",none="Nobody has won a ranked duel this week."},
 	{id="kit",name="YOUR KIT",line="The most XP with your kit.",none="Fight with your kit: every duel gives it XP."},
 	{id="Rooftops",name="ROOFTOPS",line="The race over the roofs. The fastest first.",none="The race starts at the gate."},
 	{id="Merit",name="MERIT",line="1 point for a duel won, 3 against a player.",none="Win a duel: it counts here."},
-	{id="Streak",name="DAYS",line="The most days in a row in Konoha.",none="Come back tomorrow: it counts here."},
-	{id="Exam",name="EXAM",line="The week's exam, Friday to Sunday.",none="The exam opens on Friday evening."},
+	{id="Exam",name="THE WEEK",line="The week's tournament: its best, Friday to Sunday.",none="Its best are picked from Friday evening."},
 }
 -- His rank (Ranked.view in the profile's view): the way to the next one, 0 to 1.
 function Board.rank(kits)
@@ -144,8 +200,39 @@ function Board.rankGift(index)
 	return name
 end
 
--- What the tournament's winner takes.
-function Board.prize() return string.format("The winner takes +%d XP and +%d Ryō",Masters.Gain.Champion,Shop.Ryo.Champion) end
+-- What the tournament's winner takes, and whoever beats its host.
+function Board.prize() return string.format("Win it: +%d Ryō and +%d XP.   Beat him: +%d Ryō and the title GOD PUNCHER.",Shop.Ryo.Champion,Masters.Gain.Champion,Shop.Ryo.Host) end
+-- (pure) A time to come, in the words of a week: « 3 days 4 h », « 5 h 20 min », « 12 min ».
+function Board.span(seconds)
+	local m=math.max(0,math.floor((tonumber(seconds) or 0)/60))
+	local d,h=math.floor(m/1440),math.floor(m%1440/60)
+	if d>0 then return string.format("%d day%s %d h",d,if d>1 then "s" else "",h) end
+	if h>0 then return string.format("%d h %02d min",h,m%60) end
+	return string.format("%d min",math.max(1,m))
+end
+-- (pure, 24/12) The week's tournament for him: {name, kind ("cup" to win, "final" its
+-- host waits, "free" beaten), won, beaten, line, when, button}.
+function Board.cup(kits)
+	local kind=MastersView.week(kits) or "cup"
+	local story=type(kits)=="table" and type(kits.story)=="table" and kits.story or {}
+	local exam=type(kits)=="table" and type(kits.exam)=="table" and kits.exam or {}
+	local out={name=exam.name or "THE TOURNAMENT",kind=kind,won=story.cup==true,beaten=story.beaten==true}
+	local left=Board.span(exam["in"])
+	if kind=="final" then
+		out.line="You won it. Its host comes down to face you: two rounds."
+		out.button="FACE THE ŌTSUTSUKI"
+	elseif kind=="free" then
+		out.line="You beat them all, and him too. He will be back, stronger."
+		out.button="ENTER AGAIN"
+	else
+		out.line="Three duels in a row, each against a stronger one. Then its host. Lose one: you start over."
+		out.button="ENTER THE TOURNAMENT"
+	end
+	out.when=if exam.enabled==false then "A new one every week."
+		elseif exam.open then "The three best of the week go up on the cliff. "..left.." left."
+		else "A new one every Sunday evening. The week's three best are picked from Friday: in "..left.."."
+	return out
+end
 
 -- ------------------------------------------------------------------- build
 local Draw,create,TITLE,BODY,STRONG
@@ -175,7 +262,7 @@ Board.box=box
 
 function Board.new(kit,gui,send,ui)
 	draws()
-	local self=setmetatable({kit=kit,send=send,ui=ui,tab="rivals",level="easy",rival=nil,faces={},drawn={}},Board)
+	local self=setmetatable({kit=kit,send=send,ui=ui,tab="ladder",level="easy",rival=nil,pick=nil,faces={},drawn={}},Board)
 	-- (every click stops here: none reaches the village behind)
 	local root=create("TextButton",gui,{Name="DuelBoard",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(),BackgroundTransparency=.45,BorderSizePixel=0,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=74,Selectable=false})
 	self.root=root
@@ -213,6 +300,7 @@ function Board:build()
 	end
 	self.L=L
 	self:clearBodies()
+	self.stage=nil
 	for _,c in self.page:GetChildren() do if c:IsA("GuiObject") then c:Destroy() end end
 	self.page.Size=UDim2.fromOffset(L.W,L.H)
 	local page=self.page
@@ -289,6 +377,7 @@ function Board:pose(b,dt)
 	pcall(MovePreview.pose,b.frame,b.clip,b.t%len)
 end
 function Board:step(dt)
+	if self.tab=="ladder" then self:pose(self.mine,dt) end
 	if self.tab~="rivals" then return end
 	self:pose(self.mine,dt);self:pose(self.his,dt)
 	-- the portraits come a few seconds after the server starts
@@ -314,8 +403,10 @@ end
 function Board:shown() return self.root.Visible end
 function Board:show(kits,tab)
 	self.kits=kits or self.kits
-	self.tab=tab or (if MastersView.onExam(self.kits) and not self.opened then "cup" elseif self.tab=="ranks" then "rivals" else self.tab)
-	self.opened=true
+	-- (24/12) his first duel is against one of the eight; then the page opens on the
+	-- ladder, on who is next for him
+	self.tab=tab or (if MastersView.firstDuel(self.kits) or not Board.kitOf(self.kits) then "rivals" else "ladder")
+	self.pick=nil
 	if self.rival==nil or MastersView.firstDuel(self.kits) then self.rival=Board.rivalOf(self.kits) end
 	self:build()
 	self.note.Text=""
@@ -338,13 +429,20 @@ function Board:focus()
 		task.defer(function() pcall(function() game:GetService("GuiService").SelectedObject=self.mainButton or self.close end) end)
 	end)
 end
+-- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
+function Board:turn(step)
+	local at=1
+	for i,t in Board.TABS do if t.id==self.tab then at=i end end
+	self.tab=Board.TABS[(at-1+step)%#Board.TABS+1].id
+	self:draw();self:focus()
+end
 -- What a button sends; a fight closes the page, a refusal is said in the village.
 function Board:press(item)
 	if not item or not item.send then return end
 	self.send(item.send[1],item.send[2])
 	if item.send[1]~="SelectKit" then self:hide() end
 end
-Board.SUB={rivals="Pick a rival. You fight right here, in the street.",players="Real players, in this village or another.",cup="Eight ninja, one winner.",ranks="Where you stand among the players."}
+Board.SUB={ladder="Ninja of the village, played by the computer. Beat them and climb.",rivals="Pick one of the eight. Your rank does not move here.",players="Real players, in this village or another. Your rank moves too.",cup="Eight ninja, one winner.",ranks="Where you stand among the players."}
 function Board:draw()
 	local L=self.L
 	local ck=self:chakra()
@@ -357,13 +455,146 @@ function Board:draw()
 	self:clearBodies()
 	self.view:ClearAllChildren()
 	self.faces={};self.mainButton=nil;self.hisHolder=nil
-	if self.tab=="players" then self:drawPlayers(L,ck) elseif self.tab=="cup" then self:drawCup(L,ck) elseif self.tab=="ranks" then self:drawRanks(L,ck) else self:drawRivals(L,ck) end
+	if self.stage then self.stage.holder.Visible=self.tab=="ladder" end
+	if self.tab=="ladder" then self:drawLadder(L,ck) elseif self.tab=="players" then self:drawPlayers(L,ck) elseif self.tab=="cup" then self:drawCup(L,ck) elseif self.tab=="ranks" then self:drawRanks(L,ck) else self:drawRivals(L,ck) end
 end
 function Board:panel(at)
 	return create("Frame",self.view,{BackgroundTransparency=1,Position=UDim2.fromOffset(at.x,at.y),Size=UDim2.fromOffset(at.w,at.h)})
 end
 
--- RIVALS
+local function fit(t,min) t.TextScaled=true;create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=min or 10});return t end
+local CENTRE,RIGHT=Enum.TextXAlignment.Center,Enum.TextXAlignment.Right
+-- RANKED (24/12, DEC-070)
+-- The picked rival on his stage: dressed from the wardrobe on a body of his skin
+-- (ReplicatedStorage.NinjaDuel.RivalBodies, Server/Rivals), kept while the page is open.
+function Board:rivalStage(at,w,h,r)
+	local s=self.stage
+	if not s then
+		local holder=create("Frame",self.page,{Name="Stage",BackgroundTransparency=1,ZIndex=2})
+		s={holder=holder};self.stage=s
+		pcall(function() s.preview=require(script.Parent.StylePreview).new(holder,UDim2.new(),UDim2.fromScale(1,1)) end)
+	end
+	s.holder.Position=UDim2.fromOffset(at.x,at.y);s.holder.Size=UDim2.fromOffset(w,h);s.holder.Visible=true
+	if not s.preview or not r then return end
+	if s.id==r.id then return end
+	local body=nil
+	pcall(function()
+		local shelf=(Shared::any):FindFirstChild("RivalBodies")
+		body=shelf and (shelf:FindFirstChild("Skin"..r.skin) or shelf:GetChildren()[1])
+	end)
+	if not body then return end
+	local paint=nil
+	pcall(function() local c=Shop.item(r.look.hairColor).colors.Hair;paint=Color3.fromRGB(c[1],c[2],c[3]) end)
+	local ok,shown=pcall(function() return s.preview:show(table.concat(Ladder.items(r.id),","),body,paint,true) end)
+	if ok and shown then s.id=r.id end
+end
+function Board:drawLadder(L,ck)
+	local kits=self.kits
+	local kit=Board.kitOf(kits)
+	local ladder=kits and type(kits.ladder)=="table" and kits.ladder or nil
+	local G=L.ladder
+	local c=L.compact
+	if not ladder or #ladder.rows==0 then
+		words(self.view,"LOADING THE LADDER…",L.mid.x,L.mid.y+L.mid.h*.4,L.mid.w,40,L.name,Board.SOFT,TITLE,CENTRE)
+		return
+	end
+	-- his ninja, on the left
+	local you=self:panel(L.you)
+	local owned=Board.owned(kits)
+	local footH=(if c then 58 else 76)+(if #owned>1 then L.kit.h+14 else 0)
+	glow(you,L.you.w,L.you.h-footH,ck)
+	local mineAt=create("Frame",you,{BackgroundTransparency=1,Size=UDim2.fromOffset(L.you.w,L.you.h-footH)})
+	self:body("mine",mineAt,nil,kit)
+	local y=L.you.h-footH+(if c then 4 else 8)
+	local me=game:GetService("Players").LocalPlayer
+	fit(words(you,Text.upper(me and me.DisplayName or "YOU"),0,y,L.you.w,L.name+6,L.name,Ink.CREAM,TITLE,CENTRE));y+=L.name+8
+	local level=kit and Masters.level(kits.mastery and kits.mastery[kit] or 0)
+	fit(words(you,if kit then KitTexts.name(kit).."  •  LEVEL "..level else "NO KIT YET",0,y,L.you.w,L.line+6,L.line,ck,STRONG,CENTRE))
+	if #owned>1 then
+		self:button(you,"CHANGE KIT",0,L.you.h-L.kit.h,L.you.w,L.kit.h,L.kit.size,function()
+			local i=table.find(owned,kit) or 0
+			self:press({send={"SelectKit",{player=owned[i%#owned+1]}}})
+		end)
+	end
+	-- his rank, over the ladder: the emblem, the points, the way to the next one
+	local mid=self:panel(L.mid)
+	local mine=Board.rank(kits)
+	local head=box(mid,0,0,L.mid.w,G.head,Board.BOX,.35,10);line(head,Ink.CREAM,1.5,.82)
+	local pad=if c then 8 else 12
+	self:emblem(head,mine.id,G.big,pad+2,math.floor((G.head-G.big)/2))
+	local tx=pad+G.big+(if c then 12 else 20)
+	local tw=L.mid.w-tx-pad-6
+	local ny=if c then 6 else 14
+	words(head,mine.name,tx,ny,tw*.6,L.name+8,L.name+(if c then 2 else 6),Ink.CREAM,TITLE)
+	words(head,string.format("%d",mine.rating),tx+tw*.5,ny,tw*.5,L.name+8,L.name+(if c then 2 else 6),ck,TITLE,RIGHT)
+	local by=ny+L.name+(if c then 9 else 17)
+	local bar=box(head,tx,by,tw,if c then 8 else 12,Color3.fromRGB(62,54,50),0,6)
+	local full=box(bar,0,0,0,0,ck,0,6);full.Size=UDim2.fromScale(0,1)
+	tween(full,.5,{Size=UDim2.fromScale(math.max(.03,mine.share),1)},Enum.EasingStyle.Quart)
+	by+=if c then 9 else 17
+	words(head,if mine.next then string.format("%d more to %s",mine.need,mine.next) else "The highest rank there is.",tx,by,tw*.62,L.line+6,L.line,Ink.CREAM,STRONG)
+	words(head,string.format("#%d OF %d",ladder.place,ladder.of),tx+tw*.6,by,tw*.4,L.line+6,L.line,Board.SOFT,STRONG,RIGHT)
+	-- the ladder
+	local picked=Board.pickOf(ladder,self.pick)
+	self.pick=picked and picked.id or nil
+	local top=G.head+(if c then 8 else 12)
+	for i,row in Board.ladderRows(ladder,G.n) do
+		local on=row.id~=nil and row.id==self.pick
+		local far=row.id~=nil and row.can==false
+		local ry=top+(i-1)*(G.row+G.gap)
+		local b=create("TextButton",mid,{Name=if row.me then "Me" else "Row_"..row.id,Text="",AutoButtonColor=false,Active=not row.me,Selectable=not row.me,
+			BackgroundColor3=if row.me or on then ck else Board.BOX,BackgroundTransparency=if row.me then .55 elseif on then .78 else .35,BorderSizePixel=0,
+			Position=UDim2.fromOffset(0,ry),Size=UDim2.fromOffset(L.mid.w,G.row)})
+		create("UICorner",b,{CornerRadius=UDim.new(0,10)})
+		local ring=line(b,if on or row.me then ck else Ink.CREAM,if on then 3 else 1.5,if on then 0 elseif row.me then .4 else .84)
+		local dim=if far then .5 else 0
+		words(b,"#"..row.place,if c then 8 else 14,0,if c then 50 else 60,G.row,G.name,Board.SOFT,TITLE,CENTRE,{TextTransparency=dim})
+		local ex=if c then 62 else 82
+		self:emblem(b,row.rank,G.emblem,ex,math.floor((G.row-G.emblem)/2),dim)
+		local nx=ex+G.emblem+(if c then 10 else 16)
+		local nw=L.mid.w-nx-(if c then 96 else 130)
+		local name=words(b,if row.me then "YOU" else row.name,nx,if c then 6 else 11,nw,G.name+6,G.name,Ink.CREAM,TITLE,nil,{TextTransparency=dim,TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd})
+		name.Name="Name"
+		local score=Board.score(row)
+		words(b,if row.me then mine.name elseif ladder.next==row.id then (if ladder.why=="revenge" then "REVENGE" else "NEXT")..(if score then "  •  "..score else "") else KitTexts.name(row.kit)..(if score then "  •  "..score else ""),
+			nx,G.row-G.small-(if c then 12 else 17),nw,G.small+6,G.small,if ladder.next==row.id then Ink.GOLD elseif row.me then Ink.CREAM else Board.SOFT,STRONG,nil,{TextTransparency=dim,TextWrapped=false,TextTruncate=Enum.TextTruncate.AtEnd})
+		words(b,tostring(row.rating),L.mid.w-(if c then 92 else 126),0,if c then 82 else 110,G.row,G.rating,Ink.CREAM,TITLE,RIGHT,{TextTransparency=dim})
+		if row.id then
+			pcall(function()
+				b.MouseEnter:Connect(function() if self.pick~=row.id then ring.Transparency=.35 end end)
+				b.MouseLeave:Connect(function() if self.pick~=row.id then ring.Transparency=.84 end end)
+			end)
+			b.Activated:Connect(function() if self.pick~=row.id then self.pick=row.id;self:draw() end end)
+			self.faces[row.id]=b
+		end
+	end
+	-- the picked one, on the right
+	local him=self:panel(L.him)
+	local h=L.him.h
+	local r=picked and Ladder.of(picked.id)
+	local fightY=h-L.fight.h
+	local lines=L.name+8+(L.line+7)*3
+	local bodyH=fightY-lines-(if c then 6 else 18)
+	local def=r and Fighters[r.kit]
+	glow(him,L.him.w,bodyH,def and def.Color and Color3.fromRGB(table.unpack(def.Color)) or Ink.SEAL)
+	self:rivalStage({x=L.him.x,y=L.him.y},L.him.w,bodyH,r)
+	local ty=bodyH+(if c then 2 else 6)
+	if r then
+		fit(words(him,r.name,0,ty,L.him.w,L.name+6,L.name,Ink.CREAM,TITLE,CENTRE));ty+=L.name+8
+		fit(words(him,"FROM "..KitTexts.name(r.kit),0,ty,L.him.w,L.line+5,L.line,Board.SOFT,STRONG,CENTRE));ty+=L.line+7
+		fit(words(him,Board.whyLine(ladder,picked),0,ty,L.him.w,L.line+5,L.line,Ink.CREAM,BODY,CENTRE));ty+=L.line+7
+		fit(words(him,Board.stakes(picked),0,ty,L.him.w,L.line+5,L.line,Ink.GOLD,STRONG,CENTRE))
+	end
+	local can=kit~=nil and picked~=nil and picked.can~=false
+	local fight=self:button(him,if not kit then "NO KIT YET" elseif can then "FIGHT" else "TOO FAR",0,fightY,L.him.w,L.fight.h,L.fight.size,function()
+		if can then self:press({send={"Rival",{id=picked.id}}}) end
+	end,can)
+	fight.Name="Fight";fight.FontFace=TITLE
+	if not can then fight.TextColor3=Board.SOFT end
+	self.mainButton=fight
+end
+
+-- THE 8
 function Board:drawRivals(L,ck)
 	local kits=self.kits
 	local kit=Board.kitOf(kits)
@@ -376,7 +607,6 @@ function Board:drawRivals(L,ck)
 	self:body("mine",mine,nil,kit)
 	local me=game:GetService("Players").LocalPlayer
 	local y=L.you.h-footH+(if L.compact then 4 else 8)
-	local function fit(t,min) t.TextScaled=true;create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=min or 10});return t end
 	fit(words(you,Text.upper(me and me.DisplayName or "YOU"),0,y,L.you.w,L.name+6,L.name,Ink.CREAM,TITLE,Enum.TextXAlignment.Center))
 	y+=L.name+8
 	local level=kit and Masters.level(kits.mastery and kits.mastery[kit] or 0)
@@ -502,40 +732,73 @@ function Board:drawPlayers(L,ck)
 	end
 end
 
--- TOURNAMENT: the bracket of the eight, or the story's exam.
+-- TOURNAMENT (24/12, DEC-070; François: « des tournois toutes les semaines, et c'est ça
+-- qui doit faire le buzz »): this week's, drawn as the way to its title: three duels in a
+-- row, then its host. What is won is lit; what is next is his to press.
 function Board:drawCup(L,ck)
 	local kits=self.kits
 	local kit=Board.kitOf(kits)
-	local exam=MastersView.onExam(kits)
-	local top=L.mid.y+(if L.compact then 0 else 10)
-	local x=L.you.x+(if L.compact then 0 else 20)
+	local state=Board.cup(kits)
+	local c=L.compact
+	local centre=Enum.TextXAlignment.Center
+	local x=L.you.x+(if c then 0 else 20)
 	local w=L.W-x*2
-	local size=if L.compact then 44 else 76
-	words(self.view,if exam then "THE EXAM" else "THE PRODIGY TOURNAMENT",x,top,w,size+10,size,Ink.CREAM,TITLE,Enum.TextXAlignment.Center)
-	local y=top+size+(if L.compact then 12 else 22)
-	words(self.view,if exam then "Win three duels in a row and you pass. Then the Ōtsutsuki comes down to face you." else "Three duels in a row, each against a stronger one. Lose one and you are out.",x,y,w,L.line+12,L.line+3,Board.SOFT,nil,Enum.TextXAlignment.Center)
-	y+=L.line+(if L.compact then 14 else 26)
-	words(self.view,Board.prize(),x,y,w,L.line+12,L.line+3,Ink.GOLD,STRONG,Enum.TextXAlignment.Center)
-	y+=L.line+(if L.compact then 20 else 44)
-	-- the eight in a row
-	local n=#Roster
-	local gap=if L.compact then 14 else 26
-	-- (23/12, seen at a phone's size: the names on two lines sat on ENTER)
-	local fs=math.min(if L.compact then 84 else 132,math.floor((w-(n-1)*gap)/n))
-	local x0=x+(w-(n*fs+(n-1)*gap))/2
-	for i,id in Roster do
-		local f=Draw.face(self.view,id,fs,if id==kit then "target" else "open",ck)
-		f.Position=UDim2.fromOffset(x0+(i-1)*(fs+gap),y)
-		words(self.view,if id==kit then "YOUR KIT" else KitTexts.name(id),x0+(i-1)*(fs+gap)-gap*.4,y+fs+(if L.compact then 14 else 20),fs+gap*.8,if L.compact then 38 else 46,if L.compact then 14 else 16,if id==kit then ck else Board.SOFT,STRONG,Enum.TextXAlignment.Center,{TextYAlignment=Enum.TextYAlignment.Top})
+	local y=L.mid.y+(if c then 0 else 6)
+	local size=if c then 44 else 66
+	words(self.view,Text.upper(state.name),x,y,w,size+10,size,Ink.CREAM,TITLE,centre)
+	y+=size+(if c then 8 else 14)
+	words(self.view,state.line,x,y,w,L.line+12,L.line+3,Board.SOFT,nil,centre)
+	y+=L.line+(if c then 14 else 34)
+	-- the way: three fights, then him
+	local node=if c then 92 else 128
+	local steps={{"1","QUARTER-FINAL"},{"2","SEMI-FINAL"},{"3","FINAL"},{"","THE ŌTSUTSUKI"}}
+	local gap=if c then 120 else 150
+	local way=4*node+3*gap
+	local x0=L.W/2-way/2
+	for i,step in steps do
+		local lit=if i<4 then state.won else state.beaten
+		local now=if i<4 then not state.won else state.kind=="final"
+		local at=x0+(i-1)*(node+gap)
+		if i>1 then
+			local on=if i<4 then state.won else state.won
+			box(self.view,at-gap+10,y+node/2-2,gap-20,if on then 5 else 3,if on then Ink.GOLD else Ink.CREAM,if on then 0 else .78,3)
+		end
+		local disc=box(self.view,at,y,node,node,if lit then Ink.GOLD else Board.BOX,if lit then .1 else .05,math.floor(node/2))
+		line(disc,if lit then Ink.GOLD elseif now then ck else Ink.CREAM,if now or lit then 3 else 2,if now or lit then 0 else .72)
+		if i==4 then
+			local s=math.floor(node*.62)
+			Draw.emblem(disc,s,if lit then Ink.INK else Ink.SEAL,if lit then Ink.INK else Ink.CREAM,{Position=UDim2.fromOffset((node-s)/2,(node-s)/2)})
+		else
+			words(disc,step[1],0,0,node,node,if c then 38 else 62,if lit then Ink.INK else Ink.CREAM,TITLE,centre)
+		end
+		local under=words(self.view,step[2],at-gap/2+4,y+node+(if c then 5 else 10),node+gap-8,L.line+8,if c then 18 else 19,if now then ck elseif lit then Ink.GOLD else Board.SOFT,STRONG,centre)
+		under.TextWrapped=false
 	end
-	local bw=if L.compact then 380 else 520
-	local by=L.H-(if L.compact then 20 else 60)-L.second.h-10-L.fight.h
-	local enter=self:button(self.view,if not kit then "CHOOSE YOUR INSPIRATION FIRST" elseif exam then "TAKE THE EXAM" else "ENTER",L.W/2-bw/2,by,bw,L.fight.h,L.fight.size,function()
-		if kit then self:press({send={"CupStart",{player=kit}}}) end
+	y+=node+L.line+(if c then 24 else 46)
+	words(self.view,Board.prize(),x,y,w,L.line+12,L.line+(if c then 4 else 2),Ink.GOLD,STRONG,centre)
+	y+=L.line+(if c then 12 else 16)
+	words(self.view,state.when,x,y,w,L.line+12,L.line+(if c then 3 else 1),Board.SOFT,nil,centre)
+	y+=L.line+(if c then 10 else 34)
+	-- who is in it (a window has the room)
+	if not c then
+		local n=#Roster
+		local fs,g=74,20
+		local fx=L.W/2-(n*fs+(n-1)*g)/2
+		for i,id in Roster do
+			local f=Draw.face(self.view,id,fs,if id==kit then "target" else "open",ck)
+			f.Position=UDim2.fromOffset(fx+(i-1)*(fs+g),y)
+		end
+	end
+	local bw=if c then 420 else 560
+	local by=L.H-(if c then 16 else 40)-L.fight.h
+	local two=kit and state.kind~="final" and self.ui and self.ui.cupEntry
+	local bx=if two then L.W/2-bw-8 else L.W/2-bw/2
+	local enter=self:button(self.view,if kit then state.button else "CHOOSE YOUR INSPIRATION FIRST",bx,by,bw,L.fight.h,L.fight.size-(if c then 6 else 4),function()
+		if kit then self:press({send=if state.kind=="final" then {"StoryFinal",{page=true}} else {"CupStart",{player=kit}}}) end
 	end,kit~=nil)
 	enter.FontFace=TITLE;enter.Name="Enter";self.mainButton=enter
-	if kit and self.ui and self.ui.cupEntry then
-		self:button(self.view,"CHOOSE YOUR TECHNIQUES FIRST",L.W/2-bw/2,by+L.fight.h+10,bw,L.second.h,L.second.size,function()
+	if two then
+		self:button(self.view,"CHOOSE YOUR TECHNIQUES FIRST",L.W/2+8,by,bw,L.fight.h,L.second.size,function()
 			self:hide();self.ui.cupEntry:show(kit,kits.trees and kits.trees[kit])
 		end)
 	end

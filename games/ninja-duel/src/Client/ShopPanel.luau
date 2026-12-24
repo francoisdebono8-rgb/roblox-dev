@@ -13,7 +13,7 @@
 -- the server's Progression view. Opened from Konoha's HUD and the roster.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
-local Daily=require(Shared.DailyQuests)
+local Ranked=require(Shared.Ranked)
 local MastersView=require(Shared.MastersView)
 local Masters=require(Shared.Masters)
 local Fighters=require(Shared.Fighters)
@@ -384,6 +384,14 @@ function Panel:show(kits,tab,counter)
 	if not table.find(self.visibleTabs,self.tab) then self.tab=self.visibleTabs[1] end
 	self:draw()
 	self.root.Visible=true
+	Panel.padFocus(self.tabs[self.tab])
+end
+-- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
+function Panel:turn(step)
+	local list=self.visibleTabs or {}
+	if #list==0 then return end
+	self.tab=list[((table.find(list,self.tab) or 1)-1+step)%#list+1]
+	self:draw()
 	Panel.padFocus(self.tabs[self.tab])
 end
 function Panel:refresh(kits)
@@ -827,9 +835,10 @@ function Panel:drawRyo()
 		string.format("The day's first win: ×%d",R.FirstWinOfDay),
 		string.format("His duel won (a new inspiration): +%d",R.MasterWon),
 		string.format("Tournament: %d to the champion, %d to the finalist",R.Champion,R.Finalist),
-		-- (19/11, vague 2 DEV 5) the day's quests and the days in a row
-		string.format("Daily quests: %d, %d and %d",Daily.Tiers[1].ryo,Daily.Tiers[2].ryo,Daily.Tiers[3].ryo),
-		string.format("Days in a row: %d up to %d on the seventh",Daily.Streak[1],Daily.Streak[#Daily.Streak]),
+		-- (24/12, DEC-070) no quests: the week's host, the ranks
+		string.format("The Ōtsutsuki beaten, once a week: %d",R.Host),
+		string.format("A ranked win: +%d to +%d more, by his rank",Ranked.Ranks[1].win,Ranked.Ranks[#Ranked.Ranks].win),
+		string.format("A new rank: %d (GENIN) up to %d (KAGE)",Ranked.Ranks[2].ryo,Ranked.Ranks[#Ranked.Ranks].ryo),
 	}
 	for k,line in lines do K.text(earn,line,UDim2.fromOffset(18,60+(k-1)*32),UDim2.new(1,-36,0,26),17,M.cream,K.STRONG_FONT or K.BODY_FONT) end
 	-- (19/11, the CM's codes: Shared/Codes) HAVE A CODE? The server checks it

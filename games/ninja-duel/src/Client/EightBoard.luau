@@ -40,7 +40,7 @@ function B.new(kit,gui)
 	self.score=kit.text(card,"",UDim2.fromOffset(200,24),UDim2.fromOffset(500,44),40,M.red,kit.TITLE_FONT);self.score.ZIndex=80
 	-- (23/12, the playtest F78, F120: a win over one of them, and « 0 / 8 » still)
 	-- the rule, said where the count is
-	local rule=kit.text(card,"They dare you in the street. Win there to take a seal: training and the DUELS page don't count.",UDim2.fromOffset(452,20),UDim2.fromOffset(B.W-452-112,58),19,M.mid or M.ink,kit.BODY_FONT);rule.ZIndex=80;rule.TextWrapped=true
+	local rule=kit.text(card,"They dare you in the street. Beat them there: training and the DUELS page don't count.",UDim2.fromOffset(452,20),UDim2.fromOffset(B.W-452-112,58),19,M.mid or M.ink,kit.BODY_FONT);rule.ZIndex=80;rule.TextWrapped=true
 	local function fit()
 		local v=workspace.CurrentCamera.ViewportSize
 		local s=(kit.pageFit or kit.fitScale)(v,B.W,B.H)

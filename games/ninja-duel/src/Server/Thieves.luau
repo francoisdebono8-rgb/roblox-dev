@@ -56,6 +56,14 @@ Thieves.LAND_BACK=1.5    -- studs behind the walker he lands
 -- the thief fell between the camera and the walker and filled the screen)
 -- beside him, a little behind: in sight, his blow seen
 Thieves.LAND_SIDE=3.5
+-- (24/12, read by the CM: the landing was set as he leapt, at a walk the mark
+-- was twenty studs further when the blow came) he lands beside where the mark
+-- is by then: his place, and his speed for the time left before the blow (LAG:
+-- a walker's place reaches the server a little late)
+Thieves.LAG=.1
+-- (24/12, the CM while filming: « YOU FOUND ME?! » and the duel's curtain left
+-- together, the line was never read) the time to read it
+Thieves.FOUND=1.2
 Thieves.FLEE_DIST=42
 Thieves.FLEE_UP=14
 Thieves.LINE_SNATCH="THANKS FOR THE RYŌ!"
@@ -100,6 +108,12 @@ function Thieves.path(at,look)
 		landing=at-flat*Thieves.LAND_BACK+side*Thieves.LAND_SIDE,
 		away=at-flat*Thieves.LAND_BACK+side*Thieves.FLEE_DIST+Vector3.new(0,Thieves.FLEE_UP,0),
 	}
+end
+-- Where a walker at `at`, moving at `velocity`, is when the blow lands, `left`
+-- seconds from now (on the flat: a jump of his does not lift the thief).
+function Thieves.ahead(at,velocity,left)
+	local v=velocity or Vector3.zero
+	return at+Vector3.new(v.X,0,v.Z)*(math.max(0,left or 0)+Thieves.LAG)
 end
 -- Where the thief hides: a street place (HubMap.Streets) not `taken`, at
 -- least `far` studs from `from` (relative to Origin) when one is; `pick(n)`
@@ -243,7 +257,7 @@ function Thieves.confront(player,now)
 	local hunt=Thieves.hunts[player]
 	local matches=Thieves.matches
 	if not hunt or hunt.fighting or not matches or not matches.thugFight then return false end
-	if hunt.entry then say(hunt.entry.model,"YOU FOUND ME?!") end
+	hunt.found=nil
 	if matches:thugFight(player,hunt.kit,hunt.key,Thieves.LEVEL,{name=hunt.name,hunt=true}) then
 		hunt.fighting=true
 		drop(hunt.entry);hunt.entry=nil
@@ -251,6 +265,28 @@ function Thieves.confront(player,now)
 	end
 	hunt.retry=(now or Thieves.now())+2
 	return false
+end
+-- He sees the walker coming: he turns to him and says so; FOUND seconds later,
+-- the duel (if the walker is still free: a page he opened, it waits).
+function Thieves.spot(player)
+	local hunt=Thieves.hunts[player]
+	if not hunt or hunt.fighting or hunt.found or not hunt.entry then return false end
+	hunt.found=true
+	local entry,root=hunt.entry,rootOf(player)
+	say(entry.model,"YOU FOUND ME?!")
+	if root then
+		pcall(function()
+			local at=entry.root.Position
+			local look=Vector3.new(root.Position.X,at.Y,root.Position.Z)
+			if (look-at).Magnitude>.5 then entry.model:PivotTo(CFrame.lookAt(at,look)*(entry.root.CFrame:Inverse()*entry.model:GetPivot())) end
+		end)
+	end
+	task.delay(Thieves.FOUND,function()
+		if Thieves.hunts[player]~=hunt or hunt.fighting then return end
+		if not player.Parent or not Thieves.walking(player) then hunt.found=nil;return end
+		Thieves.confront(player)
+	end)
+	return true
 end
 -- The duel decided (Matches): won, his Ryō back and the bounty (what was
 -- paid); lost, the thief hides elsewhere with it (0).
@@ -277,6 +313,11 @@ function Thieves.snatch(player,now)
 	local root=rootOf(player)
 	if not root or not Thieves.holder or not Thieves.holder.Parent then return false end
 	now=now or Thieves.now()
+	local function speed()
+		local v=nil
+		pcall(function() v=root.AssemblyLinearVelocity end)
+		return v
+	end
 	local path=Thieves.path(root.Position,root.CFrame.LookVector)
 	-- from the roof behind him, when there is one
 	pcall(function()
@@ -300,9 +341,29 @@ function Thieves.snatch(player,now)
 	model:SetAttribute("NinjaSnatchDrop",Thieves.DROP)
 	model:SetAttribute("NinjaSnatchHit",Thieves.HIT)
 	model:SetAttribute("NinjaSnatchFlee",Thieves.FLEE)
-	Thieves.snatching[player]={entry=entry,path=path,paid=0,at=now}
+	local sn={entry=entry,path=path,paid=0,at=now}
+	Thieves.snatching[player]=sn
 	Thieves.last[player]=now
-	task.spawn(Thieves.glide,entry,path.from,path.landing,Thieves.DROP,root)
+	-- (24/12) beside where he will be: his way is followed while the thief falls
+	local floor=root.Position.Y
+	local function landing(t)
+		if not root.Parent then return path.landing end
+		local at=Thieves.ahead(root.Position,speed(),Thieves.DROP+Thieves.CONTACT-t)
+		local p=Thieves.path(at,root.CFrame.LookVector)
+		-- (on the ground there: a step up, a bank; a walker in the air lands before him)
+		local y=floor
+		pcall(function()
+			local params=RaycastParams.new()
+			params.FilterType=Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances={player.Character,Thieves.holder}
+			local hit=workspace:Raycast(Vector3.new(p.landing.X,root.Position.Y+6,p.landing.Z),Vector3.new(0,-24,0),params)
+			if hit then y=hit.Position.Y+3 end
+		end)
+		path.landing=Vector3.new(p.landing.X,y,p.landing.Z)
+		path.away=Vector3.new(p.away.X,y+Thieves.FLEE_UP,p.away.Z)
+		return path.landing
+	end
+	task.spawn(Thieves.glide,entry,path.from,landing,Thieves.DROP,root)
 	task.delay(Thieves.DROP+Thieves.CONTACT,Thieves.strike,player)
 	return true
 end
@@ -343,23 +404,26 @@ function Thieves.flee(player)
 		Thieves.wanted(player,{name=sn.entry.name,kit=sn.entry.kit,ryo=sn.paid,from=sn.path.landing})
 	end
 end
--- The statue carried along an arc (Server/Forest.arc), facing `face` (a part) or where he goes.
+-- The statue carried along an arc (Server/Forest.arc) to `to` (a place, or a
+-- function of the time gone by giving one), facing `face` (a part) or where he goes.
 function Thieves.glide(entry,from,to,time,face)
 	local model,root=entry.model,entry.root
+	local function goal(t) return if type(to)=="function" then to(t) else to end
 	local Forest=require(script.Parent.Forest)
 	local RunService=game:GetService("RunService")
 	local function put(at)
-		local toward=if face and face.Parent then face.Position else to+(to-from)
+		local toward=if face and face.Parent then face.Position else goal(time)*2-from
 		local look=Vector3.new(toward.X,at.Y,toward.Z)
 		if (look-at).Magnitude<.5 then look=at+Vector3.new(0,0,1) end
 		pcall(function() model:PivotTo(CFrame.lookAt(at,look)*(root.CFrame:Inverse()*model:GetPivot())) end)
 	end
 	local t0=os.clock()
 	while os.clock()-t0<time and model.Parent do
-		put(Forest.arc(from,to,os.clock()-t0,time))
+		local t=os.clock()-t0
+		put(Forest.arc(from,goal(t),t,time))
 		RunService.Heartbeat:Wait()
 	end
-	if model.Parent then put(to) end
+	if model.Parent then put(goal(time)) end
 end
 
 -- Every half second: the walks counted, the hunts (found, gone, given up),
@@ -385,7 +449,7 @@ function Thieves.tick(now,dt,players,walking)
 		local e=hunt.entry
 		if free and root and e and e.root and (hunt.retry==nil or now>=hunt.retry)
 			and (root.Position-e.root.Position).Magnitude<=Thieves.STOP then
-			Thieves.confront(player,now)
+			Thieves.spot(player)
 		end
 	end
 	local T=Thugs()

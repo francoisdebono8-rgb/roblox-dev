@@ -15,13 +15,11 @@ local function FACE(id)
 end
 local Cup={};Cup.__index=Cup
 Cup.CHAMPION_NOTE="Eight came in. You walk out."
--- (19/11, vague 2 DEV 5) The champion card's line for the week's exam
--- (cup.exam, Server/WeeklyExam): nil when the tournament did not count.
+-- (19/11, vague 2 DEV 5) The champion card's line in the week's ranked hours
+-- (cup.exam, Server/WeeklyExam): nil when the bracket was not ranked.
 function Cup.examLine(exam)
 	if type(exam)~="table" or type(exam.name)~="string" then return nil end
-	local best=if exam.improved then "A NEW BEST FOR THE WEEK" else "YOUR BEST THIS WEEK STANDS"
-	if exam.passed then return string.format("%s: PASSED. %s. The week's three best go up on the cliff.",exam.name,best) end
-	return string.format("%s: %s.",exam.name,best)
+	return (if exam.improved then "A new best for you this week." else "Your best this week stands.").." The three best go up on the cliff."
 end
 
 local W,H=300,44
@@ -46,7 +44,7 @@ function Cup.new(ui,send,kit)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	self.shell=shell
-	local title=K.inkTitle(K.text(shell,"PRODIGY TOURNAMENT",UDim2.fromOffset(110,30),UDim2.fromOffset(900,64),60,P.paper,K.TITLE_FONT))
+	local title=K.inkTitle(K.text(shell,Cup.TITLE,UDim2.fromOffset(110,30),UDim2.fromOffset(900,64),60,P.paper,K.TITLE_FONT))
 	title.ZIndex=42;self.title=title
 	self.subtitle=K.text(shell,"",UDim2.fromOffset(112,88),UDim2.fromOffset(1300,28),25,P.gold,K.BODY_FONT);self.subtitle.ZIndex=42
 	-- (23/12, drawn with Roblox's own buttons: they covered its first letters on a phone)
@@ -135,7 +133,10 @@ function Cup.new(ui,send,kit)
 	self.championName=K.text(champion,"",UDim2.fromOffset(30,140),UDim2.fromOffset(640,44),36,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center);self.championName.ZIndex=51
 	local cn=K.text(champion,Cup.CHAMPION_NOTE,UDim2.fromOffset(40,188),UDim2.fromOffset(620,48),20,P.paper,K.BODY_FONT,Enum.TextXAlignment.Center);cn.ZIndex=51
 	self.championNote=cn
-	local again=K.button(champion,"NEW TOURNAMENT",UDim2.fromOffset(40,250),UDim2.fromOffset(620,70),function() self.send("CupStart",{player=self.lastFighter}) end,P.red)
+	-- (24/12, DEC-070) won: the first button is the host who waits for him
+	local again=K.button(champion,"ENTER AGAIN",UDim2.fromOffset(40,250),UDim2.fromOffset(620,70),function()
+		if self.hostWaits then self.send("StoryFinal",{page=true}) else self.send("CupStart",{player=self.lastFighter}) end
+	end,P.red)
 	again.ZIndex=51
 	local back=K.button(champion,"BACK TO KONOHA",UDim2.fromOffset(40,330),UDim2.fromOffset(620,70),function() self.send("CupLeave") end)
 	back.ZIndex=51
@@ -234,12 +235,11 @@ function Cup.outLine(cup)
 	if cup.out then return "Out this time. Come back sharper." end
 	return ""
 end
--- The story's exam is this bracket: the page says so (23/12, the playtest F211).
-Cup.TITLE="PRODIGY TOURNAMENT"
+-- (24/12, DEC-070) one tournament, one name (Shared/Config.Exam).
+Cup.TITLE=require(Shared.Exam).config().Name
 function Cup:draw(cup)
 	self.cup=cup
-	local exam=not cup.over and require(Shared.MastersView).onExam(self.ui.kits)
-	self.title.Text=if exam then "THE EXAM" else Cup.TITLE
+	self.title.Text=Cup.TITLE
 	self.lastFighter=cup.seats[cup.me]
 	local w=cup.winners
 	-- A seat is alive until a match it played was lost.
@@ -283,7 +283,7 @@ function Cup:draw(cup)
 		self.nextTitle.Text="CHAMPION  •  "..champion
 		self.lineA.Text=Cup.outLine(cup)
 		self.lineB.Text=""
-		self.primary.Text="NEW TOURNAMENT"
+		self.primary.Text="TRY AGAIN"
 		self.secondary.Text="BACK TO KONOHA";self.secondary.Visible=true
 		self.leave.Visible=false
 	elseif n then
@@ -327,11 +327,11 @@ function Cup:render(data)
 		if reward and ((reward.amount or 0)>0 or (reward.ryo or 0)>0) then
 			self.championName.Text..=string.format("  •  +%d XP  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0)
 		end
-		-- (19/11, vague 2 DEV 5) the week's exam: passed, and the week's best
-		-- (23/12) the story's exam passed: who waits for him now
-		local story=self.ui.kits and self.ui.kits.story
-		local final=type(story)=="table" and type(story.next)=="table" and story.next.kind=="final"
-		self.championNote.Text=if final then "EXAM PASSED. THE ŌTSUTSUKI COMES DOWN: HE WAITS FOR YOU." else Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE
+		-- who waits for him now, else the week's best (the view comes with the packet)
+		local waits=if data.cup.host~=nil then data.cup.host==true else require(Shared.MastersView).week(self.ui.kits)=="final"
+		self.hostWaits=waits
+		self.championAgain.Text=if waits then "FACE THE ŌTSUTSUKI" else "ENTER AGAIN"
+		self.championNote.Text=if waits then "Its host comes down to face you. Two rounds." else Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE
 		if self.lastPhase~="Champion" then focus(self.championAgain) end
 	elseif phase=="Bracket" and self.lastPhase~="Bracket" then
 		focus(self.primary)

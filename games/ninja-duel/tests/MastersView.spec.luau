@@ -100,26 +100,38 @@ test("(DEC-038) the master's card in Konoha: take his kit, the first duel, spar,
 	assert(V.card(nil,"Leaf").primary.send[1]=="Start","the path off: every master spars")
 end)
 
--- (26/11, passe 3, STORY-001) the goal follows the Ōtsutsuki's tournament
-test("Konoha's goal follows the tournament: the seals, the exam, the final, his weekly return",function()
-	local base={state="ready",owned={Leaf=true},mastery={Leaf=40},masters={},starter="Leaf",selected="Leaf"}
-	local function with(story) local k=table.clone(base);k.story=story;return V.goal(k) end
-	local g=with({n=2,seals=3,need=8,next={kind="challenge",kit="GentleFist"}})
-	-- (27/11) the CM's words (Banter.Goal)
-	assert(g.head=="BEAT THE EIGHT  •  3 / 8" and g.items[1]=="THEY DARE YOU IN THE STREETS","the seals: "..g.head)
-	local exam=with({n=3,seals=8,need=8,next={kind="exam"}})
-	assert(exam.head=="WIN THE EXAM" and string.find(exam.items[1],"SEE THE PROCTOR",1,true),"the exam: "..exam.head)
-	assert(string.find(with({n=4,next={kind="final"}}).head,"ŌTSUTSUKI",1,true),"the final")
-	assert(string.find(with({n=5,next={kind="weekly"}}).head,"BACK",1,true),"he is back")
-	assert(with({n=5,next={kind="free"}}).head=="DUELS AND THE TOURNAMENT","after: the proctor")
-	-- an inspiration waiting for him comes before the seals, not before the final
-	local k=table.clone(base);k.masters={Lion={ready=true}};k.story={n=2,seals=3,need=8,next={kind="challenge"}}
-	assert(string.find(V.goal(k).head,"WANTS TO MEET YOU",1,true),"an inspiration waits")
-	k.story={n=4,next={kind="final"}}
-	assert(string.find(V.goal(k).head,"ŌTSUTSUKI",1,true),"the final first")
-	-- his first duel first, whatever the chapter
-	local new=table.clone(base);new.mastery={Leaf=0};new.story={n=2,seals=0,need=8,next={kind="challenge"}}
+-- (26/11, passe 3; 24/12, DEC-070) the goal is always a fight that brings something
+test("Konoha's goal: the host who waits, a master, the week's tournament, the next one on his ladder",function()
+	local base={state="ready",owned={Leaf=true},mastery={Leaf=40},masters={},starter="Leaf",selected="Leaf",ranked={rating=1000,games=0}}
+	local function with(kind,more) local k=table.clone(base);k.story={next={kind=kind}};for key,v in more or {} do k[key]=v end;return V.goal(k),k end
+	local ladder={next="ken",why="climb",rows={{id="ken",name="ONIGIRI KEN",rating=1022},{me=true,name="ME",rating=1000},{id="nao",name="LUCKY NAO",rating=983}}}
+	-- (the CM's words: Banter.Goal)
+	assert(with("final",{ladder=ladder}).head=="FIGHT THE ŌTSUTSUKI" and string.find(with("final").items[1],"HE WAITS IN",1,true),"the host first")
+	local master=with("cup",{ladder=ladder,masters={Lion={ready=true}}})
+	assert(string.find(master.head,"WANTS TO MEET YOU",1,true),"a master waits: "..master.head)
+	assert(string.find(with("final",{masters={Lion={ready=true}}}).head,"ŌTSUTSUKI",1,true),"the host before a master")
+	-- a newcomer: someone of his level; a few ranked duels later, the tournament
+	local next_=with("cup",{ladder=ladder})
+	assert(next_.head=="BEAT ONIGIRI KEN" and next_.items[1]=="22 POINTS ABOVE YOU","the next one: "..next_.head.." / "..tostring(next_.items[1]))
+	local cup=with("cup",{ladder=ladder,ranked={rating=1000,games=V.CUP_AFTER}})
+	assert(cup.head=="WIN THIS WEEK'S TOURNAMENT","the week: "..cup.head)
+	assert(with("cup").head=="WIN THIS WEEK'S TOURNAMENT","no ladder: the week")
+	-- won, its host beaten: the ladder again
+	assert(with("free",{ladder=ladder,ranked={rating=1000,games=40}}).head=="BEAT ONIGIRI KEN","nothing after the week")
+	assert(with("free").head=="DUELS AND THE TOURNAMENT","no ladder at all: the proctor")
+	local below=table.clone(ladder);below.next="nao"
+	assert(string.find(with("free",{ladder=below}).items[1],"BEHIND YOU",1,true),"at the top, the one under him")
+	local again=table.clone(ladder);again.why="revenge"
+	assert(string.find(with("free",{ladder=again}).items[1],"TAKE IT BACK",1,true),"the revenge")
+	-- his first duel first, whatever the week
+	local new=table.clone(base);new.mastery={Leaf=0};new.story={next={kind="cup"}};new.ladder=ladder
 	assert(V.goal(new).head=="YOUR FIRST DUEL","the first duel first")
+	-- the proctor's card: this week's tournament, else his board
+	local _,k=with("cup")
+	local card=V.proctor(k)
+	assert(card and card.primary.send[1]=="CupStart" and card.primary.send[2].player=="Leaf" and card.second.board,"the proctor's card")
+	local _,done=with("free")
+	assert(V.proctor(done)==nil and V.proctor(nil)==nil,"his card once it is won")
 end)
 
 -- (14/11, the new player's walk) Konoha's goal: a short head, then where to
@@ -190,13 +202,13 @@ test("every master's kit leads somewhere and every kit is led to",function()
 end)
 
 -- (23/12, the playtest F198, F211)
-test("the story asks for the exam: the proctor's card says what it is and takes it; else his board",function()
-	local kits={state="ready",starter="Leaf",selected="Leaf",owned={Leaf=true},mastery={Leaf=50},story={next={kind="exam"},seals=8,need=8}}
+test("the week's tournament is to win: the proctor's card says what it is and enters it; else his board",function()
+	local kits={state="ready",starter="Leaf",selected="Leaf",owned={Leaf=true},mastery={Leaf=50},story={next={kind="cup"}}}
 	local c=V.proctor(kits)
-	assert(c and c.primary.label=="TAKE THE EXAM" and c.primary.send[1]=="CupStart" and c.primary.send[2].player=="Leaf","the exam is not taken from his card")
+	assert(c and c.primary.label=="ENTER THE TOURNAMENT" and c.primary.send[1]=="CupStart" and c.primary.send[2].player=="Leaf","it is not entered from his card")
 	assert(c.second.board==true,"the other duels are out of reach")
 	assert(string.find(c.line,"three duels",1,true) and string.find(c.note,"ŌTSUTSUKI",1,true),"it does not say what it is")
-	kits.story.next.kind="final";assert(V.proctor(kits)==nil and not V.onExam(kits),"the exam after the exam")
+	kits.story.next.kind="final";assert(V.proctor(kits)==nil,"the bracket again once it is won")
 	assert(V.proctor(nil)==nil and V.proctor({state="ready"})==nil)
 end)
 

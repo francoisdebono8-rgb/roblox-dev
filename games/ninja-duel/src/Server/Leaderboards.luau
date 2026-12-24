@@ -2,9 +2,8 @@
 -- faire plusieurs classements »). Every server writes to the same
 -- OrderedDataStores and reads their top 10 every minute:
 --   Rating     the ranked rating (Shared/Ranked), all time
---   WeekWins   duels won against players this week (Monday to Sunday, UTC)
+--   WeekWins   ranked duels won (a player, a rival of the village) this week (Monday to Sunday, UTC)
 --   Merit      merit points (Shared/Merit), all time
---   Streak     days in a row (Shared/DailyQuests), now
 --   Exam       the week's exam (Server/WeeklyExam writes it), the latest one
 --   Rooftops   (21/11, DEC-047) the rooftop race's best time (Shared/Solo), in
 --              hundredths, the FASTEST first (`ascending`); each row also
@@ -28,8 +27,7 @@ L.Boards={
 	{id="Rating",title="RANKED",store="NinjaDuelRating"},
 	{id="WeekWins",title="WINS THIS WEEK",store="NinjaDuelWeekWins",weekly=true},
 	{id="Merit",title="MERIT",store="NinjaDuelMerit"},
-	{id="Streak",title="DAYS IN A ROW",store="NinjaDuelStreak"},
-	{id="Exam",title="THE WEEK'S EXAM",store="NinjaDuelExam",exam=true,readOnly=true},
+	{id="Exam",title="THE WEEK'S TOURNAMENT",store="NinjaDuelExam",exam=true,readOnly=true},
 	{id="Rooftops",title="ROOFTOP RACE",store="NinjaDuelRooftops",ascending=true,time=true},
 }
 -- (23/11, step 4, DEC-048: « des classements par kit ») one board per kit of

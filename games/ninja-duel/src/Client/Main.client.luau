@@ -115,6 +115,29 @@ pcall(function() lobbyPanel=require(script.Parent.LobbyPanel).new(ui,shared:Wait
 ui.lobbyPanel=lobbyPanel -- (Client/DuelBoard opens it)
 -- (04/11) The Prodigy Tournament: bracket, spectator banner, champion (Server/Tournament).
 local cupScreen=require(script.Parent.CupScreen).new(ui,send,UI.kit)
+-- (24/12, DEC-070) every page answers to a pad (Client/PadFocus.page): the button it
+-- starts on, L1 and R1 for its tabs; and the pad's own names (Shared/Controls.usePad)
+pcall(function()
+	local Focus=require(script.Parent.PadFocus)
+	local function of(get,main,tabs) Focus.page(function() local p=get();return p and p.root and p.root.Visible and p.root or nil end,main,tabs) end
+	of(function() return ui.duelBoard end,function() return ui.duelBoard.mainButton or ui.duelBoard.close end,function(step) ui.duelBoard:turn(step) end)
+	of(function() return ui.shopPanel end,nil,function(step) ui.shopPanel:turn(step) end)
+	of(function() return ui.treePanel end,nil,function(step) ui.treePanel:turn(step) end)
+	of(function() return ui.wardrobe end)
+	of(function() return ui.outfitPanel end)
+	of(function() return ui.creator end)
+	of(function() return ui.leaderboard end,function() return ui.leaderboard.close end)
+	of(function() return ui.settings end)
+	of(function() return ui.cupEntry end)
+	of(function() return ui.controlsSheet end,function() return ui.controlsSheet.close end)
+	of(function() return cupScreen end,function() return if cupScreen.championCard.Visible then cupScreen.championAgain else cupScreen.primary end)
+	Focus.page(function() return if ui.lobbyPanel and ui.lobbyPanel:shown() then ui.lobbyPanel.overlay else nil end,function() return ui.lobbyPanel.closeButton end)
+	Focus.page(function() return if ui.result.Visible then ui.result else nil end,function() return ui.rematchButton end)
+	local UIS=game:GetService("UserInputService")
+	local Controls=require(shared.Controls)
+	local function named() if UIS.GamepadEnabled then Controls.usePad(function(code) return UIS:GetStringForKeyCode(code) end) end end
+	named();UIS.GamepadConnected:Connect(function() pcall(named) end)
+end)
 -- (B1 lot 3) the controls sheet's EFFECTS switch also calms the lens.
 ui.onEffects=function(low) camera.calm=low end
 ui.lockWord=function() return camera:lockWord(os.clock()) end
@@ -188,6 +211,25 @@ local hubOk,hubWhy=pcall(function()
 		-- (21/11, DEC-047) the things to do alone in Konoha: the rooftop race,
 		-- the kunai targets, the inspiration's challenge (Client/SoloView)
 		pcall(function() require(script.Parent.SoloView).new(UI.kit,ui.gui,send,function() return hubClient.active and not hubClient.board end):start() end)
+		-- (24/12) the village's own pages, for a pad
+		pcall(function()
+			local Focus=require(script.Parent.PadFocus)
+			local function of(get,main) Focus.page(function() local p=get();return p and p.root and p.root.Visible and p.root or nil end,main) end
+			of(function() return hubClient.eight end,function() return hubClient.eight.close end)
+			of(function() return hubClient.map end,function() return hubClient.map.closeBig end)
+			of(function() return hubClient.racketPanel end,function() return hubClient.racketPanel.buttons.fight end)
+			of(function() return hubClient.story end,function() return hubClient.story.nextButton end)
+			Focus.page(function() return if hubClient.card and hubClient.card.Visible then hubClient.card else nil end,function() return hubClient.primary end)
+			Focus.page(function() return if hubClient.ink and hubClient.menuOpen and hubClient.ink.panel.Visible then hubClient.ink.panel else nil end,function() return hubClient.ink.rows.duels.row end)
+		end)
+		-- (24/12, DEC-070) the rivals of his ladder standing in the streets
+		pcall(function()
+			local holder=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+			local function chakra() return hubClient.ink and hubClient.ink.chakra or UI.kit.palette.gold end
+			local tags=require(script.Parent.RivalTags).new(UI.kit,holder,function() return hubClient.active end,function() return hubClient.kits and hubClient.kits.ladder end,chakra,
+				function(list) if hubClient.map and hubClient.map.people then hubClient.map:people(list,chakra()) end end):start()
+			hubClient.rivalAt=function(id) return tags:where(id) end
+		end)
 		-- (14/11) the players met in the village: a name tag, CHALLENGE
 		if lobbyPanel then
 			pcall(function()

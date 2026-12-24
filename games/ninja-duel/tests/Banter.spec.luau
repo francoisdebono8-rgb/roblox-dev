@@ -118,7 +118,7 @@ test("the Ōtsutsuki speaks before the final, when he wins, when he loses",funct
 end)
 
 test("Konoha's goal: a short head, a line under it, the slots kept",function()
-	for _,kind in {"seals","exam","final","weekly"} do
+	for _,kind in {"cup","final"} do
 		local g=B.Goal[kind]
 		assert(g and type(g.head)=="string" and type(g.sub)=="string","no goal for "..kind)
 		local head=string.format(g.head,8,8); local sub=string.format(g.sub,"THE EXAM HALL")
@@ -127,8 +127,11 @@ test("Konoha's goal: a short head, a line under it, the slots kept",function()
 		assert(head==Text.upper(head) and sub==Text.upper(sub),"Goal."..kind.." is not in capitals")
 		clean(head,"Goal."..kind); clean(sub,"Goal."..kind)
 	end
-	assert(select(2,string.gsub(B.Goal.seals.head,"%%d",""))==2,"the seals head lost its count")
-	assert(string.find(B.Goal.exam.sub,"%%s"),"the exam line lost the proctor's place")
+	-- (24/12, DEC-070) the next one on his ladder: the longest name fits
+	local g=B.Goal.rival
+	for _,r in H.load("Shared/Rivals").LIST do assert(utf8.len(string.format(g.head,r.name))<=28,"Goal.rival.head with "..r.name) end
+	for _,line in {string.format(g.above,999),g.under,g.revenge} do assert(utf8.len(line)<=36 and line==Text.upper(line),"Goal.rival: "..line);clean(line,"Goal.rival") end
+	assert(string.find(B.Goal.final.sub,"%%s"),"the final's line lost its place")
 end)
 
 test("pick() never says the same line twice in a row",function()

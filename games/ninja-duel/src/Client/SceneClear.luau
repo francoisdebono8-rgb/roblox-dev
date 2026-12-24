@@ -14,7 +14,7 @@
 local SceneClear={}
 SceneClear.ATTRIBUTE="NDSceneClear"
 SceneClear.FOLDERS={"KonohaFolk","KonohaRogues","NinjaStreetRing"}
-SceneClear.PEOPLE={"NinjaMaster","NinjaBoard","NinjaBoss"}
+SceneClear.PEOPLE={"NinjaMaster","NinjaBoard","NinjaBoss","NinjaRival"}
 -- the hub's folders of people
 SceneClear.HUB_FOLDERS={"Thugs"}
 

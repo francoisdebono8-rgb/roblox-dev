@@ -29,7 +29,7 @@ Masters.Map={
 	Flashstep={from={"Copycat"}},
 }
 -- The master's duel: the prodigy, at this AI level.
-Masters.DuelLevel="hard"
+Masters.DuelLevel="master"
 
 Masters.MaxMastery=1000000
 -- Mastery earned by one decided duel with a kit the player owns: finishing

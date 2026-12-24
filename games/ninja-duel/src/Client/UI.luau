@@ -11,15 +11,12 @@ local Text=require(Shared.Text)
 -- (DEC-043, CM) a prodigy is shown by the CM's title (Shared/KitTexts); Fighters[id].Name stays the key
 local KitTexts=require(Shared.KitTexts)
 local Config=require(Shared.Config)
--- (05/11) The face button of each jutsu slot on a pad (R1 is the row's).
-local PAD_FACE={"□","△","○","×","D↑"}
 local ChakraMoves=require(Shared.ChakraMoves)
 local FirstMinute=require(Shared.FirstMinute)
 -- (Beta loop 13/11, DEC-037) the masters' path on the roster: the first kit,
 -- the locked ones, the masters who teach (Shared/MastersView).
 local MastersView=require(Shared.MastersView)
 local Masters=require(Shared.Masters)
-local Daily=require(Shared.DailyQuests)
 local Ranked=require(Shared.Ranked)
 local Merit=require(Shared.Merit)
 -- (B1 lot 3) the effects switch lives in the VFX kit (absent in headless tests)
@@ -253,7 +250,7 @@ end
 function UI.coachKey(tut,touch,pad)
 	if type(tut)~="table" then return "" end
 	if touch then return tut.touch or tut.pad or "" end
-	if pad then return tut.pad or "" end
+	if pad then return Controls.padText(tut.pad or "") end
 	return Controls.localize(tut.key or "")
 end
 -- The coach's keycap width for `key` (pure): a key alone keeps the square
@@ -376,6 +373,37 @@ function UI.rankLine(r)
 	if nextRank then line..=string.format("  •  %d to %s",math.max(0,nextRank.from-rating),nextRank.name) end
 	return line
 end
+-- (24/12, DEC-070) A ranked duel's news, the first thing the card says (pure): the
+-- rank and its points, what the duel moved, the way to the next rank before and
+-- after (`from`, `to`, 0 to 1; a new rank starts its own way), and under it who he
+-- went past on the ladder or who is just above him, then what is missing.
+function UI.rankNews(r,rival)
+	if type(r)~="table" or type(r.rank)~="table" then return nil end
+	local after=math.floor(r.after or r.rating or 0)
+	local before=math.floor(r.before or after)
+	local mine,nextRank=nil,nil
+	for i,k in Ranked.Ranks do if k.id==r.rank.id then mine,nextRank=k,Ranked.Ranks[i+1] end end
+	local function share(v) return if mine and nextRank then math.clamp((v-mine.from)/(nextRank.from-mine.from),0,1) else 1 end
+	local parts={}
+	if (r.purse or 0)>0 then table.insert(parts,string.format("+%d RYŌ",r.purse)) end
+	local passed=type(rival)=="table" and rival.passed or {}
+	local ahead=type(rival)=="table" and type(rival.next)=="table" and rival.next or nil
+	if #passed==1 then table.insert(parts,"YOU PASSED "..passed[1])
+	elseif #passed==2 then table.insert(parts,"YOU PASSED "..passed[1].." AND "..passed[2])
+	elseif #passed>2 then table.insert(parts,string.format("YOU PASSED %d OF THEM",#passed))
+	elseif ahead and (ahead.rating or 0)>after then table.insert(parts,string.format("%d BEHIND %s",ahead.rating-after,ahead.name)) end
+	if nextRank then table.insert(parts,string.format("%d MORE TO %s",math.max(1,nextRank.from-after),nextRank.name)) end
+	return {name=(if r.rankUp then "NEW RANK: " else "")..(r.rank.name or ""),rating=after,delta=r.delta or 0,
+		from=if r.rankUp or r.rankDown then (if r.rankUp then 0 else 1) else share(before),to=share(after),
+		place=type(rival)=="table" and rival.place or nil,sub=table.concat(parts,"  •  "),up=r.rankUp==true}
+end
+-- (pure) The card's first button after a rival: the next one when he won, the same
+-- one when he lost. Nil: the card's own words.
+function UI.rivalButton(rival)
+	if type(rival)~="table" then return nil end
+	if rival.won and type(rival.next)=="table" then return "NEXT: "..tostring(rival.next.name) end
+	return if rival.won then nil else "REVENGE"
+end
 -- (23/12, drawn with Roblox's own buttons, tools/ui: « THE 8 », « MARKET », the
 -- tree's name lay under them on a phone) Roblox's buttons stand in front of every
 -- page, top left. How far right a page's title starts, in the page's units, to stand
@@ -442,7 +470,7 @@ end
 -- lastWord: progress.challenge/thug/forest.say {who, line}), or nil.
 function UI.lastWord(progress)
 	if type(progress)~="table" then return nil end
-	for _,k in {"final","challenge","thug","forest"} do
+	for _,k in {"final","rival","challenge","thug","forest"} do
 		local p=progress[k]
 		local say=type(p)=="table" and p.say or nil
 		if type(say)=="table" and type(say.line)=="string" and say.line~="" then
@@ -1220,7 +1248,7 @@ function UI.new(parent,send)
 	self.resultBarGain=frame(bar,UDim2.fromOffset(3,3),UDim2.new(0,0,1,-6),MANGA.red,0)
 	self.resultBar=bar
 	self.resultNext=text(gains,"",UDim2.fromOffset(18,152),UDim2.new(1,-36,0,46),19,MANGA.mid,BODY_FONT)
-	-- (19/11, DEV 5) with the day's quests it may need three lines: smaller, never cut
+	-- (19/11, DEV 5) with all it can say it may need three lines: smaller, never cut
 	self.resultNext.TextWrapped=true;self.resultNext.TextScaled=true
 	-- (23/12, seen at a phone's size: six lines at 12, the last one on the buttons)
 	create("UITextSizeConstraint",self.resultNext,{MaxTextSize=22,MinTextSize=10})
@@ -1228,18 +1256,28 @@ function UI.new(parent,send)
 	-- (DESIGN 20/11, step 1) the rank: its emblem and its line (rating, this
 	-- duel's change, what is left to the next rank). Shown when the server
 	-- sends `rank` with the result.
-	self.resultRankRow=frame(resultBox,UDim2.fromOffset(30,442),UDim2.new(1,-60,0,48),MANGA.ink,0)
-	self.resultRankRow.Rotation=-.6
-	self.resultRankBadgeAt=self.resultRankRow
-	self.resultRank=text(self.resultRankRow,"",UDim2.fromOffset(62,0),UDim2.new(1,-74,1,0),22,MANGA.cream,STRONG_FONT)
-	self.resultRank.TextScaled=true;create("UITextSizeConstraint",self.resultRank,{MaxTextSize=22})
+	-- (24/12, DEC-070) A ranked duel is about the rank: its row comes first, over
+	-- what he earned: the emblem, the points and what the duel moved, the way to the
+	-- next rank filling, who he went past.
+	self.resultRankRow=frame(resultBox,UDim2.fromOffset(30,UI.RANK_ROW.y),UDim2.new(1,-60,0,UI.RANK_ROW.h),MANGA.ink,0)
+	create("UIStroke",self.resultRankRow,{Color=MANGA.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	self.resultRank=text(self.resultRankRow,"",UDim2.fromOffset(92,4),UDim2.new(1,-262,0,34),30,MANGA.cream,TITLE_FONT)
+	self.resultRank.TextScaled=true;create("UITextSizeConstraint",self.resultRank,{MaxTextSize=30})
+	self.resultDelta=text(self.resultRankRow,"",UDim2.new(1,-168,0,4),UDim2.fromOffset(150,34),30,palette.gold,TITLE_FONT,Enum.TextXAlignment.Right)
+	local way=frame(self.resultRankRow,UDim2.fromOffset(92,42),UDim2.new(1,-110,0,12),Color3.fromRGB(70,60,56),0)
+	corner(way,6)
+	self.resultWay=frame(way,UDim2.fromOffset(0,0),UDim2.fromScale(0,1),palette.gold,0);corner(self.resultWay,6)
+	self.resultRankSub=text(self.resultRankRow,"",UDim2.fromOffset(92,56),UDim2.new(1,-110,0,24),18,MANGA.cream,STRONG_FONT)
+	self.resultRankSub.TextScaled=true;create("UITextSizeConstraint",self.resultRankSub,{MaxTextSize=18,MinTextSize=10})
 	self.resultRankRow.Visible=false
 	-- (Beta loop) the one-line summary stays for the tests and the logs
 	self.resultProgress=text(resultBox,"",UDim2.fromOffset(30,0),UDim2.fromOffset(10,10),15,MANGA.ink,STRONG_FONT)
 	self.resultProgress.Visible=false
 	-- In a tournament the card continues the bracket instead of a rematch.
 	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function()
-		if self.cupAgain then send("CupStart",{player=self.cupAgain}) else send(if self.inCup then "CupBracket" else "Rematch") end
+		if self.cupAgain then send("CupStart",{player=self.cupAgain})
+		elseif self.nextRival then send("Rival",{id=self.nextRival})
+		else send(if self.inCup then "CupBracket" else "Rematch") end
 	end,MANGA.red)
 	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() send(if self.inCup then "CupLeave" else "Selection") end,MANGA.ink)
 	for _,bt in {self.rematchButton,self.rosterButton} do
@@ -1493,8 +1531,8 @@ function UI:sealHud(h,pad,page)
 	-- (HUD v3: « l'aide des mudras » retirée du combat) the list shows while
 	-- the seal page is held, to weave; at rest the Controls sheet (Tab) has it
 	self.sealPanel.Visible=held
-	local key=if pad then {"□","△","○","×","D↑"} else {"1","2","3","4","5"}
-	self.sealHead.Text="HAND SEALS  •  "..(if pad then "HOLD L2 + R1" else "HOLD "..(Controls.KeyLabel.WallDetach or "C"))
+	local key=if pad then Controls.PadFace else {"1","2","3","4","5"}
+	self.sealHead.Text="HAND SEALS  •  "..(if pad then Controls.padText("HOLD L2 + R1") else "HOLD "..(Controls.KeyLabel.WallDetach or "C"))
 	self.sealPanel.BackgroundTransparency=if held then .02 else .35
 	local sealed=(h.sealed or 0)>0
 	for i,row in self.sealRows do
@@ -1786,6 +1824,8 @@ end
 -- with none of them (the forest's bandit), the verdict, the name and his word.
 UI.RESULT_W=720
 UI.RESULT_FULL=630
+-- (24/12) the rank's row on it, over what he earned
+UI.RANK_ROW={y=222,h=86}
 -- Where the page stands (pure): right of the winner in a wide window (`aside`),
 -- in the middle of a tall one; its scale, its corner, the veil under it.
 UI.RESULT_ASIDE=.54
@@ -2186,8 +2226,8 @@ function UI:render(data)
 		self.tutorialTitle.Text=data.tutorial.index.." / "..data.tutorial.total.."  "..data.tutorial.title
 		-- (B1; UI review 04/11: a phone was told "WASD" and "BACKSPACE")
 		local tut=data.tutorial
-		local keys=if data.touch then (tut.touch or tut.pad) elseif pad then tut.pad else Controls.localize(tut.key)
-		local skip=if data.touch then "SKIP STEP" elseif pad then "TOUCHPAD" else "BACKSPACE"
+		local keys=if data.touch then (tut.touch or tut.pad) elseif pad then Controls.padText(tut.pad) else Controls.localize(tut.key)
+		local skip=if data.touch then "SKIP STEP" elseif pad then Controls.padText("TOUCHPAD") else "BACKSPACE"
 		self.tutorialPrompt.Text=keys.."  •  "..skip..(if tut.first then " skips (hold: straight to the duel)" else " skips the step (hold: leave)")
 	end
 	local introActive=data.phase=="Duel" and (data.intro or 0)>0
@@ -2443,7 +2483,8 @@ function UI:render(data)
 		-- (DESIGN 15/11) its pictogram, or its short name while not imported
 		local picto=UIAssets.id(UIAssets.iconName(tech.id))
 		ui.icon.Image=picto or "";ui.icon.Visible=picto~=nil;ui.title.Visible=picto==nil
-		ui.key.Text=if pad then PAD_FACE[i] else string.format("%d",i)
+		-- (05/11) the face button of each jutsu slot on a pad (R1 is the row's)
+		ui.key.Text=if pad then Controls.PadFace[i] else string.format("%d",i)
 		-- (QA 12/11: « NARUTO UZUMAKI RENDAN » went small on two lines) the
 		-- card takes the jutsu's short name when it has one (Fighters `CardName`).
 		ui.title.Text=Text.upper(tech.card or tech.name)
@@ -2490,7 +2531,7 @@ function UI:render(data)
 	UI.ultimateScroll(self.ultimateScroll,h,pad,shown)
 	self:sealHud(h,pad,data.sealPage)
 	local caption=self.jutsuCaption
-	caption.Text=if chakraPage then (if pad then P0.Chakra else K0.Chakra).." +" else "R1 +"
+	caption.Text=if chakraPage then (if pad then P0.Chakra else K0.Chakra).." +" else P0.Modifier.." +"
 	caption.TextColor3=if data.jutsuPage or chakraPage then palette.gold else palette.paper
 	-- (B0, 04/11, seen on an emulated phone) on a touch screen the touch
 	-- controls carry the jutsu and the seal page: the keyboard slots and the
@@ -2531,7 +2572,7 @@ function UI:render(data)
 	local awakeSays=UI.awakenedSays(h.fighterId,self.awakeSince and os.clock()-self.awakeSince)
 	self.hint.Text=if techOpen then (if pad then P.Dodge else K.Dodge).." — LAND ON YOUR FEET"
 		elseif conversion then conversion
-		elseif b.reaction=="WallSplat" and h.pursuit>0 then (if pad then "× — CHASE  •  △ — BOUNCE HIM" else Controls.KeyLabel.Pursuit.." — CHASE  •  "..K.Heavy.." — BOUNCE HIM")
+		elseif b.reaction=="WallSplat" and h.pursuit>0 then (if pad then Controls.padText("× — CHASE  •  △ — BOUNCE HIM") else Controls.KeyLabel.Pursuit.." — CHASE  •  "..K.Heavy.." — BOUNCE HIM")
 		elseif (h.counter or 0)>0 then UI.counterPrompt(h,pad)
 		-- The Chidori's risk, from the other side: its charge can be broken.
 		elseif b.castId=="Chidori" and b.state=="TechniqueChannel" then (if pad then Controls.PadLabel.Light else Controls.KeyLabel.Light).." — BREAK THE CHIDORI CHARGE"
@@ -2565,7 +2606,7 @@ function UI:render(data)
 	self.help.Visible=false;self.grammar.Visible=false
 	local _=helping
 	self.lastHuman=h
-	self.controlsChip.Text=(if pad then "START" else "TAB").."   CONTROLS"
+	self.controlsChip.Text=(if pad then Controls.padText("OPTIONS") else "TAB").."   CONTROLS"
 	self.controlsChip.Visible=(os.clock()<(self.helpUntil or 0) or data.tutorial~=nil) and not data.touch
 	local won=data.winner=="PlayerFighter"
 	local winner=if won then h else b
@@ -2578,7 +2619,8 @@ function UI:render(data)
 	-- (Beta loop) the masters' path: what this duel earned.
 	self.resultProgress.Text=MastersView.result(data.progress,self.kits) or ""
 	self:resultEarned(data.progress,if data.phase=="Result" then data.epoch else nil)
-	self:resultRanked(type(data.progress)=="table" and data.progress.ranked or nil)
+	local rival=type(data.progress)=="table" and type(data.progress.rival)=="table" and data.progress.rival or nil
+	self:resultRanked(type(data.progress)=="table" and data.progress.ranked or nil,rival,if data.phase=="Result" then data.epoch else nil)
 	if data.master then
 		self.resultName.Text="HIS DUEL"
 		self.resultNote.Text=if won then "His kit is yours!" else "Not yet. Come back stronger."
@@ -2597,14 +2639,19 @@ function UI:render(data)
 	-- (23/12, the playtest: four pieces of news run together on two lines, an
 	-- empty band under them) no rank row: the box takes its place, a line each
 	local roomy=not self.resultRankRow.Visible
-	self.resultGains.Size=UDim2.new(1,-60,0,if roomy then 276 else 206)
-	self.resultNext.Size=UDim2.new(1,-36,0,if roomy then 116 else 46)
-	if roomy and self.resultLines then self.resultNext.Text=table.concat(self.resultLines,"\n") end
+	self.resultGains.Position=UDim2.fromOffset(30,if roomy then 226 else UI.RANK_ROW.y+UI.RANK_ROW.h+12)
+	self.resultGains.Size=UDim2.new(1,-60,0,if roomy then 276 else 190)
+	self.resultNext.Size=UDim2.new(1,-36,0,if roomy then 116 else 34)
+	-- (24/12) under a rank, the one thing he can do now; the menu says the rest
+	if self.resultLines then self.resultNext.Text=if roomy then table.concat(self.resultLines,"\n") else self.resultLines[1] or "" end
 	self.resultNext.TextYAlignment=Enum.TextYAlignment.Top
 	-- Online: a rematch needs both players; a forfeit says so.
 	local online=data.online
 	self.rematchButton.Text=if not online then "REMATCH" elseif online.opponentLeft then "OPPONENT LEFT" elseif online.rematch then "WAITING FOR OPPONENT…"
 		elseif online.theirRematch then "REMATCH  •  OPPONENT IS READY" else "REMATCH"
+	-- (24/12, DEC-070) the next fight is one button away
+	self.nextRival=if rival and rival.won and type(rival.next)=="table" then rival.next.id else nil
+	if rival then self.rematchButton.Text=UI.rivalButton(rival) or "REMATCH" end
 	if online and online.forfeit then
 		self.resultTitle.Text=(if won then "VICTORY" else "DEFEAT").."  •  FORFEIT"
 		self.resultNote.Text="They ran. You win."
@@ -2613,11 +2660,9 @@ function UI:render(data)
 	self.inCup=data.cup~=nil
 	-- knocked out: straight back in, with the ninja he entered with
 	self.cupAgain=if self.inCup and data.cup.out and not data.spectate then data.cup.seats and data.cup.seats[data.cup.me] or nil else nil
-	local exam=MastersView.onExam(self.kits)
 	self.rosterButton.Text=if self.inCup then "LEAVE THE TOURNAMENT" elseif Config.Hub and Config.Hub.Enabled then "BACK TO KONOHA" else "RETURN TO THE ROSTER"
 	if self.inCup then
 		self.rematchButton.Text=if self.cupAgain then "TRY AGAIN" else "CONTINUE  •  THE BRACKET"
-		self.rosterButton.Text=if exam then "LEAVE THE EXAM" else "LEAVE THE TOURNAMENT"
 		if data.spectate then
 			local def=Fighters[winner.fighterId or ""]
 			self.resultTitle.Text=(if def then KitTexts.name(winner.fighterId) else "")..(if (data.roundsToWin or 1)>1 and data.wins then string.format("  %d–%d",math.max(data.wins.human or 0,data.wins.bot or 0),math.min(data.wins.human or 0,data.wins.bot or 0)) else "")
@@ -2625,13 +2670,12 @@ function UI:render(data)
 			self.resultSeal.Text="WIN"
 			self.resultNote.Text="One more name moves up the bracket."
 		elseif won then
-			self.resultNote.Text=if exam then "You're through! The exam goes on." else "You're through!"
+			self.resultNote.Text="You're through!"
 		else
 			-- (23/12, the playtest: the same words out in a quarter or in the
 			-- final, and nothing says he can come back)
-			self.resultNote.Text=if exam then (if data.cup.eliminatedIn=="FINAL" then "One duel from passing the exam. Again?" else "Not passed yet. The exam starts over: three duels in a row.")
-				elseif data.cup.eliminatedIn=="FINAL" then "The final. One duel from the title. Again?"
-				else "Out this time. Again?"
+			self.resultNote.Text=if data.cup.eliminatedIn=="FINAL" then "The final. One duel from the title. Again?"
+				else "Out this time. Three duels in a row, that's all it takes. Again?"
 		end
 	end
 end
@@ -2644,14 +2688,46 @@ end
 function UI:showLeaderboard(boards)
 	if self.leaderboard then self.leaderboard:show(boards) end
 end
-function UI:resultRanked(r)
-	self.resultRankRow.Visible=type(r)=="table" and type(r.rank)=="table"
-	if not self.resultRankRow.Visible then return end
+function UI:resultRanked(r,rival,epoch)
+	local news=UI.rankNews(r,rival)
+	self.resultRankRow.Visible=news~=nil
+	if not news then return end
 	if self.resultRankBadge then self.resultRankBadge:Destroy() end
-	self.resultRankBadge=rankBadge(self.resultRankRow,r.rank.id,44,UDim2.fromOffset(6,2))
-	self.resultRankRow.BackgroundColor3=if r.rankUp then MANGA.red else MANGA.ink
-	self.resultRank.Text=UI.rankLine(r)
+	self.resultRankBadge=rankBadge(self.resultRankRow,r.rank.id,72,UDim2.fromOffset(10,7))
+	self.resultRankRow.BackgroundColor3=if news.up then MANGA.red else MANGA.ink
+	self.resultRank.Text=string.format("%s  %d%s",news.name,news.rating,if news.place then "   #"..news.place else "")
 	self.resultRank.TextColor3=MANGA.cream
+	self.resultDelta.Text=if news.delta==0 then "" else string.format("%s%d",if news.delta>0 then "+" else "",news.delta)
+	self.resultDelta.TextColor3=if news.delta<0 then Color3.fromRGB(255,128,110) else palette.gold
+	self.resultRankSub.Text=news.sub
+	-- (once, when the card comes: the way fills from where he was; a new rank has its
+	-- own moment)
+	if epoch==nil or self.rankedEpoch==epoch then if not (self.rankMoving and os.clock()<self.rankMoving) then self.resultWay.Size=UDim2.fromScale(news.to,1) end return end
+	self.rankedEpoch=epoch
+	self.resultWay.Size=UDim2.fromScale(news.from,1)
+	self.rankMoving=os.clock()+1.3
+	pcall(function()
+		local FX=require(script.Parent.GainFX)
+		task.delay(.35,function()
+			if self.rankedEpoch~=epoch or not self.result.Visible then return end
+			Tween:Create(self.resultWay,TweenInfo.new(.8,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Size=UDim2.fromScale(news.to,1)}):Play()
+			if news.up then
+				FX.play("rise",1,1.6)
+				self.resultRankPop=self.resultRankPop or create("UIScale",self.resultRankRow,{Scale=1})
+				self.resultRankPop.Scale=1.12
+				Tween:Create(self.resultRankPop,TweenInfo.new(.5,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
+			end
+		end)
+	end)
+end
+-- (pure, 24/12) What the duel gave beside its Ryō and its XP: the looks earned (a
+-- rank's title, « GOD PUNCHER »), an aura unlocked by merit. nil: nothing.
+function UI.wonLine(p)
+	local parts={}
+	for _,name in type(p)=="table" and type(p.earned)=="table" and p.earned or {} do table.insert(parts,"EARNED: "..Text.upper(tostring(name))..".") end
+	local merit=type(p)=="table" and Merit.line(p.merit) or nil
+	if merit then table.insert(parts,merit) end
+	return if #parts>0 then table.concat(parts,"  ") else nil
 end
 -- (pure) The look he is closest to with what he has now: what is missing, or
 -- that he can have it. `kits`: his view before this duel; `won`: its Ryō.
@@ -2722,11 +2798,12 @@ function UI:earnShow(who,ryo,run)
 end
 function UI:resultEarned(progress,epoch)
 	local p=if type(progress)=="table" then progress else nil
-	local daily=p and type(p.daily)=="table" and (p.daily.ryo or 0) or 0
+	-- (24/12, DEC-070) the host's purse is this duel's too
+	local purse=p and type(p.final)=="table" and (p.final.ryo or 0) or 0
 	local thug=p and type(p.thug)=="table" and p.thug or nil
-	self.resultGains.Visible=p~=nil and (p.gained or p.learned or (p.ryo or 0)>0 or daily>0 or thug~=nil or p.lossCap~=nil)
+	self.resultGains.Visible=p~=nil and (p.gained or p.learned or (p.ryo or 0)>0 or purse>0 or thug~=nil or p.lossCap~=nil)
 	if not self.resultGains.Visible then return end
-	local ryo=(p.ryo or 0)+daily
+	local ryo=(p.ryo or 0)+purse
 	-- (23/12, François: what is won is SEEN) the first time this card shows its
 	-- figures they roll (UI:earnShow); meanwhile they are its own to write
 	local show=epoch~=nil and self.earnedEpoch~=epoch
@@ -2745,23 +2822,16 @@ function UI:resultEarned(progress,epoch)
 	end
 	self.resultFirstWin.Visible=p.firstWin==true
 	self.resultRyo.Size=if p.firstWin==true then UDim2.new(1,-330,0,50) else UDim2.new(1,-36,0,50)
-	-- (19/11, vague 2 DEV 5) what the day's quests and the days in a row paid
-	-- (the DESIGN's own line will replace it: vague 2, DESIGN 3)
-	local dailyText=Daily.line(p.daily)
-	-- (20/11, DEC-043) the ladder and merit: a rank won, an aura unlocked
-	-- (the DESIGN's own lines will replace these words)
-	-- (DESIGN 20/11) the ladder has its own row (UI:resultRanked); merit stays a line
-	local meritText=Merit.line(p.merit)
-	for _,extra in {meritText} do
-		if extra then dailyText=if dailyText then extra.."  "..dailyText else extra end
-	end
+	-- (20/11, DEC-043) an aura unlocked by merit (the ladder has its own row,
+	-- UI:resultRanked); (24/12) the looks earned on the way: a rank's title…
+	local wonText=UI.wonLine(p)
 	local id=p.fighter or p.learned
 	local def=Fighters[id or ""]
 	local who=if def then KitTexts.name(id) else "YOUR KIT"
 	if p.learned then
 		self.resultKit.Text=who.."'S KIT IS YOURS"
 		self.resultGain.Text="";self.resultBar.Visible=false;self.resultLines=nil
-		self.resultNext.Text="It's yours."..(if dailyText then "  "..dailyText else "")
+		self.resultNext.Text="It's yours."..(if wonText then "  "..wonText else "")
 		return
 	end
 	self.resultBar.Visible=true
@@ -2810,7 +2880,7 @@ function UI:resultEarned(progress,epoch)
 		local wants=if #leads>1 then "WANT" else "WANTS"
 		table.insert(lines,if after>=need then tone(chakra,list.." "..wants.." TO MEET YOU IN KONOHA.") else string.format("AT LEVEL %d, %s %s TO MEET YOU.",Masters.levelFor(need),list,wants))
 	end
-	if dailyText then table.insert(lines,1,tone(GOLD,dailyText)) end
+	if wonText then table.insert(lines,1,tone(GOLD,wonText)) end
 	-- (23/12, F80) what beating the one who dared him added to the figure above
 	local dared=type(p.challenge)=="table" and p.challenge.won and (p.challenge.amount or 0) or 0
 	if dared>0 then table.insert(lines,1,tone(GOLD,string.format("CHALLENGE WON: +%d XP OF IT.",dared))) end

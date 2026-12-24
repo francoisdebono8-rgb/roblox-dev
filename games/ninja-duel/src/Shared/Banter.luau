@@ -209,9 +209,11 @@ B.Creation={
 	},
 }
 
--- (26/11, passe 3, DEC-055, STORY-001) The Ōtsutsuki's tournament: the
--- scenes' bubbles {who, line}, read by Shared/Story.lines(id, Banter) (DEV),
--- shown by the DESIGN. The Ōtsutsuki is François's own, the host of the
+-- (26/11, passe 3, DEC-055; 24/12, DEC-070: no story any more, one tournament a
+-- week) What the host says to a newcomer at the gate: the bubbles {who, line}, read by
+-- Shared/Story.lines(id, Banter) (DEV), shown by the DESIGN. (The scenes of the seals,
+-- of the exam, of the final and of each week are gone, Git has them; the line on the
+-- tournament is the DEV's stand-in: the CM's to rewrite.) The Ōtsutsuki is François's own, the host of the
 -- devlogs: a bored god, a little strange, a villain's calm, plain words. The
 -- Eight answer him in their own voice (their titles: Shared/KitTexts).
 local O="THE ŌTSUTSUKI"
@@ -219,29 +221,10 @@ B.Story={
 	invitation={ -- at the gate, the forest just behind him
 		{who=O,line="Hm. The forest let one through."},
 		{who=O,line="I am the Ōtsutsuki. This tournament is mine."},
-		{who=O,line="Beat the Eight. Bring me their seals."},
+		{who=O,line="One a week. Win it, and you fight me."},
 		-- (`bareHead`: for the one who took NO HEADBAND, Story.lines; F23, DEV 23/12)
 		{who="THE LOUDMOUTH",line="HIM? He can't even tie his headband!",bareHead="HIM? He forgot his headband!"},
 		{who=O,line="Pick a teacher. Try not to embarrass them."},
-	},
-	seals={ -- the eighth seal won: the exam opens
-		{who=O,line="Eight seals. I felt every single one."},
-		{who=O,line="Now my exam. Win the whole bracket."},
-		{who="THE HARD WORKER",line="Go! I'll cheer! VERY loudly!"},
-	},
-	exam={ -- the exam's bracket won: the final opens
-		{who=O,line="The whole bracket. Not bad, little one."},
-		{who=O,line="Come to the hall. I'll be gentle."},
-		{who=O,line="...No, I won't."},
-	},
-	finalWon={ -- the Ōtsutsuki beaten, the first time
-		{who=O,line="...You hit a god. In the face."},
-		{who="THE LOUDMOUTH",line="I SAW THAT! I'm telling EVERYONE!"},
-		{who=O,line="Enjoy it. Next week, I come back stronger."},
-	},
-	weekly={ -- each week he comes back
-		{who=O,line="A week is long for a god. I got bored."},
-		{who=O,line="I'm stronger now. The hall. Come."},
 	},
 }
 -- His lines in the final (Server/Matches: one of each list, at random).
@@ -263,18 +246,16 @@ B.Otsutsuki={
 	},
 }
 -- Konoha's goal, top left (Shared/MastersView.goal, DEV): the head says what
--- to do, the line under it where. `seals` takes the seals won and needed
--- (%d / %d), `exam` the proctor's place (%s), `final` and `weekly` where the
--- final is fought (%s, HubMap.Stadium).
+-- to do, the line under it where. `cup` this week's tournament to win; `final` where
+-- its host is fought (%s, HubMap.Stadium); `rival` the next one on his ladder (his
+-- name), `rivalSub` how many points above him.
 B.Goal={
-	seals={head="BEAT THE EIGHT  •  %d / %d",sub="THEY DARE YOU IN THE STREETS"},
-	exam={head="WIN THE EXAM",sub="SEE THE PROCTOR  •  %s"},
+	cup={head="WIN THIS WEEK'S TOURNAMENT",sub="THREE DUELS, THEN THE ŌTSUTSUKI"},
 	final={head="FIGHT THE ŌTSUTSUKI",sub="HE WAITS IN %s"},
-	weekly={head="HE'S BACK. STRONGER.",sub="HE WAITS IN %s"},
+	rival={head="BEAT %s",above="%d POINTS ABOVE YOU",under="RIGHT BEHIND YOU",revenge="YOU LOST LAST TIME. TAKE IT BACK"},
 }
--- The tournament's name and the title of whoever beats him (passe commune 3:
--- the journal, the VS card, the series' season 1). Not read yet: the DEV or
--- the DESIGN picks them up where the name shows.
+-- The tournament's name (Shared/Config.Exam, the bracket's page, the page DUELS) and
+-- the title of whoever beats him (Shared/PlayTexts, 24/12).
 B.Tournament={name="THE ŌTSUTSUKI TOURNAMENT",winner="GOD PUNCHER"}
 
 -- The interface's under-lines, for the DESIGN (file:line at f28b8ba). The
@@ -295,7 +276,6 @@ B.Ui={
 		was="No race run yet. The rooftop race starts at the gate.",say="No times yet. The race starts at the gate."},
 	lobbyEmpty={at="Client/LobbyPanel.luau:74",
 		was="Nobody else is online right now. Train against the AI — the list refreshes by itself.",say="Nobody online. Duel the AI while you wait."},
-	questsWait={at="Client/QuestPanel.luau:83",was="The day's quests arrive with your profile.",say="Loading today's quests…"},
 	shopSoon={at="Client/ShopPanel.luau:584",was="Ryō packs show SOON until they are on sale.",say="Coming soon."},
 	treeFoot={at="Client/TreePanel.luau:219",
 		was="A learned node stays learned: turn nodes on and off between duels. Ranked and tournament duels give everyone the prodigy's whole kit, on an equal budget.",

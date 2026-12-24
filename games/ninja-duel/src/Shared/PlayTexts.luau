@@ -102,20 +102,23 @@ T.RaceEnds={
 -- Shared/Exam (Server/WeeklyExam), not from the shop.
 T.Titles={
 	{id="TitleGraduate",title="ACADEMY GRADUATE",earned="wins1",how="Win your first duel."},
-	{id="TitleStreet",title="STREET RIVAL",earned="pvp10",how="Win 10 duels against players."},
-	{id="TitleStreetLegend",title="STREET LEGEND",earned="pvp50",how="Win 50 duels against players."},
+	-- (24/12, DEV, DEC-070: nobody but him in the village; the village's rivals count)
+	{id="TitleStreet",title="STREET RIVAL",earned="ranked10",how="Win 10 ranked duels."},
+	{id="TitleStreetLegend",title="STREET LEGEND",earned="ranked50",how="Win 50 ranked duels."},
 	{id="TitleHundred",title="HUNDRED VICTORIES",earned="wins100",how="Win 100 duels."},
 	{id="TitleGenin",title="THE GENIN",earned="rank2",how="Reach GENIN in ranked."},
 	{id="TitleChunin",title="THE CHUNIN",earned="rank3",how="Reach CHUNIN in ranked."},
 	{id="TitleJonin",title="THE JONIN",earned="rank4",how="Reach JONIN in ranked."},
 	{id="TitleAnbu",title="ANBU",earned="rank5",how="Reach ANBU in ranked."},
 	{id="TitleKage",title="THE KAGE",earned="rank6",how="Reach KAGE in ranked."},
-	{id="TitleUnbeaten",title="UNBEATEN",earned="pvpStreak10",new=true,how="Win 10 duels against players in a row."},
+	{id="TitleUnbeaten",title="UNBEATEN",earned="run10",how="Win 10 ranked duels in a row."},
 	{id="TitleGiantSlayer",title="GIANT SLAYER",earned="giant2",new=true,how="Beat a player two ranks above yours."},
 	{id="TitleComeback",title="COMEBACK KID",earned="comeback",how="Win a round with less than a tenth of your health."},
 	{id="TitleUntouched",title="UNTOUCHED",earned="untouched",how="Win a round without taking a single hit."},
-	{id="ExamPassed",title="EXAM PASSED",earned="exam",how="Win the final of the week's Rank Exam. Yours until the next one opens."},
-	{id="ExamTop3",title="TOP 3 OF THE WEEK",earned="exam",how="Finish in the Rank Exam's best three. Yours for a week."},
+	{id="ExamPassed",title="CHAMPION OF THE WEEK",earned="exam",how="Win the week's tournament. Yours until the next one."},
+	{id="ExamTop3",title="TOP 3 OF THE WEEK",earned="exam",how="Finish in the tournament's best three, Friday to Sunday. Yours for a week."},
+	-- (the CM's: Shared/Banter.Tournament.winner)
+	{id="TitleGodPuncher",title="GOD PUNCHER",earned="host1",how="Win the tournament, then beat the Ōtsutsuki."},
 	{id="TitleRooftops",title="ROOFTOP RUNNER",earned="rooftops",how="Finish the rooftop race."},
 	{id="TitleFastest",title="FASTEST IN KONOHA",earned="rooftopsTop1",new=true,how="Hold the best rooftop race time of the week."},
 	{id="TitleDeadEye",title="DEAD EYE",earned="targetsAll",how="Hit every kunai target in one run."},
@@ -127,8 +130,6 @@ T.Titles={
 	{id="TitleStormCaller",title="STORM CALLER",earned="natureLightning25",nature="Lightning",new=true,how="Win 25 duels with Element Mastery and the lightning nature."},
 	{id="TitleStoneWall",title="STONE WALL",earned="natureEarth25",nature="Earth",new=true,how="Win 25 duels with Element Mastery and the earth nature."},
 	{id="TitleTideBreaker",title="TIDE BREAKER",earned="natureWater25",nature="Water",new=true,how="Win 25 duels with Element Mastery and the water nature."},
-	{id="TitleSevenDays",title="SEVEN DAYS STRONG",earned="days7",how="Play 7 days in a row."},
-	{id="TitleEveryDay",title="NEVER MISSES A DAY",earned="days30",how="Play 30 days in a row."},
 }
 -- One heir title per prodigy: 800 mastery with his kit, the top tier of his tree.
 for _,kitId in KitTexts.Order do

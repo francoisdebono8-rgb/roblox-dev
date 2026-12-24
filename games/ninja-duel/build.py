@@ -193,8 +193,8 @@ TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,
 # gate to a node of the tree, for the three starters (tools/loopbot).
 TEST_RUNNERS.append(('lune','tests/Loop.spec.luau'))
-# (19/11, vague 2 DEV 5) Reasons to come back: the day's quests, the days in a row, the week's exam.
-TEST_RUNNERS.append(('lune','tests/DailyQuests.spec.luau'))
+# (24/12, DEC-070) Reasons to come back: the ladder and the village's rivals, the week's tournament.
+TEST_RUNNERS.append(('lune','tests/Rivals.spec.luau'))
 # (19/12) The street's economy: the day's paid defeats, the racket, the snatch, the hunt.
 TEST_RUNNERS.append(('lune','tests/Street.spec.luau'))
 # (19/12, audit F1-F3) The duel's bodies against the world: the swept box, a duel on a roof.

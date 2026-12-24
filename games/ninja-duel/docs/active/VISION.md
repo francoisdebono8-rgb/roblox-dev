@@ -78,6 +78,12 @@ La monétisation future peut accélérer le temps : accès plus rapide à certai
 
 La progression gratuite doit rester viable ; payer doit surtout donner **plus vite accès à des possibilités**, pas garantir de battre quelqu’un qui connaît mieux son personnage.
 
+## Le jeu fini (François, 24/12)
+
+Un petit village où l'on se tape, avec un tournoi chaque semaine. Pas d'open world, pas d'histoire, pas de quêtes. Il est fini quand sept choses sont là : un village esthétique, une intro cohérente, un moteur de combat jouissif, des animations jouissives, un déplacement vraiment libre et ninja, les 20 maîtres à obtenir, l'envie d'enchaîner les combats et de monter en ranked. Qui porte quoi et comment on le juge : [DEC-070](DECISIONS.md#dec-070).
+
+Ce passage prime sur les paragraphes plus anciens de ce document qui parlent d'examen, de chapitres ou d'une enceinte de tournoi.
+
 ## Promesse produit
 
 **Ninja Duel est un jeu de combat où le joueur n’exécute pas seulement un moveset : il utilise un ensemble de capacités cohérentes pour improviser une manière de combattre.**

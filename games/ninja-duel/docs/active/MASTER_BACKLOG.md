@@ -192,6 +192,34 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence: 21/12 DEV : décision et plan ; rien de modélisé. 21/12 22 h 15 DEV (TECHNICAL) : la forêt a sa route haute (9 arbres géants posés à la main, paliers, branches, sommets) et le kit accepte des modèles importés, nettoyés de leurs scripts. Tests Forest 13, District 6, HubLeap 8. 22/12 1 h 30 ANIMATEUR (NATIVE_STUDIO) : les trois lieux posés dans l'ancien village. 22/12 2 h DEV (TECHNICAL) : le village entier du plan de François (DEC-066), la forêt et le bandit modélisés, branchés et testés sans Studio ; éteints tant que leurs meshes ne sont pas publiés. Tests VillagePlan 12, Forest 14. 22/12 14 h : le village et le plan du DEV sont abandonnés (François, DEC-069) ; la map continue avec l'ANIMATEUR et le DESIGN.
 - outcome: PENDING
 
+<a id="fini-002"></a>
+## FINI-002 — Le jeu fini, selon François : sept points
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: progression
+- character: ALL
+- summary: DEC-070 (François, 24/12 0 h 35) : village esthétique, intro cohérente, combat jouissif, animations jouissives, déplacement vraiment libre et ninja, les 20 maîtres à obtenir, l'envie d'enchaîner et de monter en ranked. Ce ticket suit les sept ; le travail reste dans les tickets de chacun (VILLAGE-001, JOUEUR-002, COM-002 à 007, ANIM-001 à 007, MOV-005, CHR-EXT-002, RANK-001).
+- sources: [DEC-070](DECISIONS.md#dec-070) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-FINI2-20261224)
+- validation: François joue et dit oui, point par point. Aucun test avec des inconnus. Une partie entière à la manette.
+- evidence: 24/12 DEV (TECHNICAL) : `tools/kits/les_vingt.luau` dit où en est chacun des 20. Les 8 ont de 139 à 161 clips Blender, un arbre, une tenue ; les 12 autres ont leurs règles et leurs techniques, et rien d'autre.
+- outcome: PENDING
+
+<a id="rank-001"></a>
+## RANK-001 — Le classé jouable seul, le tournoi de la semaine, plus d'histoire ni de quêtes
+
+- status: IN_PROGRESS
+- priority: P0
+- dependencies: NONE
+- subsystem: progression
+- character: ALL
+- summary: DEC-070, point 7. (1) Des rivaux du village joués par l'ordinateur, à la cote vraie, font bouger le rang ; (2) la page DUELS s'ouvre sur l'échelle autour du joueur, le combat suivant est à un bouton ; (3) des rivaux se tiennent dans les rues et le défient ; (4) chapitres, sceaux, quêtes du jour et jours d'affilée disparaissent du jeu ; (5) le tournoi de la semaine est le grand rendez-vous, l'Ōtsutsuki son dernier combat.
+- sources: [DEC-070](DECISIONS.md#dec-070) · [DEC-043](DECISIONS.md)
+- validation: seul, un joueur neuf voit son rang bouger dès son premier combat classé, sait qui battre ensuite et enchaîne sans repasser par un menu ; la force de chaque rival suit sa cote (mesurée) ; plus un mot de chapitre ni de quête à l'écran ; vu dans Studio, puis François en jouant.
+- evidence: 24/12 DEV (TECHNICAL) : (1) à (5) faits. Tests Rivals 8, Story 7, Tournament, MastersView, Shop, Ranked, HubLayout, InkSkin (manette) ; force mesurée par `tests/RivalLevels.sim.luau`. Pages dessinées à 1920 × 1080, 1292 × 860 et 749 × 388 (`tools/ui`). Reste : le voir dans Studio, une partie entière à la manette, l'avis de François.
+- outcome: PENDING
+
 <a id="fini-001"></a>
 ## FINI-001 — Un jeu qui fait fini : la méthode de DEC-061 partout
 
@@ -1696,7 +1724,7 @@ Sortie commune : trois Lights/Heavy physiques distincts, branche seulement aprè
 
 ## STORY-001 — Le tournoi de l'Ōtsutsuki : une petite histoire en chapitres de combat
 
-- status: OPEN
+- status: REJECTED
 - priority: P1
 - dependencies: HUB-002
 - subsystem: progression
@@ -1706,7 +1734,8 @@ Sortie commune : trois Lights/Heavy physiques distincts, branche seulement aprè
 - validation: (1) tests sans écran : chapitres dans le profil, sceaux, finale débloquée par l'Examen ; (2) Studio : le chemin de la forêt à la finale joué sans menu qui téléporte ; (3) l'Ōtsutsuki jouable en boss, son ultime vu ; (4) François joue la finale.
 - evidence: 26/11, état de départ (déduit du code) : la forêt, le bandit et la création à la porte sont jouables (passe 2) ; les 8 défis de rue et STUDENT OF THE EIGHT existent (DEC-053) ; le tournoi à 8 contre l'IA et THE RANK EXAM existent ; l'Ōtsutsuki n'existe que dans les outils de tournage (`tools/capture/studio/Sets.luau`, `Sets.HOST`), pas dans le jeu ; aucun chapitre ni sceau dans le profil.
 - evidence_addendum: 26/11 nuit (DEV) : (1) fait : `Shared/Story` (chapitres 0 à 5 tirés du profil, scènes, Ōtsutsuki `Story.BOSS`), registre `p.story` et commandes `storyExam`, `storyFinal`, `storySeen` (`ProfileSchema`), `Progression.storyOf`/`storyMark` (attributs NinjaChapter, NinjaSeals, NinjaStoryNext, NinjaFinalOpen, NinjaStoryScene), le tournoi gagné ouvre la finale (`Tournament`), les défieurs viennent pour les sceaux manquants (`SoloPlay.forSeals`), `Matches:finalFight` (cour de la salle de l'Examen, 2 manches, force par semaine, musique de la finale, revanche), `Server/StoryPlay` (il attend, son invite, un coup, ses mots) ; `tests/Story.spec` 7 PASS. (2) Studio (NATIVE_STUDIO, profil neuf) : chapitres 0 → 5 parcourus, l'Ōtsutsuki dans la cour, E → carte VS, duel, victoire, son dernier mot, chapitre 5, refus « You beat me this week ». Reste : bulles et journal (DESIGN), mots (CM), modèle, arène au crépuscule et ultime (ANIMATEUR), son kit à lui (DEV avec l'ANIMATEUR), François joue la finale.
-- outcome: PENDING
+- evidence_addendum: 24/12 : remplacé par DEC-070 (« pas d'histoire, pas de quêtes »). L'Ōtsutsuki reste l'hôte du tournoi de la semaine et son dernier combat (RANK-001).
+- outcome: SUPERSEDED
 
 ## AMB-001 — Konoha sonne et respire : musique, sons de rue, lumière chaude
 

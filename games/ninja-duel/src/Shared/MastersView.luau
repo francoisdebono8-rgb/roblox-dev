@@ -108,6 +108,12 @@ function V.goal(kits)
 	local function place(id) local spot=HubMap.Masters[id] return spot and spot.place or "" end
 	local function goal(head,items) return {head=head,items=items,sub=table.concat(items,"      ")} end
 	local proctor=goal("DUELS AND THE TOURNAMENT",{"THE PROCTOR  •  "..HubMap.Proctor.place})
+	local words=type(Banter.Goal)=="table" and Banter.Goal or {}
+	-- (pcall: a word of the CM's with one %s too many says the stand-in)
+	local function say(text,stand,...)
+		local ok,out=pcall(string.format,if type(text)=="string" then text else stand,...)
+		return if ok then out else stand
+	end
 	if not kits then return proctor end
 	if kits.state~="ready" then return goal("",{}) end
 	if kits.needStarter then
@@ -129,47 +135,57 @@ function V.goal(kits)
 	end
 	local first=V.firstDuel(kits)
 	if first then return goal("YOUR FIRST DUEL",{"TALK TO "..name(first).."  •  "..place(first)}) end
-	-- (26/11, passe 3, STORY-001) the Ōtsutsuki's tournament (Shared/Story,
-	-- Progression.view's `story`): the exam and the final before anything
-	-- else; the seals when no inspiration waits for him (the DESIGN's journal
-	-- will show the chapter itself)
-	-- (27/11) the CM's words (Banter.Goal, INBOX-CM-PASSE3-20261126)
-	local story=type(kits.story)=="table" and kits.story or nil
-	local kind=story and story.next and story.next.kind
-	local words=type(Banter.Goal)=="table" and Banter.Goal or {}
-	local function said(key,head,sub,...)
-		local w=type(words[key])=="table" and words[key] or {}
-		local h=type(w.head)=="string" and w.head or head
-		local u=type(w.sub)=="string" and w.sub or sub
-		local ok,text=pcall(string.format,h,...)
-		local ok2,under=pcall(string.format,u,...)
-		return goal(if ok then text else head,{if ok2 then under else sub})
-	end
-	-- the final's: its place is only in the line under the head
-	local function waits(key,head)
-		local w=type(words[key])=="table" and words[key] or {}
+	-- (24/12, DEC-070; François: « des tournois toutes les semaines », « l'envie de
+	-- faire plus de matchs, de jouer en ranked ») the week's host who waits; a master
+	-- who wants him; the week's tournament, once he has fought a few on the ladder; the
+	-- next one on his ladder, always: there is always a fight that brings something
+	-- (the words: Banter.Goal, the CM's).
+	local kind=V.week(kits)
+	if kind=="final" then
+		local w=type(words.final)=="table" and words.final or {}
 		local where=HubMap.Stadium or "THE EXAM HALL"
-		local ok,under=pcall(string.format,if type(w.sub)=="string" then w.sub else "HE WAITS  •  %s",where)
-		return goal(if type(w.head)=="string" then w.head else head,{if ok then under else "HE WAITS  •  "..where})
+		return goal(say(w.head,"FIGHT THE ŌTSUTSUKI"),{say(w.sub,"HE WAITS  •  "..where,where)})
 	end
-	if kind=="exam" then
-		local w=type(words.exam)=="table" and words.exam or {}
-		local under=type(w.sub)=="string" and w.sub or "THE PROCTOR  •  %s"
-		local ok,sub=pcall(string.format,under,HubMap.Proctor.place)
-		return goal(type(w.head)=="string" and w.head or "THE EXAM  •  WIN THE BRACKET",{if ok then sub else "THE PROCTOR  •  "..HubMap.Proctor.place})
-	end
-	if kind=="final" then return waits("final","THE FINAL  •  THE ŌTSUTSUKI") end
-	if kind=="weekly" then return waits("weekly","THE ŌTSUTSUKI IS BACK") end
 	for _,id in Masters.Kits do
 		local m=kits.masters and kits.masters[id]
 		if m and m.ready and not (kits.owned and kits.owned[id]) then
 			return goal(name(id).." WANTS TO MEET YOU",{place(id)})
 		end
 	end
-	if kind=="challenge" then
-		return said("seals","THE EIGHT SEALS  •  %d / %d","THE EIGHT DARE YOU IN THE STREETS",story.seals or 0,story.need or 8)
+	local rival=V.nextRival(kits)
+	local games=type(kits.ranked)=="table" and kits.ranked.games or 0
+	if kind=="cup" and (rival==nil or games>=V.CUP_AFTER) then
+		local w=type(words.cup)=="table" and words.cup or {}
+		return goal(say(w.head,"WIN THIS WEEK'S TOURNAMENT"),{say(w.sub,"THREE DUELS, THEN THE ŌTSUTSUKI")})
+	end
+	if rival then
+		local w=type(words.rival)=="table" and words.rival or {}
+		local sub=if rival.why=="revenge" then say(w.revenge,"YOU LOST LAST TIME. TAKE IT BACK")
+			elseif rival.gap>0 then say(w.above,"RIGHT ABOVE YOU",rival.gap) else say(w.under,"RIGHT BEHIND YOU")
+		local out=goal(say(w.head,"BEAT "..rival.name,rival.name),{sub})
+		out.rival=rival.id
+		return out
 	end
 	return proctor
+end
+-- How many ranked duels before the goal speaks of the tournament: he learns his kit
+-- against someone of his level first.
+V.CUP_AFTER=5
+-- (pure) Where he stands in the week's tournament: "cup" (to win), "final" (its host
+-- waits), "free" (beaten this week), nil (no profile yet).
+function V.week(kits)
+	local story=type(kits)=="table" and type(kits.story)=="table" and kits.story or nil
+	return story and type(story.next)=="table" and story.next.kind or nil
+end
+-- (pure) The next one on his ladder: {id, name, rating, gap (points above him), why}.
+function V.nextRival(kits)
+	local ladder=type(kits)=="table" and type(kits.ladder)=="table" and kits.ladder or nil
+	if not ladder or type(ladder.next)~="string" then return nil end
+	local mine=type(kits.ranked)=="table" and kits.ranked.rating or nil
+	for _,row in ladder.rows or {} do
+		if row.id==ladder.next then return {id=row.id,name=row.name,rating=row.rating,gap=if mine then row.rating-mine else 0,why=ladder.why} end
+	end
+	return nil
 end
 
 -- (DEC-038) The master's card in Konoha: what his three buttons do for this
@@ -201,21 +217,17 @@ function V.card(kits,id)
 	return out
 end
 
--- (23/12, the playtest F198: the story said « win the exam, see the proctor »,
--- and he opened the board of every duel, not a word on the exam) The proctor's
--- card while the story asks for the exam: what it is, what it opens, one
--- button to take it. nil otherwise: his board of duels.
-function V.onExam(kits)
-	local story=type(kits)=="table" and type(kits.story)=="table" and kits.story or nil
-	return story~=nil and type(story.next)=="table" and story.next.kind=="exam"
-end
+-- (23/12, the playtest F198: he was sent to the proctor, who opened the board of
+-- every duel, not a word on the tournament) The proctor's card while this week's is
+-- still to win: what it is, what it opens, one button to enter. nil otherwise: his
+-- board of duels.
 function V.proctor(kits)
-	if not V.onExam(kits) or not kits.selected then return nil end
+	if V.week(kits)~="cup" or not kits.selected then return nil end
 	return {
-		tag="THE EXAM",place="EIGHT NINJA  •  THREE DUELS TO WIN",
-		line="Win three duels in a row and you pass. Lose one and you start over. Simple, no?",
-		note="PASS, AND THE ŌTSUTSUKI COMES DOWN TO FACE YOU",
-		primary={label="TAKE THE EXAM",send={"CupStart",{player=kits.selected}}},
+		tag="THE TOURNAMENT",place="EIGHT NINJA  •  THREE DUELS TO WIN",
+		line="Win three duels in a row and it's yours. Lose one and you start over. Simple, no?",
+		note="WIN IT, AND THE ŌTSUTSUKI COMES DOWN TO FACE YOU",
+		primary={label="ENTER THE TOURNAMENT",send={"CupStart",{player=kits.selected}}},
 		second={label="OTHER DUELS",board=true},
 	}
 end

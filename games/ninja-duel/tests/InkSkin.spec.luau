@@ -58,6 +58,37 @@ test("the gamepad's ring shows with a gamepad only, and waits meanwhile",functio
 	show,keep=F.settle(b,a,true,yes);assert(show==b,"the screen's own choice lost")
 	show,keep=F.settle(nil,a,false,yes);assert(show==nil and keep==a,"forgotten while the keyboard speaks")
 end)
+-- (24/12, DEC-070; François will try it on a PlayStation)
+test("a pad on a page: the page on top, its first button, the nearest once it is drawn again",function()
+	local F=H.load("Client/PadFocus")
+	local low,high={root={ZIndex=40}},{root={ZIndex=70}}
+	assert(F.top({low,high})==high and F.top({high,low})==high and F.top({})==nil,"the page on top")
+	local buttons={{x=300,y=40,w=80,h=40,button="tab2"},{x=100,y=44,w=80,h=40,button="tab1"},{x=100,y=300,w=200,h=60,button="fight"},{x=0,y=0,w=0,h=0,button="nothing"}}
+	assert(F.first(buttons)=="tab1","from the top, then the left")
+	assert(F.nearest(buttons,210,320)=="fight" and F.nearest(buttons,330,60)=="tab2","where he was")
+	assert(F.first({})==nil and F.nearest({},1,1)==nil,"an empty page")
+end)
+test("a pad's own names: a PlayStation's as written, an Xbox's letters",function()
+	local C=H.load("Shared/Controls")
+	local label,first=C.PadLabel.Grab,C.TechniquePad[1]
+	assert(C.face("A")=="×" and C.face("X")=="□" and C.padText("L3 RUN  •  × TWICE")=="L3 RUN  •  × TWICE","a PlayStation's")
+	assert(C.usePad(function() return "ButtonCross" end)=="ps" and C.PadLabel.Grab==label,"a PlayStation's pad")
+	assert(C.usePad(function() return "ButtonA" end)=="xbox","an Xbox's pad")
+	assert(C.PadLabel.Grab=="LB + X" and C.TechniquePad[1]=="RB + X" and C.PadFace[4]=="A" and C.face("A")=="A","its letters: "..C.PadLabel.Grab)
+	assert(C.padText("L3 RUN  •  × TWICE: LEAP  •  □ TALK  •  R1 JUTSU")=="LS RUN  •  A TWICE: LEAP  •  X TALK  •  RB JUTSU","a line: "..C.padText("L3 RUN  •  × TWICE: LEAP  •  □ TALK  •  R1 JUTSU"))
+	assert(C.usePad(function() return "ButtonCross" end)=="ps" and C.PadLabel.Grab==label and C.TechniquePad[1]==first,"back to a PlayStation's")
+end)
+test("the pad in the street: the duel's buttons, one meaning each",function()
+	local Fight=H.load("Client/HubFightClient")
+	local K=H.envBase.Enum.KeyCode
+	assert(Fight.padAct(K.ButtonX,false,false)=="Light" and Fight.padAct(K.ButtonY,false,false)=="Heavy" and Fight.padAct(K.ButtonB,false,false)=="Dodge","the blows")
+	assert(Fight.padAct(K.ButtonX,false,true)=="talk","a blow in the face of whoever he talks to")
+	for key,i in {ButtonX=1,ButtonY=2,ButtonB=3,ButtonA=4} do
+		local act,n=Fight.padAct(K[key],true,true)
+		assert(act=="tech" and n==i,"R1 + "..key)
+	end
+	assert(Fight.padAct(K.ButtonA,false,false)==nil and Fight.padAct(K.ButtonR1,true,false)==nil,"the jump and R1 alone are not ours")
+end)
 test("a page is known by its size: a window's, and a phone's",function()
 	S.view=nil
 	assert(S.isPage(1200,640) and not S.isPage(500,380) and not S.isPage(740,353),"a window: 420 tall at least")

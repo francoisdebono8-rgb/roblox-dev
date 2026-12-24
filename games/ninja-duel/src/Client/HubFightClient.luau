@@ -1,8 +1,9 @@
 -- His kit in the street, on his screen (26/11, passe 3, DEC-055, HUB-002;
 -- François : « qu'on puisse utiliser nos attaques et tout quand on se balade,
 -- ça y est pas »). The duel's keys work while he walks the village: the light
--- chain (LMB / pad X), the heavy blow (RMB tapped / pad Y), the dash (Q / pad
--- B), the guard held (F / pad L1), a light in the air is the air strike. His
+-- chain (LMB / pad □), the heavy blow (RMB tapped / pad △), the dash (Q / pad
+-- ○), the guard held (F / pad L1), his jutsu (1 to 4 / pad R1 + a face button), a
+-- light in the air is the air strike. His
 -- body plays the move at once (Client/HubBody, the kit's clip), the server
 -- is asked for it (the remote HubAct, Server/HubFight: everyone sees it, the
 -- blow lands), and the blows that land flash and sound where they land (the
@@ -13,6 +14,7 @@ local UIS=game:GetService("UserInputService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Rules=require(Shared.HubFight)
 local Text=require(Shared.Text)
+local Controls=require(Shared.Controls)
 
 local Fight={}
 Fight.__index=Fight
@@ -54,6 +56,8 @@ function Fight:live()
 	if UIS:GetFocusedTextBox() then return false end
 	local me=Players.LocalPlayer
 	if me and me:GetAttribute("NinjaSolo")=="targets" then return false end
+	-- (24/12) the button that closes a page or a card is not a dash behind it
+	if self.blocked and self.blocked() then return false end
 	local intro=me and me:GetAttribute("NinjaIntro")
 	if intro=="fight" or intro=="create" then return false end
 	return true
@@ -179,6 +183,19 @@ end
 -- onto what he aims at. The DESIGN's buttons call Fight.current:technique(i)
 -- and :charge(on); their state is Fight.current:techs().
 Fight.TECH_KEYS={[Enum.KeyCode.One]=1,[Enum.KeyCode.Two]=2,[Enum.KeyCode.Three]=3,[Enum.KeyCode.Four]=4}
+-- (24/12, DEC-070) the pad's, as in the duel (Shared/Controls: R1 held + a face
+-- button): there was no jutsu in the street with a pad, and R1 opened the duels
+Fight.PAD_TECH={ButtonX=1,ButtonY=2,ButtonB=3,ButtonA=4}
+-- (pure) What a pad's button does in the street: "tech" and its number, "talk" (someone
+-- to talk to is there: the prompt has □), or the blow's name; nil: nothing of ours.
+function Fight.padAct(key,modifier,prompt)
+	local tech=Fight.PAD_TECH[key.Name]
+	if modifier and tech then return "tech",tech end
+	if key==Enum.KeyCode.ButtonX then return if prompt then "talk" else "Light" end
+	if key==Enum.KeyCode.ButtonY then return "Heavy" end
+	if key==Enum.KeyCode.ButtonB then return "Dodge" end
+	return nil
+end
 Fight.TECH_SHOW=3          -- a technique's clips play this long at most
 Fight.TECH_AIM=26          -- a rush turns to a body within this reach
 
@@ -231,7 +248,10 @@ function Fight:technique(i)
 	if not hum or not root then return false end
 	local now=os.clock()
 	local chakra=Players.LocalPlayer:GetAttribute("NinjaStreetChakra")
-	if chakra~=nil and chakra<spec.cost then self:tell("Not enough chakra: hold Z to charge it");return false end
+	if chakra~=nil and chakra<spec.cost then
+		local pad=string.sub(UIS:GetLastInputType().Name,1,7)=="Gamepad"
+		self:tell("Not enough chakra: hold "..(if pad then Controls.padText("L2") elseif UIS.TouchEnabled and not UIS.KeyboardEnabled then "CHAKRA" else Controls.KeyLabel.Chakra).." to charge it");return false
+	end
 	self.grants=self.grants or {}
 	if not Rules.grant(self.grants,spec.move,now,spec) then return false end
 	if self.charging then self:charge(false) end
@@ -428,13 +448,32 @@ end
 function Fight:bind()
 	if self.bound then return end
 	self.bound=true
+	-- (24/12) someone to talk to: □ is his, not a blow in his face
+	local prompts=0
+	pcall(function()
+		local PPS=game:GetService("ProximityPromptService")
+		PPS.PromptShown:Connect(function() prompts+=1 end)
+		PPS.PromptHidden:Connect(function() prompts=math.max(0,prompts-1) end)
+	end)
+	local function modifier() return UIS:IsGamepadButtonDown(Enum.UserInputType.Gamepad1,Controls.Gamepad.Modifier) end
+	-- R1 + × is the fourth jutsu, not a jump: taken before Roblox's own controls
+	pcall(function()
+		game:GetService("ContextActionService"):BindActionAtPriority("NinjaPadJutsu4",function(_,state)
+			if state~=Enum.UserInputState.Begin or not modifier() or not self:live() then return Enum.ContextActionResult.Pass end
+			self:technique(4)
+			return Enum.ContextActionResult.Sink
+		end,false,3000,Enum.KeyCode.ButtonA)
+	end)
 	UIS.InputBegan:Connect(function(input,processed)
 		if processed then return end
 		local t,k=input.UserInputType,input.KeyCode
-		if t==Enum.UserInputType.MouseButton1 or k==Enum.KeyCode.ButtonX then self:press("Light")
-		elseif k==Enum.KeyCode.ButtonY then self:press("Heavy")
+		local act,number=Fight.padAct(k,modifier(),prompts>0)
+		if act=="tech" then if number~=4 then self:technique(number) end
+		elseif act=="talk" then return
+		elseif act then self:press(act)
+		elseif t==Enum.UserInputType.MouseButton1 then self:press("Light")
 		elseif t==Enum.UserInputType.MouseButton2 then self.rmbAt=os.clock();self.rmbFrom=UIS:GetMouseLocation()
-		elseif k==Enum.KeyCode.Q or k==Enum.KeyCode.ButtonB then self:press("Dodge")
+		elseif k==Enum.KeyCode.Q then self:press("Dodge")
 		elseif k==Enum.KeyCode.F or k==Enum.KeyCode.ButtonL1 then
 			self:holdGuard(true)
 		elseif Fight.TECH_KEYS[k] then self:technique(Fight.TECH_KEYS[k])

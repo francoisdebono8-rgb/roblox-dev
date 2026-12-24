@@ -29,6 +29,7 @@ local Inspirations=require(Shared.Inspirations)
 -- is Client/HubMove (DEV); this module is the village's screen (DESIGN).
 local HubMove=require(script.Parent.HubMove)
 local SoloView=require(script.Parent.SoloView)
+local Controls=require(Shared.Controls)
 local Hub={}
 Hub.__index=Hub
 -- The walk's numbers, read from HubMove (tools and older tests read them here).
@@ -41,6 +42,9 @@ function Hub.enabled() return Config.Hub~=nil and Config.Hub.Enabled==true end
 
 function Hub.new(ui,camera,send,controls)
 	local self=setmetatable({ui=ui,camera=camera,send=send,controls=controls,active=false,board=false,markers={},kits=nil,move=HubMove.new()},Hub)
+	-- (24/12) no blow behind a page; nor, with a pad, behind the menu or a card (its ○
+	-- closes them, its stick goes from button to button)
+	self.move.fightBlocked=function() return self.panelOpen==true or (self:input()=="pad" and ((self.card~=nil and self.card.Visible) or self.menuOpen==true)) end
 	-- (26/11, DEC-054) a new player's first steps in the forest, the creation at the gate
 	self.intro=require(script.Parent.ForestIntro).new(self)
 	ui.walkKit=function() return if self.active then Hub.treeKit(self.kits) else nil end
@@ -85,24 +89,12 @@ function Hub.new(ui,camera,send,controls)
 	self.mapButton=K.button(self.goal,"MAP",UDim2.new(1,-62,0,6),UDim2.fromOffset(56,44),function() if self.map then self.map:openBig() end end,M.red)
 	self.mapButton.TextColor3=M.cream;self.mapButton.TextSize=20;self.mapButton.Visible=false
 	brush.ZIndex=19;K.corner(brush,4)
-	-- (DESIGN 26/11, passe 3) the tournament's journal: the chapter on a red
-	-- tab, the goal under it, the eight seals as ink circles (red when won)
-	self.chapter=K.text(self.goal,"",UDim2.fromOffset(14,-14),UDim2.fromOffset(300,24),17,M.cream,Enum.Font.Bangers)
-	self.chapter.BackgroundTransparency=0;self.chapter.BackgroundColor3=M.red;self.chapter.Rotation=-2;self.chapter.Visible=false
-	K.create("UIPadding",self.chapter,{PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)})
-	self.chapter.AutomaticSize=Enum.AutomaticSize.X;self.chapter.Size=UDim2.fromOffset(0,24)
-	self.seals={}
-	for i=1,8 do
-		local pip=K.frame(self.goal,UDim2.new(0,14+(i-1)*30,1,-30),UDim2.fromOffset(22,22),M.ink,0)
-		K.corner(pip,11);K.create("UIStroke",pip,{Color=M.cream,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		pip.Visible=false;self.seals[i]=pip
-	end
 	self.goalHead=K.text(self.goal,"",UDim2.fromOffset(14,12),UDim2.new(1,-28,0,24),18,M.redSoft,STRONG)
 	self.goalSub=K.text(self.goal,"",UDim2.fromOffset(14,38),UDim2.new(1,-28,0,24),18,M.cream,STRONG)
 	self.goalSub.TextWrapped=false;self.goalSub.TextScaled=true
 	K.create("UITextSizeConstraint",self.goalSub,{MaxTextSize=20,MinTextSize=10})
 	-- (DESIGN 27/11, passe commune 4: « l'interface ne gêne plus l'image ») In a
-	-- walk, one thin ink bar top left (Ryō, chapter, next target) and the MENU
+	-- walk, one thin ink bar top left (Ryō, next target) and the MENU
 	-- button that brings back the boxes (N, the pad's down). The new goal shows
 	-- big for a few seconds under it, then only in the bar.
 	self.menuOpen=false;self.goalUntil=0
@@ -125,22 +117,20 @@ function Hub.new(ui,camera,send,controls)
 	self.ryoLabel=K.text(wallet,"0",UDim2.fromOffset(10,18),UDim2.fromOffset(100,30),28,M.ink,STRONG,Enum.TextXAlignment.Right)
 	-- (14/11, audit: the board of duels was only at the proctor's, 15 s from
 	-- the gate; VISION: « les menus restent disponibles partout ») DUELS opens
-	-- it from anywhere in the village (B, the pad's R1).
+	-- it from anywhere in the village (B, the pad's up).
 	self.duelsButton=K.button(self.shopBox,"DUELS",UDim2.fromOffset(132,0),UDim2.fromOffset(140,60),function() self:openBoard() end,M.ink)
 	self.duelsButton.TextSize=32;self.duelsButton.TextColor3=M.cream;self.duelsButton.Rotation=-1.5
 	self.duelsKey=keycap(self.duelsButton,"B",UDim2.new(1,-24,0,-10))
 	local shop=K.button(self.shopBox,"SHOP",UDim2.fromOffset(284,0),UDim2.fromOffset(140,60),function() self:openShop() end,M.red)
 	shop.TextSize=34;shop.TextColor3=M.cream;shop.Rotation=-2
-	-- (DESIGN 21/11) the second row: today's quests (Client/QuestPanel) and
-	-- the leaderboards (Client/Leaderboard), from anywhere in the village
-	self.questsButton=K.button(self.shopBox,"QUESTS",UDim2.fromOffset(132,68),UDim2.fromOffset(140,48),function() self:openQuests() end,M.paper)
-	self.questsButton.TextSize=24;self.questsButton.TextColor3=M.ink;self.questsButton.Font=STRONG;inkRing(self.questsButton,3)
-	self.questsDot=K.text(self.questsButton,"",UDim2.new(1,-34,0,-12),UDim2.fromOffset(44,26),15,M.cream,STRONG,Enum.TextXAlignment.Center)
-	self.questsDot.BackgroundTransparency=0;self.questsDot.BackgroundColor3=M.red;self.questsDot.Visible=false
+	-- (DESIGN 21/11; 24/12, DEC-070: no quests) the second row: the week's
+	-- tournament and the leaderboards, from anywhere in the village
+	self.cupButton=K.button(self.shopBox,"TOURNAMENT",UDim2.fromOffset(132,68),UDim2.fromOffset(140,48),function() self:openCup() end,M.paper)
+	self.cupButton.TextSize=20;self.cupButton.TextColor3=M.ink;self.cupButton.Font=STRONG;inkRing(self.cupButton,3)
 	local ranks=K.button(self.shopBox,"RANKS",UDim2.fromOffset(284,68),UDim2.fromOffset(140,48),function() self:openRanks() end,M.paper)
 	ranks.TextSize=24;ranks.TextColor3=M.ink;ranks.Font=STRONG;inkRing(ranks,3)
 	self.ranksButton=ranks
-	-- (DESIGN 23/11, step 5) SETTINGS, left of QUESTS
+	-- (DESIGN 23/11, step 5) SETTINGS, left of the tournament
 	local function openSettings()
 		self:closePanels()
 		self:hideCard()
@@ -178,7 +168,7 @@ function Hub.new(ui,camera,send,controls)
 			pcall(self.trackScreen,self)
 		end
 	end)
-	-- (DESIGN 26/11, passe 3) the tournament's scenes in bubbles
+	-- (DESIGN 26/11, passe 3) the host's word at the gate, in bubbles
 	do
 		local ok,StoryScene=pcall(function() return require(script.Parent.StoryScene) end)
 		if ok and StoryScene then
@@ -202,13 +192,6 @@ function Hub.new(ui,camera,send,controls)
 			if made then self.map=map;map.onChange=function() self:apply() end end
 		end
 	end
-	do
-		local ok,QuestPanel=pcall(function() return require(script.Parent.QuestPanel) end)
-		if ok and QuestPanel then
-			local made,panel=pcall(QuestPanel.new,ui.kit or K,ui.gui)
-			if made then self.quests=panel;panel.onHide=function() self:apply() end end
-		end
-	end
 	-- (DESIGN 18/12, version 2, François: « je veux qu'on mette ça en place »)
 	-- the walk's ink HUD (Client/InkHud): the goal on a brush stroke, the round
 	-- map, the scroll, the new goal on a band of ink, the menu a column of
@@ -222,7 +205,7 @@ function Hub.new(ui,camera,send,controls)
 				ranks=function() self:openRanks() end,
 				-- (no inspiration yet: the menu stays, its line says so)
 				tree=function() if Hub.treeKit(self.kits) then self:toggleMenu(false);self:openTree() end end,
-				quests=function() self:openQuests() end,
+				cup=function() self:toggleMenu(false);self:openCup() end,
 				eight=function()
 					self:closePanels();self:hideCard()
 					if self.eight then self.eight.onHide=function() self:apply() end;self.eight:show(self.kits and self.kits.challenges8) end
@@ -320,7 +303,7 @@ function Hub.new(ui,camera,send,controls)
 		local master=prompt:GetAttribute("NinjaMaster")
 		if master then self:showCard(master) return end
 		if prompt:GetAttribute("NinjaBoard") then
-			-- the story's exam: his card first (Shared/MastersView.proctor)
+			-- this week's tournament to win: his card first (Shared/MastersView.proctor)
 			if MastersView.proctor(self.kits) then self:showCard("Proctor") else self:openBoard() end
 		end
 		if prompt:GetAttribute("NinjaTrain") then self:train() end
@@ -331,21 +314,27 @@ function Hub.new(ui,camera,send,controls)
 	UIS.JumpRequest:Connect(function() self:jumpRequest() end)
 	RunService.RenderStepped:Connect(function(dt) self:step(dt) end)
 	-- (14/11) The pad: L3 latches the run (held, it was a strain on the thumb
-	-- for every street), Y opens the shop, B closes a master's card, R1 opens
-	-- the board of duels (the keyboard's B; not while he types in the chat).
+	-- for every street), B closes a master's card. (24/12, DEC-070: one button, one
+	-- meaning, the duel's) Y struck a heavy blow and opened the shop, R1 is the jutsu's
+	-- (Client/HubFightClient): up opens the page of duels (the keyboard's B; not while
+	-- he types in the chat), down the menu, where the shop is.
 	UIS.InputBegan:Connect(function(input,processed)
 		if not self.active or self.board then return end
 		local key=input.KeyCode
 		local page=self.ui.duelBoard
 		if key==Enum.KeyCode.B and not processed and page and page:shown() then page:hide() return end
-		if (key==Enum.KeyCode.ButtonR1 or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
+		if (key==Enum.KeyCode.DPadUp or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
 			self:openBoard()
-		elseif (key==Enum.KeyCode.N and not processed or key==Enum.KeyCode.DPadDown) and not self.panelOpen and not self.card.Visible then
+		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
+			-- (24/12) the menu open, a pad's down goes to the next row: B closes it
+			self:toggleMenu(false)
+		elseif (key==Enum.KeyCode.N and not processed or (key==Enum.KeyCode.DPadDown and not (self.menuOpen and self.ink))) and not self.panelOpen and not self.card.Visible then
 			self:toggleMenu()
 		elseif key==Enum.KeyCode.ButtonL3 and not self.panelOpen then
 			self.move:toggleRun();self:paintRun()
-		elseif key==Enum.KeyCode.ButtonY and not self.panelOpen and not self.card.Visible and not Hub.inIntro() then
-			self:openShop()
+		elseif key==Enum.KeyCode.ButtonA and not processed and not self.panelOpen and not self.card.Visible then
+			-- (his second jump, whether or not Roblox asks it for a pad: asked twice it is one)
+			self:jumpRequest()
 		elseif key==Enum.KeyCode.ButtonB and self.card.Visible and not self.panelOpen then
 			-- (a panel open over the card closes first: panelOpen is last frame's)
 			self:hideCard()
@@ -354,7 +343,7 @@ function Hub.new(ui,camera,send,controls)
 	-- (DESIGN 27/11, François: « un travail d'ombre doit être fait ») every box
 	-- sits on the image: a soft ink shadow under each (UI.kit.shadow)
 	if K.shadow then
-		for _,g in {self.bar,self.hud,self.goal,wallet,self.duelsButton,shop,self.questsButton,ranks,gear,self.eightButton,bubble} do pcall(K.shadow,g) end
+		for _,g in {self.bar,self.hud,self.goal,wallet,self.duelsButton,shop,self.cupButton,ranks,gear,self.eightButton,bubble} do pcall(K.shadow,g) end
 		if self.map and self.map.mini then pcall(K.shadow,self.map.mini) end
 	end
 	-- The layout follows the window and the way he plays (touch, pad, keys).
@@ -542,7 +531,6 @@ function Hub:screenName()
 	if on(ui.treePanel) then return "Tree" end
 	if on(ui.outfitPanel) then return "Outfit" end
 	if on(ui.leaderboard) then return "Ranks" end
-	if on(self.quests) then return "Quests" end
 	if on(self.map) then return "Map" end
 	if on(self.eight) then return "TheEight" end
 	if self.card and self.card.Visible then return "Card" end
@@ -560,38 +548,25 @@ function Hub:trackScreen()
 	end
 	return name
 end
--- (DESIGN 26/11, passe 3) The journal's words (pure): the chapter's tab and
--- how many seals to light, from the player's attributes.
-function Hub.journalOf(chapter,seals,story)
-	local c=chapter and story.Chapters[chapter]
-	if not c then return nil end
-	return {tab=string.format("CHAPTER %d  •  %s",chapter,c.name),seals=if chapter>=2 then math.clamp(seals or 0,0,story.SEALS) else nil}
-end
-function Hub:journal()
+-- (DESIGN 26/11, passe 3; 24/12, DEC-070: no chapters, no seals) The host's word
+-- at the gate, once.
+function Hub:invitation()
 	local player=Players.LocalPlayer
-	local ok,Story=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.Story) end)
-	if not ok or not player or not player.GetAttribute then return end
-	local j=Hub.journalOf(player:GetAttribute("NinjaChapter"),player:GetAttribute("NinjaSeals"),Story)
-	self.chapter.Visible=j~=nil
-	if j then self.chapter.Text=j.tab end
-	for i,pip in self.seals do
-		pip.Visible=j~=nil and j.seals~=nil
-		pip.BackgroundColor3=if j and j.seals and i<=j.seals then self.ui.kit.MANGA.red else self.ui.kit.MANGA.ink
-	end
-	-- a scene not yet seen, never in a fight: only while he walks, nothing open
+	if not player or not player.GetAttribute then return end
+	-- never in a fight: only while he walks, nothing open
 	-- (passe commune 4: the walk shows the thin bar, the goal only for a moment)
 	local scene=player:GetAttribute("NinjaStoryScene")
 	if scene and scene~="" and self.story and not self.story:shown() and self.story.done~=scene
 		and (self.goal.Visible or self.bar.Visible or (self.ink~=nil and self.ink.root.Visible)) and not self:anyPanel() then
 		self.story.onHide=function() self:apply() end
-		self.story:play(scene,j and j.tab)
+		self.story:play(scene)
 	end
 end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()
 	local ui=self.ui
 	return (ui.duelBoard and ui.duelBoard:shown()) or (ui.treePanel and ui.treePanel:shown()) or (ui.shopPanel and ui.shopPanel:shown()) or (ui.outfitPanel and ui.outfitPanel:shown())
-		or (self.quests and self.quests:shown()) or (self.map and self.map:shown()) or (ui.leaderboard and ui.leaderboard:shown())
+		or (self.map and self.map:shown()) or (ui.leaderboard and ui.leaderboard:shown())
 		or (self.story and self.story:shown()) or (ui.settings and ui.settings:shown()) or (ui.creator and ui.creator:shown()) or (self.eight and self.eight:shown())
 		-- (23/12, seen in Studio: PLAYERS ONLINE over the goal, the map and the scroll)
 		or (ui.lobbyPanel and ui.lobbyPanel:shown()) or (ui.wardrobe and ui.wardrobe:shown()) or (ui.cupEntry and ui.cupEntry:shown())
@@ -609,8 +584,9 @@ function Hub:apply()
 	self:showHud()
 	pcall(function()
 		-- (DESIGN 18/12) on a phone the ink menu sits where the thumbstick is:
-		-- while it is open the walk waits (the scroll closes it)
-		local inkMenu=self.menuOpen==true and self.ink~=nil and self:input()=="touch"
+		-- while it is open the walk waits (the scroll closes it); (24/12) and with a
+		-- pad, whose stick goes from row to row
+		local inkMenu=self.menuOpen==true and self.ink~=nil and self:input()~="keys"
 		if walking and not panel and not inkMenu then self.controls:Enable() else self.controls:Disable() end
 	end)
 	-- (19/11, OUTILLEUR's two-player test: a TALK bubble over a street duel)
@@ -683,7 +659,7 @@ function Hub:showHud()
 	local touch=self.lay~=nil and self.lay.touch
 	-- (a phone's card takes the top row: the place box and the shop step aside)
 	local talking=self.card.Visible and self.lay~=nil and self.lay.card.overTop==true
-	-- (26/11, seen in the game: the shop, the duels, the quests, the map and
+	-- (26/11, seen in the game: the shop, the duels, the map and
 	-- « CHOOSE YOUR INSPIRATION » over the forest, before he even has a ninja)
 	-- the way in (NinjaIntro, Client/ForestIntro) shows the way and the keys only
 	local intro=false
@@ -711,13 +687,6 @@ function Hub:showHud()
 	if self.map then self.map:setVisible(village and not talking and not (inked and self.card.Visible) and not panel and self.mapRoom~=false) end
 	local c8=self.kits and self.kits.challenges8
 	self.eightButton.Text=if c8 then string.format("THE 8   %d / %d BEATEN",c8.count or 0,c8.need or 8) else "THE 8"
-	-- the quests button: how many are done today
-	local daily=self.kits and self.kits.daily
-	if daily and self.quests then
-		local n,all=require(script.Parent.QuestPanel).done(daily)
-		self.questsDot.Text=n.."/"..all;self.questsDot.Visible=all>0
-		if self.quests:shown() then self.quests:refresh(daily) end
-	end
 end
 -- (DESIGN 23/11) A thug's racket on screen (the DEV calls it with his r,
 -- see Client/RacketPanel's contract); nil closes it.
@@ -725,12 +694,11 @@ function Hub:racket(r)
 	if not self.racketPanel then return end
 	if r then self:hideCard();self.racketPanel:show(r) else self.racketPanel:hide() end
 end
-function Hub:openQuests()
-	if not self.quests or Hub.inIntro() then return end
-	self:closePanels()
-	self:hideCard()
-	self.quests:show(self.kits and self.kits.daily)
-	self:apply()
+-- The week's tournament: its tab of the page DUELS.
+function Hub:openCup()
+	if Hub.inIntro() then return end
+	if self.ui.duelBoard and self.ui.duelBoard:shown() then self.ui.duelBoard:hide() end
+	self:openBoard("cup")
 end
 function Hub:openRanks()
 	if Hub.inIntro() then return end
@@ -755,12 +723,12 @@ function Hub.inIntro()
 	pcall(function() intro=Players.LocalPlayer:GetAttribute("NinjaIntro")~=nil end)
 	return intro
 end
--- (27/11, the human robot: DUELS, SHOP, RANKS, QUESTS and THE 8 stayed
+-- (27/11, the human robot: DUELS, SHOP, RANKS and THE 8 stayed
 -- clickable beside an open menu, three of them open at once) One menu at a
 -- time: opening one closes the others (the board, the pages, the big map).
 function Hub:closePanels()
 	local ui=self.ui
-	for _,p in {ui.treePanel,ui.shopPanel,ui.outfitPanel,self.quests,ui.leaderboard,ui.settings,self.eight,ui.duelBoard} do
+	for _,p in {ui.treePanel,ui.shopPanel,ui.outfitPanel,ui.leaderboard,ui.settings,self.eight,ui.duelBoard} do
 		if p then pcall(function() if p:shown() then p:hide() end end) end
 	end
 	if self.map then pcall(function() if self.map:shown() then self.map:closeBigMap() end end) end
@@ -909,6 +877,10 @@ function Hub:refreshHud(position)
 	end
 	-- (14/11) The goal: a head and where to go (Shared/MastersView.goal).
 	local goal=MastersView.goal(kits)
+	-- (24/12) the next one on his ladder stands in a street: which one
+	local at=goal.rival and self.rivalAt and self.rivalAt(goal.rival)
+	local street=at and HubMap.placeAt(at)
+	if street and street.name then goal.items={"WAITS FOR YOU  •  "..Text.upper(street.name)};goal.sub=goal.items[1] end
 	self.kitLabel.Text=kitLine
 	self.ryoLabel.Text=tostring(kits and kits.ryo or 0)
 	self.goalSubText=goal.sub
@@ -916,9 +888,9 @@ function Hub:refreshHud(position)
 	if goal.head~=self.goalHead.Text and goal.head~="" then self.goalUntil=os.clock()+5 end
 	self.goalHead.Text=goal.head
 	self.goalSub.Text=if self.lay and self.lay.goal.stack then table.concat(goal.items,"\n") else goal.sub
-	self:journal()
+	self:invitation()
 	local input=self:input()
-	self.barText.Text=Hub.barText(kits and kits.ryo or 0,self.chapter.Visible and self.chapter.Text or nil,goal.head,input)
+	self.barText.Text=Hub.barText(kits and kits.ryo or 0,goal.head,input)
 	self.menuButton.Text=if input=="pad" then "MENU  ↓" elseif input=="touch" then "MENU" else "MENU  N"
 	self:showHud()
 	self.keys.Text=Hub.keysText(input,Hub.inIntro())
@@ -927,7 +899,7 @@ function Hub:refreshHud(position)
 	if self.ink and self.map and self.map.setGoal then
 		pcall(function() self.map:setGoal(require(script.Parent.MiniMap).goalSpot(kits)) end)
 	end
-	self.closeCard.Text=if input=="pad" then "LATER  (B)" else "LATER"
+	self.closeCard.Text=if input=="pad" then "LATER  ("..Controls.face("B")..")" else "LATER"
 end
 
 -- (DESIGN 18/12, version 2) The ink HUD's words, its chakra, a new goal
@@ -943,9 +915,6 @@ function Hub:fillInk(goal,kitLine,input,position)
 	local targets={}
 	for _,kit in I.ORDER do if states[kit]=="target" then table.insert(targets,kit) end end
 	local nextName=if #targets==1 then KitTexts.name(targets[1]) else nil
-	local daily=kits and kits.daily
-	local qn,qall=0,0
-	if daily then pcall(function() qn,qall=require(script.Parent.QuestPanel).done(daily) end) end
 	local place=nil
 	if position then
 		local p=HubMap.placeAt(position)
@@ -958,12 +927,12 @@ function Hub:fillInk(goal,kitLine,input,position)
 		head=goal.head,sub=sub,ryo=kits and kits.ryo or 0,place=place and Hub.title(place) or "Konoha",
 		duelsLine=kitLine,
 		treeLine=Hub.treeLine(kits),
-		questsLine=if qall>0 then string.format("%d of %d done today",qn,qall) else "Today's quests",
+		cupLine=Hub.cupLine(kits),
 		rank=if kits and type(kits.ranked)=="table" then kits.ranked.rank else nil,
 		eightCount=string.format("%d / %d",(c8 and c8.count) or 0,(c8 and c8.need) or 8),
 		eightLine=if nextName then "Next: "..nextName else (if ((c8 and c8.count) or 0)==0 then "Next: one of the three, at the gate" else ""),
 		eight=states,
-		closeHint=if input=="pad" then "↓ to close" elseif input=="touch" then "Tap the scroll to close" else "N to close",
+		closeHint=if input=="pad" then Controls.face("B").." to close" elseif input=="touch" then "Tap the scroll to close" else "N to close",
 		menuKey=if input=="pad" then "↓" else "N",
 	})
 	-- a new goal: the band, five seconds
@@ -971,7 +940,7 @@ function Hub:fillInk(goal,kitLine,input,position)
 	-- (23/12) nor over a level or a rank he has just gained: after it
 	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() and not (self.gains and self.gains:loud()) then
 		self.inkGoal=goal.head
-		ink:announce(self.chapter.Visible and self.chapter.Text or nil,goal.head,sub,5)
+		ink:announce(nil,goal.head,sub,5)
 	end
 	if place and not Hub.inIntro() then ink:showPlace(place) end
 end
@@ -995,19 +964,29 @@ function Hub.title(t)
 	local lower=string.lower(t)
 	return Text.upper(string.sub(lower,1,1))..string.sub(lower,2)
 end
--- (pure, passe commune 4) The thin bar's line: the Ryō, the chapter, the next
--- target; with keys, how to clear the screen.
-function Hub.barText(ryo,chapter,head,input)
+-- (pure, 24/12) The tournament's row of the menu: where he stands this week.
+function Hub.cupLine(kits)
+	local kind=MastersView.week(kits)
+	if kind=="final" then return "The Ōtsutsuki is waiting for you" end
+	if kind=="free" then return "Won. A new one on Sunday evening" end
+	local exam=type(kits)=="table" and type(kits.exam)=="table" and kits.exam or nil
+	if exam and exam.open then return "Its best three until Sunday evening" end
+	return "Three duels, then the Ōtsutsuki"
+end
+-- (pure, passe commune 4) The thin bar's line: the Ryō, the next target; with
+-- keys, how to clear the screen.
+function Hub.barText(ryo,head,input)
 	local parts={string.format("RYŌ <font color=\"#F0786E\">%d</font>",tonumber(ryo) or 0)}
-	if chapter and chapter~="" then table.insert(parts,Text.upper(chapter)) end
 	if head and head~="" then table.insert(parts,"NEXT: "..Text.upper(head)) end
 	if input=="keys" then table.insert(parts,"H HIDE") end
 	return table.concat(parts,"   •   ")
 end
 -- (pure) The keys' banner: in the way in (the forest), no shop, no duels.
 function Hub.keysText(input,intro)
+	-- (24/12: in the pad in hand's own names, as the duel's: × twice, □, △ on a
+	-- PlayStation)
 	if input=="pad" then
-		return if intro then "L3 RUN  •  A TWICE: LEAP  •  X TALK" else "L3 RUN  •  A TWICE: LEAP  •  X TALK  •  Y SHOP  •  R1 DUELS  •  ↓ MENU"
+		return Controls.padText(if intro then "L3 RUN  •  × TWICE: LEAP  •  □ TALK" else "L3 RUN  •  × TWICE: LEAP  •  □ TALK  •  R1 JUTSU  •  ↑ DUELS  •  ↓ MENU")
 	end
 	return if intro then "SHIFT RUN  •  SPACE TWICE: LEAP  •  E TALK" else "SHIFT RUN  •  SPACE TWICE: LEAP  •  E TALK  •  B DUELS  •  N MENU  •  H HIDE"
 end

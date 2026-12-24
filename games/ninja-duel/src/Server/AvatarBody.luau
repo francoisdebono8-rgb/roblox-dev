@@ -385,9 +385,14 @@ end
 function AvatarBody.rig(player,parent,kitId,def,cf,name,looks)
 	local entry=AvatarBody.entry(player)
 	if not entry or entry.state~="ready" then return nil end
+	return AvatarBody.body(entry.template,parent,kitId,def,cf,name,looks,player.UserId)
+end
+-- (24/12, DEC-070) The same from a template that is nobody's avatar: a rival of
+-- the village (Server/Rivals). `owner`: the player's UserId, 0 for a rival.
+function AvatarBody.body(template,parent,kitId,def,cf,name,looks,owner)
 	local W=world()
 	W.fighterGroup()
-	local model=entry.template:Clone()
+	local model=template:Clone()
 	model.Name=name
 	for _,d in model:GetDescendants() do
 		if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("ModuleScript") or d:IsA("Sound") then d:Destroy() end
@@ -423,7 +428,7 @@ function AvatarBody.rig(player,parent,kitId,def,cf,name,looks)
 	AvatarBody.wearKit(model,kitId,def)
 	pcall(function() require(script.Parent.Headband).fromLooks(model,looks) end)
 	pcall(function() require(script.Parent.Outfit).wear(model,looks) end)
-	model:SetAttribute("Avatar",player.UserId)
+	model:SetAttribute("Avatar",owner)
 	model.PrimaryPart=root
 	model.Parent=parent
 	-- (19/12, INBOX-CM-LOOKUP2) the server's body, even once dressed again later

@@ -20,7 +20,7 @@ local L={}
 L.__index=L
 L.W,L.H=960,700
 L.ROWS=10
-L.TABS={{id="Rating",name="RANKED"},{id="WeekWins",name="THIS WEEK"},{id="Rooftops",name="ROOFTOPS"},{id="Merit",name="MERIT"},{id="Streak",name="STREAK"},{id="Exam",name="EXAM"}}
+L.TABS={{id="Rating",name="RANKED"},{id="WeekWins",name="THIS WEEK"},{id="Rooftops",name="ROOFTOPS"},{id="Merit",name="MERIT"},{id="Exam",name="THE WEEK"}}
 -- (23/11, step 4) one board per kit (Kit_<id>, its mastery): a second row of
 -- tabs, the kits in Shared/Fighters' order, those the server publishes.
 function L.kitTabs(boards)

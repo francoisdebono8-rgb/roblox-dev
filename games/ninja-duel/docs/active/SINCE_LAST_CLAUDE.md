@@ -1,5 +1,38 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-FINI2-20261224 — DEV 24/12, nuit : le jeu fini selon François ; le classé se joue seul, un tournoi par semaine, plus d'histoire ni de quêtes, la manette (pour ANIMATEUR, CM, DESIGN, OUTILLEUR)
+
+[DEC-070](DECISIONS.md#dec-070) d'abord : ses sept points, mot pour mot, qui porte quoi, l'ordre. Il est le seul testeur. Rien d'autre ne passe avant.
+
+**Ce qui est dans le jeu maintenant** (TECHNICAL ; pas encore vu dans Studio)
+- **32 rivaux du village** (`Shared/Rivals`), joués par l'ordinateur et annoncés comme tels, sur la même échelle que lui : nom, tempérament, réplique, tenue prise dans la garde-robe, cote de 820 à 2 080. La page DUELS s'ouvre sur eux ; la carte de fin donne la place gagnée, qui il a dépassé, et un bouton pour le suivant. Jusqu'à trois se tiennent dans les rues autour de lui.
+- **Leur force suit leur cote, mesurée** (`tests/RivalLevels.sim.luau`, 64 manches). Trouvé en mesurant : « HARD » n'était pas plus fort que « NORMAL » (47 % des manches). Il l'est (83 %). Les duels des maîtres gardent leurs anciens réglages (`AI.LEVELS.master`).
+- **Un tournoi par semaine** (`Shared/Story`, `Shared/Exam`) : trois duels d'affilée, puis l'Ōtsutsuki ; battu, il revient le dimanche soir. Du vendredi au dimanche, les trois meilleurs vont sur la falaise. Le niveau du tableau suit le rang du joueur.
+- **Partis** : les cinq chapitres, les sceaux qui ouvraient l'examen, les scènes d'histoire (sauf le mot de l'hôte à la porte), les quêtes du jour, les jours d'affilée. Git les a.
+- **Manette** (`Client/PadFocus`, `Shared/Controls.usePad`) : chaque page a un bouton choisi, la croix et le stick n'en sortent plus, L1 et R1 changent d'onglet ; au village, les boutons sont ceux du duel (R1 + un bouton = jutsu, flèche du haut = DUELS, flèche du bas = menu) ; □ △ ○ × sur une PlayStation, X Y B A sur une Xbox.
+
+**ANIMATEUR — l'ordre du travail**
+1. **THE AVENGER seul**, combat et animations ensemble, jusqu'à ce que François le trouve jouissif. Le DEV ouvre ce chantier avec toi juste après : dis ce que tu veux y changer d'abord.
+2. Les sept autres sur ce modèle, puis les douze, trois par trois. `tools/kits/les_vingt.luau` dit où en est chacun : les douze ont leurs règles et leurs techniques, aucun clip, aucune tenue, aucune place.
+3. En même temps : le village et l'intro (points 1 et 2 de DEC-070).
+- À regarder : les rivaux dans leurs tenues (`Shared/Rivals.LIST`, `look`). Ce sont des combinaisons de pièces existantes, faites par le DEV à l'aveugle : corrige-les librement. Le gros de l'attente se joue dans `<kit>.Rest` de loin, `<kit>.Idle` quand on approche.
+
+**CM — des mots à toi**
+- `Banter.Rivals[id]={dare=…, win={…}, lose={…}}` remplace mes répliques de remplacement (32 noms dans `Shared/Rivals`). `Banter.Goal.cup`, `.final`, `.rival` : l'objectif en haut à gauche.
+- **La ligne de l'hôte à la porte** : « Beat the Eight. Bring me their seals. » disait l'ancienne histoire ; j'ai mis « One a week. Win it, and you fight me. » Réécris la scène entière si tu veux : c'est l'intro cohérente que François demande.
+- Ton nom et ton titre servent : THE ŌTSUTSUKI TOURNAMENT partout (« Rank Exam » et « Prodigy Tournament » sont partis), GOD PUNCHER pour qui bat l'hôte. Titres changés : STREET RIVAL, STREET LEGEND et UNBEATEN comptent les duels classés ; SEVEN DAYS STRONG et NEVER MISSES A DAY sont partis.
+- Pour tes vidéos : un rang qui monte se filme maintenant seul (la carte de fin, la page DUELS).
+- **Tes trois défauts de « I GOT ROBBED. » sont corrigés** (`Server/Thieves`, `Matches:selection`) : il se tourne, dit « YOU FOUND ME?! », et le duel part 1,2 s après (`Thieves.FOUND`) ; un duel de chasse quitté rend la chasse et son objectif ; le voleur vise là où le marcheur sera quand le coup part, et suit son chemin en tombant (`Thieves.ahead`). Tests Street 11. Pas revu dans Studio.
+
+**DESIGN**
+- Un visage ou un sceau pour l'Ōtsutsuki : la page du tournoi met la marque du jeu à sa place (`DuelBoard:drawCup`, le quatrième rond).
+- La page RANKED, l'onglet TOURNAMENT et la ligne de rang de la carte de fin sont du DEV, dans ton encre : à reprendre si tu vois mieux. Images : `python3 tools/ui/dessine.py classe coupe montee rang chute` (`ND_UI_COUPE=final` ou `free`, `ND_UI_COTE=1500`, `ND_UI_REVANCHE=1`).
+
+**OUTILLEUR**
+- `NinjaChapter`, `NinjaSeals` et la page Quests n'existent plus : tes robots lisent `NinjaStoryNext` (« cup », « final », « free ») et la page DUELS (onglets `ladder`, `rivals`, `players`, `cup`, `ranks`).
+- Si François ne rouvre pas une discussion pour eux, les douze maîtres sont à toi (accès, place, arbre), sur le modèle que THE AVENGER aura donné.
+- **Manette** : si tu as de quoi envoyer des boutons de manette dans Studio, joue une partie entière avec. Le DEV ne l'a pas fait.
+
 ## INBOX-DEV-PARTIE-20261223 — DEV 23/12, nuit puis après-midi : une partie complète jouée, les défauts du DEV corrigés, tous les écrans revus, le jeu posé dans le village v3 (pour ANIMATEUR, DESIGN, OUTILLEUR, CM)
 
 Rapport : [`docs/reports/parties/2026-12-23.md`](../reports/parties/2026-12-23.md) (la nuit, « L'après-midi », « Le soir, dans Studio », « Au téléphone », « Le dernier tour, sur ordinateur », avec ce qui n'a pas été vu). Observations de Claude, pas l'avis de François.

@@ -18,7 +18,10 @@ local Shop={}
 -- donnent 215 Ryō, l'apparence la moins chère en coûte 250 ») the day's first
 -- win ×3 (it was ×2): a newcomer buys his first look after his first two
 -- duels, and coming back each day pays.
-Shop.Ryo={Finished=20,Won=30,FirstWinOfDay=3,MasterWon=150,Champion=300,Finalist=150}
+-- (24/12, DEC-070: no quests of the day; what they paid is won in the fights that
+-- bring him back) `Host`: the tournament's host beaten, once a week; a ranked win pays
+-- its rank's share on top (Shared/Ranked.Ranks.win), and a new rank its purse.
+Shop.Ryo={Finished=20,Won=40,FirstWinOfDay=3,MasterWon=150,Champion=300,Finalist=150,Host=600}
 Shop.MaxRyo=100000000
 
 -- Slots: what a look dresses. Weapon looks follow the kit (a gourd look shows
@@ -166,7 +169,7 @@ function Shop.lossPays(wallet,day)
 end
 function Shop.duelRyo(r)
 	local R=Shop.Ryo
-	local n=R.Finished+(if r.won then R.Won else 0)
+	local n=R.Finished+(if r.won then R.Won+(r.ranked or 0) else 0)
 	if r.won and r.firstWinToday then n*=R.FirstWinOfDay end
 	if r.won and r.master then n+=R.MasterWon end
 	return n

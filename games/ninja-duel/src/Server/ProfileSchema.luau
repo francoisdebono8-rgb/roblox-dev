@@ -13,8 +13,8 @@ local Masters=require(game:GetService("ReplicatedStorage").NinjaDuel.Masters)
 local TreeTiers=require(game:GetService("ReplicatedStorage").NinjaDuel.TreeTiers)
 local Shop=require(game:GetService("ReplicatedStorage").NinjaDuel.Shop)
 -- (19/11, vague 2 DEV 5) Two optional records, still version 3 (an older
--- server keeps them untouched): `daily`, the day's quests and the days in a
--- row (Shared/DailyQuests), and `exam`, the week's exam (Shared/Exam).
+-- server keeps them untouched): `daily`, an older profile's quests of the day
+-- (Shared/DailyQuests; no longer written), and `exam`, the week's exam (Shared/Exam).
 local Daily=require(game:GetService("ReplicatedStorage").NinjaDuel.DailyQuests)
 local Exam=require(game:GetService("ReplicatedStorage").NinjaDuel.Exam)
 -- (19/11) and `codes`: the codes he used and the mastery ×2 a code gave
@@ -24,6 +24,9 @@ local Codes=require(game:GetService("ReplicatedStorage").NinjaDuel.Codes)
 -- auras earned by winning, Shared/Merit).
 local Ranked=require(game:GetService("ReplicatedStorage").NinjaDuel.Ranked)
 local Merit=require(game:GetService("ReplicatedStorage").NinjaDuel.Merit)
+-- (24/12, DEC-070) and `rivals`: what he and the village's rivals did to each
+-- other on the ladder (Shared/Rivals).
+local Rivals=require(game:GetService("ReplicatedStorage").NinjaDuel.Rivals)
 -- (21/11, DEC-045) and `ninja`: the ninja's tree (Shared/NinjaTree), its
 -- points from all the mastery earned.
 local NinjaTree=require(game:GetService("ReplicatedStorage").NinjaDuel.NinjaTree)
@@ -174,6 +177,10 @@ function S.validate(p)
 	if p.ranked~=nil then
 		local ok,why=Ranked.valid(p.ranked)
 		if not ok then return false,"ranked: "..why end
+	end
+	if p.rivals~=nil then
+		local ok,why=Rivals.valid(p.rivals)
+		if not ok then return false,"rivals: "..why end
 	end
 	if p.merit~=nil then
 		local ok,why=Merit.valid(p.merit)
@@ -590,24 +597,8 @@ function S.Commands.grantRyo(p,args)
 	return {ryo=p.wallet.ryo}
 end
 -- ------------------------------------------------------------ coming back
--- (19/11, vague 2 DEV 5) A counted duel's events on day `day` (the server's
--- clock, Shared/DailyQuests.day): the quests and the days in a row, their Ryō
--- paid at once into the wallet.
-function S.Commands.dailyRecord(p,args)
-	assert(S.integer(args.day,10000000),"Invalid day")
-	assert(type(args.events)=="table","Invalid events")
-	local events={}
-	for name,n in args.events do
-		assert(Daily.Events[name] and S.integer(n,100),"Invalid event")
-		events[name]=n
-	end
-	p.daily=p.daily or Daily.new()
-	assert(args.day>=p.daily.day,"A day already past")
-	local paid=Daily.record(p.daily,args.day,events)
-	if paid.ryo>0 then p.wallet.ryo=math.min(Shop.MaxRyo,p.wallet.ryo+paid.ryo) end
-	paid.total=p.wallet.ryo
-	return paid
-end
+-- (24/12, DEC-070) No quests of the day, no days in a row any more: a week, its
+-- tournament, his rank. A profile's old record (`daily`) is kept as it is.
 -- An attempt at the week's exam: its score (Shared/Exam.score), whether he
 -- won the final. Keeps the week's best; a new week starts over.
 function S.Commands.examResult(p,args)
@@ -658,7 +649,30 @@ function S.Commands.rankedResult(p,args)
 	assert(S.integer(args.opponent,Ranked.MAX),"Invalid rating")
 	assert(type(args.won)=="boolean","Invalid result")
 	p.ranked=p.ranked or Ranked.new()
-	return Ranked.record(p.ranked,args.opponent,args.won)
+	local out=Ranked.record(p.ranked,args.opponent,args.won)
+	return S.rankPurse(p,out)
+end
+-- (24/12, DEC-070) The purse of a rank reached for the first time, paid at once.
+function S.rankPurse(p,out)
+	local ryo=Ranked.purse(p.ranked,out.top)
+	if ryo>0 then p.wallet.ryo=math.min(Shop.MaxRyo,p.wallet.ryo+ryo);out.purse=ryo;out.ryoTotal=p.wallet.ryo end
+	return out
+end
+-- (24/12, DEC-070) A duel against one of the village's rivals (Shared/Rivals):
+-- his rating moves against the rival's of the week `week`, and the rival's the
+-- other way, on his own ladder. Returns the ranked result, with the rival's
+-- rating before it.
+function S.Commands.rivalResult(p,args)
+	assert(Rivals.of(args.id)~=nil,"Unknown rival")
+	assert(type(args.week)=="string" and #args.week==10,"Invalid week")
+	assert(type(args.won)=="boolean","Invalid result")
+	p.ranked=p.ranked or Ranked.new()
+	p.rivals=p.rivals or Rivals.new()
+	local theirs=math.min(Ranked.MAX,Rivals.rating(args.id,args.week,p.rivals))
+	local out=Ranked.record(p.ranked,theirs,args.won)
+	Rivals.record(p.rivals,args.week,args.id,args.won,out.delta)
+	out.opponent=theirs
+	return S.rankPurse(p,out)
 end
 -- A duel won (counted by the profile): merit points, `pvp` against a player.
 function S.Commands.meritAdd(p,args)
@@ -680,35 +694,36 @@ function S.Commands.soloRecord(p,args)
 	assert(args.day>=p.solo.day,"A day already past")
 	return Solo.record(p.solo,args.day,args.kind,{time=args.time,won=args.won==true,kit=args.kit,feat=args.feat})
 end
--- (26/11, passe 3, STORY-001) The Ōtsutsuki's tournament (Shared/Story):
--- the Exam's bracket won (once is enough: the final is open), a final against
--- him decided (`won`; `week` the exam week's key: he comes back the next
--- week), a scene of bubbles seen or skipped.
-function S.Commands.storyExam(p,_args)
+-- (26/11, passe 3; 24/12, DEC-070) The week's tournament (Shared/Story): its bracket
+-- won (`week` the week's key: its host waits for him), its host's duel decided (`won`:
+-- his purse, once a week, and he is back the next), the gate's scene seen or skipped.
+function S.Commands.storyExam(p,args)
+	assert(type(args.week)=="string" and #args.week==10,"Invalid week")
 	p.story=p.story or Story.new()
-	local first=p.story.exam~=true
-	p.story.exam=true
+	local first=p.story.cupWeek~=args.week
+	p.story.exam=true;p.story.cupWeek=args.week
 	return {exam=true,first=first}
 end
 function S.Commands.storyFinal(p,args)
 	assert(type(args.week)=="string" and #args.week==10,"Invalid week")
 	p.story=p.story or Story.new()
 	local r=p.story
+	local out={won=args.won==true,ryo=0}
 	if args.won==true then
+		if r.finalWeek~=args.week then
+			out.ryo=Shop.Ryo.Host
+			p.wallet.ryo=math.min(Shop.MaxRyo,p.wallet.ryo+out.ryo)
+		end
 		r.final=math.min(1000000,r.final+1)
 		r.finalWeek=args.week
 	end
-	return {won=args.won==true,final=r.final,finalWeek=r.finalWeek}
+	out.final=r.final;out.finalWeek=r.finalWeek;out.ryoTotal=p.wallet.ryo
+	return out
 end
 function S.Commands.storySeen(p,args)
 	assert(type(args.scene)=="string" and Story.Scenes[args.scene]~=nil,"Invalid scene")
 	p.story=p.story or Story.new()
-	if args.scene=="weekly" then
-		assert(type(args.week)=="string" and #args.week==10,"Invalid week")
-		p.story.weeklySeen=args.week
-	else
-		p.story.seen[args.scene]=true
-	end
+	p.story.seen[args.scene]=true
 	return {scene=args.scene}
 end
 -- (21/11, DEC-047) A look earned, never sold (Shared/CatalogStyle: a title,

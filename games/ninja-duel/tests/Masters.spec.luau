@@ -193,10 +193,7 @@ test("on: a duel that counts takes a learned kit, practice takes any; a master's
 	local ryo0=Progression.view(player).ryo or 0
 	local vs=Progression.versusEnded(player,"Leaf",true,2)
 	assert(vs and vs.amount==Masters.versusGain({won=true,techniques=2}) and Progression.view(player).mastery.Leaf==mastery0+vs.amount,"a won duel against a player")
-	-- (21/11) the day's quests can be met by this duel and pay their Ryō too
-	-- (DailyQuests turns them with the date): counted apart
-	local quests=(vs.daily and vs.daily.ryo) or 0
-	assert((vs.ryo or 0)>0 and (Progression.view(player).ryo or 0)==ryo0+vs.ryo+quests,"a duel against a player paid no Ryō")
+	assert((vs.ryo or 0)>0 and (Progression.view(player).ryo or 0)==ryo0+vs.ryo,"a duel against a player paid no Ryō")
 	assert(Progression.versusEnded(player,"Flashstep",true,2)==nil,"an unlearned kit earned mastery")
 	local cup=Progression.cupEnded(player,"Leaf",true)
 	assert(cup and cup.amount==Masters.Gain.Champion and cup.ryo==H.load("Shared/Shop").Ryo.Champion,"the champion's bonus")
@@ -320,7 +317,7 @@ test("a duel with a kit not his yet pays its Ryō; a rogue's fight only its purs
 	local out=Progression.duelEnded(player,{playerId="Leaf",aiLevel="easy"},true)
 	local want=Shop.duelRyo({won=true,firstWinToday=true})
 	assert(out and out.ryo==want and out.firstWin and out.amount==nil,"his first win paid "..tostring(out and out.ryo).." instead of "..want)
-	assert(out.daily~=nil,"the day's quests did not count the duel")
+	assert(out.daily==nil and out.merit and out.merit.points==1,"his first win gave no merit")
 	local racket=Progression.duelEnded(player,{playerId="Leaf",aiLevel="easy",thug={kit="Lion"}},false)
 	assert(not (racket and racket.ryo),"a lost racket paid the duel's Ryō")
 	Config.Progression.Enabled=false

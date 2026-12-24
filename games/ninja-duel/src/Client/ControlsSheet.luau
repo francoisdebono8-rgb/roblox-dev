@@ -69,7 +69,7 @@ function Sheet.groups(device:string)
 		local rows={}
 		for _,r in g[2] do
 			local key=r[device]
-			if key and device=="keys" then key=Controls.localize(key) end
+			if key and device=="keys" then key=Controls.localize(key) elseif key and device=="pad" then key=Controls.padText(key) end
 			if not key and r.act then key=Sheet.key(device,r.act) end
 			if key then table.insert(rows,{say=r[1],key=key}) end
 		end
@@ -191,7 +191,7 @@ function Sheet:draw(device,id,def,graph)
 	local TITLE=kit.TITLE_FONT
 	for _,d in self.drawn do d:Destroy() end
 	table.clear(self.drawn)
-	if self.hint then self.hint.Text=if device=="pad" then "START to close" elseif device=="keys" then "TAB to close" else "" end
+	if self.hint then self.hint.Text=if device=="pad" then Controls.padText("OPTIONS to close") elseif device=="keys" then "TAB to close" else "" end
 	-- the four columns
 	local C=L.cols
 	local groups=Sheet.groups(device)
@@ -241,8 +241,7 @@ function Sheet:draw(device,id,def,graph)
 		names("YOUR JUTSU",L.pad,own,function(i) return if device=="pad" then Controls.TechniquePad[i] else tostring(i) end)
 		if def.SealJutsu then
 			for i,spec in def.SealJutsu do if i<=5 then seals[i]=spec.Name end end
-			local pads={"□","△","○","×","D↑"}
-			names("SEAL JUTSU  •  HOLD "..(if device=="pad" then "L2 + R1" else Controls.KeyLabel.WallDetach),L.pad+half+C.gap,seals,function(i) return if device=="pad" then pads[i] else tostring(i) end)
+			names("SEAL JUTSU  •  HOLD "..(if device=="pad" then Controls.padText("L2 + R1") else Controls.KeyLabel.WallDetach),L.pad+half+C.gap,seals,function(i) return if device=="pad" then Controls.PadFace[i] else tostring(i) end)
 		end
 	end
 	if L.village and device=="keys" then

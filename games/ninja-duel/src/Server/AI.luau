@@ -64,7 +64,14 @@ local AI={}; AI.__index=AI
 -- (B1, 04/11: in B0 an idle player lost 107 of 125 health in 15 s, Itachi
 -- casting Needle Fan seven times in 30 s) Levels over Config.AI: "easy" thinks
 -- slower, reads less, keeps its jutsu for openings and gives a beat at the
--- start of each round; "normal" is the tuning so far; "hard" reads more.
+-- start of each round; "normal" is the tuning so far; "hard" answers sooner.
+-- (24/12, DEC-070, measured: tests/RivalLevels.sim.luau, the same kit on both sides,
+-- 64 rounds) « hard » won 47 % of its rounds against « normal »: reading a little more
+-- (Defense, ReadGuard, ReadDodge, Aggression) changes nothing the computer can win
+-- with. What does: seeing sooner (Reaction, Tick: 75 %) and its jutsu more often
+-- (61 %). Together 83 %: that is « hard » now; « top », 89 %, is for the head of the
+-- ladder (Shared/Rivals). « master » keeps the old numbers for the masters' own duels
+-- (Masters.DuelLevel): a player meets them early.
 AI.LEVELS={
 	easy={Tick=.3,Reaction=.62,Aggression=.42,Defense=.32,Technique=.16,TechniqueGap=6.5,TechniqueJitter=3.5,StrategyHold=1.4,
 		ReadGuard=.12,ReadDodge=.05,ReadPoke=.1,GuardRead=.02,Feint=0,Recover=.25,Plan=.35,
@@ -76,8 +83,31 @@ AI.LEVELS={
 	first={Tick=.5,Reaction=.95,Aggression=.3,Defense=.1,Technique=.06,TechniqueGap=14,TechniqueJitter=4,
 		ReadGuard=.03,ReadDodge=0,ReadPoke=.04,GuardRead=0,Feint=0,Recover=.1,Plan=.2,
 		BreakOff1=1,BreakOff2=1,RepositionTime=2,RepositionJitter=1,Disengage=.85,Opening=3,UltimateBelow=0,Strategy=false},
-	hard={Tick=.15,Reaction=.3,Aggression=.8,Defense=.66,TechniqueGap=2,ReadGuard=.36,ReadDodge=.2},
+	master={Tick=.15,Reaction=.3,Aggression=.8,Defense=.66,TechniqueGap=2,ReadGuard=.36,ReadDodge=.2},
+	hard={Tick=.1,Reaction=.2,Technique=.5,TechniqueGap=1.2,TechniqueJitter=1.2,Recover=.85},
+	top={Tick=.08,Reaction=.16,Technique=.5,TechniqueGap=1.2,TechniqueJitter=1.2,Recover=.85,ReadGuard=.5,ReadDodge=.3},
 }
+-- (24/12, DEC-070) A strength between two levels, for the rivals of the ladder
+-- (Shared/Rivals.strength) and the tournament (Matches.cupStrength): 0 the novice, 1
+-- easy, 2 normal, 3 hard, 4 the top; in between, each number of the tuning on the way
+-- from one to the other. The rounds the stronger one wins, measured: 0 to .5, 92 %; .5
+-- to 1, 98 %; 1 to 1.5, 88 %; 1.5 to 2, 77 %; 2 to 2.5, 77 %; 2 to 3, 83 %; 3 to 4, 61 %.
+AI.STEPS={"first","easy","normal","hard","top"}
+-- (what a level leaves out: no beat before the first blow, the ultimate at any health)
+AI.LEFT_OUT={Opening=0,UltimateBelow=1,StrategyHold=1}
+function AI.between(x)
+	x=math.clamp(tonumber(x) or 1,0,#AI.STEPS-1)
+	local low=math.floor(x)
+	local share=x-low
+	local a,b=table.clone(Config.AI),table.clone(Config.AI)
+	for k,v in AI.LEFT_OUT do a[k]=v;b[k]=v end
+	for k,v in AI.LEVELS[AI.STEPS[low+1]] do a[k]=v end
+	for k,v in AI.LEVELS[AI.STEPS[math.min(low+2,#AI.STEPS)]] do b[k]=v end
+	for k,v in a do if type(v)=="number" and type(b[k])=="number" then a[k]=v+(b[k]-v)*share end end
+	-- the novice keeps one quiet way; past him, the plans of a fight
+	if x>=.75 and a.Strategy==false then a.Strategy=true end
+	return a
+end
 function AI.new(combat,actor,seed,level)
 	local tune=table.clone(Config.AI)
 	for k,v in (if type(level)=="table" then level elseif type(level)=="string" then AI.LEVELS[level] or {} else {}) do tune[k]=v end

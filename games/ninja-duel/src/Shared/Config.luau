@@ -304,14 +304,14 @@ return {
 		-- village stand at its own places (Shared/RoundVillage); false: at
 		-- those of the village before it.
 		Round = true },
-	-- (19/11, vague 2 DEV 5) The exam of the week (Shared/Exam, Server/
-	-- WeeklyExam): the prodigies' tournament played from Friday 18:00 to
-	-- Sunday 21:00, Paris time, counts for the week (titles, the cliff).
-	-- Name: THE RANK EXAM while François has not decided on the work's names
-	-- (CM, claude/cm-vague-2 § 1); THE CHUNIN EXAM if they are kept.
+	-- (19/11, vague 2 DEV 5; 24/12, DEC-070: one tournament, one name) The
+	-- tournament of the week (Shared/Exam, Server/WeeklyExam): one title to
+	-- take from one Sunday's close to the next; the brackets played from Friday
+	-- 18:00 to Sunday 21:00, Paris time, are ranked (the three best, the cliff).
+	-- Name: the CM's (Shared/Banter.Tournament).
 	-- Days: 0 = Sunday … 6 = Saturday. Off: the cliff crowns every
 	-- tournament won, as before.
-	Exam = { Enabled = true, Name = "THE RANK EXAM", OpenDay = 5, OpenHour = 18, CloseDay = 0, CloseHour = 21 },
+	Exam = { Enabled = true, Name = "THE ŌTSUTSUKI TOURNAMENT", OpenDay = 5, OpenHour = 18, CloseDay = 0, CloseHour = 21 },
 	-- (13/11) The shop's Roblox ids, created by the owner on the game's page
 	-- (0 or absent: shown SOON, nothing sold). Products: a Robux look by its
 	-- Shared/Shop key; RyoPacks: Ryō for Robux; Passes: game passes (the 2x

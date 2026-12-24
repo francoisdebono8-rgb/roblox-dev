@@ -65,12 +65,14 @@ test("the catalogue: every look has a slot, a price or is a base one, and every 
 	for _,item in Shop.Items do assert(item.slot~="points" and item.slot~="kit") end
 	assert(Shop.duelRyo({won=true,firstWinToday=true})==(Shop.Ryo.Finished+Shop.Ryo.Won)*Shop.Ryo.FirstWinOfDay,"the first win of the day")
 	-- (23/11, the OUTILLEUR's new-player robot) the first look within a newcomer's
-	-- first two duels: the first fight and its rematch won (the novice, then easy),
-	-- with the day's easy quest
+	-- first two duels: the first fight won, then a rival of the lowest rank (24/12:
+	-- no quests of the day any more)
 	local cheapest=math.huge
 	for _,item in Shop.Items do if item.ryo and not item.base and item.ryo<cheapest then cheapest=item.ryo end end
-	local easy=H.load("Shared/DailyQuests").Tiers[1].ryo
-	assert(Shop.duelRyo({won=true,firstWinToday=true})+Shop.duelRyo({won=true})+easy>=cheapest,"two duels do not pay the cheapest look ("..cheapest..")")
+	local Ranks=H.load("Shared/Ranked").Ranks
+	assert(Shop.duelRyo({won=true,firstWinToday=true})+Shop.duelRyo({won=true,ranked=Ranks[1].win})>=cheapest,"two duels do not pay the cheapest look ("..cheapest..")")
+	for i=2,#Ranks do assert(Ranks[i].win>Ranks[i-1].win and Ranks[i].ryo>Ranks[i-1].ryo,"a higher rank pays no more") end
+	assert(Shop.duelRyo({won=false,ranked=99})==Shop.Ryo.Finished,"a lost ranked duel pays the rank's share")
 	assert(Shop.duelRyo({won=false})==Shop.Ryo.Finished,"a lost duel")
 	assert(Shop.duelRyo({won=true,master=true})==Shop.Ryo.Finished+Shop.Ryo.Won+Shop.Ryo.MasterWon,"a master's duel won")
 end)
@@ -186,11 +188,8 @@ test("a duel pays Ryō (the day's first win twice), the shop sells and dresses, 
 	local lost=duel(false)
 	assert(lost.ryo==Shop.Ryo.Finished,"a lost duel: "..tostring(lost.ryo))
 	local ryo=sent[player].kits.ryo
-	-- (19/11, DEV 5) the day's quests and the days in a row pay too
-	local daily=0
-	for _,p in {first,second,lost} do daily+=(p.daily and p.daily.ryo or 0) end
-	assert(first.daily and first.daily.streak and first.daily.streak.days==1,"the first duel of the day did not count the day")
-	assert(ryo==first.ryo+second.ryo+lost.ryo+daily,"the wallet: "..tostring(ryo))
+	assert(first.daily==nil,"a quest of the day still pays")
+	assert(ryo==first.ryo+second.ryo+lost.ryo,"the wallet: "..tostring(ryo))
 	-- The shop: a headband for Ryō, worn at once (a few days of duels).
 	send("BuyItem",{item="HeadbandRed"})
 	assert(sent[player].notice=="NOT ENOUGH RYŌ","the refusal for the screen: "..tostring(sent[player].notice))
@@ -510,7 +509,7 @@ test("ranks: the result's line, the emblems and the leaderboards",function()
 		assert(A.rank(genin.rank).id=="genin","the emblem of the server's rank")
 		local ui=UI.new(baseNew("PlayerGui"),function() end)
 		ui:resultRanked({after=1260,delta=22,rankUp=true,rank={id="Chunin",name="CHUNIN",from=1250}})
-		assert(ui.resultRankRow.Visible and ui.resultRank.Text:find("NEW RANK: CHUNIN  1260  (+22)",1,true),"the rank on the result: "..ui.resultRank.Text)
+		assert(ui.resultRankRow.Visible and ui.resultRank.Text:find("NEW RANK: CHUNIN  1260",1,true) and ui.resultDelta.Text=="+22","the rank on the result: "..ui.resultRank.Text.." "..ui.resultDelta.Text)
 		ui:resultRanked(nil);assert(not ui.resultRankRow.Visible,"no rank sent, no line")
 		assert(ui.leaderboard,"no leaderboard")
 		ui:showLeaderboard({Rating={id="Rating",title="RANKED",rows=list},
@@ -570,39 +569,6 @@ test("the two trees: the kit's card, the natures, the ninja's commands",function
 		panel:press()
 		assert(sent[#sent][1]=="NinjaLearn" and sent[#sent][2].node=="NatureFire","LEARN sends NinjaLearn")
 		panel.tabs.kit.click();assert(panel.tab=="kit","back to the kit")
-	end)
-	H.envBase.Instance=saved
-	assert(ok,tostring(err))
-end)
-
--- (DESIGN 21/11, vague 2 3) today's quests and the days in a row
-test("today's quests: three rows, DONE stamped, the days in a row",function()
-	local Q=H.load("Client/QuestPanel")
-	local D=H.load("Shared/DailyQuests")
-	local r=D.new()
-	local view=D.view(r,D.DAY*100+3600)
-	local rows=Q.rows(view)
-	assert(#rows==3 and rows[1].fill==0 and rows[1].count:find("0 /",1,true),"three quests, none begun")
-	assert(Q.done(view)==0,"none done")
-	assert(Q.streakLine(view):find("FINISH A DUEL",1,true),"the streak says how to keep it")
-	assert(Q.clock(3*3600+5*60)=="3 H 05","the clock")
-	view.quests[1].done=true;view.quests[1].progress=view.quests[1].goal
-	assert(Q.done(view)==1 and Q.rows(view)[1].done and Q.rows(view)[1].fill==1,"one done")
-	H.workspace.GetAttribute=function() return nil end
-	local saved=H.envBase.Instance
-	local baseNew=harnessInstance.new
-	H.envBase.Instance={new=function(class)
-		local x=baseNew(class)
-		x.Activated={Connect=function(_,fn) x.click=fn end}
-		return x
-	end}
-	local ok,err=pcall(function()
-		local UI=H.load("Client/UI")
-		local panel=Q.new(UI.kit,baseNew("ScreenGui"))
-		panel:show(view)
-		assert(panel:shown() and #panel.drawn==3 and not panel.empty.Visible,"the page")
-		panel:show(nil);assert(panel.empty.Visible,"no profile: it says so")
-		panel.close.click();assert(not panel:shown(),"X closes")
 	end)
 	H.envBase.Instance=saved
 	assert(ok,tostring(err))
@@ -992,7 +958,7 @@ test("the preview's copy leaves the old outfit's sleeves and legs with it",funct
 	assert(character:FindFirstChild("LeftArm_Skin_1"),"his own sleeve was taken")
 end)
 
--- (DESIGN 26/11, passe 3) the story's scenes, the challenge's words
+-- (DESIGN 26/11, passe 3) the host's word at the gate, the challenge's words
 test("a scene in bubbles: one at a time, then StorySeen; the challenge's prompt",function()
 	local Mark=H.load("Client/ChallengeMark")
 	local h,l=Mark.words(true,"Bob",3.2)
@@ -1010,13 +976,13 @@ test("a scene in bubbles: one at a time, then StorySeen; the challenge's prompt"
 		local S=H.load("Client/StoryScene")
 		local sent={}
 		local sc=S.new(UI.kit,baseNew("ScreenGui"),function(a,p) table.insert(sent,{a,p}) end)
-		local lines=S.lines("seals")
-		assert(#lines>0,"the seals' scene has lines")
-		sc:play("seals","CHAPTER 2")
+		local lines=S.lines("invitation")
+		assert(#lines>0,"the gate's scene has lines")
+		sc:play("invitation")
 		assert(sc:shown() and sc.line.Text==lines[1].line,"the first bubble")
 		for _=1,#lines do sc:advance() end
-		assert(not sc:shown() and sent[1][1]=="StorySeen" and sent[1][2].scene=="seals","seen at the end")
-		sc:play("seals");sc.skip.click()
+		assert(not sc:shown() and sent[1][1]=="StorySeen" and sent[1][2].scene=="invitation","seen at the end")
+		sc:play("invitation");sc.skip.click()
 		assert(sent[2][1]=="StorySeen" and not sc:shown(),"SKIP")
 	end)
 	H.envBase.Instance=saved

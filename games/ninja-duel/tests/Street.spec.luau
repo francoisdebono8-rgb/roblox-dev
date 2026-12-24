@@ -209,6 +209,12 @@ test("snatched: the drop, the walker down, his Ryō gone, the thief off; then wa
 	-- found: the duel where he hides; won: his Ryō back and the bounty
 	root.CFrame=hide.root.CFrame
 	Thieves.tick(clock,.5,{player},Thieves.walking)
+	-- (24/12) his line first, the time to read it, then the duel
+	assert(s.phase=="Selection" and hide.model:GetAttribute("NinjaSay")=="YOU FOUND ME?!","the duel's curtain hid his line")
+	local said=hide.model:GetAttribute("NinjaSayAt")
+	clock+=.5;Thieves.tick(clock,.5,{player},Thieves.walking)
+	assert(hide.model:GetAttribute("NinjaSayAt")==said,"he says it twice")
+	clock+=Thieves.FOUND;runTimers()
 	assert(s.phase=="Duel" and s.thug and s.thug.hunt and s.thug.name==hunt.name and hunt.fighting,"no fight where he hides")
 	assert(s.bot.displayName==hunt.name,"the duel does not name him")
 	local before=wallet(player).ryo
@@ -233,6 +239,7 @@ test("the hunt lost: the thief hides elsewhere; a duel left: back in hiding; aft
 	local first=hunt.key
 	root.CFrame=hunt.entry.root.CFrame
 	Thieves.tick(clock,.5,{player},Thieves.walking)
+	clock+=Thieves.FOUND;runTimers()
 	assert(s.phase=="Duel" and hunt.fighting,"no fight")
 	local before=wallet(player).ryo
 	for _=1,2 do
@@ -243,21 +250,66 @@ test("the hunt lost: the thief hides elsewhere; a duel left: back in hiding; aft
 	m:selection(player)
 	player.Character=player.ownCharacter
 	assert(progress.thug.hunt and not progress.thug.won and progress.thug.ryo==0,"the result")
-	assert(wallet(player).ryo==before+(progress.ryo or 0)+(progress.daily and progress.daily.ryo or 0),"a lost hunt cost him")
+	assert(wallet(player).ryo==before+(progress.ryo or 0),"a lost hunt cost him")
 	assert(Thieves.hunts[player]==hunt and not hunt.fighting and hunt.key~=first and hunt.entry,"not hidden elsewhere: "..tostring(hunt.key))
 	-- a duel left before it was decided: he is back in hiding
 	root.CFrame=hunt.entry.root.CFrame
 	s.lastLifecycle=-10
 	Thieves.tick(clock,.5,{player},Thieves.walking)
+	-- (a page opened while he says his line: no duel behind it, he waits)
+	local walking=Thieves.walking
+	Thieves.walking=function() return false end
+	clock+=Thieves.FOUND;runTimers()
+	assert(s.phase=="Selection" and not hunt.fighting,"a duel behind an open page")
+	Thieves.walking=walking
+	Thieves.tick(clock,.5,{player},Thieves.walking)
+	clock+=Thieves.FOUND;runTimers()
 	assert(hunt.fighting,"no second fight")
-	s.phase="Selection";s.thug=nil;s.finishing=false
+	-- (24/12, the CM while filming: the hunt stayed « fighting », its goal gone)
+	m:selection(player)
+	player.Character=player.ownCharacter
+	assert(s.thug==nil,"the duel he left is still a thief's")
 	Thieves.tick(clock,.5,{player},Thieves.walking)
 	assert(not hunt.fighting and hunt.entry,"not back in hiding")
+	assert(string.find(MastersView.goal(Progression.view(player)).head,"RYŌ BACK",1,true),"the goal forgot him: "..MastersView.goal(Progression.view(player)).head)
 	-- the time runs out: gone with it
 	clock=hunt.untilAt
 	root.CFrame=CFrame.new(HubMap.Origin+V.new(0,3,10))
 	Thieves.tick(clock,.5,{player},Thieves.walking)
 	assert(Thieves.hunts[player]==nil and hunt.entry.model.Parent==nil,"still wanted after the time")
+end)
+
+test("the thief lands beside a walker who keeps going, not where he was",function()
+	-- (24/12, read by the CM: twenty studs behind him at a walk)
+	local player,root=walker(906,HubMap.Origin+V.new(0,3,10))
+	joined(player,500)
+	Thieves.walking=function() return true end
+	figures={}
+	local pace=19.6
+	local at0=root.CFrame.Position
+	rawset(root,"AssemblyLinearVelocity",V.new(0,0,pace))
+	local spawned={}
+	H.envBase.task.spawn=function(...) table.insert(spawned,table.pack(...)) end
+	local ok=Thieves.snatch(player,clock)
+	H.envBase.task.spawn=function() end
+	assert(ok and #spawned==1 and spawned[1][1]==Thieves.glide,"the drop")
+	local landing=spawned[1][4]
+	local function at(t) root.CFrame=CFrame.lookAt(at0+V.new(0,0,pace*t),at0+V.new(0,0,pace*t+1)) end
+	-- aimed from the start at where he will be; the walker's way followed
+	at(0)
+	local first=landing(0)
+	at(Thieves.DROP)
+	local last=landing(Thieves.DROP)
+	assert((V.new(first.X,0,first.Z)-V.new(last.X,0,last.Z)).Magnitude<.5,"the thief's arc bends on the way: "..tostring((first-last).Magnitude))
+	at(Thieves.DROP+Thieves.CONTACT)
+	local gap=(V.new(last.X,0,last.Z)-V.new(root.Position.X,0,root.Position.Z)).Magnitude
+	assert(gap<Thieves.LAND_SIDE+1.5 and gap>2,string.format("the blow %.1f studs from him",gap))
+	-- he turned back in the middle: beside him still
+	root.CFrame=CFrame.lookAt(at0+V.new(0,0,8),at0+V.new(0,0,7));rawset(root,"AssemblyLinearVelocity",V.new(0,0,-pace))
+	local turned=landing(Thieves.DROP)
+	assert((V.new(turned.X,0,turned.Z)-V.new(at0.X,0,at0.Z+8-pace*(Thieves.CONTACT+Thieves.LAG))).Magnitude<4.5,"he turned: the thief lands elsewhere")
+	assert(Thieves.snatching[player].path.landing==turned,"the blow comes from where he landed")
+	Thieves.snatching[player]=nil
 end)
 
 test("a rogue who took his Ryō (a toll paid, a fight lost) is wanted too",function()

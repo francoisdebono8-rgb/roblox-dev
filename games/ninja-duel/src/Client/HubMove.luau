@@ -774,7 +774,7 @@ function Move:step(dt)
 	-- blow, the dash (Client/HubFightClient)
 	if not self.fight then
 		local ok,Fight=pcall(require,script.Parent.HubFightClient)
-		if ok then self.fight=Fight.new(self);self.fight:bind() end
+		if ok then self.fight=Fight.new(self);self.fight.blocked=self.fightBlocked;self.fight:bind() end
 	end
 	local act,actAt=nil,nil
 	if self.fight and not falling then

@@ -32,6 +32,9 @@ local KitTexts=require(Shared.KitTexts)
 local Text=require(Shared.Text)
 -- (26/11, passe 3, STORY-001) the Ōtsutsuki's tournament
 local Story=require(Shared.Story)
+-- (24/12, DEC-070) the village's rivals: the ladder (Shared), their bodies and builds
+local Ladder=require(Shared.Rivals)
+local Rivals=require(script.Parent.Rivals)
 local Matches={}; Matches.__index=Matches
 -- (DEC-038) Konoha between duels (Server/Hub), when the village is built.
 local Hub=require(script.Parent.Hub)
@@ -553,6 +556,10 @@ function Matches:selection(player,notice)
 	s.bare=nil;s.techniquesDisabled=nil
 	-- (STORY-001) and the Ōtsutsuki's final
 	s.final=nil
+	s.rival=nil;s.lastRival=nil
+	-- (24/12, the CM while filming) a thief's or a rogue's duel left before it was
+	-- decided: over too, or the thief stayed « fighting » and left the goal
+	s.thug=nil
 	local view=Progression.view(player)
 	self:send(player,{phase="Selection",epoch=s.epoch,notice=notice,kits=view})
 	-- (DEC-038) Between duels the player walks Konoha as his own avatar:
@@ -581,7 +588,7 @@ end
 -- options: both fighters are exactly today's kits.
 -- The way in (Server/Forest: the player attribute NinjaIntro) and what it
 -- refuses from the board and the village's menus.
-Matches.INTRO_REFUSED={ChooseStarter=true,SelectKit=true,MasterTrial=true,BuyKit=true,Start=true,Tutorial=true,First=true}
+Matches.INTRO_REFUSED={ChooseStarter=true,SelectKit=true,MasterTrial=true,BuyKit=true,Start=true,Tutorial=true,First=true,Rival=true}
 function Matches.inIntro(player)
 	local ok,v=pcall(function() return player:GetAttribute("NinjaIntro") end)
 	return ok and v~=nil
@@ -622,6 +629,7 @@ function Matches:start(player,playerId,botId,training,options)
 	end
 	self:destroy(s); s.epoch+=1
 	s.dare=nil;s.finalBlow=nil
+	if not s.rival then s.lastRival=nil end
 	-- (DEC-038) The walk in Konoha ends: the duel's body takes over.
 	if Matches.hubOn() then Hub.leave(player) end
 	if self.solo then self.solo:leave(player) end
@@ -653,6 +661,8 @@ function Matches:start(player,playerId,botId,training,options)
 		local model,hum,root,joints
 		-- (A tournament match he only watches is two prodigies.)
 		if id=="PlayerFighter" and s.avatarBody and not s.spectate then model,hum,root,joints=AvatarBody.rig(player,s.folder,def,Fighters[def],cf,id,Progression.looks(player)) end
+		-- (24/12, DEC-070) a rival of the village: his own body (Server/Rivals)
+		if id=="AIFighter" and s.rival then model,hum,root,joints=Rivals.rig(s.rival.id,s.folder,def,Fighters[def],cf,id) end
 		if not model then model,hum,root,joints=World.rig(s.folder,Fighters[def],cf,id) end
 		return s.combat:add(id,model,hum,root,joints,def,kit)
 	end
@@ -694,6 +704,46 @@ function Matches:start(player,playerId,botId,training,options)
 	local epoch=s.epoch
 	s.human.hum.Died:Connect(function() if s.epoch==epoch and s.phase=="Duel" then s.human.health=0; s.human.state="Defeated"; s.finish(s.bot,s.human) end end)
 	s.bot.hum.Died:Connect(function() if s.epoch==epoch and s.phase=="Duel" then s.bot.health=0; s.bot.state="Defeated"; s.finish(s.human,s.bot) end end)
+	self:snapshot(player,s)
+	return true
+end
+-- (24/12, DEC-070) A ranked duel against a rival of the village, `id` (Shared/
+-- Rivals): from the page DUELS, from the street where he stands (`opts.site`), or
+-- straight from the last result (« NEXT RIVAL », REMATCH: at the same place). With
+-- the kit he chose, his own build; the rival with the build and the strength of
+-- his rating. Returns whether it started, or false and why.
+function Matches:rivalFight(player,id,opts)
+	opts=opts or {}
+	local s=self.sessions[player]
+	-- (REMATCH while the last blow still plays: the duel is decided)
+	if not s or not (s.phase=="Selection" or s.phase=="Result" or (s.finishing and s.lastRival~=nil)) then return false,"Busy" end
+	local r=Ladder.of(id)
+	if not r then return false,"Unknown rival" end
+	local view=Progression.view(player)
+	local own=view and view.selected and Progression.owns(player,view.selected) and view.selected or nil
+	if not own then return false,"Choose your inspiration first" end
+	local rows,at,record=Progression.ladder(player)
+	if not Ladder.can(rows,at,id,record) then return false,"Too far from you on the ladder" end
+	local rating=r.rating
+	for _,row in rows do if row.id==id then rating=row.rating end end
+	-- (the place he fought at, when he goes on from a result)
+	local same=if s.phase~="Selection" then s.site else nil
+	s.masterTrial=nil;s.firstStage=nil;s.challenge=nil;s.thug=nil;s.firstFight=nil;s.coach=nil;s.final=nil
+	s.rival={id=id,name=r.name,kit=r.kit,rating=rating}
+	s.aiLevel=Ladder.level(rating)
+	if same then s.nextSite=same;s.returnTo=nil
+	elseif opts.site then
+		local c=opts.site
+		s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,axis=c.axis,start=c.start}
+	else s.nextSite=self:talkSite(player,opts.here,s) end
+	local ok,why=self:start(player,own,r.kit,false,{player=Progression.kitSpec(player,own),bot=Rivals.spec(id,rating)})
+	s.nextSite=nil
+	if ok~=true then s.rival=nil;return false,why or "Busy" end
+	if s.bot then s.bot.displayName=r.name;s.bot.displaySub="LEARNED FROM "..Text.upper(KitTexts.name(r.kit)) end
+	local D=Matches.Dare
+	s.rivalSaid=(s.rivalSaid or 0)+1
+	s.dare={kit=r.kit,who=r.name,line=Ladder.line(id,"dare",s.rivalSaid,require(Shared.Banter)),lineFor=D.line,vsFor=D.vs,at=s.combat.now}
+	s.introUntil=s.combat.now+D.line+D.vs+(Config.IntroBegin or .75)
 	self:snapshot(player,s)
 	return true
 end
@@ -795,8 +845,8 @@ function Matches:roundOver(s,winner,notify,advance)
 		-- kit's mastery as it stands, whatever the duel paid
 		s.progress={mastery=gained and gained.mastery or Progression.masteryOf(s.owner,s.playerId),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=s.playerId,need=Masters.Need,
 			points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
-			-- (19/11, vague 2 DEV 5) the day's quests done, the days in a row
-			daily=gained and gained.daily,
+			-- (24/12) merit, and the looks earned on the way
+			merit=gained and gained.merit,earned=gained and gained.earned,
 			-- (19/12) past the day's paid defeats: this one paid nothing (how many pay)
 			lossCap=gained and gained.lossCap}
 		if s.masterTrial and won then
@@ -822,7 +872,8 @@ function Matches:roundOver(s,winner,notify,advance)
 		if s.final then
 			local r=Progression.storyFinal(s.owner,won)
 			local say=Matches.lastWord("final",nil,won) or {who=Story.BOSS.name,line=if won then Story.BOSS.lose else Story.BOSS.win}
-			s.progress.final={won=won,count=r and r.final or nil,say=say}
+			s.progress.final={won=won,count=r and r.final or nil,ryo=r and r.ryo or nil,say=say}
+			s.progress.earned=Matches.names(s.progress.earned,r and r.earned)
 			s.final=nil
 		end
 		-- (21/11, DEC-047) an inspiration's challenge in the street, decided
@@ -837,6 +888,18 @@ function Matches:roundOver(s,winner,notify,advance)
 				s.progress.mastery=Progression.masteryOf(s.owner,s.playerId)
 			end
 			s.challenge=nil
+		end
+		-- (24/12, DEC-070) a rival of the village: the ladder moves
+		if s.rival then
+			local R=s.rival
+			local ranked=Progression.rivalDuel(s.owner,R.id,won)
+			s.progress.ranked=ranked
+			s.progress.earned=Matches.names(s.progress.earned,ranked and ranked.earned)
+			s.progress.rival={id=R.id,name=R.name,kit=R.kit,rating=R.rating,won=won,
+				say={who=R.name,line=Ladder.line(R.id,if won then "lose" else "win",s.rivalSaid,require(Shared.Banter))},
+				place=ranked and ranked.rival and ranked.rival.place,from=ranked and ranked.rival and ranked.rival.before,of=ranked and ranked.rival and ranked.rival.of,
+				passed=ranked and ranked.rival and ranked.rival.passed,next=ranked and ranked.rival and ranked.rival.next}
+			s.lastRival=R.id;s.rival=nil
 		end
 		-- (19/11, DEV 6) what this duel brought closer: the next node, the
 		-- next tier, the inspirations that will want to meet him
@@ -867,12 +930,12 @@ function Matches:roundOver(s,winner,notify,advance)
 				local used=0
 				for _ in seat.actor.usedJutsu or {} do used+=1 end
 				local won=winner==seat.actor
-				local lost=0
-				for id,n in s.wins do if id~=seat.actor.id then lost+=n end end
-				local gained=Progression.versusEnded(seat.player,seat.fighter,won,used,lost)
+				local other=if seat.player==w then l elseif seat.player==l then w else nil
+				local was=other and ranked[other] and ranked[other].before or nil
+				local gained=Progression.versusEnded(seat.player,seat.fighter,won,used,was)
 				seat.progress={mastery=gained and gained.mastery or Progression.masteryOf(seat.player,seat.fighter),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
 					points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
-					ahead=Progression.ahead(seat.player,seat.fighter),daily=gained and gained.daily,
+					ahead=Progression.ahead(seat.player,seat.fighter),earned=gained and gained.earned,
 					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap}
 			end
 		end
@@ -897,16 +960,36 @@ function Matches:roundOver(s,winner,notify,advance)
 		notify()
 	end)
 end
+-- (pure) Two lists of looks earned, as one; nil when there is nothing.
+function Matches.names(a,b)
+	local out=table.clone(a or {})
+	for _,name in b or {} do table.insert(out,name) end
+	return if #out>0 then out else nil
+end
 -- (B1) The bot's level: the roster's choice for a duel (easy by default:
 -- the first duel of a new player), stronger each round of the cup.
-Matches.LEVELS={easy=true,normal=true,hard=true,first=true}
+Matches.LEVELS={easy=true,normal=true,hard=true,first=true,master=true}
+-- (24/12, DEC-070) The tournament rises with him (pure): a strength (AI.between) for
+-- the match `m` of the bracket (1-4 the quarters, 5-6 the semis, 7 the final, 8 the
+-- host's own) of a player rated `rating`. Never under what the round is worth to a
+-- newcomer; at his own level's in the semis, a step above it in the final: a title
+-- he has to fight for, whatever his rank.
+function Matches.cupStrength(m,rating)
+	local x=function(gap) return Ladder.strength((rating or 0)+gap) end
+	if m<=4 then return math.max(1,x(-200)) end
+	if m<=6 then return math.max(2,x(0)) end
+	return math.max(2.35,x(if m==7 then 120 else 200))
+end
 function Matches.aiLevel(s)
 	-- (DEC-037) A master's duel: the prodigy at his level.
 	if s.masterTrial then return Masters.DuelLevel end
+	-- (24/12) the host's own duel, the tournament's last
+	if s.final then return AI.between(Matches.cupStrength(8,Progression.rating(s.owner))) end
+	-- (24/12, DEC-070) a rival: as strong as his rating
+	if s.rival then return Rivals.tune(s.rival.rating) end
 	if s.cup then
 		if s.spectate then return "normal" end
-		local m=s.cup.match or 1
-		return if m<=4 then "easy" elseif m<=6 then "normal" else "hard"
+		return AI.between(Matches.cupStrength(s.cup.match or 1,Progression.rating(s.owner)))
 	end
 	return if Matches.LEVELS[s.aiLevel or ""] then s.aiLevel else "easy"
 end
@@ -1329,9 +1412,18 @@ function Matches:request(player,payload)
 		return
 	end
 	if action=="StoryFinal" then
-		if s.phase~="Selection" or not Matches.hubOn() then return end
+		-- (24/12) or straight from the champion's card
+		local champion=payload.page==true and s.phase=="Champion"
+		if not (s.phase=="Selection" or champion) or not Matches.hubOn() then return end
 		if clock-s.lastLifecycle<0.8 then return end
 		s.lastLifecycle=clock
+		-- (24/12) from the page of the tournament: he does not have to walk to him
+		if payload.page==true then
+			if champion then self:selection(player) end
+			local ok=self:finalFight(player)
+			if not ok then self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player)}) end
+			return
+		end
 		pcall(function() require(script.Parent.StoryPlay).face(player) end)
 		return
 	end
@@ -1359,6 +1451,21 @@ function Matches:request(player,payload)
 		self:challengeStart(player,kit,c,now)
 		return
 	end
+	-- (24/12, DEC-070) A rival of the village called out: from the page DUELS, or
+	-- the next one straight from a result.
+	if action=="Rival" then
+		if clock-s.lastLifecycle<0.8 or type(payload.id)~="string" or #payload.id>12 then return end
+		if s.phase~="Selection" and s.phase~="Result" then return end
+		s.lastLifecycle=clock
+		-- (called out where he stands: his place is the duel's)
+		local site=if payload.street==true and s.phase=="Selection" and self.solo then self.solo:acceptRival(player,payload.id) else nil
+		local ok,why=self:rivalFight(player,payload.id,{here=payload.here,site=site})
+		if not ok then
+			if s.phase=="Result" then self:selection(player,Matches.refusal(why))
+			else self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player),notice=Matches.refusal(why)}) end
+		end
+		return
+	end
 	if action=="Start" or action=="Tutorial" or action=="Rematch" or action=="Selection" then
 		if clock-s.lastLifecycle<0.8 then return end
 		if (action=="Start" or action=="Tutorial") and s.phase=="Selection" then
@@ -1380,6 +1487,10 @@ function Matches:request(player,payload)
 			-- (STORY-001) the final again while it is still his, else Konoha
 			s.lastLifecycle=clock;s.firstStage=nil;s.returnTo=nil
 			if not self:finalFight(player,true) then self:selection(player) end
+		elseif action=="Rematch" and (s.phase=="Result" or s.finishing) and s.lastRival then
+			-- (24/12) the same rival again, ranked as the first time
+			s.lastLifecycle=clock
+			if not self:rivalFight(player,s.lastRival) then self:selection(player) end
 		elseif action=="Rematch" and (s.phase=="Result" or s.finishing) then
 			s.lastLifecycle=clock;s.firstStage=nil
 			-- (14/11) a rematch at a master's home stays there
@@ -1509,7 +1620,7 @@ function Matches:clearRings(now)
 		local holder=folder:FindFirstChild(name)
 		if holder and #sites>0 then
 			for _,m in holder:GetChildren() do
-				if m:IsA("Model") and (m.Name=="Challenger" or m:GetAttribute("NinjaThug")) and Matches.waitsIn(m:GetPivot().Position,sites) then
+				if m:IsA("Model") and (m.Name=="Challenger" or m:GetAttribute("NinjaThug") or m:GetAttribute("NinjaRival")) and Matches.waitsIn(m:GetPivot().Position,sites) then
 					self.ringOut[m]=holder;m.Parent=nil
 				end
 			end

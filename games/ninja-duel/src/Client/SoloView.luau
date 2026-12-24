@@ -382,7 +382,8 @@ function View:extras(dt)
 				local head=model:FindFirstChild("Head") or model.PrimaryPart
 				if head then
 					-- (18/12) the game's manga bubble, one builder (Client/SayBubble)
-					bill=SayBubble.make(self.kit,head,line,{name="Dare"})
+					-- (24/12) a rival's: once he is near, his tag from afar (Client/RivalTags)
+					bill=SayBubble.make(self.kit,head,line,{name="Dare",reach=if model:GetAttribute("NinjaRival") then 26 else nil})
 					self.bubbles[model]=bill
 				end
 			end
@@ -398,6 +399,9 @@ function View:start()
 		if kind=="race" then self.send("SoloRace",{}) elseif kind=="targets" then self.send("SoloTargets",{}) end
 		local kit=prompt:GetAttribute("NinjaChallenge")
 		if kit then self.send("SoloChallenge",{kit=kit}) end
+		-- (24/12, DEC-070) a rival of his ladder, met in the street: the duel is here
+		local rival=prompt:GetAttribute("NinjaRival")
+		if rival then self.send("Rival",{id=rival,street=true}) end
 	end)
 	UIS.InputBegan:Connect(function(input,processed)
 		if processed or Players.LocalPlayer:GetAttribute("NinjaSolo")~="targets" then return end

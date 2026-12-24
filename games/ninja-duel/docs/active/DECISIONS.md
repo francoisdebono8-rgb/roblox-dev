@@ -634,7 +634,38 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
-<a id="dec-065"></a>
+<a id="dec-070"></a>
+## DEC-070 — Le jeu fini, selon François ; pas d'histoire, pas de quêtes, un tournoi par semaine (François, 24/12, 0 h 25 et 0 h 35)
+
+François, 0 h 35 : « Il n'y aura pas de réel testeur au jeu, à part moi, peut-être je le testerai une fois sur la Play de mon frère. Mais avant ça, il faut que le jeu soit fini et qu'on soit déjà dans l'état de le sortir, ce qui n'est pas le cas. Pour moi, le jeu fini, ce serait un village esthétique, une intro cohérente, un moteur de combat jouissif, des animations jouissives aussi, un déplacement dans le village vraiment libre et ninja. L'obtention de tous les [maîtres], je te rappelle que de base on en a 20. L'envie de faire plus de matchs, de jouer en ranked, etc. »
+
+(Il dicte : « tous les matchs » est lu « tous les maîtres », il a été prévenu de cette lecture.)
+
+François au CM, 0 h 25 (rapporté dans le doc projet `claude/stats-clips-et-cap-2026-12-24`) : on se tape dans un petit village ; pas d'open world, pas d'histoire, pas de quêtes ; des tournois toutes les semaines.
+
+**Fini veut dire ces sept points, jugés par François en jouant.** Rien d'autre ne passe avant.
+
+| Point | Porté par | C'est fini quand |
+|---|---|---|
+| 1. Un village esthétique | ANIMATEUR | il dit oui, quartier par quartier |
+| 2. Une intro cohérente | ANIMATEUR (la scène), DEV (les règles), CM (les mots) | il la regarde sans la passer et sait pourquoi il est là |
+| 3. Un moteur de combat jouissif | DEV | il relance un duel sans qu'on le lui demande |
+| 4. Des animations jouissives | ANIMATEUR | THE AVENGER lui plaît d'abord, puis les autres sur ce modèle |
+| 5. Un déplacement vraiment libre et ninja | DEV | il monte partout, rien ne l'arrête |
+| 6. Les 20 maîtres à obtenir | DEV (règles, arbre, accès), ANIMATEUR (clips, tenue), DESIGN (visage), CM (mots) | chacun arrive complet, jamais à moitié |
+| 7. L'envie d'enchaîner et de monter en ranked | DEV | le rang bouge quand il joue seul, et le combat suivant est à un bouton |
+
+**Ce que ça change.**
+- **Aucun test avec des inconnus, aucune copie privée.** Le duel à deux joueurs reste vérifié par les robots. La copie privée proposée le 24/12 est abandonnée.
+- **La PlayStation compte** : tout le jeu se joue et se quitte à la manette.
+- **Plus de petite histoire en chapitres** (remplace STORY-001 et la partie « histoire » de DEC-055) : ni chapitres, ni sceaux qui ouvrent la suite, ni bulles d'histoire. L'Ōtsutsuki reste l'hôte du tournoi et son dernier combat.
+- **Plus de quêtes du jour ni de jours d'affilée** (remplace DailyQuests). Les Ryō viennent des combats et des rangs.
+- **Le classé se joue seul** (corrige DEC-043 : « un duel contre l'IA ne bouge jamais la cote »). Des rivaux du village, joués par l'ordinateur et annoncés comme tels, ont une cote vraie : leur force est mesurée par des combats simulés.
+- **Les 12 maîtres qui manquent**, mesurés par `tools/kits/les_vingt.luau` : ils ont 2 à 4 techniques et leurs règles, mais aucun clip Blender (les 8 en ont de 139 à 161), aucun jutsu de signes, aucun arbre, aucune tenue, aucune place au village.
+
+**L'ordre** : THE AVENGER seul jusqu'à ce que François soit content (3 et 4) ; les sept autres sur ce modèle ; les douze ensuite, trois par trois. Le village et l'intro avancent en même temps. Le DEV fait d'abord le point 7.
+
+<a id="dec-069"></a>
 ## DEC-069 — Le DEV ne touche plus aux plans, aux tenues ni aux bâtiments (François, 22/12, 13 h 51)
 
 François : « je ne veux plus que tu touches aux plans, aux tenues ou aux bâtiments, ta vision n'est plus celle que je veux ».
@@ -688,6 +719,7 @@ Le plan « plan de jeu 01 » (21/12, 23 h 33) est la base du nouveau village : `
 
 **Qui** : DEV pour le village, ses règles et ses modèles (`tools/blender/plan01*.py`). Un nouveau lieu passe par ces fichiers, pas par `DistrictKit`, qui reste celui de l'ancien village.
 
+<a id="dec-065"></a>
 ## DEC-065 — Tout ce qui est dans le jeu passe par Blender (François, 21/12 23 h 03)
 
 François : « il faut que tt ce qui est dans le jeu passe par blender et dis ça a ttes les conv ». Dit en refusant un personnage et une bourse assemblés avec des formes de Roblox.

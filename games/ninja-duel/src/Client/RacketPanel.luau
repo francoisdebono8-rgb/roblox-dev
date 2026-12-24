@@ -3,7 +3,7 @@
 -- street duel against the AI: win, he takes their Ryō; lose, he leaves some).
 -- A manga panel, low on the screen so the thug stays in view: the thug's
 -- line in a speech bubble, what each choice costs or brings, three buttons
--- of 64 px (keys 1 2 3, pad X Y B), and a fuse that runs out into a FIGHT.
+-- of 64 px (keys 1 2 3, pad □ ○ △), and a fuse that runs out into a FIGHT.
 --
 -- Contract with the DEV (Server, to come): the client calls
 -- RacketPanel:show(r) with r = {id, name, line, ask, purse, win, lose, ryo,
@@ -67,6 +67,7 @@ function R.new(kit,gui,send)
 		kit.create("UIStroke",b,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local key=z(kit.text(b,tostring(i),UDim2.fromOffset(6,4),UDim2.fromOffset(22,22),16,if choice=="pay" then M.ink else M.cream,STRONG,Enum.TextXAlignment.Center),2)
 		key.BackgroundTransparency=.6;key.BackgroundColor3=M.ink
+		self.keys=self.keys or {};self.keys[choice]=key
 		self.buttons[choice]=b
 		self.subs[choice]=z(kit.text(root,"",UDim2.fromOffset(x,132),UDim2.fromOffset(bw,22),15,M.ink,STRONG,Enum.TextXAlignment.Center),1)
 	end
@@ -84,12 +85,22 @@ function R.new(kit,gui,send)
 			elseif k==Enum.KeyCode.Two or k==Enum.KeyCode.ButtonB then self:choose("run")
 			elseif k==Enum.KeyCode.Three or k==Enum.KeyCode.ButtonY then self:choose("fight") end
 		end)
-		game:GetService("RunService").Heartbeat:Connect(function() if root.Visible then self:tick(os.clock()) end end)
+		game:GetService("RunService").Heartbeat:Connect(function() if root.Visible then self:tick(os.clock());self:named() end end)
 	end)
 	return self
 end
 
 function R:shown() return self.root.Visible end
+-- (24/12) Each choice's key in what he has in hand: 1, 2, 3, or the pad's □, ○, △.
+R.PAD={pay="X",run="B",fight="Y"}
+function R:named()
+	local Controls=require(game:GetService("ReplicatedStorage").NinjaDuel.Controls)
+	local ok,pad=pcall(function() return Controls.isGamepad(game:GetService("UserInputService"):GetLastInputType()) end)
+	pad=ok and pad
+	if pad==self.padShown then return end
+	self.padShown=pad
+	for i,choice in R.CHOICES do self.keys[choice].Text=if pad then Controls.face(R.PAD[choice]) else tostring(i) end
+end
 function R:show(r,now)
 	self.r=r
 	self.started=now or os.clock()

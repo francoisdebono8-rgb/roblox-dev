@@ -1,12 +1,11 @@
--- The Ōtsutsuki's tournament (26/11, passe 3, STORY-001, DEC-055; François :
--- « une espèce de petite histoire quand même, sans en faire un jeu
--- d'histoire » ; his choice: le tournoi de l'Ōtsutsuki). Headless: the
--- chapters worked out from the profile (Shared/Story), the story's record and
--- its commands (Server/ProfileSchema), the eight seals and the challengers
--- who come for the missing ones (Server/SoloPlay), the final against him
--- (Matches.finalFight: two rounds, his place, his music), his words when it
--- is not open yet (Server/StoryPlay). His body, his hall and the scenes'
--- screens are Studio checks.
+-- The week's tournament and its host (26/11, passe 3, DEC-055; remade 24/12,
+-- DEC-070; François: « pas d'histoire, pas de quêtes. Des tournois toutes les
+-- semaines »). Headless: where he stands this week, worked out from the profile
+-- (Shared/Story), the record and its commands (Server/ProfileSchema: his host's purse
+-- once a week, an older record kept), the challengers of the street (Server/SoloPlay),
+-- the host's duel (Matches.finalFight: two rounds, his place, his music), from the page
+-- too, his words while he does not fight him (Server/StoryPlay). His body, the stadium
+-- and the gate's scene on screen are Studio checks.
 local H=require("./Harness")
 local V=H.V
 local clock=8000
@@ -41,54 +40,52 @@ local passed=0
 local function test(name,fn)
 	local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name)
 end
-local order=KitTexts.Order
-local function beatenFirst(n)
-	local out={}
-	for i=1,n do out[order[i]]=true end
-	return out
-end
 local WEEK="2026-11-27"
+local NEXT="2026-12-04"
 
-test("the chapters follow the profile: the forest, the invitation, the seals, the exam, the final, after",function()
-	local function at(facts) facts.order=order;facts.week=facts.week or WEEK;return Story.of(facts) end
-	assert(at({intro=false}).n==0 and at({intro=false}).next.kind=="forest","the forest")
-	local inv=at({intro=true})
-	assert(inv.n==1 and inv.next.kind=="inspiration" and inv.scene=="invitation","the invitation")
-	local three=at({intro=true,starter="Leaf",beaten=beatenFirst(3)})
-	assert(three.n==2 and three.seals==3 and three.need==8,"the seals: "..three.seals)
-	assert(three.next.kind=="challenge" and three.next.kit==order[4],"the next seal is the first of the eight not beaten: "..tostring(three.next.kit))
-	assert(three.scene==nil,"a scene in the middle of the seals")
-	-- one of the eight beaten out of order: the first missing one is next
-	local gap=at({intro=true,starter="Leaf",beaten={[order[2]]=true}})
-	assert(gap.next.kit==order[1] and gap.seals==1,"out of order")
-	local eight=at({intro=true,starter="Leaf",beaten=beatenFirst(8)})
-	assert(eight.n==3 and eight.next.kind=="exam" and eight.scene=="seals" and not eight.final.open,"the exam")
-	-- the exam won this week counts, as the record's
-	assert(at({intro=true,starter="Leaf",beaten=beatenFirst(8),examWon=true}).n==4,"this week's exam won")
-	local rec=Story.new();rec.exam=true
-	local final=at({intro=true,starter="Leaf",beaten=beatenFirst(8),record=rec})
-	assert(final.n==4 and final.next.kind=="final" and final.final.open and final.scene=="exam","the final")
-	-- the exam won before the eighth seal: the seals still come first
-	assert(at({intro=true,starter="Leaf",beaten=beatenFirst(5),record=rec}).n==2,"the final before the eight seals")
+test("a week: the bracket to win, then its host, then nothing left to take until the next one",function()
+	local function at(facts) facts.week=facts.week or WEEK;return Story.of(facts) end
+	assert(at({intro=false}).next.kind=="forest" and at({intro=false}).scene==nil,"the forest")
+	local gate=at({intro=true})
+	assert(gate.next.kind=="inspiration" and gate.scene=="invitation","the host's word at the gate")
+	local rec=Story.new();rec.seen.invitation=true
+	assert(at({intro=true,record=rec}).scene==nil,"his word twice")
+	local new=at({intro=true,starter="Leaf",record=rec})
+	assert(new.next.kind=="cup" and not new.cup and not new.beaten and not new.final.open and new.scene==nil,"the bracket to win")
+	rec.exam=true;rec.cupWeek=WEEK
+	local won=at({intro=true,starter="Leaf",record=rec})
+	assert(won.next.kind=="final" and won.cup and won.final.open and won.final.won==0,"its host waits")
 	rec.final=1;rec.finalWeek=WEEK
-	local after=at({intro=true,starter="Leaf",beaten=beatenFirst(8),record=rec})
-	assert(after.n==5 and after.next.kind=="free" and not after.final.open and after.scene=="finalWon","after, this week")
-	rec.seen.finalWon=true
-	local nextWeek=at({intro=true,starter="Leaf",beaten=beatenFirst(8),record=rec,week="2026-12-04"})
-	assert(nextWeek.next.kind=="weekly" and nextWeek.final.open and nextWeek.scene=="weekly","he comes back next week")
-	rec.weeklySeen="2026-12-04"
-	assert(at({intro=true,starter="Leaf",beaten=beatenFirst(8),record=rec,week="2026-12-04"}).scene==nil,"the weekly scene twice")
-	-- stronger each final he lost, up to his max
+	local after=at({intro=true,starter="Leaf",record=rec})
+	assert(after.next.kind=="free" and after.cup and after.beaten and not after.final.open,"beaten this week")
+	-- the next week: the bracket again, its host stronger
+	local again=at({intro=true,starter="Leaf",record=rec,week=NEXT})
+	assert(again.next.kind=="cup" and not again.cup and not again.beaten and again.final.level>1,"a new week")
+	rec.cupWeek=NEXT
+	assert(at({intro=true,starter="Leaf",record=rec,week=NEXT}).next.kind=="final","the next host")
+	-- won in the ranked hours: counts too
+	assert(at({intro=true,starter="Leaf",passed=true}).next.kind=="final","won in the ranked hours")
+	-- a bracket won before the weeks counted: its host still waits, once
+	local old=Story.new();old.exam=true
+	assert(at({intro=true,starter="Leaf",record=old}).next.kind=="final","what he had won was taken back")
+	old.final=2;old.finalWeek="2026-11-20"
+	assert(at({intro=true,starter="Leaf",record=old}).next.kind=="cup","an old title opens every week")
+	-- stronger each time he lost, up to his max
 	assert(Story.strength(0)==1 and Story.strength(2)>Story.strength(1) and Story.strength(100)==Story.BOSS.max,"his strength")
-	assert(Story.nextString(three)=="challenge:"..order[4] and Story.nextString(eight)=="exam","the journal's next target")
-	for n=0,Story.LAST do assert(Story.Chapters[n] and Story.Chapters[n].name~="","chapter "..n.." has no name") end
+	assert(Story.nextString(won)=="final" and Story.nextString(nil)=="","what the log says")
 end)
 
-test("the scenes: a few bubbles each, under a phone's width, the CM's words first",function()
+test("one scene, a few bubbles under a phone's width, the CM's words first",function()
+	local n=0
 	for id,scene in Story.Scenes do
+		n+=1
 		assert(#scene.lines>=1 and #scene.lines<=4,id..": "..#scene.lines.." bubbles")
 		for _,b in scene.lines do assert(type(b.who)=="string" and #b.line<=48,id..": "..b.line) end
 	end
+	assert(n==1 and Story.Scenes.invitation,"a story again: "..n.." scenes")
+	local Banter=H.load("Shared/Banter")
+	for id in Banter.Story do assert(Story.Scenes[id],"words for a scene nobody plays: "..id) end
+	for _,b in Banter.Story.invitation do assert(#b.line<=48 and not string.find(string.lower(b.line),"seal"),"the host's line: "..b.line) end
 	local mine={{who="X",line="Y"}}
 	assert(Story.lines("invitation",{Story={invitation=mine}})==mine,"the CM's words")
 	assert(Story.lines("invitation",{})==Story.Scenes.invitation.lines,"the stand-ins")
@@ -97,39 +94,51 @@ test("the scenes: a few bubbles each, under a phone's width, the CM's words firs
 	local words=Story.lines("invitation",{Story={invitation=two}},{bareHead=true})
 	assert(words[1].line=="Where is it?" and words[1].who=="A" and words[2].line=="Go." and two[1].line=="Tie it!","the words of a bare forehead")
 	assert(Story.lines("invitation",{Story={invitation=two}},{bareHead=false})[1].line=="Tie it!","a headband on")
-	for n,id in Story.SceneOf do assert(Story.Scenes[id] and Story.Scenes[id].chapter==n,"chapter "..n.."'s scene") end
 end)
 
-test("the story's record in the profile: the exam once, a final won, a scene seen; nothing else",function()
+test("the record in the profile: a bracket a week, its host's purse once, the scene seen; an older one kept",function()
+	local Shop=H.load("Shared/Shop")
 	local p=S.new("dev_story")
 	assert(S.validate(p),"a new profile")
 	local function run(kind,args) local q,r=S.apply(p,p.sequence+1,kind,args);p=q;return r end
-	local r=run("storyExam",{})
-	assert(r.first==true and p.story.exam==true,"the exam")
-	assert(run("storyExam",{}).first==false,"the exam twice is not a first")
-	assert(run("storyFinal",{week=WEEK,won=false}).final==0,"a lost final counts")
+	assert(run("storyExam",{week=WEEK}).first==true and p.story.exam==true and p.story.cupWeek==WEEK,"the bracket")
+	assert(run("storyExam",{week=WEEK}).first==false,"twice the same week is not a first")
+	assert(run("storyExam",{week=NEXT}).first==true and p.story.cupWeek==NEXT,"the next week's")
+	assert(run("storyFinal",{week=WEEK,won=false}).final==0 and p.wallet.ryo==0,"a lost final counts")
 	local won=run("storyFinal",{week=WEEK,won=true})
-	assert(won.final==1 and p.story.finalWeek==WEEK,"a final won")
+	assert(won.final==1 and p.story.finalWeek==WEEK and won.ryo==Shop.Ryo.Host and p.wallet.ryo==Shop.Ryo.Host,"his host beaten, his purse")
+	assert(run("storyFinal",{week=WEEK,won=true}).ryo==0 and p.wallet.ryo==Shop.Ryo.Host,"his purse twice in a week")
+	assert(run("storyFinal",{week=NEXT,won=true}).ryo==Shop.Ryo.Host,"no purse the next week")
 	run("storySeen",{scene="invitation"})
 	assert(p.story.seen.invitation==true,"the scene seen")
-	run("storySeen",{scene="weekly",week=WEEK})
-	assert(p.story.weeklySeen==WEEK and p.story.seen.weekly==nil,"the weekly scene")
-	assert(not pcall(S.apply,p,p.sequence+1,"storySeen",{scene="nope"}),"an unknown scene")
+	for _,scene in {"weekly","exam","nope"} do assert(not pcall(S.apply,p,p.sequence+1,"storySeen",{scene=scene}),"a scene that is gone: "..scene) end
 	assert(not pcall(S.apply,p,p.sequence+1,"storyFinal",{week="soon",won=true}),"a bad week")
+	assert(not pcall(S.apply,p,p.sequence+1,"storyExam",{}),"no week")
+	-- the chapters' record of an older profile is still good
+	local old=S.copy(p);old.story={exam=true,final=1,finalWeek=WEEK,seen={invitation=true,seals=true,exam=true,finalWon=true},weeklySeen=WEEK}
+	local kept,why=S.validate(old)
+	assert(kept,"an older record refused: "..tostring(why))
 	local bad=S.copy(p);bad.story.final=-1
 	assert(not S.validate(bad),"a negative final")
+	bad=S.copy(p);bad.story.cupWeek=12
+	assert(not S.validate(bad),"a week that is not one")
+	-- GOD PUNCHER, for whoever beat him
+	local Style=H.load("Shared/CatalogStyle")
+	assert(Style.met(p,"host1") and not Style.met(S.new("dev_story0"),"host1"),"his title")
 	assert(S.serializable(p),"JSON-safe")
 end)
 
-test("Progression reads the chapter off the profile's own facts",function()
+test("Progression reads the week off the profile's own facts",function()
 	local p=S.new("dev_story2")
-	assert(Progression.storyOf(p,1795000000).n==0,"a new profile is in the forest")
+	assert(Progression.storyOf(p,1795000000).next.kind=="forest","a new profile is in the forest")
 	p.intro=true
-	assert(Progression.storyOf(p,1795000000).n==1,"out of the forest")
+	assert(Progression.storyOf(p,1795000000).next.kind=="inspiration","out of the forest")
 	p.kits.starter="Leaf";p.kits.owned.Leaf=true;p.kits.selected="Leaf"
-	p.solo={beaten=beatenFirst(8)}
-	local v=Progression.storyOf(p,1795000000)
-	assert(v.n==3 and v.seals==8,"the eight seals from the challenges won")
+	assert(Progression.storyOf(p,1795000000).next.kind=="cup","the week's bracket")
+	local key=H.load("Shared/Exam").current(1795000000).key
+	p.story=Story.new();p.story.cupWeek=key;p.story.exam=true
+	assert(Progression.storyOf(p,1795000000).next.kind=="final","won this week")
+	assert(Progression.storyOf(p,1795000000+7*86400).next.kind=="cup","a week later")
 end)
 
 test("the challengers come for his missing seals first",function()
@@ -141,8 +150,7 @@ test("the challengers come for his missing seals first",function()
 end)
 
 test("the Ōtsutsuki's words while the final is not his",function()
-	assert(StoryPlay.word({next={kind="challenge"},seals=3},"not yet")=="3 seals of eight. Go get the rest.","the seals")
-	assert(StoryPlay.word({next={kind="exam"}},"not yet")==StoryPlay.Words.exam,"the exam")
+	assert(StoryPlay.word({next={kind="cup"}},"not yet")==StoryPlay.Words.cup,"the bracket first")
 	assert(StoryPlay.word({next={kind="free"}},"not yet")==StoryPlay.Words.free,"beaten this week")
 	assert(StoryPlay.word(nil,"taken")==StoryPlay.Words.taken,"his place taken")
 	assert(StoryPlay.word({next={kind="final"}},"busy")==nil,"busy: nothing")
@@ -162,7 +170,7 @@ test("the final: him, in the hall, his final's music, two rounds won, his blows 
 	local player=fakePlayer(61)
 	m:selection(player)
 	-- not open: refused
-	local story={n=3,next={kind="exam"},seals=8,final={open=false,won=0,level=1}}
+	local story={next={kind="cup"},final={open=false,won=0,level=1}}
 	local recorded=nil
 	local saved={story=Progression.story,view=Progression.view,owns=Progression.owns,storyFinal=Progression.storyFinal}
 	Progression.story=function() return story end
@@ -170,8 +178,8 @@ test("the final: him, in the hall, his final's music, two rounds won, his blows 
 	Progression.owns=function() return true end
 	Progression.storyFinal=function(_,won) recorded=won;return {final=if won then 1 else 0} end
 	local ok,why=m:finalFight(player)
-	assert(ok==false and why=="not yet","the final before the exam: "..tostring(why))
-	story={n=5,next={kind="weekly"},seals=8,final={open=true,won=2,level=Story.strength(2)}}
+	assert(ok==false and why=="not yet","the final before the bracket: "..tostring(why))
+	story={next={kind="final"},final={open=true,won=2,level=Story.strength(2)}}
 	assert(m:finalFight(player)==true,"the final did not start")
 	local s=m.sessions[player]
 	assert(s.phase=="Duel" and s.botId==Story.BOSS.kit and s.playerId=="Leaf","the fighters")
@@ -197,12 +205,12 @@ test("the final: him, in the hall, his final's music, two rounds won, his blows 
 	assert(recorded==true,"the final not recorded")
 	assert(s.progress and s.progress.final and s.progress.final.won==true and s.progress.final.say,"the result does not say it")
 	-- REMATCH once he won it: not a plain duel against the stand-in kit, Konoha
-	story={n=5,next={kind="free"},seals=8,final={open=false,won=3,level=Story.strength(3)}}
+	story={next={kind="free"},final={open=false,won=3,level=Story.strength(3)}}
 	s.lastLifecycle=-10
 	m:request(player,{action="Rematch",epoch=s.epoch})
 	assert(s.phase=="Selection","a rematch of a final already won: "..s.phase)
 	-- lost, REMATCH is the final again
-	story={n=4,next={kind="final"},seals=8,final={open=true,won=0,level=1}}
+	story={next={kind="final"},final={open=true,won=0,level=1}}
 	assert(m:finalFight(player)==true,"the final again")
 	for _=1,2 do s.finish(s.bot,s.human);clock+=3;runTimers() end
 	assert(s.phase=="Result" and recorded==false,"the final lost")

@@ -86,6 +86,20 @@ end
 local kits={state="ready",owned={Leaf=true},mastery={Leaf=520},starter="Leaf",selected="Leaf",masters={GentleFist={ready=true,via="Leaf"}},masterWins={},beaten={},
 	trees={Leaf={points=52,free=22,unlocked={"Weights","LearnPrimaryLotus","EntryEconomy"},active={"Weights","LearnPrimaryLotus","EntryEconomy"},mastery=520}},ryo=640,
 	style={owned={HeadbandBlue=true,TopTunicNavy=true},equipped={top="TopTunicNavy",headband="HeadbandBlue"}}}
+-- (24/12, DEC-070) son rang et l'échelle des rivaux autour de lui (ND_UI_COTE : sa cote)
+do
+	local Ranked,Rivals=H.load("Shared/Ranked"),H.load("Shared/Rivals")
+	local r={rating=tonumber(process.env.ND_UI_COTE) or 1124,games=14,wins=9,peak=1124}
+	kits.ranked=Ranked.view(r)
+	-- la semaine du tournoi (ND_UI_COUPE : « final », « free » ; sinon à gagner)
+	local Story=H.load("Shared/Story")
+	local record=Story.new()
+	if process.env.ND_UI_COUPE then record.cupWeek="2026-12-25" end
+	if process.env.ND_UI_COUPE=="free" then record.final=1;record.finalWeek="2026-12-25" end
+	kits.story=Story.of({intro=true,starter="Leaf",record=record,week="2026-12-25"})
+	kits.exam=H.load("Shared/Exam").view(nil,if process.env.ND_UI_OUVERT then 1798394400 else 1798102800)
+	kits.ladder=Rivals.view("2026-12-25",{week="2026-12-25",d={},won={hana=2,katsu=1,sumi=1},lost={sumi=2},last="sumi",revenge=if process.env.ND_UI_REVANCHE then "sumi" else nil},r,"ForgeStudio")
+end
 
 -- ------------------------------------------------------------------ scènes
 -- (l'ancienne salle derrière les pages : au village elle est cachée)
@@ -101,8 +115,9 @@ local function result(won,extra)
 	ui.kits=kits
 	local me,him=plate("Leaf",{health=if won then 61 else 0}),plate("Mirage",{health=if won then 0 else 38})
 	me.id="PlayerFighter";him.id="AIFighter"
-	local p={fighter="Leaf",amount=if won then 110 else 60,mastery=520,need=300,ryo=if won then 235 else 20,firstWin=won or nil,daily={{text="Use 5 jutsu in your duels",ryo=60}},ahead={node={name="Faster Lotus",mastery=0}},streak={days=1,ryo=25}}
+	local p={fighter="Leaf",amount=if won then 110 else 60,mastery=520,need=300,ryo=if won then 235 else 20,firstWin=won or nil,ahead={node={name="Faster Lotus",mastery=0}}}
 	for k,v in extra or {} do p[k]=v end
+	if p.rival then him.who=p.rival.name end
 	ui:render({phase="Result",epoch=2,intro=0,round=3,roundsToWin=2,wins={human=if won then 2 else 1,bot=if won then 1 else 2},human=me,bot=him,winner=if won then me.id else him.id,progress=p,touch=touch})
 	return ui,UI
 end
@@ -116,8 +131,6 @@ local function village()
 	local ok,hub=pcall(Hub.new,ui,{},function() end,{Enable=function() end,Disable=function() end})
 	if not ok then print("(village) "..tostring(hub));return ui end
 	kits.challenges8={count=2,need=8,beaten={Legion=true,Lion=true}}
-	kits.rank={id="Genin",name="GENIN",points=1130}
-	kits.ranked={rank={id="Genin",name="GENIN"},rating=1130}
 	local good,err=pcall(hub.render,hub,{phase="Selection",kits=kits})
 	if not good then print("(village) "..tostring(err)) end
 	return ui,hub
@@ -125,8 +138,12 @@ end
 local SCENES={
 	resultat=function() return (result(true)) end,
 	defaite=function() return (result(false)) end,
+	-- (24/12) un combat classé : gagné contre un rival (deux dépassés), un rang gagné, perdu
+	montee=function() return (result(true,{ryo=50,firstWin=false,amount=58,ranked={before=1124,after=1148,delta=24,rank={id="Genin",name="GENIN",from=1100}},rival={name="SUMI",won=true,place=20,from=22,of=33,passed={"SUMI","PAPER YUKI"},next={id="jun",name="JUN THE ECHO",rating=1180},say={who="SUMI",line="Good. You watched me this time."}}})) end,
+	rang=function() return (result(true,{ryo=50,firstWin=false,amount=58,ranked={before=1238,after=1262,delta=24,rankUp=true,purse=400,rank={id="Chunin",name="CHUNIN",from=1250}},rival={name="COPPER TETSU",won=true,place=15,from=17,of=33,passed={"COPPER TETSU"},next={id="ito",name="NINE-FINGER ITO",rating=1265},say={who="COPPER TETSU",line="Ow. That was great."}}})) end,
+	chute=function() return (result(false,{ryo=20,amount=30,ranked={before=1148,after=1133,delta=-15,rank={id="Genin",name="GENIN",from=1100}},rival={name="JUN THE ECHO",won=false,place=21,from=20,of=33,passed={},next={id="jun",name="JUN THE ECHO",rating=1195,why="revenge"},say={who="JUN THE ECHO",line="You fell really nicely."}}})) end,
 	reglages=function() local ui=interface();local p=ui.settings or ui.settingsPanel;if p then p:show("village") end;return ui end,
-	quetes=function() local ui,UI=interface();local q=H.load("Client/QuestPanel").new(UI.kit,ui.gui);local D=H.load("Shared/DailyQuests");local list={};for i,t in D.Tiers do table.insert(list,{id="q"..i,text=({"Use 5 jutsu in your duels","Win 2 duels","Win against a rival on HARD"})[i] or "A duel",have=({5,1,0})[i] or 0,need=({5,2,1})[i] or 1,ryo=t.ryo,goal=({5,2,1})[i] or 1,progress=({5,1,0})[i] or 0,done=i==1,tier=({"EASY","MEDIUM","HARD"})[i]}) end;q:show({quests=list,list=list,streak={days=2,counted=false,today=50,tomorrow=75}});return ui end,
+	coupe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"cup");return ui end,
 	huit=function() local ui,UI=interface();H.load("Client/EightBoard").new(UI.kit,ui.gui):show({beaten={Legion=true,Lion=true},count=2,need=8});return ui end,
 	tableau=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=4,a=7,b=8,roundName="QUARTER-FINAL",lineA="You see the blow. You do not see the one behind it.",lineB="The outcome was decided before you stepped in."},build={spent=100,budget=100}}});return ui end,
 	histoire=function() local ui,UI=interface();local s=H.load("Client/StoryScene").new(UI.kit,ui.gui,function() end);local ids={};for k in H.load("Shared/Story").Scenes or {} do table.insert(ids,k) end table.sort(ids);s:play(process.env.ND_UI_SCENE or ids[1],"Chapter 1  •  The invitation");return ui end,
@@ -196,7 +213,8 @@ local SCENES={
 	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
 	creation=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
 	inscription=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,
-	rivaux=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,process.env.ND_UI_ONGLET);return ui end,
+	rivaux=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,process.env.ND_UI_ONGLET or "rivals");return ui end,
+	classe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"ladder");return ui end,
 }
 if not scene or not SCENES[scene] then local l={};for k in SCENES do table.insert(l,k) end table.sort(l);print("scènes : "..table.concat(l,", "));process.exit(1) end
 SCENES[scene]()

@@ -1,9 +1,9 @@
--- The Ōtsutsuki in Konoha (26/11, passe 3, STORY-001, DEC-055). He waits on
--- the exam hall's dais, every server, for whoever comes: his prompt (FACE THE
--- ŌTSUTSUKI) or a blow on him (Server/HubFight) asks for the final
--- (Matches:finalFight). It is his only when his chapter says so (Shared/Story:
--- chapter 4, and each week after he won it); before, the Ōtsutsuki tells him
--- what is still missing, to him alone (HubFight.say).
+-- The tournament's host in Konoha (26/11, passe 3, DEC-055; 24/12, DEC-070). The
+-- Ōtsutsuki waits in the stadium, every server, for whoever comes: his prompt (FACE
+-- THE ŌTSUTSUKI) or a blow on him (Server/HubFight) asks for his duel
+-- (Matches:finalFight). It is for whoever won this week's bracket and has not beaten
+-- him yet (Shared/Story: final.open); to the others he says what is missing, to them
+-- alone (HubFight.say).
 -- His body is the stand-in kit's rig (Story.BOSS.kit) marked NinjaBoss: the
 -- ANIMATEUR's model of him dresses it, on the duel's body as here.
 local Players=game:GetService("Players")
@@ -20,23 +20,19 @@ StoryPlay.REACH=22
 StoryPlay.Words={
 	forest="Out of the woods first. Then we'll see.",
 	inspiration="Choose who you'll copy. Then come back.",
-	challenge="%d seals of eight. Go get the rest.",
-	exam="Eight seals. Now win my exam.",
+	cup="Win my tournament first. Three duels.",
 	free="You beat me this week. Next week, I won't hold back.",
 	taken="Someone is fighting me. Wait your turn.",
 	["no kit"]="Choose your kit first.",
 }
 
--- (pure) What the Ōtsutsuki says to a walker whose story is `view` when the
--- final is refused for `why` (Matches:finalFight's), or nil (nothing to say).
+-- (pure) What the Ōtsutsuki says to a walker whose week is `view` when his
+-- duel is refused for `why` (Matches:finalFight's), or nil (nothing to say).
 function StoryPlay.word(view,why)
 	if why=="busy" or why=="start" then return nil end
 	if why=="taken" or why=="no kit" then return StoryPlay.Words[why] end
 	local kind=view and view.next and view.next.kind
-	local w=StoryPlay.Words[kind or ""]
-	if not w then return nil end
-	if kind=="challenge" then return string.format(w,view.seals or 0) end
-	return w
+	return StoryPlay.Words[kind or ""]
 end
 
 local function root(player)
@@ -115,7 +111,7 @@ function StoryPlay.start(matches)
 			task.wait(1)
 		end
 	end)
-	-- his chapter on every player already there (Progression marks the others)
+	-- his week on every player already there (Progression marks the others)
 	for _,player in Players:GetPlayers() do pcall(function() require(script.Parent.Progression).storyMark(player) end) end
 end
 

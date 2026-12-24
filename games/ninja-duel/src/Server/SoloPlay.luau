@@ -20,6 +20,10 @@
 --   NinjaSoloTime NinjaSoloBest (hundredths) NinjaSoloGain (mastery) NinjaSoloNew
 --   (a new best) and NinjaSoloSerial (one more each end: the client's cue).
 -- And on the challenger's rig: NinjaChallenge (his kit), NinjaChallengeLine.
+--   RIVALS    (24/12, DEC-070) ninja of the village on his ladder (Shared/Rivals),
+--             standing in the streets around him: E, and the ranked duel is there
+--             (Matches.rivalFight). On their rig: NinjaRival (his id),
+--             NinjaRivalRating, NinjaChallengeLine (what he says to him).
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Solo=require(Shared.Solo)
 local HubMap=require(Shared.HubMap)
@@ -30,9 +34,10 @@ SoloPlay.SAMPLE=.1
 
 function SoloPlay.new(matches,deps)
 	deps=deps or {}
-	local self=setmetatable({matches=matches,runs={},challenge=nil,nextChallenge=nil,nextSample=0,
+	local self=setmetatable({matches=matches,runs={},challenge=nil,nextChallenge=nil,nextSample=0,rivals={},nextRival=nil,
 		-- injected for the suite
-		bodies=deps.bodies,pay=deps.pay,rig=deps.rig,random=deps.random or math.random,beaten=deps.beaten},SoloPlay)
+		bodies=deps.bodies,pay=deps.pay,rig=deps.rig,random=deps.random or math.random,beaten=deps.beaten,
+		ladder=deps.ladder,figure=deps.figure},SoloPlay)
 	return self
 end
 
@@ -312,12 +317,126 @@ function SoloPlay:challengeEnded(player,won,now)
 	return result
 end
 
+-- ------------------------------------------------------------------ the rivals
+-- (24/12, DEC-070) Who stands in the streets for a ranked duel: `most` at a time
+-- around each walker, from `near` to `far` studs of him, for `stay` s; another
+-- comes every `every` s. Nobody for a newcomer (his first duel comes first).
+SoloPlay.Rivals={most=3,every=9,stay=170,near=45,far=420,reach=16}
+-- His ladder: rows, his place, his record (Progression.ladder); nil: not ready.
+function SoloPlay:ladderOf(player)
+	if self.ladder then return self.ladder(player) end
+	local ok,rows,at,record=pcall(function() return require(script.Parent.Progression).ladder(player) end)
+	if ok then return rows,at,record end
+	return nil
+end
+-- (pure) The free street place for a rival of the walker at `pos`: the nearest
+-- one past `near`, none of `taken` (keys), on his own floor; one where a rogue
+-- stands (`rogues`, keys: his racket would speak over the dare) only when there is
+-- no other.
+function SoloPlay.rivalSite(pos,streets,taken,free,rogues)
+	local R=SoloPlay.Rivals
+	local best,bestD=nil,R.far*2
+	for _,street in streets do
+		local c=HubMap.Origin+street.at
+		local d=(Vector3.new(c.X,0,c.Z)-Vector3.new(pos.X,0,pos.Z)).Magnitude
+		if d<R.near or d>R.far then continue end
+		local up=not street.up or pos.Y>=c.Y-11
+		local far=d+(if rogues and rogues[street.key] then R.far else 0)
+		if far<bestD and up and not street.far and not taken[street.key] and (not free or free(street.key)) then best,bestD=street,far end
+	end
+	return best
+end
+-- (pure) Who comes for him: the one who is next first, then the others in reach,
+-- never one who already stands somewhere (`out`: ids).
+function SoloPlay.rivalFor(rows,at,record,out,random)
+	local Ladder=require(Shared.Rivals)
+	local first=Ladder.next(rows,at,record)
+	if first and first.id and not out[first.id] then return first end
+	local list={}
+	for i,row in rows do if row.id and not out[row.id] and Ladder.can(rows,at,row.id,record) and row.id~=(record and record.last) then table.insert(list,row) end end
+	return if #list>0 then list[random(1,#list)] else nil
+end
+function SoloPlay:rivalGone(c)
+	local i=table.find(self.rivals,c)
+	if i then table.remove(self.rivals,i) end
+	if c.model then pcall(function() c.model:Destroy() end);c.model=nil end
+end
+function SoloPlay:rivalsStep(now)
+	for _,c in table.clone(self.rivals) do if now>=c.leaveAt then self:rivalGone(c) end end
+	if now<(self.nextRival or 0) then return end
+	self.nextRival=now+SoloPlay.Rivals.every
+	local out,taken={},{}
+	for _,c in self.rivals do out[c.id]=true;taken[c.site.key]=true end
+	if self.challenge then taken[self.challenge.site.key]=true end
+	for _,player in self:walkers() do
+		if player:GetAttribute("NinjaKit")==nil then continue end
+		local root=self:root(player)
+		local near=0
+		for _,c in self.rivals do
+			local at=HubMap.Origin+c.site.at
+			if (Vector3.new(at.X,0,at.Z)-Vector3.new(root.Position.X,0,root.Position.Z)).Magnitude<=SoloPlay.Rivals.far then near+=1 end
+		end
+		if near>=SoloPlay.Rivals.most then continue end
+		local rows,at,record=self:ladderOf(player)
+		if not rows then continue end
+		local okT,rogues=pcall(function() return require(script.Parent.Thugs).live end)
+		local site=SoloPlay.rivalSite(root.Position,HubMap.Streets or {},taken,function(key) return not self.matches or not self.matches.siteFree or self.matches:siteFree(key) end,if okT then rogues else nil)
+		local row=site and SoloPlay.rivalFor(rows,at,record,out,self.random)
+		if row then
+			local c={id=row.id,row=row,site=site,at=now,leaveAt=now+SoloPlay.Rivals.stay}
+			self:showRival(c,root.Position)
+			if c.model or self.figure then
+				table.insert(self.rivals,c);out[c.id]=true;taken[site.key]=true
+				return
+			end
+		end
+	end
+end
+function SoloPlay:showRival(c,toward)
+	if self.figure then c.model=self.figure(c);return end
+	pcall(function()
+		local Hub=require(script.Parent.Hub)
+		local Ladder=require(Shared.Rivals)
+		local holder=Hub.folder and Hub.folder:FindFirstChild("Masters")
+		if not holder then return end
+		local at=HubMap.Origin+c.site.at
+		local face=Vector3.new(toward.X,at.Y,toward.Z)
+		local model,root=require(script.Parent.Rivals).figure(c.id,holder,CFrame.lookAt(at+Vector3.new(0,3,0),face+Vector3.new(0,3,0)),c.row)
+		if not model then return end
+		pcall(function() local F=require(Shared.Footing);F.settle(model,F.params(F.bodies({holder}))) end)
+		model:SetAttribute("NinjaChallengeLine",Ladder.line(c.id,"dare",0,require(Shared.Banter)))
+		local prompt=Instance.new("ProximityPrompt")
+		prompt.Name="Talk";prompt.ActionText="FIGHT";prompt.ObjectText=c.row.name.." • "..c.row.rank.name.." "..c.row.rating
+		prompt.HoldDuration=0;prompt.MaxActivationDistance=14;prompt.RequiresLineOfSight=false
+		prompt.KeyboardKeyCode=Enum.KeyCode.E;prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
+		prompt:SetAttribute("NinjaRival",c.id)
+		prompt.Parent=root
+		c.model=model
+	end)
+end
+-- He walks up and accepts: the rival's place, or nil. The rival leaves the street
+-- (his duel is there now).
+function SoloPlay:acceptRival(player,id)
+	if self.runs[player] then return nil end
+	for _,c in self.rivals do
+		if c.id==id then
+			local root=self:root(player)
+			local at=HubMap.Origin+c.site.at
+			if not root or (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(at.X,0,at.Z)).Magnitude>SoloPlay.Rivals.reach+c.site.radius then return nil end
+			self:rivalGone(c)
+			return c.site
+		end
+	end
+	return nil
+end
+
 -- ------------------------------------------------------------------ the loop
 function SoloPlay:update(now)
 	if now<self.nextSample then return end
 	self.nextSample=now+SoloPlay.SAMPLE
 	self:sample(now)
 	self:challengeStep(now)
+	self:rivalsStep(now)
 end
 -- (18/12, JOUEUR-004) He left the game: an inspiration's challenge he had taken
 -- is over (not when he only leaves the village: that is how his duel begins).

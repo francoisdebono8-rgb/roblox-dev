@@ -5,7 +5,6 @@
 --  * no challenge in Studio: the local test players have negative ids,
 --    taken there and never on a live server (Lobby.target);
 --  * the online duel in the funnel: started, hit, duel, won (Matches.FUNNEL);
---  * the quests' module says Quest (Shared/DailyQuests).
 -- Headless; the TALK bubble hidden over a duel is a Studio check (the
 -- client's ProximityPromptService, Client/HubClient:apply).
 local H=require("./Harness")
@@ -66,7 +65,7 @@ test("a challenge's target: a real player, or a test player in Studio only",func
 	Lobby.inStudio=was
 end)
 
-test("the funnel's format, and the quests' module named for the robot",function()
+test("the funnel's format",function()
 	H.envBase.task={delay=function() end,spawn=function() end,defer=function() end,wait=function() return 0 end}
 	local World=H.load("Server/World")
 	World.arena=function() end
@@ -87,8 +86,6 @@ test("the funnel's format, and the quests' module named for the robot",function(
 	Matches.measure(player,s,"started");Matches.measure(player,s,"duel");Matches.measure(player,s,"duel")
 	print=print_
 	assert(#lines==2 and string.find(lines[1],"^%[NinjaDuelFirst%] %-3 started") and s.metrics.funnel==Matches.FUNNEL.duel,"the log lines: "..table.concat(lines," | "))
-	local DailyQuests=H.load("Shared/DailyQuests")
-	assert(DailyQuests.today and DailyQuests.record,"Shared/DailyQuests")
 end)
 
 print(string.format("NinjaDuel the OUTILLEUR's two-player test, fixed: %d PASS",passed))
