@@ -5,7 +5,7 @@
 -- shared meshes stand (his trees, two house types, the poles, the lanterns). Coordinates are his,
 -- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.
 local V={}
-V.models={templates=107136624093418,lieux=77864144764876,maisons_0=105315165410202,maisons_1=114901406772330,maisons_2=97974305668340,maisons_3=72295955749724,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=91128459859212}
+V.models={templates=107136624093418,lieux=77864144764876,maisons_0=105315165410202,maisons_1=114901406772330,maisons_2=97974305668340,maisons_3=72295955749724,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=119966513674581}
 V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	bois_laque={rgb={231,231,231},rough=0.5,tex=true},
 	bois_miel={rgb={231,231,231},rough=0.5,tex=true},
@@ -13,6 +13,7 @@ V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	brique={rgb={231,231,231},rough=0.5,tex=true},
 	dallage={rgb={231,231,231},rough=0.5,tex=true},
 	dallage_bleu={rgb={231,231,231},rough=0.5,tex=true},
+	encre={rgb={24,16,14},rough=0.5,tex=false},
 	enduit_blanc={rgb={231,231,231},rough=0.5,tex=true},
 	enduit_creme={rgb={231,231,231},rough=0.5,tex=true},
 	enduit_gris={rgb={231,231,231},rough=0.5,tex=true},
@@ -47,6 +48,7 @@ V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	uni_fer={rgb={59,63,67},rough=0.7,tex=false},
 	uni_laiton={rgb={160,134,76},rough=0.5,tex=false},
 	uni_lanterne={rgb={169,81,66},rough=0.7,tex=false},
+	uni_laque_orange={rgb={214,128,52},rough=0.5,tex=false},
 	uni_laque_rouge={rgb={128,50,40},rough=0.5,tex=false},
 	uni_laque_verte={rgb={66,96,74},rough=0.5,tex=false},
 	uni_noren={rgb={46,69,95},rough=0.9,tex=false},
@@ -1112,10 +1114,11 @@ V.houses={
 -- extent passes 2 048 studs: sol came in at 2048/2909.79 (berge) and lieux at 2048/2367.56 (the cliff grass),
 -- measured against the FBX in ND-A59. buildV2 scales them back about the village centre (a piece stays <= 2 048).
 V.importScale={sol=2909.79/2048,lieux=2367.56/2048}
--- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the
--- uploaded v3 model 91128459859212; drop this line at its next upload
-V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}
-V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}
+-- (ND-A59) the crossbars of the v3 mast are gone with the v4 model (konoha_v4.py, ids.json models.v3)
+V.hideV3={}
+V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_12_","LIEU_25_","LIEU_26_","LIEU_27_","LIEU_32_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}
+V.clear={"avenue_nord_d1_0","avenue_nord_d2_4","avenue_ouest_g0_7","ilot_23_44","ilot_31_27","ilot_41_30","ilot_41_38","ilot_49_44","ilot_51_52","ilot_52_41","ilot_53_50","ilot_54_53"}
+V.arena={x=-393.2,y=546.4,scale=.75}
 V.river={width=35.7,points={{1093.6,869.3},{942.1,485},{780.4,373.9},{703.6,293.2},{648.9,91.1},{483.2,-24.3},{325.4,-76.8},{254.6,-202.1},{133.6,-268.9},{-28.2,-232.5},{-180,-222.5},{-301.1,-293.2},{-422.5,-363.9},{-507.5,-444.6},{-685.4,-458.9},{-907.9,-525.7},{-1089.6,-707.5}}}
 V.ponds={{-291.1,-275,60.7},{-230.4,-230.4,53.6},{-169.6,-198.2,35.7},{-382.1,-327.5,46.4},{319.3,-72.9,39.3},{281.1,-141.4,28.6},{-313.2,392.1,25},{-570,315.4,28.6},{-355.7,137.5,25},{226.4,428.6,21.4},{-177.9,-652.9,25},{272.9,-479.3,25},{697.5,-175.7,25}}
 return V

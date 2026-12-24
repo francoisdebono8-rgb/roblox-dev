@@ -42,11 +42,12 @@ out.append("-- house's collision box (its walls, widened to its eaves: the body 
 out.append("-- shared meshes stand (his trees, two house types, the poles, the lanterns). Coordinates are his,")
 out.append("-- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.")
 out.append("local V={}")
+S0 = 25 / 7
 out.append("V.models={" + ",".join('%s=%s' % (k, v) for k, v in ids["models"].items()) + "}")
 # (23/12, 14 h, « couleurs trop vives par rapport à ce que Konoha est vraiment ») the plain colours a
 # third toward their grey, as his textures were (their albedos re-sent muted, ids.json "images");
 # the new lacquers of the wall, gates and landmarks (konoha_v3.py)
-EXTRA = {"uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
+EXTRA = {"uni_laque_orange": [214, 128, 52], "encre": [24, 16, 14], "uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
 for k, c in EXTRA.items():
 	man["materials"].setdefault(k, {"rgb": c, "rough": .5, "textured": False})
 def mute(c, k=.33):
@@ -81,10 +82,17 @@ out.append('-- (INBOX-CM-SOL-VILLAGE: « le sol du village est plus petit que se
 out.append('-- extent passes 2 048 studs: sol came in at 2048/2909.79 (berge) and lieux at 2048/2367.56 (the cliff grass),')
 out.append('-- measured against the FBX in ND-A59. buildV2 scales them back about the village centre (a piece stays <= 2 048).')
 out.append('V.importScale={sol=2909.79/2048,lieux=2367.56/2048}')
-out.append('-- (ND-A59) the two crossbars of the Hokage mast read as a cross: gone from konoha_v3.py, still in the')
-out.append('-- uploaded v3 model 91128459859212; drop this line at its next upload')
-out.append('V.hideV3={"hokage_c1__uni_fer","hokage_c2__uni_fer"}')
-out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}')
+out.append('-- (ND-A59) the crossbars of the v3 mast are gone with the v4 model (konoha_v4.py, ids.json models.v3)')
+out.append('V.hideV3={}')
+# (24/12) konoha_v4.py's places replace his stadium (12), Uchiha (25), Naka (26), Ichiraku (27), ground 3 (32)
+out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_12_","LIEU_25_","LIEU_26_","LIEU_27_","LIEU_32_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}')
+# (24/12) his houses under the bigger places give way (as for the masters), and the duel arena's stadium
+# (Server/ArenaMeshes, 29/10) stands where his plan puts the Chûnin stadium, at 75 %
+CLEAR = {"hopital": (-105.4, 496.4, 120), "academie": (-231.1, 679.3, 112), "terrain3": (-39.1 * S0, -99.1 * S0, 84),
+         "uchiha": (-155.4 * S0, 36.8 * S0, 100), "ichiraku": (-26.9 * S0, 82.6 * S0, 46), "arene": (-110.1 * S0, 153.0 * S0, 140)}
+gone = sorted({h["name"] for h in man["houses"] for (x, y, r) in CLEAR.values() if math.hypot(h["c"][0] - x, h["c"][1] - y) < r})
+out.append("V.clear={%s}" % ",".join('"%s"' % n for n in gone))
+out.append("V.arena={x=%s,y=%s,scale=.75}" % (f(round(-110.1 * S0, 1)), f(round(153.0 * S0, 1))))
 plan = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "konoha_plan.json")))
 S = plan["studs_par_metre"]
 riv = plan["riviere"]
