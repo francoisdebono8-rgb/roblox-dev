@@ -589,7 +589,7 @@ def tree(variant):
 def training_post():
     """(19/12, passe 5, HUB_DRESS TrainingPost) A master's training post: origin at its foot,
     facing +z. A log 1.6 across and 6 high (its top cut, rings showing), set in a ring of
-    stones; a crossbar 5 long at y 4.4 through it; straw bound round it at y 2.6-4.2 with
+    stones; three pegs in front of it (y 5.1, 4.55, 2.0); straw bound round it at y 2.6-4.2 with
     rope; nicks of strikes in the wood and a kunai stuck in the straw."""
     rng = random.Random(19)
     wood_ = Piece("Log", "Wood", flat=True)
@@ -602,9 +602,12 @@ def training_post():
         return lerp(c, C["woodDark"], .35 * smooth((1.2 - p.y) / 1.2))
     cyl(wood_, T(0, 0, 0), .8, 6, wood_col, sides=12)
     cyl(wood_, T(0, 6, 0), .74, .06, C["paper"], sides=12)                  # the cut top, pale
-    box(wood_, T(0, 4.4, 0), (5, .8, .8), wood_col)                          # the crossbar
-    for x in (-2.5, 2.5):
-        box(wood_, T(x, 4.4, 0), (.08, .82, .82), C["paper"])                # its cut ends
+    # (24/12, ANIMATEUR: with its bar straight through it, it read as a cross) three pegs to
+    # strike and to parry, as on a wooden dummy: each at its height and its angle, all in front
+    for y, turn, long in ((5.1, -34, 1.9), (4.55, 30, 1.9), (2.0, -6, 1.5)):
+        peg = T(0, y, 0) @ Ry(math.radians(turn)) @ Rx(math.radians(90))
+        cyl(wood_, peg, .3, .78 + long, wood_col, sides=8, r2=.2)
+        cyl(wood_, peg @ T(0, .78 + long, 0), .19, .03, C["paper"], sides=8)  # its cut end
     for k in range(5):                                                       # nicks of strikes
         y = 1.2 + k * .5
         a = rng.uniform(-.6, .6)

@@ -291,7 +291,7 @@ test("the map: the whole village in its frame, each master and thing to do on it
 	assert(HubMap.placeAt(Vector3.new(0,3,-3560)).id=="Council","the roof's name in the street")
 	-- the drawing itself: his houses, streets, river and places, all inside his wall
 	local Shapes=H.load("Shared/RoundMap")
-	assert(#Shapes.Roofs==#V2.houses and #Shapes.Streets>150 and #Shapes.River>15 and #Shapes.Halls>30,"the map's shapes")
+	assert(#Shapes.Roofs==#V2.houses-#V2.clear and #Shapes.Streets>150 and #Shapes.River>15 and #Shapes.Halls>30,"the map's shapes")
 	for _,list in {Shapes.Roofs,Shapes.Halls,Shapes.Streets,Shapes.River,Shapes.Ponds,Shapes.Woods} do
 		for _,r in list do assert(Vector2.new(r[1]-C.X,r[2]-C.Z).Magnitude<Shapes.Wall+4,"drawn outside the wall: "..r[1]..", "..r[2]) end
 	end

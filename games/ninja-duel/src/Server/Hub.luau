@@ -1626,7 +1626,12 @@ function Hub.placePosts(holder)
 			model:SetAttribute("DressScale",Vector3.one*S)
 			local log=part(model,"Dummy",Vector3.new(1.6,6,1.6)*S,CFrame.new(foot+Vector3.new(0,3*S,0)),C.wood,Enum.Material.Wood)
 			log:SetAttribute("NinjaPost",id)
-			deco(model,"DummyArms",Vector3.new(5,.8,.8)*S,CFrame.new(foot+Vector3.new(0,4.4*S,0))*CFrame.Angles(0,math.atan2(spot.face.X,spot.face.Z),0),C.woodLight,Enum.Material.Wood)
+			-- (24/12, ANIMATEUR: with a bar straight through it, it read as a cross) pegs in
+			-- front of it, each at its height and its angle
+			for _,peg in {{5.1,-34,1.9},{4.55,30,1.9},{2,-6,1.5}} do
+				local turn=CFrame.new(foot+Vector3.new(0,peg[1]*S,0))*CFrame.Angles(0,math.atan2(spot.face.X,spot.face.Z)+math.rad(peg[2]),0)
+				deco(model,"DummyArms",Vector3.new(.5,.5,.8+peg[3])*S,turn*CFrame.new(0,0,(.8+peg[3])/2*S),C.woodLight,Enum.Material.Wood)
+			end
 			local wrap=deco(model,"Straw",Vector3.new(1.6,1.9,1.9)*S,CFrame.new(foot+Vector3.new(0,3.4*S,0)),C.earth,Enum.Material.Fabric)
 			wrap.Shape=Enum.PartType.Cylinder;wrap.CFrame=wrap.CFrame*CFrame.Angles(0,0,math.pi/2)
 			model.Parent=posts
