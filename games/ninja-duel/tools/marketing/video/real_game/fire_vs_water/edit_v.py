@@ -1,0 +1,150 @@
+"""« WATCH THE ROOF. » : the real game, second cut (no money, all spectacle). edit_v.py still [t,..] | check | out.mp4"""
+from edkit import *
+import subprocess as sp
+RAW='/home/claude/cm/real/raw/';OUT=sys.argv[1];RD=(255,92,64);GO=(255,196,64);BL=(96,200,255)
+# name, take, in, out, gain of its own sound. A hitch of Studio (a gap in the take) is closed: the picture goes on from the next one.
+CUT=[('perch','F1',3.12,4.22,3.0),('hit','F1',7.36,8.74,3.0),('wall','F1',11.62,12.92,3.0),('edge','F1',15.47,16.60,3.0),('roofs','F1',20.95,22.34,3.0),('water','F1',24.02,25.52,3.0),
+     ('rush','G3',2.56,4.48,1.0),('sub','G6',17.66,18.60,.9),('kick','G5',18.10,19.98,.8),('clash','G7',4.60,6.06,1.0),('fire','C1',2.72,4.12,1.35),('face','G4',19.60,22.32,1.0)]
+SLOW=[('G4',20.88,22.40)]                                          # his face: one picture made between each two
+HOLD=[('G3',3.416,10),('G7',5.028,13)]                               # a hit-stop: the dragon under his feet; the fireball in the dragon's mouth
+P={}
+def pts(f):
+    if f not in P:P[f]=np.array([float(x) for x in sp.run(['ffprobe','-v','error','-select_streams','v','-show_entries','frame=pts_time','-of','csv=p=0',RAW+f+'.mp4'],capture_output=True,text=True).stdout.replace(',','').split()])
+    return P[f]
+PLAN=[];S0,S1={},{}
+for n,f,a,b,g in CUT:
+    p=pts(f);k=np.where((p>=a-.001)&(p<=b+.001))[0];c=np.concatenate([[0],np.cumsum(np.minimum(np.diff(p[k]),1/FPS))]);sl=[x for x in SLOW if x[0]==f];hd={int(np.argmin(abs(p-x[1]))):x[2] for x in HOLD if x[0]==f};S0[n]=len(PLAN)/FPS;j=0
+    while j/FPS<=c[-1]+1e-6:
+        i=int(k[min(len(k)-1,np.searchsorted(c,j/FPS-1e-6))]);s_=any(x[1]<=p[i]<=x[2] for x in sl);PLAN.append((f,i,0.,float(p[i])));
+        if s_:PLAN.append((f,i,.5,float(p[i])))
+        if i in hd:PLAN+=[(f,i,0.,float(p[i]))]*hd.pop(i)
+        j+=1
+    S1[n]=len(PLAN)/FPS;print('%-6s %.2f-%.2f'%(n,S0[n],S1[n]),f,'%.2f-%.2f'%(a,b),'real %.2f shown %.2f'%(b-a,S1[n]-S0[n]))
+END=S1['face']
+def at(n,src):
+    a,b=int(round(S0[n]*FPS)),int(round(S1[n]*FPS));return (a+min(range(b-a),key=lambda j:abs(PLAN[a+j][3]+PLAN[a+j][2]*.03-src)))/FPS
+DIS=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);DIS.setFinestScale(1)
+yy_,xx_=None,None
+def between(a,b):
+    h,w=a.shape[:2];s=.5;ga,gb=[cv2.resize(cv2.cvtColor(q,cv2.COLOR_BGR2GRAY),None,fx=s,fy=s,interpolation=cv2.INTER_AREA) for q in (a,b)]
+    f=cv2.resize(DIS.calc(ga,gb,None),(w,h))/s;r=cv2.resize(DIS.calc(gb,ga,None),(w,h))/s;y,x=np.mgrid[0:h,0:w].astype(np.float32)
+    A=cv2.remap(a,x-f[...,0]*.5,y-f[...,1]*.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);B=cv2.remap(b,x-r[...,0]*.5,y-r[...,1]*.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);return cv2.addWeighted(A,.5,B,.5,0)
+class Real(Edit):
+    def __init__(s):s.map=[(0,END,(0,END,1.))];s.end=END;s.caps=[];s.bubs=[];s.hits=[];s.cuts=[];s.extra=None;s.look=None;s.cta=None;s.f=None;s.plan=PLAN
+    def load(s,only=None):
+        want={}
+        for j,(f,i,m,_) in enumerate(PLAN):
+            if only is None or j in only:want.setdefault(f,set()).update({i,i+1} if m else {i})
+        s.f=s.f or {}
+        for f,w in want.items():
+            w={i for i in w if (f,i) not in s.f}
+            if not w:continue
+            v=cv2.VideoCapture(RAW+f+'.mp4');i=0;m=max(w)
+            while i<=m and v.grab():
+                if i in w:_,im=v.retrieve();s.f[f,i]=cv2.imencode('.jpg',im,[1,97])[1]
+                i+=1
+    def grab(s,sc):
+        if s.f is None:s.load()
+        f,i,m,_=PLAN[min(len(PLAN)-1,int(round(sc*FPS)))];q=cv2.imdecode(s.f[f,i],1)
+        if m:q=between(q,cv2.imdecode(s.f[f,i+1],1))
+        h=int(q.shape[1]*H/W);y=max(0,(q.shape[0]-h)//2);return cv2.resize(q[y:y+h],(W,H),interpolation=cv2.INTER_AREA if q.shape[1]>W else cv2.INTER_CUBIC)
+E=Real()
+DROP=at('perch',3.66);HIT=at('hit',8.17);LOG=at('sub',17.99);C=[at('kick',18.56),at('kick',18.80),at('kick',19.26)];DRAGON=at('rush',3.416);SPIT=at('rush',3.90);MEET=at('clash',5.028);CRASH=at('clash',5.062);BOOM=at('fire',3.30)
+E.hits=[(HIT,1.0),(BOOM,1.6),(CRASH,.9)];SOFT=[(LOG,.8),(C[0],.6),(C[1],.6),(C[2],1.2),(SPIT,.8)]
+def sharp(f):b=cv2.GaussianBlur(f,(0,0),1.4);return cv2.addWeighted(f,1.16,b,-.16,0)
+PUSH=[('rush',DRAGON-.02,DRAGON+.40,1.13,.55,.42),('kick',C[2]-.05,S1['kick'],1.10,.42,.45),('clash',S0['clash'],MEET,1.05,.34,.50),('clash',MEET,CRASH,1.14,.30,.42)]
+def look(f,sc,t):
+    f=sharp(grade(f,1.04,1.07))
+    for n,a,b,z,cx,cy in PUSH:                                       # a slow push in, on a point of the picture
+        if S0[n]<=t<S1[n] and t>=a:
+            u=min(1,(t-a)/(b-a));u=u*u*(3-2*u);k=1+(z-1)*u;M=np.float32([[k,0,cx*W*(1-k)],[0,k,cy*H*(1-k)]]);f=cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    for h_,a_ in SOFT:
+        u=t-h_
+        if 0<=u<.42:e=math.exp(-u*8);f=zoom(f,1+.05*e*a_,13*a_*e*math.sin(u*90),11*a_*e*math.cos(u*80),.7*e*math.sin(u*70))
+    return f
+E.look=look
+HOOK=words(['WATCH','THE','*ROOF.*'],size=118,big=212,col=RD)
+E.cap(['RUN UP *WALLS.*'],S0['wall']+.05,S1['wall'],1560,size=140,big=185,col=GO)
+E.cap(['RUN ON *WATER.*'],S0['water']+.05,S1['water'],1560,size=140,big=185,col=BL)
+E.cap(['DODGE','*DRAGONS.*'],S0['rush']+.04,at('rush',3.20),1430,size=140,big=195,col=BL)
+E.cap(['SPIT *FIRE.*'],SPIT,S1['rush'],1480,size=150,big=220,col=RD)
+E.cap(['SWAP WITH','A *LOG.*'],LOG+.08,S1['sub']+.1,1440,size=140,big=220,col=GO)
+E.cap(['*FIRE* VS WATER.'],MEET-.03,S1['clash'],1500,size=135,big=185,col=RD)
+F0=at('face',20.60)
+E.cap(['YOUR *AVATAR.*'],F0,END,268,size=112,big=138,col=GO)
+E.cap(['YOUR *JUTSU.*'],F0+.5,END,412,size=112,big=138,col=RD)
+E.cta='SOON ON ROBLOX'
+def pill(text,size=44,bg=INK,fg=CREAM):
+    f=K.font('body_bold',size);w=int(ImageDraw.Draw(Image.new('RGBA',(1,1))).textlength(text,font=f))+64;L=Image.new('RGBA',(w,size+36),(0,0,0,0));d=ImageDraw.Draw(L);d.rounded_rectangle((0,0,w-1,size+35),(size+36)//2,fill=bg+(235,));d.text((32,(size+36-size*1.25)/2),text,font=f,fill=fg+(255,));return L
+TAG=pill('NARUTO FAN GAME  •  ALL IN-GAME')
+def extra(f,sc,t):
+    if t<S1['perch']:over(f,HOOK,1052-HOOK.width,420)
+    if t<S1['hit']:over(f,TAG,(W-TAG.width)//2,1672)
+    return f
+E.extra=extra
+def noise(dur,w,seed):n=int(V.SR*dur);r=np.random.RandomState(seed).randn(n);return np.convolve(r,np.ones(w)/w,'same')*math.sqrt(w)
+def splash(dur,seed,k=9):n=int(V.SR*dur);q=np.arange(n)/V.SR;r=noise(dur,5,seed);r=r-np.convolve(r,np.ones(60)/60,'same');return r*np.exp(-q*k)*np.minimum(1,q/.006)
+def fire(dur,seed,a=.05,d=.2):
+    n=int(V.SR*dur);q=np.arange(n)/V.SR;r=noise(dur,60,seed)*.8+noise(dur,14,seed+1)*.25;c=np.random.RandomState(seed+2);k=np.zeros(n)
+    for i in c.randint(0,n,int(dur*26)):m=min(n-i,400);k[i:i+m]+=c.uniform(.3,1)*np.exp(-np.arange(m)/70)*c.choice([-1,1])
+    return (r+k*.5)*np.minimum(1,q/a)*np.minimum(1,(dur-q)/d)*(.8+.2*np.sin(q*37))
+def src(f):
+    x=sp.run(['ffmpeg','-v','error','-i',RAW+f+'.mp4','-f','f32le','-ac','1','-ar',str(V.SR),'-'],capture_output=True).stdout;return np.frombuffer(x,np.float32).astype(np.float64)
+def sound(path):
+    A=Track(E.end,11);SR=V.SR
+    def dec(d,w,seed,k):return noise(d,w,seed)*np.exp(-np.arange(int(SR*d))/SR*k)
+    def step(t,g=.5,f=95):A(V.taiko(.14,f),t,g);A(poof(.10,int(t*100)),t,.10*g)
+    # the game's own sound follows its pictures: a new piece where a hitch was closed
+    W_={f:src(f) for f in {c[1] for c in CUT}}
+    for n,f,a,b,g in CUT:
+        j0,j1=int(round(S0[n]*FPS)),int(round(S1[n]*FPS));r0=j0
+        for j in range(j0,j1+1):
+            if j==j1 or abs(PLAN[j][3]-(PLAN[r0][3]+(j-r0)/FPS))>.07:
+                m=int(.010*SR);i=int(PLAN[r0][3]*SR);x=W_[f][i:i+int((j-r0)/FPS*SR)+m].copy()
+                if len(x)>2*m:x[:m]*=np.linspace(0,1,m);x[-m:]*=np.linspace(1,0,m);A(x,r0/FPS,g)
+                r0=j
+    bpm=160;st=60/bpm/4;D=[146.8,174.6,196.,220.,261.6,293.7,349.2,392.];M=[0,0,3,2,-1,4,3,2,0,0,5,4,-1,3,2,-1]
+    def riff(a,b,g=1.,oct_=1):
+        for i in range(int((b-a)/st)):
+            t=a+i*st;n=M[i%16]
+            if n>=0:A(pluck(D[n]*oct_,.28),t,.36*g)
+            if i%4==0:A(V.taiko(.3,56 if i%8==0 else 76),t,.60*g)
+            if i%16==0:A(pluck(D[(0,2,3,1)[(i//16)%4]]/2,.8,.998),t,.42*g)
+    def drums(a,b,g):bt=V.beat_track(b-a+.05,bpm=bpm,stop=b-a);A(bt[:int((b-a)*SR)]*g,a)
+    # he is up there
+    A(V.taiko(1.,38),.0,1.2);A(pluck(D[0]/2,1.2,.999),.0,.9);A(V.heartbeat(),.30,.9);A(tone(720,180,.55,.10),DROP);A(V.whoosh(.6),DROP,1.3)
+    A(V.whoosh(.5),HIT-.62,1.1);A(V.taiko(.5,60),at('hit',7.80),1.0);A(V.impact(1.0),HIT,2.0);A(V.taiko(1.,40),HIT,1.9);A(dec(.3,20,3,12),HIT,.7);A(V.whoosh(.35),at('hit',8.52),1.2)
+    # after him
+    a0,a1=S0['wall'],S1['water'];drums(a0,a1,.62);riff(a0,a1)
+    for k in range(4):step(a0+.02+.10*k,.6)
+    w=at('wall',12.16);[step(w+.085*k,.75,120) for k in range(7)];A(V.whoosh(.6),w,1.1)
+    e=S0['edge'];A(V.whoosh(.45),e-.10,1.1);A(V.taiko(.4,60),at('edge',15.55),1.0);[step(at('edge',15.62)+.10*k,.6,110) for k in range(7)]
+    r=S0['roofs'];A(V.whoosh(.4),r-.10,1.0);[step(r+.10*k,.6,110) for k in range(8)];A(V.whoosh(.5),at('roofs',21.80),1.3);A(V.whoosh(.4),at('roofs',22.12),1.1)
+    for k in range(int((S1['water']-S0['water'])/.105)):A(splash(.22,60+k,16),S0['water']+.105*k,.55);step(S0['water']+.105*k,.35,130)
+    # the dragon, then his fire
+    b=S0['rush'];A(V.taiko(1.,36),b,1.6);A(tone(60,150,DRAGON-b-.12,.26,.02),b);d=at('rush',3.14);A(splash(.9,91,3.2),d,1.5);A(V.whoosh(.8),d,1.6);A(dec(.9,90,17,3.2),d,1.0);A(V.impact(1.2),DRAGON,1.5);A(V.taiko(1.2,34),DRAGON,1.5);A(V.ting(.6,1760),DRAGON+.01,.5)
+    A(tone(110,240,.24,.14),SPIT-.24);A(V.whoosh(.5),SPIT-.10,1.4);A(fire(.75,33,.02,.35),SPIT,1.3);A(V.impact(1.),SPIT,1.3);A(V.taiko(1.,34),SPIT,1.4)
+    # a log, three blows
+    A(V.whoosh(.4),LOG-.28,1.2);A(V.impact(.6),LOG-.03,.9);A(poof(.6,41),LOG+.03,1.1);A(knock(250,.12),LOG+.08,1.3);A(knock(190,.12),LOG+.36,.9)
+    k0,k1=S0['kick'],S1['kick'];drums(k0,k1,.55);riff(k0,k1,.85)
+    for c,g in zip(C,(1.,1.05,1.9)):A(V.impact(.8),c,.8*g);A(V.taiko(.7,46),c,.95*g)
+    A(V.whoosh(.7),C[2]+.04,1.3)
+    # fire against water
+    c=S0['clash'];A(V.taiko(1.,38),c,1.2);A(tone(80,210,MEET-c,.18,.015),c);A(V.impact(1.),MEET,1.4);A(V.ting(.6,1480),MEET,.6);A(tone(160,520,CRASH-MEET,.22,.03),MEET);A(V.whoosh(.45),CRASH-.32,1.4);A(V.impact(1.4),CRASH,2.0);A(V.taiko(1.2,32),CRASH,2.0);A(fire(.6,57,.01,.3),CRASH,1.0);x=noise(1.1,2,77);q=np.arange(len(x))/SR;A(x*np.minimum(1,q/.03)*np.exp(-q*2.6),CRASH+.10,.30)
+    # the last one
+    i0=S0['fire'];A(tone(98,240,BOOM-i0,.20,.012),i0);A(V.heartbeat(),i0+.05,1.0);A(V.whoosh(.7),BOOM-.58,1.5);A(V.impact(1.9),BOOM,2.8);A(V.taiko(1.6,27),BOOM,2.8);A(dec(1.6,46,6,1.7),BOOM,1.0);A(fire(1.7,34,.02,.7),BOOM,1.15)
+    for j,(x,t_) in enumerate(((D[0],F0),(D[2],F0+.5))):A(V.taiko(1.,40),t_,1.5);A(V.impact(.7),t_,.7);[A(pluck(x*m,1.3,.999),t_+.02*i,.5) for i,m in enumerate((1,1.5,2))]
+    y=E.end-1.32;A(V.whoosh(.3),y-.12,.7);A(V.taiko(1.0,38),y+.04,1.9);A(V.impact(1.0),y+.04,.9);[A(pluck(x,1.3,.999),y+.06+.05*i,.5) for i,x in enumerate((146.8,220.,293.7))]
+    A.save(path)
+if __name__=='__main__':
+    print('length %.2f'%END,'hit %.2f dragon %.2f spit %.2f log %.2f crash %.2f boom %.2f face %.2f'%(HIT,DRAGON,SPIT,LOG,CRASH,BOOM,F0),'blows',np.round(C,2))
+    if OUT=='still':
+        ts=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else list(np.arange(.02,END,.3));js={int(round(x*FPS)) for x in ts};E.load(js);E.stills(ts,'ed.jpg',12)
+    elif OUT=='check':
+        E.load();p=None;r=[]
+        for j in range(len(PLAN)):
+            q=cv2.resize(E.grab(j/FPS),(276,492),interpolation=cv2.INTER_AREA)
+            if p is not None and cv2.absdiff(q,p).mean()<.05:r.append(round(j/FPS,2))
+            p=q
+        print('repeated',r)
+    else:sound('s.wav');sys.exit(E.export('s.wav',OUT))
