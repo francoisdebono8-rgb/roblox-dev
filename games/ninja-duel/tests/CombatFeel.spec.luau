@@ -363,4 +363,15 @@ test("THE AVENGER's string: four blows one can read, true up to the third, the f
  assert(not held[4] or held[4].lost<free[4].lost*.5,"the finisher could not be guarded")
 end)
 
+test("K in Studio: the rhythm before and the new one, in the very tables the fight reads",function()
+ local R=H.load("Shared/DevRhythm")
+ local Fighters=H.load("Shared/Fighters")
+ local t=Fighters.Lion.AttackProfile
+ local now=t.Light1
+ R.set(Fighters,true)
+ assert(Fighters.Lion.AttackProfile==t and t.Light1.startup==.9 and t.Light4==nil,"the old rhythm")
+ R.set(Fighters,false)
+ assert(t.Light1==now and t.Light4 and t.Light1.stun==.7,"the new rhythm is not given back")
+end)
+
 print(string.format("NinjaDuel combat feel (convergence): %d PASS (headless; the look is a Studio check)",passed))

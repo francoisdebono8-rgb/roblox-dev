@@ -29,6 +29,8 @@ Panneau ouvert : Input reçoit un état non-Duel, donc aucune action de combat n
 
 **Volumes** : racines en bleu, vraies Parts `BanglaHitbox` du duel en rouge (adornments locaux, aucune propriété ni collision modifiée). Une boîte de startup n’est pas une fenêtre active confirmée ; projectiles et hazards n’utilisent pas cette Part. Désactiver pour mesurer le rendu sans adornments.
 
+**K** (24/12, provisoire) : avec THE AVENGER, passe du nouveau rythme à celui d'avant, dans la rue comme en duel (`Shared/DevRhythm`, `Server` et `Client/DevRhythmKey`). Jamais dans la place de tournage ni dans la version publiée. À supprimer quand François aura choisi.
+
 **F7** : outil visuel (lumière, ombres, visibilité des effets, liste de tout ce qui casse) — voir [OUTIL_VISUEL_F7](OUTIL_VISUEL_F7.md).
 
 **F4** (place FILM seulement) : assistant de tournage (liste de contrôle avant la prise, défauts de cadrage, de lumière et d'image en direct, plages propres de chaque prise) — voir [OUTIL_TOURNAGE_F4](OUTIL_TOURNAGE_F4.md).
