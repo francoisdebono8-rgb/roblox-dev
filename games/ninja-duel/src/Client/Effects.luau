@@ -2777,8 +2777,12 @@ function FX:update(data,dt,folder)
 			actor.opponentFighter=other and other.fighterId
 			self:seal(actor.id or key,actor,folder)
 			local model=folder and folder:FindFirstChild(actor.id or "")
-			self:fighter(model,actor,dt)
-			for _,layer in FX.layers do if layer.fighter then layer.fighter(self,model,actor,dt) end end
+			-- (24/12, CM: « attempt to index nil with 'FindFirstChild' », a fighter's
+			-- body gone in the duel) without a body there is nothing to dress
+			if model then
+				self:fighter(model,actor,dt)
+				for _,layer in FX.layers do if layer.fighter then layer.fighter(self,model,actor,dt) end end
+			end
 		end
 	end
 	-- Layers that draw across the scene once per frame (ChakraFX).

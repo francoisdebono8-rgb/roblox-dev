@@ -182,4 +182,29 @@ test("the three transformations: the wall burns, the thrown Rasengan, the Lotus 
 	assert(named(fx.folder,"LotusEntryRing")==0)
 end)
 
+test("the splash's picture is on black, without alpha: every emitter that wears it adds it to the scene",function()
+	-- (24/12, CM: « une grande pyramide noire translucide » where the water dragon breaks)
+	local fs=require("@lune/fs")
+	local seen=0
+	for _,name in fs.readDir("src/Client") do
+		if string.sub(name,-5)~=".luau" then continue end
+		local src=fs.readFile("src/Client/"..name)
+		for at in string.gmatch(src,"()Texture=[%w%.]*[sS][pP][lL][aA][sS][hH]%f[%W]") do
+			seen+=1
+			-- the first LightEmission written after its picture is its own
+			local value=string.match(src,"LightEmission%s*=%s*([%d%.]+)",at)
+			assert(tonumber(value)==1,name.." lays the splash over the scene (LightEmission "..tostring(value)..")")
+		end
+	end
+	assert(seen>=2,"the splash's emitters were not found")
+end)
+
+test("a water dragon broken over the river: rings on the water, no soaked ground",function()
+	local U=H.load("Client/UltimateFX")
+	local Enum=roblox.Enum
+	assert(U.isWater({Material=Enum.Material.Water}),"the terrain's water")
+	assert(not U.isWater({Material=Enum.Material.Ground,Instance={HasTag=function() return false end}}),"the ground")
+	assert(U.isWater({Material=Enum.Material.Plastic,Instance={HasTag=function(_,t) return t=="NinjaWater" end}}),"the river's sheet")
+end)
+
 print(("NinjaDuel infusions and tools: %d PASS"):format(passed))

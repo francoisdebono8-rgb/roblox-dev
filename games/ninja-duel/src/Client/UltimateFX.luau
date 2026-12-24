@@ -1135,6 +1135,10 @@ local function impact(fx,impact,folder)
 		local ground=if hit then hit.Position else p-Vector3.new(0,2.9,0)
 		local rng=Random.new(impact.serial or math.floor(p.X*7+p.Z*13))
 		local holder=K.new("Model",{Name="Puddle"},fx.folder)
+		-- (24/12, CM: « une flaque brune et bleue posée sur l'eau du lac ») Broken over
+		-- the river or the lake there is no ground to soak: the water itself answers, rings
+		-- opening on it while it conducts.
+		local lake=hit~=nil and UltimateFX.isWater(hit)
 		local patches={}
 		-- (06/11, user: « la flaque est mieux mais pas très belle ») It read
 		-- as a flat sheet of blue plastic laid on the sand. Water over sand is
@@ -1154,26 +1158,43 @@ local function impact(fx,impact,folder)
 			table.insert(patches,{part=part,size=part.Size,transparency=transparency})
 			return part
 		end
-		-- soaked ground: one body, lobes round it (opaque, one colour: no seams)
-		patch(ground+Vector3.new(0,.02,0),radius*1.75,radius*1.5,SOAK,0,Enum.Material.SmoothPlastic)
-		for k=1,8 do
-			local a=k/8*math.pi*2+rng:NextNumber(-.3,.3)
-			local off=Vector3.new(math.cos(a),0,math.sin(a))*radius*rng:NextNumber(.55,.85)
-			local sz=radius*rng:NextNumber(.45,.75)
-			patch(ground+off+Vector3.new(0,.018-k*.001,0),sz,sz*rng:NextNumber(.6,.9),SOAK,0,Enum.Material.SmoothPlastic)
-		end
-		-- the water: smaller than the soaked ground, see-through, glossy
-		patch(ground+Vector3.new(0,.05,0),radius*1.35,radius*1.1,WATER,.45,Enum.Material.Glass,.45)
-		for k=1,4 do
-			local a=k/4*math.pi*2+rng:NextNumber(-.4,.4)
-			local off=Vector3.new(math.cos(a),0,math.sin(a))*radius*rng:NextNumber(.3,.5)
-			local sz=radius*rng:NextNumber(.45,.65)
-			patch(ground+off+Vector3.new(0,.048,0),sz,sz*rng:NextNumber(.6,.85),WATER,.45,Enum.Material.Glass,.45)
-		end
-		-- glints of sky
-		for k=1,3 do
-			local off=Vector3.new(rng:NextNumber(-1,1),0,rng:NextNumber(-1,1))*radius*.4
-			patch(ground+off+Vector3.new(0,.07,0),radius*rng:NextNumber(.12,.22),radius*rng:NextNumber(.04,.07),rgb(230,244,255),.35,Enum.Material.SmoothPlastic,0)
+		if not lake then
+			-- soaked ground: one body, lobes round it (opaque, one colour: no seams)
+			patch(ground+Vector3.new(0,.02,0),radius*1.75,radius*1.5,SOAK,0,Enum.Material.SmoothPlastic)
+			for k=1,8 do
+				local a=k/8*math.pi*2+rng:NextNumber(-.3,.3)
+				local off=Vector3.new(math.cos(a),0,math.sin(a))*radius*rng:NextNumber(.55,.85)
+				local sz=radius*rng:NextNumber(.45,.75)
+				patch(ground+off+Vector3.new(0,.018-k*.001,0),sz,sz*rng:NextNumber(.6,.9),SOAK,0,Enum.Material.SmoothPlastic)
+			end
+			-- the water: smaller than the soaked ground, see-through, glossy
+			patch(ground+Vector3.new(0,.05,0),radius*1.35,radius*1.1,WATER,.45,Enum.Material.Glass,.45)
+			for k=1,4 do
+				local a=k/4*math.pi*2+rng:NextNumber(-.4,.4)
+				local off=Vector3.new(math.cos(a),0,math.sin(a))*radius*rng:NextNumber(.3,.5)
+				local sz=radius*rng:NextNumber(.45,.65)
+				patch(ground+off+Vector3.new(0,.048,0),sz,sz*rng:NextNumber(.6,.85),WATER,.45,Enum.Material.Glass,.45)
+			end
+			-- glints of sky
+			for k=1,3 do
+				local off=Vector3.new(rng:NextNumber(-1,1),0,rng:NextNumber(-1,1))*radius*.4
+				patch(ground+off+Vector3.new(0,.07,0),radius*rng:NextNumber(.12,.22),radius*rng:NextNumber(.04,.07),rgb(230,244,255),.35,Enum.Material.SmoothPlastic,0)
+			end
+		else
+			local okW,WaterRunFX=pcall(require,script.Parent.WaterRunFX)
+			if okW then
+				-- two wide rings where it broke, then one here and there over the same area
+				local top=ground+Vector3.new(0,.6,0)
+				WaterRunFX.ring(top,{2,radius*2,1})
+				task.delay(.18,function() WaterRunFX.ring(top,{1.5,radius*1.5,.9}) end)
+				for k=1,math.floor((life-.6)/.45) do
+					task.delay(.4+k*.45,function()
+						if not holder.Parent then return end
+						local a,far=rng:NextNumber(0,math.pi*2),radius*.8*math.sqrt(rng:NextNumber())
+						WaterRunFX.ring(top+Vector3.new(math.cos(a)*far,0,math.sin(a)*far),{.8,rng:NextNumber(3,5),.9})
+					end)
+				end
+			end
 		end
 		for _,entry in patches do
 			entry.part.Size=entry.size*Vector3.new(.35,1,.35)
@@ -1190,7 +1211,9 @@ local function impact(fx,impact,folder)
 		local at=K.new("Attachment",{},water)
 		if TEX.splash then
 			local splash=K.new("ParticleEmitter",{Texture=TEX.splash,FlipbookLayout=Enum.ParticleFlipbookLayout.Grid8x8,FlipbookMode=Enum.ParticleFlipbookMode.OneShot,
-				Rate=0,Lifetime=NumberRange.new(.55,.65),Speed=NumberRange.new(0,0),Color=ColorSequence.new(rgb(190,225,255)),LightEmission=.25,
+				-- (24/12, CM: « une grande pyramide noire translucide ») this picture has a
+				-- black background and no alpha: it is only ever added to the scene (LightEmission 1)
+				Rate=0,Lifetime=NumberRange.new(.55,.65),Speed=NumberRange.new(0,0),Color=ColorSequence.new(rgb(190,225,255)),LightEmission=1,LightInfluence=0,
 				Size=K.num({{0,radius*.6},{1,radius*.9}}),Transparency=K.num({{0,.05},{1,.4}}),Rotation=NumberRange.new(0,360)},at)
 			do local ndCount=2;splash:Emit(ndCount);pcall(splash.SetAttribute,splash,"NDEmitCount",ndCount);pcall(splash.SetAttribute,splash,"NDEmit",os.clock()) end
 		end
@@ -1205,7 +1228,7 @@ local function impact(fx,impact,folder)
 			FlipbookMode=Enum.ParticleFlipbookMode.OneShot,Orientation=Enum.ParticleOrientation.VelocityPerpendicular,EmissionDirection=Enum.NormalId.Top,
 			Rate=0,Lifetime=NumberRange.new(.9,1.1),Speed=NumberRange.new(.01,.01),Color=ColorSequence.new(rgb(205,232,255)),LightEmission=.15,
 			Size=K.num({{0,1.5},{1,3.4}}),Transparency=K.num({{0,.25},{1,1}}),Rotation=NumberRange.new(0,360)},at)
-		for k=1,math.floor((life-1)/.7) do
+		for k=1,if lake then 0 else math.floor((life-1)/.7) do
 			task.delay(k*.7,function()
 				if not holder.Parent then return end
 				local a=rng:NextNumber(0,math.pi*2)
@@ -1248,6 +1271,14 @@ local function impact(fx,impact,folder)
 	return false
 end
 UltimateFX.impact=impact
+-- What a ray met is the village's water: its sheet (Server/Village, NinjaWater) or the
+-- terrain's own.
+function UltimateFX.isWater(hit)
+	if hit.Material==Enum.Material.Water then return true end
+	local part=hit.Instance
+	local ok,tagged=pcall(function() return part:HasTag("NinjaWater") end)
+	return ok and tagged==true
+end
 
 function UltimateFX.install(FX,kit)
 	K=kit

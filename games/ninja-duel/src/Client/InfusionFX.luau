@@ -295,7 +295,8 @@ function InfusionFX.impact(folder,position,nature,strong,direction,normal)
 		local splash=Instance.new("ParticleEmitter")
 		splash.Name=name;splash.Texture=SPLASH;splash.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid8x8;splash.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
 		splash.Enabled=false;splash.Lifetime=range(.35,.45);splash.Speed=range(.5,1.5);splash.Color=cols(look.core,look.color);splash.LightInfluence=0
-		splash.LightEmission=.2;splash.Size=seq({{0,2*k},{1,3.2*k}});splash.Rotation=range(-20,20);splash.Parent=at
+		-- (24/12) a picture on black, without alpha: added to the scene, never laid over it
+		splash.LightEmission=1;splash.Size=seq({{0,2*k},{1,3.2*k}});splash.Rotation=range(-20,20);splash.Parent=at
 		pcall(function() do local ndCount=2;splash:Emit(ndCount);pcall(splash.SetAttribute,splash,"NDEmitCount",ndCount);pcall(splash.SetAttribute,splash,"NDEmit",os.clock()) end end)
 		local drops=Instance.new("ParticleEmitter")
 		drops.Name=name;drops.Texture=DROPLETS;drops.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4;drops.Enabled=false

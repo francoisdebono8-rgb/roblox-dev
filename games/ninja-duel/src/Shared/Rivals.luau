@@ -253,10 +253,11 @@ end
 -- (tests/RivalLevels.sim.luau, Server/AI.LEVELS): the same kit on both sides.
 R.STRENGTH={{780,0},{1000,.4},{1100,.65},{1250,1},{1450,1.5},{1700,2.1},{2000,3.1},{2100,4}}
 -- What a kit alone is worth in the computer's hands, in points: at the same strength on
--- both sides Sand wins 78 rounds in 100, Lion 33 (measured, 24/12, easy and normal, 168
--- rounds a kit: tests/KitMatrix.sim.luau). Taken off, so that two rivals of one rating are
--- as hard. To be measured again when a kit's blows change.
-R.EDGE={Sand=200,Legion=95,Copycat=60,Leaf=0,Flashstep=-30,Mirage=-90,GentleFist=-105,Lion=-120}
+-- both sides Sand wins 77 rounds in 100, GentleFist 32 (measured, 24/12, easy and normal,
+-- 168 rounds a kit: tests/KitMatrix.sim.luau; again after THE AVENGER's new rhythm, which
+-- took him from 33 to 45). Taken off, so that two rivals of one rating are as hard. To be
+-- measured again when a kit's blows change.
+R.EDGE={Sand=210,Legion=90,Copycat=55,Leaf=-25,Lion=-40,Flashstep=-50,Mirage=-100,GentleFist=-130}
 function R.strength(rating,kit)
 	rating-=kit and R.EDGE[kit] or 0
 	local t=R.STRENGTH

@@ -207,17 +207,17 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - outcome: PENDING
 
 <a id="bal-002"></a>
-## BAL-002 — L'équilibre des huit, mesuré : Sand gagne 78 manches sur 100, Lion 33
+## BAL-002 — L'équilibre des huit, mesuré : Sand gagne 77 manches sur 100, GentleFist 32
 
 - status: OPEN
 - priority: P1
 - dependencies: NONE
 - subsystem: combat
 - character: ALL
-- summary: Même force d'ordinateur des deux côtés, chaque kit contre les sept autres (`tests/KitMatrix.sim.luau`, 168 manches par kit, forces EASY et NORMAL) : Sand 78 %, Legion 64, Copycat 59, Leaf 49, Flashstep 46, Mirage 38, GentleFist 35, Lion 33. L'écart vient du kit seul, joué par l'ordinateur ; entre deux humains il n'est pas connu. En attendant, il est retiré de la force des rivaux et des adversaires du tournoi (`Shared/Rivals.EDGE`). À reprendre avec THE AVENGER (DEC-070, points 3 et 4), qui est le dernier des huit.
+- summary: Même force d'ordinateur des deux côtés, chaque kit contre les sept autres (`tests/KitMatrix.sim.luau`, 168 manches par kit, forces EASY et NORMAL) : Sand 78 %, Legion 64, Copycat 59, Leaf 49, Flashstep 46, Mirage 38, GentleFist 35, Lion 33. L'écart vient du kit seul, joué par l'ordinateur ; entre deux humains il n'est pas connu. En attendant, il est retiré de la force des rivaux et des adversaires du tournoi (`Shared/Rivals.EDGE`). THE AVENGER, le dernier des huit alors, est remonté avec son nouveau rythme ; les autres suivent avec le leur.
 - sources: [DEC-070](DECISIONS.md#dec-070) · [CURRENT_STATE](CURRENT_STATE.md)
 - validation: chaque kit entre 42 et 58 % contre les sept autres dans le même calcul, sans retirer à aucun ce qui le rend lui-même ; puis des duels joués par François avec Lion et contre Sand.
-- evidence: 24/12 DEV (TECHNICAL) : les deux tableaux.
+- evidence: 24/12 DEV (TECHNICAL) : les deux tableaux. 24/12, 3 h (TECHNICAL) : THE AVENGER a son nouveau rythme (FINI-002, `Fighters.Lion.AttackProfile`) ; mesuré de nouveau, moyenne EASY et NORMAL : Sand 77, Legion 63, Copycat 58, Leaf 46, Lion 45 (il était à 33), Flashstep 42, Mirage 36, GentleFist 32. `Rivals.EDGE` suit.
 - outcome: PENDING
 
 <a id="rank-001"></a>
@@ -231,7 +231,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - summary: DEC-070, point 7. (1) Des rivaux du village joués par l'ordinateur, à la cote vraie, font bouger le rang ; (2) la page DUELS s'ouvre sur l'échelle autour du joueur, le combat suivant est à un bouton ; (3) des rivaux se tiennent dans les rues et le défient ; (4) chapitres, sceaux, quêtes du jour et jours d'affilée disparaissent du jeu ; (5) le tournoi de la semaine est le grand rendez-vous, l'Ōtsutsuki son dernier combat.
 - sources: [DEC-070](DECISIONS.md#dec-070) · [DEC-043](DECISIONS.md)
 - validation: seul, un joueur neuf voit son rang bouger dès son premier combat classé, sait qui battre ensuite et enchaîne sans repasser par un menu ; la force de chaque rival suit sa cote (mesurée) ; plus un mot de chapitre ni de quête à l'écran ; vu dans Studio, puis François en jouant.
-- evidence: 24/12 DEV (TECHNICAL) : (1) à (5) faits. Tests Rivals 8, Story 7, Tournament, MastersView, Shop, Ranked, HubLayout, InkSkin (manette) ; force mesurée par `tests/RivalLevels.sim.luau`. Pages dessinées à 1920 × 1080, 1292 × 860 et 749 × 388 (`tools/ui`). 24/12, 1 h 37 – 2 h 50 (NATIVE_STUDIO) : la rue, le duel, la carte de fin, RANKED et TOURNAMENT vus ; François y a joué. Reste : un tournoi jusqu'à l'Ōtsutsuki, une partie entière à la manette, l'avis de François.
+- evidence: 24/12 DEV (TECHNICAL) : (1) à (5) faits. Tests Rivals 8, Story 7, Tournament, MastersView, Shop, Ranked, HubLayout, InkSkin (manette) ; force mesurée par `tests/RivalLevels.sim.luau`. Pages dessinées à 1920 × 1080, 1292 × 860 et 749 × 388 (`tools/ui`). 24/12, 1 h 37 – 2 h 15 (NATIVE_STUDIO) : la rue, le duel, la carte de fin, RANKED et TOURNAMENT vus ; François y a joué (POGO battu 2-0, THE YELLOW FLASH perdu 0-2 ; son duel contre ONIGIRI KEN a été coupé par mon outil). Reste : un tournoi jusqu'à l'Ōtsutsuki, une partie entière à la manette, l'avis de François.
 - outcome: PENDING
 
 <a id="fini-001"></a>

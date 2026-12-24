@@ -330,4 +330,37 @@ test("identity in the exchange: Itachi's evasions are shorter, Zabuza's cleaver 
  assert((z.def.StrikeTurnScale or 1)<(l.def.StrikeTurnScale or 1)*.8,"Zabuza's strikes swing round as fast as Lee's")
 end)
 
+-- (24/12, François: « un moteur de combat jouissif ») THE AVENGER first, the model for the
+-- seven others: the button hammered, his four blows land far enough apart to be read
+-- (they were .16 to .22 s apart), a body that guards as soon as it may takes the first
+-- three and can still guard the finisher.
+test("THE AVENGER's string: four blows one can read, true up to the third, the finisher can be guarded",function()
+ local Brawler=H.load("Server/Brawler")
+ local function hammer(guards)
+  local c,a,b=H.duel("Lion","Leaf")
+  c:relocate(a,V.new(0,3,2.2));c:relocate(b,V.new(0,3,-2.2))
+  a.root.CFrame=H.C.lookAt(a.root.Position,b.root.Position)
+  for _=1,10 do H.step(c,.02) end
+  local t0,health,press=c.now,b.health,0
+  local hits={}
+  while c.now-t0<1.5 do
+   if c.now-t0>=press then c:request(a,"Attack",a.root.CFrame.LookVector);press+=.06 end
+   if guards and Brawler.recoverable(c,b) then c:request(b,"Guard",b.root.CFrame.LookVector) end
+   H.step(c,1/60)
+   if b.health<health-.01 then table.insert(hits,{at=c.now-t0,move=a.attackName,lost=health-b.health});health=b.health end
+  end
+  return hits
+ end
+ local free=hammer(false)
+ assert(#free>=4 and free[4].move=="Light3","the four blows did not land: "..#free)
+ for i=2,4 do
+  local gap=free[i].at-free[i-1].at
+  assert(gap>=.24 and gap<=.5,string.format("blow %d comes %.2f s after the one before",i,gap))
+ end
+ assert(free[4].at-free[3].at>free[3].at-free[2].at,"the finisher is not wound up longer")
+ local held=hammer(true)
+ assert(#held>=3 and held[3].move=="Light4","he was out of the string after "..#held.." blow(s)")
+ assert(not held[4] or held[4].lost<free[4].lost*.5,"the finisher could not be guarded")
+end)
+
 print(string.format("NinjaDuel combat feel (convergence): %d PASS (headless; the look is a Studio check)",passed))

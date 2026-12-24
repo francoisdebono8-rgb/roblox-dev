@@ -2,6 +2,7 @@
 -- (DESIGN 18/12, version 2) The ink HUD's pure parts (Client/InkHud draws):
 -- the chakra's colours, the eight's states, the cut title's geometry.
 -- Headless: tests/InkHud.spec.luau.
+local Text=require(game:GetService("ReplicatedStorage").NinjaDuel.Text)
 local Ink={}
 -- The five natures of the ninja's tree (Shared/NinjaTree, the player's
 -- NinjaNature attribute); without one, the wind's jade of the canvas.
@@ -74,6 +75,6 @@ Ink.ORDER={"Legion","Lion","Leaf","GentleFist","Sand","Copycat","Mirage","Flashs
 -- goal's band {chapter, head, sub, hold, style} that waited behind a page, and is no
 -- longer the goal (`goal`): not said. A level, a rank (its style) is always said.
 function Ink.stale(b:any,goal:any):boolean
-	return b~=nil and b[1]==nil and b[5]==nil and type(goal)=="string" and goal~="" and string.upper(b[2] or "")~=string.upper(goal)
+	return b~=nil and b[1]==nil and b[5]==nil and type(goal)=="string" and goal~="" and Text.upper(b[2] or "")~=Text.upper(goal)
 end
 return Ink

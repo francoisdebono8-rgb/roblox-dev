@@ -610,6 +610,9 @@ function Brawler.start(c,a,name)
 		spec.chainTool=profile.chainTool;spec.depth=profile.depth or spec.depth;spec.damageScale=profile.damage;spec.offset=profile.offset or spec.offset;spec.width=profile.width or spec.width;spec.impulse=Vector3.new(spec.impulse.X,profile.impulseY or spec.impulse.Y,profile.impulseZ or spec.impulse.Z)
 		-- A weapon's reach: the step-in stops further out (Temari's iron fan).
 		spec.contact=profile.contact or spec.contact
+		-- (24/12) How long it holds the body it lands on: a kit whose blows are further
+		-- apart holds longer, or its own string would let go between two of them.
+		spec.stun=profile.stun or spec.stun
 		-- (QA 14/11, D1) A reach the fighter's profile draws (Gaara's sand
 		-- lashes, Temari's fan) is not a fist's: the body-contact rules leave it.
 		if profile.range or profile.depth then spec.bodyDepth=nil end

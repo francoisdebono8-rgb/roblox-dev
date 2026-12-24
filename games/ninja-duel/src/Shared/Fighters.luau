@@ -133,9 +133,20 @@ local Fighters = {
 		-- he stops landing blows (Hunger) and pauses after each one (Feed, s),
 		-- and the cursed body takes more (Vulnerability).
 		Awakening = { Name = "CURSE MARK", Speed = 1.15, Damage = 1.12, Regen = 1.3, Cooldown = 0.6, HealthDrain = 1.4, Hunger = 2, Feed = 0.6, Vulnerability = 0.12, Extension = true, CursedLeaf = true, Color = { 120, 60, 200 } },
+		-- (24/12, François: « un moteur de combat jouissif, des animations jouissives aussi »;
+		-- measured) Hammered, his four blows landed at .08, .27, .43 and .65 s: the wind-ups
+		-- drawn up to twice too fast, the follow-through never seen, and whoever held his
+		-- guard was out of the string after the first blow. Now each blow has the time to be
+		-- read (.10, .38, .66, 1.04 s: close to the speed the clips were animated at), it
+		-- holds the body until the next one (stun), it hits harder, and only the finisher,
+		-- wound up longer, can still be guarded. The model for the seven others once he likes it.
 		AttackProfile = {
-			Light1={startup=.9,recovery=.95},Light2={startup=.95,range=6.6,kind="kick"},Light3={startup=1.05,impulseZ=56,range=6.8},
-			DashAttack={travel=1.1},Air1={startup=.92},Air2={startup=.92},
+			Light1={startup=1.15,active=1.33,stun=.7,damage=1.2},
+			Light2={startup=1.3,active=1.25,stun=.66,damage=1.2,range=6.6,kind="kick"},
+			Light4={startup=1.25,active=1.33,stun=.72,damage=1.2},
+			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.25},
+			DashAttack={startup=1.2,active=1.05,travel=1.1,stun=.6,damage=1.15},
+			Air1={startup=1.3,active=1.2,damage=1.15},Air2={startup=1.5,active=1.15,damage=1.15},
 		},
 		Skin = { 236, 210, 190 }, Hair = { 24, 26, 40 }, Outfit = { 34, 40, 72 },
 		Techniques = {
