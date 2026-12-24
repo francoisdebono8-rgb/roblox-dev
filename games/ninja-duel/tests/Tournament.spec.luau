@@ -370,7 +370,10 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 	assert(near(Matches.cupStrength(1,1000),1) and near(Matches.cupStrength(5,1000),2) and near(Matches.cupStrength(7,1000),2.35),"a newcomer's bracket is harder than it was")
 	assert(AI.between(1).Reaction==AI.LEVELS.easy.Reaction and AI.between(2).Reaction==Config.AI.Reaction,"easy, normal")
 	local edge=H.load("Shared/Rivals").EDGE
-	assert(Matches.cupStrength(5,1000,"Sand")<2 and Matches.cupStrength(5,1000,"GentleFist")>2 and edge.Leaf==0,"a kit's own weight is not counted")
+	assert(Matches.cupStrength(5,1000,"Sand")<2 and Matches.cupStrength(5,1000,"GentleFist")>2,"a kit's own weight is not counted")
+	local sum,n=0,0
+	for _,v in edge do sum+=v;n+=1 end
+	assert(n==8 and math.abs(sum/n)<=10,"the eight weights do not balance out: the whole ladder would shift")
 	assert(Matches.cupStrength(7,1900)>3,"an ANBU's final is not hard")
 end)
 
