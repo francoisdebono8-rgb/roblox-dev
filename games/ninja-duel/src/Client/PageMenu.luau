@@ -56,6 +56,8 @@ function Menu.words(t:string?):string
 end
 
 function Menu.new(gui,actions)
+	-- (25/12) the workshop's cloth is cut once the arrival's rush is over, before he opens anything
+	task.delay(8,function() pcall(function() require(script.Parent.Dressing).warm() end) end)
 	local self=setmetatable({actions=actions or {},rows={},selected="way",open=false},Menu)
 	local root=K.make("Frame",gui,{Name="PageMenu",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=40})
 	self.root=root
@@ -265,7 +267,7 @@ function Menu:show(on)
 		self:layout()
 		task.defer(function() self.belt.frame.Visible=false;self:select(self.selected) end)
 		-- the court he may go to next is built while he reads
-		task.spawn(function() pcall(function() require(script.Parent.UiSets).prepare({"UiCourt","UiShelf","UiSign","UiKnotTied","UiKnotPoint","UiEma","UiEmaDark","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken"}) end) end)
+		task.spawn(function() pcall(function() require(script.Parent.UiSets).prepare({"UiTerrasse","UiPortant","UiComptoir","UiParavent","UiParaventTel","UiPatch","UiTete","UiCintre","UiBobine","UiEcheveau","UiEtoffe","UiPatrons","UiKnotTied","UiSign","UiKnotPoint","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken"}) end) end)
 		pcall(function()
 			if UIS:GetLastInputType().Name:sub(1,7)=="Gamepad" then GuiService.SelectedObject=self.rows[self.selected].button end
 		end)

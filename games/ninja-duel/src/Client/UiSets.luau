@@ -1,15 +1,22 @@
 -- (DESIGN 25/12, audit UI: 2D, « un décor dédié, construit à partir du jeu ») The sets of
--- the pages that have one: the dressing court (Client/Dressing), the scroll room (Client/Dojo),
+-- the pages that have one: the tailor's workshop (Client/Dressing), the scroll room (Client/Dojo),
 -- what he strikes there, a shuriken, and the things his hands choose (Client/Things). Modelled in Blender (tools/design/ui_sets/), packed
 -- like the game's props (Client/MeshKit), built on this client only, far above the village.
 --   UiSets.prepare(names)          builds them (yields; ask in the background, ahead)
 --   UiSets.ready(name)             true once every piece of it is built
 --   UiSets.stand(name,parent,cf)   its pieces at `cf` (a Folder), or nil
+-- A piece with `tex` wears that surface of the village's own kit (Shared KonohaV2Surfaces): the
+-- same wood, the same tiles as the houses under it.
 -- Nothing stands in for a set that is not built: no box, no plank of the engine's own.
 local MeshKit=require(script.Parent.MeshKit)
 local Sets={built={},asked={}}
-Sets.QUIET={Deck=true,Gravel=true,Floor=true,Mats=true,Hems=true,Ground=true,Glow=true,Shoji=true} -- what lies flat throws no shadow
+Sets.QUIET={Deck=true,Gravel=true,Floor=true,Mats=true,Hems=true,Ground=true,Glow=true,Shoji=true,Under=true,Paper=true,Label=true,Sewn=true,Pin=true} -- what lies flat throws no shadow
 local data
+local function dress(part,tex)
+	local kit=game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("KonohaV2Surfaces")
+	local look=kit and kit:FindFirstChild(tex)
+	if look then local l=look:Clone();l.Parent=part end
+end
 function Sets.data()
 	if data then return data end
 	data={}
@@ -35,6 +42,7 @@ function Sets.prepare(names)
 		for _,spec in Sets.data()[name] or {} do
 			local ok,part=pcall(MeshKit.build,spec)
 			if ok and part then
+				if spec.tex then pcall(dress,part,spec.tex) end
 				part.CastShadow=not Sets.QUIET[spec.name]
 				table.insert(out,{part=part,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name})
 			else whole=false;warn("[UiSets] ",name,spec.name,part) end

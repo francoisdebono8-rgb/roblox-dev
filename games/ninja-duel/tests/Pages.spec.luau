@@ -50,12 +50,53 @@ test("a throw's blades are read in its own words",function()
 	assert(D.blades("A neutral shuriken pair recovers in 0.65 s instead of 0.75 s.")==nil)
 	assert(D.blades("Sharingan parry window 0.27 s")==nil and D.blades(nil)==nil)
 end)
-test("a shelf: his first, no price over them, nothing that is not on sale",function()
-	local D=pure("Dressing",{"group","shelved","place"},{D={COLS=3}})({COLS=3})
+test("the tailor's screen: his first, one place a cut, nothing that is not on sale",function()
+	local D=pure("Dressing",{"group","shelved","cuts","place"})({COLS=3,ROWS=2})
 	assert(D.group({kind="equipped"})=="yours" and D.group({kind="ryo"})=="get" and D.group({kind="soon"})=="later")
 	local list=D.shelved({yours={1,2},get={3},later={4}})
 	assert(#list==3 and list[1]==1 and list[3]==3)
-	local row,col=D.place(5,3);assert(row==2 and col==2)
+	local function e(id) return {item={id=id}} end
+	local cut={navy="Tunic",black="Tunic",collar="Collar",green="Tunic"}
+	local cuts=D.cuts({e("navy"),e("collar"),e("black"),e("none"),e("green")},function(id) return cut[id] end)
+	assert(#cuts==3 and #cuts[1].entries==3 and cuts[1].key=="Tunic" and cuts[2].key=="Collar" and cuts[3].key=="none" and cuts[3].cut==nil)
+	local row,col=D.place(5);assert(row==2 and col==2)
+end)
+test("the label: one state, one action, a purchase never dressed as an equipment",function()
+	local D=pure("Dressing",{"familyOf","amount","says"},{ShopPanel=nil})({FAMILIES={{id="outfit",slots={"top"}},{id="expression",slots={"emote"}}}})
+	local w,a,go=D.says({state={kind="equipped"}},"top",0);assert(w=="Worn" and a==nil and go==nil)
+	w,a,go=D.says({state={kind="owned"}},"top",0);assert(a=="Wear it" and go=="wear")
+	w,a,go=D.says({state={kind="owned"}},"emote",0);assert(a=="Use it" and go=="wear")
+	w,a,go=D.says({state={kind="ryo",price=300}},"top",100);assert(go=="market" and string.find(w,"300",1,true) and string.find(w,"200",1,true))
+	w,a,go=D.says({state={kind="ryo",price=300}},"top",900);assert(w=="300 Ryō")
+	w,a,go=D.says({state={kind="earn",how="Win 3 duels"}},"top",0);assert(w=="Win 3 duels" and a==nil)
+	w,a,go=D.says(nil,"top",0);assert(a==nil)
+end)
+test("the lens: his soles and his height where they are asked for",function()
+	local D=pure("Dressing",{"frame"},{Vector3={new=function(x,y,z) return {X=x,Y=y,Z=z} end}})({})
+	for _,q in {{5.8,.75,.915,.31,16/9},{5.8,.8,.9,.25,19.5/9},{7.2,.75,.915,.31,1.5}} do
+		local e,down=D.frame(q[1],q[2],q[3],q[4],q[5],30)
+		local tan=math.tan(math.rad(15))
+		-- where the floor under him falls in the picture (0 the top, 1 the foot)
+		local below=math.tan(math.atan(e.Y/-e.Z)-down)
+		assert(math.abs(.5+below/(2*tan)-q[3])<.004,"soles")
+		local across=.5+e.X/(-e.Z)/(2*tan*q[5])
+		assert(math.abs(across-q[4])<.01,"side "..across)
+	end
+end)
+test("an outline: a hand raised aside reads better than a hand before the chest",function()
+	local D=pure("Dressing",{"reads"})({})
+	local function v(x,y) return {X=x,Y=y} end
+	local head,shoulder=v(0,2),v(0,1)
+	local rest=D.reads({v(1.1,-1),v(-1.1,-1)},head,shoulder)
+	assert(D.reads({v(1.9,2.2),v(-1.1,-1)},head,shoulder)>D.reads({v(.2,.5),v(-1.1,-1)},head,shoulder)+1)
+	assert(D.reads({v(1.1,-1),v(-1.1,-1)},v(1.4,.8),shoulder)>rest+1,"a bow is its head")
+end)
+test("his gesture passes by each pose in turn and ends in his stance",function()
+	local A=pure("PageActor",{"between"})({})
+	local moves={{"Grip",.17},{"Tug",.30},{"B",.47}}
+	local a,b,u=A.between(moves,.0);assert(a==nil and b=="Grip" and u==0)
+	a,b,u=A.between(moves,.2);assert(a=="Grip" and b=="Tug" and u>0 and u<1)
+	a,b,u=A.between(moves,.9);assert(b=="B" and u==1)
 end)
 test("a jutsu used: its symbol fills from the foot, the seconds whole above one",function()
 	local P=pure("PageHud",{"full","seconds"})({})
@@ -74,12 +115,12 @@ test("the sets are ours: every piece within the engine's limits, nothing uploade
 		local s=fs.readFile(path)
 		assert(#s<200000,path.." is too long for a script")
 		assert(not string.find(s,"rbxassetid"),path)
-		for model,_,v,m in string.gmatch(s,'{"(%w+)",{name="(%w+)".-,n=(%d+),m=(%d+)') do
+		for model,_,v,m in string.gmatch(s,'{"(%w+)",{name="(%w+)"[^{]-{.-,n=(%d+),m=(%d+)') do
 			n+=1;models[model]=true
 			assert(tonumber(v)<65535 and tonumber(m)<20000,model)
 		end
 	end
-	for _,k in {"UiCourt","UiShelf","UiSign","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken","UiKnotTied","UiKnotPoint","UiEma","UiEmaDark"} do assert(models[k],k.." is missing") end
+	for _,k in {"UiTerrasse","UiPortant","UiComptoir","UiParavent","UiParaventTel","UiPatch","UiTete","UiCintre","UiBobine","UiEcheveau","UiEtoffe","UiPatrons","UiSign","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken","UiKnotTied","UiKnotPoint","UiEma","UiEmaDark"} do assert(models[k],k.." is missing") end
 	assert(n>20)
 end)
 print("NinjaDuel pages after the audit (DESIGN 25/12): "..passed.." PASS (headless; the look is a Studio check)")

@@ -252,6 +252,36 @@ function Marker:to(target,scale,instant)
 	self.target=target
 end
 
+-- ------------------------------------------------------------------ stitch
+-- The mark of what he looks at in the workshop (brief V2): a running stitch in red thread, the
+-- one that mends the sleeve on the clothes stand. It lies under the choice and slides from where
+-- it is; its loose end hangs. `n` stitches; :to(x,y,w) in the parent's own units (its middle, its
+-- width), :off().
+local Stitch={}
+Stitch.__index=Stitch
+-- (pure) A stitch's own small lean and drop: a hand's, never a rule's, the same every time.
+function K.stitchLean(i:number):(number,number) return ((i*37)%11-5)*.9,((i*23)%7-3)*.05 end
+function K.stitch(parent,n,thick,props)
+	local s=setmetatable({},Stitch)
+	s.frame=K.make("Frame",parent,{Name="Stitch",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(100,thick),Visible=false})
+	for k,v in props or {} do (s.frame::any)[k]=v end
+	local z=s.frame.ZIndex
+	for i=1,n do
+		local lean,drop=K.stitchLean(i)
+		local d=K.make("Frame",s.frame,{BackgroundColor3=if i%3==0 then K.C.belt:Lerp(K.C.ink3,.12) else K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),
+			Position=UDim2.fromScale((i-.5)/n,.5+drop),Size=UDim2.fromScale(.66/n,1),Rotation=lean,ZIndex=z})
+		K.make("UICorner",d,{CornerRadius=UDim.new(1,0)})
+	end
+	local tail=K.make("Frame",s.frame,{BackgroundColor3=K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(1,thick*.6,.5,0),Size=UDim2.fromOffset(math.max(2,thick*.5),thick*4),Rotation=-24,ZIndex=z})
+	K.make("UICorner",tail,{CornerRadius=UDim.new(1,0)})
+	return s
+end
+function Stitch:to(x,y,w,instant)
+	local goal={Position=UDim2.fromOffset(x,y),Size=UDim2.new(0,w,0,self.frame.Size.Y.Offset)}
+	if instant or not self.frame.Visible then self.frame.Visible=true;K.tween(self.frame,0,goal) else K.tween(self.frame,K.T.select,goal) end
+end
+function Stitch:off() self.frame.Visible=false end
+
 -- ------------------------------------------------------------------ knot
 -- The belt's knot: a centre and two tails. "point": one tail out, toward the
 -- line it is on (the choice being looked at); "tied": both tails crossed under
@@ -331,20 +361,29 @@ function Sheet:show(on)
 end
 
 -- ------------------------------------------------------------------ sound
--- The soft sound of a choice the game confirmed (cloth or wood). nil: none is
--- chosen yet (the confirmation reads without sound anyway).
-K.SOUND={tie=nil,volume=.35}
-function K.tieSound()
-	local id=K.SOUND.tie
-	if not id then return end
+-- Two soft sounds of cloth (Pro Sound Effects, the engine's own library; loaded and measured in
+-- Studio 25/12: 1.70 s and 2.21 s). `tie`: the game confirmed; `cloth`: a sleeve pulled straight,
+-- its first half second only. Never on a mere hover; the screen reads without them.
+K.SOUND={
+	tie={id="rbxassetid://9119079222",volume=.35,long=1.2},
+	cloth={id="rbxassetid://9113837381",volume=.22,long=.55},
+}
+local lastSound
+function K.sound(kind)
+	local q=K.SOUND[kind]
+	if not q then return end
 	pcall(function()
+		-- (one at a time: the next choice cuts the one before)
+		if lastSound and lastSound.Parent then lastSound:Destroy() end
 		local s=Instance.new("Sound")
-		s.SoundId=id;s.Volume=K.SOUND.volume
+		s.Name="Cloth";s.SoundId=q.id;s.Volume=q.volume;s.PlaybackSpeed=.96+math.random()*.08
 		s.Parent=game:GetService("SoundService")
-		game:GetService("SoundService"):PlayLocalSound(s)
-		task.delay(3,function() s:Destroy() end)
+		lastSound=s
+		s:Play()
+		task.delay(q.long,function() if s.Parent then TweenService:Create(s,TweenInfo.new(.12),{Volume=0}):Play();task.wait(.14);s:Destroy() end end)
 	end)
 end
+function K.tieSound() K.sound("tie") end
 
 -- ------------------------------------------------------------------ scale
 -- A root frame scaled to the reference (UIScale), kept up to date.
@@ -359,5 +398,5 @@ function K.scaled(frame)
 	return s
 end
 
-K.Marker,K.Knot,K.Sheet=Marker,Knot,Sheet
+K.Marker,K.Knot,K.Sheet,K.Stitch=Marker,Knot,Sheet,Stitch
 return K

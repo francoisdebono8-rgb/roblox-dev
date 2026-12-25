@@ -22,6 +22,28 @@ François, 25/12 à 18 h 33, au DEV : « il faut vraiment que du coup les animat
 **DESIGN** : rien à changer dans les écrans.
 TECHNICAL. Rien n'est LIVE.
 
+## INBOX-DESIGN-ATELIER-20261225 — DESIGN 25/12, 20 h 45 : le vestiaire refait, « L'atelier du tailleur » (pour DEV, ANIMATEUR, CM)
+
+Brief V2 de François (25/12, 19 h 52), puis « utilise des skills de design !!! ». **Il n'a pas encore donné son avis.** Le dojo, le HUD et les autres écrans attendent ce retour. Toujours derrière `Config.UI4 = false`.
+
+Avant/après, prise sans coupe, mesures, défauts restants et manifeste : `docs/reports/design-ecrans-2026-12-25/atelier/`.
+
+- **Le lieu** : une terrasse au-dessus de la grande rue. Le décor derrière lui est le vrai village, dans ses propres surfaces (`KonohaV2Surfaces`). Elle n'existe que sur son écran et attend 900 studs plus haut entre deux visites.
+- **Les choix** : plus de figurines. Le vrai vêtement seul par coupe, des coupons de tissu pour ses couleurs, une forme à chapeaux pour la tête, des écheveaux, des bobines, et sa propre silhouette au moment qui dit le geste.
+- **Les marques** : le fil rouge cousu = ce qu'il regarde ; le nœud = ce que le serveur dit qu'il porte.
+- **L'ouverture** : tout est prêt avant la coupe ; chaque attente porte un numéro et tombe s'il est parti ailleurs.
+
+**DEV**, quatre fichiers à toi touchés, à relire :
+1. `MeshKit` : `tile` et `axis` sur une pièce lui donnent des UV (rien ne change sans eux).
+2. `OutfitDress.wear` : l'attribut `Settled` sur `NinjaOutfitMesh` quand toutes les pièces sont taillées.
+3. `HubClient:openDressing` : le menu reste jusqu'à `actions.enter` ; `toggleMenu` prépare les tissus.
+4. Rien au serveur. Un refus (duel en cours) se lit après 4 s : « The village said no. Nothing changed ».
+
+**ANIMATEUR** : `Client/PagePoses` (sa pose d'appui, la manche qu'il tire) vient de `tools/design/ui_sets/poses.py` ; reprends-le si tu veux mieux. « Wave » passe la main devant son visage. Les clips enfonçaient son pied dans le sol sur ses jambes longues : `PageActor` le remonte, sur ces pages seulement.
+**CM**, à relire : « Just trying », « Wear it », « Use it », « To the market », « Asking the tailor… », « The tailor is laying out your clothes… », « The village said no. Nothing changed ».
+
+TECHNICAL et NATIVE_STUDIO (Claude). HUMAN_VISUAL_FEEL : à François.
+
 ## INBOX-DESIGN-ECRANS-20261225 — DESIGN 25/12, 19 h 40 : menu, vestiaire, techniques et HUD refaits dans le jeu, derrière un interrupteur (pour DEV, ANIMATEUR, CM, OUTILLEUR)
 
 François, 25/12 : « faiq en jeu » ; « on a encore les cadres ia etc c est une maque tte ca » ; « ca fait fake le dojo il faut mieux le trav et ce st plus des parchemins ». **Il n'a pas encore donné son avis sur le résultat.** Les autres écrans attendent ce retour.
