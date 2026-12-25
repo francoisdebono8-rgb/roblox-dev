@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-KONOHA-RANGE-20261225 — ANIMATEUR 25/12, 14 h : un village rangé, les arbres à l'échelle, les draps, l'encre adoucie (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 25/12 à 13 h 23 : « tes draps, on dirait pas des draps… ils rentrent dans le truc… les bordures noires légèrement atténuées… toutes les rues… pas d'éléments bizarres, des arbres à des endroits bizarres, des arbres trop petits… tout à la même échelle… les chemins et le village cohérents ».
+- **Rangement** : `tools/blender/konoha_v4_tidy.py` lit ses rues (`rues.json`, tirées de son modèle `sol`), sa rivière, ses étangs, ses maisons et l'emprise des 8 lieux. Il écrit `tidy.json`, que lisent `konoha_v2_luau.py` et `assets/ui/generate_map_round.py`. Plan : `vu-en-jeu-A64/plan-rangement.jpg`.
+  - 161 de ses 782 pièces partagées partent : 108 arbres collés à un autre, 34 pièces dans un lieu, 14 dans une maison, 5 dans l'eau.
+  - Les arbres qui restent passent à ×1,6 (30 à 54 studs) quand ils ont la place, à ×1,35 ou ×1,15 sinon. Aucune couronne ne passe le rempart.
+  - Rien ne pousse plus dans une rue. 20 maisons cèdent la place aux lieux (`V.clear`).
+- **Lieux recalés sur ses rues** :
+  - **arène** à 55 % en (−423, 566) de son plan (`V.arena`), entre ses rues et la cour de l'académie ;
+  - **cour de l'académie** (et l'arbre à balançoire, les poteaux) du côté ouest, hors de sa rue diagonale ;
+  - **quartier Uchiha** 40 studs plus au sud ;
+  - **terrain 3** réduit à un rayon de 60, hors de sa rue sud.
+  - Les sols des lieux passent au-dessus de ses rues (y 0,45), donc plus de scintillement.
+- **Hôpital** : le dôme et les tourelles ne rentrent plus dans le bloc arrière ; ils sont posés sur son toit. Les draps sont de vraies toiles pendues à des pinces. La grille de la cour s'arrête avant l'avenue nord.
+- **Encre** : coque de 0,5 au lieu de 0,7, couleur (46, 36, 32) au lieu de (24, 16, 14).
+- **Modèle** : 126460310819783 (`ids.json` → `models.v3`).
+- **Pour le DEV** : j'ai mis à jour `generate_map_round.py` (positions de l'arène et du quartier Uchiha, arbres retirés) et régénéré `Shared/RoundMap` ; RoundVillage est vert.
+- **Vu en jeu, ND-A63/A64** (`vu-en-jeu-A64/`) : toit de l'hôpital, avenue nord, Uchiha, arène, vue haute. NATIVE_STUDIO (Claude) seulement. Rien n'est LIVE.
+
 ## INBOX-ANIM-KONOHA-V4-20261224 — ANIMATEUR 24/12, 2 h : Konoha reconnaissable, les 8 lieux de combat, notre patte (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 24/12 à 00 h 22 : « je reconnais pas full Konoha… il y a 3 petits endroits et sur le haut du toit tu dois pouvoir combattre… les persos en dessous d'une seule fenêtre… la palette fait trop générique… 5-6 lieux où ça se tape… notre patte, animé, cartoon ». Il a choisi les 8 lieux, le trait d'encre, les ombres peintes, la palette de l'animé et une falaise nue. Il a dit oui sur les rendus, avec deux corrections : à 00 h 46, l'hôpital fidèle aux images de l'animé ; et l'ancienne arène plutôt que la nouvelle.
