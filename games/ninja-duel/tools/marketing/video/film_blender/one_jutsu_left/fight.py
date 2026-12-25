@@ -179,9 +179,9 @@ foe.pose(HIT,u(FOLD,Waist=(30,0,0),Neck=(40,0,0),Right=(60,0,70),Left=(60,0,-70)
 FLO=HIT+1.9;foe.at(FLO-.6,face=20,rol=0);foe.at(FLO-.55,x=1.6,z=2.6,y=-5,pit=88);foe.pose(FLO-.5,FLOAT,bl=.05,ik=0);foe.go(FLO-.3,FLO+.5,'out',y=-2.42)
 # ---------------------------------------------------------------- I. quiet
 E0=HIT+1.7;me.at(E0-.02,x=-2.9,z=.2,y=-.0,pit=0,rol=0,face=-150);me.pose(E0-.02,TIRED,bl=.01);me.pose(E0+.55,STAND,bl=.45)
-for k in range(6):me.add(E0+.1+k*.52,E0+.1+k*.52+.5,dict(Waist=(5,0,0),Neck=(-4,0,0),Right=(0,0,4),Left=(0,0,-4)),.24,.25)
-me.go(E0+.7,E0+1.05,'io',face=-176);me.pose(E0+1.15,FIST,bl=.22);END=E0+4.8
-for k in range(2):me.add(E0+2.75+k*.62,E0+3.25+k*.62,dict(RightElbow=(58,0,0),Right=(-16,0,0)),.18,.22)           # come here
+for k in range(11):me.add(E0+.1+k*.52,E0+.1+k*.52+.5,dict(Waist=(5,0,0),Neck=(-4,0,0),Right=(0,0,4),Left=(0,0,-4)),.24,.25)
+me.go(E0+.7,E0+1.05,'io',face=-176);me.pose(E0+1.15,FIST,bl=.22);END=E0+5.0
+for k in range(2):me.add(E0+3.36+k*.56,E0+3.84+k*.56,dict(RightElbow=(58,0,0),Right=(-16,0,0)),.18,.22)           # come here
 ACT=[me,foe]+CL_
 def ready():
     for a in ACT:a.walk(END)
