@@ -37,7 +37,24 @@ FolkLooks.ARCHETYPES.V10={name="Inuzuka",body="ADULT_BLOCK",skin={206,156,112},h
 FolkLooks.ARCHETYPES.V11={name="Nara",body="ADULT_BLOCK",skin={222,176,130},height=6.6,set="PnjV11"}
 FolkLooks.ARCHETYPES.V12={name="Yamanaka",body="ADULT_BLOCK",skin={238,204,170},height=6.2,scales={WidthScale=.92,DepthScale=.92},set="PnjV12"}
 FolkLooks.ARCHETYPES.V13={name="Fruit Seller",body="ADULT_BLOCK",skin={224,180,140},height=6.0,set="PnjV13"}
-FolkLooks.ORDER={"N04","V01","V02","V03","V04","V05","V06","V07","V08","V09","V10","V11","V12","V13"}
+FolkLooks.ARCHETYPES.V14={name="Uchiha",body="ADULT_BLOCK",skin={234,200,168},height=6.5,set="PnjV14"}
+FolkLooks.ARCHETYPES.V15={name="Uchiha Police",body="ADULT_BLOCK",skin={228,190,156},height=6.7,set="PnjV15"}
+FolkLooks.ARCHETYPES.V16={name="Uchiha Woman",body="ADULT_BLOCK",skin={238,206,176},height=6.1,scales={WidthScale=.92,DepthScale=.92},set="PnjV16"}
+FolkLooks.ARCHETYPES.V17={name="Uchiha Kid",body="ADULT_BLOCK",skin={236,204,172},height=4.9,scales={WidthScale=.85,DepthScale=.85},set="PnjV17"}
+FolkLooks.ORDER={"N04","V01","V02","V03","V04","V05","V06","V07","V08","V09","V10","V11","V12","V13","V14","V15","V16","V17"}
+-- (25/12, « une multitude ») each type in three more colourings (tools/blender/folk_models2 _PALETTES:
+-- sets PnjV01a..c), on its type's body (`base`: Server/FolkBodies builds one body per type)
+FolkLooks.BODIES=table.clone(FolkLooks.ORDER)
+-- (round by round: a street sees every type before it sees a type twice)
+for _,v in {"a","b","c"} do
+	for _,id in FolkLooks.BODIES do
+		local a=FolkLooks.ARCHETYPES[id]
+		if id:sub(1,1)=="V" then
+			FolkLooks.ARCHETYPES[id..v]={name=a.name,body=a.body,skin=a.skin,height=a.height,scales=a.scales,set=a.set..v,base=id}
+			table.insert(FolkLooks.ORDER,id..v)
+		end
+	end
+end
 -- (the avatar's base outfit R00: a body to see it on, never a walker; DEV: the starting look)
 FolkLooks.ARCHETYPES.R00={name="Base Outfit",body="ADULT_BLOCK",skin={226,170,120},height=6.5,set="PnjR00"}
 FolkLooks.PREVIEW={"R00"}

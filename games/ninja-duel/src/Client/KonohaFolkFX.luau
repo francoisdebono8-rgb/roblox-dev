@@ -463,7 +463,7 @@ function Folk.start()
 			if okF and okM and bodies and r()<Folk.PEOPLE_SHARE and #FolkLooks.ORDER>0 then
 				people+=1
 				local id=FolkLooks.ORDER[(people-1)%#FolkLooks.ORDER+1]
-				local template=bodies:FindFirstChild(id)
+				local template=bodies:FindFirstChild(FolkLooks.ARCHETYPES[id].base or id)
 				local items=Folk.setItems(OutfitMeshes,FolkLooks.ARCHETYPES[id].set)
 				if template and items then
 					model,lift=Folk.person(template)

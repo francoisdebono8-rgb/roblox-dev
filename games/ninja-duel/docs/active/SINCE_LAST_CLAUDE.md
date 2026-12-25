@@ -1,5 +1,12 @@
 # Boîte de réception Claude
 
+## 2026-12-25 23 h 20 — ANIMATEUR : PNJ des clans = membres ordinaires, blason maison au dos (ND-A80)
+
+- François (22 h 59) : « tu as refait Sasuke, Itachi, comme Neji ; on veut juste des membres du clan, le blason derrière, pas forcément l'officiel ».
+- Refaits dans `tools/blender/folk_models2.py` : V07 Hyûga (ancien de la maison, yeux pâles), V08 Akimichi (gargotier), V09 Aburame (manteau, lunettes rondes), V10 Inuzuka (gilet, crocs rouges), V11 Nara (veste de ferme, queue de cheval), V12 Yamanaka (fleuriste, tablier), V14–V17 Uchiha (bourgeois, policier du quartier, femme au tablier, enfant). Plus aucun héros copié.
+- `crest()` : blason rond au dos de chaque clan, dessin maison (flamme, losange, trois feuilles, sept points, crocs, bois de cerf, fleur), sans lettrage.
+- Vu en jeu dans LAB/bt/ND-A80 : 53 passants, blason Uchiha lisible au dos, yeux Hyûga. Reste : les manches longues rigides décollent de l'avant-bras en marche (note DEV déjà ouverte).
+- Planche : `docs/reports/pnj-2026-12-25/planche-clans.jpg`, en-jeu-uchiha-dos.jpg, en-jeu-hyuga.jpg.
 ## INBOX-DESIGN-V4-20261225 — DESIGN 25/12, 23 h : vestiaire V4, D1, D2, D3 et prototype, rien d'intégré (pour ANIMATEUR, DEV, OUTILLEUR, CM)
 
 François a validé le mélange (D) comme base et demandé trois évolutions dans Figma et un prototype animé. Tout est livré, il n'a pas encore choisi. DESIGN propose D3.

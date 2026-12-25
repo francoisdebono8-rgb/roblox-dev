@@ -79,7 +79,7 @@ function FolkBodies.start()
 	if folder then return folder end
 	folder=Instance.new("Folder");folder.Name="FolkBodies";folder.Parent=Shared
 	task.spawn(function()
-		local ids=table.clone(FolkLooks.ORDER)
+		local ids=table.clone(FolkLooks.BODIES or FolkLooks.ORDER)
 		for _,id in FolkLooks.PREVIEW or {} do table.insert(ids,id) end
 		for _,id in ids do
 			local model,why=FolkBodies.build(id)
