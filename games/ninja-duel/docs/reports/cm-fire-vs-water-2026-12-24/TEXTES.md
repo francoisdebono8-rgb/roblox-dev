@@ -3,7 +3,7 @@
 Titre YouTube : My Naruto game on Roblox looks like THIS 🔥🐉
 
 Description :
-Run up walls. Run on water. Dodge a water dragon. Spit fire back.
+Run up walls. Run on water. Dodge a water dragon. Spit fire back. Swap with a log and finish him.
 Ninja Duel is a Naruto fan game on Roblox, and you play it with your own avatar. Every picture is from the game (the fight is staged with the game's own moves).
 Soon on Roblox.
 
