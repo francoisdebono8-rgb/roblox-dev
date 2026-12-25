@@ -202,6 +202,18 @@ local function finish(part,spec)
 	part.Size=Vector3.new(spec.h[1]*2,spec.h[2]*2,spec.h[3]*2)
 	return part
 end
+-- (DESIGN 25/12, the tailor's workshop) `tile`: this piece wears a surface of the village's kit
+-- (assets/KonohaV2Surfaces.rbxmx, put on by Client/UiSets): where a corner falls on that picture,
+-- `tile` studs wide, its boards or rows along `axis` (pure).
+function MeshKit.uv(p,n,axis,tile)
+	local x,y,z=math.abs(n.X),math.abs(n.Y),math.abs(n.Z)
+	local flat=if x>=y and x>=z then "x" elseif y>=z then "y" else "z"
+	local at={x=p.X,y=p.Y,z=p.Z}
+	local along=if flat~=axis then axis else (if axis=="y" then "z" else "y")
+	local across="x"
+	for _,k in {"x","z","y"} do if k~=flat and k~=along then across=k;break end end
+	return Vector2.new(at[across]/tile,-at[along]/tile)
+end
 -- The packed vertices, colours and normals into an EditableMesh.
 local function fill(em,spec,override)
 	local pos,col,tri=MeshKit.unpack(spec)
@@ -227,6 +239,12 @@ local function fill(em,spec,override)
 		if spec.flip then b,c=c,b end
 		local f=em:AddTriangle(ids[a],ids[b],ids[c])
 		em:SetFaceColors(f,{cols[a],cols[b],cols[c]})
+		if spec.tile then
+			local n=(pos[b]-pos[a]):Cross(pos[c]-pos[a])
+			local list={}
+			for j,i in {a,b,c} do list[j]=em:AddUV(MeshKit.uv(pos[i],n,spec.axis,spec.tile)) end
+			em:SetFaceUVs(f,list)
+		end
 		if spec.flat then
 			local nrm=(pos[b]-pos[a]):Cross(pos[c]-pos[a])
 			local id=em:AddNormal(if nrm.Magnitude>1e-9 then nrm.Unit else Vector3.yAxis)

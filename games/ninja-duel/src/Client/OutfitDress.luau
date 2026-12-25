@@ -309,10 +309,12 @@ function Dress.wear(holder)
 	Dress.dressed[holder]=folder
 	local bends=Dress.bends(holder,body)
 	if #later>0 and okFit and OutfitFit.enabled then
-		task.spawn(function() Dress.refit(folder,body,later);if bends then pcall(Dress.skin,folder,body) end end)
+		-- (`Settled`: every piece is cut to this body, nothing moves on him any more; a page waits for it)
+		task.spawn(function() Dress.refit(folder,body,later);folder:SetAttribute("Settled",true);if bends then pcall(Dress.skin,folder,body) end end)
 	elseif bends then
+		folder:SetAttribute("Settled",true)
 		task.spawn(function() pcall(Dress.skin,folder,body) end)
-	end
+	else folder:SetAttribute("Settled",true) end
 	-- re-dressed by the server (the old holder goes): this one goes too
 	holder.Destroying:Connect(function() if folder.Parent then folder:Destroy() end end)
 	holder.AncestryChanged:Connect(function(_,parent) if parent==nil and folder.Parent then folder:Destroy() end end)

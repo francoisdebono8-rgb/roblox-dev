@@ -6,6 +6,9 @@
 --   actor:play(clips,again)        the gesture once, then its last pose held; another one takes
 --                                  it from the pose he is in (BLEND)
 --   actor:still()                  back to rest
+--   actor:settle()                 his weight goes from one leg to the other, once (Client/PagePoses)
+--   actor:sleeve()                 he pulls his sleeve straight, once (.45 s; same poses)
+--   actor.stance=true              he rests in his stance (a page's set), not at attention
 --   actor:step()                   every frame while the page is open
 --   actor:peak(clip)               the moment of a clip that says it best (the stills)
 local Players=game:GetService("Players")
@@ -13,12 +16,42 @@ local Shop=require(game:GetService("ReplicatedStorage").NinjaDuel.Shop)
 local Preview=require(script.Parent.StylePreview)
 local Move=require(script.Parent.MovePreview)
 local Authored=Move.Authored
+local okPoses,Poses=pcall(function() return require(script.Parent.PagePoses) end)
+if not okPoses then Poses=nil end
 local A={}
 A.__index=A
 A.BLEND=.12
 A.HEIGHT=3
+A.CUT=.8 -- how long a cloth being cut to him is waited for (s)
+-- the gestures of the room: a pose and when he is in it (s), the last one his stance
+A.SETTLE={{"A",0},{"B",.46}}
+A.SLEEVE={{"Grip",.17},{"Tug",.30},{"B",.47}}
+-- (pure) Where a list of poses is at `t`: the two around it and how far between them, eased.
+function A.between(moves,t)
+	local before,at0=nil,0
+	for _,m in moves do
+		if t<m[2] then
+			local u=(t-at0)/math.max(m[2]-at0,1e-3)
+			return before,m[1],u*u*(3-2*u)
+		end
+		before,at0=m[1],m[2]
+	end
+	return before,before,1
+end
 function A.new(parent,home)
 	return setmetatable({parent=parent,home=home,angle=18,serial=0,last={}},A)
+end
+-- The height of his lowest sole.
+function A.sole(model)
+	local low=math.huge
+	for _,name in {"LeftFoot","RightFoot"} do
+		local p=model:FindFirstChild(name)
+		if p and p:IsA("BasePart") then
+			local c=p.CFrame;local h=p.Size/2
+			low=math.min(low,c.Position.Y-math.abs(c.RightVector.Y)*h.X-math.abs(c.UpVector.Y)*h.Y-math.abs(c.LookVector.Y)*h.Z)
+		end
+	end
+	return low
 end
 function A:frameOf(model)
 	local root=model:FindFirstChild("HumanoidRootPart")
@@ -26,9 +59,16 @@ function A:frameOf(model)
 	for _,d in model:GetDescendants() do
 		if d:IsA("BasePart") then d.Anchored=true;d.CanCollide=false;d.CanQuery=false;d.CanTouch=false end
 	end
-	return {model=model,root=root,home=self:stand(),order=Move.links(model)}
+	local f={model=model,root=root,home=CFrame.identity,order=Move.links(model)}
+	-- (seen in the workshop: an avatar with long legs stood three quarters of a stud in the
+	-- floor) where his soles are, from his root, as he rests
+	Move.place(f,self:rest())
+	local low=A.sole(model)
+	self.height=if low<math.huge then math.clamp(-low,1.5,7) else A.HEIGHT
+	f.home=self:stand()
+	return f
 end
-function A:stand() return self.home*CFrame.new(0,A.HEIGHT,0)*CFrame.Angles(0,math.rad(self.angle),0) end
+function A:stand() return self.home*CFrame.new(0,self.height or A.HEIGHT,0)*CFrame.Angles(0,math.rad(self.angle),0) end
 function A:dress(ids,paint,done)
 	local copy=Preview.copy(Players.LocalPlayer.Character)
 	if not copy then return false end
@@ -61,6 +101,11 @@ function A:dress(ids,paint,done)
 	holder.Parent=copy
 	task.spawn(function()
 		pcall(function() require(script.Parent.OutfitDress).wear(holder) end)
+		-- (seen on film: a belt half inside the trousers, then in its place a quarter of a second
+		-- later) he comes once every piece is cut to him
+		local cloth=copy:FindFirstChild("NinjaOutfitMesh")
+		local t0=os.clock()
+		while self.stance and cloth and cloth:GetAttribute("Settled")~=true and self.serial==mine and os.clock()-t0<A.CUT do task.wait() end
 		enter()
 	end)
 	task.delay(Preview.PATIENCE,enter)
@@ -100,10 +145,18 @@ function A:play(clips)
 	local list={}
 	for _,c in clips or {} do if Authored and Authored.has(c) then table.insert(list,c) end end
 	self.from=self.last;self.at0=os.clock()
-	self.clips=if #list>0 then list else nil
+	self.clips=if #list>0 then list else nil;self.moves=nil
 	return #list>0
 end
-function A:still() self.from=self.last;self.at0=os.clock();self.clips=nil end
+function A:still() self.from=self.last;self.at0=os.clock();self.clips=nil;self.moves=nil end
+-- His resting pose, joint by joint.
+function A:rest() return if self.stance and Poses then table.clone(Poses.B) else {} end
+function A:pose(moves)
+	if not Poses then return end
+	self.from=self.last;self.at0=os.clock();self.clips=nil;self.moves=moves
+end
+function A:settle(instant) self:pose(if instant then nil else A.SETTLE);if instant then self.last={};self.from=nil else self.from=nil end end
+function A:sleeve() self:pose(A.SLEEVE) end
 function A:playing()
 	if not self.clips then return false end
 	local _,_,over=A.at(self.clips,Authored.length,os.clock()-self.at0)
@@ -127,7 +180,17 @@ function A:step()
 			T[Move.NAME[name] or name]=if name=="Root" then cf.Rotation+Vector3.new(0,math.clamp(cf.Y,-1.6,2.4),0) else cf
 		end
 	end
-	local w=math.clamp(t/A.BLEND,0,1)
+	if not self.clips and self.stance and Poses then
+		if self.moves then
+			local a,b,u=A.between(self.moves,t)
+			local pa,pb=a and Poses[a] or self.from,Poses[b]
+			if pa and u<1 then for name,cf in pb do T[name]=(pa[name] or CFrame.identity):Lerp(cf,u) end else for name,cf in pb do T[name]=cf end end
+			-- (the first pose is reached from the one he was in: no second blend over it)
+			if a==nil and t<self.moves[1][2] then self.last=T;Move.place(f,T);return end
+		else for name,cf in Poses.B do T[name]=cf end end
+	end
+	local w=math.clamp(t/(if self.clips then A.BLEND else A.BLEND*1.6),0,1)
+	if self.moves then w=1 end
 	if w<1 and self.from then
 		local out={}
 		for name,cf in self.from do out[name]=cf:Lerp(T[name] or CFrame.identity,w) end
@@ -136,6 +199,12 @@ function A:step()
 	end
 	self.last=T
 	Move.place(f,T)
+	-- (seen in the workshop: a victory pose put his front foot through the board) the clips are
+	-- made on standard legs: his soles stay above the floor
+	if self.stance and self.clips then
+		local under=self.home.Position.Y-A.sole(f.model)
+		if under>.02 and under<2.5 then f.home+=Vector3.new(0,under,0);Move.place(f,T) end
+	end
 end
 function A:gone()
 	self.serial+=1

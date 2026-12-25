@@ -1,0 +1,230 @@
+[
+ {
+  "ressource": "UiTerrasse",
+  "quoi": "plancher, muret à tuiles, poutre, rideau, marche",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : terrasse",
+  "export": [
+   "src/Client/UiSetData10.luau",
+   "src/Client/UiSetData9.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "UiPortant",
+  "quoi": "veste de dos (La Porte), robe à manche repliée et reprisée au fil rouge, pantalon",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : portant",
+  "export": [
+   "src/Client/UiSetData10.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/telephone_cadrage_A.png"
+ },
+ {
+  "ressource": "UiComptoir",
+  "quoi": "comptoir, pile de tissus, bobine rouge",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : comptoir",
+  "export": [
+   "src/Client/UiSetData10.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/telephone_cadrage_A.png"
+ },
+ {
+  "ressource": "UiParavent",
+  "quoi": "toile lacée sur son cadre, étiquette cousue (écran large)",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : paravent(7.2,10.4,2.75)",
+  "export": [
+   "src/Client/UiSetData10.luau",
+   "src/Client/UiSetData11.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "UiParaventTel",
+  "quoi": "la même, téléphone",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : paravent(11.2,10.0,2.35)",
+  "export": [
+   "src/Client/UiSetData11.luau",
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/telephone_cadrage_A.png"
+ },
+ {
+  "ressource": "UiPatch",
+  "quoi": "pièce de tissu de l'action",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : patch",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "UiPatrons",
+  "quoi": "16 découpes de feutre, une par rayon",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : patrons",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "UiTete",
+  "quoi": "forme à chapeaux, sous cheveux, bandeaux et masques",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : tete",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/coiffure.jpg"
+ },
+ {
+  "ressource": "UiCintre",
+  "quoi": "rien de porté",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : cintre",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": null
+ },
+ {
+  "ressource": "UiBobine",
+  "quoi": "couleur de chakra",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : bobine",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": null
+ },
+ {
+  "ressource": "UiEcheveau",
+  "quoi": "couleur de cheveux",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : echeveau",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": null
+ },
+ {
+  "ressource": "UiEtoffe",
+  "quoi": "coupon d'une couleur de tenue",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/atelier.py : etoffe",
+  "export": [
+   "src/Client/UiSetData12.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "UiKnotTied",
+  "quoi": "le nœud : porté, dit par le serveur",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/props.py : knot3",
+  "export": [
+   "src/Client/UiSetData9.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/Dressing.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "PagePoses",
+  "quoi": "sa pose d'appui et le geste de la manche (0,47 s)",
+  "auteur": "DESIGN (Claude)",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": "tools/design/ui_sets/poses.py",
+  "export": [
+   "src/Client/PagePoses.luau"
+  ],
+  "id_roblox": null,
+  "composant": "src/Client/PageActor.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/parcours_vestiaire_sans_coupe.mp4"
+ },
+ {
+  "ressource": "Surfaces du village",
+  "quoi": "bois_miel, bois_sombre, bois_clair, enduit_creme, tuile_orange",
+  "auteur": "kit de François",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": null,
+  "source": "assets/konoha_kit/",
+  "export": [
+   "assets/KonohaV2Surfaces.rbxmx"
+  ],
+  "id_roblox": "dans le .rbxmx",
+  "composant": "src/Client/UiSets.luau",
+  "capture": "docs/reports/design-ecrans-2026-12-25/atelier/vestiaire_16x9.jpg"
+ },
+ {
+  "ressource": "Sons de tissu",
+  "quoi": "nœud serré (Shirt 4) ; manche (Cloth Rub Soft Rustle 3)",
+  "auteur": "Pro Sound Effects, bibliothèque Roblox",
+  "branche": "claude/ninja-duel-2026-10-14",
+  "commit": "@COMMIT@",
+  "source": null,
+  "export": [],
+  "id_roblox": [
+   "9119079222",
+   "9113837381"
+  ],
+  "composant": "src/Client/PageKit.luau : K.SOUND",
+  "capture": null
+ }
+]

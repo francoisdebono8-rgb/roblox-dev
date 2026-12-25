@@ -436,12 +436,20 @@ function Hub:openDressing()
 		if not made then warn("[Dressing] ",d) return end
 		ui.dressing=d
 	end
-	self:toggleMenu(false)
-	self:closePanels()
-	self:hideCard()
+	-- (brief V2 §5) the menu stays, and answers, until the workshop is whole; he leaves it: the
+	-- workshop is not opened behind his back
+	local from=self.menuOpen
+	ui.dressing.actions.still=function() return self.menuOpen==from end
+	ui.dressing.actions.enter=function()
+		self:toggleMenu(false)
+		-- (seen on film: the menu faded over the terrace) the cut takes it in the same frame
+		pcall(function() self.ink.menu4.sheet.group.Visible=false end)
+		self:closePanels()
+		self:hideCard()
+		self:apply()
+	end
 	ui.dressing.onHide=function() self:apply();self:toggleMenu(true) end
 	ui.dressing:openAt(self.kits)
-	self:apply()
 end
 function Hub:openShop()
 	if not self.ui.shopPanel or Hub.inIntro() then return end
@@ -695,6 +703,8 @@ end
 function Hub:toggleMenu(on)
 	if on==nil then on=not self.menuOpen end
 	self.menuOpen=on==true
+	-- (DESIGN 25/12) what the menu's pages show is cut while he reads it
+	if self.menuOpen and self.ink and self.ink.menu4 then pcall(function() require(script.Parent.Dressing).warm() end) end
 	self:placeTop()
 	self:showHud()
 	if self.ink then self:apply() end
