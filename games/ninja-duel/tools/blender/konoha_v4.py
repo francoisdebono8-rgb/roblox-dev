@@ -191,7 +191,7 @@ def hospital():
 	white sheets drying on lines; a front court with globe-topped gate posts."""
 	obj = "hopital"
 	M = Matrix.Translation((-105.4, 496.4, 0))
-	box(obj, "dallage", (0, -30, .2), (240, 150, .4), M=M)
+	box(obj, "dallage", (0, -30, .45), (240, 150, .5), M=M)
 	W, D, H = 150.0, 52.0, 62.0
 	Mf = M @ Matrix.Translation((0, -18, 0))
 	box(obj, "enduit_blanc", (0, 0, H / 2), (W, D, H), M=Mf)
@@ -222,10 +222,8 @@ def hospital():
 		box(obj, "dallage", (0, -D / 2 - 3 - k * 3, 1.5 - k * .5), (30, 3, 1), M=Mf)
 	# behind: the dome, the golden-capped tower, the two turrets
 	def dome(t):
-		bmesh.ops.create_uvsphere(t, u_segments=32, v_segments=16, radius=24)
+		bmesh.ops.create_uvsphere(t, u_segments=32, v_segments=16, radius=16)
 		bmesh.ops.delete(t, geom=[v for v in t.verts if v.co.z < -.01], context='VERTS')
-	add_geom(obj, "tole_bleue", dome, M @ Matrix.Translation((-20, 30, H + 8)))
-	cyl(obj, "enduit_blanc", (-20, 30, H + 4), 24.5, 8, seg=32, M=M)
 	Mt = M @ Matrix.Translation((-66, -14, 0))
 	cyl(obj, "enduit_blanc", (0, 0, 46), 15, 92, seg=32, M=Mt)
 	ring_win(obj, Mt, 15, 74, 8, 5, 8)
@@ -234,7 +232,9 @@ def hospital():
 	def ball(t):
 		bmesh.ops.create_icosphere(t, subdivisions=2, radius=4)
 	add_geom(obj, "tuile_ocre", ball, Mt @ Matrix.Translation((0, 0, 116)))
-	for (x, y, h) in ((34, 0, 84), (60, 18, 76)):
+	# (25/12: « ils rentrent dans le truc ») the dome sat in the back block and a turret inside it: the
+	# dome now on the back roof's west end, the turrets on its east corners, rising over it
+	for (x, y, h) in ((66, 14, 100), (66, 66, 94)):
 		Mu = M @ Matrix.Translation((x, y, 0))
 		cyl(obj, "enduit_blanc", (0, 0, h / 2), 10, h, seg=28, M=Mu)
 		ring_win(obj, Mu, 10, h - 8, 7, 4, 6)
@@ -263,13 +263,23 @@ def hospital():
 	cyl(obj, "tuile_ocre", (28, 10, 17.2 + 14.8), 7.2, 1.6, seg=28, r2=4, M=Mr)
 	cyl(obj, "uni_fer", (40, 6, 17.2 + 12), 4, 24, seg=24, M=Mr)
 	cyl(obj, "uni_fer", (40, 6, 17.2 + 24.6), 4.2, 1.2, seg=24, r2=2, M=Mr)
-	# the sheets drying on two lines
-	for y in (-14, 4):
+	# the dome on its drum
+	cyl(obj, "enduit_blanc", (-42, 4, 2), 17, 4, seg=32, M=Mr)
+	add_geom(obj, "tole_bleue", dome, Mr @ Matrix.Translation((-42, 4, 4)))
+	# (25/12: « tes draps, on dirait pas trop des draps ») the sheets: thin cloth hanging from the line on
+	# pegs, a little loose (each tilted, the lower edge longer), in the open middle of the roof, no ink
+	for y in (-12, 2):
 		for sx in (-1, 1):
-			box(obj, "uni_fer", (-30 + sx * 22, y, 5), (.4, .4, 10), M=Mr)
-		box(obj, "uni_corde", (-30, y, 9.6), (44, .15, .15), M=Mr)
-		for i in range(5):
-			box(obj, "uni_disque", (-46 + i * 8, y, 6.6), (6, .15, 6), M=Mr)
+			box(obj, "uni_fer", (-4 + sx * 17, y, 5.2), (.4, .4, 10.4), M=Mr)
+		box(obj, "uni_corde", (-4, y, 10), (34, .12, .12), M=Mr)
+		for i in range(4):
+			x = -16 + i * 8
+			lean = (.05, -.04, .06, -.03)[i]
+			Mc = Mr @ Matrix.Translation((x, y, 10)) @ Matrix.Rotation(lean, 4, 'X')
+			box(obj, "uni_drap", (0, 0, -3.4), (6.4, .08, 6.6), M=Mc)
+			box(obj, "uni_drap", (0, -.12, -6.6), (6.6, .08, .5), M=Mc)
+			for px in (-2.8, 2.8):
+				box(obj, "bois_clair", (px, 0, -.1), (.35, .4, .8), M=Mc)
 	# the front court: the gate posts with their globes, a low fence
 	for sx in (-1, 1):
 		Mg = M @ Matrix.Translation((sx * 26, -80, 0))
@@ -277,11 +287,12 @@ def hospital():
 		def g(t):
 			bmesh.ops.create_icosphere(t, subdivisions=2, radius=2.4)
 		add_geom(obj, "dallage", g, Mg @ Matrix.Translation((0, 0, 16)))
-		Mfe = M @ Matrix.Translation((sx * 72, -80, 0))
-		box(obj, "dallage", (0, 0, 1.5), (90, 2, 3), M=Mfe)
-		for i in range(23):
-			box(obj, "uni_fer", (-44 + i * 4, 0, 5), (.4, .4, 7), M=Mfe)
-		box(obj, "uni_fer", (0, 0, 8.4), (90, .5, .5), M=Mfe)
+		# (25/12) the fence stops short of the north avenue
+		Mfe = M @ Matrix.Translation((sx * 50, -80, 0))
+		box(obj, "dallage", (0, 0, 1.5), (44, 2, 3), M=Mfe)
+		for i in range(12):
+			box(obj, "uni_fer", (-22 + i * 4, 0, 5), (.4, .4, 7), M=Mfe)
+		box(obj, "uni_fer", (0, 0, 8.4), (44, .5, .5), M=Mfe)
 
 
 # ------------------------------------------------------------------------------------------ the academy
@@ -290,7 +301,9 @@ def academy():
 	the yard, the posts."""
 	obj = "academie"
 	M = Matrix.Translation((-231.1, 679.3, 0))
-	box(obj, "terre_battue", (0, -105, .15), (200, 110, .3), M=M)
+	# (25/12: « que les chemins et le village soient cohérents ») his diagonal street runs before the hall: the yard
+	# keeps to its west side, off the street
+	box(obj, "terre_battue", (-55, -80, .45), (90, 90, .5), M=M)
 	flat_block(obj, M, (0, 0), 170, 56, 60, 3, "enduit_creme", "tuile_orange", roof_band="tuile_orange")
 	hip(obj, "tuile_orange", (0, 0, 61.4), 170, 56, 14, 8, M=M)
 	# the central tower, flared roof (the anime's orange bell)
@@ -311,14 +324,14 @@ def academy():
 		box(obj, "uni_laque_rouge", (sx * 15, -59, 11), (2.4, 2.4, 22), M=M)
 	box(obj, "uni_porte", (0, -39.3, 9), (14, .6, 16), M=M)
 	# the swing tree (a big one), the posts, the yard's benches
-	tree(obj, M, 70, -110, h=44, r=17)
-	Ms = M @ Matrix.Translation((70, -110, 0))
+	tree(obj, M, -62, -98, h=44, r=17)
+	Ms = M @ Matrix.Translation((-62, -98, 0))
 	box(obj, "bois_sombre", (-12, 0, 32), (24, 2, 2), M=Ms)
 	for sx in (-1, 1):
 		box(obj, "uni_corde", (-20 + sx * 2.6, 0, 21), (.3, .3, 22), M=Ms)
 	box(obj, "bois_clair", (-20, 0, 10), (7, 2, .6), M=Ms)
 	for i in range(5):
-		cyl(obj, "bois_sombre", (-60 + i * 14, -130, 6), 1.6, 12, seg=10, M=M)
+		cyl(obj, "bois_sombre", (-92 + i * 12, -120, 6), 1.6, 12, seg=10, M=M)
 
 
 # ------------------------------------------------------------------------------------- the Chûnin stadium
@@ -359,7 +372,7 @@ def training3():
 	paving, a ring of big trees, the grass."""
 	obj = "terrain3"
 	M = Matrix.Translation((-39.1 * S, -99.1 * S, 0))
-	cyl(obj, "herbe", (0, 0, .2), 80, .4, seg=64, M=M)
+	cyl(obj, "herbe", (0, 0, .45), 60, .5, seg=64, M=M)   # (25/12) r 60: his south street passes at 64
 	for i, x in enumerate((-14, 0, 14)):
 		cyl(obj, "bois_clair", (x, 10, 5), 1.8, 10, seg=12, M=M)
 		cyl(obj, "bois_sombre", (x, 10, 10.3), 2.0, .6, seg=12, M=M)
@@ -368,7 +381,7 @@ def training3():
 	cyl(obj, "enduit_sombre", (0, -30, 5.5), 3.6, 9, seg=6, r2=2.4, M=M)
 	for i in range(11):
 		a = 2 * math.pi * i / 11 + .2
-		tree(obj, M, 66 * math.cos(a), 66 * math.sin(a), h=40 + 6 * (i % 3), r=14 + 2 * (i % 2))
+		tree(obj, M, 54 * math.cos(a), 54 * math.sin(a), h=40 + 6 * (i % 3), r=13 + 2 * (i % 2))
 
 
 # --------------------------------------------------------------------------------- Ichiraku's street
@@ -400,7 +413,7 @@ def uchiha():
 	"""A walled quarter: grey-white walls under slate caps, grey houses with blue-grey roofs and dark
 	blue cloth over the doors, a paved alley; the shrine's torii and the dark temple (no clan sign)."""
 	obj = "uchiha"
-	cx, cy = -155.4 * S, 36.8 * S
+	cx, cy = -155.4 * S, 36.8 * S - 40   # (25/12) 40 south: his diagonal street clipped the NW corner
 	M = Matrix.Translation((cx, cy, 0))
 	W, D = 160.0, 120.0
 	box(obj, "dallage_bleu", (0, 0, .25), (W, 18, .5), M=M)                    # the alley
@@ -435,7 +448,7 @@ OUTLINE_MATS = ("enduit", "toit_planches", "tuile", "tole", "uni_laque", "uni_di
 OUTLINE_SKIP = ("mur_", "pont_")
 
 
-def outlines(width=.7):
+def outlines(width=.5):   # (25/12: « les bordures noires pourraient être légèrement atténuées »)
 	"""The ink line of a drawing: every big volume gets a shell pushed out along its normals, faces
 	flipped, in the ink material. Seen from outside its faces turn their backs and Roblox culls them,
 	only the rim round the silhouette shows (the inverted hull)."""
@@ -499,7 +512,7 @@ def look(objs, shots):
 			# the back faces only: what Roblox will show of the shell
 			out = nt.nodes["Material Output"]
 			geo = nt.nodes.new("ShaderNodeNewGeometry"); tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-			em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (.03, .02, .02, 1)
+			em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (.05, .035, .03, 1)
 			mix = nt.nodes.new("ShaderNodeMixShader")
 			nt.links.new(geo.outputs["Backfacing"], mix.inputs[0])
 			nt.links.new(em.outputs[0], mix.inputs[1]); nt.links.new(tr.outputs[0], mix.inputs[2])
@@ -515,7 +528,7 @@ def look(objs, shots):
 			nt.links.new(t.outputs["Color"], mul.inputs[6]); nt.links.new(mul.outputs[2], b.inputs["Base Color"])
 		else:
 			col = {"uni_laque_rouge": (170, 58, 40), "uni_laque_verte": (62, 110, 78), "uni_fer": (60, 60, 62), "uni_vitre": (44, 60, 76),
-			       "uni_disque": (236, 230, 214), "uni_laque_orange": (220, 130, 50), "uni_lanterne": (230, 120, 60), "uni_porte": (90, 64, 44), "uni_corde": (170, 150, 110), "uni_laiton": (170, 140, 70)}.get(mat, (200, 200, 200))
+			       "uni_disque": (236, 230, 214), "uni_laque_orange": (220, 130, 50), "uni_drap": (242, 240, 234), "uni_lanterne": (230, 120, 60), "uni_porte": (90, 64, 44), "uni_corde": (170, 150, 110), "uni_laiton": (170, 140, 70)}.get(mat, (200, 200, 200))
 			b.inputs["Base Color"].default_value = (*[(c / 255) ** 2.2 for c in col], 1)
 	scn = bpy.context.scene
 	scn.render.engine = 'CYCLES'; scn.cycles.samples = 24; scn.cycles.use_denoising = True

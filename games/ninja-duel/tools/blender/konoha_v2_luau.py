@@ -47,7 +47,7 @@ out.append("V.models={" + ",".join('%s=%s' % (k, v) for k, v in ids["models"].it
 # (23/12, 14 h, « couleurs trop vives par rapport à ce que Konoha est vraiment ») the plain colours a
 # third toward their grey, as his textures were (their albedos re-sent muted, ids.json "images");
 # the new lacquers of the wall, gates and landmarks (konoha_v3.py)
-EXTRA = {"uni_laque_orange": [214, 128, 52], "encre": [24, 16, 14], "uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
+EXTRA = {"uni_drap": [240, 238, 232], "uni_laque_orange": [214, 128, 52], "encre": [46, 36, 32], "uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
 for k, c in EXTRA.items():
 	man["materials"].setdefault(k, {"rgb": c, "rough": .5, "textured": False})
 def mute(c, k=.33):
@@ -64,9 +64,15 @@ out.append("V.materials={" + ",\n\t".join(mats) + "}")
 out.append("V.templates={" + ",".join('["%s"]={%s}' % (k, ",".join('"%s"' % n for n in v)) for k, v in man["templates"].items()) + "}")
 # placements: template, cframe (12), scale
 pl = []
-for p in man["placements"]:
+# (25/12) konoha_v4_tidy.py: the trees, poles and lanterns that stood in a house, in water, in a place or on
+# another tree go; the trees that stay grow to a Konoha size where they have room
+TIDY = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "tidy.json")))
+DROP = set(TIDY["drop"])
+for i, p in enumerate(man["placements"]):
+	if i in DROP:
+		continue
 	cf = rb_cf(p["p"], p["q"])
-	s = p["s"][0]
+	s = p["s"][0] * TIDY["scale"].get(str(i), 1.0)
 	pl.append('{"%s",%s,%s}' % (p["t"], ",".join(f(v) for v in cf), f(s)))
 out.append("V.placements={\n\t" + ",\n\t".join(pl) + "}")
 # houses: cframe + size (x, height, depth in Roblox axes)
@@ -88,11 +94,9 @@ out.append('V.hideV3={}')
 out.append('V.hide={"LIEU_02_","LIEU_03_","LIEU_08_","LIEU_12_","LIEU_25_","LIEU_26_","LIEU_27_","LIEU_32_","LIEU_33_","LIEU_34_","LIEU_35_","mur_exterieur","pont_","garde_corps"}')
 # (24/12) his houses under the bigger places give way (as for the masters), and the duel arena's stadium
 # (Server/ArenaMeshes, 29/10) stands where his plan puts the Chûnin stadium, at 75 %
-CLEAR = {"hopital": (-105.4, 496.4, 120), "academie": (-231.1, 679.3, 112), "terrain3": (-39.1 * S0, -99.1 * S0, 84),
-         "uchiha": (-155.4 * S0, 36.8 * S0, 100), "ichiraku": (-26.9 * S0, 82.6 * S0, 46), "arene": (-110.1 * S0, 153.0 * S0, 140)}
-gone = sorted({h["name"] for h in man["houses"] for (x, y, r) in CLEAR.values() if math.hypot(h["c"][0] - x, h["c"][1] - y) < r})
+gone = TIDY["clear"]   # (25/12) the houses whose box enters a place's footprint (konoha_v4_tidy.py)
 out.append("V.clear={%s}" % ",".join('"%s"' % n for n in gone))
-out.append("V.arena={x=%s,y=%s,scale=.75}" % (f(round(-110.1 * S0, 1)), f(round(153.0 * S0, 1))))
+out.append("V.arena={x=%s,y=%s,scale=.55}" % (f(round(-110.1 * S0 - 30, 1)), f(round(153.0 * S0 + 20, 1))))   # (25/12) 55 %, 30 W 20 N: clear of his streets and the academy yard
 plan = json.load(open(os.path.join(os.path.dirname(sys.argv[1]), "konoha_plan.json")))
 S = plan["studs_par_metre"]
 riv = plan["riviere"]

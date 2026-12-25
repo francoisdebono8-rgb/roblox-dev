@@ -1,0 +1,142 @@
+# (25/12, François on ND-A62: « il faudrait que vraiment toutes les rues aient une synchro ensemble, qu'il n'y
+# ait pas d'éléments bizarres, comme des arbres à des endroits bizarres, des arbres trop petits par rapport à
+# la taille, que tout soit à la même échelle, que les chemins et le village soient cohérents ».)
+# His village's shared pieces (trees, poles, lanterns, two house types: manifest.json placements) checked
+# against what stands around them, in his frame (x east, y north, studs):
+#   - his streets and roads (rues.json, the triangles of his sol model), his river and ponds (konoha_plan.json),
+#   - his houses' boxes (manifest houses), the wall's ring, the places of konoha_v4.py (FOOT below);
+# a tree goes when its trunk stands in a street, in water, in a house, in a place, outside the wall, or on top
+# of another tree; the trees that stay are made a Konoha size (×1.6: 30 to 54 studs, a house is 34 with its
+# roof), less where a house stands in their crown; a pole or a lantern goes when it stands in a house, in
+# water or in a place. Houses whose box enters a place give way (clear).
+# Writes tidy.json (read by konoha_v2_luau.py) and plan_tidy.png (the plan, what goes in red).
+#   python3 konoha_v4_tidy.py <docs/reports/village/konoha-v2-2026-12-23>
+import json, math, os, sys
+from shapely.geometry import Polygon, Point, LineString, box as sbox
+from shapely.ops import unary_union
+from shapely import affinity
+from PIL import Image, ImageDraw
+
+DOC = sys.argv[1]
+man = json.load(open(os.path.join(DOC, "manifest.json")))
+plan = json.load(open(os.path.join(DOC, "konoha_plan.json")))
+rues = json.load(open(os.path.join(DOC, "rues.json")))
+S = plan["studs_par_metre"]
+
+roads = unary_union([Polygon(t) for tris in rues.values() for t in tris if Polygon(t).area > 1e-3]).buffer(0)
+river = LineString([(p[0] * S, p[1] * S) for p in plan["riviere"]["points"]]).buffer(plan["riviere"]["largeur"] * S / 2 + 3)
+ponds = unary_union([Point(e[0] * S, e[1] * S).buffer(e[2] * S + 3) for e in plan["eaux"]])
+water = unary_union([river, ponds])
+
+def rect(cx, cy, x0, x1, y0, y1):
+	return sbox(cx + x0, cy + y0, cx + x1, cy + y1)
+FOOT = {
+	"hokage": Point(0, 725.7).buffer(126),
+	"hopital": rect(-105.4, 496.4, -122, 80, -96, 70),
+	"academie": unary_union([rect(-231.1, 679.3, -100, 100, -62, 36), rect(-231.1, 679.3, -100, -10, -128, -30)]),
+	"terrain3": Point(-39.1 * S, -99.1 * S).buffer(72),
+	"ichiraku": rect(-26.9 * S, 82.6 * S, -50, 50, -22, 14),
+	"uchiha": rect(-155.4 * S, 36.8 * S - 40, -84, 84, -64, 64),
+	"naka": Point(-203.2 * S, 55.1 * S).buffer(42),
+	"arene": Point(-110.1 * S - 30, 153.0 * S + 20).buffer(96),   # the duel arena at 55 %, between his streets and the academy yard
+}
+places = unary_union(list(FOOT.values()))
+
+def house_poly(h):
+	w, d = h["size"][0], h["size"][1]
+	q = h["q"]   # w, x, y, z: a turn about z
+	yaw = 2 * math.atan2(q[3], q[0])
+	p = sbox(-w / 2, -d / 2, w / 2, d / 2)
+	p = affinity.rotate(p, yaw, use_radians=True, origin=(0, 0))
+	return affinity.translate(p, h["c"][0], h["c"][1])
+
+clear = sorted(h["name"] for h in man["houses"] if house_poly(h).intersects(places))
+houses = [(h["name"], house_poly(h)) for h in man["houses"] if h["name"] not in clear]
+house_u = unary_union([p for _, p in houses])
+
+R_WALL_IN = 857 - 12 - 6
+CROWN = 10.0       # his crowns are ~20 wide at scale 1
+GROW = 1.6
+
+keep, scale, why = {}, {}, {}
+trees = []
+for i, p in enumerate(man["placements"]):
+	x, y = p["p"][0], p["p"][1]
+	pt = Point(x, y)
+	t = p["t"]
+	s = p["s"][0]
+	reason = None
+	if math.hypot(x, y) > R_WALL_IN:
+		reason = "dehors"
+	elif water.contains(pt):
+		reason = "eau"
+	elif places.contains(pt) or (t.startswith("maison") and places.intersects(pt.buffer(21))):
+		reason = "lieu"
+	elif house_u.contains(pt.buffer(2 if t.startswith("arbre") else .5)) or house_u.contains(pt):
+		reason = "maison"
+	elif t.startswith("arbre") and roads.contains(pt.buffer(2)):
+		reason = "rue"
+	elif t.startswith("maison") and (roads.intersects(pt.buffer(14)) or water.intersects(pt.buffer(18))):
+		reason = "rue"
+	if reason:
+		keep[i] = False; why[i] = reason
+		continue
+	keep[i] = True
+	if t.startswith("arbre"):
+		trees.append(i)
+
+# the trees that stay: Konoha size where the crown has room, never one on another
+placed = []
+for i in sorted(trees, key=lambda i: -man["placements"][i]["s"][0]):
+	p = man["placements"][i]
+	x, y, s = p["p"][0], p["p"][1], p["s"][0]
+	best = None
+	for g in (GROW, 1.35, 1.15, 1.0):
+		r = CROWN * s * g
+		crown = Point(x, y).buffer(r * .7)
+		if crown.intersects(house_u) or crown.intersects(places) or math.hypot(x, y) + r > 845:
+			continue
+		if any(math.hypot(x - a, y - b) < .75 * (r + rb) for a, b, rb in placed):
+			continue
+		best = g
+		break
+	if best is None:
+		keep[i] = False; why[i] = "serre"
+		continue
+	scale[i] = best
+	placed.append((x, y, CROWN * s * best))
+
+out = {"drop": sorted(i for i, k in keep.items() if not k), "scale": {str(i): g for i, g in scale.items() if g != 1.0},
+       "why": {str(i): w for i, w in why.items()}, "clear": clear}
+json.dump(out, open(os.path.join(DOC, "tidy.json"), "w"), indent=0)
+from collections import Counter
+print("placements", len(man["placements"]), "dropped", len(out["drop"]), Counter(why.values()), "trees kept", len(placed),
+      "grown", Counter(scale.values()), "houses cleared", len(clear))
+
+# the plan
+W = 1800; k = W / 1800.0
+img = Image.new("RGB", (W, W), (236, 228, 205)); dr = ImageDraw.Draw(img)
+def P(x, y): return (W / 2 + x * k, W / 2 - y * k)
+def poly(g, fill, outline=None):
+	gs = getattr(g, "geoms", [g])
+	for q in gs:
+		if q.is_empty: continue
+		dr.polygon([P(*c) for c in q.exterior.coords], fill=fill, outline=outline)
+		for hole in q.interiors:
+			dr.polygon([P(*c) for c in hole.coords], fill=(214, 196, 150) if fill else None, outline=outline)
+dr.ellipse([P(-857, 857), P(857, -857)], outline=(120, 90, 60), width=6)
+poly(roads, (180, 170, 150))
+poly(water, (110, 170, 210))
+for n, h in houses: poly(h, (240, 236, 226), (90, 80, 70))
+for n, h in [(h["name"], house_poly(h)) for h in man["houses"] if h["name"] in clear]: poly(h, (250, 200, 200), (200, 60, 60))
+for n, f in FOOT.items(): poly(f, None, (200, 40, 30))
+for i, p in enumerate(man["placements"]):
+	x, y, s = p["p"][0], p["p"][1], p["s"][0]
+	if p["t"].startswith("arbre"):
+		r = CROWN * s * scale.get(i, 1.0) * k
+		c = P(x, y)
+		col = (60, 140, 60) if keep[i] else (220, 40, 40)
+		dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=col, width=2)
+	elif not keep[i]:
+		c = P(x, y); dr.rectangle([c[0] - 3, c[1] - 3, c[0] + 3, c[1] + 3], fill=(220, 40, 40))
+img.save(os.path.join(DOC, "plan_tidy.png"))   # (not committed: vu-en-jeu-A64/plan-rangement.jpg)

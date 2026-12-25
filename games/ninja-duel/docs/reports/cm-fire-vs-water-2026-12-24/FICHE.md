@@ -1,37 +1,44 @@
-# « FIRE VS WATER. » : le vrai jeu, tout en action (CM, 24/12)
+# « FIRE VS WATER. » : le vrai jeu, tout en action (CM, 24 et 25/12)
 
 ## État
-- Filmé, monté et envoyé à François le 24/12 vers 2 h. Son avis est attendu ; rien n'est publié sans son clic.
-- Remplace « I GOT ROBBED. » (retour du 24/12 à 1 h 16 : plus visuel, et personne ne sait ce que sont 300 ryō). Plus d'histoire d'argent.
-- Fichiers sur le Mac : `MEDIA/SERIE_AVATAR/_A_PUBLIER_FIRE_VS_WATER/`.
+- **Version 3 envoyée à François le 25/12 vers 15 h 10.** Son avis est attendu ; rien n'est publié sans son clic.
+- Version 1 (24/12) : « beaucoup, beaucoup mieux », mais les échanges de techniques se voyaient mal. Version 2 (25/12, 14 h) : échanges refilmés. Son retour, 14 h 28 : « Améliore les transitions entre scène et mise en contexte ».
+- Fichiers sur le Mac : `MEDIA/SERIE_AVATAR/_A_PUBLIER_FIRE_VS_WATER/`. Miniature et titre inchangés, première ligne de la description refaite.
 
-## Ce qu'on voit (16,9 s)
-1. Un ninja sur le toit, l'avatar passe dessous. Il saute et le frappe (`WATCH THE ROOF.`).
-2. La poursuite : le mur, les toits, l'eau, les deux corps toujours à l'image (`RUN UP WALLS.`, `RUN ON WATER.`).
-3. Le duel sur le lac : le dragon d'eau part de l'épaule du ninja, l'avatar saute par-dessus et crache le feu d'en haut (`DODGE DRAGONS.`, `SPIT FIRE.`).
-4. La bûche, puis trois coups dont celui qui l'envoie en l'air (`SWAP WITH A LOG.`).
-5. La boule de feu contre le dragon, la vapeur (`FIRE VS WATER.`).
-6. La dernière boule de feu dans l'objectif, K.O., le visage de l'avatar (`YOUR AVATAR. YOUR JUTSU.`), puis NINJA DUEL, SOON ON ROBLOX.
+## Ce qu'on voit (20,8 s)
+1. Un ninja saute d'un toit et frappe l'avatar (`WATCH THE ROOF.`). **Nouveau :** on le voit s'enfuir pendant que l'avatar se relève.
+2. La poursuite, une seule phrase qui continue de plan en plan (`CHASE HIM` / `UP WALLS.` / `OVER ROOFS.` / `ON WATER.`).
+3. **Nouveau :** la coupe noire du jeu, puis son écran de duel : « STREET DUEL • THE LAKE — ROUND 1 », « YOU VS THE COPYCAT », « BEGIN! ».
+4. **Nouveau :** la caméra va sur le ninja, sa bulle : « SHOW ME YOUR JUTSU. » La fin lui répond (`YOUR AVATAR. YOUR JUTSU.`).
+5. Le dragon esquivé (`DODGE HIS DRAGON.`), le feu qui descend sur lui (`SPIT FIRE.`), le feu contre le dragon (`FIRE VS WATER.`).
+6. Il frappe en sortant de la vapeur, il ne reste qu'une bûche (`SWAP WITH A LOG.`), trois coups, il est lancé en l'air.
+7. La dernière boule de feu (`FINISH HIM.`), K.O. ; le visage de l'avatar apparaît à travers le feu, puis NINJA DUEL, SOON ON ROBLOX.
 
-Chaque texte nomme une chose que le joueur peut faire. L'interface du jeu reste à l'image.
+## Les passages d'une scène à l'autre
+- **La caméra voyage** (flou dans le sens du mouvement) : chute du toit, fuite, toits, plongeon vers l'eau.
+- **Elle suit un corps** : le même personnage reste au même endroit de l'image et change seulement de taille (arrivée sur le toit, ninja, dragon, prise de souffle, boule de feu).
+- **Le feu ou la vapeur du plan d'avant s'efface sur le suivant** : retour du ninja, bûche, visage de fin.
+- **La coupe noire à bord rouge** est redessinée au montage sur le modèle de celle du jeu.
 
 ## Ce qui est provoqué pour le tournage
 - L'attaque du toit et la course du ninja dans le village : sa statue est déplacée par script, avec les clips du voleur du jeu.
-- Le duel : `sceneFilm`, les vrais coups du moteur, dans un ordre écrit. Le ninja a la tenue du voleur et le kit Copycat.
+- Le duel : `sceneFilm`, les vrais coups du moteur, dans un ordre écrit. Le ninja a la tenue du voleur et le kit Copycat. Sa bulle est celle du jeu, sa phrase est écrite pour le clip.
+- « YOU » remplace le nom du compte sur l'écran de duel. Une ligne coupée sous « THE COPYCAT » est effacée (voir plus bas).
 - La caméra n'est pas celle du joueur. Tenue bleu canard mise à la main. Passants, bandeau d'objectif et musique du jeu retirés.
-- Le duel est monté de six prises. La dernière boule de feu vient du tournage de « I GOT ROBBED. », une heure plus tôt (« ROUND 2 » à l'écran), son après-coup d'une autre prise ; la coupe est dans les flammes.
-- Deux arrêts sur image voulus (dragon sous les pieds, feu contre dragon). Les accrocs de Studio sont refermés au montage.
+- Images tenues sur les impacts, ralentis (dernière boule de feu, explosion, bulle, visage), accéléré (retour après la bûche), images calculées entre deux vraies pour les plans calmes et les ralentis.
 
 ## Pour le DEV
-1. **Vu en filmant.** Dragon d'eau : à l'impact, une grande pyramide noire translucide pendant quelques images, et une flaque brune et bleue posée sur l'eau du lac. Piste : `FXPlane` et `Puddle` (`Client/VfxKit.luau`, `Effects`). Retirés de l'image par le script de tournage, donc toujours là dans le jeu.
-2. **Mesuré dans Studio.** Après une quinzaine de duels dans la même session : 5,4 Go de mémoire, « Failed to create empty EditableMesh… memory budget limits » à répétition, image figée jusqu'à 1,4 s. Une session neuve tient 30 images par seconde. Pas encore cherché si un vrai joueur l'atteint.
-3. **Vu une fois dans la console.** `Client/ElementFX.luau:91`, « attempt to index nil with 'FindFirstChild' », appelé par `Effects:update`, quand le corps d'un combattant disparaît pendant le duel.
-4. Les trois défauts de « I GOT ROBBED. » sont corrigés par le DEV (7f2a48d9), pas revus par le CM.
+- **Vu en filmant, en format téléphone vertical (540 × 960).** Écran de duel : la ligne sous le nom de l'adversaire est coupée, « AGE 13 • COPIES YOUR ».
+- **Vu dans la console de `NinjaDuel-v2j`, 14 h 40.** `Client/UI:2539`, « attempt to index nil with 'LocalPlayer' », en boucle. Lu seulement, rien touché.
+- **Vu en filmant.** Le grand disque rouge de visée couvre le visage de celui qui lance le dragon, de près. À regarder dans une vraie partie avant d'y toucher.
+- **Mesuré.** Studio du tournage : 5,2 Go de mémoire après la journée de duels.
 
 ## Fabrication
-`tools/marketing/video/real_game/fire_vs_water/` : `shots2.server.luau` et `shots2.client.luau` (copie FILM seulement, après les deux `hook` de `robbed/` ; recopiés après la fermeture du Studio de tournage, pas relancés depuis), `edit_v.py`, `cover_v.py`. Prises de `video_capture`. 508 images, aucune répétée, pas de noir, −13,7 LUFS, crête −2,5 dB. Son mesuré, pas écouté.
-
-Pour la prochaine fois : un duel à la fois, 2 s entre deux ; la prise du K.O. en premier dans un Play neuf.
+`tools/marketing/video/real_game/fire_vs_water/` : `edit_x.py` (le montage), `long.server.luau` et `long.client.luau` (prises longues, caméra qui vole d'un plan à l'autre), après `duels.*`. Versions 1 et 2 : `edit_v.py`, `edit_w.py`.
+- Prises : F1 (village, 24/12), H1 à H6 et I1 (duel, 25/12 midi), A1a (écran de duel et bulle, 25/12, 14 h 40).
+- **Pas utilisé :** les prises longues du duel. Studio n'a donné que 6 à 16 images par seconde (deux autres Studio jouaient sur le Mac). La chorégraphie et les caméras marchent ; à refaire quand le Mac est libre.
+- 623 images. Noir total 2 images, au milieu de la coupe du jeu. −13,3 LUFS, crête −2,8 dB. Son mesuré, pas écouté.
+- Village filmé avant son rangement (5cd9e519).
 
 ## Textes prêts
 Voir `TEXTES.md`.

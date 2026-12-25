@@ -28,8 +28,8 @@ GONE={int(m.group(1)) for m in (re.match(r'LIEU_(\d+)_',n) for n in listed('hide
 CLEARED=set(listed('clear'))
 NEW=[(0,725.7,160,160,1),(-96,725.7,44,44,1),(96,725.7,44,44,1),      # the great round hall and two of its towers
 	(-231.1,679.3,170,56,0),(-105.4,478.4,150,52,0),(-105.4,524,110,44,0), # the academy, the hospital's two blocks
-	(-393.2,546.4,250,250,1),(-96.1,299,28,16,0),                         # the stadium, the ramen stand
-	(-555,131.4,160,120,2),(-725.7,226.8,30,22,0)]+[(-555+x,131.4+34*k,28,26,0) for k in (-1,1) for x in (-54,-18,18,54)]
+	(-423.2,566.4,182,182,1),(-96.1,299,28,16,0),                         # the stadium (25/12: 55 %, V.arena), the ramen stand
+	(-555,91.4,160,120,2),(-725.7,196.8,30,22,0)]+[(-555+x,91.4+34*k,28,26,0) for k in (-1,1) for x in (-54,-18,18,54)]   # (25/12) Uchiha 40 south
 GATES={33,34,35}                              # the wall's gates: rebuilt where they were, still drawn
 plan,man,walls=load('konoha_plan.json'),load('manifest.json'),load('mesures.json')
 def world(x,y): return x*K,-y*K+CZ
@@ -84,7 +84,8 @@ def clumps(points,cell,base,grow):
     cells={}
     for x,z in points: cells.setdefault((math.floor(x/cell),math.floor(z/cell)),[]).append((x,z))
     return [(round(sum(a for a,_ in l)/len(l)),round(sum(b for _,b in l)/len(l)),round(base+grow*math.sqrt(len(l)))) for l in cells.values()]
-trees=[(p['p'][0],-p['p'][1]+CZ) for p in man['placements'] if p['t'].startswith('arbre')]
+TIDY=set(load('tidy.json')['drop'])          # (25/12, the ANIMATEUR's konoha_v4_tidy.py) the trees that went
+trees=[(p['p'][0],-p['p'][1]+CZ) for i,p in enumerate(man['placements']) if p['t'].startswith('arbre') and i not in TIDY]
 woods=clumps(trees,44,4,8)
 
 def lines(l,per):
