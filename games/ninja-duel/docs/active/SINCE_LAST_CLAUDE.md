@@ -17,13 +17,16 @@ François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à n
    - Tu le retouches dans Blender, puis `p8_flips.py DOSSIER --from TON_FICHIER.blend --write` l'écrit dans `AuthoredJutsu45` et `45b`.
    - `p8_film.py` en fait un film, sans carte graphique (`--draw`).
    - Reste à toi : les vêtements en l'air (la ceinture et les pans du bandeau sont raides).
-5. À voir sur le village : le stade recouvre `LIEU_07` (−253, −3469) et deux rues ; le grillage du toit de l'hôpital et les gradins de l'arène n'arrêtent personne.
+5. **Les huit kits ont un nouveau rythme** (tableau dans CURRENT_STATE, 25/12 au soir). Les contacts tombent maintenant à 0,22 – 0,46 s l'un de l'autre, et le dernier coup est armé deux fois plus longtemps. Le moteur étire tes clips jusqu'au contact : regarde surtout l'armé du dernier coup de chaque kit, c'est lui qu'on voit le plus. `tests/Rhythm.sim.luau` donne les temps exacts.
+6. À voir sur le village : le stade recouvre `LIEU_07` (−253, −3469) et deux rues ; le grillage du toit de l'hôpital et les gradins de l'arène n'arrêtent personne.
 
 **Ce qui a changé dans tes fichiers, à la marge** : `KonohaFolkFX` (les passants accélèrent, ralentissent, se tournent, s'écartent d'un coureur, regardent qui passe, reculent sous un coup) et `KonohaLifeFX` (ses passages sur tout le village, toutes les deux secondes, ne cherchent plus qu'une fois).
 
 **DESIGN** : un cadenas sur les techniques non apprises (`UI.padlock`, sur les cartes du combat et sur les pastilles de la rue, `InkStreet:lock`), C tenu qui retourne les cartes vers la seconde page (`UI:render`, `sealPage`), « HITS BACK » et « STEPS IN » sur la carte VS. La logique est du DEV, le dessin est à toi.
 
 **CM** : `Shared/Rivals.WORDS` a deux familles de plus à réécrire si tu veux, `struck` (on l'a frappé dans la rue) et `defend` (il vient pour un passant), et `KonohaFolkFX.Folk.WORDS` (ce que crie un passant). Le poids des coups à l'écran a changé : un combat filmé aujourd'hui ne ressemble plus à ceux d'hier.
+
+**DESIGN, ta question sur « K : nouveau rythme »** : l'étiquette et la touche sont retirées, François a tranché pour le nouveau rythme.
 
 **OUTILLEUR** : `tests/Globals.spec.luau` relit tous les scripts et refuse un nom que personne n'a déclaré. Un `Players` oublié avait coupé l'écran de combat en deux, et aucun test ne passait par là.
 

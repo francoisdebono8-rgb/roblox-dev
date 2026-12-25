@@ -305,15 +305,20 @@ end)
 test("imported Bangla combo owns damage, contacts, effects and cleanup",function()
  local c,a,b=pair();local health=b.health;local emits=effectEmits
  assert(c:request(a,"Attack"));step(c,.3)
- assert(health-b.health==5 and a.model:GetAttribute("CombatBase")=="BanglaBattlegrounds")
+ -- (5, the punch of the imported combo, by what his kit makes of it: Fighters.<kit>.AttackProfile)
+ local blow=5*(a.def.CombatDamage or 1)*(((a.def.AttackProfile or {}).Light1 or {}).damage or 1)
+ assert(math.abs(health-b.health-blow)<.02 and a.model:GetAttribute("CombatBase")=="BanglaBattlegrounds","the first blow takes "..(health-b.health).." instead of "..blow)
  assert(a.donorHitCount==1 and effectEmits>emits)
  -- A press on the beat is a Flow strike (Config.Flow.Damage = x1.15).
  local function flowScale() return if a.pending and a.pending.flow then 1.15 else 1 end
- health=b.health;assert(c:request(a,"Attack"));local f2=flowScale();step(c,.3);assert(math.abs(health-b.health-10*f2)<.01,"second hit "..(health-b.health))
+ health=b.health;assert(c:request(a,"Attack"));local f2=flowScale();step(c,.3)
+ -- (25/12: each blow by what his kit makes of it, and further apart: the string is pressed on)
+ local function by(name) return (a.def.CombatDamage or 1)*(((a.def.AttackProfile or {})[name] or {}).damage or 1) end
+ assert(math.abs(health-b.health-10*f2*by("Light2"))<.02,"second hit "..(health-b.health))
  -- (Stage 6) the string is 4 hits: the third is a punch (5) scaled by
  -- Config.ComboScaling (x0.88); the fourth (MegaPunch 18) x0.76 ends it.
- health=b.health;assert(c:request(a,"Attack"));local f3=flowScale();step(c,.3);assert(a.attackName=="Light4" and math.abs(health-b.health-4.4*f3)<.01,"third hit not scaled: "..(health-b.health))
- health=b.health;assert(c:request(a,"Attack"));local f4=flowScale();step(c,.3);assert(math.abs(health-b.health-13.68*f4)<.01,"fourth hit not scaled: "..(health-b.health))
+ health=b.health;assert(c:request(a,"Attack"));local f3=flowScale();step(c,.3);assert(a.attackName=="Light4" and math.abs(health-b.health-4.4*f3*by("Light4"))<.02,"third hit not scaled: "..(health-b.health))
+ health=b.health;assert(c:request(a,"Attack"));local f4=flowScale();step(c,.4);assert(math.abs(health-b.health-13.68*f4*by("Light3"))<.02,"fourth hit not scaled: "..(health-b.health))
  -- The last hit ends the string: nothing left to continue, no chain.
  assert(a.attackName=="Light3" and a.combo==0 and not a.chainOpen)
  -- The next press opens a new string; it counts once it connects.

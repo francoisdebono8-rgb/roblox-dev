@@ -363,15 +363,44 @@ test("THE AVENGER's string: four blows one can read, true up to the third, the f
  assert(not held[4] or held[4].lost<free[4].lost*.5,"the finisher could not be guarded")
 end)
 
-test("K in Studio: the rhythm before and the new one, in the very tables the fight reads",function()
- local R=H.load("Shared/DevRhythm")
+-- (25/12, DEC-070: « les sept autres sur ce modèle ») The same promise for the eight kits,
+-- each at its own pace: the quickest is still read, the slowest still holds.
+test("the eight kits' strings: every blow read, none let go before the last, the last can be guarded, no two alike",function()
+ local Brawler=H.load("Server/Brawler")
  local Fighters=H.load("Shared/Fighters")
- local t=Fighters.Lion.AttackProfile
- local now=t.Light1
- R.set(Fighters,true)
- assert(Fighters.Lion.AttackProfile==t and t.Light1.startup==.9 and t.Light4==nil,"the old rhythm")
- R.set(Fighters,false)
- assert(t.Light1==now and t.Light4 and t.Light1.stun==.7,"the new rhythm is not given back")
+ local paces={}
+ for _,kit in H.load("Shared/BetaRoster") do
+  local function hammer(guards)
+   local c,a,b=H.duel(kit,if kit=="Leaf" then "Lion" else "Leaf")
+   c:relocate(a,V.new(0,3,2.2));c:relocate(b,V.new(0,3,-2.2))
+   a.root.CFrame=H.C.lookAt(a.root.Position,b.root.Position)
+   for _=1,10 do H.step(c,.02) end
+   local t0,health,press=c.now,b.health,0
+   local hits={}
+   while c.now-t0<1.7 do
+    if c.now-t0>=press then c:request(a,"Attack",a.root.CFrame.LookVector);press+=.06 end
+    if guards and Brawler.recoverable(c,b) then c:request(b,"Guard",b.root.CFrame.LookVector) end
+    H.step(c,1/60)
+    if b.health<health-.01 then table.insert(hits,{at=c.now-t0,lost=health-b.health});health=b.health end
+   end
+   return hits
+  end
+  local n=Fighters[kit].StringLength or 4
+  local free,held=hammer(false),hammer(true)
+  assert(#free>=n,kit..": "..#free.." blows out of "..n)
+  local pace={}
+  for i=2,n do
+   local gap=free[i].at-free[i-1].at
+   table.insert(pace,string.format("%.2f",gap))
+   assert(gap>=.2 and gap<=.5,string.format("%s: blow %d comes %.2f s after the one before",kit,i,gap))
+   if i<n then assert(held[i] and math.abs(held[i].at-free[i].at)<.05 and held[i].lost>free[i].lost*.8,kit..": he is let go before blow "..i) end
+  end
+  assert(free[n].at-free[n-1].at>=free[2].at-free[1].at+.05,kit..": the last blow is not wound up")
+  assert(not held[n] or held[n].at>free[n].at+.05 or held[n].lost<free[n].lost*.5,kit..": the last blow cannot be guarded")
+  local key=table.concat(pace," ")
+  assert(not paces[key],kit.." has the rhythm of "..tostring(paces[key])..": "..key)
+  paces[key]=kit
+ end
 end)
 
 -- (25/12, François: « je ne vois pas du tout la différence entre nouveau et ancien rythme »)

@@ -305,11 +305,15 @@ local function floorLift(char,s,dt)
 	s.lift=Motion.liftStep(s.lift or 0,floorY,low,dt)
 	return s.lift
 end
+local PLANT_IN=.065
 local function apply(char,targets,rate,dt,upperRate,legRate,floor)
 	local s=stateOf(char)
 	local key=s.markKey or ("proc:"..tostring(rate))
+	local fromBlow=false
 	if key~=s.lastMarkKey then
 		if s.lastMarkKey~=nil and dt then s.capture=if s.markKey then s.markHalf or .1 else .06 end
+		-- (a run's planted foot is the ground's: only a blow hands its feet over)
+		fromBlow=type(s.lastMarkKey)=="string" and string.sub(s.lastMarkKey,1,4)=="atk:"
 		s.lastMarkKey=key
 	end
 	s.markKey=nil
@@ -337,6 +341,7 @@ local function apply(char,targets,rate,dt,upperRate,legRate,floor)
 			write(char,key,target,r,dt)
 		end
 	end
+	local changed=s.capture~=nil and fromBlow
 	s.capture=nil
 	if feet then
 		-- The hips are damped; a planted foot must not be. Solve each planted leg
@@ -350,22 +355,26 @@ local function apply(char,targets,rate,dt,upperRate,legRate,floor)
 			-- (ANIM-005) A leg handed from a drawn pose (a get-up, an air pose,
 			-- a reaction) to the feet solver starts from where its ankle was and
 			-- reaches the solver's spot over 0.1 s; it jumped there in one frame.
-			if not s.ikOn[side] and dt and s.pose[prefix.."Hip"] then
+			-- (25/12: a string let go after its third blow, the hip turned 42 degrees in one frame:
+			-- from one clip's planted foot to the next one's) and so from one clip to another
+			if (not s.ikOn[side] or changed) and dt and s.pose[prefix.."Hip"] then
 				local sg=if side=="R" then 1 else -1
 				local from=(s.pose.Root or IDENTITY)*CF(.5*sg,-.55,0)*(s.pose[prefix.."Hip"] or IDENTITY)*CF(0,-1.05,0)
 					*(s.pose[prefix.."Knee"] or IDENTITY)*CF(0,-1,0)
 				local rootPart=char:FindFirstChild("HumanoidRootPart")
 				-- (held in the world: a lerp in root space crept with the body)
 				if rootPart and (from.Position-target).Magnitude>.3 then
-					s.ikEnter[side]={from=rootPart.CFrame:PointToWorldSpace(from.Position),at=elapsedTime}
+					s.ikEnter[side]={from=rootPart.CFrame:PointToWorldSpace(from.Position),at=elapsedTime,blow=changed}
 				end
 			end
-			-- (An authored clip's planted foot is exact; the hand-over blend only
-			-- carries a foot that is still on its way.)
-			if f.planted and rate==RATE.authored then s.ikEnter[side]=nil end
+			-- (An authored clip's planted foot is exact; the hand-over blend only carries a
+			-- foot that is still on its way, or one a blow leaves elsewhere: four frames then.)
+			if f.planted and rate==RATE.authored and s.ikEnter[side] then
+				if s.ikEnter[side].blow then s.ikEnter[side].time=PLANT_IN else s.ikEnter[side]=nil end
+			end
 			local enter=s.ikEnter[side]
 			if enter then
-				local u=(elapsedTime-enter.at)/.1
+				local u=(elapsedTime-enter.at)/(enter.time or .1)
 				local rootPart=char:FindFirstChild("HumanoidRootPart")
 				if u>=1 or not rootPart then s.ikEnter[side]=nil else
 					u=math.max(u,0);target=rootPart.CFrame:PointToObjectSpace(enter.from):Lerp(target,u*u*(3-2*u))

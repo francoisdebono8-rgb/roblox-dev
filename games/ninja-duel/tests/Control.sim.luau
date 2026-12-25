@@ -182,6 +182,10 @@ for _,id in MAIN do if not only or only==id then
    last=pos
    -- freeze: the player asks to move, nothing holds him, and he does not move
    local free=a.state=="Neutral" and not a.reaction and not a.airborne and stick.Magnitude>.5 and not a.ultimateHeld and not a.ultimateRunning
+   -- (25/12) his own spin or his sixty-four palms hold him (Combat:step roots him), and so
+   -- does the other's body when he walks into it at arm's length: neither is a freeze
+   if free and ((a.rotationUntil or 0)>c.now or (a.flurryUntil or 0)>c.now) then free=false end
+   if free then local gap=flat(b.root.Position-pos);if gap.Magnitude<3.3 and gap.Magnitude>.01 and stick.Unit:Dot(gap.Unit)>.7 then free=false end end
    if free and moved<.02 then stillFor+=DT else
     if stillFor>=.3 then row.freezes+=1;inc(row.freezeWhere,string.format("%s hold=%s",tostring(a.attackName or "-"),tostring((a.airHold or 0)>c.now)))
      if #row.examples<12 then table.insert(row.examples,string.format("%.1fs FREEZE %.2fs (Neutral, stick held)",t,stillFor)) end end

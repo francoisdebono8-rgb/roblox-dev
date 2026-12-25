@@ -1,3 +1,24 @@
+**DEV, 25/12 au soir : les huit kits ont chacun leur rythme, et l'équilibre est resserré (DEC-070, point 3)** — TECHNICAL. François, 13 h 25 : « J'ai pas pu analyser le rythme, mais je te fais confiance dessus. »
+- **Le même principe que THE AVENGER, une cadence par kit** (`Fighters.<kit>.AttackProfile`) : chaque coup se lit, tient jusqu'au suivant, et le dernier, armé plus longtemps, peut se garder. Temps entre les coups, bouton martelé :
+
+| Kit | Entre les coups (s) | Ce qu'on doit sentir |
+|---|---|---|
+| Flashstep | 0,24 · 0,22 · 0,34 | le plus vif |
+| GentleFist | 0,28 · 0,26 · 0,36 | un métronome |
+| Lion | 0,28 · 0,28 · 0,38 | la référence |
+| Copycat | 0,30 · 0,28 · 0,42 | mesuré, de plus en plus vite |
+| Mirage | 0,32 · 0,34 · 0,46 | le plus lent, sans geste perdu |
+| Leaf (5 coups) | 0,28 · 0,26 · 0,24 · 0,42 | il accélère, puis il arme |
+| Legion (5 coups) | 0,30 · 0,26 · 0,34 · 0,44 | irrégulier, un bagarreur |
+| Sand | 0,30 · 0,28 · 0,40 | de loin |
+
+- Avant, un adversaire qui gardait sortait de l'enchaînement après le premier coup, avec les sept kits. Test : CombatFeel, « the eight kits' strings ».
+- **Équilibre, ordinateur contre ordinateur** (`tests/kit_matrix.py`, deux forces, 112 manches par kit) : de 77-32 à **58-41**. Le bouclier de Sand revient moins vite, GentleFist frappe plus fort et tient mieux. Les cotes des rivaux suivent (`Rivals.EDGE`).
+- **Durée** : le premier combat d'un débutant dure 26 à 68 s selon le kit (milieu de trois essais, `FirstCombat`). François vise 30 à 40 s : Legion et Sand restent un peu longs.
+- **Trouvé en route** : quand on s'arrêtait après le troisième coup, la jambe revenait à la garde en une image (42 degrés). Elle y va en quatre (`VelmoraMotionEngine`, pour tous les kits).
+- La comparaison par la touche K est retirée.
+- **À faire** : l'avis de François kit par kit, puis les gestes eux-mêmes (ANIMATEUR). Rien n'est LIVE.
+
 **DEV, 25/12 : le grand saut, les figures, un combat d'un coup de poing, les saccades, le rythme qui se voit (JOUEUR-007, HUB-002, DEC-070)** — TECHNICAL, puis NATIVE_STUDIO dans ma fenêtre (`LAB/robots/NinjaDuel-v2j`, jamais enregistrée). François y a joué à 13 h 28 ; ce qu'il en a dit est dans les points ci-dessous, le reste est à juger par lui.
 - **Le grand saut** (`Client/HubLeap`, `LeapFX`) : Espace tenu en courant, il se charge, lâché il part ; un appui bref reste un saut. Vu : de 70 studs jusqu'à un toit haut de 26 à 30.
 - **Les saltos, refaits dans Blender d'après de vrais acrobates** (`tools/blender/p8_flips.py`, `cmu_body.py`, `Client/HubFlips`, `AuthoredJutsu45` et `45b`). François, 15 h 18 : « de vrais animes ninja retravaillé dans blender ». Film envoyé à 16 h 03, avant de les mettre dans le jeu ; son avis est attendu.
@@ -9,12 +30,12 @@
 - **On ne traverse plus les gens** (`Client/HubSolid`), sauf les passants, qui s'écartent. Vu : il s'arrête contre un maître à 1,7 stud, puis glisse autour. (Le premier essai le laissait passer : la liste relue deux fois par seconde retirait le poteau sous ses mains.)
 - **« Les attaques 1, 2, 3, 4 ne marchent pas toutes, ni les C »** : 2 et 3 n'étaient pas apprises et rien ne le disait (un cadenas, et ce qui l'ouvre) ; Y était refusé trop loin (il fonce maintenant) ; C seul n'ouvrait qu'une liste par-dessus les cartes (les cartes se retournent). **Une seule règle partout** : la rue laissait partir les quatre techniques, même celles que le combat garde fermées. Le serveur écrit ce qui est fermé (`Hub.shut`, `NinjaShut`), les pastilles de la rue portent le même cadenas, et le poteau d'entraînement demande les techniques qu'on a. Vu : 2 fermée, apprise, puis lancée.
 - **Les saccades, mesurées au profileur** : le premier combat d'une partie faisait six images lentes de suite (95, 85, 59, 49, 48, 51 ms), il en fait deux (50 et 42) ; toutes les deux secondes, pendant trois minutes, 30 à 60 ms perdues à relire tout le village pour rien ; la caméra du combat et la vue des cibles relisaient tout à chaque image. Les menus s'ouvrent sans image lente, sauf le marché (59 ms).
-- **« Je ne vois pas du tout la différence »** entre les deux rythmes : mesuré, il avait raison. Les trois premiers coups pesaient pareil, la caméra bougeait de moins d'un demi-degré, et le dernier coup, deviné par l'écran, était joué comme un petit coup (son, caméra, temps d'arrêt). Maintenant la série monte (`Presentation.STEPS`, `Camera.BEATS`) et le dernier coup porte : aux vrais clics, la focale serre de 2,6 puis 2,3 degrés, recule, puis serre de 8 au dernier. Un coup que le serveur annonce avant l'écran n'est plus joué deux fois. K remet l'écran d'avant avec le rythme d'avant.
+- **« Je ne vois pas du tout la différence »** entre les deux rythmes : mesuré, il avait raison. Les trois premiers coups pesaient pareil, la caméra bougeait de moins d'un demi-degré, et le dernier coup, deviné par l'écran, était joué comme un petit coup (son, caméra, temps d'arrêt). Maintenant la série monte (`Presentation.STEPS`, `Camera.BEATS`) et le dernier coup porte : aux vrais clics, la focale serre de 2,6 puis 2,3 degrés, recule, puis serre de 8 au dernier. Un coup que le serveur annonce avant l'écran n'est plus joué deux fois. François, 13 h 25 : « je te fais confiance dessus ». Le nouveau rythme est donc gardé, et la comparaison (touche K) est retirée.
 - **La course automatique** de 40 trajets aux vraies touches : deux arrêts, tous les deux sous les toits du bâtiment rouge. On peut s'approcher de tous les maîtres, rivaux et activités, de tous les côtés.
 - **Trouvé en route, de ma faute** : le cadenas posé ce midi arrêtait l'affichage du combat en plein milieu (`Players` jamais déclaré). Corrigé, et un test relit tous les scripts (`tests/Globals.spec.luau`).
-- **À faire** : le rythme des sept autres kits, l'équilibre remesuré, la manette et le téléphone, deux joueurs. Rien n'est LIVE.
+- **À faire** : la manette et le téléphone, deux joueurs. Rien n'est LIVE.
 
-**DEV, 24/12, 3 h : THE AVENGER a un nouveau rythme (DEC-070, points 3 et 4)** — TECHNICAL, puis NATIVE_STUDIO dans ma fenêtre (`LAB/robots/NinjaDuel-v2i`, jamais enregistrée). L'avis de François reste à venir : dans toute place Studio, **K** passe du nouveau rythme à celui d'avant, en plein combat (`Shared/DevRhythm`, à supprimer après son choix).
+**DEV, 24/12, 3 h : THE AVENGER a un nouveau rythme (DEC-070, points 3 et 4)** — TECHNICAL, puis NATIVE_STUDIO dans ma fenêtre (`LAB/robots/NinjaDuel-v2i`, jamais enregistrée). François, 25/12 : « je te fais confiance dessus ». La comparaison en jeu (touche K) est retirée.
 - **Trouvé en mesurant** : bouton martelé, ses quatre coups tombaient à 0,08 – 0,27 – 0,43 – 0,65 s (les huit kits sont pareils). Les départs étaient joués jusqu'à deux fois trop vite, la fin du geste ne se voyait jamais, et qui tenait sa garde sortait de l'enchaînement après le premier coup : l'enchaînement ne marchait que contre un corps immobile.
 - **Maintenant** (`Fighters.Lion.AttackProfile`) : 0,10 – 0,38 – 0,66 – 1,04 s ; chaque coup tient le corps jusqu'au suivant (`stun`, nouveau réglage par kit, `Brawler.start`), frappe 20 à 25 % plus fort, et seul le dernier, armé plus longtemps, se garde encore. Tests : CombatFeel 20.
 - **Pas fait** : les sept autres kits (sur ce modèle, une fois qu'il aura dit oui), l'ordinateur qui finit rarement ses enchaînements (`AI`, BreakOff1 et BreakOff2), les gestes eux-mêmes (ANIMATEUR).

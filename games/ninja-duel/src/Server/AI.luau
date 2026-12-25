@@ -1017,7 +1017,9 @@ function AI:update(now)
 			local palm=slotOf(a,"VacuumPalm")
 			if palm and c:request(a,palm,target.root.Position) then self:used("VacuumPalm",now);return end
 		end
-		if a.fighterId=="GentleFist" and a.combo>=2 and roll>=.18 and roll<(if self:owed("SixtyFourPalms",now) then .6 else .34) and distance<5 then
+		-- (25/12: his taps are further apart, fewer of his strings reach three) owed, one tap is enough
+		local due=a.fighterId=="GentleFist" and self:owed("SixtyFourPalms",now)
+		if a.fighterId=="GentleFist" and a.combo>=(if due then 1 else 2) and roll>=.18 and roll<(if due then .6 else .34) and distance<5 then
 			local palms=slotOf(a,"SixtyFourPalms")
 			if palms and c:request(a,palms,target.root.Position) then self:used("SixtyFourPalms",now);return end
 		end

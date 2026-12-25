@@ -17,8 +17,12 @@ local Fighters = {
 		-- longer; faster legs and techniques back almost at once.
 		Awakening = { Name = "YELLOW FLASH", Unreadable = true, Speed = 1.18, Regen = 1.5, Cooldown = 0.4, FlashWake = true, FlashPursuit = true, Arrival = 0.8, Color = { 255, 214, 92 } },
 		AttackProfile = {
-			Light1={startup=.82,recovery=.9,travel=1.08,angle=.24,kind="slash"},Light2={startup=.84,recovery=.9,travel=1.12,angle=-.3,kind="palm"},
-			Light3={startup=.82,recovery=.88,travel=1.2,angle=.36,impulseZ=52},Launcher={startup=.72,travel=1.16,impulseY=62},
+			-- (25/12, the rhythm of Lion's string, DEC-070) The quickest of the eight: two cuts and a
+			-- palm on one breath, then the drawn one. Each holds until the next; the last can be guarded.
+			Light1={startup=.9,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.57,damage=1.21},
+			Light2={startup=1.1,recovery=.9,travel=1.12,angle=-.3,kind="palm",stun=.53,damage=1.21},
+			Light4={startup=1.11,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.64,damage=1.21},
+			Light3={startup=1.75,recovery=.88,travel=1.2,angle=.36,impulseZ=52,damage=1.32},Launcher={startup=.72,travel=1.16,impulseY=62},
 			DashAttack={startup=.78,travel=1.16,angle=-.18},Air1={startup=.8,angle=.24},Air2={startup=.82,angle=-.3},Slam={startup=.78,recovery=.86},
 		},
 		Skin = { 225, 196, 166 }, Hair = { 225, 228, 212 }, Outfit = { 45, 104, 156 },
@@ -38,8 +42,8 @@ local Fighters = {
 		Name = "Itachi", FullName = "Itachi Uchiha", Age = 13, Title = "THE SHARINGAN PRODIGY", Color = { 222, 70, 80 },
 		Routes = "rising: palm (shuriken cover the climb)  ·  low: reaping sweep  ·  around: feint step (an afterimage stays)  ·  air: side kick (drive) / hammer drop (spike) / hook switch",
 		Description = "Sharingan already awakened. Reads, precise shuriken, deception and Katon fire.",
-		Health = 130, Chakra = 125, ChakraRegen = 8.6, Speed = 18.5, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 0.98,
-		CombatTravel = 0.98, CombatDamage = 1.15, DashScale = 0.8, StrikeTurnScale = 1.1, GuardStrength = 0.08, PreferredRange = 10,
+		Health = 136, Chakra = 125, ChakraRegen = 8.6, Speed = 18.5, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 0.98,
+		CombatTravel = 0.98, CombatDamage = 1.22, DashScale = 0.8, StrikeTurnScale = 1.1, GuardStrength = 0.08, PreferredRange = 10,
 		-- The Sharingan (three tomoe at 13): it sees strikes coming. Wider parry
 		-- and perfect-dodge windows, each successful one opens a counter, and a
 		-- raised guard tracks a teleport instead of being crossed up.
@@ -57,8 +61,11 @@ local Fighters = {
 		-- Tsukuyomi holds the body in front of him 1.5 s (once a fight, as the awakening).
 		Awakening = { Name = "SHARINGAN FOCUS", Speed = 1.06, Regen = 1.4, Cooldown = 0.6, CostScale = 0.6, Windows = 1.5, GuardRead = true, WhiffRead = 9, Tsukuyomi = 1.5, Color = { 230, 40, 50 } },
 		AttackProfile = {
-			Light1={startup=.96,recovery=.9,travel=.92,range=6.6},Light2={startup=.98,recovery=.88,travel=.9,range=7,chainTool=true,kind="palm"},
-			Light3={startup=1.02,recovery=1.0,travel=.86,impulseZ=60,kind="kick"},Heavy={startup=.98,recovery=1.02,travel=.9},
+			-- (25/12, DEC-070) The slowest hands, never a wasted one: even, unhurried, a long last kick.
+			Light1={startup=1.15,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.74,damage=1.38},
+			Light2={startup=1.6,active=1.33,recovery=.88,travel=.9,range=7,chainTool=true,kind="palm",stun=.78,damage=1.38},
+			Light4={startup=2,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.87,damage=1.38},
+			Light3={startup=2.5,active=1.1,recovery=1.0,travel=.86,impulseZ=60,kind="kick",damage=1.49},Heavy={startup=.98,recovery=1.02,travel=.9},
 			-- (07/11, Studio + gate: the body flew off at ~23 studs/s and the E chase,
 			-- ending where it was, came up 5 studs short: both air strikes missed)
 			Launcher={startup=1.0,travel=.86,impulseY=53,impulseZ=10},DashAttack={startup=.95,travel=.92},
@@ -82,8 +89,8 @@ local Fighters = {
 		Name = "Neji", FullName = "Neji Hyuga", Age = 13, Title = "THE HYUGA GENIUS", Color = { 176, 196, 255 },
 		Routes = "rising: palm heel under the chin  ·  low: rotation sweep (closes two points)  ·  around: circular step onto a chakra point  ·  air: twin palms (drive) / descending palm (spike) / spinning palm (switch)",
 		Description = "Byakugan and the Gentle Fist. Palms that close chakra points, a perfect rotation defence.",
-		Health = 130, Chakra = 115, ChakraRegen = 7.6, Speed = 18.5, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 1.02,
-		CombatTravel = 1.0, CombatDamage = 1.12, DashScale = 1.0, GuardStrength = 0.1, PreferredRange = 5,
+		Health = 142, Chakra = 115, ChakraRegen = 7.6, Speed = 19, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 1.02,
+		CombatTravel = 1.05, CombatDamage = 1.38, DashScale = 1.1, GuardStrength = 0.12, PreferredRange = 5,
 		ComboToolCancel = true, CombatStyle = "GentleFist", Tool = "Kunai",
 		-- Neji: standard kunai, secondary to the Gentle Fist.
 		ToolMastery = { Kind = "kunai", Count = 1, Speed = 86, Damage = 3, Recover = .85 },
@@ -98,8 +105,11 @@ local Fighters = {
 		-- one closes a chakra point, slowing the victim's chakra recovery.
 		GentleFist = { Drain = 6, GuardDrain = 3, RegenCut = 0.15, MaxPoints = 4, Duration = 5 },
 		AttackProfile = {
-			Light1={startup=.92,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body"},Light2={startup=.94,recovery=.9,travel=1.0,range=6.6,kind="tenketsu"},
-			Light3={startup=1.0,recovery=.96,travel=1.05,impulseZ=54,kind="palm"},Heavy={startup=1.02,recovery=1.0,kind="palm"},
+			-- (25/12, DEC-070) A metronome: three taps on the same beat, then the open palm.
+			Light1={startup=1.1,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.61,damage=1.32},
+			Light2={startup=1.2,active=1.17,recovery=.9,travel=1.0,range=6.6,kind="tenketsu",stun=.61,damage=1.32},
+			Light4={startup=1.33,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.68,damage=1.32},
+			Light3={startup=1.83,recovery=.96,travel=1.05,impulseZ=54,kind="palm",damage=1.43},PalmThrust={startup=1.75,damage=1.38},Heavy={startup=1.02,recovery=1.0,kind="palm"},
 			Launcher={startup=.98,travel=.95,impulseY=56},DashAttack={startup=.94,travel=1.02},
 			Air1={startup=.96},Air2={startup=.98},Slam={startup=1.0},
 		},
@@ -119,8 +129,8 @@ local Fighters = {
 		Name = "Sasuke", FullName = "Sasuke Uchiha", Age = 12, Title = "THE ROOKIE OF THE YEAR", Color = { 92, 132, 255 },
 		Routes = "rising: a kick into Shadow of the Dancing Leaf (heavy in the air: LION COMBO)  ·  low: kick sweep  ·  around: vault over into a back kick  ·  air: drive / axe kick (spike) / switch",
 		Description = "Pressure. Kicks, wire and fire. A launcher he follows into the air and a Chidori that ends everything — or him.",
-		Health = 130, Chakra = 105, ChakraRegen = 7.5, Speed = 19, SprintScale = 1.1, JumpScale = 1.15, AirControlScale = 1.15, AccelerationScale = 1.12,
-		CombatTravel = 1.12, CombatDamage = 1.1, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
+		Health = 136, Chakra = 105, ChakraRegen = 7.5, Speed = 19, SprintScale = 1.1, JumpScale = 1.15, AirControlScale = 1.15, AccelerationScale = 1.12,
+		CombatTravel = 1.12, CombatDamage = 1.2, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
 		ComboToolCancel = true, CombatStyle = "Lion", Tool = "Shuriken",
 		-- Aggressive shuriken use: a fast pair and a short recovery.
 		ToolMastery = { Kind = "shuriken", Count = 2, Speed = 92, Damage = 2, Recover = .6 },
@@ -141,10 +151,10 @@ local Fighters = {
 		-- holds the body until the next one (stun), it hits harder, and only the finisher,
 		-- wound up longer, can still be guarded. The model for the seven others once he likes it.
 		AttackProfile = {
-			Light1={startup=1.15,active=1.33,stun=.7,damage=1.2},
-			Light2={startup=1.3,active=1.25,stun=.66,damage=1.2,range=6.6,kind="kick"},
-			Light4={startup=1.25,active=1.33,stun=.72,damage=1.2},
-			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.25},
+			Light1={startup=1.15,active=1.33,stun=.7,damage=1.32},
+			Light2={startup=1.3,active=1.25,stun=.66,damage=1.32,range=6.6,kind="kick"},
+			Light4={startup=1.25,active=1.33,stun=.72,damage=1.32},
+			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.38},
 			DashAttack={startup=1.2,active=1.05,travel=1.1,stun=.6,damage=1.15},
 			Air1={startup=1.3,active=1.2,damage=1.15},Air2={startup=1.5,active=1.15,damage=1.15},
 		},
@@ -179,15 +189,15 @@ local Fighters = {
 	Sand = {
 		Name = "Gaara", FullName = "Gaara of the Sand", Age = 12, Title = "THE SAND PRODIGY", Color = { 222, 176, 112 },
 		Description = "The sand fights for him: an automatic shield, long sand lashes and a coffin that binds. Slow, patient, crushing.",
-		Health = 138, Chakra = 130, ChakraRegen = 7, Speed = 16.5, SprintScale = 0.85, JumpScale = 0.9, AirControlScale = 0.85, AccelerationScale = 0.85,
-		CombatTravel = 0.2, CombatDamage = 0.88, DashScale = 1, GuardStrength = 0.1, PreferredRange = 11,
+		Health = 130, Chakra = 130, ChakraRegen = 7, Speed = 16.5, SprintScale = 0.85, JumpScale = 0.9, AirControlScale = 0.85, AccelerationScale = 0.85,
+		CombatTravel = 0.2, CombatDamage = 0.8, DashScale = 1, GuardStrength = 0.1, PreferredRange = 11,
 		ComboToolCancel = true, CombatStyle = "Sand", Tool = "Sand",
 		-- Sand shield: while charged it stops hits by itself (not while he is
 		-- attacking or already hurt). A heavy blow, a third string hit or a
 		-- Rasengan breaks it outright; charges come back one at a time.
 		-- Cover: the cosine past which the sand no longer reaches (-0.4: it
 		-- covers ~130 degrees either side of his facing, never his back).
-		SandShield = { Charges = 3, Regen = 3.5, Break = 17, Cover = -0.4 },
+		SandShield = { Charges = 3, Regen = 7.5, Break = 13, Cover = -0.4 }, -- (25/12: a charge back every 3.5 s, he lost half of what the others lose)
 		-- His heavy is not a punch: sand erupts under the opponent at range.
 		-- (Stage 6) △ is the sand hand (no launch: hammering it no longer juggles);
 		-- the pillar is only toward + □ in a string.
@@ -202,8 +212,10 @@ local Fighters = {
 			-- (Studio soaks: lashes out on nearly a fist's startup let him out-hit
 			-- Lee both ways; the reach is now read before it lands and a whiff is
 			-- punished — slow, oppressive at his range, punishable when bypassed.)
-			Light1={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.8},Light2={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.5},
-			Light3={startup=1.9,recovery=1.5,travel=.25,range=9,depth=8,offset=4.5,width=4.2,impulseZ=56,damage=.5},DashAttack={startup=1.1,travel=.8,range=8.5},
+			Light1={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.7},Light2={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.74,stun=.66},
+			-- (25/12, DEC-070: each lash holds until the next, the last can be guarded)
+			Light4={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.72},
+			Light3={startup=2.2,recovery=1.5,travel=.25,range=9,depth=8,offset=4.5,width=4.2,impulseZ=56,damage=.74},DashAttack={startup=1.1,travel=.8,range=8.5},
 			Air1={startup=1.1,range=8},Air2={startup=1.1,range=8},Slam={startup=1.1},
 		},
 		Skin = { 236, 214, 196 }, Hair = { 164, 42, 34 }, Outfit = { 52, 46, 52 },
@@ -227,7 +239,7 @@ local Fighters = {
 		Health = 140, Chakra = 100, ChakraRegen = 9.5, Speed = 20, SprintScale = 1.2, JumpScale = 1.15, AirControlScale = 1.12, AccelerationScale = 1.22,
 		-- (Stage 6) His ground string is five hits (everyone else four).
 		StringLength = 5,
-		CombatTravel = 1.15, CombatDamage = 1.0, DashScale = 1.12, GuardStrength = 0.08, PreferredRange = 4.5,
+		CombatTravel = 1.15, CombatDamage = 1.06, DashScale = 1.12, GuardStrength = 0.08, PreferredRange = 4.5,
 		ComboToolCancel = false, CombatStyle = "Taijutsu", Tool = "Deflect",
 		-- Heavy after two clean hits is the rising kick too (into the chase).
 		LauncherMove = "LeafRising",
@@ -251,8 +263,12 @@ local Fighters = {
 		-- damage and the health they cost grow with each.
 		Awakening = { Name = "EIGHT GATES", Unreadable = true, Speed = 1.18, Damage = 1.1, Regen = 1.6, Cooldown = 0.5, HealthDrain = 2, Gates = { Step = 4, Max = 5 }, Duration = 22, Color = { 120, 230, 140 } },
 		AttackProfile = {
-			Light1={startup=.85,recovery=.9,travel=1.1},Light2={startup=.86,recovery=.9,range=6.6,kind="kick",damage=.8},
-			Light3={startup=.9,recovery=.95,impulseZ=58,range=6.8,damage=.75},Heavy={startup=.9},
+			-- (25/12, DEC-070) Five blows that come faster and faster, then the one he winds up for good.
+			Light1={startup=1,active=1.25,recovery=.9,travel=1.1,stun=.65,damage=1.32},
+			Light2={startup=1.3,active=1.17,recovery=.9,range=6.6,kind="kick",stun=.61,damage=1.05},
+			Light4={startup=1.33,active=1.08,recovery=.9,travel=1.1,stun=.57,damage=1.32},
+			Light5={startup=1.1,active=1.25,recovery=.9,range=6.6,kind="kick",stun=.8,damage=1.05},
+			Light3={startup=2.25,active=1.1,recovery=.95,impulseZ=62,range=6.8,damage=1.1},Heavy={startup=.9},
 			DashAttack={startup=.9,travel=1.15},Air1={startup=.86},Air2={startup=.86},
 		},
 		Skin = { 238, 208, 180 }, Hair = { 16, 16, 20 }, Outfit = { 52, 140, 66 },
@@ -275,7 +291,7 @@ local Fighters = {
 		Name = "Naruto", FullName = "Naruto Uzumaki", Age = 13, Title = "THE NUMBER ONE SURPRISE", Color = { 255, 140, 40 },
 		Routes = "third hit: a clone kicks from behind  ·  rising: Uzumaki Barrage, clones kick him up (chase, then heavy: NARUTO RENDAN)  ·  low: tackle into the legs  ·  around: a clone strikes from his side  ·  air: drive / axe kick (spike) / switch  ·  chakra + tool: the kunai turns into a clone",
 		Description = "Shadow clones that carry his routes and fall to one blow, a Rasengan he can only shape with a clone, the biggest reserve — and the Nine-Tails' red chakra when it all goes wrong.",
-		Health = 150, Chakra = 160, ChakraRegen = 6.5, Speed = 18.5, SprintScale = 1.12, JumpScale = 1.1, AirControlScale = 1.0, AccelerationScale = 1.08,
+		Health = 148, Chakra = 160, ChakraRegen = 6.5, Speed = 18.5, SprintScale = 1.12, JumpScale = 1.1, AirControlScale = 1.0, AccelerationScale = 1.08,
 		-- (Stage 6) His ground string is five hits (everyone else four).
 		StringLength = 5,
 		CombatTravel = 1.05, CombatDamage = 0.82, DashScale = 1.05, GuardStrength = 0.08, PreferredRange = 6,
@@ -310,8 +326,12 @@ local Fighters = {
 		Awakening = { Name = "NINE-TAILS CHAKRA", Speed = 1.15, Damage = 1.1, Regen = 1.8, Cooldown = 0.5, Recovery = 0.78, NoBodies = true, Color = { 255, 96, 40 } },
 		AttackProfile = {
 			-- A wide hook, a straight, a push kick: a brawler's string.
-			Light1={startup=.94,recovery=.96,travel=1.12,zone="head"},Light2={startup=.96,recovery=.94,travel=1.08,zone="body"},
-			Light3={startup=1.02,recovery=1.0,impulseZ=54,kind="kick"},Heavy={startup=1.0,recovery=1.04},
+			-- (25/12, DEC-070) Uneven, a street fighter's: long, short, a wait, then the kick from far back.
+			Light1={startup=1.1,active=1.33,recovery=.96,travel=1.12,zone="head",stun=.69,damage=1.22},
+			Light2={startup=1.4,active=1.08,recovery=.94,travel=1.08,zone="body",stun=.6,damage=1.22},
+			Light4={startup=1.44,active=1.33,recovery=.96,travel=1.12,zone="head",stun=.78,damage=1.22},
+			Light5={startup=1.8,active=1.33,recovery=.94,travel=1.08,zone="body",stun=.84,damage=1.22},
+			Light3={startup=2.33,active=1.1,recovery=1.0,impulseZ=60,kind="kick",damage=1.28},Heavy={startup=1.0,recovery=1.04},
 			DashAttack={startup=.95,travel=1.1},Air1={startup=.95},Air2={startup=.95},
 		},
 		Skin = { 240, 204, 170 }, Hair = { 250, 206, 70 }, Outfit = { 244, 130, 36 },
@@ -432,7 +452,7 @@ local Fighters = {
 		Routes = "rising: launcher  ·  low: sweep  ·  around: feint step  ·  air: drive / spike / switch",
 		Description = "The Copy Ninja: the jutsu you cast in front of him is his next. A Sharingan that reads, hounds that hold and the Lightning Blade.",
 		Health = 130, Chakra = 120, ChakraRegen = 7.6, Speed = 19, SprintScale = 1.08, JumpScale = 1.05, AirControlScale = 1.05, AccelerationScale = 1.06,
-		CombatTravel = 1.06, CombatDamage = 1.05, DashScale = 1.05, GuardStrength = 0.1, PreferredRange = 7,
+		CombatTravel = 1.06, CombatDamage = 0.98, DashScale = 1.05, GuardStrength = 0.1, PreferredRange = 7,
 		ComboToolCancel = true, CombatStyle = "Control", Tool = "Kunai",
 		ToolMastery = { Kind = "kunai", Count = 1, Speed = 92, Damage = 3, Recover = .62 },
 		-- (User 29/10: "Kakashi petit, version Storm, un petit sabre dans le
@@ -463,8 +483,11 @@ local Fighters = {
 				ra={raise=20,out=6,twist=10,elbow=50,wrist=0},la={raise=56,out=-20,twist=-30,elbow=80,wrist=-10},
 				rf={x=.2,z=.55,yaw=30},lf={x=-.1,z=-.55,yaw=-6},breath=.8,tempo=5} },
 		AttackProfile = {
-			Light1={startup=.92,recovery=.92,travel=1.04},Light2={startup=.94,recovery=.9,travel=1.04,kind="kick"},
-			Light3={startup=1.0,recovery=.96,impulseZ=54},Heavy={startup=.98},
+			-- (25/12, DEC-070) Measured, a shade quicker each time, the last from the shoulder.
+			Light1={startup=1.05,active=1.33,recovery=.92,travel=1.04,stun=.7,damage=1.16},
+			Light2={startup=1.4,active=1.25,recovery=.9,travel=1.04,kind="kick",stun=.65,damage=1.16},
+			Light4={startup=1.44,active=1.25,recovery=.92,travel=1.04,stun=.79,damage=1.16},
+			Light3={startup=2.25,active=1.1,recovery=.96,impulseZ=58,damage=1.21},Heavy={startup=.98},
 			Launcher={startup=.96,impulseY=56},DashAttack={startup=.92,travel=1.08},Air1={startup=.94},Air2={startup=.94},
 		},
 		Skin = { 226, 200, 178 }, Hair = { 214, 218, 222 }, Outfit = { 40, 50, 72 },

@@ -54,7 +54,7 @@ Presentation.FLASH=FLASH
 function Presentation:hitstop(keys,style,direction,now,step)
 	local stop=Presentation.STOP[style or ""]
 	if not stop then return 0 end
-	if step and not Presentation.flat and (style=="light" or style=="air" or step=="last") then stop=if step=="last" then math.max(stop,Presentation.STEP_STOP.last) else Presentation.STEP_STOP[step] or stop end
+	if step and (style=="light" or style=="air" or step=="last") then stop=if step=="last" then math.max(stop,Presentation.STEP_STOP.last) else Presentation.STEP_STOP[step] or stop end
 	now=now or os.clock()
 	for key,struck in keys do
 		local f=self.freeze[key]
@@ -649,7 +649,7 @@ end
 -- (25/12) The last blow of the string: the lens draws back while he winds it up, started at
 -- `at`, landing `contact` seconds later.
 function Presentation:drawBack(name,at,contact)
-	if Presentation.flat or contact<.12 or Presentation.guessStyle(name)~="finisher" then return false end
+	if contact<.12 or Presentation.guessStyle(name)~="finisher" then return false end
 	if not (self.camera and self.camera.windup) then return false end
 	self.camera:windup(at,contact)
 	return true
@@ -743,7 +743,7 @@ function Presentation:localContact(data,myPos,theirPos,now)
 	g.checked=true
 	if now-g.at>g.contact+.2 then return nil end
 	if not Presentation.contactOpen(data and data.bot,myPos,theirPos,g.reach) then return nil end
-	local style=if Presentation.flat then (if g.name=="Heavy" then "launcher" else "light") else Presentation.guessStyle(g.name)
+	local style=Presentation.guessStyle(g.name)
 	local at=myPos:Lerp(theirPos,.7)+Vector3.new(0,.6,0)
 	self.localHit={at=now,name=g.name,style=style,position=at,step=Presentation.stepOf(g.name,style)}
 	return self.localHit
@@ -1058,7 +1058,7 @@ function Presentation:impacts(data,camera)
     impact.step=step
     Feedback.impact(impact.style or "light",impact.position,impact)
     if camera and camera.impulse then camera:impulse(impact.style,impact.role,impact) end
-    if step and camera and camera.strike and data.human and data.bot and not Presentation.flat and STRUCK[impact.style or ""] then
+    if step and camera and camera.strike and data.human and data.bot and STRUCK[impact.style or ""] then
      camera:strike(step,impact.victim==data.human.id,os.clock())
     end
     -- (FEEL 05/11) the hit stop for a contact the client did not guess: both
@@ -1236,9 +1236,9 @@ function Presentation:update(data,dt)
     local them=bot and bot:FindFirstChild("HumanoidRootPart")
     local hit=self:localContact(data,me and me.Position,them and them.Position,now)
     if hit then
-     Feedback.impact(hit.style,hit.position,{victim=data.bot and data.bot.id,predicted=true,step=if Presentation.flat then nil else hit.step})
+     Feedback.impact(hit.style,hit.position,{victim=data.bot and data.bot.id,predicted=true,step=hit.step})
      if self.camera and self.camera.impulse then self.camera:impulse(hit.style,"attacker",{predicted=true}) end
-     if self.camera and self.camera.strike and not Presentation.flat then self.camera:strike(hit.step,false,now) end
+     if self.camera and self.camera.strike then self.camera:strike(hit.step,false,now) end
      -- (FEEL 05/11) the blow lands on the frame the fist arrives: both bodies
      -- hold, the struck one flashes and shakes along the strike.
      local dir=if me and them then Vector3.new(them.Position.X-me.Position.X,0,them.Position.Z-me.Position.Z) else nil

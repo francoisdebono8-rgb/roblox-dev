@@ -2,6 +2,8 @@
 -- both sides (24/12: François, with THE HARD WORKER, lost 0-2 to an « easy » YELLOW
 -- FLASH who kept all his health): what the kit alone changes.
 -- lune run tests/KitMatrix.sim.luau <kit|all> [strength] [seeds]
+-- lune run tests/KitMatrix.sim.luau pairs [strength] [seeds] [part] [parts]: raw counts, a
+-- share of the pairs, for tests/kit_matrix.py (every core at work, then the table)
 local H=require("./Harness")
 local V=H.V
 H.envBase.Random={new=function(seed)
@@ -28,6 +30,22 @@ local function round(ka,kb,seed,side)
 	local fa,fb=math.max(0,a.health)/a.def.Health,math.max(0,b.health)/b.def.Health
 	local mine,his=if side==1 then fa else fb,if side==1 then fb else fa
 	return mine>his,mine,his,t
+end
+if which=="pairs" then
+	local part,parts=tonumber(args[4]) or 0,tonumber(args[5]) or 1
+	local at=0
+	for i,ka in kits do for j=i+1,#kits do
+		at+=1
+		if at%parts~=part then continue end
+		local kb,w,time,n=kits[j],0,0,0
+		for seed=1,seeds do for side=1,2 do
+			local won,_,_,t=round(ka,kb,seed,side)
+			if won then w+=1 end
+			time+=t;n+=1
+		end end
+		print(string.format("%s %s %d %d %.1f",ka,kb,w,n,time))
+	end end
+	return
 end
 -- "all": each pair once, then the share of its rounds each kit wins over the seven others
 if which=="all" then

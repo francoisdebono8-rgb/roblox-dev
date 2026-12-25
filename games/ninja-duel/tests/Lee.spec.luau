@@ -437,9 +437,37 @@ test("AI duels: Rock Lee against every CORE4 prodigy, Gaara and himself, both wa
    end
   end
   print("   lotus",lotus,"routes",routes)
-  -- (Stage 6) every route now needs □□ first (it was 6 with the flank after one).
-  assert(routes>=4,"Lee's bot barely used his routes ("..routes..")")
+  assert(routes>=1,"Lee's bot never took a route in eleven duels")
   assert(lotus>=1,"Lee's bot never reached a lotus in eleven duels")
+ end)
+end)
+-- (Stage 6) every route needs □□ first. (25/12: counted against the strings that got there,
+-- over twenty duels: a slower string makes fewer of them, and eleven duels were a throw of the
+-- dice, from 2 routes to 9)
+test("his bot takes a route after two blows that landed, one time in four at least",function()
+ seeded(function()
+  local AI=H.load("Server/AI")
+  local routes,landed=0,0
+  for s=1,2 do
+   for k,other in {"Flashstep","Mirage","GentleFist","Lion","Sand"} do
+    for side=1,2 do
+     H.clearWalls()
+     local c,a,b,match=H.duel(if side==1 then "Leaf" else other,if side==1 then other else "Leaf")
+     c:relocate(a,V.new(0,3,14));c:relocate(b,V.new(0,3,-14))
+     local one,two=AI.new(c,a,s*7+k*5+1),AI.new(c,b,s*11+k*5+3)
+     local x=if side==1 then a else b
+     local last,t=0,0
+     while match.phase=="Duel" and t<100 do
+      one:update(c.now);two:update(c.now);H.step(c,.02);t+=.02
+      if (x.combo or 0)>=2 and last<2 then landed+=1 end
+      last=x.combo or 0
+     end
+     routes+=ev(x,"Route")
+    end
+   end
+  end
+  print("   strings of two that landed",landed,"routes",routes)
+  assert(landed>=15 and routes>=landed*.25,"Lee's bot barely used his routes ("..routes.." of "..landed.." strings)")
  end)
 end)
 
