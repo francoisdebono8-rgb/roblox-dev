@@ -52,6 +52,8 @@ local BODY=Font.new("rbxasset://fonts/families/BuilderSans.json",Enum.FontWeight
 -- the cooling's ink from the bottom), seconds (text), faded, ready, tick}.
 function Street.seal(t:any)
 	if not t then return {shade=0,seconds="",faded=true,ready=false,tick=false} end
+	-- (DEV 25/12) not learned yet: a padlock over its drawing, as on a duel's card
+	if t.locked then return {shade=0,seconds="",faded=true,ready=false,tick=false,lock=true} end
 	local gap=math.max(.01,t.gap or 1)
 	local cooling=(t.left or 0)>0
 	return {
@@ -309,6 +311,20 @@ function Street:used() self.usedAt=os.clock() end
 -- Whether the street's walk is on (set by Client/HubClient's showHud).
 function Street:setWalking(on) self.walking=on==true end
 
+-- (DEV 25/12) The padlock of a seal (Client/UI.padlock, the one of a duel's cards), made the
+-- first time a technique is not learned yet.
+function Street:lock(s,on)
+	if on and s.padlock==nil then
+		s.padlock=false
+		pcall(function()
+			local lock=require(script.Parent.UI).padlock(s.holder,UDim2.fromScale(.5,.5),Logic.INK,Street.PAPER,4)
+			create("UIScale",lock,{Scale=.62})
+			s.padlock=lock
+		end)
+	end
+	if s.padlock then s.padlock.Visible=on end
+end
+
 function Street:step()
 	local me=Players.LocalPlayer
 	local f=self.getFight()
@@ -358,8 +374,9 @@ function Street:step()
 			local picto=okA and UIAssets.iconName and id(UIAssets.iconName(t.id)) or nil
 			s.pic.Image=picto or "";s.pic.Visible=picto~=nil
 			s.word.Visible=picto==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
-			s.pic.ImageTransparency=if look.faded then .55 else 0
-			s.word.TextTransparency=if look.faded then .55 else 0
+			s.pic.ImageTransparency=if look.lock then .82 elseif look.faded then .55 else 0
+			s.word.TextTransparency=if look.lock then .82 elseif look.faded then .55 else 0
+			self:lock(s,look.lock==true)
 			s.shade.Size=UDim2.fromScale(1,look.shade)
 			s.secs.Text=look.seconds
 			s.tick.Visible=look.tick

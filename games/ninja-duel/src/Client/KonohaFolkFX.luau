@@ -241,6 +241,16 @@ local function pose(j,p)
 	end
 end
 
+-- the pose a part `k` of the way from `a` to `b`
+local function between(a,b,k)
+	if k<=.01 or not b then return a end
+	if k>=.99 or not a then return b end
+	local out={}
+	for name,cf in a do out[name]=cf:Lerp(b[name] or CFrame.new(),k) end
+	for name,cf in b do if a[name]==nil then out[name]=CFrame.new():Lerp(cf,k) end end
+	return out
+end
+
 -- (27/11 late, François: « on reprend tout sur de nouvelles bonnes bases ») The village's own
 -- people (Shared/FolkLooks: his sheets N04-N10), one at a time as each is finished: a real R15
 -- body built by the server (ReplicatedStorage.NinjaDuel.FolkBodies), dressed with its set's
@@ -296,6 +306,116 @@ function Folk.comeOut(walker,dress,bare)
 	end)
 end
 
+-- (25/12, DEV; François: « la fluidité des PNJ dans le monde ») On his lane he was put where
+-- his clock said: he stopped dead, turned about in one frame, jumped to a ring's edge, thirty
+-- times a second beside a player drawn at sixty. He goes after that place with a weight of his
+-- own now: he starts, slows down, turns round, his legs follow the ground he covers; he steps
+-- out of a runner's way, and looks at who passes near him.
+--   omega   how fast he catches up with his place (a critically damped spring, 1/s), `quick`
+--           when he is struck or steps aside; `fast` the most he runs (studs/s), `late` the most
+--           he hurries, so many times his pace; further than `far` studs from it (he was out
+--           of sight) he is simply there
+--   turn    how fast he turns (1/s); ease: from standing to walking and back (1/s)
+--   near    drawn at every frame within this many studs, thirty times a second within `mid`
+Folk.GO={omega=9,quick=18,fast=26,late=1.5,far=70,turn=7,ease=7,near=90,mid=170,aside=3,asideSpeed=12,look=13}
+-- (pure) Where he is `dt` later, going from `pos` (his speed `vel`) after the place `at`.
+function Folk.chase(pos,vel,at,dt,omega,fast)
+	local d=pos-at
+	local gap=d.Magnitude
+	if gap>Folk.GO.far then return at,Vector3.zero end
+	local lead=2*fast/omega
+	if gap>lead then at=pos-d*(lead/gap);d=pos-at end
+	local c=vel+d*omega
+	local e=math.exp(-omega*dt)
+	return at+(d+c*dt)*e,(vel-c*(omega*dt))*e
+end
+-- (pure) His facing (an angle; 0 looks to -Z) `dt` later, turning to the direction `dir` the
+-- short way round.
+function Folk.face(yaw,dir,rate,dt)
+	if dir.X*dir.X+dir.Z*dir.Z<1e-6 then return yaw end
+	local want=math.atan2(-dir.X,-dir.Z)
+	local off=(want-yaw+math.pi)%(2*math.pi)-math.pi
+	return yaw+off*(1-math.exp(-rate*dt))
+end
+-- (pure) How much he walks (0 standing, 1 walking) and how much he runs, at this speed.
+function Folk.gait(speed,pace)
+	return math.clamp((speed-.4)/(pace*.5),0,1),math.clamp((speed/pace-1.35)/.8,0,1)
+end
+-- (pure) Somebody runs from `from` at `vel` and he is in his way at `at`: the step aside, or nil.
+function Folk.aside(at,from,vel)
+	local flat=Vector3.new(vel.X,0,vel.Z)
+	local speed=flat.Magnitude
+	if speed<Folk.GO.asideSpeed then return nil end
+	local way=flat/speed
+	local rel=Vector3.new(at.X-from.X,0,at.Z-from.Z)
+	local ahead=rel:Dot(way)
+	if ahead<-2 or ahead>4+speed*.45 then return nil end
+	local side=rel-way*ahead
+	local off=side.Magnitude
+	if off>=Folk.GO.aside then return nil end
+	local out=if off>.1 then side/off else Vector3.new(-way.Z,0,way.X)
+	return out*(Folk.GO.aside-off)
+end
+-- (pure) How far he turns his head (an angle) to look at `who` from `at`, facing `yaw`: 0 for
+-- somebody far, or behind him.
+function Folk.glance(at,yaw,who)
+	local rel=Vector3.new(who.X-at.X,0,who.Z-at.Z)
+	local d=rel.Magnitude
+	if d>Folk.GO.look or d<.5 then return 0 end
+	local off=(math.atan2(-rel.X,-rel.Z)-yaw+math.pi)%(2*math.pi)-math.pi
+	if math.abs(off)>1.9 then return 0 end
+	return math.clamp(off,-1.05,1.05)
+end
+
+-- (25/12, DEV; François: « qu'on puisse déclencher un combat en patatant quelqu'un ») A
+-- blow in the street (Client/HubFightClient) meets a villager: he reels back from it, says
+-- what he thinks of it, then runs off along his street; one who stands at a counter reels
+-- and holds his arms up. Hit HITS times in WINDOW seconds, somebody of the village comes for
+-- him (the server's: Server/HubFight.defend).
+Folk.STRUCK={reel=.5,run=2.8,pace=3.4,back=2.6,HITS=3,WINDOW=7,say=1.7}
+Folk.WORDS={"Ow! What was that for?!","HEY!","Help! He's crazy!","My lunch! You made me drop my lunch!","I just work here!","Not the face!","MOM!","Somebody stop him!"}
+Folk.list={}
+Folk.hits={}
+-- (pure) The time on his round at which he is where he is now, going the other way
+-- (Folk.at: a->b, 2.5 s, b->a, 3 s); nil where he stands and waits.
+function Folk.turned(route,t,speed)
+	if route.still then return nil end
+	local walk=(route.b-route.a).Magnitude/speed
+	local period=2*walk+5.5
+	local u=(t+route.start*period)%period
+	if u<walk then return (walk+2.5+(walk-u))-u end
+	local v=u-walk-2.5
+	if v>=0 and v<walk then return (walk-v)-u end
+	return nil
+end
+-- What the blow of `box` (its frame, its size) met: the nearest one struck, and how many
+-- blows villagers have taken lately. `from`: who strikes.
+function Folk.strike(cf,size,from,now)
+	local best,bestD=nil,math.huge
+	for _,w in Folk.list do
+		if not w.out or not w.root then continue end
+		local at=w.root.Position
+		local l=cf:PointToObjectSpace(at)
+		if math.abs(l.X)<=size.X/2+1.1 and math.abs(l.Y)<=size.Y/2+2 and math.abs(l.Z)<=size.Z/2+1.1 then
+			local d=(at-from).Magnitude
+			if d<bestD then best,bestD=w,d end
+		end
+	end
+	if not best then return nil,0 end
+	local away=Vector3.new(best.root.Position.X-from.X,0,best.root.Position.Z-from.Z)
+	best.struck={at=now,dir=if away.Magnitude>.1 then away.Unit else Vector3.xAxis,skip=best.struck and best.struck.skip or 0,turned=false}
+	Folk.said=(Folk.said or 0)+1
+	pcall(function()
+		local model,serial=best.model,Folk.said
+		game:GetService("CollectionService"):AddTag(model,"NinjaSay")
+		model:SetAttribute("NinjaSay",Folk.WORDS[(serial-1)%#Folk.WORDS+1]);model:SetAttribute("NinjaSayAt",serial)
+		task.delay(Folk.STRUCK.say,function() if model:GetAttribute("NinjaSayAt")==serial then model:SetAttribute("NinjaSay",nil) end end)
+	end)
+	table.insert(Folk.hits,now)
+	while #Folk.hits>0 and now-Folk.hits[1]>Folk.STRUCK.WINDOW do table.remove(Folk.hits,1) end
+	return best,#Folk.hits
+end
+
 function Folk.start()
 	if Folk.started then return end
 	Folk.started=true
@@ -331,6 +451,7 @@ function Folk.start()
 		else routes=Folk.routes(Layout,O,S,Folk.WALKERS) end
 		local okG,Footing=pcall(require,shared:WaitForChild("Footing",10))
 		local walkers={}
+		Folk.list=walkers
 		for _,route in routes do
 			local r=Folk.rng(route.seed)
 			local cloth,pants=pick(r,Folk.CLOTH),pick(r,Folk.CLOTH)
@@ -364,18 +485,24 @@ function Folk.start()
 			local idle=route.kit..".Idle"
 			-- the cycle advances by the ground covered over the planted foot's sweep (about
 			-- 0.7 of the clip's stride, Client/VelmoraMotionEngine contactStrideOf): no glide
-			local stride,len=7,1
-			pcall(function()
-				local c=Authored.clip(walk)
-				stride=(c and c.meta and c.meta.stride or 7)*.7
-				len=Authored.length(walk) or 1
-			end)
-			local walker={model=model,root=model.PrimaryPart,j=joints(model),route=route,clipT=r()*len,rate=len/math.max(stride,1),
-				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift}
+			local function strideOf(name)
+				local stride,len=7*.7,1
+				pcall(function()
+					local c=Authored.clip(name)
+					stride=(c and c.meta and c.meta.stride or 7)*.7
+					len=Authored.length(name) or 1
+				end)
+				return math.max(stride,1),len
+			end
+			local stride,len=strideOf(walk)
+			local runStride,runLen=strideOf("Lion.Sprint")
+			local walker={model=model,root=model.PrimaryPart,j=joints(model),route=route,cycle=r(),stride=stride,len=len,runStride=runStride,runLen=runLen,
+				go=0,run=0,reeled=0,glance=0,acc=0,
+				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift,
+				reel=if Authored.has(route.kit..".Hit.Body") then route.kit..".Hit.Body" else nil,flee=if Authored.has("Lion.Sprint") then "Lion.Sprint" else nil}
 			table.insert(walkers,walker)
 			Folk.comeOut(walker,function() return Folk.dress(model,Dress,list,colors) end,bare)
 		end
-		local acc=0
 		local rings,ringsAt={},0
 		-- the ground under each walker (Shared/Footing), read a few times a second
 		local params,paramsAt=nil,0
@@ -398,13 +525,15 @@ function Folk.start()
 			elseif w.want then w.floor+=(w.want-w.floor)*.25 end
 			return w.floor
 		end
+		local GO=Folk.GO
+		local me=game:GetService("Players").LocalPlayer
+		local pace=Folk.SPEED*S/(HubMap.Grow or 1)
 		RunService.Heartbeat:Connect(function(dt)
-			acc+=dt
-			if acc<1/30 then return end
-			local step=acc;acc=0
+			dt=math.min(dt,.25)
 			local t=os.clock()
 			local cam=workspace.CurrentCamera
 			local eye=cam and cam.CFrame.Position or O
+			local sight=cam and cam.CFrame.LookVector or Vector3.zero
 			if t-ringsAt>.5 then
 				ringsAt=t;rings={}
 				for _,child in hub:GetChildren() do
@@ -419,29 +548,95 @@ function Folk.start()
 					end
 				end
 			end
+			local body=me and me.Character
+			local mine=body and body:FindFirstChild("HumanoidRootPart")
+			local myAt=mine and mine.Position
+			local myVel=mine and mine.AssemblyLinearVelocity
 			for _,w in walkers do
 				if not w.out then continue end
-				local at,dir,moving=Folk.at(w.route,t,Folk.SPEED*S/(HubMap.Grow or 1))
+				w.acc+=dt
+				local off=if w.pos then w.pos-eye else Vector3.zero
+				local gap=off.Magnitude
+				-- (behind the lens nobody sees his legs)
+				if w.acc<(if gap>30 and off:Dot(sight)<0 then 1/8 elseif gap<GO.near then 0 elseif gap<GO.mid then 1/31 else 1/15) then continue end
+				local step=w.acc;w.acc=0
+				-- struck: back from the blow, then off along his street, faster
+				local hurt=w.struck
+				local reeling,fleeing=false,false
+				if hurt then
+					local el=t-hurt.at
+					local K=Folk.STRUCK
+					if el>=K.reel+K.run then w.skip=(w.skip or 0)+hurt.skip;w.struck=nil;hurt=nil
+					elseif el<K.reel then reeling=true;hurt.skip-=step   -- (his round waits)
+					elseif not w.route.still then
+						fleeing=true
+						if not hurt.turned then
+							-- (away from the blow: he turns round when his way led to it)
+							hurt.turned=true
+							local _,way=Folk.at(w.route,t+(w.skip or 0)+hurt.skip,pace)
+							if way:Dot(hurt.dir)<0 then hurt.skip+=Folk.turned(w.route,t+(w.skip or 0)+hurt.skip,pace) or 0 end
+						end
+						hurt.skip+=step*(K.pace-1)
+					end
+				end
+				local clock=t+(w.skip or 0)+(if hurt then hurt.skip else 0)
+				local at,dir=Folk.at(w.route,clock,pace)
+				if hurt then
+					-- the blow's push, given back as he runs
+					local el=t-hurt.at
+					local K=Folk.STRUCK
+					at+=hurt.dir*(K.back*(if reeling then 1-(1-el/K.reel)^3 else math.max(0,1-(el-K.reel)/.6)))
+					if reeling then dir=-hurt.dir end
+				end
+				local held=false
 				if #rings>0 then
 					local edge,face=Folk.watch(at,rings)
-					if edge then at,dir,moving=edge,face,false end
+					if edge then at,dir,held=edge,face,true end
 					if #fighters>0 and (at-eye).Magnitude<Folk.NEAR then
 						local ps={}
 						for _,f in fighters do if f.Parent and math.abs(f.Position.X)<5000 then table.insert(ps,f.Position) end end
 						local back,look=Folk.giveWay(at,ps)
-						if back then at,dir,moving=back,look,false end
+						if back then at,dir,held=back,look,true end
 					end
 				end
-				if (at-eye).Magnitude<Folk.NEAR or not w.placed then
-					w.placed=true
-					local foot=Vector3.new(at.X,floorUnder(w,at,t),at.Z)
-					local up=Vector3.new(0,w.lift or 3,0)
-					w.root.CFrame=CFrame.lookAt(foot+up,foot+up+Vector3.new(dir.X,0,dir.Z))
-					if moving then w.clipT+=step*Folk.SPEED*S/(HubMap.Grow or 1)*w.rate end
-					local clip=if moving then w.walk else w.idle
-					local ct=if moving then w.clipT else t+w.phase
-					if clip then pcall(function() pose(w.j,Authored.sample(clip,ct)) end) end
-				end
+				if (at-eye).Magnitude>=Folk.NEAR and w.pos then w.pos=nil;w.vel=nil;continue end
+				-- out of a runner's way
+				local aside=if myAt and not hurt and math.abs(myAt.Y-w.root.Position.Y)<5 then Folk.aside(w.pos or at,myAt,myVel) else nil
+				if aside then w.asideAt=t end
+				local dodging=t-(w.asideAt or -9)<.6
+				if aside then at=(w.pos or at)+aside elseif dodging and w.pos then at=w.pos end
+				-- (kept there, his round waits for him: he goes on from where he stopped,
+				-- he does not run after his place)
+				if (held or dodging) and not hurt then w.skip=(w.skip or 0)-step end
+				if not w.pos then w.pos,w.vel=at,Vector3.zero;w.yaw=math.atan2(-dir.X,-dir.Z) end
+				w.pos,w.vel=Folk.chase(w.pos,w.vel,at,step,if reeling or dodging then GO.quick else GO.omega,if hurt or held or dodging then GO.fast else pace*GO.late)
+				local speed=Vector3.new(w.vel.X,0,w.vel.Z).Magnitude
+				-- he looks where he goes; standing, struck, stepping aside: where he has to
+				local face=if not reeling and not dodging and speed>1.2 then w.vel else dir
+				if dodging and myAt then face=myAt-w.pos end
+				w.yaw=Folk.face(w.yaw,face,if reeling then GO.turn*2.4 else GO.turn,step)
+				local foot=Vector3.new(w.pos.X,floorUnder(w,w.pos,t),w.pos.Z)+Vector3.new(0,w.lift or 3,0)
+				w.root.CFrame=CFrame.new(foot)*CFrame.Angles(0,w.yaw,0)
+				-- his legs: standing, walking, running, by the ground he covers
+				local ease=1-math.exp(-GO.ease*step)
+				local go,run=Folk.gait(speed,pace)
+				w.go+=(go-w.go)*ease;w.run+=(run-w.run)*ease
+				w.reeled+=((if reeling and w.reel then 1 else 0)-w.reeled)*(1-math.exp(-(if reeling then 26 else 9)*step))
+				w.cycle=(w.cycle+speed*step/(w.stride+(w.runStride-w.stride)*w.run))%1
+				pcall(function()
+					local p=if w.go<.99 or not w.walk then (if w.idle then Authored.sample(w.idle,t+w.phase) else nil) else nil
+					if w.walk and w.go>.01 then
+						local legs=Authored.sample(w.walk,w.cycle*w.len)
+						if w.flee and w.run>.01 then legs=between(legs,Authored.sample(w.flee,w.cycle*w.runLen),w.run) end
+						p=between(p,legs,w.go)
+					end
+					if w.reel and w.reeled>.01 and w.struck then p=between(p,Authored.sample(w.reel,math.min(t-w.struck.at,Authored.length(w.reel)*.98)),w.reeled) end
+					pose(w.j,p)
+					-- his eyes on whoever passes by
+					w.glance+=((if myAt and not reeling and math.abs(myAt.Y-foot.Y)<8 then Folk.glance(w.pos,w.yaw,myAt) else 0)-w.glance)*(1-math.exp(-6*step))
+					local neck=w.j.Neck
+					if neck and math.abs(w.glance)>.01 then neck.Transform=neck.Transform*CFrame.Angles(0,w.glance,0) end
+				end)
 			end
 		end)
 	end)

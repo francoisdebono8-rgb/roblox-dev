@@ -315,6 +315,21 @@ function SkillBuilds.gate(kit)
 	kit.gated=true
 	return kit
 end
+-- (25/12) The techniques `nodes` leaves shut on a player's kit: their ids, in the tree's
+-- order (what `gate` takes away, for the street: Server/Hub.badge).
+function SkillBuilds.shutTechs(fighterId,nodes)
+	local active,out={},{}
+	for _,id in nodes or {} do active[id]=true end
+	for _,node in (Trees[fighterId] or {Nodes={}}).Nodes do
+		if node.Item and not active[node.Id] then
+			for _,rule in node.Without or {} do
+				local id=string.match(rule[1],"^tech%.(.+)%.Locked$")
+				if id and rule[2]=="set" and rule[3]==true then table.insert(out,id) end
+			end
+		end
+	end
+	return out
+end
 -- The Item nodes of a tree, in order ({id, item}).
 function SkillBuilds.items(fighterId)
 	local list={}

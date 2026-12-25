@@ -17,6 +17,8 @@ local FirstMinute=require(Shared.FirstMinute)
 -- the locked ones, the masters who teach (Shared/MastersView).
 local MastersView=require(Shared.MastersView)
 local Masters=require(Shared.Masters)
+local SkillTrees=require(Shared.SkillTrees)
+local TreeTiers=require(Shared.TreeTiers)
 local Ranked=require(Shared.Ranked)
 local Merit=require(Shared.Merit)
 -- (B1 lot 3) the effects switch lives in the VFX kit (absent in headless tests)
@@ -93,6 +95,41 @@ local function create(class,parent,props)
 	local x=Instance.new(class)
 	for k,v in props do x[k]=v end
 	x.Parent=parent; return x
+end
+-- (25/12) A padlock, drawn: its shackle, its body, its keyhole (28 x 34 px).
+function UI.padlock(parent,at:UDim2,color:Color3,hole:Color3,z:number)
+	local lock=create("Frame",parent,{Name="Padlock",AnchorPoint=Vector2.new(.5,.5),Position=at,Size=UDim2.fromOffset(30,36),BackgroundTransparency=1,Visible=false,ZIndex=z})
+	local bow=create("Frame",lock,{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,3),Size=UDim2.fromOffset(16,22),BackgroundTransparency=1,ZIndex=z})
+	create("UICorner",bow,{CornerRadius=UDim.new(0,8)})
+	create("UIStroke",bow,{Color=color,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	local body=create("Frame",lock,{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,1,0),Size=UDim2.fromOffset(28,20),BackgroundColor3=color,BorderSizePixel=0,ZIndex=z})
+	create("UICorner",body,{CornerRadius=UDim.new(0,4)})
+	create("Frame",body,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(4,8),BackgroundColor3=hole,BorderSizePixel=0,ZIndex=z+1})
+	return lock
+end
+-- (pure) A jutsu of the second page on its card: what comes after its school's name.
+function UI.pageName(name:string):string
+	local after=string.match(name,":%s*(.+)$")
+	return Text.upper(after or name)
+end
+-- His mastery of the kit he plays (Server/Hub writes it on him), or nil.
+function UI.mastery()
+	local ok,mine=pcall(function() return game:GetService("Players").LocalPlayer:GetAttribute("NinjaMastery") end)
+	return if ok then mine else nil
+end
+-- (pure) What a jutsu not learned yet asks of him: the level that opens it on
+-- his kit's tree, or that he can learn it there now.
+function UI.lockWord(fighterId,id,mastery):string
+	local tree=SkillTrees[fighterId or ""]
+	for _,node in tree and tree.Nodes or {} do
+		for _,w in node.Without or {} do
+			if w[1]=="tech."..tostring(id)..".Locked" then
+				local need=TreeTiers.Need[node.Tier] or 0
+				return if (tonumber(mastery) or 0)>=need then "ON YOUR TREE" else "LEVEL "..Masters.levelFor(need)
+			end
+		end
+	end
+	return "ON YOUR TREE"
 end
 local function frame(parent,position,size,color,transparency)
 	return create("Frame",parent,{Position=position,Size=size,BackgroundColor3=color or palette.panel,BorderSizePixel=0,BackgroundTransparency=transparency or 0})
@@ -1080,7 +1117,11 @@ function UI.new(parent,send)
 		ember.AnchorPoint=Vector2.new(0,.5)
 		local top=(box.ZIndex or 1)+2
 		title.ZIndex=top;status.ZIndex=top;icon.ZIndex=top-1;seal.ZIndex=top;key.ZIndex=top+1
-		self.techniqueButtons[i]={box=box,paper=paper,key=key,title=title,status=status,cool=cool,ember=ember,icon=icon,seal=seal}
+		-- (25/12, François in a duel: « les attaques 1, 2, 3, 4 ne marchent pas
+		-- toutes ») a jutsu not learned on his tree yet wears a padlock: the card
+		-- showed its price in chakra like the others and the key did nothing
+		local lock=UI.padlock(box,UDim2.new(.5,0,0,76),MANGA.ink,MANGA.cream,top+1)
+		self.techniqueButtons[i]={box=box,paper=paper,key=key,title=title,status=status,cool=cool,ember=ember,icon=icon,seal=seal,lock=lock}
 	end
 	-- (DESIGN 15/11) the ultimate: the tall red scroll; dark while the gauge
 	-- fills it from the bottom, red and READY once full, its key on top.
@@ -2112,13 +2153,14 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	for i,side in sides do
 		local head=self.dareHeads[i]
 		head.name.Text=if i==1 then who else (if side.actor then fullName(side.actor) else "")
-		head.sub.Text=if i==1 then "DARES YOU" else (if side.actor then subtitle(side.actor) else "")
+		-- (25/12) struck in the street he hits back; for a villager beaten up, he steps in
+		head.sub.Text=if i==1 then (if dare.struck=="folk" then "STEPS IN" elseif dare.struck then "HITS BACK" else "DARES YOU") else (if side.actor then subtitle(side.actor) else "")
 		if head.cam==nil and FaceCam then
 			local built,cam=pcall(FaceCam.new,head.ring)
 			head.cam=if built then cam else false
 		end
 		if head.cam and side.model then
-			head.cam:watch(side.model)
+			head.cam:watch(side.model,now)
 			pcall(head.cam.express,head.cam,if i==1 then "focus" else "rage",now)
 			head.cam:step(now)
 		end
@@ -2181,7 +2223,7 @@ function UI:faceCams(data,mine,theirs)
 			widget.faceCam=if built then cam else false
 		end
 		if widget.faceCam then
-			widget.faceCam:watch(model)
+			widget.faceCam:watch(model,now)
 			-- (DESIGN 20/11, face-cam v2) the expression the duel calls for
 			local actor=widget.actor
 			local outcome=if data.phase=="Result" and actor and data.winner then (if data.winner==actor.id then "won" else "lost") else nil
@@ -2451,6 +2493,8 @@ function UI:render(data)
 		-- running the wire, Lee's gates, a summoning, a body switch.
 		or cue:find("STEAM") or cue:find("WATER") or cue:find("SOAKED") or cue:find("DRAGON FLAME")
 		or cue:find("GATE") or cue:find("SUMMONING") or cue:find("BODY SWITCH")
+		-- (25/12) a jutsu he has not learned yet: why its key did nothing
+		or cue:find("LEARN IT ON THE TREE")
 	-- (23/12, the playtest: too many hard words) in the player's words
 	cue=UI.fightWord(cue,loud~=nil and loud~=false,pad)
 	self.cue.Text=cue
@@ -2475,7 +2519,42 @@ function UI:render(data)
 			ui.cool.Size=UDim2.fromScale(1,0);ui.ember.Visible=false;ui.wasReady=nil
 		end
 	end
-	for i,tech in (if chakraPage then {} else h.techniques) do
+	-- (25/12, François: « ni les C ») C held (the pad's L2 + R1): the cards themselves turn to
+	-- the second page, what 1 to 5 cast now. The list used to open over them.
+	local own=Fighters[h.fighterId or ""]
+	local second=own and own.SealJutsu
+	local sealPage=second~=nil and not chakraPage and not h.wall and data.sealPage==true and not data.first and not data.touch and not data.spectate and not data.bare
+	if sealPage then
+		for i,spec in second do
+			local ui=self.techniqueButtons[i]
+			if not ui then break end
+			local state=h.sealReady and h.sealReady[i]
+			local left=state and state.remaining or 0
+			local sealed=(h.sealed or 0)>0
+			ui.box.Visible=true;ui.box.Position=UI.tagPos(i,math.min(#second,5))
+			ui.icon.Visible=false;ui.title.Visible=true;ui.title.TextTransparency=0
+			ui.key.Text=if pad then Controls.PadFace[i] or "" else tostring(i);ui.key.TextColor3=MANGA.cream
+			ui.title.Text=UI.pageName(spec.Name)
+			ui.status.Text=if sealed then "SEALED" elseif left>0 then string.format("%.1fs",left) elseif h.chakra<spec.Cost then "NEED CHAKRA" else spec.Cost.." CHAKRA"
+			local ready=not sealed and left==0 and h.chakra>=spec.Cost
+			ui.title.TextColor3=if ready then MANGA.red else UI.OFF
+			ui.status.TextColor3=if ready then UI.CHAKRA_INK else MANGA.red
+			ui.box.BackgroundTransparency=if ui.paper then 1 else 0
+			ui.cool.Size=UDim2.fromScale(1,math.clamp(left/6,0,1));ui.ember.Visible=left>0;ui.wasReady=nil
+			-- they turn as the key goes down
+			if not self.sealTurned then
+				ui.box.Size=UDim2.fromOffset(4,UI.TAG.h)
+				Tween:Create(ui.box,TweenInfo.new(.16+i*.02,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=UDim2.fromOffset(UI.TAG.w,UI.TAG.h)}):Play()
+			end
+		end
+		for i=#second+1,5 do self.techniqueButtons[i].box.Visible=false end
+	elseif self.sealTurned then
+		for _,ui in self.techniqueButtons do ui.box.Size=UDim2.fromOffset(UI.TAG.w,UI.TAG.h) end
+	end
+	self.sealTurned=sealPage
+	local otherPage=chakraPage or sealPage
+	if otherPage then for _,ui in self.techniqueButtons do if ui.lock then ui.lock.Visible=false end end end
+	for i,tech in (if otherPage then {} else h.techniques) do
 		local ui=self.techniqueButtons[i]
 		ui.box.Visible=true
 		-- The row ends at the right edge whatever the kit's size.
@@ -2496,6 +2575,12 @@ function UI:render(data)
 		ui.status.Text=if sealed then string.format("SEALED  •  %.1fs",h.sealed) elseif tech.remaining>0 then string.format("%.1fs",tech.remaining) elseif not tech.condition then missing elseif h.chakra<tech.cost then "NEED CHAKRA" else tech.cost.." CHAKRA"
 		-- (06/11) Kakashi's copy slot: the jutsu his Sharingan copied, in red.
 		if tech.copied then ui.status.Text="COPY • "..ui.status.Text end
+		-- (25/12) not learned yet: its padlock over its faded picture, and what opens it
+		local shut=tech.locked==true
+		ui.lock.Visible=shut
+		ui.icon.ImageTransparency=if shut then .78 else 0
+		ui.title.TextTransparency=if shut then .6 else 0
+		if shut then ready=false;ui.status.Text=UI.lockWord(h.fighterId,tech.id,UI.mastery()) end
 		if tech.id=="Flashstep" and #(h.seals or {})>0 and tech.remaining==0 and not sealed then
 			local count=#(h.seals or {})
 			ui.status.Text=count.." SEAL"..(if count>1 then "S" else "").."  •  "..ui.status.Text
@@ -2503,7 +2588,7 @@ function UI:render(data)
 		-- (HUD v3) a scroll stays paper: what is not ready greys its words
 		-- (23/12) the tag's picture is the card: no box painted under it
 		ui.box.BackgroundTransparency=if ui.paper then 1 else 0
-		ui.status.TextColor3=if sealed or not tech.condition then MANGA.red elseif tech.remaining>0 then MANGA.ink elseif h.chakra<tech.cost then MANGA.red else UI.CHAKRA_INK
+		ui.status.TextColor3=if shut then MANGA.ink elseif sealed or not tech.condition then MANGA.red elseif tech.remaining>0 then MANGA.ink elseif h.chakra<tech.cost then MANGA.red else UI.CHAKRA_INK
 		-- (05/11) R1 held on a pad: the row it opens is lit (white paper).
 		ui.key.TextColor3=MANGA.cream
 		ui.box.BackgroundColor3=if data.jutsuPage then MANGA.paper else MANGA.cream
@@ -2516,23 +2601,31 @@ function UI:render(data)
 		end
 		ui.wasReady=ready
 		ui.title.TextColor3=if tech.copied then (if ready then MANGA.red else UI.OFF) elseif ready then MANGA.ink else UI.OFF
+		-- its key pressed: the card shakes its head
+		if shut and h.lockedPress and h.lockedPress~=ui.shook and h.lockedSlot==i then
+			ui.shook=h.lockedPress
+			local lean=({-3,2,-1.5,3,-2})[i]
+			ui.box.Rotation=lean+9
+			Tween:Create(ui.box,TweenInfo.new(.45,Enum.EasingStyle.Elastic,Enum.EasingDirection.Out),{Rotation=lean}):Play()
+		end
 		local burnt=math.clamp(math.max(tech.remaining/6,if sealed then h.sealed/5 else 0),0,1)
 		ui.cool.Size=UDim2.fromScale(1,burnt)
 		ui.ember.Visible=burnt>0
 		-- the seconds over the char, light
 		if tech.remaining>0 and burnt>.5 then ui.status.TextColor3=MANGA.cream end
 	end
-	if not chakraPage then for i=#h.techniques+1,5 do self.techniqueButtons[i].box.Visible=false end end
+	if not otherPage then for i=#h.techniques+1,5 do self.techniqueButtons[i].box.Visible=false end end
 	-- the rope over the scrolls, as long as the row
-	local shown=if chakraPage then #ChakraMoves.Slots else #h.techniques
+	local shown=if chakraPage then #ChakraMoves.Slots elseif sealPage then math.min(#second,5) else #h.techniques
 	self.jutsuRope.Visible=shown>0
 	local T=UI.TAG
 	self.jutsuRope.Position=UDim2.new(1,-T.margin-shown*T.step-T.ultW-6,1,-(T.margin+T.ultH)-10);self.jutsuRope.Size=UDim2.fromOffset(shown*T.step+T.ultW+6,3)
 	UI.ultimateScroll(self.ultimateScroll,h,pad,shown)
 	self:sealHud(h,pad,data.sealPage)
+	if sealPage then self.sealPanel.Visible=false end
 	local caption=self.jutsuCaption
-	caption.Text=if chakraPage then (if pad then P0.Chakra else K0.Chakra).." +" else P0.Modifier.." +"
-	caption.TextColor3=if data.jutsuPage or chakraPage then palette.gold else palette.paper
+	caption.Text=if chakraPage then (if pad then P0.Chakra else K0.Chakra).." +" elseif sealPage and not pad then (K0.WallDetach or "C").." +" else P0.Modifier.." +"
+	caption.TextColor3=if data.jutsuPage or otherPage then palette.gold else palette.paper
 	-- (B0, 04/11, seen on an emulated phone) on a touch screen the touch
 	-- controls carry the jutsu and the seal page: the keyboard slots and the
 	-- "HOLD C" slip sat under the buttons.
@@ -2562,8 +2655,8 @@ function UI:render(data)
 	-- The caption sits left of the first card still shown (pad only).
 	local leftmost=nil
 	for i,b in self.techniqueButtons do if b.box.Visible then leftmost=leftmost or i end end
-	caption.Visible=(pad or chakraPage) and leftmost~=nil
-	local count=if chakraPage then 5 else #h.techniques
+	caption.Visible=(pad or otherPage) and leftmost~=nil
+	local count=if chakraPage then 5 else shown
 	if leftmost then caption.Position=UDim2.new(1,-UI.TAG.margin-count*UI.TAG.step,1,-(UI.TAG.margin+UI.TAG.ultH)-54) end
 	local techOpen=h.reaction=="WallSplat" and (h.splatElapsed or 9)<.34
 	local conversion=UI.conversion(h,pad)

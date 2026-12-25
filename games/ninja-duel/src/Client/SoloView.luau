@@ -166,9 +166,19 @@ function View:showRings(next)
 	end
 end
 -- The boards he hit, hidden for him only (the others still see them up).
-function View:boards(up)
+-- (25/12, the profiler: .7 ms of every frame, the whole village searched for them)
+-- found once, looked for again once a second while they are not there.
+function View:targets(now)
+	local t=self.targetsAt
+	if t and t.Parent then return t end
+	if now<(self.targetsNext or 0) then return nil end
+	self.targetsNext=now+1
 	local hub=workspace:FindFirstChild("NinjaDuelHub")
-	local targets=hub and hub:FindFirstChild("KunaiTargets",true)
+	self.targetsAt=hub and hub:FindFirstChild("KunaiTargets",true) or nil
+	return self.targetsAt
+end
+function View:boards(up)
+	local targets=self:targets(os.clock())
 	if not targets then return end
 	for i in Solo.Targets.boards do
 		local down=up~=nil and string.sub(up,i,i)=="0"

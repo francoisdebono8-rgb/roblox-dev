@@ -117,14 +117,22 @@ function R.items(id)
 end
 
 -- What he says once it is decided, by his temper: `win` he won, `lose` he lost.
+-- (25/12, François: « qu'on puisse déclencher un combat en patatant quelqu'un »)
+-- `struck` a blow in the street is his dare; `defend` he comes for a villager
+-- somebody is beating up (Server/HubFight.defend).
 R.WORDS={
-	calm={win={"You rush. Don't.","Breathe. Then try again."},lose={"Well fought.","Good. You watched me this time."}},
-	joker={win={"Again? I've got all day.","You fell really nicely."},lose={"My foot slipped. Both of them.","I let you have that one. Obviously."}},
-	proud={win={"Know your place on the ladder.","Come back when you're faster."},lose={"Enjoy it. I'm climbing back.","Lucky. Once."}},
-	wild={win={"YES! Who's next?","Is that all? Come on!"},lose={"AGAIN! Right now!","Ow. That was great."}},
-	old={win={"Eat something and come back.","Youth. All noise."},lose={"My back did that, not you.","Hm. You'll go far, kid."}},
+	calm={win={"You rush. Don't.","Breathe. Then try again."},lose={"Well fought.","Good. You watched me this time."},
+		struck={"So be it.","You hit first. Remember that."},defend={"Leave them alone.","That's enough."}},
+	joker={win={"Again? I've got all day.","You fell really nicely."},lose={"My foot slipped. Both of them.","I let you have that one. Obviously."},
+		struck={"Ow! My good side!","So that's how you say hello?"},defend={"Hey! Hit someone who hits back!","He's shy. I'm not."}},
+	proud={win={"Know your place on the ladder.","Come back when you're faster."},lose={"Enjoy it. I'm climbing back.","Lucky. Once."},
+		struck={"You dare?","Big mistake."},defend={"Pick on someone your size.","Hands off. Face me."}},
+	wild={win={"YES! Who's next?","Is that all? Come on!"},lose={"AGAIN! Right now!","Ow. That was great."},
+		struck={"FINALLY! A fight!","Do that again. I dare you."},defend={"A FIGHT? ME FIRST!","Oi! Try that on me!"}},
+	old={win={"Eat something and come back.","Youth. All noise."},lose={"My back did that, not you.","Hm. You'll go far, kid."},
+		struck={"In my day, we bowed first.","Hitting your elders now?"},defend={"No manners. Come here.","Let him go, kid."}},
 }
--- (pure) His line: `what` "dare" | "win" | "lose"; `n` turns the ones he has.
+-- (pure) His line: `what` "dare" | "struck" | "defend" | "win" | "lose"; `n` turns the ones he has.
 -- `banter` (Shared/Banter): the CM's words, when they are there.
 function R.line(id,what,n,banter)
 	local r=R.of(id)

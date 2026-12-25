@@ -68,6 +68,36 @@ local function stopClip(x,clip)
 	if x.ultClip==clip then x.ultClip=nil end
 end
 
+-- (25/12, François in a duel: his scroll said READY, he pressed it three times
+-- and nothing happened: « Out of range », 12 studs for THE AVENGER) Too far for
+-- the opener, the press is his chakra dash at the rival (Combat:rush, free of
+-- chakra) and the opener as soon as it reaches (Ultimates.step). The bar is
+-- spent by the opener only: struck on the way, he keeps it. Players only: the
+-- computer waits to be in reach.
+Ultimates.AFTER=.4 -- the opener comes this long after the dash at most
+function Ultimates.approach(c,a,u)
+	if not a.playerInput or a.airborne or a.wall then return false,"Out of range" end
+	local cost,locked=Config.PursuitCost,a.locked
+	a.chakra+=cost;a.locked=true
+	local ok=c:rush(a)
+	a.locked=locked
+	if not ok then a.chakra-=cost;return false,"Out of range" end
+	a.ultimateAfter=a.untilTime+Ultimates.AFTER
+	c:cue(a,u.Name,a.untilTime-c.now+.3)
+	return true
+end
+-- One step of a dash that opens an ultimate: in reach, the opener.
+function Ultimates.follow(c,a)
+	if c.now>a.ultimateAfter or a.health<=0 or a.reaction or a.attackName or a.castId or a.airborne then a.ultimateAfter=nil;return end
+	local u,b=Ultimates.def(a),a.target
+	if not u or not b or b.health<=0 then a.ultimateAfter=nil;return end
+	if a.state~="Rush" and a.state~="Neutral" and a.state~="Recovery" then return end
+	if flat(b.root.Position-a.root.Position).Magnitude>u.Reach*.9 or not c:lineOfSight(a,b) then return end
+	local Brawler=require(script.Parent.Brawler)
+	if a.state=="Rush" then a.rush=nil;a.aimIntent=nil;Brawler.brake(a,Config.Rush.Carry or 8);c:travelArrive(a) end
+	a.ultimateAfter=nil;a.state="Neutral";a.untilTime=c.now;a.rushArriveUntil=0
+	Ultimates.start(c,a)
+end
 -- R1 + L1: start the ultimate (the bar is spent at the press).
 function Ultimates.start(c,a)
 	local Brawler=require(script.Parent.Brawler)
@@ -78,8 +108,9 @@ function Ultimates.start(c,a)
 	local b=a.target
 	if not b or b.health<=0 then return false,"No target" end
 	local gap=flat(b.root.Position-a.root.Position)
-	if gap.Magnitude>u.Reach or not c:lineOfSight(a,b) then return false,"Out of range" end
-	a.ultimate=0
+	if not c:lineOfSight(a,b) then return false,"Out of range" end
+	if gap.Magnitude>u.Reach then return Ultimates.approach(c,a,u) end
+	a.ultimate=0;a.ultimateAfter=nil
 	a.pending=nil;a.guardHeld=false;a.attackName=nil;a.attackVariant=nil
 	c:setState(a,"Startup",u.Startup)
 	a.invulnerableUntil=math.max(a.invulnerableUntil or 0,c.now+u.Startup)
@@ -266,6 +297,7 @@ end
 Ultimates.VICTIM_TURN=900
 function Ultimates.step(c)
 	for _,x in c.actors do
+		if x.ultimateAfter then Ultimates.follow(c,x) end
 		local glide=x.ultimateGlide
 		-- A body struck out of its glide stops gliding (the 64 Palms' step in
 		-- uses the same glide; an ultimate struck in its startup is lost anyway).

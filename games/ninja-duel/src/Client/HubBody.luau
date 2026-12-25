@@ -35,6 +35,21 @@ Body.BLEND=.12                 -- seconds to ease from one clip into the next
 Body.VAULT=.35                 -- the hop over a roof's edge
 Body.KICK=.45                  -- the leap after a kick off a wall
 Body.LUNGE=.65                 -- (19/12) a chakra leap's flight, when it is not told (the others)
+-- (25/12, François: « la fluidité des mouvements de jeu ») What his body does
+-- on top of its clips, so that one move runs into the next:
+--   * it leans into a turn, forward when it speeds up, back when it brakes;
+--   * landing while he runs, the legs give under him and the run goes on (a
+--     landing clip stopped the legs for a quarter of a second while the body
+--     went on at full speed: he slid);
+--   * gathering his leap, he runs on lower, a hand in a seal.
+Body.TURN_LEAN=math.rad(4.2)   -- a radian a second of turn leans him this much, up to TURN_MOST
+Body.TURN_MOST=math.rad(24)
+Body.SPEED_LEAN=math.rad(.16)  -- a stud/s² of speeding up or braking, up to SPEED_MOST
+Body.SPEED_MOST=math.rad(13)
+Body.GIVE={fall=26,full=110,flex=math.rad(46),time=.3} -- the legs giving on a landing
+Body.GATHER={flex=math.rad(24),pitch=math.rad(9),ease=.12}
+Body.CLIP_ARMS={Right=true,RightElbow=true,RightWrist=true,Left=true,LeftElbow=true,LeftWrist=true}
+local okFlips,Flips=pcall(function() return require(script.Parent.HubFlips) end)
 local MOTOR={Right="RightShoulder",Left="LeftShoulder"}
 
 -- (26/11, passe 2, DEC-054: François, « des animations faites pour le
@@ -121,6 +136,7 @@ local WaterRunFX=nil -- Client/WaterRunFX, the same
 -- (27/11, passe commune 4: « le saut d'un mur à l'autre avec une vrille, une
 -- réception en roulade ») the kick off a wall twists the body round in the
 -- air (Parkour.WallSpin); a landing that soon after a kick is a roll
+Body.ROLL_RATE=1.55 -- (25/12) the roll of a runner: .7 s of clip in .45 s, he covers 16 studs
 Body.SPIN_ROLL=1.6 -- seconds after a kick a landing still rolls
 Body.SPIN_FALL=8   -- and from this fall speed up
 
@@ -136,24 +152,35 @@ function Body.choose(b,f)
 	-- the landing: a fall from high is a roll (still running) or a hard landing
 	if f.grounded and b.airborne then
 		local fall=-(b.lastVy or 0)
-		if f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE)+.3 then
-			-- (19/12) the chakra leap's landing: the roll on a roof he runs on,
-			-- the crouch on a tree's top
-			b.landing={move=if f.speed>=Body.ROLL_MOVING then "Parkour.LandRoll" else "Parkour.LandHard",at=f.now}
-		elseif f.kickAt and f.now-f.kickAt<Body.SPIN_ROLL and fall>=Body.SPIN_FALL then
-			b.landing={move="Parkour.LandRoll",at=f.now}
-		elseif fall>=Body.ROLL_FALL then
-			b.landing={move=if f.speed>=Body.ROLL_MOVING then "Parkour.LandRoll" else "Parkour.LandHard",at=f.now}
-		elseif fall>20 then
-			b.landing={move="Land",at=f.now,short=.22}
+		local leapt=f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE)+.3
+		local kicked=f.kickAt and f.now-f.kickAt<Body.SPIN_ROLL and fall>=Body.SPIN_FALL
+		if leapt or kicked or fall>=Body.ROLL_FALL then
+			if f.speed<Body.ROLL_MOVING and not kicked then
+				-- on the spot, a tree's top: the three-point crouch
+				b.landing={move="Parkour.LandHard",at=f.now}
+			else
+				-- (25/12) running: now a roll, now the legs only and the run goes on
+				-- (always the same roll, it was the salto's fault again); from very
+				-- high, the roll. The next leap already in his legs: no roll.
+				b.rolls=(b.rolls or 0)+1
+				if f.gather==nil and (kicked or fall>=Body.ROLL_FALL*1.9 or b.rolls%2==1) then b.landing={move="Parkour.LandRoll",at=f.now,rate=Body.ROLL_RATE}
+				else b.give={at=f.now,k=1} end
+			end
+		elseif fall>=Body.GIVE.fall*.75 then
+			if f.speed>=Body.ROLL_MOVING or f.gather~=nil then
+				b.give={at=f.now,k=math.clamp((fall-Body.GIVE.fall*.5)/(Body.GIVE.full-Body.GIVE.fall*.5),.25,1)}
+			else b.landing={move="Land",at=f.now,short=.22} end
 		end
 	end
 	b.airborne=not f.grounded and not f.climbing
 	b.lastVy=f.vy
 	if b.landing then
 		local l=b.landing
-		local length=l.short or len(l.move)
-		if f.grounded and f.now-l.at<length then return {move=l.move,t=f.now-l.at,tilt=0} end
+		local rate=l.rate or 1
+		local length=(l.short or len(l.move))/rate
+		-- (25/12) a landing on the spot lets go the moment he runs off, or gathers again
+		local gone=f.gather~=nil or (l.move~="Parkour.LandRoll" and f.speed>=Body.ROLL_MOVING and f.now-l.at>.06)
+		if f.grounded and f.now-l.at<length and not gone then return {move=l.move,t=(f.now-l.at)*rate,tilt=0} end
 		b.landing=nil
 	end
 	-- (26/11, passe 3, DEC-055) his kit in the street (Client/HubFightClient):
@@ -194,11 +221,19 @@ function Body.choose(b,f)
 		b.phase+=(f.dt or 0)*(f.sideSpeed or 40)/math.max(stride*Body.STRIDE,1)
 		return {move=move,t=(b.phase%1)*len(move),tilt=0,roll=if move=="Sprint" then f.sideRun else 0}
 	end
-	-- (19/12, passe 5, ANIMATEUR) the chakra leap held on the ground, a target shown: sunk
-	-- on bent knees, a hand in a seal, held on its last key until the release
-	if f.aimAt and f.grounded then
+	-- (19/12, passe 5, ANIMATEUR) the chakra leap held on the ground: sunk on bent
+	-- knees, a hand in a seal, held on its last key until the release. (25/12)
+	-- From the moment he presses; running, his legs run on, lower, his arms in it.
+	local gatherAt=f.gatherAt or (f.grounded and f.aimAt) or nil
+	if gatherAt and f.grounded then
 		local l=len("Parkour.ChakraCrouch")
-		if l>0 then return {move="Parkour.ChakraCrouch",t=math.min(l*.999,f.now-f.aimAt),tilt=0} end
+		if l>0 then
+			local t=math.min(l*.999,(f.now-gatherAt)*1.7)
+			if f.speed<Body.STILL then return {move="Parkour.ChakraCrouch",t=t,tilt=0} end
+			local run=Body.gait(b,f,len)
+			run.over={move="Parkour.ChakraCrouch",t=l*.999,joints=Body.CLIP_ARMS,k=math.clamp((f.now-gatherAt)/Body.GATHER.ease,0,1)}
+			return run
+		end
 	end
 	if f.mantleAt and f.now-f.mantleAt<Body.VAULT then return {move="Parkour.Vault",t=f.now-f.mantleAt,tilt=0} end
 	-- (23/11, step 5) an emote in the street: played while he stands, once
@@ -207,6 +242,16 @@ function Body.choose(b,f)
 		if length>0 and f.now-f.emoteAt<length then return {move=f.emote,t=f.now-f.emoteAt,tilt=0} end
 	end
 	if not f.grounded then
+		-- (25/12) the figure of this flight (Client/HubFlips), whichever jump it is
+		local fly=f.fly
+		if fly and okFlips then
+			local l=len(fly.clip)
+			if l>0 then
+				local clip=A.clip(Body.clipName(A,f.kit,fly.clip,f.stage,f.rest))
+				local t=clip and Flips.clock(clip,f.now-fly.at,fly.time)
+				if t then return {move=fly.clip,t=t,tilt=0,mirror=fly.mirror} end
+			end
+		end
 		-- (19/12, passe 5, Client/HubLeap) the chakra leap: the parkour leap
 		-- stretched over the flight, pushed off, tucked, reaching for the target
 		if f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE) then
@@ -225,10 +270,47 @@ function Body.choose(b,f)
 		return {move="Jump.Air",t=u*len("Jump.Air"),tilt=0}
 	end
 	if f.speed<Body.STILL then return {move="Idle",t=f.now,tilt=0} end
+	return Body.gait(b,f,len)
+end
+-- (pure) The walk, the run or the sprint, its foot where the ground is.
+function Body.gait(b,f,len)
 	local move=if f.speed<Body.WALK_BELOW then "Walk.F" elseif f.speed<Body.SPRINT_ABOVE then "Run.F" else "Sprint"
 	local stride=b.strideOf and b:strideOf(move) or 7
 	b.phase+=(f.dt or 0)*f.speed/math.max(stride*Body.STRIDE,1)
 	return {move=move,t=(b.phase%1)*len(move),tilt=0}
+end
+-- (pure, 25/12) What the frame adds to the clips: {roll (into the turn), pitch
+-- (forward +), flex (the knees giving, radians)}, eased from one frame to the
+-- next in `b`. `f.turning`: radians a second, + to his right.
+function Body.sway(b,f)
+	local dt=math.clamp(f.dt or 0,0,.1)
+	local s=b.swaying
+	if not s then s={roll=0,pitch=0,flex=0,speed=f.speed or 0,acc=0};b.swaying=s end
+	local ground=f.grounded and not f.onWall and not f.climbing and not f.sideRun
+	local acc=if dt>0 then ((f.speed or 0)-s.speed)/dt else 0
+	s.speed=f.speed or 0
+	s.acc+=(math.clamp(acc,-140,140)-s.acc)*math.clamp(dt*10,0,1)
+	local fast=math.clamp((s.speed-8)/24,0,1)
+	local roll=if ground then math.clamp((f.turning or 0)*Body.TURN_LEAN*fast,-Body.TURN_MOST,Body.TURN_MOST) else 0
+	local pitch=if ground then math.clamp(s.acc*Body.SPEED_LEAN,-Body.SPEED_MOST,Body.SPEED_MOST) else 0
+	local flex=0
+	if f.gather and f.grounded and s.speed>=Body.STILL then
+		flex=Body.GATHER.flex;pitch+=Body.GATHER.pitch
+	end
+	local ease=math.clamp(dt*11,0,1)
+	s.roll+=(roll-s.roll)*ease;s.pitch+=(pitch-s.pitch)*ease
+	s.flex+=(flex-s.flex)*math.clamp(dt*16,0,1)
+	-- the landing: down fast, up slower
+	local give=0
+	if b.give then
+		local u=(f.now-b.give.at)/Body.GIVE.time
+		if u>=1 or not f.grounded then b.give=nil
+		else
+			local k=if u<.28 then math.sin(u/.28*math.pi/2) else (1-(u-.28)/.72)^2
+			give=Body.GIVE.flex*b.give.k*k
+		end
+	end
+	return {roll=s.roll,pitch=s.pitch+give*.35,flex=math.max(s.flex,give)}
 end
 
 -- (pure) A technique's clips (Shared/HubFight.techMoves: groups of moves):
@@ -268,13 +350,24 @@ end
 
 -- The pose of a choice, eased from the last one when the clip changed, the
 -- wall's tilt on the root. Returns {joint=CFrame}.
-function Body:pose(choice,now)
+function Body:pose(choice,now,sway)
 	local name=Body.clipName(self.Authored,self.kit,choice.move,self.walkStage,self.rest)
 	if not name then return nil end
 	local pose=self.Authored.sample(name,choice.t)
 	if not pose then return nil end
-	if name~=self.current then
-		self.from=self.last;self.blendAt=now;self.current=name
+	if choice.mirror then pose=self.Authored.mirror(pose) end
+	-- (25/12) a part of another clip over it (the seal of the leap on a run)
+	local over=choice.over
+	if over then
+		local other=Body.clipName(self.Authored,self.kit,over.move,self.walkStage,self.rest)
+		local arms=other and self.Authored.sample(other,over.t)
+		for joint in arms and over.joints or {} do
+			if arms[joint] then pose[joint]=if pose[joint] then pose[joint]:Lerp(arms[joint],over.k or 1) else arms[joint] end
+		end
+	end
+	local key=if choice.mirror then name.."|m" else name
+	if key~=self.current then
+		self.from=self.last;self.blendAt=now;self.current=key
 	end
 	-- the tilt eases in and out with the clip
 	local target=choice.tilt or 0
@@ -299,7 +392,31 @@ function Body:pose(choice,now)
 		pose=out
 	end
 	self.last=pose
-	return pose
+	return if sway then Body.swayed(pose,sway) else pose
+end
+-- (pure, 25/12) The pose with the frame's sway: the knees bent the same on both
+-- sides (the feet stay under the hips, the body comes down by what they give),
+-- the lean about the feet, the head and the chest keeping some of the upright.
+Body.LEG=2.15 -- studs from the hip to the sole
+function Body.swayed(pose,sway)
+	local flex,roll,pitch=sway.flex,sway.roll,sway.pitch
+	if flex<1e-3 and math.abs(roll)<1e-3 and math.abs(pitch)<1e-3 then return pose end
+	local out=table.clone(pose)
+	if flex>=1e-3 then
+		for _,side in {"Right","Left"} do
+			out[side.."Hip"]=CFrame.Angles(flex,0,0)*(out[side.."Hip"] or CFrame.identity)
+			out[side.."Knee"]=(out[side.."Knee"] or CFrame.identity)*CFrame.Angles(-2*flex,0,0)
+			out[side.."Ankle"]=(out[side.."Ankle"] or CFrame.identity)*CFrame.Angles(flex,0,0)
+		end
+	end
+	if out.Root then
+		-- about the soles: the lean goes through the feet, not through the hips
+		local foot=CFrame.new(0,-Body.LEG,0)
+		out.Root=CFrame.new(0,-Body.LEG*(1-math.cos(flex)),0)*foot*CFrame.Angles(-pitch,0,-roll)*foot:Inverse()*out.Root
+	end
+	if out.Waist then out.Waist=CFrame.Angles(pitch*.25,0,roll*.35)*out.Waist end
+	if out.Neck then out.Neck=CFrame.Angles(pitch*.4,0,roll*.45)*out.Neck end
+	return out
 end
 
 -- ------------------------------------------------------------------ in the game
@@ -375,7 +492,8 @@ function Body:step(character,hum,f)
 	-- (22/12) and the rings of his steps on the water
 	if WaterRunFX==nil then local ok,m=pcall(require,script.Parent.WaterRunFX);WaterRunFX=if ok then m else false end
 	if WaterRunFX then pcall(WaterRunFX.step,character,{now=f.now,grounded=f.grounded and not mode,speed=f.speed}) end
-	self.pending=self:pose(choice,f.now)
+	-- (a blow, an emote, a figure in the air play as they are made)
+	self.pending=self:pose(choice,f.now,Body.sway(self,f))
 	self.pendingAt=f.now
 	if not self.connection then
 		local event=RunService.PreSimulation or RunService.Stepped
@@ -407,13 +525,30 @@ Body.CROWD_RANGE=160
 Body.crowd=setmetatable({},{__mode="k"})
 -- (pure) a walker's frame from what this screen sees of him; `w` keeps what
 -- the previous frames saw (the pose's sequence and when each move began).
-function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,act,actSeq,charging)
+function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,act,actSeq,charging,figure,flight)
 	if seq~=w.seq then
 		w.seq=seq
 		if pose=="leap" then w.leapAt=now elseif pose=="kick" then w.kickAt=now elseif pose=="vault" then w.mantleAt=now
 		elseif pose=="lunge" then w.lungeAt=now
 		elseif pose=="emote" then w.emoteAt=now end
+		-- (25/12) the figure he makes, the same on every screen (Server/Hub.pose)
+		if pose=="leap" or pose=="kick" or pose=="lunge" then
+			local name,mirror=nil,false
+			if okFlips then name,mirror=Flips.read(figure) end
+			local time=if pose=="lunge" and type(flight)=="number" then flight else nil
+			w.lungeTime=time
+			w.fly=if name then {clip=Flips.LIST[name].clip,mirror=mirror,at=now,time=time} else nil
+		end
 	end
+	if grounded and w.fly and now-w.fly.at>.15 then w.fly=nil end
+	-- how he turns, from what this screen sees of him
+	local flatV=Vector3.new(velocity.X,0,velocity.Z)
+	if flatV.Magnitude>6 and dt and dt>0 then
+		local way=flatV.Unit
+		local rate=if w.way then math.atan2(w.way:Cross(way).Y,w.way:Dot(way))/-dt else 0
+		w.turning=(w.turning or 0)+(math.clamp(rate,-9,9)-(w.turning or 0))*math.clamp(dt*9,0,1);w.way=way
+	else w.turning=0;w.way=nil end
+	if pose=="gather" then w.gatherAt=w.gatherAt or now else w.gatherAt=nil end
 	-- (26/11, passe 3) his kit's move in the street (Server/HubFight: NinjaAct, NinjaActSeq)
 	if actSeq~=w.actSeq then
 		if w.actSeq~=nil and type(act)=="string" then w.act,w.actAt=act,now end
@@ -434,8 +569,14 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 	if charging then clip="Charge" end
 	local side=if pose=="siderunR" then 1 elseif pose=="siderunL" then -1 else nil
 	return {now=now,dt=dt,speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude,vy=velocity.Y,grounded=(grounded and pose~="climb" and side==nil) or pose=="wallstand",
-		climbing=pose=="climb",climbSpeed=38,sideRun=side,sideSpeed=40,onWall=pose=="wallstand",leapAt=w.leapAt,kickAt=w.kickAt,mantleAt=w.mantleAt,lungeAt=w.lungeAt,kit=kit,mastery=mastery or 0,
+		climbing=pose=="climb",climbSpeed=38,sideRun=side,sideSpeed=40,onWall=pose=="wallstand",leapAt=w.leapAt,kickAt=w.kickAt,mantleAt=w.mantleAt,lungeAt=w.lungeAt,lungeTime=w.lungeTime,kit=kit,mastery=mastery or 0,
+		fly=w.fly,gather=if w.gatherAt then 1 else nil,gatherAt=w.gatherAt,turning=w.turning,
 		emote=if pose=="emote" then emote else nil,emoteAt=w.emoteAt,act=clip,actAt=if clip and clip~="Charge" then w.actAt else nil}
+end
+local LeapFX=nil
+function Body.look()
+	if LeapFX==nil then local ok,m=pcall(function() return require(script.Parent.LeapFX) end);LeapFX=if ok then m else false end
+	return LeapFX or nil
 end
 function Body.poseOthers(Authored,dt,here)
 	local me=Players.LocalPlayer
@@ -454,8 +595,22 @@ function Body.poseOthers(Authored,dt,here)
 		local grounded=workspace:Raycast(root.Position,Vector3.new(0,-(hum.HipHeight+root.Size.Y/2+.6),0),params)~=nil
 		local kit=player:GetAttribute("NinjaKit")
 		local f=Body.crowdFacts(w,now,dt,root.AssemblyLinearVelocity,grounded,character:GetAttribute("NinjaPose"),character:GetAttribute("NinjaPoseSeq"),if type(kit)=="string" then kit else nil,character:GetAttribute("NinjaEmote"),player:GetAttribute("NinjaMastery"),
-			character:GetAttribute("NinjaAct"),character:GetAttribute("NinjaActSeq"),character:GetAttribute("NinjaCharging")==true)
+			character:GetAttribute("NinjaAct"),character:GetAttribute("NinjaActSeq"),character:GetAttribute("NinjaCharging")==true,character:GetAttribute("NinjaFlip"),character:GetAttribute("NinjaFlight"))
 		pcall(w.body.step,w.body,character,hum,f)
+		-- (25/12) his leap's look (Client/LeapFX), as he sees it himself
+		local pose,seq=character:GetAttribute("NinjaPose"),character:GetAttribute("NinjaPoseSeq")
+		local show=Body.look()
+		if show then
+			pcall(show.charge,character,if pose=="gather" then math.clamp((now-(w.gatherAt or now))/.5,.05,1) else nil)
+			if seq~=w.shownSeq then
+				if w.shownSeq~=nil then
+					if pose=="lunge" then pcall(show.launch,character,1) elseif pose=="leap" then pcall(show.bound,character) end
+				end
+				w.shownSeq=seq
+			end
+			if grounded and w.aloft and now-(w.lungeAt or -10)<3 then pcall(show.land,character,.5) end
+			w.aloft=not grounded
+		end
 	end
 	for character,w in Body.crowd do
 		if not seen[character] then w.body:stop();Body.crowd[character]=nil end

@@ -139,7 +139,7 @@ test("the facing sent with a blow: a flat unit vector or nothing",function()
 	assert(f and math.abs(f.Magnitude-1)<1e-6 and f.Y==0,"a facing not flattened")
 	assert(Server.facing(Vector3.new(0,0,0))==nil and Server.facing(Vector3.new(50,0,0))==nil and Server.facing("north")==nil,"a forged facing")
 	assert(Server.facing(Vector3.new(0/0,0,1))==nil,"NaN")
-	assert(string.find(fs.readFile("src/Client/HubFightClient.luau"),"FireServer(move,root.CFrame.LookVector)",1,true),"the client does not send its turn")
+	assert(string.find(fs.readFile("src/Client/HubFightClient.luau"),"FireServer(move,root.CFrame.LookVector,step)",1,true),"the client does not send its turn and its step")
 end)
 
 -- (26/11, passe 3, seen in the game: the walk's lens inside a green wooden
@@ -362,6 +362,150 @@ test("a challenger or a thug waiting in a place where a duel is fought steps out
 	assert(Matches.waitsIn(Vector3.new(36.4,3,-2387),sites),"the thug on the edge stays")
 	assert(not Matches.waitsIn(Vector3.new(60,3,-2387),sites),"one far off steps out")
 	assert(not Matches.waitsIn(Vector3.new(0,3,-2387),{}),"one steps out with no duel")
+end)
+
+-- (25/12, François: « qu'on puisse déclencher un combat en patatant quelqu'un »)
+test("a blow steps in on whoever it aims at, and the server allows for it",function()
+	local light,dodge=Rules.Moves.Light1,Rules.Moves.Dodge
+	assert(Rules.step(2.5,light)==nil,"a step when he is right there")
+	assert(math.abs(Rules.step(9,light)-(9-Rules.STEP_TO))<1e-6,"the step of a blow from nine studs")
+	assert(Rules.step(Rules.STEP_REACH+1,light)==nil and Rules.step(9,dodge)==nil,"a step across the street, or a dash's")
+	local from=Vector3.new(0,3,0)
+	local ahead=Vector3.new(0,0,-1)
+	local dir,gap=Rules.aim(from,ahead,{Vector3.new(0,3,-10)},Rules.STEP_REACH)
+	assert(dir.Z<-.99 and gap and math.abs(gap-10)<1e-6,"how far he is")
+	local _,none=Rules.aim(from,ahead,{Vector3.new(0,3,-10)})
+	assert(none==nil,"aimed past the reach of a blow that does not step")
+	-- the server: the box goes as far as the step he says, held to what a blow may
+	local Server=H.load("Server/HubFight")
+	assert(Server.reach(light,nil,0)==light,"a blow standing still, unchanged")
+	assert(math.abs(Server.reach(light,5,0).reach-(light.reach+5))<1e-6,"the step")
+	assert(Server.reach(light,500,0).reach<=light.reach+Rules.STEP_REACH-Rules.STEP_TO+1e-6,"a forged step")
+	assert(Server.reach(light,0/0,0)==light and Server.reach(light,"far",0)==light and Server.reach(light,-9,0)==light,"not a step")
+	assert(Server.reach(light,nil,200).reach<=light.reach+2.5+1e-6 and light.reach==4.4,"how fast he runs, held; the table unchanged")
+end)
+
+test("a villager struck: he reels, turns away from the blow and runs; three blows and somebody comes",function()
+	local Folk=H.load("Client/KonohaFolkFX")
+	local route={a=Vector3.new(0,0,0),b=Vector3.new(60,0,0),start=0}
+	local speed=6
+	for _,t in {2,7,14,18} do
+		local at,way,moving=Folk.at(route,t,speed)
+		assert(moving,"he does not walk at "..t)
+		local skip=Folk.turned(route,t,speed)
+		local at2,way2,moving2=Folk.at(route,t+skip,speed)
+		assert(moving2 and (at2-at).Magnitude<1e-3 and way2:Dot(way)<-.99,"he does not turn round where he is, at "..t)
+	end
+	assert(Folk.turned({a=Vector3.zero,b=Vector3.zero,still=Vector3.new(0,0,1),start=0},3,speed)==nil,"one who stands")
+	local model=Instance.new("Model")
+	local function someone(x) return {out=true,root={Position=Vector3.new(x,3,-3)},model=model,route=route} end
+	local a,b=someone(0),someone(9)
+	Folk.list={a,b};Folk.hits={}
+	local cf,size=Rules.box(CFrame.new(0,3,0),Rules.Moves.Light1)
+	local who,n=Folk.strike(cf,size,Vector3.new(0,3,0),100)
+	assert(who==a and n==1 and a.struck and a.struck.dir.Z<-.99 and b.struck==nil,"the one in front of him")
+	Folk.strike(cf,size,Vector3.new(0,3,0),101)
+	local _,three=Folk.strike(cf,size,Vector3.new(0,3,0),102)
+	assert(three>=Folk.STRUCK.HITS,"three blows: "..three)
+	local _,later=Folk.strike(cf,size,Vector3.new(0,3,0),102+Folk.STRUCK.WINDOW+1)
+	assert(later==1,"blows of long ago counted")
+	assert(Folk.strike(CFrame.new(500,3,0),size,Vector3.new(500,3,0),200)==nil,"nobody there")
+	Folk.list={};Folk.hits={}
+end)
+
+-- (25/12) he ran through the people who stand in the street
+test("whoever stands in the street stops him, never under his feet nor around him",function()
+	local Solid=H.load("Client/HubSolid")
+	local who=Vector3.new(0,3,0)
+	assert(Solid.stands(Vector3.new(4,4,0),who,false),"beside him")
+	assert(not Solid.stands(Vector3.new(1,4,0),who,false),"a post put around him")
+	assert(Solid.stands(Vector3.new(1.6,4,0),who,true),"a post that lets him in")
+	assert(not Solid.stands(Vector3.new(0,8,0),who,true),"he stands on their heads")
+	local list={}
+	for i=1,9 do table.insert(list,{position=Vector3.new(i*4,3,0),n=i}) end
+	local near=Solid.nearest(list,Vector3.new(0,3,0))
+	assert(#near==Solid.MOST and near[1].n==1 and near[Solid.MOST].n==Solid.MOST,"the nearest ones")
+	assert(#Solid.nearest(list,Vector3.new(500,3,0))==0,"far from them")
+	-- a duelist and a master have no Humanoid: they are read by what the server marks
+	for _,name in {"NinjaRival","NinjaMaster","NinjaChallenge","NinjaThug"} do assert(table.find(Solid.KINDS,name),name) end
+	local move=fs.readFile("src/Client/HubMove.luau")
+	assert(string.find(move,"crowd.step,crowd,os.clock(),root.Position",1,true) and string.find(move,"self.solid.rest,self.solid",1,true),"the walk does not know them")
+end)
+
+-- (25/12, seen in Studio: he walked into a master, was held a moment, and went through him.
+-- The list of who stands there is read twice a second, and each reading took the post away.)
+test("he leans on somebody for three seconds: never through him",function()
+	local Solid=H.load("Client/HubSolid")
+	local man={Position=Vector3.new(0,3,0),Parent=true,IsA=function() return true end}
+	local model={IsA=function() return true end,FindFirstChild=function() return man end,
+		GetAttribute=function(_,k) return if k=="NinjaMaster" then "Copycat" else nil end}
+	local masters={GetChildren=function() return {model} end}
+	local hub={FindFirstChild=function(_,n) return if n=="Masters" then masters else nil end}
+	local before=H.workspace.FindFirstChild
+	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then hub else nil end
+	local s=Solid.new()
+	function s:post(i) self.posts[i]=self.posts[i] or {Parent=true,CanCollide=false};return self.posts[i] end
+	local x,closest=12,12
+	for i=0,180 do
+		s:step(i/60,Vector3.new(x,4,0))
+		local stops=false
+		for _,p in s.posts do if p.CanCollide then stops=true end end
+		x-=20/60
+		if stops then x=math.max(x,Solid.RADIUS+1) end -- (what the physics does with a post)
+		closest=math.min(closest,x)
+	end
+	H.workspace.FindFirstChild=before
+	assert(closest>=Solid.RADIUS+.99,"he went through him: "..closest)
+	assert(#s.people==1,"the same man twice")
+end)
+
+-- (25/12, François: « j'ai l'impression que les attaques 1, 2, 3, 4 ne marchent pas toutes »)
+-- two of the four are shut in a duel until he learns them; in the street all four went off.
+test("what a duel keeps shut on his kit, the street keeps shut too; learned, both open it",function()
+	local Builds=H.load("Server/SkillBuilds")
+	local Hub=H.load("Server/Hub")
+	local Fight=H.load("Client/HubFightClient")
+	local Fighters=H.load("Shared/Fighters")
+	local Solo=H.load("Shared/Solo")
+	for _,kit in BetaRoster do
+		local def=Fighters[kit]
+		-- a new player's kit in a duel: what its Techniques say
+		local built=assert(Builds.build(kit,{},{budget=0,gated=true}))
+		local inDuel={}
+		for _,t in built.def.Techniques do if t.Locked then inDuel[t.Id]=true end end
+		local list=Builds.shutTechs(kit,{})
+		local n=0
+		for _,id in list do n+=1;assert(inDuel[id],kit..": "..id.." shut in the street only") end
+		for id in inDuel do assert(table.find(list,id),kit..": "..id.." shut in a duel only") end
+		assert(n>=1,kit..": nothing to learn")
+		-- as the server writes it on him
+		local shut=Hub.shut({trees={[kit]={active={}}}},kit)
+		assert(shut==table.concat(list,","),kit..": "..tostring(shut))
+		assert(Rules.openTechs(def,shut)==4-n and Rules.openTechs(def,nil)==4,kit..": the count of what he can use")
+		for i=1,4 do
+			local spec=Rules.tech(def,i)
+			local state=Fight.techState(spec,{},0,100,Rules.isShut(shut,spec.id))
+			assert((state.locked==true)==(inDuel[spec.id]==true),kit.." "..spec.id..": its seal")
+			assert(state.ready==(inDuel[spec.id]~=true),kit.." "..spec.id..": ready")
+		end
+		-- every node of its objects learned: the whole kit
+		local all={}
+		for _,item in Builds.items(kit) do table.insert(all,item.id) end
+		assert(#Builds.shutTechs(kit,all)==0 and Hub.shut({trees={[kit]={active=all}}},kit)==nil,kit..": learned, still shut")
+	end
+	-- no profile, no tree: the whole kit, as in a duel
+	assert(Hub.shut(nil,"Lion")==nil and Hub.shut({},"Lion")==nil and Hub.shut({trees={}},"Lion")==nil,"no tree")
+	-- an id that is only a piece of another is not it
+	assert(Rules.isShut("WireTrap,Chidori","Chidori") and not Rules.isShut("WireTrap,Chidori","Wire") and not Rules.isShut(nil,"Chidori"),"the ids")
+	assert(Fight.shutWord("LEVEL 6")=="Level 6 opens it on your tree" and Fight.shutWord("ON YOUR TREE")=="Learn it on your tree" and Fight.shutWord(nil)=="Learn it on your tree","the word")
+	-- the training post asks for what he has: two techniques learned, two landed
+	local d,what=Solo.drillHit(nil,"Leaf","Tech1",0,2)
+	assert(what=="start" and d.count==1)
+	d,what=Solo.drillHit(d,"Leaf","Tech1",1,2);assert(what=="again","the same twice")
+	d,what=Solo.drillHit(d,"Leaf","Tech4",2,2);assert(what=="done" and d==nil,"his two are not the drill: "..tostring(what))
+	-- the server refuses it, whatever his screen says
+	local server=fs.readFile("src/Server/HubFight.luau")
+	assert(string.find(server,'Rules.isShut(player:GetAttribute("NinjaShut"),spec.id)',1,true),"the server lets it go")
 end)
 
 print(string.format("NinjaDuel his kit in the street (26/11): %d PASS",passed))

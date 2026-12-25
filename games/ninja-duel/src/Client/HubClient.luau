@@ -480,6 +480,8 @@ function Hub:render(data)
 		-- (the walk ends: what its lens faded comes back)
 		if not walk and self.sight then pcall(self.sight.clear,self.sight) end
 		if not walk then
+			-- (25/12) Roblox's own jump is his again (Client/HubMove)
+			if self.move and self.move.rest then pcall(self.move.rest,self.move) end
 			self.board=false;self:hideCard()
 			if self.ui.duelBoard then self.ui.duelBoard:hide() end
 			-- (23/12, seen: back from a duel the menu stood open over the village)

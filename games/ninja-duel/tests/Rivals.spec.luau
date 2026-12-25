@@ -326,6 +326,64 @@ test("a ranked duel, from the page to the next one: his name, his strength, the 
 	Config.Progression.Enabled=false
 end)
 
+-- (25/12, François: « qu'on puisse déclencher un combat en patatant quelqu'un »)
+test("a blow in the street opens the duel: a short word, a step apart, the blow counted; a master too; whoever defends a villager",function()
+	Config.Progression.Enabled=true
+	Progression.repo=nil;Progression.init(Repo.memoryStore())
+	local HubFight=H.load("Server/HubFight")
+	local player=fakePlayer(73)
+	assert(Progression.load(player),"the profile")
+	local m=Matches.new(remote)
+	m:selection(player)
+	HubFight.matches=m
+	local s=m.sessions[player]
+	-- a newcomer: his blow opens nothing
+	local rows,at=Progression.ladder(player)
+	local target=rows[at-1]
+	clock+=5
+	assert(not HubFight.open(player,target.id,nil,"Light",clock) and s.phase=="Selection","a duel without a kit")
+	assert(Progression.chooseStarter(player,"Leaf"),"the first kit")
+	clock+=5
+	assert(HubFight.open(player,target.id,nil,"Light",clock),"the blow opens nothing")
+	assert(s.phase=="Duel" and s.rival and s.rival.id==target.id,"the duel")
+	local K=Matches.Struck
+	assert(s.dare and s.dare.struck and s.dare.who==target.name and s.dare.line~=List.of(target.id).dare,"his word at a blow: "..tostring(s.dare and s.dare.line))
+	local wait=s.introUntil-s.combat.now
+	assert(wait<=2.4 and wait<Matches.Dare.line+Matches.Dare.vs,"as long as a dare: "..wait)
+	assert((s.human.root.Position-s.bot.root.Position).Magnitude<=K.start*2+.5,"they stand far apart")
+	assert(s.opened==nil,"kept for the next duel")
+	-- at BEGIN: he reels from it, a little health gone
+	local whole=s.bot.health
+	clock+=wait+.05;s.combat.now=clock;s.combat:runScheduled()
+	assert(math.abs((whole-s.bot.health)-s.bot.def.Health*K.Light)<1e-3,"the blow does not count: "..whole-s.bot.health)
+	assert(s.bot.reaction~=nil or s.bot.state=="Stunned","he stands there")
+	-- two blows in a row open one duel
+	assert(not HubFight.open(player,target.id,nil,"Light",clock),"a second duel")
+	m:selection(player);clock+=5
+	-- a master at home: his lesson when it is time, else a bout; his heavy blow counts more
+	assert(HubFight.open(player,nil,"Lion","Heavy",clock),"a master struck")
+	assert(s.phase=="Duel" and s.botId=="Lion" and s.rival==nil and s.dare.struck and s.dare.kit=="Lion","his bout")
+	m:selection(player);clock+=5
+	assert(not HubFight.open(player,nil,"Nobody","Light",clock) and s.phase=="Selection","a master who is not one")
+	-- a villager beaten: somebody he may fight steps in, once in a while
+	player.Character={FindFirstChild=function() return nil end}
+	m.solo={ladderOf=function() return Progression.ladder(player) end,rivalFor=SoloPlay.rivalFor,rivals={},rivalGone=function() end,leave=function() end}
+	player:SetAttribute("NinjaKit","Leaf")
+	local walking=HubFight.walking
+	HubFight.walking=function() return true end
+	clock+=5
+	assert(HubFight.defend(player,clock),"nobody comes")
+	assert(s.phase=="Duel" and s.rival and s.dare.struck,"his defender")
+	whole=s.bot.health
+	clock+=3;s.combat.now=clock;s.combat:runScheduled()
+	assert(s.bot.health==whole,"a blow he never took")
+	m:selection(player);clock+=5
+	assert(not HubFight.defend(player,clock) and s.phase=="Selection","one comes at every blow")
+	HubFight.walking=walking
+	HubFight.matches=nil
+	Config.Progression.Enabled=false
+end)
+
 test("the screens: the page's rows, what is at stake, the card's news, the tag over a head",function()
 	local Board=H.load("Client/DuelBoard")
 	local record=List.new()

@@ -74,10 +74,78 @@ test("the flight: on the arc from where he is to the target in its time, higher 
 		for k=0,20 do apex=math.max(apex,(Leap.along(from,v0,g,time*k/20)).Y) end
 		assert(apex>top,"the arc is not over its ends")
 	end
-	-- the longest flight: about a second, the shortest a long blink
-	assert(Leap.TIME[2]<=1 and Leap.TIME[1]>=.35,"the flight's times")
+	-- the longest flight: a little over a second, the shortest a long blink
+	assert(Leap.TIME[2]<=1.5 and Leap.TIME[1]>=.35,"the flight's times")
+	-- (25/12, François: « je saute très haut façon ninja ») a high arc: a body's
+	-- height over the higher end, never faster along the ground than FAST
+	for _,case in {{30,30},{60,0},{Leap.REACH,Leap.UP},{12,40},{50,-40},{8,2}} do
+		local from,to=O,O+Vector3.new(case[1],case[2],0)
+		local v0,time=Leap.flight(from,to,g)
+		local apex=v0.Y*v0.Y/(2*g)
+		assert(apex-math.max(0,case[2])>=Leap.OVER[1]*.8,string.format("it skims the roof: %.1f over, %d along %d up",apex-math.max(0,case[2]),case[1],case[2]))
+		assert(case[1]/time<=Leap.FAST+1,string.format("%.0f studs a second along the ground",case[1]/time))
+	end
 	-- a three-storey roof of the plan is in reach upward
 	assert(Leap.UP>=8*3*(HubMap.Scale or 1)-1,"three storeys are out of reach")
+end)
+
+-- (25/12, François: « que ce saut, il soit possible à maintenir en courant. Ça,
+-- je cours, j'appuie sur la touche, ça charge et d'un coup je lâche et je saute
+-- très haut ») the ground: a tap is the jump, held it charges while he runs
+test("the charge: a tap is the jump; held, it opens the near roofs then the high ones; let go with nothing ahead, the great leap",function()
+	assert(Leap.charge(0)==0 and Leap.charge(Leap.TAP)==0 and Leap.charge(Leap.FULL)==1 and Leap.charge(9)==1,"the charge's two ends")
+	assert(Leap.TAP<=.15,"a tap waits too long for its jump")
+	local near_,low=Leap.reach(0);local far,high=Leap.reach(1)
+	assert(near_<far and low<high and far==Leap.REACH and high==Leap.UP,"the charge does not open the targets")
+	-- behind a low roof, a high one: the low one first, held longer the high one
+	local from=O+Vector3.new(0,0,100)
+	local pts={{kind="roof",at=from+Vector3.new(22,12,0)},{kind="roof",at=from+Vector3.new(44,Leap.UP-2,0)}}
+	local first=Leap.rank(pts,from,Vector3.xAxis,.05)
+	assert(#first==1 and first[1].at==pts[1].at,"a small charge reaches the high roof")
+	assert(Leap.rank(pts,from,Vector3.xAxis,1)[1].at==pts[2].at,"charged full, the low roof wins")
+	-- the great leap: higher with the charge, his run carried on
+	local small,big=Leap.free(Vector3.xAxis,36,0),Leap.free(Vector3.xAxis,36,1)
+	local g=140 -- (the village's: Server/Main)
+	assert(small.Y^2/(2*g)>16 and big.Y^2/(2*g)>=40,string.format("the great leap: %.0f to %.0f studs high",small.Y^2/(2*g),big.Y^2/(2*g)))
+	assert(small.X>=36 and big.X>small.X and Leap.free(nil,0,1).X==0,"his run is not carried")
+end)
+
+-- The frames of a leap, with a body of stand-ins (no roof about: the village's
+-- folder is not there): what each press and release gives.
+test("frame by frame: pressed he gathers, running or not; a tap: jump; held and let go: the great leap; pressed in the air, he lands charging",function()
+	local l=Leap.new()
+	l.showMark=function() end;l.watch=function(self) self.perches=self.perches or {} end
+	local hum={HipHeight=2,ChangeState=function() end}
+	local root={Size=Vector3.new(2,2,1),Position=O+Vector3.new(0,3,0),AssemblyLinearVelocity=Vector3.new(36,0,0),CFrame=H.C and H.C.new(0,3,0) or nil}
+	local function frame(now,held,grounded,more)
+		local f={now=now,held=held,grounded=grounded,move=Vector3.xAxis,speed=36,gather=true}
+		for k,v in more or {} do f[k]=v end
+		return l:step(1/60,"body",hum,root,f)
+	end
+	-- a tap
+	assert(select(2,frame(1,true,true))==0,"pressed: nothing yet")
+	assert(frame(1.05,true,true)=="gather","he does not gather at once")
+	assert(frame(1.08,false,true)=="jump","a tap is not the jump")
+	assert(frame(1.1,false,true)==nil,"twice")
+	-- held while he runs
+	frame(2,true,true)
+	local what,c1=frame(2.3,true,true);local _,c2=frame(2.5,true,true);local _,c3=frame(4,true,true)
+	assert(what=="gather" and c1>0 and c2>c1 and c3==1,"it does not charge while he runs")
+	local done,v=frame(4.02,false,true)
+	assert(done=="free" and v.Y==Leap.RISE[2] and v.X>36,"let go, no great leap")
+	assert(l.last.rise>30 and l.last.time>1.1,"what the figure needs to know of it")
+	-- once per time off the ground
+	frame(4.1,true,false);assert(frame(4.6,false,false)==nil,"a second great leap in the air")
+	-- pressed in the air before he lands: charging as he lands
+	frame(5,true,false);frame(5.3,true,false)
+	local w2,c=frame(5.35,true,true)
+	assert(w2=="gather" and c>.4,"what he held in the air is lost on landing")
+	-- off a roof's edge with the key held: the leap is still his
+	frame(5.5,true,false)
+	assert(frame(5.6,false,false)=="free","run off an edge, the leap he held is lost")
+	-- struck: what he held is gone
+	frame(6,false,true);frame(7,true,true);frame(7.4,true,true)
+	assert(frame(7.41,true,true,{gather=false})==nil and frame(7.42,false,true)==nil,"struck, he keeps his charge")
 end)
 
 -- (Client/HubBody) the flight is the parkour leap stretched over it; the

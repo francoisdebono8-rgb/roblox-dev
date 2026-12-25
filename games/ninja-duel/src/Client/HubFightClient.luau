@@ -66,20 +66,42 @@ end
 -- What a blow can turn to around `at`: other bodies (players, rogues, the
 -- eight, the bandit, the Ōtsutsuki) and the training dummy.
 function Fight.targets(character,at)
+	local reach=Rules.STEP_REACH
 	local params=OverlapParams.new()
 	params.FilterType=Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances={character}
 	local out,seen={},{}
-	for _,part in workspace:GetPartBoundsInRadius(at,Rules.AIM_REACH+1,params) do
+	for _,part in workspace:GetPartBoundsInRadius(at,reach+1,params) do
 		if part.Name=="Dummy" then table.insert(out,part.Position)
 		else
-			local model=part:FindFirstAncestorOfClass("Model")
-			local hum=model and model:FindFirstChildOfClass("Humanoid")
-			local root=hum and model:FindFirstChild("HumanoidRootPart")
+			-- (25/12) and the duelists of the street, the masters: no Humanoid in them
+			local model=Fight.person(part)
+			local root=model and (model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart)
 			if root and not seen[model] then seen[model]=true;table.insert(out,root.Position) end
 		end
 	end
+	-- the villagers of this screen (Client/KonohaFolkFX: nothing of them can be queried)
+	local folk=Fight.folk()
+	for _,w in folk and folk.list or {} do
+		if w.out and w.root and (w.root.Position-at).Magnitude<=reach then table.insert(out,w.root.Position) end
+	end
 	return out
+end
+-- (pure) Somebody a blow can meet: the model `part` belongs to, or nil.
+Fight.PEOPLE={"NinjaRival","NinjaMaster","NinjaChallenge","NinjaBoss","NinjaThug","NinjaForestBandit"}
+function Fight.person(part)
+	local model=part:FindFirstAncestorOfClass("Model")
+	while model and model:IsA("Model") and not model:IsA("WorldRoot") do
+		if model:FindFirstChildOfClass("Humanoid") then return model end
+		for _,name in Fight.PEOPLE do if model:GetAttribute(name)~=nil then return model end end
+		model=model.Parent and model.Parent:FindFirstAncestorOfClass("Model") or (model.Parent and model.Parent:IsA("Model") and model.Parent or nil)
+	end
+	return nil
+end
+local folkFX=nil
+function Fight.folk()
+	if folkFX==nil then local ok,m=pcall(function() return require(script.Parent.KonohaFolkFX) end);folkFX=if ok then m else false end
+	return folkFX or nil
 end
 
 -- A move pressed: played now on his body, asked of the server.
@@ -108,11 +130,19 @@ function Fight:press(name)
 	if not Rules.grant(self.grants,move,now) then return end
 	-- the blow goes where he looks (the camera), not where he walked; to the
 	-- body or dummy right there when one is near that way (Rules.aim)
+	local step=nil
 	if spec.contact then
-		local look=workspace.CurrentCamera.CFrame.LookVector
-		local dir=Rules.aim(root.Position,look,Fight.targets(character,root.Position))
+		-- (25/12) running, the blow goes the way he runs: with a trackpad his lens
+		-- looks somewhere else
+		local look=if hum.MoveDirection.Magnitude>.3 then hum.MoveDirection else workspace.CurrentCamera.CFrame.LookVector
+		local dir,gap=Rules.aim(root.Position,look,Fight.targets(character,root.Position),Rules.STEP_REACH)
 		if dir then root.CFrame=CFrame.lookAt(root.Position,root.Position+dir) end
 		self.slowUntil=now+(spec.slow or 0)
+		-- (25/12, François: « déclencher un combat en patatant quelqu'un ») a step in
+		-- when he is a little far: the blow reaches him
+		local far=dir and gap and Rules.step(gap,spec)
+		if far then step=far;self.dashVelocity=dir*(far/spec.contact);self.dashUntil=now+spec.contact*.96 end
+		self:meetFolk(character,root,spec,now)
 	end
 	if spec.dash then
 		-- (19/12, passe 5, Ninja Time's dash: one in the air) in the air, one
@@ -132,9 +162,29 @@ function Fight:press(name)
 	-- (Client/InkStreet: the moves he has done, for the lesson)
 	self.done[name]=true
 	local r=remote("HubAct")
-	-- the way he turned goes with it (the server's contact may come before
-	-- his turn reaches it)
-	if r then r:FireServer(move,root.CFrame.LookVector) end
+	-- the way he turned goes with it, and how far he steps in (the server's
+	-- contact may come before either reaches it)
+	if r then r:FireServer(move,root.CFrame.LookVector,step) end
+end
+
+-- The villagers this blow meets, at its contact (Client/KonohaFolkFX): they are on
+-- this screen only. Beaten on, the server is told: somebody steps in for them.
+function Fight:meetFolk(character,root,spec,pressed)
+	task.delay(spec.contact,function()
+		if not root.Parent or not self:live() then return end
+		local folk=Fight.folk()
+		if not folk then return end
+		local cf,size=Rules.box(root.CFrame,spec)
+		local struck,hits=folk.strike(cf,size,root.Position,os.clock())
+		if not struck then return end
+		Fight.impact({at=struck.root.Position+Vector3.new(0,.6,0),kind="hit",heavy=spec.kind=="Heavy"})
+		if hits>=folk.STRUCK.HITS then
+			table.clear(folk.hits)
+			local r=remote("HubAct")
+			-- (his blow seen through before the duel takes the screen)
+			if r then task.delay(.25,function() r:FireServer("Folk") end) end
+		end
+	end)
 end
 
 -- (pure) Whether a dash may start: on the ground always (within its gap), in
@@ -208,8 +258,10 @@ local function kitDef()
 end
 -- (pure) What a technique shows on his screen: ready, or how long until, and
 -- whether his chakra pays it. `cools`: {[move]=when it was used}.
-function Fight.techState(spec,cools,now,chakra)
+-- `shut`: not learned yet (Rules.isShut): its padlock, and nothing goes off.
+function Fight.techState(spec,cools,now,chakra,shut)
 	if not spec then return nil end
+	if shut then return {move=spec.move,id=spec.id,name=spec.name,kind=spec.kind,cost=spec.cost,left=0,paid=true,ready=false,locked=true} end
 	local used=cools[spec.move]
 	local left=if used then math.max(0,spec.gap-(now-used)) else 0
 	return {move=spec.move,id=spec.id,name=spec.name,kind=spec.kind,cost=spec.cost,left=left,paid=(chakra or 0)>=spec.cost,ready=left<=0 and (chakra or 0)>=spec.cost}
@@ -220,21 +272,28 @@ function Fight:techs()
 	local out={}
 	if not def then return out end
 	local chakra=Players.LocalPlayer:GetAttribute("NinjaStreetChakra")
+	local shut=Players.LocalPlayer:GetAttribute("NinjaShut")
 	for i=1,4 do
 		local spec=Rules.tech(def,i)
-		if spec then out[i]=Fight.techState(spec,self.grants or {},os.clock(),if chakra==nil then math.huge else chakra) end
+		if spec then out[i]=Fight.techState(spec,self.grants or {},os.clock(),if chakra==nil then math.huge else chakra,Rules.isShut(shut,spec.id)) end
 	end
 	return out
 end
+-- (pure) What a technique not learned yet says when he presses it. `word`: UI.lockWord's.
+function Fight.shutWord(word)
+	local level=string.match(word or "","^LEVEL (%d+)$")
+	return if level then "Level "..level.." opens it on your tree" else "Learn it on your tree"
+end
 -- A word on his screen when a technique cannot go (no chakra yet, cooling down).
-function Fight:tell(text)
+function Fight:tell(text,title)
 	local now=os.clock()
 	if now-(self.toldAt or -10)<1.5 then return end
 	self.toldAt=now
+	title=title or "CHAKRA"
 	-- (DESIGN 19/12, passe 5) over his seals (Client/InkStreet), not a notification
 	local okS,InkStreet=pcall(function() return require(script.Parent.InkStreet) end)
-	if okS and InkStreet.current then InkStreet.current:say("CHAKRA",text);return end
-	pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="CHAKRA",Text=text,Duration=2}) end)
+	if okS and InkStreet.current then InkStreet.current:say(title,text);return end
+	pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title=title,Text=text,Duration=2}) end)
 end
 function Fight:technique(i)
 	if not self:live() then return false end
@@ -247,6 +306,12 @@ function Fight:technique(i)
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	if not hum or not root then return false end
 	local now=os.clock()
+	-- (25/12) not learned yet: it says so, as its card does in a duel
+	if Rules.isShut(Players.LocalPlayer:GetAttribute("NinjaShut"),spec.id) then
+		local okW,word=pcall(function() local UI=require(script.Parent.UI);return UI.lockWord(Players.LocalPlayer:GetAttribute("NinjaKit"),spec.id,UI.mastery()) end)
+		self:tell(Fight.shutWord(if okW then word else nil),spec.name)
+		return false
+	end
 	local chakra=Players.LocalPlayer:GetAttribute("NinjaStreetChakra")
 	if chakra~=nil and chakra<spec.cost then
 		local pad=string.sub(UIS:GetLastInputType().Name,1,7)=="Gamepad"

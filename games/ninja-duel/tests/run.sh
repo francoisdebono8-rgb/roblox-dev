@@ -72,6 +72,8 @@ run Appearance "$LUNE" run tests/Appearance.spec.luau
 run Avatar "$LUNE" run tests/Avatar.spec.luau
 run SyphoRig  "$LUNE" run tools/syphodev/rig_dump.luau --check tools/syphodev/rig.json
 run SyphoLint python3 tools/syphodev/lint_src.py
+# (25/12) a name nobody declared stops the script that reads it, in the game only
+run Globals "$LUNE" run tests/Globals.spec.luau
 run SyphoClips env LUNE="$LUNE" python3 tools/syphodev/audit_clips.py --gate
 run Masters "$LUNE" run tests/Masters.spec.luau
 run MastersView "$LUNE" run tests/MastersView.spec.luau

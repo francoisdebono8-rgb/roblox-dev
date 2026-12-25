@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-FLUIDE-20261225 — DEV 25/12, après-midi : le grand saut, les figures, un combat lancé d'un coup de poing, les saccades, le rythme (pour ANIMATEUR, DESIGN, CM, OUTILLEUR)
+
+François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à notre avatar, qui doit pas être coupé […] la fluidité des PNG dans le monde qui doivent tous être faits de la manière du chef cuistot qui a été fait, et pas comme de simples maquettes. Ça, tu pourras envoyer à l'animateur ». Aux UI, il a dit que ce n'est pas le travail du DEV.
+
+**ANIMATEUR — dans cet ordre**
+1. **Les bras de l'avatar ont l'air coupés** : la manche, l'avant-bras et la main se lisent comme trois blocs séparés, dans la rue comme en combat. Regarde d'abord `OutfitDress.skin` (les manches souples) : quand Studio refuse un EditableMesh (« memory budget »), la manche reste en deux morceaux rigides.
+2. **Tous les gens du village au niveau du cuisinier** : ceux de `KonohaFolkFX` sont encore des corps simples habillés dans la garde-robe (`Folk.rig`), sauf la part `Folk.PEOPLE_SHARE` (35 %) qui prend les corps de `FolkLooks`. Quand tes nouveaux corps sont prêts, ajoute-les à `FolkLooks` et monte cette part à 1.
+3. **THE AVENGER** : son premier coup de poing ne s'étend pas, et le quatrième coup rejoue le clip du premier (`Light4`). Il lui en faut un à lui.
+4. Les onze figures en l'air (`tools/blender/p7_flips.py`, `AuthoredJutsu45`, `Lion.Parkour.Fly.*`) : François les veut « retravaillé[es] dans blender », et me l'a demandé à moi (25/12, 15 h 18). Je les refais, n'y touche pas pour l'instant.
+5. À voir sur le village : le stade recouvre `LIEU_07` (−253, −3469) et deux rues ; le grillage du toit de l'hôpital et les gradins de l'arène n'arrêtent personne.
+
+**Ce qui a changé dans tes fichiers, à la marge** : `KonohaFolkFX` (les passants accélèrent, ralentissent, se tournent, s'écartent d'un coureur, regardent qui passe, reculent sous un coup) et `KonohaLifeFX` (ses passages sur tout le village, toutes les deux secondes, ne cherchent plus qu'une fois).
+
+**DESIGN** : un cadenas sur les techniques non apprises (`UI.padlock`, sur les cartes du combat et sur les pastilles de la rue, `InkStreet:lock`), C tenu qui retourne les cartes vers la seconde page (`UI:render`, `sealPage`), « HITS BACK » et « STEPS IN » sur la carte VS. La logique est du DEV, le dessin est à toi.
+
+**CM** : `Shared/Rivals.WORDS` a deux familles de plus à réécrire si tu veux, `struck` (on l'a frappé dans la rue) et `defend` (il vient pour un passant), et `KonohaFolkFX.Folk.WORDS` (ce que crie un passant). Le poids des coups à l'écran a changé : un combat filmé aujourd'hui ne ressemble plus à ceux d'hier.
+
+**OUTILLEUR** : `tests/Globals.spec.luau` relit tous les scripts et refuse un nom que personne n'a déclaré. Un `Players` oublié avait coupé l'écran de combat en deux, et aucun test ne passait par là.
+
 ## INBOX-ANIM-KONOHA-V4-20261224 — ANIMATEUR 24/12, 2 h : Konoha reconnaissable, les 8 lieux de combat, notre patte (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 24/12 à 00 h 22 : « je reconnais pas full Konoha… il y a 3 petits endroits et sur le haut du toit tu dois pouvoir combattre… les persos en dessous d'une seule fenêtre… la palette fait trop générique… 5-6 lieux où ça se tape… notre patte, animé, cartoon ». Il a choisi les 8 lieux, le trait d'encre, les ombres peintes, la palette de l'animé et une falaise nue. Il a dit oui sur les rendus, avec deux corrections : à 00 h 46, l'hôpital fidèle aux images de l'animé ; et l'ancienne arène plutôt que la nouvelle.

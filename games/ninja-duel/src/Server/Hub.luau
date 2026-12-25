@@ -1850,7 +1850,17 @@ function Hub.badge(player,view)
 	pcall(function()
 		player:SetAttribute("NinjaKit",kit)
 		player:SetAttribute("NinjaMastery",if kit and view.mastery then view.mastery[kit] or 0 else nil)
+		player:SetAttribute("NinjaShut",Hub.shut(view,kit))
 	end)
+end
+-- (25/12) What his kit keeps shut in the street, as in a duel (Shared/HubFight.isShut): the
+-- techniques the active nodes of `view` (Progression.view) leave locked, as text; nil: none,
+-- or no tree for this kit.
+function Hub.shut(view,kit)
+	local tree=kit and view and view.trees and view.trees[kit]
+	if type(tree)~="table" or type(tree.active)~="table" then return nil end
+	local list=require(script.Parent.SkillBuilds).shutTechs(kit,tree.active)
+	return if #list>0 then table.concat(list,",") else nil
 end
 -- A look changed while he walks (the shop): his headband, at once.
 function Hub.restyle(player,looks)
@@ -1882,7 +1892,29 @@ end
 -- each, so the same move twice is seen twice). Only those words, at most
 -- POSE_RATE a second.
 -- (19/12, passe 5) lunge: the chakra leap to a roof or a tree's top (Client/HubLeap)
-Hub.POSES={climb=true,leap=true,kick=true,vault=true,none=true,siderunL=true,siderunR=true,wallstand=true,lunge=true}
+-- (25/12) gather: the leap charging. leap, kick and lunge come with the figure
+-- his body makes (Client/HubFlips.code: "3", "3m") and lunge with how long the
+-- flight lasts (hundredths of a second): "leap/3m", "lunge/8/104".
+Hub.POSES={climb=true,leap=true,kick=true,vault=true,none=true,siderunL=true,siderunR=true,wallstand=true,lunge=true,gather=true}
+Hub.FIGURES=12
+Hub.WITH_FIGURE={leap=true,kick=true,lunge=true}
+-- (pure) A pose as it is sent: its name, its figure, its flight (seconds), or
+-- nil when it is not one.
+function Hub.readPose(state)
+	if type(state)~="string" then return nil end
+	if Hub.POSES[state] then return state,nil,nil end
+	local name,code,rest=string.match(state,"^(%l+)/(%d%d?m?)(.*)$")
+	if not name or not Hub.WITH_FIGURE[name] then return nil end
+	local n=tonumber((string.gsub(code,"m","")))
+	if not n or n<1 or n>Hub.FIGURES then return nil end
+	local time=nil
+	if rest~="" then
+		local t=name=="lunge" and tonumber(string.match(rest,"^/(%d%d%d?)$"))
+		if not t or t<10 or t>300 then return nil end
+		time=t/100
+	end
+	return name,code,time
+end
 Hub.POSE_RATE=12
 -- (23/11, step 5) an emote in the street: "emote:<look id>", a look of the
 -- emote slot he owns (or a base one); its clip goes on NinjaEmote.
@@ -1909,7 +1941,12 @@ function Hub.pose(player,state,now,buckets,emoteClip)
 		clip=(emoteClip or Hub.emoteClip)(player,string.sub(state,7))
 		if not clip then return false end
 		state="emote"
-	elseif not Hub.POSES[state] then return false end
+	end
+	local figure,flight=nil,nil
+	if state~="emote" then
+		state,figure,flight=Hub.readPose(state)
+		if not state then return false end
+	end
 	local b=buckets[player]
 	if not b or now-b.at>=1 then b={at=now,n=0};buckets[player]=b end
 	if b.n>=Hub.POSE_RATE then return false end
@@ -1917,6 +1954,7 @@ function Hub.pose(player,state,now,buckets,emoteClip)
 	local character=player.Character
 	if not character then return false end
 	if clip then character:SetAttribute("NinjaEmote",clip) end
+	if Hub.WITH_FIGURE[state] then character:SetAttribute("NinjaFlip",figure);character:SetAttribute("NinjaFlight",flight) end
 	character:SetAttribute("NinjaPose",state)
 	character:SetAttribute("NinjaPoseSeq",(character:GetAttribute("NinjaPoseSeq") or 0)+1)
 	return true

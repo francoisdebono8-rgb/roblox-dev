@@ -73,6 +73,32 @@ test("B03 (audit 03/11): a full bar, the bot fires its ultimate on an opening, o
  end
 end)
 
+test("(25/12, François: READY, pressed three times, nothing) from too far the press is his dash at the rival, then the opener; struck on the way he keeps his bar",function()
+ for _,id in MAIN do
+  local u=Ultimates.DEFS[H.fighters[id].Name]
+  local c,a,b=H.duel(id,"Mirage");place(c,a,b,u.Reach+14)
+  b.health=999;a.playerInput=true;a.locked=true;a.ultimate=100
+  local chakra=a.chakra
+  local ok,why=c:request(a,"Ultimate")
+  assert(ok,id..": refused from "..(u.Reach+14).." studs ("..tostring(why)..")")
+  assert(a.ultimate==100,id..": the bar was spent before the opener")
+  assert(math.abs(a.chakra-chakra)<.5,id..": the dash was paid in chakra")
+  until_(c,1.2,function() return a.ultimateRunning==true or b.ultimateHeld==true end,id..": the dash did not open the ultimate")
+  assert(a.ultimate==0,id..": the bar was not spent by the opener")
+ end
+ -- struck on the way: the bar stays
+ local c,a,b=H.duel("Lion","Mirage");place(c,a,b,34)
+ a.playerInput=true;a.locked=true;a.ultimate=100
+ assert(c:request(a,"Ultimate"));H.step(c,.05)
+ H.load("Server/Brawler").react(c,a,"HitStun",V.new(0,0,0),.5,b)
+ for _=1,120 do H.step(c,.01) end
+ assert(a.ultimate==100 and not a.ultimateRunning,"struck on his way, he lost his bar")
+ -- the computer still waits to be in reach
+ c,a,b=H.duel("Lion","Mirage");place(c,a,b,30)
+ a.playerInput=nil;a.ultimate=100
+ assert(not c:request(a,"Ultimate"),"the computer dashed into its ultimate")
+end)
+
 test("caught: both bodies are held for the sequence, the ticks and the last blow land, the bar is spent",function()
  for _,id in MAIN do
   local c,a,b=H.duel(id,"Mirage");place(c,a,b,4)

@@ -127,6 +127,8 @@ local function strikeLayers(style,position,impact,spec)
 	end
 	return true
 end
+Feedback.TONES={.9,1.02,1.16,last=.8}
+Feedback.LOUD={.9,1.05,1.2,last=1.35}
 function Feedback.impact(style,position,impact)
 	-- Only styles with a contact look get shards and a hit sound. Casts, chases,
 	-- fades, sticks and afterimages have their own effects (FX:impact).
@@ -136,7 +138,12 @@ function Feedback.impact(style,position,impact)
 	local cue=(if style=="light" then "light" elseif AIR_CUE[style] then "whiff" else "heavy")
 	-- (FEEL 05/11) never twice the same pitch: a string of lights was one
 	-- sample repeated.
-	if style~="flow" then playSound(anchor,AUDIO[cue],spec.pitch*(.94+math.random()*.12),spec.volume) end
+	-- (25/12) and a string climbs (Client/Presentation.STEPS): each blow a tone higher and a
+	-- little louder, the last one low, with a boom under it.
+	local step=impact and impact.step
+	local tone=Feedback.TONES[step or 0] or 1
+	if style~="flow" then playSound(anchor,AUDIO[cue],spec.pitch*tone*(if step then .98+math.random()*.04 else .94+math.random()*.12),spec.volume*(Feedback.LOUD[step or 0] or 1)) end
+	if step=="last" then playSound(anchor,AUDIO.body,.62,.7) end
 	-- and a light or air blow lands in a body: a soft thud under it.
 	if style=="light" or style=="air" then playSound(anchor,AUDIO.body,1.2+math.random()*.15,.22) end
 	if LAYERED[style] then

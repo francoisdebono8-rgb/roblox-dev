@@ -7,6 +7,10 @@
 --                    accepts the one he received: the 1v1 there
 --   a rogue          his street fight (Server/Thugs)
 --   a challenger     the inspiration's challenge (Server/SoloPlay)
+--   a duelist        the ladder's duel, there and then (25/12, Matches.rivalFight)
+--   a master         his trial when it is time, else a bout (Matches.masterStruck)
+--   a villager       he reels and runs (on that player's screen); beaten on, a
+--                    duelist comes to his defence (HubFight.defend)
 --   the bandit       the forest's fight (Server/Forest)
 --   the Ōtsutsuki    the final, when it is his (Server/StoryPlay)
 --   the dummy        it takes the blow
@@ -145,11 +149,22 @@ end
 -- A blow's contact: what is in front of him takes it. Returns what it met.
 -- `dir`: the way he turned for it (his client turned his body at the press:
 -- the turn may not have reached the server by the contact).
-function HubFight.land(player,character,move,now,dir,tech)
+-- `far`: the studs he stepped in with it (his client's, held to what a blow may:
+-- Rules.step). The step and the ground he covers running reach the server after
+-- the contact: the box goes that much further.
+function HubFight.reach(spec,far,speed)
+	if spec.dash or not spec.contact then return spec end
+	local more=math.clamp(if type(far)=="number" and far==far then far else 0,0,Rules.STEP_REACH-Rules.STEP_TO)+math.min(2.5,(speed or 0)*.1)
+	if more<.3 then return spec end
+	local out=table.clone(spec);out.reach=(spec.reach or 4)+more
+	return out
+end
+function HubFight.land(player,character,move,now,dir,tech,far)
 	local spec=tech or Rules.Moves[move]
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	if not spec or not root or not character.Parent then return nil end
 	local frame=if dir then CFrame.lookAt(root.Position,root.Position+dir) else root.CFrame
+	if not tech then local v=root.AssemblyLinearVelocity;spec=HubFight.reach(spec,far,Vector3.new(v.X,0,v.Z).Magnitude) end
 	local cf,size=Rules.box(frame,spec)
 	local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances={character,context().match.folder}
@@ -162,7 +177,7 @@ function HubFight.land(player,character,move,now,dir,tech)
 		local d=(part.Position-root.Position).Magnitude
 		local model=modelOf(part)
 		local person=model and model~=character and (Players:GetPlayerFromCharacter(model)~=nil or model:GetAttribute("NinjaChallenge")~=nil or model:GetAttribute("NinjaBoss")~=nil
-			or model:GetAttribute("NinjaForestBandit")~=nil or model:GetAttribute("NinjaThug")~=nil or model:FindFirstChildOfClass("Humanoid")~=nil)
+			or model:GetAttribute("NinjaForestBandit")~=nil or model:GetAttribute("NinjaThug")~=nil or model:GetAttribute("NinjaRival")~=nil or model:GetAttribute("NinjaMaster")~=nil or model:FindFirstChildOfClass("Humanoid")~=nil)
 		if person then
 			if d<bestD then best,bestD,bestModel=part,d,model end
 		elseif part.Name=="Dummy" or part.Name=="DummyArms" then
@@ -199,6 +214,15 @@ function HubFight.land(player,character,move,now,dir,tech)
 			pcall(function() require(script.Parent.StoryPlay).face(player) end)
 			return "boss"
 		end
+		-- (25/12, François: « qu'on puisse déclencher un combat en patatant
+		-- quelqu'un ») one of the ladder's duelists, a master at home: a blow went
+		-- through them, only E spoke to them
+		local rival,master=bestModel:GetAttribute("NinjaRival"),bestModel:GetAttribute("NinjaMaster")
+		if type(rival)=="string" or type(master)=="string" then
+			tell(at,"hit",heavy)
+			local ok=HubFight.open(player,rival,master,if heavy then "Heavy" else "Light",now)
+			return if ok then (if rival then "rival" else "master") else "body"
+		end
 		local kit=bestModel:GetAttribute("NinjaChallenge")
 		if type(kit)=="string" then
 			tell(at,"hit",heavy)
@@ -222,7 +246,7 @@ function HubFight.land(player,character,move,now,dir,tech)
 		if tech and type(post)=="string" then pcall(HubFight.drill,player,post,move,now,best.Position)
 		elseif type(post)=="string" and now-(HubFight.hinted[player] or -10)>6 then
 			HubFight.hinted[player]=now
-			HubFight.say(player,best.Position,"TRAINING POST","Land your four techniques on it (keys 1 to 4)")
+			HubFight.say(player,best.Position,"TRAINING POST","Land each of your techniques on it")
 		end
 		return "dummy"
 	end
@@ -255,6 +279,58 @@ function HubFight.land(player,character,move,now,dir,tech)
 	return nil
 end
 
+-- The duel a blow opens: against the rival or the master struck (Matches.
+-- rivalFight, masterStruck). Not twice in OPEN_EVERY; a newcomer without a kit
+-- strikes nobody into a duel.
+HubFight.OPEN_EVERY=1.2
+HubFight.opened=setmetatable({},{__mode="k"})
+function HubFight.open(player,rival,master,kind,now)
+	local m=HubFight.matches
+	local s=m and m.sessions and m.sessions[player]
+	if not s or s.phase~="Selection" or s.finishing or player:GetAttribute("NinjaIntro")~=nil then return false end
+	if now-(HubFight.opened[player] or -10)<HubFight.OPEN_EVERY then return false end
+	HubFight.opened[player]=now
+	if type(rival)=="string" then
+		local site=m.solo and m.solo:acceptRival(player,rival)
+		local ok,done,why=pcall(m.rivalFight,m,player,rival,{site=site,struck=kind})
+		if not ok then warn("[HubFight] a rival struck: "..tostring(done)) end
+		if not (ok and done) and type(why)=="string" then HubFight.word(player,why) end
+		return ok and done==true
+	end
+	local ok,done,why=pcall(m.masterStruck,m,player,master,kind)
+	if not ok then warn("[HubFight] a master struck: "..tostring(done)) end
+	if not (ok and done) and type(why)=="string" then HubFight.word(player,why) end
+	return ok and done==true
+end
+function HubFight.word(player,why)
+	local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root then HubFight.say(player,root.Position,"DUEL",why) end
+end
+-- He beats up a villager (they live on his own screen: Client/KonohaFolkFX, his
+-- client says it): somebody steps in, one of the ladder's he may fight, and the
+-- duel is on. Asked by the client, it gives nothing he could not have by walking
+-- up to a duelist: once in DEFEND_EVERY.
+HubFight.DEFEND_EVERY=20
+HubFight.defended=setmetatable({},{__mode="k"})
+function HubFight.defend(player,now,random)
+	local m=HubFight.matches
+	local s=m and m.sessions and m.sessions[player]
+	if not s or not HubFight.walking(player) or player:GetAttribute("NinjaIntro")~=nil or player:GetAttribute("NinjaKit")==nil then return false end
+	if now-(HubFight.defended[player] or -math.huge)<HubFight.DEFEND_EVERY then return false end
+	local solo=m.solo
+	local rows,at,record
+	if solo then rows,at,record=solo:ladderOf(player) end
+	if not rows then return false end
+	local row=solo.rivalFor(rows,at,record,{},random or function(a,b) return math.random(a,b) end)
+	if not row or not row.id then return false end
+	HubFight.defended[player]=now
+	-- (he may be standing in a street: he leaves it)
+	for _,c in table.clone(solo.rivals or {}) do if c.id==row.id then solo:rivalGone(c) end end
+	local ok,done=pcall(m.rivalFight,m,player,row.id,{struck="folk"})
+	if not ok then warn("[HubFight] a villager defended: "..tostring(done)) end
+	return ok and done==true
+end
+
 -- (19/12, passe commune 5, DEC-057, HUB-002; François: « rien à faire ») A
 -- master's training post (Server/Hub.placePosts, Shared/Solo.Drill): his
 -- four techniques landed on it within the drill's time pay his kit.
@@ -262,7 +338,9 @@ HubFight.drills=setmetatable({},{__mode="k"})
 HubFight.hinted=setmetatable({},{__mode="k"})
 function HubFight.drill(player,post,move,now,at)
 	local Solo=require(Shared.Solo)
-	local d,what=Solo.drillHit(HubFight.drills[player],post,move,now)
+	-- (25/12) as many as he has learned: two are shut on a new player's kit
+	local need=math.max(1,Rules.openTechs(HubFight.kitDef(player),player:GetAttribute("NinjaShut")))
+	local d,what=Solo.drillHit(HubFight.drills[player],post,move,now,need)
 	HubFight.drills[player]=d
 	if what=="done" then
 		local paid=0
@@ -272,9 +350,9 @@ function HubFight.drill(player,post,move,now,at)
 		end)
 		HubFight.say(player,at,"TRAINING POST",if paid>0 then string.format("Drill done! +%d XP",paid) else "Drill done! (the day's XP is earned)")
 	elseif what=="start" or what=="hit" then
-		HubFight.say(player,at,"TRAINING POST",string.format("%d/%d techniques — %d s left",d.count,Solo.Drill.need,math.ceil(Solo.drillLeft(d,now))))
+		HubFight.say(player,at,"TRAINING POST",string.format("%d/%d techniques — %d s left",d.count,need,math.ceil(Solo.drillLeft(d,now))))
 	elseif what=="again" then
-		HubFight.say(player,at,"TRAINING POST","Another technique: all four, each once")
+		HubFight.say(player,at,"TRAINING POST","Another technique: each one once")
 	end
 	return what
 end
@@ -309,6 +387,8 @@ function HubFight.technique(player,move,now,dir)
 	local def=HubFight.kitDef(player)
 	local spec=i and def and Rules.tech(def,i)
 	if not spec then return false end
+	-- (25/12) not learned yet: no more here than in a duel
+	if Rules.isShut(player:GetAttribute("NinjaShut"),spec.id) then return false end
 	local last=HubFight.last[player]
 	if not last then last={};HubFight.last[player]=last end
 	local pool=HubFight.pool(player,def,now)
@@ -364,11 +444,12 @@ function HubFight.charge(player,on,now)
 end
 
 -- A walker asks for `move` (the remote HubAct), turned `dir`.
-function HubFight.act(player,move,now,dir)
+function HubFight.act(player,move,now,dir,far)
 	if type(move)~="string" then return false end
 	local tech=string.match(move,"^Tech%d$")~=nil
-	if not tech and move~="ChargeOn" and move~="ChargeOff" and not Rules.Moves[move] then return false end
+	if not tech and move~="ChargeOn" and move~="ChargeOff" and move~="Folk" and not Rules.Moves[move] then return false end
 	if move=="ChargeOff" then return HubFight.charge(player,false,now) end
+	if move=="Folk" then return HubFight.defend(player,now) end
 	if not walking(player) then return false end
 	local intro=player:GetAttribute("NinjaIntro")
 	if intro=="fight" or intro=="create" then return false end
@@ -385,7 +466,7 @@ function HubFight.act(player,move,now,dir)
 		local facing=HubFight.facing(dir)
 		task.delay(spec.contact,function()
 			if player.Parent and player.Character==character and walking(player) then
-				pcall(HubFight.land,player,character,move,workspace:GetServerTimeNow(),facing)
+				pcall(HubFight.land,player,character,move,workspace:GetServerTimeNow(),facing,nil,far)
 			end
 		end)
 	end
@@ -397,8 +478,8 @@ function HubFight.start(matches)
 	if Shared:FindFirstChild("HubAct") then return end
 	local remote=Instance.new("RemoteEvent");remote.Name="HubAct";remote.Parent=Shared
 	impactRemote=Instance.new("RemoteEvent");impactRemote.Name="HubImpact";impactRemote.Parent=Shared
-	remote.OnServerEvent:Connect(function(player,move,dir)
-		pcall(HubFight.act,player,move,workspace:GetServerTimeNow(),dir)
+	remote.OnServerEvent:Connect(function(player,move,dir,far)
+		pcall(HubFight.act,player,move,workspace:GetServerTimeNow(),dir,far)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		HubFight.last[player]=nil

@@ -307,10 +307,10 @@ function Life.propFoot(p)
 	if flat.Magnitude<1e-3 then flat=Vector3.new(0,0,-1) end
 	return CFrame.lookAt(pos-Vector3.new(0,half,0),pos-Vector3.new(0,half,0)+flat.Unit)
 end
-function Life.dressProps(root,build,data)
+function Life.dressProps(root,build,data,list)
 	local n=0
-	for _,p in root:GetDescendants() do
-		local model=p:IsA("BasePart") and Life.PROPS[p.Name]
+	for _,p in list or root:GetDescendants() do
+		local model=p.Parent and p:IsA("BasePart") and Life.PROPS[p.Name]
 		local specs=model and data[model]
 		if specs and not p:GetAttribute("LifeDressed") and not p:GetAttribute("LifeCleared") then
 			local foot=Life.propFoot(p)
@@ -368,14 +368,14 @@ end
 -- the Crate, Bench, FenceSegment and Stump units): in a kept-clear place, gone from this screen
 -- (hidden, not solid, not queried, their dressed meshes too). Returns how many.
 Life.CLUTTER={Prop_barrel=true,Prop_stall=true,Prop_post=true,Crate=true,Bench=true,FenceSegment=true,Stump=true}
-function Life.clearProps(root,zones,origin,copiesOf)
+function Life.clearProps(root,zones,origin,copiesOf,list)
 	local n=0
 	local function gone(p)
 		p.LocalTransparencyModifier=1;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false
 		for _,c in (copiesOf and copiesOf[p]) or {} do if c:IsA("BasePart") then c.LocalTransparencyModifier=1 end end
 	end
-	for _,d in root:GetDescendants() do
-		if Life.CLUTTER[d.Name] then
+	for _,d in list or root:GetDescendants() do
+		if Life.CLUTTER[d.Name] and d.Parent then
 			local at=nil
 			if d:IsA("BasePart") then at=d.CFrame.Position
 			elseif d:IsA("Model") then
@@ -442,10 +442,10 @@ end
 -- standing for a unit's parts). Returns how many houses took their colours.
 Life.HOUSES={small_house=true,machiya=true,tank_house=true,shop_house=true,apartment=true,clan_house=true}
 Life.tinted=setmetatable({},{__mode="k"})   -- the copies lists already tinted (a re-dress makes a new list)
-function Life.tintHouses(root,copiesOf,Layout,origin,scale)
+function Life.tintHouses(root,copiesOf,Layout,origin,scale,list)
 	local n=0
-	for _,unit in root:GetDescendants() do
-		if unit:IsA("Model") and Life.HOUSES[unit:GetAttribute("LayoutModel") or ""] then
+	for _,unit in list or root:GetDescendants() do
+		if unit.Parent and unit:IsA("Model") and Life.HOUSES[unit:GetAttribute("LayoutModel") or ""] then
 			local walls=unit:FindFirstChild("Walls")
 			local copies=walls and copiesOf[walls]
 			local at=unit:GetAttribute("DressAt")
@@ -462,6 +462,39 @@ function Life.tintHouses(root,copiesOf,Layout,origin,scale)
 		end
 	end
 	return n
+end
+
+-- (25/12, the profiler: 30 to 60 ms in one frame every two seconds, for the first three minutes
+-- of the game: these passes read the whole village each time, 12 000 instances, and in the round
+-- village of today there is nothing of theirs in it) What they work on is found once, a slice of
+-- a millisecond a frame, and what comes later as it comes; a pass then goes over that alone.
+Life.SLICE=.001
+-- (pure) What the passes make of an instance: "props", "houses", or nil.
+function Life.kind(d)
+	if Life.CLUTTER[d.Name] or Life.PROPS[d.Name] then return "props" end
+	if d:IsA("Model") and Life.HOUSES[d:GetAttribute("LayoutModel") or ""] then return "houses" end
+	return nil
+end
+-- Every descendant of `root` shown to `visit`, `budget` seconds at a time (`pause` between).
+function Life.walk(root,visit,budget,pause)
+	local stack,n={root},1
+	local t0,k=os.clock(),0
+	while n>0 do
+		local node=stack[n];stack[n]=nil;n-=1
+		for _,c in node:GetChildren() do visit(c);n+=1;stack[n]=c end
+		k+=1
+		if k%32==0 and os.clock()-t0>budget then pause();t0=os.clock() end
+	end
+end
+function Life.finder(root,pause)
+	local found,seen={props={},houses={}},{}
+	local function take(d)
+		local kind=Life.kind(d)
+		if kind and not seen[d] then seen[d]=true;table.insert(found[kind],d) end
+	end
+	if root.DescendantAdded then root.DescendantAdded:Connect(take) end
+	Life.walk(root,take,Life.SLICE,pause)
+	return found
 end
 
 -- In the game: once the new village is built (Config.Hub.Layout "konoha2"), on this client.
@@ -487,6 +520,8 @@ function Life.start()
 		local zones=Life.zones(HubMap)
 		local okHD,HD=pcall(require,script.Parent.HubDress)
 		local copiesOf=okHD and HD and HD.copiesOf or nil
+		local found=nil
+		task.spawn(function() found=Life.finder(hub,task.wait) end)
 		task.spawn(function()
 			local okS,Solo=pcall(require,shared:WaitForChild("Solo",10))
 			local okM,MeshKit=pcall(require,script.Parent.MeshKit)
@@ -501,10 +536,12 @@ function Life.start()
 			end
 			local boards=false
 			for _=1,30 do   -- the hub's units may stream in a little after
-				local targets=hub:FindFirstChild("KunaiTargets",true)
-				if not boards and targets and Life.dressBoards(targets,Solo,build,data)>0 then boards=true end
-				pcall(Life.clearProps,hub,zones,HubMap.Origin,copiesOf)
-				pcall(Life.dressProps,hub,build,data)
+				local targets=if boards then nil else hub:FindFirstChild("KunaiTargets",true)
+				if targets and Life.dressBoards(targets,Solo,build,data)>0 then boards=true end
+				if found then
+					pcall(Life.clearProps,hub,zones,HubMap.Origin,copiesOf,found.props)
+					pcall(Life.dressProps,hub,build,data,found.props)
+				end
 				task.wait(2)
 			end
 		end)
@@ -513,7 +550,7 @@ function Life.start()
 			if not okH then return end
 			-- the houses are dressed as their meshes come (MeshKit builds the village late)
 			for _=1,90 do
-				pcall(Life.tintHouses,hub,HubDress.copiesOf,Layout,HubMap.Origin,HubMap.Scale or 1)
+				if found and #found.houses>0 then pcall(Life.tintHouses,hub,HubDress.copiesOf,Layout,HubMap.Origin,HubMap.Scale or 1,found.houses) end
 				task.wait(2)
 			end
 		end)

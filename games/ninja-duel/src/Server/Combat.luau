@@ -462,7 +462,12 @@ function Combat:damage(attacker,victim,amount,heavy,readEligible)
 	-- Studio tooling only: where damage comes from, to tune fight length.
 	if self.damageLog then table.insert(self.damageLog,{t=self.now,by=attacker.fighterId,amount=amount,tag=self.damageTag or "other",hits=victim.comboHits}) end
 	victim.impactSerial=(victim.impactSerial or 0)+1; victim.impactHeavy=heavy or weight>=12
-	local style=(if guarded then "block" elseif heavy and weight>=16 then "slam" elseif heavy then "launcher" elseif weight>=20 then "finisher" else "light")
+	-- (25/12) the blow that ends a string is one whatever it takes: deep in a combo its
+	-- damage is scaled down and it was drawn, heard and held as a light one
+	local pending=attacker.pending
+	-- (a palm has its own contact: Brawler names it, from a light one)
+	local ends=pending and pending.kind=="Brawl" and not attacker.def.GentleFist and pending.spec and (pending.spec.reaction=="Knockback" or pending.spec.reaction=="Knockdown")
+	local style=(if guarded then "block" elseif heavy and weight>=16 then "slam" elseif heavy then "launcher" elseif weight>=20 or ends then "finisher" else "light")
 	victim.impactStyle=style
 	victim.impactAt=self.now
 	-- Direction and weight of the contact so the victim's body can answer the
@@ -492,7 +497,7 @@ function Combat:damage(attacker,victim,amount,heavy,readEligible)
 	-- (Reference quality) the client draws the blow along its strike and tints
 	-- the body it struck: who, which way, how hard.
 	self:pushImpact(if self.hitOrigin then victim.root.Position else contactAt,style,victim.impactHeavy,
-		{victim=victim.id,direction=-(victim.hitFrom or Vector3.zero),amount=weight,guarded=guarded})
+		{victim=victim.id,direction=-(victim.hitFrom or Vector3.zero),amount=weight,guarded=guarded,name=if attacker.pending and attacker.pending.kind=="Brawl" then attacker.attackName else nil})
 	Brawler.event(self,attacker,"Damage"); if guarded then Brawler.event(self,victim,"GuardHit") end
 	self:effect("Impact",if self.hitOrigin then victim.root.Position else contactAt,if guarded then Color3.fromRGB(221,203,152) else attacker.color,Vector3.new(2,2,2),0.12)
 	if heavy and not guarded and victim.health>0 then
@@ -1666,7 +1671,11 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 	-- happens, quietly (the press came back as "UNKNOWN ACTION" on screen).
 	if not spec then return false,if slot then "Empty slot" else "Unknown action" end
 	-- (DEC-038) A kit object not earned yet on a player's tree (Lee's weights).
-	if spec.Locked then self:cue(a,string.upper(spec.Name).." • LEARN IT ON THE TREE",.8);return false,"Locked" end
+	-- (25/12) and its card says so (Client/UI: the padlock, shaken by the press)
+	if spec.Locked then
+		a.lockedPress=(a.lockedPress or 0)+1;a.lockedSlot=slot
+		self:cue(a,string.upper(spec.Name).." • LEARN IT ON THE TREE",1.4);return false,"Locked"
+	end
 	local technique=Techniques[spec.Id]
 	-- (06/11) A technique whose work is out answers its key again itself
 	-- (Naruto's crowd: the press takes a clone's body), before its cooldown

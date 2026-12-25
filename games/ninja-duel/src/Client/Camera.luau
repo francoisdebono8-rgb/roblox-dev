@@ -113,18 +113,40 @@ end
 -- from `from` to `to` crosses what is drawn (its trunk a little slimmer than
 -- its mesh's bounds: the roots and the first branches spread them).
 Camera.WIDE_SHARE=Vector3.new(.7,1,.7)
+-- (25/12, the profiler: 1.3 ms of every frame of a duel, every tree of the village
+-- asked three times a frame where it stands) They do not move: read once, and only
+-- the ones around the lens are looked at (`list` within WIDE_AROUND studs of `mid`,
+-- read again when it has moved WIDE_MOVED away or when the list has grown).
+Camera.WIDE_AROUND=70
+Camera.WIDE_MOVED=14
+local around={list=nil,n=0,at=nil,near={}}
+function Camera.wideAround(list,mid)
+	local a=around
+	if a.list==list and a.n==#list and a.at and (a.at-mid).Magnitude<=Camera.WIDE_MOVED then return a.near end
+	a.list,a.n,a.at=list,#list,mid
+	table.clear(a.near)
+	for _,w in list do
+		if not w.at then w.at=w.copy.Position;w.half=w.copy.Size.Magnitude/2 end
+		if (w.at-mid).Magnitude<=Camera.WIDE_AROUND+w.half then table.insert(a.near,w) end
+	end
+	return a.near
+end
+local dressed=nil
 function Camera.fadeWide(from,to,faded)
-	local ok,HubDress=pcall(function() return require(script.Parent.HubDress) end)
-	local list=ok and HubDress and HubDress.wide
+	if dressed==nil then
+		local ok,HubDress=pcall(function() return require(script.Parent.HubDress) end)
+		dressed=if ok and HubDress then HubDress else false
+	end
+	local list=dressed and dressed.wide
 	if not list or #list==0 then return 0 end
 	local mid=(from+to)/2
 	local reach=(to-from).Magnitude/2
 	local n=0
-	for _,w in list do
+	for _,w in Camera.wideAround(list,mid) do
 		local copy=w.copy
-		if copy.Parent and not faded[copy] then
+		if (w.at-mid).Magnitude<=reach+w.half and copy.Parent and not faded[copy] then
 			local size=copy.Size
-			if (copy.Position-mid).Magnitude<=reach+size.Magnitude/2 and Camera.segmentBox(from,to,copy.CFrame,if w.thin then size else size*Camera.WIDE_SHARE) then
+			if Camera.segmentBox(from,to,copy.CFrame,if w.thin then size else size*Camera.WIDE_SHARE) then
 				-- (27/11) a scaffold, a rope (HubDress.THIN): itself alone
 				if w.thin or not w.box then faded[copy]=true else fadeHit(w.box,faded) end
 				n+=1
@@ -295,6 +317,62 @@ function Camera:impulse(style,role,impact)
 	-- A decisive blow gets a beat of space: the lens eases back, then settles.
 	local SETTLE={finisher=1.6,launcher=1.2,slam=2.4,wallbounce=2.4,wall=1.4,clash=1.4,repel=1.8,parry=1.4,fire=2}
 	if SETTLE[style] then self.settleSize=math.max(if now<(self.settleUntil or 0) then self.settleSize or 0 else 0,SETTLE[style]);self.settleUntil=now+.75 end
+end
+-- (25/12, François: « je ne vois pas du tout la différence » between the two rhythms;
+-- measured: a light blow turned the lens by nothing and opened it by a fifth of a degree, the
+-- kick being filtered by the follow) The lens answers each blow of a string, on top of the
+-- follow like the shake, so it comes on the very frame: it goes in, it leans to the side of
+-- the arm that struck (one side, then the other), it closes in, and it springs back. Each
+-- blow more than the one before; the last one holds as long as the bodies do.
+--   push   studs toward them (away when he is the one struck); roll, fov  degrees
+Camera.BEATS={
+	{push=.5,roll=.8,fov=1.6,time=.2,hold=.03},
+	{push=.8,roll=1.25,fov=2.6,time=.22,hold=.045},
+	{push=1.15,roll=1.8,fov=3.8,time=.25,hold=.06},
+	last={push=2.3,roll=2.6,fov=8.5,time=.5,hold=.13},
+}
+Camera.DRAW={push=-.9,fov=-2.4,over=.12}   -- before the last one: back, and wider
+-- (pure) What is left of a beat `t` seconds after its blow: 1, held, then back with a rebound.
+function Camera.beat(spec,t)
+	if t<0 then return 0 end
+	if t<=spec.hold then return 1 end
+	local u=(t-spec.hold)/spec.time
+	if u>=1 then return 0 end
+	return (1-u)^2*math.cos(u*math.pi*.9)
+end
+-- (pure) How far the lens has drawn back `t` seconds into a wind-up that lands at `contact`;
+-- a blow that meets nobody lets it come back in `over`.
+function Camera.draw(t,contact)
+	if t<0 then return 0 end
+	if t<=contact then local u=t/contact;return u*u*(3-2*u) end
+	return math.max(0,1-(t-contact)/Camera.DRAW.over)
+end
+function Camera:strike(step,struck,now)
+	local spec=Camera.BEATS[step or 1] or Camera.BEATS[1]
+	self.beatSide=-(self.beatSide or 1)
+	self.beatNow={spec=spec,at=now,side=self.beatSide,way=if struck then -1 else 1,share=if self.calm then .3 elseif struck then .7 else 1}
+	self.drawNow=nil
+end
+function Camera:windup(at,contact)
+	if self.calm then return end
+	self.drawNow={at=at,contact=contact}
+end
+-- What the lens adds to its follow now: studs in, degrees of roll, degrees of field.
+function Camera:beating(now)
+	local push,roll,fov=0,0,0
+	local d=self.drawNow
+	if d then
+		local k=Camera.draw(now-d.at,d.contact)
+		if k<=0 and now-d.at>d.contact then self.drawNow=nil end
+		push+=Camera.DRAW.push*k;fov+=Camera.DRAW.fov*k
+	end
+	local b=self.beatNow
+	if b then
+		local k=Camera.beat(b.spec,now-b.at)*b.share
+		if now-b.at>b.spec.hold+b.spec.time then self.beatNow=nil end
+		push+=b.spec.push*k*b.way;fov+=b.spec.fov*k;roll+=if self.calm then 0 else b.spec.roll*k*b.side
+	end
+	return push,roll,fov
 end
 function Camera:mouse(data)
 	local UIS=game:GetService("UserInputService")
@@ -919,6 +997,8 @@ function Camera:update(data,dt)
 	self.fovKick*=math.exp(-dt*9)
 	local speed=data.human.speed or 0
 	local targetFov=frame.fov+math.clamp(separation*.08,0,5)+math.clamp(speed*.05,0,2)+sprint*5+self.fovKick+(self.keepWiden or 0)
+	-- (the beat of the blows is laid over it at the end of the frame: taken off first)
+	camera.FieldOfView+=self.beatFov or 0;self.beatFov=0
 	camera.FieldOfView+=(targetFov-camera.FieldOfView)*(1-math.exp(-dt*(if pursuit or slam or (self.keepWiden or 0)>.5 then 8 else 5)))
 	-- Keep the lens out of walls and cover; effects and fighters never block it.
 	local ray=RaycastParams.new(); ray.FilterType=Enum.RaycastFilterType.Exclude
@@ -1235,6 +1315,15 @@ function Camera:update(data,dt)
 				self.rigCF=self.rigCF+push;final=final+push
 			end
 		end
+	end
+	local into,roll,closer=self:beating(clock)
+	if into~=0 or roll~=0 or closer~=0 then
+		-- (never past the bodies, never back into what was behind it)
+		into=math.min(into,math.max(0,(focus-final.Position).Magnitude-6))
+		if into<0 and workspace:Raycast(final.Position,-final.LookVector*(-into+1),ray) then into=0 end
+		final=final*CFrame.new(0,0,-into)*CFrame.Angles(0,0,math.rad(roll))
+		self.beatFov=closer
+		camera.FieldOfView-=closer
 	end
 	camera.CFrame=final
 end

@@ -161,10 +161,17 @@ end
 -- piece placed from a CFrame read before that wait lay on the ground beside him. He is
 -- dressed at once on the box; each piece is then built fitted here, out of the way, and
 -- put in its place in one step, at its limb's CFrame of that instant, without a wait.
+-- (25/12, the profiler: 45 ms in one frame as a duel begins, a dozen pieces built one after
+-- the other) one piece a frame: a build that took its time leaves the next to the next frame.
+Dress.BUILD=.003
 function Dress.refit(folder,body,later)
 	for _,it in later do
 		local part=it.p.Parent==folder and Dress.limbOf(it.p)
-		if part and part.Parent==body then pcall(Dress.fitted,it.entry,part) end
+		if part and part.Parent==body then
+			local t0=os.clock()
+			pcall(Dress.fitted,it.entry,part)
+			if os.clock()-t0>Dress.BUILD then task.wait() end
+		end
 	end
 	if folder.Parent~=body then return end
 	for _,it in later do
@@ -523,8 +530,11 @@ function Dress.skin(folder,body)
 	if not Dress.skinEnabled or not folder.Parent then return 0 end
 	local n=0
 	for _,chain in Dress.CHAINS do
+		-- (25/12) an arm, a leg a frame
+		if not folder.Parent then break end
 		local ok,m=pcall(Dress.skinChain,folder,body,chain)
 		if ok then n+=m else Dress.skinError=tostring(m) end
+		if ok and m>0 then task.wait() end
 	end
 	folder:SetAttribute("Skinned",n)
 	return n

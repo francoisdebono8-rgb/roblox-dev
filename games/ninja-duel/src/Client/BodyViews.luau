@@ -14,8 +14,12 @@ BodyViews.clock=os.clock -- (headless tests drive time)
 local SNAP=12
 -- (06/11) Copies kept per owner: Naruto's crowd is ten at once. A fighter
 -- whose kit makes a crowd (Fighters[id].Bodies.clone.Crowd) has its copies
--- made ahead, one a frame, so the crowd does not stall the frame it appears.
+-- made ahead so the crowd does not stall the frame it appears.
 BodyViews.POOL=12
+-- (25/12, the profiler: 20 to 40 ms each, one at every frame, six slow frames in a row as
+-- the duel began) one in so many seconds: the whole crowd stands ready by the end of the
+-- intro, well before the chakra of its first jutsu.
+BodyViews.AHEAD=.16
 local Fighters=nil
 local function crowdSize(fighterId)
 	if not Fighters then
@@ -245,8 +249,9 @@ function BodyViews:update(data,dt,folder)
 		if root then table.insert(targets,{model=model,pos=root.Position}) end
 	end
 	self.targets=if #targets>0 then targets else nil
-	-- Copies made ahead for a crowd (one a frame, out of the workspace).
-	for _,actor in {data.human,data.bot} do
+	-- Copies made ahead for a crowd (one in AHEAD seconds, out of the workspace).
+	local clock=os.clock()
+	for _,actor in if clock>=(self.nextCopy or 0) then {data.human,data.bot} else {} do
 		local want=actor and crowdSize(actor.fighterId) or 0
 		local owner=want>0 and folder and folder:FindFirstChild(actor.id or "")
 		if owner then
@@ -255,8 +260,10 @@ function BodyViews:update(data,dt,folder)
 			local live=0
 			for _,view in self.views do if view.owner==owner then live+=1 end end
 			if #pool+live<math.min(want,BodyViews.POOL) then
+				self.nextCopy=clock+BodyViews.AHEAD
 				local model=BodyViews.copy(owner)
 				if model then model.Parent=nil;table.insert(pool,model) end
+				break
 			end
 		end
 	end

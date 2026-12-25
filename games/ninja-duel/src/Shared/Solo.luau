@@ -282,12 +282,13 @@ Solo.Challenge={every=70,stay=150,level="normal",lines=PlayTexts.ChallengeLines}
 Solo.Drill={need=4,time=25}
 -- (pure) A technique `move` ("Tech1".."Tech4") landed on the post `post` at
 -- `now`, the drill so far `d` ({post, at, hits}, or nil): the drill after it
--- and what happened ("start", "hit", "again" the same one, "done").
-function Solo.drillHit(d,post,move,now)
+-- and what happened ("start", "hit", "again" the same one, "done"). `need`: how many of
+-- his kit's techniques he has learned (25/12; nil: all four).
+function Solo.drillHit(d,post,move,now,need)
 	if not d or d.post~=post or now-d.at>Solo.Drill.time then d={post=post,at=now,hits={},count=0} end
 	if d.hits[move] then return d,"again" end
 	d.hits[move]=true;d.count+=1
-	if d.count>=Solo.Drill.need then return nil,"done" end
+	if d.count>=math.clamp(need or Solo.Drill.need,1,Solo.Drill.need) then return nil,"done" end
 	return d,if d.count==1 then "start" else "hit"
 end
 -- (pure) How long the drill `d` has left at `now` (s).

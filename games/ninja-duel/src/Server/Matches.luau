@@ -146,6 +146,8 @@ function Matches.startOffset(s)
 	local axis=site and site.axis or Vector3.zAxis
 	local half=Config.StartDistance
 	if site and site.start then half=site.start elseif site and site.radius then half=math.min(half,site.radius*.7) end
+	-- (25/12) a duel a blow has opened: a step from each other (Matches.Struck)
+	if s and s.opened then half=math.min(half,Matches.Struck.start) end
 	return axis*half
 end
 -- (15/11) A place of the village holds one fight at a time: a duel at a
@@ -736,14 +738,67 @@ function Matches:rivalFight(player,id,opts)
 		local c=opts.site
 		s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,axis=c.axis,start=c.start}
 	else s.nextSite=self:talkSite(player,opts.here,s) end
+	s.opened=if opts.struck and opts.struck~="folk" then true else nil
 	local ok,why=self:start(player,own,r.kit,false,{player=Progression.kitSpec(player,own),bot=Rivals.spec(id,rating)})
-	s.nextSite=nil
+	s.nextSite=nil;s.opened=nil
 	if ok~=true then s.rival=nil;return false,why or "Busy" end
 	if s.bot then s.bot.displayName=r.name;s.bot.displaySub="LEARNED FROM "..Text.upper(KitTexts.name(r.kit)) end
 	local D=Matches.Dare
 	s.rivalSaid=(s.rivalSaid or 0)+1
-	s.dare={kit=r.kit,who=r.name,line=Ladder.line(id,"dare",s.rivalSaid,require(Shared.Banter)),lineFor=D.line,vsFor=D.vs,at=s.combat.now}
-	s.introUntil=s.combat.now+D.line+D.vs+(Config.IntroBegin or .75)
+	if opts.struck then
+		Matches.struckDare(s,{kit=r.kit,who=r.name,line=Ladder.line(id,if opts.struck=="folk" then "defend" else "struck",s.rivalSaid,require(Shared.Banter))},opts.struck)
+	else
+		s.dare={kit=r.kit,who=r.name,line=Ladder.line(id,"dare",s.rivalSaid,require(Shared.Banter)),lineFor=D.line,vsFor=D.vs,at=s.combat.now}
+		s.introUntil=s.combat.now+D.line+D.vs+(Config.IntroBegin or .75)
+	end
+	self:snapshot(player,s)
+	return true
+end
+-- (25/12, François: « qu'on puisse déclencher un combat en patatant quelqu'un »)
+-- A duel opened by a blow in the street (Server/HubFight.land): his word and the
+-- VS card go by in two seconds, both stand a step from each other, and the blow
+-- counts: at BEGIN he reels from it, a little health gone. `kind`: "Light" |
+-- "Heavy" (what struck him), "folk" (he comes for a villager: he does not reel).
+Matches.Struck={line=.95,vs=.95,begin=.45,start=4,stun=.6,Light=.05,Heavy=.08}
+function Matches.struckDare(s,dare,kind)
+	local D=Matches.Struck
+	dare.lineFor,dare.vsFor,dare.at,dare.struck=D.line,D.vs,s.combat.now,kind or true
+	s.dare=dare
+	s.introUntil=s.combat.now+D.line+D.vs+D.begin
+	if D[kind]==nil or kind=="folk" then return end
+	local epoch=s.epoch
+	s.combat:schedule(s.introUntil,function()
+		local c,a,b=s.combat,s.human,s.bot
+		if s.epoch~=epoch or s.phase~="Duel" or not a or not b or a.health<=0 or b.health<=0 or (s.round or 1)~=1 then return end
+		local line=b.root.Position-a.root.Position
+		line=Vector3.new(line.X,0,line.Z)
+		line=if line.Magnitude>.1 then line.Unit else Vector3.zAxis
+		b.health=math.max(1,b.health-b.def.Health*D[kind])
+		b.lastHurt=c.now
+		require(script.Parent.Brawler).react(c,b,"HitStun",line*7,D.stun,a)
+		c:pushImpact(b.root.Position+Vector3.new(0,1,0),"heavy",kind=="Heavy",{owner=a.id,victim=b.id,fighter=a.fighterId,direction=line})
+	end)
+end
+-- A master struck where he stands: his lesson if it is time for it (his trial, as
+-- from his card), else a bout with him, for nothing but the pleasure.
+Matches.MASTER_STRUCK={"You want a lesson? Fine.","Bold. Show me the rest.","Is that all you've got?","Good. No talking, then."}
+function Matches:masterStruck(player,master,kind)
+	local s=self.sessions[player]
+	if not s or s.phase~="Selection" or s.finishing then return false,"Busy" end
+	local view=Progression.view(player)
+	local own=view and view.selected and Progression.owns(player,view.selected) and view.selected or nil
+	if not own or not Fighters[master] then return false,"Choose your inspiration first" end
+	local h=Progression.handles and Progression.handles[player]
+	local can=Masters.canLearn(h and h.data and h.data.kits,master)
+	s.masterTrial=if can then master else nil
+	s.firstStage=nil;s.challenge=nil;s.thug=nil;s.firstFight=nil;s.coach=nil;s.final=nil;s.rival=nil
+	if not can then s.aiLevel=Matches.challengeLevel(SkillBuilds.cost(own,(Progression.kitSpec(player,own) or {}).nodes or {})) end
+	s.nextSite=self:talkSite(player,master,s);s.opened=true
+	local ok=self:start(player,own,master,false)
+	s.nextSite=nil;s.opened=nil
+	if ok~=true then s.masterTrial=nil;return false,"Busy" end
+	s.struckSaid=(s.struckSaid or 0)+1
+	Matches.struckDare(s,{kit=master,line=Matches.MASTER_STRUCK[(s.struckSaid-1)%#Matches.MASTER_STRUCK+1]},kind)
 	self:snapshot(player,s)
 	return true
 end
@@ -1080,6 +1135,7 @@ function Matches:view(s,cursor,mine,theirs)
 			-- (21/11, DEC-047) the AI's plan of the fight (Server/AI.Strategy): "pressure",
 			-- "distance" or "trap", and how long ago it changed
 			strategy=a.strategy,strategyAge=if a.strategyAt then s.combat.now-a.strategyAt else nil,
+			lockedPress=a.lockedPress,lockedSlot=a.lockedSlot,
 			cue=if a.cueUntil>s.combat.now then a.cue else "",quiet=if (a.quietUntil or 0)>s.combat.now and not (s.autopilot or s.spectate) then a.quiet else nil,dodge=math.max(0,a.dodgeUntil-s.combat.now),read=math.max(0,a.readUntil-s.combat.now),
 			speed=a.locomotion.Magnitude,airborne=a.airborne,sprinting=a.model:GetAttribute("MovementSprinting")==true,
 			landStrong=a.model:GetAttribute("MovementHardLanding")==true,pursuit=math.max(0,a.pursuitUntil-s.combat.now),combo=a.combo,
@@ -1326,7 +1382,10 @@ function Matches:request(player,payload)
 		if action=="LearnNode" then ok,why=Progression.learnNode(player,payload.player,payload.node)
 			if ok then Matches.measure(player,s,"node") end
 		else ok,why=Progression.setNode(player,payload.player,payload.node,payload.on==true) end
-		self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player),notice=if ok then nil else Matches.refusal(why)})
+		local view=Progression.view(player)
+		self:send(player,{phase="Selection",epoch=s.epoch,kits=view,notice=if ok then nil else Matches.refusal(why)})
+		-- (25/12) a technique learned works in the street at once (Hub.shut)
+		if ok and Matches.hubOn() then Hub.badge(player,view) end
 		return
 	end
 	-- (13/11) The shop: a look for Ryō, a look worn, a Robux offer prompted
@@ -1591,6 +1650,10 @@ function Matches:act(s,actor,payload,clock)
 	-- (05/11) A press refused while the body takes a blow says how to get out
 	-- when the dodge button would ("Q" reads ○ on a pad, A on AZERTY).
 	if not ok and reason=="Reacting" and s.combat.escapeOpen(s.combat,actor) then s.combat:cue(actor,"HIT • Q TO ESCAPE")
+	elseif not ok and reason=="Locked" then
+		-- (25/12, François in a duel: « les attaques 1, 2, 3, 4 ne marchent pas
+		-- toutes ») not learned yet: Combat has just said which jutsu and where;
+		-- « LOCKED » took its place, in small grey letters, for half a second
 	elseif not ok and reason~="Committed" and reason~="Intro" and reason~="Empty slot" then
 		s.combat:cue(actor,string.upper(reason))
 		-- (FEEL 05/11) the client only shows the loud cues: the reason also goes

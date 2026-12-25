@@ -374,4 +374,97 @@ test("K in Studio: the rhythm before and the new one, in the very tables the fig
  assert(t.Light1==now and t.Light4 and t.Light1.stun==.7,"the new rhythm is not given back")
 end)
 
+-- (25/12, François: « je ne vois pas du tout la différence entre nouveau et ancien rythme »)
+test("a string climbs: each blow holds, kicks and sounds more than the one before, the last one for good",function()
+ local P=H.load("Client/Presentation")
+ local Camera=H.load("Client/Camera")
+ assert(P.stepOf("Light1","light")==1 and P.stepOf("Light2","light")==2 and P.stepOf("Light4","light")==3,"the steps")
+ assert(P.stepOf("Light3","light")=="last" and P.stepOf("Heavy","launcher")=="last" and P.stepOf(nil,"light")==1,"the last one")
+ -- the client guesses the end of a string as what it is (it was played as a light blow)
+ assert(P.guessStyle("Light1")=="light" and P.guessStyle("Light3")=="finisher" and P.guessStyle("Heavy")=="launcher" and P.guessStyle("nothing")=="light","the guess")
+ -- the stop of both bodies
+ local p={freeze={},hitstop=P.hitstop}
+ local last=0
+ for _,step in {1,2,3,"last"} do
+  p.freeze={}
+  local stop=p:hitstop({human=false,bot=true},if step=="last" then "finisher" else "light",nil,10,step)
+  assert(stop>last,"blow "..tostring(step).." holds no longer than the one before");last=stop
+ end
+ assert(last<=.2,"the fight stands still")
+ p.freeze={};assert(p:hitstop({bot=true},"block",nil,10,nil)==P.STOP.block,"a guard climbs")
+ -- the lens: on the very frame, held with the bodies, back to rest, never upside down
+ local before=0
+ for _,step in {1,2,3,"last"} do
+  local b=Camera.BEATS[step]
+  assert(b.push>before and b.fov>=1.5 and b.roll<=3,"the beat of blow "..tostring(step));before=b.push
+  assert(Camera.beat(b,0)==1 and Camera.beat(b,b.hold)==1 and Camera.beat(b,b.hold+b.time)==0 and Camera.beat(b,-1)==0,"its shape")
+  for i=0,40 do local k=Camera.beat(b,i/40);assert(k<=1 and k>=-.25,"the rebound throws the lens") end
+ end
+ assert(Camera.draw(0,.2)==0 and Camera.draw(.2,.2)==1 and Camera.draw(.2+Camera.DRAW.over,.2)==0,"the draw back before the last one")
+ local cam=setmetatable({},{__index=Camera})
+ cam:strike(1,false,5);local s1=cam.beatNow.side;cam:strike(2,false,5.2)
+ assert(cam.beatNow.side==-s1,"it leans to the same side twice")
+ local into=cam:beating(5.2);cam:strike(2,true,6);local away=cam:beating(6)
+ assert(into>0 and away<0,"struck, the lens is thrown back")
+ cam.calm=true;cam:strike("last",false,7);local push,roll=cam:beating(7)
+ assert(push<Camera.BEATS.last.push*.4 and roll==0,"EFFECTS: LOW keeps the lens calm")
+ cam:windup(8,.2);assert(cam.drawNow==nil,"nor drawn back")
+end)
+
+test("a fast click waits behind the blow on its way: no contact drawn for one that never was",function()
+ local P=H.load("Client/Presentation")
+ local p={at=10,serial=4,busy=.3}
+ assert(P.waits(p,4,10.18),"the same blow guessed twice")
+ assert(not P.waits(p,5,10.18),"the server has shown it: the next one is free")
+ assert(not P.waits(p,4,10.31) and not P.waits(nil,4,10),"over, or nothing on its way")
+ -- the server: the end of a string is one, however deep in a combo
+ local src=require("@lune/fs").readFile("src/Server/Combat.luau")
+ assert(string.find(src,'elseif weight>=20 or ends then "finisher"',1,true),"a last blow scaled down is a light one again")
+end)
+
+-- (25/12, measured in Studio on fast clicks, the computer loaded) the last blow of a string was
+-- heard and seen twice: the server's contact came first, then the one the screen had guessed;
+-- and the lens did not draw back when the server had started the blow before the screen.
+test("a blow is played once, whether the screen or the server is first; the last one draws the lens back either way",function()
+ local P=H.load("Client/Presentation")
+ local function screen()
+  local got={beats={},draws={}}
+  local p=setmetatable({clocks={},last={},freeze={},smooth={},impactSerial=0,impactEpoch=1,packetEpoch=1,
+   fx={sync=function() end,impact=function() end,reset=function() end},bodies={reset=function() end}},{__index=P})
+  local camera={strike=function(_,step) table.insert(got.beats,step) end,windup=function(_,at,contact) table.insert(got.draws,contact) end}
+  p.camera=camera
+  return p,camera,got
+ end
+ local me,them=H.V.new(0,3,0),H.V.new(0,3,-4)
+ local function packet(serial,name,style)
+  return {phase="Duel",epoch=1,impactSerial=serial,human={id="me",fighterId="Lion",state="Active",health=100},bot={id="him",state="Neutral",health=100},
+   impacts={{serial=serial,style=style,name=name,victim="him",position=them}}}
+ end
+ -- the server first: its contact plays, the one on its way here is spent
+ local p,camera,got=screen()
+ p.strikeGuess={name="Light3",at=os.clock(),contact=.2,reach=9}
+ P.impacts(p,packet(1,"Light3","finisher"),camera)
+ assert(#got.beats==1 and got.beats[1]=="last","the server's contact is not played: "..#got.beats)
+ assert(P.localContact(p,packet(1,"Light3","finisher"),me,them,os.clock()+.21)==nil,"and it is played again here")
+ -- the screen first: the server's contact, even held back by the network, adds nothing
+ for _,late in {.05,.7} do
+  p,camera,got=screen()
+  p.localHit={at=os.clock()-late,name="Light1",style="light",position=them,step=1}
+  P.impacts(p,packet(1,"Light1","light"),camera)
+  assert(#got.beats==0 and p.localHit.used,"heard twice, "..late.." s late")
+ end
+ -- another blow is another blow
+ p,camera,got=screen()
+ p.localHit={at=os.clock()-.7,name="Light1",style="light",position=them,step=1}
+ p.strikeGuess={name="Light4",at=os.clock(),contact=.1,reach=9}
+ P.impacts(p,packet(1,"Light2","light"),camera)
+ assert(#got.beats==1 and got.beats[1]==2 and not p.strikeGuess.checked,"the next blow is taken for the last one")
+ -- the lens draws back for the last one only, and never without the time to see it
+ p,camera,got=screen()
+ assert(not P.drawBack(p,"Light1",0,.2) and not P.drawBack(p,"Light3",0,.08) and #got.draws==0,"drawn back for nothing")
+ assert(P.drawBack(p,"Light3",0,P.contactOf("Light3","Lion")) and got.draws[1]>=.12,"the last one is not wound up")
+ local source=require("@lune/fs").readFile("src/Client/Presentation.luau")
+ assert(string.find(source,"self:drawBack(actor.attackName,clock.attackAt,",1,true),"the server's own start does not draw it back")
+end)
+
 print(string.format("NinjaDuel combat feel (convergence): %d PASS (headless; the look is a Studio check)",passed))

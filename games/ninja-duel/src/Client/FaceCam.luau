@@ -365,9 +365,16 @@ function FaceCam:holding(now)
 	return #self.copies>0 and self.liveAt~=nil and (now or os.clock())-self.liveAt<FaceCam.HOLD
 end
 -- The model filmed (nil: nothing). Rebuilt when it changes.
-function FaceCam:watch(model)
+-- (25/12, the profiler: 60 ms in the frame a duel begins, four portraits built at once)
+-- `now` (the frame's time): one portrait built a frame, the others wait their turn.
+FaceCam.builtAt=nil
+function FaceCam:watch(model,now)
 	if model==self.model and model~=nil and model.Parent then return end
 	if (model==nil or model:FindFirstChild("Head")==nil) and self:holding() then return end
+	if now~=nil and model~=nil then
+		if FaceCam.builtAt==now then return end
+		FaceCam.builtAt=now
+	end
 	self:clear()
 	self.model=model
 	if not model then return end

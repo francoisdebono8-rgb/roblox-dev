@@ -32,6 +32,11 @@ Move.WALK,Move.RUN,Move.JUMP,Move.LEAP=q(16*R),q(30*R),q(56*math.sqrt(R)),q(54*R
 Move.AIR_RUN=q(36*R)
 -- The second jump: not before this long after leaving the ground.
 Move.LEAP_AFTER=.18
+-- (25/12, François: « la fluidité des mouvements de jeu ») The jump's two
+-- kindnesses: pressed this soon after running off an edge it is still the jump
+-- from the ground (the second one is kept); pressed this soon before landing it
+-- is not lost: it is gathering already when his feet touch.
+Move.COYOTE=.12
 -- (23/11, step 4, DEC-048) the second jump is a bound: for this long after it
 -- the run carries this much more speed through the air (a roof to the next)
 Move.BOUND,Move.BOUND_TIME=1.15,.6
@@ -94,7 +99,7 @@ Move.STAND_TIME=6          -- how long he holds on a wall
 Move.STAND_INTO=.3         -- how straight into the wall the stick must be to stick
 
 function Move.new()
-	return setmetatable({runLatch=false,runMoved=false,restFor=0,leapUsed=false,jumpedAt=nil,climb=nil,climbUsed=false,kickedAt=-1,kickedFrom=nil,leapAt=nil,mantleAt=nil,side=nil,stand=nil},Move)
+	return setmetatable({runLatch=false,runMoved=false,restFor=0,leapUsed=false,jumpedAt=nil,climb=nil,climbUsed=false,kickedAt=-1,kickedFrom=nil,leapAt=nil,mantleAt=nil,side=nil,stand=nil,groundAt=-1},Move)
 end
 -- (23/11, step 5, DEC-049) an emote in the street: the look of the emote slot
 -- (Shared/Shop id), played by his body for all to see (Server/Hub.pose). G on
@@ -130,6 +135,14 @@ function Move.broke(part,why)
 	if Move.said[part] then return end
 	Move.said[part]=true
 	warn("[NinjaDuel] walk: "..part.." failed: "..tostring(why))
+end
+-- (25/12) Its look: the charge, the take-off, the landing (Client/LeapFX).
+local LeapFX=nil
+function Move.show(what,...)
+	if LeapFX==nil then local ok,m=pcall(function() return require(script.Parent.LeapFX) end);LeapFX=if ok then m else false end
+	if not LeapFX then return end
+	local ok,why=pcall(LeapFX[what],...)
+	if not ok then Move.broke("leap's look ("..what..")",why) end
 end
 function Move:leaper()
 	if self.leapTried then return self.leap end
@@ -458,38 +471,116 @@ function Move:toggleRun()
 	return self.runLatch
 end
 
+-- (25/12, seen in Studio on the first great leap: down at 116 studs a second he
+-- went two studs into the ground, bounced off it, lost all his run and took a
+-- quarter of a second to find it again) A fast fall is ended by us: the frame
+-- before his feet would go through the ground they are set on it, his run kept.
+Move.TOUCH=-36             -- falling faster than this (studs/s)
+-- (pure) Whether the ground, `gap` studs under his soles, is met before the
+-- next frame is over.
+function Move.meets(vy,gap,dt)
+	return vy<Move.TOUCH and gap<=-vy*math.clamp(dt,1/60,.1)*1.3+.15
+end
+local soles
+function Move.touchdown(character,hum,root,dt)
+	local v=root.AssemblyLinearVelocity
+	if v.Y>=Move.TOUCH then return false end
+	if not soles then
+		soles=RaycastParams.new();soles.FilterType=Enum.RaycastFilterType.Exclude
+		pcall(function() soles.RespectCanCollide=true end)
+	end
+	soles.FilterDescendantsInstances={character}
+	local lift=hum.HipHeight+root.Size.Y/2
+	local ahead=-v.Y*math.clamp(dt,1/60,.1)*1.3+.15
+	local hit=workspace:Raycast(root.Position,Vector3.new(0,-lift-ahead,0),soles)
+	if not hit or hit.Normal.Y<.6 or not Move.meets(v.Y,root.Position.Y-lift-hit.Position.Y,dt) then return false end
+	root.CFrame=root.CFrame.Rotation+Vector3.new(root.Position.X,hit.Position.Y+lift,root.Position.Z)
+	root.AssemblyLinearVelocity=Vector3.new(v.X,0,v.Z)
+	pcall(function() hum:ChangeState(Enum.HumanoidStateType.Landed) end)
+	return true
+end
+-- (25/12) Roblox's own jump (the key held, the body hops at every landing) is
+-- off in the village: his jump, his great leap and the ones in the air are ours
+-- (Move.launch). Given back when the walk stops (Move:rest).
+function Move.ownJump(hum,own)
+	pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.Jumping,not own) end)
+end
+-- Off the ground (or off the air) at this velocity.
+Move.LAUNCH=.12            -- the engine's jumping state is let in this long
+function Move:launch(hum,root,velocity)
+	self.launchedAt=os.clock()
+	Move.ownJump(hum,false)
+	pcall(function()
+		hum.UseJumpPower=true;hum.JumpPower=math.max(0,velocity.Y)
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	end)
+	root.AssemblyLinearVelocity=velocity
+end
+-- The figure his body makes in the air (Client/HubFlips), kept until he lands:
+-- `kind` "bound" | "leap" | "kick", `m` {rise, drop, time}.
+local okFlips,Flips=pcall(function() return require(script.Parent.HubFlips) end)
+function Move:figure(kind,hum,root,m)
+	if not okFlips then return end
+	m=m or {};m.kind=kind
+	local v=root.AssemblyLinearVelocity
+	local flat=Vector3.new(v.X,0,v.Z)
+	m.speed=m.speed or flat.Magnitude
+	-- the way he goes, seen from his own front (his stick: his body turns to it
+	-- a moment later, so a sharp turn is a sideways figure, a way back a back turn)
+	local way=Vector3.new(hum.MoveDirection.X,0,hum.MoveDirection.Z)
+	if way.Magnitude>.1 then
+		local l=root.CFrame:VectorToObjectSpace(way.Unit)
+		m.forward,m.side=-l.Z,l.X
+		-- (running straight, his turn of the last moments: he banks into it)
+		if math.abs(m.side)<.3 and math.abs(self.turning or 0)>1.6 then m.side=math.clamp((self.turning or 0)/3,-1,1) end
+	end
+	local name,mirror=Flips.pick(m,self.figureLast,self.figureBefore,math.random())
+	self.figureBefore=self.figureLast;self.figureLast=name
+	self.fly={clip=Flips.LIST[name].clip,mirror=mirror,at=os.clock(),time=m.time,kind=kind,code=Flips.code(name,mirror)}
+end
 -- The jump button pressed: in the air, once per jump, a ninja's second jump
--- (chakra under the feet); on the ground, remembers when he left it.
+-- (chakra under the feet); on a wall, the kick off it. On the ground it is
+-- Client/HubLeap's: gathered while it is held (Move:step).
 function Move:jump()
 	local _,hum,root=body()
 	if not hum or not root then return false end
 	if Move.falling(self,os.clock()) then return false end
+	-- (25/12) one press, one jump: Roblox asks again every frame the key is held
+	-- (held from the ground onto a wall, it kicked him off it at once)
+	if self.pressing then return false end
+	self.pressing=true;self.tapped=true
 	-- on a wall: the kick off it (standing on it, running along it, up it)
 	local wasStanding=self.stand~=nil
 	local kick=Move.standKick(self,os.clock()) or Move.sideKick(self,os.clock()) or Move.kick(self,os.clock())
 	if wasStanding then self:leaveWall(hum,root) end
 	if kick then
 		-- (19/12) a kick off the wall is a press: let go before the second jump
-		self.released=false;self.jumpedAt=os.clock()
-		root.AssemblyLinearVelocity=kick
+		self.released=false;self.jumpedAt=os.clock();self.groundAt=-1
 		root.CFrame=CFrame.lookAt(root.Position,root.Position+Vector3.new(kick.X,0,kick.Z))
-		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		self:launch(hum,root,kick)
+		self:figure("kick",hum,root,{speed=Vector3.new(kick.X,0,kick.Z).Magnitude})
 		return true
 	end
 	local state=hum:GetState()
 	local air=state==Enum.HumanoidStateType.Freefall or state==Enum.HumanoidStateType.Jumping
+	-- (25/12) just off an edge he ran over: still the jump from the ground
+	if air and os.clock()-(self.groundAt or -1)<Move.COYOTE then return false end
 	local what=Move.secondJump(self,os.clock(),air)
 	if what=="now" then
 		return self:bound(hum,root)
 	elseif what=="queue" then
 		return false
-	elseif not air then
-		-- (19/12) a press from the ground: the jump; the key must be let go
-		-- before a second one (Move.secondJump)
-		self.jumpedAt=os.clock()
-		self.released=false
 	end
 	return false
+end
+-- (25/12) The jump from the ground, his feet pushing now (the key let go early,
+-- Client/HubLeap « jump »): the key is up already, a second press is the second
+-- jump.
+function Move:hop(hum,root)
+	local v=root.AssemblyLinearVelocity
+	self.jumpedAt=os.clock();self.groundAt=-1;self.fly=nil
+	self:launch(hum,root,Vector3.new(v.X,Move.JUMP,v.Z))
+	return true
 end
 -- (19/12, François after the forest: « plus de double saut ni de salto en
 -- balade »; seen in Studio, NATIVE_STUDIO: Roblox asks the jump again every
@@ -511,9 +602,27 @@ function Move:bound(hum,root)
 	self.leapUsed=true;self.queued=nil
 	self.leapAt=os.clock()
 	local v=root.AssemblyLinearVelocity
-	root.AssemblyLinearVelocity=Vector3.new(v.X,Move.LEAP,v.Z)
-	hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	self:launch(hum,root,Vector3.new(v.X,Move.LEAP,v.Z))
+	self:figure("bound",hum,root)
+	Move.show("bound",root.Parent)
 	return true
+end
+-- The walk stops (a duel, a page over the village): Roblox's jump given back.
+function Move:rest()
+	local _,hum=body()
+	if hum then Move.ownJump(hum,false) end
+	local leap=self.leap
+	if leap then leap.heldAt=nil;leap.gathering=nil;leap.target=nil;pcall(leap.showMark,leap,nil) end
+	self.gather=nil
+	if self.solid then pcall(self.solid.rest,self.solid) end
+end
+-- (25/12) the people who stand in the street stop him (Client/HubSolid); nil where
+-- there is no village to read
+function Move:crowd()
+	if self.solidTried then return self.solid end
+	self.solidTried=true
+	pcall(function() self.solid=require(script.Parent.HubSolid).new() end)
+	return self.solid
 end
 
 -- Off the wall he stood on: upright again, his own physics back.
@@ -584,6 +693,12 @@ function Move:step(dt)
 	if self.of~=character then
 		self.of=character
 		Move.landed(self);self.stand=nil;self.over=nil;self.leapAt=nil;self.kickedAt=-1;self.mantleAt=nil;self.lungeAt=nil;self.fallAt=nil;self.jumpedAt=nil;self.released=true
+		self.fly=nil;self.free=nil;self.gather=nil;self.gatherAt=nil;self.tapped=nil;self.turning=0;self.wayBefore=nil
+	end
+	local crowd=self:crowd()
+	if crowd then
+		local ok,why=pcall(crowd.step,crowd,os.clock(),root.Position)
+		if not ok then Move.broke("the people of the street",why) end
 	end
 	-- Shift held, or the run latched (L3, the touch RUN button) until he stops.
 	-- (Latched standing still, it waits for him to move: the rest that ends
@@ -598,10 +713,18 @@ function Move:step(dt)
 	local run=self.runLatch or UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift) or UIS:IsKeyDown(Enum.KeyCode.LeftControl)
 	local state=hum:GetState()
 	local grounded=state==Enum.HumanoidStateType.Running or state==Enum.HumanoidStateType.Landed or state==Enum.HumanoidStateType.RunningNoPhysics
+	if not grounded and not (self.leap and self.leap.arc) and not self.climb and not self.side and not self.stand and not self.over then
+		grounded=Move.touchdown(character,hum,root,dt)
+	end
 	hum.WalkSpeed=Move.speed(run,grounded)
 	-- the bound of the second jump carries him further
 	if self.leapAt and os.clock()-self.leapAt<Move.BOUND_TIME and hum.MoveDirection.Magnitude>.1 then hum.WalkSpeed=Move.AIR_RUN*Move.BOUND end
+	-- (25/12) and the great leap (Client/HubLeap) at the speed it left with
+	if self.free then
+		if grounded and os.clock()-self.free.at>.2 then self.free=nil else hum.WalkSpeed=math.max(hum.WalkSpeed,self.free.speed) end
+	end
 	hum.UseJumpPower=true;hum.JumpPower=Move.JUMP
+	if os.clock()-(self.launchedAt or -1)>Move.LAUNCH then Move.ownJump(hum,true) end
 	-- (19/12, Server/Thieves.strike) robbed: thrown down, nothing to do until he is up
 	if Move.robbed(self,character:GetAttribute("NinjaActSeq"),character:GetAttribute("NinjaAct")) then
 		self.fallAt=os.clock()
@@ -620,6 +743,19 @@ function Move:step(dt)
 	if grounded and not self.climb and not self.stand and not self.over then Move.landed(self) end
 	local share=tonumber(Players.LocalPlayer:GetAttribute("NinjaWallRun")) or 1
 	local now=os.clock()
+	if grounded and now-(self.launchedAt or -1)>Move.LAUNCH then self.groundAt=now end
+	-- how fast he turns (radians a second, + to his right), smoothed
+	do
+		local v=root.AssemblyLinearVelocity
+		local way=Vector3.new(v.X,0,v.Z)
+		if way.Magnitude>6 then
+			way=way.Unit
+			local was=self.wayBefore
+			local rate=if was and dt>0 then math.atan2(was:Cross(way).Y,was:Dot(way))/-dt else 0
+			self.turning=(self.turning or 0)+(math.clamp(rate,-9,9)-(self.turning or 0))*math.clamp(dt*9,0,1)
+			self.wayBefore=way
+		else self.turning=(self.turning or 0)*math.exp(-dt*9);self.wayBefore=nil end
+	end
 	local what=nil
 	local wallSpeed=nil
 	local busy=self.fight and self.fight.busy and self.fight:busy()
@@ -629,28 +765,60 @@ function Move:step(dt)
 	-- (the touch jump button: the Humanoid's Jump, which Roblox's controls hold true while it is pressed)
 	if UIS:GetLastInputType()==Enum.UserInputType.Touch then held=held or hum.Jump end
 	if UIS:GetFocusedTextBox() then held=false end
-	if not held then self.released=true end
+	if not held then self.released=true;self.pressing=false end
 	if self.queued and now>=self.queued and not falling then
 		if not grounded and not self.leapUsed then self:bound(hum,root) else self.queued=nil end
 	end
-	-- (19/12, passe 5, DEC-057, JOUEUR-007) the chakra leap: the jump held, the
-	-- target where he looks, released: the flight onto it (Client/HubLeap)
+	-- (19/12, passe 5, DEC-057, JOUEUR-007; 25/12: on the ground, running) the
+	-- jump held: gathered, charged, let go: the jump, the flight onto the target,
+	-- or the great leap (Client/HubLeap)
 	local leap=if falling then nil else self:leaper()
 	local flying=false
 	if leap then
-		local ok,happened,time=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=grounded,now=now,
-			dashing=self.fight~=nil and self.fight.dashVelocity~=nil})
-		if not ok then Move.broke("leap",happened) end
-		self.aimAt=if ok and happened=="aim" then (self.aimAt or now) else nil
-		if ok and (happened=="start" or happened=="fly") then
+		-- (just off an edge, his feet are still his: Move.COYOTE)
+		local feet=(grounded or (now-(self.groundAt or -1)<Move.COYOTE and not self.leapUsed)) and not self.climb and not self.side and not self.over and not self.stand
+		local dashing=self.fight~=nil and self.fight.dashVelocity~=nil
+		local ok,happened,value=pcall(leap.step,leap,dt,character,hum,root,{held=held,grounded=feet,now=now,
+			move=hum.MoveDirection,speed=if hum.MoveDirection.Magnitude>.1 then hum.WalkSpeed else 0,gather=not dashing,dashing=dashing})
+		if not ok then Move.broke("leap",happened);happened=nil end
+		self.aimAt=if happened=="aim" then (self.aimAt or now) else nil
+		if happened=="gather" then
+			self.gather=value;self.gatherAt=self.gatherAt or now
+		else
+			-- (a tap shorter than a frame: the key was never seen down)
+			if happened==nil and self.tapped and not held and feet and not dashing and not leap.arc and self.gather==nil then happened="jump" end
+			self.gather=nil;self.gatherAt=nil
+		end
+		self.tapped=nil
+		if happened=="jump" then
+			self:hop(hum,root)
+		elseif happened=="free" then
+			self:launch(hum,root,value)
+			self.jumpedAt=now;self.groundAt=-1
+			self.free={at=now,speed=Vector3.new(value.X,0,value.Z).Magnitude}
+			self:figure("leap",hum,root,leap.last)
+			self.lungeAt,self.lungeTime=now,leap.last.time
+			Move.show("launch",character,leap.last.charge or 1,value)
+		elseif happened=="start" or happened=="fly" then
 			flying=true
 			if happened=="start" then
-				self.lungeAt,self.lungeTime=now,time
+				self.lungeAt,self.lungeTime=now,value
 				if self.stand then self:leaveWall(hum,root) end
-				self.climb=nil;self.side=nil;self.stand=nil;self.over=nil
+				self.climb=nil;self.side=nil;self.stand=nil;self.over=nil;self.free=nil;self.groundAt=-1
+				self:figure("leap",hum,root,leap.last)
+				Move.show("launch",character,1,root.AssemblyLinearVelocity)
 			end
 		end
 	end
+	-- what everyone sees of it: the charge round his feet, his landing
+	Move.show("charge",character,if self.gather and self.gather>0 then self.gather else nil)
+	if grounded and self.airborne and not self.climb then
+		local fall=-(self.fallV or 0)
+		if self.fly and self.fly.kind=="leap" or fall>45 then Move.show("land",character,math.clamp(fall/120,.35,1)) end
+		self.flown=true -- (his figure is over once his body has seen the landing)
+	end
+	self.airborne=not grounded
+	if not grounded then self.fallV=root.AssemblyLinearVelocity.Y end
 	if flying then
 		-- carried on the arc: no wall to run on until he lands
 	elseif falling then
@@ -760,11 +928,20 @@ function Move:step(dt)
 	-- (23/11, step 5) what the others need to pose him: his move, sent on change
 	local pose=if self.climb or self.over then "climb" elseif self.stand then "wallstand"
 		elseif self.side then (if self.side.side>0 then "siderunR" else "siderunL") else "none"
+	-- (25/12) with the figure he makes (Client/HubFlips.code), and how long the
+	-- flight lasts (hundredths of a second)
+	local moment=true
+	local code=self.fly and self.fly.code
 	if self.lungeAt and self.lungeAt>(self.sentLunge or 0) then pose="lunge";self.sentLunge=self.lungeAt
-	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose="leap";self.sentLeap=self.leapAt
-	elseif self.kickedAt and self.kickedAt>0 and self.kickedAt>(self.sentKick or 0) then pose="kick";self.sentKick=self.kickedAt
-	elseif what=="top" then pose="vault" end
-	if pose~=self.sentPose or pose=="leap" or pose=="kick" or pose=="vault" or pose=="lunge" then
+		if code then pose=string.format("lunge/%s/%d",code,math.clamp(math.floor((self.lungeTime or .65)*100+.5),10,300)) end
+	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose=if code then "leap/"..code else "leap";self.sentLeap=self.leapAt
+	elseif self.kickedAt and self.kickedAt>0 and self.kickedAt>(self.sentKick or 0) then pose=if code then "kick/"..code else "kick";self.sentKick=self.kickedAt
+	elseif what=="top" then pose="vault"
+	else
+		moment=false
+		if self.gather and self.gather>0 then pose="gather" end
+	end
+	if pose~=self.sentPose or moment then
 		self.sentPose=pose
 		local remote=self.poseRemote or game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuel") and game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("HubPose")
 		self.poseRemote=remote
@@ -795,9 +972,11 @@ function Move:step(dt)
 			sideRun=self.side and self.side.side,sideSpeed=self.side and self.side.speed,onWall=self.stand~=nil,
 			leapAt=self.leapAt,kickAt=if self.kickedAt and self.kickedAt>0 then self.kickedAt else nil,mantleAt=self.mantleAt,
 			lungeAt=self.lungeAt,lungeTime=self.lungeTime,aimAt=self.aimAt,
+			fly=self.fly,gather=self.gather,gatherAt=self.gatherAt,turning=self.turning,
 			emote=self.emoteClip,emoteAt=self.emoteAt,act=act,actAt=actAt})
 		if not okP then Move.broke("body",why) end
 	end
+	if self.flown then self.flown=nil;self.fly=nil end
 	-- Fell out of the village (into the lake's floor, off the cliff): the gate.
 	if root.Position.Y<HubMap.Origin.Y-40 then
 		-- (26/11, DEC-054) out of the forest's ground: its far end, not the village

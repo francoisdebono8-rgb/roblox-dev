@@ -91,10 +91,22 @@ end
 -- within AIM_REACH studs and AIM_ANGLE degrees of where he looks.
 HubFight.AIM_REACH=7
 HubFight.AIM_ANGLE=65
+-- (25/12) Somebody a little too far for the blow (up to STEP_REACH): it takes him
+-- there, a step of its own, to STEP_TO studs from him.
+HubFight.STEP_REACH=13
+HubFight.STEP_TO=3.3
+-- (pure) How far he steps in (studs) with the blow `spec` for somebody `gap` away,
+-- or nil (close enough, too far, or a blow that does not step).
+function HubFight.step(gap,spec)
+	if not spec or spec.dash or gap>HubFight.STEP_REACH then return nil end
+	local far=gap-HubFight.STEP_TO
+	return if far>.4 then far else nil
+end
 -- (pure) The flat direction a blow from `from` looking `look` takes, given
 -- the positions `targets` around him: toward the nearest one in reach and in
 -- the cone, else `look` itself (flattened). nil when there is nowhere to look.
-function HubFight.aim(from,look,targets)
+-- And how far that one is (nil: nobody). `reach`: AIM_REACH unless told.
+function HubFight.aim(from,look,targets,reach)
 	local flat=Vector3.new(look.X,0,look.Z)
 	if flat.Magnitude<.05 then return nil end
 	flat=flat.Unit
@@ -103,9 +115,9 @@ function HubFight.aim(from,look,targets)
 	for _,at in targets or {} do
 		local d=Vector3.new(at.X-from.X,0,at.Z-from.Z)
 		local m=d.Magnitude
-		if m>.05 and m<=HubFight.AIM_REACH and d.Unit:Dot(flat)>=cos and m<bestD then best,bestD=d.Unit,m end
+		if m>.05 and m<=(reach or HubFight.AIM_REACH) and d.Unit:Dot(flat)>=cos and m<bestD then best,bestD=d.Unit,m end
 	end
-	return best or flat
+	return best or flat,if best then bestD else nil
 end
 
 -- (pure) The walker's state for a challenge between `from` and `to` at
@@ -186,6 +198,26 @@ function HubFight.tech(def,i)
 		spec.contact=channel
 	end
 	return spec
+end
+-- (25/12, François: « j'ai l'impression que les attaques 1, 2, 3, 4 ne marchent pas
+-- toutes ») The same two that a duel keeps shut until he learns them on his tree went off
+-- in the street: nothing told him which was the rule. One rule: `shut`, written on his
+-- player by the server (NinjaShut, Server/Hub.badge), the ids of his kit's techniques not
+-- learned yet ("WireTrap,Chidori"); nil: the whole kit.
+-- (pure) Whether the technique `id` is one of them.
+function HubFight.isShut(shut,id)
+	if type(shut)~="string" or type(id)~="string" then return false end
+	for s in string.gmatch(shut,"[^,]+") do if s==id then return true end end
+	return false
+end
+-- (pure) How many of the kit's four techniques he can use: what a training post asks for.
+function HubFight.openTechs(def,shut)
+	local n=0
+	for i=1,4 do
+		local spec=HubFight.tech(def,i)
+		if spec and not HubFight.isShut(shut,spec.id) then n+=1 end
+	end
+	return n
 end
 -- (pure) His chakra at `now`: `pool` = {value, at, charging}, `max`, `regen`
 -- a second (CHARGE times that while charging). Moves the pool to `now`.

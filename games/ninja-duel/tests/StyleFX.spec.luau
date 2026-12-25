@@ -318,4 +318,56 @@ test("a villager whose way crosses a street duel stops at its edge and watches t
 	assert(edge,"at the very centre, still in the fight")
 end)
 
+-- (25/12, François: « la fluidité des PNJ dans le monde »)
+test("a villager moves with a weight of his own: starts, stops, turns, steps out of a runner's way, looks at who passes",function()
+	local Folk=H.load("Client/KonohaFolkFX")
+	local V=H.V
+	local GO=Folk.GO
+	-- his place walks off at a steady pace: he starts slowly, keeps it, stops without passing it
+	local pos,vel=V.new(0,0,0),V.new(0,0,0)
+	local dt=1/60
+	local pace=6
+	local first,most
+	for k=1,240 do
+		local at=V.new(math.min(k*dt,3)*pace,0,0)
+		pos,vel=Folk.chase(pos,vel,at,dt,GO.omega,GO.fast)
+		if k==2 then first=vel.Magnitude end
+		if k==150 then most=vel.Magnitude end
+		assert(pos.X<=3*pace+.02,"past his place")
+	end
+	assert(first<pace*.4 and math.abs(most-pace)<.3,"his start: "..first..", his pace: "..most)
+	assert((pos-V.new(3*pace,0,0)).Magnitude<.05 and vel.Magnitude<.1,"he does not stop at his place")
+	-- the same at fifteen frames a second (no trembling), and never faster than he runs
+	pos,vel=V.new(0,0,0),V.new(0,0,0)
+	local last=0
+	for _=1,60 do
+		local was=pos
+		pos,vel=Folk.chase(pos,vel,V.new(40,0,0),1/15,GO.quick,GO.fast)
+		assert((pos-was).Magnitude*15<=GO.fast*1.05 and pos.X>=last-1e-3,"faster than he runs, or back and forth")
+		last=pos.X
+	end
+	assert(math.abs(pos.X-40)<.1,"he never gets there")
+	assert(Folk.chase(V.new(0,0,0),V.new(9,0,0),V.new(GO.far+5,0,0),dt,GO.omega,GO.fast).X==GO.far+5,"out of sight: he is there")
+	-- his facing: the short way round
+	local yaw=math.rad(170)
+	for _=1,60 do yaw=Folk.face(yaw,V.new(-math.sin(math.rad(-170)),0,-math.cos(math.rad(-170))),GO.turn,dt) end
+	assert(math.abs(math.deg(yaw)-190)<2,"the long way round: "..math.deg(yaw))
+	assert(Folk.face(1,V.new(0,0,0),GO.turn,dt)==1,"turned to nowhere")
+	-- standing, walking, running
+	local go,run=Folk.gait(0,pace);assert(go==0 and run==0,"standing")
+	go,run=Folk.gait(pace,pace);assert(go==1 and run==0,"walking")
+	go,run=Folk.gait(pace*3,pace);assert(go==1 and run==1,"running")
+	-- a runner comes: he steps to his own side, no more than he must
+	local to=Folk.aside(V.new(1,0,-8),V.new(0,0,0),V.new(0,0,-30))
+	assert(to and math.abs(to.X-(GO.aside-1))<1e-6 and math.abs(to.Z)<1e-6,"not aside")
+	assert(Folk.aside(V.new(0,0,-8),V.new(0,0,0),V.new(0,0,-30)).Magnitude>GO.aside-.01,"dead ahead: he stays")
+	assert(Folk.aside(V.new(5,0,-8),V.new(0,0,0),V.new(0,0,-30))==nil,"not in his way")
+	assert(Folk.aside(V.new(1,0,8),V.new(0,0,0),V.new(0,0,-30))==nil,"behind him")
+	assert(Folk.aside(V.new(1,0,-8),V.new(0,0,0),V.new(0,0,-6))==nil,"for somebody who walks")
+	-- his eyes
+	assert(Folk.glance(V.new(0,0,0),0,V.new(0,0,-5))==0,"straight ahead")
+	assert(Folk.glance(V.new(0,0,0),0,V.new(-5,0,-5))>.7 and Folk.glance(V.new(0,0,0),0,V.new(5,0,-5))<-.7,"to the side he is on")
+	assert(Folk.glance(V.new(0,0,0),0,V.new(0,0,5))==0 and Folk.glance(V.new(0,0,0),0,V.new(0,0,-40))==0,"behind him, or far")
+end)
+
 print(("NinjaDuel style FX: %d PASS"):format(passed))

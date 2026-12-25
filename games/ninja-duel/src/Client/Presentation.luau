@@ -29,13 +29,32 @@ end
 -- Seconds of stop per contact style.
 Presentation.STOP={light=.07,air=.07,flow=.06,palm=.06,kunai=.035,shuriken=.03,block=.05,finisher=.11,launcher=.12,
 	slam=.15,parry=.13,clash=.12,wallbounce=.13,jutsu=.09,repel=.1,palmburst=.1,chidori=.12,groundbounce=.12}
+-- (25/12, François: « je ne vois pas du tout la différence entre nouveau et ancien rythme »;
+-- measured: three blows of exactly the same weight, a lens that moved less than half a degree,
+-- and a last blow the client had guessed as a light one, its sound, its kick and its stop with
+-- it) A string climbs: each blow of it weighs more than the one before, and the last one lands
+-- for good. `step`: 1, 2, 3, then "last" (what throws, what sends up, what slams).
+Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2}
+Presentation.STEP_STOP={.05,.075,.1,last=.17}
+local STRUCK={light=true,air=true,finisher=true,launcher=true,slam=true}   -- a blow on a body, not a blade nor a jutsu
+function Presentation.stepOf(name,style)
+	if style=="finisher" or style=="launcher" or style=="slam" or (name and Presentation.guessStyle(name)=="finisher") then return "last" end
+	return Presentation.STEPS[name or ""] or 1
+end
+-- (pure) What the server will call the contact of the move `name` (Combat.damage).
+function Presentation.guessStyle(name)
+	if name=="Heavy" then return "launcher" end
+	local spec=Attacks[name or ""]
+	return if spec and (spec.reaction=="Knockback" or spec.reaction=="Knockdown") then "finisher" else "light"
+end
 -- How hard the struck body is flashed (strength, seconds) per style.
 local FLASH={light={.62,.11},air={.62,.11},flow={.55,.1},finisher={.8,.16},launcher={.85,.17},slam={.9,.2},
 	jutsu={.75,.15},wallbounce={.85,.18},palm={.6,.11},palmburst={.8,.16}}
 Presentation.FLASH=FLASH
-function Presentation:hitstop(keys,style,direction,now)
+function Presentation:hitstop(keys,style,direction,now,step)
 	local stop=Presentation.STOP[style or ""]
 	if not stop then return 0 end
+	if step and not Presentation.flat and (style=="light" or style=="air" or step=="last") then stop=if step=="last" then math.max(stop,Presentation.STEP_STOP.last) else Presentation.STEP_STOP[step] or stop end
 	now=now or os.clock()
 	for key,struck in keys do
 		local f=self.freeze[key]
@@ -620,6 +639,29 @@ function Presentation:guessAir(action,v,def,graph,data,now)
 	end
 	return if airCombo%2==0 then "Air1" else "Air2"
 end
+-- (pure) Whether a blow guessed (`p`: {at, serial, busy}) still stands between a new press and
+-- its own: no snapshot shows it yet (the same serial), and it was guessed a moment ago. (A
+-- press the server refused shows nothing either: the next one is then drawn when it answers.)
+Presentation.GUESS_ONCE=.6
+function Presentation.waits(p,serial,now)
+	return p~=nil and p.busy~=nil and p.serial==(serial or 0) and now-p.at<p.busy
+end
+-- (25/12) The last blow of the string: the lens draws back while he winds it up, started at
+-- `at`, landing `contact` seconds later.
+function Presentation:drawBack(name,at,contact)
+	if Presentation.flat or contact<.12 or Presentation.guessStyle(name)~="finisher" then return false end
+	if not (self.camera and self.camera.windup) then return false end
+	self.camera:windup(at,contact)
+	return true
+end
+-- (pure) How long the blow `name` of the kit `fighterId` takes to land.
+function Presentation.contactOf(name,fighterId)
+	local spec=Attacks[name or ""]
+	if not spec then return 0 end
+	local prof=Fighters[fighterId or ""] and Fighters[fighterId].AttackProfile
+	prof=prof and (prof[name] or prof[spec.clip or ""]) or {}
+	return spec.startup*(prof.startup or 1)
+end
 function Presentation:predictStrike(action,data,now,ahead)
 	local h=data and data.human
 	if not h or h.reaction or h.wall or h.groundPose or (h.health or 1)<=0 or (h.guess and h.guess.held) then return end
@@ -635,6 +677,10 @@ function Presentation:predictStrike(action,data,now,ahead)
 	if h.throwKind and (h.throwElapsed or 99)<(h.throwRelease or .1) then return end
 	now=now or os.clock()
 	ahead=ahead or self:pressAhead(data)
+	-- (25/12, measured on fast clicks: a contact played for a blow that never was, the
+	-- string's own rhythm blurred by it) his last blow is on its way and the server has not
+	-- shown it yet: this press waits behind it, it does not start the same one again
+	if Presentation.waits(self.guessed,h.attackSerial,now) then return end
 	local def=Fighters[h.fighterId]
 	local graph=MoveGraphs[h.fighterId] or {}
 	local land=if h.airborne and ahead>0 then self:landIn(data) else math.huge
@@ -649,11 +695,13 @@ function Presentation:predictStrike(action,data,now,ahead)
 	end)
 	self.ahead=nil
 	if not guess or not Attacks[guess] then return end
-	self.prediction={name=guess,at=os.clock(),serial=h.attackSerial or 0,wait=math.max(.25,ahead+.15)}
 	local spec=Attacks[guess]
 	local prof=Fighters[h.fighterId] and Fighters[h.fighterId].AttackProfile
 	prof=prof and (prof[guess] or prof[spec.clip or ""]) or {}
+	self.prediction={name=guess,at=os.clock(),serial=h.attackSerial or 0,wait=math.max(.25,ahead+.15)}
+	self.guessed={at=os.clock(),serial=h.attackSerial or 0,busy=math.max(Presentation.GUESS_ONCE,ahead+.3)}
 	self.strikeGuess={name=guess,at=os.clock(),contact=spec.startup*(prof.startup or 1),reach=(prof.contact or spec.contact or 3.6)+1.1}
+	self:drawBack(guess,self.strikeGuess.at,self.strikeGuess.contact)
 	-- (É7) its step-in too, on the ground: the body closes on the opponent from
 	-- the press, on the server's own drive curve, stopping at the strike's reach.
 	local me,them=self:visualRoot("human"),self:visualRoot("bot")
@@ -682,15 +730,22 @@ function Presentation.contactOpen(bot,myPos,theirPos,reach)
 	if math.abs(d.Y)>3 then return false end
 	return Vector3.new(d.X,0,d.Z).Magnitude<=reach
 end
+-- (pure) Whether the server's contact `impact` is the blow already played here (`lh`: {at,
+-- name, used}): the one just before it, or the same move a little longer ago (a press the
+-- network held back: .46 s measured on a loaded computer).
+function Presentation.already(lh,impact,now)
+	if not lh or lh.used or not CONTACT_STYLE[impact.style or ""] then return false end
+	return now-lh.at<.4 or (impact.name~=nil and impact.name==lh.name and now-lh.at<.9)
+end
 function Presentation:localContact(data,myPos,theirPos,now)
 	local g=self.strikeGuess
 	if not g or g.checked or now-g.at<g.contact then return nil end
 	g.checked=true
 	if now-g.at>g.contact+.2 then return nil end
 	if not Presentation.contactOpen(data and data.bot,myPos,theirPos,g.reach) then return nil end
-	local style=if g.name=="Heavy" then "launcher" else "light"
+	local style=if Presentation.flat then (if g.name=="Heavy" then "launcher" else "light") else Presentation.guessStyle(g.name)
 	local at=myPos:Lerp(theirPos,.7)+Vector3.new(0,.6,0)
-	self.localHit={at=now,style=style,position=at}
+	self.localHit={at=now,name=g.name,style=style,position=at,step=Presentation.stepOf(g.name,style)}
 	return self.localHit
 end
 function Presentation:applyPrediction(actor,now)
@@ -991,17 +1046,27 @@ function Presentation:impacts(data,camera)
     elseif data.bot and impact.victim==data.bot.id then camera:missed(true,os.clock()) end
    end
    local lh=self.localHit
-   local played=lh and not lh.used and data.bot and impact.victim==data.bot.id and CONTACT_STYLE[impact.style or ""] and os.clock()-lh.at<.4
+   local mine=data.bot and impact.victim==data.bot.id
+   local played=mine and Presentation.already(lh,impact,os.clock())
+   -- (25/12, measured on fast clicks: the last blow heard and seen twice) the server's contact
+   -- came first: the same blow, still on its way here, is not played again when it lands
+   local g=self.strikeGuess
+   if mine and g and not g.checked and impact.name~=nil and impact.name==g.name then g.checked=true end
    if played then lh.used=true;impact.tinted=true
    else
+    local step=if impact.victim and not impact.guarded then Presentation.stepOf(impact.name,impact.style) else nil
+    impact.step=step
     Feedback.impact(impact.style or "light",impact.position,impact)
     if camera and camera.impulse then camera:impulse(impact.style,impact.role,impact) end
+    if step and camera and camera.strike and data.human and data.bot and not Presentation.flat and STRUCK[impact.style or ""] then
+     camera:strike(step,impact.victim==data.human.id,os.clock())
+    end
     -- (FEEL 05/11) the hit stop for a contact the client did not guess: both
     -- bodies hold, the struck one shakes (not on a guard: a guard is a stop
     -- for the attacker's arm only).
     if impact.victim and not impact.guarded and data.human and data.bot then
      local struck=if impact.victim==data.human.id then "human" elseif impact.victim==data.bot.id then "bot" else nil
-     if struck then self:hitstop({human=struck=="human",bot=struck=="bot"},impact.style,impact.direction) end
+     if struck then self:hitstop({human=struck=="human",bot=struck=="bot"},impact.style,impact.direction,nil,step) end
     elseif impact.guarded then
      self:hitstop({human=false,bot=false},"block",impact.direction)
     end
@@ -1087,6 +1152,11 @@ local function clockFor(self,key,actor,now)
   -- launcher's kick was cut off by the chase before it ever showed).
   clock.attackName=actor.attackName;clock.attackSerial=actor.attackSerial or 0
   clock.attackAt=now-math.clamp(actor.attackElapsed or 0,0,.12)
+  -- (25/12) his last blow, that the screen had not guessed: the server was first
+  -- (a guessed one's view has a serial below zero, and has drawn back already)
+  if key=="human" and (actor.attackSerial or 0)>0 and actor.state=="Startup" then
+   self:drawBack(actor.attackName,clock.attackAt,Presentation.contactOf(actor.attackName,actor.fighterId))
+  end
  end
  -- A fresh contact restarts the recoil even when it repeats the same reaction
  -- kind (Light1 -> Light2 are both HitStun), so every hit reads as a hit.
@@ -1138,7 +1208,7 @@ function Presentation:update(data,dt)
   -- right. Normal presentation never snaps the skeleton.
   self.epoch=data.epoch
   table.clear(self.clocks);table.clear(self.last);table.clear(self.smooth);table.clear(self.landings)
-  self.lead=nil;self.prediction=nil;self.movePrediction=nil;self.strikeGuess=nil;self.localHit=nil;table.clear(self.freeze)
+  self.lead=nil;self.prediction=nil;self.guessed=nil;self.movePrediction=nil;self.strikeGuess=nil;self.localHit=nil;table.clear(self.freeze)
   self.smears={}
   if players.LocalPlayer.Character then Motion.reset(players.LocalPlayer.Character) end
   if self.botModel then Motion.reset(self.botModel) end
@@ -1166,12 +1236,13 @@ function Presentation:update(data,dt)
     local them=bot and bot:FindFirstChild("HumanoidRootPart")
     local hit=self:localContact(data,me and me.Position,them and them.Position,now)
     if hit then
-     Feedback.impact(hit.style,hit.position,{victim=data.bot and data.bot.id,predicted=true})
+     Feedback.impact(hit.style,hit.position,{victim=data.bot and data.bot.id,predicted=true,step=if Presentation.flat then nil else hit.step})
      if self.camera and self.camera.impulse then self.camera:impulse(hit.style,"attacker",{predicted=true}) end
+     if self.camera and self.camera.strike and not Presentation.flat then self.camera:strike(hit.step,false,now) end
      -- (FEEL 05/11) the blow lands on the frame the fist arrives: both bodies
      -- hold, the struck one flashes and shakes along the strike.
      local dir=if me and them then Vector3.new(them.Position.X-me.Position.X,0,them.Position.Z-me.Position.Z) else nil
-     self:hitstop({human=false,bot=true},hit.style,dir,now)
+     self:hitstop({human=false,bot=true},hit.style,dir,now,hit.step)
      local flash=FLASH[hit.style]
      if flash and bot then pcall(Presentation.flash,bot,flash[1],flash[2]) end
     end

@@ -21,6 +21,8 @@ local function show()
 end
 RS:GetAttributeChangedSignal(Rhythm.ATTRIBUTE):Connect(function()
 	Rhythm.set(Fighters,RS:GetAttribute(Rhythm.ATTRIBUTE)==true)
+	-- (25/12) and the screen as it answered the blows before: all alike
+	pcall(function() require(script.Parent.Presentation).flat=RS:GetAttribute(Rhythm.ATTRIBUTE)==true end)
 	show()
 end)
 me:GetAttributeChangedSignal("NinjaKit"):Connect(show)
