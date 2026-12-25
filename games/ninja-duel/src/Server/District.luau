@@ -266,6 +266,8 @@ function District.dressV2(part,group,V,surfaces)
 		if mat=="uni_lanterne" then part.Material=Enum.Material.Neon;part.CastShadow=false end
 	end
 	if mat=="uni_eau" then part.Transparency=1;part.CanCollide=false;part.CanQuery=false;return end
+	-- (25/12, the quarters' review: the street cables threw long black lines down his avenues) no shadow
+	if group=="rues" then part.CastShadow=false end
 	-- (24/12, « notre patte, animé, cartoon ») konoha_v4.py's ink: a shell round each volume, its faces
 	-- turned in; Roblox culls the near ones and only the rim round the silhouette shows. It is a line:
 	-- no shadow (it would shade its own building), nothing to stand on or to hit

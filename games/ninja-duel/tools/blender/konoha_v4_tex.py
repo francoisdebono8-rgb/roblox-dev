@@ -20,8 +20,27 @@ def anime(name, out):
     p=cv2.cvtColor(hsv,cv2.COLOR_HSV2BGR).astype(np.float32)
     t=TINT.get(name,(1,1,1))
     p[...,0]*=t[2]; p[...,1]*=t[1]; p[...,2]*=t[0]
-    cv2.imwrite(out, np.clip(p,0,255).astype(np.uint8))
+    p = np.clip(p,0,255).astype(np.uint8)
+    if name in TILE2:
+        p = tile2(p)
+    cv2.imwrite(out, p)
+# (25/12, the centre's review: a paving stone was as wide as a body's shoulders) the pavings' stones halved:
+# the tile repeated 2 x 2 in the same image (his UVs stay)
+TILE2 = ("dallage", "dallage_bleu")
+def tile2(im):
+    h, w = im.shape[:2]
+    return cv2.resize(np.tile(im, (2, 2, 1)), (w, h), interpolation=cv2.INTER_AREA)
+# (25/12, the quarters' review: his earth streets were a flat cream colour, like paper) a street's packed
+# earth: his ground's, painted, lifted toward a pale dust so a street reads against the ground beside it
+def street(out):
+    im = cv2.imread(os.path.join(SRC, "terre_battue_ALB.png"))
+    p = cv2.edgePreservingFilter(im, flags=1, sigma_s=40, sigma_r=0.35).astype(np.float32)
+    dust = np.array([150, 196, 226], np.float32)          # BGR
+    p = p * .5 + dust * .5
+    cv2.imwrite(out, np.clip(p, 0, 255).astype(np.uint8))
 if __name__=="__main__":
+    if sys.argv[2:] == ["street"]:
+        street(os.path.join(sys.argv[1], "uni_rue_terre_ALB.png")); sys.exit()
     os.makedirs(sys.argv[1],exist_ok=True)
     names=sorted(set(f[:-8] for f in os.listdir(SRC) if f.endswith("_ALB.png")))
     for n in (sys.argv[2:] or names):

@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-QUARTIERS-20261225 — ANIMATEUR 25/12, 16 h : revue de la carte quartier par quartier, passe 1 (pour DEV, DESIGN, OUTILLEUR, CM)
+
+François, 14 h 29 : « passe la map partie par partie, quartier par quartier, élément par élément, texture par texture, puis PNJ, tenues, coiffures ».
+- Le tableau est dans `docs/reports/village/quartiers-2026-12-25/REVUE.md` : ce qui a été vu, et ce qui a été fait ou reste à faire, avec les captures.
+- **Fait** :
+  - place du marché garnie : grand arbre, jardinière, bancs, 8 échoppes (`konoha_v4.py` market) ;
+  - les arbres font au moins 30 de large, sinon ils sont retirés (194 gardés) ;
+  - vitres en verre ardoise sombre ;
+  - dalles deux fois plus petites (albédo + normale 2 × 2) ;
+  - texture de terre sur ses rues de terre ;
+  - plus d'encre sur les pièces au sol ;
+  - les câbles ne font plus d'ombre (`District.dressV2`, groupe `rues`).
+- Modèle v3 : 75862150398521. Images : `dallage_*`, `uni_rue_terre_ALB` (`ids.json`).
+- **Essai retiré** : aplatir automatiquement ses vitres a cassé les fenêtres. Ses modèles d'origine sont remis ; les ids essayés sont dans `ids.json` → `models_vitres_aplaties_rejetees`.
+- **Reste** : les vitres-cubes des maisons rondes, les vides des quartiers de clan, le mur bleu des Aburame, puis les 31 textures.
+- Vu dans ND-A65/A66/A67. NATIVE_STUDIO (Claude) seulement. Rien n'est LIVE.
+
 ## INBOX-ANIM-KONOHA-RANGE-20261225 — ANIMATEUR 25/12, 14 h : un village rangé, les arbres à l'échelle, les draps, l'encre adoucie (pour DEV, DESIGN, OUTILLEUR, CM)
 
 François, 25/12 à 13 h 23 : « tes draps, on dirait pas des draps… ils rentrent dans le truc… les bordures noires légèrement atténuées… toutes les rues… pas d'éléments bizarres, des arbres à des endroits bizarres, des arbres trop petits… tout à la même échelle… les chemins et le village cohérents ».
