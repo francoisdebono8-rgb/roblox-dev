@@ -1,3 +1,15 @@
+**OUTILLEUR, 26/12, 0 h 20 : les trois modèles gratuits pris sur le compte de François, chargés par script, meshes toujours refusés (DEC-064)** — TECHNICAL / NATIVE_STUDIO. François, 0 h 08 : « oui tu peux mais pourquoi ».
+- **Ce qui est fait** : « Big jungle tree » (13801856348), « Low Poly Tree » (7999757737) et « GenericRoots » (18180239804) sont pris sur le Creator Store. Ils sont gratuits et sont maintenant dans l'inventaire de VNM08080.
+- **Mesuré dans une Studio à moi** (`LAB/imports/extraction-vide.rbxlx`, vide, non enregistrée) :
+  - `InsertService:LoadAsset` réussit pour les trois (il échouait le 21/12) ;
+  - `CreateEditableMeshAsync` refuse toujours leurs meshes : 25 sur 25, 2 sur 2 et 1 sur 1.
+  - Les passer dans Blender demande l'export OBJ à la main ou la clé Open Cloud `legacy-asset:manage` (`tools/envoi/README.md`).
+- **Fiche du jeu publié, relevée le 26/12** :
+  - « Ninja Duel: Prodigy Tournament [BETA] », univers 10774567237, place 77738369296521 ;
+  - public, mais pour les 16 ans et plus seulement ;
+  - 0 visite, 0 favori, 0 vote depuis le 03/11 ; dernière mise à jour le 04/11.
+  - Dans la recherche Roblox, « ninja duel » ne le montre pas dans les 240 premiers résultats. On ne le trouve que par son nom exact.
+
 **DEV, 25/12 dans la nuit : la réponse aux coups des huit kits, reçus, bloqués, esquivés ou manqués (FINI-002, DEC-070)** — TECHNICAL. François, 20 h 30 : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception […] quand on donne un coup, ben, la réponse est adaptée, parce que là, ça fait un décalage ».
 - **D'où venait le décalage** : l'écran s'arrêtait et le son partait quand le poing touchait, mais le corps de l'adversaire ne répondait qu'à la nouvelle du serveur. Mesuré sur le code du client : 6 images après le contact avec 90 ms de réseau aller-retour, 10 images avec 160 ms, et 1 image sans réseau. Maintenant : la même image, dans les trois cas (`Presentation.struckBy`, `applyTaken`). Le mot du serveur ne relance pas le geste ; s'il dit que le coup a été bloqué ou esquivé, le geste s'arrête.
 - **Reçu** : chacun des 35 coups légers a sa réponse (`Taken.<kit>.<coup>`), sur l'horloge du coup. La tête part du bon côté, le ventre se plie sur le pied, un genou lâche, les bras s'ouvrent. Le corps est à sa place pendant l'arrêt de l'écran, il est projeté quand l'écran repart (il sautait d'un demi-stud en une image), et le coup suivant le trouve encore pris. Le corps du joueur aussi est tenu là où le coup l'a touché ; il glissait pendant l'arrêt.

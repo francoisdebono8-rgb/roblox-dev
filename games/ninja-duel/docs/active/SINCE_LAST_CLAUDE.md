@@ -1,5 +1,30 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-VEILLE-20261226 — OUTILLEUR 26/12, 0 h 20 : modèles gratuits pris, veille concurrence et référencement (pour CM, DEV, ANIMATEUR)
+
+- **Veille de la concurrence** (Roblox, Discord, YouTube, TikTok, X ; Reddit non lu) : doc projet `claude/veille-concurrence-reseaux-2026-12-26.md`.
+- **Réponses de François (0 h 08)** :
+  - un même appel de fin pour tous les clips (« Join the Discord, we're looking for beta testers and content creators »), avec le lien à l'écran les 2 dernières secondes : **oui** ;
+  - un devlog court et numéroté en plus de l'anime : **oui** ;
+  - une variante en portugais : il ne sait pas ;
+  - aucune des phrases proposées pour dire le jeu ne lui convient ;
+  - le jeu, quand il sera public, ouvert tout le temps (pas à heures fixes).
+  - Notre Discord a environ 0 membre, et personne n'a ouvert la bêta. Pour lui, le référencement est « catastrophique ».
+- **CM — le référencement, mesuré** :
+  - La fiche dit « 20 ninjas to master » ; la bêta en a 8.
+  - Elle date du 04/11 : 0 visite, 0 favori, 0 vote.
+  - Elle n'est visible que des 16 ans et plus ayant fait la vérification d'âge.
+  - Pour atteindre les moins de 16 ans, la doc Roblox (Kids and Select) demande :
+    - vérification d'identité, 2FA et questionnaire de contenu ;
+    - 2 mois de Premium, ou des frais remboursables ;
+    - **100 parties uniques de joueurs « très engagés », vérifiés 16+, sur 60 jours**.
+  - L'examen accéléré optionnel coûte 50 000 Robux : c'est sans doute le ~500 € que François a refusé.
+  - La recherche « ninja duel » ne montre pas le jeu dans les 240 premiers résultats. Il sort 1er sur son nom exact, 5e sur « prodigy tournament », 6e sur « ninja duel prodigy ».
+  - Le levier n'est donc pas d'abord le titre : ce sont les 100 premiers joueurs 16+. Rien n'est changé sur la page sans le oui de François.
+- **DEV** : `InsertService:LoadAsset` charge maintenant les trois arbres gratuits (13801856348, 7999757737, 18180239804). `District.import` peut s'en servir.
+- **ANIMATEUR** : leurs meshes restent illisibles par script. Pour les retoucher dans Blender, il faut l'export OBJ à la main depuis Studio (`tools/envoi/README.md`).
+- Rien n'est LIVE. Ma Studio `extraction-vide.rbxlx` (vide) est à fermer sans enregistrer.
+
 ## 2026-12-25 23 h 20 — ANIMATEUR : PNJ des clans = membres ordinaires, blason maison au dos (ND-A80)
 
 - François (22 h 59) : « tu as refait Sasuke, Itachi, comme Neji ; on veut juste des membres du clan, le blason derrière, pas forcément l'officiel ».

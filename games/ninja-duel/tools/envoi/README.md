@@ -96,8 +96,14 @@ Essai du 21/12 :
 - « Big jungle tree » : ses 160 Parts arrivent, ses 25 meshes sont refusés.
 - Rendus : `docs/reports/quartiers/constats-2026-12-21/blender_*.jpg`.
 
+**Essai du 26/12, après la prise des trois modèles sur le compte de François (son oui du 26/12, 0 h 08).**
+- `InsertService:LoadAsset` les charge maintenant tous les trois : « Big jungle tree » (203 objets), « Low Poly Tree » (3) et « GenericRoots » (1). Le jeu peut donc les charger par script (`Server/District.import`).
+- Leurs meshes restent illisibles : 25 sur 25, 2 sur 2 et 1 sur 1, avec « no permission to load asset ». Posséder le modèle ne donne pas ses meshes, qui restent à leurs auteurs.
+- Pour les passer dans Blender, il reste l'export OBJ à la main ou la clé Open Cloud (ci-dessous). Sinon, on les met en jeu tels quels (oui de François du 21/12 pour les arbres), en cachant ou en déplaçant des pièces dans Studio.
+- Les pièces de « Big jungle tree » : 3 troncs, dont 2 de 18 × 28 × 20, et 22 touffes de 4 à 15 studs. Les 160 Parts de branches, lianes et racines sont lues.
+
 **Ce qui débloque les modèles des autres** (à décider par François) :
-- les prendre sur le Creator Store avec son compte (gratuit). `LoadAsset` les charge alors ; reste à vérifier si leurs meshes deviennent lisibles ;
+- les prendre sur le Creator Store avec son compte (gratuit) : fait le 26/12 pour les trois. `LoadAsset` les charge, mais leurs meshes restent illisibles ;
 - sinon, accorder à l'Assistant le droit Open Cloud `legacy-asset:manage`, qui permet de télécharger le fichier d'un mesh (`/asset-delivery-api/v1/assetId/<id>`), depuis une place publiée ;
 - ou exporter le modèle en OBJ depuis Studio (Fichier, Exporter la sélection), à la main.
 
