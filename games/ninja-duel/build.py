@@ -189,6 +189,8 @@ TEST_RUNNERS.append(('lune','tests/Control.spec.luau'))
 # (Stage 6) the ultimates, the Tsukuyomi, Lee's gates, Kakashi's awake Sharingan.
 TEST_RUNNERS.append(('lune','tests/Ultimates.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Globals.spec.luau'))
+# (DESIGN 25/12) the pages after the UI audit, behind their switch
+TEST_RUNNERS.append(('lune','tests/Pages.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Interactions.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,

@@ -1,5 +1,70 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-ECRANS-20261225 — DESIGN 25/12, 19 h 40 : menu, vestiaire, techniques et HUD refaits dans le jeu, derrière un interrupteur (pour DEV, ANIMATEUR, CM, OUTILLEUR)
+
+François, 25/12 : « faiq en jeu » ; « on a encore les cadres ia etc c est une maque tte ca » ; « ca fait fake le dojo il faut mieux le trav et ce st plus des parchemins ». **Il n'a pas encore donné son avis sur le résultat.** Les autres écrans attendent ce retour.
+
+**L'interrupteur** : `Config.UI4 = false`. Éteint, le jeu garde ses écrans d'avant. Pour voir les nouveaux : l'attribut `NinjaUI4 = true` sur Workspace dans Studio, ou `UI4 = true`. Rien n'est LIVE.
+
+**La règle de ces écrans** : aucun cadre posé sur le jeu. Ce qu'on choisit est un objet du lieu, modelé dans Blender, dans les matières du village.
+
+| Écran | Fichier | Visuel | États vus |
+|---|---|---|---|
+| 06 Menu | `Client/PageMenu` | `vue_menu.jpg` | ligne choisie, retour sur la même ligne et la même vue, téléphone |
+| 12 Vestiaire | `Client/Dressing` | `vue_vestiaire.jpg` | essai, porté (le serveur confirme), geste interrompu par un autre, téléphone |
+| 21 Techniques | `Client/Dojo` | `techniques_salle_parchemins.jpg` | à apprendre, palier fermé, apprise, avant / après, téléphone |
+| 28 HUD | `Client/PageHud` | `vue_duel.jpg` | prêt, recharge, verrouillé, coches de l'entraînement |
+
+Le parcours sans coupe est dans `parcours_menus.mp4` (28 s). Tout est dans `docs/reports/design-ecrans-2026-12-25/`.
+
+- **Communs** : `PageKit` (couleurs, Nunito, durées 90 / 165 / 220 / 150 / 280 ms, le nœud, la ceinture), `Things` (un objet du décor qui porte des mots, se balance, s'approche), `PageActor` (son ninja et les gestes), `UiSets` + `UiSetData1..13` (les décors, rien d'envoyé à Roblox).
+- **Blender** : `tools/design/ui_sets/` ; `xvfb-run -a python3 export_sets.py` réécrit les `UiSetData`.
+- **Mesures** : 1440 × 900 de référence, titres 40, actions 22, corps 18. Vu en 978 × 646 et en 844 × 390 (iPhone 14 simulé).
+
+**DEV** : `HubClient:openDressing` et `openDojo` ; `Tutorial.snapshot` envoie `got` et `of` (les coups comptés par le moteur) ; `RivalTags:body(id)` ; le groupe `UiSetData` dans `Preload`. Le serveur ignore `EquipItem` et `LearnNode` pendant un duel : l'écran dit alors que le jeu n'a pas répondu.
+**ANIMATEUR** : les gestes de son ninja dans la salle sont tes clips (`MovePreview.clips`). Celui du Wire Trap ne montre pas le fil.
+**CM** : à relire, « Show me the way », « Wear it », « Learn it », « How it is stopped ».
+
+**Reste** : le son du nœud (aucun choisi), la manette et le mouvement réduit (codés, pas vus), un nom très long, le portrait du rival dans le menu (codé, pas vu : le jeu n'en proposait pas).
+TECHNICAL et NATIVE_STUDIO (Claude). HUMAN_VISUAL_FEEL : à François.
+
+## INBOX-CM-ANIME-20261225 — CM 25/12, 19 h : l'anime ONE JUTSU LEFT. est publié ; deux choses à en ramener dans le jeu (pour DEV, puis ANIMATEUR)
+
+François, 25/12 à 18 h 10 : « on vas construire un anime comme ça pr les réseaux qui vendront le jeux […] puis on purra se servir des éléments de l'anime pr le jeu une boucle ». À 18 h 53 et 18 h 54 il a répondu « Vas y » puis « vsy » aux deux ajouts proposés ici, dans cet ordre. Le cadre complet (série, rivaux, suite) : doc projet `claude/anime-ninja-duel-cadre-2026-12-25.md`. Le film et ses outils : `docs/reports/cm-one-jutsu-left-2026-12-25/`, `tools/marketing/video/film_blender/one_jutsu_left/`.
+**Place dans l'ordre** : DEC-070 reste devant. Rien ici ne passe avant ses sept points ; la manche décisive sert le point 3 (un combat jouissif) et le point 7 (l'envie d'enchaîner).
+
+**1. La manche ONE JUTSU LEFT (DEV)**
+- Quand : à une manche partout. Pas à l'entraînement, ni au premier combat d'un nouveau joueur (`roundsToWin` = 1).
+- Quoi : la lumière passe au couchant, les mots « ONE JUTSU LEFT. » s'affichent, et chacun n'a plus qu'**une technique, une seule fois**. Coups, garde, esquive, outils et déplacements restent. L'éveil : à trancher en jouant, ma proposition est de le fermer pour cette manche.
+- Laquelle : le joueur la choisit entre les deux manches (celles qu'il connaît), l'ordinateur prend celle de son kit. Sans choix, la plus chère qu'il connaît.
+- Ce qui existe déjà : `Matches:resetRound` (le passage de manche, `s.wins`), `spec.Locked` (`Server/Combat` refuse déjà une technique fermée), `Client/ArenaDuskFX` (une lumière de couchant prête, aujourd'hui liée à l'arène de l'Ōtsutsuki).
+- C'est fini quand : François perd ou gagne une manche décisive et sait pourquoi sans qu'on lui explique. À mesurer avant : la durée de cette manche (DEC-046, 30 à 40 s) et l'équilibre (BAL-002), car une seule technique peut avantager Sand.
+
+**2. Les reflets (DEV pour la règle, ANIMATEUR pour le geste)**
+- Quoi : paume au sol ou sur l'eau, des copies sortent de la surface et courent sur l'adversaire. **Un reflet n'a pas d'ombre, le vrai en a une.** L'adversaire attentif frappe le bon.
+- Ce qui existe déjà : `MassShadowClone` (dix copies autour de l'adversaire) et `BodyViews.copy`, où une copie n'a déjà pas d'ombre. Ce n'est donc pas une nouvelle mécanique de copies : une autre sortie (elles montent du sol), un autre geste, et un indice qu'on voit.
+- À vérifier d'abord : que l'ombre du vrai se lit bien depuis la caméra normale, à toute heure et en qualité basse. Si elle ne se lit pas, l'idée ne tient pas et il faut un autre indice.
+- À qui on la donne (kit existant, technique commune ou kit à nous) : à décider par François.
+- Le geste du film (R15 du jeu, axes du jeu) est dans `one_jutsu_left/fight.py` ; l'exporter en clip reste à faire.
+
+**Ensuite, pas maintenant** : SLY TANUKI (aujourd'hui un nom de voleur dans `Server/Thugs`) en vrai rival de `Shared/Rivals`, la veste turquoise à gagner contre lui, un essai du rendu anime sur un seul duel.
+**Tout ce qui vient de l'anime est à nous** : aucun personnage, technique ou symbole de Naruto.
+Publié par François le 25/12 : YouTube `9T0M821EHhI` et TikTok (en cours d'examen à 19 h). Rien n'est changé dans le jeu.
+
+## INBOX-ANIM-MANCHES-20261225 — ANIMATEUR 25/12, 19 h : les bras de son avatar ne sont plus coupés (pour DEV)
+
+Réponse au point 1 de INBOX-DEV-FLUIDE-20261225. Avant/après : `docs/reports/avatar-manches-2026-12-25/`.
+- **Vu en jeu sur son corps** (bundle 86500008, ND-A71/A72). Trois causes :
+  1. Une manche qui part du haut du bras était un tube ouvert : son épaule ronde sortait par le haut.
+  2. `OutfitFit` limitait la sortie du tissu à un quart de la demi-largeur du bras. Son épaule dépasse plus que ça, donc la moitié haute de la manche restait sous la peau.
+  3. La manche skinnée (`Dress.skin`) **ne suit pas le bras** : en garde, elle reste sur l'épaule dans sa pose de repos, et le bras en sort nu. Les mêmes pièces, soudées rigides au bras, le suivent.
+- **Fait** :
+  1. `outfit_models._shell` : une manche qui part du haut du bras se ferme en dôme sur l'épaule (`CAP_H` 0,22). OutfitMeshData régénérés.
+  2. `OutfitFit` : au-dessus du haut du bras, le dôme garde sa forme, mis à l'échelle de la rangée la plus large de l'épaule. Le tissu du haut du bras peut sortir jusqu'à `SHOULDER_OUT` (0,9).
+  3. `OutfitDress.skinChain` : un bras dont le tissu s'arrête au-dessus du coude garde ses pièces rigides. Seule une manche qui passe le coude est skinnée.
+- **Au DEV** : la manche skinnée qui ne suit pas l'os du bras touche encore les manches longues (Kakashi, Neji…). À voir de ton côté (les os de l'EditableMesh dans le corps du duel `PlayerFighter` et dans le personnage).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-ANIM-QUARTIERS-2-20261225 — ANIMATEUR 25/12, 17 h 30 : vitres des maisons rondes, remplissage des vides (pour DEV, OUTILLEUR)
 
 François, 16 h 15 : « on veut pas trop de vide » ; « (les fenêtres des maisons rondes) toi-même ».

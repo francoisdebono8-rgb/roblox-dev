@@ -88,7 +88,7 @@ function Tutorial.plan(a)
 		check=function(s,t,now) local a=s.human;t.seenWall=t.seenWall or a.wall~=nil;return t.seenWall and (a.wallJumpUntil or 0)>now end})
 	local length=def.StringLength or 4
 	add({id="string",title="Land your "..length.."-hit string",key=K.Light.." x"..length,pad=P.Light.." x"..length,place="near",
-		check=function(s,t) return t.count("Hit")>=length end})
+		contacts={"Hit",length},check=function(s,t) return t.count("Hit")>=length end})
 	add({id="heavy",title="Heavy strike",key=K.Heavy,pad=P.Heavy,place="near",
 		check=function(s,t) return t.ok("Heavy") and t.count("Hit")>=1 end})
 	if routes.side then
@@ -108,7 +108,7 @@ function Tutorial.plan(a)
 		retry=3,
 		check=function(s,t) local a,b=s.human,s.bot;return t.ev("Chase") and a.state=="Neutral" and a.airborne and (a.root.Position-b.root.Position).Magnitude<7 end})
 	add({id="air",title="Land two aerial strikes",key=K.Light.." twice in the air",pad=P.Light.." twice in the air",place="air",retry=3,
-		check=function(s,t) return t.count("AirHit")>=2 end})
+		contacts={"AirHit",2},check=function(s,t) return t.count("AirHit")>=2 end})
 	-- (Audit 04/11) the finisher is a table: its name (it printed "table: 0x…").
 	local finisher=graph.airFinisher
 	add({id="airFinish",title=if finisher then "Finish in the air: "..moveLabel(if type(finisher)=="table" then finisher.name else finisher) else "Finish downward",key=K.Heavy.." in the air",pad=P.Heavy.." in the air",place="air",retry=3,
@@ -196,7 +196,7 @@ function Tutorial.firstPlan(a)
 	local function add(spec) spec.timeout=spec.timeout or 25;spec.touch=FirstMinute.Touch[spec.id];table.insert(steps,step(spec)) end
 	add({id="move",title="Move",key="WASD",pad="L stick",check=function(s,t) return t.travel>12 end})
 	add({id="string",title="Strike: three hits",key=K.Light.." x3",pad=P.Light.." x3",place="near",
-		check=function(s,t) return t.count("Hit")>=3 end})
+		contacts={"Hit",3},check=function(s,t) return t.count("Hit")>=3 end})
 	add({id="dodge",title="Dodge",key="Direction + "..K.Dodge,pad="L stick + "..P.Dodge,
 		check=function(s,t) return t.ev("Dodge") end})
 	local spec=FirstMinute.signature(def)
@@ -456,6 +456,8 @@ end
 function Tutorial.snapshot(s)
 	local t=s.tutorial;if not t then return nil end
 	local step=t.steps[t.index]
-	return {index=t.index,total=#t.steps,title=step.title,pad=step.pad,key=step.key,touch=step.touch,id=step.id,first=t.first or nil}
+	return {index=t.index,total=#t.steps,title=step.title,pad=step.pad,key=step.key,touch=step.touch,id=step.id,first=t.first or nil,
+		-- (DESIGN 25/12, audit UI 28) the contacts counted so far, a tick each on the screen
+		got=if step.contacts and t.count then math.min(t.count(step.contacts[1]),step.contacts[2]) else nil,of=step.contacts and step.contacts[2]}
 end
 return Tutorial

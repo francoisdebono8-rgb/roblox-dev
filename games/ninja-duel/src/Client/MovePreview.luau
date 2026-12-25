@@ -279,6 +279,18 @@ function Preview.fit(f,aspect,room)
 end
 
 local NAME={Right="RightShoulder",Left="LeftShoulder"}
+Preview.NAME=NAME
+-- (DESIGN 25/12) The body's parts put by its joints' turns `T` (joint's name ->
+-- CFrame), from its root at `f.home` (Client/PageActor blends two poses into it).
+function Preview.place(f,T)
+	f.root.CFrame=f.home
+	for _,l in f.order do
+		local e=l.e
+		local tr=(e.moves and T[e.name]) or CFrame.identity
+		l.to.CFrame=if l.forward then l.from.CFrame*e.c0*tr*e.c1:Inverse() else l.from.CFrame*e.c1*tr:Inverse()*e.c0:Inverse()
+	end
+end
+Preview.links=links
 function Preview.pose(f,clip,t)
 	if not f or not clip or not Authored or not f.root then return end
 	local p=Authored.sample(clip,t)
@@ -287,12 +299,7 @@ function Preview.pose(f,clip,t)
 	-- (the root's travel stays home, its rise and fall kept small: a leap or
 	-- the Lotus's dive plays on the spot, in the frame)
 	for name,cf in p do T[NAME[name] or name]=if name=="Root" then cf.Rotation+Vector3.new(0,math.clamp(cf.Y,-1.2,1.2),0) else cf end
-	f.root.CFrame=f.home
-	for _,l in f.order do
-		local e=l.e
-		local tr=(e.moves and T[e.name]) or CFrame.identity
-		l.to.CFrame=if l.forward then l.from.CFrame*e.c0*tr*e.c1:Inverse() else l.from.CFrame*e.c1*tr:Inverse()*e.c0:Inverse()
-	end
+	Preview.place(f,T)
 	-- (seen in the game: the Lotus's dive hung the body under the frame) the
 	-- body stays in the frame: a seal's still centred on it, the panel's loop
 	-- brought back only by what passes a stud and a half

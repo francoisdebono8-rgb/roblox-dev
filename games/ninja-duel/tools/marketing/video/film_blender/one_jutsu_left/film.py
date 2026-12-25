@@ -16,7 +16,10 @@ def tr(K,t):                                                                    
         if t<b:return lp(x,y,io(t,a,b))
     return K[-1][1]
 def fit(t,fov,pad=2.7,lo=0,r=.16):w=sm(lambda q:max(abs(rt(me,q)[0]-rt(foe,q)[0]),2.2),t,r)+pad;return max(lo,w/(2*math.tan(math.radians(fov)/2)*.5625))
-def c_clash(t):c=sm(pair,t);return orb((c[0]*.9,0,0),fit(t,46,tr([(.0,2.5),(.7,2.6),(1.0,3.9),(1.4,3.4)],t),0,.12),tr([(0,-10),(.19,8),(.52,-8),(1.0,3),(1.6,6)],t),2.2),V3(c[0]*.9,4.2-.3*io(t,1.1,1.6),0),46,-2+2*io(t,1,1.4)
+def c_clash(t):
+    # it opens on what the words say: their two shadows fighting on the lake, them above; then down to their height for the two kicks
+    c=sm(pair,t);s=io(t,.26,.94);d=fit(t,46,tr([(.0,2.5),(.7,2.6),(1.0,3.9),(1.4,3.4)],t),0,.12);o=orb((c[0]*.9,0,0),lp(17.0,d,s),tr([(0,-4),(.19,6),(.52,-6),(1.0,3),(1.6,6)],t),lp(13.2,2.2,s))
+    return o,V3(c[0]*.9+lp(1.0,0,s),lp(3.35,4.2-.3*io(t,1.1,1.6),s),lp(1.6,0,s)),46,-2+2*io(t,1,1.4)
 def c_stand(t):
     a=V3(-S_[0],0,-S_[2]);e=a*(33-1.6*(t-1.7));return V3(e[0]+3.2,1.5,e[2]-2.),V3(.4,5.2,0),40,0
 def c_me(t):h=hd(me,2.9);return V3(h[0]+5.0-.25*(t-2.6),4.6,3.1),V3(h[0]+.1,4.75,0),36,3
@@ -41,13 +44,14 @@ def c_sun(t):
     p=V3(FX+.2,4.5,.2);k=dive(max(HIT-.555,min(HIT-.01,t)));q=V3(k['x'],3.6+k['y'],k['z']);return p,lerp(q,p+SUN*30+V3(0,-1.5,0),.30),50,0
 def lerp(a,b,u):return a+(b-a)*u
 def c_hit(t):s=io(t,HIT-.01,HIT+.60);return orb((FX,0,0),lp(12.4,30,s**1.2),lp(-52,-30,s),lp(2.4,15.5,s)),V3(FX+lp(-.9,0,s),lp(4.6,2.6,s),0),50,-3+3*s
-def c_end(t):s=io(t,E0+.1,E0+1.9);d=.42*max(0,t-E0-1.7);return V3(-2.9+lp(4.2,1.2,s),lp(10.2,4.2,s),lp(14.5,12.4,s)-d),V3(-2.9+lp(1.1,.30,s),lp(1.9,4.7,s),lp(1.0,0,s)),46,0
+def c_end(t):s=io(t,E0+.40,E0+1.75);d=.22*max(0,t-E0-1.6);return V3(-2.9+lp(2.4,1.1,s),lp(12.2,4.3,s),lp(22.5,12.9,s)-d),V3(-2.9+lp(1.35,.12,s),lp(5.1,5.74,s),lp(.6,.2,s)),46,0
+WRD=[('shadow',E0+.12,E0+1.50),('wanted',E0+1.56,E0+3.12),('comment',E0+3.17,E0+99)]      # the words that stand in the picture
 # name, pieces (from, to, speed), lens, how much the picture shakes with the blows
 SH=[('clash',[(.03,.96,1.),(.96,1.10,.24),(1.10,1.66,.9)],c_clash),('stand',[(1.72,2.62,.92)],c_stand),('me',[(2.62,3.24,.86)],c_me),('foe',[(3.24,3.86,.86)],c_foe),('run',[(4.14,4.84,1.)],c_run),
 ('duel',[(4.84,5.36,.95),(5.36,5.46,.45),(5.46,6.34,.95)],c_duel),('air',[(6.34,6.78,1.),(6.78,6.99,.34),(6.99,7.34,1.)],c_air),('flurry',[(7.34,8.42,1.),(8.42,8.485,.6),(8.485,8.60,.2)],c_flurry),
 ('knee',[(8.60,8.90,.95),(8.90,9.01,.32),(9.01,9.27,.95),(9.27,9.355,.2)],c_knee),('skip',[(9.355,10.80,1.)],c_skip),('down',[(10.86,11.94,1.)],c_down),('smile',[(12.34,13.02,.82)],c_smile),('burst',[(13.02,BURST-.03,.95),(BURST-.03,BURST+.06,.45),(BURST+.06,BURST+.98,.88)],c_burst),('eyes',[(BURST+.42,S0-.02,.55)],c_eyes),
 ('koi',[(S0-.05,RISE,.95),(RISE,CRASH-.02,.70),(CRASH-.02,CRASH+.34,.62)],c_koi),('alone',[(CRASH+.52,SHD-.22,.95)],c_alone),('shadow',[(SHD-.22,SHD+.74,.86)],c_shadow),('up',[(SHD+.62,SHD+.98,.62)],c_up),
-('sun',[(HIT-.55,HIT-.05,.5*.55/.71)],c_sun),('hit',[(HIT-.09,HIT,.5),(HIT,HIT+.045,.13),(HIT+.045,HIT+.95,.52)],c_hit),('end',[(E0+.02,E0+4.6,1.)],c_end)]
+('sun',[(HIT-.55,HIT-.05,.5*.55/.71)],c_sun),('hit',[(HIT-.09,HIT,.5),(HIT,HIT+.045,.13),(HIT+.045,HIT+.95,.52)],c_hit),('end',[(E0+.02,E0+4.56,1.)],c_end)]
 MAP=[];_f=0.
 for nm,ps,cam in SH:
     for a,b,s in ps:MAP.append((_f,_f+(b-a)/s,a,s,nm,cam));_f+=(b-a)/s
@@ -73,7 +77,7 @@ def face_at(L,t):
         p=L[i-1][1];u=cl((t-a)/.07);u=u*u*(3-2*u)                                       # two or three pictures to change
         for k in('eye','brow','browy','mouth','open','w','skew'):
             base={'eye':1.,'w':.19}.get(k,0.);d[k]=p.get(k,base)+(d.get(k,base)-p.get(k,base))*u
-    bl=[2.95,11.3,12.5,E0+2.6] if L is FM else [3.6,10.2,CRASH+.8]                       # they blink
+    bl=[2.95,11.3,12.5,E0+2.4,E0+3.9] if L is FM else [3.6,10.2,CRASH+.8]                       # they blink
     for b in bl:
         if abs(t-b)<.06:d['eye']=.05
     return d

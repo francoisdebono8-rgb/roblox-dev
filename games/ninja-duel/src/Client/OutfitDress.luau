@@ -396,6 +396,28 @@ function Dress.skinChain(folder,body,chain)
 			end
 		end
 	end
+	-- (25/12, François : « les bras de mon avatar, on dirait qu'ils sont coupés » ; seen on his avatar
+	-- in ND-A71, tunic: the skinned sleeve stayed on the shoulder in its rest pose while the arm went
+	-- up into the guard, the arm came out of it bare, the sleeve read as a puff on the shoulder; the
+	-- same pieces welded rigid on the upper arm followed it and covered the shoulder) an arm whose
+	-- cloth stops above the elbow (a short sleeve) has nothing to bend: it keeps its rigid pieces.
+	-- Only a sleeve that goes past the elbow is skinned.
+	if chain.name:find("Arm") then
+		local crosses=false
+		for _,k in order do
+			for _,it in groups[k] do
+				if it.limb==root then
+					for i=1,#it.geom.pos do
+						local q=if it.g.pos then it.g.pos[i] else it.geom.pos[i]*it.g.scale
+						if (it.c0*q).Y<yMid then crosses=true;break end
+					end
+				end
+				if crosses then break end
+			end
+			if crosses then break end
+		end
+		if not crosses then return 0 end
+	end
 	local AssetService=game:GetService("AssetService")
 	local made=0
 	for gi,k in order do

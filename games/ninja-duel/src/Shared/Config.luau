@@ -1,6 +1,10 @@
 -- Tunable V0 values; no client-supplied balance values are accepted.
 return {
 	Version = "0.13.0-arena-combo",
+	-- (DESIGN 25/12, audit UI) the screens after the audit (Client/PageKit, PageMenu,
+	-- Dressing): off until François validates them; the lab turns them on with
+	-- the workspace attribute NinjaUI4 (Studio only).
+	UI4 = false,
 	ArenaRadius = 143, ArenaHeight = 76, WalkSpeed = 19, JumpPower = 68, Chakra = 100,
 	ChakraRegen = 9, GuardDrain = 19, GuardChip = 0.12,
 	GuardBreak = 0.65, HitStun = 0.22, InterruptStun = 0.42,

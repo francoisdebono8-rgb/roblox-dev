@@ -64,6 +64,11 @@ function Tags:where(id)
 	for model,e in self.live do if e.id==id and model.Parent and e.body then return e.body.Position end end
 	return nil
 end
+-- (DESIGN 25/12) his body in the street (the menu's portrait of who waits)
+function Tags:body(id)
+	for model,e in self.live do if e.id==id and model.Parent then return model end end
+	return nil
+end
 function Tags:build(model,facts)
 	local K=self.kit
 	local P=K.palette

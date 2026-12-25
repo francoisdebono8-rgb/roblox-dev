@@ -18,7 +18,9 @@ local OutfitFit={profiles={},pieces={},building={},reading={}}
 OutfitFit.Y_BINS=14
 OutfitFit.A_BINS=24
 OutfitFit.MIN_GAP=.035    -- an outer cloth vertex stays this far off the skin
-OutfitFit.MAX_PULL=.45    -- nor further in than this fraction of its distance to the axis
+OutfitFit.MAX_PULL=.45
+OutfitFit.SHOULDER_OUT=.9   -- how far out of its box an upper arm's cloth may follow the shoulder (fraction of the half width)
+-- (MAX_PULL: nor further in than this fraction of its distance to the axis)
 -- The parts fitted (the head, the hands and the feet keep the box: their pieces are placed
 -- from their ends, Client/OutfitDress.ENDS)
 OutfitFit.PARTS={UpperTorso=true,LowerTorso=true,LeftUpperArm=true,RightUpperArm=true,LeftLowerArm=true,RightLowerArm=true,
@@ -220,9 +222,22 @@ function OutfitFit.piece(spec,o,body,ref,cacheName,onlyCached)
 		local a=math.atan2(p.Z,p.X)
 		local box=boxSurface(ax,az,a)
 		-- the move is bounded: a body is not far from its box, a larger gap is a bad reading
-		local delta=math.clamp(OutfitFit.surface(prof,p.Y,a)-box,-.4*math.min(ax,az),.25*math.min(ax,az))
+		-- (25/12, his avatar: the round shoulder stands well off the arm's box, further than a
+		-- quarter of it; held to a quarter, the sleeve's top half stayed under the skin and the
+		-- sleeve read as starting at mid-arm) an upper arm's cloth may go out as far as its shoulder
+		local outMax=(if body.Name:find("UpperArm") then OutfitFit.SHOULDER_OUT else .25)*math.min(ax,az)
+		local delta=math.clamp(OutfitFit.surface(prof,p.Y,a)-box,-.4*math.min(ax,az),outMax)
 		if delta<0 then delta*=inwardAllowed(body.Name,p.Y,body.Size.Y) end
 		delta+=OutfitFit.OVER[spec.slot or ""] or 0
+		-- (25/12, his avatar in THE AVENGER: the round shoulder came out over an open sleeve) a
+		-- sleeve's shoulder dome stands above the arm's top: the body has no ring there, the dome
+		-- keeps its shape, scaled as a whole to the widest of the arm's top rows, plus the gap
+		if body.Name:find("UpperArm") and p.Y>body.Size.Y/2 then
+			local h=body.Size.Y
+			local wide=math.max(OutfitFit.surface(prof,h/2,a),OutfitFit.surface(prof,h/2-h/OutfitFit.Y_BINS,a),OutfitFit.surface(prof,h/2-2*h/OutfitFit.Y_BINS,a))
+			local f=math.max(1,(wide+OutfitFit.MIN_GAP)/box)
+			return Vector3.new(p.X*f,p.Y+math.max(0,wide-box)*.6,p.Z*f)
+		end
 		-- a vertex on or off the box keeps its distance from the surface
 		local nd=math.max(d+delta,d*(1-OutfitFit.MAX_PULL))
 		-- and none goes under the skin (the cloth's inner face may touch it)

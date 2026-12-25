@@ -139,9 +139,15 @@ def shell(pc, part, *args, **kw):
         EXP[0] = .125
 
 
-def _shell(pc, part, y0, y1, pad=.07, flare0=0.0, flare1=0.0, folds=.02, rings=9, hem=True, seed=0.0, col=None, scale_x=1.0, scale_z=1.0):
+def _shell(pc, part, y0, y1, pad=.07, flare0=0.0, flare1=0.0, folds=.02, rings=9, hem=True, seed=0.0, col=None, scale_x=1.0, scale_z=1.0, cap_top=None):
     """Cloth round a body part from y0 (fraction from its top) to y1, with a
-    rolled hem at the bottom (and top when hem='both')."""
+    rolled hem at the bottom (and top when hem='both').
+    (25/12, François : « les bras de notre avatar ne doivent pas être coupés » ; seen on his avatar
+    in THE AVENGER: a sleeve was an open tube, his round shoulder came out over it and the sleeve
+    read as an armband at mid-arm) A sleeve that starts at the top of the upper arm closes over the
+    shoulder: a dome rising CAP_H above the part, so the cloth comes from the torso and covers it."""
+    if cap_top is None:
+        cap_top = "UpperArm" in part and y0 <= 0.0 and hem != "both"
     S = size(part)
     pad *= FIT
     flare0 *= FIT
@@ -156,6 +162,15 @@ def _shell(pc, part, y0, y1, pad=.07, flare0=0.0, flare1=0.0, folds=.02, rings=9
         y = S.y / 2 - f * S.y
         fl = lerp(flare0, flare1, u)
         rows.append(section(a0 + fl, b0 + fl, fold=fold, y=y))
+    if cap_top:
+        top = rows[0]
+        yt = top[0].y
+        dome = []
+        for t in (1.0, .82, .6, .32):
+            ang = t * math.pi / 2
+            r = max(.22, math.cos(ang))
+            dome.append([Vector((p.x * r, yt + CAP_H * math.sin(ang), p.z * r)) for p in top])
+        rows = dome + rows
     if hem:
         last = rows[-1]
         y = last[0].y
@@ -174,8 +189,12 @@ def _shell(pc, part, y0, y1, pad=.07, flare0=0.0, flare1=0.0, folds=.02, rings=9
             g = base(p, k)
             d = .3 * max(0.0, min(1.0, (-p.x - S.x * .25) / (S.x * .3)))
             return tuple(max(.45, x - d) for x in g)
-    loft(pc, rows, c, cap0=False, cap1=False)
+    loft(pc, rows, c, cap0=bool(cap_top), cap1=False)
     return rows
+
+
+# the shoulder dome's height over the upper arm's top (studs, standard body)
+CAP_H = .22
 
 
 def ribbed(pc, part, y0, y1, pad=.09, ribs=6, depth=.05, rings_per=3, col=None, spiral=0.0, seed=0.0):

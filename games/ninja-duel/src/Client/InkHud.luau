@@ -544,6 +544,8 @@ function Ink:fitPanel()
 end
 -- The words: the goal, the place, his Ryō, the rows' lines.
 function Ink:fill(d)
+	self.lastFill=d
+	if self.menu4 then pcall(self.menu4.fill,self.menu4,d) end
 	self.pillHead.Text=d.head or ""
 	self.pillSub.Text=d.sub or ""
 	self.pillSub.Visible=(d.sub or "")~=""
@@ -682,6 +684,22 @@ function Ink:setOpen(on,village)
 	on=on==true and village==true
 	if on==self.open then return end
 	self.open=on
+	-- (DESIGN 25/12, audit UI 06) the menu after the audit, behind its switch
+	local okK,PageKit=pcall(function() return require(script.Parent.PageKit) end)
+	if okK and PageKit.enabled() then
+		if not self.menu4 then
+			local okM,PageMenu=pcall(function() return require(script.Parent.PageMenu) end)
+			if okM then
+				local made,m=pcall(PageMenu.new,self.gui,self.actions)
+				if made then self.menu4=m;if self.lastFill then pcall(m.fill,m,self.lastFill) end else warn("[PageMenu] ",m) end
+			end
+		end
+		if self.menu4 then
+			self.menu4:show(on)
+			pcall(function() self.menuLine.ImageColor3=if on then self.chakra else Ink.CREAM end)
+			return
+		end
+	end
 	local cam=workspace.CurrentCamera
 	local blur=cam and cam:FindFirstChild("NinjaMenuBlur")
 	if cam and not blur then blur=create("BlurEffect",cam,{Name="NinjaMenuBlur",Size=0}) end

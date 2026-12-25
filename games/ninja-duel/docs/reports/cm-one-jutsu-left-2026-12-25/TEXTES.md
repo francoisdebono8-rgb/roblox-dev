@@ -7,7 +7,7 @@ ONE JUTSU LEFT. Which one is real? 🌅 #ninja #animation #roblox
 
 **Description**
 Two ninjas. One lake. One jutsu left each.
-Ten reflections run at him. None of them has a shadow. Did you see the real one before the end?
+Ten reflections run at him. A dragon made of water answers. But a reflection has no shadow. Did you see the real one before the end?
 
 This is an original animated short made for NINJA DUEL, a ninja fighting game coming soon on Roblox. It is an animation, not gameplay.
 
@@ -17,7 +17,7 @@ Comment "ME" or join us: https://discord.gg/mJ6Gyax7W
 #ninja #anime #animation #roblox #robloxgames
 
 **Tags**
-ninja, ninja animation, anime fight, anime fight animation, original animation, blender animation, 3d animation, animated short, short film, ninja fight, roblox animation, roblox ninja game, ninja duel, ninja duel roblox, roblox beta testers, roblox creators, choreography, koi
+ninja, ninja animation, anime fight, anime fight animation, original animation, blender animation, 3d animation, animated short, short film, ninja fight, roblox animation, roblox ninja game, ninja duel, ninja duel roblox, roblox beta testers, roblox creators, choreography, water dragon
 
 **Commentaire à épingler**
 The real one is hiding in the picture BEFORE the twist. At what second do you see him? 👀
