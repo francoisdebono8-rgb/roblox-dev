@@ -136,7 +136,7 @@ local WaterRunFX=nil -- Client/WaterRunFX, the same
 -- (27/11, passe commune 4: « le saut d'un mur à l'autre avec une vrille, une
 -- réception en roulade ») the kick off a wall twists the body round in the
 -- air (Parkour.WallSpin); a landing that soon after a kick is a roll
-Body.ROLL_RATE=1.55 -- (25/12) the roll of a runner: .7 s of clip in .45 s, he covers 16 studs
+Body.ROLL_RATE=1.4 -- (25/12) the roll of a runner: .74 s of clip in .53 s, he covers 19 studs
 Body.SPIN_ROLL=1.6 -- seconds after a kick a landing still rolls
 Body.SPIN_FALL=8   -- and from this fall speed up
 
@@ -152,18 +152,26 @@ function Body.choose(b,f)
 	-- the landing: a fall from high is a roll (still running) or a hard landing
 	if f.grounded and b.airborne then
 		local fall=-(b.lastVy or 0)
+		-- (25/12) the figure he comes down from: each has its own way down
+		local flown=b.flown
+		b.flown=nil
 		local leapt=f.lungeAt and f.now-f.lungeAt<(f.lungeTime or Body.LUNGE)+.3
 		local kicked=f.kickAt and f.now-f.kickAt<Body.SPIN_ROLL and fall>=Body.SPIN_FALL
 		if leapt or kicked or fall>=Body.ROLL_FALL then
 			if f.speed<Body.ROLL_MOVING and not kicked then
-				-- on the spot, a tree's top: the three-point crouch
-				b.landing={move="Parkour.LandHard",at=f.now}
+				-- on the spot, a tree's top: a hand on the ground, side-on or crouched,
+				-- as his figure ends; a plain fall: crouched, a hand down from very high
+				local land=if not okFlips then nil elseif flown then Flips.landing(flown.clip)
+					else Flips.LANDS[if fall>=Body.ROLL_FALL*1.6 then "Three" else "Squat"]
+				b.landing=if land and len(land)>0 then {move=land,at=f.now,mirror=flown and flown.mirror} else {move="Parkour.LandHard",at=f.now}
 			else
 				-- (25/12) running: now a roll, now the legs only and the run goes on
 				-- (always the same roll, it was the salto's fault again); from very
 				-- high, the roll. The next leap already in his legs: no roll.
 				b.rolls=(b.rolls or 0)+1
-				if f.gather==nil and (kicked or fall>=Body.ROLL_FALL*1.9 or b.rolls%2==1) then b.landing={move="Parkour.LandRoll",at=f.now,rate=Body.ROLL_RATE}
+				if f.gather==nil and (kicked or fall>=Body.ROLL_FALL*1.9 or b.rolls%2==1) then 
+					local roll=if okFlips and len(Flips.ROLL)>0 then Flips.ROLL else "Parkour.LandRoll"
+					b.landing={move=roll,at=f.now,rate=Body.ROLL_RATE,roll=true,mirror=flown and flown.mirror}
 				else b.give={at=f.now,k=1} end
 			end
 		elseif fall>=Body.GIVE.fall*.75 then
@@ -173,14 +181,17 @@ function Body.choose(b,f)
 		end
 	end
 	b.airborne=not f.grounded and not f.climbing
+	if b.airborne then b.flown=f.fly end
 	b.lastVy=f.vy
 	if b.landing then
 		local l=b.landing
 		local rate=l.rate or 1
 		local length=(l.short or len(l.move))/rate
 		-- (25/12) a landing on the spot lets go the moment he runs off, or gathers again
-		local gone=f.gather~=nil or (l.move~="Parkour.LandRoll" and f.speed>=Body.ROLL_MOVING and f.now-l.at>.06)
-		if f.grounded and f.now-l.at<length and not gone then return {move=l.move,t=(f.now-l.at)*rate,tilt=0} end
+		-- or strikes, guards, charges
+		local acts=f.act=="Guard" or f.act=="Charge" or (f.act~=nil and f.actAt~=nil and f.actAt>=l.at)
+		local gone=f.gather~=nil or acts or (not l.roll and f.speed>=Body.ROLL_MOVING and f.now-l.at>.06)
+		if f.grounded and f.now-l.at<length and not gone then return {move=l.move,t=(f.now-l.at)*rate,tilt=0,mirror=l.mirror} end
 		b.landing=nil
 	end
 	-- (26/11, passe 3, DEC-055) his kit in the street (Client/HubFightClient):
@@ -535,8 +546,8 @@ function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,a
 		if pose=="leap" or pose=="kick" or pose=="lunge" then
 			local name,mirror=nil,false
 			if okFlips then name,mirror=Flips.read(figure) end
-			local time=if pose=="lunge" and type(flight)=="number" then flight else nil
-			w.lungeTime=time
+			local time=if type(flight)=="number" then flight else nil
+			w.lungeTime=if pose=="lunge" then time else nil
 			w.fly=if name then {clip=Flips.LIST[name].clip,mirror=mirror,at=now,time=time} else nil
 		end
 	end

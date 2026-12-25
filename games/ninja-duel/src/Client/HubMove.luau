@@ -481,18 +481,22 @@ Move.TOUCH=-36             -- falling faster than this (studs/s)
 function Move.meets(vy,gap,dt)
 	return vy<Move.TOUCH and gap<=-vy*math.clamp(dt,1/60,.1)*1.3+.15
 end
-local soles
+local solesParams
+-- What his soles can land on (what he passes through is no ground).
+local function soles(character)
+	if not solesParams then
+		solesParams=RaycastParams.new();solesParams.FilterType=Enum.RaycastFilterType.Exclude
+		pcall(function() solesParams.RespectCanCollide=true end)
+	end
+	solesParams.FilterDescendantsInstances={character}
+	return solesParams
+end
 function Move.touchdown(character,hum,root,dt)
 	local v=root.AssemblyLinearVelocity
 	if v.Y>=Move.TOUCH then return false end
-	if not soles then
-		soles=RaycastParams.new();soles.FilterType=Enum.RaycastFilterType.Exclude
-		pcall(function() soles.RespectCanCollide=true end)
-	end
-	soles.FilterDescendantsInstances={character}
 	local lift=hum.HipHeight+root.Size.Y/2
 	local ahead=-v.Y*math.clamp(dt,1/60,.1)*1.3+.15
-	local hit=workspace:Raycast(root.Position,Vector3.new(0,-lift-ahead,0),soles)
+	local hit=workspace:Raycast(root.Position,Vector3.new(0,-lift-ahead,0),soles(character))
 	if not hit or hit.Normal.Y<.6 or not Move.meets(v.Y,root.Position.Y-lift-hit.Position.Y,dt) then return false end
 	root.CFrame=root.CFrame.Rotation+Vector3.new(root.Position.X,hit.Position.Y+lift,root.Position.Z)
 	root.AssemblyLinearVelocity=Vector3.new(v.X,0,v.Z)
@@ -516,6 +520,31 @@ function Move:launch(hum,root,velocity)
 	end)
 	root.AssemblyLinearVelocity=velocity
 end
+-- (pure, 25/12) Seconds until he is `gap` studs lower, going up at `vy`; nil if
+-- he never gets there (a roof higher than he jumps).
+function Move.airTime(vy,gap,g)
+	local k=vy*vy+2*g*gap
+	return if k<0 then nil else (vy+math.sqrt(k))/g
+end
+-- Where this jump comes down: the seconds it has and how much lower it lands,
+-- by the ground under him, then by the ground where that takes him. His figure
+-- opens in time for it.
+local function comesDown(character,hum,root,v)
+	local g=workspace.Gravity
+	if g<=0 then return nil,nil end
+	local feet=root.Position.Y-hum.HipHeight-root.Size.Y/2
+	local flat=Vector3.new(v.X,0,v.Z)
+	local time,drop=nil,nil
+	local from=root.Position
+	for _=1,2 do
+		local hit=workspace:Raycast(from,Vector3.new(0,-260,0),soles(character))
+		local t=hit and Move.airTime(v.Y,feet-hit.Position.Y,g)
+		if not t then break end
+		time,drop=t,feet-hit.Position.Y
+		from=root.Position+Vector3.new(0,math.max(0,v.Y)^2/(2*g)*.9,0)+flat*t
+	end
+	return time,drop
+end
 -- The figure his body makes in the air (Client/HubFlips), kept until he lands:
 -- `kind` "bound" | "leap" | "kick", `m` {rise, drop, time}.
 local okFlips,Flips=pcall(function() return require(script.Parent.HubFlips) end)
@@ -525,6 +554,10 @@ function Move:figure(kind,hum,root,m)
 	local v=root.AssemblyLinearVelocity
 	local flat=Vector3.new(v.X,0,v.Z)
 	m.speed=m.speed or flat.Magnitude
+	if not m.time then
+		local ok,time,drop=pcall(comesDown,root.Parent,hum,root,v)
+		if ok and time then m.time=math.clamp(time,.2,3);m.drop=drop end
+	end
 	-- the way he goes, seen from his own front (his stick: his body turns to it
 	-- a moment later, so a sharp turn is a sideways figure, a way back a back turn)
 	local way=Vector3.new(hum.MoveDirection.X,0,hum.MoveDirection.Z)
@@ -537,6 +570,14 @@ function Move:figure(kind,hum,root,m)
 	local name,mirror=Flips.pick(m,self.figureLast,self.figureBefore,math.random())
 	self.figureBefore=self.figureLast;self.figureLast=name
 	self.fly={clip=Flips.LIST[name].clip,mirror=mirror,at=os.clock(),time=m.time,kind=kind,code=Flips.code(name,mirror)}
+end
+-- (pure) A move as it is sent (Server/Hub.readPose): "leap", "leap/3m",
+-- "leap/3m/96" (its figure, and the flight in hundredths of a second).
+function Move.told(name,fly,time)
+	if not (fly and fly.code) then return name end
+	time=time or fly.time
+	if not time then return name.."/"..fly.code end
+	return string.format("%s/%s/%d",name,fly.code,math.clamp(math.floor(time*100+.5),10,300))
 end
 -- The jump button pressed: in the air, once per jump, a ninja's second jump
 -- (chakra under the feet); on a wall, the kick off it. On the ground it is
@@ -931,11 +972,9 @@ function Move:step(dt)
 	-- (25/12) with the figure he makes (Client/HubFlips.code), and how long the
 	-- flight lasts (hundredths of a second)
 	local moment=true
-	local code=self.fly and self.fly.code
-	if self.lungeAt and self.lungeAt>(self.sentLunge or 0) then pose="lunge";self.sentLunge=self.lungeAt
-		if code then pose=string.format("lunge/%s/%d",code,math.clamp(math.floor((self.lungeTime or .65)*100+.5),10,300)) end
-	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose=if code then "leap/"..code else "leap";self.sentLeap=self.leapAt
-	elseif self.kickedAt and self.kickedAt>0 and self.kickedAt>(self.sentKick or 0) then pose=if code then "kick/"..code else "kick";self.sentKick=self.kickedAt
+	if self.lungeAt and self.lungeAt>(self.sentLunge or 0) then pose=Move.told("lunge",self.fly,self.lungeTime or .65);self.sentLunge=self.lungeAt
+	elseif self.leapAt and self.leapAt>(self.sentLeap or 0) then pose=Move.told("leap",self.fly);self.sentLeap=self.leapAt
+	elseif self.kickedAt and self.kickedAt>0 and self.kickedAt>(self.sentKick or 0) then pose=Move.told("kick",self.fly);self.sentKick=self.kickedAt
 	elseif what=="top" then pose="vault"
 	else
 		moment=false

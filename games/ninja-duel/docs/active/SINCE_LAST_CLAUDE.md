@@ -5,10 +5,18 @@
 François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à notre avatar, qui doit pas être coupé […] la fluidité des PNG dans le monde qui doivent tous être faits de la manière du chef cuistot qui a été fait, et pas comme de simples maquettes. Ça, tu pourras envoyer à l'animateur ». Aux UI, il a dit que ce n'est pas le travail du DEV.
 
 **ANIMATEUR — dans cet ordre**
-1. **Les bras de l'avatar ont l'air coupés** : la manche, l'avant-bras et la main se lisent comme trois blocs séparés, dans la rue comme en combat. Regarde d'abord `OutfitDress.skin` (les manches souples) : quand Studio refuse un EditableMesh (« memory budget »), la manche reste en deux morceaux rigides.
+1. **Les bras de l'avatar ont l'air coupés** : c'est la première chose qu'il demande. Photo de près : `docs/reports/dev-saltos-2026-12-25/manche-et-epaule.jpg` (son avatar, tenue de THE AVENGER, debout dans la rue).
+   - La manche est bien fixée au bras : `RightUpperArm_Cloth_13`, décalage (0,02 ; 0,30 ; 0), aucune rotation, `Fitted`. Ce n'est pas l'attache.
+   - Son épaule est une boule plus large que le haut de la manche. La peau passe donc au-dessus du tissu et la manche commence à mi-bras, comme un brassard. De son bord ne restent que des pointes de tissu, qui montent jusqu'au col.
+   - À refaire : une manche qui part du corsage et couvre l'épaule. Le profil de `OutfitFit` lit le bras autour de son axe vertical, et le dessus d'une boule n'y tient pas.
+   - À droite, la manche est restée en deux morceaux rigides ; à gauche, elle est souple (`Dress.skin`). Studio refuse parfois un EditableMesh (« memory budget »).
 2. **Tous les gens du village au niveau du cuisinier** : ceux de `KonohaFolkFX` sont encore des corps simples habillés dans la garde-robe (`Folk.rig`), sauf la part `Folk.PEOPLE_SHARE` (35 %) qui prend les corps de `FolkLooks`. Quand tes nouveaux corps sont prêts, ajoute-les à `FolkLooks` et monte cette part à 1.
 3. **THE AVENGER** : son premier coup de poing ne s'étend pas, et le quatrième coup rejoue le clip du premier (`Light4`). Il lui en faut un à lui.
-4. Les onze figures en l'air (`tools/blender/p7_flips.py`, `AuthoredJutsu45`, `Lion.Parkour.Fly.*`) : François les veut « retravaillé[es] dans blender », et me l'a demandé à moi (25/12, 15 h 18). Je les refais, n'y touche pas pour l'instant.
+4. **Les saltos sont refaits, et tu peux les reprendre à la main.** François, 15 h 18 : « de vrais animes ninja retravaillé dans blender ».
+   - `python3 tools/blender/p8_flips.py DOSSIER` écrit `ninja_flips.blend` : le corps du jeu, une Action par figure (`Fly.Back`, `Fly.LandThree`…), et les repères `spin` et `open`.
+   - Tu le retouches dans Blender, puis `p8_flips.py DOSSIER --from TON_FICHIER.blend --write` l'écrit dans `AuthoredJutsu45` et `45b`.
+   - `p8_film.py` en fait un film, sans carte graphique (`--draw`).
+   - Reste à toi : les vêtements en l'air (la ceinture et les pans du bandeau sont raides).
 5. À voir sur le village : le stade recouvre `LIEU_07` (−253, −3469) et deux rues ; le grillage du toit de l'hôpital et les gradins de l'arène n'arrêtent personne.
 
 **Ce qui a changé dans tes fichiers, à la marge** : `KonohaFolkFX` (les passants accélèrent, ralentissent, se tournent, s'écartent d'un coureur, regardent qui passe, reculent sous un coup) et `KonohaLifeFX` (ses passages sur tout le village, toutes les deux secondes, ne cherchent plus qu'une fois).

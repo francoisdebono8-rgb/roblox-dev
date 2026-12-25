@@ -165,9 +165,9 @@ test("the body in the flight: the leap over its time, the crouch or the roll on 
 	assert(mid.move=="Parkour.Leap","in the flight: "..tostring(mid.move))
 	assert(math.abs(mid.t-.5*Authored.length(Body.clipName(Authored,"Leaf","Parkour.Leap")))<.05,"the leap is not stretched over the flight")
 	local land=frame({now=1.81,speed=0,vy=-2,grounded=true,lungeAt=1,lungeTime=.8})
-	assert(land.move=="Parkour.LandHard","on a tree's top: "..tostring(land.move))
+	assert(land.move=="Parkour.Fly.LandSquat","on a tree's top: "..tostring(land.move))
 	frame({now=3,speed=0});frame({now=3.4,speed=40,vy=5,grounded=false,lungeAt=3,lungeTime=.6})
-	assert(frame({now=3.61,speed=Body.ROLL_MOVING+2,vy=-2,grounded=true,lungeAt=3,lungeTime=.6}).move=="Parkour.LandRoll","on a roof, running: no roll")
+	assert(frame({now=3.61,speed=Body.ROLL_MOVING+2,vy=-2,grounded=true,lungeAt=3,lungeTime=.6}).move=="Parkour.Fly.Roll","on a roof, running: no roll")
 	local w={}
 	local facts=Body.crowdFacts(w,5,1/60,Vector3.new(30,8,0),false,"lunge",1,"Leaf")
 	assert(facts.lungeAt==5,"the others do not see the leap")

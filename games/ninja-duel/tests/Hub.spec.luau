@@ -959,9 +959,9 @@ test("the ninja walker: the kit's gait by the ground covered, up the wall off it
 	assert(arc.move=="Jump.Air","the arc")
 	-- a fall from high: the roll while running, the hard landing still
 	frame({speed=36,grounded=false,vy=-80,now=3})
-	assert(frame({speed=30,vy=0,now=3.02}).move=="Parkour.LandRoll","no roll")
+	assert(frame({speed=30,vy=0,now=3.02}).move=="Parkour.Fly.Roll","no roll")
 	frame({speed=0,grounded=false,vy=-80,now=5})
-	assert(frame({speed=0,vy=0,now=5.02}).move=="Parkour.LandHard","no hard landing")
+	assert(frame({speed=0,vy=0,now=5.02}).move=="Parkour.Fly.LandSquat","no hard landing")
 	-- (23/11, François's own avatar in Studio) Roblox joins avatars with
 	-- AnimationConstraints now, not Motor6Ds: the walker finds both
 	local avatar=Instance.new("Model")

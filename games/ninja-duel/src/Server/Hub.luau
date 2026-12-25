@@ -1893,10 +1893,10 @@ end
 -- POSE_RATE a second.
 -- (19/12, passe 5) lunge: the chakra leap to a roof or a tree's top (Client/HubLeap)
 -- (25/12) gather: the leap charging. leap, kick and lunge come with the figure
--- his body makes (Client/HubFlips.code: "3", "3m") and lunge with how long the
--- flight lasts (hundredths of a second): "leap/3m", "lunge/8/104".
+-- his body makes (Client/HubFlips.code: "3", "3m") and how long the flight
+-- lasts, when he knows (hundredths of a second): "leap/3m", "lunge/8/104".
 Hub.POSES={climb=true,leap=true,kick=true,vault=true,none=true,siderunL=true,siderunR=true,wallstand=true,lunge=true,gather=true}
-Hub.FIGURES=12
+Hub.FIGURES=13 -- as many as Client/HubFlips.ORDER
 Hub.WITH_FIGURE={leap=true,kick=true,lunge=true}
 -- (pure) A pose as it is sent: its name, its figure, its flight (seconds), or
 -- nil when it is not one.
@@ -1909,7 +1909,7 @@ function Hub.readPose(state)
 	if not n or n<1 or n>Hub.FIGURES then return nil end
 	local time=nil
 	if rest~="" then
-		local t=name=="lunge" and tonumber(string.match(rest,"^/(%d%d%d?)$"))
+		local t=tonumber(string.match(rest,"^/(%d%d%d?)$"))
 		if not t or t<10 or t>300 then return nil end
 		time=t/100
 	end
