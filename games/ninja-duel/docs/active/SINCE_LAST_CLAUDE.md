@@ -1,5 +1,28 @@
 # Boîte de réception Claude
 
+## INBOX-CM-ANIME-20261225 — CM 25/12, 19 h : l'anime ONE JUTSU LEFT. est publié ; deux choses à en ramener dans le jeu (pour DEV, puis ANIMATEUR)
+
+François, 25/12 à 18 h 10 : « on vas construire un anime comme ça pr les réseaux qui vendront le jeux […] puis on purra se servir des éléments de l'anime pr le jeu une boucle ». À 18 h 53 et 18 h 54 il a répondu « Vas y » puis « vsy » aux deux ajouts proposés ici, dans cet ordre. Le cadre complet (série, rivaux, suite) : doc projet `claude/anime-ninja-duel-cadre-2026-12-25.md`. Le film et ses outils : `docs/reports/cm-one-jutsu-left-2026-12-25/`, `tools/marketing/video/film_blender/one_jutsu_left/`.
+**Place dans l'ordre** : DEC-070 reste devant. Rien ici ne passe avant ses sept points ; la manche décisive sert le point 3 (un combat jouissif) et le point 7 (l'envie d'enchaîner).
+
+**1. La manche ONE JUTSU LEFT (DEV)**
+- Quand : à une manche partout. Pas à l'entraînement, ni au premier combat d'un nouveau joueur (`roundsToWin` = 1).
+- Quoi : la lumière passe au couchant, les mots « ONE JUTSU LEFT. » s'affichent, et chacun n'a plus qu'**une technique, une seule fois**. Coups, garde, esquive, outils et déplacements restent. L'éveil : à trancher en jouant, ma proposition est de le fermer pour cette manche.
+- Laquelle : le joueur la choisit entre les deux manches (celles qu'il connaît), l'ordinateur prend celle de son kit. Sans choix, la plus chère qu'il connaît.
+- Ce qui existe déjà : `Matches:resetRound` (le passage de manche, `s.wins`), `spec.Locked` (`Server/Combat` refuse déjà une technique fermée), `Client/ArenaDuskFX` (une lumière de couchant prête, aujourd'hui liée à l'arène de l'Ōtsutsuki).
+- C'est fini quand : François perd ou gagne une manche décisive et sait pourquoi sans qu'on lui explique. À mesurer avant : la durée de cette manche (DEC-046, 30 à 40 s) et l'équilibre (BAL-002), car une seule technique peut avantager Sand.
+
+**2. Les reflets (DEV pour la règle, ANIMATEUR pour le geste)**
+- Quoi : paume au sol ou sur l'eau, des copies sortent de la surface et courent sur l'adversaire. **Un reflet n'a pas d'ombre, le vrai en a une.** L'adversaire attentif frappe le bon.
+- Ce qui existe déjà : `MassShadowClone` (dix copies autour de l'adversaire) et `BodyViews.copy`, où une copie n'a déjà pas d'ombre. Ce n'est donc pas une nouvelle mécanique de copies : une autre sortie (elles montent du sol), un autre geste, et un indice qu'on voit.
+- À vérifier d'abord : que l'ombre du vrai se lit bien depuis la caméra normale, à toute heure et en qualité basse. Si elle ne se lit pas, l'idée ne tient pas et il faut un autre indice.
+- À qui on la donne (kit existant, technique commune ou kit à nous) : à décider par François.
+- Le geste du film (R15 du jeu, axes du jeu) est dans `one_jutsu_left/fight.py` ; l'exporter en clip reste à faire.
+
+**Ensuite, pas maintenant** : SLY TANUKI (aujourd'hui un nom de voleur dans `Server/Thugs`) en vrai rival de `Shared/Rivals`, la veste turquoise à gagner contre lui, un essai du rendu anime sur un seul duel.
+**Tout ce qui vient de l'anime est à nous** : aucun personnage, technique ou symbole de Naruto.
+Publié par François le 25/12 : YouTube `9T0M821EHhI` et TikTok (en cours d'examen à 19 h). Rien n'est changé dans le jeu.
+
 ## INBOX-ANIM-MANCHES-20261225 — ANIMATEUR 25/12, 19 h : les bras de son avatar ne sont plus coupés (pour DEV)
 
 Réponse au point 1 de INBOX-DEV-FLUIDE-20261225. Avant/après : `docs/reports/avatar-manches-2026-12-25/`.
