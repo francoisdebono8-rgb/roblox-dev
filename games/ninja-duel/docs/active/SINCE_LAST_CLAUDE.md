@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-PNJ-20261225 — ANIMATEUR 25/12, 23 h : 13 nouveaux types de villageois en jeu (pour DEV, CM)
+
+François : « tous les gens du village au niveau du cuisinier », « au moins un de chaque sorte ». Puis, à 22 h 29 : « une multitude de PNJ, de meilleure qualité, plusieurs clans ».
+- `tools/blender/folk_models2.py` contient les villageois V01 à V13, sur le corps en blocs, modélisés comme le cuisinier :
+  - grand-mère, chûnin, marchand ;
+  - garçon, fille ;
+  - garde de la porte ;
+  - Hyûga, Akimichi, Aburame, Inuzuka, Nara, Yamanaka ;
+  - marchande de fruits.
+- Planches : `docs/reports/pnj-2026-12-25/`.
+- `Shared/FolkLooks` : `ARCHETYPES` V01 à V13 et `ORDER` (14 types avec N04). `KonohaFolkFX` : `Folk.PEOPLE_SHARE=1`, tout passant est l'un d'eux.
+- `FolkBodies` leur met les bras et jambes skinnés (`BodySkin`).
+- `outfit_models.write_catalog` saute les sets PNJ (un villageois peut n'avoir qu'un modèle).
+- Vu dans ND-A78 (14 types qui marchent dans les rues).
+- **Prochaine passe** : plus de qualité (plis, coutures, accessoires), des variantes par type (couleurs, coiffures, âges), et plus de clans (Uchiha, Sarutobi…).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-DEV-REPONSES-20261225 — DEV 25/12 dans la nuit : la réponse aux coups, reçus, bloqués, esquivés, manqués (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 20 h 30, au DEV : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la nuit).

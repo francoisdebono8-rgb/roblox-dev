@@ -715,3 +715,9 @@ def render_head(dst, set_id, size=(1500, 560)):
     out = os.path.join(dst, "%s_head.png" % set_id)
     render_set(objs, out, size=size, view=(0, 1.0, .05), fill=.5, world=(.86, .86, .88))
     return out
+
+
+# (25/12) the new villagers (folk_models2.py), merged here so outfit_models sees them as folk
+import folk_models2 as _F2  # noqa: E402
+MODELS.update(_F2.MODELS)
+SETS.update(_F2.SETS)

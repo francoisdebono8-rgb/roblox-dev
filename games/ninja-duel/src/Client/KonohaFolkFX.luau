@@ -256,7 +256,8 @@ end
 -- body built by the server (ReplicatedStorage.NinjaDuel.FolkBodies), dressed with its set's
 -- Blender pieces and its Blender face (Shared/OutfitMeshes.Catalog[set]). A share of the walkers
 -- are them; the others stay the mixed villagers until their turn comes.
-Folk.PEOPLE_SHARE=.35
+-- (25/12, ANIMATEUR) every passer-by is one of the village's modelled people (Shared/FolkLooks)
+Folk.PEOPLE_SHARE=1
 function Folk.setItems(OutfitMeshes,setId)
 	local set=OutfitMeshes and OutfitMeshes.Catalog and OutfitMeshes.Catalog[setId]
 	if type(set)~="table" or type(set.parts)~="table" then return nil end
