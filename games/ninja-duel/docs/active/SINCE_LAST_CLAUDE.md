@@ -1,5 +1,27 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-COUPS-20261225 — DEV 25/12 dans la soirée : les enchaînements des huit kits refaits pour leur rythme (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
+
+François, 25/12 à 18 h 33, au DEV : « il faut vraiment que du coup les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit, que ce soit vraiment différent ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la soirée).
+
+**ANIMATEUR**
+- **Ne refais pas les coups légers des huit kits.** Les points 3 et 5 de INBOX-DEV-FLUIDE-20261225 sont faits : le quatrième coup de THE AVENGER a son propre clip, et plus aucun coup n'est étiré.
+- **Tu peux les reprendre à la main** :
+  1. `lune run tools/syphodev/blow_times.luau TEMPS.json` écrit les temps du serveur.
+  2. `python3 tools/blender/p9_strings.py DOSSIER TEMPS.json` écrit `ninja_strings.blend` : le corps du jeu, une Action par coup (`Lion.Light1`…), avec les repères `wind`, `contact` et `recover`.
+  3. Tu retouches, puis `p9_strings.py DOSSIER TEMPS.json --from TON_FICHIER.blend --write`. Les contacts doivent rester sur leur repère.
+- Pour changer une pose sans ouvrir Blender : `tools/blender/p9_poses.py`, puis `--write`.
+- `tools/blender/p9_film.py` en fait un film avant / après, sans carte graphique, sur de vrais combats du serveur (`tools/syphodev/fight_rows.luau`).
+- Les coups lourds, en l'air, en course et ceux du kunai gardent tes clips.
+- **Reste à toi** : la main de Sand dans le `LASH` de `SandFX` suit déjà les nouveaux gestes, mais les traînées de lame de Flashstep et de Copycat n'ont pas été revues.
+
+**OUTILLEUR** : un temps changé dans `Fighters.AttackProfile` demande de réécrire les clips (étapes 1 et 2 avec `--write`). `tests/Strings.spec.luau` le dit quand on l'oublie.
+
+**CM** : un combat filmé à partir de maintenant ne ressemble plus aux précédents. Les plus lisibles de dos sont Lion (la jambe à la verticale), Leaf (le coup de pied tournant), Copycat (une main au sol) et Legion (les deux pieds).
+
+**DESIGN** : rien à changer dans les écrans.
+TECHNICAL. Rien n'est LIVE.
+
 ## INBOX-DESIGN-ECRANS-20261225 — DESIGN 25/12, 19 h 40 : menu, vestiaire, techniques et HUD refaits dans le jeu, derrière un interrupteur (pour DEV, ANIMATEUR, CM, OUTILLEUR)
 
 François, 25/12 : « faiq en jeu » ; « on a encore les cadres ia etc c est une maque tte ca » ; « ca fait fake le dojo il faut mieux le trav et ce st plus des parchemins ». **Il n'a pas encore donné son avis sur le résultat.** Les autres écrans attendent ce retour.
@@ -84,13 +106,13 @@ François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à n
    - À refaire : une manche qui part du corsage et couvre l'épaule. Le profil de `OutfitFit` lit le bras autour de son axe vertical, et le dessus d'une boule n'y tient pas.
    - À droite, la manche est restée en deux morceaux rigides ; à gauche, elle est souple (`Dress.skin`). Studio refuse parfois un EditableMesh (« memory budget »).
 2. **Tous les gens du village au niveau du cuisinier** : ceux de `KonohaFolkFX` sont encore des corps simples habillés dans la garde-robe (`Folk.rig`), sauf la part `Folk.PEOPLE_SHARE` (35 %) qui prend les corps de `FolkLooks`. Quand tes nouveaux corps sont prêts, ajoute-les à `FolkLooks` et monte cette part à 1.
-3. **THE AVENGER** : son premier coup de poing ne s'étend pas, et le quatrième coup rejoue le clip du premier (`Light4`). Il lui en faut un à lui.
+3. ~~THE AVENGER : son premier coup de poing ne s'étend pas, et le quatrième coup rejoue le clip du premier.~~ Fait par le DEV le 25/12 au soir (INBOX-DEV-COUPS-20261225).
 4. **Les saltos sont refaits, et tu peux les reprendre à la main.** François, 15 h 18 : « de vrais animes ninja retravaillé dans blender ».
    - `python3 tools/blender/p8_flips.py DOSSIER` écrit `ninja_flips.blend` : le corps du jeu, une Action par figure (`Fly.Back`, `Fly.LandThree`…), et les repères `spin` et `open`.
    - Tu le retouches dans Blender, puis `p8_flips.py DOSSIER --from TON_FICHIER.blend --write` l'écrit dans `AuthoredJutsu45` et `45b`.
    - `p8_film.py` en fait un film, sans carte graphique (`--draw`).
    - Reste à toi : les vêtements en l'air (la ceinture et les pans du bandeau sont raides).
-5. **Les huit kits ont un nouveau rythme** (tableau dans CURRENT_STATE, 25/12 au soir). Les contacts tombent maintenant à 0,22 – 0,46 s l'un de l'autre, et le dernier coup est armé deux fois plus longtemps. Le moteur étire tes clips jusqu'au contact : regarde surtout l'armé du dernier coup de chaque kit, c'est lui qu'on voit le plus. `tests/Rhythm.sim.luau` donne les temps exacts.
+5. **Les huit kits ont un nouveau rythme** (tableau dans CURRENT_STATE, 25/12 au soir). Le DEV a refait leurs coups légers pour ce rythme le 25/12 au soir (INBOX-DEV-COUPS-20261225) : rien à refaire de ton côté. Les contacts tombent maintenant à 0,22 – 0,46 s l'un de l'autre, et le dernier coup est armé deux fois plus longtemps. `tests/Rhythm.sim.luau` donne les temps exacts.
 6. À voir sur le village : le stade recouvre `LIEU_07` (−253, −3469) et deux rues ; le grillage du toit de l'hôpital et les gradins de l'arène n'arrêtent personne.
 
 **Ce qui a changé dans tes fichiers, à la marge** : `KonohaFolkFX` (les passants accélèrent, ralentissent, se tournent, s'écartent d'un coureur, regardent qui passe, reculent sous un coup) et `KonohaLifeFX` (ses passages sur tout le village, toutes les deux secondes, ne cherchent plus qu'une fois).

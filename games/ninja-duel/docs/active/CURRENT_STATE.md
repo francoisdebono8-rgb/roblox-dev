@@ -1,3 +1,26 @@
+**DEV, 25/12 dans la soirée : les enchaînements des huit kits, refaits dans Blender pour leur rythme (FINI-002, DEC-070)** — TECHNICAL. François, 18 h 33 : « il faut vraiment que du coup les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit, que ce soit vraiment différent […] ça va être plus appliqué, sans repartir de zéro, mais se les adapter ».
+- **Pourquoi ça ne se voyait pas** : les clips dataient du rythme d'avant et le moteur les étirait jusqu'au contact, un coup au ralenti. Et la caméra du duel est dans le dos du joueur : son propre corps cache un coup de poing droit.
+- **Ce qui est fait** : les 35 coups sont réécrits, chaque enchaînement d'un seul tenant, aux temps exacts du serveur. Le corps s'arme, tient, frappe d'un trait, reste dedans, et cet élan arme le coup suivant. Aucun temps, dégât ni portée n'a changé.
+
+| Kit | Ce qu'on voit |
+|---|---|
+| Lion | de profil, très droit : le poing avant comme une lance, le direct, la jambe à la verticale sous le menton, puis le genou armé et le coup de pied de côté, le corps couché |
+| Leaf | une main dans le dos pendant trois coups : longue fente main ouverte, coup de pied de face, paume basse au ventre ; la main cachée sort, puis coup de pied tournant sauté à la tête |
+| Flashstep | la lame en travers, de la hanche au ciel, du ciel au sol, puis le genou sauté |
+| Mirage | droit, une main dans la manche : revers, paume, tranchant qui tombe de haut et lui avec, talon en arrière sans un regard |
+| GentleFist | les deux bras sur une seule ligne : paume, l'autre paume en passant, paume basse, puis les deux ensemble en grande fente (une seule, plus forte, quand les points sont fermés) |
+| Sand | ses pieds ne bougent pas : une main s'ouvre, l'autre balaie, la première soulève ; au dernier, il tape du pied et ouvre les deux bras |
+| Copycat | une main dans la poche : paume au visage, tibia bas, lame à plat, puis une main au sol et le pied qui monte |
+| Legion | large et brouillon : crochet, marteau d'en haut avec un pied en l'air, coup de pied poussé, coup de tête, les deux pieds |
+
+- **Le coup est à sa place quand il touche** : 0 à 4 degrés par articulation à la première image du contact, sur les 34 coups d'un enchaînement martelé. Avant ces corrections du moteur, le premier coup de Flashstep touchait avec les bras encore à 60 degrés, et le dernier coup de pied de Mirage arrivait cinq images après son contact.
+- **Les jambes ne tournent plus sur elles-mêmes** : quand un pied se posait ou se levait, la jambe pivotait de 40 degrés en une image (le moteur la recalculait à sa façon). Elle reste celle du clip.
+- **Celui qui est frappé répond** : il bouge dès la première image de l'arrêt (il restait figé dans sa garde), il est encore plié quand le coup suivant arrive, et l'endroit où tombe un coup de pied décide comment il le prend (menton, ventre, jambes).
+- **Dans la rue**, on joue l'enchaînement de son kit en entier, et un bouton martelé attend la fin du coup en cours.
+- **Mesuré, avant puis maintenant** : écart moyen entre deux kits au contact, 46 puis 63 degrés par articulation ; les deux kits les plus proches, 27 puis 41 ; deux coups de suite d'un même kit, 1 (GentleFist rejouait le même clip) puis 31 au moins.
+- Fichiers : `tools/blender/p9_strings.py` et `p9_poses.py` ; clips `AuthoredJutsu46`, `46b`, `46c` ; `Motion.windUp`, `linger`, `shaken`, `legTo`, `FREE_FOOT` (`VelmoraMotionEngine`) ; `Presentation.SNAP` ; `Shared/HubFight.string`. Tests : `Strings` 7, `HubFight` 26.
+- **À faire** : l'avis de François en jouant. Rien n'est LIVE.
+
 **DEV, 25/12 au soir : les huit kits ont chacun leur rythme, et l'équilibre est resserré (DEC-070, point 3)** — TECHNICAL. François, 13 h 25 : « J'ai pas pu analyser le rythme, mais je te fais confiance dessus. »
 - **Le même principe que THE AVENGER, une cadence par kit** (`Fighters.<kit>.AttackProfile`) : chaque coup se lit, tient jusqu'au suivant, et le dernier, armé plus longtemps, peut se garder. Temps entre les coups, bouton martelé :
 

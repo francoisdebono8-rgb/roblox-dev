@@ -205,6 +205,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - sources: [DEC-070](DECISIONS.md#dec-070) · [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-DEV-FINI2-20261224)
 - validation: François joue et dit oui, point par point. Aucun test avec des inconnus. Une partie entière à la manette.
 - evidence: 24/12 DEV (TECHNICAL) : `tools/kits/les_vingt.luau` dit où en est chacun des 20. Les 8 ont de 139 à 161 clips Blender, un arbre, une tenue ; les 12 autres ont leurs règles et leurs techniques, et rien d'autre.
+- evidence_addendum: 25/12 au soir (DEV, TECHNICAL ; François, 18 h 33 : « que les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit ») : les 35 coups légers des huit kits réécrits dans Blender aux temps du serveur (`tools/blender/p9_strings.py`), le corps en place à la première image du contact, l'adversaire qui répond aussitôt, l'enchaînement du kit joué aussi dans la rue. Tests Strings 7, HubFight 26. Reste : l'avis de François en jouant.
 - outcome: PENDING
 
 <a id="bal-002"></a>
