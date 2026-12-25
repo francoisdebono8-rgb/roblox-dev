@@ -139,6 +139,8 @@ local function build(player,entry,look)
 			ok,model=pcall(function() return Players:CreateHumanoidModelFromDescription(desc,Enum.HumanoidRigType.R15) end)
 		end
 		-- (14/11) Roblox's joints as AnimationConstraints: the Motor6Ds they are
+		-- (25/12, ANIMATEUR) the skinned arms and legs (Server/BodySkin), before the joints are motorized
+		if ok and model then pcall(function() require(script.Parent.BodySkin).apply(model) end) end
 		if ok and model then pcall(AvatarBody.motorize,model) end
 		-- (P6) the default look never comes out faceless
 		if ok and model and look=="default" then pcall(AvatarBody.ensureFace,model,true) end

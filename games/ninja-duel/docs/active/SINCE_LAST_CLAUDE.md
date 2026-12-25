@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-CORPS-SKINNE-20261225 — ANIMATEUR 25/12, 21 h : le corps entier, bras et jambes skinnés (pour DEV, OUTILLEUR, CM)
+
+François : « peu importe la tenue, le corps doit être entier », « fais juste un modèle toi-même ». Réponse au point 1 de INBOX-DEV-FLUIDE-20261225, suite de INBOX-ANIM-MANCHES.
+- **Cause** : un R15 en blocs est fait de deux pièces rigides par coude et par genou. Plié, un cran s'ouvre et le bras paraît coupé en deux, avec ou sans tenue.
+  - Essais refusés par François : un cylindre au coude (« trop gros »), une boule (« ça fait une boule »), le corps Roblox fin « Anime Style 2 » (tenues qui flottent, tête trop grosse).
+- **Fait** :
+  - `tools/blender/body_skinned.py` : le corps en blocs aux tailles standard (`outfit_models.REF`), chaque bras et chaque jambe d'un seul maillage pondéré sur ses articulations, coupé en pièces R15 sur des anneaux partagés.
+  - Planche : `docs/reports/avatar-manches-2026-12-25/planche-coude-genou-blender.jpg`. Modèle 86070032305372 (`ids.json` → `corps`).
+  - `Server/BodySkin.apply` met ces 12 pièces (`ReplaceBodyPartR15` puis `BuildRigFromAttachments`) en gardant la taille, la couleur et les attachements de chaque pièce du corps.
+  - Appelé dans `Hub.enter` (avant `grow`) et dans `AvatarBody` (avant `motorize`, corps de duel).
+- **Vu dans ND-A75** sur son corps : bras d'un seul tenant, pliés en garde sans cran (`bras-skinne-*.jpg`).
+- **Aussi** : la tunique du genin est sans manche (`outfit_models.item_tunic`, François : « sans manche »). Les manches courtes restent rigides, et seules celles qui passent le coude sont skinnées (`OutfitDress.skinChain`).
+- **À voir, DEV** :
+  - les pantalons au genou sur ce corps ;
+  - la manche skinnée par `Dress.skin`, qui ne suit pas le bras (INBOX-ANIM-MANCHES) ;
+  - le corps des PNJ (`FolkLooks`) n'est pas encore passé à BodySkin.
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
 ## INBOX-DEV-COUPS-20261225 — DEV 25/12 dans la soirée : les enchaînements des huit kits refaits pour leur rythme (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 18 h 33, au DEV : « il faut vraiment que du coup les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit, que ce soit vraiment différent ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la soirée).
