@@ -229,6 +229,7 @@ local hubOk,hubWhy=pcall(function()
 			local tags=require(script.Parent.RivalTags).new(UI.kit,holder,function() return hubClient.active end,function() return hubClient.kits and hubClient.kits.ladder end,chakra,
 				function(list) if hubClient.map and hubClient.map.people then hubClient.map:people(list,chakra()) end end):start()
 			hubClient.rivalAt=function(id) return tags:where(id) end
+			hubClient.rivalBody=function(id) return tags:body(id) end
 		end)
 		-- (14/11) the players met in the village: a name tag, CHALLENGE
 		if lobbyPanel then

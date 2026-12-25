@@ -112,6 +112,8 @@ function S.new()
 end
 function S:skipped(gui)
 	if gui:FindFirstAncestor("InkHud") or gui.Name=="InkHud" then return true end
+	-- (DESIGN 25/12) the screens after the audit keep their own colours (Client/PageKit)
+	for _,n in {"PageMenu","Dressing4","DressingCover","Dojo4","DojoCover"} do if gui.Name==n or gui:FindFirstAncestor(n) then return true end end
 	-- (the round minimap: Client/MiniMap's own ink style)
 	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
 	-- (the page of duels: painted in ink by its own module)

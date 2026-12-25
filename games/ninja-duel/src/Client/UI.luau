@@ -1709,6 +1709,8 @@ function UI:setKits(kits)
 	if self.shopPanel then self.shopPanel:refresh(kits) end
 	if self.outfitPanel then self.outfitPanel:refresh(kits) end
 	if self.wardrobe then self.wardrobe:refresh(kits) end
+	if self.dressing then pcall(self.dressing.refresh,self.dressing,kits) end
+	if self.dojo then pcall(self.dojo.refresh,self.dojo,kits) end
 	if self.duelBoard then self.duelBoard:refresh(kits) end
 	if type(kits)~="table" or kits.state~="ready" then return end
 	local want=nil
@@ -1976,6 +1978,15 @@ end
 -- player's own plate) says which buttons fire it.
 -- (HUD v3) The red scroll of the ultimate, at the head of the rope: `shown`
 -- jutsu scrolls after it.
+-- (DESIGN 25/12) Client/PageHud when the screens after the audit are on (Client/PageKit), else nil.
+local pageHud=nil
+function UI.pageHud()
+	if pageHud==nil then
+		local ok,m=pcall(function() return require(script.Parent.PageKit).enabled() and require(script.Parent.PageHud) end)
+		pageHud=ok and m or false
+	end
+	return pageHud or nil
+end
 function UI.ultimateScroll(scroll,actor,pad,shown)
 	if not scroll then return end
 	local level=math.clamp((actor.ultimate or 0)/100,0,1)
@@ -2617,6 +2628,9 @@ function UI:render(data)
 		if tech.remaining>0 and burnt>.5 then ui.status.TextColor3=MANGA.cream end
 	end
 	if not otherPage then for i=#h.techniques+1,5 do self.techniqueButtons[i].box.Visible=false end end
+	-- (DESIGN 25/12, audit UI 28) behind the switch: the price in its place, the symbol fills again
+	local PageHud=UI.pageHud()
+	if PageHud then PageHud.cards(self,h,otherPage);PageHud.ticks(self,data.tutorial) end
 	-- the rope over the scrolls, as long as the row
 	local shown=if chakraPage then #ChakraMoves.Slots elseif sealPage then math.min(#second,5) else #h.techniques
 	self.jutsuRope.Visible=shown>0
@@ -2684,6 +2698,8 @@ function UI:render(data)
 		-- (23/12) two blows in the air with the lens free: the key that locks on him
 		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
 		else ""
+	-- (audit UI 28) a free duel is no exercise: the combo's keys are for the training
+	if PageHud and not data.tutorial and (h.combo or 0)>=2 and self.hint.Text==Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad) then self.hint.Text="" end
 	if data.touch then self.hint.Text=UI.touchCue(self.hint.Text);self.cue.Text=UI.touchCue(self.cue.Text) end
 	-- (23/12) a phone has room for one line up there: the lesson's, while there is one
 	if data.touch and self.coach and self.coach.Visible then self.hint.Text="";self.cue.Text="" end

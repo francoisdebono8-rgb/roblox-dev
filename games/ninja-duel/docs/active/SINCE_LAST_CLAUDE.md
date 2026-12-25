@@ -1,5 +1,33 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-ECRANS-20261225 — DESIGN 25/12, 19 h 40 : menu, vestiaire, techniques et HUD refaits dans le jeu, derrière un interrupteur (pour DEV, ANIMATEUR, CM, OUTILLEUR)
+
+François, 25/12 : « faiq en jeu » ; « on a encore les cadres ia etc c est une maque tte ca » ; « ca fait fake le dojo il faut mieux le trav et ce st plus des parchemins ». **Il n'a pas encore donné son avis sur le résultat.** Les autres écrans attendent ce retour.
+
+**L'interrupteur** : `Config.UI4 = false`. Éteint, le jeu garde ses écrans d'avant. Pour voir les nouveaux : l'attribut `NinjaUI4 = true` sur Workspace dans Studio, ou `UI4 = true`. Rien n'est LIVE.
+
+**La règle de ces écrans** : aucun cadre posé sur le jeu. Ce qu'on choisit est un objet du lieu, modelé dans Blender, dans les matières du village.
+
+| Écran | Fichier | Visuel | États vus |
+|---|---|---|---|
+| 06 Menu | `Client/PageMenu` | `vue_menu.jpg` | ligne choisie, retour sur la même ligne et la même vue, téléphone |
+| 12 Vestiaire | `Client/Dressing` | `vue_vestiaire.jpg` | essai, porté (le serveur confirme), geste interrompu par un autre, téléphone |
+| 21 Techniques | `Client/Dojo` | `techniques_salle_parchemins.jpg` | à apprendre, palier fermé, apprise, avant / après, téléphone |
+| 28 HUD | `Client/PageHud` | `vue_duel.jpg` | prêt, recharge, verrouillé, coches de l'entraînement |
+
+Le parcours sans coupe est dans `parcours_menus.mp4` (28 s). Tout est dans `docs/reports/design-ecrans-2026-12-25/`.
+
+- **Communs** : `PageKit` (couleurs, Nunito, durées 90 / 165 / 220 / 150 / 280 ms, le nœud, la ceinture), `Things` (un objet du décor qui porte des mots, se balance, s'approche), `PageActor` (son ninja et les gestes), `UiSets` + `UiSetData1..13` (les décors, rien d'envoyé à Roblox).
+- **Blender** : `tools/design/ui_sets/` ; `xvfb-run -a python3 export_sets.py` réécrit les `UiSetData`.
+- **Mesures** : 1440 × 900 de référence, titres 40, actions 22, corps 18. Vu en 978 × 646 et en 844 × 390 (iPhone 14 simulé).
+
+**DEV** : `HubClient:openDressing` et `openDojo` ; `Tutorial.snapshot` envoie `got` et `of` (les coups comptés par le moteur) ; `RivalTags:body(id)` ; le groupe `UiSetData` dans `Preload`. Le serveur ignore `EquipItem` et `LearnNode` pendant un duel : l'écran dit alors que le jeu n'a pas répondu.
+**ANIMATEUR** : les gestes de son ninja dans la salle sont tes clips (`MovePreview.clips`). Celui du Wire Trap ne montre pas le fil.
+**CM** : à relire, « Show me the way », « Wear it », « Learn it », « How it is stopped ».
+
+**Reste** : le son du nœud (aucun choisi), la manette et le mouvement réduit (codés, pas vus), un nom très long, le portrait du rival dans le menu (codé, pas vu : le jeu n'en proposait pas).
+TECHNICAL et NATIVE_STUDIO (Claude). HUMAN_VISUAL_FEEL : à François.
+
 ## INBOX-CM-ANIME-20261225 — CM 25/12, 19 h : l'anime ONE JUTSU LEFT. est publié ; deux choses à en ramener dans le jeu (pour DEV, puis ANIMATEUR)
 
 François, 25/12 à 18 h 10 : « on vas construire un anime comme ça pr les réseaux qui vendront le jeux […] puis on purra se servir des éléments de l'anime pr le jeu une boucle ». À 18 h 53 et 18 h 54 il a répondu « Vas y » puis « vsy » aux deux ajouts proposés ici, dans cet ordre. Le cadre complet (série, rivaux, suite) : doc projet `claude/anime-ninja-duel-cadre-2026-12-25.md`. Le film et ses outils : `docs/reports/cm-one-jutsu-left-2026-12-25/`, `tools/marketing/video/film_blender/one_jutsu_left/`.

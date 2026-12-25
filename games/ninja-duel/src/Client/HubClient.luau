@@ -213,6 +213,8 @@ function Hub.new(ui,camera,send,controls)
 				end,
 				-- (23/12) on the counter of what he earns; the other is one press away
 				shop=function() self:openMarket() end,
+				-- (DESIGN 25/12, audit UI 12) the dressing room (Client/Dressing)
+				dressing=function() self:openDressing() end,
 				map=function() if self.map then self.map:openBig() end end,
 				settings=function() self.openSettings() end,
 			})
@@ -419,6 +421,28 @@ function Hub:paintRun()
 	self.runButton.TextColor3=M.cream
 	self.runButton.BackgroundTransparency=if self.move.runLatch then 0 else .25
 end
+-- (DESIGN 25/12, audit UI 12) The dressing room (Client/Dressing), from the
+-- menu; back from it, the menu again on the same line.
+function Hub:openDressing()
+	if Hub.inIntro() then return end
+	local ui=self.ui
+	if not ui.dressing then
+		local ok,Dressing=pcall(function() return require(script.Parent.Dressing) end)
+		if not ok then warn("[Dressing] ",Dressing) return end
+		local made,d=pcall(Dressing.new,ui.gui,self.send,{
+			market=function() ui.dressing.onHide=function() self:apply();self:openMarket() end;ui.dressing:close() end,
+			shop=function() ui.dressing.onHide=function() self:apply();self:openShop() end;ui.dressing:close() end,
+		})
+		if not made then warn("[Dressing] ",d) return end
+		ui.dressing=d
+	end
+	self:toggleMenu(false)
+	self:closePanels()
+	self:hideCard()
+	ui.dressing.onHide=function() self:apply();self:toggleMenu(true) end
+	ui.dressing:openAt(self.kits)
+	self:apply()
+end
 function Hub:openShop()
 	if not self.ui.shopPanel or Hub.inIntro() then return end
 	self:closePanels()
@@ -451,7 +475,26 @@ function Hub:openTree()
 	if not id or not self.ui.treePanel or Hub.inIntro() then return false end
 	self:closePanels()
 	self:hideCard()
+	-- (DESIGN 25/12, audit UI 21) the techniques in the dojo, behind the switch
+	local okK,PageKit=pcall(function() return require(script.Parent.PageKit) end)
+	if okK and PageKit.enabled() and self:openDojo(id) then return true end
 	self.ui.treePanel:show(id,self.kits)
+	return true
+end
+function Hub:openDojo(id)
+	local ui=self.ui
+	if not ui.dojo then
+		local ok,Dojo=pcall(function() return require(script.Parent.Dojo) end)
+		if not ok then warn("[Dojo] ",Dojo) return false end
+		local made,d=pcall(Dojo.new,ui.gui,self.send,{
+			ninja=function() ui.dojo.onHide=function() ui.treePanel:show(Hub.treeKit(self.kits),self.kits);ui.treePanel:setTab("ninja");self:apply() end;ui.dojo:close() end,
+		})
+		if not made then warn("[Dojo] ",d) return false end
+		ui.dojo=d
+	end
+	ui.dojo.onHide=function() self:apply();self:toggleMenu(true) end
+	ui.dojo:openAt(id,self.kits)
+	self:apply()
 	return true
 end
 -- (pure) The menu's line under « Skill tree ».
@@ -532,6 +575,8 @@ function Hub:screenName()
 	if on(ui.shopPanel) then return if ui.shopPanel.counter=="market" then "Market" else "Shop" end
 	if on(ui.treePanel) then return "Tree" end
 	if on(ui.outfitPanel) then return "Outfit" end
+	if on(ui.dressing) then return "Dressing" end
+	if on(ui.dojo) then return "Dojo" end
 	if on(ui.leaderboard) then return "Ranks" end
 	if on(self.map) then return "Map" end
 	if on(self.eight) then return "TheEight" end
@@ -572,6 +617,7 @@ function Hub:anyPanel()
 		or (self.story and self.story:shown()) or (ui.settings and ui.settings:shown()) or (ui.creator and ui.creator:shown()) or (self.eight and self.eight:shown())
 		-- (23/12, seen in Studio: PLAYERS ONLINE over the goal, the map and the scroll)
 		or (ui.lobbyPanel and ui.lobbyPanel:shown()) or (ui.wardrobe and ui.wardrobe:shown()) or (ui.cupEntry and ui.cupEntry:shown())
+		or (ui.dressing and ui.dressing:shown()) or (ui.dojo and ui.dojo:shown())
 		or (ui.controls and ui.controls.Visible) or false
 end
 -- Controls and lens: the village walk, or the board (the roster) over it.
@@ -926,6 +972,8 @@ function Hub:fillInk(goal,kitLine,input,position)
 	self.inkPlace=place
 	local sub=Hub.goalLine(goal)
 	ink:fill({
+		-- (DESIGN 25/12) who waits, for the menu's portrait (Client/PageMenu)
+		rival=goal.rival,rivalBody=goal.rival and self.rivalBody and self.rivalBody(goal.rival) or nil,
 		head=goal.head,sub=sub,ryo=kits and kits.ryo or 0,place=place and Hub.title(place) or "Konoha",
 		duelsLine=kitLine,
 		treeLine=Hub.treeLine(kits),

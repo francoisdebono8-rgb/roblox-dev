@@ -18,6 +18,7 @@ Preload.GROUPS={
 	{name="MeshData"},
 	{name="HubMeshData"},
 	{name="BossMeshData"},
+	{name="UiSetData"}, -- (DESIGN 25/12) the sets and the things of the pages (Client/UiSets)
 	{name="OutfitMeshData",shared=true},
 }
 -- A joint's rows (numbers) in a buffer.

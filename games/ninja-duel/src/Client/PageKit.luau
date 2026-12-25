@@ -1,0 +1,363 @@
+-- (DESIGN 25/12, the audit's choices: 1D 2D 3D 4E 5B 6D 7A 8B 9D 10D) The common
+-- parts of the screens that follow the audit: the village menu (Client/PageMenu),
+-- the dressing room (Client/Dressing), then the kit's tree and the duel's HUD.
+-- One set of words, colours, surfaces and gestures for all of them:
+--   tokens     ink, rice, jade, belt, gain; Nunito (thick titles, open body);
+--              a grid of 8 at 1440 x 900 (margins 32, gaps 16, radius 16)
+--   glass      smoked glass under what floats (a gradient and a light edge, no
+--              blur that hides the game); `opaque` when it must be read
+--   paper      warm paper for what is read
+--   marker     the one mark that slides to the chosen line (150-180 ms, eased
+--              out, a new press takes it from where it is)
+--   knot       the belt's knot of the blue ninja: one tail points at the active
+--              choice, both tails tied when the server says it is worn. This
+--              mark is for that and nothing else.
+--   press      80-100 ms: 98 %, back without overshoot
+--   sheet      a panel 12 units away and invisible -> in place in 200-240 ms,
+--              out in 150 ms, reversed from wherever it is
+-- Reduced motion (the player's attribute NinjaReducedMotion, or the setting
+-- when the engine has it): no move, no zoom, the states swap at once.
+-- Presentation only. Behind the switch PageKit.enabled(): Config.UI4, or in
+-- Studio the workspace attribute NinjaUI4 (the lab's copy); off, the screens
+-- before it stay exactly as they were.
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local TweenService=game:GetService("TweenService")
+
+local K={}
+
+-- ------------------------------------------------------------------ the switch
+function K.enabled():boolean
+	local on=false
+	pcall(function()
+		local Config=require(game:GetService("ReplicatedStorage").NinjaDuel.Config)
+		on=Config.UI4==true
+	end)
+	if on then return true end
+	local lab=false
+	pcall(function() lab=RunService:IsStudio() and workspace:GetAttribute("NinjaUI4")==true end)
+	return lab
+end
+
+-- ------------------------------------------------------------------ tokens
+K.C={
+	ink=Color3.fromHex("#192932"),
+	rice=Color3.fromHex("#F0E6D0"),
+	jade=Color3.fromHex("#17695C"),
+	belt=Color3.fromHex("#B73C2F"),
+	gain=Color3.fromHex("#EDB95C"),
+	-- the ink's lighter and darker steps, the rice's shade (derived, not new hues)
+	ink2=Color3.fromHex("#22363F"),
+	ink3=Color3.fromHex("#0F1B21"),
+	riceDim=Color3.fromHex("#B9B09C"),
+	riceShade=Color3.fromHex("#DCCFB4"),
+	jadeLit=Color3.fromHex("#1F8A79"),
+}
+-- (pure) WCAG contrast of two colours.
+function K.contrast(a:Color3,b:Color3):number
+	local function lum(c:Color3)
+		local function ch(v) return if v<=.03928 then v/12.92 else ((v+.055)/1.055)^2.4 end
+		return .2126*ch(c.R)+.7152*ch(c.G)+.0722*ch(c.B)
+	end
+	local la,lb=lum(a),lum(b)
+	return (math.max(la,lb)+.05)/(math.min(la,lb)+.05)
+end
+K.FAMILY="rbxasset://fonts/families/Nunito.json"
+K.FONT={
+	title=Font.new(K.FAMILY,Enum.FontWeight.Heavy),
+	action=Font.new(K.FAMILY,Enum.FontWeight.ExtraBold),
+	strong=Font.new(K.FAMILY,Enum.FontWeight.Bold),
+	body=Font.new(K.FAMILY,Enum.FontWeight.SemiBold),
+}
+-- sizes at the reference 1440 x 900
+K.SIZE={title=40,head=28,action=22,body=18,small=15}
+K.REF=Vector2.new(1440,900)
+K.GRID={unit=8,margin=32,gap=16,radius=16,small=10}
+-- (pure) The reference's scale on a screen; a phone held flat keeps its words
+-- readable (never under .7).
+function K.scaleFor(view:Vector2):number
+	if view.X<=0 or view.Y<=0 then return 1 end
+	local k=math.min(view.X/K.REF.X,view.Y/K.REF.Y)
+	if K.isPhone(view) then return math.clamp(view.Y/560,.7,1) end
+	return math.clamp(k,.62,1.35)
+end
+function K.isPhone(view:Vector2):boolean return view.Y<560 and view.X>view.Y end
+
+-- ------------------------------------------------------------------ motion
+K.T={press=.09,select=.165,open=.22,close=.15,scene=.28}
+function K.reduced():boolean
+	local r=false
+	pcall(function()
+		local p=Players.LocalPlayer
+		r=p~=nil and p:GetAttribute("NinjaReducedMotion")==true
+	end)
+	if r then return true end
+	pcall(function()
+		local gs=UserSettings():GetService("UserGameSettings")
+		r=(gs::any).ReducedMotion==true
+	end)
+	return r
+end
+local running=setmetatable({},{__mode="k"})
+-- A tween on `gui`'s `props`, the one before it on the same object cancelled
+-- (the next press takes it from where it is). Reduced motion: set at once.
+function K.tween(gui,time,props,style,dir)
+	local old=running[gui]
+	if old then old:Cancel() end
+	if K.reduced() or time<=0 then
+		for k,v in props do (gui::any)[k]=v end
+		running[gui]=nil
+		return nil
+	end
+	local tw=TweenService:Create(gui,TweenInfo.new(time,style or Enum.EasingStyle.Quint,dir or Enum.EasingDirection.Out),props)
+	running[gui]=tw
+	tw:Play()
+	return tw
+end
+
+-- ------------------------------------------------------------------ making
+function K.make(class,parent,props)
+	local o=Instance.new(class)
+	for k,v in props or {} do (o::any)[k]=v end
+	o.Parent=parent
+	return o
+end
+function K.corner(o,r) return K.make("UICorner",o,{CornerRadius=UDim.new(0,r or K.GRID.radius)}) end
+function K.pad(o,l,t,r,b)
+	return K.make("UIPadding",o,{PaddingLeft=UDim.new(0,l or 0),PaddingTop=UDim.new(0,t or l or 0),PaddingRight=UDim.new(0,r or l or 0),PaddingBottom=UDim.new(0,b or t or l or 0)})
+end
+-- A line of words. `kind`: title, head, action, body, small.
+function K.text(parent,words,kind,color,props)
+	kind=kind or "body"
+	local t=K.make("TextLabel",parent,{BackgroundTransparency=1,Text=words or "",TextColor3=color or K.C.rice,
+		TextSize=K.SIZE[kind] or 18,FontFace=K.FONT[if kind=="head" then "title" elseif kind=="small" then "strong" else kind] or K.FONT.body,
+		TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,
+		Size=UDim2.new(1,0,0,math.ceil((K.SIZE[kind] or 18)*1.3)),RichText=false,TextWrapped=false})
+	for k,v in props or {} do (t::any)[k]=v end
+	return t
+end
+-- Smoked glass: the ink, a gradient from the top, a light edge. `opaque`: the
+-- same ink, solid (for what must be read over a busy street).
+function K.glass(parent,props,opaque)
+	local g=K.make("Frame",parent,{BackgroundColor3=K.C.ink,BackgroundTransparency=if opaque then 0 else .16,BorderSizePixel=0})
+	K.corner(g)
+	K.make("UIGradient",g,{Rotation=90,Color=ColorSequence.new(K.C.ink2,K.C.ink3),
+		Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,if opaque then 0 else .1)})})
+	K.make("UIStroke",g,{Color=K.C.rice,Transparency=.86,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+	for k,v in props or {} do (g::any)[k]=v end
+	return g
+end
+-- Warm paper.
+function K.paper(parent,props)
+	local p=K.make("Frame",parent,{BackgroundColor3=K.C.rice,BorderSizePixel=0})
+	K.corner(p,K.GRID.small)
+	K.make("UIGradient",p,{Rotation=90,Color=ColorSequence.new(K.C.rice,K.C.riceShade)})
+	for k,v in props or {} do (p::any)[k]=v end
+	return p
+end
+
+-- ------------------------------------------------------------------ press
+-- A button's answer to the finger: 98 % at once, back without overshoot.
+function K.press(button)
+	local s=button:FindFirstChildOfClass("UIScale") or K.make("UIScale",button,{Scale=1})
+	button.MouseButton1Down:Connect(function() K.tween(s,K.T.press*.5,{Scale=.98},Enum.EasingStyle.Quad) end)
+	local function up() K.tween(s,K.T.press,{Scale=1},Enum.EasingStyle.Quad) end
+	button.MouseButton1Up:Connect(up);button.MouseLeave:Connect(up)
+	return s
+end
+-- A button with its words. `kind`: "primary" (jade, the one action with a
+-- label), "quiet" (glass), "paper".
+function K.button(parent,words,kind,onPress,props)
+	local primary=kind=="primary"
+	local b=K.make("TextButton",parent,{AutoButtonColor=false,Text="",BorderSizePixel=0,Selectable=true,
+		BackgroundColor3=if primary then K.C.jade elseif kind=="paper" then K.C.rice else K.C.ink2,
+		BackgroundTransparency=if primary or kind=="paper" then 0 else .2,Size=UDim2.fromOffset(200,56)})
+	K.corner(b,K.GRID.small+2)
+	if not primary and kind~="paper" then K.make("UIStroke",b,{Color=K.C.rice,Transparency=.8,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+	local t=K.text(b,words,"action",if kind=="paper" then K.C.ink else K.C.rice,{Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center})
+	K.pad(t,16,0)
+	b:SetAttribute("PageKit",kind or "quiet")
+	K.press(b)
+	if onPress then b.Activated:Connect(onPress) end
+	for k,v in props or {} do (b::any)[k]=v end
+	return b,t
+end
+
+-- The sheet under the page that goes out to the glass's edges, a phone's notch included
+-- (Client/Glass); the page itself where there is none.
+function K.glassOf(gui)
+	local ok,g=pcall(function() return require(script.Parent.Glass).of(gui) end)
+	return ok and g or gui
+end
+-- A bare word that is pressed: no box, no frame; the drawn line round its letters keeps it
+-- readable on any place. Returns the button and its words.
+function K.word(parent,words,onPress,props)
+	local b=K.make("TextButton",parent,{AutoButtonColor=false,BackgroundTransparency=1,Text="",Selectable=true})
+	for k,v in props or {} do (b::any)[k]=v end
+	local t=K.text(b,words,"action",K.C.rice,{Size=UDim2.fromScale(1,1),ZIndex=(b.ZIndex or 1)+1})
+	K.make("UIStroke",t,{Color=K.C.ink3,Thickness=2.5,Transparency=.1})
+	b.MouseEnter:Connect(function() K.tween(t,K.T.press,{TextColor3=K.C.gain}) end)
+	b.MouseLeave:Connect(function() K.tween(t,K.T.press,{TextColor3=K.C.rice}) end)
+	K.press(b)
+	if onPress then b.Activated:Connect(onPress) end
+	return b,t
+end
+
+-- ------------------------------------------------------------------ marker
+-- The one mark of the chosen line: an end of the blue ninja's belt. It lies under the line
+-- (its words stay on it, rice on red), comes from the sheet's own edge and ends in two cut
+-- tails; it slides from where it is. `axis` "y": a column (the belt from the left edge);
+-- "x": a row of tabs (the belt under the word, thin).
+local Marker={}
+Marker.__index=Marker
+function K.marker(parent,props,axis)
+	local m=setmetatable({axis=axis or "y"},Marker)
+	local z=(props and props.ZIndex) or parent.ZIndex or 1
+	m.frame=K.make("Frame",parent,{Name="Belt",BackgroundTransparency=1,BorderSizePixel=0,ZIndex=z})
+	for k,v in props or {} do (m.frame::any)[k]=v end
+	if m.axis=="y" then
+		m.cloth=K.make("Frame",m.frame,{BackgroundColor3=K.C.belt,BorderSizePixel=0,Size=UDim2.new(1,-22,1,0),ZIndex=z})
+		K.make("UIGradient",m.cloth,{Rotation=90,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),ColorSequenceKeypoint.new(.52,Color3.new(1,1,1)),ColorSequenceKeypoint.new(.56,Color3.fromRGB(214,206,206)),ColorSequenceKeypoint.new(1,Color3.fromRGB(214,206,206))})})
+		-- the two tails, cut on the slant
+		for i,t in {{y=0,h=.56,w=46,r=-5},{y=.44,h=.56,w=34,r=6}} do
+			local tail=K.make("Frame",m.frame,{BackgroundColor3=if i==1 then K.C.belt else K.C.belt:Lerp(K.C.ink3,.2),BorderSizePixel=0,AnchorPoint=Vector2.new(0,0),Position=UDim2.new(1,-26,t.y,0),Size=UDim2.new(0,t.w,t.h,0),Rotation=t.r,ZIndex=z-(i-1)})
+			tail.Name="Tail"..i
+		end
+	else
+		m.cloth=K.make("Frame",m.frame,{BackgroundColor3=K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,6,1,0),Size=UDim2.new(1,-12,0,6),ZIndex=z})
+		K.corner(m.cloth,2)
+		K.make("Frame",m.frame,{Name="Tail1",BackgroundColor3=K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(0,1),Position=UDim2.new(1,-14,1,7),Size=UDim2.fromOffset(6,13),Rotation=-18,ZIndex=z})
+	end
+	m.frame.Visible=false
+	return m
+end
+-- (pure) Where the mark goes for a target: its position and size inside the
+-- parent (pixels, the parent's own coordinates).
+function K.markFor(target:GuiObject,parent:GuiObject,scale:number)
+	local k=if scale and scale>0 then scale else 1
+	local p=(target.AbsolutePosition-parent.AbsolutePosition)/k
+	return UDim2.fromOffset(math.floor(p.X+.5),math.floor(p.Y+.5)),UDim2.fromOffset(math.floor(target.AbsoluteSize.X/k+.5),math.floor(target.AbsoluteSize.Y/k+.5))
+end
+function Marker:to(target,scale,instant)
+	if not target then self.frame.Visible=false;return end
+	local pos,size=K.markFor(target,self.frame.Parent,scale)
+	-- (a column: the belt comes from the sheet's own edge)
+	if self.axis=="y" then size=UDim2.fromOffset(size.X.Offset+pos.X.Offset,size.Y.Offset);pos=UDim2.fromOffset(0,pos.Y.Offset) end
+	if instant or not self.frame.Visible then
+		self.frame.Visible=true
+		K.tween(self.frame,0,{Position=pos,Size=size})
+	else
+		K.tween(self.frame,K.T.select,{Position=pos,Size=size})
+	end
+	self.target=target
+end
+
+-- ------------------------------------------------------------------ knot
+-- The belt's knot: a centre and two tails. "point": one tail out, toward the
+-- line it is on (the choice being looked at); "tied": both tails crossed under
+-- the centre (worn, said by the server); "off": hidden. Tied plays only after
+-- the game said yes (Knot:tie), never on a press.
+local Knot={}
+Knot.__index=Knot
+K.KNOT={w=26,h=22}
+function K.knot(parent,props)
+	local k=setmetatable({},Knot)
+	local f=K.make("Frame",parent,{Name="Knot",BackgroundTransparency=1,Size=UDim2.fromOffset(K.KNOT.w,K.KNOT.h)})
+	for key,v in props or {} do (f::any)[key]=v end
+	local z=f.ZIndex
+	local function tail(x,rot)
+		local t=K.make("Frame",f,{BackgroundColor3=K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,0),
+			Position=UDim2.fromOffset(x,9),Size=UDim2.fromOffset(6,13),Rotation=rot,ZIndex=z})
+		K.corner(t,2)
+		return t
+	end
+	k.left=tail(10,22)
+	k.right=tail(16,-22)
+	k.core=K.make("Frame",f,{BackgroundColor3=K.C.belt,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),
+		Position=UDim2.fromOffset(13,8),Size=UDim2.fromOffset(12,9),ZIndex=z+1})
+	K.corner(k.core,3)
+	-- the knot reads in one colour too: a dark edge around its centre
+	K.make("UIStroke",k.core,{Color=K.C.ink3,Thickness=1.5,Transparency=.2})
+	k.frame=f
+	k.state="off"
+	f.Visible=false
+	return k
+end
+-- (pure) The tails' angles for a state.
+function K.knotAngles(state:string)
+	if state=="tied" then return 22,-22 end
+	if state=="point" then return 22,-78 end
+	return 0,0
+end
+function Knot:set(state,instant)
+	if state==self.state then return end
+	self.state=state
+	self.frame.Visible=state~="off"
+	if state=="off" then return end
+	local l,r=K.knotAngles(state)
+	local t=if instant then 0 else K.T.select
+	K.tween(self.left,t,{Rotation=l})
+	K.tween(self.right,t,{Rotation=r,Position=UDim2.fromOffset(if state=="point" then 20 else 16,if state=="point" then 7 else 9)})
+end
+function Knot:tie() self:set("tied") end
+
+-- ------------------------------------------------------------------ sheet
+-- A panel that comes 12 units from `side` ("left", "right") and goes back the
+-- same way, from wherever it is. Its group's transparency carries the fade
+-- (a CanvasGroup), its position the 12 units.
+local Sheet={}
+Sheet.__index=Sheet
+function K.sheet(parent,side,props)
+	local s=setmetatable({side=side or "left",open=false},Sheet)
+	s.group=K.make("CanvasGroup",parent,{BackgroundTransparency=1,GroupTransparency=1,Visible=false,BorderSizePixel=0})
+	for k,v in props or {} do (s.group::any)[k]=v end
+	s.home=s.group.Position
+	return s
+end
+function Sheet:place(pos) self.home=pos;if self.open then self.group.Position=pos end end
+function Sheet:show(on)
+	on=on==true
+	self.open=on
+	local away=UDim2.new(self.home.X.Scale,self.home.X.Offset+(if self.side=="left" then -12 else 12),self.home.Y.Scale,self.home.Y.Offset)
+	if on then
+		if not self.group.Visible then self.group.Position=away;self.group.GroupTransparency=1 end
+		self.group.Visible=true
+		K.tween(self.group,K.T.open,{Position=self.home,GroupTransparency=0})
+	else
+		local tw=K.tween(self.group,K.T.close,{Position=away,GroupTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+		local function gone() if not self.open then self.group.Visible=false end end
+		if tw then tw.Completed:Connect(gone) else gone() end
+	end
+end
+
+-- ------------------------------------------------------------------ sound
+-- The soft sound of a choice the game confirmed (cloth or wood). nil: none is
+-- chosen yet (the confirmation reads without sound anyway).
+K.SOUND={tie=nil,volume=.35}
+function K.tieSound()
+	local id=K.SOUND.tie
+	if not id then return end
+	pcall(function()
+		local s=Instance.new("Sound")
+		s.SoundId=id;s.Volume=K.SOUND.volume
+		s.Parent=game:GetService("SoundService")
+		game:GetService("SoundService"):PlayLocalSound(s)
+		task.delay(3,function() s:Destroy() end)
+	end)
+end
+
+-- ------------------------------------------------------------------ scale
+-- A root frame scaled to the reference (UIScale), kept up to date.
+function K.scaled(frame)
+	local s=frame:FindFirstChildOfClass("UIScale") or K.make("UIScale",frame,{})
+	local function fit()
+		local cam=workspace.CurrentCamera
+		s.Scale=K.scaleFor(cam and cam.ViewportSize or K.REF)
+	end
+	fit()
+	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end)
+	return s
+end
+
+K.Marker,K.Knot,K.Sheet=Marker,Knot,Sheet
+return K
