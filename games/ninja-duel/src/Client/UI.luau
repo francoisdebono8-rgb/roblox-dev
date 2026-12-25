@@ -489,7 +489,9 @@ function UI.resultLine(data,name,beaten)
 		if final then return name.."  WINS THE TOURNAMENT" end
 		return if beaten then "YOU BEAT  "..beaten else name.."  ADVANCES"
 	end
-	return if beaten then "YOU BEAT  "..beaten else name.."  WINS"
+	-- (DESIGN 25/12, audit UI 30) the title already says VICTORY: the line names
+	-- the rival, it does not say the result a second time
+	return if beaten then "VS  "..beaten else name.."  WINS"
 end
 function UI.new(parent,send)
 	-- (B1 lot 2) `simple`: the first roster a player sees is PLAY and the
@@ -2614,6 +2616,9 @@ function UI:render(data)
 	self.resultTitle.TextColor3=MANGA.cream
 	self.resultBand.BackgroundColor3=if won then MANGA.red else MANGA.ink
 	self.resultSeal.Text=if won then "WIN" else "LOSS"
+	-- (DESIGN 25/12, audit UI 30) his own result is said once, by the title; the
+	-- stamp stays for a duel he watches (it names whose win it is)
+	self.resultSeal.Visible=data.spectate==true
 	self.resultName.Text=UI.resultLine(data,fullName(winner),if won and not data.spectate then fullName(b) else nil)
 	self.resultNote.Text=if won then (if data.cup then "Next round. Don't cool off." else "Clean. Again?") else "Watch what he does before he swings. Again?"
 	-- (Beta loop) the masters' path: what this duel earned.

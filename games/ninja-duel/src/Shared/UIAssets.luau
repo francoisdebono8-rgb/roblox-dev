@@ -81,17 +81,18 @@ UIAssets.Slice={
 
 -- Each jutsu's pictogram (no kanji: François, 14/11). A jutsu not listed
 -- takes the scroll.
+-- (DESIGN 25/12, audit UI 28) no two cards of one kit share a symbol
 UIAssets.TechniqueIcon={
 	MarkedBlade="kunai",NeedleFan="shuriken",SandShuriken="shuriken",WireTrap="wire",
-	LightningStrike="bolt",LightningCut="bolt",LightningBlade="bolt",Chidori="bolt",
-	Flashstep="mark",MirageCast="eye",Read="eye",ByakuganSight="eye",
-	WindCut="wind",GreatGust="wind",Kamaitachi="wind",Cyclone="whirl",LeafGreatWhirlwind="whirl",Rotation="whirl",ProtectiveTrigrams="whirl",
-	FireBloom="fire",PhoenixFlower="fire",CloneRasengan="spiral",
-	ShadowClone="clone",MassShadowClone="clone",
-	SandArmor="sand",SandCoffin="sand",DesertWave="sand",
-	VacuumPalm="palm",SixtyFourPalms="palm",
+	LightningStrike="bolt",LightningCut="slash",LightningBlade="bolt",Chidori="bolt",
+	Flashstep="mark",MirageCast="crow",Read="eye",ByakuganSight="eye",
+	WindCut="wind",GreatGust="wind",Kamaitachi="blades",Cyclone="whirl",LeafGreatWhirlwind="whirl",Rotation="whirl",ProtectiveTrigrams="whirl",
+	FireBloom="fire",PhoenixFlower="phoenix",CloneRasengan="spiral",
+	ShadowClone="clone",MassShadowClone="clones",
+	SandArmor="shield",SandCoffin="coffin",DesertWave="dune",
+	VacuumPalm="palm",SixtyFourPalms="palms64",
 	WaterDragon="water",TrackingFang="hound",RemoveWeights="weights",
-	NarutoRendan="fist",PrimaryLotus="fist",TwinLionFists="fist",DynamicEntry="fist",
+	NarutoRendan="fist",PrimaryLotus="fist",TwinLionFists="fist",DynamicEntry="kick",
 }
 
 -- The id of an image, or nil while it is not imported.
