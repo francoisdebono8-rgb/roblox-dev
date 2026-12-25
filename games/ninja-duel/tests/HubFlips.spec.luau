@@ -158,4 +158,57 @@ test("he comes down the way his figure ends, on the same side; running, he rolls
 	end
 	assert(fell(-80,3)==Flips.LANDS.Squat and fell(-150,6)==Flips.LANDS.Three,"a fall without a figure")
 end)
+
+-- (25/12) what the frame adds to the clips, and the ground met before the body goes through it
+test("he leans into a turn, forward as he speeds up; his knees give as he lands, then no more",function()
+	local b=Body.new(Authored)
+	local now=10
+	local function run(seconds,f)
+		local out
+		for _=1,math.ceil(seconds*60) do
+			now+=1/60
+			local g={now=now,dt=1/60,speed=36,grounded=true,turning=0}
+			for k,v in f or {} do g[k]=v end
+			out=Body.sway(b,g)
+		end
+		return out
+	end
+	local straight=run(1)
+	assert(math.abs(straight.roll)<.01 and math.abs(straight.pitch)<.02 and straight.flex<.01,"straight on, he leans")
+	local right=run(.6,{turning=3})
+	assert(right.roll>math.rad(8) and right.roll<=Body.TURN_MOST+1e-6,"to his right: "..math.deg(right.roll))
+	assert(run(.6,{turning=-3}).roll<-math.rad(8),"to his left")
+	assert(math.abs(run(.8).roll)<.02,"the turn over, he still leans")
+	-- standing still he does not lean, however he turns
+	assert(math.abs(run(.8,{turning=3,speed=0}).roll)<.05,"standing, he leans")
+	-- a landing: down, then up again
+	run(.6)
+	b.give={at=now,k=1}
+	local most=0
+	for _=1,6 do most=math.max(most,run(1/60).flex) end
+	assert(most>Body.GIVE.flex*.5,"his knees do not give: "..math.deg(most))
+	assert(run(Body.GIVE.time+.2).flex<.01 and b.give==nil,"he stays down")
+end)
+
+test("the lean and the bend: the same on both legs, nothing touched when there is nothing to add",function()
+	local pose=Authored.sample("Lion.Sprint",.1)
+	assert(Body.swayed(pose,{roll=0,pitch=0,flex=0})==pose,"a new pose for nothing")
+	local bent=Body.swayed(pose,{roll=0,pitch=0,flex=.4})
+	for _,side in {"Right","Left"} do
+		local before,after=pose[side.."Knee"],bent[side.."Knee"]
+		local _,angle=(before:Inverse()*after):ToAxisAngle()
+		assert(math.abs(angle-.8)<.01,side.." knee: "..angle)
+	end
+	assert(bent.Root.Position.Y<pose.Root.Position.Y,"the knees bend and the hips stay up")
+	assert(bent.RightElbow==pose.RightElbow,"the arms move")
+	local lean=Body.swayed(pose,{roll=.3,pitch=0,flex=0})
+	assert(lean.Root.UpVector.X>pose.Root.UpVector.X+.2,"he does not lean to his right")
+end)
+
+test("the ground is met before the next frame, not after; a slow fall is Roblox's",function()
+	assert(Move.meets(-120,1,1/60),"two studs a frame, one to go: he goes through")
+	assert(not Move.meets(-120,8,1/60),"too early")
+	assert(Move.meets(-120,8,.1),"a slow frame: he would be under the floor")
+	assert(not Move.meets(-20,.1,1/60),"a step down is taken as a fall")
+end)
 print(string.format("NinjaDuel hub flips: %d PASS",passed))

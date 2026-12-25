@@ -298,4 +298,27 @@ test("a page's title stands clear of Roblox's own buttons, a phone gives a page 
 	assert(keys[1]=="Hair" and keys[2]=="Aglet" and keys[3]=="Tie" and #W.colourKeys(nil)==0)
 end)
 
+-- (25/12, François: « les attaques 1, 2, 3, 4 ne marchent pas toutes ») a technique not learned
+-- yet says what opens it, and the second page of the cards its own names
+test("a closed technique says what opens it: the level of its tree's floor, then his tree",function()
+	local UI=H.load("Client/UI")
+	local SkillTrees=H.load("Shared/SkillTrees")
+	local closed=0
+	for _,kit in H.load("Shared/BetaRoster") do
+		for _,node in SkillTrees[kit].Nodes do
+			for _,w in node.Without or {} do
+				local id=string.match(tostring(w[1]),"^tech%.(.+)%.Locked$")
+				if id then
+					closed+=1
+					local young,grown=UI.lockWord(kit,id,0),UI.lockWord(kit,id,99999)
+					assert(grown=="ON YOUR TREE",kit.." "..id..": "..grown)
+					assert(young=="ON YOUR TREE" or string.match(young,"^LEVEL %d+$"),kit.." "..id..": "..young)
+				end
+			end
+		end
+	end
+	assert(closed>=8,"no technique to learn: "..closed)
+	assert(UI.lockWord("Lion","Nothing",0)=="ON YOUR TREE","an unknown technique")
+	assert(UI.pageName("Fire Release: Great Fireball")=="GREAT FIREBALL" and UI.pageName("Chidori")=="CHIDORI","the second page's names")
+end)
 print(string.format("NinjaDuel fight screen words (QA 12/11): %d PASS",passed))
