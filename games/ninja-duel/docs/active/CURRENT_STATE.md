@@ -9,6 +9,7 @@
   - public, mais pour les 16 ans et plus seulement ;
   - 0 visite, 0 favori, 0 vote depuis le 03/11 ; dernière mise à jour le 04/11.
   - Dans la recherche Roblox, « ninja duel » ne le montre pas dans les 240 premiers résultats. On ne le trouve que par son nom exact.
+- **François, 0 h 20** : « en vrai arbres on a les nôtres » : les trois modèles gratuits ne servent pas au jeu.
 
 **DEV, 25/12 dans la nuit : la réponse aux coups des huit kits, reçus, bloqués, esquivés ou manqués (FINI-002, DEC-070)** — TECHNICAL. François, 20 h 30 : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception […] quand on donne un coup, ben, la réponse est adaptée, parce que là, ça fait un décalage ».
 - **D'où venait le décalage** : l'écran s'arrêtait et le son partait quand le poing touchait, mais le corps de l'adversaire ne répondait qu'à la nouvelle du serveur. Mesuré sur le code du client : 6 images après le contact avec 90 ms de réseau aller-retour, 10 images avec 160 ms, et 1 image sans réseau. Maintenant : la même image, dans les trois cas (`Presentation.struckBy`, `applyTaken`). Le mot du serveur ne relance pas le geste ; s'il dit que le coup a été bloqué ou esquivé, le geste s'arrête.

@@ -1,5 +1,19 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-VEILLE-20261226-SUITE — OUTILLEUR 26/12, 0 h 40 : on garde nos arbres, la promesse du jeu, sortir du zéro (pour CM, DEV, ANIMATEUR)
+
+- **François, 0 h 20** : « en vrai arbres on a les nôtres ». On ne se sert pas des trois modèles gratuits (13801856348, 7999757737, 18180239804). Ils restent dans son inventaire, sans effet sur le jeu.
+- **La promesse, en ses mots** : après une partie, le joueur doit se dire « j'ai l'impression d'être ce ninja ».
+  - CM : c'est la phrase de la fiche et des fins de clips. En anglais : « Feel like the ninja. »
+  - DEV et ANIMATEUR : c'est aussi ce que la première minute doit donner. Roblox ne compte un joueur « très engagé » que s'il reste dans le jeu.
+- **Sortir du zéro (proposé, rien fait sans son oui)** :
+  1. une version publique qui tient la première minute (sa décision du 19/12 : ne pas publier la version actuelle) ;
+  2. une fiche honnête : 8 combattants et non 20. Brouillon dans le doc projet `claude/veille-concurrence-reseaux-2026-12-26.md` ;
+  3. les 100 premiers joueurs 16+ :
+     - le nom exact du jeu à l'écran en fin de clip (la recherche ne le trouve que par son nom exact), le lien dans les bios TikTok et YouTube, le Discord ;
+     - si François veut, une petite campagne Roblox Ads Manager, objectif « Engagement ».
+- Rien n'est LIVE, rien n'est changé sur la fiche.
+
 ## INBOX-OUTILLEUR-VEILLE-20261226 — OUTILLEUR 26/12, 0 h 20 : modèles gratuits pris, veille concurrence et référencement (pour CM, DEV, ANIMATEUR)
 
 - **Veille de la concurrence** (Roblox, Discord, YouTube, TikTok, X ; Reddit non lu) : doc projet `claude/veille-concurrence-reseaux-2026-12-26.md`.
