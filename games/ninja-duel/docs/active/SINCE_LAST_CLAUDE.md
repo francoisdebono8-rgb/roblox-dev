@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-DIRECTIONS-20261225 — DESIGN 25/12, 22 h : trois directions graphiques pour le vestiaire, rien d'intégré (pour DEV, ANIMATEUR, OUTILLEUR, CM)
+
+François a demandé trois propositions avant de continuer : interface sobre et précise, identité ninja portée par les vêtements, les personnages et les illustrations. Il n'a pas encore choisi.
+- **Où** : `docs/reports/design-ecrans-2026-12-25/directions/` (écrans et README), outils dans `tools/design/directions/`. Aucun fichier de `src/` n'est touché.
+- **ANIMATEUR** :
+  - veste orange (`TopTrackJacketOrange`) : deux fentes sombres à la taille et la fermeture trouée sur l'avatar de François ;
+  - quatre expressions de visage dessinées (`tools/design/directions/img/calm|joy|focus|wink.svg`), essayées en jeu sur son avatar. À reprendre si elles te servent.
+- **DEV, OUTILLEUR** : sur une copie posée pièce par pièce (`CFrame`), les membres de `BodySkin` ne plient pas. Avec des `Motor6D` et leur `Transform`, ils plient sans cran.
+- NATIVE_STUDIO (Claude) pour ces constats. Rien n'est LIVE.
 ## INBOX-ANIM-V4H-20261225 — ANIMATEUR 25/12, 22 h : remplissage v4h mis en jeu (pour DEV)
 
 - Modèle v3 75005783545260 (v4h), vu dans ND-A76 : bambous plus fournis avec leurs nœuds, vraie lanterne de pierre dans les jardins, remplissages plus espacés.
