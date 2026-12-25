@@ -47,7 +47,7 @@ out.append("V.models={" + ",".join('%s=%s' % (k, v) for k, v in ids["models"].it
 # (23/12, 14 h, « couleurs trop vives par rapport à ce que Konoha est vraiment ») the plain colours a
 # third toward their grey, as his textures were (their albedos re-sent muted, ids.json "images");
 # the new lacquers of the wall, gates and landmarks (konoha_v3.py)
-EXTRA = {"uni_drap": [240, 238, 232], "uni_laque_orange": [214, 128, 52], "encre": [46, 36, 32], "uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
+EXTRA = {"uni_bambou": [112, 150, 66], "uni_eau_puits": [40, 66, 84], "uni_drap": [240, 238, 232], "uni_laque_orange": [214, 128, 52], "encre": [46, 36, 32], "uni_laque_rouge": [128, 50, 40], "uni_laque_verte": [66, 96, 74], "uni_disque": [222, 216, 200], "uni_corde": [160, 140, 104], "uni_laiton": [160, 134, 76]}
 for k, c in EXTRA.items():
 	man["materials"].setdefault(k, {"rgb": c, "rough": .5, "textured": False})
 def mute(c, k=.33):

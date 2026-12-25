@@ -476,6 +476,81 @@ def market():
 			box(obj, mat, (bx, -.6, 4.4), (2.2, 2.2, 1.0), M=Ms)              # the goods
 
 
+
+# ------------------------------------------------------------------------------- the fillings (25/12)
+def fillings():
+	"""(25/12, 16 h 15: « on veut pas trop de vide ») the empty ground konoha_v4_tidy.py found
+	(remplissage.json, his frame): gardens, bamboo groves, wells, crates by a fence, training corners,
+	a dog run, each sized to a 5-stud body."""
+	spots = json.load(open(os.path.join(K.KIT, "remplissage.json")))
+	for i, sp in enumerate(spots):
+		obj = "remplir_%d" % (i // 8)
+		M = Matrix.Translation((sp["x"], sp["y"], 0)) @ Matrix.Rotation(sp["rot"], 4, 'Z')
+		k = sp["kind"]
+		if k == "jardin":
+			for (x, y, w, d) in ((0, -9, 18, 1.6), (0, 9, 18, 1.6), (-9, 0, 1.6, 18), (9, 3, 1.6, 12)):
+				box(obj, "feuillage", (x, y, 1.6), (w, d, 3.2), M=M)
+			tree(obj, M, -2, 1, h=24, r=8)
+			# a stone lantern: foot, post, the lit box, its little roof and knob (in game the old one read as a mushroom)
+			box(obj, "dallage", (4, -3, .4), (3, 3, .8), M=M)
+			box(obj, "dallage", (4, -3, 2.4), (1.2, 1.2, 3.2), M=M)
+			box(obj, "uni_disque", (4, -3, 4.8), (2.2, 2.2, 1.6), M=M)
+			hip(obj, "dallage", (4, -3, 5.6), 3.6, 3.6, 1.2, .2, M=M)
+			box(obj, "dallage", (4, -3, 7.0), (.6, .6, .6), M=M)
+			for (x, y) in ((5, 4), (-5, -5), (3, 6)):
+				cyl(obj, "roche_falaise", (x, y, .5), 1.2, 1.0, seg=7, r2=.6, M=M)
+		elif k == "bosquet":
+			# (in game: bare green poles) thicker culms with nodes, leaf tufts down the upper half, a ground of leaves
+			cyl(obj, "feuillage", (0, 0, .3), 12, .6, seg=16, M=M)
+			for (cx, cy) in ((0, 0), (8, 4), (-7, 6), (3, -8), (-6, -5)):
+				for j in range(5):
+					a = j * 1.26 + cx
+					x, y = cx + 1.8 * math.cos(a), cy + 1.8 * math.sin(a)
+					h = 22 + (j * 7) % 9
+					cyl(obj, "uni_bambou", (x, y, h / 2), .7, h, seg=7, M=M)
+					for z in range(5, int(h), 5):
+						cyl(obj, "bois_miel", (x, y, z), .8, .5, seg=7, M=M)
+				for (dz, rr) in ((14, 3.4), (20, 4.0), (26, 3.6)):
+					def puff(t, rr=rr):
+						bmesh.ops.create_icosphere(t, subdivisions=1, radius=rr)
+						t.transform(Matrix.Diagonal((1.2, 1.2, .8, 1)))
+					add_geom(obj, "feuillage", puff, M @ Matrix.Translation((cx + rr * .3, cy - rr * .2, dz)))
+		elif k == "puits":
+			tube(obj, "dallage", (0, 0, 1.6), 4, 3, 3.2, seg=20, M=M)
+			cyl(obj, "uni_eau_puits", (0, 0, 2.8), 3, .2, seg=20, M=M)
+			for sx in (-1, 1):
+				box(obj, "bois_sombre", (sx * 3.6, 0, 5), (.6, .6, 7), M=M)
+			box(obj, "bois_sombre", (0, 0, 8.3), (8.4, .6, .6), M=M)
+			hip(obj, "toit_planches", (0, 0, 8.6), 9, 6, 2.4, 1, M=M)
+			box(obj, "bois_miel", (0, 8, 1.2), (8, 2.2, .4), M=M)
+			for sx in (-1, 1):
+				box(obj, "bois_sombre", (sx * 3.2, 8, .5), (.6, 1.8, 1.0), M=M)
+		elif k == "caisses":
+			for (x, y, z, sz) in ((0, 0, 1.6, 3.2), (3.4, 0, 1.6, 3.2), (1.7, .2, 4.8, 3.2), (-3, 2, 1.2, 2.4)):
+				box(obj, "bois_miel", (x, y, z), (sz, sz, sz), M=M)
+			for (x, y) in ((6, 3), (7.5, .5)):
+				cyl(obj, "bois_sombre", (x, y, 2.2), 1.4, 4.4, seg=12, M=M)
+			for j in range(6):
+				box(obj, "bois_clair", (-6 + j * 3, -4, 2), (.5, .5, 4), M=M)
+			box(obj, "bois_clair", (1.5, -4, 3.2), (16, .3, .5), M=M)
+		elif k == "entrainement":
+			for j, x in enumerate((-6, 0, 6)):
+				cyl(obj, "bois_clair", (x, 0, 3.6), 1.1, 7.2, seg=10, M=M)
+				cyl(obj, "uni_corde", (x, 0, 4.8), 1.15, 1.0, seg=10, M=M)
+			Mt = M @ Matrix.Translation((0, 7, 4)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+			cyl(obj, "bois_miel", (0, 0, 0), 2.6, .5, seg=20, M=Mt)
+			cyl(obj, "uni_laque_rouge", (0, 0, .3), 1.0, .2, seg=16, M=Mt)
+			for sx in (-1, 1):
+				box(obj, "bois_sombre", (sx * 1.6, 7.4, 1.6), (.4, .4, 3.4), M=M)
+		elif k == "enclos":
+			for (x, y, w, d) in ((0, -8, 16, .5), (0, 8, 16, .5), (-8, 0, .5, 16), (8, 0, .5, 16)):
+				box(obj, "bois_clair", (x, y, 2.2), (w, d, .5), M=M)
+			for j in range(8):
+				a = j * math.pi / 4
+				box(obj, "bois_sombre", (8 * math.cos(a) * 1.0, 8 * math.sin(a) * 1.0, 1.6), (.5, .5, 3.2), M=M)
+			box(obj, "bois_miel", (3, 3, 1.6), (5, 4, 3.2), M=M)
+			hip(obj, "tuile_brun_rouge", (3, 3, 3.2), 5, 4, 1.6, .6, M=M)
+
 # ------------------------------------------------------------------------------- outlines (our patte)
 OUTLINE_MATS = ("enduit", "toit_planches", "tuile", "tole", "uni_laque", "uni_disque", "bois_sombre", "dallage")
 OUTLINE_SKIP = ("mur_", "pont_")
@@ -532,7 +607,7 @@ def build_all():
 	K.wall()
 	for k in K.GATES:
 		K.gate(k)
-	hokage(); hospital(); academy(); training3(); ichiraku(); uchiha(); market()   # the stadium: the duel arena's (ArenaMeshes), not stadium()
+	hokage(); hospital(); academy(); training3(); ichiraku(); uchiha(); market(); fillings()   # the stadium: the duel arena's (ArenaMeshes), not stadium()
 	K.bridges()
 
 
@@ -583,7 +658,7 @@ def look(objs, shots):
 			nt.links.new(t.outputs["Color"], mul.inputs[6]); nt.links.new(mul.outputs[2], b.inputs["Base Color"])
 		else:
 			col = {"uni_laque_rouge": (170, 58, 40), "uni_laque_verte": (62, 110, 78), "uni_fer": (60, 60, 62), "uni_vitre": (44, 60, 76),
-			       "uni_disque": (236, 230, 214), "uni_laque_orange": (220, 130, 50), "uni_drap": (242, 240, 234), "uni_lanterne": (230, 120, 60), "uni_porte": (90, 64, 44), "uni_corde": (170, 150, 110), "uni_laiton": (170, 140, 70)}.get(mat, (200, 200, 200))
+			       "uni_disque": (236, 230, 214), "uni_laque_orange": (220, 130, 50), "uni_drap": (242, 240, 234), "uni_bambou": (120, 160, 70), "uni_eau_puits": (40, 70, 90), "uni_lanterne": (230, 120, 60), "uni_porte": (90, 64, 44), "uni_corde": (170, 150, 110), "uni_laiton": (170, 140, 70)}.get(mat, (200, 200, 200))
 			b.inputs["Base Color"].default_value = (*[(c / 255) ** 2.2 for c in col], 1)
 	scn = bpy.context.scene
 	scn.render.engine = 'CYCLES'; scn.cycles.samples = 24; scn.cycles.use_denoising = True
@@ -616,6 +691,7 @@ SHOTS = {
 	"academy": (("academie", (-300, 540, 40), (-231, 679, 45), 22),),
 	"stadium": (("stade", (-393 + 40, 546 - 190, 90), (-393, 546, 10), 24), ("stade_dedans", (-393 + 5, 546 - 60, 16), (-393, 546 + 40, 18), 18)),
 	"training3": (("terrain3", (-140 + 20, -354 - 60, 14), (-140, -344, 6), 22),),
+	"fillings": (("remplir_a", (-335, 720, 14), (-366, 676, 9), 32), ("remplir_b", (420, 530, 22), (450, 580, 4), 30), ("remplir_c", (470, -470, 20), (480, -520, 6), 30)),
 	"market": (("marche", (60, -40, 14), (0, 10, 8), 22), ("marche_haut", (70, -90, 70), (0, 0, 0), 24)),
 	"ichiraku": (("ichiraku", (-96 + 10, 295 - 40, 9), (-96, 299, 7), 22),),
 	"uchiha": (("uchiha", (-555 + 60, 131 - 120, 50), (-555, 131 + 10, 5), 22), ("naka", (-726, 197 - 60, 14), (-726, 197 + 10, 16), 22)),

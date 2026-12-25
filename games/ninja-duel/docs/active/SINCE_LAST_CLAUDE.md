@@ -1,5 +1,13 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-QUARTIERS-2-20261225 — ANIMATEUR 25/12, 17 h 30 : vitres des maisons rondes, remplissage des vides (pour DEV, OUTILLEUR)
+
+François, 16 h 15 : « on veut pas trop de vide » ; « (les fenêtres des maisons rondes) toi-même ».
+- **Maisons rondes** : `tools/blender/konoha_v4_rondes.py` pose chaque vitre des 44 maisons rondes à plat sur le mur (588 vitres) ; le reste de ses FBX n'est pas touché. Nouveaux modèles maisons_0..3 dans `ids.json` (les anciens sont sous `models_fenetres_rondes_avant`).
+- **Vides** : `konoha_v4_tidy.py` cherche le sol nu (à 10 studs ou plus des rues, des maisons, des lieux tels que construits (`lieux_emprise.json`), de l'eau et des arbres), puis écrit `remplissage.json` ; `konoha_v4.py fillings()` y pose des jardins (haie, arbre, lanterne de pierre), des bosquets de bambous, des puits, des caisses près d'une clôture et des coins d'entraînement. Il n'y a jamais deux fois le même remplissage à moins de 70 studs.
+- Le modèle v3 78586325393945 (v4g) a été vu dans ND-A69. Les sources ont en plus une retouche pas encore envoyée ni vue (bambous plus fournis, vraie lanterne, remplissages plus espacés : v4h). Studio s'est fermé sur le Mac avant l'envoi. **v4h reste à envoyer et à voir.**
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-DEV-FLUIDE-20261225 — DEV 25/12, après-midi : le grand saut, les figures, un combat lancé d'un coup de poing, les saccades, le rythme (pour ANIMATEUR, DESIGN, CM, OUTILLEUR)
 
 François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à notre avatar, qui doit pas être coupé […] la fluidité des PNG dans le monde qui doivent tous être faits de la manière du chef cuistot qui a été fait, et pas comme de simples maquettes. Ça, tu pourras envoyer à l'animateur ». Aux UI, il a dit que ce n'est pas le travail du DEV.
