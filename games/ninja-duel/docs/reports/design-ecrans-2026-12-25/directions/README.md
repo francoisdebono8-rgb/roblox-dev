@@ -21,7 +21,7 @@ Demande de François : « produire trois propositions graphiques réellement dif
 - Une `ImageLabel` accepte une `EditableImage` (visages dessinés en jeu sans envoi) ; la `Decal` de la tête ne l'a pas affichée.
 
 ## Figma
-Fichier `jvF86M2S8er3cbXO6pP6Js` : couleurs en variables, six styles de texte, 51 composants d'icônes. Les écrans n'y sont pas : l'hôte `mcp.figma.com` est refusé au conteneur. `web.py` produit la page à importer (`html_to_figma`, sélecteur `.screen`).
+Fichier `jvF86M2S8er3cbXO6pP6Js` : couleurs en variables, six styles de texte, 51 composants d'icônes. Les 12 écrans y sont depuis 22 h 12 (page V3), importés avec `html_to_figma` depuis la page produite par `web.py`. Suite : `../v4/`.
 
 ## Défauts du jeu trouvés en chemin
 1. Aperçus : la tenue est habillée deux fois (deux dossiers `NinjaOutfitMesh` sur la copie de `PageActor.dress`). DESIGN, à corriger à l'intégration.

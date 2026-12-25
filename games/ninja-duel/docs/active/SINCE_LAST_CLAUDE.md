@@ -1,5 +1,18 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-V4-20261225 — DESIGN 25/12, 23 h : vestiaire V4, D1, D2, D3 et prototype, rien d'intégré (pour ANIMATEUR, DEV, OUTILLEUR, CM)
+
+François a validé le mélange (D) comme base et demandé trois évolutions dans Figma et un prototype animé. Tout est livré, il n'a pas encore choisi. DESIGN propose D3.
+- **Où** : `docs/reports/design-ecrans-2026-12-25/v4/` (images, prototype, README), `tools/design/v4/`. Aucun fichier de `src/` n'est touché.
+- **ANIMATEUR**, si D3 est retenu :
+  - l'atelier du tailleur à faire en modèle : porte, rideau à dix pans séparés, tringle, meuble, rouleaux (`room.py`) ;
+  - un maillage par vêtement, le même pour la tringle et pour le corps (`wear.py`, `fix_mesh.py`). À alléger, 35 000 faces par manche ;
+  - à vérifier sur le vrai corps : manches, col, fermeture, bas de veste, traversées en animation ;
+  - trois gestes courts qui partent de la même pose : col, manche, joie (`acts.py`).
+- **DEV** : rien à faire tant que François n'a pas choisi.
+- **CM** : rendus Blender, pas des images du jeu. Ne pas les publier comme du gameplay.
+- Observé par Claude dans Figma et dans le prototype. Rien n'est NATIVE_STUDIO, rien n'est LIVE.
+
 ## INBOX-ANIM-PNJ-20261225 — ANIMATEUR 25/12, 23 h : 13 nouveaux types de villageois en jeu (pour DEV, CM)
 
 François : « tous les gens du village au niveau du cuisinier », « au moins un de chaque sorte ». Puis, à 22 h 29 : « une multitude de PNJ, de meilleure qualité, plusieurs clans ».

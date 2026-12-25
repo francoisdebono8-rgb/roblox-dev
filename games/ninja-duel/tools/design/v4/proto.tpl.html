@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ninja Duel, vestiaire D3</title><style>
+/*FONT*/
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:#2A1A11;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#17181C;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+/*IMGCSS*/.abs{position:absolute}.it>*{left:0;top:0}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;background:#C9B79D}
+#world{position:absolute;inset:0;transform-origin:424px 420px;will-change:transform}
+.room{position:absolute;inset:0;background-size:cover}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:3px solid #17181C;outline-offset:3px;border-radius:6px}
+.st{position:absolute;transform-origin:50% 0;will-change:transform}.st .p{position:absolute;inset:0;background-size:100% 100%}.st .on,.st .onl{opacity:0}.st div{position:absolute;inset:0}.lb{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:27%;font-size:13px;font-weight:600;top:0}.lb span{line-height:16px}.st:active .p{filter:brightness(.93)}
+.e{opacity:0}.st:focus-visible{outline-color:#F7F7F5}
+#heroW,#say{pointer-events:none}#hero{position:absolute;left:144px;top:140px;width:560px;height:840px;transform-origin:50% 88%;will-change:transform}
+#sh{position:absolute;left:209px;top:851px;width:430px;height:46px;border-radius:50%;background:rgba(48,26,12,.34);filter:blur(14px)}
+.it{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;filter:drop-shadow(-12px 14px 12px rgba(45,28,14,.26))}.it{pointer-events:none}#hit{position:absolute;left:984px;top:80px;width:616px;height:300px;z-index:30;cursor:pointer;touch-action:manipulation}.it canvas,.it img{position:absolute;display:block}
+#stroke{position:absolute;left:0;top:0;height:66px;will-change:transform}#ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#lab{position:absolute;left:0;top:0;height:66px;display:flex;align-items:center;gap:13px;font-size:18px;font-weight:700;color:#fff;white-space:nowrap;pointer-events:none}#lab span{display:flex;align-items:center;gap:7px}
+.ln{position:absolute;filter:drop-shadow(0 3px 10px rgba(30,14,6,.40))}.ttl{position:absolute;inset:0;pointer-events:none}
+#nav{position:absolute;left:1006px;top:24px;display:flex;font-size:17px}#nav button{height:46px;padding:0 16px;font-weight:500;color:#5C534B}#nav .on{font-weight:700;color:#17181C}
+#purse{position:absolute;right:38px;top:35px;display:flex;gap:6px;align-items:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#back{position:absolute;left:20px;top:30px;width:50px;height:54px}#back b{position:absolute;left:11px;top:14px}
+#say{position:absolute;left:600px;top:262px;transform-origin:0 100%;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(25,43,70,.16))}#say svg{position:absolute;left:0;top:0;overflow:visible}#say p{position:relative;padding:0 25px;height:52px;line-height:51px;font-size:19px;font-weight:600;white-space:nowrap}
+.roll{position:absolute;top:780px;width:64px;height:64px}.roll>div{position:static!important}.roll::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #F7F7F5;opacity:0;transform:scale(1.12)}.roll.on::after{opacity:1;transform:none}.roll::after{transition:opacity .15s,transform .15s cubic-bezier(.2,.8,.2,1)}
+#yours{position:absolute;left:480px;top:352px;pointer-events:none;opacity:0}#note{position:absolute;left:1034px;top:190px;font-size:17px;font-weight:600;color:#5C534B;opacity:0;width:440px;line-height:1.45}
+#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:#E7D3B8;font-size:14px}
+</style></head><body><div id="stage"><div id="world"><div class="room"></div><div id="noren"><!--STRIPS--></div><div style="position:absolute;left:24px;top:640px"><!--MARK--></div><div id="heroW"><div id="sh"></div><canvas id="hero" width="560" height="840"></canvas></div><!--RAIL--><div id="rack"></div><div id="hit"></div><p id="note"></p></div>
+<div id="titles"></div><button class="roll" id="r0" aria-label="Orange" style="left:1452px"><!--ROLL1--></button><button class="roll" id="r1" aria-label="Crimson" style="left:1522px"><!--ROLL2--></button>
+<div id="say"><svg width="10" height="80"><path fill="#F7F7F5"/></svg><p></p></div>
+<div id="nav"><button data-t="0" class="on">Outfit</button><button data-t="1">Expression</button><button data-t="2">Identity</button></div><div id="purse"><!--COIN--><span>2,400</span></div><button id="back" aria-label="Back"><!--BACK--></button>
+<button id="stroke" aria-label="Buy"><!--STROKE--></button><div id="lab"></div><div id="yours"></div></div>
+<script>
+/*DATA*/
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ---- springs: critically damped, so they slow down by themselves, never rebound, and take a new target at any moment with the speed they have
+class Sp{constructor(v,T){this.v=this.t=v;this.s=0;this.T=T}to(t,T){this.t=t;if(T)this.T=T;return this}set(v){this.v=this.t=v;this.s=0;return this}step(d){const w=4.74/this.T,x=this.v-this.t,e=Math.exp(-w*d),c=this.s+w*x;this.v=this.t+(x+c*d)*e;this.s=(this.s-w*c*d)*e;return this.v}}
+const PRESS=.09,SEL=.17,CAT=.23,CAM=.42;
+const imgs={};let left=0;for(const k in IM){left++;const i=new Image;i.onload=i.onerror=()=>{left--};i.src=IM[k];imgs[k]=i}
+const S={tab:0,top:2,pose:0,cat:0,red:0,own:{tunic:1,highcollar:1},worn:"tunic",purse:2400};
+// ---- the rail
+const rack=$("#rack"),items=[];
+function mk(set,i,o){const b=document.createElement("button");b.className="it";b.setAttribute("aria-label",o.n);const c=document.createElement(set?"div":"canvas");if(!set){c.width=c.height=460;b.append(c)}else{b.innerHTML=`<img src="${IM.bannerside||""}" class="a"><img src="${IM.banner||""}" class="b"><img src="${IM["ink_"+o.k]||""}" class="i">`}rack.append(b);
+ const it={b,c,set,i,o,x:new Sp(1750+i*70,CAT),w:new Sp(set?68:318,SEL),a:new Sp(4,SEL),f:-1,sw:new Sp(0,.5),pr:new Sp(1,PRESS)};b.onclick=()=>pick(set,i);items.push(it)}
+D.tops.forEach((o,i)=>mk(0,i,o));D.poses.forEach((o,i)=>mk(1,i,o));
+const cur=s=>s?S.pose:S.top,list=()=>S.tab==1?D.poses:D.tops,now=()=>list()[cur(S.tab==1?1:0)];
+const open_=()=>(S.tab==0&&S.cat==0)||(S.tab==1&&S.cat==0);
+function lay(T){hv=null;for(const it of items){const on=open_()&&it.set===(S.tab==1?1:0);const s=cur(it.set),x0=it.set?1006:1012,x1=it.set?1596:1590,ws=it.set?232:300,r=(x1-x0-ws)/5;let x=x0;for(let j=0;j<it.i;j++)x+=j===s?ws:r;x+=(it.i===s?ws:r)/2;
+  it.x.to(on?x:1780+it.i*46,on?(T||SEL):CAT*.8);it.w.to(it.set?(it.i===s?206:68):(it.i===s?440:318),SEL);it.a.to(it.i===s?0:4,SEL);it.b.style.zIndex=it.i===s?20:10-Math.abs(it.i-s);it.b.tabIndex=on?0:-1}}
+// which garment is under the finger: by its place on the rail, never by the empty corners of its picture
+const hit=$("#hit");function under(e){if(!open_())return null;const r=hit.getBoundingClientRect(),x=984+(e.clientX-r.left)/r.width*616,set=S.tab==1?1:0,s=cur(set),ws=set?232:300,x0=set?1006:1012,g=((set?1596:1590)-x0-ws)/5;let a=x0;for(let i=0;i<6;i++){a+=i===s?ws:g;if(x<a||i===5)return items.find(q=>q.set===set&&q.i===i)}}
+let hv=null;function hover(it){if(it===hv)return;if(hv&&!hv.set&&cur(0)!==hv.i)hv.a.to(4);hv=it;if(it&&!it.set&&cur(0)!==it.i){it.a.to(2);it.sw.s+=14}}
+hit.onpointermove=e=>{if(e.pointerType==="mouse")hover(under(e))};hit.onpointerleave=()=>{hover(null);items.forEach(i=>i.pr.to(1))};hit.onpointerdown=e=>{const i=under(e);if(i)i.pr.to(.96)};hit.onpointerup=()=>items.forEach(i=>i.pr.to(1));hit.onclick=e=>{const i=under(e);if(i)pick(i.set,i.i)};
+// ---- the only red stroke: its two ends have their own springs, the leading one is faster, so it stretches like a brush
+const st={l:new Sp(1120,SEL),r:new Sp(1420,SEL),y:new Sp(354,SEL),h:new Sp(66,SEL),pr:new Sp(1,PRESS)},lab=$("#lab"),labO=new Sp(1,.09);let labT="",cut=false;
+function ink(){if(cut)return;const o=now(),p=o&&o.p&&!S.own[o.k];let sw=p?300:190,s=cur(S.tab==1?1:0),set=S.tab==1?1:0,ws=set?232:300,x0=set?1006:1012,r=((set?1596:1590)-x0-ws)/5,cx=x0+r*s+ws/2;cx=Math.min(Math.max(cx,1000+sw/2-14),1590-sw/2);
+ let L=cx-sw/2,R=cx+sw/2,y=set?414:["jacket","turtle","tunic"].includes(o.k)?354:372;
+ if(!open_()){L=1030;R=1130;y=250;st.h.to(14,CAT)}else st.h.to(66,SEL);
+ const right=L>st.l.t;st.l.to(L,right?SEL*1.25:SEL*.8);st.r.to(R,right?SEL*.8:SEL*1.25);st.y.to(y,SEL);
+ label(!open_()?"":p?`<span>To the market</span><span>${D.coin}${o.p.toLocaleString("en-US")}</span>`:S.worn===o.k?"<span>Worn</span>":"<span>Wear</span>")}
+function label(h){if(h===labT)return;labT=h;labO.to(0,.06);setTimeout(()=>{lab.innerHTML=labT;labO.to(1,.11)},60)}
+// ---- the title, cut by the blade: the old halves slip apart, the new ones meet
+const titles=[];function title(k){titles.forEach(t=>t.p.to(1,.13));if(!k)return;const e=document.createElement("div");e.className="ttl";e.innerHTML=D.T[k];$("#titles").append(e);titles.push({e,p:new Sp(-1,.19).to(0),u:[...e.querySelectorAll(".up")],d:[...e.querySelectorAll(".lo")]})}
+// ---- him
+const cv=$("#hero"),cx=cv.getContext("2d"),H={g:"jacket",key:"",seq:[],act:null,i:0,t:0,blink:2.6,wipe:1,old:null};
+const body=()=>H.g;let actN=null,actI=0,dir=0,hold=0,clock=0;
+const LEN={collar:7,sleeve:7,joy:7};
+function frameKey(){if(actN&&actI>0){if(actN.startsWith("pose_"))return actN+"_"+actI;return H.g+"_"+actN+"_"+actI}return H.g+"_rest_"+(H.shut>0?"shut":"calm")}
+function play(n,h){if(actN===n){dir=1;hold=h;return}if(actN&&actI>0){H.next=[n,h];dir=-1;hold=0;return}actN=n;actI=0;dir=1;hold=h;clock=0}
+function wear(g){if(g===H.g)return;H.old=frameKey();const joy=actN==="sleeve"||actN==="joy"||(actN||"").startsWith("pose_");H.g=g;H.wipe=0;if(joy&&actI>0){actN=null;actI=0}squash.s=-.9}
+const squash=new Sp(1,.24),near=new Sp(1,CAM),ny=new Sp(0,CAM),nx=new Sp(0,CAM),dolly=new Sp(1,CAM),fx=new Sp(280,CAM),fy=new Sp(400,CAM);
+function man(d){H.shut=(H.shut||0)-d;H.blink-=d;if(H.blink<0){H.shut=.11;H.blink=2.4+Math.random()*2.8}
+ if(actN){clock+=d;const n=actN.startsWith("pose_")?3:LEN[actN],f=dir>0?(n===3?.075:.066):.042;while(clock>f){clock-=f;if(dir>0){if(actI<n)actI++;else{hold-=f;if(hold<=0)dir=-1}}else{actI--;if(actI<=0){actI=0;actN=null;if(H.next){const q=H.next;H.next=null;play(...q)}break}}}}
+ let k=frameKey();if(!imgs[k]||!imgs[k].naturalWidth)k=H.g+"_rest_calm";H.wipe=Math.min(1,H.wipe+d/.16);
+ if(k!==H.key||H.wipe<1||H.dirty){H.key=k;H.dirty=H.wipe<1;cx.clearRect(0,0,560,840);const w=1-(1-H.wipe)**3;
+  if(H.wipe<1&&imgs[H.old]){cx.drawImage(imgs[H.old],0,0);const y=760-w*640;cx.save();cx.beginPath();cx.moveTo(0,y+60);cx.lineTo(560,y-60);cx.lineTo(560,840);cx.lineTo(0,840);cx.closePath();cx.clip();cx.clearRect(0,0,560,840);if(imgs[k])cx.drawImage(imgs[k],0,0);cx.restore()}else if(imgs[k]&&imgs[k].naturalWidth)cx.drawImage(imgs[k],0,0)}}
+// ---- what he says: not each time, and never the same line twice
+const LINES={tunic:["My first one."],highcollar:["Nobody sees me smile."],jacket:["Orange suits me!","They'll see me coming."],haori:["Feels like wind."],gi:["Back to basics."],turtle:["Warm. Very warm."],red:["Even faster in red."],buy:["Mine now!","Worth every ryo."],nice:["Easy win!"],seal:["Breathe."],easy:["Was that all?"],sky:["To the top!"],tired:["Again?"],hungry:["Ramen first."]};
+const sayO=new Sp(0,.14);let sayT=0,last="",count=0;
+function say(k,after,sure){if(!sure&&count++%3===1)return;const L=LINES[k].filter(x=>x!==last)[0]||LINES[k][0];clearTimeout(sayT);sayO.to(0,.08);sayT=setTimeout(()=>{last=L;const p=$("#say p");p.textContent=L;const w=p.offsetWidth;$("#say path").setAttribute("d",`M8 1C${w*.3} -4 ${w*.6} 6 ${w-2} 0L${w-8} 47Q${w-9} 52 ${w-14} 52H48L6 76 25 52H12Q7 52 6 47L1 8Q1 2 8 1Z`);sayO.to(1,.14);sayT=setTimeout(()=>sayO.to(0,.12),2100)},after)}
+// ---- acts of the player
+let bump=0;function push(){dolly.s+=.10}
+function pick(set,i){if(cut)return;const same=cur(set)===i;if(set)S.pose=i;else{S.top=i}const o=list()[i];lay();ink();if(!same||set)title2(o.k);
+ rolls();for(const it of items)if(it.set===set)it.sw.s+=(it.i<i?-1:1)*(it.i===i?0:26)/(1+Math.abs(it.i-i));
+ if(set){if(H.g!=="jacket")wear("jacket");play("pose_"+o.k,1.5);say(o.k,420)}else{const g=o.k==="jacket"&&S.red?"jacketred":o.k;wear(g);play(g==="jacketred"?"sleeve":"collar",.75);say(g==="jacketred"?"red":o.k,620)}push()}
+let tk="";function title2(k){if(k!==tk){tk=k;title(k)}}
+function rolls(){const v=S.tab==0&&S.cat==0&&D.tops[S.top].k==="jacket";$$(".roll").forEach((b,i)=>{b.style.display=v?"":"none";b.classList.toggle("on",i===S.red)})}
+function colour(r){if(S.red===r)return;S.red=r;rolls();items[2].f=-1;wear(r?"jacketred":"jacket");play(r?"sleeve":"collar",.8);say(r?"red":"jacket",560,1);push()}
+$("#r0").onclick=()=>colour(0);$("#r1").onclick=()=>colour(1);
+// where the camera goes for each part of him: scale, and the point of him it looks at
+const LOOK=[[1,280,400,0,0],[1.22,280,640,0,-120],[1.2,280,360,0,20],[1.36,280,720,0,-150],[1.46,280,180,0,70],[1.46,280,190,0,60],[1.12,280,360,0,0],[1.12,280,360,0,0],[1.5,280,150,0,90],[1.06,280,400,0,0]];
+const strips=$$(".st").map((e,i)=>({e,i,o:new Sp(i?0:1,CAT),k:new Sp(0,.75),pr:new Sp(1,PRESS),q:e.querySelectorAll(".p.on"),a:e.querySelectorAll(".o"),b:e.querySelectorAll(".e")}));
+strips.forEach(s=>{s.e.onclick=()=>cat(s.i);s.e.onpointerdown=()=>s.pr.to(.965);s.e.onpointerup=s.e.onpointerleave=()=>s.pr.to(1);s.e.onpointerenter=()=>{s.k.s+=10}});
+const tabO=new Sp(0,CAT);
+function cat(i){if(cut)return;if(S.tab==1&&i>3)return;S.cat=i;strips.forEach(s=>{s.o.to(s.i===i?1:0,CAT);s.k.s+=(s.i<i?-1:1)*46/(1+Math.abs(s.i-i))});const l=S.tab==1?LOOK[0]:LOOK[i];near.to(l[0]);fx.to(l[1]);fy.to(l[2]);ny.to(l[4]);dolly.to(l[0]>1?1.035:1);lay(CAT);ink();rolls();title2(open_()?now().k:"");$("#note").textContent=open_()?"":"This rail is empty in the prototype. Look at the camera, then go back to "+(S.tab==1?"Victory.":"Top.");noteO.to(open_()?0:1,CAT)}
+const noteO=new Sp(0,CAT);
+function tab(t){if(cut||t===2||t===S.tab)return;S.tab=t;$$("#nav button").forEach((b,i)=>b.classList.toggle("on",i===t));tabO.to(t,CAT);cat(0);if(t===1)pick(1,S.pose);else{const o=D.tops[S.top];title2(o.k);wear(o.k==="jacket"&&S.red?"jacketred":o.k)}}
+$$("#nav button").forEach((b,i)=>b.onclick=()=>tab(i));
+// ---- buying: the stroke itself crosses the shop, then comes back lighter
+const purse=new Sp(2400,.5),yo=new Sp(0,.16),yx=new Sp(0,.3);$("#yours").innerHTML=D.yours;
+function buy(){const o=now();if(!open_()||cut)return;if(!o.p||S.own[o.k]){if(!S.tab){S.worn=o.k;label("<span>Worn</span>");play(H.g==="jacketred"?"sleeve":"collar",.6)}else play("pose_"+o.k,1.5);return}
+ if(S.purse<o.p){label("<span>Not enough ryo</span>");setTimeout(ink,1200);return}
+ cut=true;S.purse-=o.p;S.own[o.k]=1;if(!S.tab)S.worn=o.k;purse.to(S.purse);label("");st.l.to(-120,.34);st.r.to(1760,.26);st.y.to(300,.26);st.h.to(300,.26);setTimeout(()=>{yx.set(-60).to(0,.24);yo.to(1,.14)},130);
+ if(!S.tab&&o.k==="jacket"&&!S.red)play("joy",.9);else if(!S.tab)play(H.g==="jacketred"?"sleeve":"collar",.9);else play("pose_"+o.k,1.6);
+ setTimeout(()=>{yo.to(0,.1);cut=false;st.l.T=st.r.T=.3;ink();say("buy",260,1)},780)}
+$("#stroke").onclick=buy;$("#stroke").onpointerdown=()=>st.pr.to(.96);$("#stroke").onpointerup=$("#stroke").onpointerleave=()=>st.pr.to(1);
+$("#back").onclick=()=>{cat(0)};
+addEventListener("keydown",e=>{const set=S.tab==1?1:0,d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&open_()){pick(set,(cur(set)+d+6)%6);e.preventDefault()}if(e.key==="ArrowDown"&&S.tab==0)colour(1);if(e.key==="ArrowUp"&&S.tab==0)colour(0);if(e.key==="Tab")return;if((e.key==="Enter"||e.key===" ")&&document.activeElement===document.body){buy();e.preventDefault()}});
+let wh=0;hit.addEventListener("wheel",e=>{e.preventDefault();wh+=e.deltaY+e.deltaX;if(Math.abs(wh)>60&&open_()){const set=S.tab==1?1:0,n=Math.max(0,Math.min(5,cur(set)+Math.sign(wh)));wh=0;if(n!==cur(set))pick(set,n)}},{passive:false});
+// ---- the eye moves a little with the pointer: near things more than far ones
+const mx=new Sp(0,.5),my=new Sp(0,.5);let K=1;function fit(){K=Math.min(innerWidth/1600,innerHeight/900);$("#stage").style.transform=`scale(${K}) translate(-50%,-50%)`}addEventListener("resize",fit);fit();
+addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!calm){mx.to((e.clientX/innerWidth-.5)*2);my.to((e.clientY/innerHeight-.5)*2)}});
+let T=0,prev=0;
+function draw(d){T+=d;for(const s of [st.l,st.r,st.y,st.h,st.pr,labO,squash,near,nx,ny,dolly,fx,fy,sayO,noteO,tabO,purse,yo,yx,mx,my])s.step(d);
+ $("#world").style.transform=`translate(${-mx.v*5}px,${-my.v*3}px) scale(${dolly.v*1.012})`;
+ for(const s of strips){s.o.step(d);s.k.step(d);s.pr.step(d);const w=calm?0:Math.sin(T*1.15+s.i*.62)*1.1+Math.sin(T*.47+s.i*1.3)*.7;s.e.style.transform=`skewX(${(w+s.k.v).toFixed(3)}deg) scale(${s.pr.v},${(1+s.o.v*.10)*s.pr.v})`;const e=Math.min(1,Math.max(0,tabO.v));s.q[0].style.opacity=s.o.v;s.a[0].style.opacity=(1-s.o.v)*(1-e);s.a[1].style.opacity=s.o.v*(1-e);s.b[0].style.opacity=(1-s.o.v)*e;s.b[1].style.opacity=s.o.v*e}
+ man(d);const br=calm?0:Math.sin(T*1.9)*.0045,z=near.v;$("#heroW").style.transform=`translate(${mx.v*-4+nx.v}px,${my.v*-2+ny.v}px)`;cv.style.transformOrigin=`${fx.v}px ${fy.v}px`;cv.style.transform=`scale(${z*(2-squash.v)*(1-br*.35)},${z*squash.v*(1+br)})`;$("#sh").style.transform=`translateY(${(z-1)*(738-fy.v)}px) scale(${z})`;
+ for(const it of items){it.x.step(d);it.w.step(d);it.a.step(d);it.sw.step(d);it.pr.step(d);const x=it.x.v,w=it.w.v;if(x>1760){it.b.style.visibility="hidden";continue}it.b.style.visibility="";
+  if(!it.set){const p=w/460;it.b.style.width=it.b.style.height="460px";it.b.style.transform=`translate(${x-w/2}px,${88-w*.142}px) translate(${w/2}px,${w*.142}px) rotate(${(it.sw.v+(calm?0:Math.sin(T*1.3+it.i)*.35)).toFixed(3)}deg) scale(${p*it.pr.v}) translate(-230px,-65.3px)`;let f=Math.max(0,Math.min(5,Math.round(it.a.v)));let n="hang_"+it.o.k+"_"+f;if(it.o.k==="jacket"&&S.red&&f===0)n="hang_jacketred_0";if(it.f!==n&&imgs[n]&&imgs[n].naturalWidth){it.f=n;const c=it.c.getContext("2d");c.clearRect(0,0,460,460);c.drawImage(imgs[n],0,0)}}
+  else{const u=(w-68)/138,h=282+36*u,[a,b,i]=it.b.children;it.b.style.width=w+"px";it.b.style.height=h+"px";it.b.style.transform=`translate(${x-w/2}px,92px) rotate(${(it.sw.v*.6).toFixed(3)}deg) scale(${it.pr.v})`;for(const q of [a,b]){q.style.width=w+"px";q.style.height=h+"px"}b.style.opacity=u;const iw=62+164*u;i.style.width=iw+"px";i.style.height=(156+82*u)+"px";i.style.left=(w-iw)/2+"px";i.style.top=(66-30*u)+"px"}}
+ const L=st.l.v,W=st.r.v-L,hh=st.h.v,pr=st.pr.v,e=$("#stroke");e.style.width=W+"px";e.style.height=hh+"px";e.style.transform=`translate(${L}px,${st.y.v}px) scale(${pr})`;lab.style.transform=`translate(${L+32}px,${st.y.v-1}px)`;lab.style.opacity=labO.v;
+ for(let i=titles.length-1;i>=0;i--){const t=titles[i],p=t.p.step(d);if(t.p.t===1&&p>.97){t.e.remove();titles.splice(i,1);continue}t.e.style.opacity=1-Math.min(1,Math.abs(p)*1.15);t.u.forEach(q=>q.style.transform=`translateX(${p*58}px)`);t.d.forEach(q=>q.style.transform=`translateX(${-p*92}px)`)}
+ const o=Math.max(0,sayO.v),sy=$("#say");sy.style.opacity=o;sy.style.transform=`translate(${(near.v-1)*120}px,${(1-o)*10}px) scale(${.92+.08*o})`;$("#note").style.opacity=noteO.v;$("#purse span").textContent=Math.round(purse.v).toLocaleString("en-US");$("#yours").style.opacity=yo.v;$("#yours").style.transform=`translateX(${yx.v}px)`}
+function loop(t){const d=Math.min(.034,(t-prev)/1000||.016);prev=t;draw(d);if(!window.HOLD)requestAnimationFrame(loop)}
+window.P={S,pick,cat,tab,colour,buy,draw,items};
+function go(){if(left>0){setTimeout(go,40);return}window.READY=1;lay();items.forEach(i=>{if(!i.set)i.x.set(i.x.t+120).to(i.x.t-120+0)});lay(.45);ink();title2("jacket");rolls();play("collar",.7);say("jacket",900,1);if(!window.HOLD)requestAnimationFrame(loop)}
+go();
+</script></body></html>
