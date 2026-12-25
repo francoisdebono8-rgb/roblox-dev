@@ -38,6 +38,7 @@ FOOT = {
 	"ichiraku": rect(-26.9 * S, 82.6 * S, -50, 50, -22, 14),
 	"uchiha": rect(-155.4 * S, 36.8 * S - 40, -84, 84, -64, 64),
 	"naka": Point(-203.2 * S, 55.1 * S).buffer(42),
+	"marche": Point(0, 0).buffer(62),
 	"arene": Point(-110.1 * S - 30, 153.0 * S + 20).buffer(96),   # the duel arena at 55 %, between his streets and the academy yard
 }
 places = unary_union(list(FOOT.values()))
@@ -144,3 +145,63 @@ for i, p in enumerate(man["placements"]):
 	elif not keep[i]:
 		c = P(x, y); dr.rectangle([c[0] - 3, c[1] - 3, c[0] + 3, c[1] + 3], fill=(220, 40, 40))
 img.save(os.path.join(DOC, "plan_tidy.png"))   # (not committed: vu-en-jeu-A64/plan-rangement.jpg)
+
+
+# (25/12, 16 h 15: « on veut pas trop de vide ») the empty ground: every 12-stud point inside the wall that
+# is 18 studs or more from a street, a house, water, a place, a tree's crown, the wall; grouped into spots
+# and given a filling that fits the quarter: a garden (hedges, a little tree, stones), a bamboo grove, a
+# training corner (posts, a target), a well and its bench, a stack of crates and barrels by a fence.
+import random
+rng = random.Random(25)
+# his places' buildings as they stand (lieux_emprise.json: the faces of his lieux model above 1.5 studs, his
+# frame), and his placed house types (maison_*)
+lieux = [Polygon(r_[0], r_[1:]) for r_ in json.load(open(os.path.join(DOC, "lieux_emprise.json")))]
+mais = [Point(p_["p"][0], p_["p"][1]).buffer(22) for i_, p_ in enumerate(man["placements"]) if p_["t"].startswith("maison") and keep.get(i_)]
+blocked = unary_union([roads, water, places, house_u] + lieux + mais + [Point(x, y).buffer(r * .8) for x, y, r in placed]).buffer(10)
+QUART = []
+for q in plan["quartiers"]:
+	if "polygone" in q:
+		QUART.append((q["id"], Polygon([(a * S, b * S) for a, b in q["polygone"]])))
+def quarter(pt):
+	for n, g in QUART:
+		if g.contains(pt):
+			return n
+	return "village"
+cells = []
+for gx in range(-840, 841, 12):
+	for gy in range(-840, 841, 12):
+		if math.hypot(gx, gy) > 857 - 12 - 34:
+			continue
+		p = Point(gx, gy)
+		if not blocked.contains(p):
+			cells.append((gx, gy))
+spots = []
+KINDS = {"clan_hyuga": ("jardin", "jardin", "entrainement"), "clan_inuzuka": ("enclos", "bosquet", "caisses"),
+         "clan_nara": ("bosquet", "bosquet", "jardin"), "clan_akimichi": ("caisses", "jardin", "puits"),
+         "clan_yamanaka": ("jardin", "jardin", "puits"), "clan_aburame": ("bosquet", "bosquet", "jardin"),
+         "clan_uchiha": ("entrainement", "jardin", "puits"), "village": ("jardin", "bosquet", "puits", "caisses", "entrainement")}
+cs = set(cells)
+# a cell with free neighbours all round is a real gap (not a sliver between two houses); one filling per 30 studs
+for x, y in sorted(cells, key=lambda c: (rng.random())):
+	if sum((x + dx, y + dy) in cs for dx in (-12, 0, 12) for dy in (-12, 0, 12)) < 6:
+		continue
+	if any(math.hypot(x - s_["x"], y - s_["y"]) < 32 for s_ in spots):
+		continue
+	q = quarter(Point(x, y))
+	# (in game: three wells side by side) never the same filling twice within 70 studs
+	near = {s_["kind"] for s_ in spots if math.hypot(x - s_["x"], y - s_["y"]) < 70}
+	opts = [k_ for k_ in KINDS.get(q, KINDS["village"]) if k_ not in near] or [k_ for k_ in KINDS["village"] if k_ not in near]
+	if not opts:
+		continue
+	spots.append({"x": x, "y": y, "kind": rng.choice(opts), "rot": round(rng.uniform(0, 6.283), 2), "q": q})
+json.dump(spots, open(os.path.join(DOC, "remplissage.json"), "w"), indent=0)
+from collections import Counter as C2
+print("empty cells", len(cells), "fillings", len(spots), C2(s["kind"] for s in spots))
+
+im2 = Image.open(os.path.join(DOC, "plan_tidy.png")); d2 = ImageDraw.Draw(im2)
+COL = {"jardin": (40, 160, 60), "bosquet": (20, 100, 40), "puits": (60, 90, 200), "caisses": (150, 90, 40), "entrainement": (200, 60, 160), "enclos": (200, 160, 40)}
+for s_ in spots:
+	c = P(s_["x"], s_["y"]); d2.ellipse([c[0] - 7, c[1] - 7, c[0] + 7, c[1] + 7], fill=COL[s_["kind"]])
+for x, y in cells:
+	c = P(x, y); d2.point(c, fill=(0, 0, 0))
+im2.save("/tmp/plan_fill.png")

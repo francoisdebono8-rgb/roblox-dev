@@ -5,7 +5,7 @@
 -- shared meshes stand (his trees, two house types, the poles, the lanterns). Coordinates are his,
 -- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.
 local V={}
-V.models={templates=107136624093418,lieux=77864144764876,maisons_0=105315165410202,maisons_1=114901406772330,maisons_2=97974305668340,maisons_3=72295955749724,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=75862150398521}
+V.models={templates=107136624093418,lieux=77864144764876,maisons_0=136310688369516,maisons_1=113367347422350,maisons_2=86000495599858,maisons_3=126379003377435,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=78586325393945}
 V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	bois_laque={rgb={231,231,231},rough=0.5,tex=true},
 	bois_miel={rgb={231,231,231},rough=0.5,tex=true},
@@ -39,6 +39,7 @@ V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	tuile_orange={rgb={231,231,231},rough=0.5,tex=true},
 	tuile_verte={rgb={231,231,231},rough=0.5,tex=true},
 	uni_acier={rgb={148,161,167},rough=0.4,tex=false},
+	uni_bambou={rgb={112,150,66},rough=0.5,tex=false},
 	uni_bandeau={rgb={162,96,62},rough=0.7,tex=false},
 	uni_bandeau_front={rgb={158,83,73},rough=0.8,tex=false},
 	uni_cheveux={rgb={68,54,46},rough=0.9,tex=false},
@@ -46,6 +47,7 @@ V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	uni_disque={rgb={222,216,200},rough=0.5,tex=false},
 	uni_drap={rgb={240,238,232},rough=0.5,tex=false},
 	uni_eau={rgb={98,151,174},rough=0.12,tex=false},
+	uni_eau_puits={rgb={40,66,84},rough=0.5,tex=false},
 	uni_fer={rgb={59,63,67},rough=0.7,tex=false},
 	uni_laiton={rgb={160,134,76},rough=0.5,tex=false},
 	uni_lanterne={rgb={169,81,66},rough=0.7,tex=false},
