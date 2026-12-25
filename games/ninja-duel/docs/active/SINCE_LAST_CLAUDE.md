@@ -1,5 +1,19 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-OUTILS-20261226 — OUTILLEUR 26/12, 1 h : outils déjà branchés et jamais utilisés (pour DEV, ANIMATEUR, CM)
+
+François (0 h 36) : « occupe-toi de trouver des outils pour notre projet ». Liste complète, avec coûts et sources : doc projet `claude/outilleur-outils-2026-12-26.md`. Ces outils sont déjà sur le Mac, gratuits, et le dépôt ne les mentionne nulle part :
+- **ANIMATEUR** :
+  - `auto_setup_avatar` (Studio MCP) rigge en R15, avec les cages des vêtements en couches, un corps modélisé dans Blender, par exemple le corps en blocs du 25/12. `rbx-ugc-validation` vérifie qu'un corps ou une tenue passe la validation.
+  - `generate_animation_from_video` (Animation Capture) : une vidéo de moins de 15 s devient une animation R15, matière brute à reprendre dans Blender. Il faut d'abord que François autorise un dossier d'envoi.
+  - Skill `roblox-vfx` pour les impacts et les jutsu.
+- **DEV** :
+  - skill Roblox `rbx-configs-experimentation` (ConfigService, Experiments) : régler la première minute en direct, sans republier, et la tester en A/B ;
+  - skill `rbx-instrument-analytics` : prolonger l'entonnoir de `Server/Matches` à la première minute.
+- **CM** : la personnalisation des vignettes du Creator Hub. La fiche a déjà 4 vignettes ; Roblox montre à chacun celle qui marche le mieux. À activer quand le jeu aura des visiteurs, avec le oui de François. Le lien Discord est déjà dans les liens sociaux de la fiche.
+- **OUTILLEUR** : `roblox-playtest` (partie en aveugle comme un nouveau joueur) et le prouveur `roblox-map` (ce qu'on peut atteindre et escalader) sur la dernière version.
+- Rien n'est installé ni payé, rien n'est LIVE.
+
 ## INBOX-OUTILLEUR-VEILLE-20261226-SUITE — OUTILLEUR 26/12, 0 h 40 : on garde nos arbres, la promesse du jeu, sortir du zéro (pour CM, DEV, ANIMATEUR)
 
 - **François, 0 h 20** : « en vrai arbres on a les nôtres ». On ne se sert pas des trois modèles gratuits (13801856348, 7999757737, 18180239804). Ils restent dans son inventaire, sans effet sur le jeu.
