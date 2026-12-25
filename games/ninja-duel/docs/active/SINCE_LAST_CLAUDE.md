@@ -60,6 +60,20 @@ François (0 h 36) : « occupe-toi de trouver des outils pour notre projet ». L
 - `crest()` : blason rond au dos de chaque clan, dessin maison (flamme, losange, trois feuilles, sept points, crocs, bois de cerf, fleur), sans lettrage.
 - Vu en jeu dans LAB/bt/ND-A80 : 53 passants, blason Uchiha lisible au dos, yeux Hyûga. Reste : les manches longues rigides décollent de l'avant-bras en marche (note DEV déjà ouverte).
 - Planche : `docs/reports/pnj-2026-12-25/planche-clans.jpg`, en-jeu-uchiha-dos.jpg, en-jeu-hyuga.jpg.
+## 2026-12-26 00 h 30 — ANIMATEUR : 7 nouveaux types de PNJ, une classe de l'académie, blasons plus parlants, épaules (ND-A83)
+
+- François (25/12, 23 h 39) : « plus proche, vieux, jeune, emmenés de l'académie, ANBU, jônin, maître de classe, cheveux et tenues ». Puis : « au niveau épaule quasi tous un problème », « les épaules bien plus haut que le torse ».
+- `tools/blender/folk_models2.py` :
+  - nouveaux types V18 vieil homme (barbe, crâne dégarni), V19 jeune femme (carré), V20 maître de classe (lunettes, chignon, rouleau), V21 élève de l'académie (bandeau sans plaque, sacoche), V22 ANBU (masque, armure, sabre), V23 jônin (étui de cuisse, poches, gants), V24 jeune homme ;
+  - `_hair2` ajoute 5 coiffures (dégarni, carré, queue basse, chignon, en bataille) ;
+  - les blasons maison disent mieux le clan : éventail pliant (Uchiha), œil (Hyûga), papillon (Akimichi), scarabée (Aburame), patte (Inuzuka), tête de cerf (Nara), fleur à tige (Yamanaka). Pas les emblèmes officiels.
+- `tools/blender/folk_models.py` `sleeve()` : un haut de manche (UpperArm, y0 ≤ 0) part au ras du torse, se ferme par un dôme bas (+0,05) et s'écarte d'au moins 0,05. Ça corrige l'épaule ouverte et l'épaule qui dépassait du torse pour tous les PNJ.
+- `src/Client/KonohaFolkFX.luau` :
+  - `Folk.classes` : un passant sur 9 devient le maître de classe, suivi de 4 élèves deux par deux (`route.look`, `route.lag`) ;
+  - le tourniquet ne compte plus les routes à look imposé, donc les 25 types apparaissent (69 passants).
+- Vu en jeu dans LAB/bt/ND-A81–A83. Reste à faire : la coiffure « en bataille » est pauvre, la sacoche de l'élève se voit mal, les protège-bras de l'ANBU ont des éclats en marche, et les manches longues rigides décollent de l'avant-bras.
+- Images dans `docs/reports/pnj-2026-12-25/` : planche-nouveaux.jpg, en-jeu-classe-academie.jpg, en-jeu-vieil-homme.jpg, en-jeu-epaule-*.jpg.
+
 ## INBOX-DESIGN-V4-20261225 — DESIGN 25/12, 23 h : vestiaire V4, D1, D2, D3 et prototype, rien d'intégré (pour ANIMATEUR, DEV, OUTILLEUR, CM)
 
 François a validé le mélange (D) comme base et demandé trois évolutions dans Figma et un prototype animé. Tout est livré, il n'a pas encore choisi. DESIGN propose D3.

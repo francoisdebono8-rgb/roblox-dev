@@ -98,6 +98,9 @@ def sleeve(pc, part, y0, y1, pad, flare=0.0, thick=.035, col=None, seed=0.0, fol
     open end (y1, a fraction from the part's top): the outer face, the hem turned in, the
     inner face back up. Its folds are long and soft (not lumps)."""
     S = O().size(part)
+    if "UpperArm" in part and y0 <= 0.0:
+        pad = max(pad, .05)      # (25/12) the shoulder's corners showed through a tight sleeve
+        y0 = 0.0                 # (26/12, « les épaules bien plus haut que le torse ») flush with the torso's top
     rows = []
     # (a budget: nine people in a street) rings by the length of the tube, 3 to 7
     k = k or max(3, min(7, int(abs(y1 - y0) * O().size(part).y / .25) + 2))
@@ -137,6 +140,19 @@ def sleeve(pc, part, y0, y1, pad, flare=0.0, thick=.035, col=None, seed=0.0, fol
                 ring.append(Vector((r.x, top_y + .03 * math.sin(u * math.pi * .5) + .02 * u, r.z)))
             cap.append(ring)
         loft(pc, list(reversed(cap)) + rows + [roll, inner_low], cc, cap0=False, cap1=False)
+        return
+    if "UpperArm" in part and y0 <= 0.0:
+        # (25/12, François : « au niveau épaule quasi tous un problème ») an upper sleeve open at
+        # the top showed the arm's top and the inside of the cloth at the shoulder: a dome over it,
+        # the way the avatar's sleeves are closed (outfit_models._shell cap_top, CAP_H)
+        top = rows[0]
+        yt = top[0].y
+        dome = []
+        for j in range(4, 0, -1):
+            a = math.pi / 2 * j / 4
+            r = max(math.cos(a), .08)
+            dome.append([Vector((p.x * r, yt + .05 * math.sin(a), p.z * r)) for p in top])
+        loft(pc, dome + rows + [roll, inner_low], cc, cap0=True, cap1=False)
         return
     loft(pc, rows + [roll, inner_low, inner_top], cc, cap0=False, cap1=False)
 

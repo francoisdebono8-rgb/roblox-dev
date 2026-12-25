@@ -41,7 +41,15 @@ FolkLooks.ARCHETYPES.V14={name="Uchiha",body="ADULT_BLOCK",skin={234,200,168},he
 FolkLooks.ARCHETYPES.V15={name="Uchiha Police",body="ADULT_BLOCK",skin={228,190,156},height=6.7,set="PnjV15"}
 FolkLooks.ARCHETYPES.V16={name="Uchiha Woman",body="ADULT_BLOCK",skin={238,206,176},height=6.1,scales={WidthScale=.92,DepthScale=.92},set="PnjV16"}
 FolkLooks.ARCHETYPES.V17={name="Uchiha Kid",body="ADULT_BLOCK",skin={236,204,172},height=4.9,scales={WidthScale=.85,DepthScale=.85},set="PnjV17"}
-FolkLooks.ORDER={"N04","V01","V02","V03","V04","V05","V06","V07","V08","V09","V10","V11","V12","V13","V14","V15","V16","V17"}
+-- (25/12, 23 h 39, François : « vieux, jeune, emmenés de l'académie, ANBU, jônin, maître de classe »)
+FolkLooks.ARCHETYPES.V18={name="Old Man",body="ADULT_BLOCK",skin={226,186,152},height=5.9,scales={WidthScale=.95,DepthScale=.95},set="PnjV18"}
+FolkLooks.ARCHETYPES.V19={name="Young Woman",body="ADULT_BLOCK",skin={238,204,170},height=6.0,scales={WidthScale=.88,DepthScale=.88},set="PnjV19"}
+FolkLooks.ARCHETYPES.V20={name="Academy Teacher",body="ADULT_BLOCK",skin={214,166,122},height=6.6,set="PnjV20"}
+FolkLooks.ARCHETYPES.V21={name="Academy Pupil",body="ADULT_BLOCK",skin={230,186,144},height=4.6,scales={WidthScale=.82,DepthScale=.82},set="PnjV21"}
+FolkLooks.ARCHETYPES.V22={name="ANBU",body="ADULT_BLOCK",skin={226,190,160},height=6.7,set="PnjV22"}
+FolkLooks.ARCHETYPES.V23={name="Jonin",body="ADULT_BLOCK",skin={218,172,128},height=6.7,set="PnjV23"}
+FolkLooks.ARCHETYPES.V24={name="Young Man",body="ADULT_BLOCK",skin={226,180,136},height=6.1,scales={WidthScale=.9,DepthScale=.9},set="PnjV24"}
+FolkLooks.ORDER={"N04","V01","V02","V03","V04","V05","V06","V07","V08","V09","V10","V11","V12","V13","V14","V15","V16","V17","V18","V19","V20","V21","V22","V23","V24"}
 -- (25/12, « une multitude ») each type in three more colourings (tools/blender/folk_models2 _PALETTES:
 -- sets PnjV01a..c), on its type's body (`base`: Server/FolkBodies builds one body per type)
 FolkLooks.BODIES=table.clone(FolkLooks.ORDER)

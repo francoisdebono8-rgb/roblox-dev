@@ -179,6 +179,30 @@ function Folk.residents(list,seed)
 	end
 	return out
 end
+-- (25/12, François : « emmenés de l'académie ») A class out of the academy: every
+-- `every`-th walker becomes the class master (look V20) and four pupils follow him two by
+-- two on his own street, a little behind and to his sides. Pure.
+Folk.CLASS={every=9,lag={1.1,1.1,2.1,2.1},side={-1.3,1.3,-1.3,1.3},pupils={"V21","V21a","V21b","V21c"}}
+function Folk.classes(routes)
+	local C=Folk.CLASS
+	local out={}
+	for k,route in routes do
+		table.insert(out,route)
+		if not route.still and k%C.every==0 then
+			route.look="V20"
+			local d=route.b-route.a
+			if d.Magnitude>1 then
+				local u=d.Unit
+				local across=Vector3.new(-u.Z,0,u.X)
+				for i=1,#C.lag do
+					table.insert(out,{a=route.a+across*C.side[i],b=route.b+across*C.side[i],start=route.start,lag=C.lag[i],
+						street=route.street,kit=route.kit,seed=route.seed+i*131,look=C.pupils[i]})
+				end
+			end
+		end
+	end
+	return out
+end
 -- (pure) A fighter this near sends a passer-by back: he stops this far from
 -- him and watches (the ring holds the fighters, not the lens nor the blows).
 Folk.CLEAR=15
@@ -213,6 +237,7 @@ end
 -- Where a walker is at time t on his route: position, the way he faces, walking or not.
 -- He walks a->b, waits 2.5 s, walks b->a, waits 3 s.
 function Folk.at(route,t,speed)
+	t-=route.lag or 0
 	if route.still then return route.a,route.still,false end
 	local len=(route.b-route.a).Magnitude
 	local walk=len/speed
@@ -450,6 +475,7 @@ function Folk.start()
 			routes=Folk.lanes(Round.Lanes,Folk.ROUND_WALKERS)
 			for _,r in Folk.residents(Round.Residents) do table.insert(routes,r) end
 		else routes=Folk.routes(Layout,O,S,Folk.WALKERS) end
+		routes=Folk.classes(routes)
 		local okG,Footing=pcall(require,shared:WaitForChild("Footing",10))
 		local walkers={}
 		Folk.list=walkers
@@ -461,8 +487,8 @@ function Folk.start()
 			local bare=false
 			-- one of the village's own people, when its body and its pieces are there
 			if okF and okM and bodies and r()<Folk.PEOPLE_SHARE and #FolkLooks.ORDER>0 then
-				people+=1
-				local id=FolkLooks.ORDER[(people-1)%#FolkLooks.ORDER+1]
+				if not route.look then people+=1 end
+				local id=route.look and FolkLooks.ARCHETYPES[route.look] and route.look or FolkLooks.ORDER[(people-1)%#FolkLooks.ORDER+1]
 				local template=bodies:FindFirstChild(FolkLooks.ARCHETYPES[id].base or id)
 				local items=Folk.setItems(OutfitMeshes,FolkLooks.ARCHETYPES[id].set)
 				if template and items then

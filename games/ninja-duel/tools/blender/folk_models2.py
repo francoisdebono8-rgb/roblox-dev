@@ -613,33 +613,48 @@ def crest(o, kind, y=.12, part="UpperTorso", r=.5, pad=.1):
     zm = zb + .016
     N = Vector((0, 0, 1))
     white = lambda q, rr: grey(1)
-    if kind == "uchiha":          # a flame rising from a ring
+    E = lambda c, rx, ry: ellipsoid(mk, Vector((c[0], y + c[1], zm)), (rx, ry, .006), white, seg=12, rings=4)
+    L = lambda pts, w: band(mk, [Vector((px, y + py, zm)) for px, py in pts], [N] * len(pts), w, thick=.008, col=white)
+    # (25/12, 23 h 39, « plus proche ») each clan's own thing, drawn for the game, not its emblem
+    if kind == "uchiha":          # an open folding fan (the clan of the fan and of fire)
+        piv = (0, -r * .55)
         for k in range(7):
-            a = math.pi * (k / 6)
-            band(mk, [Vector((math.cos(a) * r * .62, y - .05 + math.sin(a) * r * .1, zm)), Vector((math.cos(a) * r * .3, y + r * .55, zm))], [N, N], .07, thick=.008, col=white)
-        ellipsoid(mk, Vector((0, y - r * .25, zm)), (r * .45, r * .25, .006), white, seg=16, rings=4)
-    elif kind == "hyuga":         # a diamond in a ring
-        pts = [Vector((0, y + r * .6, zm)), Vector((r * .45, y, zm)), Vector((0, y - r * .6, zm)), Vector((-r * .45, y, zm)), Vector((0, y + r * .6, zm))]
-        band(mk, pts, [N] * 5, .08, thick=.008, col=white)
-    elif kind == "akimichi":      # three round leaves
-        for k in range(3):
-            a = math.pi / 2 + k * math.tau / 3
-            ellipsoid(mk, Vector((math.cos(a) * r * .38, y + math.sin(a) * r * .38, zm)), (r * .25, r * .25, .006), white, seg=12, rings=4)
-    elif kind == "aburame":       # a ring of seven dots
-        for k in range(7):
-            a = k * math.tau / 7
-            ellipsoid(mk, Vector((math.cos(a) * r * .5, y + math.sin(a) * r * .5, zm)), (r * .1, r * .1, .006), white, seg=8, rings=4)
-    elif kind == "inuzuka":       # two fangs
+            a = math.radians(40 + 100 * k / 6)
+            L([piv, (math.cos(a) * r * .8, -r * .55 + math.sin(a) * r * .95)], .045)
+        L([(math.cos(math.radians(40 + 100 * k / 10)) * r * .8, -r * .55 + math.sin(math.radians(40 + 100 * k / 10)) * r * .95) for k in range(11)], .09)
+        E(piv, r * .1, r * .1)
+    elif kind == "hyuga":         # an eye, its pale iris
+        L([(-r * .7, 0), (-r * .3, r * .3), (r * .3, r * .3), (r * .7, 0)], .06)
+        L([(-r * .7, 0), (-r * .3, -r * .3), (r * .3, -r * .3), (r * .7, 0)], .06)
+        E((0, 0), r * .2, r * .2)
+    elif kind == "akimichi":      # a butterfly
         for sx in (-1, 1):
-            band(mk, [Vector((sx * r * .3, y + r * .45, zm)), Vector((sx * r * .18, y - r * .4, zm))], [N, N], .1, thick=.008, col=white)
-    elif kind == "nara":          # antlers
+            E((sx * r * .34, r * .2), r * .3, r * .26)
+            E((sx * r * .26, -r * .3), r * .2, r * .18)
+        L([(0, r * .45), (0, -r * .5)], .07)
+    elif kind == "aburame":       # a beetle
+        E((0, -r * .1), r * .28, r * .38)
+        E((0, r * .4), r * .14, r * .12)
         for sx in (-1, 1):
-            band(mk, [Vector((0, y - r * .5, zm)), Vector((sx * r * .3, y, zm)), Vector((sx * r * .5, y + r * .55, zm))], [N] * 3, .06, thick=.008, col=white)
-            band(mk, [Vector((sx * r * .3, y, zm)), Vector((sx * r * .1, y + r * .45, zm))], [N, N], .05, thick=.008, col=white)
-    elif kind == "yamanaka":      # a five-petal flower
+            for j, yy in enumerate((.15, -.1, -.35)):
+                L([(sx * r * .22, r * yy), (sx * r * .55, r * (yy + .1 - j * .1))], .04)
+    elif kind == "inuzuka":       # a dog's paw print
+        E((0, -r * .2), r * .3, r * .26)
+        for k, (px, py) in enumerate(((-.42, .2), (-.15, .42), (.15, .42), (.42, .2))):
+            E((r * px, r * py), r * .12, r * .14)
+    elif kind == "nara":          # a stag's head
+        E((0, -r * .25), r * .18, r * .3)
+        for sx in (-1, 1):
+            E((sx * r * .25, r * .0), r * .12, r * .06)
+            L([(sx * r * .1, r * .05), (sx * r * .3, r * .35), (sx * r * .55, r * .65)], .05)
+            L([(sx * r * .3, r * .35), (sx * r * .12, r * .6)], .04)
+            L([(sx * r * .42, r * .5), (sx * r * .68, r * .45)], .04)
+    elif kind == "yamanaka":      # a flower on its stem
         for k in range(5):
             a = math.pi / 2 + k * math.tau / 5
-            ellipsoid(mk, Vector((math.cos(a) * r * .35, y + math.sin(a) * r * .35, zm)), (r * .2, r * .2, .006), white, seg=10, rings=4)
+            E((math.cos(a) * r * .28, r * .15 + math.sin(a) * r * .28), r * .17, r * .17)
+        L([(0, -r * .05), (0, -r * .7)], .05)
+        E((r * .18, -r * .45), r * .14, r * .07)
 
 
 def _jacket(o, slot, length=.5, pad=.07, sleeves=.95, lower=None, seed=0):
@@ -650,7 +665,7 @@ def _jacket(o, slot, length=.5, pad=.07, sleeves=.95, lower=None, seed=0):
     F_lapel(o, slot + "Collar")
     if length:
         hip_skirt(o, slot, length, pad + .04, .05, seed + 1, name="JacketSkirt")
-    o.both("UpperArm", slot, lambda pc, part: sleeve(pc, part, -.06, min(1.02, sleeves), .03, flare=.04, seed=seed + 2))
+    o.both("UpperArm", slot, lambda pc, part: sleeve(pc, part, -.06, min(1.02, sleeves), .06, flare=.03, seed=seed + 2))
     if sleeves > 1:
         o.both("LowerArm", slot, lambda pc, part: sleeve(pc, part, -.02, sleeves - 1, .04, flare=.05, seed=seed + 3))
 
@@ -828,6 +843,217 @@ def item_v17_uchiha_kid():     # an Uchiha child: a dark tee with the crest, sho
     return o.items
 
 
+
+# ------------------------------------------------------------------ batch 3 (25/12, 23 h 39)
+# François : « vieux, jeune, emmenés de l'académie, ANBU, jônin, maître de classe, cheveux et tenues ».
+def _hair2(o, kind, seed=0):
+    """More heads of hair: a bald crown with its white ring, a bob, a low tail, a topknot, messy."""
+    from wardrobe_models import lock, skull
+    h = o.add("Head", "Hair")
+    if kind == "bald":            # an old man: bald on top, a ring of hair over the ears and the nape
+        for k in range(15):
+            a = math.radians(70 + 220 * k / 14)
+            lock(h, Vector((math.sin(a) * .64, .05, -math.cos(a) * .64)), (math.sin(a) * .3, -1, -math.cos(a) * .3), .28, .22, thick=.06, dark=.85, blunt=.4)
+    elif kind == "bob":           # a bob to the jaw, a straight fringe
+        skull(h, front=2.1, r=(.66, .68), top=.68, y0=-.2, z_off=.02, hairline=.34)
+        for k in range(15):
+            a = math.radians(-150 + 300 * k / 14)
+            lock(h, Vector((math.sin(a) * .66, .25, math.cos(a) * .66)), (math.sin(a) * .15, -1, math.cos(a) * .15), .62, .3, thick=.07, dark=.75, blunt=.5)
+        for k in range(8):
+            x = -.45 + .9 * k / 7
+            lock(h, Vector((x, .5, -.6)), (0, -1, -.15), .3, .16, thick=.05, dark=.75, blunt=.6)
+    elif kind == "lowtail":       # tied low at the nape, the tail down the back
+        skull(h, front=2.1, r=(.64, .66), top=.66, y0=-.05, z_off=.02, hairline=.42)
+        for k in range(6):
+            a = k / 6 * math.tau
+            lock(h, Vector((0, -.15, .62)), (math.cos(a) * .15, -1, math.sin(a) * .15 + .25), 1.1, .16, thick=.08, dark=.7, free=True)
+        for sx in (-1, 1):
+            lock(h, Vector((sx * .45, .45, -.52)), (sx * .1, -1, -.05), .55, .18, thick=.05, dark=.7)
+    elif kind == "topknot":       # short on the sides, a knot on the crown
+        skull(h, front=2.3, r=(.645, .655), top=.64, y0=-.02, z_off=.0, hairline=.45)
+        ellipsoid(h, Vector((0, .74, .1)), (.2, .16, .2), O().shade(.92, .05), seg=12, rings=8)
+        for k in range(5):
+            a = k / 5 * math.tau
+            lock(h, Vector((0, .82, .12)), (math.cos(a) * .5, .6, math.sin(a) * .5), .25, .12, thick=.06, dark=.7, free=True)
+    elif kind == "messy":         # a teen's mess: locks every way, longer on top
+        skull(h, front=2.1, r=(.66, .68), top=.72, y0=-.05, z_off=.02, hairline=.4)
+        for k in range(17):
+            a = math.radians(-160 + 320 * k / 16)
+            up = .7 if k % 2 else .2
+            lock(h, Vector((math.sin(a) * .55, .45, -math.cos(a) * .5)), (math.sin(a) * .7, up, -math.cos(a) * .7), .42, .24, thick=.08, dark=.65, curl=.1 * (k % 3))
+    return h
+
+
+def _strap(o, slot, part="UpperTorso", w=.12, pad=.08):
+    """A strap across the chest from the right shoulder to the left hip (a satchel's, a sword's)."""
+    S = O().size(part)
+    st = o.add(part, slot, name="Strap")
+    zf, zb = -(S.z / 2 + pad), S.z / 2 + pad
+    pts = [Vector((-S.x / 2 + .1, S.y / 2 + .02, zf * .6)), Vector((0, 0, zf)), Vector((S.x / 2 + pad, -S.y / 2 + .1, 0)),
+           Vector((0, 0, zb)), Vector((-S.x / 2 + .1, S.y / 2 + .02, zb * .6))]
+    nms = [Vector((0, 1, -.3)).normalized(), Vector((0, 0, -1)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, .3)).normalized()]
+    band(st, pts, nms, w, thick=.03)
+    return st
+
+
+def item_v18_old_man():        # an old man: a grey kimono to the ankles, a brown haori, a white beard, bald
+    o = O().Out()
+    up = o.add("UpperTorso", "Cloth", name="Kimono")
+    sleeve(up, "UpperTorso", -.02, 1.0, .06, folds=.012, seed=201, yoke=(.42, .34))
+    F_lapel(o, "Collar")
+    hip_skirt(o, "Cloth", 2.15, .1, .07, 202)
+    o.both("UpperArm", "Cloth", lambda pc, part: sleeve(pc, part, -.06, 1.02, .04, flare=.05, seed=203))
+    o.both("LowerArm", "Cloth", lambda pc, part: sleeve(pc, part, -.02, .7, .07, flare=.12, seed=204))
+    ha = o.add("UpperTorso", "Haori", name="Haori")
+    sleeve(ha, "UpperTorso", -.04, 1.0, .14, folds=.014, seed=205, thick=.05, yoke=(.46, .38))
+    hip_skirt(o, "Haori", .7, .18, .06, 206, name="HaoriSkirt")
+    o.both("UpperArm", "Haori", lambda pc, part: sleeve(pc, part, -.08, 1.04, .08, flare=.08, seed=207))
+    obi(o, "Obi", .76, .98, .09)
+    _hair2(o, "bald")
+    bd = o.add("Head", "Beard", name="Beard")
+    rows = []
+    for k in range(6):
+        u = k / 5
+        w_ = .46 * (1 - .7 * u ** 1.5)
+        rows.append([Vector((math.cos(t) * w_, -.3 - .7 * u, -.66 - .06 * u + math.sin(t) * (.09 * (1 - .6 * u)))) for t in [i / 20 * math.tau for i in range(20)]])
+    loft(bd, rows, O().shade(.95, .03), cap0=True, cap1=True)
+    for sx in (-1, 1):             # the long brows
+        band(bd, [Vector((sx * .1, .3, -.62)), Vector((sx * .32, .28, -.63)), Vector((sx * .44, .18, -.6))], [Vector((0, 0, -1))] * 3, .08, thick=.03)
+    face_kind(o, smile=True, closed=True, wrinkles=2)
+    tabi_zori(o, sock_slot="Tabi")
+    return o.items
+
+
+def item_v19_young_woman():    # a young kunoichi off duty: a wrap top with a high collar, a short skirt over shorts, arm warmers, a bob
+    o = O().Out()
+    up = o.add("UpperTorso", "Top", name="Top")
+    sleeve(up, "UpperTorso", -.02, 1.0, .05, folds=.01, seed=211, yoke=(.42, .34))
+    _high_collar(o, "Top", h=.2, flare=.0, open_front=False)
+    hip_skirt(o, "Skirt", .75, .1, .14, 212, split=True)
+    _legs(o, "Shorts", to=0.0, pad=.04, seed=213)
+    o.both("LowerArm", "Warmer", lambda pc, part: sleeve(pc, part, .05, .95, .05, flare=.06, folds=.02, seed=214))
+    o.both("LowerLeg", "Wrap", lambda pc, part: sleeve(pc, part, .1, .5, .03, thick=.02, folds=.012, seed=215))
+    obi(o, "Belt", .88, 1.0, .08)
+    _hair2(o, "bob")
+    face_kind(o, smile=True)
+    o.items += item_v02_sandals()
+    return o.items
+
+
+def item_v20_teacher():        # the academy's class master: the chûnin's uniform, a scroll in his belt, glasses, a topknot
+    o = O().Out()
+    o.items += item_v02_suit() + item_v02_vest() + item_v02_sandals()
+    _band_head(o, "Band", y=.3)
+    S = O().size("LowerTorso")
+    sc = o.add("LowerTorso", "Scroll", name="Scroll")
+    rows = [[Vector((-.6 + 1.2 * u, .35 + math.sin(t) * .16, S.z / 2 + .25 + math.cos(t) * .16)) for t in [i / 16 * math.tau for i in range(16)]] for u in (0, .1, .9, 1)]
+    loft(sc, rows, O().shade(.95, .04), cap0=True, cap1=True)
+    O().box(sc, (0, .35, S.z / 2 + .25), (.08, .17, .17), O().shade(.8, .03))
+    gl = o.add("Head", "Glass", mat="SmoothPlastic", name="Glasses")
+    N = Vector((0, 0, -1))
+    for sx in (-1, 1):
+        pts = [Vector((sx * .22 + .12 * math.cos(t), .08 + .1 * math.sin(t), -.63)) for t in [i / 16 * math.tau for i in range(17)]]
+        band(gl, pts, [N] * 17, .025, thick=.015)
+    band(gl, [Vector((-.1, .1, -.64)), Vector((.1, .1, -.64))], [N, N], .02, thick=.015)
+    _hair2(o, "topknot")
+    face_kind(o, smile=True)
+    return o.items
+
+
+def item_v21_student():        # an academy pupil: a tunic, shorts, a cloth band with no plate yet, his satchel, goggles round the neck
+    o = O().Out()
+    _suit(o, "Shirt", long_arms=False, seed=221)
+    hip_skirt(o, "Shirt", .25, .08, .04, 222, name="ShirtHem")
+    _legs(o, "Shorts", to=.15, pad=.06, seed=223)
+    _band_head(o, "Band", y=.35, width=.12, tails=True, plate=False)
+    _strap(o, "Strap", w=.1)
+    S = O().size("UpperTorso")
+    bag = o.add("UpperTorso", "Bag", name="Satchel")
+    O().box(bag, (S.x / 2 + .02, -S.y / 2 - .25, 0), (.14, .3, .34), O().shade(.92, .05))
+    O().box(bag, (S.x / 2 + .17, -S.y / 2 - .15, 0), (.02, .18, .3), O().shade(.8, .03))
+    gg = o.add("UpperTorso", "Goggles", name="Goggles")
+    for sx in (-1, 1):
+        ellipsoid(gg, Vector((sx * .2, S.y / 2 - .08, -(S.z / 2 + .14))), (.14, .1, .05), O().shade(.95, .02), seg=12, rings=6)
+    _hair(o, "fringe")
+    face_kind(o, smile=True)
+    tabi_zori(o, sole_slot="Sole", strap_slot="Thong")
+    return o.items
+
+
+def item_v22_anbu():           # an ANBU: the dark sleeveless suit, the pale armour on the chest, arm guards, a sword on the back, an animal mask
+    o = O().Out()
+    up = o.add("UpperTorso", "Suit", name="Suit")
+    sleeve(up, "UpperTorso", -.02, 1.0, .03, folds=.004, seed=231, yoke=(.4, .32))
+    lo = o.add("LowerTorso", "Suit", name="Seat")
+    sleeve(lo, "LowerTorso", .2, 1.05, .04, seed=232)
+    _legs(o, "Suit", to=.98, pad=.035, seed=233)
+    ar = o.add("UpperTorso", "Armor", name="Armor")
+    sleeve(ar, "UpperTorso", .02, .72, .11, folds=.0, seed=234, thick=.07, yoke=(.44, .36))
+    for y0 in (.25, .48):        # the plates' lines
+        sleeve(ar, "UpperTorso", y0, y0 + .03, .185, thick=.01, folds=0.0)
+    o.both("LowerArm", "Guard", lambda pc, part: sleeve(pc, part, .05, .85, .06, thick=.05, folds=.0, seed=235))
+    o.both("UpperArm", "Wrap", lambda pc, part: sleeve(pc, part, .6, .98, .03, thick=.02, folds=.012, seed=236))
+    o.both("LowerLeg", "Wrap", lambda pc, part: sleeve(pc, part, .45, .98, .045, thick=.02, folds=.012, seed=237))
+    _strap(o, "Strap", w=.09, pad=.13)
+    S = O().size("UpperTorso")
+    sw = o.add("UpperTorso", "Blade", name="Sword")
+    O().box(sw, (-.35, -.1, S.z / 2 + .2), (.06, .95, .05), O().shade(.9, .03))
+    O().box(sw, (-.35, .9, S.z / 2 + .2), (.13, .03, .07), O().shade(.85, .03))
+    O().box(sw, (-.35, 1.2, S.z / 2 + .2), (.045, .28, .045), O().shade(.7, .03))
+    m = o.add("Head", "Mask", mat="SmoothPlastic", name="Mask")
+    rows = []
+    for k in range(7):
+        u = k / 6
+        yy = .5 - u * 1.05
+        w_ = .62 * (1 - .25 * (2 * u - 1) ** 2) - .08 * u
+        rows.append([Vector((math.sin(t) * w_, yy, -.62 - .12 * math.cos(t) - .06 * (1 - abs(2 * u - 1)) - .08 * u * u)) for t in [i / 20 * (math.pi * 1.1) - math.pi * .55 for i in range(21)]])
+    loft(m, rows, O().shade(.97, .02), cap0=False, cap1=False)
+    ey = o.add("Head", "Ink", mat="SmoothPlastic", name="MaskEyes")
+    for sx in (-1, 1):
+        ellipsoid(ey, Vector((sx * .22, .12, -.79)), (.1, .05, .02), grey(1), seg=12, rings=6)
+    pt = o.add("Head", "Paint", mat="SmoothPlastic", name="MaskPaint")
+    N = Vector((0, 0, -1))
+    for sx in (-1, 1):
+        band(pt, [Vector((sx * .12, .38, -.79)), Vector((sx * .3, .26, -.78))], [N, N], .04, thick=.012)
+        band(pt, [Vector((sx * .2, -.05, -.81)), Vector((sx * .4, -.2, -.76))], [N, N], .05, thick=.012)
+    _hair(o, "spiky")
+    o.items += item_v02_sandals()
+    return o.items
+
+
+def item_v23_jonin():          # a jônin: the uniform and vest, his holster on the thigh, pouches at the back, gloves, the band worn low
+    o = O().Out()
+    o.items += item_v02_suit() + item_v02_vest() + item_v02_sandals()
+    _band_head(o, "Band", y=.28, width=.17)
+    hs = o.add("RightUpperLeg", "Holster", name="Holster")
+    sleeve(hs, "RightUpperLeg", .35, .5, .07, thick=.03, folds=0.0)
+    S = O().size("RightUpperLeg")
+    O().box(hs, (S.x / 2 + .1, .1 - S.y * 0, 0), (.07, .3, .25), O().shade(.9, .04))
+    Sl = O().size("LowerTorso")
+    pc = o.add("LowerTorso", "Holster", name="Pouches")
+    for x in (-.35, .35):
+        O().box(pc, (x, Sl.y / 2 - .25, Sl.z / 2 + .12), (.2, .18, .1), O().shade(.9, .04))
+    o.both("Hand", "Glove", lambda pc, part: sleeve(pc, part, .3, 1.0, .03, thick=.02, folds=.0))
+    _hair2(o, "messy")
+    face_kind(o, smile=False, brows_down=True)
+    return o.items
+
+
+def item_v24_young_man():      # a young genin off duty: a zipped jacket with its collar up, knee shorts, wraps, messy hair
+    o = O().Out()
+    _jacket(o, "Jacket", length=.15, pad=.06, sleeves=1.8, seed=241)
+    _high_collar(o, "Jacket", h=.3, flare=.04, open_front=True)
+    S = O().size("UpperTorso")
+    zp = o.add("UpperTorso", "Trim", name="Zip")
+    band(zp, [Vector((0, S.y / 2, -(S.z / 2 + .1))), Vector((0, -S.y / 2, -(S.z / 2 + .1)))], [Vector((0, 0, -1))] * 2, .05, thick=.012)
+    _trousers(o, "Pants", to=.3, pad=.08, seed=242)
+    o.both("LowerLeg", "Wrap", lambda pc, part: sleeve(pc, part, .3, .98, .035, thick=.02, folds=.012, seed=243))
+    _hair2(o, "messy")
+    face_kind(o, smile=True)
+    o.items += item_v02_sandals()
+    return o.items
+
+
 MODELS = {
     "V01Kimono": item_v01_kimono, "V01Haori": item_v01_haori, "V01Hair": item_v01_hair, "V01Face": item_v01_face, "V01Feet": item_v01_feet,
     "V02Suit": item_v02_suit, "V02Vest": item_v02_vest, "V02Headband": item_v02_headband, "V02Hair": item_v02_hair,
@@ -838,6 +1064,8 @@ MODELS = {
     "V08Akimichi": item_v08_akimichi, "V09Aburame": item_v09_aburame, "V10Inuzuka": item_v10_inuzuka,
     "V11Nara": item_v11_nara, "V12Yamanaka": item_v12_yamanaka, "V13Fruit": item_v13_fruit,
     "V14UchihaMan": item_v14_uchiha_man, "V15UchihaPolice": item_v15_uchiha_police, "V16UchihaWoman": item_v16_uchiha_woman, "V17UchihaKid": item_v17_uchiha_kid,
+    "V18OldMan": item_v18_old_man, "V19YoungWoman": item_v19_young_woman, "V20Teacher": item_v20_teacher, "V21Student": item_v21_student,
+    "V22Anbu": item_v22_anbu, "V23Jonin": item_v23_jonin, "V24YoungMan": item_v24_young_man,
 }
 
 SETS = {
@@ -901,6 +1129,23 @@ SETS = {
         "Strap": (150, 40, 40)})]),
     "PnjV17": ("Uchiha Kid", [("V17UchihaKid", {"Shirt": (34, 40, 64), "Shorts": (220, 216, 206), "Crest": (196, 46, 40), "CrestMark": (240, 236, 228),
         "Hair": (24, 22, 30), "Ink": (30, 26, 30), "Sole": (60, 50, 44), "Strap": (40, 40, 44)})]),
+    "PnjV18": ("Old Man", [("V18OldMan", {"Cloth": (120, 120, 126), "Collar": (236, 230, 216), "Haori": (96, 70, 50), "Obi": (60, 50, 44),
+        "Hair": (230, 228, 224), "Beard": (236, 234, 230), "Ink": (40, 30, 28), "Line": (150, 100, 76), "Tabi": (240, 238, 232), "Sole": (150, 112, 74), "Strap": (60, 50, 44)})]),
+    "PnjV19": ("Young Woman", [("V19YoungWoman", {"Top": (170, 60, 80), "TopCollar": (120, 40, 60), "Skirt": (60, 60, 76), "Shorts": (40, 40, 48),
+        "Warmer": (230, 226, 216), "Wrap": (230, 226, 216), "Belt": (40, 40, 48), "Hair": (90, 50, 110), "Ink": (40, 30, 40), "Sandal": (44, 54, 86)})]),
+    "PnjV20": ("Academy Teacher", [("V20Teacher", {"Suit": (40, 48, 76), "Tape": (232, 228, 218), "Vest": (104, 128, 78), "Pocket": (96, 118, 72),
+        "Trim": (70, 86, 52), "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Plate": (200, 204, 210), "Scroll": (236, 226, 196), "Glass": (40, 36, 34),
+        "Hair": (50, 36, 30), "Ink": (36, 28, 28)})]),
+    "PnjV21": ("Academy Pupil", [("V21Student", {"Shirt": (230, 150, 60), "Shorts": (60, 70, 100), "Band": (60, 90, 170), "Strap": (110, 76, 50),
+        "Bag": (130, 90, 56), "Goggles": (150, 210, 230), "Hair": (60, 40, 30), "Ink": (36, 28, 28), "Sole": (150, 112, 74), "Thong": (60, 50, 44)})]),
+    "PnjV22": ("ANBU", [("V22Anbu", {"Suit": (34, 34, 40), "Armor": (196, 198, 204), "Guard": (180, 182, 188), "Wrap": (220, 216, 206),
+        "Strap": (60, 56, 50), "Blade": (50, 50, 56), "Mask": (240, 238, 234), "Ink": (20, 20, 24), "Paint": (190, 40, 40), "Hair": (120, 120, 130),
+        "Sandal": (30, 30, 36)})]),
+    "PnjV23": ("Jonin", [("V23Jonin", {"Suit": (40, 48, 76), "Tape": (232, 228, 218), "Vest": (98, 124, 76), "Pocket": (90, 112, 70), "Trim": (66, 82, 50),
+        "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Plate": (200, 204, 210), "Holster": (40, 48, 76), "Glove": (36, 36, 42), "Hair": (90, 60, 40),
+        "Ink": (36, 28, 28)})]),
+    "PnjV24": ("Young Man", [("V24YoungMan", {"Jacket": (230, 120, 40), "JacketCollar": (40, 40, 50), "Trim": (40, 40, 50), "Pants": (50, 56, 80),
+        "Wrap": (230, 226, 216), "Hair": (40, 30, 26), "Ink": (36, 28, 28), "Sandal": (44, 54, 86)})]),
 }
 
 # ------------------------------------------------------------------ the crowd: variants of every type
@@ -921,7 +1166,7 @@ for _k in [k for k in SETS if k.startswith("PnjV")]:
         for _m, _cols in _parts:
             _c = dict(_cols)
             for _slot in list(_c):
-                if _slot in _pal and not (_k in ("PnjV07",) and _slot == "Robe") and not (_k in ("PnjV14", "PnjV15", "PnjV16", "PnjV17") and _slot in ("Shirt", "Hair", "Vest", "Suit", "Jacket", "Cloth")):
+                if _slot in _pal and not (_k in ("PnjV07",) and _slot == "Robe") and not (_k in ("PnjV22", "PnjV20", "PnjV23") and _slot != "Hair") and not (_k in ("PnjV14", "PnjV15", "PnjV16", "PnjV17") and _slot in ("Shirt", "Hair", "Vest", "Suit", "Jacket", "Cloth")):
                     _c[_slot] = _pal[_slot]
             _new.append((_m, _c))
         SETS["%s%s" % (_k, "abc"[_vi])] = (_nm, _new)
