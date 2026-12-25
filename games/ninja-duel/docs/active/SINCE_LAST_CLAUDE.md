@@ -31,7 +31,7 @@ François, 25/12 à 13 h 25 : « j'aimerais qu'on s'attarde déjà au bras, à n
 
 François, 25/12 : il a envoyé `Ninja_Duel_Audit_UI.pdf` (31 écrans, P0/P1/P2) et a validé l'option 3 (« Tu peux commencer ») : d'abord les retouches rapides sur tout le jeu, puis les maquettes des quatre écrans clés (menu, boutique, arbre, HUD de duel).
 - **Boutique** (`Client/ShopPanel.luau`) :
-  - Plus de bouton gris « SOON ». Un objet qu'on gagne en duel affiche son moyen (🔒 + `how`), et un objet pas encore en vente affiche « NOT SOLD YET ». Les passes et packs de Ryō sans produit publié affichent « NOT ON SALE YET » au lieu d'un bouton. Le pied « Coming soon. » disparaît.
+  - Plus de bouton gris « SOON ». Un objet qu'on gagne en duel affiche son moyen (🔒 + `how`), et un objet pas encore en vente affiche « NOT ON SALE YET ». Les passes et packs de Ryō sans produit publié affichent « NOT ON SALE YET » au lieu d'un bouton. Le pied « Coming soon. » disparaît.
   - Les miniatures vides sont dessinées (`Panel.thumb`) : poses de victoire et emotes en silhouette, auras en halo de leur couleur, cadres autour d'un visage, titres sur une plaque.
 - **HUD de duel** (`Shared/UIAssets.TechniqueIcon`) : deux cartes d'un même kit n'ont plus le même symbole. Il y a 10 nouveaux pictos (phoenix, crow, palms64, coffin, dune, shield, kick, clones, blades, slash), générés par `assets/ui/icons_v3.py`. Tant qu'ils ne sont pas envoyés sur le compte, la carte montre le nom court au lieu du picto. Envoi en attente de l'accord de François (METHODE_SYPHODEV § 13).
 - **Fin de duel** (`Client/UI.luau`) : le résultat n'est dit qu'une fois, par le titre « VICTORY 2–0 ». Le tampon « WIN » ne reste que pour un duel regardé, et la ligne devient « VS  <rival> ». `tests/HudText.spec.luau` est mis à jour.

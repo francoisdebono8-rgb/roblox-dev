@@ -407,7 +407,7 @@ test("DA v3 shop: the buttons' states, the Ryō still missing, the outfit's figu
 	local t2,k2,short=says({kind="ryo",price=3000,afford=false},1250);assert(k2=="off" and short==1750 and t2=="NEED 1,750 MORE","a look too dear: "..t2)
 	assert(select(2,says({kind="equipped"}))=="off" and select(1,says({kind="equipped"}))=="WORN","the worn look")
 	assert(select(2,says({kind="owned"}))=="paper","an owned look is not a plain button")
-	assert(select(2,says({kind="robux",product=1}))=="red" and select(2,says({kind="soon"}))=="note" and select(1,says({kind="soon"}))=="NOT SOLD YET","Robux / soon (DESIGN 25/12: a note, not a grey button)")
+	assert(select(2,says({kind="robux",product=1}))=="red" and select(2,says({kind="soon"}))=="note" and select(1,says({kind="soon"}))=="NOT ON SALE YET","Robux / soon (DESIGN 25/12: a note, not a grey button)")
 	assert(select(2,says({kind="earn",how="Win 10 duels"}))=="note","a look earned in duels is said, not a button")
 	-- the masters' outfits: a figure in the set's own colours
 	local naruto=Shop.item("SetNaruto")

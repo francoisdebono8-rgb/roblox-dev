@@ -561,7 +561,7 @@ function Panel.lookButton(state,ryo)
 	-- (DESIGN 25/12, audit UI 13-17: « les SOON ressemblent à des boutons ») a look
 	-- to earn says how, one not sold yet says so: neither is a button
 	if state.kind=="earn" then return upper(state.how or "EARN IT IN DUELS"),"note" end
-	return "NOT SOLD YET","note"
+	return "NOT ON SALE YET","note"
 end
 -- (23/11, DEC-049) passes not sold: what is already given (MORE BUILDS),
 -- what does not exist yet (EARLY ACCESS)
