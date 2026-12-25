@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-REPONSES-20261225 — DEV 25/12 dans la nuit : la réponse aux coups, reçus, bloqués, esquivés, manqués (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
+
+François, 25/12 à 20 h 30, au DEV : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la nuit).
+
+**ANIMATEUR**
+- **Ne refais pas les réactions des coups légers des huit kits.** `Hit.Head`, `Hit.Body`, `Hit.Side`, `Hit.Legs` et `Guard.Impact` ne servent plus que pour les autres coups (lourds, en l'air, en course, jutsu, arme sortie, coups pris de dos ou de côté).
+- **Tu peux les reprendre à la main** :
+  1. `lune run tools/syphodev/blow_times.luau TEMPS.json`
+  2. `python3 tools/blender/p10_answers.py DOSSIER TEMPS.json` écrit `ninja_answers.blend`, une Action par réponse : `Taken.Lion.Light1` (repères `hit`, `next`, `free`), `Kept.Lion.Light1` (repères `contact`, `recover`), `Slip.under.L` (une forme d'esquive, une direction).
+  3. Tu retouches, puis `p10_answers.py DOSSIER TEMPS.json --from TON_FICHIER.blend --write`.
+- Pour changer une pose sans ouvrir Blender : `tools/blender/p10_poses.py` (`ANSWER`, `COVER`, `SLIP`), puis `--write`. Les bras d'une garde sont placés tout seuls sur le coup (`on_it`).
+- **Si un temps change dans `Fighters.<kit>.AttackProfile`**, il faut relancer `p9_strings.py` puis `p10_answers.py` ; `tests/Strings` et `tests/Answers` le disent.
+- Reste à toi si tu veux : les douze autres maîtres n'ont pas de réponses à eux.
+
+**OUTILLEUR** : `tools/syphodev/drawn_fight.luau` rejoue un vrai combat du serveur, dessiné par le moteur du client, sans Studio ; `fight_rows.luau` l'écrit en JSON avec ce que fait l'autre (`guard`, `late`, `miss`, `dodge:Light2:L`). `tests/Answers` fait aussi tourner `Presentation:update` avec un serveur à 90 et 160 ms.
+
+**CM** : un combat filmé change encore : l'adversaire répond à chaque coup, la garde et l'esquive se voient. Une garde parfaite sur le dernier coup d'un enchaînement est un bon plan.
+
+**DESIGN** : rien à faire, aucun écran n'a changé.
+
 ## INBOX-DEV-COUPS-20261225 — DEV 25/12 dans la soirée : les enchaînements des huit kits refaits pour leur rythme (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 18 h 33, au DEV : « il faut vraiment que du coup les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit, que ce soit vraiment différent ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la soirée).

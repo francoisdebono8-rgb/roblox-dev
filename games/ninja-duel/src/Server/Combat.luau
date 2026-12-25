@@ -462,6 +462,7 @@ function Combat:damage(attacker,victim,amount,heavy,readEligible)
 	-- Studio tooling only: where damage comes from, to tune fight length.
 	if self.damageLog then table.insert(self.damageLog,{t=self.now,by=attacker.fighterId,amount=amount,tag=self.damageTag or "other",hits=victim.comboHits}) end
 	victim.impactSerial=(victim.impactSerial or 0)+1; victim.impactHeavy=heavy or weight>=12
+	victim.hitMove=nil -- (Brawler names a blow of a string)
 	-- (25/12) the blow that ends a string is one whatever it takes: deep in a combo its
 	-- damage is scaled down and it was drawn, heard and held as a light one
 	local pending=attacker.pending

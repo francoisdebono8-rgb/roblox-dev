@@ -24,7 +24,7 @@ for _,kit in H.load("Shared/BetaRoster") do
 			local p=def.AttackProfile and (def.AttackProfile[name] or def.AttackProfile[spec.clip or ""]) or {}
 			out[kit].blows[name]={startup=spec.startup*(p.startup or 1),active=spec.active*(p.active or 1),recovery=spec.recovery*(p.recovery or 1),
 				stop=Presentation.STEP_STOP[Presentation.stepOf(name)] or 0,
-				travel=(spec.travel or 0)*(p.travel or 1)*(def.CombatTravel or 1),stun=p.stun or spec.stun,range=p.range or spec.range,contact=p.contact or spec.contact,kind=p.kind or spec.kind,zone=p.zone or spec.zone}
+				travel=(spec.travel or 0)*(p.travel or 1)*(def.CombatTravel or 1),stun=p.stun or spec.stun,range=p.range or spec.range,contact=p.contact or spec.contact,kind=p.kind or spec.kind,zone=p.zone or spec.zone,side=p.side or spec.side or 1}
 		end
 	end
 end

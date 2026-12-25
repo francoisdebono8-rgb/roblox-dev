@@ -63,4 +63,10 @@ for name,clip in require(script.Parent.AuthoredJutsu45b) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu46) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu46b) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu46c) do all[name]=clip end
+-- (25/12, François: « le même système, mais pour la réception des coups ») how each of those blows is taken (Taken.<kit>.<blow>), kept on a guard (Kept.*) and dodged (Slip.<shape>.<way>), tools/blender/p10_answers.py
+for name,clip in require(script.Parent.AuthoredJutsu47) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu47b) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu47c) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu47d) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu47e) do all[name]=clip end
 return all

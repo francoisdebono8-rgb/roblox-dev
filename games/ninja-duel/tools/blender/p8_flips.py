@@ -23,6 +23,7 @@ and one behind while he is upside down, the arms trail, the turn is very quick a
   Parkour.Fly.Roll                 the roll over one shoulder of a runner who lands
   Parkour.Fly.LandThree LandSkid LandSquat   a hand on the ground and a leg stretched; side on, braking; on both heels
 """
+import json
 import math
 import os
 import re
@@ -371,7 +372,7 @@ def to_blender(built, path, pre="Fly."):
                 k.interpolation = "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO"
         for m, t in c["markers"].items():
             act.pose_markers.new(m).frame = int(round(t * FPS))
-        act["length"] = c["length"]
+        act["length"] = c["length"]; act["notes"] = json.dumps({"meta": c.get("meta", {}), "markers": c["markers"]})
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True)
 
 
@@ -396,7 +397,9 @@ def from_blender(path, pre="Fly."):
                 T[j] = (np.zeros(3), W[p0].T @ W[p1])
             hips = np.array(ob.pose.bones["LowerTorso"].matrix)[:3, 3] - rest["LowerTorso"][:3, 3]
             T["Root"] = (TO.T @ hips, T["Root"][1]); frames.append(T)
-        out[act.name[len(pre):]] = {"length": length, "markers": {m.name: round(m.frame / FPS, 4) for m in act.pose_markers}, "frames": frames}
+        # (Blender's markers sit on whole frames: one nobody has moved keeps its exact time)
+        notes = json.loads(act.get("notes", "{}")); exact = notes.get("markers", {}); at = lambda m: exact[m.name] if m.name in exact and abs(exact[m.name] * FPS - m.frame) <= .51 else round(m.frame / FPS, 4)
+        out[act.name[len(pre):]] = {"length": length, "markers": {m.name: at(m) for m in act.pose_markers}, "meta": notes.get("meta", {}), "frames": frames}
     return out
 
 
@@ -464,7 +467,7 @@ def rows(c):
             if l and sum(q[k] * l[-1][o + k] for k in range(4)) < 0:
                 q = -q
             l.append([round(float(v), 4) for v in (list(T[j][0]) if j == "Root" else []) + list(q)])
-    return {"fps": FPS, "frames": len(c["frames"]), "length": round(c["length"], 4), "loop": False, "markers": dict(c["markers"]), "meta": {"source": "blender", "e2": 1}, "joints": J}
+    return {"fps": FPS, "frames": len(c["frames"]), "length": round(c["length"], 4), "loop": False, "markers": dict(c["markers"]), "meta": dict({"source": "blender", "e2": 1}, **c.get("meta", {})), "joints": J}
 
 
 def measure(name, c):

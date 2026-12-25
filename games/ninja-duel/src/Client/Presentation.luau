@@ -37,6 +37,14 @@ Presentation.STOP={light=.07,air=.07,flow=.06,palm=.06,kunai=.035,shuriken=.03,b
 Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2}
 Presentation.STEP_STOP={.05,.075,.1,last=.17}
 Presentation.SNAP=.06
+-- (25/12, the answers to the blows, tools/blender/p10_answers.py) What is left, `t` seconds after the screen lets go, of the
+-- place where the struck body was held: it used to jump to where the server had already carried it, half a stud or more in
+-- one frame; it is thrown there, the way its feet step.
+Presentation.LET_GO=.05
+function Presentation.held(t)
+	if t>=.3 then return 0 end
+	return math.exp(-math.max(t,0)/Presentation.LET_GO)
+end
 local STRUCK={light=true,air=true,finisher=true,launcher=true,slam=true}   -- a blow on a body, not a blade nor a jutsu
 function Presentation.stepOf(name,style)
 	if style=="finisher" or style=="launcher" or style=="slam" or (name and Presentation.guessStyle(name)=="finisher") then return "last" end
@@ -663,6 +671,72 @@ function Presentation.contactOf(name,fighterId)
 	prof=prof and (prof[name] or prof[spec.clip or ""]) or {}
 	return spec.startup*(prof.startup or 1)
 end
+local function profileOf(name,fighterId)
+	local spec=Attacks[name or ""]
+	if not spec then return nil,nil end
+	local prof=Fighters[fighterId or ""] and Fighters[fighterId].AttackProfile
+	return spec,prof and (prof[name] or prof[spec.clip or ""]) or {}
+end
+-- (pure) (25/12) The name of the blow `name` of `actor`, as its answers know it (Server/Brawler.moveName: the same rule).
+function Presentation.moveOf(actor,name)
+	if not actor or not name or actor.attackVariant~=nil or actor.armed==true then return nil end
+	return tostring(actor.clips or actor.fighterId).."."..name
+end
+-- (pure) (25/12, François: « le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se
+-- déplace ») The blow `foe` has on its way at a body `gap` studs from him, or has just thrown at it, read on the clock he is
+-- drawn with (VelmoraMotionEngine Motion.SEEN): `move`, `blow` its number, `t` seconds since it landed (below zero: still to come), and how many studs short of
+-- the body it ends (`close`, below zero: it reaches him).
+function Presentation.incoming(foe,clock,gap)
+	local name=foe and foe.attackName
+	if not name or not clock or foe.reaction or foe.airborne then return nil end
+	if foe.state~="Startup" and foe.state~="Active" and foe.state~="Recovery" then return nil end
+	local move=Presentation.moveOf(foe,name)
+	local spec,prof=profileOf(name,foe.fighterId)
+	if not move or not spec or not prof then return nil end
+	local lands=Presentation.contactOf(name,foe.fighterId)
+	local t=(clock.attackElapsed or 0)-lands
+	-- (what is left of his step in, stopped by the other's body)
+	local step=(spec.travel or 0)*(prof.travel or 1)*math.clamp(-t/math.max(lands,.05),0,1)
+	return {move=move,blow=clock.blow or 0,t=t,close=gap-(prof.contact or spec.contact or 3.6)-1.1-step}
+end
+-- (25/12, measured on the drawn fight: the screen stopped on a blow the struck one had not taken yet, his body answered it when
+-- the server's word came, a round trip later: « ça fait un décalage ») What the server will say of the blow `name` of `h`,
+-- landed at `me` on the body at `them` that looks along `look`: he takes it on the frame it touches him.
+Presentation.TAKEN_WAIT=.35
+function Presentation.struckBy(h,name,me,them,look)
+	local spec,prof=profileOf(name,h and h.fighterId)
+	local move=Presentation.moveOf(h,name)
+	if not spec or not prof or not move then return nil end
+	local reaction=prof.reaction or spec.reaction
+	if reaction~="HitStun" and reaction~="Knockback" then return nil end
+	local from=Vector3.new(me.X-them.X,0,me.Z-them.Z)
+	local face=Vector3.new(look.X,0,look.Z)
+	if from.Magnitude<.05 or face.Magnitude<.05 then return nil end
+	from=from.Unit;face=face.Unit
+	return {reaction=reaction,hitMove=move,hitFrom=from,hitAngle=math.deg(math.atan2(face:Cross(from).Y,face:Dot(from))),hitStrength=.4,
+		hitZone=prof.zone or spec.zone,hitKind=prof.kind or spec.kind,hitTwist=prof.side or spec.side or 1,
+		reactionFor=if reaction=="HitStun" then prof.stun or spec.stun else nil}
+end
+function Presentation:applyTaken(actor,now)
+	local g=self.takenGuess
+	if not g then return actor end
+	local serial=actor.impactSerial or 0
+	if serial~=g.serial then
+		-- the server's word on it: the same blow goes on from where it is
+		self.takenGuess=nil
+		local clock=self.clocks.bot
+		if clock and actor.reaction and clock.reaction==g.view.reaction then clock.reaction=actor.reaction;clock.impactSerial=serial end
+		return actor
+	end
+	if now-g.at>Presentation.TAKEN_WAIT or actor.state=="Guarding" or actor.state=="Dodging" or (actor.health or 1)<=0 or actor.groundPose~=nil or actor.airborne then
+		self.takenGuess=nil
+		return actor
+	end
+	local v=table.clone(actor)
+	for k,x in g.view do v[k]=x end
+	v.impactSerial=-1-serial;v.attackName=nil
+	return v
+end
 function Presentation:predictStrike(action,data,now,ahead)
 	local h=data and data.human
 	if not h or h.reaction or h.wall or h.groundPose or (h.health or 1)<=0 or (h.guess and h.guess.held) then return end
@@ -992,18 +1066,25 @@ function Presentation:smoothStep(data,dt)
 			local target=drawn
 			-- (FEEL 05/11) Hit stop: the struck body holds where the blow met it
 			-- and shakes along the blow (a few studs-tenths, 30 Hz), then its
-			-- track catches up. Only a body this client does not simulate (the
-			-- opponent): the player's own root is his physics.
+			-- track catches up. (25/12) The player's own body as well, it is the
+			-- server's like the other one: struck, he slid a stud away while the
+			-- screen was stopped on the fist. The lens follows the track, not him.
 			local now=os.clock()
 			local isFrozen,f=self:frozen(key,now)
-			if isFrozen and f.struck and key~="human" and st.drawnCF then
+			if isFrozen and f.struck and st.drawnCF then
 				f.hold=f.hold or st.drawnCF.Position
 				local dir=f.dir
 				if typeof(dir)~="Vector3" or dir.Magnitude<.05 then dir=target.RightVector end
 				local fade=math.clamp((f.untilT-now)/math.max(f.untilT-f.from,1e-3),0,1)
-				local wobble=math.sin((now-f.from)*2*math.pi*30)*f.amp*fade
+				local wobble=math.sin((now-f.from)*2*math.pi*30)*f.amp*fade*(if key=="human" then .5 else 1)
 				target=target.Rotation+(f.hold+Vector3.new(dir.X,0,dir.Z).Unit*wobble)
-			elseif f and not isFrozen then f.hold=nil end
+			elseif f and not isFrozen and f.hold then
+				local left=Presentation.held(now-f.untilT)
+				if left<=0 then f.hold=nil else
+					f.gap=f.gap or f.hold-target.Position
+					target=target+f.gap*left
+				end
+			end
 			if (target.Position-root.Position).Magnitude>1e-4 or target.LookVector:Dot(root.CFrame.LookVector)<.99999 then
 				model:PivotTo(target*root.CFrame:Inverse()*model:GetPivot())
 			end
@@ -1158,6 +1239,7 @@ local function clockFor(self,key,actor,now)
   -- launcher's kick was cut off by the chase before it ever showed).
   clock.attackName=actor.attackName;clock.attackSerial=actor.attackSerial or 0
   clock.attackAt=now-math.clamp(actor.attackElapsed or 0,0,.12)
+  clock.blow=(clock.blow or 0)+1
   -- (25/12) his last blow, that the screen had not guessed: the server was first
   -- (a guessed one's view has a serial below zero, and has drawn back already)
   if key=="human" and (actor.attackSerial or 0)>0 and actor.state=="Startup" then
@@ -1199,6 +1281,17 @@ function Presentation:landing(key,actor,previous,now)
  end
  return true,math.clamp((now-landing.at)/landing.duration,0,1),landing.strong
 end
+-- The blow the other one (`foe`: what is drawn of him, `body`: his model) has on its way at the body `root`, if they face each other.
+function Presentation:comingAt(root,body,foe)
+ local them=body and body:FindFirstChild("HumanoidRootPart")
+ if not root or not them or not foe then return nil end
+ local to=them.Position-root.Position
+ local flat=Vector3.new(to.X,0,to.Z)
+ if math.abs(to.Y)>3 or flat.Magnitude<.05 or flat.Magnitude>16 then return nil end
+ local way=flat.Unit
+ if root.CFrame.LookVector:Dot(way)<.3 or them.CFrame.LookVector:Dot(-way)<.5 then return nil end
+ return Presentation.incoming(foe.actor,foe.clock,flat.Magnitude)
+end
 function Presentation:update(data,dt)
  dt=math.max(dt or 1/60,.001)
  -- One presentation tick per rendered frame; every pose below reads this clock.
@@ -1215,7 +1308,7 @@ function Presentation:update(data,dt)
   -- right. Normal presentation never snaps the skeleton.
   self.epoch=data.epoch
   table.clear(self.clocks);table.clear(self.last);table.clear(self.smooth);table.clear(self.landings)
-  self.lead=nil;self.prediction=nil;self.guessed=nil;self.movePrediction=nil;self.strikeGuess=nil;self.localHit=nil;table.clear(self.freeze)
+  self.lead=nil;self.prediction=nil;self.guessed=nil;self.movePrediction=nil;self.strikeGuess=nil;self.localHit=nil;self.takenGuess=nil;table.clear(self.freeze)
   self.smears={}
   if players.LocalPlayer.Character then Motion.reset(players.LocalPlayer.Character) end
   if self.botModel then Motion.reset(self.botModel) end
@@ -1227,15 +1320,12 @@ function Presentation:update(data,dt)
  local bot=Presentation.opponent(data,folder)
  self.botModel=bot
  local models={human=character,bot=bot}
- for key,model in models do
-  local actor=data[key];local previous=self.last[key]
+ -- (25/12) What each of the two is doing on this frame, first; then both are drawn: a body answers the blow the other one is
+ -- drawn throwing, on the same clock.
+ local shown={}
+ for _,key in {"human","bot"} do
+  local model,actor=models[key],data[key]
   if model and actor then
-   -- The motion engine owns every joint. A Humanoid Animator (run locally for
-   -- the player's own character) resets the joints between our write and the
-   -- render, which left the body in its rest pose; remove it on this client.
-   local humanoid=model:FindFirstChildOfClass("Humanoid")
-   local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
-   if animator then animator:Destroy() end
    if key=="human" then
     actor=self:applyPrediction(actor,now)
     local me=model:FindFirstChild("HumanoidRootPart")
@@ -1252,9 +1342,23 @@ function Presentation:update(data,dt)
      self:hitstop({human=false,bot=true},hit.style,dir,now,hit.step)
      local flash=FLASH[hit.style]
      if flash and bot then pcall(Presentation.flash,bot,flash[1],flash[2]) end
+     local view=if me and them and data.bot then Presentation.struckBy(actor,hit.name,me.Position,them.Position,them.CFrame.LookVector) else nil
+     self.takenGuess=if view then {at=now,serial=data.bot.impactSerial or 0,view=view} else nil
     end
-   end
-   local clock=clockFor(self,key,actor,now)
+   else actor=self:applyTaken(actor,now) end
+   shown[key]={actor=actor,clock=clockFor(self,key,actor,now)}
+  end
+ end
+ for key,model in models do
+  local previous=self.last[key]
+  if shown[key] then
+   local actor,clock=shown[key].actor,shown[key].clock
+   -- The motion engine owns every joint. A Humanoid Animator (run locally for
+   -- the player's own character) resets the joints between our write and the
+   -- render, which left the body in its rest pose; remove it on this client.
+   local humanoid=model:FindFirstChildOfClass("Humanoid")
+   local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+   if animator then animator:Destroy() end
    local root=model:FindFirstChild("HumanoidRootPart")
    -- The body is drawn on a smoothed track of the replicated root (see
    -- Presentation:smoothStep, run just before each frame is rendered).
@@ -1296,6 +1400,7 @@ function Presentation:update(data,dt)
     and ((key=="human")==(data.winner=="PlayerFighter"))
    local other=if key=="human" then "bot" else "human"
    visual.lookAt=self:visualRoot(other) or (data[other] and data[other].position)
+   visual.incoming=self:comingAt(root,models[other],shown[other])
    -- Throws and casts run on the shared server clock (slightly behind, like the
    -- projectiles), so the blade leaves the hand on the frame it starts flying.
    if data.serverNow then

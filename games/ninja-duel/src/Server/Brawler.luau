@@ -1747,6 +1747,8 @@ function Brawler.hit(c,a,p)
  if nature=="Wind" then impulse=NinjaArts.gust(a,impulse) end
  -- What the body took: the client answers a head snap, a fold, a swept base.
  b.hitZone=spec.zone;b.hitKind=spec.kind;b.hitTwist=(spec.side or 1)*(if (a.angleSide or 0)~=0 and spec.orbit then a.angleSide else 1)
+ -- (25/12) and which blow it was: each light blow of a kit has its own answer (Client/AuthoredJutsu47).
+ b.hitMove=Brawler.moveName(a,p.name)
  -- A strike that backs off as it lands (Attacks retreat, studs: Madara's heel
  -- with the blade held across, Hiruzen's heel with the point covering).
  if spec.retreat then
@@ -1801,6 +1803,11 @@ function Brawler.hit(c,a,p)
   if p.name=="Throw" then a.pursuitUntil=math.max(a.pursuitUntil or 0,c.now+.9);c:cue(a,"THROWN • E TO CHASE",.8) end
  end
  Brawler.event(c,a,"Hit");return true
+end
+-- (pure) The blow as its clips call it ("Lion.Light1"): bare-handed and not a variant, whose gesture is another one.
+function Brawler.moveName(a,name)
+ if a.attackVariant~=nil or a.armed==true or not name then return nil end
+ return tostring(a.clips or a.fighterId).."."..name
 end
 -- Degrees/s a held body turns to its grabber (07/11, game feel).
 Brawler.GRAB_TURN=900

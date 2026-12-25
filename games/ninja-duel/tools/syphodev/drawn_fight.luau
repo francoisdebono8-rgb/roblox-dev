@@ -1,0 +1,106 @@
+-- Two bodies fighting as the game draws them, frame by frame, without Studio: the server's own duel (tests/Harness), the button
+-- hammered, and both bodies drawn by the client's pose engine (Client/VelmoraMotionEngine) with its freeze on each contact.
+-- For looking at the blows (tools/syphodev/fight_rows.luau) and for testing how they are answered (tests/Answers.spec.luau).
+--   run(kit,foe,seconds,blows,what) -> {frames: {a,b: {root, joints, mode, state, move, reaction, seen}}, hits}
+--   blows: how many before he lets go of the button; what: see fight_rows.luau.
+return function(H)
+local V=H.V
+local Motion=H.load("Client/VelmoraMotionEngine")
+local Presentation=H.load("Client/Presentation")
+local Brawler=H.load("Server/Brawler")
+local Attacks,Fighters=H.load("Shared/Attacks"),H.load("Shared/Fighters")
+return function(kit,foe,seconds,blows,what)
+what=what or {}
+if not foe or foe=="-" then foe=if kit=="Leaf" then "Lion" else "Leaf" end
+H.clearWalls()
+local c,a,b=H.duel(kit,foe)
+local profile=function(name) local p=Fighters[kit].AttackProfile;return p and (p[name] or p[Attacks[name].clip or ""]) or {} end
+local far=2.6
+if what[1]=="miss" then local s,p=Attacks.Light1,profile("Light1");far=((p.contact or s.contact or 3.6)+(s.travel or 0)*(p.travel or 1)*.6)/2 end
+c:relocate(a,V.new(0,3,far));c:relocate(b,V.new(0,3,-far))
+a.root.CFrame=H.C.lookAt(a.root.Position,b.root.Position);b.root.CFrame=H.C.lookAt(b.root.Position,a.root.Position)
+local clocks,struck={[a]={},[b]={}},b
+local freeze=0
+local clock=0
+local function visual(x,other)
+	local k=clocks[x]
+	local held=clock<freeze
+	if held then k.held=k.held or clock elseif k.held then
+		local d=clock-k.held;k.held=nil
+		if k.at then k.at+=d end
+		if k.hit then k.hit=if k.taken then clock-k.taken else k.hit+d end
+		k.taken=nil
+	end
+	local at=k.held or clock
+	if x.attackName~=k.name or (x.attackSerial or 0)~=k.serial then k.name=x.attackName;k.serial=x.attackSerial or 0;k.blow=(k.blow or 0)+1;k.at=clock-math.clamp(c.now-(x.attackStarted or c.now),0,.12) end
+	if x.reaction~=k.reaction or (x.reaction and (x.impactSerial or 0)~=k.impact) then k.reaction=x.reaction;k.hit=clock end
+	k.impact=x.impactSerial or 0
+	local v={id=x.id,fighterId=x.fighterId,clips=x.clips,health=x.health,maxHealth=x.def.Health,state=x.state,airborne=x.airborne,reaction=x.reaction,attackName=x.attackName,
+		attackSerial=x.attackSerial or 0,attackVariant=x.attackVariant,whiffed=if x.state=="Recovery" and x.attackWhiffed then true else nil,impactSerial=x.impactSerial or 0,
+		impactHeavy=x.impactHeavy,impactStyle=x.impactStyle,hitFrom=x.hitFrom,hitAngle=x.hitAngle,hitStrength=x.hitStrength or 0,hitZone=x.hitZone,hitKind=x.hitKind,hitTwist=x.hitTwist,hitMove=x.hitMove,
+		groundPose=x.groundPose,groundSide=x.groundSide,velocity=x.root.AssemblyLinearVelocity,speed=V.new(x.root.AssemblyLinearVelocity.X,0,x.root.AssemblyLinearVelocity.Z).Magnitude,
+		position=x.root.Position,lookAt=other.root.Position,guardImpact=math.max(0,(x.guardImpact or 0)-c.now),turn=x.turnRate or 0,events={Parry=x.events and x.events.Parry},combo=x.combo,cue=if (x.cueUntil or 0)>c.now then x.cue else ""}
+	v.reactionFor=if x.reaction=="HitStun" then x.reactionUntil-(x.reactionStartedAt or x.reactionUntil) else nil
+	if x.state=="Dodging" and x.dodgeDirection then v.velocity=x.dodgeDirection*35 end      -- (Server/Matches)
+	v.attackElapsed=if x.attackName then math.max(0,at-(k.at or at)) else 0
+	if held and x==struck and x.reaction then k.taken=math.clamp(clock-(k.hit or clock),0,.06) end      -- Presentation.SNAP
+	v.reactionElapsed=if not x.reaction then 0 elseif held and x==struck then k.taken else math.max(0,at-(k.hit or at))
+	return v
+end
+-- The struck body is held where the blow met it while the screen stops, then let go (Presentation.held).
+local holdAt,letGo,gap=nil,nil,V.zero
+local function drawnRoot(x)
+	local cf=x.root.CFrame
+	if x~=struck or not x.reaction and not holdAt and not letGo then return cf end
+	if clock<freeze then holdAt=holdAt or cf.Position;letGo=nil;gap=holdAt-cf.Position
+	elseif holdAt then holdAt=nil;letGo=clock end
+	if holdAt then return cf.Rotation+holdAt end
+	if letGo and Presentation.held then return cf.Rotation+(cf.Position+gap*Presentation.held(clock-letGo)) end
+	return cf
+end
+local rows,hits={},{}
+local WAYS={L=V.new(-1,0,0),R=V.new(1,0,0),B=V.new(0,0,1),F=V.new(0,0,-1)}
+local alone=what[1]=="dodge" or what[1]=="miss"          -- one blow of the string, thrown by itself
+local gone,blocked=false,0
+local start=c.now
+local press,pressed,health,last=.35,0,b.health,nil
+for f=0,math.floor(seconds*60) do
+	if what[1]=="miss" and clock>=press-.1 then b.move=b.root.CFrame:VectorToWorldSpace(V.new(0,0,1)) end
+	if what[1]=="guard" and f==8 then c:request(b,"Guard",b.root.CFrame.LookVector) end
+	-- (his guard for the last blow of a string: as soon as he is let go)
+	if what[1]=="late" and #hits>=(Fighters[kit].StringLength or 4)-1 and b.state~="Guarding" then c:request(b,"Guard",b.root.CFrame.LookVector) end
+	if alone and pressed==0 and clock>=press then
+		pressed=1;a.combo=({Light1=0,Light2=1,Light4=2,Light5=3,Light3=(Fighters[kit].StringLength or 4)-1})[what[2] or "Light1"] or 0;a.stringUntil=c.now+2
+		Brawler.start(c,a,what[2] or "Light1")
+	end
+	if what[1]=="dodge" and pressed==1 and not gone and a.attackName==what[2] and c.now-(a.attackStarted or c.now)>=Presentation.contactOf(what[2],kit)-.1 then
+		gone=true;b.move=b.root.CFrame:VectorToWorldSpace(WAYS[what[3] or "L"]);c:request(b,"Dodge",b.root.CFrame.LookVector)
+	end
+	if not alone and clock>=press and pressed<blows then if c:request(a,"Attack",a.root.CFrame.LookVector) then pressed+=1 end;press+=.05 end
+	-- (the harness steps the server by hundredths: as many as the frame's time asks for)
+	clock+=1/60;local t1=c.now;while c.now-start<clock-.005 do H.step(c,.01);if c.now==t1 then break end;t1=c.now end
+	if (b.guardImpact or 0)>blocked then health=b.health end      -- (what a guard lets through)
+	if b.health<health-.01 then
+		freeze=clock+(Presentation.STEP_STOP[Presentation.stepOf(a.attackName)] or .07);table.insert(hits,{frame=f,move=a.attackName,lost=health-b.health,after=c.now-(a.attackStarted or c.now),gap=(a.root.Position-b.root.Position).Magnitude});health=b.health
+	end
+	if (b.guardImpact or 0)>blocked then
+		blocked=b.guardImpact;freeze=math.max(freeze,clock+Presentation.STOP.block);table.insert(hits,{frame=f,move=a.attackName,lost=0,blocked=true,after=c.now-(a.attackStarted or c.now),gap=(a.root.Position-b.root.Position).Magnitude})
+	end
+	local frame={a=nil,b=nil}
+	Motion.tick(1/60)
+	local shown={[a]=visual(a,b),[b]=visual(b,a)}
+	local gap=(a.root.Position-b.root.Position)*V.new(1,0,1)
+	if Presentation.incoming then
+		for x,other in {[a]=b,[b]=a} do shown[x].incoming=Presentation.incoming(shown[other],{attackElapsed=shown[other].attackElapsed,blow=clocks[other].blow},gap.Magnitude) end
+	end
+	for name,x in {a=a,b=b} do
+		local v=shown[x]
+		local mode=Motion.present(x.model,v,{attackElapsed=v.attackElapsed,reactionElapsed=v.reactionElapsed},1/60)
+		local j={};for key,m in x.model.joints do j[key]=m.Transform end
+		frame[name]={root=drawnRoot(x),joints=j,mode=mode,state=x.state,move=x.attackName,reaction=x.reaction,seen=v}
+	end
+	table.insert(rows,frame)
+end
+return {kit=kit,foe=foe,frames=rows,hits=hits}
+end
+end

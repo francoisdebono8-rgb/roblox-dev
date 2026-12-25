@@ -2921,6 +2921,132 @@ end
 -- picks its clip (face, body, side, back, legs; thrown back, launched,
 -- knocked down, guard), mirrored for a blow from the other side.
 local HIT_RATE=70
+-- (25/12, François: « le même système, mais pour la réception des coups […] comme ça, quand on donne un coup, la réponse est
+-- adaptée, parce que là, ça fait un décalage ») Every light blow of the eight kits has its own answer, made on the blow's
+-- clock (tools/blender/p10_answers.py): `next`, when the following blow of the string finds him; `free`, when he is let go.
+-- From one to the other he comes back to his own stance, whoever he is. Taken from the front only (his chest to the blow).
+Motion.SENT={.2,.42} -- seconds into the last blow of a string: from its answer to the flight
+Motion.FACING=.5 -- cosine: 60 degrees either side
+function Motion.answer(actor,elapsed,own)
+	local name=actor.hitMove and "Taken."..actor.hitMove
+	if not name or not Authored.has(name) then return nil end
+	local angle=rad(actor.hitAngle or 0)
+	if math.cos(angle)<Motion.FACING then return nil end
+	local c=Authored.clip(name)
+	local pose=Authored.sample(name,math.min(elapsed,c.length))
+	local from,to=c.markers.next,c.markers.free
+	if from and own and elapsed>from then
+		-- (a stun longer or shorter than the clip's: a counter, a buff)
+		if type(actor.reactionFor)=="number" then to=math.max(from+.08,math.min(to,actor.reactionFor)) end
+		pose=mixPoses({{pose,1-smooth(math.clamp((elapsed-from)/math.max(to-from,.05),0,1))},{own,smooth(math.clamp((elapsed-from)/math.max(to-from,.05),0,1))}}) or pose
+	end
+	if math.abs(angle)>.2 then pose=table.clone(pose);pose.Root=ANG(0,angle,0)*(pose.Root or IDENTITY) end
+	return pose,name
+end
+-- (25/12) The same for what he does about a blow before it lands. Client/Presentation.incoming says which one is on its way
+-- (actor.incoming: `move`, `blow` its number, `t` seconds after it lands, below zero before; `close` studs short of him, below
+-- zero in reach): his guard goes where it lands and is driven home by it, his dodge takes the shape of it, and a body it
+-- misses leans out of its way. All of it on the clock of the one who throws it, as he is drawn: they answer each other.
+Motion.SEEN=.12
+-- (pure) His guard about the blow `move`, `t` seconds after it lands, over `own`, the guard he holds. Not `landed`: the arms go
+-- where it was coming, and come back. nil: nothing to show for it (yet, or any more).
+function Motion.kept(move,t,landed,own,parried)
+	local name="Kept."..tostring(move)
+	if not (Authored and Authored.has(name)) then return nil end
+	local c=Authored.clip(name)
+	local at,over=c.markers.contact,c.markers.recover
+	local u=t+at
+	if u<=0 or u>=c.length then return nil end
+	local w
+	if t>0 and parried then
+		-- (a perfect guard, Server/VelmoraDefense: the blow is thrown back) his arms go out at it, with all of him behind them
+		w=1-smooth(math.clamp((t-.16)/.2,0,1))
+		if w<=1e-3 then return nil end
+		return mixPoses({{own,1-w},{Motion.repel(Authored.sample(name,at-.035),t),w}}),name
+	elseif t>0 and not landed then
+		w=1-smooth(math.clamp(t/.18,0,1));u=at
+	else
+		-- (as straight as an arm goes, and as early as the blow is seen: a first blow leaves him six frames)
+		local x=math.clamp(u/(at-.012),0,1)
+		w=math.min((x+smooth(x))/2,1-smooth(math.clamp((u-over)/(c.length-over),0,1)))
+	end
+	if w<=1e-3 then return nil end
+	return mixPoses({{own,1-w},{Authored.sample(name,math.max(u,at-.035)),w}}),name
+end
+function Motion.repel(pose,t)
+	local w=smooth(math.clamp(t/.05,0,1))*(1-smooth(math.clamp((t-.1)/.2,0,1)))
+	local out=table.clone(pose)
+	out.Root=CF(0,.08*w,-.45*w)*(pose.Root or IDENTITY)*ANG(rad(-7*w),0,0)
+	out.Waist=(pose.Waist or IDENTITY)*ANG(rad(-12*w),0,0);out.Neck=(pose.Neck or IDENTITY)*ANG(rad(10*w),0,0)
+	for _,side in {"Right","Left"} do
+		out[side]=ANG(rad(8*w),0,0)*(pose[side] or IDENTITY)
+		out[side.."Elbow"]=(pose[side.."Elbow"] or IDENTITY):Lerp(ANG(rad(22),0,0),.7*w)
+	end
+	return out
+end
+-- The blows his guard is on, this frame: the last one, and the one before it as long as it shows (a string finds him still
+-- driven back). `memo`: the body's; `impact`: what is left of the server's own word on a blow blocked (guardImpact); `parries`:
+-- how many it says he has thrown back.
+function Motion.guardReads(memo,incoming,impact,dt,parries)
+	local list=memo.kept
+	parries=parries or 0
+	local thrown=parries>(memo.parries or parries)
+	memo.parries=parries
+	if incoming and incoming.t>=-Motion.SEEN and incoming.t<.2 and incoming.close<2.5 and Authored and Authored.has("Kept."..tostring(incoming.move)) then
+		local last=list and list[#list]
+		if not last or last.blow~=incoming.blow then
+			list=list or {};memo.kept=list
+			if #list>=2 then table.remove(list,1) end
+			table.insert(list,{move=incoming.move,blow=incoming.blow,t=incoming.t})
+		end
+	end
+	if not list then return nil end
+	for i=#list,1,-1 do
+		local k=list[i]
+		local live=incoming~=nil and incoming.blow==k.blow
+		k.t=if live then incoming.t else k.t+(dt or 0)
+		if thrown and i==#list and k.t>-.05 and k.t<.35 then k.parried=true;k.t=0;k.blow=-1;live=false end      -- (its own clock from there)
+		if not k.landed and k.t>=0 and k.t<.15 and ((impact or 0)>0 or (live and incoming.close<=0)) then k.landed=true end
+		if k.t+Motion.SEEN>=Authored.length("Kept."..k.move) then table.remove(list,i) end
+	end
+	if #list==0 then memo.kept=nil;return nil end
+	return list
+end
+-- (pure) The dodge for what is coming, or nil (nothing is: his own). `side`, `ahead`: the way he goes, -1 to 1.
+Motion.DODGE_FOR={from=-.5,to=.12,close=4}
+function Motion.slipFor(incoming,side,ahead)
+	local D=Motion.DODGE_FOR
+	if not incoming or incoming.t<D.from or incoming.t>D.to or incoming.close>D.close then return nil end
+	local kept="Kept."..tostring(incoming.move)
+	if not (Authored and Authored.has(kept)) then return nil end
+	local shape=Authored.clip(kept).meta.way
+	local way=if math.abs(side)>math.abs(ahead)*.8 then (if side<0 then "L" else "R") elseif ahead>=0 then "F" else "B"
+	local name="Slip."..tostring(shape).."."..way
+	return if Authored.has(name) then name else nil,shape
+end
+-- (pure) How much a body that does nothing about it minds a blow, `t` seconds after it lands, that stops `close` studs short of
+-- him: all of him leans out of the way of one that just misses, he only starts from one that will not.
+function Motion.minds(t,close)
+	local near=if close<=0 then .35 else 1-math.clamp((close-1.6)/2.4,0,1)
+	return near*smooth(math.clamp((t+.15)/.13,0,1))*(1-smooth(math.clamp((t-.05)/.27,0,1)))
+end
+local SWAY={ -- hips (back, down; bowed, tipped to his right), chest and head (bowed, tipped) by where it comes
+	past={z=.28,pitch=-7,waist=-13,neck=-8},under={z=.12,y=-.45,pitch=10,waist=12,neck=-16},back={z=.35,pitch=-12,waist=-15,neck=-14},
+	out={z=.15,y=-.2,pitch=-3,roll=9,waist=-4,wroll=10,neck=4},over={z=.4,y=-.1,pitch=9,waist=12,neck=-14}}
+function Motion.sway(targets,incoming)
+	if not incoming or not Authored then return targets,0 end
+	local w=Motion.minds(incoming.t,incoming.close)
+	if w<=.01 then return targets,0 end
+	local kept="Kept."..tostring(incoming.move)
+	local k=SWAY[if Authored.has(kept) then Authored.clip(kept).meta.way or "past" else "past"] or SWAY.past
+	local out=table.clone(targets)
+	out.Root=CF(0,(k.y or 0)*w,(k.z or 0)*w)*(targets.Root or IDENTITY)*ANG(rad(-(k.pitch or 0)*w),0,rad(-(k.roll or 0)*w))
+	out.Waist=(targets.Waist or IDENTITY)*ANG(rad(-(k.waist or 0)*w),0,rad(-(k.wroll or 0)*w))
+	out.Neck=(targets.Neck or IDENTITY)*ANG(rad(-(k.neck or 0)*w),0,0)
+	-- the hands come up between it and him
+	out.Right=ANG(rad(16*w),0,0)*(targets.Right or IDENTITY);out.Left=ANG(rad(16*w),0,0)*(targets.Left or IDENTITY)
+	return out,w
+end
 local function authoredReaction(actor)
 	local F=tostring(actor.fighterId)
 	if not (Authored and Authored.has(F..".Hit.Body")) then return nil end
@@ -2962,6 +3088,17 @@ local function authoredReaction(actor)
 	elseif kind=="Knockback" then
 		local land=LANDINGS[actor.id or ""] or {}
 		LANDINGS[actor.id or ""]=land
+		-- (25/12) the blow that sends him off is taken before he flies: the screen stops on it, then his flight takes over
+		if elapsed<Motion.SENT[2] and not actor.koUp and not actor.flung then
+			local p,name=Motion.answer(actor,elapsed)
+			if p then
+				land.groundAt=nil
+				local w=smooth(math.clamp((elapsed-Motion.SENT[1])/(Motion.SENT[2]-Motion.SENT[1]),0,1))
+				local fly=w>0 and play((directional("Knockback")),elapsed+2/60,side<0)
+				if fly then p=mixPoses({{p,1-w},{fly,w}}) or p end
+				return p,RATE.authored,name
+			end
+		end
 		if actor.airborne then
 			land.groundAt=nil
 			-- (27/11) a vol plané (snapshot flung, Config.Flight): laid out flat,
@@ -2987,6 +3124,9 @@ local function authoredReaction(actor)
 		-- (27/11, passe commune 4) hit standing on a wall: he reels, a foot
 		-- comes off it, he slides down a little and catches himself, on it
 		local p=play("Wall.Hit",elapsed,side<0);if p then return p,RATE.authored,"Wall.Hit" end
+	elseif kind=="HitStun" and Motion.answer(actor,elapsed) then
+		local p,name=Motion.answer(actor,elapsed,play("Idle",0))
+		return p,RATE.authored,name
 	elseif kind=="HitStun" then
 		local zone=actor.hitZone or "body"
 		local hitKind=actor.hitKind or "strike"
@@ -3434,6 +3574,18 @@ local function dodgeTargets(char,actor,t)
 	if push<=0 then return build(glide),RATE.defense end
 	return blend(build(glide),build(load),push),RATE.defense*1.4
 end
+-- (25/12) The dodge this body goes in, decided as it starts: the clip for the blow that is coming, or nil for its own way of
+-- dodging. The most acrobatic keep their cartwheel and their handspring where it does as well (they are off the line, or over it).
+function Motion.dodgeShape(char,actor)
+	if not Authored or actor.airborne or not actor.incoming then return nil end
+	local root=char:FindFirstChild("HumanoidRootPart")
+	local go=planar(actor.velocity or Vector3.zero)
+	if not root or go.Magnitude<.1 then return nil end
+	local way=root.CFrame:VectorToObjectSpace(go.Unit)
+	local name,shape=Motion.slipFor(actor.incoming,way.X,-way.Z)
+	if name and acroOf(actor.fighterId)>=TRICK_AT.dodge and way.Z>-.5 and (shape=="past" or shape=="over") then return nil end
+	return name
+end
 local function landTargets(fighterId,strength,ninja)
 	local base=stance(fighterId)
 	local absorb=math.clamp(strength,0,1)
@@ -3642,8 +3794,15 @@ function Motion.defense(char,actor,dt)
 	local floor=false
 	if actor.state=="Dodging" then
 		local s=stateOf(char)
-		if s.lastDefenseState~="Dodging" then s.dashAt=elapsedTime end
-		targets,rate=dodgeTargets(char,actor,elapsedTime-(s.dashAt or elapsedTime))
+		if s.lastDefenseState~="Dodging" then s.dashAt=elapsedTime;s.slip=Motion.dodgeShape(char,actor) end
+		if s.slip then
+			-- (25/12) out of the way of the blow that is coming, in the shape of it
+			local t=elapsedTime-(s.dashAt or elapsedTime)
+			targets,rate=table.clone(Authored.sample(s.slip,math.min(t,Authored.length(s.slip)))),RATE.authored
+			mark(char,"slip:"..s.slip..":"..tostring(s.dashAt),.028)
+		else
+			targets,rate=dodgeTargets(char,actor,elapsedTime-(s.dashAt or elapsedTime))
+		end
 	elseif actor.groundPose or actor.reaction=="Knockdown" or actor.reaction=="Wakeup" then
 		local clip
 		targets,rate,clip=groundTargets(actor)
@@ -3671,9 +3830,11 @@ function Motion.defense(char,actor,dt)
 			local elapsed=actor.reactionElapsed or 0
 			if s.reactClip~=clip or elapsed+1e-3<(s.reactElapsed or 0) then s.reactSerial=(s.reactSerial or 0)+1 end
 			s.reactClip=clip;s.reactElapsed=elapsed
-			if not actor.airborne then targets.__feet=authoredFeet(char,targets,dt) end
-			-- (a body set down after a flight takes a little longer to land)
-			mark(char,"react:"..clip..":"..s.reactSerial,if clip=="Knockback.Land" then .1 else .05)
+			local answer=string.sub(clip,1,6)=="Taken."
+			if not actor.airborne then targets.__feet=authoredFeet(char,targets,dt,nil,nil,nil,answer) end
+			-- (a body set down after a flight takes a little longer to land; an answer is where the
+			-- blow puts him by the time the screen stops: his guard is gone in three frames)
+			mark(char,"react:"..clip..":"..s.reactSerial,if clip=="Knockback.Land" then .1 elseif answer then .018 else .05)
 		end
 	else
 		return
@@ -4007,14 +4168,27 @@ function presentBody(char,actor,clock,dt)
 		apply(char,targets,rate,dt)
 		return "wall"
 	end
+	if subject.state~="Guarding" then memo.kept=nil end
 	if subject.state=="Guarding" then
+		-- (25/12) the blow that is coming, the one that has just been blocked: his arms are on it
+		local reads=Motion.guardReads(memo,subject.incoming,subject.guardImpact,dt,subject.events and subject.events.Parry)
 		local targets,rate=guardStep(char,subject,dt)
 		if targets then
 			-- (A9) the guard's steps put their feet on the floor (locked where they land)
 			targets=table.clone(targets)
+			if reads then
+				-- (on his feet: the arms and the chest only)
+				local over=targets
+				for _,k in reads do over=Motion.kept(k.move,k.t,k.landed,over,k.parried) or over end
+				for joint in UPPER do if over[joint] then targets[joint]=over[joint] end end
+			end
 			if not subject.airborne then targets.__feet=authoredFeet(char,targets,dt,true) end
 		else
-			targets,rate=guardTargets(subject.fighterId,subject.guardImpact)
+			targets,rate=guardTargets(subject.fighterId,if reads then 0 else subject.guardImpact)
+			if reads then
+				for _,k in reads do targets=Motion.kept(k.move,k.t,k.landed,targets,k.parried) or targets end
+				mark(char,"kept",.012)
+			end
 			-- (A9) a held guard carried by the body (a parry pushed back, a slow
 			-- drift) keeps its feet on the floor and steps after them, as a
 			-- standing hit does, instead of riding the body like skates.
@@ -4030,6 +4204,15 @@ function presentBody(char,actor,clock,dt)
 	local cue=if type(subject.cue)=="string" then subject.cue else ""
 	local seeking=string.find(cue,"EXPOSED",1,true)~=nil
 	if subject.state=="Stunned" and not subject.reaction and not subject.airborne and (seeking or string.find(cue,"BROKEN",1,true)~=nil) then
+		-- (25/12) His blow thrown back by a perfect guard: he is opened by it, chest and arms, and has to come back over his feet
+		-- (he used to lean on over the one who had just thrown him back).
+		if string.find(cue,"PARRIED",1,true) then
+			if memo.openedBy~=subject.attackSerial then memo.openedBy=subject.attackSerial;memo.openedAt=elapsedTime end
+			local w=1-smooth(math.clamp((elapsedTime-memo.openedAt-.16)/.3,0,1))*.7
+			apply(char,build(merge(stance(subject.fighterId),{root={y=-.45,z=.65*w,pitch=-20*w},torso={pitch=-16*w,yaw=22*w},head={pitch=14*w,yaw=-10*w},
+				ra={raise=40+100*w,out=20+34*w,elbow=60-34*w},la={raise=40+36*w,out=16+50*w,elbow=60-30*w},lf={z=-.75},rf={z=1.35,toe=-12}})),RATE.attack,dt)
+			return "exposed"
+		end
 		-- Exposed (a swing caught by an image, read or parried) or a broken
 		-- shield: overextended into nothing, the head turning to find the body.
 		apply(char,build(merge(stance(subject.fighterId),{root={y=-.5,z=-.3,pitch=12},torso={pitch=14,yaw=-8},head={pitch=-6,yaw=if seeking then 30 else 8},
@@ -4383,6 +4566,10 @@ function presentBody(char,actor,clock,dt)
 		for _,joint in {"Right","RightElbow","RightWrist"} do if hold[joint] then base[joint]=hold[joint] end end
 	else
 		memo.carryAt=nil
+	end
+	-- (25/12) a blow on its way at a body that is only standing, or walking: it is minded
+	if subject.incoming and subject.state=="Neutral" and not subject.airborne and not subject.wall and not subject.attackName then
+		base=Motion.sway(base,subject.incoming)
 	end
 	if (subject.tenketsu or 0)>0 then base=tenketsuPosture(base,subject.tenketsu,subject.tenketsuSevere) end
 	if (subject.awaken or 0)>0 and familyOf(subject.fighterId).awakenPosture=="curse" then base=cursePosture(base,subject.curseHunger) end
