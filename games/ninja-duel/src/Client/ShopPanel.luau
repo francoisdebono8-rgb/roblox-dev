@@ -558,7 +558,10 @@ function Panel.lookButton(state,ryo)
 		return "NEED "..amount(state.price-(ryo or 0)).." MORE","off",state.price-(ryo or 0)
 	end
 	if state.kind=="robux" then return "BUY · ROBUX","red" end
-	return "SOON","off"
+	-- (DESIGN 25/12, audit UI 13-17: « les SOON ressemblent à des boutons ») a look
+	-- to earn says how, one not sold yet says so: neither is a button
+	if state.kind=="earn" then return upper(state.how or "EARN IT IN DUELS"),"note" end
+	return "NOT SOLD YET","note"
 end
 -- (23/11, DEC-049) passes not sold: what is already given (MORE BUILDS),
 -- what does not exist yet (EARLY ACCESS)
@@ -581,6 +584,82 @@ function Panel.shortName(item):string
 	if not item.kit then return item.name end
 	local rest=string.match(item.name,"^THE .-['’]S? (.+)$") or string.match(item.name,"^.-['’]S? (.+)$")
 	return rest or item.name
+end
+-- (DESIGN 25/12, audit UI) The little drawing of a look that is no cloth: its pose
+-- (a figure in the gesture), its aura (the figure in its glow), its face-cam frame
+-- (a face in the border) or its title (the plate as read over a head). Nil for
+-- the rest (cloth keeps its swatch). Drawn in `plate`, the card's pale box.
+Panel.POSES={
+	-- arms: left, right (degrees from hanging down, + forward/out); lean of the body; legs apart
+	Bow={l=20,r=20,lean=35},Wave={l=0,r=160},NiceGuy={l=0,r=150,lean=-5},CalmSeal={l=60,r=-60,join=true},
+	TooEasy={l=80,r=-80,join=true},ToTheSky={l=0,r=180},NotTired={l=-35,r=35},StillHungry={l=50,r=-50},
+	KunaiTwirl={l=0,r=95},Meditate={l=40,r=-40,sit=true},PushUps={flat=true},Laugh={l=45,r=-45,lean=-12},
+	Stretch={l=170,r=-170},HandSeals={l=70,r=-70,join=true},
+}
+Panel.EARNED_GLOW={AuraEmber={255,120,40},AuraStorm={110,150,255},AuraLegend={232,185,96}}
+function Panel.thumb(K,M,plate,item)
+	local slot=item.slot
+	if not (slot=="victory" or slot=="emote" or slot=="aura" or slot=="frame" or slot=="title") then return nil end
+	local z=(plate.ZIndex or 1)+1
+	local function box(parent,x,y,w,h,color,round)
+		local f=K.frame(parent,UDim2.new(x,0,y,0),UDim2.fromOffset(w,h),color,0)
+		f.AnchorPoint=Vector2.new(.5,.5);f.ZIndex=z+1;f:SetAttribute("OwnColors",true)
+		if round then K.corner(f,round) end
+		return f
+	end
+	local ink=Color3.fromRGB(34,30,34)
+	local function body(x,pose,glow)
+		pose=pose or {}
+		local g=K.frame(plate,UDim2.new(x,0,.5,0),UDim2.fromOffset(30,52),ink,1)
+		g.AnchorPoint=Vector2.new(.5,.5);g.ZIndex=z;g.Name="Figure"
+		if pose.flat then g.Rotation=80 elseif pose.lean then g.Rotation=pose.lean end
+		local parts={}
+		table.insert(parts,box(g,.5,.13,12,12,ink,6))
+		table.insert(parts,box(g,.5,.43,12,20,ink,2))
+		for side,angle in {l=pose.l or 8,r=-(pose.r or 8)} do
+			local a=box(g,if side=="l" then .26 else .74,.33,4,17,ink,2)
+			a.AnchorPoint=Vector2.new(.5,0);a.Rotation=if side=="l" then -angle else -angle
+			if pose.join then a.Position=UDim2.new(if side=="l" then .36 else .64,0,.33,0) end
+			table.insert(parts,a)
+		end
+		for _,lx in {.4,.6} do
+			local l=box(g,lx,.8,5,19,ink,2)
+			if pose.sit then l.Rotation=if lx<.5 then 70 else -70;l.Position=UDim2.new(lx,0,.74,0) end
+			table.insert(parts,l)
+		end
+		if glow then
+			for _,f in parts do K.create("UIStroke",f,{Color=glow,Thickness=3,Transparency=.15}) end
+			local halo=K.frame(plate,UDim2.new(x,0,.5,0),UDim2.fromOffset(46,58),glow,.72)
+			halo.AnchorPoint=Vector2.new(.5,.5);halo.ZIndex=z-1;K.corner(halo,23);halo:SetAttribute("OwnColors",true)
+		end
+		return g
+	end
+	if slot=="victory" or slot=="emote" then
+		local clip=tostring(item.clip or ""):match("%.(.+)$") or ""
+		body(.5,Panel.POSES[clip] or {})
+		return true
+	end
+	if slot=="aura" then
+		local c=item.colors and item.colors.Aura or Panel.EARNED_GLOW[item.id]
+		body(.5,{},if c then Color3.fromRGB(c[1],c[2],c[3]) else nil)
+		return true
+	end
+	if slot=="frame" then
+		local c=item.colors and item.colors.Frame
+		local color=if typeof(c)=="Color3" then c elseif type(c)=="table" then Color3.fromRGB(c[1],c[2],c[3]) else ink
+		local f=box(plate,.5,.5,48,48,Color3.fromRGB(236,198,150),6)
+		K.create("UIStroke",f,{Color=color,Thickness=5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+		box(f,.34,.42,6,8,ink,3);box(f,.66,.42,6,8,ink,3);box(f,.5,.72,14,3,ink,1)
+		return true
+	end
+	-- a title: the plate over a head, as it is read in Konoha
+	local words=if item.none then "—" else item.name
+	local t=K.text(plate,words,UDim2.new(.5,0,.5,0),UDim2.new(1,-16,0,26),18,Color3.fromRGB(242,237,228),K.TITLE_FONT or K.STRONG_FONT,Enum.TextXAlignment.Center)
+	t.AnchorPoint=Vector2.new(.5,.5);t.BackgroundTransparency=0;t.BackgroundColor3=ink;t.ZIndex=z+1;t.TextScaled=true
+	t:SetAttribute("OwnColors",true);K.corner(t,4)
+	K.create("UITextSizeConstraint",t,{MaxTextSize=18,MinTextSize=9})
+	K.create("UIPadding",t,{PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)})
+	return true
 end
 function Panel:drawLooks(slots,title,sub)
 	local K,M=self.kit,self.M
@@ -628,15 +707,19 @@ function Panel:drawLooks(slots,title,sub)
 				figure(K,cell,item,UDim2.fromOffset(cw/2-34,8),UDim2.fromOffset(68,84),{UDim2.fromOffset(8,8),UDim2.new(1,-16,0,86)})
 				top=98
 			else
-				-- (step 2) its icon when imported, the swatch beside it
-				local icon=UIAssets and UIAssets.item(item.id)
+				-- (DESIGN 25/12, audit UI 12, 13, 15, 16: dark empty bars) a pose, an aura,
+				-- a frame or a title drawn as what the player will see
+				local drawn=Panel.thumb(K,M,plate,item)
+				local icon=not drawn and UIAssets and UIAssets.item(item.id)
 				local sx=12
 				if icon then
 					K.create("ImageLabel",cell,{Name="Icon",Image=icon,Position=UDim2.fromOffset(12,8),Size=UDim2.fromOffset(60,60),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=(cell.ZIndex or 1)+2})
 					sx=82
 				end
+				if drawn then top=72 end
 				-- the swatch: the look's colours side by side
-				local swatch=K.frame(cell,UDim2.fromOffset(sx+(if icon then 0 else 6),if icon then 25 else 21),UDim2.new(1,-sx-20,0,if icon then 26 else 34),M.ink,0);K.corner(swatch,3)
+				local swatch=if drawn then nil else K.frame(cell,UDim2.fromOffset(sx+(if icon then 0 else 6),if icon then 25 else 21),UDim2.new(1,-sx-20,0,if icon then 26 else 34),M.ink,0);K.corner(swatch,3)
+				if swatch then
 				swatch.ZIndex=(cell.ZIndex or 1)+2
 				local colors={}
 				for _,key in {"Blade","Body","Band","Grip","Ring","Plate"} do if item.colors and item.colors[key] then table.insert(colors,item.colors[key]) end end
@@ -650,6 +733,7 @@ function Panel:drawLooks(slots,title,sub)
 				if #colors==0 then colors={{40,38,44}} end
 				for c,color in colors do
 					K.frame(swatch,UDim2.new((c-1)/#colors,2,0,2),UDim2.new(1/#colors,-4,1,-4),rgb(color),0)
+				end
 				end
 				top=72
 			end
@@ -667,6 +751,13 @@ function Panel:drawLooks(slots,title,sub)
 			K.create("UITextSizeConstraint",name,{MaxTextSize=17,MinTextSize=10})
 			local text,kind,short=Panel.lookButton(state,ryo)
 			if short and (shortest==nil or short<shortest) then shortest=short end
+			if kind=="note" then
+				local note=K.text(cell,(if state.kind=="earn" then "🔒 " else "")..text,UDim2.new(0,12,1,-(Panel.CELL.press+(if PHONE then 8 else 10))),UDim2.new(1,-24,0,Panel.CELL.press),15,M.mid or M.ink,K.BODY_FONT,Enum.TextXAlignment.Center)
+				note.TextWrapped=true;note.TextScaled=true;note.Name="Note"
+				K.create("UITextSizeConstraint",note,{MaxTextSize=15,MinTextSize=9})
+				if info.outfit or info.kind=="style" then pcall(function() cell.MouseEnter:Connect(function() self:preview(item.id) end) end) end
+				continue
+			end
 			local b=press(K,cell,text,UDim2.new(0,12,1,-(Panel.CELL.press+(if PHONE then 8 else 10))),UDim2.new(1,-24,0,Panel.CELL.press),function()
 				if state.kind=="owned" then self.send("EquipItem",{item=item.id})
 				elseif state.kind=="ryo" and state.afford then
@@ -800,10 +891,15 @@ function Panel:drawPasses()
 		local note=K.text(cell,if vip then "TIME AND STATUS, NEVER A WIN." else pass.note,UDim2.fromOffset(18,if i==1 then 70 else 50),UDim2.new(1,-260,0,if i==1 then 56 else 42),if i==1 then 19 else 17,if i==1 then M.cream else (M.mid or M.ink),K.BODY_FONT)
 		note.TextYAlignment=Enum.TextYAlignment.Top
 		if owned then tagOn(K,cell,"OWNED",M.ink) end
-		local label=if owned then "YOURS" elseif id>0 then "BUY" else "SOON"
-		press(K,cell,label,UDim2.new(1,-220,.5,-30),UDim2.fromOffset(200,60),function()
-			if not owned and id>0 then self.send("BuyPass",{pass=pass.id}) end
-		end,if id>0 and not owned then "red" else "off").TextSize=22
+		-- (DESIGN 25/12, audit UI 17) a pass not on sale yet: a note, not a grey button
+		if owned or id>0 then
+			press(K,cell,if owned then "YOURS" else "BUY",UDim2.new(1,-220,.5,-30),UDim2.fromOffset(200,60),function()
+				if not owned and id>0 then self.send("BuyPass",{pass=pass.id}) end
+			end,if id>0 and not owned then "red" else "off").TextSize=22
+		else
+			local soon=K.text(cell,"NOT ON SALE YET",UDim2.new(1,-230,.5,-15),UDim2.fromOffset(210,30),18,if i==1 then M.cream else (M.mid or M.ink),K.STRONG_FONT or K.BODY_FONT,Enum.TextXAlignment.Center)
+			soon.TextTransparency=.25
+		end
 	end
 end
 
@@ -813,16 +909,22 @@ function Panel:drawRyo()
 	local K,M=self.kit,self.M
 	self.heading.Text="RYŌ"
 	self.subheading.Text="For looks. Nothing else."
-	self.footer.Text="Coming soon."
+	self.footer.Text=""
 	local packs=Config.Shop and Config.Shop.RyoPacks or {}
 	for i,pack in packs do
 		local cell=self:add(K.frame(self.body,UDim2.fromOffset(0,(i-1)*98),UDim2.fromOffset(Panel.ryoW(),84),M.paper,0))
 		K.corner(cell,4);ring(K,cell,3)
 		K.text(cell,amount(pack.amount).." RYŌ",UDim2.fromOffset(18,20),UDim2.fromOffset(300,44),38,M.ink,K.TITLE_FONT)
 		local on=(pack.product or 0)>0
-		press(K,cell,if on then "BUY" else "SOON",UDim2.new(1,-180,.5,-24),UDim2.fromOffset(160,48),function()
-			if on then self.send("BuyRobux",{product=pack.product}) end
-		end,if on then "red" else "off").TextSize=22
+		if on then
+			press(K,cell,"BUY",UDim2.new(1,-180,.5,-24),UDim2.fromOffset(160,48),function()
+				self.send("BuyRobux",{product=pack.product})
+			end,"red").TextSize=22
+		else
+			-- (DESIGN 25/12, audit UI 18) a pack not sold yet: said, not a button
+			local soon=K.text(cell,"NOT ON SALE YET",UDim2.new(1,-200,.5,-14),UDim2.fromOffset(184,28),17,M.mid or M.ink,K.STRONG_FONT or K.BODY_FONT,Enum.TextXAlignment.Center)
+			soon.TextTransparency=.25
+		end
 	end
 	local R=Shop.Ryo
 	-- (a phone's page is one column: what playing pays, then the code)

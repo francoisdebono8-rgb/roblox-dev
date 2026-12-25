@@ -131,7 +131,7 @@ test("the final's winner wins it, and the controls speak the player's keyboard",
 	assert(UI.resultLine({cup={next={round=3}}},"X")=="X  WINS THE TOURNAMENT","the final")
 	assert(UI.resultLine({cup={out=true,eliminatedIn="FINAL"}},"X")=="X  WINS THE TOURNAMENT","a lost final")
 	assert(UI.resultLine({},"X")=="X  WINS","a duel")
-	assert(UI.resultLine({},"X","THE AVENGER")=="YOU BEAT  THE AVENGER" and UI.resultLine({cup={next={round=1}}},"X","Y")=="YOU BEAT  Y","whom he beat")
+	assert(UI.resultLine({},"X","THE AVENGER")=="VS  THE AVENGER" and UI.resultLine({cup={next={round=1}}},"X","Y")=="YOU BEAT  Y","whom he beat")
 	assert(UI.resultLine({cup={next={round=3}}},"X","Y")=="X  WINS THE TOURNAMENT","the final keeps its words")
 	local Controls=H.load("Shared/Controls")
 	local azerty={W="Z",A="Q",S="S",D="D",Q="A",Z="W"}
