@@ -97,7 +97,7 @@ OutfitMeshes.Catalog={
 	PnjN04={kind="set",name="Ramen Cook",parts={{model="CookJacket",colors={Cloth={40,46,78},Band={30,34,58}}},{model="CookTrousers",colors={Cloth={44,42,44}}},{model="CookApron",colors={Apron={236,228,206},Tie={230,222,200}}},{model="CookHeadCloth",colors={Cloth={244,242,236}}},{model="CookHair",colors={Hair={30,28,30}}},{model="CookFace",colors={Ink={40,30,28},Line={150,96,66},Stubble={96,72,58}}},{model="CookSandals",colors={Wood={118,82,54},Strap={38,32,30}}}}},
 }
 OutfitMeshes.Models={}
-for i=1,34 do
+for i=1,36 do
 	for _,row in require(script.Parent["OutfitMeshData"..i]) do
 		local list=OutfitMeshes.Models[row[1]]
 		if not list then list={};OutfitMeshes.Models[row[1]]=list end

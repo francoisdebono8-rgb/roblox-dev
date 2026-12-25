@@ -1,5 +1,19 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-MANCHES-20261225 — ANIMATEUR 25/12, 19 h : les bras de son avatar ne sont plus coupés (pour DEV)
+
+Réponse au point 1 de INBOX-DEV-FLUIDE-20261225. Avant/après : `docs/reports/avatar-manches-2026-12-25/`.
+- **Vu en jeu sur son corps** (bundle 86500008, ND-A71/A72). Trois causes :
+  1. Une manche qui part du haut du bras était un tube ouvert : son épaule ronde sortait par le haut.
+  2. `OutfitFit` limitait la sortie du tissu à un quart de la demi-largeur du bras. Son épaule dépasse plus que ça, donc la moitié haute de la manche restait sous la peau.
+  3. La manche skinnée (`Dress.skin`) **ne suit pas le bras** : en garde, elle reste sur l'épaule dans sa pose de repos, et le bras en sort nu. Les mêmes pièces, soudées rigides au bras, le suivent.
+- **Fait** :
+  1. `outfit_models._shell` : une manche qui part du haut du bras se ferme en dôme sur l'épaule (`CAP_H` 0,22). OutfitMeshData régénérés.
+  2. `OutfitFit` : au-dessus du haut du bras, le dôme garde sa forme, mis à l'échelle de la rangée la plus large de l'épaule. Le tissu du haut du bras peut sortir jusqu'à `SHOULDER_OUT` (0,9).
+  3. `OutfitDress.skinChain` : un bras dont le tissu s'arrête au-dessus du coude garde ses pièces rigides. Seule une manche qui passe le coude est skinnée.
+- **Au DEV** : la manche skinnée qui ne suit pas l'os du bras touche encore les manches longues (Kakashi, Neji…). À voir de ton côté (les os de l'EditableMesh dans le corps du duel `PlayerFighter` et dans le personnage).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-ANIM-QUARTIERS-2-20261225 — ANIMATEUR 25/12, 17 h 30 : vitres des maisons rondes, remplissage des vides (pour DEV, OUTILLEUR)
 
 François, 16 h 15 : « on veut pas trop de vide » ; « (les fenêtres des maisons rondes) toi-même ».
