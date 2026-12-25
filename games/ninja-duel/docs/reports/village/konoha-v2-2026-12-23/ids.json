@@ -9,7 +9,7 @@
   "mur": 101367450808881,
   "sol": 77158637216762,
   "rues": 117283463076155,
-  "v3": "126460310819783"
+  "v3": "75862150398521"
  },
  "images": {
   "bois_clair_ALB": "123063587416649",
@@ -21,10 +21,10 @@
   "brique_ALB": "94520898496542",
   "brique_NOR": "72809148598252",
   "brique_RGH": "85639363963006",
-  "dallage_ALB": "72226016413814",
-  "dallage_NOR": "70688313838885",
+  "dallage_ALB": "124222616150048",
+  "dallage_NOR": "75954663250843",
   "dallage_RGH": "112403514421721",
-  "dallage_bleu_ALB": "81610002817800",
+  "dallage_bleu_ALB": "140734023524370",
   "enduit_blanc_ALB": "125144081878098",
   "enduit_creme_ALB": "108870386621470",
   "enduit_creme_NOR": "124754029762759",
@@ -66,7 +66,8 @@
   "tuile_ocre_NOR": "90273982575076",
   "tuile_ocre_RGH": "81305648201697",
   "tuile_orange_ALB": "120522320699779",
-  "tuile_verte_ALB": "131356327673104"
+  "tuile_verte_ALB": "131356327673104",
+  "uni_rue_terre_ALB": "84812259741401"
  },
  "images_vives": {
   "bois_clair_ALB": "72830722957754",
@@ -133,5 +134,15 @@
   "tuile_ocre_ALB": "103554402832380",
   "tuile_orange_ALB": "121572356889141",
   "tuile_verte_ALB": "127359253166020"
+ },
+ "images_nor_1x1": {
+  "dallage_NOR": "70688313838885"
+ },
+ "models_vitres_aplaties_rejetees": {
+  "maisons_0": "83831011092851",
+  "maisons_1": "119776560913755",
+  "maisons_2": "93594194434015",
+  "maisons_3": "95429980877580",
+  "lieux": "107933194270584"
  }
 }

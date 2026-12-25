@@ -56,6 +56,11 @@ def mute(c, k=.33):
 for k, m in man["materials"].items():
 	if not m["textured"] and k not in EXTRA:
 		m["rgb"] = mute(m["rgb"])
+# (25/12, the centre's review: the panes read as bright blue squares stuck on the walls) a dark slate glass
+man["materials"]["uni_vitre"]["rgb"] = [56, 66, 78]
+# (25/12, the quarters' review: his earth streets were a flat cream, like paper) they wear a street texture
+# (konoha_v4_tex.py street, ids.json images uni_rue_terre_ALB) on their own UVs; no normal map
+man["materials"]["uni_rue_terre"]["textured"] = True
 mats = []
 for k, m in sorted(man["materials"].items()):
 	mats.append('%s={rgb={%d,%d,%d},rough=%s,tex=%s}' % (k, *m["rgb"], f(m["rough"]), "true" if m["textured"] else "false"))

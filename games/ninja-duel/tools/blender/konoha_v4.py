@@ -443,6 +443,39 @@ def uchiha():
 	hip(obj, "tuile_ardoise", (0, 30, 20), 30, 22, 10, 5, M=Ms)
 
 
+
+# ------------------------------------------------------------------------------------- the market place
+def market():
+	"""(25/12, the centre's review: his round market place was a bare sand disc with nothing on it) the
+	great tree of the crossroads on a stone planter with its benches, and eight market stalls between his
+	avenues, their counters facing the place, awnings in his roof colours."""
+	obj = "marche"
+	M = Matrix.Translation((0, 0, 0))
+	cyl(obj, "dallage", (0, 0, 1.4), 15, 2.8, seg=40, M=M)
+	cyl(obj, "terre_battue", (0, 0, 2.85), 13.5, .2, seg=40, M=M)
+	tree(obj, M, 0, 0, h=52, r=21)
+	for k in range(4):
+		a = math.pi / 4 + k * math.pi / 2
+		Mb = M @ Matrix.Translation((20 * math.cos(a), 20 * math.sin(a), 0)) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z')
+		box(obj, "bois_miel", (0, 0, 1.9), (9, 2.2, .5), M=Mb)
+		for sx in (-1, 1):
+			box(obj, "bois_sombre", (sx * 3.6, 0, .9), (.6, 1.8, 1.8), M=Mb)
+	roofs = ("tole_turquoise", "tuile_corail", "tuile_ocre", "tuile_verte")
+	for k in range(8):
+		a = math.pi / 8 + k * math.pi / 4
+		Ms = M @ Matrix.Translation((47 * math.cos(a), 47 * math.sin(a), 0)) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z')
+		# local -y faces the centre
+		box(obj, "bois_clair", (0, 0, 1.9), (13, 6, 3.8), M=Ms)            # the counter
+		box(obj, "bois_sombre", (0, -3.1, 3.9), (13.4, .6, .3), M=Ms)
+		for sx in (-1, 1):
+			for sy in (-1, 1):
+				box(obj, "bois_sombre", (sx * 6.2, sy * 2.6 + 1.2, 4.5), (.7, .7, 9), M=Ms)
+		box(obj, "bois_clair", (0, 3.6, 5), (13, .4, 10), M=Ms)          # the back
+		hip(obj, roofs[k % 4], (0, 0.8, 9), 14, 8.6, 2.6, 1.8, M=Ms)
+		for i, (bx, mat) in enumerate(((-4, "feuillage"), (-1.2, "tuile_orange"), (1.6, "bois_miel"), (4.2, "feuillage_sombre"))):
+			box(obj, mat, (bx, -.6, 4.4), (2.2, 2.2, 1.0), M=Ms)              # the goods
+
+
 # ------------------------------------------------------------------------------- outlines (our patte)
 OUTLINE_MATS = ("enduit", "toit_planches", "tuile", "tole", "uni_laque", "uni_disque", "bois_sombre", "dallage")
 OUTLINE_SKIP = ("mur_", "pont_")
@@ -459,8 +492,30 @@ def outlines(width=.5):   # (25/12: « les bordures noires pourraient être lég
 		for mat, bm in list(mats.items()):
 			if not mat.startswith(OUTLINE_MATS):
 				continue
+			# (25/12, the administrative quarter's review: the ink round the hospital's ground pad drew a black
+			# line along his avenue) ground pieces - flat, at the ground - get no line
 			t = bm.copy()
 			bmesh.ops.remove_doubles(t, verts=t.verts, dist=.001)
+			t.faces.ensure_lookup_table()
+			seen, flat = set(), []
+			for f in t.faces:
+				if f.index in seen:
+					continue
+				stack, isl = [f], []
+				seen.add(f.index)
+				while stack:
+					g = stack.pop(); isl.append(g)
+					for e in g.edges:
+						for h in e.link_faces:
+							if h.index not in seen:
+								seen.add(h.index); stack.append(h)
+				zs = [v.co.z for g in isl for v in g.verts]
+				if max(zs) - min(zs) < 1.5 and max(zs) < 3.5:
+					flat.extend(isl)
+			if flat:
+				bmesh.ops.delete(t, geom=list(set(flat)), context='FACES')
+			if not t.faces:
+				t.free(); continue
 			t.normal_update()
 			for v in t.verts:
 				v.co += v.normal * width
@@ -477,7 +532,7 @@ def build_all():
 	K.wall()
 	for k in K.GATES:
 		K.gate(k)
-	hokage(); hospital(); academy(); training3(); ichiraku(); uchiha()   # the stadium: the duel arena's (ArenaMeshes), not stadium()
+	hokage(); hospital(); academy(); training3(); ichiraku(); uchiha(); market()   # the stadium: the duel arena's (ArenaMeshes), not stadium()
 	K.bridges()
 
 
@@ -561,6 +616,7 @@ SHOTS = {
 	"academy": (("academie", (-300, 540, 40), (-231, 679, 45), 22),),
 	"stadium": (("stade", (-393 + 40, 546 - 190, 90), (-393, 546, 10), 24), ("stade_dedans", (-393 + 5, 546 - 60, 16), (-393, 546 + 40, 18), 18)),
 	"training3": (("terrain3", (-140 + 20, -354 - 60, 14), (-140, -344, 6), 22),),
+	"market": (("marche", (60, -40, 14), (0, 10, 8), 22), ("marche_haut", (70, -90, 70), (0, 0, 0), 24)),
 	"ichiraku": (("ichiraku", (-96 + 10, 295 - 40, 9), (-96, 299, 7), 22),),
 	"uchiha": (("uchiha", (-555 + 60, 131 - 120, 50), (-555, 131 + 10, 5), 22), ("naka", (-726, 197 - 60, 14), (-726, 197 + 10, 16), 22)),
 }
@@ -583,7 +639,7 @@ if __name__ == "__main__":
 		scn = bpy.context.scene
 		for p, rz in (((0, 620, 0), 0), ((8, 628, 0), .6), ((-10, 664, 63), 2.4), ((14, 662, 63), 3.4),
 		              ((-100, 430, 0), 0), ((-110, 470, 92), 0), ((-231, 610, 0), 0), ((-393, 540, 0), 0), ((-140, -350, 0), 0),
-		              ((-92, 285, 0), 0), ((-555, 131, 0), 0), ((-726, 190, 0), 0)):
+		              ((-92, 285, 0), 0), ((-555, 131, 0), 0), ((-726, 190, 0), 0), ((20, -30, 0), 0), ((28, 40, 0), 2)):
 			r15(scn, p, rz)
 		shots = SHOTS[only] if only else tuple(x for v in SHOTS.values() for x in v)
 		look(objs, shots)

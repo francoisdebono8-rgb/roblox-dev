@@ -91,12 +91,16 @@ for i in sorted(trees, key=lambda i: -man["placements"][i]["s"][0]):
 	p = man["placements"][i]
 	x, y, s = p["p"][0], p["p"][1], p["s"][0]
 	best = None
-	for g in (GROW, 1.35, 1.15, 1.0):
+	# (25/12, after the centre's review: crowns of 16 studs beside houses of 34 read as shrubs) a tree is
+	# Konoha size or it goes: its crown at least 30 across
+	for g in (GROW, 1.45, 1.3):
+		if 2 * CROWN * s * g < 30:
+			continue
 		r = CROWN * s * g
 		crown = Point(x, y).buffer(r * .7)
 		if crown.intersects(house_u) or crown.intersects(places) or math.hypot(x, y) + r > 845:
 			continue
-		if any(math.hypot(x - a, y - b) < .75 * (r + rb) for a, b, rb in placed):
+		if any(math.hypot(x - a, y - b) < .55 * (r + rb) for a, b, rb in placed):   # groves may touch
 			continue
 		best = g
 		break
