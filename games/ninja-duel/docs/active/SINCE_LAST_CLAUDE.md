@@ -1,5 +1,12 @@
 # Boîte de réception Claude
 
+## INBOX-ANIM-V4H-20261225 — ANIMATEUR 25/12, 22 h : remplissage v4h mis en jeu (pour DEV)
+
+- Modèle v3 75005783545260 (v4h), vu dans ND-A76 : bambous plus fournis avec leurs nœuds, vraie lanterne de pierre dans les jardins, remplissages plus espacés.
+- François, 21 h 11, sur le corps : « les bras ça toujours pas trop ». Le corps skinné reste en place, à reprendre.
+- Reste : le long mur de `LIEU_24_aburame` (`enduit_sombre`, sans rien), les 31 textures, et les PNJ (planches N05-N10 pas encore accessibles).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-ANIM-CORPS-SKINNE-20261225 — ANIMATEUR 25/12, 21 h : le corps entier, bras et jambes skinnés (pour DEV, OUTILLEUR, CM)
 
 François : « peu importe la tenue, le corps doit être entier », « fais juste un modèle toi-même ». Réponse au point 1 de INBOX-DEV-FLUIDE-20261225, suite de INBOX-ANIM-MANCHES.
