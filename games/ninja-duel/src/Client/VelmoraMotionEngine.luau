@@ -105,8 +105,10 @@ local function angleBetween(a,b)
 	return math.abs(angle)
 end
 -- Above this a planted leg's turn in one frame is a hand-over between two
--- poses, not the body's own motion (see apply, the feet).
-local LEG_HANDOVER=math.rad(50)
+-- poses, not the body's own motion (see apply, the feet). (25/12) It is where
+-- the speed of every other joint stops too (AUTHORED_SPEED, a 60th of a
+-- second): between the two, a knee still jumped 40 to 50 degrees in a frame.
+local LEG_HANDOVER=math.rad(37)
 -- (ANIM-002) Inertialization: when the body changes clip (a strike out of
 -- the run, the next blow of a string, a landing, a hit), the new clip plays
 -- at its own authored spacing at once and the difference with the body as it
