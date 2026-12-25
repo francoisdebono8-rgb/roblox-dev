@@ -1820,6 +1820,8 @@ function Hub.enter(player,where,looks)
 		entry.character=character
 		-- (19/11) the prodigies' height, as in his duels (AvatarBody.grow),
 		-- before the headband and the outfit are sized on his body
+		-- (25/12, ANIMATEUR) his arms and legs bend whole (Server/BodySkin), before he is grown and dressed
+		pcall(function() require(script.Parent.BodySkin).apply(character) end)
 		pcall(function() require(script.Parent.AvatarBody).grow(character) end)
 		-- (15/11) a passer-by never enters a street duel (Server/DuelQuery)
 		pcall(function() require(script.Parent.DuelQuery).walker(character) end)

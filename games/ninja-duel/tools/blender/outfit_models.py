@@ -449,8 +449,10 @@ def tunic_body(o, slot="Cloth", lower_h=.6, collar_v=True, sleeve=.55, seed=0.0,
 
 
 def item_tunic():
+    # (25/12, François, his avatar in the navy tunic: « sans manche », « le corps doit être entier »)
+    # the genin tunic leaves the arms whole, from the shoulder
     o = Out()
-    tunic_body(o)
+    tunic_body(o, sleeve=0)
     return o.items
 
 

@@ -5,7 +5,7 @@
 -- shared meshes stand (his trees, two house types, the poles, the lanterns). Coordinates are his,
 -- turned to Roblox axes; Shared/DistrictKit moves it all to the village's place.
 local V={}
-V.models={templates=107136624093418,lieux=77864144764876,maisons_0=136310688369516,maisons_1=113367347422350,maisons_2=86000495599858,maisons_3=126379003377435,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=78586325393945}
+V.models={templates=107136624093418,lieux=77864144764876,maisons_0=136310688369516,maisons_1=113367347422350,maisons_2=86000495599858,maisons_3=126379003377435,mur=101367450808881,sol=77158637216762,rues=117283463076155,v3=75005783545260}
 V.materials={bois_clair={rgb={231,231,231},rough=0.5,tex=true},
 	bois_laque={rgb={231,231,231},rough=0.5,tex=true},
 	bois_miel={rgb={231,231,231},rough=0.5,tex=true},

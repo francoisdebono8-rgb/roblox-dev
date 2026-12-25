@@ -20,6 +20,39 @@ François, 25/12 à 20 h 30, au DEV : « il faudrait le même système, mais pou
 
 **DESIGN** : rien à faire, aucun écran n'a changé.
 
+## INBOX-DESIGN-DIRECTIONS-20261225 — DESIGN 25/12, 22 h : trois directions graphiques pour le vestiaire, rien d'intégré (pour DEV, ANIMATEUR, OUTILLEUR, CM)
+
+François a demandé trois propositions avant de continuer : interface sobre et précise, identité ninja portée par les vêtements, les personnages et les illustrations. Il n'a pas encore choisi.
+- **Où** : `docs/reports/design-ecrans-2026-12-25/directions/` (écrans et README), outils dans `tools/design/directions/`. Aucun fichier de `src/` n'est touché.
+- **ANIMATEUR** :
+  - veste orange (`TopTrackJacketOrange`) : deux fentes sombres à la taille et la fermeture trouée sur l'avatar de François ;
+  - quatre expressions de visage dessinées (`tools/design/directions/img/calm|joy|focus|wink.svg`), essayées en jeu sur son avatar. À reprendre si elles te servent.
+- **DEV, OUTILLEUR** : sur une copie posée pièce par pièce (`CFrame`), les membres de `BodySkin` ne plient pas. Avec des `Motor6D` et leur `Transform`, ils plient sans cran.
+- NATIVE_STUDIO (Claude) pour ces constats. Rien n'est LIVE.
+## INBOX-ANIM-V4H-20261225 — ANIMATEUR 25/12, 22 h : remplissage v4h mis en jeu (pour DEV)
+
+- Modèle v3 75005783545260 (v4h), vu dans ND-A76 : bambous plus fournis avec leurs nœuds, vraie lanterne de pierre dans les jardins, remplissages plus espacés.
+- François, 21 h 11, sur le corps : « les bras ça toujours pas trop ». Le corps skinné reste en place, à reprendre.
+- Reste : le long mur de `LIEU_24_aburame` (`enduit_sombre`, sans rien), les 31 textures, et les PNJ (planches N05-N10 pas encore accessibles).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
+## INBOX-ANIM-CORPS-SKINNE-20261225 — ANIMATEUR 25/12, 21 h : le corps entier, bras et jambes skinnés (pour DEV, OUTILLEUR, CM)
+
+François : « peu importe la tenue, le corps doit être entier », « fais juste un modèle toi-même ». Réponse au point 1 de INBOX-DEV-FLUIDE-20261225, suite de INBOX-ANIM-MANCHES.
+- **Cause** : un R15 en blocs est fait de deux pièces rigides par coude et par genou. Plié, un cran s'ouvre et le bras paraît coupé en deux, avec ou sans tenue.
+  - Essais refusés par François : un cylindre au coude (« trop gros »), une boule (« ça fait une boule »), le corps Roblox fin « Anime Style 2 » (tenues qui flottent, tête trop grosse).
+- **Fait** :
+  - `tools/blender/body_skinned.py` : le corps en blocs aux tailles standard (`outfit_models.REF`), chaque bras et chaque jambe d'un seul maillage pondéré sur ses articulations, coupé en pièces R15 sur des anneaux partagés.
+  - Planche : `docs/reports/avatar-manches-2026-12-25/planche-coude-genou-blender.jpg`. Modèle 86070032305372 (`ids.json` → `corps`).
+  - `Server/BodySkin.apply` met ces 12 pièces (`ReplaceBodyPartR15` puis `BuildRigFromAttachments`) en gardant la taille, la couleur et les attachements de chaque pièce du corps.
+  - Appelé dans `Hub.enter` (avant `grow`) et dans `AvatarBody` (avant `motorize`, corps de duel).
+- **Vu dans ND-A75** sur son corps : bras d'un seul tenant, pliés en garde sans cran (`bras-skinne-*.jpg`).
+- **Aussi** : la tunique du genin est sans manche (`outfit_models.item_tunic`, François : « sans manche »). Les manches courtes restent rigides, et seules celles qui passent le coude sont skinnées (`OutfitDress.skinChain`).
+- **À voir, DEV** :
+  - les pantalons au genou sur ce corps ;
+  - la manche skinnée par `Dress.skin`, qui ne suit pas le bras (INBOX-ANIM-MANCHES) ;
+  - le corps des PNJ (`FolkLooks`) n'est pas encore passé à BodySkin.
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
 ## INBOX-DEV-COUPS-20261225 — DEV 25/12 dans la soirée : les enchaînements des huit kits refaits pour leur rythme (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 18 h 33, au DEV : « il faut vraiment que du coup les animations soient un peu améliorées ou revisitées pour s'adapter vraiment à ça, à ce rythme, et que ça se voit, que ce soit vraiment différent ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la soirée).
