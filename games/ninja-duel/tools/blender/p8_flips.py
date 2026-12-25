@@ -344,7 +344,7 @@ def curves(action):
     return [f for layer in action.layers for strip in layer.strips for bag in strip.channelbags for f in bag.fcurves]
 
 
-def to_blender(built, path):
+def to_blender(built, path, pre="Fly."):
     """`built`: {name: {"length", "markers", "keys": [(t, T)], "frames": [T]}}. One Action a clip: the turns keyed on the key
     poses (the landings and the roll: every other frame), the hips' place on every frame (the body turns round its mass)."""
     import bpy
@@ -355,7 +355,7 @@ def to_blender(built, path):
         pb.rotation_mode = "QUATERNION"
     part_of = {j["name"]: j["part1"] for j in SA.ORDER}
     for name, c in built.items():
-        act = bpy.data.actions.new("Fly." + name); act.use_fake_user = True; ob.animation_data.action = act
+        act = bpy.data.actions.new(pre + name); act.use_fake_user = True; ob.animation_data.action = act
         last = {}
         for t, T in c["keys"]:
             for j in JN:
@@ -375,14 +375,14 @@ def to_blender(built, path):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True)
 
 
-def from_blender(path):
+def from_blender(path, pre="Fly."):
     """The clips read back from the Actions of a .blend, as the game plays them."""
     import bpy
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(path)); ob = bpy.data.objects["NinjaR15"]; sc = bpy.context.scene; out = {}
     order = [(j["name"], j["part0"], j["part1"]) for j in SA.ORDER]
     rest = {b.name: np.array(b.matrix_local) for b in ob.data.bones}
     for act in bpy.data.actions:
-        if not act.name.startswith("Fly."):
+        if not act.name.startswith(pre):
             continue
         ob.animation_data.action = act
         if hasattr(ob.animation_data, "action_slot") and act.slots:
@@ -396,7 +396,7 @@ def from_blender(path):
                 T[j] = (np.zeros(3), W[p0].T @ W[p1])
             hips = np.array(ob.pose.bones["LowerTorso"].matrix)[:3, 3] - rest["LowerTorso"][:3, 3]
             T["Root"] = (TO.T @ hips, T["Root"][1]); frames.append(T)
-        out[act.name[4:]] = {"length": length, "markers": {m.name: round(m.frame / FPS, 4) for m in act.pose_markers}, "frames": frames}
+        out[act.name[len(pre):]] = {"length": length, "markers": {m.name: round(m.frame / FPS, 4) for m in act.pose_markers}, "frames": frames}
     return out
 
 
@@ -478,18 +478,18 @@ FILES = ("AuthoredJutsu45", "AuthoredJutsu45b")      # both listed in src/Client
 LIMIT = 199000                                         # Studio takes no longer script from a plugin (the hot patches): 200 000
 
 
-def write(clips):
+def write(clips, files=FILES, pre=None, head="25/12: the ninja's figures in the air and the ways down, from real acrobats, tools/blender/p8_flips.py",
+          credit="Motion: mocap.cs.cmu.edu (created with funding from NSF EIA-0196217), reworked in Blender."):
     """The clips in the game's sources, each file short enough for Studio."""
-    head = "25/12: the ninja's figures in the air and the ways down, from real acrobats, tools/blender/p8_flips.py"
-    luau = lambda names: re.sub(r"(?<![\d.])0\.(?=\d)", ".", SA.to_luau({PRE + n: rows(clips[n]) for n in names}, head)).replace(
-        "\nreturn {", "\n-- Motion: mocap.cs.cmu.edu (created with funding from NSF EIA-0196217), reworked in Blender.\nreturn {", 1)
+    pre = PRE if pre is None else pre
+    luau = lambda names: re.sub(r"(?<![\d.])0\.(?=\d)", ".", SA.to_luau({pre + n: rows(clips[n]) for n in names}, head)).replace("\nreturn {", "\n-- " + credit + "\nreturn {" if credit else "\nreturn {", 1)
     parts = [[]]
     for n in sorted(clips):
         if parts[-1] and len(luau(parts[-1] + [n])) > LIMIT:
             parts.append([])
         parts[-1].append(n)
-    assert len(parts) <= len(FILES), "the clips need %d files" % len(parts)
-    for name, names in zip(FILES, parts + [[]] * (len(FILES) - len(parts))):
+    assert len(parts) <= len(files), "the clips need %d files" % len(parts)
+    for name, names in zip(files, parts + [[]] * (len(files) - len(parts))):
         text = luau(names); open(os.path.join(HERE, "..", "..", "src", "Client", name + ".luau"), "w").write(text); print("wrote", name, len(names), "clips", len(text))
 
 

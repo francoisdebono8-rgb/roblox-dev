@@ -6,7 +6,7 @@
 -- blow lands on what is in front of him).
 --
 -- The moves are the duel's own clips on the walker's body (Client/HubBody):
--- the light chain (Light1, Light2, Light3), the heavy blow, the dash, the
+-- the light chain (his kit's own string), the heavy blow, the dash, the
 -- guard held, the air strike. What a blow meets:
 --   * a crate, a barrel, a bench, a stump: it cracks, then breaks (the duel's
 --     world, Server/WorldReaction), and is put back a little later;
@@ -15,6 +15,7 @@
 --     challenge, now; the forest's bandit: his fight;
 --   * another player: the first blow is a challenge, without damage. If he
 --     hits back within the window, the 1v1 starts there (Server/Lobby).
+local Attacks=require(script.Parent.Attacks)
 local HubFight={}
 
 -- Each move: its clip (the kit's own, Client/HubBody.clipName), when its blow
@@ -25,6 +26,8 @@ HubFight.Moves={
 	Light1={clip="Light1",contact=.14,reach=4.4,width=3.6,energy=22,slow=.34,gap=.16,kind="Light"},
 	Light2={clip="Light2",contact=.14,reach=4.4,width=3.6,energy=22,slow=.34,gap=.16,kind="Light"},
 	Light3={clip="Light3",contact=.2,reach=4.8,width=4,energy=34,slow=.44,gap=.16,kind="Light"},
+	Light4={clip="Light4",contact=.14,reach=4.4,width=3.6,energy=22,slow=.34,gap=.16,kind="Light"},
+	Light5={clip="Light5",contact=.14,reach=4.4,width=3.6,energy=22,slow=.34,gap=.16,kind="Light"},
 	Heavy={clip="Heavy",contact=.32,reach=5.2,width=4.2,energy=60,slow=.62,gap=.55,kind="Heavy"},
 	Air={clip="Air1",contact=.16,reach=4.6,width=4,energy=26,slow=0,gap=.3,kind="Light"},
 	Dodge={clip="Dash.F",dash=58,dashTime=.17,slow=0,gap=.55,kind="Dodge"},
@@ -54,11 +57,34 @@ HubFight.RESTORE=25
 -- The server takes no more than this many moves a second from a walker.
 HubFight.RATE=8
 
--- (pure) The light chain: which light a press is (1, 2 or 3), given the last
--- light's number and when it began.
-function HubFight.chain(lastN,lastAt,now)
-	if type(lastN)~="number" or type(lastAt)~="number" or now-lastAt>HubFight.CHAIN then return 1 end
-	return (lastN%3)+1
+-- (pure) The light chain: which light a press is (the first, the second...), given
+-- the last light's number and when it began. `count`: how many his string has
+-- (HubFight.string; 3 when nobody says), `hold`: how long that last one lasted.
+function HubFight.chain(lastN,lastAt,now,count,hold)
+	if type(lastN)~="number" or type(lastAt)~="number" or now-lastAt>math.max(HubFight.CHAIN,(hold or 0)+.45) then return 1 end
+	return (lastN%(count or 3))+1
+end
+-- (25/12, François, on the duel's new rhythm: « que les animations soient revisitées
+-- pour s'adapter vraiment à ça, à ce rythme ») In the street the light chain is the
+-- duel's own string: his kit's blows in its order, each landing when its clip does,
+-- and the next one leaves when this one is through. It was three blows for everybody,
+-- and hammering the button cut each of them before it landed.
+HubFight.STRINGS={[4]={"Light1","Light2","Light4","Light3"},[5]={"Light1","Light2","Light4","Light5","Light3"}}
+function HubFight.string(def)
+	return HubFight.STRINGS[if type(def)=="table" and (def.StringLength or 4)>=5 then 5 else 4]
+end
+-- (pure) A light blow as his kit throws it (Shared/Attacks by its AttackProfile):
+-- `contact`, and `hold`: until the next one may leave. Another move: as it is.
+function HubFight.blow(move,def)
+	local spec=HubFight.Moves[move]
+	local base=spec and string.match(move,"^Light%d$") and Attacks[move]
+	if not base or type(def)~="table" then return spec end
+	local p=def.AttackProfile and (def.AttackProfile[move] or def.AttackProfile[base.clip or ""]) or {}
+	local out=table.clone(spec)
+	out.contact=base.startup*(p.startup or 1)
+	out.hold=out.contact+base.active*(p.active or 1)
+	out.slow=math.max(spec.slow,out.hold)
+	return out
 end
 
 -- (pure) Whether the server grants `move` to a walker whose last grants are

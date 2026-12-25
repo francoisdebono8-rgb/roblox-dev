@@ -38,6 +38,28 @@ test("the light chain: 1, 2, 3, then again; a pause starts it over",function()
 	assert(Rules.chain(nil,nil,5)==1)
 	assert(Rules.chain(1,5,5.3)==2 and Rules.chain(2,5.3,5.6)==3 and Rules.chain(3,5.6,5.9)==1,"the chain")
 	assert(Rules.chain(2,5,5+Rules.CHAIN+.01)==1,"a pause")
+	assert(Rules.chain(3,5,5.4,4)==4 and Rules.chain(4,5,5.4,4)==1 and Rules.chain(4,5,5.4,5)==5,"as long as his string")
+	assert(Rules.chain(1,5,5.9,4,.5)==2,"a long blow leaves him the same time after it")
+end)
+
+-- (25/12, François: « que les animations soient revisitées pour s'adapter vraiment à ce rythme »)
+test("in the street, his kit's own string: its blows in its order, each at its clip's own time",function()
+	local Fighters=H.load("Shared/Fighters")
+	local Attacks=H.load("Shared/Attacks")
+	for _,kit in BetaRoster do
+		local def=Fighters[kit]
+		local order=Rules.string(def)
+		assert(#order==(def.StringLength or 4) and order[1]=="Light1" and order[#order]=="Light3",kit..": "..table.concat(order," "))
+		for _,move in order do
+			local spec=Rules.blow(move,def)
+			local p=def.AttackProfile[move] or {}
+			local startup,active=Attacks[move].startup*(p.startup or 1),Attacks[move].active*(p.active or 1)
+			assert(math.abs(spec.contact-startup)<1e-6 and math.abs(spec.hold-startup-active)<1e-6,kit.." "..move..": not the duel's timing")
+			local clip=Authored.clip(Body.clipName(Authored,kit,spec.clip))
+			assert(math.abs(clip.markers.contact-spec.contact)<.0125,string.format("%s %s: the fist is there at %.3f, the blow lands at %.3f",kit,move,clip.markers.contact,spec.contact))
+		end
+	end
+	assert(Rules.blow("Heavy",Fighters.Lion)==Rules.Moves.Heavy and Rules.blow("Light1",nil)==Rules.Moves.Light1,"the others are untouched")
 end)
 
 test("the server grants a move at its pace, never a flood",function()

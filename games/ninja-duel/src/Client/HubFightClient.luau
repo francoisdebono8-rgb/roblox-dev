@@ -104,6 +104,16 @@ function Fight.folk()
 	return folkFX or nil
 end
 
+local function kitDef()
+	local kit=Players.LocalPlayer:GetAttribute("NinjaKit")
+	if type(kit)~="string" then return nil end
+	local ok,Fighters=pcall(function() return require(Shared.Fighters) end)
+	local def=ok and Fighters[kit]
+	return if type(def)=="table" then def else nil
+end
+
+-- A press waits this long for the blow before it (s).
+Fight.QUEUE=.4
 -- A move pressed: played now on his body, asked of the server.
 function Fight:press(name)
 	if not self:live() then return end
@@ -117,17 +127,22 @@ function Fight:press(name)
 	if name=="Light" then
 		if airborne then move="Air"
 		else
-			local n=Rules.chain(self.lastLight,self.lastLightAt,now)
-			move="Light"..n
+			-- (25/12) hammered: the blow under way lands first, this one waits for it (Fight:step)
+			if now<(self.lightUntil or 0) then self.queued=now;return end
+			local order=Rules.string(kitDef())
+			local n=Rules.chain(self.lastLight,self.lastLightAt,now,#order,self.lightHold)
+			move=order[n]
 			self.lastLight,self.lastLightAt=n,now
 		end
 	end
-	local spec=Rules.Moves[move]
+	local spec=Rules.blow(move,kitDef())
 	if not spec then return end
 	if spec.dash and airborne and self.airDashUsed then return end
 	-- (the client keeps the server's gap: a press too soon is not shown either)
 	self.grants=self.grants or {}
 	if not Rules.grant(self.grants,move,now) then return end
+	self.queued=nil
+	self.lightHold=spec.hold;self.lightUntil=if spec.hold then now+spec.hold else nil
 	-- the blow goes where he looks (the camera), not where he walked; to the
 	-- body or dummy right there when one is near that way (Rules.aim)
 	local step=nil
@@ -202,6 +217,12 @@ end
 function Fight:step(dt,hum,root)
 	local now=os.clock()
 	if hum and hum.FloorMaterial~=Enum.Material.Air then self.airDashUsed=false end
+	-- (25/12) the light he pressed during the one before, now that it is through
+	if self.queued and now>=(self.lightUntil or 0) then
+		local fresh=now-self.queued<Fight.QUEUE
+		self.queued=nil
+		if fresh and not self.guard and not self.charging then self:press("Light") end
+	end
 	if hum then
 		if self.guard then hum.WalkSpeed=math.min(hum.WalkSpeed,Rules.GUARD_SPEED)
 		elseif now<self.slowUntil then hum.WalkSpeed=math.min(hum.WalkSpeed,Rules.SLOW_SPEED) end
@@ -249,13 +270,6 @@ end
 Fight.TECH_SHOW=3          -- a technique's clips play this long at most
 Fight.TECH_AIM=26          -- a rush turns to a body within this reach
 
-local function kitDef()
-	local kit=Players.LocalPlayer:GetAttribute("NinjaKit")
-	if type(kit)~="string" then return nil end
-	local ok,Fighters=pcall(function() return require(Shared.Fighters) end)
-	local def=ok and Fighters[kit]
-	return if type(def)=="table" then def else nil
-end
 -- (pure) What a technique shows on his screen: ready, or how long until, and
 -- whether his chakra pays it. `cools`: {[move]=when it was used}.
 -- `shut`: not learned yet (Rules.isShut): its padlock, and nothing goes off.

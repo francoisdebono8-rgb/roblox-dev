@@ -380,7 +380,9 @@ local function apply(char,targets,rate,dt,upperRate,legRate,floor)
 					u=math.max(u,0);target=rootPart.CFrame:PointToObjectSpace(enter.from):Lerp(target,u*u*(3-2*u))
 				end
 			end
-			local hip,knee,ankle=legIK(hips,if side=="R" then 1 else -1,target,f.yaw,f.toe)
+			local hip,knee,ankle
+			if f.own then hip,knee,ankle=Motion.legTo(hips,if side=="R" then 1 else -1,target,f.own)
+			else hip,knee,ankle=legIK(hips,if side=="R" then 1 else -1,target,f.yaw,f.toe) end
 			for _,j in {prefix.."Hip",prefix.."Knee",prefix.."Ankle"} do s.inert[j]=nil end
 			-- (Authored: exact, a damped leg lets the foot creep with the body.)
 			local legRate2=if rate==RATE.authored then RATE.authored else 60
@@ -460,6 +462,20 @@ function legIK(rootCF,side,ankle,footYaw,toe)
 	local kneeCF=ANG(-bend,0,0)
 	local foot=(hipCF*kneeCF):Inverse()*inv*ANG(0,rad(-(footYaw or 0)),0)*ANG(rad(toe or 0),0,0)
 	return hipCF,kneeCF,foot
+end
+-- (pure) (25/12) The leg of a clip carried to another spot for its ankle: the same leg, the same turn about its own length, its
+-- knee opened or closed to the distance; the foot heads where the clip says. At the clip's own spot it is the clip's leg,
+-- whereas legIK's (knees ahead of the hips) turned 40 degrees about itself each time a foot of a string was planted or lifted.
+function Motion.legTo(rootCF,side,ankle,own)
+	local d=rootCF.Rotation:Inverse()*(ankle-rootCF*Vector3.new(.5*side,-.55,0))
+	local D=math.clamp(d.Magnitude,.45,L1+L2-1e-3)
+	local bend=math.pi-math.acos(math.clamp((L1*L1+L2*L2-D*D)/(2*L1*L2),-1,1))
+	local kneeCF=ANG(-bend,0,0)
+	local hipCF=own.hip.Rotation
+	local from=hipCF*(CF(0,-L1,0)*kneeCF*CF(0,-L2,0)).Position
+	local axis=from:Cross(d)
+	if axis.Magnitude>1e-6 then hipCF=CFrame.fromAxisAngle(axis.Unit,math.atan2(axis.Magnitude,from:Dot(d)))*hipCF end
+	return hipCF,kneeCF,(rootCF.Rotation*hipCF*kneeCF):Inverse()*own.foot
 end
 local function rootCFOf(spec)
 	local r=spec.root or {}
@@ -1538,6 +1554,39 @@ local function attackFeet(name,elapsed,fighterId,clip)
 	end
 	return out
 end
+-- (pure) The moment of a strike's clip shown `at` seconds into a startup of `startup` (LEAD counted in): its
+-- contact lands on the end of it. A clip longer than the startup plays at most 1.25x its own speed, the slow
+-- start of it is skipped (the transition carries the body in). (25/12, François: « que les animations soient
+-- revisitées pour s'adapter vraiment à ce rythme ») A clip SHORTER than the startup used to be stretched over
+-- the whole of it, the blow in slow motion: the wind-up takes the time that is left, the stroke keeps its own
+-- speed. The eight strings are made to the startup itself (tools/blender/p9_strings.py): they play as made.
+function Motion.windUp(at,startup,contact,wind)
+	if math.abs(contact-startup)<.012 then return at end
+	local visible=math.max(startup-LEAD,1/60)
+	if contact>=visible then
+		local t0=math.max(0,contact-visible*1.25)
+		return t0+at/startup*(contact-t0)
+	end
+	local stroke=contact-(wind or contact*.5)
+	local turn=math.max(startup-stroke,1e-3)
+	if at>=turn then return contact-(startup-at) end
+	local u=at/turn
+	return (contact-stroke)*(1-(1-u)*(1-u))
+end
+-- (pure) How long the body as it was lingers in the first instants of a blow (the half-life of the transition).
+-- (25/12, measured: thrown from the guard, a first blow of 80 ms landed with the arms still 60 degrees from it) A
+-- clip made to its startup has every frame of it to show: the transition is over before the contact.
+function Motion.linger(left,made,chained)
+	local usual=if chained then .07 else .09
+	return if made then math.clamp(left*.4,.012,usual) else usual
+end
+-- Is the clip a blow plays made to the server's own time for it? And that time.
+local function madeTo(name,fighterId,clip)
+	local authored=drawnClip(name,fighterId,clip) or tostring(fighterId).."."..tostring(name)
+	local _,startup=attackPhase(name,0,fighterId)
+	local c=Authored and Authored.has(authored) and Authored.clip(authored)
+	return c~=nil and c~=false and c.markers.contact~=nil and math.abs(c.markers.contact-startup)<.012,startup
+end
 -- Pose + weight of an attack at `elapsed`. The weight stays at 1 through the
 -- active window and most of recovery, then fades so the stance takes over.
 local function attackTargets(name,elapsed,fighterId,clip)
@@ -1556,10 +1605,7 @@ local function attackTargets(name,elapsed,fighterId,clip)
 			-- 1.25x its own speed; the slow start of it (leaving the stance) is
 			-- skipped and the transition (inertialized) carries the body in.
 			local c=Authored.clip(authored)
-			local contact=c.markers.contact or c.length*.3
-			local visible=math.max(startup-LEAD,1/60)
-			local t0=math.max(0,contact-visible*1.25)
-			t=t0+phase*(contact-t0)
+			t=Motion.windUp(phase*startup,startup,c.markers.contact or c.length*.3,c.markers.wind)
 		end
 		if phase>=2 then
 			-- (ANIM-002) The recovery plays at the clip's own speed: squeezed
@@ -2056,7 +2102,11 @@ Motion._ankleFrame=ankleFrame
 Motion.TURN_STEP=.55 -- studs: a planted foot a turn carries this far off its place steps
 Motion.STEP_LEAD=.14 -- of a step: up before it travels, over its spot before it sets down
 Motion.STEP_CARRIED=16 -- st/s: a body carried faster steps on the spring
-local function authoredFeet(char,pose,dt,cycle,reach,clock)
+-- (25/12, measured on the strings redone at their pace: the last kick of THE PERFECT BROTHER was drawn five frames after it
+-- landed) `free`: a clip made to its time. Its raised foot is the clip's from the height of a hand: the solver kept a chambered
+-- leg (another knee, another twist of the hip) until it was high, and the leg then had half a turn to make up for.
+Motion.FREE_FOOT=.35
+local function authoredFeet(char,pose,dt,cycle,reach,clock,free)
 	local s=stateOf(char)
 	-- (FILM10) the standing / slow-cycle feet keep their own memory: the gait is
 	-- also computed under a strike (its base), and sharing the strike's feet
@@ -2177,7 +2227,7 @@ local function authoredFeet(char,pose,dt,cycle,reach,clock)
 				-- A critically damped spring, not a decay: the foot leaves the
 				-- floor from rest and accelerates into the step (an exponential
 				-- moved it a third of the way on the release frame: a knee snap).
-				f.off,f.offV=damper(f.off,f.offV or Vector3.zero,.055,dt)
+				f.off,f.offV=damper(f.off,f.offV or Vector3.zero,if free then .03 else .055,dt)
 				local u=1-f.off.Magnitude/f.swing0
 				-- (FILM10) a short step still leaves the floor visibly (a turn's
 				-- half-stud steps lifted 6 cm: they read as a slide)
@@ -2191,12 +2241,13 @@ local function authoredFeet(char,pose,dt,cycle,reach,clock)
 		-- A foot the clip kicks high stays the clip's own (free leg).
 		-- (A running cycle's free foot already on its clip path stays the clip's
 		-- own: the solver only takes a foot held on the floor or on its way back.)
-		local own=cycle==true and not f.planted and not f.step and f.off.Magnitude<=.05
+		local own=(cycle==true or free==true) and not f.planted and not f.step and (f.off.Magnitude<=.05 or (free==true and clipPos.Y-ANKLE_Y>Motion.FREE_FOOT))
 		if clipPos.Y-ANKLE_Y<.9 and not own then
 			local rx,ry=frame:ToEulerAnglesYXZ()
 			local target=clipPos+f.off
 			if f.planted then target=Vector3.new(target.X,ANKLE_Y,target.Z) else target+=Vector3.new(0,lift,0) end
-			feet[key]={ankle=target,yaw=-math.deg(ry),toe=math.deg(rx),planted=f.planted}
+			feet[key]={ankle=target,yaw=-math.deg(ry),toe=math.deg(rx),planted=f.planted,
+				own=if free then {hip=pose[(if key=="R" then "Right" else "Left").."Hip"] or IDENTITY,foot=frame.Rotation} else nil}
 		end
 	end
 	return feet
@@ -2939,16 +2990,21 @@ local function authoredReaction(actor)
 		local hitKind=actor.hitKind or "strike"
 		local dir=if math.abs(side)>.3 then (if side>0 then 1 else -1) else twist
 		local name,mirror
-		if hitKind=="kick" or hitKind=="slash" or math.abs(side)>.6 then name,mirror="Hit.Side",dir<0
+		-- (25/12, the strings redone at their pace) where a kick lands decides: under the chin the head goes,
+		-- at the legs a knee gives, straight in the belly he folds over it; a round one throws him aside
+		local round=hitKind=="slash" or (hitKind=="kick" and zone~="chin" and zone~="legs" and zone~="belly")
+		if round or math.abs(side)>.6 then name,mirror="Hit.Side",dir<0
 		elseif from<-.4 then name,mirror="Hit.Back",twist<0
 		elseif zone=="head" or zone=="chin" then name,mirror="Hit.Head",twist<0
 		elseif zone=="legs" then name,mirror="Hit.Legs",twist<0
 		else name,mirror="Hit.Body",twist<0 end
-		local p=play(name,elapsed,mirror)
+		local t=Motion.shaken(elapsed,Authored.length(F.."."..name),actor.reactionFor)
+		local p=play(name,t,mirror)
 		if p then
-			-- A light blow moves the body a little over half as far as a heavy one.
+			-- A light blow moves the body less than a heavy one (25/12: three quarters as far, no longer a half:
+			-- each blow of a string is wound up and seen coming, the body it lands on has to answer).
 			local amp=math.clamp((actor.hitStrength or .4)*1.4,.35,1.4)
-			local w=.55+.45*math.clamp((amp-.35)/1.05,0,1)
+			local w=.74+.26*math.clamp((amp-.35)/1.05,0,1)
 			if w<.999 then p=mixPoses({{play(name,0,mirror),1},{p,w/(1-w)}}) or p end
 			-- (DEC-030) The shared clips are chosen by zone; the kind of blow
 			-- still changes how it lands. A palm shoves the trunk back as one
@@ -2956,7 +3012,7 @@ local function authoredReaction(actor)
 			-- hike and the head snaps (Gentle Fist).
 			if hitKind=="palm" or hitKind=="tenketsu" then
 				p=table.clone(p)
-				local u=snapEnvelope(elapsed,.22)
+				local u=snapEnvelope(t,.22)
 				if hitKind=="palm" then
 					p.Root=(p.Root or IDENTITY)*CF(0,0,.3*u)*ANG(rad(-9*u),0,0)
 					p.Waist=(p.Waist or IDENTITY)*ANG(rad(-12*u),0,0)
@@ -2973,7 +3029,7 @@ local function authoredReaction(actor)
 				-- apart at an arm's length). A body that folds around a blow
 				-- takes its hips back first, so the fold opens a gap instead.
 				p=table.clone(p)
-				local u=math.clamp(elapsed/.05,0,1)*(1-smooth(math.clamp((elapsed-.08)/.3,0,1)))
+				local u=math.clamp(t/.05,0,1)*(1-smooth(math.clamp((t-.08)/.3,0,1)))
 				-- (Measured: the clip folds the chest 77 degrees forward of the
 				-- hips' line; here a positive pitch stands the body back up.)
 				p.Root=(p.Root or IDENTITY)*CF(0,0,.8*u)*ANG(rad(12*u),0,0)
@@ -2983,6 +3039,16 @@ local function authoredReaction(actor)
 		end
 	end
 	return nil
+end
+-- (25/12, François: « que les animations soient revisitées pour s'adapter vraiment à ce rythme ») (pure) The
+-- moment of its clip a struck body shows `elapsed` seconds into a stun of `stun`: the blow lands at the clip's
+-- own speed, what is left of it is spread to the end of the stun. The next blow of a string finds him still
+-- bent by the one before; he used to be back in his guard, waiting for it.
+Motion.STRUCK=.1
+function Motion.shaken(elapsed,length,stun)
+	local K=Motion.STRUCK
+	if type(stun)~="number" or stun<=length or length<=K or elapsed<=K then return elapsed end
+	return math.min(length,K+(elapsed-K)*(length-K)/(stun-K))
 end
 -- (12/11) For the tests: which authored reaction clip a body in this state plays.
 Motion._authoredReaction=authoredReaction
@@ -4131,6 +4197,8 @@ function presentBody(char,actor,clock,dt)
 			for side in footwork do final.__feet[side]=base.__feet[side] end
 		else final.__feet=nil end
 		local authoredStrike=Authored and Authored.has(tostring(subject.fighterId).."."..tostring(name))
+		local made,startup=false,0
+		if authoredStrike then made,startup=madeTo(name,subject.fighterId,kunaiClip(subject,name)) end
 		if authoredStrike then
 			-- (ANIM-002) A strike thrown on the move comes out of the run: the legs
 			-- keep the stride (phase by distance, feet on the floor) as long as the
@@ -4150,7 +4218,7 @@ function presentBody(char,actor,clock,dt)
 				final.Root=CF(r0.Position:Lerp(r1.Position,wMove))*r0.Rotation:Lerp(r1.Rotation,wMove*.5)
 			end
 			-- (While the run carries the legs, its own cycle keeps them on the floor.)
-			if not subject.airborne and wMove<.35 then final.__feet=authoredFeet(char,final,dt) end
+			if not subject.airborne and wMove<.35 then final.__feet=authoredFeet(char,final,dt,nil,nil,nil,made) end
 		end
 		-- Chaining into the next strike: the arms travel from the last contact
 		-- pose back into the new chamber over a few frames instead of in one or
@@ -4167,7 +4235,10 @@ function presentBody(char,actor,clock,dt)
 		-- A kicking (free) leg whips a little slower than an arm: at the strike
 		-- cap a foot crossed ~2.5 studs in one frame, twice a real kick.
 		if authoredStrike then
-			mark(char,"atk:"..key,if s.chainedIn then .07 else .09)
+			if s.markKey~="atk:"..key then
+				s.swingHalf=Motion.linger(startup*math.max(0,1-attackPhase(name,subject.attackElapsed or 0,subject.fighterId)),made,s.chainedIn)
+			end
+			mark(char,"atk:"..key,s.swingHalf)
 			apply(char,final,RATE.authored,dt)
 			return "attack"
 		end

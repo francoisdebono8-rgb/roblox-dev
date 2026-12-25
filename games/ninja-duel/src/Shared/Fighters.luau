@@ -19,10 +19,10 @@ local Fighters = {
 		AttackProfile = {
 			-- (25/12, the rhythm of Lion's string, DEC-070) The quickest of the eight: two cuts and a
 			-- palm on one breath, then the drawn one. Each holds until the next; the last can be guarded.
-			Light1={startup=.9,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.57,damage=1.21},
-			Light2={startup=1.1,recovery=.9,travel=1.12,angle=-.3,kind="palm",stun=.53,damage=1.21},
-			Light4={startup=1.11,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.64,damage=1.21},
-			Light3={startup=1.75,recovery=.88,travel=1.2,angle=.36,impulseZ=52,damage=1.32},Launcher={startup=.72,travel=1.16,impulseY=62},
+			Light1={startup=.9,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.57,damage=1.21,zone="head",side=-1},
+			Light2={startup=1.1,recovery=.9,travel=1.12,angle=-.3,kind="slash",stun=.53,damage=1.21,side=1},
+			Light4={startup=1.11,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.64,damage=1.21,side=-1},
+			Light3={startup=1.75,recovery=.88,travel=1.2,angle=.36,impulseZ=52,damage=1.32,kind="knee",side=-1},Launcher={startup=.72,travel=1.16,impulseY=62},
 			DashAttack={startup=.78,travel=1.16,angle=-.18},Air1={startup=.8,angle=.24},Air2={startup=.82,angle=-.3},Slam={startup=.78,recovery=.86},
 		},
 		Skin = { 225, 196, 166 }, Hair = { 225, 228, 212 }, Outfit = { 45, 104, 156 },
@@ -62,10 +62,10 @@ local Fighters = {
 		Awakening = { Name = "SHARINGAN FOCUS", Speed = 1.06, Regen = 1.4, Cooldown = 0.6, CostScale = 0.6, Windows = 1.5, GuardRead = true, WhiffRead = 9, Tsukuyomi = 1.5, Color = { 230, 40, 50 } },
 		AttackProfile = {
 			-- (25/12, DEC-070) The slowest hands, never a wasted one: even, unhurried, a long last kick.
-			Light1={startup=1.15,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.74,damage=1.38},
-			Light2={startup=1.6,active=1.33,recovery=.88,travel=.9,range=7,chainTool=true,kind="palm",stun=.78,damage=1.38},
-			Light4={startup=2,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.87,damage=1.38},
-			Light3={startup=2.5,active=1.1,recovery=1.0,travel=.86,impulseZ=60,kind="kick",damage=1.49},Heavy={startup=.98,recovery=1.02,travel=.9},
+			Light1={startup=1.15,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.74,damage=1.38,side=1},
+			Light2={startup=1.6,active=1.33,recovery=.88,travel=.9,range=7,chainTool=true,kind="palm",stun=.78,damage=1.38,side=-1},
+			Light4={startup=2,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.87,damage=1.38,side=-1},
+			Light3={startup=2.5,active=1.1,recovery=1.0,travel=.86,impulseZ=60,kind="kick",damage=1.49,side=-1},Heavy={startup=.98,recovery=1.02,travel=.9},
 			-- (07/11, Studio + gate: the body flew off at ~23 studs/s and the E chase,
 			-- ending where it was, came up 5 studs short: both air strikes missed)
 			Launcher={startup=1.0,travel=.86,impulseY=53,impulseZ=10},DashAttack={startup=.95,travel=.92},
@@ -106,10 +106,10 @@ local Fighters = {
 		GentleFist = { Drain = 6, GuardDrain = 3, RegenCut = 0.15, MaxPoints = 4, Duration = 5 },
 		AttackProfile = {
 			-- (25/12, DEC-070) A metronome: three taps on the same beat, then the open palm.
-			Light1={startup=1.1,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.61,damage=1.32},
-			Light2={startup=1.2,active=1.17,recovery=.9,travel=1.0,range=6.6,kind="tenketsu",stun=.61,damage=1.32},
-			Light4={startup=1.33,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.68,damage=1.32},
-			Light3={startup=1.83,recovery=.96,travel=1.05,impulseZ=54,kind="palm",damage=1.43},PalmThrust={startup=1.75,damage=1.38},Heavy={startup=1.02,recovery=1.0,kind="palm"},
+			Light1={startup=1.1,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.61,damage=1.32,side=1},
+			Light2={startup=1.2,active=1.17,recovery=.9,travel=1.0,range=6.6,kind="tenketsu",stun=.61,damage=1.32,side=-1},
+			Light4={startup=1.33,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.68,damage=1.32,side=1},
+			Light3={startup=1.83,recovery=.96,travel=1.05,impulseZ=54,kind="palm",damage=1.43},PalmThrust={startup=1.75,damage=1.38,side=-1},Heavy={startup=1.02,recovery=1.0,kind="palm"},
 			Launcher={startup=.98,travel=.95,impulseY=56},DashAttack={startup=.94,travel=1.02},
 			Air1={startup=.96},Air2={startup=.98},Slam={startup=1.0},
 		},
@@ -151,10 +151,10 @@ local Fighters = {
 		-- holds the body until the next one (stun), it hits harder, and only the finisher,
 		-- wound up longer, can still be guarded. The model for the seven others once he likes it.
 		AttackProfile = {
-			Light1={startup=1.15,active=1.33,stun=.7,damage=1.32},
-			Light2={startup=1.3,active=1.25,stun=.66,damage=1.32,range=6.6,kind="kick"},
-			Light4={startup=1.25,active=1.33,stun=.72,damage=1.32},
-			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.38},
+			Light1={startup=1.15,active=1.33,stun=.7,damage=1.32,side=1},
+			Light2={startup=1.3,active=1.25,stun=.66,damage=1.32,range=6.6,kind="strike",zone="head",side=-1},
+			Light4={startup=1.25,active=1.33,stun=.72,damage=1.32,kind="kick",zone="chin",side=-1},
+			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.38,side=1},
 			DashAttack={startup=1.2,active=1.05,travel=1.1,stun=.6,damage=1.15},
 			Air1={startup=1.3,active=1.2,damage=1.15},Air2={startup=1.5,active=1.15,damage=1.15},
 		},
@@ -212,9 +212,9 @@ local Fighters = {
 			-- (Studio soaks: lashes out on nearly a fist's startup let him out-hit
 			-- Lee both ways; the reach is now read before it lands and a whiff is
 			-- punished — slow, oppressive at his range, punishable when bypassed.)
-			Light1={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.7},Light2={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.74,stun=.66},
+			Light1={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.7,side=-1},Light2={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.74,stun=.66,side=-1},
 			-- (25/12, DEC-070: each lash holds until the next, the last can be guarded)
-			Light4={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.72},
+			Light4={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.72,zone="chin",side=-1},
 			Light3={startup=2.2,recovery=1.5,travel=.25,range=9,depth=8,offset=4.5,width=4.2,impulseZ=56,damage=.74},DashAttack={startup=1.1,travel=.8,range=8.5},
 			Air1={startup=1.1,range=8},Air2={startup=1.1,range=8},Slam={startup=1.1},
 		},
@@ -264,11 +264,11 @@ local Fighters = {
 		Awakening = { Name = "EIGHT GATES", Unreadable = true, Speed = 1.18, Damage = 1.1, Regen = 1.6, Cooldown = 0.5, HealthDrain = 2, Gates = { Step = 4, Max = 5 }, Duration = 22, Color = { 120, 230, 140 } },
 		AttackProfile = {
 			-- (25/12, DEC-070) Five blows that come faster and faster, then the one he winds up for good.
-			Light1={startup=1,active=1.25,recovery=.9,travel=1.1,stun=.65,damage=1.32},
-			Light2={startup=1.3,active=1.17,recovery=.9,range=6.6,kind="kick",stun=.61,damage=1.05},
-			Light4={startup=1.33,active=1.08,recovery=.9,travel=1.1,stun=.57,damage=1.32},
-			Light5={startup=1.1,active=1.25,recovery=.9,range=6.6,kind="kick",stun=.8,damage=1.05},
-			Light3={startup=2.25,active=1.1,recovery=.95,impulseZ=62,range=6.8,damage=1.1},Heavy={startup=.9},
+			Light1={startup=1,active=1.25,recovery=.9,travel=1.1,stun=.65,damage=1.32,kind="palm",zone="body",side=1},
+			Light2={startup=1.3,active=1.17,recovery=.9,range=6.6,kind="kick",stun=.61,damage=1.05,zone="belly",side=-1},
+			Light4={startup=1.33,active=1.08,recovery=.9,travel=1.1,stun=.57,damage=1.32,kind="palm",zone="belly",side=1},
+			Light5={startup=1.1,active=1.25,recovery=.9,range=6.6,kind="strike",stun=.8,damage=1.05,side=-1},
+			Light3={startup=2.25,active=1.1,recovery=.95,impulseZ=62,range=6.8,damage=1.1,zone="head",side=-1},Heavy={startup=.9},
 			DashAttack={startup=.9,travel=1.15},Air1={startup=.86},Air2={startup=.86},
 		},
 		Skin = { 238, 208, 180 }, Hair = { 16, 16, 20 }, Outfit = { 52, 140, 66 },
@@ -327,11 +327,11 @@ local Fighters = {
 		AttackProfile = {
 			-- A wide hook, a straight, a push kick: a brawler's string.
 			-- (25/12, DEC-070) Uneven, a street fighter's: long, short, a wait, then the kick from far back.
-			Light1={startup=1.1,active=1.33,recovery=.96,travel=1.12,zone="head",stun=.69,damage=1.22},
-			Light2={startup=1.4,active=1.08,recovery=.94,travel=1.08,zone="body",stun=.6,damage=1.22},
-			Light4={startup=1.44,active=1.33,recovery=.96,travel=1.12,zone="head",stun=.78,damage=1.22},
-			Light5={startup=1.8,active=1.33,recovery=.94,travel=1.08,zone="body",stun=.84,damage=1.22},
-			Light3={startup=2.33,active=1.1,recovery=1.0,impulseZ=60,kind="kick",damage=1.28},Heavy={startup=1.0,recovery=1.04},
+			Light1={startup=1.1,active=1.33,recovery=.96,travel=1.12,zone="head",stun=.69,damage=1.22,side=1},
+			Light2={startup=1.4,active=1.08,recovery=.94,travel=1.08,zone="head",stun=.6,damage=1.22,side=-1},
+			Light4={startup=1.44,active=1.33,recovery=.96,travel=1.12,zone="belly",stun=.78,damage=1.22,kind="kick",side=-1},
+			Light5={startup=1.8,active=1.33,recovery=.94,travel=1.08,zone="head",stun=.84,damage=1.22,side=1},
+			Light3={startup=2.33,active=1.1,recovery=1.0,impulseZ=60,kind="kick",damage=1.28,side=-1},Heavy={startup=1.0,recovery=1.04},
 			DashAttack={startup=.95,travel=1.1},Air1={startup=.95},Air2={startup=.95},
 		},
 		Skin = { 240, 204, 170 }, Hair = { 250, 206, 70 }, Outfit = { 244, 130, 36 },
@@ -484,10 +484,10 @@ local Fighters = {
 				rf={x=.2,z=.55,yaw=30},lf={x=-.1,z=-.55,yaw=-6},breath=.8,tempo=5} },
 		AttackProfile = {
 			-- (25/12, DEC-070) Measured, a shade quicker each time, the last from the shoulder.
-			Light1={startup=1.05,active=1.33,recovery=.92,travel=1.04,stun=.7,damage=1.16},
-			Light2={startup=1.4,active=1.25,recovery=.9,travel=1.04,kind="kick",stun=.65,damage=1.16},
-			Light4={startup=1.44,active=1.25,recovery=.92,travel=1.04,stun=.79,damage=1.16},
-			Light3={startup=2.25,active=1.1,recovery=.96,impulseZ=58,damage=1.21},Heavy={startup=.98},
+			Light1={startup=1.05,active=1.33,recovery=.92,travel=1.04,stun=.7,damage=1.16,side=1},
+			Light2={startup=1.4,active=1.25,recovery=.9,travel=1.04,kind="kick",stun=.65,damage=1.16,zone="legs",side=-1},
+			Light4={startup=1.44,active=1.25,recovery=.92,travel=1.04,stun=.79,damage=1.16,kind="slash",side=1},
+			Light3={startup=2.25,active=1.1,recovery=.96,impulseZ=58,damage=1.21,zone="chin",side=-1},Heavy={startup=.98},
 			Launcher={startup=.96,impulseY=56},DashAttack={startup=.92,travel=1.08},Air1={startup=.94},Air2={startup=.94},
 		},
 		Skin = { 226, 200, 178 }, Hair = { 214, 218, 222 }, Outfit = { 40, 50, 72 },

@@ -459,7 +459,7 @@ function HubFight.act(player,move,now,dir,far)
 	if not last then last={};HubFight.last[player]=last end
 	if not Rules.grant(last,move,now) then return false end
 	local character=player.Character
-	local spec=Rules.Moves[move]
+	local spec=Rules.blow(move,HubFight.kitDef(player))
 	character:SetAttribute("NinjaAct",move)
 	character:SetAttribute("NinjaActSeq",(character:GetAttribute("NinjaActSeq") or 0)+1)
 	if spec.contact then

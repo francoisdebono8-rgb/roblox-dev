@@ -77,7 +77,7 @@ end
 -- Sasuke's spinning kick) A kit without a clip of its own for a strike plays
 -- its own nearest strike first; then its motion family's (Fighters[kit].Motion:
 -- its clips, then its body, as the duel's engine draws it); Lion last.
-Body.STRIKE_NEAR={Heavy={"Light3","Light2","Light1"},Light3={"Light2","Light1"},Light2={"Light1"},Air1={"Light1"}}
+Body.STRIKE_NEAR={Heavy={"Light3","Light2","Light1"},Light3={"Light2","Light1"},Light2={"Light1"},Air1={"Light1"},Light4={"Light1"},Light5={"Light2","Light1"}}
 local okFighters,Fighters=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.Fighters) end)
 function Body.family(kit)
 	local def=okFighters and Fighters and Fighters[tostring(kit)]

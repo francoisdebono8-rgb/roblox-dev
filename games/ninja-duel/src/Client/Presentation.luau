@@ -36,6 +36,7 @@ Presentation.STOP={light=.07,air=.07,flow=.06,palm=.06,kunai=.035,shuriken=.03,b
 -- for good. `step`: 1, 2, 3, then "last" (what throws, what sends up, what slams).
 Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2}
 Presentation.STEP_STOP={.05,.075,.1,last=.17}
+Presentation.SNAP=.06
 local STRUCK={light=true,air=true,finisher=true,launcher=true,slam=true}   -- a blow on a body, not a blade nor a jutsu
 function Presentation.stepOf(name,style)
 	if style=="finisher" or style=="launcher" or style=="slam" or (name and Presentation.guessStyle(name)=="finisher") then return "last" end
@@ -1135,14 +1136,19 @@ local function clockFor(self,key,actor,now)
  if not clock then clock={};self.clocks[key]=clock end
  -- (FEEL 05/11) Hit stop: the clips hold on the contact frame, then resume
  -- from it (their start moves forward by the time they were held).
- local frozen=self:frozen(key,now)
+ -- (25/12) The struck one holds the blow, not his guard: he is given the first instants of his reaction
+ -- (Presentation.SNAP) before he holds. He used to stand there untouched, a fist in his face, and to
+ -- fold once it was all over.
+ local frozen,stop=self:frozen(key,now)
+ local struck=frozen and stop.struck==true
  if frozen then
   clock.heldFrom=clock.heldFrom or now
  elseif clock.heldFrom then
   local held=now-clock.heldFrom
   clock.heldFrom=nil
   if clock.attackAt then clock.attackAt+=held end
-  if clock.reactionAt then clock.reactionAt+=held end
+  if clock.reactionAt then clock.reactionAt=if clock.taken then now-clock.taken else clock.reactionAt+held end
+  clock.taken=nil
  end
  local at=clock.heldFrom or now
  -- A new swing restarts the clock even when it repeats the same move name.
@@ -1165,7 +1171,8 @@ local function clockFor(self,key,actor,now)
  end
  clock.impactSerial=actor.impactSerial or 0
  clock.attackElapsed=if actor.attackName then math.max(0,at-clock.attackAt) else 0
- clock.reactionElapsed=if actor.reaction then math.max(0,at-clock.reactionAt) else 0
+ if struck and actor.reaction then clock.taken=math.clamp(now-clock.reactionAt,0,Presentation.SNAP) end
+ clock.reactionElapsed=if not actor.reaction then 0 elseif struck then clock.taken else math.max(0,at-clock.reactionAt)
  return clock
 end
 -- A landing belongs to one body. Opponent landings must never bend the

@@ -59,4 +59,8 @@ for name,clip in require(script.Parent.AuthoredJutsu44) do all[name]=clip end
 -- (25/12, François: « que les saltos, ça soit moins répétitif ») his figures in the air and the ways down from them (Parkour.Fly.*): real acrobats reworked in Blender, tools/blender/p8_flips.py
 for name,clip in require(script.Parent.AuthoredJutsu45) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu45b) do all[name]=clip end
+-- (25/12, François: « que les animations soient revisitées pour s'adapter vraiment à ce rythme ») the eight strings at their own pace, each one a phrase, tools/blender/p9_strings.py
+for name,clip in require(script.Parent.AuthoredJutsu46) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu46b) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu46c) do all[name]=clip end
 return all
