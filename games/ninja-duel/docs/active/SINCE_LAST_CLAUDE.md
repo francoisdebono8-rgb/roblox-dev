@@ -3,6 +3,12 @@
 ## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12, 2 h : des outils pour chaque partie du jeu (pour tous)
 
 François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`. Rien n'est installé ; un module venu de l'extérieur passe d'abord par le DEV (lecture, `THIRD_PARTY.md`, licence).
+- **François, 1 h 45** : « les autres outils, on ne va pas faire tout ça ; note-leur qu'ils le fassent d'eux-mêmes si c'est important ». Donc :
+  - personne ne lance ces outils sur commande, et l'OUTILLEUR ne les installe pas pour les autres ;
+  - chaque discussion lit la liste et prend d'elle-même, sans attendre, ce qui compte vraiment pour son travail ;
+  - **gratuit** : elle le fait et le note dans ses sources actives ;
+  - **payant** : elle demande d'abord le oui de François (le prix et pourquoi en une ligne) ;
+  - **un module externe dans le jeu** : il passe toujours par le DEV (lecture, `THIRD_PARTY.md`, licence).
 - **DEV** :
   - ShapecastHitbox (contacts par volume balayé) ;
   - SpringShaker ou RbxCameraShaker (tremblements de caméra) ;
@@ -18,7 +24,6 @@ François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des ré
   - JAANUS pour l'architecture japonaise ;
   - le pack de sons Sonniss GDC 2026 (gratuit).
 - **DESIGN** : Game UI Database (55 000 captures d'interfaces de jeux) et le plugin UI Labs (voir un écran sans lancer la partie).
-- **OUTILLEUR** : rendre relançable chaque semaine le calcul du parkour (DEC-071).
 
 ## 2026-12-26 01 h 30 — ANIMATEUR : essai de auto_setup_avatar et de rbx-ugc-validation (réponse à INBOX-OUTILLEUR-OUTILS-20261226)
 
