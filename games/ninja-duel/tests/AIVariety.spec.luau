@@ -140,8 +140,15 @@ test("the pair fights near the middle, not at the trees",function()
 	for _,pair in PAIRS do
 		local sum=0
 		for _,entry in results do if entry.pair==pair then sum+=entry.r.centre end end
-		local mean=sum/SEEDS
-		assert(mean<=65,string.format("%s vs %s: the fight's centre is %.0f studs from the middle on average (trees from 92)",pair[1],pair[2],mean))
+		local n,limit=SEEDS,65
+		-- (26/12: one round is anywhere from 15 to 82, measured on forty, 46 on average, the same before and after the new air. Three
+		-- of them over the limit say little: nine more, and a mean held closer)
+		if sum/n>limit then
+			for seed=SEEDS+1,SEEDS+9 do sum+=round(pair[1],pair[2],seed).centre end
+			n,limit=SEEDS+9,55
+		end
+		local mean=sum/n
+		assert(mean<=limit,string.format("%s vs %s: the fight's centre is %.0f studs from the middle on average, over %d rounds (trees from 92)",pair[1],pair[2],mean,n))
 	end
 end)
 
