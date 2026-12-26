@@ -11,16 +11,16 @@ local function pure(file,names,env)
 	local src=fs.readFile("src/Client/"..file..".luau")
 	local out={}
 	for _,n in names do
-		local _,_,body=string.find(src,"\n(function %u%."..n.."%b().-\nend)")
-		assert(body or string.find(src,"\n(function %u%."..n.."[^\n]* end)\n"),file.."."..n.." is gone")
-		body=body or select(3,string.find(src,"\n(function %u%."..n.."[^\n]* end)\n"))
+		local _,_,body=string.find(src,"\n(function %u%a*%."..n.."%b().-\nend)")
+		assert(body or string.find(src,"\n(function %u%a*%."..n.."[^\n]* end)\n"),file.."."..n.." is gone")
+		body=body or select(3,string.find(src,"\n(function %u%a*%."..n.."[^\n]* end)\n"))
 		-- a one line function: only that line
 		local line=string.match(body,"^[^\n]+")
 		if string.find(line," end$") then body=line end
 		table.insert(out,body)
 	end
 	local luau=require("@lune/luau")
-	local letter=string.match(out[1],"^function (%u)%.")
+	local letter=string.match(out[1],"^function (%u%a*)%.")
 	local code="local "..letter.."=...\n"..table.concat(out,"\n").."\nreturn "..letter
 	local f=luau.load(code,{debugName=file,environment=setmetatable(env or {},{__index=H.envBase})})
 	return f
@@ -150,5 +150,57 @@ test("the sets are ours: every piece within the engine's limits, nothing uploade
 	end
 	for _,k in {"UiTerrasse","UiPortant","UiComptoir","UiParavent","UiParaventTel","UiPatch","UiTete","UiCintre","UiBobine","UiEcheveau","UiEtoffe","UiPatrons","UiSign","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken","UiKnotTied","UiKnotPoint","UiEma","UiEmaDark"} do assert(models[k],k.." is missing") end
 	assert(n>20)
+end)
+-- (DESIGN 26/12, V6) the menu that parts the picture, his answers, the village's HUD
+test("the menu's grid: three and three, the linen on its left, nothing out of reach",function()
+	local M=pure("PageMenu",{"move"})({ROWS={{key="duels"},{key="techniques"},{key="dressing"},{key="map"},{key="shop"},{key="settings"}}})
+	assert(M.move("duels",1,0)=="techniques" and M.move("dressing",1,0)=="dressing" and M.move("duels",0,1)=="map" and M.move("settings",0,1)=="dressing")
+	assert(M.move("map",-1,0)=="way" and M.move("way",1,0)=="map" and M.move("way",0,-1)=="duels")
+	local seen={way=true}
+	local function walk(k) if seen[k] and k~="way" then return end;seen[k]=true;for _,d in {{1,0},{-1,0},{0,1}} do local n=M.move(k,d[1],d[2]);if not seen[n] then walk(n) end end end
+	walk("way");local n=0;for _ in seen do n+=1 end;assert(n==7,n)
+end)
+test("the blade: it crosses the top and the foot where the mock-up says, and leans as it goes",function()
+	local M=pure("PageMenu",{"edge","lean"})({BLADE={.66,.42}})
+	assert(math.abs(M.edge(1600,900,0)-1056)<1e-6 and math.abs(M.edge(1600,900,900)-672)<1e-6)
+	local a,nx,ny=M.lean(1600,900)
+	assert(math.abs(math.tan(a)-384/900)<1e-9 and math.abs(nx*nx+ny*ny-1)<1e-9)
+	-- (the unit vector is square to the edge)
+	assert(math.abs(nx*-384+ny*900)<1e-6)
+end)
+test("the lens round him: room for it first, then the deepest street, then the least turn",function()
+	local S=pure("MenuScene",{"best","around","frame","beside"})({FAR=15.5})
+	-- (who stands between the lens and him, who does not)
+	assert(S.beside({5,1},{0,0},{10,0})==1 and S.beside({-3,4},{0,0},{10,0})==5 and S.beside({14,3},{0,0},{10,0})==5)
+	assert(S.best({{turn=0,front=6,behind=260},{turn=90,front=15.5,behind=40},{turn=180,front=15.5,behind=200}},0).turn==180)
+	assert(S.best({{turn=0,front=15.5,behind=200},{turn=180,front=15.5,behind=200}},170).turn==180)
+	local p,l=S.around(0,10,4,3,2)
+	assert(math.abs(p[3]-10)<1e-9 and math.abs(p[1]-l[1])<1e-9 and math.abs(math.abs(l[1])-3)<1e-9)
+	-- (put aside so that he is at a fifth of the picture: his place read back)
+	local aside,drop=S.frame(15,24,16/9,.2,.6,.83,5.5)
+	local t=math.tan(math.rad(12))*15
+	assert(math.abs(.5-aside/(2*t*16/9)-.2)<1e-9 and drop>0)
+end)
+test("the goal comes when it is new or when he stands, never for nothing",function()
+	local H_=pure("VillageHud",{"wants","cap"})({HOLD=5.2,STILL=7})
+	assert(H_.wants({now=10,saidAt=6,head="A"}) and not H_.wants({now=20,saidAt=6,head="A"}) and H_.wants({now=20,stillAt=12,head="A"}) and not H_.wants({now=20,stillAt=14,head="A"}))
+	assert(not H_.wants({now=1,saidAt=0,head=""}))
+	assert(H_.cap(25,300,400)==25 and math.abs(H_.cap(25,500,400)-20)<1e-9 and H_.cap(25,5000,400)==15)
+end)
+test("the word over someone: his key, the pad's face, none on a phone",function()
+	local T=pure("TalkTag",{"key"})({})
+	assert(T.key("Keyboard","E","ButtonX")=="E" and T.key("Gamepad","E","ButtonX")=="X" and T.key("Touch","E","ButtonX")==nil)
+end)
+test("the drawings of V6 are whole: every piece there, none over the engine's 1024",function()
+	local index=fs.readFile("src/Client/InkArt.luau")
+	local parts=tonumber(string.match(index,"parts=(%d+)"))
+	local all=""
+	for i=1,parts do all..=fs.readFile("src/Client/InkArt"..i..".luau") end
+	local n=0
+	for name,w,h in string.gmatch(index,'\n%s([%w_]+)={"[mp]",(%d+),(%d+)') do
+		n+=1;assert(tonumber(w)<=1024 and tonumber(h)<=1024,name.." is too large")
+		assert(string.find(all,'{"'..name..'",1,',1,true),name.." has no data")
+	end
+	assert(n>=28,n)
 end)
 print("NinjaDuel pages after the audit (DESIGN 25/12): "..passed.." PASS (headless; the look is a Studio check)")

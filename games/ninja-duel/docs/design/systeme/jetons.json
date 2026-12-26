@@ -1,0 +1,59 @@
+{
+ "_": "Valeurs communes de l'interface (V4 a V6). Lues par Client/Ink (I.C, I.FONT) et Client/PageKit (K.spring).",
+ "couleurs": {
+  "nuit": "#141A30",
+  "encre": "#17181C",
+  "encre douce": "#3A332D",
+  "ivoire": "#F3EAD8",
+  "lin": "#EEE4CE",
+  "porcelaine": "#F7F7F5",
+  "cinabre": "#E84B3C",
+  "indigo": "#2E427E",
+  "bleu du pinceau": "#4A66B8",
+  "lointain": "#6F8BD2",
+  "brume": "#C9D3F0",
+  "bois": "#6E4028"
+ },
+ "regles": {
+  "cinabre": "l'action ou le curseur, un seul par ecran, jamais un decor ni une erreur",
+  "nuit": "le fond de ce qui se lit sur le village",
+  "ivoire": "les mots et les signes sur la nuit"
+ },
+ "polices": {
+  "titres": "Lame (dessinee ici, docs/design/systeme/lame, Client/InkData)",
+  "lecture": "Inter, rbxassetid://12187365364",
+  "minimum": {
+   "ordinateur": 13,
+   "telephone": 11
+  }
+ },
+ "ressorts_ms": {
+  "appui": 90,
+  "choix": 170,
+  "dessin du pinceau": 260,
+  "menu ouvre": 340,
+  "menu ferme": 200,
+  "camera vers lui": 620,
+  "camera retour": 400,
+  "objectif vient": 340,
+  "objectif part": 240,
+  "bulle vient": 200,
+  "bulle part": 140
+ },
+ "durees_s": {
+  "nouvel objectif": 5.2,
+  "immobile avant de le revoir": 7,
+  "nom du lieu": 4.2
+ },
+ "cadres": {
+  "ordinateur": [
+   1600,
+   900
+  ],
+  "telephone": [
+   844,
+   390
+  ]
+ },
+ "cible_tactile_px": 44
+}

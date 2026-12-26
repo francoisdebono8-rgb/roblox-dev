@@ -8,16 +8,33 @@
 --   Ink.icon(parent,key,size,color,p)    an icon on its grid of 24
 --   Ink.shape(parent,key,color,props)    "trait" (the button), "ligne" (the cursor), "porte", "bulle", "mark"
 --   Ink.picture(name)                    a colour picture as Content: his faces, the drawings on linen
+--   Ink.art(name) / Ink.draw(parent,name,color,props)
+--                                        the drawings of the menu and the village (Client/InkArt): a
+--                                        wash, a stroke, a drawing, the painted village
+--   Ink.sign(parent,key,size,color,p)    a pictogram of the menu, the village, the duel
 -- The words that are read (prices, states) are in Inter: Ink.FONT.
 local AssetService=game:GetService("AssetService")
 local Encoding=game:GetService("EncodingService")
 local Data=require(script.Parent.InkData)
 local I={}
-I.C={porcelain=Color3.fromHex("#F7F7F5"),ink=Color3.fromHex("#17181C"),red=Color3.fromHex("#E84B3C"),indigo=Color3.fromHex("#2E427E"),wood=Color3.fromHex("#6E4028"),soft=Color3.fromHex("#3A332D"),pale=Color3.fromHex("#E6EAF6"),linen=Color3.fromHex("#EEE4CE")}
+I.C={night=Color3.fromHex("#141A30"),ivory=Color3.fromHex("#F3EAD8"),blue=Color3.fromHex("#4A66B8"),far=Color3.fromHex("#6F8BD2"),haze=Color3.fromHex("#C9D3F0"),porcelain=Color3.fromHex("#F7F7F5"),ink=Color3.fromHex("#17181C"),red=Color3.fromHex("#E84B3C"),indigo=Color3.fromHex("#2E427E"),wood=Color3.fromHex("#6E4028"),soft=Color3.fromHex("#3A332D"),pale=Color3.fromHex("#E6EAF6"),linen=Color3.fromHex("#EEE4CE")}
 local function inter(w) return Font.new("rbxassetid://12187365364",w) end
 I.FONT={body=inter(Enum.FontWeight.Medium),strong=inter(Enum.FontWeight.Bold),half=inter(Enum.FontWeight.SemiBold)}
 
 local function unpacked(d) return Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(d)),Enum.CompressionAlgorithm.Zstd) end
+-- A picture made in memory, frozen into plain content, its editable freed. (26/12, read in Studio: « Failed
+-- to create EditableMesh … memory budget » : every live EditableImage takes from the budget the village's
+-- meshes are built with; ours, kept alive, were 45 MB of it.) Kept alive only where it cannot be frozen.
+local function frozen(im)
+	local ok,result,content=pcall(function() return AssetService:CreateDataModelContentAsync(Content.fromObject(im)) end)
+	if ok and result==Enum.CreateContentResult.Success and content then
+		pcall(function() im:Destroy() end)
+		I.baked=(I.baked or 0)+1
+		return content
+	end
+	I.live=(I.live or 0)+1
+	return Content.fromObject(im)
+end
 local sheet,building
 function I.ready()
 	if sheet then return true end
@@ -35,7 +52,7 @@ function I.ready()
 		end
 		local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
 		im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-		I.image=im;sheet=Content.fromObject(im)
+		sheet=frozen(im)
 	end)
 	if not ok then warn("[Ink] ",err) end
 	building=nil
@@ -46,7 +63,7 @@ local function cut(parent,key,color,props)
 	local g=Instance.new("ImageLabel")
 	g.Name=key;g.BackgroundTransparency=1;g.BorderSizePixel=0;g.ImageColor3=color or I.C.ink
 	if r then g.ImageRectOffset=Vector2.new(r[1],r[2]);g.ImageRectSize=Vector2.new(r[3],r[4]) end
-	if sheet then g.ImageContent=sheet end
+	if sheet then g.ImageContent=sheet else task.spawn(function() if I.ready() and sheet then g.ImageContent=sheet end end) end
 	for k,v in props or {} do (g::any)[k]=v end
 	g.Parent=parent
 	return g
@@ -149,7 +166,7 @@ local function room(name)
 	end
 	local im=AssetService:CreateEditableImage({Size=Vector2.new(n,n)})
 	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-	return Content.fromObject(im)
+	return frozen(im)
 end
 function I.picture(name)
 	while pictures[name]==false do task.wait() end
@@ -173,10 +190,75 @@ function I.picture(name)
 		end
 		local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
 		im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-		pictures[name]=Content.fromObject(im)
+		pictures[name]=frozen(im)
 	end)
 	if not ok then warn("[Ink] ",name,err) end
 	if pictures[name]==false then pictures[name]=nil end
 	return pictures[name]
+end
+-- ------------------------------------------------------------------ the drawings (Client/InkArt)
+local arts={}
+-- (pure) A mask's point: `v` of its `levels`, as an alpha.
+function I.level(v,levels) return math.floor(v*255/(levels-1)+.5) end
+local function unfold(name)
+	local Art=require(script.Parent.InkArt)
+	local a=Art.at[name]
+	if not a then return nil end
+	local w,h,n=a[2],a[3],a[2]*a[3]
+	local s=unpacked(Art.data(name))
+	local px=buffer.create(n*4)
+	if a[1]=="m" then
+		local of={}
+		for v=0,15 do of[v]=bit32.bor(0xFFFFFF,bit32.lshift(math.min(255,I.level(v,a[4])),24)) end
+		for i=0,n-1 do
+			local b=buffer.readu8(s,i//2)
+			buffer.writeu32(px,i*4,of[if i%2==0 then bit32.band(b,15) else bit32.rshift(b,4)])
+			if i%200000==199999 then task.wait() end
+		end
+	else
+		local k=a[4]
+		local of={}
+		for v=0,k-1 do of[v]=buffer.readu32(s,v*4) end
+		for i=0,n-1 do
+			buffer.writeu32(px,i*4,of[buffer.readu8(s,k*4+i)])
+			if i%200000==199999 then task.wait() end
+		end
+	end
+	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
+	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
+	return frozen(im)
+end
+-- (it yields the first time; nil when it cannot be made)
+function I.art(name)
+	while arts[name]==false do task.wait() end
+	if arts[name] then return arts[name] end
+	arts[name]=false
+	local ok,made=pcall(unfold,name)
+	if not ok then warn("[Ink] ",name,made) end
+	arts[name]=ok and made or nil
+	return arts[name]
+end
+-- A drawing on the screen at once; its picture comes when it is made.
+function I.draw(parent,name,color,props)
+	local g=Instance.new("ImageLabel")
+	g.Name=name;g.BackgroundTransparency=1;g.BorderSizePixel=0;g.ImageColor3=color or Color3.new(1,1,1)
+	for k,v in props or {} do (g::any)[k]=v end
+	g.Parent=parent
+	I.show(g,name)
+	return g
+end
+function I.show(g,name)
+	g:SetAttribute("Art",name)
+	local now=arts[name]
+	if now then g.ImageContent=now;return end
+	task.spawn(function() local c=I.art(name);if c and g:GetAttribute("Art")==name then g.ImageContent=c end end)
+end
+function I.sign(parent,key,size,color,props)
+	local S=require(script.Parent.InkArt).signs
+	local at=S[key] or S.pin
+	local g=I.draw(parent,"signs",color or I.C.ivory,props)
+	g.Name=key;g.Size=UDim2.fromOffset(size,size)
+	g.ImageRectOffset=Vector2.new(at[1],at[2]);g.ImageRectSize=Vector2.new(S.cell,S.cell)
+	return g
 end
 return I

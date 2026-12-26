@@ -12,7 +12,7 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
 local okMeshes,OutfitMeshes=pcall(require,Shared.OutfitMeshes)
 local MeshKit=require(script.Parent.MeshKit)
-local Dress={templates={},building={},dressed=setmetatable({},{__mode="k"}),geo=setmetatable({},{__mode="k"})}
+local Dress={templates={},cut={},building={},dressed=setmetatable({},{__mode="k"}),geo=setmetatable({},{__mode="k"})}
 
 local function rgb(c) return Color3.fromRGB(c[1],c[2],c[3]) end
 
@@ -127,7 +127,7 @@ function Dress.fitted(entry,body,onlyCached)
 	if not ref then return nil end
 	local size=entry.part.Size
 	if entry.on=="LowerTorso" and entry.o.Y-size.Y/2+ref.Y/2<-.05 then return nil end
-	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index),onlyCached)
+	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index)..(if entry.spec.precise then "*" else ""),onlyCached)
 	if not ok or not made then return nil end
 	local p=made.part:Clone()
 	p.CFrame=body.CFrame*made.offset
@@ -191,25 +191,31 @@ function Dress.refit(folder,body,later)
 	end
 end
 
+local function listOf(model) return if okMeshes and OutfitMeshes.Models then OutfitMeshes.Models[model] else nil end
 -- The templates of a model, built once (yields): {part, on, slot, o}, or nil.
 function Dress.template(model)
 	local t=Dress.templates[model]
-	if t then return if t==false then nil else t end
+	-- (DESIGN 26/12, seen in the menu: the old tunic on him) the model's cloth can be replaced while its
+	-- pieces are being built (Client/Cloth): pieces of the list it no longer has are built again
+	if t~=nil and Dress.cut[model]~=listOf(model) then Dress.templates[model]=nil;t=nil end
+	if t~=nil then return t or nil end
 	if Dress.building[model] then
 		while Dress.building[model] do task.wait() end
-		return Dress.templates[model] or nil
+		return Dress.template(model)
 	end
 	Dress.building[model]=true
+	local of=listOf(model)
 	local made={}
 	local ok=pcall(function()
-		for _,spec in OutfitMeshes.Models[model] do
+		for _,spec in of do
 			local part=MeshKit.build(spec)
 			table.insert(made,{part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=#made+1})
 		end
 	end)
 	Dress.templates[model]=if ok and #made>0 then made else false
+	Dress.cut[model]=of
 	Dress.building[model]=nil
-	return Dress.templates[model] or nil
+	return Dress.template(model)
 end
 
 -- A server cloth piece hidden on this screen: its own Transparency (no other
@@ -569,6 +575,9 @@ end
 -- Watches the world: every outfit holder the server makes is dressed.
 function Dress.start()
 	if not okMeshes then return end
+	-- (DESIGN 26/12, behind the pages' switch) the clothes sewn for the pages are on him in the street too:
+	-- the menu's copy of him wears what he wears
+	pcall(function() if require(script.Parent.PageKit).enabled() then require(script.Parent.Cloth).wear() end end)
 	local function seen(d)
 		if d.Name=="NinjaOutfit" and d:IsA("Model") and d:GetAttribute("NinjaOutfit") and not Dress.dressed[d] then
 			Dress.dressed[d]=true

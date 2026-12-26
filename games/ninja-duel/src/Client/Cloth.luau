@@ -15,6 +15,8 @@ function Cloth.wear()
 		local module=script.Parent:FindFirstChild("ClothData"..i)
 		if not module then break end
 		for _,row in require(module) do
+			-- (seen in the workshop: a ring of cloth beside the elbow) its short sleeve stops at the elbow
+			if row[1]=="HighCollar" and string.find(row[2],"LowerArm") then continue end
 			made[row[1]]=made[row[1]] or {}
 			local piece=row[4];piece.on=row[2];piece.slot=row[3]
 			table.insert(made[row[1]],piece)
@@ -24,6 +26,7 @@ function Cloth.wear()
 	-- Seen from near, every garment is drawn whole (Client/MeshKit, `precise`); what was built before
 	-- for the bodies of the street is built again when it is next asked for.
 	for _,list in Outfits.Models do for _,piece in list do piece.precise=true end end
+	-- (a garment being built while this runs is built again: OutfitDress.template sees its list changed)
 	pcall(function() table.clear(require(script.Parent.OutfitDress).templates) end)
 	pcall(function() table.clear(require(script.Parent.OutfitFit).pieces) end)
 end

@@ -1,279 +1,385 @@
--- (DESIGN 25/12, audit UI, screen 06; the second pass, François: « il ne suit pas le cahier
--- des charges ») The village menu, the reference of the screens after the audit (Client/PageKit).
--- The street stays: a shade of ink from the left edge, 30 % of a wide screen, that fades into
--- it, no box. Three things in it, no more:
---   who he is       his face, his rank, his Ryō, on one line
---   who waits       the next one to fight, his own body leaning out over the street, his
---                   name large, where he stands, and the way to him
---   where to go     a line each (the way there; Duels, Techniques, Dressing room, Map); the end of the blue
---                   ninja's red belt lies under the chosen one and slides from line to line;
---                   only the chosen line says more
--- The rest is one press away: the tournament, the eight and the boards are pages of Duels;
--- the shop and the settings at the foot.
--- Gestures, the same in every screen after it: arrows / stick move the belt, Enter / A / a
--- click opens, N / B closes (Client/HubClient). Opened again: the same line, the same view.
+-- (DESIGN 26/12, V6: « enrichir celle que nous avons construite ») The village menu, « La coupe »:
+-- one blow of the blade parts the picture. On one side the street and him, alive (Client/
+-- MenuScene); on the other the night, with what the entry under the hand opens, drawn in ink.
+--   the name       large, over the cut; its two halves come from either side and meet
+--   where to go    six entries, three and three, always in the same place
+--   what waits     a strip of linen at the foot of the street: his next one, and the way to him
+--   one red        the stroke under the name: the thing that a press opens
+-- Composition and values: tools/design/atelier_v6/menus6.py (1600 x 900; a phone 844 x 390).
+-- Gestures: arrows / stick move (Menu.move), Enter / A / a click opens, N / B closes
+-- (Client/HubClient); to walk closes it too. Everything that moves is a spring (K.spring), taken
+-- over from where it is: he can change his mind at any moment.
 -- Driven by Client/InkHud (Ink:setOpen, Ink:fill) when PageKit.enabled(). Presentation only.
 local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
 local GuiService=game:GetService("GuiService")
 local UIS=game:GetService("UserInputService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
-local okA,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 local Text=require(Shared.Text)
 local K=require(script.Parent.PageKit)
-local C=K.C
+local I=require(script.Parent.Ink)
+local C=I.C
 
 local Menu={}
 Menu.__index=Menu
+-- the grid: three and three; `way` is the linen, on its left
 Menu.ROWS={
-	{key="way",draw="arrow",title="Show me the way"},
-	{key="duels",icon="nd_icon_duels",title="Duels"},
-	{key="tree",icon="nd_icon_missions",title="Techniques"},
-	{key="dressing",draw="tunic",title="Dressing room"},
-	{key="map",icon="nd_icon_carte",title="Map"},
+	{key="duels",title="DUELS",act="duels"},{key="techniques",title="TECHNIQUES",act="tree"},{key="dressing",title="DRESSING ROOM",act="dressing"},
+	{key="map",title="MAP",act="map"},{key="shop",title="SHOP",act="shop"},{key="settings",title="SETTINGS",act="settings"},
 }
-Menu.EDGE=40 -- the column's margin from the screen
--- (pure) The sheet's width for a screen (reference pixels, before the scale):
--- 30 % of a wide screen, 46 % of a phone held flat, never under 400.
-function Menu.width(view:Vector2,scale:number):number
-	local share=if K.isPhone(view) then .46 else .30
-	return math.max(400,math.floor(view.X*share/math.max(scale,.01)+.5))
-end
--- (pure) The next line from `key`, `step` lines away, wrapping.
-function Menu.step(key:string?,step:number):string
+Menu.TIME={open=.34,close=.20,select=.17,draw=.26}
+-- where the blade crosses the top and the foot of the picture (fractions of its width)
+Menu.BLADE={.66,.42}
+Menu.DESK={w=1600,h=900,cols={770,968,1248},rows={720,784},sign=34,cap=27,gap=12,cell=60,art=700,way={56,760,440,92},name={.62,150},porte={56,36,72},purse=56}
+Menu.PHONE={w=844,h=390,cols={399,501,646},rows={296,344},sign=20,cap=14,gap=7,cell=46,art=330,way={24,322,250,48},name={.55,60},porte={24,14,40},purse=24}
+-- (pure) The next entry from `key`, one step of the grid; the linen is on the left of it.
+function Menu.move(key:string?,dx:number,dy:number):string
+	if key=="way" then return if dx~=0 then "map" elseif dy~=0 then "duels" else "way" end
 	local i=1
 	for n,r in Menu.ROWS do if r.key==key then i=n end end
-	return Menu.ROWS[(i-1+step)%#Menu.ROWS+1].key
+	local col,row=(i-1)%3,(i-1)//3
+	if dx<0 and col==0 then return "way" end
+	col=math.clamp(col+dx,0,2);row=(row+dy)%2
+	return Menu.ROWS[row*3+col+1].key
 end
--- (pure) « BEAT ONIGIRI KEN » -> « Beat Onigiri Ken »: the thick round letters read better so.
+-- (pure) « BEAT ONIGIRI KEN » -> « Beat Onigiri Ken »: the words he reads are in small letters.
 local SMALL={the=true,["and"]=true,of=true,to=true,a=true,["in"]=true,at=true,your=true,on=true,with=true,wants=true,meet=true,you=true,beat=true,["for"]=true,his=true,see=true,ask=true,go=true}
+-- (string.lower leaves « RYŌ » its capital)
+local LONG={["Ā"]="ā",["Ē"]="ē",["Ī"]="ī",["Ō"]="ō",["Ū"]="ū"}
+local function low(t) return (string.gsub(string.lower(t),utf8.charpattern,LONG)) end
+local function up(w) local n=utf8.offset(w,2) or 2;return Text.upper(string.sub(w,1,n-1))..string.sub(w,n) end
 function Menu.words(t:string?):string
 	local first=true
-	return (string.gsub(string.lower(t or ""),"[^%s]+",function(w)
+	return (string.gsub(low(t or ""),"[^%s]+",function(w)
 		local keep=SMALL[w] and not first
 		first=false
-		return if keep then w else Text.upper(string.sub(w,1,1))..string.sub(w,2)
+		return if keep then w else up(w)
 	end))
 end
+-- (pure) A line in sentence case, whatever its capitals.
+function Menu.line(t:string?):string
+	if type(t)~="string" or t=="" then return "" end
+	if Text.upper(t)==t then t=low(t) end
+	return up(t)
+end
+-- (pure) The blade on a screen of w by h: where it is at a height, its lean (radians), the unit
+-- vector out of the night towards its inside.
+function Menu.edge(w:number,h:number,y:number):number return w*(Menu.BLADE[1]+(Menu.BLADE[2]-Menu.BLADE[1])*y/h) end
+function Menu.lean(w:number,h:number):(number,number,number)
+	local dx=w*(Menu.BLADE[1]-Menu.BLADE[2])
+	local n=math.sqrt(dx*dx+h*h)
+	return math.atan2(dx,h),h/n,dx/n
+end
 
+local function spring(x) return {x=x,v=0} end
 function Menu.new(gui,actions)
-	-- (25/12) the workshop's cloth is cut once the arrival's rush is over, before he opens anything
-	task.delay(8,function() pcall(function() require(script.Parent.Dressing).warm() end) end)
-	local self=setmetatable({actions=actions or {},rows={},selected="way",open=false},Menu)
-	local root=K.make("Frame",gui,{Name="PageMenu",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=40})
-	self.root=root
-	-- wider than its shade: the rival leans out of it
-	local sheet=K.sheet(root,"left",{Name="Sheet",Size=UDim2.new(0,640,1,0),ZIndex=40})
-	self.sheet=sheet
-	local g=sheet.group
-	self.scale=K.scaled(g)
-	local shade=K.make("Frame",g,{Name="Shade",BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Size=UDim2.new(0,432,1,0),ZIndex=40})
-	K.make("UIGradient",shade,{Color=ColorSequence.new(C.ink3,C.ink),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.06),NumberSequenceKeypoint.new(.5,.1),NumberSequenceKeypoint.new(.76,.3),NumberSequenceKeypoint.new(1,1)})})
-	self.shade=shade
-	-- (a phone: the same ink out to the glass's edge, under the notch)
-	local edge=K.make("Frame",K.glassOf(gui),{Name="PageMenu",BackgroundColor3=C.ink3,BackgroundTransparency=.06,BorderSizePixel=0,Size=UDim2.new(0,0,1,0),Visible=false})
-	self.edge=edge
-	self.belt=K.marker(g,{ZIndex=42},"y")
-	-- who he is
-	local me=K.make("Frame",g,{Name="Me",BackgroundTransparency=1,Position=UDim2.fromOffset(Menu.EDGE,36),Size=UDim2.fromOffset(340,48),ZIndex=43})
-	self.me=me
-	local face=K.make("ImageLabel",me,{BackgroundColor3=C.ink2,Size=UDim2.fromOffset(48,48),Image="",ZIndex=43})
-	K.corner(face,24)
-	task.spawn(function()
-		local p=Players.LocalPlayer
-		local ok,img=pcall(function() return Players:GetUserThumbnailAsync(p.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150) end)
-		if ok then face.Image=img end
+	-- the drawings are made, the workshop's cloth cut, once the arrival's rush is over
+	task.delay(1,function()
+		pcall(I.ready)
+		for _,n in {"stroke","disc","ring","linen","ridges","dots"} do pcall(I.art,n);task.wait() end
+		for _,r in Menu.ROWS do if r.key~="settings" then pcall(I.art,"sp_"..r.key);task.wait();pcall(I.art,r.key);task.wait() end;pcall(I.art,"w_"..r.key.."_a");pcall(I.art,"w_"..r.key.."_b");task.wait() end
+		pcall(function() require(script.Parent.Dressing).warm() end)
 	end)
-	K.text(me,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "","strong",C.rice,{Position=UDim2.fromOffset(60,1),Size=UDim2.fromOffset(190,25),TextSize=19,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=43})
-	local rank=K.make("TextButton",me,{Name="Rank",AutoButtonColor=false,Text="",BackgroundTransparency=1,Position=UDim2.fromOffset(60,24),Size=UDim2.fromOffset(150,24),ZIndex=43})
-	self.rankIcon=K.make("ImageLabel",rank,{BackgroundTransparency=1,Size=UDim2.fromOffset(20,20),Position=UDim2.fromOffset(0,2),Image="",ZIndex=43})
-	self.rankWord=K.text(rank,"","small",C.riceDim,{Position=UDim2.fromOffset(26,0),Size=UDim2.new(1,-26,1,0),ZIndex=43})
-	rank.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
-	self.ryo=K.text(me,"","strong",C.gain,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,1),Size=UDim2.fromOffset(110,25),TextSize=19,TextXAlignment=Enum.TextXAlignment.Right,ZIndex=43})
-	-- who waits
-	local next=K.make("Frame",g,{Name="Next",BackgroundTransparency=1,Position=UDim2.fromOffset(Menu.EDGE,128),Size=UDim2.fromOffset(560,250),ZIndex=43})
-	self.next=next
-	self.stage=K.make("Frame",next,{Name="Rival",BackgroundTransparency=1,Position=UDim2.fromOffset(250,-46),Size=UDim2.fromOffset(280,300),ZIndex=41})
-	self.kicker=K.text(next,"Next","strong",C.gain,{Position=UDim2.fromOffset(0,0),Size=UDim2.fromOffset(260,22),TextSize=17,ZIndex=44})
-	self.nextHead=K.text(next,"","title",C.rice,{Position=UDim2.fromOffset(0,24),Size=UDim2.fromOffset(272,92),TextSize=40,LineHeight=.94,TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,ZIndex=44})
-	self.headCap=K.make("UITextSizeConstraint",self.nextHead,{MaxTextSize=40,MinTextSize=20});self.nextHead.TextScaled=true
-	self.nextSub=K.text(next,"","body",C.riceDim,{Position=UDim2.fromOffset(0,122),Size=UDim2.fromOffset(264,46),TextWrapped=true,TextYAlignment=Enum.TextYAlignment.Top,ZIndex=44})
-	-- (François: « on a encore les cadres ia ») no button: the way there is a line like the
-	-- others, right under who waits, and the belt lies under it first
-	self.actions.way=self.actions.way or self.actions.map
-	-- where to go
-	local list=K.make("Frame",g,{Name="Rows",BackgroundTransparency=1,Position=UDim2.fromOffset(Menu.EDGE,416),Size=UDim2.fromOffset(330,10),AutomaticSize=Enum.AutomaticSize.Y,ZIndex=43})
-	self.list=list
-	K.make("UIListLayout",list,{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder})
-	for i,r in Menu.ROWS do self.rows[r.key]=self:row(r,i,if r.key=="way" then next else list) end
-	self.go=self.rows.way.button;self.go.Position=UDim2.fromOffset(0,176)
-	-- the foot
-	local foot=K.make("Frame",g,{Name="Foot",BackgroundTransparency=1,AnchorPoint=Vector2.new(0,1),Position=UDim2.new(0,Menu.EDGE,1,-28),Size=UDim2.fromOffset(340,44),ZIndex=43})
-	self.foot=foot
-	local function quiet(words,icon,x,w,act)
-		local b=K.make("TextButton",foot,{AutoButtonColor=false,BackgroundTransparency=1,Text="",Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(w,44),Selectable=true,ZIndex=43})
-		local id=okA and UIAssets.id and UIAssets.id(icon)
-		if id then K.make("ImageLabel",b,{BackgroundTransparency=1,Position=UDim2.fromOffset(0,10),Size=UDim2.fromOffset(24,24),Image=id,ImageColor3=C.riceDim,ZIndex=43}) end
-		local t=K.text(b,words,"strong",C.riceDim,{Position=UDim2.fromOffset(if id then 32 else 0,0),Size=UDim2.new(1,-32,1,0),TextSize=18,ZIndex=43})
-		b.MouseEnter:Connect(function() K.tween(t,K.T.press,{TextColor3=C.rice}) end);b.MouseLeave:Connect(function() K.tween(t,K.T.press,{TextColor3=C.riceDim}) end)
-		K.press(b);b.Activated:Connect(function() if self.actions[act] then self.actions[act]() end end)
-		return b
-	end
-	quiet("Shop","nd_icon_boutique",0,96,"shop")
-	quiet("Settings","nd_icon_reglages",112,130,"settings")
-	self.hint=K.text(foot,"","small",C.riceDim,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Size=UDim2.fromOffset(90,44),TextXAlignment=Enum.TextXAlignment.Right,ZIndex=43})
-	self:layout()
-	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:layout() end) end)
+	local self=setmetatable({gui=gui,actions=actions or {},selected="duels",open=false,cells={},lines={},way=spring(0),opened=spring(0),named=spring(1),drawn=spring(1),over=spring(0),alpha=spring(0)},Menu)
+	-- its own sheet, to the glass's edges, just under the HUD
+	local layer=nil
+	pcall(function() layer=require(script.Parent.Glass).sheet(gui,"NinjaMenu",-1) end)
+	self.layer=layer or gui
+	local root=K.make("Frame",self.layer,{Name="PageMenu",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=40})
+	self.root=root
+	self.sheet={group=root} -- (Client/HubClient hides it in the frame of the dressing room's cut)
+	local okS,Scene=pcall(function() return require(script.Parent.MenuScene) end)
+	if okS then self.scene=Scene.new() else warn("[MenuScene] ",Scene) end
+	self:build()
+	-- (seen in Studio: the camera's new size is told before the page has it) the page's own size is followed
+	pcall(function() root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() task.defer(function() self:build();if self.open then self:select(self.selected,true) end end) end) end)
 	UIS.InputBegan:Connect(function(input,processed)
 		if not self.open or processed then return end
 		local kc=input.KeyCode
-		if kc==Enum.KeyCode.Down then self:select(Menu.step(self.selected,1),true)
-		elseif kc==Enum.KeyCode.Up then self:select(Menu.step(self.selected,-1),true)
-		elseif kc==Enum.KeyCode.Return or kc==Enum.KeyCode.KeypadEnter then self:activate(self.selected) end
+		if kc==Enum.KeyCode.Down then self:go(0,1) elseif kc==Enum.KeyCode.Up then self:go(0,-1)
+		elseif kc==Enum.KeyCode.Left then self:go(-1,0) elseif kc==Enum.KeyCode.Right then self:go(1,0)
+		elseif kc==Enum.KeyCode.DPadLeft then self:go(-1,0) elseif kc==Enum.KeyCode.DPadRight then self:go(1,0) elseif kc==Enum.KeyCode.DPadUp then self:go(0,-1)
+		-- (the same button opens the menu: not that press)
+		elseif kc==Enum.KeyCode.DPadDown then if os.clock()-(self.openedAt or 0)>.12 then self:go(0,1) end
+		elseif kc==Enum.KeyCode.Return or kc==Enum.KeyCode.KeypadEnter or kc==Enum.KeyCode.ButtonA then self:activate(self.selected)
+		-- he walks: the menu lets him go
+		elseif (kc==Enum.KeyCode.W or kc==Enum.KeyCode.A or kc==Enum.KeyCode.S or kc==Enum.KeyCode.D) and self.actions.toggle then self.actions.toggle() end
 	end)
-	-- his rival breathes in his own stance while the menu is open
-	pcall(function()
-		game:GetService("RunService").RenderStepped:Connect(function()
-			if self.open and self.portrait and self.portrait.clip then
-				local M=self.Move
-				M.pose(self.portrait.f,self.portrait.clip,(os.clock()-self.portrait.at)%math.max(M.Authored.length(self.portrait.clip),.1))
+	UIS.InputChanged:Connect(function(input)
+		if self.open and input.KeyCode==Enum.KeyCode.Thumbstick1 then
+			local x,y=input.Position.X,input.Position.Y
+			if math.max(math.abs(x),math.abs(y))<.35 then self.pushed=nil
+			elseif math.max(math.abs(x),math.abs(y))>.65 and not self.pushed then
+				self.pushed=true
+				if math.abs(x)>math.abs(y) then self:go(if x>0 then 1 else -1,0) else self:go(0,if y>0 then -1 else 1) end
 			end
-		end)
+		end
 	end)
 	return self
 end
 
--- A pictogram drawn by its line (Path2D), at the weight of the others: points in a 32 square.
-Menu.LINES={arrow={{{4,16},{27,16}},{{18,7},{27,16},{18,25}}},tunic={
-	{closed=true,{11,5},{3,10},{6,16},{9,14.5},{9,28},{23,28},{23,14.5},{26,16},{29,10},{21,5}},
-	{{11,5},{18.5,15},{9,20.5}},{{21,5},{17,12.5}},
-}}
-function Menu.draw(parent,lines)
-	for _,l in lines do
-		pcall(function()
-			local p=Instance.new("Path2D")
-			p.Color3=C.rice;p.Thickness=2.4;p.Closed=l.closed==true;p.ZIndex=(parent.ZIndex or 1)+1
-			p.Parent=parent
-			local pts={}
-			for _,q in ipairs(l) do table.insert(pts,Path2DControlPoint.new(UDim2.fromScale(q[1]/32,q[2]/32))) end
-			p:SetControlPoints(pts)
-		end)
-	end
-end
-function Menu:row(r,order,parent)
-	local b=K.make("TextButton",parent,{Name=r.key,AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=true,Size=UDim2.new(1,0,0,60),LayoutOrder=order,ZIndex=43})
-	local id=nil
-	if okA and r.icon then id=UIAssets.id(r.icon) end
-	local ic=K.make("ImageLabel",b,{BackgroundTransparency=1,Position=UDim2.fromOffset(0,14),Size=UDim2.fromOffset(32,32),Image=id or "",ScaleType=Enum.ScaleType.Fit,ImageColor3=if r.icon then C.rice else Color3.new(1,1,1),ZIndex=44})
-	if r.draw then Menu.draw(ic,Menu.LINES[r.draw]) end
-	local title=K.text(b,r.title,"title",C.rice,{Position=UDim2.fromOffset(48,0),Size=UDim2.new(1,-48,1,0),TextSize=26,ZIndex=44})
-	local sub=K.text(b,"","small",C.rice,{Position=UDim2.fromOffset(48,34),Size=UDim2.new(1,-52,0,20),TextTransparency=1,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=44})
-	K.press(b)
-	b.Activated:Connect(function() self:select(r.key);self:activate(r.key) end)
-	b.MouseEnter:Connect(function() self:select(r.key) end)
-	b.SelectionGained:Connect(function() self:select(r.key) end)
-	return {button=b,title=title,sub=sub,icon=ic}
-end
-function Menu:activate(key) local a=self.actions[key];if a then a() end end
-function Menu:select(key,fromKeys)
-	if not self.rows[key] then return end
-	self.selected=key
-	for k,r in self.rows do
-		local on=k==key
-		local says=on and r.sub.Text~="" and not self.phone
-		K.tween(r.sub,K.T.select,{TextTransparency=if says then 0 else 1})
-		K.tween(r.title,K.T.select,{Position=UDim2.fromOffset(48,if says then -9 else 0)})
-	end
-	self.belt:to(self.rows[key].button,self.scale.Scale)
-	if fromKeys then pcall(function() if GuiService.SelectedObject then GuiService.SelectedObject=self.rows[key].button end end) end
-end
-function Menu:layout()
+-- ------------------------------------------------------------------ what is on the picture
+function Menu:build()
 	local cam=workspace.CurrentCamera
-	local view=cam and cam.ViewportSize or K.REF
-	local k=K.scaleFor(view)
-	self.scale.Scale=k
+	local view=if self.root.AbsoluteSize.X>10 then self.root.AbsoluteSize else (cam and cam.ViewportSize or Vector2.new(1600,900))
+	if self.view==view then return end
+	self.view=view
+	for _,g in self.root:GetChildren() do g:Destroy() end
+	if self.named then self.named.key=nil end -- (its name and its drawing are to be laid again)
 	local phone=K.isPhone(view)
 	self.phone=phone
-	local w=Menu.width(view,k)
-	local h=view.Y/k
-	self.sheet.group.Size=UDim2.new(0,w+210,0,h)
-	self.shade.Size=UDim2.new(0,w+72,1,0)
-	pcall(function() self.edge.Size=UDim2.new(0,math.max(0,self.root.AbsolutePosition.X-self.edge.Parent.AbsolutePosition.X),1,0) end)
-	if phone then
-		-- the same three things, on the height of a phone held flat
-		self.me.Visible=false
-		self.next.Position=UDim2.fromOffset(Menu.EDGE,18);self.nextSub.Visible=false
-		self.nextHead.Size=UDim2.fromOffset(360,56);self.headCap.MinTextSize=14;self.go.Position=UDim2.fromOffset(0,82)
-		self.stage.Position=UDim2.fromOffset(240,-20);self.stage.Size=UDim2.fromOffset(200,220)
-		self.list.Position=UDim2.fromOffset(Menu.EDGE,150)
-	else
-		-- a short window: the lines come nearer to who waits
-		local top=math.clamp(h-28-44-24-4*64,376,416)
-		self.list.Position=UDim2.fromOffset(Menu.EDGE,top);self.go.Position=UDim2.fromOffset(0,176)
+	local L=if phone then Menu.PHONE else Menu.DESK
+	local u=math.min(view.X/L.w,view.Y/L.h)
+	self.L,self.u=L,u
+	local root=self.root
+	-- (a phone's notch: what is read keeps off it)
+	local notch=0
+	pcall(function() notch=math.max(0,self.gui.AbsolutePosition.X-self.root.AbsolutePosition.X) end)
+	notch=math.min(notch,60)
+	local W,H=view.X,view.Y
+	local ox=(W-L.w*u) -- the night's side is held by the right edge
+	local function R(x) return ox+x*u end
+	local function B(y) return H-(L.h-y)*u end
+	local function px(n) return math.floor(n*u+.5) end
+	-- the night: a sheet turned as the blade, its light edge before it
+	local lean,nx,ny=Menu.lean(W,H)
+	local long=math.sqrt(W*W+H*H)*1.3
+	local mid=Vector2.new(Menu.edge(W,H,H/2),H/2)
+	self.normal=Vector2.new(nx,ny)
+	local function turned(name,color,from,wide,z)
+		local at=mid+self.normal*(from+wide/2)
+		local f=K.make("Frame",root,{Name=name,BackgroundColor3=color,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(wide,long),Rotation=math.deg(lean),Position=UDim2.fromOffset(at.X,at.Y),ZIndex=z})
+		return {f,at}
 	end
-	for key,r in self.rows do r.button.Size=if key=="way" then UDim2.fromOffset(330,if phone then 46 else 60) else UDim2.new(1,0,0,if phone then 46 else 60);r.icon.Position=UDim2.fromOffset(0,if phone then 8 else 14) end
-	self.hint.Visible=not phone
-	if self.open then task.defer(function() self:select(self.selected) end) end
-end
--- Who waits, his own body from the street (Client/RivalTags), from the chest up.
-function Menu:drawRival(id,body)
-	if self.rivalId==id and (self.portrait or not body) then return end
-	if self.portrait then self.portrait.f.vp:Destroy();self.portrait=nil end
-	self.rivalId=id
-	if not body then return end
-	local ok,M=pcall(function() return require(script.Parent.MovePreview) end)
-	if not ok or not M.Authored then return end
-	local f=M.frameOf(self.stage,body)
-	if not f then self.rivalId=nil;return end
-	f.vp.Size=UDim2.fromScale(1,1);f.vp.ZIndex=41
-	-- turned towards the words, close: his head and shoulders
-	local at=(f.root and f.root.Position or Vector3.zero)+Vector3.new(0,1.15,0)
-	f.cam.FieldOfView=26
-	f.cam.CFrame=CFrame.lookAt(at+Vector3.new(-.62,.10,-1).Unit*11,at)
-	f.centre=nil
-	local clip=nil
-	for _,c in {"Rogue.Idle","Rogue.Taunt","Novice.Idle"} do if not clip and M.Authored.has(c) then clip=c end end
-	self.Move=M
-	self.portrait={f=f,clip=clip,at=os.clock()}
-	local fade=K.make("UIGradient",f.vp,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.78,0),NumberSequenceKeypoint.new(1,1)})})
-	fade.Name="Foot"
-end
--- The words (Client/InkHud's `d`).
-function Menu:fill(d)
-	d=d or {}
-	self.nextHead.Text=if (d.head or "")~="" then Menu.words(d.head) else "Walk the village"
-	self.nextSub.Text=(string.gsub(Menu.words(d.sub),"%s*[•▪]%s*","\n"))
-	self.kicker.Text=if d.rival then "Waits for you" else "Next"
-	pcall(self.drawRival,self,d.rival,d.rivalBody)
-	self.ryo.Text=string.format("%d Ryō",tonumber(d.ryo) or 0)
-	local rows=self.rows
-	rows.duels.sub.Text=d.duelsLine and string.find(d.duelsLine,"^As ") and (string.gsub(d.duelsLine,"%u%u[%u ]+",Menu.words)) or d.duelsLine and (string.sub(d.duelsLine,1,1)..(if Text.upper(d.duelsLine)==d.duelsLine then string.lower(string.sub(d.duelsLine,2)) else string.sub(d.duelsLine,2))) or ""
-	rows.tree.sub.Text=d.treeLine or ""
-	rows.dressing.sub.Text="Try on what you own"
-	rows.map.sub.Text=d.place or ""
-	if d.rank then
-		self.rankWord.Text=Menu.words(d.rank.name)
-		self.rankIcon.Image=okA and UIAssets.id and UIAssets.id("rank_"..string.lower(d.rank.id or "")) or ""
+	self.slide={turned("Edge",C.ivory,-px(if phone then 7 else 15),px(if phone then 16 else 30),40),turned("Night",C.night,0,W*1.2,41)}
+	-- what the night holds: it comes with it
+	local hold=K.make("Frame",root,{Name="Hold",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=42})
+	self.hold=hold
+	I.draw(hold,"ridges",C.far,{Position=UDim2.fromOffset(W*.44,H*.50),Size=UDim2.fromOffset(W*.60,H*.52),ImageTransparency=.70,ZIndex=42})
+	I.draw(hold,"dots",C.ivory,{Position=UDim2.fromOffset(W-px(L.h*1.05),0),Size=UDim2.fromOffset(px(L.h*1.05),px(L.h*.82)),ImageTransparency=.89,ZIndex=42})
+	-- the drawing of the entry: its brush stroke, then the thing itself. Two of each: one comes, one goes
+	self.arts={}
+	local z=px(L.art)
+	self.artAt=Vector2.new(W-z*.93,if phone then -px(12) else H*.5-z*.60)
+	for i=1,2 do
+		local sp=I.draw(hold,"stroke",C.blue,{Size=UDim2.fromOffset(z,z),ImageTransparency=1,ZIndex=43})
+		local sweep=K.make("UIGradient",sp,{Rotation=if i==1 then 14 else 14,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.42,0),NumberSequenceKeypoint.new(.58,1),NumberSequenceKeypoint.new(1,1)})})
+		local im=I.draw(hold,"stroke",nil,{Size=UDim2.fromOffset(z,z),ImageTransparency=1,ZIndex=44})
+		self.arts[i]={sp=sp,im=im,sweep=sweep,key=nil}
 	end
-	if d.menuKey then self.hint.Text=d.menuKey.."  close" end
-	if self.open then self:select(self.selected) end
+	self.art=1
+	-- where to go
+	for i,r in Menu.ROWS do
+		local col,row=(i-1)%3,(i-1)//3
+		local x,y=R(L.cols[col+1]),B(L.rows[row+1])
+		local wide=(L.cols[col+2] or L.w-(if phone then 8 else 20))-L.cols[col+1]
+		local b=K.make("TextButton",hold,{Name=r.key,AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=true,Position=UDim2.fromOffset(x-px(10),y+px(L.cap/2)-px(L.cell/2)),Size=UDim2.fromOffset(px(wide-4),px(L.cell)),ZIndex=47})
+		b.SelectionImageObject=K.make("Frame",nil,{BackgroundTransparency=1})
+		local sign=I.sign(hold,r.key,px(L.sign),C.ivory,{Position=UDim2.fromOffset(x,y-px(if phone then 3 else 4)),ZIndex=46})
+		local word=I.word(hold,px(L.cap),C.ivory,{Position=UDim2.fromOffset(x+px(L.sign+L.gap),y),ZIndex=46})
+		word.set(r.title,false)
+		self.cells[r.key]={b=b,sign=sign,word=word,x=x,y=y,lit=spring(0)}
+		b.MouseEnter:Connect(function() self:select(r.key) end)
+		b.SelectionGained:Connect(function() self:select(r.key) end)
+		b.Activated:Connect(function() self:select(r.key);self:activate(r.key) end)
+	end
+	-- the name over the cut
+	local over=K.make("Frame",root,{Name="Name",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=48})
+	self.nameHold=over
+	self.halves={I.draw(over,"disc",nil,{ImageTransparency=1,ZIndex=49}),I.draw(over,"disc",nil,{ImageTransparency=1,ZIndex=49})}
+	self.trait=I.shape(over,"ligne",C.red,{AnchorPoint=Vector2.new(0,.5),Size=UDim2.fromOffset(0,px(if phone then 8 else 15)),Rotation=-4,ZIndex=50})
+	self.sub=I.text(over,"",px(if phone then 13 else 21),"half",C.ivory,{Rotation=-4,ZIndex=50})
+	K.make("UIStroke",self.sub,{Color=C.night,Thickness=math.max(1.5,u*3),LineJoinMode=Enum.LineJoinMode.Round})
+	-- what waits for him, and the way there: a strip of the lookout's linen
+	local w=L.way
+	local strip=K.make("TextButton",root,{Name="way",AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=true,Position=UDim2.fromOffset(notch+px(w[1]),B(w[2])),Size=UDim2.fromOffset(px(w[3]),px(w[4])),ZIndex=48})
+	strip.SelectionImageObject=K.make("Frame",nil,{BackgroundTransparency=1})
+	self.strip=strip;self.stripAt=Vector2.new(notch+px(w[1]),B(w[2]))
+	I.draw(strip,"linen",Color3.fromHex("#0B0F1E"),{Position=UDim2.fromOffset(px(3),px(6)),Size=UDim2.fromScale(1,1),Rotation=-1.4,ZIndex=48})
+	I.draw(strip,"linen",C.linen,{Size=UDim2.fromScale(1,1),Rotation=-1.4,ZIndex=49})
+	I.sign(strip,"way",px(if phone then 26 else 46),C.ink,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,px(if phone then 11 else 22),.5,0),ZIndex=50})
+	self.head=I.text(strip,"",px(if phone then 13 else 21),"strong",C.ink,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 7 else 17)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 18 else 28)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
+	self.next=I.text(strip,"",px(if phone then 11 else 16),"body",C.soft,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 24 else 46)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 16 else 24)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
+	self.stripLine=I.shape(strip,"ligne",C.red,{Position=UDim2.new(0,px(if phone then 44 else 82),1,-px(if phone then 7 else 15)),Size=UDim2.fromOffset(0,px(if phone then 6 else 10)),Rotation=-1.4,ZIndex=50})
+	strip.MouseEnter:Connect(function() self:select("way") end)
+	strip.SelectionGained:Connect(function() self:select("way") end)
+	strip.Activated:Connect(function() self:select("way");self:activate("way") end)
+	-- La Porte, and who he is
+	local p=L.porte
+	local who=K.make("TextButton",root,{Name="Rank",AutoButtonColor=false,Text="",BackgroundTransparency=1,Position=UDim2.fromOffset(notch+math.max(px(p[1])-px(6),K.bar()+px(if phone then 8 else 12)),px(p[2])),Size=UDim2.fromOffset(px(if phone then 170 else 320),px(p[3]+4)),ZIndex=48})
+	self.who=who
+	I.draw(who,"disc",C.night,{Size=UDim2.fromOffset(px(p[3]*1.18),px(p[3]*1.18)),Position=UDim2.fromOffset(-px(p[3]*.09),-px(p[3]*.09)),ImageTransparency=.06,ZIndex=48})
+	I.shape(who,"mark",C.ivory,{Position=UDim2.fromOffset(px(p[3]*.22),px(p[3]*.24)),Size=UDim2.fromOffset(px(p[3]*.56),px(p[3]*.52)),ZIndex=49})
+	local function edged(t) K.make("UIStroke",t,{Color=C.night,Thickness=math.max(1.5,u*2.4),LineJoinMode=Enum.LineJoinMode.Round,Transparency=.05});return t end
+	edged(I.text(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",px(if phone then 14 else 22),"strong",C.ivory,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.12)),ZIndex=49}))
+	self.rank=edged(I.text(who,"",px(if phone then 11 else 16),"half",C.haze,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.54)),ZIndex=49}))
+	who.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
+	-- his purse
+	self.purse=I.text(hold,"",px(if phone then 15 else 23),"strong",C.ivory,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(W-px(L.purse),px(if phone then 17 else 41)),ZIndex=46})
+	self.coin=I.sign(hold,"shop",px(if phone then 18 else 28),C.ivory,{AnchorPoint=Vector2.new(1,0),ZIndex=46})
+	self:said()
+	self:place()
 end
+-- The words that change.
+function Menu:said()
+	local d=self.d or {}
+	self.head.Text=if (d.head or "")~="" then Menu.words(d.head) else "Walk the village"
+	local sub=(string.gsub(Menu.words((string.gsub(d.sub or "","%s*[•▪]%s*",", "))),"%s+"," "))
+	self.next.Text=if sub~="" then sub else "Show me the way"
+	self.rank.Text=if d.rank then Menu.words(d.rank.name) else ""
+	local n=tostring(math.floor(tonumber(d.ryo) or 0))
+	repeat local m,k=string.gsub(n,"^(%d+)(%d%d%d)","%1,%2");n=m until k==0
+	self.purse.Text=n
+	task.defer(function() if self.purse.Parent then self.coin.Position=UDim2.fromOffset(self.view.X-math.floor(self.L.purse*self.u+.5)-self.purse.TextBounds.X-math.floor(self.u*(if self.phone then 5 else 9)),self.purse.Position.Y.Offset-math.floor(self.u*(if self.phone then 0 else 1))) end end)
+	self.lines={
+		duels=if d.duelsLine=="NO KIT YET" then "Choose an inspiration first" elseif (d.duelsLine or "")~="" then Menu.line(string.gsub(d.duelsLine,"^As ","as ")) else "Challenge a master or a player",
+		techniques=if (d.treeLine or "")~="" then Menu.line(d.treeLine) else "What you know, what comes next",
+		dressing="Try on what you own",map=d.place or "Konoha",shop="Outfits, weapons, Ryō",settings="Sound, keys, comfort",
+	}
+	if self.sub and self.selected~="way" then self.sub.Text=self.lines[self.selected] or "" end
+end
+function Menu:fill(d) self.d=d or {};self:said() end
+
+-- ------------------------------------------------------------------ the entry under the hand
+function Menu:go(dx,dy)
+	local key=Menu.move(self.selected,dx,dy)
+	self:select(key)
+	pcall(function() if GuiService.SelectedObject then GuiService.SelectedObject=if key=="way" then self.strip else self.cells[key].b end end)
+end
+function Menu:activate(key)
+	local a=if key=="way" then (self.actions.way or self.actions.map) else nil
+	for _,r in Menu.ROWS do if r.key==key then a=self.actions[r.act] end end
+	if a then a() end
+end
+function Menu:select(key,instant)
+	if key==self.selected and not instant and self.named.key==key then return end
+	self.selected=key
+	if self.scene then pcall(self.scene.act,self.scene,key) end
+	-- (the linen has its own stroke: the name that was there stays, dimmed)
+	if key~="way" then
+		local last=self.arts[self.art]
+		if last.key~=key then
+			self.art=3-self.art
+			local a=self.arts[self.art]
+			a.key=key;a.sp.ImageTransparency=1;a.im.ImageTransparency=1
+			if key=="settings" then a.empty=true else a.empty=nil;I.show(a.sp,"sp_"..key);I.show(a.im,key) end
+			self.drawn.x=0;self.drawn.v=0
+			self.named.x=0;self.named.v=0;self.named.key=key
+			local at=require(script.Parent.InkArt).words[key]
+			self.word=at
+			for i,h in self.halves do I.show(h,"w_"..key.."_"..(if i==1 then "a" else "b"));h.Size=UDim2.fromOffset(at[1]*self:nk(),at[2]*self:nk()) end
+			self.sub.Text=self.lines[key] or ""
+		end
+	end
+	if instant or K.reduced() then self.drawn.x=1;self.named.x=1 end
+	self.moving=true
+end
+-- The baked names are drawn for 1600 x 900.
+function Menu:nk() return self.u*(if self.phone then .44 else 1) end
+-- Everything where its springs say.
+function Menu:place()
+	local L,u,W,H=self.L,self.u,self.view.X,self.view.Y
+	local o=self.opened.x
+	local off=self.normal*((1-o)*W*.72)
+	for i,s in self.slide do local at=s[2]+off*(if i==1 then .92 else 1);s[1].Position=UDim2.fromOffset(at.X,at.Y) end
+	self.hold.Position=UDim2.fromOffset(off.X,off.Y*.4)
+	-- the drawing: the brush first, the thing laid on it
+	local d=self.drawn.x
+	local z=L.art*u
+	for i,a in self.arts do
+		local mine=i==self.art
+		if a.key and not a.empty then
+			a.sp.ImageTransparency=if mine then .05 else math.max(a.sp.ImageTransparency,math.min(1,d*3))
+			a.im.ImageTransparency=if mine then 1-math.clamp(d*2.2-.35,0,1) else math.max(a.im.ImageTransparency,math.min(1,d*3))
+			if mine then
+				a.sweep.Offset=Vector2.new(-1.2+d*1.8,0)
+				local s=1.10-.10*d
+				a.im.Size=UDim2.fromOffset(z*s,z*s)
+				a.im.Position=UDim2.fromOffset(self.artAt.X-z*(s-1)/2+(1-d)*z*.05,self.artAt.Y-z*(s-1)/2-(1-d)*z*.04)
+				a.sp.Position=UDim2.fromOffset(self.artAt.X,self.artAt.Y)
+			end
+		else a.sp.ImageTransparency=1;a.im.ImageTransparency=1 end
+	end
+	-- the name: its halves meet on the cut
+	local at=self.word
+	if at then
+		local k=self:nk()
+		local cap=at[5]*k
+		local y=H*L.name[1]-cap*.5
+		local x=math.min(Menu.edge(W,H,y+cap)-L.name[2]*u*(if at[1]>800 then 1.45 elseif at[1]>700 then 1.15 else 1),W-at[1]*k-6*u)
+		local n=self.named.x
+		local far=(1-n)*W*.10
+		local rad=math.rad(-4)
+		local cx,cy=math.cos(rad),math.sin(rad)
+		local dim=if self.selected=="way" then .45 else 0
+		self.dim=self.dim or spring(0)
+		for i,h in self.halves do
+			local s=if i==1 then -1 else 1
+			h.Position=UDim2.fromOffset(x-at[3]*k+s*far*cx,y-at[4]*k+s*far*cy+(1-o)*H*.05)
+			h.ImageTransparency=1-math.clamp(n*2.4,0,1)*math.clamp(o*1.6-.6,0,1)*(1-self.dim.x)
+		end
+		-- (a turned object turns round its own middle)
+		local w=(at[6]+30*u)*k*math.clamp(n*1.5-.5,0,1)
+		local lx,ly=x+cap*.05-cap*1.12*cy,y+cap*1.14*cx
+		self.trait.AnchorPoint=Vector2.new(.5,.5)
+		self.trait.Size=UDim2.fromOffset(w,self.trait.Size.Y.Offset)
+		self.trait.Position=UDim2.fromOffset(lx+w/2*cx,ly+w/2*cy)
+		self.trait.ImageTransparency=if self.selected=="way" then 1 else 1-math.clamp(o*2-1,0,1)
+		local bw=self.sub.TextBounds.X
+		self.sub.AnchorPoint=Vector2.new(.5,.5)
+		local sy=ly+(if self.phone then 17 else 34)*u
+		self.sub.Position=UDim2.fromOffset(lx+cap*.06+bw/2*cx,sy+bw/2*cy)
+		self.sub.TextTransparency=1-math.clamp(n*2-1,0,1)*math.clamp(o*2-1,0,1)*(1-self.dim.x)
+		self.sub.UIStroke.Transparency=self.sub.TextTransparency
+	end
+	for key,c in self.cells do
+		local a=.36*(1-c.lit.x)
+		c.sign.ImageTransparency=a
+		for _,g in c.word.gui:GetChildren() do g.ImageTransparency=a*.8 end
+		c.sign.Position=UDim2.fromOffset(c.x-c.lit.x*3*u,c.y-(if self.phone then 3 else 4)*u-c.lit.x*2*u)
+	end
+	local s=self.way.x
+	self.strip.Position=UDim2.fromOffset(self.stripAt.X-(1-o)*W*.22,self.stripAt.Y-s*4*u)
+	self.stripLine.Size=UDim2.fromOffset(s*(L.way[3]*.62)*u,self.stripLine.Size.Y.Offset)
+	self.stripLine.Visible=s>.02
+	self.who.Position=UDim2.fromOffset(self.who.Position.X.Offset,L.porte[2]*u-(1-o)*90*u)
+end
+function Menu:step(dt)
+	K.still=K.reduced()
+	local T=Menu.TIME
+	local a=K.spring(self.opened,if self.open then 1 else 0,if self.open then T.open else T.close,dt)
+	local b=K.spring(self.drawn,1,T.draw,dt)
+	local c=K.spring(self.named,1,T.select*1.25,dt)
+	local d=K.spring(self.way,if self.selected=="way" then 1 else 0,T.select,dt)
+	self.dim=self.dim or spring(0)
+	local e=K.spring(self.dim,if self.selected=="way" then .6 else 0,T.select,dt)
+	local f=false
+	for key,cell in self.cells do if K.spring(cell.lit,if self.selected==key then 1 else 0,T.select,dt) then f=true end end
+	K.still=nil
+	if a or b or c or d or e or f or self.moving then self.moving=nil;self:place() end
+	if not self.open and self.opened.x<.01 then self.root.Visible=false;self:rest() end
+end
+function Menu:rest() if self.conn then self.conn:Disconnect();self.conn=nil end end
+
+-- ------------------------------------------------------------------ in, out
 function Menu:show(on)
 	on=on==true
 	if on==self.open then return end
 	self.open=on
-	self.sheet:show(on)
-	self.edge.Visible=on
 	if on then
-		self:layout()
-		task.defer(function() self.belt.frame.Visible=false;self:select(self.selected) end)
-		-- the court he may go to next is built while he reads
-		task.spawn(function() pcall(function() require(script.Parent.UiSets).prepare({"UiTerrasse","UiPortant","UiComptoir","UiParavent","UiParaventTel","UiPatch","UiTete","UiCintre","UiBobine","UiEcheveau","UiEtoffe","UiPatrons","UiKnotTied","UiSign","UiKnotPoint","UiSalle","UiPost","UiLamp","UiRoll","UiRollShut","UiTie","UiScroll","UiMakimono","UiShuriken"}) end) end)
-		pcall(function()
-			if UIS:GetLastInputType().Name:sub(1,7)=="Gamepad" then GuiService.SelectedObject=self.rows[self.selected].button end
-		end)
+		self.openedAt=os.clock()
+		self.root.Visible=true
+		self:build()
+		self:select(self.selected,self.opened.x>.5)
+		if not self.conn then self.conn=RunService.RenderStepped:Connect(function(dt) local ok,err=pcall(self.step,self,math.min(dt,.05));if not ok and not self.told then self.told=true;warn("[PageMenu] ",err) end end) end
+		self.moving=true
+		pcall(function() if UIS:GetLastInputType().Name:sub(1,7)=="Gamepad" then GuiService.SelectedObject=if self.selected=="way" then self.strip else self.cells[self.selected].b end end)
 	else
 		pcall(function() if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(self.root) then GuiService.SelectedObject=nil end end)
 	end
+	if self.scene then pcall(self.scene.show,self.scene,on,self.selected) end
 end
 function Menu:shown() return self.open end
+-- Whether the lens is the menu's (Client/HubClient leaves it alone then).
+function Menu:holds() return self.scene~=nil and self.scene.holding==true end
 return Menu
