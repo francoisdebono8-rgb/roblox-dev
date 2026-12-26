@@ -65,6 +65,17 @@ function FolkBodies.build(id)
 		end
 		model:SetAttribute("Layered",true)
 	end
+	-- (26/12, ANIMATEUR, the one body) on the fighters' skeleton, at his own width and depth: the
+	-- village's outfits are modelled on that body (Shared/OutfitMeshes.Ref), as the players'
+	if not wear then
+		local sc=FolkLooks.ARCHETYPES[id].scales or {}
+		local okF,joints=pcall(AvatarBody.fit,model,AvatarBody.rigScaled(sc.WidthScale or 1,sc.DepthScale or 1))
+		if okF and joints then
+			local root=model:FindFirstChild("HumanoidRootPart")
+			if root then root.Size=Vector3.new(2,2,1) end
+			model:SetAttribute("NinjaRigBody",true)
+		end
+	end
 	-- his height (soles to the top of the head, at rest)
 	local want=FolkLooks.ARCHETYPES[id].height or AvatarBody.HEIGHT
 	local h=AvatarBody.restHeight(model)

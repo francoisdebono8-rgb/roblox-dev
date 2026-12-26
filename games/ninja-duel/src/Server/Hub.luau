@@ -1846,7 +1846,12 @@ function Hub.enter(player,where,looks)
 		-- before the headband and the outfit are sized on his body
 		-- (25/12, ANIMATEUR) his arms and legs bend whole (Server/BodySkin), before he is grown and dressed
 		pcall(function() require(script.Parent.BodySkin).apply(character) end)
-		pcall(function() require(script.Parent.AvatarBody).grow(character) end)
+		-- (26/12, ANIMATEUR, the one body) on the duel's skeleton, as in a duel: his outfit is
+		-- modelled on it (AvatarBody.village); grown as before only if it could not be read
+		pcall(function()
+			local AB=require(script.Parent.AvatarBody)
+			if not AB.village(character) then AB.grow(character) end
+		end)
 		-- (15/11) a passer-by never enters a street duel (Server/DuelQuery)
 		pcall(function() require(script.Parent.DuelQuery).walker(character) end)
 		-- (13/11, the shop) the headband he chose, on his own avatar.

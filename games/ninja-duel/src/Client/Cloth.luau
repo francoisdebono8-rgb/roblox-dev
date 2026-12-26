@@ -18,7 +18,8 @@ function Cloth.wear()
 			-- (seen in the workshop: a ring of cloth beside the elbow) its short sleeve stops at the elbow
 			if row[1]=="HighCollar" and string.find(row[2],"LowerArm") then continue end
 			made[row[1]]=made[row[1]] or {}
-			local piece=row[4];piece.on=row[2];piece.slot=row[3]
+			-- (26/12, the one body) sewn on Roblox's standard sizes: placed by those (OutfitDress.refOf)
+			local piece=row[4];piece.on=row[2];piece.slot=row[3];piece.std=true
 			table.insert(made[row[1]],piece)
 		end
 	end

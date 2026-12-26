@@ -62,12 +62,27 @@ function AvatarBody.plainTorso(desc,build)
 	return big or arms
 end
 
+-- (26/12, ANIMATEUR, François : « ça ne va pas le rendu, que ce soit le corps ou les vêtements »,
+-- then « vas-y » to one body for everyone) One body for every fighter: Roblox's standard block
+-- body (its torso, arms and legs at 0 in the description), the one the outfits are measured on
+-- (Shared/OutfitMeshes.Ref). His skin colours, head, face, hair and accessories stay his. Seen
+-- in a duel (ND-A93) on François's own bundle body: the cloth puffed out, gaped at the back, and
+-- his forearm was drawn in his upper arm's colour (skinned limbs). The skeleton is World.RIG's
+-- either way (AvatarBody.motorize): reach and clips do not change.
+AvatarBody.STANDARD_BODY=true
+function AvatarBody.standardBody(desc)
+	for _,key in {"Torso","LeftArm","RightArm","LeftLeg","RightLeg"} do
+		pcall(function() (desc::any)[key]=0 end)
+	end
+	return desc
+end
+
 -- The avatar's description at the standard scales (yields).
 function AvatarBody.description(userId)
 	local ok,desc=pcall(function() return Players:GetHumanoidDescriptionFromUserId(userId) end)
 	if not ok or not desc then return nil,tostring(desc) end
 	for key,value in AvatarBody.SCALES do pcall(function() (desc::any)[key]=value end) end
-	AvatarBody.plainTorso(desc)
+	if AvatarBody.STANDARD_BODY then AvatarBody.standardBody(desc) else AvatarBody.plainTorso(desc) end
 	return desc
 end
 
@@ -353,6 +368,43 @@ function AvatarBody.fit(model,rig)
 		joints[name]=m
 	end
 	return joints,rest
+end
+
+-- (26/12, ANIMATEUR, the one body, François : « on fait le chantier avant ») The village body is
+-- the duel's: his character there is put on the game's skeleton too (World.RIG, AvatarBody.fit),
+-- so an outfit modelled on that body (Shared/OutfitMeshes.Ref) fits him in the street as in a
+-- duel, nothing stretched. Seen before (ND-A93): the same tunic sized for one body and stretched
+-- onto the other two puffed out, gaped at the back and left its sleeves behind. Returns whether
+-- he was fitted; a body it cannot read keeps its own.
+AvatarBody.VILLAGE_RIG=true
+function AvatarBody.village(character)
+	if not AvatarBody.VILLAGE_RIG or not character then return false end
+	pcall(AvatarBody.motorize,character)
+	local joints=AvatarBody.fit(character,world().RIG)
+	if not joints then return false end
+	local hum=character:FindFirstChildOfClass("Humanoid")
+	local root=character:FindFirstChild("HumanoidRootPart")
+	if root then root.Size=Vector3.new(2,2,1) end
+	if hum then
+		pcall(function() hum.AutomaticScalingEnabled=false end)
+		hum.HipHeight=2
+	end
+	character:SetAttribute("NinjaRigBody",true)
+	return true
+end
+
+-- (26/12, the one body for the village's people) The skeleton, wider or narrower: the sizes'
+-- and the joints' X by `w`, their Z by `d` (heights untouched; a person's height is
+-- Model:ScaleTo after). A heavy cook (w 1.25) and a slim girl (w .82) are the same body, and
+-- every outfit modelled on it is scaled by a few tenths across, never stretched from another.
+function AvatarBody.rigScaled(w,d)
+	local R=world().RIG
+	if (w or 1)==1 and (d or 1)==1 then return R end
+	local function v(x) return Vector3.new(x.X*w,x.Y,x.Z*d) end
+	local out={parts={},joints={}}
+	for name,p in R.parts do out.parts[name]={if name=="Head" then p[1] else v(p[1]),v(p[2])} end
+	for i,j in R.joints do out.joints[i]={j[1],j[2],j[3],v(j[4]),v(j[5])} end
+	return out
 end
 
 -- The kit's own pieces (Appearance.KitItems) from its prodigy's Blender look,

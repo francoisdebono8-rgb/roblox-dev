@@ -76,6 +76,7 @@ REST = {
 # body.Size/REF to the rig's (LowerTorso 1.0 tall for 0.4, UpperTorso 1.4 for 1.6, arms 0.8
 # wide for 1), puffed out, gaped and left the sleeves behind. The pieces are modelled on the
 # rig's own parts now: scale 1 on a fighter, nothing stretched. Rest centres from its joints.
+STD_REF = dict(REF)
 RIG_REF = {
     "UpperTorso": (2, 1.4, 1), "LowerTorso": (2, 1.0, 1),
     "RightUpperArm": (.8, 1.1, .8), "LeftUpperArm": (.8, 1.1, .8),
@@ -95,8 +96,8 @@ RIG_REST = {
     "RightLowerLeg": (.5, -2.1, 0), "LeftLowerLeg": (-.5, -2.1, 0),
     "RightFoot": (.5, -2.8, -.15), "LeftFoot": (-.5, -2.8, -.15),
 }
-# Off until the one-body pass (after the update of 28/12): ND_BODY=rig to try it.
-if os.environ.get("ND_BODY", "std") == "rig":
+# (26/12, François : « on fait le chantier avant » la mise à jour) on: ND_BODY=std for the old frame
+if os.environ.get("ND_BODY", "rig") == "rig":
     REF, REST = RIG_REF, RIG_REST
 K = .985   # (20/11: .957 before) the section's half axis over the part's: the cloth hugs the faces
 # (20/11, François: « trop larges, elles flottent ») FIT .5 -> .3: every pad and flare a third
@@ -1030,6 +1031,7 @@ def write(dst, limit=110000):
         with open(os.path.join(dst, "OutfitMeshData%d.luau" % i), "w") as fh:
             fh.write(head + "-- {model, body part, colour slot, piece}, in order.\nreturn {\n" + "\n".join(c) + "\n}\n")
     ref = ",".join("%s=Vector3.new(%g,%g,%g)" % (k, *v) for k, v in REF.items())
+    ref_std = ",".join("%s=Vector3.new(%g,%g,%g)" % (k, *v) for k, v in STD_REF.items())
     items_all = dict(ITEMS)   # (a set is its own model, built at load: OutfitMeshes.Sets)
     items = ",".join("%s=%s" % (k, q(v)) for k, v in items_all.items())
     sets_lua = ",".join("%s={%s}" % (k, ",".join(q(m) for m, _ in parts)) for k, (nm, parts) in wardrobe_models.SETS.items())
@@ -1048,6 +1050,9 @@ def write(dst, limit=110000):
 --   OutfitMeshes.Models[model] = {{on=<body part>, slot=<colour slot>, <piece>}, ...}
 local OutfitMeshes={}
 OutfitMeshes.Ref={%s}
+-- (26/12, the one body) the standard R15 sizes, for pieces modelled on them (Client/Cloth, the
+-- DESIGN's sewn garments, until they are sewn again on the fighters' body): spec.std
+OutfitMeshes.RefStd={%s}
 OutfitMeshes.Items={%s}
 -- Slots these models use that Shared/Shop has no colour for yet (a default)
 OutfitMeshes.NewSlots={%s}
@@ -1089,7 +1094,7 @@ function OutfitMeshes.forItem(id)
 	return model and OutfitMeshes.Models[model] or nil
 end
 return OutfitMeshes
-""" % (ref, items, new_slots, catalog, sets, len(chunks), sets_lua))
+""" % (ref, ref_std, items, new_slots, catalog, sets, len(chunks), sets_lua))
     write_catalog(os.path.join(dst, "Catalog.luau"))
     for name, n, t in report:
         print("%-12s %3d pieces %6d tris" % (name, n, t))

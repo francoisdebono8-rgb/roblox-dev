@@ -29,6 +29,14 @@ function Dress.color(item,model,slot)
 	return c and rgb(c) or Color3.fromRGB(128,128,128)
 end
 
+-- (26/12, the one body) The box a piece was modelled on: the fighters' body (OutfitMeshes.Ref),
+-- or Roblox's standard one for a piece marked `std` (Client/Cloth, the DESIGN's sewn garments).
+function Dress.refOf(on,spec)
+	if not okMeshes then return nil end
+	if spec and spec.std and OutfitMeshes.RefStd then return OutfitMeshes.RefStd[on] end
+	return OutfitMeshes.Ref[on]
+end
+
 -- Where a piece goes on `body`: its size and its CFrame (the contract of
 -- Shared/OutfitMeshes).
 -- (15/11, François: « les tenues ne s'adaptent pas aux personnages », the
@@ -81,8 +89,8 @@ function Dress.fill(body,on)
 	if id and Dress.BLOCKY[id] then return Dress.BLOCKY_OPEN end
 	return f
 end
-function Dress.place(body,on,size,o,character)
-	local ref=okMeshes and OutfitMeshes.Ref[on]
+function Dress.place(body,on,size,o,character,spec)
+	local ref=Dress.refOf(on,spec)
 	if not ref then return nil end
 	local k=Vector3.new(body.Size.X/ref.X,body.Size.Y/ref.Y,body.Size.Z/ref.Z)
 	local k0=k
@@ -123,7 +131,7 @@ end
 local okFit,OutfitFit=pcall(require,script.Parent.OutfitFit)
 function Dress.fitted(entry,body,onlyCached)
 	if not okFit or not entry.spec or not okMeshes then return nil end
-	local ref=OutfitMeshes.Ref[entry.on]
+	local ref=Dress.refOf(entry.on,entry.spec)
 	if not ref then return nil end
 	local size=entry.part.Size
 	if entry.on=="LowerTorso" and entry.o.Y-size.Y/2+ref.Y/2<-.05 then return nil end
@@ -272,7 +280,7 @@ function Dress.wear(holder)
 				if part and part:IsA("BasePart") then
 					local p=Dress.fitted(entry,part,true)
 					local size,cf
-					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body) end
+					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body,entry.spec) end
 					if p or size then
 						if not p then
 							p=entry.part:Clone();p.Size=size;p.CFrame=cf
@@ -346,6 +354,10 @@ Dress.CHAINS={
 	{root="RightUpperArm",low="RightLowerArm",up="UpperTorso",upAtt="RightShoulderRigAttachment",midAtt="RightElbowRigAttachment",name="RightArm"},
 	{root="LeftUpperLeg",low="LeftLowerLeg",up="LowerTorso",upAtt="LeftHipRigAttachment",midAtt="LeftKneeRigAttachment",name="LeftLeg"},
 	{root="RightUpperLeg",low="RightLowerLeg",up="LowerTorso",upAtt="RightHipRigAttachment",midAtt="RightKneeRigAttachment",name="RightLeg"},
+	-- (26/12, ANIMATEUR, the creases check on the Gi in a duel: the back opened above the belt in the
+	-- heavy blow) the jacket's body bends at the waist in one piece, the hips' half and the chest's
+	-- half sharing the joint, as a sleeve at the elbow. `above`: the second part is over the joint.
+	{root="LowerTorso",low="UpperTorso",midAtt="WaistRigAttachment",name="Torso",above=true},
 }
 -- the blend round a joint: over this fraction of the limb's length on each side, the weight
 -- goes from the limb's alone to half each at the joint.
@@ -379,13 +391,16 @@ local function clamp01(x) return if x<0 then 0 elseif x>1 then 1 else x end
 local function smooth(x) x=clamp01(x) return x*x*(3-2*x) end
 
 function Dress.skinChain(folder,body,chain)
-	local root=body:FindFirstChild(chain.root);local low=body:FindFirstChild(chain.low);local up=body:FindFirstChild(chain.up)
-	if not (root and low and up and root:IsA("BasePart") and low:IsA("BasePart") and up:IsA("BasePart")) then return 0 end
+	local root=body:FindFirstChild(chain.root);local low=body:FindFirstChild(chain.low)
+	-- (26/12, the torso's chain) no third part: the waist bends the hips and the chest alone
+	local up=chain.up and body:FindFirstChild(chain.up)
+	if not (root and low and root:IsA("BasePart") and low:IsA("BasePart")) then return 0 end
+	if chain.up and not (up and up:IsA("BasePart")) then return 0 end
 	local lowRest=rest(root,low,chain.midAtt)
-	local upRest=rest(root,up,chain.upAtt)
+	local upRest=if up then rest(root,up,chain.upAtt) else CFrame.identity
 	if not (lowRest and upRest) then return 0 end
 	local yMid=root[chain.midAtt].Position.Y        -- the elbow (knee) on the upper limb
-	local yTop=root[chain.upAtt].Position.Y         -- the shoulder (hip)
+	local yTop=if up then root[chain.upAtt].Position.Y else math.huge         -- the shoulder (hip)
 	local yMidLow=low[chain.midAtt].Position.Y      -- the elbow on the forearm
 	local band=math.max(Dress.SKIN_BAND*root.Size.Y,.08)
 	local bandLow=math.max(Dress.SKIN_BAND*low.Size.Y,.08)
@@ -450,7 +465,7 @@ function Dress.skinChain(folder,body,chain)
 			local shift=CFrame.new(-centre)
 			local bRoot=em:AddBone({Name=chain.root,CFrame=shift,Virtual=false})
 			local bLow=em:AddBone({Name=chain.low,CFrame=shift*lowRest,Virtual=false})
-			local bUp=em:AddBone({Name=chain.up,CFrame=shift*upRest,Virtual=false})
+			local bUp=if up then em:AddBone({Name=chain.up,CFrame=shift*upRest,Virtual=false}) else nil
 			for _,it in list do
 				local geom,g=it.geom,it.g
 				local onLow=it.limb==low
@@ -469,19 +484,26 @@ function Dress.skinChain(folder,body,chain)
 					if onLow then
 						-- below the elbow: the forearm's, blending to half-half at the joint; what
 						-- of the forearm's cloth rises above the joint goes with the upper arm
-						local d=yMidLow-inLimb.Y
+						local d=if chain.above then inLimb.Y-yMidLow else yMidLow-inLimb.Y
 						wRoot=if d>=0 then .5*(1-smooth(d/bandLow)) else .5+.5*smooth(-d/bandLow)
 						wLow=1-wRoot;wUp=0
 					else
-						local d=inLimb.Y-yMid          -- above the elbow
+						local d=if chain.above then yMid-inLimb.Y else inLimb.Y-yMid          -- above the elbow
 						wLow=if d>=0 then .5*(1-smooth(d/band)) else .5+.5*smooth(-d/band)
-						local u=yTop-inLimb.Y           -- below the shoulder
-						wUp=Dress.SKIN_UP*(1-smooth(u/bandUp))
-						if wLow+wUp>.95 then wUp=math.max(0,.95-wLow) end
+						if up then
+							local u=yTop-inLimb.Y           -- below the shoulder
+							wUp=Dress.SKIN_UP*(1-smooth(u/bandUp))
+							if wLow+wUp>.95 then wUp=math.max(0,.95-wLow) end
+						else wUp=0 end
 						wRoot=1-wLow-wUp
 					end
-					em:SetVertexBones(v,{bRoot,bLow,bUp})
-					em:SetVertexBoneWeights(v,{wRoot,wLow,wUp})
+					if bUp then
+						em:SetVertexBones(v,{bRoot,bLow,bUp})
+						em:SetVertexBoneWeights(v,{wRoot,wLow,wUp})
+					else
+						em:SetVertexBones(v,{bRoot,bLow})
+						em:SetVertexBoneWeights(v,{wRoot,wLow})
+					end
 					local c=geom.col[i]
 					cols[i]=em:AddColor(Color3.new(c.R*tint.R,c.G*tint.G,c.B*tint.B),1)
 				end

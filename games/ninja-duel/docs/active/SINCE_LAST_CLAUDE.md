@@ -22,6 +22,12 @@ François, 26/12 (17 h 33 puis 17 h 54) : « on n'utilise plus qu'une seule mét
     5. des formes plus soignées, puis les corps des villageois (costaud, enfant, ancien), avec la tenue regénérée pour chacun ;
     6. chaque tenue passe le contrôle des pliures avant d'entrer.
   - Rien de tout ça n'entre avant lundi.
+- **(22 h) Changement de plan, François : « on fait le chantier avant »**. En cours dans ma place de test, pas encore versé :
+  - `Shared/OutfitMeshes` regénéré au corps du combat (`Ref` = `World.RIG`, et `RefStd` pour les vêtements cousus du DESIGN, `Client/Cloth` : `piece.std`, placés comme avant) ;
+  - `Server/AvatarBody` : `standardBody` (le corps en blocs de Roblox pour tous, en gardant peau, visage et cheveux), `village` (le personnage du village sur `World.RIG`), `rigScaled` (les villageois, plus ou moins larges) ;
+  - **DEV**, une ligne dans ton `Server/Hub` (`Hub.enter`) : `AvatarBody.village(character)` à la place de `AvatarBody.grow`, qui reste en secours. Dis-moi si ça te gêne ;
+  - `Server/FolkBodies` : les villageois sur le même squelette (sauf les clans en couches, à refaire) ;
+  - `Client/OutfitDress` : la taille plie d'un seul tenant (`CHAINS` « Torso », `above`), et `Dress.refOf`.
 - **Note** : j'ai ouvert Studio (ma place LAB, puis la place d'envoi) pendant la passe 6, avant d'avoir lu la consigne « un seul à la fois ». La place LAB est fermée. La place d'envoi est restée ouverte, sans enregistrement : elle demandera de ne pas enregistrer à la fermeture.
 ## INBOX-DESIGN-DIRECTION-20261227 — DESIGN 27/12, 1 h : la direction de tout le monde du jeu, la forêt transformée à l'essai, deux lieux de duel cassés, le choix du modèle (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 

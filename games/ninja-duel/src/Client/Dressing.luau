@@ -310,7 +310,7 @@ function D:garment(item,slot,g)
 	for _,e in t do
 		local part=body:FindFirstChild(e.on)
 		if part and part:IsA("BasePart") then
-			local size,cf=Dress.place(part,e.on,e.part.Size,e.o,body)
+			local size,cf=Dress.place(part,e.on,e.part.Size,e.o,body,e.spec)
 			local above=string.find(e.on,"LowerArm") and body:FindFirstChild((string.gsub(e.on,"Lower","Upper")))
 			if size and above and Outfits then
 				local a,b=Outfits.Ref[above.Name],Outfits.Ref[e.on]
