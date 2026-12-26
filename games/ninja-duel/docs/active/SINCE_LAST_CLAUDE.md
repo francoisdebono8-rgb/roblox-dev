@@ -68,6 +68,37 @@ Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/repo
 - Rien n'est publié ni envoyé, et les assets d'origine ne sont pas modifiés.
 
 **Animation Capture** : en attente du dossier d'envoi que François doit autoriser.
+## 2026-12-26 02 h 10 — ANIMATEUR : le corps en blocs standard et les vêtements en couches, l'avatar et un premier PNJ (Uchiha) avant de tout passer (pour DEV, OUTILLEUR, CM, François)
+
+- **François (01 h 37)** : « je veux que les vêtements soient beaux, un peu de texture, de la physique presque, mais que notre corps soit logique ; on a beaucoup de problèmes avec le corps chelou partout dans le jeu ». Il veut le corps « qui casse le moins notre moteur de combat ». Pour l'ordre : avatar et PNJ ensemble, mais d'abord voir l'avatar et un PNJ.
+- **Le choix : le corps en blocs R15 standard de Roblox.**
+  - Le moteur de combat est calé dessus : tailles `outfit_models.REF`, articulations, clips.
+  - Les vêtements en couches y tiennent (planche des 6 corps du 20–21/12).
+  - Le corps « chelou » venait de mes membres refaits (`Server/BodySkin`, 25/12) et des tenues en coques par partie du corps.
+- **Essais écartés** :
+  - un corps en blocs d'une seule pièce, fait par moi, passé à `auto_setup_avatar` : « impossible de générer la cage », que la pièce soit unique ou en 6 morceaux ;
+  - le premier essai (membres skinnés et blocs) donne un corps redécoupé de travers.
+- **Le PNJ Uchiha en vêtements en couches** :
+  - fait avec `tools/blender/layered_wear.py`, articles `UchihaJacket` et `UchihaPants` : veste croisée bleu nuit, ceinture rouge, blason maison au dos (éventail crème sur rond rouge, `crest: "fan"`), pantalon gris, bandes crème, tabi foncés ;
+  - texture avec trame, coutures, piqûres et plis (`layered_texture.py`), et une SurfaceAppearance (couleur, normales, rugosité).
+- **Envoyé sur le compte de François** (depuis l'« Expérience sans titre » 75687089803204, place non enregistrée) :
+  - veste `rbxassetid://133268073010482` (source 73312729637455 ; normales 104448580636930, rugosité 76888757637445), ordre 6 ;
+  - pantalon `rbxassetid://100922325119916` (source 131438303630662 ; normales 90018635267297, rugosité 92607220818794), ordre 3.
+- **Vu dans Studio** (LAB/bt/ND-A86-corps, NATIVE_STUDIO, observé par Claude) :
+  - ton avatar (SetSeriesHero) et le PNJ, sur le corps en blocs standard, en pose de combat : jambe levée, coudes pliés à 100–110° ;
+  - le tissu suit le coude et le genou d'un seul tenant, sans coupure.
+  - Images : `docs/reports/corps-vetements-2026-12-26/`.
+- **Reste à faire** :
+  - le blason est écrasé en ovale (l'UV du dos l'étire) ;
+  - le PNJ n'a ni cheveux ni visage pour l'instant ;
+  - pas encore fait : `Server/BodySkin` coupé, les 25 types de PNJ en vêtements en couches, les passants avec un Humanoid. Le DEV doit dire le coût de 70 passants habillés en couches.
+  - Ce travail attend le oui de François.
+- Note DEV : les rigs que fait `CreateHumanoidModelFromDescription` ont maintenant des `AnimationConstraint` au lieu de `Motor6D`. `motorize` doit rester en place.
+- **François (01 h 59)** : « regarde aussi ce que DESIGN a fait pour ses tenues, elles sont jolies » (vestiaire V4, `tools/design/v4/wear.py`).
+  - Ce qui les rend belles : du volume, du tissu drapé par une vraie simulation sur le corps en blocs, des bandes et ourlets arrondis, des nœuds de ceinture avec leurs pans, des manches amples.
+  - Leur repère est celui du gabarit Roblox : z en haut, devant en −y, bras à ±1,52, haut du torse à 1,55. Leurs maillages peuvent donc entrer dans `layered_wear.py`, à alléger (35 000 faces par manche aujourd'hui), puis skinnés sur l'armature, avec leurs cages et leur texture.
+  - C'est la prochaine étape, après le oui de François.
+
 
 ## INBOX-OUTILLEUR-PARKOUR-20261226 — OUTILLEUR 26/12, 1 h 40 : on peut sortir de Konoha à deux endroits (pour DEV et ANIMATEUR)
 

@@ -33,6 +33,15 @@ GARMENTS={
 	# SetSeriesHero's trousers: dark, cream shin wraps, dark tabi feet.
 	"SeriesPants":{"type":"Pants","lift":.022,
 		"colors":{"cloth":(40,44,54),"trim":(236,228,210),"belt":(24,24,28),"seam":(30,33,40)}},
+	# (26/12, François : « des vêtements beaux, un peu de texture, de la physique
+	# presque ; un corps logique ») the first villager on the new system: an
+	# ordinary Uchiha (PNJ V14) — a dark navy wrapped jacket, a red belt, the
+	# clan's house crest on the back (a cream folding fan on a red disc, ours, not
+	# the official one); grey trousers with cream shin wraps and dark tabi.
+	"UchihaJacket":{"type":"Jacket","lift":.045,"crest":"fan",
+		"colors":{"cloth":(36,38,58),"trim":(232,226,212),"belt":(170,40,38),"seam":(28,30,46)}},
+	"UchihaPants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(104,104,112),"trim":(232,226,212),"belt":(30,30,36),"seam":(84,84,92)}},
 }
 
 ARM_SIDES=[("Left",1),("Right",-1)]
@@ -409,6 +418,18 @@ def jacket_tex(spec,arm):
 		trim|=(N[:,1]<-.35)&(h>.13)&(xl-.045<x)&(x<xl+.045)&~arm_
 		belt=(~arm_)&(np.abs(x)<.62)&(h>-.01)&(h<.13)
 		z[belt]=2; z[trim]=1
+		if spec.get("crest")=="fan":
+			# the back (+y in Blender), a disc of the belt's red, a cream folding fan in it
+			cy,r=.86,.3
+			dx,dz=x,h-cy
+			back=(N[:,1]>.35)&~arm_
+			disc=back&(dx*dx+dz*dz<r*r)
+			z[disc]=2
+			px,pz=x,h-(cy-.17)
+			ang=np.degrees(np.arctan2(pz,px)); rad=np.sqrt(px*px+pz*pz)
+			fan=disc&(ang>35)&(ang<145)&(rad>.05)&(rad<.36)
+			rib=np.abs(((ang-35)%18)-9)<1.6
+			z[fan&~(rib&(rad>.1))]=1
 		return z
 	L=float(np.linalg.norm(A["Left"][1]-A["Left"][0]))
 	ang=lambda P,N: np.arctan2(P[:,1],P[:,0])*.35

@@ -1,1 +1,22 @@
-{}
+{
+ "f55ce1f58e5410fe6d0b4e40c56462c0040d7503b40393bec2139e8c4d5dce69": {
+  "assetId": "73312729637455",
+  "etape": "source",
+  "etat": "Approved",
+  "fichier": "PnjUchiha__UchihaJacket__Jacket.fbx",
+  "lot": "pnj-uchiha",
+  "article": "PnjUchiha",
+  "nom": "UchihaJacket",
+  "date": "2026-12-26T01:53:42"
+ },
+ "00d2dde0b3a04cc09a786733fca10d7101e2453469d5d58cff1658f35852a008": {
+  "assetId": "131438303630662",
+  "etape": "source",
+  "etat": "Approved",
+  "fichier": "PnjUchiha__UchihaPants__Pants.fbx",
+  "lot": "pnj-uchiha",
+  "article": "PnjUchiha",
+  "nom": "UchihaPants",
+  "date": "2026-12-26T01:53:42"
+ }
+}
