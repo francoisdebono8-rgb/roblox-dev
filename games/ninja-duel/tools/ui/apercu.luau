@@ -284,7 +284,38 @@ local function ending(won)
 	if ui.ending then pcall(ui.ending.step,ui.ending,1/60) end
 	return ui
 end
+-- (26/12) ce sur quoi un duel s'ouvre (Client/FightPoster) : l'affiche ; les noms (ND_UI_CAS=autre : le second plan) ;
+-- une manche (ND_UI_CAS=derniere) ; BEGIN. ND_UI_APRES : à quel instant (s)
+local function opening(kind)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local case=process.env.ND_UI_CAS
+	local ui=interface();ui.kits=table.clone(kits)
+	ui.kits.ranked={rating=1290,rank={id="Chunin",name="CHUNIN",from=1250},games=40,wins=26,peak=1290,run=12}
+	local h,b=plate("Lion",{who=process.env.ND_UI_NOM or "FORGESTUDIO"}),plate("Mirage",{who=process.env.ND_UI_AUTRE or "THE WANDERER",whoSub="WANTS YOUR HEADBAND"})
+	h.id="PlayerFighter";b.id="AIFighter"
+	local now=H.load("Client/UI").serverNow()
+	local data=duel(h,b,{intro=2,wins={human=0,bot=0},site={place="The great bridge"}})
+	if kind=="affiche" then data.dare={kit="Mirage",who="THE WANDERER",line="Give me that.",lineFor=1.6,vsFor=1.5,at=now-1.7} end
+	if kind=="manche" then data.round=if case=="derniere" then 3 else 2;data.wins={human=if case=="derniere" then 1 else 0,bot=1} end
+	if kind=="begin" then data.intro=.6 end
+	ui:render(data)
+	local rgb=roblox.Color3.fromRGB
+	local me,him=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78)),figure(rgb(232,204,172),rgb(70,72,92),rgb(120,44,58),rgb(48,54,78))
+	for _=1,4 do ui:render(data);local ok,err=pcall(ui.faceCams,ui,data,me,him);if not ok then print("(corps) "..tostring(err)) end;advance(1/60) end
+	local p=ui.poster
+	if p then
+		p.t0=os.clock()-(tonumber(process.env.ND_UI_APRES or "") or (if case=="autre" then 1.6 else 1))
+		for _,b_ in p.bodies do if b_ then b_.born=0 end end
+		local ok,err=pcall(p.step,p);if not ok then print("(affiche) "..tostring(err)) end
+	end
+	return ui
+end
 local SCENES={
+	affiche=function() return opening("affiche") end,
+	entree=function() return opening("noms") end,
+	manche=function() return opening("manche") end,
+	begin=function() return opening("begin") end,
 	victoire=function() return ending(true) end,
 	perdu=function() return ending(false) end,
 	resultat=function() return (result(true)) end,

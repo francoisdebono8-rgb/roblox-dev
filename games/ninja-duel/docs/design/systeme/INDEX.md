@@ -23,7 +23,7 @@ rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout 
 | Passage de rang | à intégrer | `passage-de-rang*` | l'enchaînement (§ 4) |
 | Choix du combattant | à intégrer | `combattants*` | la pose de chacun des huit |
 | Victoire, défaite | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightEnd` ; `tests/FightEnd` le compare à `mesures.json` | le vrai corps, le flou et le gris à voir dans Studio |
-| Affiche | à intégrer | `affiche*` | poses prêtes : `MenuPoses.Guard` |
+| Affiche | **posée dans le jeu** (DEV, 26/12), dessinée avec le vrai code, pas encore vue dans Studio | `FightPoster` (l'affiche quand on l'a défié ; ses mots seuls avant un autre duel ; les manches, BEGIN) ; `tests/FightPoster` | les deux vrais corps à voir dans Studio ; affiche ou poses d'entrée pour tous les duels : à DESIGN de dire |
 | Boutique, tournoi, réglages, chargement | V5 seulement (Figma) | | à redessiner dans ce langage |
 
 Chaque écran à intégrer existe en ordinateur (1600 × 900) et en téléphone (844 × 390, suffixe `-telephone`).

@@ -45,6 +45,7 @@ local function screen(w,h)
 	for _,k in {"hp","enemy","comboMine","comboTheirs","ultimateScroll"} do ui[k]={box=box(hud,k)} end
 	for _,k in {"round","roundSub","jutsuRope","jutsuCaption","cue","hint","channel"} do ui[k]=Gui.new("TextLabel",hud);ui[k].Name=k end
 	ui.jutsuCaption.Visible=false
+	ui.controlsChip=Gui.new("TextLabel",hud);ui.controlsChip.Name="Chip";ui.controlsChip.Text="TAB   CONTROLS";ui.controlsChip.Visible=false
 	for i=1,5 do
 		local b=box(hud,"Card"..i);b.Visible=i<=4
 		ui.techniqueButtons[i]={box=b,key=Gui.new("TextLabel",b),status=Gui.new("TextLabel",b),icon=Gui.new("ImageLabel",b)}
@@ -85,6 +86,20 @@ local function name(root,n,k)
 	for _,d in root:GetDescendants() do if d.Name==n then table.insert(list,d) end end
 	return assert(list[k or 1],"no "..n)
 end
+
+test("where the keys are told: its key and one word, only while the screen before it would say so",function()
+	local ui=screen(1600,900)
+	local h,b=fighter("Lion"),fighter("Mirage")
+	local fight=F.new(ui);fight:turn(true);fight:draw(duel(h,b),h,b,false)
+	assert(not fight.help.key.cap.Visible and not fight.help.word.Visible)
+	ui.controlsChip.Visible=true;fight:draw(duel(h,b),h,b,false)
+	local k,w=Gui.box(fight.help.key.cap),Gui.box(fight.help.word)
+	assert(fight.help.key.text.Text=="TAB" and fight.help.word.Text=="Controls" and fight.help.word.Visible)
+	assert(k.x>=30 and k.y+k.h<=900-30 and w.x>k.x+k.w and math.abs(w.y+w.h/2-k.y-k.h/2)<=1.5,"the word is not beside its key")
+	assert(ui.controlsChip.Parent==fight.attic,"the old one is still on the screen")
+	ui.controlsChip.Text="OPTIONS   CONTROLS";fight:draw(duel(h,b),h,b,true);assert(fight.help.key.text.Text=="OPTIONS")
+	fight:turn(false);assert(ui.controlsChip.Parent==ui.hud)
+end)
 
 -- ------------------------------------------------------------------ places
 test("on the mock-up's window, everything stands where the mock-up has it, at its size, in its colours",function()

@@ -1820,6 +1820,7 @@ local function subtitle(actor)
 	if not def then return "" end
 	return KitTexts.sub(actor.fighterId)
 end
+UI.subtitle=subtitle
 -- Server cues name keyboard keys; a pad player reads the pad button instead
 -- (labels from Controls, so the copy cannot drift from the bindings).
 function UI.padCue(cue)
@@ -2052,6 +2053,17 @@ function UI:endScreen()
 	if self.ending then self.ending:turn(on) end
 	return if on and self.ending then self.ending else nil
 end
+-- (26/12, V7) and what it opens on (Client/FightPoster)
+function UI:openScreen()
+	local on=UI.fightHud()~=nil
+	if on and self.poster==nil then
+		local ok,made=pcall(function() return require(script.Parent.FightPoster).new(self) end)
+		if not ok then warn("[FightPoster] "..tostring(made)) end
+		self.poster=ok and made or false
+	end
+	if self.poster then self.poster:turn(on) end
+	return if on and self.poster then self.poster else nil
+end
 function UI.ultimateScroll(scroll,actor,pad,shown)
 	if not scroll then return end
 	local level=math.clamp((actor.ultimate or 0)/100,0,1)
@@ -2107,6 +2119,10 @@ end
 -- line in a manga bubble (the camera is on him), then the VS card — the two
 -- heads live, big, in ink circles split by a red slash — then BEGIN. Read in
 -- the snapshot's `dare` {kit, line, lineFor, vsFor, at} (at: server time).
+function UI.serverNow():number
+	local ok,now=pcall(function() return workspace:GetServerTimeNow() end)
+	return if ok then now else 0
+end
 function UI.darePhase(dare,now)
 	if type(dare)~="table" or not dare.at then return nil end
 	local t=now-dare.at
@@ -2192,9 +2208,11 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	local dare=data.phase=="Duel" and data.dare or nil
 	local phase=nil
 	if dare then
-		local ok,serverNow=pcall(function() return workspace:GetServerTimeNow() end)
-		phase=UI.darePhase(dare,if ok then serverNow else 0)
+		phase=UI.darePhase(dare,UI.serverNow())
 	end
+	-- (26/12, V7) the DESIGN's poster is there instead of the card
+	local poster=self.poster and self.poster.on
+	if poster and phase=="vs" then phase=nil end
 	if not phase and not self.dareBubble then return end
 	self:buildDare()
 	self.dareBubble.Visible=phase=="line"
@@ -2310,6 +2328,7 @@ function UI:faceCams(data,mine,theirs)
 	local now=os.clock()
 	pcall(self.dare,self,data,mine,theirs,FaceCam,now)
 	if self.ending then self.ending:bodies(data,mine,theirs) end
+	if self.poster then self.poster:see(data,mine,theirs) end
 	if self.fight and self.fight.on then self.fight:faces(data,mine,theirs,FaceCam,now) return end
 	for _,pair in {{self.hp,mine},{self.enemy,theirs}} do
 		local widget,model=pair[1],pair[2]
@@ -2380,13 +2399,19 @@ function UI:render(data)
 	self.hud.Visible=UI.hudShown(data.phase,introActive,bars~=nil,data.ko)
 	self.queue.Visible=data.phase=="Queue"
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
-	self.intro.Visible=introActive;self:introBands()
+	local poster=if introActive or self.poster then self:openScreen() else nil
+	if poster then
+		local ok,err=pcall(poster.follow,poster,data,data.human,data.bot,UI.serverNow())
+		if not ok and not self.posterSaid then self.posterSaid=true;warn("[FightPoster] "..tostring(err)) end
+		if not ok then poster=nil end
+	end
+	self.intro.Visible=introActive and not poster;self:introBands()
 	-- (26/12) the DESIGN's screen of a duel is made while he walks, not in the frame a duel begins
 	if data.phase~="Duel" and self.fight==nil and not self.fightSoon and UI.fightHud() then
 		self.fightSoon=true
 		task.delay(4,function()
 			local Fight=UI.fightHud()
-			if Fight then pcall(Fight.prepare);self:fightScreen();self:endScreen() end
+			if Fight then pcall(Fight.prepare);self:fightScreen();self:endScreen();self:openScreen() end
 		end)
 	end
 	-- Gamepad focus moves only after the matching screen is visible.

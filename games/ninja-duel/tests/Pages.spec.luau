@@ -76,18 +76,18 @@ test("F3 goes through all its steps both ways, and one that breaks does not stop
 	local hub={markers={Lion={gui={Destroy=step("sign gone")}},Proctor=false},closePanels=step("close"),hideCard=step("card"),toggleMenu=step("menu"),
 		layout=step("layout"),refreshMarkers=function(self) assert(next(self.markers)==nil,"the old signs are still there");table.insert(done,"signs");self.markers.Lion={gui={Destroy=step("sign gone")}} end,refreshHud=step("hud"),
 		ink={swap4=function(_,on) table.insert(done,"swap "..tostring(on)) end}}
-	local ctx={hub=function() return hub end,ui={fightScreen=step("fight"),endScreen=step("end"),dressing={shown=function() return true end,close=step("dressing")}}}
+	local ctx={hub=function() return hub end,ui={fightScreen=step("fight"),endScreen=step("end"),openScreen=step("open"),dressing={shown=function() return true end,close=step("dressing")}}}
 	assert(Pages.flip(ctx)==false and #said==0,table.concat(said," "))
-	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap false, tag off, sign gone, cards, cards off, fight, end, layout, signs, hud",table.concat(done,", "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap false, tag off, sign gone, cards, cards off, fight, end, open, layout, signs, hud",table.concat(done,", "))
 	assert(hub.tag==nil and Pages.line==Pages.words(false))
 	table.clear(done)
 	assert(Pages.flip(ctx)==true and #said==0,table.concat(said," "))
-	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap true, tag on, sign gone, cards, fight, end, layout, signs, hud",table.concat(done,", "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap true, tag on, sign gone, cards, fight, end, open, layout, signs, hud",table.concat(done,", "))
 	assert(hub.tag==Tag and Pages.line==Pages.words(true))
 	broken=true;Pages.flip(ctx)
 	assert(#said==1 and string.find(said[1],"DevPages, hub",1,true) and Pages.line==Pages.words(false),"a step that breaks takes the others with it")
 	-- in a duel's own place: no Konoha, no hub
-	table.clear(said);assert(Pages.flip({ui={fightScreen=step("fight"),endScreen=step("end")}})==true and #said==0,table.concat(said," "))
+	table.clear(said);assert(Pages.flip({ui={fightScreen=step("fight"),endScreen=step("end"),openScreen=step("open")}})==true and #said==0,table.concat(said," "))
 end)
 test("the menu and the village's words go back and forth on the spot, both kept",function()
 	local made,shown=0,{}

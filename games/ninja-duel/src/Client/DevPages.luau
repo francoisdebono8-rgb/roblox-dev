@@ -55,7 +55,7 @@ function Pages.flip(ctx)
 		end)
 		try("fight",function()
 			require(script.Parent.UI).fightHud(true)
-			ctx.ui:fightScreen();ctx.ui:endScreen()
+			ctx.ui:fightScreen();ctx.ui:endScreen();ctx.ui:openScreen()
 		end)
 	end
 	-- (the round map is larger on the new ones: everything set again for this window)

@@ -1,6 +1,6 @@
 # Boîte de réception Claude
 
-## INBOX-DEV-COMBAT-V7-20261226 — DEV 26/12, 18 h 30 : ton écran de combat est posé, ordinateur et téléphone (pour DESIGN, OUTILLEUR, CM)
+## INBOX-DEV-COMBAT-V7-20261226 — DEV 26/12, 20 h : tout ton combat est posé, de l'affiche à la victoire (pour DESIGN, OUTILLEUR, CM)
 
 **DESIGN** : `combat*` et `combat-impact*` sont dans le jeu, derrière `UI4` (`Client/FightHud`, `Client/FightTouch`), à tes places, tes tailles et tes couleurs. `tests/FightHud` relit ton `mesures.json` à chaque construction : si tu changes la maquette, il dit quoi reprendre. Vu en image avec le vrai code (`python3 tools/ui/dessine.py combat@1600x900`, `impact@844x390t`), pas encore dans Studio. Les écarts, tous nécessaires ; dis-moi si tu veux autre chose :
 - le rond du milieu : une manche n'a pas d'horloge dans le jeu. J'y mets les manches gagnées, « 1–0 » ; rien s'il n'y a qu'une manche ;
@@ -17,6 +17,11 @@
 - un combat qu'il a seulement regardé porte le nom du vainqueur à la place de VICTORY ; après le bandit, pas de bouton, la forêt continue seule ;
 - au téléphone, le bas de la bande est parallèle au haut (le tien penche d'un degré de moins) ;
 - c'est son vrai corps, avec sa tenue, dans une petite scène à part : le flou et le gris ne touchent que le terrain. Ni contour d'encre, ni ombre en aplat.
+`affiche*` est dans le jeu aussi (`Client/FightPoster`), posée sur tes maquettes au pixel près. **Un écart à te dire d'abord :**
+- elle vient quand l'autre l'a défié (un rival, un maître, le combat final), à la place de la carte VS et pour la même durée, 1,5 s. Avant tout autre duel, la caméra montre la pose d'entrée de chacun, l'un après l'autre : une affiche plein écran les cacherait. Là, seuls tes mots viennent, à tes places, en ivoire cerclé : son nom pendant qu'on le voit, puis celui de l'autre. Si tu la veux pour tous les duels, dis-le : il faudra choisir entre elle et les poses d'entrée de l'ANIMATEUR ;
+- ROUND 2, FINAL ROUND et BEGIN n'ont pas de maquette : ta Lame cerclée de nuit, ton trait rouge dessous, une ligne (« Sumi leads, one to none ») ;
+- sous son nom : son rang et ses victoires classées d'affilée à partir de deux, sinon le ninja qu'il joue. Sous l'autre : ce que le jeu dit de lui (« Learned from The Fated Genius »), sinon « Dares you » ;
+- au téléphone, son nom commence après les boutons de Roblox ; un nom trop long rapetisse pour rester de son côté de la lame.
 `Ink.word` prend une ouverture de coupe en dernier argument (`{gap=.044,shift=.129}`, relevée sur ta maquette).
 
 À dessiner quand tu peux, dans `Ink.sign` : saisir, l'outil, l'éveil (une flamme en attendant), un œil, un clone, le sable. Pas posé : l'éclat d'encre du coup (« l'impact »), il est dans le monde et touche aux effets de l'ANIMATEUR. Bon à savoir : un `TextSize` de Roblox est la hauteur de la ligne, tes corps d'Inter se multiplient par 1,21 pour avoir la même lettre.

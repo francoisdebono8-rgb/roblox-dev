@@ -64,49 +64,8 @@ function E.sentence(won:boolean,wins,toWin:number?,seconds:number?,left:number?,
 	if (left or 0)<=0 then return "So close" end
 	return (who or "He").." had "..n.."% left."..(if (left or 1)>E.CLOSE then "" elseif phone then " That close." else " You were that close.")
 end
--- The old card shouts; what is a name keeps its capitals. (« THE FATED GENIUS », « RYŌ », « FASTER LOTUS »)
-local function words(t) return require(script.Parent.PageMenu).words(t) end
-local proper
-local function names()
-	if proper then return proper end
-	proper={}
-	local function add(name) if type(name)=="string" and #name>2 then local cap=Text.upper(name);if cap~=name then proper[cap]=name end end end
-	pcall(function()
-		local Kit=require(Shared.KitTexts)
-		for _,id in require(Shared.BetaRoster) do add(words(Kit.name(id))) end
-	end)
-	pcall(function() for _,list in require(Shared.Ranked).Ranks do local n=list.name;proper[n]=string.sub(n,1,1)..string.lower(string.sub(n,2)) end end)
-	proper["RYŌ"]="Ryō";proper["KONOHA"]="Konoha"
-	return proper
-end
-local said={}
--- `more`: names this line may hold ({[in capitals]=as written}).
-function E.plain(t:string?,more):string
-	if type(t)~="string" or t=="" then return "" end
-	if said[t] then return said[t] end
-	local s=string.gsub(t,"<[^>]+>","")
-	local out=F.line(s)
-	-- each name back in its own letters (the longest first: « THE » alone is no name)
-	local list={}
-	for _,from in {names(),more or {}} do for cap,name in from do
-		-- (some names are written in capitals everywhere: « PUSH-UPS »)
-		if #cap>2 and string.find(s,cap,1,true) then table.insert(list,{cap,if name==cap then words(cap) else name}) end
-	end end
-	table.sort(list,function(a,b) return #a[1]>#b[1] end)
-	for _,p in list do
-		local from=1
-		while true do
-			local a,b=string.find(s,p[1],from,true)
-			if not a then break end
-			-- (F.line keeps each letter's length: the same place in both)
-			out=string.sub(out,1,a-1)..p[2]..string.sub(out,b+1)
-			from=b+1
-		end
-	end
-	out=string.gsub(out,"  •  ",", ")
-	said[t]=out
-	return out
-end
+E.plain=F.plain
+local words=F.named
 -- « +180 RYŌ » → « +180 »; « YOU TOOK HIS PURSE: +60 RYŌ » → « +60 » and what is said of it; « HE TOOK 20 RYŌ OFF YOU »
 -- → « -20 ». No figure: nil and the sentence.
 function E.purse(t:string?):(string?,string?)
@@ -186,7 +145,7 @@ function E.new(ui)
 	for i=1,2 do self.edges[i]=K.make("Frame",ground,{Name="Edge",BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=2}) end
 	self.dots=I.draw(ground,"dots",C.night,{ImageTransparency=.88,ZIndex=2,ScaleType=Enum.ScaleType.Stretch})
 	self.brush=I.draw(ground,"sp_map",E.BRUSH.won[2],{ImageTransparency=.05,ZIndex=3})
-	self.him=K.make("Frame",root,{Name="Him",BackgroundTransparency=1,ZIndex=4})
+	self.him=K.make("Frame",ground,{Name="Him",BackgroundTransparency=1,ZIndex=4})
 	self.verdict=tilted(root,"Verdict");self.verdict.ZIndex=5
 	self.under=I.shape(self.verdict,"ligne",C.red,{ZIndex=5})
 	self.earned=tilted(root,"Gains");self.earned.ZIndex=5
@@ -272,7 +231,7 @@ function E:place(view:Vector2,won:boolean)
 	if M.dots then self.dots.Size=UDim2.fromOffset(px(M.dots[3]),px(M.dots[4]));self.dots.Position=UDim2.fromOffset(off.X+right(M.dots[1]),off.Y+down(M.dots[2])) end
 	self.brush.Size=UDim2.fromOffset(px(M.brush[3]),px(M.brush[3]));self.brush.Position=UDim2.fromOffset(off.X+right(M.brush[1]),off.Y+down(M.brush[2]))
 	local h=if won then M.him else M.lostHim
-	self.him.Size=UDim2.fromOffset(px(h[3]),px(h[3]));self.himAt=UDim2.fromOffset(right(h[1])-px(h[3]/2),down(h[2]));self.him.Position=self.himAt
+	self.him.Size=UDim2.fromOffset(px(h[3]),px(h[3]));self.himAt=UDim2.fromOffset(off.X+right(h[1])-px(h[3]/2),off.Y+down(h[2]));self.him.Position=self.himAt
 	-- the verdict and what he gained turn about their first letter
 	local v=if won then M.won else M.lost
 	self.verdict.Position=UDim2.fromOffset(left(v[1]),down(v[2]));self.verdict.Rotation=M.tilt

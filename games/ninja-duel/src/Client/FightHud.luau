@@ -123,6 +123,50 @@ function F.line(t:string?):string
 		return out
 	end))
 end
+-- The screens before these shout; what is a name keeps its capitals. (« THE FATED GENIUS », « RYŌ », « FASTER LOTUS »)
+function F.named(t:string?):string return require(script.Parent.PageMenu).words(t) end
+local words=F.named
+local proper
+local function names()
+	if proper then return proper end
+	proper={}
+	local function add(name) if type(name)=="string" and #name>2 then local cap=Text.upper(name);if cap~=name then proper[cap]=name end end end
+	pcall(function()
+		local Kit=require(Shared.KitTexts)
+		for _,id in require(Shared.BetaRoster) do add(words(Kit.name(id))) end
+	end)
+	pcall(function() for _,list in require(Shared.Ranked).Ranks do local n=list.name;proper[n]=string.sub(n,1,1)..string.lower(string.sub(n,2)) end end)
+	proper["RYŌ"]="Ryō";proper["KONOHA"]="Konoha"
+	return proper
+end
+local said={}
+-- `more`: names this line may hold ({[in capitals]=as written}).
+function F.plain(t:string?,more):string
+	if type(t)~="string" or t=="" then return "" end
+	if said[t] then return said[t] end
+	local s=string.gsub(t,"<[^>]+>","")
+	local out=F.line(s)
+	-- each name back in its own letters (the longest first: « THE » alone is no name)
+	local list={}
+	for _,from in {names(),more or {}} do for cap,name in from do
+		-- (some names are written in capitals everywhere: « PUSH-UPS »)
+		if #cap>2 and string.find(s,cap,1,true) then table.insert(list,{cap,if name==cap then words(cap) else name}) end
+	end end
+	table.sort(list,function(a,b) return #a[1]>#b[1] end)
+	for _,p in list do
+		local from=1
+		while true do
+			local a,b=string.find(s,p[1],from,true)
+			if not a then break end
+			-- (F.line keeps each letter's length: the same place in both)
+			out=string.sub(out,1,a-1)..p[2]..string.sub(out,b+1)
+			from=b+1
+		end
+	end
+	out=string.gsub(out,"  •  ",", ")
+	said[t]=out
+	return out
+end
 -- The rounds: his, then the other's; nil when one is enough (nothing to count).
 function F.score(wins,toWin:number?):string?
 	if (toWin or 1)<=1 then return nil end
@@ -210,6 +254,9 @@ function F.new(ui)
 	self.ult=F.ultimate(root)
 	-- the pad's second key, before the row
 	self.chord=line(root,17,"strong",C.ivory,{Name="Chord",AnchorPoint=Vector2.new(0,1),ZIndex=6});halo(self.chord,2.5)
+	-- where the keys are told, while he needs it (the mock-up has nothing there)
+	self.help={key=F.key(root,C.ivory,C.ink),word=line(root,16.5,"strong",C.ivory,{Name="Help",Text="Controls",AnchorPoint=Vector2.new(0,.5),Visible=false,ZIndex=6})};self.help.key.cap.Visible=false
+	self.help.halo=halo(self.help.word,2.5)
 	-- his combo on the other
 	local hits=K.make("Frame",root,{Name="Hits",BackgroundTransparency=1,Rotation=F.HITS.turn,Visible=false,ZIndex=5})
 	self.hits={box=hits,shown=0,pop={x=0,v=0},night={}} -- (its numbers are cut to the window: F:place)
@@ -279,6 +326,7 @@ function F:before()
 	local ui=self.ui
 	local out={ui.hp.box,ui.enemy.box,ui.round,ui.roundSub,ui.jutsuRope,ui.jutsuCaption,ui.ultimateScroll and ui.ultimateScroll.box,ui.comboMine.box,ui.comboTheirs.box}
 	for _,b in ui.techniqueButtons do table.insert(out,b.box) end
+	if ui.controlsChip then table.insert(out,ui.controlsChip) end
 	return out
 end
 -- The lines it keeps, in our reading letters: a cue, the key to press now, why a button did nothing.
@@ -378,6 +426,9 @@ function F:place(view:Vector2,n:number)
 	F.fitUltimate(q,Z,px,size)
 	F.cap(q.key,px(Z*.23),-px(Z*.04),-px(Z*.02))
 	self.chord.TextSize=size(17);self.chord.Position=UDim2.new(1,-px((at[1] or far)+4),1,-px(F.SEAL.up+12))
+	local help=self.help
+	help.key.z=px(27);help.key.for_=nil;help.key.cap.Position=UDim2.new(0,px(F.SEAL.edge),1,-px(F.SEAL.edge+27))
+	help.word.TextSize=size(F.SEAL.name);help.word.Size=UDim2.fromOffset(0,help.word.TextSize);help.halo.Thickness=math.max(1,px(2.5))
 	-- his combo
 	local H=F.HITS
 	local box=self.hits.box
@@ -392,7 +443,7 @@ function F:place(view:Vector2,n:number)
 	self.hits.word.TextSize=size(H.word);self.hits.wordTop=top(H.wordAt,self.hits.word.TextSize);self.hits.halo.Thickness=math.max(1,px(5.5))
 	self.hits.shown=0
 end
-F.halo,F.words,F.resign=halo,line,resign
+F.halo,F.words,F.resign,F.mirror=halo,line,resign,mirror
 -- `px`, `size`: the mock-up's pixels, a letter's size, in the units of what holds it.
 function F.fitSeal(q,z:number,px,size)
 	q.box.Size=UDim2.fromOffset(px(z),px(z))
@@ -497,6 +548,15 @@ function F:draw(data,h,b,pad)
 	elseif self.hits.box.Visible and now-(self.hits.last or 0)>.5 then self.hits.box.Visible=false;self.hits.shown=0 end
 	-- the lines it keeps
 	for _,t in self:lines() do if t.Text~="" then set(t,"Text",F.line(t.Text)) end end
+	-- (« TAB   CONTROLS »: its key, then the word)
+	local chip,help=self.ui.controlsChip,self.help
+	local told=chip~=nil and chip.Visible and string.match(chip.Text,"^(.-)%s%s+") or nil
+	set(help.key.cap,"Visible",told~=nil);set(help.word,"Visible",told~=nil)
+	if told then
+		F.write(help.key,told)
+		local cap=help.key.cap
+		set(help.word,"Position",UDim2.new(0,cap.Position.X.Offset+cap.Size.X.Offset+(self.k or 1)*10,1,cap.Position.Y.Offset+cap.Size.Y.Offset/2))
+	end
 end
 -- The techniques and the ultimate.
 function F:below(data,h,pad)
