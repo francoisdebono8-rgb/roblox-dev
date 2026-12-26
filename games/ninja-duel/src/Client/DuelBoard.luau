@@ -428,9 +428,29 @@ local function glow(parent,w,h,color)
 end
 
 -- ------------------------------------------------------------------- draw
-function Board:shown() return self.root.Visible end
+function Board:shown() return self.root.Visible or (self.path~=nil and self.path~=false and self.path:shown()) end
+-- (26/12, V7) With the DESIGN's screens on, the page the duels open on: his path from rank to rank (Client/RankPath),
+-- held here so that whoever opens, closes or refreshes the duels speaks to both. This one is a word away from it.
+function Board:pathOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.path==nil then
+		local ok,made=pcall(function()
+			return require(script.Parent.RankPath).new(self.root.Parent,require(script.Parent.Glass).of(self.root.Parent),{
+				close=function() self:hide() end,others=function() self.path:hide();self:show(self.kits,"ladder") end,
+				fight=function(id) self:press({send={"Rival",{id=id}}}) end})
+		end)
+		if not ok then warn("[RankPath] "..tostring(made)) end
+		self.path=ok and made or false
+	end
+	return if on and self.path then self.path else nil
+end
 function Board:show(kits,tab)
 	self.kits=kits or self.kits
+	if tab==nil and not MastersView.firstDuel(self.kits) and Board.kitOf(self.kits) then
+		local path=self:pathOf()
+		if path then path:show(self.kits) return end
+	end
 	-- (24/12) his first duel is against one of the eight; then the page opens on the
 	-- ladder, on who is next for him
 	self.tab=tab or (if MastersView.firstDuel(self.kits) or not Board.kitOf(self.kits) then "rivals" else "ladder")
@@ -445,12 +465,19 @@ function Board:show(kits,tab)
 	self:focus()
 end
 function Board:hide()
+	if self.path then self.path:hide() end
 	self.root.Visible=false
 	self:clearBodies()
 	pcall(function() local GS=game:GetService("GuiService");if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(self.root) then GS.SelectedObject=nil end end)
 end
-function Board:refresh(kits) self.kits=kits;if self:shown() then self:draw() end end
-function Board:notice(text) if self:shown() and text then self.note.Text=Text.upper(text) end end
+function Board:refresh(kits)
+	self.kits=kits
+	if self.path and self.path:shown() then self.path:refresh(kits) elseif self:shown() then self:draw() end
+end
+function Board:notice(text)
+	if not text then return end
+	if self.path and self.path:shown() then self.path:notice(text) elseif self:shown() then self.note.Text=Text.upper(text) end
+end
 function Board:focus()
 	pcall(function()
 		if game:GetService("UserInputService"):GetLastInputType().Name:sub(1,7)~="Gamepad" then return end
@@ -459,6 +486,7 @@ function Board:focus()
 end
 -- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
 function Board:turn(step)
+	if self.path and self.path:shown() then self.path:others() return end
 	local at=1
 	for i,t in Board.TABS do if t.id==self.tab then at=i end end
 	self.tab=Board.TABS[(at-1+step)%#Board.TABS+1].id

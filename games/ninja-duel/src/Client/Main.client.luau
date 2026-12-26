@@ -127,6 +127,7 @@ pcall(function()
 	local Focus=require(script.Parent.PadFocus)
 	local function of(get,main,tabs) Focus.page(function() local p=get();return p and p.root and p.root.Visible and p.root or nil end,main,tabs) end
 	of(function() return ui.duelBoard end,function() return ui.duelBoard.mainButton or ui.duelBoard.close end,function(step) ui.duelBoard:turn(step) end)
+	of(function() return ui.duelBoard and ui.duelBoard.path or nil end,function() return ui.duelBoard.path.button end)
 	of(function() return ui.shopPanel end,nil,function(step) ui.shopPanel:turn(step) end)
 	of(function() return ui.treePanel end,nil,function(step) ui.treePanel:turn(step) end)
 	of(function() return ui.wardrobe end)

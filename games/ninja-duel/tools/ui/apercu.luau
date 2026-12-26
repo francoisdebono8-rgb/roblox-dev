@@ -324,6 +324,28 @@ local function opening(kind)
 	return ui
 end
 local SCENES={
+	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
+	chemin=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local ui,UI=interface()
+		local Ranked=H.load("Shared/Ranked")
+		local k=table.clone(kits)
+		local r=Ranked.new();r.rating=tonumber(process.env.ND_UI_POINTS or "1390");r.peak=r.rating;r.games=40;r.wins=26
+		k.ranked=Ranked.view(r)
+		local seen=H.load("Shared/Rivals").view(1,nil,r,"ForgeStudio");k.ladder=if process.env.ND_UI_CAS=="attente" then nil else seen
+		k.owned={Lion=true};k.selected="Lion"
+		local rgb=roblox.Color3.fromRGB
+		local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78))
+		player.Character=me
+		local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
+		b:show(k)
+		if not b.path then print("(chemin) pas de page") return ui end
+		for _=1,5 do pcall(b.path.step,b.path);advance(1/60) end
+		b.path.t0=os.clock()-(tonumber(process.env.ND_UI_APRES or "") or 9);b.path.rested=nil
+		local ok,err=pcall(b.path.step,b.path);if not ok then print("(chemin) "..tostring(err)) end
+		return ui
+	end,
 	affiche=function() return opening("affiche") end,
 	entree=function() return opening("noms") end,
 	manche=function() return opening("manche") end,
