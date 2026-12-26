@@ -408,11 +408,14 @@ function F.fitUltimate(q,z:number,px,size)
 end
 function F.cap(key,z,x,y) key.z=z;key.cap.Position=UDim2.fromOffset(x,y);key.for_=nil end
 function F.write(key,words:string)
-	if key.for_==words then return end
-	key.for_=words
+	-- (its length can be known a frame late: laid again then)
+	local long=if (utf8.len(words) or 1)<2 then 0 else math.floor(key.text.TextBounds.X)
+	if key.for_==words and key.long==long then return end
+	key.for_=words;key.long=long
 	local z=key.z or 28
 	key.text.Text=words;key.text.TextSize=z*(if utf8.len(words)==1 then .6 else .5)*F.EM
-	key.cap.Size=UDim2.fromOffset(if (utf8.len(words) or 1)<2 then z else math.max(z,key.text.TextBounds.X+z*.6),z)
+	if long>0 then key.long=math.floor(key.text.TextBounds.X) end
+	key.cap.Size=UDim2.fromOffset(if long==0 then z else math.max(z,key.text.TextBounds.X+z*.6),z)
 end
 
 -- ------------------------------------------------------------------ what is told

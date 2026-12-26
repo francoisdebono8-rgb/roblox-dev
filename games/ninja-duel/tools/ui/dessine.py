@@ -445,6 +445,12 @@ class Painter:
         # la rue derrière : un ciel, un sol clair (le cas le plus dur pour un texte)
         g = sk.GradientShader.MakeLinear([sk.Point(0, 0), sk.Point(0, d['h'])], [sk.Color(126, 190, 208), sk.Color(196, 190, 170), sk.Color(206, 186, 152), sk.Color(168, 148, 118)], [0, .38, .42, 1])
         c.drawPaint(sk.Paint(Shader=g))
+        # (26/12) ND_UI_FOND : une vraie capture du jeu derrière la page, à la place de la rue peinte
+        if os.environ.get('ND_UI_FOND'):
+            im = sk.Image.open(os.environ['ND_UI_FOND'])
+            W, H = d['w'] + 2 * notch, d['h']
+            k = max(W / im.width(), H / im.height())
+            c.drawImageRect(im, sk.Rect.MakeXYWH((W - im.width() * k) / 2, (H - im.height() * k) / 2, im.width() * k, im.height() * k), sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear), sk.Paint())
         c.translate(notch, 0)
         for scr in d['screens']:
             for k in scr['kids']:

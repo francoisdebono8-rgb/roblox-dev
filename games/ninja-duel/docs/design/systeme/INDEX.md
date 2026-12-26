@@ -22,7 +22,8 @@ rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout 
 | Progression | à intégrer | `progression*` | la plaque de rang est un tracé, à passer en `Ink.shape` ou en image |
 | Passage de rang | à intégrer | `passage-de-rang*` | l'enchaînement (§ 4) |
 | Choix du combattant | à intégrer | `combattants*` | la pose de chacun des huit |
-| Affiche, victoire, défaite | à intégrer | `affiche*`, `victoire*`, `defaite*` | poses prêtes : `MenuPoses.Guard`, `Win`, `WinOn`, `Kneel`, `KneelOn` |
+| Victoire, défaite | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightEnd` ; `tests/FightEnd` le compare à `mesures.json` | le vrai corps, le flou et le gris à voir dans Studio |
+| Affiche | à intégrer | `affiche*` | poses prêtes : `MenuPoses.Guard` |
 | Boutique, tournoi, réglages, chargement | V5 seulement (Figma) | | à redessiner dans ce langage |
 
 Chaque écran à intégrer existe en ordinateur (1600 × 900) et en téléphone (844 × 390, suffixe `-telephone`).

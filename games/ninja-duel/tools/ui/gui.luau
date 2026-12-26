@@ -15,6 +15,7 @@ local TEXT={TextLabel=true,TextButton=true,TextBox=true}
 local LAYER={ScreenGui=true,BillboardGui=true,SurfaceGui=true}
 local PART={Part=true,MeshPart=true,WedgePart=true}
 local BASES={
+	JointInstance={Motor6D=true,Weld=true},
 	GuiObject=OBJECT,GuiButton={TextButton=true,ImageButton=true},LayerCollector=LAYER,BasePart=PART,PVInstance={Part=true,MeshPart=true,WedgePart=true,Model=true},
 }
 function Gui.isA(class,query)
@@ -182,16 +183,39 @@ function M:GetAttributes() return table.clone(raw[self].attributes) end
 function M:SetAttribute(k,v) raw[self].attributes[k]=v;local s=raw[self].attrChanged[k];if s then s:Fire() end end
 function M:GetAttributeChangedSignal(k) local r=raw[self];r.attrChanged[k]=r.attrChanged[k] or Gui.signal();return r.attrChanged[k] end
 function M:GetPropertyChangedSignal(k) local r=raw[self];r.changed[k]=r.changed[k] or Gui.signal();return r.changed[k] end
-function M:Clone()
-	local r=raw[self];local c=Gui.new(r.class)
+-- (26/12 : ce qui vise une pièce de l'original vise la sienne dans la copie, comme dans Roblox : une articulation)
+local function copied(o,map)
+	local r=raw[o];local c=Gui.new(r.class);map[o]=c
 	for k,v in r.props do raw[c].props[k]=v end
 	for k,v in r.attributes do raw[c].attributes[k]=v end
-	for _,ch in r.children do reparent(ch:Clone(),c) end
+	for _,ch in r.children do reparent(copied(ch,map),c) end
+	return c
+end
+function M:Clone()
+	local map={}
+	local c=copied(self,map)
+	for _,n in map do for k,v in raw[n].props do if type(v)=="table" and map[v] then raw[n].props[k]=map[v] end end end
 	return c
 end
 function M:PivotTo() end
 function M:GetPivot() return roblox.CFrame.new() end
-function M:GetBoundingBox() return roblox.CFrame.new(0,3,0),roblox.Vector3.new(4,6,2) end
+-- (26/12 : la vraie, si ses pièces ont une place)
+function M:GetBoundingBox()
+	local lo,hi
+	for _,d in self:GetDescendants() do
+		local cf=raw[d].props.CFrame
+		if PART[raw[d].class] and cf and d.Transparency<1 then
+			local s=d.Size
+			for i=0,7 do
+				local p=(cf*roblox.CFrame.new((if i%2==0 then -.5 else .5)*s.X,(if i//2%2==0 then -.5 else .5)*s.Y,(if i//4==0 then -.5 else .5)*s.Z)).Position
+				lo=if lo then roblox.Vector3.new(math.min(lo.X,p.X),math.min(lo.Y,p.Y),math.min(lo.Z,p.Z)) else p
+				hi=if hi then roblox.Vector3.new(math.max(hi.X,p.X),math.max(hi.Y,p.Y),math.max(hi.Z,p.Z)) else p
+			end
+		end
+	end
+	if not lo then return roblox.CFrame.new(0,3,0),roblox.Vector3.new(4,6,2) end
+	return roblox.CFrame.new((lo+hi)/2),hi-lo
+end
 function M:CaptureFocus() end
 function M:ReleaseFocus() end
 function M:GetFocusedTextBox() return nil end
@@ -487,7 +511,7 @@ function Gui.dump(root)
 			n.viewport=true
 			-- (26/12) la tête filmée du combat (Client/FaceCam) : ses pièces et sa caméra, pour la voir où elle est vraiment
 			local lens=o.CurrentCamera
-			if o.Name=="FaceCam" and lens then
+			if (o.Name=="FaceCam" or o.Name=="Him") and lens then
 				n.world={cam={lens.CFrame:GetComponents()},fov=lens.FieldOfView,parts={}}
 				for _,d in o:GetDescendants() do
 					if d:IsA("BasePart") and d.Transparency<1 then table.insert(n.world.parts,{cf={d.CFrame:GetComponents()},s={d.Size.X,d.Size.Y,d.Size.Z},c=c3(d.Color)}) end

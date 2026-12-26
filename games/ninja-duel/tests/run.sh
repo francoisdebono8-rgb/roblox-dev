@@ -116,6 +116,7 @@ run InkHud   "$LUNE" run tests/InkHud.spec.luau
 run InkSkin  "$LUNE" run tests/InkSkin.spec.luau
 run Pages    "$LUNE" run tests/Pages.spec.luau
 run FightHud "$LUNE" run tests/FightHud.spec.luau
+run FightEnd "$LUNE" run tests/FightEnd.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

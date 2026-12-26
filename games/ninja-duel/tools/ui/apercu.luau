@@ -228,7 +228,65 @@ local function new(o)
 	film(whole)
 	return ui
 end
+-- (26/12) un corps entier en blocs, articulé comme celui de Roblox (R15), pour les pages où il pose
+local function figure(skin,hair,cloth,legs)
+	local V,CF=roblox.Vector3.new,roblox.CFrame
+	local m=Gui.new("Model");m.Name="Ninja"
+	local parts={}
+	local function part(name,size,color) local p=Gui.new("Part",m);p.Name=name;p.Size=V(table.unpack(size));p.Color=color;p.CFrame=CF.new();parts[name]=p;return p end
+	part("HumanoidRootPart",{2,2,1},skin).Transparency=1
+	part("LowerTorso",{2,.4,1},legs);part("UpperTorso",{2,1.6,1},cloth);part("Head",{1.2,1.2,1.2},skin)
+	part("Hair",{1.34,.42,1.34},hair);part("HairBack",{1.3,.9,.34},hair);part("Headband",{1.26,.2,1.26},roblox.Color3.fromRGB(70,84,120));part("Belt",{2.06,.3,1.06},roblox.Color3.fromRGB(226,72,60))
+	for _,side in {"Left","Right"} do
+		part(side.."UpperArm",{1,1.17,1},cloth);part(side.."LowerArm",{1,1.05,1},skin);part(side.."Hand",{1,.3,1},skin)
+		part(side.."UpperLeg",{1,1.22,1},legs);part(side.."LowerLeg",{1,1.19,1},legs);part(side.."Foot",{1,.3,1},roblox.Color3.fromRGB(30,34,60))
+	end
+	local function joint(name,a,b,c0,c1) local j=Gui.new("Motor6D",parts[b]);j.Name=name;j.Part0=parts[a];j.Part1=parts[b];j.C0=CF.new(table.unpack(c0));j.C1=CF.new(table.unpack(c1)) end
+	joint("Root","HumanoidRootPart","LowerTorso",{0,-1,0},{0,-.2,0});joint("Waist","LowerTorso","UpperTorso",{0,.2,0},{0,-.8,0});joint("Neck","UpperTorso","Head",{0,.8,0},{0,-.6,0})
+	joint("Hair","Head","Hair",{0,.52,.05},{0,0,0});joint("HairBack","Head","HairBack",{0,.1,.5},{0,0,0});joint("Headband","Head","Headband",{0,.28,0},{0,0,0});joint("Belt","LowerTorso","Belt",{0,.2,0},{0,0,0})
+	for _,e in {{"Left",-1},{"Right",1}} do
+		local s,k=e[1],e[2]
+		joint(s.."Shoulder","UpperTorso",s.."UpperArm",{k,.563,0},{-.5*k,.394,0});joint(s.."Elbow",s.."UpperArm",s.."LowerArm",{0,-.334,0},{0,.259,0});joint(s.."Wrist",s.."LowerArm",s.."Hand",{0,-.501,0},{0,.125,0})
+		joint(s.."Hip","LowerTorso",s.."UpperLeg",{.5*k,-.2,0},{0,.421,0});joint(s.."Knee",s.."UpperLeg",s.."LowerLeg",{0,-.401,0},{0,.379,0});joint(s.."Ankle",s.."LowerLeg",s.."Foot",{0,-.547,0},{0,.102,0})
+	end
+	local face=Gui.new("Decal",parts.Head);face.Transparency=0;face.Texture="rbxasset://face"
+	m.Parent=playerGui
+	return m
+end
+-- la fin d'un combat (Client/FightEnd) : ND_UI_CAS : « classe », « adepte », « tournoi », « foret », « seul »
+local function ending(won)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local case=process.env.ND_UI_CAS
+	local ui=interface();ui.kits=kits
+	local h,b=plate("Leaf",{health=if won then 61 else 0,who="FORGESTUDIO"}),plate("Mirage",{who="THE WANDERER"})
+	h.id="PlayerFighter";b.id="AIFighter";b.health=if won then 0 else b.maxHealth*.12
+	local fightOn=duel(h,b,{wins={human=1,bot=1},round=3})
+	b.comboHits=7
+	ui:render(fightOn)
+	if ui.ending then ui.ending.seen.seconds=102 end
+	b.comboHits=0
+	local p={fighter="Leaf",gained=true,amount=if won then 110 else 60,mastery=520,need=300,ryo=if won then 180 else 40,ahead={node={name="Faster Lotus",mastery=0}}}
+	if case=="classe" then p.ranked={before=1124,after=if won then 1146 else 1115,delta=if won then 22 else -9,rank={id="Genin",name="GENIN",from=1100}};p.rival={name="SUMI",won=won,place=20,from=22,of=33,passed=if won then {"SUMI","PAPER YUKI"} else {},next={id="jun",name="JUN THE ECHO",rating=1180},say={who="SUMI",line="Good. You watched me this time."}};b.who="SUMI" end
+	if case=="adepte" then p.mastery=606;p.firstWin=won end
+	local over={phase="Result",epoch=1,intro=0,round=3,roundsToWin=2,wins={human=if won then 2 else 1,bot=if won then 1 else 2},human=h,bot=b,winner=if won then h.id else b.id,progress=p,touch=touch}
+	if case=="seul" then over.roundsToWin=1;over.wins={human=1,bot=0} end
+	if case=="tournoi" then over.cup={me=1,seats={"Leaf"},next={roundName="SEMI-FINAL",round=2}} end
+	if case=="foret" then over.progress={forest={say={who="THE BANDIT",line="Fine. Keep your scroll."}}};over.roundsToWin=1 end
+	local rgb=roblox.Color3.fromRGB
+	local me,him=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78)),figure(rgb(232,204,172),rgb(70,72,92),rgb(120,44,58),rgb(48,54,78))
+	ui:render(over)
+	for _=1,3 do ui:render(over);pcall(ui.faceCams,ui,over,me,him);for _,fn in frames do pcall(fn,1/60) end;advance(1/60) end
+	-- (la carte est montrée une fois posée : son horloge est la vraie)
+	if ui.ending then ui.ending.shownAt=os.clock()-(tonumber(process.env.ND_UI_APRES or "") or 5);ui.ending.settled=false;local ok,err=pcall(ui.ending.step,ui.ending,1/60);if not ok then print("(fin) "..tostring(err)) end end
+	for _=1,90 do for _,fn in frames do pcall(fn,1/60) end;advance(1/30) end
+	ui.earningUntil=nil;ui:render(over)
+	if ui.ending then pcall(ui.ending.step,ui.ending,1/60) end
+	return ui
+end
 local SCENES={
+	victoire=function() return ending(true) end,
+	perdu=function() return ending(false) end,
 	resultat=function() return (result(true)) end,
 	defaite=function() return (result(false)) end,
 	-- (24/12) un combat classé : gagné contre un rival (deux dépassés), un rang gagné, perdu

@@ -92,7 +92,8 @@ function I.line(text,at,kern)
 end
 -- The line is cut by one blow, its lower half slides (« La coupe »): each letter is two pieces.
 local SLOPE,CUT,GAP,SHIFT=-.26,.57,.030,.055
-function I.word(parent,cap,color,props)
+-- `cut` (DEV 26/12, the verdict at the end of a fight): a wider blow, {gap=,shift=} in heights of a capital.
+function I.word(parent,cap,color,props,cut_)
 	local f=Instance.new("Frame");f.Name="Lame";f.BackgroundTransparency=1;f.Size=UDim2.fromOffset(10,cap)
 	for k,v in props or {} do (f::any)[k]=v end
 	f.Parent=parent
@@ -112,9 +113,9 @@ function I.word(parent,cap,color,props)
 				-- the blade crosses this letter here (in the picture's own pixels)
 				local mid=(e[2]+r[7]/2-wide/2)/math.max(wide,2)*SLOPE+CUT
 				local at=math.clamp(math.floor((mid-r[6])*Data.cap+.5),6,r[4]-6)
-				local g=math.max(1,math.floor(GAP*Data.cap/2))
+				local g=math.max(1,math.floor((cut_ and cut_.gap or GAP)*Data.cap/2))
 				local a=cut(f,e[1],w.color,{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(r[3]*k,(at-g)*k),ZIndex=f.ZIndex});a.ImageRectSize=Vector2.new(r[3],at-g)
-				local b=cut(f,e[1],w.color,{Position=UDim2.fromOffset(x+SHIFT*cap,y+(at+g)*k),Size=UDim2.fromOffset(r[3]*k,(r[4]-at-g)*k),ZIndex=f.ZIndex});b.ImageRectOffset=Vector2.new(r[1],r[2]+at+g);b.ImageRectSize=Vector2.new(r[3],r[4]-at-g)
+				local b=cut(f,e[1],w.color,{Position=UDim2.fromOffset(x+(cut_ and cut_.shift or SHIFT)*cap,y+(at+g)*k),Size=UDim2.fromOffset(r[3]*k,(r[4]-at-g)*k),ZIndex=f.ZIndex});b.ImageRectOffset=Vector2.new(r[1],r[2]+at+g);b.ImageRectSize=Vector2.new(r[3],r[4]-at-g)
 			end
 		end
 	end

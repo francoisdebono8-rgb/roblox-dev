@@ -1252,6 +1252,7 @@ function UI.new(parent,send)
 		self.resultScale.Scale=self.resultFit
 		resultBox.AnchorPoint=place.anchor;resultBox.Position=place.at
 		self.result.BackgroundTransparency=place.veil
+		if self.ending then self.ending:veil() end
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitResult);fitResult()
 	self.resultBand=frame(resultBox,UDim2.fromOffset(-8,22),UDim2.new(1,16,0,96),MANGA.ink,0)
@@ -1281,6 +1282,7 @@ function UI.new(parent,send)
 	-- (23/11, DEV) the multiplier as the rule says it (Shared/Shop: ×3 since step 5)
 	local okS,ShopRules=pcall(require,Shared.Shop)
 	local firstWinX=okS and ShopRules.Ryo and ShopRules.Ryo.FirstWinOfDay or 3
+	self.firstWinX=firstWinX
 	self.resultFirstWin=text(gains,"FIRST WIN OF THE DAY  ×"..tostring(firstWinX),UDim2.new(1,-318,0,42),UDim2.fromOffset(300,36),20,MANGA.cream,STRONG_FONT,Enum.TextXAlignment.Center)
 	self.resultFirstWin.BackgroundColor3=MANGA.red;self.resultFirstWin.BackgroundTransparency=0;self.resultFirstWin.Rotation=2
 	self.resultKit=text(gains,"",UDim2.fromOffset(18,92),UDim2.new(1,-120,0,24),20,MANGA.ink,STRONG_FONT)
@@ -2039,6 +2041,17 @@ function UI:fightScreen()
 	if self.fight then self.fight:turn(Fight~=nil) end
 	return if Fight and self.fight then self.fight else nil
 end
+-- (26/12, V7) and the end of it (Client/FightEnd), with the same switch
+function UI:endScreen()
+	local on=UI.fightHud()~=nil
+	if on and self.ending==nil then
+		local ok,made=pcall(function() return require(script.Parent.FightEnd).new(self) end)
+		if not ok then warn("[FightEnd] "..tostring(made)) end
+		self.ending=ok and made or false
+	end
+	if self.ending then self.ending:turn(on) end
+	return if on and self.ending then self.ending else nil
+end
 function UI.ultimateScroll(scroll,actor,pad,shown)
 	if not scroll then return end
 	local level=math.clamp((actor.ultimate or 0)/100,0,1)
@@ -2296,6 +2309,7 @@ function UI:faceCams(data,mine,theirs)
 	if not ok then return end
 	local now=os.clock()
 	pcall(self.dare,self,data,mine,theirs,FaceCam,now)
+	if self.ending then self.ending:bodies(data,mine,theirs) end
 	if self.fight and self.fight.on then self.fight:faces(data,mine,theirs,FaceCam,now) return end
 	for _,pair in {{self.hp,mine},{self.enemy,theirs}} do
 		local widget,model=pair[1],pair[2]
@@ -2372,7 +2386,7 @@ function UI:render(data)
 		self.fightSoon=true
 		task.delay(4,function()
 			local Fight=UI.fightHud()
-			if Fight then pcall(Fight.prepare);self:fightScreen() end
+			if Fight then pcall(Fight.prepare);self:fightScreen();self:endScreen() end
 		end)
 	end
 	-- Gamepad focus moves only after the matching screen is visible.
@@ -2880,6 +2894,12 @@ function UI:render(data)
 				else "Out this time. Three duels in a row, that's all it takes. Again?"
 		end
 	end
+	-- (26/12, V7) behind the switch, the card in the menu's language, from all that is written above
+	local ending=self:endScreen()
+	if ending then
+		local ok,err=pcall(ending.draw,ending,data,h,b)
+		if not ok and not self.endingSaid then self.endingSaid=true;warn("[FightEnd] "..tostring(err)) end
+	end
 end
 -- (DESIGN 19/11) WHAT YOU EARNED, from the server's word on the duel
 -- (Matches: progress = mastery after, amount gained, need, points, ryo,
@@ -2922,11 +2942,14 @@ function UI:resultRanked(r,rival,epoch)
 		end)
 	end)
 end
+-- (26/12) A name put in capitals by a line of the card, kept as it is written: Client/FightEnd gives it its letters back.
+UI.PROPER={}
+function UI.loud(name:string):string local cap=Text.upper(name);UI.PROPER[cap]=name;return cap end
 -- (pure, 24/12) What the duel gave beside its Ryō and its XP: the looks earned (a
 -- rank's title, « GOD PUNCHER »), an aura unlocked by merit. nil: nothing.
 function UI.wonLine(p)
 	local parts={}
-	for _,name in type(p)=="table" and type(p.earned)=="table" and p.earned or {} do table.insert(parts,"EARNED: "..Text.upper(tostring(name))..".") end
+	for _,name in type(p)=="table" and type(p.earned)=="table" and p.earned or {} do table.insert(parts,"EARNED: "..UI.loud(tostring(name))..".") end
 	local merit=type(p)=="table" and Merit.line(p.merit) or nil
 	if merit then table.insert(parts,merit) end
 	return if #parts>0 then table.concat(parts,"  ") else nil
@@ -2939,8 +2962,8 @@ function UI.wishLine(kits,won)
 		if type(kits)~="table" or kits.state~="ready" then return nil end
 		local view=table.clone(kits);view.ryo=(kits.ryo or 0)+math.max(0,won or 0)
 		local d=Gains.compare(Gains.picture(kits),Gains.picture(view))
-		for _,n in d.news do if n.kind=="wear" then return string.format("YOU CAN BUY %s: %d RYŌ.",Text.upper(n.name),n.price) end end
-		for _,goal in Gains.nearest(Gains.picture(view)) do if goal.kind=="wear" and goal.share>=.5 then return Gains.goalLine(goal).."." end end
+		for _,n in d.news do if n.kind=="wear" then return string.format("YOU CAN BUY %s: %d RYŌ.",UI.loud(n.name),n.price) end end
+		for _,goal in Gains.nearest(Gains.picture(view)) do if goal.kind=="wear" and goal.share>=.5 then UI.loud(goal.name);return Gains.goalLine(goal).."." end end
 		return nil
 	end)
 	return if ok then line else nil
@@ -3011,6 +3034,7 @@ function UI:resultEarned(progress,epoch)
 	local show=epoch~=nil and self.earnedEpoch~=epoch
 	if show then self.earnedEpoch=epoch end
 	local rolling=not show and self.earningUntil~=nil and os.clock()<self.earningUntil
+	self.earnedRyo=if thug then nil else ryo -- (what they roll to: Client/FightEnd)
 	if not rolling then self.resultRyo.Text=if ryo>0 then string.format("+%d RYŌ",ryo) else "NO RYŌ THIS TIME" end
 	-- (19/12, Shop.LossesPaid) past the day's paid defeats
 	if p.lossCap and ryo<=0 then self.resultRyo.Text=string.format("DEFEATS PAY NOTHING MORE TODAY (%d PAID)",p.lossCap) end
@@ -3059,8 +3083,8 @@ function UI:resultEarned(progress,epoch)
 	-- next node by its name, else the next tree point as before
 	local node=p.ahead and p.ahead.node
 	if node and node.name then
-		table.insert(lines,if (node.mastery or 0)<=0 then tone(chakra,string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",Text.upper(node.name)))
-			else string.format("%d XP TO LEARN %s.",node.mastery,Text.upper(node.name)))
+		table.insert(lines,if (node.mastery or 0)<=0 then tone(chakra,string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",UI.loud(node.name)))
+			else string.format("%d XP TO LEARN %s.",node.mastery,UI.loud(node.name)))
 	else
 		table.insert(lines,string.format("%d XP for your next tree point.",toPoint))
 	end

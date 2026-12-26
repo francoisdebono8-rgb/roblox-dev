@@ -178,6 +178,22 @@ function FaceCam.flat(plate,lens)
 	return math.sqrt(r.X*r.X+r.Y*r.Y),math.sqrt(u.X*u.X+u.Y*u.Y)
 end
 
+-- Lays a drawn face (`im`, in a frame as large as the picture) on the front of a head, where `lens` sees it: turned and
+-- narrowed with it. False: its front is turned away.
+function FaceCam.lay(im,head,lens,fov,size)
+	if not head then return false end
+	local front=head.CFrame*CFrame.new(0,0,-head.Size.Z*.5)
+	local x,y,perStud,seen=FaceCam.project(lens,fov,size,front.Position)
+	if not seen or head.CFrame.LookVector:Dot((lens.Position-front.Position).Unit)<=.15 then return false end
+	local wide,tall=FaceCam.flat(head,lens)
+	local side=head.Size.X*FaceCam.SKETCH*perStud
+	local w,h=math.max(size.X,1),math.max(size.Y,1)
+	im.Position=UDim2.fromScale(x/w,y/h)
+	im.Size=UDim2.fromScale(side*wide/w,side*tall/h)
+	im.Rotation=FaceCam.roll(head,lens)
+	return true
+end
+
 -- What is copied from a drawing to its copy, by class.
 local PROPS={
 	Frame={"Visible","Size","Position","Rotation","AnchorPoint","BackgroundColor3","BackgroundTransparency"},
@@ -538,19 +554,7 @@ function FaceCam:step(now)
 		end
 	end
 	-- (V7) the DESIGN's drawn face on the head's front, turned and narrowed with it
-	if self.sketch then
-		local front=head.CFrame*CFrame.new(0,0,-head.Size.Z*.5)
-		local x,y,perStud,seen=FaceCam.project(lens,FaceCam.FOV,size,front.Position)
-		seen=seen and self.sketched==true and head.CFrame.LookVector:Dot((lens.Position-front.Position).Unit)>.15
-		self.sketch.Visible=seen
-		if seen then
-			local wide,tall=FaceCam.flat(head,lens)
-			local side=head.Size.X*FaceCam.SKETCH*perStud
-			self.sketch.Position=UDim2.fromScale(x/w,y/h)
-			self.sketch.Size=UDim2.fromScale(side*wide/w,side*tall/h)
-			self.sketch.Rotation=FaceCam.roll(head,lens)
-		end
-	end
+	if self.sketch then self.sketch.Visible=self.sketched==true and FaceCam.lay(self.sketch,head,lens,FaceCam.FOV,size) end
 	local mirror=now>=self.mirrorAt
 	if mirror then self.mirrorAt=now+FaceCam.MIRROR end
 	for _,plate in self.plates do

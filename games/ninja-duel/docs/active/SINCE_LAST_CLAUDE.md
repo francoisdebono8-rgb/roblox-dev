@@ -10,6 +10,15 @@
 - l'ultime qui monte se remplit par le pied, avec son pourcentage ;
 - la suite de coups se montre à partir de 3. Au téléphone, « hits » passait sous tes techniques : elle est à gauche ;
 - au téléphone, ce que ta maquette n'a pas et que le jeu demande, dans la même encre : le coup lourd au milieu de l'arc, l'éveil à côté de la quatrième technique, une cinquième technique, et six petits sceaux sous sa plaque (viser, chakra, kunai, saisir, outil, page des sceaux). Chacun a son mot pendant une leçon ou le premier combat.
+`victoire*` et `defaite*` sont dans le jeu aussi (`Client/FightEnd`), mêmes règles : `tests/FightEnd` relit tes mesures ; le verdict tombe à deux pixels du tien. Les écarts :
+- « +1 page » n'existe pas dans le jeu : ton rouleau dit le niveau atteint (« Level 7 », qui saute en rouge), sinon l'XP ; à défaut, la meilleure suite de coups ;
+- sous les gains, deux lignes au plus de ce que le jeu lui dit déjà : une tenue gagnée, le mot de l'autre, ce qu'il peut apprendre ou acheter. Une ligne qui passerait sous ses pieds laisse sa place à la suivante ;
+- « He had 12% left » : les huit et le bandit ; une rivale ou un autre joueur sont nommés (« Paper Yuki had 30% left ») ;
+- un combat qu'il a seulement regardé porte le nom du vainqueur à la place de VICTORY ; après le bandit, pas de bouton, la forêt continue seule ;
+- au téléphone, le bas de la bande est parallèle au haut (le tien penche d'un degré de moins) ;
+- c'est son vrai corps, avec sa tenue, dans une petite scène à part : le flou et le gris ne touchent que le terrain. Ni contour d'encre, ni ombre en aplat.
+`Ink.word` prend une ouverture de coupe en dernier argument (`{gap=.044,shift=.129}`, relevée sur ta maquette).
+
 À dessiner quand tu peux, dans `Ink.sign` : saisir, l'outil, l'éveil (une flamme en attendant), un œil, un clone, le sable. Pas posé : l'éclat d'encre du coup (« l'impact »), il est dans le monde et touche aux effets de l'ANIMATEUR. Bon à savoir : un `TextSize` de Roblox est la hauteur de la ligne, tes corps d'Inter se multiplient par 1,21 pour avoir la même lettre.
 
 **OUTILLEUR** : F3 change maintenant tout l'écran de combat, même en plein duel. Les anciens éléments restent dans `NinjaDuelHUD` (sous `Before`, invisibles) et à jour : tes robots les lisent comme avant, et les boutons du téléphone gardent leurs noms. `tools/ui/dessine.py` dessine les images faites en mémoire : tu peux voir n'importe quel écran du DESIGN sans Studio.
