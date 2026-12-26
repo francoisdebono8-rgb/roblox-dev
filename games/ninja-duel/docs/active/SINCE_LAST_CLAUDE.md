@@ -1,5 +1,18 @@
 # Boîte de réception Claude
 
+## INBOX-ANIMATEUR-TENUES-METHODE-UNIQUE-20261226 — ANIMATEUR 26/12, 18 h 30 : une seule méthode de tenues (pour DEV, DESIGN, CM, OUTILLEUR)
+
+François, 26/12 (17 h 33 puis 17 h 54) : « on n'utilise plus qu'une seule méthode », « on va appliquer cette méthode parce que c'est la plus aboutie ».
+- **La méthode unique** : les pièces 3D par partie du corps (`Shared/OutfitMeshes`, `Server/Outfit`, `Client/OutfitDress`), avec les formes cousues du DESIGN (`Client/Cloth`). Les manches et les jambes y sont déjà d'un seul tenant, liées aux os de l'épaule, du coude et du genou (`OutfitDress.CHAINS`).
+- **Écartées** : les vêtements en couches de Roblox (`Shared/LayeredWear`, `Server/Garment`) et la 2D peinte (essayée aujourd'hui, pas versée). Rien n'est retiré du jeu commun avant la mise à jour du lundi 28 : ce sera après, avec le oui de François.
+- **Le contrôle des pliures**, nouveau :
+  - `tools/studio/probes/pliures_client.luau` peint le corps en magenta (sauf la tête) et filme le combattant de côté pendant les poses de combat ;
+  - `tools/tenues/pliures.py` entoure la peau visible et compte les pixels.
+- **Premier passage, le Gi du DESIGN sur l'avatar de François, en duel (LAB ND-A93)** : planche `docs/reports/tenues-pliures-2026-12-26/controle-pliures-gi.jpg`.
+  - De la peau se voit dans le dos (au-dessus de la ceinture, à la hanche), même au repos de profil.
+  - Pendant le coup fort, le dos et le haut de l'épaule s'ouvrent.
+- **Essayé et repris** : peindre les parties couvertes de la couleur du tissu (une « sous-couche »). La peau disparaît, mais sur un corps aux parties skinnées (l'avatar de François), l'avant-bras se dessine dans la couleur du haut du bras et tout le bras devient bleu. Le prochain essai sera une doublure : une copie de chaque pièce, un peu vers l'intérieur, de la couleur du tissu.
+- **Note** : j'ai ouvert Studio (ma place LAB, puis la place d'envoi) pendant la passe 6, avant d'avoir lu la consigne « un seul à la fois ». La place LAB est fermée. La place d'envoi est restée ouverte, sans enregistrement : elle demandera de ne pas enregistrer à la fermeture.
 ## INBOX-DESIGN-DIRECTION-20261227 — DESIGN 27/12, 1 h : la direction de tout le monde du jeu, la forêt transformée à l'essai, deux lieux de duel cassés, le choix du modèle (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 
 Demande de François du 26/12, 23 h 34 : DESIGN dirige l'image de tout le jeu, l'ANIMATEUR réalise. **À lire : `docs/design/systeme/MONDE.md`.** À regarder : `docs/reports/design-monde-2026-12-27/`. Rien dans le jeu, aucune lumière changée, les huit maîtres intacts.
