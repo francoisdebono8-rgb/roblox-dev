@@ -27,11 +27,18 @@ Menu.ROWS={
 	{key="duels",title="DUELS",act="duels"},{key="techniques",title="TECHNIQUES",act="tree"},{key="dressing",title="DRESSING ROOM",act="dressing"},
 	{key="map",title="MAP",act="map"},{key="shop",title="SHOP",act="shop"},{key="settings",title="SETTINGS",act="settings"},
 }
-Menu.TIME={open=.34,close=.20,select=.17,draw=.26}
+-- (26/12, review of V6: « agrandir la navigation, réduire illustrations et titres de 10 à 15 % ») one table
+-- for what moves: a press answers in .09 s, a choice settles in .18, the page comes in .34
+Menu.TIME={press=.09,select=.18,draw=.28,open=.34,close=.24}
 -- where the blade crosses the top and the foot of the picture (fractions of its width)
 Menu.BLADE={.66,.42}
-Menu.DESK={w=1600,h=900,cols={770,968,1248},rows={720,784},sign=34,cap=27,gap=12,cell=60,art=700,way={56,760,440,92},name={.62,150},porte={56,36,72},purse=56}
-Menu.PHONE={w=844,h=390,cols={399,501,646},rows={296,344},sign=20,cap=14,gap=7,cell=46,art=330,way={24,322,250,48},name={.55,60},porte={24,14,40},purse=24}
+Menu.DESK={w=1600,h=900,cols={772,966,1254},rows={704,786},sign=44,read=32,gap=13,cell=74,art=610,at={.955,.435},way={56,752,440,92},name={.575,150,.87},porte={56,36,72},purse=56}
+Menu.PHONE={w=844,h=390,cols={414,516,664},rows={286,338},sign=26,read=17,gap=7,cell=50,art=288,at={.97,.395},way={24,318,272,52},name={.53,60,.385},porte={24,14,40},purse=24}
+-- the way each stroke is laid: its lean (degrees), and from which side (1: from the left)
+Menu.BRUSH={duels={-26,1},techniques={64,1},dressing={12,-1},map={-10,1},shop={24,-1},settings={8,1}}
+-- (pure) What a stroke shows and what it covers once its tip is at `d` (0..1): the offsets of the two
+-- halves of the picture, along its way (the gradient's own unit: the picture's width).
+function Menu.tip(d:number):number return -.62+1.24*d end
 -- (pure) The next entry from `key`, one step of the grid; the linen is on the left of it.
 function Menu.move(key:string?,dx:number,dy:number):string
 	if key=="way" then return if dx~=0 then "map" elseif dy~=0 then "duels" else "way" end
@@ -77,10 +84,10 @@ function Menu.new(gui,actions)
 	task.delay(1,function()
 		pcall(I.ready)
 		for _,n in {"stroke","disc","ring","linen","ridges","dots"} do pcall(I.art,n);task.wait() end
-		for _,r in Menu.ROWS do if r.key~="settings" then pcall(I.art,"sp_"..r.key);task.wait();pcall(I.art,r.key);task.wait() end;pcall(I.art,"w_"..r.key.."_a");pcall(I.art,"w_"..r.key.."_b");task.wait() end
+		for _,r in Menu.ROWS do pcall(I.art,"sp_"..r.key);task.wait();pcall(I.art,r.key);task.wait();pcall(I.art,"w_"..r.key.."_a");pcall(I.art,"w_"..r.key.."_b");task.wait() end
 		pcall(function() require(script.Parent.Dressing).warm() end)
 	end)
-	local self=setmetatable({gui=gui,actions=actions or {},selected="duels",open=false,cells={},lines={},way=spring(0),opened=spring(0),named=spring(1),drawn=spring(1),over=spring(0),alpha=spring(0)},Menu)
+	local self=setmetatable({gui=gui,actions=actions or {},selected="duels",open=false,cells={},lines={},way=spring(0),opened=spring(0),named=spring(1),drawn=spring(1),over=spring(0),wayPress=spring(0)},Menu)
 	-- its own sheet, to the glass's edges, just under the HUD
 	local layer=nil
 	pcall(function() layer=require(script.Parent.Glass).sheet(gui,"NinjaMenu",-1) end)
@@ -160,25 +167,30 @@ function Menu:build()
 	-- the drawing of the entry: its brush stroke, then the thing itself. Two of each: one comes, one goes
 	self.arts={}
 	local z=px(L.art)
-	self.artAt=Vector2.new(W-z*.93,if phone then -px(12) else H*.5-z*.60)
+	self.artAt=Vector2.new(W-z*L.at[1],H*L.at[2]-z*.5)
 	for i=1,2 do
 		local sp=I.draw(hold,"stroke",C.blue,{Size=UDim2.fromOffset(z,z),ImageTransparency=1,ZIndex=43})
-		local sweep=K.make("UIGradient",sp,{Rotation=if i==1 then 14 else 14,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.42,0),NumberSequenceKeypoint.new(.58,1),NumberSequenceKeypoint.new(1,1)})})
 		local im=I.draw(hold,"stroke",nil,{Size=UDim2.fromOffset(z,z),ImageTransparency=1,ZIndex=44})
-		self.arts[i]={sp=sp,im=im,sweep=sweep,key=nil}
+		self.arts[i]={sp=sp,im=im,sweep={K.make("UIGradient",sp,{}),K.make("UIGradient",im,{})},key=nil}
 	end
 	self.art=1
+	-- where his hand is: one wash of blue ink that glides from an entry to the next
+	self.mark=I.draw(hold,"stroke",C.blue,{AnchorPoint=Vector2.new(.5,.5),ImageTransparency=1,ZIndex=45})
+	self.glide={x=spring(0),y=spring(0),w=spring(0),a=spring(0)}
 	-- where to go
 	for i,r in Menu.ROWS do
 		local col,row=(i-1)%3,(i-1)//3
 		local x,y=R(L.cols[col+1]),B(L.rows[row+1])
 		local wide=(L.cols[col+2] or L.w-(if phone then 8 else 20))-L.cols[col+1]
-		local b=K.make("TextButton",hold,{Name=r.key,AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=true,Position=UDim2.fromOffset(x-px(10),y+px(L.cap/2)-px(L.cell/2)),Size=UDim2.fromOffset(px(wide-4),px(L.cell)),ZIndex=47})
+		local b=K.make("TextButton",hold,{Name=r.key,AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=true,Position=UDim2.fromOffset(x-px(10),y+px(L.read/2)-px(L.cell/2)),Size=UDim2.fromOffset(px(wide-4),px(L.cell)),ZIndex=47})
 		b.SelectionImageObject=K.make("Frame",nil,{BackgroundTransparency=1})
-		local sign=I.sign(hold,r.key,px(L.sign),C.ivory,{Position=UDim2.fromOffset(x,y-px(if phone then 3 else 4)),ZIndex=46})
-		local word=I.word(hold,px(L.cap),C.ivory,{Position=UDim2.fromOffset(x+px(L.sign+L.gap),y),ZIndex=46})
-		word.set(r.title,false)
-		self.cells[r.key]={b=b,sign=sign,word=word,x=x,y=y,lit=spring(0)}
+		local sign=I.sign(hold,r.key,px(L.sign),C.ivory,{AnchorPoint=Vector2.new(.5,.5),ZIndex=46})
+		-- (what is read is in Inter: the cut letters are kept for the name)
+		local word=I.text(hold,Menu.words(r.title),px(L.read),"strong",C.ivory,{AnchorPoint=Vector2.new(0,.5),ZIndex=46})
+		self.cells[r.key]={b=b,sign=sign,word=word,x=x,y=y+px(L.read)*.5,lit=spring(0),press=spring(0)}
+		b.MouseButton1Down:Connect(function() self:down(r.key,true) end)
+		b.MouseButton1Up:Connect(function() self:down(r.key,false) end)
+		b.MouseLeave:Connect(function() self:down(r.key,false) end)
 		b.MouseEnter:Connect(function() self:select(r.key) end)
 		b.SelectionGained:Connect(function() self:select(r.key) end)
 		b.Activated:Connect(function() self:select(r.key);self:activate(r.key) end)
@@ -200,9 +212,12 @@ function Menu:build()
 	I.sign(strip,"way",px(if phone then 26 else 46),C.ink,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,px(if phone then 11 else 22),.5,0),ZIndex=50})
 	self.head=I.text(strip,"",px(if phone then 13 else 21),"strong",C.ink,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 7 else 17)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 18 else 28)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
 	self.next=I.text(strip,"",px(if phone then 11 else 16),"body",C.soft,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 24 else 46)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 16 else 24)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
-	self.stripLine=I.shape(strip,"ligne",C.red,{Position=UDim2.new(0,px(if phone then 44 else 82),1,-px(if phone then 7 else 15)),Size=UDim2.fromOffset(0,px(if phone then 6 else 10)),Rotation=-1.4,ZIndex=50})
+	self.stripLine=I.shape(strip,"ligne",C.ink,{Position=UDim2.new(0,px(if phone then 44 else 82),1,-px(if phone then 7 else 15)),Size=UDim2.fromOffset(0,px(if phone then 6 else 10)),Rotation=-1.4,ZIndex=50})
 	strip.MouseEnter:Connect(function() self:select("way") end)
 	strip.SelectionGained:Connect(function() self:select("way") end)
+	strip.MouseButton1Down:Connect(function() self:down("way",true) end)
+	strip.MouseButton1Up:Connect(function() self:down("way",false) end)
+	strip.MouseLeave:Connect(function() self:down("way",false) end)
 	strip.Activated:Connect(function() self:select("way");self:activate("way") end)
 	-- La Porte, and who he is
 	local p=L.porte
@@ -246,23 +261,43 @@ function Menu:go(dx,dy)
 	self:select(key)
 	pcall(function() if GuiService.SelectedObject then GuiService.SelectedObject=if key=="way" then self.strip else self.cells[key].b end end)
 end
+-- What is pressed gives, at once: the entry under a finger, or for a beat with a key.
+function Menu:down(key,on)
+	self.held=if on then key elseif self.held==key then nil else self.held
+	self.moving=true
+end
 function Menu:activate(key)
+	local cell=if key=="way" then self.wayPress else self.cells[key] and self.cells[key].press
+	if cell then cell.x=1;cell.v=0;self.moving=true end
+	K.sound("open")
 	local a=if key=="way" then (self.actions.way or self.actions.map) else nil
 	for _,r in Menu.ROWS do if r.key==key then a=self.actions[r.act] end end
 	if a then a() end
 end
 function Menu:select(key,instant)
 	if key==self.selected and not instant and self.named.key==key then return end
+	if key~=self.selected and self.open and not instant then K.sound(if key=="way" then "paper" else "brush") end
 	self.selected=key
 	if self.scene then pcall(self.scene.act,self.scene,key) end
 	-- (the linen has its own stroke: the name that was there stays, dimmed)
 	if key~="way" then
 		local last=self.arts[self.art]
 		if last.key~=key then
+			-- the stroke before covers what was there; stopped on its way by a third, it stays as far as it
+			-- went and goes out under it: he never waits for a drawing
+			last.cut=self.drawn.x<.8
 			self.art=3-self.art
 			local a=self.arts[self.art]
-			a.key=key;a.sp.ImageTransparency=1;a.im.ImageTransparency=1
-			if key=="settings" then a.empty=true else a.empty=nil;I.show(a.sp,"sp_"..key);I.show(a.im,key) end
+			a.key=key;a.cut=nil;a.sp.ImageTransparency=1;a.im.ImageTransparency=1
+			I.show(a.sp,"sp_"..key);I.show(a.im,key)
+			local way=Menu.BRUSH[key]
+			self.brush=way
+			local bare,full=NumberSequenceKeypoint.new,NumberSequence.new
+			-- (its tip is not a ruler's: two steps, a dry one before the full one)
+			local laid=if way[2]>0 then full({bare(0,0),bare(.455,0),bare(.49,.55),bare(.50,.35),bare(.535,1),bare(1,1)}) else full({bare(0,1),bare(.465,1),bare(.50,.35),bare(.51,.55),bare(.545,0),bare(1,0)})
+			local left=if way[2]>0 then full({bare(0,1),bare(.47,1),bare(.53,0),bare(1,0)}) else full({bare(0,0),bare(.47,0),bare(.53,1),bare(1,1)})
+			for _,g in a.sweep do g.Rotation=way[1];g.Transparency=laid end
+			if not last.cut then for _,g in last.sweep do g.Rotation=way[1];g.Transparency=left end end
 			self.drawn.x=0;self.drawn.v=0
 			self.named.x=0;self.named.v=0;self.named.key=key
 			local at=require(script.Parent.InkArt).words[key]
@@ -275,7 +310,7 @@ function Menu:select(key,instant)
 	self.moving=true
 end
 -- The baked names are drawn for 1600 x 900.
-function Menu:nk() return self.u*(if self.phone then .44 else 1) end
+function Menu:nk() return self.u*self.L.name[3] end
 -- Everything where its springs say.
 function Menu:place()
 	local L,u,W,H=self.L,self.u,self.view.X,self.view.Y
@@ -286,17 +321,29 @@ function Menu:place()
 	-- the drawing: the brush first, the thing laid on it
 	local d=self.drawn.x
 	local z=L.art*u
+	local way=self.brush or {14,1}
+	local rad0=math.rad(way[1])
+	local tip=Menu.tip(d)*way[2]
+	local offset=Vector2.new(tip*math.cos(rad0),tip*math.sin(rad0))
 	for i,a in self.arts do
 		local mine=i==self.art
-		if a.key and not a.empty then
-			a.sp.ImageTransparency=if mine then .05 else math.max(a.sp.ImageTransparency,math.min(1,d*3))
-			a.im.ImageTransparency=if mine then 1-math.clamp(d*2.2-.35,0,1) else math.max(a.im.ImageTransparency,math.min(1,d*3))
+		if a.key then
 			if mine then
-				a.sweep.Offset=Vector2.new(-1.2+d*1.8,0)
-				local s=1.10-.10*d
+				a.sp.ImageTransparency=.05;a.im.ImageTransparency=0
+				-- the wash runs ahead of the drawing laid on it
+				a.sweep[1].Offset=offset
+				local late=Menu.tip(math.clamp(d*1.12-.12,0,1))*way[2]
+				a.sweep[2].Offset=Vector2.new(late*math.cos(rad0),late*math.sin(rad0))
+				local s=1.06-.06*d
 				a.im.Size=UDim2.fromOffset(z*s,z*s)
-				a.im.Position=UDim2.fromOffset(self.artAt.X-z*(s-1)/2+(1-d)*z*.05,self.artAt.Y-z*(s-1)/2-(1-d)*z*.04)
+				a.im.Position=UDim2.fromOffset(self.artAt.X-z*(s-1)/2,self.artAt.Y-z*(s-1)/2)
 				a.sp.Position=UDim2.fromOffset(self.artAt.X,self.artAt.Y)
+			elseif a.cut then
+				a.sp.ImageTransparency=math.max(a.sp.ImageTransparency,math.min(1,d*3.4))
+				a.im.ImageTransparency=math.max(a.im.ImageTransparency,math.min(1,d*3.4))
+			else
+				for _,g in a.sweep do g.Offset=offset end
+				if d>=1 then a.sp.ImageTransparency=1;a.im.ImageTransparency=1 end
 			end
 		else a.sp.ImageTransparency=1;a.im.ImageTransparency=1 end
 	end
@@ -306,7 +353,7 @@ function Menu:place()
 		local k=self:nk()
 		local cap=at[5]*k
 		local y=H*L.name[1]-cap*.5
-		local x=math.min(Menu.edge(W,H,y+cap)-L.name[2]*u*(if at[1]>800 then 1.45 elseif at[1]>700 then 1.15 else 1),W-at[1]*k-6*u)
+		local x=math.min(Menu.edge(W,H,y+cap)-L.name[2]*u*(if at[1]>800 then 1.30 elseif at[1]>700 then 1.10 else .95),W-at[1]*k-6*u)
 		local n=self.named.x
 		local far=(1-n)*W*.10
 		local rad=math.rad(-4)
@@ -332,14 +379,19 @@ function Menu:place()
 		self.sub.TextTransparency=1-math.clamp(n*2-1,0,1)*math.clamp(o*2-1,0,1)*(1-self.dim.x)
 		self.sub.UIStroke.Transparency=self.sub.TextTransparency
 	end
-	for key,c in self.cells do
-		local a=.36*(1-c.lit.x)
-		c.sign.ImageTransparency=a
-		for _,g in c.word.gui:GetChildren() do g.ImageTransparency=a*.8 end
-		c.sign.Position=UDim2.fromOffset(c.x-c.lit.x*3*u,c.y-(if self.phone then 3 else 4)*u-c.lit.x*2*u)
+	for _,c in self.cells do
+		local lit=c.lit.x
+		local a=.30*(1-lit)
+		local give=1-.06*c.press.x
+		c.sign.ImageTransparency=a;c.word.TextTransparency=a
+		c.sign.Size=UDim2.fromOffset(L.sign*u*give,L.sign*u*give);c.word.TextSize=math.max(8,math.floor(L.read*u*(1-.04*c.press.x)+.5))
+		c.sign.Position=UDim2.fromOffset(c.x+L.sign*u*.5,c.y);c.word.Position=UDim2.fromOffset(c.x+(L.sign+L.gap)*u,c.y)
 	end
+	local g=self.glide
+	self.mark.Position=UDim2.fromOffset(g.x.x,g.y.x);self.mark.Size=UDim2.fromOffset(g.w.x,L.cell*u*1.04)
+	self.mark.ImageTransparency=1-.62*g.a.x
 	local s=self.way.x
-	self.strip.Position=UDim2.fromOffset(self.stripAt.X-(1-o)*W*.22,self.stripAt.Y-s*4*u)
+	self.strip.Position=UDim2.fromOffset(self.stripAt.X-(1-o)*W*.22,self.stripAt.Y-s*4*u+self.wayPress.x*3*u)
 	self.stripLine.Size=UDim2.fromOffset(s*(L.way[3]*.62)*u,self.stripLine.Size.Y.Offset)
 	self.stripLine.Visible=s>.02
 	self.who.Position=UDim2.fromOffset(self.who.Position.X.Offset,L.porte[2]*u-(1-o)*90*u)
@@ -354,7 +406,24 @@ function Menu:step(dt)
 	self.dim=self.dim or spring(0)
 	local e=K.spring(self.dim,if self.selected=="way" then .6 else 0,T.select,dt)
 	local f=false
-	for key,cell in self.cells do if K.spring(cell.lit,if self.selected==key then 1 else 0,T.select,dt) then f=true end end
+	for key,cell in self.cells do
+		if K.spring(cell.lit,if self.selected==key then 1 else 0,T.select,dt) then f=true end
+		if K.spring(cell.press,if self.held==key then 1 else 0,T.press,dt) then f=true end
+	end
+	if K.spring(self.wayPress,if self.held=="way" then 1 else 0,T.press,dt) then f=true end
+	-- the wash under the entry: it leaves from the one before
+	local on=self.cells[self.selected]
+	local gl=self.glide
+	if on then
+		local L,u=self.L,self.u
+		local wide=(L.sign+L.gap)*u+on.word.TextBounds.X
+		local x,y,w=on.x+wide*.5,on.y,wide+(if self.phone then 42 else 84)*u
+		if gl.a.x<.02 then gl.x.x,gl.y.x,gl.w.x=x,y,w;gl.x.v=0;gl.y.v=0;gl.w.v=0 end
+		if K.spring(gl.x,x,T.select,dt) then f=true end
+		if K.spring(gl.y,y,T.select,dt) then f=true end
+		if K.spring(gl.w,w,T.select,dt) then f=true end
+	end
+	if K.spring(gl.a,if on then 1 else 0,T.select,dt) then f=true end
 	K.still=nil
 	if a or b or c or d or e or f or self.moving then self.moving=nil;self:place() end
 	if not self.open and self.opened.x<.01 then self.root.Visible=false;self:rest() end
@@ -366,6 +435,7 @@ function Menu:show(on)
 	on=on==true
 	if on==self.open then return end
 	self.open=on
+	if not on then self.held=nil;K.sound("close") else K.sound("open") end
 	if on then
 		self.openedAt=os.clock()
 		self.root.Visible=true

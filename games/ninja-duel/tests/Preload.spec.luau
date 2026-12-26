@@ -77,15 +77,22 @@ test("every family of split data files is in the list, every file of it, a lette
 		assert(not listed[entry.module],entry.module.." is loaded twice")
 		listed[entry.module]=entry
 	end
-	local files=0
+	local own,files={},0
+	for _,g in Preload.GROUPS do if g.own then own[g.name]=0 end end
 	for dir,set in names do for _,name in set do
 		-- (26/12: 30 files with a letter, AuthoredJutsu45b to 50c, 5 MB, came in one go with the index)
 		local base=string.match(name,"^(%a+)%d+%l?$")
 		if base and not other[base] then
 			assert(known[base]==dir,dir.."/"..name.." is loaded in one go: add its family to Client/Preload.GROUPS")
-			assert(listed[name],dir.."/"..name.." is loaded in one go: Preload.list does not see it")
-			assert(listed[name].clips==(string.sub(base,1,8)=="Authored"),name..": packed or not?")
-			files+=1
+			if own[base] then
+				-- (opened by its own page: not before, and light enough for one frame)
+				own[base]+=#fs.readFile("src/"..dir.."/"..name..".luau")
+				assert(not listed[name] and own[base]<=Preload.OWN,name..": "..own[base].." bytes in one go")
+			else
+				assert(listed[name],dir.."/"..name.." is loaded in one go: Preload.list does not see it")
+				assert(listed[name].clips==(string.sub(base,1,8)=="Authored"),name..": packed or not?")
+				files+=1
+			end
 		end
 	end end
 	assert(files>250,"only "..files.." files read")

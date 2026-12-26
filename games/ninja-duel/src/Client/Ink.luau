@@ -202,6 +202,8 @@ local arts={}
 function I.level(v,levels) return math.floor(v*255/(levels-1)+.5) end
 local function unfold(name)
 	local Art=require(script.Parent.InkArt)
+	-- (the techniques' drawings are a pack of their own, opened by the page that shows them)
+	if not Art.at[name] and string.sub(name,1,5)=="tech_" then Art=require(script.Parent.InkTech) end
 	local a=Art.at[name]
 	if not a then return nil end
 	local w,h,n=a[2],a[3],a[2]*a[3]

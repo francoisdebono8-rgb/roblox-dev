@@ -3,6 +3,7 @@
 --   duels        he takes his guard              techniques   the signs, then his chakra in his hands
 --   dressing     he pulls his sleeve straight    map          his hand over his eyes, one side, the other
 --   shop         he looks at his coin, tosses it way          he points where to go
+--   settings     his hand behind his ear, he listens, nods to it
 -- He is a copy of him (Client/PageActor), his own body unseen the while: nothing is sent, the
 -- others see him stand. The street, its people and its light stay as they are.
 --   Scene.new()   scene:show(on,key)   scene:act(key)   scene.holding: the lens is its own
@@ -26,7 +27,7 @@ S.ACTS={
 	map={enter={{"Look",.26}},loop={{"Look",1.3},{"LookBack",1.75},{"LookBack",3.1},{"Look",3.55}},angle=20,mood="look_far"},
 	shop={enter={{"Coin",.22}},loop={{"Coin",1.15},{"CoinUp",1.32},{"CoinUp",1.55},{"Coin",1.95}},angle=14,mood="look",coin={1.15,.62}},
 	way={enter={{"Point",.22}},angle=14,mood="joy"},
-	settings={enter={{"B",.24}},angle=18,mood="calm"},
+	settings={enter={{"Listen",.24}},loop={{"Listen",1.5},{"ListenOn",1.8},{"ListenOn",3.0},{"Listen",3.35}},angle=16,mood="look"},
 }
 -- (pure) The lens on a circle round him: where it is for a turn (degrees), a distance, a height, and
 -- how far it is put aside (studs, to its right): {position, what it looks at}, him at the origin.
@@ -130,6 +131,7 @@ function S:dress()
 	if self.model and self.model.Parent and self.key==key and self.char==char then return end
 	self.key,self.char=key,char
 	self.actor:dress(ids or {},paint,function(copy)
+		if not (self.model and self.model.Parent) then self.freshAt=os.clock() end
 		self.model=copy
 		self:tall(copy)
 		pcall(function() self.actor:face(self.actor.mood) end)
@@ -156,9 +158,14 @@ function S:hide(on)
 	end
 	if not on and self.decals then for d,t in self.decals do if d.Parent then d.Transparency=t end end;self.decals=nil end
 end
+-- His copy has just come: his own body is still seen (PageActor, FRESH).
+function S:fresh() return self.model==nil or self.model.Parent==nil or os.clock()-(self.freshAt or 0)<=self.actor.FRESH end
 function S:act(key)
 	self.want=key
 	if not (self.actor and self.on) then return end
+	-- (while his own body is still there he stands as it does: two poses in one place were two men, on film)
+	if self:fresh() then self.owed=true;return end
+	self.owed=nil
 	local a=S.ACTS[key] or S.ACTS.settings
 	if self.doing==key then return end
 	self.doing=key;self.since=os.clock();self.looped=nil
@@ -186,7 +193,8 @@ function S:step(dt)
 		if act.loop and not self.clip and os.clock()-(a.at0 or 0)>last then self.looped=true;a:pose(act.loop) end
 	end
 	if self.model and self.model.Parent then
-		self:hide(true)
+		-- (his own body stays until his copy's clothes are cut: PageActor, FRESH)
+		if not self:fresh() then self:hide(true);if self.owed and self.on then self:act(self.want) end end
 		a:step()
 		self:things(act,dt)
 	end
@@ -213,7 +221,7 @@ function S:step(dt)
 	cam.CameraType=Enum.CameraType.Scriptable
 	cam.FieldOfView=fov
 	cam.CFrame=CFrame.new(eye)*(aim-aim.Position)
-	self:clear(eye)
+	self:clear(eye,u<.995)
 	if not self.on and not busy and u<=0 then self:leave() end
 end
 -- (pure) How far a point is from the line between two others, on the ground.
@@ -225,9 +233,10 @@ end
 -- (seen on film: a passer-by crossed before the lens, the picture was his back) Whoever is between the
 -- lens and him, or against the lens, is not drawn; back once he has gone by.
 S.ROOM=3.4
-function S:clear(eye)
+S.NEAR=6.5 -- and round the lens itself, which passes close to people on its way (seen on film: a back, full screen)
+function S:clear(eye,moving)
 	self.gone=self.gone or {}
-	if os.clock()<(self.clearAt or 0) then return end
+	if not moving and os.clock()<(self.clearAt or 0) then return end
 	self.clearAt=os.clock()+.08
 	local a,b=eye and {eye.X,eye.Z},{self.floor.X,self.floor.Z}
 	local seen={}
@@ -235,7 +244,7 @@ function S:clear(eye)
 	for _,folder in {workspace:FindFirstChild("KonohaFolk") or false,workspace:FindFirstChild("KonohaLife") or false,hub and hub:FindFirstChild("Masters") or false} do
 		for _,m in if folder then folder:GetChildren() else {} do
 			local root=m:IsA("Model") and (m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart)
-			if eye and root and S.beside({root.Position.X,root.Position.Z},a,b)<S.ROOM then seen[m]=true end
+			if eye and root and ((root.Position-eye).Magnitude<S.NEAR or S.beside({root.Position.X,root.Position.Z},a,b)<S.ROOM) then seen[m]=true end
 		end
 	end
 	for m in seen do if not self.gone[m] then self.gone[m]=true;S.fade(m,1) end end
@@ -274,7 +283,11 @@ function S:show(on,key)
 		if not self.holding then
 			if not self:stand() then return end
 			self.holding=true;self.s.x=0;self.s.v=0
-			if self.model then self.model.Parent=self.folder end
+			if self.model then
+				self.model.Parent=self.folder
+				for _,d in self.model:GetDescendants() do if d:IsA("BasePart") then d.CanCollide=false end end
+			end
+			self.freshAt=os.clock()
 			self.actor.want=nil;self.actor:pose({{"B",0}});self.doing=nil
 			task.spawn(function() pcall(self.dress,self) end)
 			pcall(function() RunService:UnbindFromRenderStep("NinjaMenuLens") end)
@@ -301,7 +314,11 @@ function S:leave()
 	self:hide(false)
 	self.clearAt=0;pcall(self.clear,self,nil)
 	pcall(self.actor.face,self.actor,nil)
-	self.folder.Parent=nil
+	-- (read in Studio, 26/12: taken out of the world and put back, his copy's Humanoid gave its torso its
+	-- collisions again, inside the player, who was thrown two studs aside and climbed it) the copy stays
+	-- in the world, far under the street
+	self.coin.Parent=nil;self.glow.Parent=nil
+	if self.model and self.model.Parent then self.model:PivotTo(CFrame.new(self.floor-Vector3.new(0,300,0))) else self.folder.Parent=nil end
 	local cam=workspace.CurrentCamera
 	if cam then cam.FieldOfView=self.fov0;cam.CameraType=Enum.CameraType.Custom end
 	if self.after then local f=self.after;self.after=nil;pcall(f) end

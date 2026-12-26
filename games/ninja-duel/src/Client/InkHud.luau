@@ -499,6 +499,12 @@ function Ink:place(L,touch)
 	local I=L.ink
 	if not I then return end
 	self.lastPlace={L,touch}
+	-- (26/12, review of V6) the painted map, larger on a computer: its streets and its names are read
+	if self.hud4 and not touch and not I.grown then
+		I.grown=true
+		local d=math.floor(I.map.w*.16+.5)
+		I.map={x=I.map.x-d,y=I.map.y,w=I.map.w+d,h=I.map.h+d}
+	end
 	local k=I.scale
 	self.k=k
 	local function at(gui,r) gui.Position=UDim2.fromOffset(math.floor(r.x+.5),math.floor(r.y+.5)) end

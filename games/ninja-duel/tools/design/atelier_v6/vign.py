@@ -116,5 +116,27 @@ def coins():
     q=cr([(x,y) for x,y,z in P],8);zz=np.interp(np.linspace(0,1,len(q)),np.linspace(0,1,len(P)),[p[2] for p in P])
     for i in range(len(q)-1): rod("r",(q[i][0],q[i][1],zz[i]),(q[i+1][0],q[i+1][1],zz[i+1]),.075,n,10)
     go("shop",(1.8,12,3.2),(.05,0,-.28),76,(.5,.65,.75))
-A=dict(duels=duels,techniques=scroll,dressing=coat,map=gate,shop=coins)
+def bell():
+    """the settings: what is heard. A bell of the terrace, its cord, its striker"""
+    wipe();S=lambda n,c:M_(n,c,.55,ao=False);w,d,n,wd=S("w",W_),S("d",D_),S("n",N_),S("t",WD)
+    T=lambda p:rot(9)@V(p)
+    prof=[(1.62,.05),(1.58,.42),(1.40,.78),(1.05,.98),(.5,1.08),(-.2,1.14),(-.75,1.24),(-1.05,1.42),(-1.20,1.46),(-1.30,1.40),(-1.28,1.22),(-1.0,1.16)]
+    PZ.tube("bell",[[T((r*math.cos(a),y,r*math.sin(a))) for a in [k/48*math.tau for k in range(48)]] for y,r in prof],lambda v:v,n,False,48)
+    for y,r in ((1.12,.97),(.98,1.01),(-.86,1.30)): torus("b",T((0,y,0)),r,.045,w,rot(9)@V((0,1,0)),48,8)
+    for a in np.linspace(0,math.tau,9)[:-1]:
+        for y,r in ((.72,1.07),(.46,1.10)): rod("k",T((r*math.cos(a+.2),y,r*math.sin(a+.2))),T(((r+.12)*math.cos(a+.2),y,(r+.12)*math.sin(a+.2))),.075,w,12)
+    torus("h",T((0,1.86,0)),.24,.085,d,rot(9)@V((0,0,1)))
+    # the cord it hangs by, tied once
+    P=[(-.05,3.2,0),(.02,2.6,.02),(0,2.05,0)]
+    for a_,b_ in zip(P,P[1:]): rod("c",T(a_),T(b_),.09,wd,12)
+    for s_ in (-1,1): torus("kn",T((s_*.13,2.42,-.02)),.16,.07,wd,V((.3*s_,.2,1)),24,8)
+    # the clapper, its strip of linen that the wind takes
+    rod("cl",T((0,-1.0,0)),T((0,-1.62,0)),.05,d,10);rod("cl2",T((0,-1.56,0)),T((0,-1.80,0)),.20,d,20)
+    nn=14;vs=[];
+    for i in range(nn+1):
+        t=i/nn;y=-1.82-1.15*t;x=.10*t+.28*math.sin(t*3.2)*t;z=.18*math.sin(t*4)
+        vs+=[T((x-.30,y,z)),T((x+.30,y+.05,z))]
+    PZ.obj("li",vs,[(i*2,i*2+1,i*2+3,i*2+2) for i in range(nn)],w)
+    go("settings",(1.6,12.6,.6),(0,0,.12),68,(.5,.7,.7))
+A=dict(settings=bell,duels=duels,techniques=scroll,dressing=coat,map=gate,shop=coins)
 for k in (sys.argv[1].split(",") if len(sys.argv)>1 else A): A[k]()

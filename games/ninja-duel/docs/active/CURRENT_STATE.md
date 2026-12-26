@@ -7,8 +7,14 @@
 - **N5 et N6** : après un combat, le trait d'encre reste sur l'écran jusqu'à ce que son corps soit revenu, 2,5 s au plus (`UI:sweep`) : la forêt restait un instant vide. Les quatre animations d'un autre compte ne sont plus dans la place.
 - **Les nouveaux écrans du DESIGN sont allumés dans la place commune** ; F3 montre ceux d'avant, et inversement (`Client/DevPages`). La version publique garde les anciens jusqu'au oui de François.
 - **Réglage du jeu public (LIVE_ROBLOX)** : « Activer les API de maillages / images » était éteint. Avec l'accord de François (15 h 53), coché et enregistré, relu après rechargement : page du jeu, Infos sur le jeu, Services API. Sans lui, un jeu publié n'affiche ni les vêtements ni les dessins fabriqués par le code.
-- Tests : RoundVillage 12, District 11, Forest 17, Preload 6, Look 8, Pages, isolation 17.
+- **La V7 du DESIGN est dedans** (menu, carte, vestiaire, panneaux de la rue). F3 refait aussi les panneaux au-dessus des maîtres et la carte ronde, plus grande sur les nouveaux écrans. Son paquet de dessins de techniques (`InkTech`, 167 Ko) n'est chargé que par la page qui les montrera (`Preload.GROUPS`, `own`).
+- Tests : RoundVillage 12, District 11, Forest 17, Preload 6, Look 8, Pages 28, isolation 17.
 - **À voir dans Studio** : l'arrivée du village derrière le rideau, le premier combat, le menu avec la tenue en couches, F3.
+
+**DESIGN, 26/12, 16 h 30 : V7, les finitions du menu, du village et du vestiaire ; 18 écrans prêts à intégrer** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François. Demande de François du 26/12, 14 h 04. Entrée : `docs/design/systeme/INDEX.md` ; films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`.
+- Dans le jeu, derrière `UI4` : menu aéré à six dessins, grande carte et panneaux de la rue dans le même langage, vestiaire sans chevauchement, version téléphone des bas et des chaussures.
+- Corrigé en filmant : le menu poussait le joueur de 2 à 3 studs à chaque ouverture ; corps nu et visage absent un instant pendant les essayages.
+- Maquettes avec mesures, à intégrer : combat, techniques, progression, passage de rang, choix du combattant, affiche, victoire, défaite.
 
 **OUTILLEUR, 26/12, 15 h 30 : le contrôle de la semaine, pour la mise à jour du 27 ou du 28/12 (DEC-071)** — TECHNICAL et NATIVE_STUDIO, pas l'avis de François. François, 14 h 50 : « on vise la mise à jour demain ou après-demain, je pense ». Rapport : `docs/reports/semaine/2026-12-26.md`.
 - **Version** : `0eb269f6`, release, ouverte dans ma Studio ; suites Luau vertes sur GitHub.

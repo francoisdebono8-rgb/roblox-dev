@@ -14,6 +14,8 @@ Preload.SLICE=.014 -- s of work before a frame is given back
 -- The split files, in the order of their indexes: `name`1, `name`2… and a file
 -- cut again after its number (49, 49b, 49c…). `pages`: only the DESIGN's screens
 -- read them; behind their switch (Client/PageKit), they are not loaded for nothing.
+-- `own`: left to the page that shows them, when it opens (light: OWN bytes at most, tests/Preload).
+Preload.OWN=250000
 Preload.GROUPS={
 	{name="AuthoredClips",clips=true},
 	{name="AuthoredJutsu",clips=true},
@@ -24,6 +26,7 @@ Preload.GROUPS={
 	{name="AtelierData",pages=true}, -- (DESIGN 26/12) the tailor's workshop, from Blender
 	{name="InkArt",pages=true}, -- (DESIGN 26/12) the drawings of the menu and the village's HUD (Client/Ink)
 	{name="ClothData",pages=true}, -- (DESIGN 26/12) the six tops sewn for it (Client/Cloth)
+	{name="InkTech",own=true}, -- (DESIGN 26/12, V7) what each technique does, drawn (Client/Ink « tech_… »)
 	{name="OutfitMeshData",shared=true},
 }
 -- A joint's rows (numbers) in a buffer.
@@ -55,7 +58,7 @@ function Preload.list(client,shared,pages)
 	local out={}
 	for _,group in Preload.GROUPS do
 		local folder=if group.shared then shared else client
-		local i=if group.pages and pages==false then nil else 1
+		local i=if group.own or (group.pages and pages==false) then nil else 1
 		while folder and i do
 			local module=folder:FindFirstChild(group.name..i)
 			if not module then break end

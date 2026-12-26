@@ -422,6 +422,41 @@ function Map:buildBig(phone)
 	kit.text(list,"FACES: THE EIGHT, AT HOME",UDim2.new(0,16,1,-lh*2-10),UDim2.new(1,-24,0,lh),ls,M.cream,STRONG)
 	local mark=kit.frame(list,UDim2.new(0,20,1,-lh-10+math.floor(lh/2)-6),UDim2.fromOffset(12,12),M.gold or Color3.fromRGB(232,178,48),0);mark.Rotation=45
 	kit.text(list,"SOMETHING TO DO",UDim2.new(0,44,1,-lh-10),UDim2.new(1,-52,0,lh),ls,M.cream,STRONG)
+	if require(script.Parent.PageKit).enabled() then self:inkBig(card,frame,list) end
+end
+-- (DESIGN 26/12, V7, behind the switch) The same page in the menu's language: night, no frame, the page's
+-- name in the cut letters, everything read in the reading letters. Nothing moves, nothing is added.
+function Map:inkBig(card,frame,list)
+	local I=require(script.Parent.Ink)
+	local Menu=require(script.Parent.PageMenu)
+	card.BackgroundColor3=I.C.night;frame.BackgroundColor3=I.C.night;list.BackgroundTransparency=1
+	for _,f in {card,frame,list} do for _,d in f:GetChildren() do if d:IsA("UIStroke") then d.Enabled=false end end end
+	for _,d in card:GetChildren() do
+		if d:IsA("TextLabel") then d.Visible=false elseif d:IsA("Frame") and d.Size.Y.Offset==6 then d.Visible=false end
+	end
+	if not self.phone then
+		local w=I.word(card,46,I.C.ivory,{Position=UDim2.fromOffset(28,22),ZIndex=6});w.set("KONOHA")
+	end
+	for _,d in card:GetDescendants() do
+		if d:IsA("TextLabel") and d.Visible and d.Text~="" then
+			local title=d.TextSize>=(if self.phone then 30 else 23)
+			d.FontFace=if title then I.FONT.strong else I.FONT.half
+			local there=d:IsDescendantOf(list)
+			d.Text=if there then (string.gsub(Menu.line(d.Text),"%f[%a][Aa]i%f[%A]","AI"):gsub("%? go","? Go")) else Menu.words(d.Text)
+			if there then d.TextColor3=if title then I.C.ivory else I.C.haze;d.TextSize=math.floor(d.TextSize*.84) end
+		end
+	end
+	-- the way out: a pebble, as everywhere
+	local x=self.closeBig
+	x.BackgroundTransparency=1;x.TextTransparency=1
+	for _,d in x:GetChildren() do if d:IsA("UIStroke") then d.Enabled=false end end
+	local w=x.Size.X.Offset
+	local at=x.Position+UDim2.fromOffset(w/2,w/2)
+	I.draw(card,"disc",I.C.ivory,{AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(w*.86,w*.86),Position=at,ZIndex=6})
+	I.sign(card,"close",w*.44,I.C.ink,{AnchorPoint=Vector2.new(.5,.5),Position=at,ZIndex=7})
+	-- (Client/InkSkin turns every dark ink to cream on the older pages: these colours are already right)
+	card:SetAttribute("OwnColors",true)
+	for _,d in card:GetDescendants() do if d:IsA("GuiObject") then d:SetAttribute("OwnColors",true) end end
 end
 
 function Map:shown() return self.root.Visible end
@@ -457,7 +492,64 @@ function Map:paint()
 			end
 		end
 		self.tiles=nil
+		pcall(self.marks,self)
 	end)
+end
+-- (26/12, review of V6: « lisibilité de la minimap ») Over the painted village: him, an arrowhead of ivory
+-- ringed with ink; what is asked of him, the one red pin. Out of the round, the pin waits on its rim, on
+-- the side where it is.
+Map.HERE=36
+Map.PIN=27
+function Map:marks()
+	local I=require(script.Parent.Ink)
+	for _,q in {{self.arrow,Map.HERE},{self.you,Map.HERE*1.2}} do
+		local holder,size=q[1],q[2]
+		if holder and not holder:FindFirstChild("here") then
+			for _,d in holder:GetChildren() do if d:IsA("Frame") then d.Visible=false end end
+			I.sign(holder,"here",size,I.C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),ZIndex=30})
+			I.sign(holder,"here",size*.66,I.C.ivory,{Name="In",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,math.floor(size*.02)),ZIndex=31})
+		end
+	end
+	if not self.pin then
+		local pin=Instance.new("Frame")
+		pin.Name="Pin";pin.BackgroundTransparency=1;pin.Size=UDim2.fromOffset(Map.PIN,Map.PIN);pin.AnchorPoint=Vector2.new(.5,.5);pin.ZIndex=28;pin.Visible=false
+		I.sign(pin,"pin",Map.PIN*1.22,I.C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),ZIndex=28})
+		I.sign(pin,"pin",Map.PIN,I.C.red,{Name="In",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),ZIndex=29})
+		pin.Parent=self.window
+		self.pin=pin
+	end
+	-- the same two on the big map: him over the names, the pin on the place he is sent to
+	if self.you then self.you.ZIndex=40;for _,d in self.you:GetChildren() do d:SetAttribute("OwnColors",true) end end
+	if self.bigVillage and not (self.bigPin and self.bigPin.Parent==self.bigVillage) then
+		local pin=self.pin:Clone()
+		pin.ZIndex=39;pin.Visible=false;pin.Parent=self.bigVillage
+		-- (a copy's pictures ask for their drawing again)
+		for _,d in pin:GetChildren() do if d:IsA("ImageLabel") then d.Size=UDim2.fromOffset(if d.Name=="In" then 40 else 49,if d.Name=="In" then 40 else 49);d:SetAttribute("OwnColors",true);I.show(d,"signs") end end
+		self.bigPin=pin
+	end
+end
+-- (pure) Where a mark is seen in a round window of radius `half` (px): `dx`,`dy` from its middle; out of
+-- it, on its rim, `keep` px inside. The third: whether it was held back.
+function Map.held(dx:number,dy:number,half:number,keep:number):(number,number,boolean)
+	local far=math.sqrt(dx*dx+dy*dy)
+	local most=half-keep
+	if far<=most then return dx,dy,false end
+	return dx/far*most,dy/far*most,true
+end
+function Map:pinned(x,y,half)
+	local pin=self.pin
+	if not pin then return end
+	local poi
+	if self.goalId then for _,p in Layout.Pois do if p.id==self.goalId then poi=p end end end
+	pin.Visible=poi~=nil and self.inked==true
+	local far,seal=self.bigPin,poi and self.bigSeals and self.bigSeals[poi.id]
+	if far then far.Visible=seal~=nil;if seal then far.Position=seal.Position-UDim2.fromOffset(0,17) end end
+	if not poi then return end
+	if self.goalRing then self.goalRing.Visible=false end
+	local gx,gy=Map.toPixels(poi.at.X,poi.at.Y,Map.ZOOM)
+	local dx,dy,out=Map.held(gx-x,gy-y,half,Map.PIN*.62)
+	-- (its point is on the place; on the rim it is its middle)
+	pin.Position=UDim2.fromOffset(half+dx,half+dy-(if out then 0 else Map.PIN*.42))
 end
 -- Where the minimap sits (window px) and its scale (Client/HubLayout's).
 function Map:place(x,y,scale)
@@ -692,6 +784,7 @@ function Map:update(position:Vector3?,look:Vector3?)
 	if look and (look.X~=0 or look.Z~=0) then heading=math.deg(math.atan2(look.X,-look.Z)) end
 	self.arrow.Rotation=heading
 	pcall(self.breathe,self,os.clock())
+	if self.pin then self:pinned(px,py,half) end
 	local bx,by=Map.toPixels(x,z,Map.BIG)
 	self.you.Position=UDim2.fromOffset(bx,by);self.you.Rotation=heading
 	local near=Map.nearest(x,z,70)

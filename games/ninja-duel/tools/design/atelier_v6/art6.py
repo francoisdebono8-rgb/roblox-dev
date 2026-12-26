@@ -22,7 +22,7 @@ def pic(n,im,w,h,k=64,blur=0):
     E[n]=("p",w,h,enc(c[:,[2,1,0,3]].tobytes()+d.tobytes()))
 R=lambda n:cv2.imread(f"ink/{n}.png",0)
 mask("stroke",R("stroke"),720,132);mask("disc",cv2.imread("ink/disc.png",0),200,200);mask("ridges",R("ridges"),800,320)
-for n in ("duels","techniques","dressing","map","shop"): mask("sp_"+n,R("sp_"+n),420,420,8);pic(n,cv2.imread(f"own/{n}_b.png",-1),560,560,32)
+for n in ("duels","techniques","dressing","map","shop","settings"): mask("sp_"+n,R("sp_"+n),420,420,8);pic(n,cv2.imread(f"own/{n}_b.png",-1),560,560,32)
 # the ring of the painted map, the screentone, a scrap of linen
 px=256;y,x=np.mgrid[0:px,0:px].astype(np.float32);u,v=(x-px/2)/(px/2),(y-px/2)/(px/2);rr=np.hypot(u,v);a=np.arctan2(v,u);q=np.random.RandomState(1);w=sum(q.uniform(.4,1)*np.sin(a*k+q.uniform(0,6.3))/k for k in (2,3,5,9,14));e=.90+.035*w+.03*(noise(px,px,9,9,1)-.5)
 mask("ring",(sm(-rr,-e-.05,-e)*(1-sm(-rr,-e+.055,-e+.085))*255).astype(np.uint8),256,256)

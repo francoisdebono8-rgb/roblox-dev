@@ -365,12 +365,21 @@ function Sheet:show(on)
 end
 
 -- ------------------------------------------------------------------ sound
--- Two soft sounds of cloth (Pro Sound Effects, the engine's own library; loaded and measured in
--- Studio 25/12: 1.70 s and 2.21 s). `tie`: the game confirmed; `cloth`: a sleeve pulled straight,
--- its first half second only. Never on a mere hover; the screen reads without them.
+-- Soft sounds of what the pages are made of: ink, paper, wood, cloth, a blade (Pro Sound Effects, the
+-- engine's own library; loaded and measured in Studio 25/12 and 26/12). One for each thing done, never on
+-- a mere hover; the screen reads without them.
+--   brush  another entry of the menu         open, close  the blade parts the picture, and shuts it
+--   paper  another kind, another page        wood         the rail slides
+--   cloth  a sleeve pulled straight          tie          the game confirmed
+-- `from` where it starts in the file (s), `long` how long it is heard, `speed` its pitch.
 K.SOUND={
 	tie={id="rbxassetid://9119079222",volume=.35,long=1.2},
 	cloth={id="rbxassetid://9113837381",volume=.22,long=.55},
+	brush={id="rbxassetid://9118768952",volume=.10,long=.17,from=.12,speed=1.4},
+	paper={id="rbxassetid://9118835637",volume=.20,long=.42,from=.10,speed=1.1},
+	wood={id="rbxassetid://9119200720",volume=.16,long=.35,speed=1.15},
+	open={id="rbxassetid://9126284094",volume=.16,long=.5,speed=.82},
+	close={id="rbxassetid://9126284094",volume=.09,long=.4,speed=1.12},
 }
 local lastSound
 function K.sound(kind)
@@ -380,7 +389,7 @@ function K.sound(kind)
 		-- (one at a time: the next choice cuts the one before)
 		if lastSound and lastSound.Parent then lastSound:Destroy() end
 		local s=Instance.new("Sound")
-		s.Name="Cloth";s.SoundId=q.id;s.Volume=q.volume;s.PlaybackSpeed=.96+math.random()*.08
+		s.Name="Cloth";s.SoundId=q.id;s.Volume=q.volume;s.PlaybackSpeed=(q.speed or 1)*(.96+math.random()*.08);s.TimePosition=q.from or 0
 		s.Parent=game:GetService("SoundService")
 		lastSound=s
 		s:Play()

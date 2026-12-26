@@ -63,6 +63,10 @@ D.NEEDS={"AtRoom","AtRod","AtPan","AtLinen","AtRoll","AtHanger","AtShelf","UiTet
 D.GESTURE={victory=true,emote=true}
 -- what is looked at from near: his bust
 D.NEAR={hair=true,hairColor=true,headband=true,mask=true}
+-- (a phone's picture stops at his thighs: for his trousers and his shoes he steps back onto the tailor's step, seen whole)
+D.LOW={bottom=true,feet=true}
+-- what stands on the shelf (shoes and guards do not hang)
+D.SHELF={arms=true,hair=true,headband=true,mask=true,feet=true}
 -- what is worn behind
 D.BEHIND={cape=true,back=true}
 D.TURN=24
@@ -72,6 +76,7 @@ D.SIDES={10,42,-34}
 D.GLOW={AuraEmber=Color3.fromRGB(255,120,40),AuraStorm=Color3.fromRGB(110,150,255),AuraLegend=Color3.fromRGB(232,185,96)}
 D.INK=Color3.fromRGB(37,50,55) -- the ink, as neon shows it: a shade lighter
 D.DRAWN={["Victory.NiceGuy"]="ink_nice",["Victory.CalmSeal"]="ink_seal",["Victory.TooEasy"]="ink_easy",["Victory.ToTheSky"]="ink_sky",["Victory.NotTired"]="ink_tired",["Victory.StillHungry"]="ink_hungry",["Victory.KunaiTwirl"]="ink_twirl",["Victory.Bow"]="ink_bow",["Emote.Laugh"]="ink_laugh",["Emote.HandSeals"]="ink_signs",["Emote.Stretch"]="ink_stretch",["Emote.Meditate"]="ink_meditate",["Emote.PushUps"]="ink_pushups",["Emote.Wave"]="ink_wave"}
+D.PAN=Color3.fromRGB(33,43,82) -- the curtain: the night of the menu, as this light shows it
 D.PATIENCE=4 -- how long the game has to say yes (s)
 D.LATE=.45 -- a wait longer than this is said, on the screen he still has (s)
 D.GIVEUP=9
@@ -130,13 +135,23 @@ function D.opens(kinds,style,ryo,products)
 	return kinds[1]
 end
 function D.amount(n) return if ShopPanel and ShopPanel.amount then ShopPanel.amount(n) else tostring(n) end
+-- (pure) The three words of a look's place, the same everywhere (under the rail, under the name): worn,
+-- his, or what it costs. The words, then the sign before them ("check", "ryo", nil).
+function D.tag(state,worn:boolean,used:string?):(string,string?)
+	if worn then return used or "Worn","check" end
+	local k=state and state.kind
+	if k=="ryo" then return D.amount(state.price),"ryo" end
+	if k=="robux" then return "Robux",nil end
+	if k=="earn" then return "To earn",nil end
+	return "Yours",nil
+end
 -- (pure) What the label says of a look: the words under its name, the action's words (nil: none),
 -- where the action goes ("wear", "market", "shop").
 function D.says(entry,slot,ryo)
 	if not entry then return "",nil,nil end
 	local s=entry.state
-	if s.kind=="equipped" then return "Worn",nil,nil end
-	if s.kind=="owned" then return "Just trying",if D.familyOf(slot)=="outfit" then "Wear it" else "Use it","wear" end
+	if s.kind=="equipped" then return if D.familyOf(slot)=="outfit" then "Worn" else "In use",nil,nil end
+	if s.kind=="owned" then return if D.familyOf(slot)=="outfit" then "Yours to wear" else "Yours to use",if D.familyOf(slot)=="outfit" then "Wear it" else "Use it","wear" end
 	if s.kind=="ryo" then
 		local short=(s.price or 0)-(ryo or 0)
 		return string.format("%s Ryō%s",D.amount(s.price),if short>0 then string.format(", %s short",D.amount(short)) else ""),"To the market","market"
@@ -259,7 +274,7 @@ local function hung(pin,slot,body)
 	return pin:hang()
 end
 -- The garment of a look, alone (yields the first time a cut is asked for).
-function D:garment(item,slot)
+function D:garment(item,slot,g)
 	local body=self:form()
 	if not body then return nil end
 	local cut=D.cutOf(item.id)
@@ -273,6 +288,12 @@ function D:garment(item,slot)
 		end
 	end
 	if not t then
+		if D.SHELF[slot] and not D.NEAR[slot] then
+			-- (bare feet, bare arms: the board they would stand on)
+			local q=Instance.new("Part");q.Size=Vector3.new(1.7,.14,1.1);q.Color=Color3.fromRGB(196,142,88);q.Material=Enum.Material.SmoothPlastic
+			pin:add(q,CFrame.new());q:Destroy()
+			return pin:hang(true)
+		end
 		if D.NEAR[slot] then
 			-- his own hair, on the form
 			if item.id=="HairOwn" and head then
@@ -305,14 +326,48 @@ function D:garment(item,slot)
 			end
 		end
 	end
+	if slot=="arms" then
+		-- (a pair stands side by side, not as wide apart as his arms)
+		for _,e in pin.parts do local x=e.cf.X;e.cf=CFrame.new(-math.sign(x)*(math.abs((body:FindFirstChild("LeftLowerArm") or body.Head).Position.X)-.78),0,0)*e.cf end
+	end
+	self:layers(pin,body,g)
 	pin.cut=cut
 	if D.NEAR[slot] then return pin:hang(true,#(Sets.built.UiTete or {})) end
+	if D.SHELF[slot] then return pin:hang(true) end
 	return hung(pin,slot,body)
+end
+-- (26/12) A look worn as Roblox's layered clothing (Shared/LayeredWear, the ANIMATEUR's): the same piece
+-- hangs here, at his measures; seen when that very look is the one shown, its cut's own otherwise.
+function D:layers(pin,body,g)
+	for _,e in g and g.entries or {} do
+		for _,a in Preview.published(e.item.id) or {} do
+			local h=a:FindFirstChild("Handle")
+			local at=h and h:FindFirstChildOfClass("Attachment")
+			local on=at and body:FindFirstChild(at.Name,true)
+			local torso,low=body:FindFirstChild("UpperTorso"),body:FindFirstChild("LowerTorso")
+			if on and on:IsA("Attachment") and torso and low then
+				local legs=string.find(at.Name,"Waist")~=nil
+				local tall=if legs then low.Size.Y+(torso.Position.Y-torso.Size.Y/2)-(function() local f=body:FindFirstChild("LeftFoot");return f and f.Position.Y-f.Size.Y/2 or 0 end)() else torso.Size.Y+low.Size.Y
+				local k=Vector3.new(torso.Size.X*1.10/h.Size.X,tall*(if legs then .98 else 1.12)/h.Size.Y,torso.Size.Z*1.14/h.Size.Z)
+				local p=pin:add(h,CFrame.new(on.WorldPosition-at.Position*k))
+				for _,d in p:GetChildren() do if not d:IsA("SurfaceAppearance") then d:Destroy() end end
+				p.Size=h.Size*k
+				local r=pin.parts[#pin.parts];r.size=p.Size;r.layer=e.item.id
+				pin.layered=pin.layered or {};pin.layered[e.item.id]=true
+			end
+		end
+	end
 end
 -- The same garment in another of its colours.
 function D.dye(pin,item)
 	if not pin.cut then return end
-	for _,e in pin.parts do if e.slot then e.p.Color=Dress.color(item,pin.cut,e.slot) end end
+	local layer=pin.layered and pin.layered[item.id]
+	for _,e in pin.parts do
+		if e.slot then
+			e.p.Color=Dress.color(item,pin.cut,e.slot)
+			if pin.layered then e.p.Transparency=if layer then 1 else 0 end
+		elseif e.layer then e.p.Transparency=if e.layer==item.id then 0 else 1 end
+	end
 end
 -- (pure) How well a pose reads as an outline: hands away from the body or over it, a head out of line.
 function D.reads(hands,head,shoulder)
@@ -428,7 +483,7 @@ function D:thing(g,slot)
 		if self.headshot then K.make("Decal",face,{Texture=self.headshot,Face=Enum.NormalId.Front}) end
 		return pin
 	end
-	return self:garment(item,slot)
+	return self:garment(item,slot,g)
 end
 function D:ownHair()
 	for _,a in (self:form() or Instance.new("Model")):GetChildren() do
@@ -491,7 +546,7 @@ function D.new(gui,send,actions)
 	UIS.InputEnded:Connect(function(input)
 		if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then self.dragging=nil end
 	end)
-	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() if self.open then self.painted=nil;self.pansFor=nil;self:layout();self:draw();self:say();self:settle() end end) end)
+	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() if self.open then self.painted=nil;self.pansFor=nil;self:layout();self:go(self.slot);self:draw();self:say();self:settle() end end) end)
 	return self
 end
 
@@ -548,7 +603,7 @@ function D.spring(s,goal,time,dt)
 	if math.abs(s.x-goal)<2e-4 and math.abs(s.v)<2e-3 then s.x=goal;s.v=0;return false end
 	return true
 end
-D.TIME={press=.09,select=.17,kind=.23,near=.42}
+D.TIME={press=.09,select=.18,kind=.22,near=.40,land=.36}
 
 -- ------------------------------------------------------------------ the workshop
 function D:build()
@@ -579,8 +634,10 @@ function D:build()
 	end
 	self.pans={};self.items={};self.rolls={}
 	self.nearer={x=0,v=0}
+	self.risen={x=0,v=0};self.stool=Pin.new(0):made("AtShelf")
+	pcall(function() Actor.extend(require(script.Parent.MenuPoses)) end)
 	self.actor=Actor.new(folder,D.SITE)
-	self.actor.stance=true
+	self.actor.stance=true;self.actor.ground=true
 	folder.Parent=workspace
 	return true
 end
@@ -618,8 +675,8 @@ end
 -- picture is. The eye is the picture's own, tools/design/atelier_v5/bake5.py: a phone looks through
 -- the same place, closer.)
 D.LOOK={
-	desk={eye=Vector3.new(0,4.46,-15.6),pitch=-1,fov=27.1,him=Vector3.new(4.18,0,2.9),near=1.58,rod={.015,.462,.075,4.4},pan=1.40,rail={.524,.990,.108,3.5},big=.245,tall=.292,n=5},
-	phone={eye=Vector3.new(0,4.46,-15.6),pitch=0,fov=20.9,him=Vector3.new(4.18,0,2.9),near=1.30,rod={.335,.992,-.022,4.4},pan=1.24,rail={.490,.992,.195,3.5},big=.30,tall=.355,n=4},
+	desk={eye=Vector3.new(0,4.46,-15.6),pitch=-1,fov=27.1,him=Vector3.new(4.18,0,2.9),near=1.58,rod={.015,.462,.075,4.4},pan=1.40,rail={.524,.990,.108,3.5},big=.170,tall=.335,n=4},
+	phone={eye=Vector3.new(0,4.46,-15.6),pitch=0,fov=20.9,him=Vector3.new(4.18,0,2.9),near=1.30,rod={.335,.992,-.022,4.4},pan=1.24,rail={.490,.992,.195,3.5},big=.215,tall=.355,n=3,low=Vector3.new(.90,.95,4)},
 }
 -- (pure) The ray through a point of the picture (fractions from its top left corner) and the plane z.
 function D.unproj(look,aspect,fx,fy,z)
@@ -646,6 +703,16 @@ function D.slots(m,sel,f0,f1,wide,n)
 	for i=1,m do local w=if i==sel then wide else r;out[i]={x+w/2,w};x+=w end
 	return out
 end
+-- (pure) How a thing `wide` by `deep` (studs) hangs in a place `room` wide at the size `k`: turned from
+-- `from` as far as it must be so that it touches none beside it (never past `most`: it would be a line),
+-- then smaller if that was not enough. (26/12, review: « les vêtements se chevauchent »)
+function D.fit(wide:number,deep:number,k:number,room:number,from:number,most:number):(number,number)
+	local function span(a) local q=math.rad(a);return wide*math.cos(q)+deep*math.sin(q) end
+	local a=from
+	while a<most and k*span(a)>room do a+=2 end
+	a=math.min(a,math.max(most,from))
+	return a,math.min(k,room/math.max(span(a),1e-3))
+end
 -- (pure) The window that keeps `at` in it, moved as little as can be.
 function D.window(first,at,count,n)
 	if at then first=math.clamp(first,at-n+1,at) end
@@ -655,7 +722,7 @@ end
 function D:standing()
 	local u=self.nearer.x
 	local a,b=self.homeFar,self.homeNear
-	if a then self.actor.home=self.at*CFrame.new(a:Lerp(b,u)) end
+	if a then self.actor.home=self.at*CFrame.new(a:Lerp(b,u)+(self.L.low or Vector3.zero)*self.risen.x) end
 end
 function D:lens(dt)
 	local cam=workspace.CurrentCamera
@@ -664,12 +731,23 @@ function D:lens(dt)
 		self.camType=self.camType or cam.CameraType;self.camWas=self.camWas or {cam.CFrame,cam.Focus,cam.FieldOfView}
 		cam.CameraType=Enum.CameraType.Scriptable
 	end
-	cam.FieldOfView=self.L.fov
+	-- (26/12) it lands: from a little further back, what is written with it (a zoom keeps every word on
+	-- the thing it speaks of: the page grows by the same measure)
+	local arrive=self.arrive
+	local fov=self.L.fov
+	if arrive and (arrive.x~=0 or arrive.v~=0) then
+		if K.reduced() then arrive.x=0;arrive.v=0 end
+		D.spring(arrive,0,D.TIME.land,dt or 1/60)
+		fov*=1+arrive.x
+	end
+	cam.FieldOfView=fov
+	local grown=math.tan(math.rad(self.L.fov/2))/math.tan(math.rad(fov/2))
+	if self.pageScale and self.pageScale.Scale~=grown then self.pageScale.Scale=grown end
 	local world=self.at*self.eye
 	if cam.CFrame~=world then cam.CFrame=world end
 	self:move(dt or 1/60)
 end
-function D:go(near) self.near=if near then 1 else 0;self.moving=true end
+function D:go(slot) self.near=if D.NEAR[slot] then 1 else 0;self.rise=if D.LOW[slot] and self.L.low then 1 else 0;self.moving=true end
 
 -- ------------------------------------------------------------------ what moves
 function D:move(dt)
@@ -677,7 +755,14 @@ function D:move(dt)
 	if K.reduced() then dt=10 end
 	local parts,cfs={},{}
 	local busy=D.spring(self.nearer,self.near or 0,D.TIME.near,dt)
+	busy=D.spring(self.risen,self.rise or 0,D.TIME.near,dt) or busy
 	self:standing()
+	local up=self.risen.x
+	self.stool:show(if up>0 then self.set else nil)
+	if up>0 then
+		local him=self.L.him
+		self.stool:put(self.at*CFrame.new(Vector3.new(him.X,D.STEP,him.Z)+(self.L.low or Vector3.zero)*up),parts,cfs,Vector3.new(3.1,6,3.6))
+	end
 	-- (come near, he comes nearer the light too: it gives way)
 	if busy and self.key then self.key[1].Brightness=self.key[2]*(1+.15*self.nearer.x) end
 	for _,p in self.pans do
@@ -686,7 +771,7 @@ function D:move(dt)
 		if a or b or p.fresh then
 			busy=true;p.fresh=nil
 			p.pin:put(self.at*CFrame.new(p.at)*CFrame.Angles(math.rad(-9*p.sway.x),0,0),parts,cfs,Vector3.new(p.sx,p.sy*(1+.16*p.drop.x),1))
-			local c=I.C.indigo:Lerp(I.C.linen,math.clamp(p.drop.x,0,1));for _,e in p.pin.parts do e.p.Color=c end
+			local c=D.PAN:Lerp(I.C.linen,math.clamp(p.drop.x,0,1));for _,e in p.pin.parts do e.p.Color=c end
 			local ink=I.C.pale:Lerp(I.C.ink,math.clamp(p.drop.x,0,1));p.icon.ImageColor3=ink;if p.word then p.word.TextColor3=ink end
 			p.hold.Position=UDim2.fromOffset(p.px,p.py+(p.drop.x*.020+p.sway.x*.004)*self.v.Y)
 		end
@@ -704,7 +789,7 @@ function D:move(dt)
 				if seen then
 					local z=self.L.rail[4]-.55*math.clamp(1-e.a.x/45,0,1)
 					local p=self:un(e.x.x,self.L.rail[3],self.L.rail[4])
-					e.pin:put(self.at*CFrame.new(p.X,if e.shelf then self.shelfY else self.barY,z)*CFrame.Angles(0,math.rad(-e.a.x),0),parts,cfs,e.s.x)
+					e.pin:put(self.at*CFrame.new(p.X,if e.shelf then self.shelfY else self.barY,z)*CFrame.Angles(0,math.rad(-e.a.x),0),parts,cfs,if (e.flat or 1)<1 then Vector3.new(e.s.x,e.s.x,e.s.x*e.flat) else e.s.x)
 				end
 			end
 			e.tag.Visible=seen and not e.on
@@ -761,7 +846,8 @@ function D:layout()
 	for _,e in self.items do if e.pin then e.pin:show(nil) end end
 	table.clear(self.items)
 	if self.page then self.page:Destroy() end
-	self.page=K.make("Frame",self.root,{Name="Page",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=61})
+	self.page=K.make("Frame",self.root,{Name="Page",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1,1),ZIndex=61})
+	self.pageScale=K.make("UIScale",self.page,{})
 	self:furnish()
 	self.moving=true
 end
@@ -778,7 +864,7 @@ function D:furnish()
 	-- the pages
 	self.tabs={}
 	local fs=p(if phone then 14 else 18)
-	local x,y=if phone then .516*v.X else .632*v.X,if phone then .872*v.Y else p(26)
+	local x,y=if phone then .516*v.X else .632*v.X,if phone then .885*v.Y else p(26)
 	for _,f in D.FAMILIES do
 		local t=I.text(g,f.name,fs,"strong",I.C.ink,{Position=UDim2.fromOffset(x,y),ZIndex=64,TextTransparency=0})
 		local w=self:wide(f.name,fs,"strong")
@@ -788,17 +874,17 @@ function D:furnish()
 	end
 	self.cursor=I.shape(g,"ligne",I.C.red,{Position=UDim2.fromOffset(0,y+fs*1.35),Size=UDim2.fromOffset(10,p(6)),ZIndex=64});self.cursorSet=nil
 	-- his purse
-	self.purse=I.text(g,"",p(if phone then 14 else 18),"strong",I.C.ink,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(v.X-p(if phone then 22 else 34),if phone then .765*v.Y else y),ZIndex=64})
+	self.purse=I.text(g,"",p(if phone then 14 else 18),"strong",I.C.ink,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(if phone then .845*v.X else v.X-p(34),y),ZIndex=64})
 	self.coin=I.icon(g,"ryo",p(if phone then 17 else 22),I.C.ink,{AnchorPoint=Vector2.new(1,.5),ZIndex=64})
 	-- the name and the one action: a line under the rail
-	local ny=if phone then .628*v.Y else .478*v.Y
+	local ny=if phone then .652*v.Y else .540*v.Y
 	local nx=if phone then .516*v.X else .526*v.X
 	self.nx,self.ny=nx,ny
-	self.name=I.word(g,p(if phone then 27 else 42),I.C.ink,{Position=UDim2.fromOffset(nx,ny),ZIndex=64})
+	self.name=I.word(g,p(if phone then 27 else 46),I.C.ink,{Position=UDim2.fromOffset(nx,ny),ZIndex=64})
 	self.tick=I.icon(g,"check",p(if phone then 18 else 22),I.C.ink,{Position=UDim2.fromOffset(nx-p(2),ny+self.name.cap+p(if phone then 9 else 14)),ZIndex=64,Visible=false})
 	self.status=I.text(g,"",p(if phone then 14 else 18),"half",I.C.soft,{Position=UDim2.fromOffset(nx,ny+self.name.cap+p(if phone then 7 else 13)),ZIndex=64})
 	self.actW,self.actH=p(if phone then 172 else 236),p(if phone then 54 else 64)
-	local ax,ay=v.X-self.actW-p(if phone then 14 else 26),ny-p(if phone then 10 else 6)
+	local ax,ay=v.X-self.actW-p(if phone then 14 else 26),ny-p(if phone then 8 else 6)
 	self.stroke=I.shape(g,"trait",I.C.red,{Position=UDim2.fromOffset(ax,ay),Size=UDim2.fromOffset(self.actW,self.actH),ZIndex=63,Visible=false})
 	self.actText=I.text(self.stroke,"",p(if phone then 16 else 19),"strong",I.C.porcelain,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.new(.90,0,.92,0),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=65})
 	self.actTouch=self:touchOf(g,ax,ay-p(4),self.actW,self.actH+p(8),function() self:act() end,"Action")
@@ -904,6 +990,7 @@ function D:ready(slot,mine,slow,all)
 			local ok,pin=pcall(self.thing,self,g,slot)
 			if mine and mine~=self.ask then if ok and pin then pin:gone() end;return false end
 			if ok and pin then
+				if pin.layered then D.dye(pin,g.entries[1].item) end
 				if self.things[key] then pin:gone() else self.things[key]=pin;self:joined(key,pin) end
 			elseif not ok then warn("[Dressing] ",slot,g.key,pin) end
 		end
@@ -963,7 +1050,7 @@ function D:draw()
 	for _,e in self.items do if e.pin then e.pin:show(nil) end;e.tag:Destroy();if e.word then e.word.gui:Destroy() end end
 	table.clear(self.items)
 	local list=self:list(self.slot)
-	local shelf=D.NEAR[self.slot] and self.slot~="hairColor"
+	local shelf=D.SHELF[self.slot]==true
 	self.shelved_=shelf
 	self.shelf:show(if shelf then self.set else nil);self.bar:show(if shelf then nil else self.set)
 	local v=self.v
@@ -975,14 +1062,14 @@ function D:draw()
 		-- its price, or that it is his: under it, small
 		local st=first.state
 		local worn=self:wornIn(self.slot)
-		local words=if st.kind=="ryo" then D.amount(st.price) elseif st.kind=="robux" then "Robux" elseif st.kind=="earn" then "Earned" else "Yours"
-		for _,q in g.entries do if q.item.id==worn or (worn==nil and q.item.none) then words="Worn" end end
-		local fs=self:px(if self.phone then 12 else 15)
+		local on=st.kind=="equipped"
+		for _,q in g.entries do if q.item.id==worn or (worn==nil and q.item.none) then on=true end end
+		local words,sign=D.tag(st,on,if D.familyOf(self.slot)=="outfit" then nil else "In use")
+		local fs=self:px(if self.phone then 14 else 17)
 		local w=self:wide(words,fs,"half")
-		local coin=st.kind=="ryo" and words~="Worn"
 		e.tag=K.make("Frame",self.page,{Name="Tag",BackgroundTransparency=1,Size=UDim2.fromOffset(1,fs*1.3),ZIndex=64,Visible=false})
-		I.text(e.tag,words,fs,"half",I.C.soft,{Position=UDim2.fromOffset(-w/2+(if coin then fs*.75 else 0),0),ZIndex=64})
-		if coin then I.icon(e.tag,"ryo",fs*1.25,I.C.soft,{Position=UDim2.fromOffset(-w/2-fs*.75,fs*.03),ZIndex=64}) end
+		I.text(e.tag,words,fs,if on then "strong" else "half",if on then I.C.ink else I.C.soft,{Position=UDim2.fromOffset(-w/2+(if sign then fs*.75 else 0),0),ZIndex=64})
+		if sign then I.icon(e.tag,sign,fs*1.25,if on then I.C.ink else I.C.soft,{Position=UDim2.fromOffset(-w/2-fs*.75,fs*.03),ZIndex=64}) end
 		if self.slot=="title" then
 			-- (a word a line, as it is brushed on the linen, no wider than it)
 			local wide=(if self.phone then .060 else .048)*v.X
@@ -1026,11 +1113,16 @@ function D:aim()
 		if e.pin then
 			local s=e.pin.size
 			local room=if e.shelf then down*.80 else down
-			big=math.min(L.big*one*.97/s.X,room/s.Y);small=math.min(big*.76,room*.9/s.Y)
-			if not sel or not inside then small=math.min(big*.8,(at[1] and at[1][2] or .1)*one*1.25/s.X) end
-			if e.shelf then small=big*.80 end
+			-- (hung, nothing fills it: it is flatter than on him)
+			e.flat=if e.shelf or not e.pin.cut then 1 else .46
+			big=math.min(L.big*one*.94/(s.X*.995+s.Z*e.flat*.105),room/s.Y);small=math.min(big*.88,room*.84/s.Y)
+			if e.shelf then small=big*.84 end
 		end
-		local turned=if e.shelf then 14 elseif self.slot=="title" or self.slot=="frame" then 0 else 50
+		local turned=if e.shelf then 14 elseif self.slot=="title" or self.slot=="frame" or not (e.pin and e.pin.cut) then 0 else 34
+		if slot and e.pin and not e.on then
+			local flat=e.shelf or self.slot=="title" or self.slot=="frame"
+			turned,small=D.fit(e.pin.size.X,e.pin.size.Z*e.flat,small,slot[2]*one*.88,turned,if flat then turned else 64)
+		end
 		if slot then e.goal={slot[1],if e.on then big else small,if e.on then 6 else turned,true,slot[2]}
 		elseif k<1 then e.goal={L.rail[1]-.006,small*.9,86,false,.1}
 		else e.goal={1.09,small,turned,false,.1} end
@@ -1103,7 +1195,9 @@ function D:say(note)
 	local _,ryo=self:style()
 	local item=entry and entry.item
 	-- one line, whatever its name: it gives a little before it meets the action
-	local text=if item then Menu.words(self:nameOf(item)) else ""
+	local called,colour=nil,nil
+	if item then called,colour=self:nameOf(item) end
+	local text=if called then Menu.words(called) else ""
 	self.name.set(text)
 	local words,act,go=D.says(entry,self.slot,ryo)
 	local room=self.v.X-self.nx-(if act then self.actW else 0)-self:px(48)
@@ -1111,6 +1205,7 @@ function D:say(note)
 	self.nameScale.Scale=math.min(1,room/math.max(self.name.width,1))
 	local worn=item~=nil and entry.state.kind=="equipped"
 	if worn and item.none and self.slot~="hair" and self.slot~="hairColor" then words="Nothing worn here" end
+	if colour and words~="" then words=Menu.line(colour)..", "..(if string.find(words,"^%d") then words else string.lower(string.sub(words,1,1))..string.sub(words,2)) end
 	if self.pending then words,act="Asking the tailor…",nil end
 	self.status.Text=note or words
 	self.status.TextColor3=if note then I.C.ink else I.C.soft
@@ -1131,8 +1226,9 @@ function D:say(note)
 end
 function D:nameOf(item)
 	local n=ShopPanel and ShopPanel.shortName and ShopPanel.shortName(item) or item.name
-	-- (a cut's colours are its rolls: the name keeps the cut and the colour, in two words)
-	return (string.gsub(n,"%s*•%s*",", "))
+	-- (a cut's colours are its rolls: the name keeps the cut, the line under it says the colour)
+	local cut,colour=string.match(n,"^(.-)%s*•%s*(.+)$")
+	return cut or n,colour
 end
 -- His word on what he tries: near his head, a breath, once.
 function D:tell(line,mood)
@@ -1167,6 +1263,18 @@ function D.mood(item,slot,turn)
 	return l and l[(turn-1)%#l+1] or nil
 end
 function D:face(mood) if self.actor then self.actor:face(mood or D.CALM) end end
+-- What he does with what he tries (Client/MenuPoses): he looks at the thing where it is on him. Only for
+-- the look he stops at; another choice takes him over from where he is.
+D.REACT={
+	bottom={{"Down",.24},{"DownOn",.60},{"DownOn",.95},{"B",1.30}},
+	feet={{"Down",.22},{"Heel",.48},{"Heel",.86},{"B",1.18}},
+	arms={{"Fist",.22},{"FistOn",.42},{"FistOn",.95},{"B",1.26}},
+	cape={{"Over",.30},{"Over",1.05},{"B",1.42}},back={{"Over",.30},{"Over",1.05},{"B",1.42}},
+	hair={{"SideA",.28},{"SideA",.80},{"SideB",1.18},{"SideB",1.70},{"B",2.05}},
+	hairColor={{"SideA",.28},{"SideA",.80},{"SideB",1.18},{"SideB",1.70},{"B",2.05}},
+	headband={{"SideB",.26},{"SideB",.80},{"B",1.10}},mask={{"SideA",.26},{"SideA",.72},{"B",1.05}},
+	set={{"Down",.24},{"Fist",.58},{"FistOn",.78},{"B",1.25}},
+}
 D.LINES={
 	top={"This one fits.","Light. I can move in this.","The sleeves are just right."},bottom={"Good for running.","I can kick in these."},arms={"My hands are ready.","Nice and tight."},feet={"Quiet steps.","I could run all night."},
 	headband={"Now I look the part.","Not too tight."},mask={"Guess who.","They will never know."},cape={"It moves with me.","A bit dramatic. I like it."},back={"Not even heavy.","Ready for the road."},hair={"New hair, new me.","It stays up by itself."},hairColor={"They will see me coming.","Bold."},
@@ -1290,7 +1398,7 @@ function D:pleased()
 	self.actor.want=if D.BEHIND[slot] then 205 else 24
 	K.sound("cloth")
 	local t=self.trials[slot];if t then self:tell(D.line(t.item,slot,self.picked),D.mood(t.item,slot,self.picked)) end
-	if D.NEAR[slot] or D.BEHIND[slot] or K.reduced() then self.actor:still() else self.actor:sleeve() end
+	if K.reduced() then self.actor:still() elseif D.REACT[slot] then self.actor:pose(D.REACT[slot]) else self.actor:sleeve() end
 end
 function D:decorate()
 	local m=self.model
@@ -1364,7 +1472,7 @@ function D:show()
 	for s in D.GESTURE do if s~=slot then self.trials[s]=nil end end
 	if self.actor.clips or (self.actor.moves and not D.GESTURE[slot]) then self.actor:still() end
 	self.pending=nil
-	self:go(D.NEAR[slot]);self:tell(nil)
+	self:go(slot);self:tell(nil)
 	self:drawKinds(self:kinds())
 	if not D.GESTURE[slot] then self.actor.want=if D.BEHIND[slot] then 205 else 24 end
 	self:decorate()
@@ -1387,6 +1495,8 @@ end
 function D:setFamily(id)
 	if id==self.family then return end
 	self.family=id
+	if self.open then self.arrive={x=.022,v=0} end
+	K.sound("paper")
 	local kinds=self:kinds()
 	local k=self.kept[id]
 	self.slot=if k and table.find(kinds,k) then k else D.opens(kinds,self:style())
@@ -1400,6 +1510,7 @@ end
 function D:setSlot(slot)
 	if self.slot==slot then return end
 	self.slot=slot;self.kept[self.family]=slot
+	K.sound("paper")
 	self:show()
 end
 -- ------------------------------------------------------------------ in, out
@@ -1431,7 +1542,9 @@ function D:open_(kits)
 	self.coming=true
 	local t0=os.clock()
 	self.log={at=t0}
-	task.delay(D.LATE,function() if self.coming and mine==self.ask then self.wait.Text="The tailor is laying out your clothes…";self.wait.Visible=true end end)
+	-- (made: the wait is over, even while the cloth passes; else the words stay on the workshop)
+	local made=false
+	task.delay(D.LATE,function() if self.coming and not made and mine==self.ask then self.wait.Text="The tailor is laying out your clothes…";self.wait.Visible=true end end)
 	task.spawn(function()
 		local function gone() return mine~=self.ask or not (self.actions.still==nil or self.actions.still()) end
 		local ok,err=pcall(function()
@@ -1461,7 +1574,7 @@ function D:open_(kits)
 				self.slot=if k and table.find(kinds,k) then k else D.opens(kinds,self:style())
 			end
 			self:layout()
-			self.near=if D.NEAR[self.slot] then 1 else 0;self.nearer.x,self.nearer.v=self.near,0
+			self:go(self.slot);self.nearer.x,self.nearer.v=self.near,0;self.risen.x,self.risen.v=self.rise,0
 			if not self:ready(self.slot,mine) or gone() then return end
 			self.log.page=os.clock()-t0
 			self:draw();self:say();self:move(1/60);self:settle()
@@ -1469,6 +1582,7 @@ function D:open_(kits)
 			RunService.RenderStepped:Wait();RunService.RenderStepped:Wait()
 		end)
 		local left=gone()
+		made=true
 		self.coming=nil;self.wait.Visible=false
 		if left then self:rest();return end
 		if not ok then
@@ -1510,6 +1624,7 @@ function D:enter()
 	self.open=true
 	self:day(true)
 	self:park(false)
+	self.arrive={x=.085,v=0}
 	if K.reduced() then self.actor:settle(true) else self.actor:pose({{"A",0}}) end
 	self:lens()
 	self.root.Visible=true

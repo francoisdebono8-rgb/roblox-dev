@@ -2,8 +2,8 @@
 -- NinjaUI4 there, the release keeps the screens before them until François says yes (Config.UI4). F3 goes
 -- from the ones to the others, on the spot, so that he compares them where he plays: the menu, what is
 -- written over the village, the words over the people, the techniques, the dressing room, the jutsu's
--- cards in a duel. What is made once stays new until the next Play: the painted map, the pebbles of the
--- street's keys, the cut of the clothes.
+-- cards in a duel. What is made once stays new until the next Play: the painted map and the big map's page,
+-- the pebbles of the street's keys, the cut of the clothes.
 -- Studio and the debug places only (build.py leaves every Dev* source out of the release).
 local Pages={}
 Pages.KEY=Enum.KeyCode.F3
@@ -44,6 +44,8 @@ function Pages.flip(ctx)
 				hub.tag=Tag;Tag.changed=function() hub:refreshMarkers() end;Tag.start()
 			else Tag.stop();hub.tag=nil end
 		end)
+		-- (the signs over the masters' heads are cut once: Hub:refreshMarkers makes them again, in the other letters)
+		try("signs",function() for key,m in hub.markers do if m then m.gui:Destroy() end;hub.markers[key]=nil end end)
 	end
 	if ctx.ui then
 		try("cards",function()
@@ -52,7 +54,8 @@ function Pages.flip(ctx)
 			if not want then require(script.Parent.PageHud).clear(ctx.ui) end
 		end)
 	end
-	if hub then try("hub",function() hub:apply();hub:refreshMarkers();hub:refreshHud() end) end
+	-- (the round map is larger on the new ones: everything set again for this window)
+	if hub then try("hub",function() hub:layout();hub:refreshMarkers();hub:refreshHud() end) end
 	Pages.say(Pages.words(want))
 	return want
 end

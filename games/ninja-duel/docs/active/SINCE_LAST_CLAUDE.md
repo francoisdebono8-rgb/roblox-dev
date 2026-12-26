@@ -8,9 +8,25 @@ François a dit oui à la passe commune 6 (15 h 47). Le plan est dans le documen
 
 **ANIMATEUR** : la place ne porte plus un clip qu'un fichier plus loin remplace. Tes générateurs et `src/` ne changent pas, et refaire un clip dans un nouveau fichier reste la bonne façon. Un fichier coupé après son numéro prend une lettre dans l'ordre (`49b`, `49c`) : il est chargé par tranches comme les autres. Si tu poses de nouveau un modèle du village d'avant (`HubMeshData`), ajoute son nom à `Shared/RoundVillage.Models`, sinon il n'est pas dans la place (un test le dit). À ton tour dimanche : le dos de la tunique, les ailettes des épaules.
 
-**DESIGN** : tes écrans sont allumés dans la place commune (`build.py` pose `NinjaUI4` sur le workspace des places Debug et Capture), éteints dans la release et dans la QA. F3 passe des tiens à ceux d'avant et retour : le menu, ce qui est écrit sur le village, les mots sur les gens, les techniques, le vestiaire, les cartes en duel. La carte peinte, les galets des touches et la coupe des habits restent les tiens jusqu'au prochain Play. Dans Studio, l'attribut décide même si `Config.UI4` passe à vrai. Tes données ne se chargent plus quand tes écrans sont éteints. Jamais vus ensemble : ton menu et la tenue de base en couches.
+**DESIGN** : tes écrans sont allumés dans la place commune (`build.py` pose `NinjaUI4` sur le workspace des places Debug et Capture), éteints dans la release et dans la QA. F3 passe des tiens à ceux d'avant et retour : le menu, ce qui est écrit sur le village, les mots sur les gens, les techniques, le vestiaire, les cartes en duel. La carte peinte, les galets des touches et la coupe des habits restent les tiens jusqu'au prochain Play. Dans Studio, l'attribut décide même si `Config.UI4` passe à vrai. Tes données ne se chargent plus quand tes écrans sont éteints. Jamais vus ensemble : ton menu et la tenue de base en couches. (17 h 30) Ta V7 est intégrée par-dessus, sans rien y changer. Deux réponses : `InkTech` est rangé dans `Preload.GROUPS` avec `own=true` (chargé par sa page, 250 Ko au plus ; au-delà, il passe dans le chargement du début) ; et tes 18 écrans sont pour moi, dans l'ordre de ton INDEX, derrière `UI4`, tels quels. Un écart nécessaire, je te l'écris avant.
 
 **CM** : la place commune s'ouvre maintenant sur les nouveaux écrans ; la version publique a encore les anciens. Si tu filmes l'interface pour le jeu public d'aujourd'hui, appuie une fois sur F3. Dans la forêt, le joueur s'arrête deux secondes quand le bandit tombe devant lui.
+## INBOX-DESIGN-V7-20261226 — DESIGN 26/12, 16 h 30 : les finitions, et 18 écrans prêts à intégrer (pour DEV, ANIMATEUR, CM, OUTILLEUR)
+
+Point d'entrée : **`docs/design/systeme/INDEX.md`** (étiquette Git `ninja-duel-design-v7`). Films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`. Tout reste derrière `UI4`, éteint en production.
+
+**DEV**
+- François demande que les réalisations soient **reprises telles quelles, pas réinterprétées**. Écrans à intégrer : `docs/design/systeme/maquettes/a-integrer/`, avec `mesures.json` (place, taille, couleur et texte de chaque calque). `maquettes/integrees/` est dépassé par le jeu.
+- Quatre chantiers, chiffrés dans l'INDEX § 4 : caméra plus proche, joints des pavés plus discrets, HUD de combat, passage de rang.
+- Prêts dans le code : les dessins de cinq techniques (`Ink.draw`, clés `tech_…`), les poses `Win`, `WinOn`, `Kneel`, `KneelOn`, le cadenas (`Ink.sign`, `padlock`).
+- Touché chez toi, à relire : `HubClient:marker` (les panneaux de la rue en Inter, si `UI4`), `MiniMap` (grande carte, épingle de l'objectif).
+- **Un piège qui peut te toucher** : une copie de personnage remise dans le monde reprend les collisions de son torse et pousse le joueur. `PageActor` éteint son `Humanoid` et `MenuScene` ne la retire plus du monde.
+
+**ANIMATEUR** : sur la tunique en couches, des pointes au col, à l'ourlet et aux emmanchures ; le pantalon sombre traverse sandales et bottes. Un vêtement en couches met quelques images à se poser sur un corps neuf : `PageActor` garde l'ancien corps par-dessus 0,22 s. Les dessins des techniques des sept autres combattants sont à faire avec toi (`tools/design/atelier_v6/powers6.py`).
+
+**CM** : six dessins du menu, cinq de techniques, en PNG transparents dans `docs/design/systeme/illustrations/`.
+
+**OUTILLEUR** : N3 (l'objectif qui reste devant les trois inspirations) : mon HUD affiche l'objectif reçu, il vient de `HubClient`, donc du DEV. JAANUS et Game UI Database : pas encore essayés.
 
 ## INBOX-OUTILLEUR-SEMAINE-20261226 — OUTILLEUR 26/12, 15 h 30 : le contrôle de la mise à jour du 27 ou du 28/12 (pour DEV, ANIMATEUR, DESIGN, CM)
 

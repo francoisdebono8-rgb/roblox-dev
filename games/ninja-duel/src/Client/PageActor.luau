@@ -64,6 +64,10 @@ end
 function A:frameOf(model)
 	local root=model:FindFirstChild("HumanoidRootPart")
 	if not root then return nil end
+	-- (read in Studio, 26/12: the menu threw the player three studs aside each time it opened. A Humanoid
+	-- gives its limbs their collisions back at every step: this one thinks no more)
+	local hum=model:FindFirstChildOfClass("Humanoid")
+	if hum then hum.EvaluateStateMachine=false end
 	for _,d in model:GetDescendants() do
 		if d:IsA("BasePart") then d.Anchored=true;d.CanCollide=false;d.CanQuery=false;d.CanTouch=false end
 	end
@@ -130,7 +134,10 @@ function A:dress(ids,paint,done)
 		local old=self.frame
 		self.frame=f;self.model=copy;self.masked=masked
 		self:step()
-		if old then old.model:Destroy() end
+		-- (seen on film, 26/12: his legs bare for a fifth of a second, and no face for a frame) Roblox cuts
+		-- layered clothes to a new body a few frames after it is seen: the one he was stays over it until then
+		self:left()
+		if old then self.leaving={frame=old,plate=self.plate,till=os.clock()+A.FRESH};self.plate=nil end
 		if self.mood then self:face(self.mood) end
 		if done then done(copy) end
 	end
@@ -254,7 +261,17 @@ function A:face(mood)
 			im.BackgroundTransparency=1;im.Size=UDim2.fromScale(1,1);im.Parent=gui
 			q={part=part,im=im,head=head};self.plate=q
 		end
-		q.im.ImageContent=picture
+		if q.mood==mood then decal.Transparency=1;self:lay();q.part.Parent=self.model;return end
+		-- (seen on film: no face for a frame at each change of mood) the new face is laid over the one he
+		-- has, which goes once the new one is drawn
+		local was=q.im
+		if q.mood then
+			local im=was:Clone()
+			im.ZIndex=was.ZIndex+1;im.ImageContent=picture;im.Parent=was.Parent
+			q.im=im
+			task.delay(.1,function() was:Destroy() end)
+		else was.ImageContent=picture end
+		q.mood=mood
 		decal.Transparency=1
 		self:lay()
 		q.part.Parent=self.model
@@ -266,7 +283,24 @@ function A:lay()
 	if q and q.head.Parent then q.part.CFrame=q.head.CFrame*CFrame.new(0,0,-q.head.Size.Z/2+.004) end
 end
 -- One frame of him: his pose, then what is laid on him.
-function A:step() self:step_();if self.plate and self.mood then self:lay() end end
+A.FRESH=.22
+function A:step()
+	self:step_()
+	if self.plate and self.mood then self:lay() end
+	local was,f=self.leaving,self.frame
+	if not was then return end
+	if not f or os.clock()>was.till or was.frame.model.Parent==nil then self:left();return end
+	was.frame.home=f.home
+	self:put(was.frame,self.last or {})
+	local q=was.plate
+	if q and q.head.Parent then q.part.CFrame=q.head.CFrame*CFrame.new(0,0,-q.head.Size.Z/2+.004) end
+end
+-- The one he was goes.
+function A:left()
+	local was=self.leaving
+	self.leaving=nil
+	if was then was.frame.model:Destroy() end
+end
 function A:step_()
 	local f=self.frame
 	if not f then return end
@@ -323,6 +357,7 @@ function A:step_()
 end
 function A:gone()
 	self.serial+=1
+	self:left()
 	if self.frame then self.frame.model:Destroy() end
 	self.frame=nil;self.model=nil;self.clips=nil;self.last={}
 end

@@ -14,6 +14,22 @@ K6={
 "CoinUp":E((.10,-.02,0),(0,-3,2.4),Waist=(2,-4,-3),Neck=(14,-6,4),Right=(30,18,-19),RightElbow=(60,17,-5),RightWrist=(9,36,31),Left=(-6,0,-16),LeftElbow=(42,0,18),**LEG),
 "Point":E((-.10,-.14,0),(-2,-14,-2),Waist=(-3,-14,2),Neck=(4,-10,-2),Right=(84,-6,16),RightElbow=(8,0,0),Left=(-14,0,-14),LeftElbow=(52,0,14),**LEG),
 "Seal":E((0,-.24,0),(0,0,0),Waist=(-6,-2,0),Neck=(-6,4,0),Right=(32,33,-9),RightElbow=(41,25,10),RightWrist=(40,40,33),Left=(32,-33,9),LeftElbow=(41,-25,-10),LeftWrist=(40,-40,-33),**LEG),
+"Listen":E((-.10,-.12,0),(0,6,-2.4),Waist=(-3,8,5),Neck=(4,10,11),Right=(70,-20,10),RightElbow=(125,10,-45),RightWrist=(-32,19,35),Left=(-15,-19,-16),LeftElbow=(42,-7,45),LeftWrist=(-8,0,16),**LEG),
+"ListenOn":E((-.10,-.18,0),(-2,8,-3.4),Waist=(-9,10,7),Neck=(9,14,15),Right=(68,-20,12),RightElbow=(125,10,-45),RightWrist=(-32,19,35),Left=(-15,-19,-16),LeftElbow=(46,-7,45),LeftWrist=(-8,0,16),**LEG),
+# (the dressing room: he looks at what he tries, where it is on him)
+"Down":E((.10,-.14,0),(-2,-4,2),Waist=(-12,-6,-3),Neck=(-22,-6,3),Right=(-10,0,16),RightElbow=(26,0,0),Left=(-14,0,-18),LeftElbow=(32,0,0),**LEG),
+"DownOn":E((.16,-.10,0),(-3,-6,4),Waist=(-14,-8,-5),Neck=(-24,-4,4),Right=(-16,0,22),RightElbow=(34,0,0),Left=(-18,0,-20),LeftElbow=(38,0,0),RightHip=(58,-6,8),LeftHip=(12,6,-6),RightKnee=(-58,0,0),LeftKnee=(-22,0,0),RightAnkle=(6,0,-4),LeftAnkle=(10,0,6)),
+"Heel":E((-.16,-.08,0),(-2,10,-4),Waist=(-8,14,4),Neck=(-20,26,-6),Right=(14,0,20),RightElbow=(30,0,0),Left=(-22,0,-18),LeftElbow=(34,0,0),RightHip=(12,-6,8),LeftHip=(-4,8,-8),RightKnee=(-20,0,0),LeftKnee=(-62,0,0),RightAnkle=(8,0,-4),LeftAnkle=(-14,0,4)),
+"Fist":E((.06,-.16,0),(0,-6,1),Waist=(-6,-8,-2),Neck=(-15,-12,4),Right=(34,6,-12),RightElbow=(96,0,-18),RightWrist=(6,30,0),Left=(20,-6,8),LeftElbow=(104,0,16),LeftWrist=(6,-30,0),**LEG),
+"FistOn":E((.06,-.24,0),(0,-8,1),Waist=(-9,-10,-2),Neck=(-14,-14,5),Right=(42,6,-14),RightElbow=(110,0,-18),RightWrist=(10,-24,0),Left=(28,-6,10),LeftElbow=(112,0,16),LeftWrist=(10,24,0),**LEG),
+"Over":E((.08,-.12,0),(0,8,2),Waist=(-2,26,2),Neck=(3,48,-8),Right=(-10,0,14),RightElbow=(22,0,0),Left=(8,0,-14),LeftElbow=(28,0,0),**LEG),
+"SideA":E((.06,-.12,0),(0,2,1.5),Waist=(-1,8,-3),Neck=(4,34,-5),**LEG),
+# (the great moments: victory, defeat, the poster, the passage of a rank; not used by the menu yet)
+"Win":E((0,-.10,0),(4,-6,0),Waist=(6,-8,4),Neck=(8,8,-6),Right=(168,0,10),RightElbow=(18,0,0),Left=(20,0,-26),LeftElbow=(96,0,0),**LEG),
+"WinOn":E((0,-.02,0),(6,-6,0),Waist=(9,-8,5),Neck=(12,8,-7),Right=(176,0,8),RightElbow=(8,0,0),Left=(26,0,-26),LeftElbow=(104,0,0),**LEG),
+"Kneel":E((0,-1.52,0),(0,0,0),Waist=(-26,-6,4),Neck=(-6,10,6),Right=(34,0,0),RightElbow=(20,0,0),Left=(20,0,-8),LeftElbow=(30,0,0),RightHip=(86,0,6),RightKnee=(-88,0,0),LeftHip=(8,0,-6),LeftKnee=(-96,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
+"KneelOn":E((0,-1.54,0),(0,0,0),Waist=(-20,-6,4),Neck=(-10,10,6),Right=(34,0,0),RightElbow=(20,0,0),Left=(20,0,-8),LeftElbow=(30,0,0),RightHip=(86,0,6),RightKnee=(-88,0,0),LeftHip=(8,0,-6),LeftKnee=(-96,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
+"SideB":E((-.06,-.12,0),(0,-2,-1.5),Waist=(-1,-8,3),Neck=(3,-36,6),**LEG),
 }
 def rot(e): return Matrix.Rotation(math.radians(e[1]),3,"Y")@Matrix.Rotation(math.radians(e[0]),3,"X")@Matrix.Rotation(math.radians(e[2]),3,"Z")
 def quat(k):
@@ -39,7 +55,7 @@ def chain2(A):
 if __name__=="__main__":
     lua()
     if "--lua" in sys.argv: sys.exit()
-    FC=dict(Guard="focus",GuardLow="focus",Look="look_far",LookBack="look_far",Coin="look",CoinUp="wow",Point="joy",Seal="shut");L=[]
+    FC=dict(Guard="focus",GuardLow="focus",Look="look_far",LookBack="look_far",Coin="look",CoinUp="wow",Point="joy",Seal="shut",Listen="look",ListenOn="look",Down="look",DownOn="look",Heel="look",Fist="look",FistOn="joy",Over="smug",SideA="smug",SideB="smug",Win="joy",WinOn="joy",Kneel="tired",KneelOn="tired");L=[]
     for k in K6:
         if len(sys.argv)>1 and k not in sys.argv[1].split(","): continue
         wipe();person(chain2(quat(k)),FC[k],"HairShort","tunic",None,True,HAIRC);cel("po",(3.6,11.4,.8),(0,0,.05),46,(.6,.7,.6),420,"w.png");a=cv2.imread("w.png",-1);q_=a[...,3:]/255;b=(a[...,:3]*q_+215*(1-q_)).astype(np.uint8).copy();cv2.putText(b,k,(6,22),0,.7,(0,0,200),2);L.append(b);print("OK",k,flush=True)

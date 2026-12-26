@@ -1,5 +1,5 @@
 {
- "_": "Valeurs communes de l'interface (V4 a V6). Lues par Client/Ink (I.C, I.FONT) et Client/PageKit (K.spring).",
+ "_": "Valeurs communes de l'interface (V4 a V7). Lues par Client/Ink (I.C, I.FONT) et Client/PageKit (K.spring).",
  "couleurs": {
   "nuit": "#141A30",
   "encre": "#17181C",
@@ -29,10 +29,12 @@
  },
  "ressorts_ms": {
   "appui": 90,
-  "choix": 170,
-  "dessin du pinceau": 260,
+  "choix": 180,
+  "dessin du pinceau": 280,
   "menu ouvre": 340,
-  "menu ferme": 200,
+  "menu ferme": 240,
+  "vestiaire arrive": 360,
+  "rayon change": 220,
   "camera vers lui": 620,
   "camera retour": 400,
   "objectif vient": 340,

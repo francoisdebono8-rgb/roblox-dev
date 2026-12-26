@@ -56,6 +56,36 @@ test("the switch: off for the players, on or off in Studio as the place says; th
 	local W=pure("DevPages",{"words"})({})
 	assert(string.find(W.words(true),"F3",1,true) and W.words(true)~=W.words(false))
 end)
+-- (26/12) the whole of the key's work, each way, on stand-ins: every step runs, in an order that shows what
+-- it says (the switch turned before anything is made, the signs gone before they are made again)
+test("F3 goes through all its steps both ways, and one that breaks does not stop the others",function()
+	local said,done,set={},{},true
+	local Tag={start=function() table.insert(done,"tag on") end,stop=function() table.insert(done,"tag off") end}
+	local parts={PageKit={enabled=function() return set end},TalkTag=Tag,
+		UI={pageHud=function(again) assert(again==true);table.insert(done,"cards") end},
+		PageHud={clear=function() table.insert(done,"cards off") end}}
+	local env={workspace={SetAttribute=function(_,k,v) assert(k=="NinjaUI4");set=v;table.insert(done,"switch") end},warn=function(t) table.insert(said,t) end,
+		script={Parent=setmetatable({},{__index=function(_,k) return k end})},require=function(k) return assert(parts[k],k) end,Enum={KeyCode={F3="F3"}}}
+	local src=string.gsub(fs.readFile("src/Client/DevPages.luau"),"\nfunction Pages%.say%b().-\nend\n","\nfunction Pages.say(t) Pages.line=t end\n")
+	local Pages=require("@lune/luau").load(src,{debugName="DevPages",environment=setmetatable(env,{__index=H.envBase})})()
+	local broken=false
+	local function step(name) return function() table.insert(done,name);if broken and name=="layout" then error("no window") end end end
+	local hub={markers={Lion={gui={Destroy=step("sign gone")}},Proctor=false},closePanels=step("close"),hideCard=step("card"),toggleMenu=step("menu"),
+		layout=step("layout"),refreshMarkers=function(self) assert(next(self.markers)==nil,"the old signs are still there");table.insert(done,"signs");self.markers.Lion={gui={Destroy=step("sign gone")}} end,refreshHud=step("hud"),
+		ink={swap4=function(_,on) table.insert(done,"swap "..tostring(on)) end}}
+	local ctx={hub=function() return hub end,ui={dressing={shown=function() return true end,close=step("dressing")}}}
+	assert(Pages.flip(ctx)==false and #said==0,table.concat(said," "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap false, tag off, sign gone, cards, cards off, layout, signs, hud",table.concat(done,", "))
+	assert(hub.tag==nil and Pages.line==Pages.words(false))
+	table.clear(done)
+	assert(Pages.flip(ctx)==true and #said==0,table.concat(said," "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap true, tag on, sign gone, cards, layout, signs, hud",table.concat(done,", "))
+	assert(hub.tag==Tag and Pages.line==Pages.words(true))
+	broken=true;Pages.flip(ctx)
+	assert(#said==1 and string.find(said[1],"DevPages, hub",1,true) and Pages.line==Pages.words(false),"a step that breaks takes the others with it")
+	-- in a duel's own place: no Konoha, no hub
+	table.clear(said);assert(Pages.flip({ui={}})==true and #said==0,table.concat(said," "))
+end)
 test("the menu and the village's words go back and forth on the spot, both kept",function()
 	local made,shown=0,{}
 	local function hud() return {root={Visible=true},place=function(self,L,t) self.at={L,t} end,fill=function(self,d) self.d=d end} end
@@ -251,5 +281,36 @@ test("the drawings of V6 are whole: every piece there, none over the engine's 10
 		assert(string.find(all,'{"'..name..'",1,',1,true),name.." has no data")
 	end
 	assert(n>=28,n)
+end)
+-- (DESIGN 26/12, V7) nothing over its neighbour on the rail, a word that is true under it, his goal on the map
+test("the rail: a cut is turned, then made smaller, and never wider than its place",function()
+	local D=pure("Dressing",{"fit","tag"})({amount=function(n) return tostring(n) end})
+	local function wide(w,d,a,k) local q=math.rad(a);return k*(w*math.cos(q)+d*math.sin(q)) end
+	-- (room enough: nothing moves)
+	local a,k=D.fit(2,.5,1,4,20,60);assert(a==20 and k==1)
+	-- (a large cut: turned first; a cut too large even so: smaller)
+	local b,k2=D.fit(4,.5,1,3,20,60);assert(b>20 and b<=60 and k2>.99 and wide(4,.5,b,k2)<=3+1e-6)
+	local c,k3=D.fit(9,2,1,3,20,60);assert(c==60 and k3<1 and math.abs(wide(9,2,c,k3)-3)<1e-6)
+	local w,i=D.tag({kind="owned"},true);assert(w=="Worn" and i=="check")
+	assert(D.tag({kind="owned"},true,"In use")=="In use" and D.tag({kind="owned"},false)=="Yours")
+	local p,q=D.tag({kind="ryo",price=350},false);assert(p=="350" and q=="ryo")
+	assert(D.tag({kind="earn"},false)=="To earn")
+end)
+test("the map: a goal out of it is held on its rim, on the way to it",function()
+	local M=pure("MiniMap",{"held"})({})
+	local x,y,out=M.held(10,-20,100,14);assert(x==10 and y==-20 and not out)
+	x,y,out=M.held(300,400,100,14)
+	assert(out and math.abs(math.sqrt(x*x+y*y)-86)<1e-9 and math.abs(y/x-4/3)<1e-9)
+end)
+test("the brush crosses the whole drawing, from off it to off it",function()
+	local M=pure("PageMenu",{"tip"})({})
+	assert(M.tip(0)<-.6 and M.tip(1)>.6 and M.tip(.7)>M.tip(.3))
+end)
+test("the techniques' drawings are whole, in a pack the menu does not open",function()
+	local index=fs.readFile("src/Client/InkTech.luau")
+	local all="";for i=1,tonumber(string.match(index,"parts=(%d+)")) do all..=fs.readFile("src/Client/InkTech"..i..".luau") end
+	local n=0
+	for name,w in string.gmatch(index,'\n%s(tech_[%w_]+)={"p",(%d+)') do n+=1;assert(tonumber(w)<=1024 and string.find(all,'{"'..name..'",1,',1,true),name) end
+	assert(n==5 and not string.find(fs.readFile("src/Client/InkArt.luau"),"tech_",1,true))
 end)
 print("NinjaDuel pages after the audit (DESIGN 25/12): "..passed.." PASS (headless; the look is a Studio check)")
