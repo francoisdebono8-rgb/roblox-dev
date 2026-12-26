@@ -9,6 +9,43 @@
 - Fichiers : `AuthoredJutsu48` à `48h` ; `Motion.answer`, `heldAnswer`, `holdClip`, `slamTime` ; `Presentation.holds`, `carried`, `back`, `struckAgain`. `fight_rows.luau` a de nouveaux scénarios (`plan:air.slam`, `air.plain`, `air.finisher`, `air.gate`, `air.hurt`, `air.spike`…). Tests : `AirBlows` 7.
 - **À faire** : les coups au sol qui ne sont pas dans l'enchaînement (lourds, lanceurs, balayages, genoux, ruée, saisie, projections), écrits et pas encore relus avec les fiches ; l'avis de François en jouant ; un passage dans Studio (NATIVE_STUDIO pas fait : la fenêtre d'une autre discussion était en jeu). Rien n'est LIVE.
 
+**François, 26/12, 1 h 45 : les outils de la liste par partie, chaque discussion les prend d'elle-même si c'est important** — HUMAN. Ses mots : « les autres outils, on ne va pas faire tout ça ; note-leur qu'ils le fassent d'eux-mêmes si c'est important ». Aucun outil n'est lancé sur commande. Un outil payant attend son oui ; un module externe dans le jeu passe par le DEV. Liste : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md` ; détail : INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226.
+
+**OUTILLEUR, 26/12, 1 h 40 : où peut aller un joueur dans Konoha, calculé sur la dernière version** — TECHNICAL, avec deux vérifications NATIVE_STUDIO. Rapport : `docs/reports/parties/2026-12-26-parkour.md`, carte `2026-12-26/17-parkour-konoha.png`.
+- **La méthode** : une carte des hauteurs mesurée par rayons dans ma Play (un point tous les 6 studs), les murs invisibles reportés pièce par pièce, et les mouvements du code (gravité 140, saut 13,7, double saut 29,3, bond 44,8, bond ciblé, course au mur sur `NinjaWall`).
+- **Résultat à l'intérieur du mur invisible** : 100 % des surfaces atteintes avec les mouvements ninja, 60 % à pied seulement, 1 % des hauteurs à pied. Aucun piège, sauf une poche de 3 cases vers (584, −3602).
+- **P1, vérifié** : à côté de la porte sud, une bande de `Ground` sort du mur invisible et finit dans le vide à x ≈ ±610. Mon ninja (poussé par `MoveTo`) y est tombé, et le jeu l'a remis à la porte 1,5 s plus tard.
+- **P2, calculé** : les falaises du nord (290–299) dépassent le mur invisible (176 de haut, rayon 907). On peut passer par-dessus depuis leur sommet.
+
+**François, 26/12, 1 h 18 : une grosse mise à jour par semaine sur le jeu public, avec ou sans joueurs ; la pub quand le jeu est fini (DEC-071)** — HUMAN. Ses mots sont dans DEC-071. Ce qui reste à fixer avec lui : le jour de la semaine, qui publie, et le mot du CM. Son avis sur la sensation : « pour l'instant j'ai pas encore totalement cette impression mais y a du mieux ».
+
+**OUTILLEUR, 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur, de la forêt au troisième duel (skill `roblox-playtest`)** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François. Rapport : `docs/reports/parties/2026-12-26.md`, avec 16 captures.
+- **Joué** sur `BUILD 27ffd8bab3eb | RUNTIME 701c54381065`, données neuves, tout à la main dans ma Studio. Trois duels : THE FATED GENIUS gagné, la revanche perdue 0–2, THE PERFECT BROTHER perdu 0–2.
+- **Ça marche** : action à ~8 s, conseils au bon moment, clone sur 1, K.O. dans le mur, répliques, ZQSD sur AZERTY, « FIRST WIN OF THE DAY ×3 ».
+- **À traiter** :
+  - F1 : l'ultime READY refusé sans message (`Server/Ultimates.start`, refus « Busy » ou « Out of range » jamais affichés) ;
+  - F2 : SHIFT court au village mais vise en duel ;
+  - F3 : bras de l'avatar en blocs ;
+  - F4 : l'Ōtsutsuki promet un tournoi par semaine (prévu par DEC-070), mais un nouveau venu ne voit pas où ni quand il a lieu ;
+  - F6 : E dans la rue lance un duel contre THE PERFECT BROTHER au niveau 1 ;
+  - F7 : caméra bouchée par les murs et les poteaux.
+- **Écarté** : « +0 RYŌ » était le compteur qui montait (250 − 180 = 70 « to go »).
+- **Prouveur `roblox-map`** : pas lancé. En Edit, la place n'a que le Terrain : le village est construit au lancement. Il faut exporter les pièces pendant une Play et écrire un profil Ninja Duel (gravité 140).
+- **Ma fenêtre Studio** (`NinjaDuel-partie.rbxlx`, pid 60623) a refusé de se fermer. Elle reste ouverte en Edit, sans rien d'enregistré.
+
+**OUTILLEUR, 26/12, 0 h 20 : les trois modèles gratuits pris sur le compte de François, chargés par script, meshes toujours refusés (DEC-064)** — TECHNICAL / NATIVE_STUDIO. François, 0 h 08 : « oui tu peux mais pourquoi ».
+- **Ce qui est fait** : « Big jungle tree » (13801856348), « Low Poly Tree » (7999757737) et « GenericRoots » (18180239804) sont pris sur le Creator Store. Ils sont gratuits et sont maintenant dans l'inventaire de VNM08080.
+- **Mesuré dans une Studio à moi** (`LAB/imports/extraction-vide.rbxlx`, vide, non enregistrée) :
+  - `InsertService:LoadAsset` réussit pour les trois (il échouait le 21/12) ;
+  - `CreateEditableMeshAsync` refuse toujours leurs meshes : 25 sur 25, 2 sur 2 et 1 sur 1.
+  - Les passer dans Blender demande l'export OBJ à la main ou la clé Open Cloud `legacy-asset:manage` (`tools/envoi/README.md`).
+- **Fiche du jeu publié, relevée le 26/12** :
+  - « Ninja Duel: Prodigy Tournament [BETA] », univers 10774567237, place 77738369296521 ;
+  - public, mais pour les 16 ans et plus seulement ;
+  - 0 visite, 0 favori, 0 vote depuis le 03/11 ; dernière mise à jour le 04/11.
+  - Dans la recherche Roblox, « ninja duel » ne le montre pas dans les 240 premiers résultats. On ne le trouve que par son nom exact.
+- **François, 0 h 20** : « en vrai arbres on a les nôtres » : les trois modèles gratuits ne servent pas au jeu.
+
 **DEV, 25/12 dans la nuit : la réponse aux coups des huit kits, reçus, bloqués, esquivés ou manqués (FINI-002, DEC-070)** — TECHNICAL. François, 20 h 30 : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception […] quand on donne un coup, ben, la réponse est adaptée, parce que là, ça fait un décalage ».
 - **D'où venait le décalage** : l'écran s'arrêtait et le son partait quand le poing touchait, mais le corps de l'adversaire ne répondait qu'à la nouvelle du serveur. Mesuré sur le code du client : 6 images après le contact avec 90 ms de réseau aller-retour, 10 images avec 160 ms, et 1 image sans réseau. Maintenant : la même image, dans les trois cas (`Presentation.struckBy`, `applyTaken`). Le mot du serveur ne relance pas le geste ; s'il dit que le coup a été bloqué ou esquivé, le geste s'arrête.
 - **Reçu** : chacun des 35 coups légers a sa réponse (`Taken.<kit>.<coup>`), sur l'horloge du coup. La tête part du bon côté, le ventre se plie sur le pied, un genou lâche, les bras s'ouvrent. Le corps est à sa place pendant l'arrêt de l'écran, il est projeté quand l'écran repart (il sautait d'un demi-stud en une image), et le coup suivant le trouve encore pris. Le corps du joueur aussi est tenu là où le coup l'a touché ; il glissait pendant l'arrêt.

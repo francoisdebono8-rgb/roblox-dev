@@ -240,7 +240,8 @@ end
 -- not drive their bones, and each keeps a live EditableMesh, of which a client has a
 -- handful: not for a page's still body, nor for a rival who waits in the street.
 function Dress.bends(holder,body)
-	return not (holder:GetAttribute("NinjaPreview")==true or body:GetAttribute("NinjaRival")~=nil)
+	-- (DESIGN 26/12) unless the page keeps his joints alive (Client/PageActor, `jointed`)
+	return holder:GetAttribute("NinjaAlive")==true or not (holder:GetAttribute("NinjaPreview")==true or body:GetAttribute("NinjaRival")~=nil)
 end
 function Dress.wear(holder)
 	if not okMeshes then return 0 end
@@ -518,13 +519,14 @@ function Dress.skinChain(folder,body,chain)
 			-- mesh kept its bones but they were no longer driven: the sleeve hung in its rest pose
 			-- while the arm punched. The skinned piece keeps its live EditableMesh (freed with
 			-- the piece).
-			local part=AssetService:CreateMeshPartAsync(Content.fromObject(em))
+			local part=AssetService:CreateMeshPartAsync(Content.fromObject(em),{RenderFidelity=list[1].p.RenderFidelity})
 			local live=em;em=nil
 			part.Destroying:Connect(function() pcall(function() live:Destroy() end) end)
 			if folder.Parent~=body or root.Parent~=body then part:Destroy();return end
 			local first=list[1].p
 			part.Name=chain.name.."_Skin_"..gi
 			part.Material=first.Material;part.Transparency=first.Transparency;part.Reflectance=first.Reflectance
+			part.DoubleSided=first.DoubleSided -- (a cloth of one sheet, Client/Cloth)
 			part.Color=Color3.new(1,1,1);part.CastShadow=first.CastShadow
 			part.Anchored=false;part.Massless=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false
 			part.LocalTransparencyModifier=first.LocalTransparencyModifier

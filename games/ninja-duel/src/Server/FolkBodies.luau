@@ -48,6 +48,8 @@ function FolkBodies.build(id)
 	if not desc then return nil,"no archetype" end
 	local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescription(desc,Enum.HumanoidRigType.R15) end)
 	if not ok or not model then return nil,tostring(model) end
+	-- (25/12, ANIMATEUR) the village's people get the same whole arms and legs as the players (Server/BodySkin)
+	pcall(function() require(script.Parent.BodySkin).apply(model) end)
 	pcall(AvatarBody.motorize,model)
 	-- his height (soles to the top of the head, at rest)
 	local want=FolkLooks.ARCHETYPES[id].height or AvatarBody.HEIGHT
@@ -77,7 +79,7 @@ function FolkBodies.start()
 	if folder then return folder end
 	folder=Instance.new("Folder");folder.Name="FolkBodies";folder.Parent=Shared
 	task.spawn(function()
-		local ids=table.clone(FolkLooks.ORDER)
+		local ids=table.clone(FolkLooks.BODIES or FolkLooks.ORDER)
 		for _,id in FolkLooks.PREVIEW or {} do table.insert(ids,id) end
 		for _,id in ids do
 			local model,why=FolkBodies.build(id)

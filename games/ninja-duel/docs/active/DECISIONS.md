@@ -634,6 +634,18 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-071"></a>
+## DEC-071 — Une grosse mise à jour par semaine sur Roblox, avec ou sans joueurs ; la pub quand le jeu est fini (François, 26/12, 1 h 18)
+
+François, à l'OUTILLEUR : « moi je suis d'avis que maintenant chaque grosse maj soit faite direct sur roblox peu importe si on a des joueurs ou pas, on va dire une/semaine, et quand on a un jeu fini on le pub mais là de toutes façons on a pas les moins de 16 ».
+
+- **Remplace** la décision du 19/12 de ne pas publier la version du moment, et la partie de DEC-070 qui attendait un jeu fini pour sortir. Les sept points de DEC-070 restent la définition du jeu fini.
+- **Une fois par semaine**, la dernière grosse mise à jour part sur le jeu public (univers 10774567237). Elle part même si personne n'y joue encore.
+- **La pub Roblox** (Ads Manager) attend le jeu fini.
+- **Le jeu reste pour les 16 ans et plus.** Les moins de 16 ans ne sont pas visés pour l'instant (DEC-070, Kids & Select : il faut 100 joueurs de 16 ans et plus).
+- **Restent à décider avec François** : le jour de la semaine, qui publie (DEV ou CM), et le mot qui accompagne chaque mise à jour (CM). Chaque publication garde son go de François tant qu'il n'a pas dit le contraire.
+- **Son avis sur la sensation** (même message) : « pour l'instant j'ai pas encore totalement cette impression mais y a du mieux ». La phrase visée est « j'ai l'impression d'être ce ninja ».
+
 <a id="dec-070"></a>
 ## DEC-070 — Le jeu fini, selon François ; pas d'histoire, pas de quêtes, un tournoi par semaine (François, 24/12, 0 h 25 et 0 h 35)
 

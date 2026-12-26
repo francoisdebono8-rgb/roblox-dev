@@ -19,6 +19,8 @@ Preload.GROUPS={
 	{name="HubMeshData"},
 	{name="BossMeshData"},
 	{name="UiSetData"}, -- (DESIGN 25/12) the sets and the things of the pages (Client/UiSets)
+	{name="AtelierData"}, -- (DESIGN 26/12) the tailor's workshop, from Blender
+	{name="ClothData"}, -- (DESIGN 26/12) the six tops sewn for it (Client/Cloth)
 	{name="OutfitMeshData",shared=true},
 }
 -- A joint's rows (numbers) in a buffer.

@@ -924,6 +924,8 @@ def write_catalog(path):
         pc = "" if kind == "headband" else ",\n\t\tpieces={%s}" % ",".join(FALLBACK[kind](first))
         rows.append('\t{id="%s",slot="%s",name="%s",ryo=%d,colors={%s}%s%s},' % (k, kind, nm.upper(), PRICE[kind], c(cols), extra, pc))
     for k, (nm, parts) in wardrobe_models.SETS.items():
+        if k in NPC_SETS:      # (25/12) a villager may be one model: never in the shop anyway
+            continue
         cols = {}
         for m, cm in parts:
             for sl, v in cm.items():

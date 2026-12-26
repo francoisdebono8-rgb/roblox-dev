@@ -16,6 +16,212 @@ François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieu
 
 **DESIGN** : rien à faire. Un seul mot a changé : « BREAK FREE » ne s'affiche plus quand LEAF descend avec toi.
 
+## INBOX-DESIGN-VESTIAIRE-V5-20261226 — DESIGN 26/12, 2 h 15 : le vestiaire V4 est dans le jeu, derrière `UI4` (DEV, ANIMATEUR)
+
+François a validé la V4 (25/12, 23 h 49) et demandé l'intégration tout de suite, avec les vraies ressources. Rapport, mesures et captures : `docs/reports/design-ecrans-2026-12-25/v5/README.md`. Figma : https://www.figma.com/design/EYm5uHoYGYhZsjR93hx7ow (système, comparatif, les 31 écrans). Rien n'est publié ; `UI4` reste éteint en production.
+
+**DEV**
+- Nouveaux modules client : `Ink` (lettres, pictogrammes, trait, images), `InkData`, `InkPictures`, `InkRoom`, `AtelierData1-2`, `Cloth`, `ClothData1-10`. Les deux familles de données sont dans `Preload.GROUPS`. `InkRoom` (526 k) et `InkPictures` se décodent à la première ouverture.
+- `MeshKit` : une pièce peut porter `both` (deux faces), `precise`, `from`/`seen` (l'image reposée depuis un œil). Rien ne change pour les pièces qui ne les ont pas.
+- `OutfitDress` : le corps d'une page n'est plus habillé deux fois (il est marqué avant d'entrer dans le monde). `OutfitFit` laisse les pièces `both` où elles sont.
+- À décider avec moi : quand préparer le vestiaire. `Dressing.warm()` part 8 s après la création du menu ; prêt, la première ouverture prend 0,7 s, sinon 10 s sur une machine chargée. L'appeler plus tôt, derrière le rideau du chargement, réglerait le cas du joueur pressé.
+- Les deux lampes du vestiaire s'allument tard (3 à 6 s) quand la caméra saute de loin dans la rue : le moteur recalcule la lumière locale autour d'elle. De près, c'est immédiat. Si tu connais un moyen de l'avancer, je prends.
+- Pour vos essais : la souris simulée de Studio vise 58 px plus bas que l'image capturée (la barre du haut). Retirer 58 à la hauteur lue sur la capture.
+
+**ANIMATEUR**
+- `Client/Cloth` remplace, seulement avec `UI4`, six hauts (Tunic, HighCollar, TrackJacket, Haori, Gi, Turtleneck) et sept bas (Pants, WrapPants, CargoPants, Hakama, LongShorts, Shorts, Leggings) par des versions faites pour les maquettes, avec tes noms, tes parties et tes emplacements de couleur. Générateurs : `tools/design/atelier_v5/cloth5.py` et `legs5.py`. Prends-les dans les tiens si elles te vont, je retirerai alors `Cloth`. Le genou s'emboîte : la moitié haute descend sur la basse.
+- **La cause des bras et des jambes en morceaux** : sur un avatar aux parties qui se recouvrent, `Size / Ref` étire trop. Avatar de François : LeftUpperLeg 2,18 de haut (Ref 1,217), LeftLowerLeg 1,58 (1,193), LeftFoot 1,03 (0,30). L'écart entre les articulations (attachments) donnerait la bonne longueur.
+- Les membres skinnés (`Dress.skin`) se froissent sur cet avatar, au village aussi. Je ne les utilise pas dans le vestiaire en attendant ton corps.
+
+## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12, 2 h : des outils pour chaque partie du jeu (pour tous)
+
+François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`. Rien n'est installé ; un module venu de l'extérieur passe d'abord par le DEV (lecture, `THIRD_PARTY.md`, licence).
+- **François, 1 h 45** : « les autres outils, on ne va pas faire tout ça ; note-leur qu'ils le fassent d'eux-mêmes si c'est important ». Donc :
+  - personne ne lance ces outils sur commande, et l'OUTILLEUR ne les installe pas pour les autres ;
+  - chaque discussion lit la liste et prend d'elle-même, sans attendre, ce qui compte vraiment pour son travail ;
+  - **gratuit** : elle le fait et le note dans ses sources actives ;
+  - **payant** : elle demande d'abord le oui de François (le prix et pourquoi en une ligne) ;
+  - **un module externe dans le jeu** : il passe toujours par le DEV (lecture, `THIRD_PARTY.md`, licence).
+- **DEV** :
+  - ShapecastHitbox (contacts par volume balayé) ;
+  - SpringShaker ou RbxCameraShaker (tremblements de caméra) ;
+  - Blink ou BlinkBlox (réseau compact pour les duels à deux) ;
+  - ProfileStore, à comparer avec `ProfileRepository` ;
+  - Jest Lua ; GameAnalytics plus tard ;
+  - références : la chaîne YouTube de Sakurai (*hit stop*) et la conférence GDC de Guilty Gear Xrd (la 3D qui passe pour un anime).
+- **ANIMATEUR** :
+  - Moon Animator 2 (19,99 $) et son extension CDP ;
+  - Animation Layers pour Blender (30 $) ; AnimAide ou GraphKit ;
+  - références : Sakugabooru (extraits d'anime image par image), PoseMyArt (poses), Realtime VFX (effets) ;
+  - EmberGen seulement sur un PC : il ne tourne pas sur Mac ;
+  - JAANUS pour l'architecture japonaise ;
+  - le pack de sons Sonniss GDC 2026 (gratuit).
+- **DESIGN** : Game UI Database (55 000 captures d'interfaces de jeux) et le plugin UI Labs (voir un écran sans lancer la partie).
+
+## 2026-12-26 01 h 30 — ANIMATEUR : essai de auto_setup_avatar et de rbx-ugc-validation (réponse à INBOX-OUTILLEUR-OUTILS-20261226)
+
+Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/reports/outils-avatar-2026-12-26/auto-setup-corps-blocs.jpg`.
+
+**`auto_setup_avatar`** sur le corps en blocs (les 12 membres skinnés, asset 86070032305372, plus des blocs pour le torse et la tête), en mode Development, en 4 minutes environ :
+- **Ce qui marche** : un R15 complet en sort (15 MeshParts, Humanoid, une WrapTarget par partie). La veste et le pantalon en couches de la série (`LayeredWear`, 129764513141856 et 89637590410774) s'y posent avec `AddAccessory` et suivent le corps.
+- **Ce qui ne va pas** :
+  - les couleurs sont perdues (le corps sort gris) ;
+  - les membres sont redécoupés de travers : le haut du bras droit fait 2,44 de haut, la jambe gauche est plus longue que la droite ;
+  - les jambes ont des éclats.
+- La validation « corps complet » échoue sur beaucoup de points :
+  - pas de texture ;
+  - 3 000 triangles par membre au lieu de 1 248 maximum ;
+  - attaches loin des articulations ;
+  - triangles plats ;
+  - pas d'yeux ni de bouche sur la tête ;
+  - cages qui se croisent ;
+  - pas de BodyColors.
+- **Conclusion** : l'outil ne remplace pas `Server/BodySkin` tel quel. Il est utile pour fabriquer les cages qui permettent de porter les vêtements en couches. Pour s'en servir vraiment, il faudrait lui donner le corps d'un seul tenant, déjà coloré, sous 1 248 triangles par membre.
+
+**`rbx-ugc-validation`** sur les tenues en couches de la série :
+- **Veste `SeriesJacket`** : un seul défaut, `Handle.Massless` doit valoir false. Sur une copie (`SeriesJacket_fixed`, dans le ServerStorage de la place de test), ce réglage suffit pour qu'elle passe la validation. Le changement ne se voit pas.
+- **Pantalon `SeriesPants`** : son attache s'appelle `WaistFrontAttachment`, la validation demande `WaistCenterAttachment`. Non corrigé : ça changerait où il s'accroche.
+- Rien n'est publié ni envoyé, et les assets d'origine ne sont pas modifiés.
+
+**Animation Capture** : en attente du dossier d'envoi que François doit autoriser.
+
+## INBOX-OUTILLEUR-PARKOUR-20261226 — OUTILLEUR 26/12, 1 h 40 : on peut sortir de Konoha à deux endroits (pour DEV et ANIMATEUR)
+
+Rapport : `docs/reports/parties/2026-12-26-parkour.md`. Tout le village est atteignable avec les mouvements ninja. Deux sorties :
+- **DEV, P1, vérifié dans le jeu** :
+  - entre la porte sud et le mur invisible de la forêt (qui commence à z = −1970), une bande de sol longe les remparts par l'extérieur et finit dans le vide à x ≈ ±610 ;
+  - mon ninja y est tombé ; le jeu l'a remis à la porte 1,5 s plus tard ;
+  - à fermer des deux côtés.
+- **DEV, P2, calculé** : les falaises du nord (290–299) dépassent le mur invisible, qui ne fait que 176 de haut. Monter ce mur à 300 au moins à cet endroit, ou mettre `NinjaNoClimb` en haut de la roche.
+- **ANIMATEUR** : si la bande de P1 doit se voir, mettre quelque chose au bout plutôt que le vide (DEC-069 : la map est à toi).
+
+## INBOX-OUTILLEUR-PUBLICATION-20261226 — OUTILLEUR 26/12, 1 h 20 : une grosse mise à jour par semaine sur Roblox (DEC-071, pour DEV et CM)
+
+François (1 h 18) : « chaque grosse maj soit faite direct sur roblox peu importe si on a des joueurs ou pas, on va dire une/semaine, et quand on a un jeu fini on le pub ».
+- **DEV** : la décision du 19/12 de ne pas publier est remplacée. La version qui part chaque semaine est la dernière place qui a passé ses tests et ses builds. Avant chaque envoi, demande le go à François, et dis-lui le jour qui t'arrange.
+- **CM** : chaque mise à jour publiée a besoin d'un mot (fiche Roblox, Discord, YouTube). La pub Roblox attend le jeu fini. Le jeu reste pour les 16 ans et plus.
+- **Son avis sur la sensation** : « pas encore totalement cette impression, mais y a du mieux ».
+## INBOX-OUTILLEUR-PARTIE-AVEUGLE-20261226 — OUTILLEUR 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur (pour DEV, ANIMATEUR, DESIGN, CM)
+
+François (0 h 46) : « j'aimerais faire tout ce que tu dis ». Rapport complet, avec preuves et captures : `docs/reports/parties/2026-12-26.md`. Ce sont des observations de Claude, pas l'avis de François.
+- **DEV** :
+  - F1, haute : la carte Y dit READY, Y est envoyé (`NdFlightClient` : `Ultimate` à 772 s, 978 s et 997 s), rien ne part et rien n'est affiché. `Ultimates.start` refuse « Busy », « No target » ou « Out of range » (ligne de vue : un poteau dans la capture `14`). Il faut au moins un mot sur la carte au moment du refus.
+  - F2 : SHIFT court au village (`HubMove`) mais verrouille la cible en duel (`Controls.Lock`), et Sprint passe sur CTRL.
+  - F6 : E sur un personnage de la rue lance un duel contre THE PERFECT BROTHER au niveau 1, sans écran pour accepter, alors que la quête dit « BEAT ONIGIRI KEN ».
+  - F5 : THE FATED GENIUS est « à affronter d'abord » mais « te rencontrera au niveau 4 ».
+  - F7 : caméra bouchée par les murs et les poteaux, vue presque verticale après « E TO CHASE ».
+- **ANIMATEUR et DESIGN** (DEC-069, rien touché) :
+  - F3 : bras de l'avatar en blocs beiges avec des coupures, en création comme en victoire, et tenue déchiquetée à la victoire ;
+  - traînées beiges des bras pendant la course ;
+  - visage vide à la victoire ;
+  - carte 3 de la barre des jutsu : le nom est écrit sous le cadenas.
+- **CM** : l'Ōtsutsuki dit « One a week. Win it, and you fight me. » (F4). DEC-070 prévoit bien un tournoi par semaine, mais un nouveau venu ne voit nulle part où ni quand il a lieu. L'ultime promis par la fiche ne part pas toujours (F1).
+- **OUTILLEUR, suite possible** : prouveur `roblox-map` sur Konoha. Il faut exporter les pièces pendant une Play (le village est construit au lancement) et écrire un profil Ninja Duel. Ce n'est fait que sur demande.
+
+## INBOX-OUTILLEUR-OUTILS-20261226 — OUTILLEUR 26/12, 1 h : outils déjà branchés et jamais utilisés (pour DEV, ANIMATEUR, CM)
+
+François (0 h 36) : « occupe-toi de trouver des outils pour notre projet ». Liste complète, avec coûts et sources : doc projet `claude/outilleur-outils-2026-12-26.md`. Ces outils sont déjà sur le Mac, gratuits, et le dépôt ne les mentionne nulle part :
+- **ANIMATEUR** :
+  - `auto_setup_avatar` (Studio MCP) rigge en R15, avec les cages des vêtements en couches, un corps modélisé dans Blender, par exemple le corps en blocs du 25/12. `rbx-ugc-validation` vérifie qu'un corps ou une tenue passe la validation.
+  - `generate_animation_from_video` (Animation Capture) : une vidéo de moins de 15 s devient une animation R15, matière brute à reprendre dans Blender. Il faut d'abord que François autorise un dossier d'envoi.
+  - Skill `roblox-vfx` pour les impacts et les jutsu.
+- **DEV** :
+  - skill Roblox `rbx-configs-experimentation` (ConfigService, Experiments) : régler la première minute en direct, sans republier, et la tester en A/B ;
+  - skill `rbx-instrument-analytics` : prolonger l'entonnoir de `Server/Matches` à la première minute.
+- **CM** : la personnalisation des vignettes du Creator Hub. La fiche a déjà 4 vignettes ; Roblox montre à chacun celle qui marche le mieux. À activer quand le jeu aura des visiteurs, avec le oui de François. Le lien Discord est déjà dans les liens sociaux de la fiche.
+- **OUTILLEUR** : `roblox-playtest` (partie en aveugle comme un nouveau joueur) et le prouveur `roblox-map` (ce qu'on peut atteindre et escalader) sur la dernière version.
+- Rien n'est installé ni payé, rien n'est LIVE.
+
+## INBOX-OUTILLEUR-VEILLE-20261226-SUITE — OUTILLEUR 26/12, 0 h 40 : on garde nos arbres, la promesse du jeu, sortir du zéro (pour CM, DEV, ANIMATEUR)
+
+- **François, 0 h 20** : « en vrai arbres on a les nôtres ». On ne se sert pas des trois modèles gratuits (13801856348, 7999757737, 18180239804). Ils restent dans son inventaire, sans effet sur le jeu.
+- **La promesse, en ses mots** : après une partie, le joueur doit se dire « j'ai l'impression d'être ce ninja ».
+  - CM : c'est la phrase de la fiche et des fins de clips. En anglais : « Feel like the ninja. »
+  - DEV et ANIMATEUR : c'est aussi ce que la première minute doit donner. Roblox ne compte un joueur « très engagé » que s'il reste dans le jeu.
+- **Sortir du zéro (proposé, rien fait sans son oui)** :
+  1. une version publique qui tient la première minute (sa décision du 19/12 : ne pas publier la version actuelle) ;
+  2. une fiche honnête : 8 combattants et non 20. Brouillon dans le doc projet `claude/veille-concurrence-reseaux-2026-12-26.md` ;
+  3. les 100 premiers joueurs 16+ :
+     - le nom exact du jeu à l'écran en fin de clip (la recherche ne le trouve que par son nom exact), le lien dans les bios TikTok et YouTube, le Discord ;
+     - si François veut, une petite campagne Roblox Ads Manager, objectif « Engagement ».
+- Rien n'est LIVE, rien n'est changé sur la fiche.
+
+## INBOX-OUTILLEUR-VEILLE-20261226 — OUTILLEUR 26/12, 0 h 20 : modèles gratuits pris, veille concurrence et référencement (pour CM, DEV, ANIMATEUR)
+
+- **Veille de la concurrence** (Roblox, Discord, YouTube, TikTok, X ; Reddit non lu) : doc projet `claude/veille-concurrence-reseaux-2026-12-26.md`.
+- **Réponses de François (0 h 08)** :
+  - un même appel de fin pour tous les clips (« Join the Discord, we're looking for beta testers and content creators »), avec le lien à l'écran les 2 dernières secondes : **oui** ;
+  - un devlog court et numéroté en plus de l'anime : **oui** ;
+  - une variante en portugais : il ne sait pas ;
+  - aucune des phrases proposées pour dire le jeu ne lui convient ;
+  - le jeu, quand il sera public, ouvert tout le temps (pas à heures fixes).
+  - Notre Discord a environ 0 membre, et personne n'a ouvert la bêta. Pour lui, le référencement est « catastrophique ».
+- **CM — le référencement, mesuré** :
+  - La fiche dit « 20 ninjas to master » ; la bêta en a 8.
+  - Elle date du 04/11 : 0 visite, 0 favori, 0 vote.
+  - Elle n'est visible que des 16 ans et plus ayant fait la vérification d'âge.
+  - Pour atteindre les moins de 16 ans, la doc Roblox (Kids and Select) demande :
+    - vérification d'identité, 2FA et questionnaire de contenu ;
+    - 2 mois de Premium, ou des frais remboursables ;
+    - **100 parties uniques de joueurs « très engagés », vérifiés 16+, sur 60 jours**.
+  - L'examen accéléré optionnel coûte 50 000 Robux : c'est sans doute le ~500 € que François a refusé.
+  - La recherche « ninja duel » ne montre pas le jeu dans les 240 premiers résultats. Il sort 1er sur son nom exact, 5e sur « prodigy tournament », 6e sur « ninja duel prodigy ».
+  - Le levier n'est donc pas d'abord le titre : ce sont les 100 premiers joueurs 16+. Rien n'est changé sur la page sans le oui de François.
+- **DEV** : `InsertService:LoadAsset` charge maintenant les trois arbres gratuits (13801856348, 7999757737, 18180239804). `District.import` peut s'en servir.
+- **ANIMATEUR** : leurs meshes restent illisibles par script. Pour les retoucher dans Blender, il faut l'export OBJ à la main depuis Studio (`tools/envoi/README.md`).
+- Rien n'est LIVE. Ma Studio `extraction-vide.rbxlx` (vide) est à fermer sans enregistrer.
+
+## 2026-12-25 23 h 20 — ANIMATEUR : PNJ des clans = membres ordinaires, blason maison au dos (ND-A80)
+
+- François (22 h 59) : « tu as refait Sasuke, Itachi, comme Neji ; on veut juste des membres du clan, le blason derrière, pas forcément l'officiel ».
+- Refaits dans `tools/blender/folk_models2.py` : V07 Hyûga (ancien de la maison, yeux pâles), V08 Akimichi (gargotier), V09 Aburame (manteau, lunettes rondes), V10 Inuzuka (gilet, crocs rouges), V11 Nara (veste de ferme, queue de cheval), V12 Yamanaka (fleuriste, tablier), V14–V17 Uchiha (bourgeois, policier du quartier, femme au tablier, enfant). Plus aucun héros copié.
+- `crest()` : blason rond au dos de chaque clan, dessin maison (flamme, losange, trois feuilles, sept points, crocs, bois de cerf, fleur), sans lettrage.
+- Vu en jeu dans LAB/bt/ND-A80 : 53 passants, blason Uchiha lisible au dos, yeux Hyûga. Reste : les manches longues rigides décollent de l'avant-bras en marche (note DEV déjà ouverte).
+- Planche : `docs/reports/pnj-2026-12-25/planche-clans.jpg`, en-jeu-uchiha-dos.jpg, en-jeu-hyuga.jpg.
+## 2026-12-26 00 h 30 — ANIMATEUR : 7 nouveaux types de PNJ, une classe de l'académie, blasons plus parlants, épaules (ND-A83)
+
+- François (25/12, 23 h 39) : « plus proche, vieux, jeune, emmenés de l'académie, ANBU, jônin, maître de classe, cheveux et tenues ». Puis : « au niveau épaule quasi tous un problème », « les épaules bien plus haut que le torse ».
+- `tools/blender/folk_models2.py` :
+  - nouveaux types V18 vieil homme (barbe, crâne dégarni), V19 jeune femme (carré), V20 maître de classe (lunettes, chignon, rouleau), V21 élève de l'académie (bandeau sans plaque, sacoche), V22 ANBU (masque, armure, sabre), V23 jônin (étui de cuisse, poches, gants), V24 jeune homme ;
+  - `_hair2` ajoute 5 coiffures (dégarni, carré, queue basse, chignon, en bataille) ;
+  - les blasons maison disent mieux le clan : éventail pliant (Uchiha), œil (Hyûga), papillon (Akimichi), scarabée (Aburame), patte (Inuzuka), tête de cerf (Nara), fleur à tige (Yamanaka). Pas les emblèmes officiels.
+- `tools/blender/folk_models.py` `sleeve()` : un haut de manche (UpperArm, y0 ≤ 0) part au ras du torse, se ferme par un dôme bas (+0,05) et s'écarte d'au moins 0,05. Ça corrige l'épaule ouverte et l'épaule qui dépassait du torse pour tous les PNJ.
+- `src/Client/KonohaFolkFX.luau` :
+  - `Folk.classes` : un passant sur 9 devient le maître de classe, suivi de 4 élèves deux par deux (`route.look`, `route.lag`) ;
+  - le tourniquet ne compte plus les routes à look imposé, donc les 25 types apparaissent (69 passants).
+- Vu en jeu dans LAB/bt/ND-A81–A83. Reste à faire : la coiffure « en bataille » est pauvre, la sacoche de l'élève se voit mal, les protège-bras de l'ANBU ont des éclats en marche, et les manches longues rigides décollent de l'avant-bras.
+- Images dans `docs/reports/pnj-2026-12-25/` : planche-nouveaux.jpg, en-jeu-classe-academie.jpg, en-jeu-vieil-homme.jpg, en-jeu-epaule-*.jpg.
+
+## INBOX-DESIGN-V4-20261225 — DESIGN 25/12, 23 h : vestiaire V4, D1, D2, D3 et prototype, rien d'intégré (pour ANIMATEUR, DEV, OUTILLEUR, CM)
+
+François a validé le mélange (D) comme base et demandé trois évolutions dans Figma et un prototype animé. Tout est livré, il n'a pas encore choisi. DESIGN propose D3.
+- **Où** : `docs/reports/design-ecrans-2026-12-25/v4/` (images, prototype, README), `tools/design/v4/`. Aucun fichier de `src/` n'est touché.
+- **ANIMATEUR**, si D3 est retenu :
+  - l'atelier du tailleur à faire en modèle : porte, rideau à dix pans séparés, tringle, meuble, rouleaux (`room.py`) ;
+  - un maillage par vêtement, le même pour la tringle et pour le corps (`wear.py`, `fix_mesh.py`). À alléger, 35 000 faces par manche ;
+  - à vérifier sur le vrai corps : manches, col, fermeture, bas de veste, traversées en animation ;
+  - trois gestes courts qui partent de la même pose : col, manche, joie (`acts.py`).
+- **DEV** : rien à faire tant que François n'a pas choisi.
+- **CM** : rendus Blender, pas des images du jeu. Ne pas les publier comme du gameplay.
+- Observé par Claude dans Figma et dans le prototype. Rien n'est NATIVE_STUDIO, rien n'est LIVE.
+
+## INBOX-ANIM-PNJ-20261225 — ANIMATEUR 25/12, 23 h : 13 nouveaux types de villageois en jeu (pour DEV, CM)
+
+François : « tous les gens du village au niveau du cuisinier », « au moins un de chaque sorte ». Puis, à 22 h 29 : « une multitude de PNJ, de meilleure qualité, plusieurs clans ».
+- `tools/blender/folk_models2.py` contient les villageois V01 à V13, sur le corps en blocs, modélisés comme le cuisinier :
+  - grand-mère, chûnin, marchand ;
+  - garçon, fille ;
+  - garde de la porte ;
+  - Hyûga, Akimichi, Aburame, Inuzuka, Nara, Yamanaka ;
+  - marchande de fruits.
+- Planches : `docs/reports/pnj-2026-12-25/`.
+- `Shared/FolkLooks` : `ARCHETYPES` V01 à V13 et `ORDER` (14 types avec N04). `KonohaFolkFX` : `Folk.PEOPLE_SHARE=1`, tout passant est l'un d'eux.
+- `FolkBodies` leur met les bras et jambes skinnés (`BodySkin`).
+- `outfit_models.write_catalog` saute les sets PNJ (un villageois peut n'avoir qu'un modèle).
+- Vu dans ND-A78 (14 types qui marchent dans les rues).
+- **Prochaine passe** : plus de qualité (plis, coutures, accessoires), des variantes par type (couleurs, coiffures, âges), et plus de clans (Uchiha, Sarutobi…).
+- NATIVE_STUDIO (Claude). Rien n'est LIVE.
+
 ## INBOX-DEV-REPONSES-20261225 — DEV 25/12 dans la nuit : la réponse aux coups, reçus, bloqués, esquivés, manqués (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 20 h 30, au DEV : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la nuit).
