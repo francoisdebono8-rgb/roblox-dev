@@ -30,6 +30,11 @@ R.AT={split=0,strike=.25,hold=.10,name=.36,cut=.45,fist=.75,gains=1.1,each=.12,o
 R.MOVES={{"Guard",0},{"Guard",.75},{"Win",1.02},{"WinOn",1.34}}
 
 -- ------------------------------------------------------------------ pure
+-- (DESIGN 26/12, seen in Studio on a screen of 2.25 for 1: « The silver plate » began in the night) The band's lower edge comes
+-- down towards the left, and lower the wider the screen: from where, along it, what stands at `top` is clear of it.
+function R.clear(wide:number,edge:number,lean:number,top:number):number
+	return wide/2-(top-edge)/math.tan(math.rad(math.abs(lean)))
+end
 function R.measures(x:number,y:number):(any,number)
 	local M=if y<560 and x>y then R.PHONE else R.WIDE
 	return M,math.min(x/M.w,y/M.h)
@@ -172,7 +177,7 @@ function R:lay()
 	-- what it brings, on one line under the band
 	local G=M.gains
 	local z=size(G[3])
-	local x=px(G[1])
+	local x=math.max(px(G[1]),R.clear(view.X,down(M.foot[1]),M.foot[2],down(G[2])-z*1.1))
 	for _,q in self.items do
 		if q.on then
 			q.sign.Size=UDim2.fromOffset(px(G[4]),px(G[4]));q.word.TextSize=z;q.word.Size=UDim2.fromOffset(0,z)

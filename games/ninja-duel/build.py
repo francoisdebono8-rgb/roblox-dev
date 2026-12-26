@@ -267,6 +267,7 @@ TEST_RUNNERS.append(('lune','tests/Pages.spec.luau'))
 # (26/12) the duel's screen of the DESIGN's V7, against the mock-up's own measures
 TEST_RUNNERS.append(('lune','tests/FightHud.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/FightEnd.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/InkBody.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/FightPoster.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/RankUp.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/RankPath.spec.luau'))

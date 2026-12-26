@@ -192,7 +192,11 @@ function Preview.shot(parent,body,full)
 	vp.BackgroundTransparency=1;vp.BorderSizePixel=0;vp.Ambient=Color3.fromRGB(215,206,196);vp.LightColor=Color3.fromRGB(255,250,242)
 	-- (27/11, « peu lisible ») lit from the front and above, as the lens sees it
 	vp.LightDirection=Vector3.new(.3,-.8,.6)
+	-- (DESIGN 26/12, seen in Studio: nobody on his side of the poster) his own character cannot be copied unless it is asked
+	local was=body.Archivable
+	body.Archivable=true
 	local model=body:Clone()
+	body.Archivable=was
 	pcall(function() require(game:GetService("ReplicatedStorage").NinjaDuel.Face).onSkin(model) end)
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.Anchored=true end end
 	pcall(function()

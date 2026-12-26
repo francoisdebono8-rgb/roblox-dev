@@ -117,6 +117,7 @@ run InkSkin  "$LUNE" run tests/InkSkin.spec.luau
 run Pages    "$LUNE" run tests/Pages.spec.luau
 run FightHud "$LUNE" run tests/FightHud.spec.luau
 run FightEnd "$LUNE" run tests/FightEnd.spec.luau
+run InkBody "$LUNE" run tests/InkBody.spec.luau
 run FightPoster "$LUNE" run tests/FightPoster.spec.luau
 run RankUp "$LUNE" run tests/RankUp.spec.luau
 run RankPath "$LUNE" run tests/RankPath.spec.luau

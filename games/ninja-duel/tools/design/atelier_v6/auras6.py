@@ -111,7 +111,10 @@ def chakra():
         layers(b,lambda k,s=s:tongue([(X(150),440),(X(250),380),(X(236),250),(X(160),150)],46*k),C,8)
         for x,y,r in ((250,200,11),(120,96,9),(270,330,8)): star_(b,X(x),y,r,C)
     return b
-FX=dict(Ember=ember,Storm=storm,Legend=legend,Sakura=sakura,Ink=inkwash,Fireflies=fireflies,Frost=frost,Thunder=thunder,Shadow=shadow)
+def flame():
+    """white, for the five natures: the mantle of the level gained (Client/GainInk), told its colour in the game (ImageColor3)"""
+    C=((150,150,150),(206,206,206),(255,255,255));b,f=L(),L();ring(b,C);mantle(b,C,1.);feet(b,f,C,.86);return b,None,f
+FX=dict(Flame=flame,Ember=ember,Storm=storm,Legend=legend,Sakura=sakura,Ink=inkwash,Fireflies=fireflies,Frost=frost,Thunder=thunder,Shadow=shadow)
 def fx():
     """the same auras without him: they rise behind the real one, on the tailor's cloth (Client/Dressing, D:shine) -> Client/InkFlare.luau"""
     import base64;from backports import zstd
@@ -125,7 +128,7 @@ def fx():
         v=((im+8)//17).clip(0,15).astype(np.uint8)[...,[2,1,0,3]];v[v[...,3]==0]=(1,1,1,0)
         d=base64.b64encode(zstd.compress((v[...,0]|(v[...,1]<<4)).tobytes()+(v[...,2]|(v[...,3]<<4)).tobytes(),19)).decode();o+=f'\tFlare{n}={{288,432,"{d}"}},\n'
         g=np.array([48,26,20] if n not in ("Ink","Shadow") else [204,221,238]);T.append((im[...,:3]*(al/255)+g*(1-al/255)).clip(0,255).astype(np.uint8))
-    open("/home/claude/roblox-dev/games/ninja-duel/src/Client/InkFlare.luau","w").write(o+"}\n");print("InkFlare",len(o)//1000,"k");cv2.imwrite("fx.jpg",np.vstack([np.hstack(T[:5]),np.hstack(T[5:])]))
+    open("/home/claude/roblox-dev/games/ninja-duel/src/Client/InkFlare.luau","w").write(o+"}\n");print("InkFlare",len(o)//1000,"k");T+=[T[0]*0]*(-len(T)%6);cv2.imwrite("fx.jpg",np.vstack([np.hstack(T[i:i+6]) for i in range(0,len(T),6)]))
 if __name__=="__main__":
     os.makedirs("au",exist_ok=True);w=[a for a in sys.argv[1:] if a[0]!="-"]
     if "--lua" in sys.argv: lua();sys.exit()

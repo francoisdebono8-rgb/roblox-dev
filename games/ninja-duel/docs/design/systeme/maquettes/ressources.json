@@ -1,0 +1,10287 @@
+{
+ "achat-fait-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 422.0,
+    "y": -39.0,
+    "l": 448.5,
+    "h": 448.5,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui, dedans",
+    "fichier": "elements/lui-dedans-145e.png",
+    "x": 446.4,
+    "y": 15.6,
+    "l": 348.0,
+    "h": 382.2,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Short Haori, indigo",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "The tailor keeps it with your clothes",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Wear it now",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the market",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "640",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "IT IS YOURS"
+  ]
+ },
+ "achat-fait": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 800.0,
+    "y": -90.0,
+    "l": 1035.0,
+    "h": 1035.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui, dedans",
+    "fichier": "elements/lui-dedans-145e.png",
+    "x": 774.5,
+    "y": 36.0,
+    "l": 803.0,
+    "h": 882.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Short Haori, indigo",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "The tailor keeps it with your clothes",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "Wear it now",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the market",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "640",
+    "corps": 23,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "IT IS YOURS"
+  ]
+ },
+ "achat-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 16.9,
+    "y": -15.6,
+    "l": 429.0,
+    "h": 429.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-de30.png",
+    "x": 4.4,
+    "y": 9.5,
+    "l": 213.1,
+    "h": 298.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "le dessin",
+    "fichier": "elements/le-dessin-8b4b.png",
+    "x": 6.7,
+    "y": 79.3,
+    "l": 208.7,
+    "h": 229.2,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Yours for good, in indigo",
+    "corps": 15.5,
+    "graisse": 600
+   },
+   {
+    "mots": "It is a look: it changes nothing in a duel",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "In your purse",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "1,240",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "After",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "640",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Buy it for 600 Ryō",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Not now",
+    "corps": 15,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "SHORT HAORI"
+  ]
+ },
+ "achat": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 32.0,
+    "y": -36.0,
+    "l": 990.0,
+    "h": 990.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-de30.png",
+    "x": 9.4,
+    "y": 19.8,
+    "l": 451.2,
+    "h": 620.4,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "le dessin",
+    "fichier": "elements/le-dessin-f5ed.png",
+    "x": 14.1,
+    "y": 154.9,
+    "l": 441.8,
+    "h": 485.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Yours for good, in indigo",
+    "corps": 24,
+    "graisse": 600
+   },
+   {
+    "mots": "It is a look: it changes nothing in a duel",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "In your purse",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "1,240",
+    "corps": 30,
+    "graisse": 700
+   },
+   {
+    "mots": "After",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "640",
+    "corps": 30,
+    "graisse": 700
+   },
+   {
+    "mots": "Buy it for 600 Ryō",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Not now",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "SHORT HAORI"
+  ]
+ },
+ "affiche-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": -60.0,
+    "y": 10.0,
+    "l": 460.0,
+    "h": 420.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-219d.png",
+    "x": 92.0,
+    "y": 66.0,
+    "l": 233.4,
+    "h": 392.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e3f0.png",
+    "x": 430.0,
+    "y": 0.0,
+    "l": 460.0,
+    "h": 420.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "son rival",
+    "fichier": "elements/son-rival-b416.png",
+    "x": 536.4,
+    "y": 34.0,
+    "l": 253.6,
+    "h": 392.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -40.0,
+    "y": -40.0,
+    "l": 80.0,
+    "h": 80.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Chunin, 12 wins in a row",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Wants your headband",
+    "corps": 13,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "FORGESTUDIO",
+   "THE WANDERER"
+  ]
+ },
+ "affiche": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village, flou",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": -160.0,
+    "y": 60.0,
+    "l": 1000.0,
+    "h": 900.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-3e7f.png",
+    "x": 84.0,
+    "y": 196.0,
+    "l": 512.0,
+    "h": 860.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e3f0.png",
+    "x": 760.0,
+    "y": 20.0,
+    "l": 1000.0,
+    "h": 900.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "son rival",
+    "fichier": "elements/son-rival-c4d0.png",
+    "x": 983.6,
+    "y": 120.0,
+    "l": 556.4,
+    "h": 860.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -92.0,
+    "y": -92.0,
+    "l": 184.0,
+    "h": 184.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Chunin, 12 wins in a row",
+    "corps": 22,
+    "graisse": 600
+   },
+   {
+    "mots": "Wants your headband",
+    "corps": 22,
+    "graisse": 600
+   },
+   {
+    "mots": "The great bridge, first to two rounds",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "FORGESTUDIO",
+   "THE WANDERER"
+  ]
+ },
+ "annonces-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-dbea.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 106.0,
+    "h": 106.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -3.2,
+    "y": 96.0,
+    "l": 118.4,
+    "h": 22.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -6.0,
+    "l": 608.4,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -6.0,
+    "l": 728.1,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -6.0,
+    "l": 335.9,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -6.0,
+    "l": 653.9,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -6.0,
+    "l": 591.6,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Clumsy Riku hit you. Hit him back to fight",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Asked Sumi for a duel. Waiting for her",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Take it back",
+    "corps": 13.8,
+    "graisse": 700
+   },
+   {
+    "mots": "Paper Yuki said no",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Nothing is being saved right now. You can play",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Not enough Ryō, 360 short",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "See what pays",
+    "corps": 13.8,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "annonces": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-30d4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 206.0,
+    "h": 206.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 21.4,
+    "y": 194.0,
+    "l": 169.2,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 70.0,
+    "h": 70.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -56.0,
+    "y": -14.0,
+    "l": 1020.3,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -56.0,
+    "y": -14.0,
+    "l": 1218.7,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -56.0,
+    "y": -14.0,
+    "l": 584.2,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -56.0,
+    "y": -14.0,
+    "l": 1093.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -56.0,
+    "y": -14.0,
+    "l": 1000.3,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Clumsy Riku hit you. Hit him back to fight",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Asked Sumi for a duel. Waiting for her",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Take it back",
+    "corps": 22.080000000000002,
+    "graisse": 700
+   },
+   {
+    "mots": "Paper Yuki said no",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Nothing is being saved right now. You can play",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Not enough Ryō, 360 short",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "See what pays",
+    "corps": 22.080000000000002,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "boutique-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 6.6,
+    "y": 6.2,
+    "l": 152.7,
+    "h": 152.7,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 35.7,
+    "y": 35.7,
+    "l": 94.7,
+    "h": 94.7,
+    "jeu": "Ink.draw : \"shop\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 6.6,
+    "y": 6.8,
+    "l": 152.7,
+    "h": 152.7,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 21.9,
+    "y": 21.9,
+    "l": 122.2,
+    "h": 122.2,
+    "jeu": "Ink.draw : \"shop\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 6.6,
+    "y": 7.4,
+    "l": 152.7,
+    "h": 152.7,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 6.6,
+    "y": 6.6,
+    "l": 152.7,
+    "h": 152.7,
+    "jeu": "Ink.draw : \"shop\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "1,240",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Fighters",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfits",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Rare looks",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "VIP",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Ryō",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Playing pays too",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "A duel won",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "40",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The first win of the day",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "120",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The tournament",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "300",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The next rank",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "700",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Roblox asks you to confirm",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Get 3,000 Ryō",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "1,000",
+   "3,000",
+   "8,000",
+   "SHOP"
+  ]
+ },
+ "boutique": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 11.4,
+    "y": 12.6,
+    "l": 263.1,
+    "h": 263.1,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 61.4,
+    "y": 61.4,
+    "l": 163.1,
+    "h": 163.1,
+    "jeu": "Ink.draw : \"shop\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 11.4,
+    "y": 13.9,
+    "l": 263.1,
+    "h": 263.1,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 37.8,
+    "y": 37.8,
+    "l": 210.5,
+    "h": 210.5,
+    "jeu": "Ink.draw : \"shop\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-560b.png",
+    "x": 11.4,
+    "y": 15.2,
+    "l": 263.1,
+    "h": 263.1,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "les pieces",
+    "fichier": "elements/les-pieces-e28c.png",
+    "x": 11.4,
+    "y": 11.4,
+    "l": 263.1,
+    "h": 263.1,
+    "jeu": "Ink.draw : \"shop\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "1,240",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Fighters",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfits",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Rare looks",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "VIP",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Ryō",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "000 Robux",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Playing pays too",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "A duel won",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "40",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The first win of the day",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "120",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The tournament",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "300",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The next rank",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "700",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The price is the one of the game's Roblox page",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "Get 3,000 Ryō",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Roblox asks you to confirm. Nothing is paid before that",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "1,000",
+   "3,000",
+   "8,000",
+   "SHOP"
+  ]
+ },
+ "chargement-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 203.6,
+    "y": -39.0,
+    "l": 436.8,
+    "h": 436.8,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "La Porte, peinte trait par trait",
+    "fichier": "elements/la-porte-peinte-trait-par-trait-25c9.png",
+    "x": 285.5,
+    "y": 3.9,
+    "l": 273.0,
+    "h": 273.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Guard at the last moment: the blow comes back to him",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "The market is opening",
+    "corps": 13,
+    "graisse": 500
+   }
+  ],
+  "lame": [
+   "NINJA DUEL"
+  ]
+ },
+ "chargement": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 296.0,
+    "y": -90.0,
+    "l": 1008.0,
+    "h": 1008.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "La Porte, peinte trait par trait",
+    "fichier": "elements/la-porte-peinte-trait-par-trait-25c9.png",
+    "x": 485.0,
+    "y": 9.0,
+    "l": 630.0,
+    "h": 630.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Guard at the last moment: the blow comes back to him",
+    "corps": 23,
+    "graisse": 600
+   },
+   {
+    "mots": "The market is opening",
+    "corps": 17,
+    "graisse": 500
+   }
+  ],
+  "lame": [
+   "NINJA DUEL"
+  ]
+ },
+ "choix-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le voyou, vu de pres",
+    "fichier": "elements/le-voyou-vu-de-pres-3524.png",
+    "x": 84.4,
+    "y": 23.4,
+    "l": 262.4,
+    "h": 421.2,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -28.0,
+    "l": 366.0,
+    "h": 60.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 366.0,
+    "h": 64.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 366.0,
+    "h": 64.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« Toll street. Eighty Ryō, please. »",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight him",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Win, and you take 120 of his",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Pay",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "80 of your 1,240 Ryō",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Run",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "If you are fast enough",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Then he swings first",
+    "corps": 13.5,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le voyou, vu de pres",
+    "fichier": "elements/le-voyou-vu-de-pres-3524.png",
+    "x": 160.0,
+    "y": 54.0,
+    "l": 605.6,
+    "h": 972.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -60.0,
+    "y": -54.0,
+    "l": 660.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 590.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 590.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« Toll street. Eighty Ryō, please. »",
+    "corps": 29,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight him",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "Win, and you take 120 of his",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "1",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Pay",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "80 of your 1,240 Ryō",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "2",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Run",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "If you are fast enough",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "3",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Then he swings first",
+    "corps": 19,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "classement-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": -84.4,
+    "y": 117.0,
+    "l": 288.6,
+    "h": 288.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 28.0,
+    "y": 188.2,
+    "l": 78.0,
+    "h": 78.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "yuki",
+    "fichier": "elements/yuki-4afa.png",
+    "x": 29.6,
+    "y": 202.4,
+    "l": 74.9,
+    "h": 57.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 130.0,
+    "y": 152.2,
+    "l": 78.0,
+    "h": 78.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-93a1.png",
+    "x": 131.6,
+    "y": 165.3,
+    "l": 74.9,
+    "h": 58.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 232.0,
+    "y": 210.2,
+    "l": 78.0,
+    "h": 78.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-88d8.png",
+    "x": 233.6,
+    "y": 223.0,
+    "l": 74.9,
+    "h": 59.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 376.0,
+    "y": 97.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-25f7.png",
+    "x": 376.9,
+    "y": 104.4,
+    "l": 42.2,
+    "h": 33.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 376.0,
+    "y": 148.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-3a86.png",
+    "x": 376.9,
+    "y": 155.7,
+    "l": 42.2,
+    "h": 32.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 376.0,
+    "y": 199.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-67f0.png",
+    "x": 376.9,
+    "y": 206.1,
+    "l": 42.2,
+    "h": 33.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 376.0,
+    "y": 250.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-145d.png",
+    "x": 376.9,
+    "y": 256.8,
+    "l": 42.2,
+    "h": 33.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 376.0,
+    "y": 305.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_smug",
+    "fichier": "elements/moi-smug-ce25.png",
+    "x": 376.9,
+    "y": 311.7,
+    "l": 42.2,
+    "h": 33.7,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Tables",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Yuki",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,912",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "2,044",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Riku",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,870",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Rating",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Wins",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Streak",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "All time",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "4",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Jun the Echo",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,801",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "5",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi_Lune",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,766",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "6",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "BigGoro77",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,702",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "7",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "nao.exe",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,688",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "13",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "You",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1,262",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "60 more to Jonin",
+    "corps": 13,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DUELS"
+  ]
+ },
+ "classement": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": -160.0,
+    "y": 270.0,
+    "l": 666.0,
+    "h": 666.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 101.0,
+    "y": 424.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "yuki",
+    "fichier": "elements/yuki-4d1d.png",
+    "x": 104.0,
+    "y": 451.2,
+    "l": 144.0,
+    "h": 110.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 289.0,
+    "y": 344.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-b69e.png",
+    "x": 292.0,
+    "y": 369.1,
+    "l": 144.0,
+    "h": 112.9,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 477.0,
+    "y": 474.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-8743.png",
+    "x": 480.0,
+    "y": 498.6,
+    "l": 144.0,
+    "h": 113.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 777.0,
+    "y": 273.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-d0f3.png",
+    "x": 778.6,
+    "y": 286.9,
+    "l": 78.7,
+    "h": 61.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 777.0,
+    "y": 371.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-cd7a.png",
+    "x": 778.6,
+    "y": 385.4,
+    "l": 78.7,
+    "h": 61.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 777.0,
+    "y": 469.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-0a7e.png",
+    "x": 778.6,
+    "y": 482.2,
+    "l": 78.7,
+    "h": 62.3,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 777.0,
+    "y": 567.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-edf4.png",
+    "x": 778.6,
+    "y": 579.6,
+    "l": 78.7,
+    "h": 62.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 777.0,
+    "y": 681.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_smug",
+    "fichier": "elements/moi-smug-097d.png",
+    "x": 778.6,
+    "y": 693.6,
+    "l": 78.7,
+    "h": 62.9,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tournament",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tables",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Paper Yuki",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "1,912",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "2,044",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Clumsy Riku",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "1,870",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Rating",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Wins",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Streak",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "All time",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "4",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Jun the Echo",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "1,801",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "5",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi_Lune",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "1,766",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "6",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "BigGoro77",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "1,702",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "7",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "nao.exe",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "1,688",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "13",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "You",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "1,262",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "60 more to Jonin",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "This week",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DUELS"
+  ]
+ },
+ "combat-impact-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le duel, objectif rapproche (capture Studio, sol assagi)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 49.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 4.2,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, rage",
+    "fichier": "elements/portrait-rage-d594.png",
+    "x": -19.7,
+    "y": 7.3,
+    "l": 139.2,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 502.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 747.3,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, hurt",
+    "fichier": "elements/portrait-hurt-ea1f.png",
+    "x": 719.1,
+    "y": 7.3,
+    "l": 150.0,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.9,
+    "y": 7.3,
+    "l": 47.8,
+    "h": 47.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'impact",
+    "fichier": "elements/l-impact-450a.png",
+    "x": 331.3,
+    "y": 57.2,
+    "l": 166.4,
+    "h": 166.4,
+    "jeu": "éclat de contact : ANIMATEUR"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 88.0,
+    "h": 88.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 2.8,
+    "y": 2.8,
+    "l": 50.4,
+    "h": 50.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 2.8,
+    "y": 2.8,
+    "l": 50.4,
+    "h": 50.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'encre tourne",
+    "fichier": "elements/l-encre-tourne-8f31.png",
+    "x": -9.6,
+    "y": -9.6,
+    "l": 79.2,
+    "h": 79.2,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 60.0,
+    "h": 60.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -3.8,
+    "y": 51.6,
+    "l": 67.5,
+    "h": 18.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "ForgeStudio",
+    "corps": 12.5,
+    "graisse": 800
+   },
+   {
+    "mots": "The Wanderer",
+    "corps": 12.5,
+    "graisse": 800
+   },
+   {
+    "mots": "58",
+    "corps": 20.8,
+    "graisse": 800
+   },
+   {
+    "mots": "Round 1",
+    "corps": 11,
+    "graisse": 700
+   },
+   {
+    "mots": "hits",
+    "corps": 22.880000000000003,
+    "graisse": 800
+   },
+   {
+    "mots": "3",
+    "corps": 25.76,
+    "graisse": 700
+   },
+   {
+    "mots": "20",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 25.76,
+    "graisse": 700
+   },
+   {
+    "mots": "24",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "16",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "34",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "Too far",
+    "corps": 9.3,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "7"
+  ]
+ },
+ "combat-impact": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le duel, objectif rapproche (capture Studio, sol assagi)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 96.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 8.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, rage",
+    "fichier": "elements/portrait-rage-d594.png",
+    "x": -37.9,
+    "y": 14.0,
+    "l": 267.7,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 944.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 1414.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, hurt",
+    "fichier": "elements/portrait-hurt-ea1f.png",
+    "x": 1359.8,
+    "y": 14.0,
+    "l": 288.4,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -46.0,
+    "y": 14.0,
+    "l": 92.0,
+    "h": 92.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'impact",
+    "fichier": "elements/l-impact-450a.png",
+    "x": 626.0,
+    "y": 164.0,
+    "l": 320.0,
+    "h": 320.0,
+    "jeu": "éclat de contact : ANIMATEUR"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 5.2,
+    "y": 5.2,
+    "l": 93.6,
+    "h": 93.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 5.2,
+    "y": 5.2,
+    "l": 93.6,
+    "h": 93.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'encre tourne",
+    "fichier": "elements/l-encre-tourne-8f31.png",
+    "x": -22.1,
+    "y": -22.1,
+    "l": 182.2,
+    "h": 182.2,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 138.0,
+    "h": 138.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -8.6,
+    "y": 118.7,
+    "l": 155.2,
+    "h": 41.4,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "ForgeStudio",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "The Wanderer",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "58",
+    "corps": 40,
+    "graisse": 800
+   },
+   {
+    "mots": "Round 1",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "hits",
+    "corps": 44,
+    "graisse": 800
+   },
+   {
+    "mots": "3",
+    "corps": 47.84,
+    "graisse": 700
+   },
+   {
+    "mots": "1",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "20",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 47.84,
+    "graisse": 700
+   },
+   {
+    "mots": "2",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "24",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "3",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "16",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "34",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Y",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Too far",
+    "corps": 21.39,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "7"
+  ]
+ },
+ "combat-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le duel, objectif rapproche (capture Studio, sol assagi)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 49.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 4.2,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, focus",
+    "fichier": "elements/portrait-focus-bac5.png",
+    "x": -19.7,
+    "y": 7.3,
+    "l": 139.2,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 502.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 747.3,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, smug",
+    "fichier": "elements/portrait-smug-95c7.png",
+    "x": 722.8,
+    "y": 7.3,
+    "l": 142.5,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.9,
+    "y": 7.3,
+    "l": 47.8,
+    "h": 47.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 88.0,
+    "h": 88.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 2.8,
+    "y": 2.8,
+    "l": 50.4,
+    "h": 50.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 2.8,
+    "y": 2.8,
+    "l": 50.4,
+    "h": 50.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 2.8,
+    "y": 2.8,
+    "l": 50.4,
+    "h": 50.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'encre tourne",
+    "fichier": "elements/l-encre-tourne-eb16.png",
+    "x": -9.6,
+    "y": -9.6,
+    "l": 79.2,
+    "h": 79.2,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 60.0,
+    "h": 60.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait",
+    "fichier": "elements/trait-9606.png",
+    "x": 3.1,
+    "y": 51.6,
+    "l": 53.7,
+    "h": 18.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "ForgeStudio",
+    "corps": 12.5,
+    "graisse": 800
+   },
+   {
+    "mots": "The Wanderer",
+    "corps": 12.5,
+    "graisse": 800
+   },
+   {
+    "mots": "58",
+    "corps": 20.8,
+    "graisse": 800
+   },
+   {
+    "mots": "Round 1",
+    "corps": 11,
+    "graisse": 700
+   },
+   {
+    "mots": "20",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "6",
+    "corps": 25.76,
+    "graisse": 700
+   },
+   {
+    "mots": "24",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "16",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "34",
+    "corps": 10.64,
+    "graisse": 700
+   },
+   {
+    "mots": "Ready",
+    "corps": 9.3,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "combat": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le duel, objectif rapproche (capture Studio, sol assagi)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 96.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 8.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, focus",
+    "fichier": "elements/portrait-focus-bac5.png",
+    "x": -37.9,
+    "y": 14.0,
+    "l": 267.7,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 944.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 1414.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, smug",
+    "fichier": "elements/portrait-smug-95c7.png",
+    "x": 1366.9,
+    "y": 14.0,
+    "l": 274.1,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -46.0,
+    "y": 14.0,
+    "l": 92.0,
+    "h": 92.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 5.2,
+    "y": 5.2,
+    "l": 93.6,
+    "h": 93.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "elle revient",
+    "fichier": "elements/elle-revient-71e3.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 5.2,
+    "y": 5.2,
+    "l": 93.6,
+    "h": 93.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "prete",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 5.2,
+    "y": 5.2,
+    "l": 93.6,
+    "h": 93.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "l'encre tourne",
+    "fichier": "elements/l-encre-tourne-eb16.png",
+    "x": -22.1,
+    "y": -22.1,
+    "l": 182.2,
+    "h": 182.2,
+    "jeu": "dessiné par FightHud (recharge)"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 138.0,
+    "h": 138.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait",
+    "fichier": "elements/trait-9606.png",
+    "x": 7.2,
+    "y": 118.7,
+    "l": 123.5,
+    "h": 41.4,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "ForgeStudio",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "The Wanderer",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "58",
+    "corps": 40,
+    "graisse": 800
+   },
+   {
+    "mots": "Round 1",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "1",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "20",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "6",
+    "corps": 47.84,
+    "graisse": 700
+   },
+   {
+    "mots": "2",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "24",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "3",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "16",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "34",
+    "corps": 19.76,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Y",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Ready",
+    "corps": 21.39,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "combattants-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village, flou",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 379.8,
+    "y": 241.8,
+    "l": 464.2,
+    "h": 148.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau, le sien",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": -16.9,
+    "y": 0.0,
+    "l": 390.0,
+    "h": 390.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -22.0,
+    "y": -24.0,
+    "l": 230.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 495.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 532.0,
+    "y": 12.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 579.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 621.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 663.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 705.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 747.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 789.0,
+    "y": 17.0,
+    "l": 38.0,
+    "h": 38.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« Don't get in my way. »",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning in hand. Trains out of pure spite.",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Kick him into the air, follow, finish it.",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Hands",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Range",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Speed",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Hard",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Fight like him",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "THE AVENGER"
+  ],
+  "a_refaire": [
+   "THE AVENGER",
+   "THE COPYCAT",
+   "THE FATED GENIUS",
+   "THE HARD WORKER",
+   "THE LOUDMOUTH",
+   "THE PERFECT BROTHER",
+   "THE UNTOUCHABLE",
+   "THE YELLOW FLASH",
+   "le combattant choisi, dans sa garde",
+   "le pouvoir : Great Fireball",
+   "le pouvoir : Phoenix Flower"
+  ]
+ },
+ "combattants": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village, flou",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 720.0,
+    "y": 558.0,
+    "l": 880.0,
+    "h": 342.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau, le sien",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": -32.0,
+    "y": 0.0,
+    "l": 900.0,
+    "h": 900.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -40.0,
+    "y": -46.0,
+    "l": 430.0,
+    "h": 92.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 962.0,
+    "y": 76.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 1099.0,
+    "y": 67.0,
+    "l": 126.0,
+    "h": 126.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 1254.0,
+    "y": 76.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 1400.0,
+    "y": 76.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 908.0,
+    "y": 212.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 1054.0,
+    "y": 212.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 1200.0,
+    "y": 212.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 1346.0,
+    "y": 212.0,
+    "l": 108.0,
+    "h": 108.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« Don't get in my way. »",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning in hand. Trains out of pure spite.",
+    "corps": 22,
+    "graisse": 600
+   },
+   {
+    "mots": "Kick him into the air, follow him up there, finish it.",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Hands",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Range",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Speed",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Hard to learn",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Fight like him",
+    "corps": 24,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "THE AVENGER"
+  ],
+  "a_refaire": [
+   "THE AVENGER",
+   "THE COPYCAT",
+   "THE FATED GENIUS",
+   "THE HARD WORKER",
+   "THE LOUDMOUTH",
+   "THE PERFECT BROTHER",
+   "THE UNTOUCHABLE",
+   "THE YELLOW FLASH",
+   "le combattant choisi, dans sa garde",
+   "le pouvoir : Great Fireball",
+   "le pouvoir : Phoenix Flower"
+  ]
+ },
+ "commandes-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le duel",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/retour-5732.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 88.0,
+    "h": 88.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "technique",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 604.0,
+    "y": 262.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": ""
+   },
+   {
+    "calque": "technique",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 614.0,
+    "y": 204.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": ""
+   },
+   {
+    "calque": "technique",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 648.0,
+    "y": 156.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": ""
+   },
+   {
+    "calque": "technique",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 702.0,
+    "y": 126.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": ""
+   },
+   {
+    "calque": "l'ultime",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 776.0,
+    "y": 142.0,
+    "l": 60.0,
+    "h": 60.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Your thumbs, where they already are",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Move. Push far to run",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Strike",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Jump",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Swap out, when hit",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Dash, dodge",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Your four techniques",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Your last strength",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Guard, held",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Right thumb on the picture: look around",
+    "corps": 14.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Run at a wall: run up it",
+    "corps": 14.5,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "CONTROLS"
+  ]
+ },
+ "commandes": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Keyboard and mouse. Take your pad in hand and this page follows",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Move",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "W A S D",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Walk",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Shift",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Run, held",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Space",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Jump",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "C",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Let go of a wall",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Strike",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Strike",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "R click",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Heavy blow",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "V",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Grab and throw",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "E",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Chase him",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Defend",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "F",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Guard, held",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Dodge",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "X",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Swap out, when hit",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "G",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Fake a heavy blow",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Powers",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "1 2 3 4",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Your techniques",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Y",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Your last strength",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Z",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra, held",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "R",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Throw a tool",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "The Avenger's strings",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "Launch him",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "R click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Get behind him",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Q",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Sweep his legs",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "R click",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Another fighter",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "CONTROLS"
+  ]
+ },
+ "confirmation-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le terrain, flou",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 506.4,
+    "y": 7.8,
+    "l": 366.6,
+    "h": 366.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-9edd.png",
+    "x": 547.5,
+    "y": 16.0,
+    "l": 213.2,
+    "h": 358.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "It counts as a loss: 9 points of your rank",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi keeps the round she won",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "Stay and fight",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Leave",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "LEAVE THE DUEL?"
+  ]
+ },
+ "confirmation": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le terrain, flou",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 960.0,
+    "y": 18.0,
+    "l": 846.0,
+    "h": 846.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-9edd.png",
+    "x": 994.0,
+    "y": 36.9,
+    "l": 491.9,
+    "h": 826.2,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "It counts as a loss: 9 points of your rank",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi keeps the round she won",
+    "corps": 20,
+    "graisse": 500
+   },
+   {
+    "mots": "Stay and fight",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Leave",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "LEAVE THE DUEL?"
+  ]
+ },
+ "creation-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 354.5,
+    "y": 218.4,
+    "l": 506.4,
+    "h": 179.4,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-da90.png",
+    "x": 563.2,
+    "y": -46.8,
+    "l": 288.6,
+    "h": 288.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui, a la porte",
+    "fichier": "elements/lui-a-la-porte-b081.png",
+    "x": 56.0,
+    "y": 50.7,
+    "l": 305.4,
+    "h": 351.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -20.0,
+    "y": -24.0,
+    "l": 268.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 476.0,
+    "y": 92.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_calm",
+    "fichier": "elements/moi-calm-dc15.png",
+    "x": 477.6,
+    "y": 104.6,
+    "l": 78.7,
+    "h": 62.9,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 574.3,
+    "y": 86.3,
+    "l": 93.5,
+    "h": 93.5,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 580.0,
+    "y": 92.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "ken",
+    "fichier": "elements/ken-ae66.png",
+    "x": 581.6,
+    "y": 104.6,
+    "l": 78.7,
+    "h": 62.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 684.0,
+    "y": 92.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-edf4.png",
+    "x": 685.6,
+    "y": 104.6,
+    "l": 78.7,
+    "h": 62.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 470.0,
+    "y": 184.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-52e4.png",
+    "x": 471.6,
+    "y": 197.4,
+    "l": 78.7,
+    "h": 62.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 574.0,
+    "y": 184.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-cb90.png",
+    "x": 575.6,
+    "y": 197.7,
+    "l": 78.7,
+    "h": 61.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 678.0,
+    "y": 184.0,
+    "l": 82.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-0a7e.png",
+    "x": 679.6,
+    "y": 197.2,
+    "l": 78.7,
+    "h": 62.3,
+    "jeu": "la tête du vrai personnage du village"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« The guards want a face. »",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfit",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Hair",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Colour",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Headband",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Bowl cut",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "« Your mom would love it. »",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Surprise me",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "That's me",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "WHO ARE YOU?"
+  ]
+ },
+ "creation": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 672.0,
+    "y": 504.0,
+    "l": 960.0,
+    "h": 414.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-da90.png",
+    "x": 952.0,
+    "y": -108.0,
+    "l": 666.0,
+    "h": 666.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui, a la porte",
+    "fichier": "elements/lui-a-la-porte-b081.png",
+    "x": 150.0,
+    "y": 117.0,
+    "l": 704.7,
+    "h": 810.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -50.0,
+    "y": -46.0,
+    "l": 520.0,
+    "h": 96.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 960.0,
+    "y": 216.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_calm",
+    "fichier": "elements/moi-calm-106b.png",
+    "x": 963.0,
+    "y": 239.0,
+    "l": 144.0,
+    "h": 115.0,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 1127.5,
+    "y": 205.5,
+    "l": 171.0,
+    "h": 171.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1138.0,
+    "y": 216.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "ken",
+    "fichier": "elements/ken-d0ce.png",
+    "x": 1141.0,
+    "y": 239.1,
+    "l": 144.0,
+    "h": 114.9,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1316.0,
+    "y": 216.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-109d.png",
+    "x": 1319.0,
+    "y": 239.1,
+    "l": 144.0,
+    "h": 114.9,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 934.0,
+    "y": 388.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-8743.png",
+    "x": 937.0,
+    "y": 412.6,
+    "l": 144.0,
+    "h": 113.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1112.0,
+    "y": 388.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-b69e.png",
+    "x": 1115.0,
+    "y": 413.1,
+    "l": 144.0,
+    "h": 112.9,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1290.0,
+    "y": 388.0,
+    "l": 150.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-74c6.png",
+    "x": 1293.0,
+    "y": 412.1,
+    "l": 144.0,
+    "h": 113.9,
+    "jeu": "la tête du vrai personnage du village"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "« The guards want a face. »",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfit",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Hair",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Colour",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Headband",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Bowl cut",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "« Your mom would love it. »",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "Surprise me",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "X",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "That's me",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "WHO ARE YOU?"
+  ]
+ },
+ "defaite-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le terrain",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bf61.png",
+    "x": 410.0,
+    "y": -10.0,
+    "l": 410.0,
+    "h": 410.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-57c8.png",
+    "x": 538.5,
+    "y": 76.0,
+    "l": 223.0,
+    "h": 310.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "He had 12% left. That close.",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "+40",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "-9",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Best combo 7",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Take your revenge",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 13,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DEFEATED"
+  ]
+ },
+ "defaite": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le terrain",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bf61.png",
+    "x": 760.0,
+    "y": 10.0,
+    "l": 900.0,
+    "h": 900.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-92cf.png",
+    "x": 958.3,
+    "y": 190.0,
+    "l": 503.4,
+    "h": 700.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "He had 12% left. You were that close.",
+    "corps": 24,
+    "graisse": 600
+   },
+   {
+    "mots": "+40",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "-9",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "Best combo 7",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "Take your revenge",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 21,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DEFEATED"
+  ]
+ },
+ "defi-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-dbea.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 106.0,
+    "h": 106.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -3.2,
+    "y": 96.0,
+    "l": 118.4,
+    "h": 22.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 8.0,
+    "y": 9.0,
+    "l": 104.0,
+    "h": 104.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celle qui defie",
+    "fichier": "elements/celle-qui-defie-2900.png",
+    "x": -8.4,
+    "y": 3.0,
+    "l": 136.9,
+    "h": 106.1,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Mimi_Lune wants to fight you",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Genin, first to two rounds",
+    "corps": 13.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Fight her",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Not now",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "defi": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-30d4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 206.0,
+    "h": 206.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 21.4,
+    "y": 194.0,
+    "l": 169.2,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 70.0,
+    "h": 70.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 14.0,
+    "y": 16.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celle qui defie",
+    "fichier": "elements/celle-qui-defie-2900.png",
+    "x": -14.1,
+    "y": 6.0,
+    "l": 234.3,
+    "h": 181.6,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi_Lune wants to fight you",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "Genin, first to two rounds",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "Fight her",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Not now",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "E",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "X",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "dialogue-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le garde, vu de pres",
+    "fichier": "elements/le-garde-vu-de-pres-1320.png",
+    "x": 506.4,
+    "y": 27.3,
+    "l": 268.5,
+    "h": 436.8,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -20.0,
+    "y": -9.0,
+    "l": 178.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Gatekeeper",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "New face. Good. You look like you can fall down stairs.",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Three ninja are waiting past the gate. Pick the one you want to be like.",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "Pass",
+    "corps": 15,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "dialogue": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le garde, vu de pres",
+    "fichier": "elements/le-garde-vu-de-pres-1320.png",
+    "x": 960.0,
+    "y": 63.0,
+    "l": 619.5,
+    "h": 1008.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -40.0,
+    "y": -16.0,
+    "l": 330.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Gatekeeper",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "New face. Good. You look like you can fall down stairs.",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "Three ninja are waiting past the gate. Pick the one you want to be like.",
+    "corps": 23,
+    "graisse": 500
+   },
+   {
+    "mots": "E",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Hold E to pass",
+    "corps": 18,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "dojo-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-5342.png",
+    "x": 0.0,
+    "y": 195.0,
+    "l": 844.0,
+    "h": 195.0,
+    "jeu": "Ink.draw : \"ridges\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Techniques",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The Avenger, level 6",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "3 pages",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Flower",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Great",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Fireball",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "1 page",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Curse",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Mark",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Steel wire that holds",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "him where he stands.",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Holds him",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "1 s",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "16",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back in",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "8 s",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Then: Wire Pin, Wire Cancel",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Learn it, 1 page",
+    "corps": 15,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "TRAP",
+   "WIRE"
+  ],
+  "a_refaire": [
+   "le pouvoir : Chidori",
+   "le pouvoir : Curse Mark",
+   "le pouvoir : Great Fireball",
+   "le pouvoir : Phoenix Flower",
+   "le pouvoir : Wire Trap"
+  ]
+ },
+ "dojo": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-5342.png",
+    "x": 0.0,
+    "y": 450.0,
+    "l": 1600.0,
+    "h": 450.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "le coup de pinceau",
+    "fichier": "elements/le-coup-de-pinceau-c53d.png",
+    "x": 52.0,
+    "y": 14.0,
+    "l": 370.0,
+    "h": 370.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Avenger, level 6",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "3 pages to spend",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 18.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Flames with shuriken",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "hidden inside.",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 18.5,
+    "graisse": 700
+   },
+   {
+    "mots": "It grows while you",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "hold it.",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Steel wire that",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "holds him where he",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "stands.",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "1 page",
+    "corps": 18.400000000000002,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 18.5,
+    "graisse": 700
+   },
+   {
+    "mots": "A lightning charge,",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "straight through",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "him.",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Curse Mark",
+    "corps": 18.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Your last strength,",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "paid with your",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "health.",
+    "corps": 14.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Steel wire that holds him where he stands.",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Holds him",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "1 s",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "16",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Back in",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "8 s",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Then: Wire Pin, Wire Cancel",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Learn it, 1 page",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Another fighter",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "TECHNIQUES",
+   "WIRE TRAP"
+  ],
+  "a_refaire": [
+   "le pouvoir : Chidori",
+   "le pouvoir : Curse Mark",
+   "le pouvoir : Great Fireball",
+   "le pouvoir : Phoenix Flower",
+   "le pouvoir : Wire Trap"
+  ]
+ },
+ "duels-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 506.4,
+    "y": -23.4,
+    "l": 382.2,
+    "h": 382.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 9.4,
+    "y": 7.7,
+    "l": 71.2,
+    "h": 71.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-b49d.png",
+    "x": 10.8,
+    "y": 19.4,
+    "l": 68.4,
+    "h": 53.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 10.1,
+    "y": 8.4,
+    "l": 76.9,
+    "h": 76.9,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-a7ef.png",
+    "x": 11.7,
+    "y": 21.2,
+    "l": 73.8,
+    "h": 57.9,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 9.4,
+    "y": 7.7,
+    "l": 71.2,
+    "h": 71.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_smug",
+    "fichier": "elements/moi-smug-cab2.png",
+    "x": 10.8,
+    "y": 18.6,
+    "l": 68.4,
+    "h": 54.6,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 9.4,
+    "y": 7.7,
+    "l": 71.2,
+    "h": 71.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-ca55.png",
+    "x": 10.8,
+    "y": 19.8,
+    "l": 68.4,
+    "h": 53.5,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 9.4,
+    "y": 7.7,
+    "l": 71.2,
+    "h": 71.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "yuki",
+    "fichier": "elements/yuki-cec9.png",
+    "x": 10.8,
+    "y": 20.6,
+    "l": 68.4,
+    "h": 52.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "son rival",
+    "fichier": "elements/son-rival-b5e8.png",
+    "x": 577.7,
+    "y": 34.0,
+    "l": 256.6,
+    "h": 252.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -22.0,
+    "y": -21.0,
+    "l": 212.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Tournament",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Clumsy",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Riku",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1310",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 11",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Sumi",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1290",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 12",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "You",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1262",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 13",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Jun the",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Echo",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1244",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 14",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Paper",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Yuki",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "1231",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 15",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Chunin, 60 more to Jonin",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "The two above you, the two below",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "« You drop your guard. »",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "+22 or -9, 35 Ryō a win",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "Challenge her",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "DUELS",
+   "SUMI"
+  ]
+ },
+ "duels": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 960.0,
+    "y": 18.0,
+    "l": 882.0,
+    "h": 882.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 13.6,
+    "y": 16.1,
+    "l": 128.8,
+    "h": 128.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "riku",
+    "fichier": "elements/riku-9091.png",
+    "x": 16.2,
+    "y": 37.2,
+    "l": 123.6,
+    "h": 97.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 14.7,
+    "y": 17.4,
+    "l": 139.1,
+    "h": 139.1,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-d129.png",
+    "x": 17.5,
+    "y": 40.7,
+    "l": 133.5,
+    "h": 104.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 13.6,
+    "y": 16.1,
+    "l": 128.8,
+    "h": 128.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_smug",
+    "fichier": "elements/moi-smug-f813.png",
+    "x": 16.2,
+    "y": 35.8,
+    "l": 123.6,
+    "h": 98.8,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 13.6,
+    "y": 16.1,
+    "l": 128.8,
+    "h": 128.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-f43f.png",
+    "x": 16.2,
+    "y": 37.9,
+    "l": 123.6,
+    "h": 96.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 13.6,
+    "y": 16.1,
+    "l": 128.8,
+    "h": 128.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "yuki",
+    "fichier": "elements/yuki-beb8.png",
+    "x": 16.2,
+    "y": 39.4,
+    "l": 123.6,
+    "h": 95.2,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "son rival",
+    "fichier": "elements/son-rival-567d.png",
+    "x": 1012.6,
+    "y": 70.0,
+    "l": 610.9,
+    "h": 600.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -46.0,
+    "y": -44.0,
+    "l": 450.0,
+    "h": 92.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tournament",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tables",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Clumsy",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Riku",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "1310",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 11",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "Sumi",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "1290",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 12",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "You",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "1262",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 13",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "Jun the",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Echo",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "1244",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 14",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "Paper",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Yuki",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "1231",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "No. 15",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "Chunin, 60 more to Jonin",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "You may fight the two above you and the two below",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "« You drop your guard. »",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Genin, fights like the Perfect Brother",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "+22 or -9",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "35 Ryō a win",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Challenge her",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Look for a player instead",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DUELS",
+   "SUMI"
+  ]
+ },
+ "erreur-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": 506.4,
+    "y": 7.8,
+    "l": 366.6,
+    "h": 366.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la cloche, muette",
+    "fichier": "elements/la-cloche-muette-08a4.png",
+    "x": 580.2,
+    "y": 44.1,
+    "l": 147.9,
+    "h": 301.9,
+    "jeu": "Ink.draw : \"settings\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The village did not hear you. Nothing was paid",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Your Ryō and your clothes are as they were",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "Ask again",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "NO ANSWER"
+  ]
+ },
+ "erreur": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": 960.0,
+    "y": 18.0,
+    "l": 846.0,
+    "h": 846.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la cloche, muette",
+    "fichier": "elements/la-cloche-muette-08a4.png",
+    "x": 1069.4,
+    "y": 101.7,
+    "l": 341.2,
+    "h": 696.6,
+    "jeu": "Ink.draw : \"settings\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The village did not hear you. Nothing was paid",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Your Ryō and your clothes are as they were",
+    "corps": 20,
+    "graisse": 500
+   },
+   {
+    "mots": "Ask again",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "NO ANSWER"
+  ]
+ },
+ "inscription-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bcc1.png",
+    "x": 0.0,
+    "y": 7.8,
+    "l": 366.6,
+    "h": 366.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "lui, pret",
+    "fichier": "elements/lui-pret-2be5.png",
+    "x": 4.0,
+    "y": 88.0,
+    "l": 232.1,
+    "h": 292.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "100 points for everyone",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "All your techniques are open. Choose what comes with you",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "95 of 100",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Fire",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Dragon Flame",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "20 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Lightning",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "25 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Chidori Stream",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "From a wall run",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire Pin",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire Cancel",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Body",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Lion Combo",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Air fan",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Quick hands",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "5 points left. Wire Cancel needs 10",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "Enter",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Best choice for me",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "Empty it",
+    "corps": 15,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "TOURNAMENT"
+  ]
+ },
+ "inscription": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bcc1.png",
+    "x": 0.0,
+    "y": 18.0,
+    "l": 846.0,
+    "h": 846.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui, pret",
+    "fichier": "elements/lui-pret-2be5.png",
+    "x": 60.0,
+    "y": 196.0,
+    "l": 548.5,
+    "h": 690.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Everyone enters with 100 points",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "All your techniques are open. Choose what comes with you",
+    "corps": 18.5,
+    "graisse": 500
+   },
+   {
+    "mots": "95 of 100",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Fire",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Phoenix Flower",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Great Fireball",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Dragon Flame",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "20 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Lightning",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Chidori",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "25 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Chidori Stream",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "From a wall run",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Wire Trap",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire Pin",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Wire Cancel",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Body",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Lion Combo",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "15 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Air fan",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Quick hands",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "10 points",
+    "corps": 16.5,
+    "graisse": 600
+   },
+   {
+    "mots": "5 points left. Wire Cancel needs 10",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Enter",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Best choice for me",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "X",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Empty it",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Y",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "TOURNAMENT"
+  ]
+ },
+ "joueurs-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 506.4,
+    "y": -7.8,
+    "l": 351.0,
+    "h": 351.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "celui qu'il vise",
+    "fichier": "elements/celui-qu-il-vise-ec2e.png",
+    "x": -8.0,
+    "y": 4.0,
+    "l": 273.4,
+    "h": 62.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -4.6,
+    "y": -4.6,
+    "l": 75.2,
+    "h": 75.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-47f8.png",
+    "x": 1.3,
+    "y": 11.6,
+    "l": 63.4,
+    "h": 49.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "pogo",
+    "fichier": "elements/pogo-72f1.png",
+    "x": 1.3,
+    "y": 10.1,
+    "l": 63.4,
+    "h": 50.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "hana",
+    "fichier": "elements/hana-3fbe.png",
+    "x": 1.3,
+    "y": 11.1,
+    "l": 63.4,
+    "h": 49.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-a710.png",
+    "x": 1.3,
+    "y": 10.6,
+    "l": 63.4,
+    "h": 50.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-4a56.png",
+    "x": 1.3,
+    "y": 10.1,
+    "l": 63.4,
+    "h": 50.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 66.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nobu",
+    "fichier": "elements/nobu-5aaf.png",
+    "x": 1.3,
+    "y": 10.1,
+    "l": 63.4,
+    "h": 50.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "celle qu'il vise",
+    "fichier": "elements/celle-qu-il-vise-f361.png",
+    "x": 596.1,
+    "y": 44.0,
+    "l": 231.8,
+    "h": 214.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Tournament",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi_Lune",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Friend, in your village",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "xX_Pogo_Xx",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In your village",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "HanaTheCat",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Friend, in another village",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "BigGoro77",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In a duel",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "nao.exe",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In your village",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "sleepy_nobu",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Do not disturb",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "Genin, 7 wins in a row",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Challenge her",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Do not disturb me, off",
+    "corps": 14.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Play with a code",
+    "corps": 14.5,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DUELS",
+   "MIMI LUNE"
+  ]
+ },
+ "joueurs": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 960.0,
+    "y": -18.0,
+    "l": 810.0,
+    "h": 810.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "celui qu'il vise",
+    "fichier": "elements/celui-qu-il-vise-ec2e.png",
+    "x": -18.0,
+    "y": 8.0,
+    "l": 510.0,
+    "h": 124.1,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -9.2,
+    "y": -9.2,
+    "l": 150.5,
+    "h": 150.5,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-353f.png",
+    "x": 2.6,
+    "y": 23.2,
+    "l": 126.7,
+    "h": 98.2,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "pogo",
+    "fichier": "elements/pogo-795d.png",
+    "x": 2.6,
+    "y": 20.3,
+    "l": 126.7,
+    "h": 101.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "hana",
+    "fichier": "elements/hana-8078.png",
+    "x": 2.6,
+    "y": 22.1,
+    "l": 126.7,
+    "h": 99.3,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-a974.png",
+    "x": 2.6,
+    "y": 21.2,
+    "l": 126.7,
+    "h": 100.2,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nao",
+    "fichier": "elements/nao-b0b3.png",
+    "x": 2.6,
+    "y": 20.3,
+    "l": 126.7,
+    "h": 101.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 132.0,
+    "h": 132.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "nobu",
+    "fichier": "elements/nobu-f445.png",
+    "x": 2.6,
+    "y": 20.3,
+    "l": 126.7,
+    "h": 101.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "celle qu'il vise",
+    "fichier": "elements/celle-qu-il-vise-20f1.png",
+    "x": 1014.8,
+    "y": 86.0,
+    "l": 606.5,
+    "h": 560.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "coupe",
+    "fichier": "elements/retour-5732.png",
+    "x": 270.0,
+    "y": -4.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.sign : \"trophy\", \"strike\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ranked",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "The eight",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Players",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tournament",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Tables",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi_Lune",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Friend, in your village",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "xX_Pogo_Xx",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "In your village",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "HanaTheCat",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Friend, in another village",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "BigGoro77",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "In a duel",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "nao.exe",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "In your village",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "sleepy_nobu",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Do not disturb",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "Genin, 7 wins in a row",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "First to two rounds, in the street she is in",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "Challenge her",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Do not disturb me",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "off",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Play a friend with a code",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "DUELS",
+   "MIMI LUNE"
+  ]
+ },
+ "marche-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "l'ombre du mur",
+    "fichier": "elements/l-ombre-du-mur-10d8.png",
+    "x": 303.8,
+    "y": 0.0,
+    "l": 540.2,
+    "h": 390.0,
+    "jeu": "un Frame nuit, opacité de la fiche"
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-de30.png",
+    "x": 3.9,
+    "y": 8.3,
+    "l": 188.2,
+    "h": 259.4,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "le dessin",
+    "fichier": "elements/le-dessin-239b.png",
+    "x": 5.9,
+    "y": 65.4,
+    "l": 184.2,
+    "h": 202.4,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 248.0,
+    "y": 178.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 292.0,
+    "y": 178.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 336.0,
+    "y": 178.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 380.0,
+    "y": 178.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-042c.png",
+    "x": 3.4,
+    "y": 3.0,
+    "l": 165.1,
+    "h": 93.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Track Jacket",
+    "fichier": "elements/track-jacket-5713.png",
+    "x": 58.0,
+    "y": 4.0,
+    "l": 55.9,
+    "h": 92.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-77f8.png",
+    "x": 3.4,
+    "y": 3.0,
+    "l": 165.1,
+    "h": 93.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Training Gi",
+    "fichier": "elements/training-gi-b7e8.png",
+    "x": 49.3,
+    "y": 4.0,
+    "l": 73.4,
+    "h": 92.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-225b.png",
+    "x": 3.4,
+    "y": 3.0,
+    "l": 165.1,
+    "h": 93.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "High Collar",
+    "fichier": "elements/high-collar-bad8.png",
+    "x": 49.3,
+    "y": 4.0,
+    "l": 73.3,
+    "h": 92.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-b003.png",
+    "x": 3.4,
+    "y": 3.0,
+    "l": 165.1,
+    "h": 93.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Teal Turtleneck",
+    "fichier": "elements/teal-turtleneck-084b.png",
+    "x": 58.4,
+    "y": 4.0,
+    "l": 55.1,
+    "h": 92.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "1,240",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfits",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Hair",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Poses",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Auras",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Weapons",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Stays yours",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Buy it",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Track Jacket",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Training Gi",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "High Collar",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Teal Turtleneck",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 13,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "HAORI",
+   "MARKET",
+   "SHORT"
+  ]
+ },
+ "marche": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "l'ombre du mur",
+    "fichier": "elements/l-ombre-du-mur-10d8.png",
+    "x": 576.0,
+    "y": 0.0,
+    "l": 1024.0,
+    "h": 900.0,
+    "jeu": "un Frame nuit, opacité de la fiche"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-de30.png",
+    "x": 8.2,
+    "y": 18.1,
+    "l": 393.6,
+    "h": 567.8,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "le dessin",
+    "fichier": "elements/le-dessin-a1d7.png",
+    "x": 12.3,
+    "y": 162.6,
+    "l": 385.4,
+    "h": 423.3,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-042c.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Track Jacket",
+    "fichier": "elements/track-jacket-9c5b.png",
+    "x": 40.6,
+    "y": 8.8,
+    "l": 124.7,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-77f8.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Training Gi",
+    "fichier": "elements/training-gi-334b.png",
+    "x": 21.2,
+    "y": 8.8,
+    "l": 163.7,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-225b.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "High Collar",
+    "fichier": "elements/high-collar-5c4a.png",
+    "x": 21.2,
+    "y": 8.8,
+    "l": 163.5,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-b003.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Teal Turtleneck",
+    "fichier": "elements/teal-turtleneck-9668.png",
+    "x": 41.6,
+    "y": 8.8,
+    "l": 122.9,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-50f6.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Navy Tunic",
+    "fichier": "elements/navy-tunic-4bd3.png",
+    "x": 41.8,
+    "y": 8.8,
+    "l": 122.5,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-b1ee.png",
+    "x": 4.1,
+    "y": 6.6,
+    "l": 197.8,
+    "h": 207.9,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "Plum Turtleneck",
+    "fichier": "elements/plum-turtleneck-0634.png",
+    "x": 38.9,
+    "y": 8.8,
+    "l": 128.2,
+    "h": 205.7,
+    "jeu": "la tenue portée : InkPictures, ou PageActor"
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 540.0,
+    "y": 650.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 598.0,
+    "y": 650.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 656.0,
+    "y": 650.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "teinte",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 714.0,
+    "y": 650.0,
+    "l": 48.0,
+    "h": 48.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "1,240",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Outfits",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Hair",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Poses",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Auras",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Weapons",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Track Jacket",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 17.28,
+    "graisse": 700
+   },
+   {
+    "mots": "Training Gi",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 17.28,
+    "graisse": 700
+   },
+   {
+    "mots": "High Collar",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 17.28,
+    "graisse": 700
+   },
+   {
+    "mots": "Teal Turtleneck",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 17.28,
+    "graisse": 700
+   },
+   {
+    "mots": "Navy Tunic",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Yours",
+    "corps": 16.919999999999998,
+    "graisse": 600
+   },
+   {
+    "mots": "Plum Turtleneck",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "600",
+    "corps": 17.28,
+    "graisse": 700
+   },
+   {
+    "mots": "Indigo, three more colours",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "600",
+    "corps": 32,
+    "graisse": 700
+   },
+   {
+    "mots": "Stays yours, a look only",
+    "corps": 17.5,
+    "graisse": 500
+   },
+   {
+    "mots": "Buy it",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "HAORI",
+   "MARKET",
+   "SHORT"
+  ]
+ },
+ "niveau-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "son chakra",
+    "fichier": "elements/son-chakra-6286.png",
+    "x": 512.6,
+    "y": -15.5,
+    "l": 266.1,
+    "h": 399.7,
+    "jeu": "Ink.picture(\"FlareFlame\"), à teinter"
+   },
+   {
+    "calque": "lui, son chakra monte",
+    "fichier": "elements/lui-son-chakra-monte-a4ca.png",
+    "x": 515.4,
+    "y": 44.9,
+    "l": 260.4,
+    "h": 327.6,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Avenger, three pages to spend",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "See what is new",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Keep walking",
+    "corps": 15,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "LEVEL 7"
+  ]
+ },
+ "niveau": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "son chakra",
+    "fichier": "elements/son-chakra-6286.png",
+    "x": 917.0,
+    "y": -35.8,
+    "l": 614.1,
+    "h": 922.3,
+    "jeu": "Ink.picture(\"FlareFlame\"), à teinter"
+   },
+   {
+    "calque": "lui, son chakra monte",
+    "fichier": "elements/lui-son-chakra-monte-a4ca.png",
+    "x": 923.5,
+    "y": 103.5,
+    "l": 601.0,
+    "h": 756.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Avenger, three pages to spend",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "See what is new",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Keep walking",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "LEVEL 7"
+  ]
+ },
+ "nouvelle-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-dbea.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 106.0,
+    "h": 106.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -3.2,
+    "y": 96.0,
+    "l": 118.4,
+    "h": 22.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -28.0,
+    "y": -10.0,
+    "l": 310.0,
+    "h": 62.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "ce qu'elle ouvre",
+    "fichier": "elements/ce-qu-elle-ouvre-5294.png",
+    "x": 5.0,
+    "y": 3.0,
+    "l": 72.0,
+    "h": 72.0,
+    "jeu": "le signe de la technique : FightHud.SIGNS"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "1,280",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "+40",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 6",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "You can learn Wire Trap",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "One page, and you have three",
+    "corps": 13.5,
+    "graisse": 500
+   }
+  ],
+  "lame": []
+ },
+ "nouvelle": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "le village peint",
+    "fichier": "elements/le-village-peint-30d4.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 206.0,
+    "h": 206.0,
+    "jeu": "Ink.draw : \"village\" (MiniMap:paint)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 21.4,
+    "y": 194.0,
+    "l": 169.2,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 70.0,
+    "h": 70.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -58.0,
+    "y": -22.0,
+    "l": 560.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "ce qu'elle ouvre",
+    "fichier": "elements/ce-qu-elle-ouvre-5294.png",
+    "x": 8.0,
+    "y": 4.0,
+    "l": 124.0,
+    "h": 124.0,
+    "jeu": "le signe de la technique : FightHud.SIGNS"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Main street",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "1,280",
+    "corps": 29,
+    "graisse": 700
+   },
+   {
+    "mots": "+40",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 6",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "You can learn Wire Trap",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "One page, and you have three",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "E",
+    "corps": 19,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "passage-de-rang-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 388.2,
+    "y": -31.2,
+    "l": 452.4,
+    "h": 452.4,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-6d97.png",
+    "x": 485.4,
+    "y": 7.8,
+    "l": 269.8,
+    "h": 397.8,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The silver plate",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "+700 Ryō",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "55 Ryō a win",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Carry on",
+    "corps": 14.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "JONIN"
+  ]
+ },
+ "passage-de-rang": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-e01b.png",
+    "x": 736.0,
+    "y": -72.0,
+    "l": 1044.0,
+    "h": 1044.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-1341.png",
+    "x": 864.7,
+    "y": 18.0,
+    "l": 622.6,
+    "h": 918.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The silver plate",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "+700 Ryō",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "55 Ryō a win",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Carry on",
+    "corps": 22,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "JONIN"
+  ]
+ },
+ "premier-combat-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le premier duel (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 49.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 4.2,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, focus",
+    "fichier": "elements/portrait-focus-bac5.png",
+    "x": -19.7,
+    "y": 7.3,
+    "l": 139.2,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 502.9,
+    "y": 10.4,
+    "l": 291.2,
+    "h": 58.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 747.3,
+    "y": 3.1,
+    "l": 92.6,
+    "h": 92.6,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, smug",
+    "fichier": "elements/portrait-smug-95c7.png",
+    "x": 722.8,
+    "y": 7.3,
+    "l": 142.5,
+    "h": 86.3,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -34.0,
+    "y": -16.0,
+    "l": 384.0,
+    "h": 82.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 88.0,
+    "h": 88.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le bouton dont on parle",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 738.0,
+    "y": 196.0,
+    "l": 78.0,
+    "h": 78.0,
+    "jeu": ""
+   },
+   {
+    "calque": "manche",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 46.0,
+    "y": 238.0,
+    "l": 116.0,
+    "h": 116.0,
+    "jeu": ""
+   },
+   {
+    "calque": "pouce",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 78.0,
+    "y": 266.0,
+    "l": 54.0,
+    "h": 54.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "You",
+    "corps": 13,
+    "graisse": 800
+   },
+   {
+    "mots": "The bandit",
+    "corps": 13,
+    "graisse": 800
+   },
+   {
+    "mots": "Hold Guard when his arm goes up",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "It stops everything but a throw",
+    "corps": 13.5,
+    "graisse": 500
+   }
+  ],
+  "lame": []
+ },
+ "premier-combat": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le premier duel (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 96.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-4200.png",
+    "x": 8.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, focus",
+    "fichier": "elements/portrait-focus-bac5.png",
+    "x": -37.9,
+    "y": 14.0,
+    "l": 267.7,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-e3ff.png",
+    "x": 944.0,
+    "y": 20.0,
+    "l": 560.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "galet d'encre",
+    "fichier": "elements/galet-d-encre-3f28.png",
+    "x": 1414.0,
+    "y": 6.0,
+    "l": 178.0,
+    "h": 178.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "portrait, smug",
+    "fichier": "elements/portrait-smug-95c7.png",
+    "x": 1366.9,
+    "y": 14.0,
+    "l": 274.1,
+    "h": 166.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -70.0,
+    "y": -30.0,
+    "l": 700.0,
+    "h": 150.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "You",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "The bandit",
+    "corps": 24,
+    "graisse": 800
+   },
+   {
+    "mots": "F",
+    "corps": 34,
+    "graisse": 700
+   },
+   {
+    "mots": "Hold it when his arm goes up",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "The guard stops everything but a throw",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "I know how to fight",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "P",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "progression-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-53a1.png",
+    "x": -16.9,
+    "y": 140.4,
+    "l": 886.2,
+    "h": 257.4,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 579.0,
+    "y": -5.0,
+    "l": 262.5,
+    "h": 262.5,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la Porte, en haut du chemin",
+    "fichier": "elements/la-porte-en-haut-du-chemin-bd39.png",
+    "x": 599.0,
+    "y": 5.0,
+    "l": 225.0,
+    "h": 225.0,
+    "jeu": "Ink.draw : \"map\" ; la marque : Ink.shape \"porte\""
+   },
+   {
+    "calque": "lui, sur le chemin",
+    "fichier": "elements/lui-sur-le-chemin-dea6.png",
+    "x": 270.3,
+    "y": 144.2,
+    "l": 119.3,
+    "h": 104.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Academy",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Genin",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Chunin",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Jonin",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Anbu",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Kage",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "60 more to Jonin",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Two wins, if they are your rank",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "The silver plate",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "700 Ryō",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "55 Ryō a win",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Ranked duel",
+    "corps": 15,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "CHUNIN"
+  ]
+ },
+ "progression": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-53a1.png",
+    "x": -32.0,
+    "y": 324.0,
+    "l": 1680.0,
+    "h": 594.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4a02.png",
+    "x": 1006.4,
+    "y": -11.2,
+    "l": 588.0,
+    "h": 588.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la Porte, en haut du chemin",
+    "fichier": "elements/la-porte-en-haut-du-chemin-bd39.png",
+    "x": 1051.2,
+    "y": 11.2,
+    "l": 504.0,
+    "h": 504.0,
+    "jeu": "Ink.draw : \"map\" ; la marque : Ink.shape \"porte\""
+   },
+   {
+    "calque": "lui, sur le chemin",
+    "fichier": "elements/lui-sur-le-chemin-f129.png",
+    "x": 449.5,
+    "y": 378.4,
+    "l": 241.0,
+    "h": 210.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Academy",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Genin",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Chunin",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Jonin",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Anbu",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Kage",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "60 more to Jonin",
+    "corps": 30,
+    "graisse": 700
+   },
+   {
+    "mots": "Two wins, if they are your rank",
+    "corps": 19,
+    "graisse": 500
+   },
+   {
+    "mots": "Waiting for you there",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "The silver plate",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "700 Ryō",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "55 Ryō a win, not 35",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Find a ranked duel",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "CHUNIN"
+  ]
+ },
+ "reglages-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 236.3,
+    "y": 214.5,
+    "l": 624.6,
+    "h": 179.4,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": 697.1,
+    "y": 237.7,
+    "l": 149.6,
+    "h": 149.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la cloche",
+    "fichier": "elements/la-cloche-5b35.png",
+    "x": 717.5,
+    "y": 254.0,
+    "l": 117.0,
+    "h": 117.0,
+    "jeu": "Ink.draw : \"settings\""
+   },
+   {
+    "calque": "lui, il ecoute",
+    "fichier": "elements/lui-il-ecoute-d6ae.png",
+    "x": 4.0,
+    "y": 58.5,
+    "l": 192.7,
+    "h": 343.2,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 356.0,
+    "y": -26.0,
+    "l": 40.0,
+    "h": 40.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 269.0,
+    "y": -23.0,
+    "l": 34.0,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 314.0,
+    "y": -23.0,
+    "l": 34.0,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 254.0,
+    "y": -23.0,
+    "l": 34.0,
+    "h": 34.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 0.0,
+    "y": -22.0,
+    "l": 32.0,
+    "h": 32.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 0.0,
+    "y": -22.0,
+    "l": 32.0,
+    "h": 32.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": 14.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Sound",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "80",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Music",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "50",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Street",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "65",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Camera",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "45",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Calm screen",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No shake, no wide camera moves",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "Do not disturb",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "No one asks you for a duel",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "What each button does",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Tell us about a problem",
+    "corps": 15,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "SETTINGS"
+  ]
+ },
+ "reglages": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 448.0,
+    "y": 495.0,
+    "l": 1184.0,
+    "h": 414.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-4d55.png",
+    "x": 1198.2,
+    "y": 468.5,
+    "l": 409.2,
+    "h": 409.2,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la cloche",
+    "fichier": "elements/la-cloche-5b35.png",
+    "x": 1254.0,
+    "y": 513.1,
+    "l": 319.9,
+    "h": 319.9,
+    "jeu": "Ink.draw : \"settings\""
+   },
+   {
+    "calque": "lui, il ecoute",
+    "fichier": "elements/lui-il-ecoute-d6ae.png",
+    "x": 40.0,
+    "y": 135.0,
+    "l": 444.7,
+    "h": 792.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 603.0,
+    "y": -40.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 459.0,
+    "y": -34.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 534.0,
+    "y": -34.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "le grain",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 434.0,
+    "y": -34.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/retour-5732.png",
+    "x": 0.0,
+    "y": -32.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 0.0,
+    "y": -32.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Sound",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "80",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Music",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "50",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Street",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "65",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Camera",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "45",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Calm screen",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "No shake, no wide camera moves",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "Do not disturb",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "No one asks you for a duel",
+    "corps": 17,
+    "graisse": 500
+   },
+   {
+    "mots": "What each key does",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "X",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Tell us about a problem",
+    "corps": 21,
+    "graisse": 700
+   },
+   {
+    "mots": "Y",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Left and right pull the rope",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "SETTINGS"
+  ]
+ },
+ "tournoi-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-47bb.png",
+    "x": 246.5,
+    "y": -39.0,
+    "l": 351.0,
+    "h": 193.1,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la Porte, au bout du chemin",
+    "fichier": "elements/la-porte-au-bout-du-chemin-c8a2.png",
+    "x": 334.0,
+    "y": -12.0,
+    "l": 176.0,
+    "h": 176.0,
+    "jeu": "Ink.draw : \"map\" ; la marque : Ink.shape \"porte\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 25.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "ken",
+    "fichier": "elements/ken-b6a7.png",
+    "x": 26.2,
+    "y": 297.9,
+    "l": 55.7,
+    "h": 44.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 122.0,
+    "y": 281.0,
+    "l": 74.1,
+    "h": 74.1,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 126.5,
+    "y": 285.5,
+    "l": 65.0,
+    "h": 65.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_focus",
+    "fichier": "elements/moi-focus-a959.png",
+    "x": 127.8,
+    "y": 295.5,
+    "l": 62.4,
+    "h": 49.8,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 235.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "hana",
+    "fichier": "elements/hana-8720.png",
+    "x": 236.2,
+    "y": 298.7,
+    "l": 55.7,
+    "h": 43.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 340.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-425d.png",
+    "x": 341.2,
+    "y": 298.7,
+    "l": 55.7,
+    "h": 43.6,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 445.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-9974.png",
+    "x": 446.2,
+    "y": 298.3,
+    "l": 55.7,
+    "h": 44.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 550.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-ac91.png",
+    "x": 551.2,
+    "y": 298.8,
+    "l": 55.7,
+    "h": 43.5,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 655.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-8716.png",
+    "x": 656.2,
+    "y": 299.2,
+    "l": 55.7,
+    "h": 43.2,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 760.0,
+    "y": 289.0,
+    "l": 58.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "wataru",
+    "fichier": "elements/wataru-023b.png",
+    "x": 761.2,
+    "y": 297.9,
+    "l": 55.7,
+    "h": 44.4,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 81.4,
+    "y": 206.9,
+    "l": 50.2,
+    "h": 50.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 84.5,
+    "y": 210.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_focus",
+    "fichier": "elements/moi-focus-8c75.png",
+    "x": 85.4,
+    "y": 216.7,
+    "l": 42.2,
+    "h": 33.7,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 294.5,
+    "y": 210.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-3361.png",
+    "x": 295.4,
+    "y": 217.4,
+    "l": 42.2,
+    "h": 33.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 504.5,
+    "y": 210.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-25f7.png",
+    "x": 505.4,
+    "y": 217.4,
+    "l": 42.2,
+    "h": 33.0,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 714.5,
+    "y": 210.0,
+    "l": 44.0,
+    "h": 44.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-3a86.png",
+    "x": 715.4,
+    "y": 217.7,
+    "l": 42.2,
+    "h": 32.7,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "a jouer",
+    "fichier": "elements/retour-5732.png",
+    "x": 195.5,
+    "y": 156.0,
+    "l": 32.0,
+    "h": 32.0,
+    "jeu": "Ink.sign : \"trophy\", \"strike\""
+   },
+   {
+    "calque": "a jouer",
+    "fichier": "elements/retour-5732.png",
+    "x": 615.5,
+    "y": 156.0,
+    "l": 32.0,
+    "h": 32.0,
+    "jeu": "Ink.sign : \"trophy\", \"strike\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ken",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "You",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Hana",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Goro",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Jun",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Wataru",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Semi-finals, closes Sunday at 9 pm",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Next, Sumi in the great street",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight Sumi",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Watch the other one",
+    "corps": 14,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "TOURNAMENT"
+  ]
+ },
+ "tournoi": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-47bb.png",
+    "x": 395.0,
+    "y": -90.0,
+    "l": 810.0,
+    "h": 445.5,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "la Porte, au bout du chemin",
+    "fichier": "elements/la-porte-au-bout-du-chemin-c8a2.png",
+    "x": 610.0,
+    "y": -6.0,
+    "l": 380.0,
+    "h": 380.0,
+    "jeu": "Ink.draw : \"map\" ; la marque : Ink.shape \"porte\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 74.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "ken",
+    "fichier": "elements/ken-94a8.png",
+    "x": 76.2,
+    "y": 669.2,
+    "l": 107.5,
+    "h": 85.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 249.5,
+    "y": 636.5,
+    "l": 143.0,
+    "h": 143.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 258.3,
+    "y": 645.3,
+    "l": 125.4,
+    "h": 125.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_focus",
+    "fichier": "elements/moi-focus-08c9.png",
+    "x": 260.8,
+    "y": 664.5,
+    "l": 120.4,
+    "h": 96.2,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 456.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "hana",
+    "fichier": "elements/hana-feba.png",
+    "x": 458.2,
+    "y": 670.8,
+    "l": 107.5,
+    "h": 84.3,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 647.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-b217.png",
+    "x": 649.2,
+    "y": 670.8,
+    "l": 107.5,
+    "h": 84.3,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 838.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "goro",
+    "fichier": "elements/goro-f081.png",
+    "x": 840.2,
+    "y": 670.0,
+    "l": 107.5,
+    "h": 85.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1029.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-8b3b.png",
+    "x": 1031.2,
+    "y": 670.9,
+    "l": 107.5,
+    "h": 84.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1220.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-134c.png",
+    "x": 1222.2,
+    "y": 671.7,
+    "l": 107.5,
+    "h": 83.3,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-0169.png",
+    "x": 1411.0,
+    "y": 652.0,
+    "l": 112.0,
+    "h": 112.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "wataru",
+    "fichier": "elements/wataru-a423.png",
+    "x": 1413.2,
+    "y": 669.2,
+    "l": 107.5,
+    "h": 85.8,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 177.6,
+    "y": 492.1,
+    "l": 95.8,
+    "h": 95.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 183.5,
+    "y": 498.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "moi_focus",
+    "fichier": "elements/moi-focus-0206.png",
+    "x": 185.2,
+    "y": 510.9,
+    "l": 80.6,
+    "h": 64.4,
+    "jeu": "la vraie tête du joueur, avec Ink.picture(\"face_<nom>\")"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 565.5,
+    "y": 498.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "sumi",
+    "fichier": "elements/sumi-6e61.png",
+    "x": 567.2,
+    "y": 512.1,
+    "l": 80.6,
+    "h": 63.2,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 947.5,
+    "y": 498.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "jun",
+    "fichier": "elements/jun-aea7.png",
+    "x": 949.2,
+    "y": 512.2,
+    "l": 80.6,
+    "h": 63.1,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-86b4.png",
+    "x": 1329.5,
+    "y": 498.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "mimi",
+    "fichier": "elements/mimi-5c8f.png",
+    "x": 1331.2,
+    "y": 512.8,
+    "l": 80.6,
+    "h": 62.5,
+    "jeu": "la tête du vrai personnage du village"
+   },
+   {
+    "calque": "a jouer",
+    "fichier": "elements/retour-5732.png",
+    "x": 388.5,
+    "y": 376.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.sign : \"trophy\", \"strike\""
+   },
+   {
+    "calque": "a jouer",
+    "fichier": "elements/retour-5732.png",
+    "x": 1152.5,
+    "y": 376.0,
+    "l": 56.0,
+    "h": 56.0,
+    "jeu": "Ink.sign : \"trophy\", \"strike\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Semi-finals",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Ken",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "You",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Hana",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Sumi",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Goro",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Jun",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Mimi",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Wataru",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "It closes on Sunday at 9 pm",
+    "corps": 18,
+    "graisse": 500
+   },
+   {
+    "mots": "A title for the week",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "300 Ryō, 150 for the finalist",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Next, for you",
+    "corps": 19,
+    "graisse": 600
+   },
+   {
+    "mots": "Sumi, in the great street",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight Sumi",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Leave the tournament",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Watch Jun and Mimi",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "TOURNAMENT"
+  ]
+ },
+ "verrouille-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bcc1.png",
+    "x": 506.4,
+    "y": 7.8,
+    "l": 366.6,
+    "h": 366.6,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 629.1,
+    "y": 170.0,
+    "l": 50.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Curse Mark comes at level 9",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "You are level 6. A duel against a player counts twice",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "6 of 9",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Find a duel",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "NOT YET"
+  ],
+  "a_refaire": [
+   "ce qu'il ne sait pas encore"
+  ]
+ },
+ "verrouille": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-bcc1.png",
+    "x": 960.0,
+    "y": 18.0,
+    "l": 846.0,
+    "h": 846.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 1192.0,
+    "y": 402.0,
+    "l": 96.0,
+    "h": 96.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Curse Mark comes at level 9",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "You are level 6. A duel against a player counts twice",
+    "corps": 20,
+    "graisse": 500
+   },
+   {
+    "mots": "6 of 9",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Find a duel",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "NOT YET"
+  ],
+  "a_refaire": [
+   "ce qu'il ne sait pas encore"
+  ]
+ },
+ "victoire-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le terrain",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-09c9.png",
+    "x": 410.0,
+    "y": -10.0,
+    "l": 410.0,
+    "h": 410.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-6a02.png",
+    "x": 517.1,
+    "y": 8.0,
+    "l": 265.9,
+    "h": 392.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Two rounds to one, 1 min 42",
+    "corps": 13.5,
+    "graisse": 600
+   },
+   {
+    "mots": "+180",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "+22",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "+1 page",
+    "corps": 14.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight again",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 13,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "VICTORY"
+  ]
+ },
+ "victoire": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le terrain",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-09c9.png",
+    "x": 760.0,
+    "y": 10.0,
+    "l": 900.0,
+    "h": 900.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "lui",
+    "fichier": "elements/lui-37ce.png",
+    "x": 904.8,
+    "y": 40.0,
+    "l": 610.4,
+    "h": 900.0,
+    "jeu": "le vrai corps, encré : FightBody (page de combat), PageActor (village)"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Two rounds to one, 1 min 42",
+    "corps": 24,
+    "graisse": 600
+   },
+   {
+    "mots": "+180",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "+22",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "+1 page",
+    "corps": 26,
+    "graisse": 700
+   },
+   {
+    "mots": "Fight again",
+    "corps": 23,
+    "graisse": 700
+   },
+   {
+    "mots": "Back to the village",
+    "corps": 21,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "VICTORY"
+  ]
+ }
+}

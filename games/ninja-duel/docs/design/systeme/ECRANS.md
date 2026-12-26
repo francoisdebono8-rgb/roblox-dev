@@ -11,7 +11,8 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Gestes.** Flèches, stick ou croix choisissent ; Entrée ou A fait l'action rouge ; B, Échap ou N reviennent ; LB et RB changent d'onglet. Au doigt, un appui choisit, un appui sur le rouge agit. À la manette, un élément est déjà choisi à l'ouverture.
 - **Sons** (`PageKit.sound`) : `open` et `close` pour la page, `brush` pour un choix, `paper` pour une affiche, une plaque ou un parchemin, `cloth` pour un vêtement, `tie` quand le serveur a confirmé, `wood` pour un refus.
 - **Données.** Celles que l'ancien module reçoit déjà, sauf la ligne « il manque ». Le serveur décide ; la page n'affiche un résultat qu'après sa réponse.
-- **Personnages.** Dans les maquettes, dessinés dans Blender. Dans le jeu : `PageActor` avec le vrai corps et les tenues déjà vendues, une pose de `MenuPoses`, un visage de `Ink`.
+- **Personnages.** Dans le jeu, toujours le vrai corps : `FightBody` sur une page (encré par `InkBody`), `PageActor` dans le village. Règles, contour, lumière et poses : [`PERSONNAGES.md`](PERSONNAGES.md).
+- **Ressources.** Chaque image de chaque maquette, à part et transparente, avec ce qui la dessine dans le jeu : [`RESSOURCES.md`](RESSOURCES.md).
 - **Construction.** Seulement quand `PageKit.enabled()` ; l'ancien écran reste intact derrière l'interrupteur.
 - **Statuts.** *En jeu* : le jeu est la référence. *Posé* : dans le code, pas encore contrôlé dans Studio. *À intégrer* : la maquette est la référence.
 
@@ -49,33 +50,36 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 ## 2. Le premier parcours complet (à intégrer en premier)
 
 ### Choix du combattant : `combattants`
+- **Statut** : **composition finie, personnages à refaire.** Les huit têtes et le corps de la maquette reprennent des personnages connus d'un manga : ne pas s'en servir comme images. Il faut huit combattants à nous (nom, silhouette, coiffure, couleurs, pose). La mise en page, le nom coupé, les barres et le bouton restent.
 - **Pourquoi cette image** : on choisit quelqu'un, pas une case. Il est grand, il pose, son nom est coupé.
 - **Remplace** : `UI.selection`, `Client/LobbyPanel` (la liste reste, § 3). **Ressources** : `PageActor`, `Ink.word`, `lavis-menu-A`.
 - **Mouvement** : changer de combattant fait passer un coup de pinceau (280 ms), le corps suit sans attendre. **Son** : `brush`.
 - **Données** : les huit combattants, possédés ou non, leur titre (`Shared/KitTexts`). **Dépend de** : ANIMATEUR, la pose de chacun des huit. **Connu** : `PageActor` garde l'ancien corps 0,22 s, le temps que l'habit se pose.
 
 ### Affiche avant le duel : `affiche`
-- **Statut** : **posée** par le DEV le 26/12, conforme sans Studio. **Fichiers** : `Client/FightPoster`, `FightBody` ; test `tests/FightPoster`.
+- **Statut** : **posée**, vue dans Studio sur les deux vrais corps (ordinateur, 26/12 au soir). **Fichiers** : `Client/FightPoster`, `FightBody` ; test `tests/FightPoster`.
 - **Pourquoi** : deux silhouettes face à face coupées par une lame, comme une affiche de rue.
 - **Quand** : seulement quand l'autre l'a défié. Avant les autres duels, les poses d'entrée de l'ANIMATEUR restent, avec nos mots dessus : **DESIGN est d'accord**, une affiche les cacherait.
-- **Mouvement** : 1,5 s, passable. **Reste** : les deux vrais corps à voir dans Studio.
+- **Mouvement** : 1,5 s, passable. **Corrigé le 26/12** : son propre corps manquait, le rival avait deux paires de sourcils. **Reste** : le téléphone, dans un vrai défi.
 
 ### Victoire et défaite : `victoire`, `defaite`
-- **Statut** : **posées** par le DEV le 26/12, conformes sans Studio. **Fichiers** : `Client/FightEnd`, `FightBody` ; test `tests/FightEnd`.
+- **Statut** : **posées**, vues dans Studio sur le vrai corps (26/12 au soir ; défaite aussi en iPhone 14 simulé). **Fichiers** : `Client/FightEnd`, `FightBody` ; test `tests/FightEnd`.
 - **Pourquoi** : la même bande, debout ou à genoux. La défaite dit combien il manquait, jamais une moquerie.
 - **Mouvement** : le nom se coupe à 0, il pose à 0,2, les gains tombent un par un (0,12 s d'écart). **Rouge** : « rejouer », lui seul.
-- **Reste** : « Level 6 » en rouge fait un deuxième rouge ; le garder grand, en encre sur le lin, en ivoire sur la nuit. Le vrai corps, le flou et le gris à voir dans Studio.
+- **Derrière** : le lieu du combat, flou (le flou monte en 0,45 s), chaud et lumineux si on gagne, vidé et plus sombre si on perd (`FightEnd.GRADE`). **Reste** : le voir au bout d'un vrai duel, sur chacun des quatre lieux.
 
 ### Progression et passage de rang : `progression`, `passage-de-rang`
+- **Statut** : **posés** par le DEV (`Client/RankUp`, `RankPlate`, `RankPath`). `passage-de-rang` vu dans Studio ; sur un écran très large la ligne des gains commençait dans la nuit, corrigé. `progression` : pas encore vue dans Studio.
 - **Pourquoi** : le rang est une plaque de bandeau en métal ; monter, c'est en faire frapper une neuve.
 - **Remplace** : la partie rang de `Client/DuelBoard`, `GainFX` pour le moment du rang. **Ressources** : plaque dessinée dans la maquette (à passer en `Ink.shape`), `marques/`.
 - **Mouvement** : 2,4 s, détail dans [`INDEX.md`](INDEX.md) § 4. **Son** : un métal frappé, à choisir avec le DEV (il n'est pas dans `PageKit.SOUND`).
 - **Données** : rang, points, prochain palier (`Shared/Rivals`, `Progression`). **Dépend de** : DEV, déclenchement au retour au village.
 
 ### Techniques : `dojo`
+- **Statut** : **composition finie, dessins à refaire** : la figure des cinq parchemins reprend un personnage connu. À poser maintenant avec le signe de chaque technique, en grand (`FightHud.SIGNS`) ; les dessins viendront avec nos combattants.
 - **Pourquoi** : des parchemins qui montrent ce que fait la technique, pas une icône.
 - **Remplace** : `Client/Dojo` et `TreePanel`. **Ressources** : `Ink.draw` `tech_…` (cinq dessins du Vengeur).
-- **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : ANIMATEUR, les dessins des sept autres. En attendant : le signe de la technique (`FightHud.SIGNS`), en grand.
+- **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : nos combattants.
 
 ## 3. Les écrans autour (à intégrer ensuite)
 
@@ -147,13 +151,16 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : la leçon de `Client/UI` (`coach…`, `tutorial…`). **Données** : l'étape et ce que le moteur a compté. **Mouvement** : le trait se remplit à chaque réussite. **Dépend de** : DEV, `FightHud` déjà posé.
 
 ### Nouvelle et niveau : `nouvelle`, `niveau`
+- **Statut** : **posés** par le DEV (`Client/GainInk`). Pas encore vus par DESIGN dans Studio. « Point » et non « page » : accepté.
 - **Pourquoi** : trois forces et pas plus. Un petit gain roule dans la bourse ; une nouvelle est un bout de lin près de la carte ; un niveau prend l'écran, avec son chakra.
-- **Remplace** : `Client/GainFX` (`showPurse`, `showNews`, `showMoment`). **Ressources** : `InkFlare` (`FlareStorm`) pour le chakra, déjà dans le code. **Mouvement** : bourse 3 s, nouvelle 6 s, niveau 2,4 s, passable. **Données** : `Shared/Gains`. **Note** : les quêtes du jour ont été retirées (DEC-070) ; l'objectif et les gains tiennent ce rôle.
+- **Remplace** : `Client/GainFX` (`showPurse`, `showNews`, `showMoment`). **Ressources** : `Ink.picture("FlareFlame")`, blanche, à teinter par `InkLogic.chakraOf(nature)` ; elle remplace `FlareStorm`, violette pour tous. **Mouvement** : bourse 3 s, nouvelle 6 s, niveau 2,4 s, passable. **Données** : `Shared/Gains`. **Note** : les quêtes du jour ont été retirées (DEC-070) ; l'objectif et les gains tiennent ce rôle.
 
 ### Défi reçu : `defi`
+- **Statut** : **posé** par le DEV (`Client/InviteInk`). Écarts acceptés. Pas encore vu par DESIGN dans Studio.
 - **Remplace** : `LobbyPanel:drawInvite`. **Pourquoi** : une tête, une phrase, deux réponses, un trait qui se consume. **Gestes** : E accepte, X refuse. Jamais au milieu de l'écran. **Dépend de** : rien.
 
 ### Annonces : `annonces`
+- **Statut** : **posées** par le DEV (`Client/Say`). Écarts acceptés. Pas encore vues par DESIGN dans Studio.
 - **Pourquoi** : une seule forme pour tout ce que le village lui dit. La maquette en montre cinq exemples ; **en jeu, une à la fois**.
 - **Remplace** : `ChallengeMark` (le message), `LobbyPanel:status`, `ProfileNotice`, les refus d'achat. **Mouvement** : 200 ms pour venir, 4 s, 140 pour partir ; celle qui attend une réponse reste. **Il manque** : une petite file commune (DEV), une fonction `say(signe, phrase, action)`.
 

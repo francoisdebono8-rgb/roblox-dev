@@ -6,6 +6,9 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 |---|---|
 | Où en est un écran, sur quoi me régler, avec quoi le construire | [`ECRANS.md`](ECRANS.md), une fiche par écran |
 | Contrôler un écran que je viens de poser | [`CONTROLE.md`](CONTROLE.md) |
+| Qui fait quoi pendant la phase commune, ce qui est fini, provisoire, manquant | [`TRANSMISSION.md`](TRANSMISSION.md) |
+| Les personnages des écrans : contour, lumière, poses, visages | [`PERSONNAGES.md`](PERSONNAGES.md) |
+| Chaque image de chaque écran, à part | [`RESSOURCES.md`](RESSOURCES.md) |
 | Les images, les signes, les couleurs, les temps | § 3 et § 4 |
 | Ce qui est pour l'ANIMATEUR, le CM | § 5, § 6 |
 
@@ -22,13 +25,13 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | | Village | objectif, cartes, étiquettes | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | menu principal | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | vestiaire | **en jeu** | vu dans Studio, ordinateur et téléphone |
-| 1 | Choix du combattant | `combattants` | à intégrer | |
-| 2 | VS | `affiche` | **posée** (DEV, 26/12) | conforme sans Studio ; Studio à faire |
+| 1 | Choix du combattant | `combattants` | composition finie, **personnages à refaire** | |
+| 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur |
 | 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | conforme sans Studio, un point au téléphone ; Studio à faire |
-| 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | conformes sans Studio, un rouge de trop ; Studio à faire |
-| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | conformes sans Studio ; Studio à faire |
+| 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
+| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | `passage-de-rang` vu dans Studio ; `progression` à voir |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | `niveau` conforme ; `nouvelle` suit la carte et l'objectif du village ; Studio à faire |
-| 7 | Techniques | `dojo` | à intégrer | sept combattants sans dessins |
+| 7 | Techniques | `dojo` | à intégrer avec les signes ; **dessins à refaire** | |
 | 8 | Arrivée | `chargement`, `creation`, `dialogue`, `premier-combat` | à intégrer | |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | conforme sans Studio ; au téléphone, à droite des boutons de Roblox ; Studio à faire |
 | 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
@@ -37,11 +40,11 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |
 | 12 | Partout | `confirmation`, `erreur`, `verrouille`, `choix`, `reglages`, `commandes` | à intégrer | |
 
-Les 23 écrans de la V8 (lignes 6 et 8 à 12) ont été vus et corrigés sur planches ; François ne les a pas encore jugés.
+François a validé la direction de la V8 le 26/12 au soir : plus de refonte générale. Sa priorité est la qualité des personnages ([`PERSONNAGES.md`](PERSONNAGES.md)).
 
 **Une maquette n'est pas une promesse.** Trois choses ne rendront pas pareil dans Roblox :
 - *le flou du terrain derrière une page* : un `BlurEffect` floute toute la vue, donc aussi un personnage posé dans le monde. Le mettre dans un `ViewportFrame`, ou se passer de flou ;
-- *le contour d'encre et l'ombre en aplat des personnages* : dessinés dans Blender pour la maquette. Dans le jeu, c'est le vrai corps du joueur, éclairé par la scène, comme dans le menu ;
+- *le contour d'encre et l'ombre en aplat des personnages* : dessinés dans Blender pour la maquette. Sur une page du jeu, le vrai corps est encré par `Client/InkBody` : le contour y est, l'ombre reste un dégradé doux, pas un aplat ;
 - *le petit texte sur téléphone* : Roblox lisse moins bien. À juger sur un vrai téléphone.
 
 ## 2. Ouvrir une maquette, lire ses mesures
@@ -60,7 +63,7 @@ Les 23 écrans de la V8 (lignes 6 et 8 à 12) ont été vus et corrigés sur pla
 | `marques/` | l'emblème, La Porte, le trait | `Ink.shape` : `mark`, `porte`, `trait`, `ligne` |
 | `encres/` | coups de pinceau et lavis | `Ink.draw` |
 | `illustrations/` | kunai, rouleau, tunique, La Porte, pièces, cloche | `Ink.draw` : `duels`, `techniques`, `dressing`, `map`, `shop`, `settings` |
-| `illustrations/techniques/` | ce que fait chaque technique du Vengeur | `Ink.draw` : `tech_phoenix_flower`, `tech_great_fireball`, `tech_wire_trap`, `tech_chidori`, `tech_curse_mark` (`InkTech`, ouvert seulement par la page qui les montre) |
+| `illustrations/techniques/` | **à refaire** (figure trop proche d'un personnage connu) | `Ink.draw` : `tech_phoenix_flower`, `tech_great_fireball`, `tech_wire_trap`, `tech_chidori`, `tech_curse_mark` (`InkTech`, ouvert seulement par la page qui les montre) |
 | `illustrations/auras/` | les dix auras avec lui (`Aura…`), et sans lui (`fond-…`), le chakra en blanc à teinter | `Ink.picture("Aura…")` (`InkAura`), `Ink.picture("Flare…")` (`InkFlare`) |
 | `illustrations/personnages/` | villageois, rivaux, tenues, en pied et en buste | non : dans le jeu, de vrais corps (`PageActor`) |
 | `visages/` | 12 expressions SVG | `Ink.picture("face_<nom>")`, ou `actor:face(<nom>)` |

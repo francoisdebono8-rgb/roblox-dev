@@ -35,6 +35,7 @@ E.CLOSE=.35 -- the other's life under which he was « that close »
 E.FACE={won="joy",lost="tired"}
 E.POSES={won={{"Win",.30},{"WinOn",.62}},lost={{"Kneel",.34},{"KneelOn",.90}}}
 E.TURN=14 -- seen from the front, a little on his side
+E.NEAR={won=0,lost=.12} -- (DESIGN 26/12) on one knee he is seen from closer
 E.RANK=2.1 -- s this card is read, its figures done rolling, before the new rank he owes to it (Client/RankUp)
 E.INK={.70,.42} -- the share of the stroke that is thick enough to write on, and its middle: past it the brush runs dry
 
@@ -160,7 +161,7 @@ function E.new(ui)
 	self.back=F.words(root,21,"half",C.night,{ZIndex=7});self.backHalo=F.halo(self.back,2,C.night);self.backHalo.Enabled=false
 	-- the fight behind goes soft, and grey when it is lost
 	self.blur=K.make("BlurEffect",Lighting,{Name="NinjaEndBlur",Size=E.BLUR,Enabled=false})
-	self.grey=K.make("ColorCorrectionEffect",Lighting,{Name="NinjaEndGrey",Saturation=-1,Enabled=false})
+	self.grey=K.make("ColorCorrectionEffect",Lighting,{Name="NinjaEndGrey",Enabled=false})
 	-- (the street comes back without a word from the duel: nothing of this page may stay)
 	ui.result:GetPropertyChangedSignal("Visible"):Connect(function() if not ui.result.Visible then self:close() end end)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on then pcall(self.step,self,math.min(dt,.05)) end end)
@@ -422,7 +423,7 @@ function E:draw(data,h,b)
 	if not self.shownAt or self.shownFor~=data.epoch then
 		self.shownFor=data.epoch;self.shownAt=os.clock();self.won=won;self.still=K.reduced()
 		self.ground.Visible=true
-		self.blur.Enabled=true;self.grey.Enabled=not won
+		self.blur.Enabled=true;self:grade(won)
 		self:undress()
 		self:enter(0)
 	end
@@ -442,12 +443,20 @@ function E:bodies(data,mine,theirs)
 	if not model or not model:FindFirstChild("HumanoidRootPart") then return end
 	self.body=false
 	local way=if self.won then "won" else "lost"
-	local ok,made=pcall(Body.new,self.him,model,{moves=E.POSES[way],face=E.FACE[way],turn=E.TURN,z=4})
+	local ok,made=pcall(Body.new,self.him,model,{moves=E.POSES[way],face=E.FACE[way],turn=E.TURN,near=E.NEAR[way],z=4})
 	if ok then self.body=made or false else warn("[FightEnd] "..tostring(made)) end
 end
 function E:undress()
 	if self.body then self.body:gone() end
 	self.body=nil
+end
+
+-- (DESIGN 26/12, François: « profondeur de champ et désaturation adaptées au résultat ») The place he fought in, behind: warm and
+-- full of light when he won, drained and darker when he lost. The blur comes on with the card, it is not there at once.
+E.GRADE={won={Saturation=.12,Contrast=.04,Brightness=.02,TintColor=Color3.fromRGB(255,246,230)},lost={Saturation=-.82,Contrast=.10,Brightness=-.10,TintColor=Color3.fromRGB(214,220,240)}}
+function E:grade(won:boolean)
+	for k,v in E.GRADE[if won then "won" else "lost"] do (self.grey::any)[k]=v end
+	self.grey.Enabled=true
 end
 
 -- ------------------------------------------------------------------ what moves
@@ -457,6 +466,7 @@ local function ease(t,from,long) local k=math.clamp((t-from)/long,0,1);return 1-
 function E:enter(t:number)
 	if self.still then t=99 end
 	local band=ease(t,0,.28)
+	self.blur.Size=E.BLUR*ease(t,0,.45)
 	self.sweep=self.sweep or K.make("UIGradient",self.band,{})
 	-- (it is uncovered from the left, as a brush goes)
 	local edge=math.clamp(band,.001,.998)

@@ -372,7 +372,7 @@ test("the two buttons are the same ones, over the new art; F3 gives the old card
 		local stroke,button=Gui.box(page.go),Gui.box(ui.rematchButton)
 		near("the button on the stroke",button,stroke,.5)
 		ui.rematchButton.Activated:Fire();assert(pressed==1,"it does not answer")
-		assert(page.blur.Enabled and not page.grey.Enabled)
+		assert(page.blur.Enabled and page.grey.Enabled and page.grey.Saturation>0,"a victory is not lit")
 		page:turn(false)
 		for k,v in state() do assert(v==was[k],k..": "..was[k].." is now "..v) end
 		assert(not page.root.Visible and not page.blur.Enabled and not page.grey.Enabled)
@@ -401,7 +401,7 @@ test("a defeat greys what is behind, a victory does not; both come in under a se
 		on(.02);assert(page.say.TextTransparency>.9)
 		on(1.5)
 		assert(page.say.TextTransparency<.01 and page.items[1].word.TextTransparency<.01 and page.title.gui.Position.X.Offset==0 and page.him.Position==page.himAt)
-		assert(page.grey.Enabled==not case.won and page.blur.Enabled)
+		assert(page.grey.Enabled and (page.grey.Saturation<0)==not case.won and page.blur.Enabled)
 	end
 end)
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

@@ -1,3 +1,10 @@
+**DESIGN, 26/12, 22 h 45 : les personnages des écrans sont encrés, la livraison est complète, la branche DESIGN est prête pour la phase commune** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François sur le rendu. Demande de François du 26/12, 21 h 49 (V8 validée, plus de refonte générale). Entrée : `docs/design/systeme/TRANSMISSION.md` ; preuves : `docs/reports/design-ecrans-2026-12-25/v9/README.md`.
+- **Dans le jeu, derrière `UI4`** : `Client/InkBody` (contour, lumière, douze images par seconde) sur l'affiche, la victoire, la défaite, le rang et le niveau ; le lieu du combat chaud ou vidé derrière la carte de fin ; pose de défaite refaite.
+- **Corrigé** : le corps du joueur absent de l'affiche, deux paires de sourcils au rival, le bras levé qui sortait par la poitrine, les gains du rang dans la nuit sur écran large.
+- **Livré** : 158 éléments séparés (`maquettes/elements/`), leur table par écran, `PERSONNAGES.md`, `TRANSMISSION.md`, la flamme à teinter.
+- **À refaire** : `combattants` et les dessins du `dojo` reprennent des personnages connus ; il faut huit combattants à nous (décision de François).
+- **Pas vérifié** : vrai téléphone, manette, coût sur téléphone, fin d'un vrai duel, les écrans posés ce soir par le DEV dans Studio.
+
 **DESIGN, 26/12, 19 h : V8, la direction V7 est la référence ; tous les écrans dessinés, le dossier d'intégration complet, un contrôle des écrans posés** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François sur les 23 nouveaux écrans. Demande de François du 26/12, 17 h 11. Entrée : `docs/design/systeme/INDEX.md` ; preuves : `docs/reports/design-ecrans-2026-12-25/v8/README.md`.
 - **Dans le jeu, derrière `UI4`** : dix auras redessinées avec lui dessus ; sur les pages Aura et Chakra, une toile descend derrière lui et l'effet essayé s'y dessine (`Client/InkAura`, `InkFlare`) ; les gestes se rejouent ; deux réponses par entrée du menu ; plus un `TextSize` sous 13 au téléphone.
 - **Corrigé en jouant** : effets invisibles en plein jour, pose gardée sur « NO AURA », rayon caché par ses cheveux, rayons sous la bourse au téléphone, objectif coupé au milieu d'un nom (ce dernier : test seulement).

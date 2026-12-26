@@ -1,0 +1,72 @@
+# Transmission pour la phase commune (DESIGN, 26/12 au soir)
+
+La direction est validée par François : plus de refonte générale. DESIGN garde le contrôle artistique : chaque écran posé est comparé à sa maquette, en ordinateur et en téléphone, avant d'être dit fini. Tout est derrière `UI4`, éteint dans le jeu public. Aucune publication sans l'accord de François.
+
+## 1. L'état, en une table
+
+**Fini** : dans le code et vu par DESIGN dans Studio. **Posé** : dans le code, pas encore vu dans Studio par DESIGN. **Prêt** : maquettes, mesures et ressources livrées, à poser. **À refaire** : quelque chose de la maquette ne doit pas servir.
+
+| État | Écrans |
+|---|---|
+| **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `affiche`, `victoire`, `defaite`, `passage-de-rang` |
+| **Posé** | `combat`, `combat-impact`, `progression`, `nouvelle`, `niveau`, `annonces`, `defi` |
+| **Prêt** | `confirmation`, `erreur`, `verrouille` (sans sa silhouette), `chargement`, `creation`, `dialogue`, `premier-combat`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
+| **À refaire** | `combattants` (les huit personnages), `dojo` (les cinq dessins), la silhouette de `verrouille` : ils reprennent des personnages connus. La composition, elle, est bonne |
+
+« Fini » ne veut pas dire jugé sur un vrai téléphone, à la manette, ni au bout d'un vrai duel : personne ne l'a encore fait.
+
+## 2. Provisoire, manquant, dépendant
+
+| Quoi | Nature | Qui |
+|---|---|---|
+| Vêtements : trous à l'épaule, manches ouvertes | provisoire jusqu'au corps unique | ANIMATEUR, après lundi 28 |
+| Une seule pose de victoire, une seule de défaite | provisoire | ANIMATEUR |
+| Vraies auras presque invisibles en plein jour | provisoire : c'est le dessin derrière qui les montre | ANIMATEUR |
+| Éclat d'encre au contact | manquant | ANIMATEUR |
+| Huit combattants à nous | manquant, bloque `combattants` et les dessins du `dojo` | François décide ; DESIGN et ANIMATEUR |
+| Musique et rue séparées, écran calme | manquant | DEV |
+| Prix en Robux (`GetProductInfo`) | manquant ; la maquette écrit 000 exprès | DEV, François pour les offres |
+| Un seul module pour confirmer, dire une erreur, dire « pas encore » | manquant | DEV |
+| Son du métal frappé (`passage-de-rang`) | manquant | DEV choisit, DESIGN écoute |
+| Maquettes V6 à V8 dans le fichier Figma | manquant : quota gratuit épuisé. Les `.svg` à calques nommés s'y glissent à la main | François, ou au retour du quota |
+
+## 3. Où est chaque chose
+
+| Besoin | Chemin (sous `docs/design/systeme/`, sauf mention) |
+|---|---|
+| Sources modifiables | `maquettes/a-integrer/*.svg`, ordinateur et téléphone |
+| Places, tailles, couleurs, corps de texte | `maquettes/a-integrer/mesures.json` |
+| Éléments séparés et transparents | `maquettes/elements/`, table par écran dans `RESSOURCES.md`, places dans `maquettes/ressources.json` |
+| Icônes, alphabet, encres, visages, auras, personnages à nous | `icones/`, `lame/`, `encres/`, `visages/`, `illustrations/` |
+| Couleurs, polices, temps, tailles minimum | `jetons.json` ; dans le code `Ink.C`, `Ink.FONT`, `PageKit` |
+| Adaptation, gestes, états, sons | `ECRANS.md`, premier chapitre puis chaque fiche |
+| Personnages, contour, poses | `PERSONNAGES.md` |
+| Mouvements de référence | films dans `docs/reports/design-ecrans-2026-12-25/v7/` et `v8/` ; temps dans `ECRANS.md` |
+| Refaire une ressource | `tools/design/preparer.sh tout`, puis `tools/design/atelier_v6/` |
+
+Rien à téléverser chez Roblox. Une seule dépendance extérieure : la police Inter, `rbxassetid://12187365364`.
+
+## 4. Par discussion
+
+**DEV**
+1. Suite proposée : `confirmation`, `erreur`, `verrouille` en un module, puis `dojo` **avec les signes, sans les dessins**, puis `duels`, `joueurs`, `classement`. `combattants` attend.
+2. `Ink.picture("FlareFlame")` est prête : blanche, à teinter par `InkLogic.chakraOf(nature)` pour le niveau gagné.
+3. Tout personnage posé sur une page passe par `FightBody` : il est encré tout seul. Ne pas remettre de lumière par-dessus.
+4. Tes écarts sont acceptés : « point », « Just above you… », « Other duels », « Hit back to fight », « Waiting », « Fight », le téléphone à droite des boutons de Roblox. « Not enough Ryō » suffit pour le moment.
+5. J'ai touché à tes fichiers, le moins possible : `MovePreview.shot` (copie du joueur), `FightBody` (encre, sourcils, `near`), `FightEnd` (`GRADE`, `NEAR`, flou qui monte), `RankUp.clear` (gains hors de la bande sur écran large). Tests mis à jour.
+
+**ANIMATEUR** : `PERSONNAGES.md` § 5. Le corps unique d'abord.
+
+**CM** : victoire, défaite et affiche se filment maintenant (Maj + F3 dans une place de travail). Montrer le jeu, jamais une maquette ni une image de `tools/ui`.
+
+**OUTILLEUR** : à passer dans ta partie complète, `UI4` allumé : un vrai duel jusqu'à la carte de fin sur chacun des quatre lieux ; le coût de l'affiche sur un vrai téléphone (deux corps, douze à seize copies).
+
+## 5. Le contrôle, écran par écran
+
+1. Sans Studio : `python3 tools/design/controle/comparer.py <maquette> <scène>`, ordinateur puis `-telephone`. Il juge les mots et les places, **pas les personnages**.
+2. Dans Studio : Maj + F3, en 16:9, en écran large (2,25 pour 1) et en iPhone 14 simulé.
+3. DESIGN pose la capture à côté de la maquette et écrit l'écart dans `CONTROLE.md`. Un écart accepté va dans `tools/design/controle/accords.json`.
+4. L'état change dans la table ci-dessus et dans `INDEX.md`.
+5. Refuser un écran : un deuxième rouge, un texte sous 13 px, une cible sous 44 px, un personnage sans contour, un cadre posé sur le jeu.
+
+L'ordre de dimanche 27 reste celui de la passe commune 6 : un seul Studio à la fois, DESIGN après l'ANIMATEUR.

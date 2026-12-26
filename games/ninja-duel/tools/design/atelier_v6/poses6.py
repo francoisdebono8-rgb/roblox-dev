@@ -35,8 +35,10 @@ K6={
 # (the great moments: victory, defeat, the poster, the passage of a rank; not used by the menu yet)
 "Win":E((0,-.10,0),(4,-6,0),Waist=(6,-8,4),Neck=(8,8,-6),Right=(168,0,10),RightElbow=(18,0,0),Left=(20,0,-26),LeftElbow=(96,0,0),**LEG),
 "WinOn":E((0,-.02,0),(6,-6,0),Waist=(9,-8,5),Neck=(12,8,-7),Right=(176,0,8),RightElbow=(8,0,0),Left=(26,0,-26),LeftElbow=(104,0,0),**LEG),
-"Kneel":E((0,-1.52,0),(0,0,0),Waist=(-26,-6,4),Neck=(-6,10,6),Right=(34,0,0),RightElbow=(20,0,0),Left=(20,0,-8),LeftElbow=(30,0,0),RightHip=(86,0,6),RightKnee=(-88,0,0),LeftHip=(8,0,-6),LeftKnee=(-96,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
-"KneelOn":E((0,-1.54,0),(0,0,0),Waist=(-20,-6,4),Neck=(-10,10,6),Right=(34,0,0),RightElbow=(20,0,0),Left=(20,0,-8),LeftElbow=(30,0,0),RightHip=(86,0,6),RightKnee=(-88,0,0),LeftHip=(8,0,-6),LeftKnee=(-96,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
+"Kneel":E((0,-1.56,0),(-10,-20,0),Waist=(-42,8,8),Neck=(4,-2,-10),Right=(58,10,16),RightElbow=(58,0,-34),RightWrist=(-24,0,10),Left=(54,0,-6),LeftElbow=(2,0,0),LeftWrist=(10,0,0),RightHip=(94,0,6),RightKnee=(-86,0,0),LeftHip=(12,0,-8),LeftKnee=(-92,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
+# (26/12, seen on his own body in Studio: with both arms hanging he looked put down, not beaten) a fist to the ground, the other
+# forearm by the raised knee, turned to the word, the head comes up again: he will ask for his revenge
+"KneelOn":E((0,-1.56,0),(-14,-20,0),Waist=(-34,8,8),Neck=(20,-2,-10),Right=(58,10,16),RightElbow=(64,0,-34),RightWrist=(-24,0,10),Left=(50,0,-6),LeftElbow=(2,0,0),LeftWrist=(10,0,0),RightHip=(98,0,6),RightKnee=(-86,0,0),LeftHip=(16,0,-8),LeftKnee=(-92,0,0),LeftAnkle=(-20,0,0),RightAnkle=(2,0,-2)),
 "SideB":E((-.06,-.12,0),(0,-2,-1.5),Waist=(-1,-8,3),Neck=(3,-36,6),**LEG),
 }
 def rot(e): return Matrix.Rotation(math.radians(e[1]),3,"Y")@Matrix.Rotation(math.radians(e[0]),3,"X")@Matrix.Rotation(math.radians(e[2]),3,"Z")
