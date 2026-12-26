@@ -4,7 +4,7 @@ Demande de François, 26/12, 23 h 34 : DESIGN donne la direction de tout le jeu,
 
 **Réponses de François, 27/12, 0 h 35 à 0 h 42** : la direction est « très bien », avec trois corrections, faites et revues dans Studio : **un peu moins de lianes** ; **les verts un peu moins clairs** ; **moins d'éléments de décor superficiels, comme les tentes**. Au grand carrefour, **c'est le combat qui bouge**. Planches 22 à 24 : après corrections. Les planches 3 à 16 montrent la première version, avec plus d'objets : pour les objets, cette page fait foi.
 
-**Voir** : `docs/reports/design-monde-2026-12-27/`, 21 planches, avant et après au même endroit, même lumière. **Reprendre** : `tools/design/monde/`, les modèles et leurs places exactes. Essai fait dans une place à part, version `01ea1fe0` : NATIVE_STUDIO, pas l'avis de François, rien dans le jeu.
+**Voir** : `docs/reports/design-monde-2026-12-27/`, 24 planches, avant et après au même endroit, même lumière. **Reprendre** : `tools/design/monde/`, les modèles et leurs places exactes. Essai fait dans une place à part, version `01ea1fe0` : NATIVE_STUDIO, pas l'avis de François, rien dans le jeu.
 
 ## 1. Les règles pour tous
 
@@ -25,7 +25,7 @@ Demande de François, 26/12, 23 h 34 : DESIGN donne la direction de tout le jeu,
 - **Lianes** : quatre courtes par géant (cinq longues au premier essai), feuilles deux fois moins serrées.
 - **Verts** : les tons clairs baissés d'environ un quart, les ombres presque pas, pour ne pas revenir au noir (`moins_clair` dans `foret.py`).
 - **Fait depuis** : le chemin va jusqu'au seuil de la porte.
-- **Mesures** (part de l'image presque noire, même lumière) : départ 45 → 15 %, bandit 35 → 5, vue d'en haut 60 → 11, porte 33 → 7, retour 47 → 8, sol 52 → 17.
+- **Mesures** (part de l'image presque noire, même lumière) : départ 45 → 15 %, bandit 35 → 5, vue d'en haut 60 → 11, porte 33 → 7, retour 47 → 8, sol 52 → 17. Premier essai ; après les corrections, sur six instants du film de la marche : 2 à 5 %.
 - **Coût au départ** : appels de dessin 740-749 → 869-880, triangles 754-805 k → 976-988 k. **Images par seconde : pas concluant** (60, puis 49 → 24, trois Studio ouverts). À mesurer seul avant de garder. Pour alléger : une seule pièce par groupe d'herbes, et rien de fin au-delà de 120 unités.
 
 ## 3. Les sept quartiers
