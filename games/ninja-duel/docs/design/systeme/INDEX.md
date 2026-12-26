@@ -26,8 +26,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 2 | VS | `affiche` | **posée** (DEV, 26/12) | conforme sans Studio ; Studio à faire |
 | 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | conforme sans Studio, un point au téléphone ; Studio à faire |
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | conformes sans Studio, un rouge de trop ; Studio à faire |
-| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | conformes à `mesures.json` par `tests/RankUp` et `tests/RankPath` ; ton contrôle et Studio à faire |
-| 6 | Progression | `nouvelle`, `niveau` | à intégrer | |
+| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | conformes sans Studio ; Studio à faire |
+| 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | `niveau` conforme ; `nouvelle` suit la carte et l'objectif du village ; Studio à faire |
 | 7 | Techniques | `dojo` | à intégrer | sept combattants sans dessins |
 | 8 | Arrivée | `chargement`, `creation`, `dialogue`, `premier-combat` | à intégrer | |
 | 9 | Duels | `duels`, `joueurs`, `classement`, `defi` | à intégrer | |

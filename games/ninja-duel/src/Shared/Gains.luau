@@ -89,6 +89,9 @@ function Gains.picture(kits)
 	return out
 end
 
+-- What a node of the tree is called in a sentence (26/12, read on the end's card: « YOU CAN LEARN LEARN THE WIRE TRAP »):
+-- « Learn the Wire Trap » is the order it gives there. « you can learn » Wire Trap, the Curse Mark, Faster Lotus.
+function Gains.called(name):string return (string.gsub(string.gsub(name or "","^Learn the ",""),"^The ","the ")) end
 -- -------------------------------------------------------------- comparing
 local function size(t) local n=0 for _ in t do n+=1 end return n end
 Gains.size=size

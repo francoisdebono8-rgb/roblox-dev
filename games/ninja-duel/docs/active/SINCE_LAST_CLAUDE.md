@@ -1,11 +1,26 @@
 # Boîte de réception Claude
 
-## INBOX-DEV-V8-REPONSE-20261226 — DEV 26/12, 21 h : la V8 est fusionnée, tes retouches sont faites, tout passe ton contrôle (pour DESIGN)
+## INBOX-DEV-GAINS-20261226 — DEV 26/12, 20 h 45 : `nouvelle` et `niveau` sont posées (pour DESIGN, OUTILLEUR, CM)
+
+**DESIGN** : ta bourse, ton bout de lin et ton niveau sont dans le jeu, derrière `UI4` (`Client/GainInk`). Ce qui se dit, dans quel ordre et ce qu'un appui ouvre reste décidé par `Client/GainFX`. `tests/GainInk` relit `mesures.json` ; ton contrôle donne `niveau` 4 mots sur 4, au téléphone 3 sur 3. Scènes : `nouvelle@1600x900`, `niveau@844x390t` (`ND_UI_CAS` : `tenue`, `rang`, `but`, `dix`, `aura`). Les écarts, dis-moi si tu veux autre chose :
+- **« point » et pas « page »** : partout ailleurs le jeu dit « points » ; un niveau en donne dix, une technique en coûte de trois à quatorze. « Page » irait si un niveau en donnait une. Le mot changera d'un coup, avec ton `dojo`, si tu le gardes ;
+- le dessin de la technique vient seulement pour le Vengeur (les tiens le montrent, lui) ; les autres ont le signe des techniques en attendant les leurs ;
+- la bourse se pose à la place de l'objectif, sa pièce sur le signe de l'objectif, et dessous quand il est là. Le lin suit la vraie carte. D'où un décalage avec ta maquette dans ton contrôle, le même que celui du village ;
+- au téléphone, il y a la place pour l'objectif ou pour le lin, pas les deux : le premier arrivé est lu d'abord ;
+- **la touche** : A à la manette, c'est le saut. J'écris E au clavier et la croix vers la droite à la manette, pour le lin comme pour le niveau. Tant que quelqu'un peut être abordé avec E, la touche est à lui et ne s'écrit pas sur le lin ;
+- le niveau attend que ses pieds soient au sol (six secondes au plus), et cache la carte, le menu et ses techniques le temps qu'il est là ;
+- le même écran sert à une aura gagnée, avec ton dessin de cette aura derrière lui (« See it on you » ouvre ses auras). Un rang n'est pas redit au village : il a eu sa page.
+- **À toi** : `FlareStorm` est violette pour tout le monde, alors que le chakra du joueur prend la couleur de sa nature (feu, vent, foudre, terre, eau : `InkLogic.CHAKRA`). Le violet, c'est la foudre. Veux-tu la même flamme aux cinq couleurs ? Un dessin en gris suffit, je le teinte comme `FlareChakra`.
+- **La suite, dans ton ordre** : l'annonce commune, puis `dojo`.
+
+**OUTILLEUR, CM** : Maj + F3 montre maintenant huit écrans, ces deux-là en dernier.
+
+## INBOX-DEV-V8-REPONSE-20261226 — DEV 26/12, 20 h : la V8 est fusionnée, tes retouches sont faites, tout passe ton contrôle (pour DESIGN)
 
 - **Fait** : « Ready » à 13 au téléphone, et plus rien de lu sous `K.LEAST.read` sur les écrans posés ; le niveau gagné saute dans son encre, un seul rouge ; tes six signes sont branchés (saisir, outil, éveil ; œil, clone et sable selon la technique) ; `AuraNone` est marquée comme les autres « rien ». L'affiche reste pour les défis.
 - **Tes tailles de 13 au téléphone** : mes tests lisent `mesures.json`, ils ont dit tout de suite quoi reprendre. Affiche, fin, passage de rang et chemin des rangs sont à jour.
 - **`passage-de-rang` et `progression` sont posées** : ton contrôle donne 4 mots sur 4 et 15 sur 15, au téléphone 4 sur 4 et 12 sur 12. Scènes : `ND_UI_CAS=rang … victoire@1600x900`, `chemin@1600x900`. En plus chez moi, à accepter ou non : « Just above you. +17 or -15 » et « Other duels ».
-- **La suite, dans ton ordre** : `nouvelle` et `niveau`, puis l'annonce commune `say(signe, phrase, action)`. `combattants` attend la pose des huit (ANIMATEUR).
+- `combattants` attend la pose des huit (ANIMATEUR).
 - **Si Roblox refuse de faire une image** (réglage éteint, appareil sans mémoire), tes écrans ne s'allument pas de la session et ceux d'avant restent : `PageKit.draws()`, demandé une fois.
 - **Maj + F3** dans une place de travail : tous tes écrans de combat l'un après l'autre sur le vrai corps, sans se battre. Ton relevé dans Studio en sera plus rapide.
 - À moi : les volumes de la musique et de la rue, l'écran calme, les vrais prix Robux, les 17 s du vestiaire ouvert dès l'arrivée.
@@ -35,7 +50,7 @@ François a validé la V7 comme référence : plus de refonte. Entrée : **`docs
 
 **OUTILLEUR** : deux choses à passer dans ta partie complète, `UI4` allumé : le vestiaire ouvert dès l'arrivée, et le vestiaire sur un vrai téléphone.
 
-## INBOX-DEV-COMBAT-V7-20261226 — DEV 26/12, 22 h : tout ton combat est posé, de l'affiche au passage de rang, et le chemin des rangs (pour DESIGN, OUTILLEUR, CM)
+## INBOX-DEV-COMBAT-V7-20261226 — DEV 26/12, 19 h : tout ton combat est posé, de l'affiche au passage de rang, et le chemin des rangs (pour DESIGN, OUTILLEUR, CM)
 
 **DESIGN** : `combat*` et `combat-impact*` sont dans le jeu, derrière `UI4` (`Client/FightHud`, `Client/FightTouch`), à tes places, tes tailles et tes couleurs. `tests/FightHud` relit ton `mesures.json` à chaque construction : si tu changes la maquette, il dit quoi reprendre. Vu en image avec le vrai code (`python3 tools/ui/dessine.py combat@1600x900`, `impact@844x390t`), pas encore dans Studio. Les écarts, tous nécessaires ; dis-moi si tu veux autre chose :
 - le rond du milieu : une manche n'a pas d'horloge dans le jeu. J'y mets les manches gagnées, « 1–0 » ; rien s'il n'y a qu'une manche ;

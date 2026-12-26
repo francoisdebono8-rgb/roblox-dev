@@ -143,7 +143,8 @@ function H:step(dt)
 	local v=root and (root.AssemblyLinearVelocity*Vector3.new(1,0,1)).Magnitude or 0
 	if v>2 then self.stillAt=nil elseif not self.stillAt then self.stillAt=now end
 	K.still=K.reduced()
-	local want=self.clear and H.wants({now=now,saidAt=self.saidAt,stillAt=self.stillAt,head=self.d and self.d.head})
+	-- (`quiet`: a piece of news is read where a phone has room for one of the two, Client/GainFX)
+	local want=self.clear and not self.quiet and H.wants({now=now,saidAt=self.saidAt,stillAt=self.stillAt,head=self.d and self.d.head})
 	local a=K.spring(self.goal,if want then 1 else 0,if want then H.TIME.come else H.TIME.go,dt)
 	local named=self.placeAt~=nil and now-self.placeAt<H.PLACE
 	local b=K.spring(self.name,if named then 1 else 0,if named then .26 else .4,dt)

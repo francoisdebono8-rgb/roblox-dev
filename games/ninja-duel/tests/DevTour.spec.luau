@@ -32,11 +32,12 @@ env.game={GetService=function(_,name)
 	if name=="Players" then return {LocalPlayer=player,GetPlayerFromCharacter=function(_,m) return if m==player.Character then player else nil end} end
 	if name=="Lighting" then return lighting end
 	if name=="ReplicatedStorage" then return store end
-	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end}} end
+	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function() return {Disconnect=function() end} end}} end
 	if name=="UserInputService" then return {GamepadEnabled=false,TouchEnabled=false,InputBegan={Connect=function(_,fn) table.insert(keys,fn) end},GetLastInputType=function() return {Name="Keyboard"} end,IsKeyDown=function() return shift end} end
 	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(0,0,1600,58)} end
 	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
 	if name=="TweenService" then return {Create=function(_,o,_,goal) return {Play=function() for k,v in goal do pcall(function() o[k]=v end) end end,Cancel=function() end,Completed=Gui.signal()} end} end
+	if name=="TextService" then return {GetTextSize=function(_,t,size) return roblox.Vector2.new(#t*size*.5,size) end,GetTextBoundsAsync=function(_,q) return roblox.Vector2.new(#q.Text*q.Size*.5,q.Size) end} end
 	if name=="EncodingService" or name=="SoundService" or name=="ContentProvider" then return {} end
 	return before:GetService(name)
 end}
@@ -70,6 +71,15 @@ function Hub:closePanels() end
 function Hub:hideCard() end
 function Hub:toggleMenu() end
 setmetatable(hub,Hub)
+-- (what the village tells him as he walks: the real screen of the village, the real teller)
+local Ink=H.load("Client/InkHud")
+local ink=Ink.new(ui.gui,{})
+ink:place(H.load("Client/HubLayout").compute({X=1600,Y=900},58,false),false)
+local gains=H.load("Client/GainFX").new(ink,{loud=function(on) hub.gainLoud=on end})
+gains:place(H.load("Client/HubLayout").compute({X=1600,Y=900},58,false),892,nil)
+gains:feed({state="ready",owned={Lion=true},selected="Lion",mastery={Lion=120},ryo=300,trees={},style={owned={}}})
+hub.gains=gains
+table.insert(frames,function() gains:step(not hub:anyPanel()) end)
 local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
 ui:render(lobby)
@@ -96,6 +106,10 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			assert(ui.poster and ui.poster.mode=="poster" and ui.poster.root.Visible and ui.poster.ground.Visible,"the poster is not up after two seconds");run(6)
 			assert(ui.poster.mode=="poster","it goes before he does")
 		elseif s.name=="combat" then assert(ui.fight.on and state.phase=="Duel" and state.intro==0 and state.bot.health<state.bot.maxHealth,"no blow lands");run(12);assert(tour.data.human.ultimateReady and tour.data.human.health>0 and tour.data.bot.health>0,"the fight ends by itself")
+		elseif s.name=="nouvelle" then
+			local d=gains.drawn;assert(d and d.strip.Visible and d.purseBox.Visible and d.title.TextTransparency==0 and string.find(d.title.Text,"^You can learn [%u%l]"),"no news: "..tostring(d and d.title.Text));run(9);assert(d.strip.Visible and d.purseBox.Visible,"it goes before he does")
+		elseif s.name=="niveau" then
+			local d=gains.drawn;assert(d and d.level and not d.strip.Visible and hub.gainLoud==true,"no level");run(9);assert(d.level,"it goes before he does")
 		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
 		else
 			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
@@ -108,13 +122,14 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","victoire","rang","defaite","chemin"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
 	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
+	assert(not gains.drawn.level and not gains.drawn.strip.Visible and not gains.drawn.purseBox.Visible and hub.gainLoud==false and gains.picture.ryo==300 and gains.busyUntil==0,"it keeps something of what he gains")
 	local blur=false;for _,d in lighting:GetDescendants() do if d.Enabled==true then blur=true end end
 	assert(not blur,"the end page's blur stays over the village")
 end)

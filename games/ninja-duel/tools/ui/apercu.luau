@@ -330,6 +330,52 @@ local function opening(kind)
 	end
 	return ui
 end
+local function gain(kind)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkFlare","InkTech","InkTech1"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local case=process.env.ND_UI_CAS
+	local rgb=roblox.Color3.fromRGB
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78))
+	stand(me)
+	local ui,hub=village()
+	me:FindFirstChild("HumanoidRootPart").AssemblyLinearVelocity=roblox.Vector3.new(0,0,9)
+	player.Character=me
+	if not (hub and hub.gains) then print("(gains) pas de village") return ui end
+	local g=hub.gains
+	advance(9)
+	local hud=hub.ink and hub.ink.hud4
+	if case=="but" and hud then hud:fill({head="CHOOSE YOUR INSPIRATION",sub="The Loudmouth, the Avenger or the Hard Worker"});hud:say();hud.clear=true end
+	for _=1,40 do for _,fn in frames do pcall(fn,1/30) end;advance(1/30) end
+	if case=="but" and hud then hud:say();for _=1,60 do pcall(hud.step,hud,1/30) end end
+	local was={ryo=1240,mastery=538,level=6,kit="Lion",free=3};local now={ryo=1280,mastery=560,level=6,kit="Lion",free=3}
+	g.picture=now
+	local ok,err=pcall(function()
+		g:showPurse({was=was,now=now})
+		if kind=="niveau" then
+			if case=="aura" then now.aura={tier=3,name="LEGEND AURA"};g:showMoment({kind="aura",name="LEGEND AURA"})
+			else g:showMoment({kind="level",kit="Lion",level=if case=="dix" then 28 else 7,points=3}) end
+		elseif case=="tenue" then g:showNews({kind="wear",name="Night Jacket",price=1200,slot="top",id="x",more=0})
+		elseif case=="rang" then g:showNews({kind="near",name="CHUNIN"})
+		else g:showNews({kind="learn",name="Learn the Wire Trap",cost=1,id="x",more=0}) end
+	end)
+	if not ok then print("(gains) "..tostring(err)) end
+	for _=1,3 do advance(1/60) end
+	local d=g.drawn
+	if not d then print("(gains) pas de dessin") return ui end
+	local at=tonumber(process.env.ND_UI_APRES or "") or 1.6
+	-- (son corps vient une image ou deux après la page)
+	for _=1,90 do if kind~="niveau" or (d.level and d.level.body) then break end;advance(1/60) end
+	for _=1,3 do
+		if d.p then d.p.t0=os.clock()-at end
+		if d.t1 then d.t1=os.clock()-at end
+		if d.level then d.level.t0=os.clock()-at;if d.level.body then d.level.body.born=0 end end
+		local fine,why=pcall(d.step,d,1/60);if not fine then print("(gains) "..tostring(why)) end
+		advance(1/60)
+	end
+	-- (l'image est prise à cet instant : ses horloges ne courent plus)
+	d.step=function() end
+	return ui
+end
 local SCENES={
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
 	chemin=function()
@@ -386,6 +432,10 @@ local SCENES={
 	gains=function() local ui,hub=village();if hub and hub.gains then advance(8)
 		local a={ryo=405,mastery=92,level=2,kit="Leaf"};local b={ryo=640,mastery=128,level=3,kit="Leaf"}
 		local ok,err=pcall(function() hub.gains:showPurse({was=a,now=b});if process.env.ND_UI_GAIN=="niveau" then hub.gains:showMoment({kind="level",kit="Leaf",level=3,points=11}) else hub.gains:showNews({kind="learn",name="Faster Lotus",cost=5,id="x",more=1}) end end);if not ok then print("(gains) "..tostring(err)) end end return ui end,
+	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
+	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
+	nouvelle=function() return gain("nouvelle") end,
+	niveau=function() return gain("niveau") end,
 	cibles=function() local ui,UI=interface();local v=H.load("Client/SoloView").new(UI.kit,ui.gui,function() end);local kind=process.env.ND_UI_SOLO or "targets"
 		player:SetAttribute("NinjaSolo",kind);player:SetAttribute("NinjaSoloAt",988.4);player:SetAttribute("NinjaSoloUp",if process.env.ND_UI_DEBUT then "11111111" else "11001101");player:SetAttribute("NinjaSoloMisses",1);player:SetAttribute("NinjaSoloNext",if process.env.ND_UI_DEBUT then 1 else 4)
 		local ok,err=pcall(v.frame,v,.02);if not ok then print("(cibles) "..tostring(err)) end

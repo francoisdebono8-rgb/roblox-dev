@@ -245,6 +245,8 @@ function Hub.new(ui,camera,send,controls)
 						ninja=function() if self:openTree() then self.ui.treePanel:setTab("ninja") end end,
 						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot)) end,
 						duels=function() self:openBoard() end,
+						-- (26/12) a level takes the screen: the map, the menu, the goal and his moves wait
+						loud=function(on) self.gainLoud=on or nil;self:showHud() end,
 					})
 				end)
 				if okG then self.gains=gains else warn("[NinjaDuel] GainFX: "..tostring(gains)) end
@@ -754,13 +756,13 @@ function Hub:showHud()
 	if self.ink then
 		-- (23/12, drawn, tools/ui: the scroll and its dot through his words) a master who
 		-- talks has the screen: the map, the scroll and the goal wait
-		local heard=talking or (self.card.Visible and inked)
+		local heard=talking or (self.card.Visible and inked) or self.gainLoud==true
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
-	self.runButton.Visible=walking and touch and not panel and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
+	self.runButton.Visible=walking and touch and not panel and not self.gainLoud and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
-	if self.map then self.map:setVisible(village and not talking and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end
+	if self.map then self.map:setVisible(village and not talking and not self.gainLoud and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end
 	local c8=self.kits and self.kits.challenges8
 	self.eightButton.Text=if c8 then string.format("THE 8   %d / %d BEATEN",c8.count or 0,c8.need or 8) else "THE 8"
 end

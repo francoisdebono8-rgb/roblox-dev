@@ -88,7 +88,49 @@ Tour.SCREENS={
 		local path=board.pathOf and board:pathOf()
 		if path then path:show(kits) else board:show(kits,"ladder") end
 	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
+	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
+	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)
+		local was=table.clone(now);was.ryo-=40;was.mastery=math.max(0,was.mastery-22);was.level=now.level
+		g:showPurse({was=was,now=now})
+		-- (a real one of his tree: one of those that are drawn, if there is one)
+		local drawn=require(script.Parent.GainInk).drawn
+		local pick=nil
+		for _,node in (require(Shared.SkillTrees)[T.kit] or {Nodes={}}).Nodes do if not pick or (not drawn(pick.Name,T.kit) and drawn(node.Name,T.kit)) then pick=node end end
+		if pick then g:showNews({kind="learn",id="tour",name=pick.Name,cost=pick.Cost,more=0}) end
+	end) end,shut=function(T) T:told() end},
+	{name="niveau",say="Un niveau de plus",open=function(T) T:tell(function(g,now) g:showMoment({kind="level",kit=T.kit,level=now.level,points=3}) end) end,shut=function(T) T:told() end},
 }
+-- The village's own screen while he walks, and what it tells (Client/GainFX), held until he goes on.
+function Tour:tell(show)
+	local hub=self.hub()
+	local g=hub and hub.gains
+	if not g then return end
+	hub.anyPanel=nil;hub:apply()
+	self.gains={g=g,queue=g.queue,picture=g.picture}
+	g.queue={}
+	local now=table.clone(g.picture or {});now.kit=self.kit;now.free=math.max(now.free or 0,20);now.ryo=math.max(now.ryo or 0,1280);now.mastery=math.max(now.mastery or 0,560);now.level=math.max(now.level or 0,7)
+	g.picture=now
+	show(g,now)
+	-- (nothing of his own meanwhile, and what is there does not leave by itself)
+	g.newsToken=nil;g.busyUntil=math.huge
+end
+function Tour:hold()
+	local d=self.gains and self.gains.g.drawn
+	if not d then return end
+	local from=os.clock()-2
+	if d.p then d.p.t0=math.max(d.p.t0,from) end
+	if d.strip.Visible and d.t1 then d.t1=math.max(d.t1,from) end
+	if d.level then d.level.t0=math.max(d.level.t0,from) end
+end
+function Tour:told()
+	local q,hub=self.gains,self.hub()
+	self.gains=nil
+	if q then
+		q.g.queue=q.queue;q.g.picture=q.picture;q.g.busyUntil=0;q.g.momentUntil=nil;q.g.showing=nil
+		if q.g.drawn then q.g.drawn:hush() end
+	end
+	if hub then hub.anyPanel=function() return true end;hub:apply() end
+end
 
 -- ------------------------------------------------------------------ on, off
 -- Someone of the village to stand for the other: the nearest whole body that is nobody's.
@@ -132,6 +174,7 @@ end
 -- A frame of it: the state at the server's pace, the two bodies every frame.
 function Tour:step()
 	local s=self.at and Tour.SCREENS[self.at]
+	if self.gains then self:hold() end
 	if not s or not s.at then return end
 	local t=os.clock()-self.t0
 	if t>=self.next then

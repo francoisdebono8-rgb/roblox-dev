@@ -3111,8 +3111,9 @@ function UI:resultEarned(progress,epoch)
 	-- next node by its name, else the next tree point as before
 	local node=p.ahead and p.ahead.node
 	if node and node.name then
-		table.insert(lines,if (node.mastery or 0)<=0 then tone(chakra,string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",UI.loud(node.name)))
-			else string.format("%d XP TO LEARN %s.",node.mastery,UI.loud(node.name)))
+		local called=UI.loud(require(Shared.Gains).called(node.name))
+		table.insert(lines,if (node.mastery or 0)<=0 then tone(chakra,string.format("YOU CAN LEARN %s: MENU, SKILL TREE.",called))
+			else string.format("%d XP TO LEARN %s.",node.mastery,called))
 	else
 		table.insert(lines,string.format("%d XP for your next tree point.",toPoint))
 	end

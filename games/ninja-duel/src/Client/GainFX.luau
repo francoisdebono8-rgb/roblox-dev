@@ -15,6 +15,8 @@
 -- it. EFFECTS: LOW (VfxKit.calm) keeps the words and drops the burst.
 -- Nothing is ever sold here for Robux: only what he has already earned.
 -- Presentation only: every number is the server's.
+-- (26/12, the DESIGN's V8) While his screens are on, the same three are drawn by Client/GainInk: this still decides what
+-- is told, in what order, when, and what a press opens.
 local Players=game:GetService("Players")
 local TweenService=game:GetService("TweenService")
 local Debris=game:GetService("Debris")
@@ -56,13 +58,23 @@ end
 -- The news card: {head, title, foot, icon, open}. Pure.
 function FX.cardOf(n)
 	local more=if (n.more or 0)>0 then string.format("  •  AND %d MORE",n.more) else ""
-	if n.kind=="learn" then return {head="YOU CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="tree"}
+	if n.kind=="learn" then return {head="YOU CAN LEARN",title=Text.upper(Gains.called(n.name)),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="tree"}
 	elseif n.kind=="ninja" then return {head="YOUR NINJA CAN LEARN",title=Text.upper(n.name),foot=string.format("%d %s%s",n.cost,if n.cost==1 then "POINT" else "POINTS",more),icon="objectif",open="ninja"}
 	elseif n.kind=="wear" then return {head="YOU CAN BUY",title=Text.upper(n.name),foot=string.format("%d RYŌ%s",n.price,more),icon="boutique",open="market"}
 	elseif n.kind=="near" then return {head="ONE WIN AWAY",title="RANK "..Text.upper(n.name or ""),foot="BEAT ANOTHER PLAYER",icon="classement",open="duels"} end
 	return nil
 end
 FX.LARGE={level=true,rank=true,aura=true}
+FX.WAIT=6         -- how long one that takes the screen waits for him to land
+-- Whether he is in the air (a leap, a fall, a run along a wall).
+function FX.aloft():boolean
+	local up=false
+	pcall(function()
+		local h=(Players.LocalPlayer.Character::any):FindFirstChildOfClass("Humanoid")
+		up=h~=nil and h.FloorMaterial==Enum.Material.Air
+	end)
+	return up
+end
 
 -- ------------------------------------------------------------------ sound
 local function play(name,pitch,stopAfter)
@@ -204,12 +216,43 @@ function FX.places(I,bottom,left,reach)
 	local purse={w=FX.PURSE_SIZE.w*k,h=FX.PURSE_SIZE.h*k,x=I.pill.x,y=I.pill.y+I.pill.h+8*k}
 	return {k=k,card=card,purse=purse}
 end
+-- The DESIGN's drawing of the three (Client/GainInk), while his village screen is on; nil: the ones below. F3 turns it
+-- in the work places (Client/DevPages): what it was showing goes with it.
+function FX:inked()
+	if not self.ink.hud4 then
+		if self.drawn then
+			if self.drawn.strip.Visible then self.showing=nil;self.newsToken=nil end
+			self.drawn:hush()
+		end
+		return nil
+	end
+	if self.drawn==nil then
+		local ok,made=pcall(function()
+			local Glass=require(script.Parent.Glass)
+			return require(script.Parent.GainInk).new(self.ink,function(what) self:opened(what) end,self.ink.gui and Glass.of(self.ink.gui),self.actions.loud)
+		end)
+		self.drawn=ok and made or false
+		if not ok then warn("[NinjaDuel] GainInk: "..tostring(made)) end
+		local at=self.placedFrom
+		if self.drawn and at then self.drawn:place(at[1].ink,at[2],at[3]) end
+	end
+	return self.drawn or nil
+end
+-- What he pressed there: the news' page; what a level gave him, on his tree; an aura, on him.
+function FX:opened(what)
+	if what=="news" then self:take() return end
+	self.busyUntil=0;self.momentUntil=nil
+	local g=self.moment
+	local go=if g and g.kind=="aura" then self.actions.market else self.actions.tree
+	if go then go({slot="aura"}) end
+end
 -- Where the HUD's pieces stand now. `bottom`: the last line the card may use
 -- (over the jump button on a touch screen).
 function FX:place(L,bottom,left)
 	local I=L and L.ink
 	if not I then return end
 	self.placedFrom={L,bottom,left}
+	if self.drawn then self.drawn:place(I,bottom,left) end
 	local at=FX.places(I,bottom or math.huge,left,self.ink.goalReach and self.ink:goalReach() or nil)
 	self.k=at.k
 	self.purseScale.Scale=at.k;self.cardScale.Scale=at.k
@@ -234,6 +277,7 @@ function FX:feed(kits)
 		if not self.told[key] then self.told[key]=true;table.insert(self.queue,n) end
 		if n.kind=="wear" then self.newLook=n end
 	end
+	if #self.queue>0 and self:inked() then for i,q in self.queue do if i<=4 then require(script.Parent.GainInk).prepare(q,now) end end end
 	self:countDots(true)
 end
 -- A large moment waits or runs: the goal's own band lets it pass.
@@ -280,6 +324,18 @@ FX.comma=comma
 function FX:showPurse(q)
 	local was,now=q.was,q.now
 	local gained=now.ryo-was.ryo
+	local ink=self:inked()
+	if ink then
+		local a,b=Gains.within(was.mastery),Gains.within(now.mastery)
+		local up=now.kit==was.kit and now.level>was.level
+		if now.kit~=was.kit then a=b end
+		ink:purse({was=was,now=now,a=a,b=b,up=up})
+		if gained>0 then
+			task.delay(.35,play,"coin",1+math.random()*.08)
+			task.delay(.35+FX.ROLL*.8,play,"coin",1.12+math.random()*.08)
+		end
+		return if up then 1.5 else 1.2
+	end
 	self.fill.BackgroundColor3=self.ink.chakra
 	self.purse.Visible=true
 	self.purse.Position=self.purseAt-UDim2.fromOffset(40,0)
@@ -328,6 +384,17 @@ end
 function FX:showMoment(g)
 	local chapter,head,sub=FX.band(g)
 	if not head then return 0 end
+	local ink=self:inked()
+	if ink then
+		-- (a new rank had its page at the end of its fight, Client/RankUp)
+		if g.kind=="rank" and require(script.Parent.PageKit).enabled("fight") then return 0 end
+		if ink:rise(g,self.picture) then
+			local hold=require(script.Parent.GainInk).HOLD.level+.4
+			self.moment=g;self.momentUntil=os.clock()+hold
+			play("rise",if g.kind=="level" then 1 else .92,2)
+			return hold
+		end
+	end
 	self.momentUntil=os.clock()+FX.MOMENT+.5
 	local calm=false
 	pcall(function() calm=require(script.Parent.VfxKit).calm==true end)
@@ -341,6 +408,14 @@ function FX:showNews(n)
 	local c=FX.cardOf(n)
 	if not c then return 0 end
 	self.showing=c;self.news=n
+	local ink=self:inked()
+	if ink and ink:tell(n,self.picture) then
+		play("news",1)
+		local hold=require(script.Parent.GainInk).HOLD.news
+		local token={};self.newsToken=token
+		task.delay(hold,function() if self.newsToken==token then self:tuck() end end)
+		return hold+.5
+	end
 	-- (the goal may have changed since: a longer line moves the card under it)
 	if self.placedFrom then self:place(self.placedFrom[1],self.placedFrom[2],self.placedFrom[3]) end
 	local I=self.ink
@@ -366,6 +441,7 @@ end
 -- The card flies into the scroll, whose dot counts it.
 function FX:tuck()
 	self.newsToken=nil;self.showing=nil
+	if self.ink.hud4 and self.drawn then self.drawn:tuck();self:countDots() return end
 	local info=TweenInfo.new(.32,Enum.EasingStyle.Quart,Enum.EasingDirection.In)
 	TweenService:Create(self.card,info,{Position=self.menuAt}):Play()
 	TweenService:Create(self.cardScale,info,{Scale=.08}):Play()
@@ -391,8 +467,15 @@ function FX:step(clear)
 		-- (a page opened over it: the card is tucked away, not lost)
 		if self.showing then self:tuck();self.busyUntil=0 end
 		if self.purse.Visible then self.purseToken=nil;self.purse.Visible=false end
+		if self.drawn then
+			-- (the level he was reading is over with it)
+			if self.drawn.level then self.busyUntil=0;self.momentUntil=nil end
+			self.drawn:hush()
+		end
 		return
 	end
+	-- (the DESIGN's screens turned off while one was there)
+	if self.drawn and not self.ink.hud4 then self:inked() end
 	self.ready=self.ready or now+FX.LEAD
 	if now<self.ready or now<self.busyUntil or #self.queue==0 then
 		if #self.queue==0 then self.shown=0 end
@@ -400,6 +483,18 @@ function FX:step(clear)
 	end
 	-- the goal's band speaks: after it
 	if self.ink.announcing and not (self.momentUntil and now<self.momentUntil) then return end
+	-- what takes the whole screen waits for his feet, never in the middle of a leap; on a phone the news waits until the
+	-- goal has been read (six seconds at most, for either)
+	local ink=self:inked()
+	if ink then
+		local kind=self.queue[1].kind
+		local held=if kind=="purse" then false elseif FX.LARGE[kind] then FX.aloft() else ink:crowded()
+		if held then
+			self.heldAt=self.heldAt or now
+			if now-self.heldAt<FX.WAIT then return end
+		end
+	end
+	self.heldAt=nil
 	local q=table.remove(self.queue,1)
 	local seconds=0
 	if q.kind=="purse" then seconds=self:showPurse(q)
