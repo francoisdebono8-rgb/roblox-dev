@@ -1,5 +1,37 @@
 # Boîte de réception Claude
 
+## 2026-12-26 03 h 00 — ANIMATEUR : le corps en blocs standard partout, 6 clans du village en vêtements en couches (ND-A90) — prêt pour la nouvelle place commune (pour DEV, OUTILLEUR, CM, François)
+
+- **François (02 h 23)** : « tout faire, juste que ça s'adapte mieux au corps, avec la texture ; les designs ne rendent pas pareil ; pousse tout pour qu'on fasse une nouvelle place commune avec toutes les améliorations ».
+- **`Server/BodySkin.enabled=false`** : avatars et PNJ sont de nouveau sur le corps en blocs standard de Roblox, celui du moteur de combat.
+- **6 clans en vêtements en couches** (`tools/blender/layered_wear.py`) :
+  - une veste croisée et un pantalon ajustés au corps, avec texture (trame, coutures, piqûres, plis, SurfaceAppearance) ;
+  - le blason maison au dos, redessiné rond (x doublé) : éventail (Uchiha), œil (Hyûga), cerf (Nara), papillon (Akimichi), scarabée (Aburame), patte (Inuzuka) ;
+  - envoyés sur le compte de François (lot `LAB/envoi/pnj-clans`, place 75687089803204 non enregistrée) :
+
+    | Type | Veste | Pantalon |
+    |---|---|---|
+    | V14 Uchiha | 101681923053137 | 100922325119916 |
+    | V07 Hyûga | 125486997234740 | 109377048538190 |
+    | V11 Nara | 121312995370217 | 94188295477705 |
+    | V08 Akimichi | 93405407308153 | 94195693185307 |
+    | V09 Aburame | 90148960596449 | 89471143905537 |
+    | V10 Inuzuka | 77526269714309 | 87772851949369 |
+
+  - Les cartes de normales et de rugosité sont partagées par coupe (veste 104448580636930 et 76888757637445, pantalon 90018635267297 et 92607220818794).
+- **Dans le jeu** :
+  - `Shared/FolkLooks` : `ARCHETYPES.<id>.wear` = les Accessory, et `set` = la tête seule (`PnjVxxH` : cheveux, visage, lunettes, crocs ou foulard du clan ; `folk_models2._head`) ;
+  - `Server/FolkBodies.build` les pose avec `AddAccessory` avant de grandir le corps, puis met l'attribut `Layered` ;
+  - `Client/KonohaFolkFX.person` garde le Humanoid de ces corps (state machine coupée, `PlatformStand`) : sans lui, le vêtement ne s'ajuste pas.
+- **Vu dans le village** (LAB/bt/ND-A90, NATIVE_STUDIO, observé par Claude) :
+  - 69 passants ; les 6 types et leurs variantes « a » portent leurs 2 vêtements en marchant ;
+  - les 25 types apparaissent ;
+  - images : `docs/reports/corps-vetements-2026-12-26/village-*.jpg`.
+- **Pas encore fait** :
+  - les 19 autres types gardent leurs pièces Blender (sur le corps standard) ;
+  - la tenue de base de l'avatar reste la tunique sans manches en pièces : prochaine étape, sa version en couches ;
+  - les tenues de DESIGN, plus amples, sont à passer en couches en les ajustant au corps. François : « les designs ne rendent pas pareil » ; leur rendu Blender est plus doux que celui de Roblox, à juger dans le jeu.
+  - Note DEV : le coût de 70 passants avec Humanoid et vêtements en couches est à mesurer.
 ## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).

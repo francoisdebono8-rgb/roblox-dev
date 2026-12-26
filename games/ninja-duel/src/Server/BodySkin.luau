@@ -11,7 +11,10 @@ local BodySkin={}
 BodySkin.ASSET=86070032305372   -- the Model of the 12 skinned limb parts (ids.json: corps_skinne)
 BodySkin.PARTS={"RightUpperArm","RightLowerArm","RightHand","LeftUpperArm","LeftLowerArm","LeftHand",
 	"RightUpperLeg","RightLowerLeg","RightFoot","LeftUpperLeg","LeftLowerLeg","LeftFoot"}
-BodySkin.enabled=true
+-- (26/12, François : « notre corps doit être logique, on a beaucoup de problèmes avec le corps chelou
+-- partout dans le jeu » ; « celui qui casse le moins notre moteur de combat ») Off: every body is
+-- Roblox's standard block body again, the one the combat engine and the layered clothes are made on.
+BodySkin.enabled=false
 local source=nil
 local loading=false
 

@@ -42,6 +42,28 @@ GARMENTS={
 		"colors":{"cloth":(36,38,58),"trim":(232,226,212),"belt":(170,40,38),"seam":(28,30,46)}},
 	"UchihaPants":{"type":"Pants","lift":.022,
 		"colors":{"cloth":(104,104,112),"trim":(232,226,212),"belt":(30,30,36),"seam":(84,84,92)}},
+	# (26/12, François : « tout faire, que ça s'adapte mieux au corps, avec la texture ») the clans'
+	# ordinary members on the same fitted cut, each in its colours, its house mark on the back
+	"HyugaJacket":{"type":"Jacket","lift":.045,"crest":"eye",
+		"colors":{"cloth":(226,220,232),"trim":(244,242,248),"belt":(110,96,140),"seam":(196,190,206)}},
+	"HyugaPants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(60,56,76),"trim":(232,228,236),"belt":(40,38,50),"seam":(48,46,62)}},
+	"NaraJacket":{"type":"Jacket","lift":.045,"crest":"deer",
+		"colors":{"cloth":(126,96,62),"trim":(236,228,200),"belt":(60,80,60),"seam":(100,76,50)}},
+	"NaraPants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(90,84,70),"trim":(220,214,200),"belt":(40,36,32),"seam":(74,70,58)}},
+	"AkimichiJacket":{"type":"Jacket","lift":.06,"crest":"butterfly",
+		"colors":{"cloth":(96,120,70),"trim":(240,220,160),"belt":(170,60,40),"seam":(76,96,56)}},
+	"AkimichiPants":{"type":"Pants","lift":.03,
+		"colors":{"cloth":(110,86,64),"trim":(236,226,206),"belt":(50,40,34),"seam":(90,70,52)}},
+	"AburameJacket":{"type":"Jacket","lift":.05,"crest":"beetle",
+		"colors":{"cloth":(70,84,78),"trim":(190,210,170),"belt":(40,46,44),"seam":(56,68,62)}},
+	"AburamePants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(54,50,60),"trim":(200,204,196),"belt":(30,30,36),"seam":(44,40,50)}},
+	"InuzukaJacket":{"type":"Jacket","lift":.05,"crest":"paw",
+		"colors":{"cloth":(120,96,72),"trim":(236,232,222),"belt":(150,40,40),"seam":(96,76,58)}},
+	"InuzukaPants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(70,66,76),"trim":(226,222,212),"belt":(36,34,40),"seam":(58,54,64)}},
 }
 
 ARM_SIDES=[("Left",1),("Right",-1)]
@@ -418,18 +440,41 @@ def jacket_tex(spec,arm):
 		trim|=(N[:,1]<-.35)&(h>.13)&(xl-.045<x)&(x<xl+.045)&~arm_
 		belt=(~arm_)&(np.abs(x)<.62)&(h>-.01)&(h<.13)
 		z[belt]=2; z[trim]=1
-		if spec.get("crest")=="fan":
-			# the back (+y in Blender), a disc of the belt's red, a cream folding fan in it
+		kind=spec.get("crest")
+		if kind:
+			# the back (+y in Blender), a disc of the belt's colour, the clan's mark in the trim's
+			# (seen in Studio, 26/12: x reads twice as wide as z on the back, so x is doubled)
 			cy,r=.86,.3
-			dx,dz=x,h-cy
+			dx,dz=x*2,h-cy
 			back=(N[:,1]>.35)&~arm_
 			disc=back&(dx*dx+dz*dz<r*r)
 			z[disc]=2
-			px,pz=x,h-(cy-.17)
-			ang=np.degrees(np.arctan2(pz,px)); rad=np.sqrt(px*px+pz*pz)
-			fan=disc&(ang>35)&(ang<145)&(rad>.05)&(rad<.36)
-			rib=np.abs(((ang-35)%18)-9)<1.6
-			z[fan&~(rib&(rad>.1))]=1
+			rr=np.sqrt(dx*dx+dz*dz)
+			if kind=="fan":                 # an open folding fan
+				px,pz=dx,h-(cy-.17)
+				ang=np.degrees(np.arctan2(pz,px)); rad=np.sqrt(px*px+pz*pz)
+				fan=disc&(ang>35)&(ang<145)&(rad>.05)&(rad<.36)
+				rib=np.abs(((ang-35)%18)-9)<1.6
+				mark=fan&~(rib&(rad>.1))
+			elif kind=="eye":               # an eye and its pale iris
+				lens=(np.abs(dx)<.22)&(np.abs(dz)<.11*np.sqrt(np.clip(1-(dx/.22)**2,0,1)))
+				mark=disc&lens&~(rr<.07)|(disc&(rr<.04))
+			elif kind=="butterfly":         # four wings
+				w=lambda cx,cz,rw:((dx-cx)**2+(dz-cz)**2)<rw*rw
+				mark=disc&(w(-.1,.05,.09)|w(.1,.05,.09)|w(-.07,-.1,.06)|w(.07,-.1,.06))
+			elif kind=="beetle":            # a beetle, its head
+				mark=disc&(((dx/.1)**2+((dz+.02)/.15)**2<1)|((dx/.05)**2+((dz-.16)/.045)**2<1))
+			elif kind=="deer":              # a stag's head and antlers
+				head=((dx/.06)**2+((dz+.06)/.12)**2<1)
+				ant=(dz>.02)&(dz<.2)&(np.abs(np.abs(dx)-(.05+.7*(dz-.02)))<.02)
+				tine=(dz>.08)&(dz<.17)&(np.abs(np.abs(dx)-.06)<.018)
+				mark=disc&(head|ant|tine)
+			elif kind=="paw":               # a dog's paw print
+				w=lambda cx,cz,rw:((dx-cx)**2+(dz-cz)**2)<rw*rw
+				mark=disc&(w(0,-.06,.09)|w(-.12,.07,.04)|w(-.04,.12,.04)|w(.04,.12,.04)|w(.12,.07,.04))
+			else:
+				mark=np.zeros(len(P),bool)
+			z[mark]=1
 		return z
 	L=float(np.linalg.norm(A["Left"][1]-A["Left"][0]))
 	ang=lambda P,N: np.arctan2(P[:,1],P[:,0])*.35

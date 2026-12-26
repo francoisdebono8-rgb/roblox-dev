@@ -48,9 +48,23 @@ function FolkBodies.build(id)
 	if not desc then return nil,"no archetype" end
 	local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescription(desc,Enum.HumanoidRigType.R15) end)
 	if not ok or not model then return nil,tostring(model) end
-	-- (25/12, ANIMATEUR) the village's people get the same whole arms and legs as the players (Server/BodySkin)
+	-- (25/12, ANIMATEUR) the village's people get the same whole arms and legs as the players (Server/BodySkin;
+	-- off since 26/12: the standard block body, Server/BodySkin.enabled)
 	pcall(function() require(script.Parent.BodySkin).apply(model) end)
 	pcall(AvatarBody.motorize,model)
+	-- (26/12) his layered clothes (FolkLooks `wear`): on the body before it is grown, so they grow with it
+	local wear=FolkLooks.ARCHETYPES[id].wear
+	local hum0=model:FindFirstChildOfClass("Humanoid")
+	if wear and hum0 then
+		for _,asset in wear do
+			local okA,acc=pcall(function()
+				local m=game:GetService("InsertService"):LoadAsset(asset)
+				return m:FindFirstChildWhichIsA("Accessory",true)
+			end)
+			if okA and acc then pcall(function() hum0:AddAccessory(acc) end) else warn("[FolkBodies] "..id..": wear "..tostring(asset)) end
+		end
+		model:SetAttribute("Layered",true)
+	end
 	-- his height (soles to the top of the head, at rest)
 	local want=FolkLooks.ARCHETYPES[id].height or AvatarBody.HEIGHT
 	local h=AvatarBody.restHeight(model)
