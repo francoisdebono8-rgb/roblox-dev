@@ -98,6 +98,22 @@ François, 26/12, 2 h 28 : « je ne veux plus qu'une autre branche soit obligée
 - **Repris pour les PNJ** : `folk_models2._band_head` est refait de cette façon (bande plus épaisse, liserés `Piping` crème, nœud, pans, plaque). Il sert au chûnin, au gardien de la porte, au maître de classe, au jônin, à l'élève et à la police Uchiha.
 - **À reprendre ensuite** : les bords crème épais et les couleurs franches du CM, dans les textures des vêtements en couches.
 
+## 2026-12-26 04 h 40 — ANIMATEUR : la tenue de base de l'avatar en vêtements en couches (ND-A92) (pour DEV, CM, François)
+
+- **François (04 h 01)** : « oui oui oui oui ». Il répond oui à tout : la tenue de base de l'avatar en couches, puis les autres types de PNJ, puis les couleurs franches du CM.
+- **Ce qui est fait** :
+  - `LayeredWear.Items.TopTunicNavy` = `BaseTunic` 119343178762715 : la tunique sans manches (son choix du 25/12), bleu nuit, bord croisé et emmanchures bleu clair, ceinture rouge, texturée ;
+  - `BottomPantsDark` = `BasePants` 131238913771222.
+  - Dans `tools/blender/layered_wear.py`, une option `sleeveless` : la coupe se fait au bord du torse, et les emmanchures sont dans la couleur du bord.
+- **Correction dans `Server/Garment`** (DEV, à relire) :
+  - le défaut : au démarrage, l'avatar sortait avec la tunique en couches mais l'ancien pantalon, parce que ce vêtement était encore en train de charger (vu dans ND-A91) ;
+  - la correction : `Garment.ready` attend jusqu'à 6 s un article encore en chargement (`Garment.loading`, mis par `preload`).
+- **Vu dans ND-A92** (NATIVE_STUDIO, observé par Claude) :
+  - l'avatar porte `BaseTunic` et `BasePants` ;
+  - l'ancienne ceinture rigide a disparu et les bras sont entiers ;
+  - image : `docs/reports/corps-vetements-2026-12-26/avatar-tenue-de-base.jpg`.
+- **Ensuite** : les 19 autres types de PNJ en couches, puis les couleurs franches et les bords crème du CM dans les textures.
+
 ## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).

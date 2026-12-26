@@ -41,6 +41,16 @@ LayeredWear.Items={
 		{name="SeriesPants",type="Pants",asset="rbxassetid://89637590410774"},
 		{name="SeriesJacket",type="Jacket",asset="rbxassetid://129764513141856"},
 	},
+	-- (26/12, ANIMATEUR, François : « oui » : the avatar's base outfit in layered clothing, on the
+	-- standard block body) the navy tunic without sleeves (his choice of 25/12), its light-blue
+	-- crossed edge and armholes, the red belt (tools/blender/layered_wear.py BaseTunic); the dark
+	-- trousers (BasePants). Textured: weave, seams, stitching, folds (SurfaceAppearance).
+	TopTunicNavy={
+		{name="BaseTunic",type="Jacket",asset="rbxassetid://119343178762715"},
+	},
+	BottomPantsDark={
+		{name="BasePants",type="Pants",asset="rbxassetid://131238913771222"},
+	},
 }
 
 -- Inner to outer, as worn: shoes, then what is next to the skin, then over it.

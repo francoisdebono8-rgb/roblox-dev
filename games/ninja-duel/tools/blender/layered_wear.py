@@ -42,6 +42,13 @@ GARMENTS={
 		"colors":{"cloth":(36,38,58),"trim":(232,226,212),"belt":(170,40,38),"seam":(28,30,46)}},
 	"UchihaPants":{"type":"Pants","lift":.022,
 		"colors":{"cloth":(104,104,112),"trim":(232,226,212),"belt":(30,30,36),"seam":(84,84,92)}},
+	# (26/12, François : « oui » : the avatar's base outfit in layered clothing) TopTunicNavy: the
+	# navy tunic without sleeves (his choice of 25/12), its light-blue crossed edge, the red belt;
+	# BottomPantsDark: the dark trousers
+	"BaseTunic":{"type":"Jacket","lift":.04,"sleeveless":True,
+		"colors":{"cloth":(36,44,96),"trim":(92,132,204),"belt":(192,40,44),"seam":(28,34,78)}},
+	"BasePants":{"type":"Pants","lift":.022,
+		"colors":{"cloth":(30,34,52),"trim":(44,48,68),"belt":(24,24,30),"seam":(24,28,44)}},
 	# (26/12, François : « tout faire, que ça s'adapte mieux au corps, avec la texture ») the clans'
 	# ordinary members on the same fitted cut, each in its colours, its house mark on the back
 	"HyugaJacket":{"type":"Jacket","lift":.045,"crest":"eye",
@@ -67,6 +74,7 @@ GARMENTS={
 }
 
 ARM_SIDES=[("Left",1),("Right",-1)]
+SLEEVELESS={}
 
 def bone_line(arm,name):
 	b=arm.data.bones[name]
@@ -181,6 +189,11 @@ def cut_jacket(ob,arm):
 		a,b=bone_line(arm,side+"LowerArm")
 		d=(b-a).normalized(); w=a+(b-a)*.87
 		bisect(bm,w,-d,True,select=lambda c,a=a,b=b:along(c,a,b)>.5 and (c-b).length<.9)
+	if SLEEVELESS.get("on"):                           # (26/12) no sleeves: cut at the shoulder
+		# a vertical plane at the torso's side (the arms are |x|>.55, Shared: _armmask)
+		X=SLEEVELESS.get("x",.6)
+		for sx in (1,-1):
+			bisect(bm,Vector((sx*X,0,0)),Vector((-sx,0,0)),True,select=lambda c,sx=sx:c.x*sx>X-.1)
 	n=keep_largest(bm)
 	# the standing collar: the neck rim, raised and opened a little
 	rim=[e for e in bm.edges if e.is_boundary and all(v.co.z>1.45 for v in e.verts)]
@@ -439,6 +452,7 @@ def jacket_tex(spec,arm):
 		xl=front_line(h)
 		trim|=(N[:,1]<-.35)&(h>.13)&(xl-.045<x)&(x<xl+.045)&~arm_
 		belt=(~arm_)&(np.abs(x)<.62)&(h>-.01)&(h<.13)
+		if spec.get("sleeveless"): trim|=arm_          # the armholes' bands
 		z[belt]=2; z[trim]=1
 		kind=spec.get("crest")
 		if kind:
@@ -536,6 +550,8 @@ def build(name,out):
 	inner_src=bpy.data.objects["YourClothingName_InnerCage"]
 	outer_src=bpy.data.objects["YourClothingName_OuterCage"]
 	g=shell(name,inner_src,arm,spec)
+	SLEEVELESS.clear()
+	if spec.get("sleeveless"): SLEEVELESS.update(on=True,at=spec.get("sleeve_at",.12))
 	n,collar=(cut_jacket if spec["type"]=="Jacket" else cut_pants)(g,arm)
 	# (21/12, François's photo: the cuffs and the hem read as paper) the cloth
 	# gets a thickness, inward, with its rim: an edge that reads as fabric
