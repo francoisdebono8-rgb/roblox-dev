@@ -24,6 +24,14 @@ K6={
 "FistOn":E((.06,-.24,0),(0,-8,1),Waist=(-9,-10,-2),Neck=(-14,-14,5),Right=(42,6,-14),RightElbow=(110,0,-18),RightWrist=(10,-24,0),Left=(28,-6,10),LeftElbow=(112,0,16),LeftWrist=(10,24,0),**LEG),
 "Over":E((.08,-.12,0),(0,8,2),Waist=(-2,26,2),Neck=(3,48,-8),Right=(-10,0,14),RightElbow=(22,0,0),Left=(8,0,-14),LeftElbow=(28,0,0),**LEG),
 "SideA":E((.06,-.12,0),(0,2,1.5),Waist=(-1,8,-3),Neck=(4,34,-5),**LEG),
+# (26/12, V8: what he does with an aura, a chakra, a title, a frame; a second answer for each entry of the menu)
+"Gather":E((0,-.62,0),(-4,0,0),Waist=(-22,0,0),Neck=(-16,0,0),Right=(-14,0,20),RightElbow=(48,0,-10),Left=(-14,0,-20),LeftElbow=(48,0,10),RightHip=(52,-10,14),LeftHip=(46,10,-16),RightKnee=(-78,0,0),LeftKnee=(-72,0,0),RightAnkle=(28,0,-10),LeftAnkle=(28,0,12)),
+"Power":E((0,-.16,0),(2,0,0),Waist=(8,-4,0),Neck=(-4,4,0),Right=(6,0,34),RightElbow=(66,0,-28),Left=(2,0,-36),LeftElbow=(70,0,28),RightHip=(16,-6,14),LeftHip=(10,8,-16),RightKnee=(-30,0,0),LeftKnee=(-26,0,0),RightAnkle=(12,0,-12),LeftAnkle=(14,0,14)),
+"PowerOn":E((0,-.22,0),(1,0,0),Waist=(5,-4,0),Neck=(-7,5,0),Right=(9,0,38),RightElbow=(72,0,-30),Left=(5,0,-40),LeftElbow=(76,0,30),RightHip=(20,-6,14),LeftHip=(14,8,-16),RightKnee=(-38,0,0),LeftKnee=(-34,0,0),RightAnkle=(16,0,-12),LeftAnkle=(18,0,14)),
+"Palm":E((.08,-.12,0),(0,-3,2),Waist=(2,-6,-2),Neck=(6,-14,-5),Right=(58,-6,14),RightElbow=(48,0,18),RightWrist=(-24,0,0),Left=(-6,0,-13),LeftElbow=(24,0,0),**LEG),
+"PalmOn":E((.10,-.16,0),(0,-3,2.6),Waist=(0,-8,-3),Neck=(-10,-16,-3),Right=(50,-6,12),RightElbow=(58,0,18),RightWrist=(-18,0,0),Left=(-4,0,-14),LeftElbow=(28,0,0),**LEG),
+"Cross":E((-.06,-.12,0),(0,2,-2),Waist=(3,2,2),Neck=(-3,8,3),Right=(38,34,-6),RightElbow=(84,0,-34),Left=(34,-34,6),LeftElbow=(92,0,34),**LEG),
+"CrossOn":E((-.06,-.16,0),(-1,2,-2),Waist=(0,2,2),Neck=(-14,9,3),Right=(36,34,-6),RightElbow=(86,0,-34),Left=(32,-34,6),LeftElbow=(94,0,34),**LEG),
 # (the great moments: victory, defeat, the poster, the passage of a rank; not used by the menu yet)
 "Win":E((0,-.10,0),(4,-6,0),Waist=(6,-8,4),Neck=(8,8,-6),Right=(168,0,10),RightElbow=(18,0,0),Left=(20,0,-26),LeftElbow=(96,0,0),**LEG),
 "WinOn":E((0,-.02,0),(6,-6,0),Waist=(9,-8,5),Neck=(12,8,-7),Right=(176,0,8),RightElbow=(8,0,0),Left=(26,0,-26),LeftElbow=(104,0,0),**LEG),
@@ -55,7 +63,7 @@ def chain2(A):
 if __name__=="__main__":
     lua()
     if "--lua" in sys.argv: sys.exit()
-    FC=dict(Guard="focus",GuardLow="focus",Look="look_far",LookBack="look_far",Coin="look",CoinUp="wow",Point="joy",Seal="shut",Listen="look",ListenOn="look",Down="look",DownOn="look",Heel="look",Fist="look",FistOn="joy",Over="smug",SideA="smug",SideB="smug",Win="joy",WinOn="joy",Kneel="tired",KneelOn="tired");L=[]
+    FC=dict(Guard="focus",GuardLow="focus",Look="look_far",LookBack="look_far",Coin="look",CoinUp="wow",Point="joy",Seal="shut",Listen="look",ListenOn="look",Down="look",DownOn="look",Heel="look",Fist="look",FistOn="joy",Over="smug",SideA="smug",SideB="smug",Gather="focus",Power="focus",PowerOn="focus",Palm="joy",PalmOn="look",Cross="smug",CrossOn="shut",Win="joy",WinOn="joy",Kneel="tired",KneelOn="tired");L=[]
     for k in K6:
         if len(sys.argv)>1 and k not in sys.argv[1].split(","): continue
         wipe();person(chain2(quat(k)),FC[k],"HairShort","tunic",None,True,HAIRC);cel("po",(3.6,11.4,.8),(0,0,.05),46,(.6,.7,.6),420,"w.png");a=cv2.imread("w.png",-1);q_=a[...,3:]/255;b=(a[...,:3]*q_+215*(1-q_)).astype(np.uint8).copy();cv2.putText(b,k,(6,22),0,.7,(0,0,200),2);L.append(b);print("OK",k,flush=True)

@@ -38,14 +38,15 @@ def ulti(s,x,y,z,word,on,key="Y",ph=False):
     w=len(word)*z*.115+z*.32;s.img(tint(STR,RED if on else NIGHT),z/2-w/2,z*.86,w,z*.30,"trait",1);s.t(z/2,z*1.075,word,z*.155,700,"#fff" if on else IVORY,"middle");s.e()
 TT=(("fire","1","Phoenix Flower",20),("fire","2","Great Fireball",24),("kunai","3","Wire Trap",16),("lightning","4","Chidori",34))
 def combat(k=0,ph=False):
-    W,H=(844,390) if ph else (1600,900);s=S(W,H,"Combat"+(", le coup porte" if k else ", en garde")+(" (telephone)" if ph else ""));im=fight(k);h,w=im.shape[:2]
+    W,H=(844,390) if ph else (1600,900);s=S(W,H,"Combat"+(", le coup porte" if k else ", en garde")+(" (telephone)" if ph else ""));s.least=0 # (placed in the game at its first sizes, Client/FightTouch: tests/FightHud reads them)
+    im=fight(k);h,w=im.shape[:2]
     if ph: c=int(w*390/844);im=im[40:40+c]
     s.img(im,0,0,W,H,"le duel, objectif rapproche (capture Studio, sol assagi)",1,".jpg",90);u=.52 if ph else 1
     side(s,"moi","focus" if not k else "rage","ForgeStudio",.82,.0,.62 if not k else .40,2,False,u,W);side(s,"rival","smug" if not k else "hurt","The Wanderer",.55 if not k else .31,.0 if not k else .55,.8,1,True,u,W)
     s.g("le round",W/2,0);s.img(tint(DISC,NIGHT),-46*u,14*u,92*u,92*u,"galet d'encre",.92);s.t(0,75*u,"58",40*u,800,IVORY,"middle");s.t(0,128*u,"Round 1",max(11,17*u),700,IVORY,"middle",1,halo(5*u));s.e()
     if k:
         x,y=(W*.485,H*.36);s.img(tint(cv2.rotate(cv2.imread("ink/sp_duels.png",0),cv2.ROTATE_180),IVORY),x-150*u,y-160*u,320*u,320*u,"l'impact",.9)
-        s.g("la suite",W*.72,H*.30,"rotate(-6)");s.lame(0,0,"7",120*u,IVORY,True,1,out=NIGHT,ow=16*u,shift=1.7);s.t(92*u,104*u,"hits",44*u,800,IVORY,"start",1,halo(11*u));s.e()
+        s.g("la suite",W*(.72 if not ph else .665),H*.30,"rotate(-6)");s.lame(0,0,"7",120*u,IVORY,True,1,out=NIGHT,ow=16*u,shift=1.7);s.t(92*u,104*u,"hits",44*u,800,IVORY,"start",1,halo(11*u));s.e()
     st=[(0,1.,False),(6,.38,False),(0,1.,False),(0,1.,k==1)] if not k else [(3,.55,False),(4,.60,False),(0,1.,False),(0,1.,True)]
     if ph:
         for x,y,q,i in ((742,286,88,"strike"),(676,334,50,"jump"),(664,276,50,"dash"),(790,226,48,"guard"),(612,338,46,"sub")): seal(s,x,y,q,i)
@@ -76,7 +77,7 @@ def scrollof(s,x,y,w,h,pic,name,lv,state,sel=False,fs=17,ph=False,li=None):
         for q,t in enumerate(L_): s.t(w/2,y+27+q*19,t,14.5,500,SOFT if lit else "#8C99C8","middle")
     if state=="known":
         for q in range(3): s.path("M0 -6L5.5 0L0 6L-5.5 0Z",INK,w/2+(q-1)*18,h-22 if not ph else h-14,1.15 if not ph else .7,1 if q<lv else .22,"rang")
-    elif state=="next": s.t(w/2,h-16 if not ph else h-10,"1 page",fs*.92,700,SOFT,"middle")
+    elif state=="next": s.t(w/2,h-16 if not ph else h-15,"1 page",fs*.92,700,SOFT,"middle")
     else: s.ic("padlock",w/2-(11 if not ph else 8),h-38 if not ph else h-25,22 if not ph else 15,PALE,.9)
     s.e()
 def dojo(ph=False,sel=2):
@@ -129,7 +130,7 @@ def rankup(ph=False):
     # what is left of the one before, cut in two
     for sg in (-1,1): s.g("l'ancienne plaque, tranchee",W*(.105 if sg<0 else .44),H*(.24 if sg<0 else .575),f"rotate({-24 if sg<0 else 18})",.9);s.raw(f'<clipPath id="h{sg}"><rect x="{-90*u if sg<0 else 0}" y="{-60*u}" width="{90*u}" height="{120*u}"/></clipPath><g clip-path="url(#h{sg})">');crest(s,0,0,118*u,2,True);s.e();s.e()
     s.g("le rang",W*.055,H*.635,"rotate(-7.4)");q=s.lame(0,0,"JONIN",150*u,IVORY,True,1,out=NIGHT,ow=24*u,shift=1.8,gap=.62);s.line(4*u,172*u,q+20*u,18*u);s.e()
-    L=(("trophy","The silver plate"),("shop","+700 Ryō"),("players","55 Ryō a win"));x=W*(.175 if not ph else .19);fs=20 if not ph else 12
+    L=(("trophy","The silver plate"),("shop","+700 Ryō"),("players","55 Ryō a win"));x=W*(.175 if not ph else .19);fs=20 if not ph else 13
     s.g("ce qu'il gagne",0,H*(.968 if not ph else .978));
     for ic,t in L: s.ic(ic,x,-24*(1 if not ph else .62),32 if not ph else 18,NIGHT);s.t(x+(44 if not ph else 24),0,t,fs,700,NIGHT);x+=len(t)*fs*.55+(72 if not ph else 36)
     s.e();s.trait(W-(330 if not ph else 200),H-(92 if not ph else 58),300 if not ph else 184,66 if not ph else 46,RED,2,.3);s.t(W-(190 if not ph else 114),H-(50 if not ph else 29),"Carry on",22 if not ph else 14.5,700,"#fff","middle");return s.out(f"maq/passage-de-rang{'-telephone' if ph else ''}.svg")

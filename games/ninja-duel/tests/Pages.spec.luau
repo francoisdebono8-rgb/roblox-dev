@@ -309,11 +309,68 @@ test("the brush crosses the whole drawing, from off it to off it",function()
 	local M=pure("PageMenu",{"tip"})({})
 	assert(M.tip(0)<-.6 and M.tip(1)>.6 and M.tip(.7)>M.tip(.3))
 end)
+test("a line too long for the linen stops at a whole name",function()
+	local M=pure("PageMenu",{"shorter"})({})
+	assert(M.shorter("The Loudmouth, the Avenger, the Hard Worker")=="The Loudmouth, the Avenger…" and M.shorter("The Loudmouth, the Avenger…")=="The Loudmouth…" and M.shorter("One word")==nil)
+end)
 test("the techniques' drawings are whole, in a pack the menu does not open",function()
 	local index=fs.readFile("src/Client/InkTech.luau")
 	local all="";for i=1,tonumber(string.match(index,"parts=(%d+)")) do all..=fs.readFile("src/Client/InkTech"..i..".luau") end
 	local n=0
 	for name,w in string.gmatch(index,'\n%s(tech_[%w_]+)={"p",(%d+)') do n+=1;assert(tonumber(w)<=1024 and string.find(all,'{"'..name..'",1,',1,true),name) end
 	assert(n==5 and not string.find(fs.readFile("src/Client/InkArt.luau"),"tech_",1,true))
+end)
+test("an aura of the shop has its drawing, and the one he tries is the game's own",function()
+	local src=fs.readFile("src/Shared/CatalogStyle.luau")..fs.readFile("src/Shared/Catalog.luau")
+	local drawn=fs.readFile("src/Client/InkAura.luau")
+	local n=0
+	for id in string.gmatch(src,'{id="(%w+)",slot="aura"') do n+=1;assert(string.find(drawn,"\n\t"..id.."={384,384,",1,true),id.." has no drawing (tools/design/atelier_v6/auras6.py)") end
+	assert(n>=10,n)
+	local D=pure("Dressing",{"auraOf"})({})
+	assert(D.auraOf(nil)==nil and D.auraOf({id="AuraNone",none=true})==nil and D.auraOf({id="AuraEmber",tier=1})=="AuraEmber" and D.auraOf({id="AuraInk",fx="Aura.Ink"})=="AuraInk")
+end)
+test("behind an aura or a chakra: its drawing on a cloth it is seen on, the street for the rest",function()
+	local flare=fs.readFile("src/Client/InkFlare.luau")
+	local drawn=fs.readFile("src/Client/InkAura.luau")
+	for id in string.gmatch(drawn,"\n\tAura(%w+)={") do assert(id=="None" or string.find(flare,"\n\tFlare"..id.."={288,432,",1,true),id) end
+	assert(string.find(flare,"\n\tFlareChakra={288,432,",1,true))
+	local C=function(v) return {ToHSV=function() return 0,0,v end} end
+	local D=pure("Dressing",{"behind","auraOf"})({SHINES={aura=true,chakra=true},PALEBEHIND={AuraInk=true}})
+	assert(D.behind("top",{id="x"})==nil and D.behind("aura",{id="AuraNone",none=true})=="night")
+	local a,b=D.behind("aura",{id="AuraStorm",tier=2});assert(a=="night" and b=="FlareStorm")
+	a,b=D.behind("aura",{id="AuraInk",fx="x"});assert(a=="linen" and b=="FlareInk")
+	a,b=D.behind("chakra",{},C(.9));assert(a=="night" and b=="FlareChakra")
+	assert(D.behind("chakra",{},C(.1))=="linen")
+	-- (the catalogue's NO AURA is not marked `none`: he stayed in the pose of the last one)
+	local N=pure("Dressing",{"nothing","auraOf"})({})
+	assert(N.nothing("aura",{id="AuraNone"}) and not N.nothing("aura",{id="AuraInk",fx="x"}) and N.nothing("title",{none=true}) and not N.nothing("frame",{id="FrameWood"}))
+end)
+test("no kind hangs behind his head when there is room",function()
+	local D=pure("Dressing",{"places"})({})
+	local t=D.places(4,6,.015,.462,.291);assert(t[1]==1 and t[3]==3 and t[4]==5)
+	t=D.places(6,6,.015,.462,.291);assert(t[6]==6 and t[4]==4)
+	t=D.places(4,7,.3,1,nil);assert(t[4]==4)
+end)
+test("what he does in the dressing room goes on, and stops with reduced motion",function()
+	local D=pure("Dressing",{"due"})({AGAIN=1})
+	assert(D.due(true,true,0,false)==nil and D.due(true,false,.5,false)==nil and D.due(true,false,1.1,false)=="play")
+	assert(D.due(false,false,0,false,2,1)==nil and D.due(false,false,0,false,2,2.1)=="keep" and D.due(false,false,0,false,nil,9)==nil)
+	assert(D.due(true,false,9,true)==nil and D.due(false,false,0,true,2,9)==nil)
+end)
+test("an entry of the menu has two answers, in turn, all of known poses",function()
+	local S=pure("MenuScene",{"answer"})({ACTS={a={1},settings={9}},AGAIN={a={2}}})
+	assert(S.answer("a",1)[1]==1 and S.answer("a",2)[1]==2 and S.answer("a",3)[1]==1 and S.answer("way",2)[1]==9)
+	local poses=fs.readFile("src/Client/MenuPoses.luau")..fs.readFile("src/Client/PagePoses.luau")
+	for _,file in {"MenuScene","Dressing"} do
+		for _,block in {"ACTS","AGAIN","REACT","KEEP"} do
+			local _,_,body=string.find(fs.readFile("src/Client/"..file..".luau"),"\n%u%."..block.."=(%b{})")
+			for name in string.gmatch(body or "",'{"(%u%w*)",') do assert(string.find(poses,"\n\t"..name.."={",1,true),file.." asks for a pose that is not there: "..name) end
+		end
+	end
+end)
+test("nothing read is under 13 px, whatever the screen",function()
+	local K=pure("PageKit",{"read"})({LEAST={read=13}})
+	assert(K.read(8.2)==13 and K.read(13.4)==13 and K.read(17.6)==18)
+	for _,file in {"PageMenu","Dressing"} do local src=fs.readFile("src/Client/"..file..".luau");assert(not string.find(src,"fs%(if phone then 1[012] ") and not string.find(src,"read%(if [%w%.]*phone then 1[012] "),file.." has words too small for a phone") end
 end)
 print("NinjaDuel pages after the audit (DESIGN 25/12): "..passed.." PASS (headless; the look is a Studio check)")

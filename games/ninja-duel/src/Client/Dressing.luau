@@ -465,7 +465,12 @@ function D:thing(g,slot)
 		if D.DRAWN[item.clip] then return linen(D.DRAWN[item.clip]) end
 		return laid(linen(),self:outline(item.clip))
 	end
-	if slot=="aura" then return laid(linen(),self:outline(nil,if item.none then nil else auraColor(item))) end
+	-- (review of 26/12: « leurs petits bonshommes noirs » : each aura is drawn, by what it does; an aura
+	-- that has no drawing yet keeps his outline and its colour)
+	if slot=="aura" then
+		if I.picture(item.id) then return linen(item.id) end
+		return laid(linen(),self:outline(nil,if item.none then nil else auraColor(item)))
+	end
 	if slot=="chakra" then return Pin.new(18):made("UiBobine",CFrame.Angles(0,0,math.rad(-14)),rgb(item.colors and item.colors.Chakra),"Thread"):hang() end
 	if slot=="hairColor" then return Pin.new(0):made("UiEcheveau",CFrame.Angles(0,0,math.rad(-10)),rgb(item.colors and item.colors.Hair) or self:ownHair(),"Thread"):hang() end
 	if slot=="title" then return linen() end
@@ -633,6 +638,7 @@ function D:build()
 		if l.shadows then self.key={lamp,l.power} end
 	end
 	self.pans={};self.items={};self.rolls={}
+	self.veil={x=0,v=0};self.flame={x=0,v=0};self:hangVeil()
 	self.nearer={x=0,v=0}
 	self.risen={x=0,v=0};self.stool=Pin.new(0):made("AtShelf")
 	pcall(function() Actor.extend(require(script.Parent.MenuPoses)) end)
@@ -694,6 +700,17 @@ function D.proj(look,aspect,at)
 	return .5-x/(2*f*t*aspect),.5-(y*math.cos(p)-z*math.sin(p))/(2*f*t)
 end
 function D:un(fx,fy,z) return D.unproj(self.L,self.aspect,fx,fy,z) end
+-- (pure) Which of the `m` widths of the rod the `n` kinds hang on, from the left; `head`: where his head is
+-- (a fraction of the picture), that width is left to him when there is one to spare.
+function D.places(n,m,f0,f1,head)
+	local out,i={},0
+	for k=1,n do
+		i+=1
+		if head and n<m and math.abs(f0+(f1-f0)*(i-.5)/m-head)<.55*(f1-f0)/m then i+=1 end
+		out[k]=i
+	end
+	return out
+end
 -- (pure) The places of the rail: the middle of each of the `m` in the window (fractions), the one he
 -- looks at wider than the others (`sel`: its rank in the window, nil: none).
 function D.slots(m,sel,f0,f1,wide,n)
@@ -754,6 +771,7 @@ function D:move(dt)
 	if not self.moving then return end
 	if K.reduced() then dt=10 end
 	local parts,cfs={},{}
+	self:draw_veil(dt)
 	local busy=D.spring(self.nearer,self.near or 0,D.TIME.near,dt)
 	busy=D.spring(self.risen,self.rise or 0,D.TIME.near,dt) or busy
 	self:standing()
@@ -773,7 +791,7 @@ function D:move(dt)
 			p.pin:put(self.at*CFrame.new(p.at)*CFrame.Angles(math.rad(-9*p.sway.x),0,0),parts,cfs,Vector3.new(p.sx,p.sy*(1+.16*p.drop.x),1))
 			local c=D.PAN:Lerp(I.C.linen,math.clamp(p.drop.x,0,1));for _,e in p.pin.parts do e.p.Color=c end
 			local ink=I.C.pale:Lerp(I.C.ink,math.clamp(p.drop.x,0,1));p.icon.ImageColor3=ink;if p.word then p.word.TextColor3=ink end
-			p.hold.Position=UDim2.fromOffset(p.px,p.py+(p.drop.x*.020+p.sway.x*.004)*self.v.Y)
+			p.hold.Position=UDim2.fromOffset(p.px,p.py+(p.drop.x*.008+p.sway.x*.004)*self.v.Y)
 		end
 	end
 	for _,e in self.items do
@@ -798,11 +816,12 @@ function D:move(dt)
 		end
 	end
 	if #parts>0 then workspace:BulkMoveTo(parts,cfs,Enum.BulkMoveMode.FireCFrameChanged) end
-	self.moving=busy
+	self.moving=busy or self.veilBusy
 end
 
 -- ------------------------------------------------------------------ the page over the picture
 function D:px(size) return math.floor(size*self.k+.5) end
+function D:read(size) return K.read(size*self.k) end -- (words: never under PageKit.LEAST)
 function D:touchOf(parent,x,y,w,h,act,name)
 	local b=K.make("TextButton",parent,{Name=name or "Touch",AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=false,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),ZIndex=70})
 	if act then b.Activated:Connect(act) end
@@ -863,7 +882,7 @@ function D:furnish()
 	g.Back.ZIndex=76 -- (seen with a mouse: the first pan, under it, took the press)
 	-- the pages
 	self.tabs={}
-	local fs=p(if phone then 14 else 18)
+	local fs=self:read(if phone then 15 else 18)
 	local x,y=if phone then .516*v.X else .632*v.X,if phone then .885*v.Y else p(26)
 	for _,f in D.FAMILIES do
 		local t=I.text(g,f.name,fs,"strong",I.C.ink,{Position=UDim2.fromOffset(x,y),ZIndex=64,TextTransparency=0})
@@ -874,19 +893,19 @@ function D:furnish()
 	end
 	self.cursor=I.shape(g,"ligne",I.C.red,{Position=UDim2.fromOffset(0,y+fs*1.35),Size=UDim2.fromOffset(10,p(6)),ZIndex=64});self.cursorSet=nil
 	-- his purse
-	self.purse=I.text(g,"",p(if phone then 14 else 18),"strong",I.C.ink,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(if phone then .845*v.X else v.X-p(34),y),ZIndex=64})
-	self.coin=I.icon(g,"ryo",p(if phone then 17 else 22),I.C.ink,{AnchorPoint=Vector2.new(1,.5),ZIndex=64})
+	self.purse=I.text(g,"",self:read(if phone then 16 else 18),"strong",I.C.ink,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(v.X-p(if phone then 14 else 34),if phone then p(11) else y),ZIndex=64}) -- (a phone: over the rail; beside the pages, ten thousand Ryō ran into « Identity »)
+	self.coin=I.icon(g,"ryo",p(if phone then 21 else 22),I.C.ink,{AnchorPoint=Vector2.new(1,.5),ZIndex=64})
 	-- the name and the one action: a line under the rail
 	local ny=if phone then .652*v.Y else .540*v.Y
 	local nx=if phone then .516*v.X else .526*v.X
 	self.nx,self.ny=nx,ny
 	self.name=I.word(g,p(if phone then 27 else 46),I.C.ink,{Position=UDim2.fromOffset(nx,ny),ZIndex=64})
-	self.tick=I.icon(g,"check",p(if phone then 18 else 22),I.C.ink,{Position=UDim2.fromOffset(nx-p(2),ny+self.name.cap+p(if phone then 9 else 14)),ZIndex=64,Visible=false})
-	self.status=I.text(g,"",p(if phone then 14 else 18),"half",I.C.soft,{Position=UDim2.fromOffset(nx,ny+self.name.cap+p(if phone then 7 else 13)),ZIndex=64})
+	self.tick=I.icon(g,"check",p(if phone then 20 else 22),I.C.ink,{Position=UDim2.fromOffset(nx-p(2),ny+self.name.cap+p(if phone then 9 else 14)),ZIndex=64,Visible=false})
+	self.status=I.text(g,"",self:read(if phone then 15 else 18),"half",I.C.soft,{Position=UDim2.fromOffset(nx,ny+self.name.cap+p(if phone then 7 else 13)),ZIndex=64})
 	self.actW,self.actH=p(if phone then 172 else 236),p(if phone then 54 else 64)
 	local ax,ay=v.X-self.actW-p(if phone then 14 else 26),ny-p(if phone then 8 else 6)
 	self.stroke=I.shape(g,"trait",I.C.red,{Position=UDim2.fromOffset(ax,ay),Size=UDim2.fromOffset(self.actW,self.actH),ZIndex=63,Visible=false})
-	self.actText=I.text(self.stroke,"",p(if phone then 16 else 19),"strong",I.C.porcelain,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.new(.90,0,.92,0),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=65})
+	self.actText=I.text(self.stroke,"",self:read(if phone then 16 else 19),"strong",I.C.porcelain,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.new(.90,0,.92,0),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=65})
 	self.actTouch=self:touchOf(g,ax,ay-p(4),self.actW,self.actH+p(8),function() self:act() end,"Action")
 	self:pressed(self.actTouch,self.stroke)
 	-- the rail under his finger: a press chooses, a drag or the wheel slides it
@@ -918,9 +937,9 @@ function D:furnish()
 	t.MouseLeave:Connect(function() if from and not slid then from=nil end end)
 	-- what he says
 	self.bubble=I.shape(g,"bulle",I.C.porcelain,{ZIndex=66,Visible=false})
-	self.bubbleText=I.text(self.bubble,"",p(if phone then 14 else 19),"half",I.C.ink,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,.68),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=67})
+	self.bubbleText=I.text(self.bubble,"",self:read(if phone then 15 else 19),"half",I.C.ink,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,.68),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=67})
 	-- a pad's own keys, once one is in hand
-	self.keys=I.text(g,"",p(15),"half",I.C.soft,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(v.X-p(34),ny+self.actH+p(8)),ZIndex=64,Visible=false})
+	self.keys=I.text(g,"",self:read(15),"half",I.C.soft,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(v.X-p(34),ny+self.actH+p(8)),ZIndex=64,Visible=false})
 	self:padded()
 end
 function D:padded()
@@ -1013,17 +1032,22 @@ function D:drawKinds(kinds)
 		local n=#kinds
 		-- (few kinds: their widths stay a width of cloth, from the left)
 		local m=math.max(n,if self.phone then 7 else 6)
-		local w=(q[1]-q[2])/m
-		local fw=(L.rod[2]-L.rod[1])*v.X/m
-		for i,slot in kinds do
+		-- (V8: ten kinds went under the purse of a phone) a phone's kinds stop before it, 44 px each at least
+		local upto=if self.phone then .885 else L.rod[2]
+		local w=(q[1]-q[2])/m*(upto-L.rod[1])/(L.rod[2]-L.rod[1])
+		local fw=(upto-L.rod[1])*v.X/m
+		-- (V8: his hair was over the word of the fourth) few kinds: none is hung just behind his head
+		local places=D.places(n,m,L.rod[1],upto,if self.phone then nil else (D.proj(L,self.aspect,Vector3.new(L.him.X,D.STEP+5.4,L.him.Z))))
+		for k,slot in kinds do
+			local i=places[k]
 			local pin=Pin.new(0):made("AtPan"):hang(false);pin:show(self.set)
 			local p={pin=pin,slot=slot,drop={x=0,v=0},sway={x=if self.open then 1 else 0,v=0},fresh=true,at=Vector3.new(q[1]-w*(i-.5),q[3]+.14,q[4]-.10),sx=w*.955/pin.size.X,sy=L.pan/pin.size.Y,px=L.rod[1]*v.X+fw*(i-.5)}
-			local size=self:px(if self.phone then 27 else 30)
+			local size=self:px(30)
 			-- from the rod to the cloth's own foot, as the picture shows them
 			local _,y0=D.proj(L,self.aspect,Vector3.new(0,q[3]+.1,q[4]));local _,y1=D.proj(L,self.aspect,Vector3.new(0,q[3]+.14-L.pan,q[4]))
-			local fs=self:px(13)
+			local fs=self:read(14)
 			local tallest=if self.phone then size else size+fs*1.6
-			p.py=math.max(self:px(7),(y0+(y1-y0)*(if self.phone then .56 else .60))*v.Y-tallest/2)
+			p.py=math.max(self:px(7),(y0+(y1-y0)*(if self.phone then .56 else .50))*v.Y-tallest/2)
 			p.hold=K.make("Frame",self.page,{Name="Kind",BackgroundTransparency=1,Size=UDim2.fromOffset(1,1),ZIndex=63})
 			p.icon=I.icon(p.hold,slot,size,I.C.pale,{Position=UDim2.fromOffset(-size/2,0),ZIndex=64})
 			if not self.phone then p.word=I.text(p.hold,D.SHORT[slot] or slot,fs,"half",I.C.pale,{AnchorPoint=Vector2.new(.5,0),TextXAlignment=Enum.TextXAlignment.Center,Position=UDim2.fromOffset(0,size+self:px(3)),ZIndex=64}) end
@@ -1065,7 +1089,7 @@ function D:draw()
 		local on=st.kind=="equipped"
 		for _,q in g.entries do if q.item.id==worn or (worn==nil and q.item.none) then on=true end end
 		local words,sign=D.tag(st,on,if D.familyOf(self.slot)=="outfit" then nil else "In use")
-		local fs=self:px(if self.phone then 14 else 17)
+		local fs=self:read(if self.phone then 14 else 17)
 		local w=self:wide(words,fs,"half")
 		e.tag=K.make("Frame",self.page,{Name="Tag",BackgroundTransparency=1,Size=UDim2.fromOffset(1,fs*1.3),ZIndex=64,Visible=false})
 		I.text(e.tag,words,fs,if on then "strong" else "half",if on then I.C.ink else I.C.soft,{Position=UDim2.fromOffset(-w/2+(if sign then fs*.75 else 0),0),ZIndex=64})
@@ -1158,7 +1182,7 @@ function D:colours()
 					w=self:px(26);x=self.nx+self:px(13)+(i-1)*self:px(44);y=self.ny+self.name.cap+self:px(45)
 					r.dot=K.make("Frame",self.page,{BackgroundColor3=a,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,w),ZIndex=64});K.corner(r.dot,w)
 					r.ring=K.make("UIStroke",r.dot,{Color=I.C.ink,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Enabled=false})
-					r.touch=self:touchOf(self.page,x-self:px(22),y-self:px(20),self:px(44),self:px(40),function() self:try(e,self.slot) end,"Colour"..i)
+					r.touch=self:touchOf(self.page,x-self:px(22),y-self:px(22),self:px(44),math.max(self:px(44),K.LEAST.touch),function() self:try(e,self.slot) end,"Colour"..i)
 					r.pin=Pin.new(0)
 				else
 					-- (the chest is in the full light: his orange went yellow there)
@@ -1249,11 +1273,11 @@ function D:tell(line,mood)
 end
 -- His face says it too: on a classic head, one of the drawn faces (Client/InkPictures) for as long as
 -- he speaks, then his own again; a head with face controls moves its own.
-D.FACES={"calm","joy","smug","wink","wow","focus","shut","look","look_far"}
+D.FACES={"calm","joy","smug","wink","wow","focus","shut","look","look_far","rage"}
 D.CALM="calm" -- the face he keeps between two words
 D.MOODS={
 	top={"joy","smug","look"},bottom={"look","smug","focus"},arms={"focus","look","smug"},feet={"look","joy","focus"},headband={"smug","focus","joy"},mask={"wink","smug","focus"},
-	cape={"smug","look_far","wow"},back={"joy","look_far","focus"},hair={"wink","shut","joy"},hairColor={"wow","wink","joy"},set={"wow","joy","smug"},aura={"focus","wow"},chakra={"focus","wow"},
+	cape={"smug","look_far","wow"},back={"joy","look_far","focus"},hair={"wink","shut","joy"},hairColor={"wow","wink","joy"},set={"wow","joy","smug"},aura={"focus","rage","smug"},chakra={"focus","rage","smug"},title={"smug","joy"},frame={"smug","wink","joy"},
 }
 D.PLAYED={["Victory.NiceGuy"]="wink",["Victory.CalmSeal"]="shut",["Victory.TooEasy"]="smug",["Victory.ToTheSky"]="joy",["Victory.NotTired"]="smug",["Victory.StillHungry"]="focus",["Victory.KunaiTwirl"]="smug",["Victory.Bow"]="shut",["Emote.Meditate"]="shut",["Emote.PushUps"]="focus",["Emote.Laugh"]="joy",["Emote.Stretch"]="shut",["Emote.HandSeals"]="focus",["Emote.Wave"]="joy"}
 function D.mood(item,slot,turn)
@@ -1274,11 +1298,35 @@ D.REACT={
 	hairColor={{"SideA",.28},{"SideA",.80},{"SideB",1.18},{"SideB",1.70},{"B",2.05}},
 	headband={{"SideB",.26},{"SideB",.80},{"B",1.10}},mask={{"SideA",.26},{"SideA",.72},{"B",1.05}},
 	set={{"Down",.24},{"Fist",.58},{"FistOn",.78},{"B",1.25}},
+	-- (V8) he calls it up from the ground, then holds it; a title is claimed, a frame is posed for
+	aura={{"Gather",.24},{"Power",.46},{"PowerOn",1.1}},chakra={{"Gather",.22},{"Power",.42},{"PowerOn",1.0}},
+	title={{"Win",.30},{"WinOn",.80},{"Cross",1.25},{"CrossOn",1.8},{"Cross",2.4}},frame={{"SideA",.24},{"SideA",.85},{"SideB",1.15},{"SideB",1.8},{"Cross",2.2}},
 }
+-- What he goes on doing while he is looked at in these pages (a gesture is played again, with a rest).
+D.KEEP={aura={{"Power",1.1},{"PowerOn",2.2}},chakra={{"Power",1.0},{"PowerOn",2.0}},title={{"CrossOn",1.4},{"Cross",3.0}},frame={{"Cross",1.6},{"SideA",2.0},{"SideA",3.4},{"Cross",3.8}}}
+D.AGAIN=1.15 -- a gesture is over: he holds it this long, then does it again (s)
+-- (pure) What is due now: "play" the gesture again, "keep" on with what he does, or nothing.
+function D.due(gesture,playing,over,still,length,since)
+	if still then return nil end
+	if gesture then return if not playing and over>D.AGAIN then "play" else nil end
+	return if length and since>length then "keep" else nil
+end
+function D:live()
+	local a,slot=self.actor,self.slot
+	if not a or not slot then return end
+	local now=os.clock()
+	local playing=a:playing()
+	if playing or not a.clips then self.overAt=now end
+	local cur=self:current(slot)
+	local keep=if cur and D.nothing(slot,cur.item) then nil else D.KEEP[slot]
+	local last=a.moves and a.moves[#a.moves]
+	local due=D.due(a.clips~=nil,playing,now-(self.overAt or now),K.reduced(),keep and last and last[2],now-(a.at0 or now))
+	if due=="play" then a:play(a.clips);self.overAt=now elseif due=="keep" then a:pose(keep) end
+end
 D.LINES={
 	top={"This one fits.","Light. I can move in this.","The sleeves are just right."},bottom={"Good for running.","I can kick in these."},arms={"My hands are ready.","Nice and tight."},feet={"Quiet steps.","I could run all night."},
 	headband={"Now I look the part.","Not too tight."},mask={"Guess who.","They will never know."},cape={"It moves with me.","A bit dramatic. I like it."},back={"Not even heavy.","Ready for the road."},hair={"New hair, new me.","It stays up by itself."},hairColor={"They will see me coming.","Bold."},
-	set={"Head to toe.","Now we are talking."},aura={"Feel that?"},chakra={"My chakra, my colour."},
+	set={"Head to toe.","Now we are talking."},aura={"Feel that?","Stand back a little.","They will feel me coming."},chakra={"My chakra, my colour.","It answers to me.","Now it looks like mine."},title={"Say it when I walk in.","I earned the stare."},frame={"My good side.","Hang it straight."},
 }
 D.SPOKEN={["Victory.NiceGuy"]="Easy win!",["Victory.CalmSeal"]="It was never close.",["Victory.TooEasy"]="Too easy.",["Victory.ToTheSky"]="Did you see that?",["Victory.NotTired"]="Not even tired.",["Victory.StillHungry"]="Who is next?",["Victory.KunaiTwirl"]="Watch the hand.",["Victory.Bow"]="Good fight.",["Emote.Meditate"]="One moment.",["Emote.PushUps"]="Ninety eight, ninety nine.",["Emote.Laugh"]="Stop, it hurts!",["Emote.Stretch"]="Warming up.",["Emote.HandSeals"]="Quick hands.",["Emote.Wave"]="Over here!"}
 -- (pure) What he says of a look: a gesture has its line, a garment one of its kind's in turn.
@@ -1337,6 +1385,7 @@ function D:try(entry,slot)
 	elseif slot=="title" or slot=="frame" or slot=="aura" or slot=="chakra" then
 		self.look[slot]=item.id
 		self:decorate()
+		self:answer()
 	else
 		self:wearing(true)
 	end
@@ -1385,6 +1434,21 @@ function D:wearing(gesture)
 		self.cutting=false
 	end)
 end
+-- (V8) An aura, a chakra, a title, a frame: he answers those too, for the one he stops at.
+function D:answer()
+	self.glad=(self.glad or 0)+1
+	local mine,slot=self.glad,self.slot
+	task.delay(D.PAUSE*.5,function()
+		if mine~=self.glad or not self.open or self.slot~=slot then return end
+		local cur=self:current(slot)
+		local item=cur and cur.item
+		if not item then return end
+		self.actor.want=16
+		if D.nothing(slot,item) then self.actor:still();self:tell(nil);self:face(nil);return end
+		self:tell(D.line(item,slot,self.picked),D.mood(item,slot,self.picked))
+		if K.reduced() then self.actor:still() else self.actor:pose(D.REACT[slot]) end
+	end)
+end
 -- (only for the look he stops at: going fast from one to the next, he keeps still)
 function D:please()
 	self.glad=(self.glad or 0)+1
@@ -1412,18 +1476,157 @@ function D:decorate()
 		local t=I.text(bb,Menu.words(title.name),20,"strong",I.C.porcelain,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center})
 		K.make("UIStroke",t,{Color=I.C.ink,Thickness=2.5})
 	end
-	local hl=m:FindFirstChild("DressingAura");if hl then hl:Destroy() end
+	-- (V8) the aura he will really wear, the game's own (it was an outline of its colour): what he sees
+	-- here is what the others see in the street
 	local aura=shown.aura and Shop.item(shown.aura)
-	if aura and not aura.none then
-		local c=auraColor(aura) or C.gain
-		K.make("Highlight",m,{Name="DressingAura",FillColor=c,FillTransparency=.9,OutlineColor=c,OutlineTransparency=.1,DepthMode=Enum.HighlightDepthMode.Occluded})
+	local want=D.auraOf(aura)
+	if m:GetAttribute("DressingAura")~=want then
+		m:SetAttribute("DressingAura",want)
+		pcall(function() require(script.Parent.MeritAuraFX).remove(m) end)
+		pcall(function() require(script.Parent.ShopAuraFX).remove(m) end)
+		if aura and want then
+			if aura.tier then pcall(function() require(script.Parent.MeritAuraFX).wear(m,aura.tier) end)
+			else pcall(function() require(script.Parent.ShopAuraFX).wear(m,aura.id) end) end
+		end
 	end
-	local glow=m:FindFirstChild("DressingChakra",true);if glow then glow:Destroy() end
-	local chakra=shown.chakra and Shop.item(shown.chakra)
+	-- (what he has shows as what he tries: the page opens on it)
+	local cur=self.slot=="chakra" and self:current("chakra") or nil
+	local chakra=cur and cur.item or nil
+	self:charge(m,chakra and rgb(chakra.colors and chakra.colors.Chakra) or nil)
+	self:shine()
+end
+-- ------------------------------------------------------------------ what shines
+-- (V8, seen in Studio: by day, before the street, an aura and a chakra were all but unseen) For these two
+-- pages the tailor lets a night cloth down behind him, and what he tries is drawn on it, rising from his
+-- feet: the drawing of its linen without him (Client/InkFlare), under the game's own aura, which he wears.
+-- What is dark (ink, shadows, a black chakra) has a plain linen behind it instead.
+D.SHINES={aura=true,chakra=true}
+D.PALEBEHIND={AuraInk=true,AuraShadow=true}
+-- A flame is drawn twice and turned over so many times a second, as a drawn film; the rest only drifts.
+D.FLICKER={AuraEmber=6,AuraStorm=5,AuraLegend=5,AuraInk=3,AuraThunder=6,AuraShadow=3,chakra=6}
+D.VEIL={w=9.6,h=8.2,x=5.4,top=8.55,back=2.8}
+D.FLARE={w=6.5,h=9.75,foot=.893,up=.42,back=2.0} -- (a drawing is 600 x 900, its feet at 804; behind the rod's cloths)
+-- (pure) What is behind him for a look of `slot`: the cloth ("night", "linen", nil: the street) and the
+-- drawing, with the colour it is told (nil: its own).
+function D.behind(slot,item,color)
+	if not D.SHINES[slot] then return nil end
+	if slot=="aura" then
+		if not D.auraOf(item) then return "night" end
+		return if D.PALEBEHIND[item.id] then "linen" else "night","Flare"..string.sub(item.id,5)
+	end
+	if not color then return "night" end
+	local _,_,light=color:ToHSV()
+	return if light<.35 then "linen" else "night","FlareChakra",color
+end
+function D:hangVeil()
+	local function board(name,size,ppi)
+		local q=K.make("Part",self.set,{Name=name,Anchored=true,CanCollide=false,CanQuery=false,CanTouch=false,CastShadow=false,Transparency=1,Material=Enum.Material.SmoothPlastic,Size=size,CFrame=D.SITE+D.PARK})
+		local g=K.make("SurfaceGui",q,{Face=Enum.NormalId.Front,LightInfluence=0,SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud,PixelsPerStud=ppi,Enabled=false,ClipsDescendants=false})
+		return {p=q,g=g}
+	end
+	local v=board("Veil",Vector3.new(D.VEIL.w,D.VEIL.h,.08),30)
+	v.folds={}
+	for i=0,6 do
+		local f=K.make("Frame",v.g,{BorderSizePixel=0,Position=UDim2.fromScale(i/7,0),Size=UDim2.fromScale(1/7+.003,1)})
+		table.insert(v.folds,{f=f,g=K.make("UIGradient",f),k={((i*5)%3)*.03,((i*3)%4)*.025}})
+	end
+	K.make("Frame",v.g,{BorderSizePixel=0,BackgroundColor3=I.C.indigo:Lerp(I.C.linen,.18),Position=UDim2.new(0,0,1,-14),Size=UDim2.new(1,0,0,5),ZIndex=3})
+	self.cloth=v
+	local f=board("Flare",Vector3.new(D.FLARE.w,D.FLARE.h,.05),60)
+	f.hold=K.make("Frame",f.g,{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,D.FLARE.foot),Position=UDim2.fromScale(.5,D.FLARE.foot),Size=UDim2.fromScale(1,0)})
+	f.two={}
+	for i=1,2 do f.two[i]=K.make("ImageLabel",f.hold,{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ImageRectSize=Vector2.new(if i==1 then 288 else -288,432),ImageRectOffset=Vector2.new(if i==1 then 0 else 288,0)}) end
+	self.flare=f
+end
+function D:shine()
+	local cur=D.SHINES[self.slot] and self:current(self.slot) or nil
+	local item=cur and cur.item or nil
+	local cloth,drawing,color=D.behind(self.slot,item,item and rgb(item.colors and item.colors.Chakra) or nil)
+	if cloth then
+		-- (a fold is as deep as its cloth is dark: a linen's shade stays light)
+		local deep=if cloth=="night" then .5 else .22
+		for _,f in self.cloth.folds do
+			f.f.BackgroundColor3=if cloth=="night" then Color3.fromRGB(34,43,84) else I.C.porcelain:Lerp(I.C.linen,.6)
+			local function shade(k) return Color3.new(1-k,1-k,1-k*.88) end
+			f.g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,shade(deep+f.k[1])),ColorSequenceKeypoint.new(.3,Color3.new(1,1,1)),ColorSequenceKeypoint.new(1,shade(deep+f.k[2]))})
+		end
+	end
+	self.veiled=cloth~=nil
+	local key=if drawing then drawing..(if color then color:ToHex() else "") else nil
+	if key~=self.flareKey then
+		self.flareKey=key
+		self.flame.x=0;self.flame.v=0
+		self.flicker=item and (if self.slot=="chakra" then D.FLICKER.chakra else D.FLICKER[item.id]) or nil
+		if drawing then
+			task.spawn(function()
+				local picture=I.picture(drawing)
+				if self.flareKey~=key then return end
+				for _,l in self.flare.two do
+					if picture then pcall(function() (l::any).ImageContent=picture end) end
+					l.ImageColor3=color or Color3.new(1,1,1);l.Visible=picture~=nil
+				end
+				self.flame.x=0;self.flame.v=0;self.flaming=picture~=nil;self.moving=true
+			end)
+		else self.flaming=false end
+	end
+	self.moving=true
+end
+-- (the cloth and the drawing where they are now; `move` calls it while something moves)
+function D:draw_veil(dt)
+	local v,f=self.veil,self.flame
+	local a=D.spring(v,if self.veiled then 1 else 0,D.TIME.land,dt)
+	local b=D.spring(f,if self.veiled and self.flaming then 1 else 0,D.TIME.near,dt)
+	local him=self.L.him
+	local c,h=self.cloth,math.max(.05,D.VEIL.h*v.x)
+	c.g.Enabled=v.x>.01;c.p.Transparency=1
+	c.p.Size=Vector3.new(D.VEIL.w,h,.08);c.p.CFrame=self.at*CFrame.new(D.VEIL.x,D.VEIL.top-h/2,him.Z+D.VEIL.back)
+	local g=self.flare
+	g.g.Enabled=f.x>.01
+	g.p.CFrame=self.at*CFrame.new(him.X,D.FLARE.up+D.FLARE.h*(D.FLARE.foot-.5),him.Z+D.FLARE.back)
+	g.hold.Size=UDim2.fromScale(.72+.28*f.x,f.x)
+	self.veilBusy=a or b
+end
+-- What is drawn goes on living (still when he has asked for less motion).
+function D:burn()
+	local g=self.flare
+	if not g or not g.g.Enabled or K.reduced() then return end
+	local t=os.clock()
+	local turn=if self.flicker then math.floor(t*self.flicker)%2 else 0
+	g.two[1].ImageTransparency=turn;g.two[2].ImageTransparency=1-turn
+	if self.flicker then
+		local x=self.flame.x;g.hold.Size=UDim2.fromScale(.72+.28*x,x*(1+.018*math.sin(t*5)))
+	else
+		g.hold.Position=UDim2.fromScale(.5,D.FLARE.foot+.010*math.sin(t*1.3));g.two[1].Rotation=1.6*math.sin(t*.8)
+	end
+end
+-- (pure) Is this look « nothing »? (the catalogue's « no aura » is not marked `none`, it has no effect)
+function D.nothing(slot,item) return item.none==true or (slot=="aura" and D.auraOf(item)==nil) end
+-- (pure) The aura a look puts on him, nil: none.
+function D.auraOf(item) return if item and not item.none and (item.tier or item.fx) then item.id else nil end
+-- His chakra in his hands, in the colour he tries: it climbs from his fists and lights his chest.
+-- (a dark one does not shine: it smokes)
+function D:charge(m,color)
+	local key=if color then color:ToHex() else nil
+	if m:GetAttribute("DressingChakra")==key then return end
+	m:SetAttribute("DressingChakra",key)
+	for _,d in m:GetDescendants() do if d.Name=="DressingChakra" then d:Destroy() end end
+	if not color then return end
+	local _,_,light=color:ToHSV()
+	local dark=light<.35
+	pcall(function()
+		local emitter=require(script.Parent.AwakenFX).emitter
+		for _,name in {"RightHand","LeftHand"} do
+			local hand=m:FindFirstChild(name)
+			if hand then
+				local e=emitter(hand,"flame",{Rate=22,Lifetime=NumberRange.new(.35,.6),Speed=NumberRange.new(.5,1.3),Shape=Enum.ParticleEmitterShape.Box,ShapeStyle=Enum.ParticleEmitterShapeStyle.Surface,ShapeInOut=Enum.ParticleEmitterShapeInOut.Outward,
+					Acceleration=Vector3.new(0,5,0),Color=ColorSequence.new(color:Lerp(Color3.new(1,1,1),if dark then .12 else .35),color),LightEmission=if dark then 0 else .6,
+					Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.5),NumberSequenceKeypoint.new(.6,.38),NumberSequenceKeypoint.new(1,0)}),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.3),NumberSequenceKeypoint.new(.6,.5),NumberSequenceKeypoint.new(1,1)}),ZOffset=.2})
+				e.Name="DressingChakra";e.Enabled=true
+			end
+		end
+	end)
 	local torso=m:FindFirstChild("UpperTorso")
-	if self.slot=="chakra" and chakra and torso and rgb(chakra.colors and chakra.colors.Chakra) then
-		K.make("PointLight",torso,{Name="DressingChakra",Color=rgb(chakra.colors.Chakra),Brightness=3,Range=7,Shadows=false})
-	end
+	if torso and not dark then K.make("PointLight",torso,{Name="DressingChakra",Color=color,Brightness=1.6,Range=8,Shadows=false}) end
 end
 
 -- The one action.
@@ -1479,9 +1682,19 @@ function D:show()
 	task.spawn(function()
 		if self:ready(slot,mine) and self.open and mine==self.ask then
 			self:draw();self:say()
+			self:present()
 			self:fetch(mine)
 		end
 	end)
+end
+-- (V8) A page of gestures or of chakra opens on him doing what he already has, not on him waiting.
+function D:present()
+	local slot=self.slot
+	local cur=self:current(slot)
+	local item=cur and cur.item
+	if not item or D.nothing(slot,item) then return end
+	if D.GESTURE[slot] then self.actor:play({item.clip});self.actor.want=if D.SIDE[item.clip] then 56 else 14;self:face(D.mood(item,slot,1))
+	elseif (slot=="aura" or slot=="chakra") and not K.reduced() then self.actor.want=16;self.actor:pose(D.REACT[slot]) end
 end
 -- The rest of this rail, then the kinds he may open next, made while he looks (one at a time, given
 -- up when he moves).
@@ -1600,7 +1813,7 @@ function D:open_(kits)
 			self:enter()
 		end,function()
 			-- the last step of the way in, his weight from one leg to the other: seen, not under the cloth
-			if self.open and not K.reduced() then self.actor:settle() end
+			if self.open and D.familyOf(self.slot)=="expression" then self:present() elseif self.open and not K.reduced() then self.actor:settle() end
 		end)
 	end)
 end
@@ -1632,6 +1845,8 @@ function D:enter()
 	RunService:BindToRenderStep("NinjaDressingLens",Enum.RenderPriority.Camera.Value+5,function(dt)
 		local ok,err=pcall(self.lens,self,dt)
 		if not ok and not self.told_ then self.told_=true;warn("[Dressing] ",err) end
+		pcall(self.live,self)
+		pcall(self.burn,self)
 		pcall(self.actor.step,self.actor)
 	end)
 	self:refresh(self.kits)

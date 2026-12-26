@@ -24,7 +24,9 @@ class S:
     def rect(s,x,y,w,h,c,op=1,r=0,id_="rect"): s.o.append(f'<rect id="{id_}" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{c}" opacity="{op}"/>')
     def path(s,d,c,x=0,y=0,k=1,op=1,id_="trace",kx=None,rot=0,extra=""): s.o.append(f'<path id="{id_}" fill-rule="evenodd" d="{d}" fill="{c}" opacity="{op}" transform="translate({x:.1f} {y:.1f}) rotate({rot}) scale({kx or k:.4f} {k:.4f})" {extra}/>')
     def ic(s,k,x,y,size,c=INK,op=1): s.path(D6.get(k) or IC[k],c,x,y,size/24,op,f"icone {k}")
-    def t(s,x,y,words,size,w=600,c=INK,anchor="start",op=1,extra=""): s.o.append(f'<text x="{x:.1f}" y="{y:.1f}" font-family="Inter" font-size="{size}" font-weight="{w}" fill="{c}" text-anchor="{anchor}" opacity="{op}" {extra}>{words}</text>')
+    def t(s,x,y,words,size,w=600,c=INK,anchor="start",op=1,extra=""):
+        if s.w<1000: size=max(size,getattr(s,"least",13))   # (V8) nothing read is under 13 px on a phone
+        s.o.append(f'<text x="{x:.1f}" y="{y:.1f}" font-family="Inter" font-size="{size}" font-weight="{w}" fill="{c}" text-anchor="{anchor}" opacity="{op}" {extra}>{words}</text>')
     def lame(s,x,y,words,cap,c=INK,cut=False,op=1,anchor="start",out=None,ow=6,shift=1.15,gap=.5,slope=None,rot=0):
         """y: the top of the capitals; gives the width"""
         sh,w=word(words);k=cap/14;W=w*k

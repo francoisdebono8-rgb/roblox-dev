@@ -1,0 +1,163 @@
+# Les écrans, un par un (V8, 26/12)
+
+Une fiche par écran : où il en est, sur quoi se régler, avec quoi le construire. L'entrée du dossier est [`INDEX.md`](INDEX.md) ; le contrôle après intégration, [`CONTROLE.md`](CONTROLE.md).
+Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390, suffixe `-telephone`), en `.svg` et `.jpg`, dans `maquettes/a-integrer/`. La place exacte de chaque calque est dans `mesures.json` : les fiches ne la recopient pas.
+
+## Ce qui vaut pour tous (les fiches ne disent que l'écart)
+
+- **S'adapter.** Ordinateur : échelle `min(hauteur/900, largeur/1500)`, entre 0,62 et 1,6. Téléphone (`PageKit.isPhone`) : `hauteur/390`, entre 0,85 et 1,35. Un calque reste tenu par le bord dont il est le plus proche ; ce qui est au milieu reste au milieu ; un fond va jusqu'aux bords de l'écran, encoche comprise. Rien sous les boutons de Roblox (`PageKit.bar()`).
+- **Lire et toucher.** Aucun `TextSize` sous 13 (`PageKit.read`), aucune cible sous 44 px au doigt, aucun pictogramme sous 20 px (`PageKit.LEAST`). Un corps d'Inter se multiplie par 1,21 pour devenir un `TextSize` de Roblox. Les maquettes de téléphone ne descendent pas sous 13 px de corps (`TextSize` 16) ; seules celles du combat gardent leurs tailles V7, déjà posées.
+- **Mouvement.** `PageKit.spring` partout. Page : 340 ms à l'ouverture, 240 à la fermeture. Choix : 180. Appui : 90. Coup de pinceau : 280. Tout se reprend en route, rien ne bloque une entrée, tout s'arrête avec « réduire les mouvements ».
+- **Gestes.** Flèches, stick ou croix choisissent ; Entrée ou A fait l'action rouge ; B, Échap ou N reviennent ; LB et RB changent d'onglet. Au doigt, un appui choisit, un appui sur le rouge agit. À la manette, un élément est déjà choisi à l'ouverture.
+- **Sons** (`PageKit.sound`) : `open` et `close` pour la page, `brush` pour un choix, `paper` pour une affiche, une plaque ou un parchemin, `cloth` pour un vêtement, `tie` quand le serveur a confirmé, `wood` pour un refus.
+- **Données.** Celles que l'ancien module reçoit déjà, sauf la ligne « il manque ». Le serveur décide ; la page n'affiche un résultat qu'après sa réponse.
+- **Personnages.** Dans les maquettes, dessinés dans Blender. Dans le jeu : `PageActor` avec le vrai corps et les tenues déjà vendues, une pose de `MenuPoses`, un visage de `Ink`.
+- **Construction.** Seulement quand `PageKit.enabled()` ; l'ancien écran reste intact derrière l'interrupteur.
+- **Statuts.** *En jeu* : le jeu est la référence. *Posé* : dans le code, pas encore contrôlé dans Studio. *À intégrer* : la maquette est la référence.
+
+## 1. En jeu (derrière `UI4`)
+
+### Menu principal
+- **Statut** : en jeu, vu dans Studio (ordinateur et iPhone 14 simulé, 26/12). **Référence** : le jeu ; `maquettes/integrees/menu-B*` pour l'intention.
+- **Fichiers** : `Client/PageMenu`, `MenuScene`, `MenuPoses`, appelés par `InkHud`. **Ressources** : `Ink.draw` duels, techniques, dressing, map, shop, settings et leurs `sp_…`, `w_…` ; `Ink.sign`.
+- **Dimensions** : `Menu.DESK` et `Menu.PHONE`. Au téléphone (V8) : entrées en 18 px, signes de 27, colonnes à 414, 510 et 652.
+- **Mouvement** : le nom se coupe, le pinceau passe (280 ms), il répond à l'entrée. **V8 : deux réponses par entrée**, l'une puis l'autre (`MenuScene.ACTS`, `AGAIN`).
+- **Données** : `fill(d)` (nom, rang, Ryō, objectif, lieu). **Dépend de** : rien.
+- **Connu** : la ligne d'objectif trop longue s'arrête maintenant à un nom entier. Vrai téléphone, vraie manette et sons à l'oreille : pas vérifiés.
+
+### Vestiaire
+- **Statut** : en jeu, vu dans Studio (ordinateur et iPhone 14 simulé, 26/12). **Référence** : le jeu ; films dans `docs/reports/design-ecrans-2026-12-25/v8/`.
+- **Fichiers** : `Client/Dressing`, `PageActor`, `OutfitDress`, `Cloth`. **Ressources** : `InkAura` (dix auras sur lin), `InkFlare` (les mêmes sans lui, et le chakra), `InkPictures`, `UiSets`.
+- **Dimensions** : `D.LOOK.desk` et `D.LOOK.phone` ; quatre objets à l'écran, trois au téléphone ; les rayons s'arrêtent avant la bourse.
+- **Mouvement** : `D.REACT` (il répond), `D.KEEP` (il continue tant qu'on regarde), `D.AGAIN` (un geste se rejoue après 1,15 s). **Aura et chakra** : une toile de nuit descend derrière lui et ce qu'il essaie s'y dessine (`D.behind`, `D.shine`) ; toile de lin pour ce qui est sombre.
+- **États d'un objet** : porté, à lui, à acheter, pas assez de Ryō, à gagner. Un seul bouton rouge, et rien quand il n'y a rien à faire.
+- **Dépend de** : ANIMATEUR, vêtements en couches et force des vraies auras. **Connu** : l'aura portée est celle du jeu, presque invisible en plein jour ; c'est le dessin derrière lui qui la montre. La toute première ouverture attend les décors si le joueur ouvre dès son arrivée (17 s mesurées une fois ; immédiat ensuite).
+
+### Village : objectif, carte ronde, grande carte, étiquettes
+- **Statut** : en jeu, vu dans Studio. **Référence** : le jeu ; `maquettes/integrees/hud-*`.
+- **Fichiers** : `Client/VillageHud`, `MiniMap`, `TalkTag`, `InkStreet`. **Ressources** : `Ink.draw` stroke, disc, ring, village.
+- **Mouvement** : l'objectif vient en 340 ms, reste 5,2 s, revient après 7 s sans bouger ; le nom du lieu reste 4,2 s.
+- **Données** : objectif, lieu, positions. **Dépend de** : rien. **Connu** : l'étiquette de parole n'apparaît pas dans les captures de Studio, à voir à l'œil.
+
+### Combat
+- **Statut** : **posé** par le DEV le 26/12. **Maquettes** : `combat`, `combat-impact`. Contrôlé avec le vrai code, sans Studio : tous les mots à leur place ([`CONTROLE.md`](CONTROLE.md), § 5).
+- **Fichiers** : `Client/FightHud`, `FightTouch`, `InkDuel`, `FaceCam` ; test `tests/FightHud`.
+- **Mouvement** : le visage change avec le combat (calme, garde, touché 0,35 s, fatigué sous 25 %, content quand l'ultime est prêt).
+- **Dépend de** : ANIMATEUR pour l'éclat d'encre au contact ; DEV pour la caméra (9 à 10 studs, hauteur 3,3 à 3,5, champ 48 à 50) et le contraste des joints des pavés (40 % de l'actuel).
+- **Reste** : « Ready » est en `TextSize` 11 au téléphone ; les six signes demandés (`grab`, `tool`, `awaken`, `eye`, `clone`, `sand`) sont prêts dans `Ink.sign`, à brancher.
+
+## 2. Le premier parcours complet (à intégrer en premier)
+
+### Choix du combattant : `combattants`
+- **Pourquoi cette image** : on choisit quelqu'un, pas une case. Il est grand, il pose, son nom est coupé.
+- **Remplace** : `UI.selection`, `Client/LobbyPanel` (la liste reste, § 3). **Ressources** : `PageActor`, `Ink.word`, `lavis-menu-A`.
+- **Mouvement** : changer de combattant fait passer un coup de pinceau (280 ms), le corps suit sans attendre. **Son** : `brush`.
+- **Données** : les huit combattants, possédés ou non, leur titre (`Shared/KitTexts`). **Dépend de** : ANIMATEUR, la pose de chacun des huit. **Connu** : `PageActor` garde l'ancien corps 0,22 s, le temps que l'habit se pose.
+
+### Affiche avant le duel : `affiche`
+- **Statut** : **posée** par le DEV le 26/12, conforme sans Studio. **Fichiers** : `Client/FightPoster`, `FightBody` ; test `tests/FightPoster`.
+- **Pourquoi** : deux silhouettes face à face coupées par une lame, comme une affiche de rue.
+- **Quand** : seulement quand l'autre l'a défié. Avant les autres duels, les poses d'entrée de l'ANIMATEUR restent, avec nos mots dessus : **DESIGN est d'accord**, une affiche les cacherait.
+- **Mouvement** : 1,5 s, passable. **Reste** : les deux vrais corps à voir dans Studio.
+
+### Victoire et défaite : `victoire`, `defaite`
+- **Statut** : **posées** par le DEV le 26/12, conformes sans Studio. **Fichiers** : `Client/FightEnd`, `FightBody` ; test `tests/FightEnd`.
+- **Pourquoi** : la même bande, debout ou à genoux. La défaite dit combien il manquait, jamais une moquerie.
+- **Mouvement** : le nom se coupe à 0, il pose à 0,2, les gains tombent un par un (0,12 s d'écart). **Rouge** : « rejouer », lui seul.
+- **Reste** : « Level 6 » en rouge fait un deuxième rouge ; le garder grand, en encre sur le lin, en ivoire sur la nuit. Le vrai corps, le flou et le gris à voir dans Studio.
+
+### Progression et passage de rang : `progression`, `passage-de-rang`
+- **Pourquoi** : le rang est une plaque de bandeau en métal ; monter, c'est en faire frapper une neuve.
+- **Remplace** : la partie rang de `Client/DuelBoard`, `GainFX` pour le moment du rang. **Ressources** : plaque dessinée dans la maquette (à passer en `Ink.shape`), `marques/`.
+- **Mouvement** : 2,4 s, détail dans [`INDEX.md`](INDEX.md) § 4. **Son** : un métal frappé, à choisir avec le DEV (il n'est pas dans `PageKit.SOUND`).
+- **Données** : rang, points, prochain palier (`Shared/Rivals`, `Progression`). **Dépend de** : DEV, déclenchement au retour au village.
+
+### Techniques : `dojo`
+- **Pourquoi** : des parchemins qui montrent ce que fait la technique, pas une icône.
+- **Remplace** : `Client/Dojo` et `TreePanel`. **Ressources** : `Ink.draw` `tech_…` (cinq dessins du Vengeur).
+- **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : ANIMATEUR, les dessins des sept autres. En attendant : le signe de la technique (`FightHud.SIGNS`), en grand.
+
+## 3. Les écrans autour (à intégrer ensuite)
+
+### Duels classés : `duels`
+- **Pourquoi** : dans un dojo, les noms pendent au mur par rang. Gagner, c'est prendre la place de celui du dessus.
+- **Remplace** : `Client/DuelBoard`, onglet RANKED. **Ressources** : `cast` (`illustrations/personnages/`) pour la maquette, `Ink.draw` linen, scrap.
+- **Mouvement** : la plaque choisie descend de 16 px et sa phrase vient (200 ms). Après une victoire, les deux plaques s'échangent (0,5 s). **Son** : `wood` léger au choix, `paper` à l'échange.
+- **Données** : `ladderRows`, `whyLine`, `stakes`, `reward`. **Téléphone** : trois plaques, on glisse. **Dépend de** : rien.
+
+### Joueurs : `joueurs`
+- **Pourquoi** : on reconnaît une tête avant de lire un nom.
+- **Remplace** : `Client/LobbyPanel`. **Données** : `render(data)` (nom, état, ami). **Il manque** : la vraie tête de chaque joueur ; `FaceCam` sait la filmer, six au plus à l'écran.
+- **États** : libre, en duel, ne veut pas être dérangé (éteints, pas cachés). **Dépend de** : DEV, coût des têtes.
+
+### Classements : `classement`
+- **Pourquoi** : trois coups de pinceau de hauteurs différentes font le podium. Sa propre ligne est la seule sur du lin.
+- **Remplace** : `Client/Leaderboard`. **Données** : `rows(list,me,most)`. **Mouvement** : les trois traits montent (280 ms, 60 d'écart), les nombres roulent (0,4 s). **Dépend de** : rien.
+
+### Tournoi : `tournoi`
+- **Pourquoi** : huit au pied de la colline, un seul passe La Porte. Chaque match gagné éclaire un bout de chemin.
+- **Remplace** : `Client/CupScreen`. **Envoie** : `CupFight`, `CupSkip`, `CupLeave`. **Ressources** : `Ink.draw` map (La Porte), tracés de `mesures.json`.
+- **Mouvement** : le chemin gagné se peint (0,5 s), les autres matchs se règlent dessous. **Téléphone** : la colline est resserrée, les noms sous les têtes. **Données** : `render(data)`. **Connu** : le chemin est un tracé ; dans Roblox, des `Path2D` ou une image par tronçon.
+
+### Inscription au tournoi : `inscription`
+- **Pourquoi** : ce qu'il emporte pend sur le fil, ce qu'il laisse reste dans le noir.
+- **Remplace** : `Client/CupEntry`. **Envoie** : `CupStart`. **Données** : `opening`, `spent`, `why`, `toggle`. **Mouvement** : un parchemin pris s'éclaire et la barre de 100 points avance (180 ms) ; trop cher, il recule et la ligne du bas dit pourquoi. **Son** : `paper`, `wood` au refus.
+
+### Marché en Ryō : `marche`
+- **Pourquoi** : au marché, on colle des affiches. Celle qu'on regarde se décolle du mur, et il porte la tenue dessus.
+- **Remplace** : `Client/ShopPanel`, comptoir du marché, et `Wardrobe` pour acheter. **Envoie** : `BuyItem`. **Ressources** : `Ink.draw` linen, `cap/street.jpg` pour la maquette seulement.
+- **Mouvement** : l'affiche vient en 180 ms, tourne de 2°, l'ancienne se recolle. **Son** : `paper`. **Téléphone** : une grande affiche et trois petites, on glisse.
+- **Dépend de** : ANIMATEUR, les tenues en couches ; DEV, une seule vraie silhouette à la fois (les petites affiches sont des images). **Connu** : ne jamais mélanger Ryō et Robux sur une page.
+
+### Boutique en Robux : `boutique`
+- **Remplace** : `ShopPanel`, onglets Robux. **Envoie** : `BuyKit`, `BuyPass`, `BuyRobux`, `RedeemCode`.
+- **Pourquoi** : trois bourses de plus en plus lourdes, et à côté ce que jouer rapporte.
+- **Il manque** : les prix. « 000 Robux » est volontaire : le prix se lit chez Roblox (`GetProductInfo`), jamais écrit en dur. **Dépend de** : François (les 26 offres), DEV. **Connu** : la fenêtre de paiement est celle de Roblox, on n'imite rien.
+
+### Achat et reçu : `achat`, `achat-fait`
+- **Pourquoi** : avant et après, l'un à côté de l'autre. Puis le lin prend l'écran et il essaie ce qu'il a eu.
+- **Remplace** : `ShopPanel:confirm`. **Mouvement** : le montant descend en roulant (0,4 s) après la réponse du serveur ; `Win` une fois. **Son** : `tie`. **Rouge** : acheter, puis porter. **Dépend de** : rien.
+
+### Réglages : `reglages`
+- **Pourquoi** : chaque réglage est une corde de cloche, la perle est là où il la laisse. Il écoute.
+- **Remplace** : `Client/SettingsPanel`. **Données** : `NinjaVolume`, `NinjaCameraSensitivity`. **Il manque** (DEV) : musique et rue séparées, écran calme ; « ne pas déranger » existe dans `LobbyPanel`. Une ligne sans réglage derrière ne se montre pas.
+- **Gestes** : gauche et droite tirent la corde ; au doigt, la perle fait 44 px. **Son** : la cloche au volume choisi. **Connu** : « Tell us about a problem » n'existe que sur la place de test.
+
+### Commandes : `commandes`
+- **Remplace** : `Client/ControlsSheet`. **Données** : `Sheet.groups(device)`, `Sheet.combos`. La page suit l'appareil en main. **Pourquoi** : quatre verbes en tête, une touche par ligne, rien d'autre. **Téléphone** : ses propres boutons, pas un clavier. **Dépend de** : rien.
+
+### Chargement : `chargement`
+- **Pourquoi** : le pinceau dessine La Porte pendant que le village se construit derrière.
+- **Remplace** : `Client/Curtain`. **Mouvement** : l'avancée réelle (`Curtain.ready`) peint le trait sous le nom ; le dessin se découvre par un masque. **Connu** : c'est le premier écran, il doit marcher avant `Ink` : embarquer La Porte et le nom seulement. **Dépend de** : DEV, poids du premier chargement.
+
+### Création du ninja : `creation`
+- **Pourquoi** : le garde veut un visage. On choisit des têtes, pas des vignettes.
+- **Remplace** : `Client/CreatorPanel`. **Envoie** : `Create`. **Données** : `options`, `defaults`, `random`. **Ressources** : `PageActor`, `FaceCam`. **Mouvement** : il se tourne vers ce qui change (comme `D.REACT`). **Dépend de** : ANIMATEUR, cheveux.
+
+### Dialogue : `dialogue`
+- **Pourquoi** : il est là, dans la rue, et ses mots passent sous lui. Pas de portrait dans un cadre.
+- **Remplace** : `Client/StoryScene`, `SayBubble` pour les scènes. **Envoie** : `StorySeen`. **Mouvement** : la caméra va à son visage (620 ms), les mots s'écrivent en 25 ms par lettre, un appui les finit, tenir passe tout. **Données** : `S.lines`, `S.speaker`. **Dépend de** : DEV, caméra ; ANIMATEUR, un geste par interlocuteur.
+
+### Choix pressé, le racket : `choix`
+- **Pourquoi** : trois traits de pinceau penchés, un trait de feu qui se consume. On lit en une seconde.
+- **Remplace** : `Client/RacketPanel`. **Envoie** : `Racket`. **Gestes** : 1, 2, 3 ; carré, rond, triangle. **Mouvement** : le trait se consume vraiment au temps du serveur. **Dépend de** : rien.
+
+### Premier combat : `premier-combat`
+- **Pourquoi** : une consigne à la fois, posée sur la chose elle-même, partie dès qu'elle est faite.
+- **Remplace** : la leçon de `Client/UI` (`coach…`, `tutorial…`). **Données** : l'étape et ce que le moteur a compté. **Mouvement** : le trait se remplit à chaque réussite. **Dépend de** : DEV, `FightHud` déjà posé.
+
+### Nouvelle et niveau : `nouvelle`, `niveau`
+- **Pourquoi** : trois forces et pas plus. Un petit gain roule dans la bourse ; une nouvelle est un bout de lin près de la carte ; un niveau prend l'écran, avec son chakra.
+- **Remplace** : `Client/GainFX` (`showPurse`, `showNews`, `showMoment`). **Ressources** : `InkFlare` (`FlareStorm`) pour le chakra, déjà dans le code. **Mouvement** : bourse 3 s, nouvelle 6 s, niveau 2,4 s, passable. **Données** : `Shared/Gains`. **Note** : les quêtes du jour ont été retirées (DEC-070) ; l'objectif et les gains tiennent ce rôle.
+
+### Défi reçu : `defi`
+- **Remplace** : `LobbyPanel:drawInvite`. **Pourquoi** : une tête, une phrase, deux réponses, un trait qui se consume. **Gestes** : E accepte, X refuse. Jamais au milieu de l'écran. **Dépend de** : rien.
+
+### Annonces : `annonces`
+- **Pourquoi** : une seule forme pour tout ce que le village lui dit. La maquette en montre cinq exemples ; **en jeu, une à la fois**.
+- **Remplace** : `ChallengeMark` (le message), `LobbyPanel:status`, `ProfileNotice`, les refus d'achat. **Mouvement** : 200 ms pour venir, 4 s, 140 pour partir ; celle qui attend une réponse reste. **Il manque** : une petite file commune (DEV), une fonction `say(signe, phrase, action)`.
+
+### Confirmation, erreur, pas encore : `confirmation`, `erreur`, `verrouille`
+- **Pourquoi** : le même grand lé de nuit. Pour confirmer, c'est lui qui hésite ; pour une erreur, la cloche ne sonne pas ; pour ce qui est fermé, on devine la silhouette.
+- **Remplace** : les questions et refus d'aujourd'hui, écran par écran. **Règle** : le rouge est la réponse sans perte (« rester »), la perte est écrite avant. Une erreur dit ce qui n'a pas été payé et quoi faire. Une chose fermée dit ce qui l'ouvre et où il en est.
+- **Mouvement** : le lé entre en 340 ms ; pas de secousse. **Son** : `wood`. **Il manque** : un seul module `PageAsk` pour les trois (titre, deux lignes, rouge, retour, dessin). **Dépend de** : DEV.

@@ -30,7 +30,7 @@ local function build(prompt,kind)
 	local gui=game:GetService("Players").LocalPlayer.PlayerGui
 	local cam=workspace.CurrentCamera
 	local k=math.clamp(math.min(cam.ViewportSize.X/1600,cam.ViewportSize.Y/900),.62,1.3)
-	if kind=="Touch" then k=math.max(k,.78) end
+	if kind=="Touch" then k=math.max(k,.92) end -- (its line is a thumb high: PageKit.LEAST)
 	local function px(n) return math.floor(n*k+.5) end
 	local bill=K.make("BillboardGui",gui,{Name="TalkTag",Adornee=at,AlwaysOnTop=true,LightInfluence=0,Size=UDim2.fromOffset(px(420),px(120)),StudsOffsetWorldSpace=Vector3.new(0,if at:IsA("BasePart") and at.Name=="HumanoidRootPart" then T.OVER+1.7 else T.OVER,0),ClipsDescendants=false,Active=true,ResetOnSpawn=false})
 	pcall(function() bill:SetAttribute("OwnColors",true) end)

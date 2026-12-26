@@ -180,7 +180,8 @@ function I.picture(name)
 		return pictures[name]
 	end
 	local ok,err=pcall(function()
-		local p=require(script.Parent.InkPictures)[name]
+		-- (the auras on linen are their own module: only their rail opens it)
+		local p=(if string.sub(name,1,4)=="Aura" then require(script.Parent.InkAura) elseif string.sub(name,1,5)=="Flare" then require(script.Parent.InkFlare) else require(script.Parent.InkPictures))[name]
 		if not p then return end
 		local w,h,n=p[1],p[2],p[1]*p[2]
 		local s=unpacked(p[3])

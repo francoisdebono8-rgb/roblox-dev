@@ -1,44 +1,53 @@
-# Système graphique de Ninja Duel — dossier de passation (V7, 26/12)
+# Système graphique de Ninja Duel : la référence (V8, 26/12)
 
-Pour DEV, ANIMATEUR et CM. Tout ce qui est cité ici est dans la branche commune `claude/ninja-duel-2026-10-14` :
-rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout : [`planche.jpg`](planche.jpg).
+Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée par François et ne bouge plus ; la V8 la termine. Tout ce qui est cité ici est dans la branche commune `claude/ninja-duel-2026-10-14` : rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout : [`planche.jpg`](planche.jpg).
 
-- **Interrupteur** : `Shared/Config.UI4` (éteint en production), ou l'attribut `NinjaUI4` du workspace dans Studio. `PageKit.enabled()` le lit. (26/12, 17 h) `build.py` pose cet attribut dans les places Debug et Capture : la place commune s'ouvre sur ces écrans, et F3 montre ceux d'avant (`Client/DevPages`). Dans Studio, l'attribut décide, allumé ou éteint, quel que soit `Config.UI4`.
+| Je cherche | C'est ici |
+|---|---|
+| Où en est un écran, sur quoi me régler, avec quoi le construire | [`ECRANS.md`](ECRANS.md), une fiche par écran |
+| Contrôler un écran que je viens de poser | [`CONTROLE.md`](CONTROLE.md) |
+| Les images, les signes, les couleurs, les temps | § 3 et § 4 |
+| Ce qui est pour l'ANIMATEUR, le CM | § 5, § 6 |
+
+- **Interrupteur** : `Shared/Config` (`UI4`, éteint en production), ou l'attribut `NinjaUI4` du workspace dans Studio. `PageKit.enabled()` le lit. `build.py` pose cet attribut dans les places Debug et Capture : la place commune s'ouvre sur ces écrans, et F3 montre ceux d'avant (`Client/DevPages`). Dans Studio, l'attribut décide. `UI4Fight` peut retenir le combat seul.
 - **Identifiants Roblox** : aucun. Les images sont dans le code (`Ink*`) et se décodent en mémoire ; seule la police de lecture a un identifiant, `rbxassetid://12187365364` (Inter, au catalogue de Roblox).
-- **Présentation seulement** : aucun de ces modules ne parle au serveur. Ils reçoivent des tables et rappellent des actions existantes.
+- **Présentation seulement** : aucun de ces modules ne décide rien. Ils reçoivent des tables et rappellent des actions existantes.
 
-## 1. Dans le jeu, ou en maquette
+## 1. L'état de chaque écran, et l'ordre
 
-**Règle.** Un écran « dans le jeu » : la référence est le jeu, pas sa maquette. Un écran « à intégrer » : la référence est son `.svg` et `mesures.json`. DEV reprend ces réalisations telles quelles. Un écart nécessaire se dit dans la boîte de DESIGN avant d'être fait, pas après.
+**Règle.** *En jeu* : la référence est le jeu. *À intégrer* : la référence est son `.svg` et `mesures.json`, repris tels quels. Un écart nécessaire se dit dans la boîte de DESIGN avant d'être fait.
 
-| Écran | État | Où | Reste |
-|---|---|---|---|
-| Menu principal (B) | **dans le jeu**, vu dans Studio | `PageMenu`, `MenuScene`, `MenuPoses` | l'avis de François, un vrai téléphone, une vraie manette |
-| Vestiaire | **dans le jeu**, vu dans Studio | `Dressing`, `PageActor`, `OutfitDress` | les vêtements en couches de l'ANIMATEUR |
-| Village : objectif, carte ronde, grande carte, étiquettes | **dans le jeu**, vu dans Studio | `VillageHud`, `MiniMap` (`inkBig` pour la grande), `TalkTag`, `InkStreet` | l'étiquette de parole à voir à l'œil (les captures de Studio ne la montrent pas) |
-| Combat : l'écran | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightHud`, `FightTouch` (téléphone) ; `tests/FightHud` le compare à `mesures.json` | trois signes à dessiner (boîte de réception, 26/12), l'éclat du coup |
-| Combat : caméra et sol | à intégrer | `combat*`, `combat-impact*` | § 4, points 1 et 2 |
-| Techniques (dojo) | à intégrer | `dojo*` ; les cinq dessins du Vengeur sont déjà dans le code (`Ink.draw`, clés `tech_…`) | les dessins des sept autres combattants |
-| Progression | à intégrer | `progression*` | la plaque de rang est un tracé, à passer en `Ink.shape` ou en image |
-| Passage de rang | à intégrer | `passage-de-rang*` | l'enchaînement (§ 4) |
-| Choix du combattant | à intégrer | `combattants*` | la pose de chacun des huit |
-| Victoire, défaite | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightEnd` ; `tests/FightEnd` le compare à `mesures.json` | le vrai corps, le flou et le gris à voir dans Studio |
-| Affiche | **posée dans le jeu** (DEV, 26/12), dessinée avec le vrai code, pas encore vue dans Studio | `FightPoster` (l'affiche quand on l'a défié ; ses mots seuls avant un autre duel ; les manches, BEGIN) ; `tests/FightPoster` | les deux vrais corps à voir dans Studio ; affiche ou poses d'entrée pour tous les duels : à DESIGN de dire |
-| Boutique, tournoi, réglages, chargement | V5 seulement (Figma) | | à redessiner dans ce langage |
+| Ordre | Moment du premier parcours | Écran | État | Contrôle |
+|---|---|---|---|---|
+| | Village | objectif, cartes, étiquettes | **en jeu** | vu dans Studio, ordinateur et téléphone |
+| | Menu | menu principal | **en jeu** | vu dans Studio, ordinateur et téléphone |
+| | Menu | vestiaire | **en jeu** | vu dans Studio, ordinateur et téléphone |
+| 1 | Choix du combattant | `combattants` | à intégrer | |
+| 2 | VS | `affiche` | **posée** (DEV, 26/12) | conforme sans Studio ; Studio à faire |
+| 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | conforme sans Studio, un point au téléphone ; Studio à faire |
+| 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | conformes sans Studio, un rouge de trop ; Studio à faire |
+| 5 | Progression | `passage-de-rang`, `progression` | à intégrer | |
+| 6 | Progression | `nouvelle`, `niveau` | à intégrer | |
+| 7 | Techniques | `dojo` | à intégrer | sept combattants sans dessins |
+| 8 | Arrivée | `chargement`, `creation`, `dialogue`, `premier-combat` | à intégrer | |
+| 9 | Duels | `duels`, `joueurs`, `classement`, `defi` | à intégrer | |
+| 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
+| 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
+| 12 | Partout | `annonces`, `confirmation`, `erreur`, `verrouille`, `choix`, `reglages`, `commandes` | à intégrer | |
 
-Chaque écran à intégrer existe en ordinateur (1600 × 900) et en téléphone (844 × 390, suffixe `-telephone`).
+Les 23 écrans de la V8 (lignes 6 et 8 à 12) ont été vus et corrigés sur planches ; François ne les a pas encore jugés.
 
 **Une maquette n'est pas une promesse.** Trois choses ne rendront pas pareil dans Roblox :
 - *le flou du terrain derrière une page* : un `BlurEffect` floute toute la vue, donc aussi un personnage posé dans le monde. Le mettre dans un `ViewportFrame`, ou se passer de flou ;
 - *le contour d'encre et l'ombre en aplat des personnages* : dessinés dans Blender pour la maquette. Dans le jeu, c'est le vrai corps du joueur, éclairé par la scène, comme dans le menu ;
-- *le texte très gras de 11 à 12 px sur téléphone* : Roblox lisse moins bien. À juger sur un vrai téléphone.
+- *le petit texte sur téléphone* : Roblox lisse moins bien. À juger sur un vrai téléphone.
 
 ## 2. Ouvrir une maquette, lire ses mesures
 
 - `maquettes/a-integrer/mesures.json` : pour chaque écran, chaque calque avec sa place (`x`, `y` du coin haut gauche, `l`, `h`), son angle, sa couleur, son opacité ; pour un texte : ses mots, son corps, sa graisse, son calage. Mesuré dans le rendu, pas estimé. Diviser par le `cadre` donne une échelle.
 - Le `.svg` a des calques nommés et des textes encore en texte : le glisser dans une page Figma suffit. Le `.jpg` à côté est le rendu attendu.
 - `maquettes/integrees/` : gardées pour l'histoire, dépassées par le jeu.
-- Fichier Figma du système et des 31 écrans V5 : https://www.figma.com/design/EYm5uHoYGYhZsjR93hx7ow. Les maquettes V6 et V7 n'y sont pas (quota d'écriture mensuel de la formule de François consommé).
+- Fichier Figma du système et des 31 écrans V5 : https://www.figma.com/design/EYm5uHoYGYhZsjR93hx7ow. Les maquettes V6 à V8 n'y sont pas : le quota mensuel de la formule gratuite est consommé, en écriture comme en lecture. Chaque `.svg` se glisse dans une page Figma et y garde ses calques nommés et ses textes.
 
 ## 3. La bibliothèque
 
@@ -50,14 +59,17 @@ Chaque écran à intégrer existe en ordinateur (1600 × 900) et en téléphone 
 | `encres/` | coups de pinceau et lavis | `Ink.draw` |
 | `illustrations/` | kunai, rouleau, tunique, La Porte, pièces, cloche | `Ink.draw` : `duels`, `techniques`, `dressing`, `map`, `shop`, `settings` |
 | `illustrations/techniques/` | ce que fait chaque technique du Vengeur | `Ink.draw` : `tech_phoenix_flower`, `tech_great_fireball`, `tech_wire_trap`, `tech_chidori`, `tech_curse_mark` (`InkTech`, ouvert seulement par la page qui les montre) |
+| `illustrations/auras/` | les dix auras avec lui (`Aura…`), et sans lui (`fond-…`), le chakra en blanc à teinter | `Ink.picture("Aura…")` (`InkAura`), `Ink.picture("Flare…")` (`InkFlare`) |
+| `illustrations/personnages/` | villageois, rivaux, tenues, en pied et en buste | non : dans le jeu, de vrais corps (`PageActor`) |
 | `visages/` | 12 expressions SVG | `Ink.picture("face_<nom>")`, ou `actor:face(<nom>)` |
 | `portraits/` | le joueur et un rival, 18 bustes PNG | non, exprès : dans le jeu, le portrait est la vraie tête du joueur avec un de nos visages (§ 4) |
 | `carte/` | le village peint, 1024 | `Ink.draw(…, "village")`, posé par `MiniMap:paint` |
 | `jetons.json` | couleurs, polices, temps, cadres, taille minimum | `Ink.C`, `Ink.FONT`, `PageKit.spring` |
 
 `lock` est la visée du combat, `padlock` le cadenas de ce qui n'est pas débloqué.
-Clés de `Ink.sign` : duels techniques dressing map shop settings way talk strike heavy dash jump guard sub run lock padlock kunai here close players fire water wind earth lightning trophy pin.
+Clés de `Ink.sign` : duels techniques dressing map shop settings way talk strike heavy dash jump guard sub run lock padlock kunai here close players fire water wind earth lightning trophy pin grab tool awaken eye clone sand.
 Clés de `Ink.icon` : arms aura back bottom cape chakra check chevron dye emote expression feet frame hair hairColor headband identity mask next ryo set title top turn victory.
+(V8) `grab` saisir, `tool` l'outil, `awaken` l'éveil, `eye` une technique de regard, `clone` un double, `sand` le sable : demandés par le DEV pour le combat.
 Dessins de `Ink.draw` : stroke disc ring dots linen scrap ridges sp_duels sp_techniques sp_dressing sp_map sp_shop sp_settings, teintés par la couleur donnée ; duels techniques dressing map shop settings village et `w_<entrée>_a|_b`, en couleurs (blanc).
 
 ### Quatre règles
@@ -102,7 +114,7 @@ a:dress(ids,teinte) ; a:face("focus") ; a:play({"Emote.HandSeals"}) ; a:pose({{"
 | `Dressing` | `HubClient` | inchangé (V5) | inchangé |
 
 **Pour remplacer un ancien écran** : garder ses données et ses actions, ne construire que quand `PageKit.enabled()`. Exemples dans l'ordre de simplicité : `VillageHud`, `PageMenu`, `Dressing`.
-### Les quatre chantiers du combat et de la progression
+### Ce qui reste du combat et de la progression
 1. **Caméra** (`Camera.luau`, réglage au sol aujourd'hui : distance 12,5, hauteur 3,6, champ 64). La maquette a été cadrée dans Studio à **9 à 10 studs, hauteur 3,3 à 3,5, champ 48 à 50**. C'est un point de départ : à régler en jouant, avec un recul quand les deux s'éloignent.
 2. **Sol.** Les pavés prennent trop de place : ramener le contraste de leurs joints à 40 % environ, sans toucher à la teinte. C'est ce qui est peint sur la maquette de combat.
 3. **HUD.** Portrait : la tête du vrai personnage dans un `ViewportFrame`, avec `Ink.picture("face_<nom>")` posé devant. *calm* au repos, *focus* en garde, *hurt* au coup reçu (0,35 s), *tired* sous 25 % de vie, *smug* quand l'ultime est prêt, *rage* pendant qu'il part. Une recharge se vide sur le galet lui-même, avec les secondes au milieu. L'ultime dit pourquoi il ne part pas, avec les mots qui existent déjà (`UI.ultimateScroll`).
@@ -112,8 +124,9 @@ a:dress(ids,teinte) ; a:face("focus") ; a:play({"Emote.HandSeals"}) ; a:pose({{"
 Appui 90 ms, choix 180, changement de rayon 220, coup de pinceau 280, page 340 à l'ouverture et 240 à la fermeture. Tout passe par `K.spring` : pas de rebond, et un geste nouveau reprend le mouvement là où il en est. Aucune entrée n'attend la fin d'une animation.
 Sons (`PageKit.SOUND`, tous au catalogue de Roblox, chargés et mesurés dans Studio) : pinceau, papier, tissu, nœud, bois, ouverture, fermeture.
 
-### Six pièges déjà réglés
+### Les pièges déjà réglés
 - **Mémoire** : une image vivante (`EditableImage`) prend sur la réserve qui sert à construire les maillages du village. `Ink` fige chaque image et libère l'original ; faire pareil pour toute image nouvelle (`frozen` dans `Ink.luau`).
+- **Un `TextSize` de Roblox est la hauteur de la ligne** : un corps d'Inter lu dans `mesures.json` s'y multiplie par 1,21 (relevé du DEV).
 - **Boutons de Roblox** : `PageKit.bar()` dit où ils finissent, en haut à gauche. Ne rien mettre dessous ; aucune capture de Studio ne les montre.
 - **Taille de l'écran** : suivre `AbsoluteSize` de la page, pas `ViewportSize` de la caméra, qui change une image trop tôt.
 - **Panneaux de la rue** : `TalkTag.speaks(objet)` dit si l'étiquette parle déjà de lui ; le panneau s'efface (`HubClient:refreshMarkers`, prévenu par `TalkTag.changed`).
@@ -134,6 +147,9 @@ Menu : N ou bas de la croix ouvre ; flèches, stick, croix choisissent ; Entrée
 - **Défauts vus de près sur les vêtements en couches** (menu et vestiaire) : la tunique montre des pointes au col, à l'ourlet et aux emmanchures ; le pantalon sombre traverse les sandales et les bottes ; mes hauts cousus s'ouvrent à l'aisselle dans les poses de combat.
 - **À dessiner avec toi** : les techniques des sept autres combattants. `tools/design/atelier_v6/powers6.py` est le modèle : une pose, un effet, la même encre.
 
+- **(V8) Les vraies auras sont presque invisibles en plein jour** : flammes de 0,4 à 0,6 stud, à moitié transparentes, qui éclairent au lieu de colorer (`MeritAuraFX`, `ShopAuraFX`). Au vestiaire, le dessin derrière lui les montre ; dans la rue, le joueur qui a payé 6 000 Ryō ne voit presque rien. À rapprocher des dix dessins : `illustrations/auras/`. Essai fait sans les images du jeu (un fichier local ne les reçoit pas) : à confirmer dans la place commune.
+- **Poses qui s'ajoutent** (V8) : `Gather`, `Power`, `PowerOn`, `Palm`, `PalmOn`, `Cross`, `CrossOn`.
+
 ## 6. Pour le CM
 - Fonds et vignettes : `illustrations/`, `encres/`, `portraits/`, `carte/` (PNG transparents) ; titres : les noms déjà coupés sont dans `maquettes/`, l'alphabet dans `lame/`.
 - Couleurs : `jetons.json`. Nuit `#141A30`, ivoire `#F3EAD8`, bleu du pinceau `#4A66B8`, un seul rouge `#E84B3C`.
@@ -141,6 +157,7 @@ Menu : N ou bas de la croix ouvre ; flèches, stick, croix choisissent ; Entrée
 - Pour filmer : le menu ouvert sur « Techniques » (chakra dans les mains) et sur « Shop » (la pièce lancée) sont les deux plans qui bougent le plus.
 
 ## 7. Refaire ou modifier
-Générateurs : `tools/design/atelier_v6/` (menu, village, combat, visages, techniques : `powers6.py` puis `tech6.py` ; écrans à intégrer : `screens7.py`) et `atelier_v5/` (vestiaire, alphabet). Ne jamais corriger un fichier `InkArt*`, `InkPictures`, `InkData`, `MenuPoses` à la main : relancer son script.
-Captures, vidéo, essais et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`.
-Référence Git : commit `54a50877` de la branche commune `claude/ninja-duel-2026-10-14` (code `3ebfee93`).
+Générateurs : `tools/design/atelier_v6/` (menu, village, combat, visages, techniques : `powers6.py` puis `tech6.py` ; écrans à intégrer : `screens7.py`, `screens8.py` ; auras : `auras6.py`) et `atelier_v5/` (vestiaire, alphabet). Ne jamais corriger un fichier `InkArt*`, `InkPictures`, `InkData`, `MenuPoses` à la main : relancer son script.
+Tout refaire depuis le dépôt seul : `sh tools/design/preparer.sh tout` (essayé le 26/12 sur un établi vide, jusqu'au bout ; le paquet `InkArt` en ressort identique).
+Captures, films, essais et limites : `docs/reports/design-ecrans-2026-12-25/v8/README.md`.
+Référence Git : le commit `INBOX-DESIGN-V8` de la branche commune `claude/ninja-duel-2026-10-14`.

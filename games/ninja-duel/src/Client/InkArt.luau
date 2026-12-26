@@ -34,8 +34,8 @@ local A={at={
 	w_shop_b={"p",540,224,16},
 	w_settings_a={"p",776,202,16},
 	w_settings_b={"p",776,202,16},
-	signs={"m",960,288,16},
-},signs={cell=96,duels={0,0},techniques={96,0},dressing={192,0},map={288,0},shop={384,0},settings={480,0},way={576,0},talk={672,0},strike={768,0},heavy={864,0},dash={0,96},jump={96,96},guard={192,96},sub={288,96},run={384,96},lock={480,96},kunai={576,96},padlock={672,96},here={768,96},close={864,96},players={0,192},fire={96,192},water={192,192},wind={288,192},earth={384,192},lightning={480,192},trophy={576,192},pin={672,192}},
+	signs={"m",960,384,16},
+},signs={cell=96,duels={0,0},techniques={96,0},dressing={192,0},map={288,0},shop={384,0},settings={480,0},way={576,0},talk={672,0},strike={768,0},heavy={864,0},dash={0,96},jump={96,96},guard={192,96},sub={288,96},run={384,96},lock={480,96},kunai={576,96},padlock={672,96},here={768,96},close={864,96},players={0,192},fire={96,192},water={192,192},wind={288,192},earth={384,192},lightning={480,192},trophy={576,192},pin={672,192},grab={768,192},tool={864,192},awaken={0,288},eye={96,288},clone={192,288},sand={288,288}},
 words={duels={666,232,12.4,63.3,150,616.1},techniques={922,204,9.8,77.4,112,884.5},dressing={930,176,8.1,76.0,88,899.3},map={426,222,4.6,49.5,150,399.9},shop={540,224,7.3,57.3,150,511.4},settings={776,202,6.2,68.3,120,740.0}}, -- {width, height, where its first letter starts x y, a capital's height, its length} at 1600 x 900
 parts=5}
 -- The drawing's data, its pieces joined.

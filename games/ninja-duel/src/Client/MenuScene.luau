@@ -29,6 +29,20 @@ S.ACTS={
 	way={enter={{"Point",.22}},angle=14,mood="joy"},
 	settings={enter={{"Listen",.24}},loop={{"Listen",1.5},{"ListenOn",1.8},{"ListenOn",3.0},{"Listen",3.35}},angle=16,mood="look"},
 }
+-- (V8, review of 26/12: « enrichir légèrement leur variété ») Seen again, an entry has a second answer:
+-- the same idea said another way, never a third (what is told must stay learnt).
+S.AGAIN={
+	duels={clips={"Victory.KunaiTwirl"},enter={{"Guard",.22}},loop={{"GuardLow",.75},{"Guard",1.6}},angle=30,mood="smug"},
+	techniques={enter={{"Gather",.26},{"Power",.50}},loop={{"PowerOn",1.1},{"Power",2.2}},angle=10,mood="rage",chakra="fists"},
+	dressing={enter={{"Down",.24},{"Heel",.60}},loop={{"Heel",.9},{"Down",1.3},{"Fist",1.7},{"FistOn",2.6},{"B",3.0},{"B",4.2},{"Down",4.5},{"Heel",4.9}},angle=22,mood="look"},
+	map={enter={{"Point",.26}},loop={{"Point",1.2},{"Look",1.6},{"Look",2.9},{"Point",3.3}},angle=18,mood="joy"},
+	shop={enter={{"Coin",.22}},loop={{"Coin",.35},{"CoinUp",.50},{"CoinUp",.70},{"Coin",1.0},{"Coin",2.4}},angle=14,mood="wow",coin={.35,.55}},
+	settings={enter={{"Cross",.26}},loop={{"CrossOn",1.4},{"Cross",2.4},{"Cross",3.6}},angle=14,mood="shut"},
+}
+-- (pure) His answer to an entry the n-th time it is looked at (1, 2, 1, 2…).
+function S.answer(key:string,n:number)
+	return (n%2==0 and S.AGAIN[key]) or S.ACTS[key] or S.ACTS.settings
+end
 -- (pure) The lens on a circle round him: where it is for a turn (degrees), a distance, a height, and
 -- how far it is put aside (studs, to its right): {position, what it looks at}, him at the origin.
 function S.around(turn:number,far:number,height:number,aside:number,look:number)
@@ -166,8 +180,10 @@ function S:act(key)
 	-- (while his own body is still there he stands as it does: two poses in one place were two men, on film)
 	if self:fresh() then self.owed=true;return end
 	self.owed=nil
-	local a=S.ACTS[key] or S.ACTS.settings
 	if self.doing==key then return end
+	self.seen=self.seen or {};self.seen[key]=(self.seen[key] or 0)+1
+	local a=S.answer(key,self.seen[key])
+	self.acting=a
 	self.doing=key;self.since=os.clock();self.looped=nil
 	local still=K.reduced()
 	self.actor.want=a.angle
@@ -186,7 +202,7 @@ function S:step(dt)
 	local u=self.s.x
 	local a=self.actor
 	-- he goes on with what he does
-	local act=S.ACTS[self.doing or ""]
+	local act=self.doing and self.acting or nil
 	if act and not K.reduced() then
 		if self.clip and not a:playing() then self.clip=nil;a:pose(act.enter) end
 		local last=if self.looped then act.loop[#act.loop][2] elseif act.enter then act.enter[#act.enter][2] else 0
@@ -268,7 +284,8 @@ function S:things(act,dt)
 	end
 	if act.chakra and hand then
 		local other=m:FindFirstChild("LeftHand") or hand
-		self.glow.CFrame=CFrame.new((hand.Position+other.Position)/2)
+		-- (fists at his hips: it burns in the one the lens sees best)
+		self.glow.CFrame=CFrame.new(if act.chakra=="fists" then hand.Position else (hand.Position+other.Position)/2)
 		local full=not self.clip and os.clock()-(self.actor.at0 or 0)>.1
 		self.sparks.Enabled=full
 		self.light.Brightness+=((if full then 1.0+.25*math.sin(os.clock()*9) else 0)-self.light.Brightness)*math.min(1,dt*9)

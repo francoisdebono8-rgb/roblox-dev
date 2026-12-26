@@ -77,10 +77,10 @@ function H:place(L,touch)
 	local function px(v) return math.floor(v*k+.5) end
 	self.px=px
 	self.ring.Position=UDim2.fromOffset(math.floor(N.map.x),math.floor(N.map.y));self.ring.Size=UDim2.fromOffset(N.map.w,N.map.h)
-	local fs=math.max(if touch then 12 else 14,px(19))
+	local fs=math.max(if touch then 13 else 14,px(19))
 	self.nameText.TextSize=fs
 	self.nameFrame.AnchorPoint=Vector2.new(.5,0);self.nameFrame.Position=UDim2.new(.5,0,1,-px(6))
-	local size=math.max(touch and 46 or 40,px(66))
+	local size=math.max(touch and 48 or 40,px(66))
 	-- beside the map: under it there is only the landscape
 	local x=N.map.x-size-px(12)
 	self.button.Position=UDim2.fromOffset(math.floor(x),math.floor(N.map.y+px(4)));self.button.Size=UDim2.fromOffset(size,size)
@@ -97,7 +97,7 @@ function H:words()
 	if key==self.wordFor then return end
 	self.wordFor=key
 	local small=self.touch
-	local fs=math.max(if small then 15 else 17,px(29))
+	local fs=math.max(17,px(29))
 	local left=px(68)
 	local room=math.max(160,(self.room or 500)-left-px(40))
 	self.head.Text=Menu.words(head);self.head.TextSize=fs
@@ -105,7 +105,7 @@ function H:words()
 	if fit<fs then self.head.TextSize=math.floor(fit);fs=math.floor(fit) end
 	self.head.Position=UDim2.fromOffset(left,px(18));self.head.Size=UDim2.fromOffset(0,math.ceil(fs*1.2))
 	self.sub.Text=sub;self.sub.Visible=sub~=""
-	local fine=math.max(if small then 12 else 14,px(19))
+	local fine=math.max(14,px(19))
 	self.sub.TextSize=fine;self.sub.Size=UDim2.fromOffset(0,math.ceil(fine*1.3));self.sub.Position=UDim2.fromOffset(left,px(18)+math.ceil(fs*1.2)+px(3))
 	local w=math.max(self.head.TextBounds.X,self.sub.TextBounds.X,px(120))
 	self.goalFrame.Size=UDim2.fromOffset(left+w+px(90),px(94))
