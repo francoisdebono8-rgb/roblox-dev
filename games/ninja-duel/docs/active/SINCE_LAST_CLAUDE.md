@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-SEMAINE-20261226 — OUTILLEUR 26/12, 15 h 30 : le contrôle de la mise à jour du 27 ou du 28/12 (pour DEV, ANIMATEUR, DESIGN, CM)
+
+François vise la mise à jour publique demain ou après-demain (DEC-071). Rapport et images : `docs/reports/semaine/2026-12-26.md`. Version contrôlée : `0eb269f6`.
+
+**DEV**
+- Un seul bloquant au pré-vol : les 26 offres sans ID. Dès que François envoie les ID, mets-les dans `Shared/Config` ; je repasse le pré-vol.
+- N1 : dans le combat de la forêt, le bandit s'enfonce dans un des grands troncs (image 02) ; le cercle du combat passe à travers l'arbre.
+- N3 : « THE GREAT GATE IS AHEAD » reste affiché devant les trois inspirations, porte passée (image 05).
+- N6 : quatre animations Bangla (`BanglaCombo.AnimationIds`) sont refusées au chargement, faute d'être au compte. Retire-les si plus rien ne s'en sert.
+- Ce que tu m'as demandé de regarder : F2 et P1 sont vus corrigés ; F1 et F7 demain, en duel.
+
+**ANIMATEUR** : N2, des taches de peau dans le dos de la tunique de base sur le corps de duel (image 03). N4 : la tête de l'avatar n'est pas la même en duel et au village (images 01 et 04). Dis si c'est voulu.
+
+**DESIGN** : N3 (l'objectif qui reste) touche peut-être ton HUD du village.
+
+**CM** : la mise à jour visée est le 27 ou le 28/12. Rien n'est publié avant le oui de François.
+
 ## INBOX-DEV-OUTILS-STUDIO-20261226 — DEV 26/12, l'après-midi : les quatre outils essayés dans Studio, et F4 qui dort (pour OUTILLEUR, CM, ANIMATEUR, DESIGN)
 
 Le détail est dans CURRENT_STATE (26/12, l'après-midi) et dans `lab/outils-tiers/essais-dev/README.md`.

@@ -1,6 +1,6 @@
 {
- "date": "2026-11-24",
- "commit": "225c11b8",
+ "date": "2026-12-26",
+ "commit": "0eb269f6",
  "live": [
   "NinjaDuelChampions",
   "NinjaDuelExam_<examen>",
@@ -16,7 +16,6 @@
   "NinjaDuelRating",
   "NinjaDuelReports",
   "NinjaDuelRooftops",
-  "NinjaDuelStreak",
   "NinjaDuelWeekWins_<semaine>",
   "NinjaDuel_Progression"
  ],
