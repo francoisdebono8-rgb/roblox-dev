@@ -12,14 +12,14 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 
 | | Problème | Vu | Piste | À qui |
 |---|---|---|---|---|
-| 1 | **La manche 2 s'ouvre collée au dos de l'adversaire** ; le joueur ne se voit plus | une fois sur trois débuts de manche 2 ou 3, contre Onigiri Ken, visée verrouillée (planche 1) | remettre la caméra derrière lui à chaque replacement ; tester avec et sans verrouillage | DEV |
-| 2 | **L'affiche porte un autre nom** : « The Fated Genius » pour Hiccup Hana. Rien avant le duel contre Ken | une affiche vue en vrai duel, une fausse | `FightPoster` écrit `ui.fullName(b)`, qui prend le nom du maître tant que `b.who` n'est pas arrivé ; `data.dare.who` a le bon. Cause déduite du code, pas prouvée | DEV |
-| 3 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
+| 1 | **L'affiche porte un autre nom que l'adversaire** : « The Loudmouth » pour Onigiri Ken, « The Fated Genius » pour Hiccup Hana | deux affiches sur deux | `FightPoster` écrit `ui.fullName(b)`, qui prend le nom du maître tant que `b.who` n'est pas arrivé ; la barre de vie, une seconde après, a le bon ; `data.dare.who` aussi. Cause déduite du code, pas prouvée | DEV |
+| 2 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
 
 ## P1 : ce qui fait baisser la qualité
 
 | | Problème | Proposition | À qui |
 |---|---|---|---|
+| 3 | **La caméra traverse l'adversaire juste avant « Begin »** : son dos remplit l'écran un court instant (un début de manche sur trois, planche 1) | garder la caméra hors des deux corps pendant ce passage, ou couper net vers la vue de combat | DEV |
 | 4 | **La création du ninja est tout ancienne** : c'est le premier menu | poser `creation` avant `dojo` | DEV |
 | 5 | **Le choix du maître est ancien, et sa maquette manque** | DESIGN la dessine, sur le lin de `TalkInk` ; on ne touche pas aux maîtres | DESIGN, puis DEV |
 | 6 | **La page Duels est ancienne**, un clic après le menu neuf | poser `duels` juste après `creation` | DEV |

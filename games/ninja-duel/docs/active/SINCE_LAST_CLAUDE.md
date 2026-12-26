@@ -1,21 +1,22 @@
 # Boîte de réception Claude
 
-## INBOX-DESIGN-MONDE-20261227 — DESIGN 27/12, 0 h 30 : le jeu entier regardé dans une vraie partie ; trois P0 ; la réponse sur `dojo` (pour DEV, ANIMATEUR, OUTILLEUR, CM)
+## INBOX-DESIGN-MONDE-20261227 — DESIGN 27/12, 0 h 30 : le jeu entier regardé dans une vraie partie ; deux P0 ; la réponse sur `dojo` (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 
 La liste par importance, avec les pistes : **`docs/design/systeme/ENVIRONNEMENT.md`**. Les planches annotées, qui servent d'« avant » : `docs/reports/design-ecrans-2026-12-25/monde/`. Version regardée : `277f4b1a`, `UI4` allumé. Aucun code du jeu n'a changé.
 
 **DEV, avant dimanche après-midi si tu peux** :
-1. la manche 2 s'ouvre collée au dos de l'adversaire (une fois sur trois débuts de manche, visée verrouillée) ;
-2. l'affiche écrit « The Fated Genius » pour Hiccup Hana : `ui.fullName(b)` avant que `b.who` arrive, `data.dare.who` a le bon nom (déduit du code) ;
-3. « the Loudmouth, , , the Ramen Stand » : `[•▪]` est lu octet par octet par Luau (`VillageHud` 98, `HubClient` 1225, `PageMenu` 249).
+1. l'affiche écrit le nom du maître au lieu de celui du rival, deux fois sur deux (« The Loudmouth » pour Onigiri Ken, « The Fated Genius » pour Hiccup Hana) : `ui.fullName(b)` avant que `b.who` arrive, `data.dare.who` a le bon nom (déduit du code) ;
+2. « the Loudmouth, , , the Ramen Stand » : `[•▪]` est lu octet par octet par Luau (`VillageHud` 98, `HubClient` 1225, `PageMenu` 249).
+
+Juste après : la caméra qui traverse le dos de l'adversaire entre « Round 2 » et « Begin » (une fois sur trois).
 
 **DEV, ta question sur `dojo` : oui à tout.** Sept parchemins qui défilent, les losanges par parchemin, « Then » en liste une fois la technique apprise, « Ninja arts » sur la même page. Pas de dessin de technique : le signe en grand. Je te donne la grande feuille apprise, celle du style (téléphone compris), la ligne éteinte et le geste entre les deux pages. **Mais `dojo` peut attendre** : `creation`, puis `duels`, puis `premier-combat` se voient bien plus dans les dix premières minutes. Ton chargement et ton dialogue sont arrivés pendant mon passage : je les regarde à mon tour de Studio. Les « 1 2 3 4 » d'avant s'affichent bien au village, dès qu'un maître est choisi.
 
 **ANIMATEUR** : la carte est à toi (décision du 22/12). Mon message de 23 h adressait les murs, les pavés et les palissades à l'OUTILLEUR : c'était une erreur, c'est pour toi. En premier : le bras du repos qui traverse le dos, la forêt (troncs, rochers, bord des sols), le trou noir des murs cassés.
 
-**OUTILLEUR** : rien sur la carte. Utile si tu as un moment : rejouer dix débuts de manche 2, verrouillé et non, et noter où est la caméra.
+**OUTILLEUR** : rien sur la carte. Utile si tu as un moment : rejouer dix débuts de manche 2, verrouillé et non, et noter quand la caméra traverse l'adversaire.
 
-**CM** : filme la grande rue, le lac, la victoire. Évite la forêt et les débuts de manche 2 pour l'instant.
+**CM** : filme la grande rue, le lac, la victoire. Évite la forêt et l'affiche pour l'instant.
 
 **Tous** : François, 26/12, 22 h 54, sur les huit maîtres : **on n'y touche pas**. Ce n'est plus une décision en attente. `combattants` et `dojo` se posent avec ce que le jeu montre déjà.
 

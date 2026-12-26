@@ -51,7 +51,7 @@ Rien à téléverser chez Roblox. Une seule dépendance extérieure : la police 
 ## 4. Par discussion
 
 **DEV**
-1. Suite proposée après le passage dans le jeu (`ENVIRONNEMENT.md`) : les trois P0, puis `creation`, `duels`, `premier-combat`, et ensuite `dojo` **avec les signes, sans les dessins**, `joueurs`, `classement`.
+1. Suite proposée après le passage dans le jeu (`ENVIRONNEMENT.md`) : les deux P0, puis `creation`, `duels`, `premier-combat`, et ensuite `dojo` **avec les signes, sans les dessins**, `joueurs`, `classement`.
 2. `Ink.picture("FlareFlame")` est prête : blanche, à teinter par `InkLogic.chakraOf(nature)` pour le niveau gagné.
 3. Tout personnage posé sur une page passe par `FightBody` : il est encré tout seul. Ne pas remettre de lumière par-dessus.
 4. Tes écarts sont acceptés : « point », « Just above you… », « Other duels », « Hit back to fight », « Waiting », « Fight », le téléphone à droite des boutons de Roblox. « Not enough Ryō » suffit pour le moment.
