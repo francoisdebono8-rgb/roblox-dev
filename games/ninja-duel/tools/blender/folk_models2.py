@@ -1054,6 +1054,45 @@ def item_v24_young_man():      # a young genin off duty: a zipped jacket with it
     return o.items
 
 
+
+# ------------------------------------------------------------------ the clans in layered clothing (26/12)
+# François : « tout faire, que ça s'adapte mieux au corps, avec la texture ». These types now wear
+# Roblox layered clothing (tools/blender/layered_wear.py: a jacket and trousers that follow the body,
+# their texture, their crest on the back; Shared/FolkLooks `wear`): their Blender pieces are only the
+# head (hair, face) and what the clan wears over it.
+def _head(hair, glasses=False, fangs=False, scarf=False, pale=False, **face):
+    def item():
+        o = O().Out()
+        (_hair2 if hair in ("bald", "bob", "lowtail", "topknot", "messy") else _hair)(o, hair)
+        face_kind(o, pale=pale, **face)
+        if glasses:
+            gl = o.add("Head", "Glass", mat="SmoothPlastic", name="Glasses")
+            for sx in (-1, 1):
+                ellipsoid(gl, Vector((sx * .22, .1, -.63)), (.13, .11, .03), O().shade(.3, .02), seg=12, rings=6)
+            O().box(gl, (0, .12, -.64), (.1, .02, .01), O().shade(.3, .02))
+        if fangs:
+            mk = o.add("Head", "Paint", mat="SmoothPlastic", name="Fangs")
+            for sx in (-1, 1):
+                band(mk, [Vector((sx * .26, -.02, -.605)), Vector((sx * .3, -.2, -.605)), Vector((sx * .34, -.02, -.605))], [Vector((0, 0, -1))] * 3, .06, thick=.008)
+        if scarf:
+            hs = o.add("Head", "Scarf", name="HeadScarf")
+            rows = []
+            for k in range(6):
+                u = k / 5
+                a = .68 * (1 - .7 * u ** 2)
+                rows.append([Vector((a * math.copysign(abs(math.cos(t)) ** .75, math.cos(t)), .32 + .34 * u, a * math.copysign(abs(math.sin(t)) ** .75, math.sin(t)))) for t in [i / 28 * math.tau for i in range(28)]])
+            loft(hs, rows, O().shade(.92, .04), cap0=False, cap1=True)
+        return o.items
+    return item
+
+
+item_v07h = _head("long", pale=True, smile=False, wrinkles=1)
+item_v08h = _head("short", scarf=True, smile=True, closed=True)
+item_v09h = _head("short", glasses=True, smile=False)
+item_v10h = _head("wild", fangs=True, smile=True)
+item_v11h = _head("pony", smile=False, closed=True)
+item_v14h = _head("short", smile=False)
+
 MODELS = {
     "V01Kimono": item_v01_kimono, "V01Haori": item_v01_haori, "V01Hair": item_v01_hair, "V01Face": item_v01_face, "V01Feet": item_v01_feet,
     "V02Suit": item_v02_suit, "V02Vest": item_v02_vest, "V02Headband": item_v02_headband, "V02Hair": item_v02_hair,
@@ -1066,6 +1105,7 @@ MODELS = {
     "V14UchihaMan": item_v14_uchiha_man, "V15UchihaPolice": item_v15_uchiha_police, "V16UchihaWoman": item_v16_uchiha_woman, "V17UchihaKid": item_v17_uchiha_kid,
     "V18OldMan": item_v18_old_man, "V19YoungWoman": item_v19_young_woman, "V20Teacher": item_v20_teacher, "V21Student": item_v21_student,
     "V22Anbu": item_v22_anbu, "V23Jonin": item_v23_jonin, "V24YoungMan": item_v24_young_man,
+    "V07Head": item_v07h, "V08Head": item_v08h, "V09Head": item_v09h, "V10Head": item_v10h, "V11Head": item_v11h, "V14Head": item_v14h,
 }
 
 SETS = {
@@ -1146,6 +1186,12 @@ SETS = {
         "Ink": (36, 28, 28)})]),
     "PnjV24": ("Young Man", [("V24YoungMan", {"Jacket": (230, 120, 40), "JacketCollar": (40, 40, 50), "Trim": (40, 40, 50), "Pants": (50, 56, 80),
         "Wrap": (230, 226, 216), "Hair": (40, 30, 26), "Ink": (36, 28, 28), "Sandal": (44, 54, 86)})]),
+    "PnjV07H": ("Hyuga", [("V07Head", {"Hair": (40, 34, 44), "Ink": (60, 56, 70), "Line": (150, 110, 100), "Eye": (224, 218, 240)})]),
+    "PnjV08H": ("Akimichi", [("V08Head", {"Hair": (120, 70, 44), "Ink": (36, 28, 28), "Scarf": (236, 196, 90)})]),
+    "PnjV09H": ("Aburame", [("V09Head", {"Hair": (40, 36, 30), "Ink": (36, 28, 28), "Glass": (30, 30, 36)})]),
+    "PnjV10H": ("Inuzuka", [("V10Head", {"Hair": (70, 46, 34), "Ink": (36, 28, 28), "Paint": (190, 40, 40)})]),
+    "PnjV11H": ("Nara", [("V11Head", {"Hair": (34, 30, 34), "Ink": (36, 28, 28)})]),
+    "PnjV14H": ("Uchiha", [("V14Head", {"Hair": (24, 22, 30), "Ink": (30, 26, 30)})]),
 }
 
 # ------------------------------------------------------------------ the crowd: variants of every type

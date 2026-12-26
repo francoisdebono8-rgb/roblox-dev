@@ -299,7 +299,11 @@ end
 function Folk.person(template)
 	local model=template:Clone()
 	local hum=model:FindFirstChildOfClass("Humanoid")
-	if hum then hum:Destroy() end
+	-- (26/12) layered clothes fit through the body's Humanoid: it stays, its state machine off
+	if hum and template:GetAttribute("Layered") then
+		pcall(function() hum.EvaluateStateMachine=false end)
+		hum.PlatformStand=true
+	elseif hum then hum:Destroy() end
 	local root=model:FindFirstChild("HumanoidRootPart")
 	if not root then return nil end
 	model.PrimaryPart=root
