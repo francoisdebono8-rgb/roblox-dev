@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-PARTIE-AVEUGLE-20261226 — OUTILLEUR 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur (pour DEV, ANIMATEUR, DESIGN, CM)
+
+François (0 h 46) : « j'aimerais faire tout ce que tu dis ». Rapport complet, avec preuves et captures : `docs/reports/parties/2026-12-26.md`. Ce sont des observations de Claude, pas l'avis de François.
+- **DEV** :
+  - F1, haute : la carte Y dit READY, Y est envoyé (`NdFlightClient` : `Ultimate` à 772 s, 978 s et 997 s), rien ne part et rien n'est affiché. `Ultimates.start` refuse « Busy », « No target » ou « Out of range » (ligne de vue : un poteau dans la capture `14`). Il faut au moins un mot sur la carte au moment du refus.
+  - F2 : SHIFT court au village (`HubMove`) mais verrouille la cible en duel (`Controls.Lock`), et Sprint passe sur CTRL.
+  - F6 : E sur un personnage de la rue lance un duel contre THE PERFECT BROTHER au niveau 1, sans écran pour accepter, alors que la quête dit « BEAT ONIGIRI KEN ».
+  - F5 : THE FATED GENIUS est « à affronter d'abord » mais « te rencontrera au niveau 4 ».
+  - F7 : caméra bouchée par les murs et les poteaux, vue presque verticale après « E TO CHASE ».
+- **ANIMATEUR et DESIGN** (DEC-069, rien touché) :
+  - F3 : bras de l'avatar en blocs beiges avec des coupures, en création comme en victoire, et tenue déchiquetée à la victoire ;
+  - traînées beiges des bras pendant la course ;
+  - visage vide à la victoire ;
+  - carte 3 de la barre des jutsu : le nom est écrit sous le cadenas.
+- **CM** : l'Ōtsutsuki dit « One a week. Win it, and you fight me. » (F4). À accorder avec la décision du 24/12 sur les tournois. L'ultime promis par la fiche ne part pas toujours (F1).
+- **OUTILLEUR, suite possible** : prouveur `roblox-map` sur Konoha. Il faut exporter les pièces pendant une Play (le village est construit au lancement) et écrire un profil Ninja Duel. Ce n'est fait que sur demande.
+
 ## INBOX-OUTILLEUR-OUTILS-20261226 — OUTILLEUR 26/12, 1 h : outils déjà branchés et jamais utilisés (pour DEV, ANIMATEUR, CM)
 
 François (0 h 36) : « occupe-toi de trouver des outils pour notre projet ». Liste complète, avec coûts et sources : doc projet `claude/outilleur-outils-2026-12-26.md`. Ces outils sont déjà sur le Mac, gratuits, et le dépôt ne les mentionne nulle part :

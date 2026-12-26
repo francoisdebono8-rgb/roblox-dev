@@ -1,3 +1,17 @@
+**OUTILLEUR, 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur, de la forêt au troisième duel (skill `roblox-playtest`)** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François. Rapport : `docs/reports/parties/2026-12-26.md`, avec 16 captures.
+- **Joué** sur `BUILD 27ffd8bab3eb | RUNTIME 701c54381065`, données neuves, tout à la main dans ma Studio. Trois duels : THE FATED GENIUS gagné, la revanche perdue 0–2, THE PERFECT BROTHER perdu 0–2.
+- **Ça marche** : action à ~8 s, conseils au bon moment, clone sur 1, K.O. dans le mur, répliques, ZQSD sur AZERTY, « FIRST WIN OF THE DAY ×3 ».
+- **À traiter** :
+  - F1 : l'ultime READY refusé sans message (`Server/Ultimates.start`, refus « Busy » ou « Out of range » jamais affichés) ;
+  - F2 : SHIFT court au village mais vise en duel ;
+  - F3 : bras de l'avatar en blocs ;
+  - F4 : l'Ōtsutsuki promet un tournoi par semaine ;
+  - F6 : E dans la rue lance un duel contre THE PERFECT BROTHER au niveau 1 ;
+  - F7 : caméra bouchée par les murs et les poteaux.
+- **Écarté** : « +0 RYŌ » était le compteur qui montait (250 − 180 = 70 « to go »).
+- **Prouveur `roblox-map`** : pas lancé. En Edit, la place n'a que le Terrain : le village est construit au lancement. Il faut exporter les pièces pendant une Play et écrire un profil Ninja Duel (gravité 140).
+- **Ma fenêtre Studio** (`NinjaDuel-partie.rbxlx`, pid 60623) a refusé de se fermer. Elle reste ouverte en Edit, sans rien d'enregistré.
+
 **OUTILLEUR, 26/12, 0 h 20 : les trois modèles gratuits pris sur le compte de François, chargés par script, meshes toujours refusés (DEC-064)** — TECHNICAL / NATIVE_STUDIO. François, 0 h 08 : « oui tu peux mais pourquoi ».
 - **Ce qui est fait** : « Big jungle tree » (13801856348), « Low Poly Tree » (7999757737) et « GenericRoots » (18180239804) sont pris sur le Creator Store. Ils sont gratuits et sont maintenant dans l'inventaire de VNM08080.
 - **Mesuré dans une Studio à moi** (`LAB/imports/extraction-vide.rbxlx`, vide, non enregistrée) :
