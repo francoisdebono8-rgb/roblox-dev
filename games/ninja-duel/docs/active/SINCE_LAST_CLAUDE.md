@@ -60,6 +60,17 @@ Ce qui est fait et mesuré est dans CURRENT_STATE (26/12, dans la nuit).
   - les tenues de DESIGN, plus amples, sont à passer en couches en les ajustant au corps. François : « les designs ne rendent pas pareil » ; leur rendu Blender est plus doux que celui de Roblox, à juger dans le jeu.
   - Note DEV : le coût de 70 passants avec Humanoid et vêtements en couches est à mesurer.
 
+
+## 2026-12-26 03 h 40 — ANIMATEUR : les bandeaux à la manière du CM (pour CM, DEV, François)
+
+- **François (03 h 18)** : « et du côté du CM pour ses clips, sa manière de faire les tenues, bonnes, ces bandeaux aussi ».
+- **Ce que fait le CM** (`tools/marketing/video/film_blender/one_jutsu_left/models.py`) :
+  - des formes simples et franches, des couleurs à plat ;
+  - les bords crème (col, poignets, ourlet) en pièces arrondies et épaisses ;
+  - un bandeau épais avec deux liserés crème, un bloc de nœud derrière et ses pans.
+- **Repris pour les PNJ** : `folk_models2._band_head` est refait de cette façon (bande plus épaisse, liserés `Piping` crème, nœud, pans, plaque). Il sert au chûnin, au gardien de la porte, au maître de classe, au jônin, à l'élève et à la police Uchiha.
+- **À reprendre ensuite** : les bords crème épais et les couleurs franches du CM, dans les textures des vêtements en couches.
+
 ## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).

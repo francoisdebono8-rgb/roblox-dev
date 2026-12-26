@@ -253,21 +253,7 @@ def item_v02_vest():
 
 def item_v02_headband():
     o = O().Out()
-    b = o.add("Head", "Band", name="Band")
-    pts, nms = [], []
-    for i in range(41):
-        t = i / 40 * math.tau
-        c, s = math.cos(t), math.sin(t)
-        a = .64
-        pts.append(Vector((a * math.copysign(abs(c) ** .75, c), .3, a * math.copysign(abs(s) ** .75, s))))
-        nms.append(Vector((c, 0, s)))
-    band(b, pts, nms, .16, thick=.03)
-    p = o.add("Head", "Plate", mat="Metal", name="Plate")
-    O().box(p, (0, .3, -.66), (.27, .09, .015), O().shade(.95, .03))
-    # the knot's tails at the back
-    for sx in (-1, 1):
-        band(b, [Vector((sx * .05, .3, .66)), Vector((sx * .14, .12, .72)), Vector((sx * .2, -.12, .74))],
-             [Vector((0, 0, 1))] * 3, .1, thick=.02)
+    _band_head(o, "Band", y=.3)
     return o.items
 
 
@@ -424,20 +410,31 @@ def _legs(o, slot, to=1.0, pad=.06, seed=0):
 
 
 def _band_head(o, slot, y=.3, width=.16, tails=True, plate=True):
+    """(26/12, François : « du côté du CM, sa manière de faire les tenues, bonnes, ces bandeaux aussi »)
+    The headband the CM's way (tools/marketing/.../one_jutsu_left/models.py `band`): a thick band
+    standing off the head, two cream pipings along its edges, a knot block at the back and its
+    tails; the plate in front."""
     b = o.add("Head", slot, name="Band")
+    w = width if width < .1 else max(width, .24)
     pts, nms = [], []
     for i in range(41):
         t = i / 40 * math.tau
         c, s_ = math.cos(t), math.sin(t)
-        pts.append(Vector((.64 * math.copysign(abs(c) ** .75, c), y, .64 * math.copysign(abs(s_) ** .75, s_))))
+        pts.append(Vector((.67 * math.copysign(abs(c) ** .72, c), y, .67 * math.copysign(abs(s_) ** .72, s_))))
         nms.append(Vector((c, 0, s_)))
-    band(b, pts, nms, width, thick=.03)
+    band(b, pts, nms, w, thick=.05)
+    pip = o.add("Head", "Piping", name="Piping") if w >= .1 else None
+    for dy in (() if pip is None else (-w / 2 + .03, w / 2 - .03)):
+        pp = [Vector((p.x * 1.045, p.y + dy, p.z * 1.045)) for p in pts]
+        band(pip, pp, nms, .025, thick=.018)
+    if w >= .1:
+        O().box(b, (0, y, .72), (.13, w / 2 + .03, .07), O().shade(.9, .04))      # the knot
     if plate:
         p = o.add("Head", "Plate", mat="Metal", name="Plate")
-        O().box(p, (0, y, -.66), (.27, .09, .015), O().shade(.95, .03))
+        O().box(p, (0, y, -.7), (.28, w / 2 - .02, .018), O().shade(.95, .03))
     if tails:
         for sx in (-1, 1):
-            band(b, [Vector((sx * .05, y, .66)), Vector((sx * .14, y - .18, .72)), Vector((sx * .2, y - .42, .74))], [Vector((0, 0, 1))] * 3, .1, thick=.02)
+            band(b, [Vector((sx * .06, y - .02, .74)), Vector((sx * .16, y - .22, .8)), Vector((sx * .24, y - .5, .82))], [Vector((0, 0, 1))] * 3, .11, thick=.025)
 
 
 def _hair(o, kind, seed=0):
@@ -1119,13 +1116,13 @@ SETS = {
     "PnjV02": ("Chunin", [
         ("V02Suit", {"Suit": (40, 48, 76), "Tape": (232, 228, 218)}),
         ("V02Vest", {"Vest": (104, 128, 78), "Pocket": (96, 118, 72), "Trim": (70, 86, 52)}),
-        ("V02Headband", {"Band": (40, 48, 76), "Plate": (200, 204, 210)}),
+        ("V02Headband", {"Band": (40, 48, 76), "Piping": (236, 228, 210), "Plate": (200, 204, 210)}),
         ("V02Hair", {"Hair": (34, 30, 34)}),
         ("V02Face", {"Ink": (36, 28, 28), "Line": (140, 96, 70)}),
         ("V02Sandals", {"Sandal": (44, 54, 86)}),
     ]),
     "PnjV03": ("Merchant", [
-        ("V03Happi", {"Cloth": (150, 92, 52), "Band": (70, 44, 30), "Belt": (60, 40, 30)}),
+        ("V03Happi", {"Cloth": (150, 92, 52), "Band": (70, 44, 30), "Piping": (236, 228, 210), "Belt": (60, 40, 30)}),
         ("V03Apron", {"Apron": (54, 58, 72), "Tie": (54, 58, 72)}),
         ("V03Trousers", {"Pants": (116, 116, 120)}),
         ("V03Towel", {"Towel": (236, 232, 222)}),
@@ -1138,7 +1135,7 @@ SETS = {
     "PnjV05": ("Village Girl", [("V05Girl", {"Cloth": (236, 150, 170), "Collar": (240, 236, 226), "Obi": (230, 200, 90), "Hair": (60, 40, 32),
         "Ink": (36, 28, 28), "Tabi": (240, 238, 232), "Sole": (150, 112, 74), "Strap": (190, 50, 60)})]),
     "PnjV06": ("Gate Guard", [("V06Guard", {"Suit": (40, 48, 76), "Tape": (232, 228, 218), "Vest": (104, 128, 78), "Pocket": (96, 118, 72),
-        "Trim": (70, 86, 52), "Sandal": (44, 54, 86), "Band": (46, 60, 110), "Plate": (200, 204, 210), "Ink": (36, 28, 28)}), ("V03Hair", {"Hair": (40, 34, 34)})]),
+        "Trim": (70, 86, 52), "Sandal": (44, 54, 86), "Band": (46, 60, 110), "Piping": (236, 228, 210), "Plate": (200, 204, 210), "Ink": (36, 28, 28)}), ("V03Hair", {"Hair": (40, 34, 34)})]),
     "PnjV07": ("Hyuga", [("V07Hyuga", {"Jacket": (226, 220, 232), "JacketCollar": (110, 96, 140), "Hakama": (60, 56, 76), "Belt": (110, 96, 140),
         "Crest": (110, 96, 140), "CrestMark": (236, 232, 240), "Hair": (40, 34, 44), "Ink": (60, 56, 70), "Line": (150, 110, 100), "Eye": (224, 218, 240),
         "Tabi": (240, 238, 232), "Sole": (60, 52, 50), "Strap": (40, 40, 44)})]),
@@ -1162,7 +1159,7 @@ SETS = {
         "CrestMark": (240, 236, 228), "Pants": (100, 100, 108), "Hair": (24, 22, 30), "Ink": (30, 26, 30), "Tabi": (240, 238, 232),
         "Sole": (60, 50, 44), "Strap": (40, 40, 44)})]),
     "PnjV15": ("Uchiha Police", [("V15UchihaPolice", {"Suit": (30, 30, 36), "Tape": (232, 228, 218), "Vest": (84, 86, 94), "Pocket": (70, 72, 80),
-        "Crest": (196, 46, 40), "CrestMark": (240, 236, 228), "Band": (40, 40, 48), "Plate": (200, 204, 210), "Hair": (24, 22, 30), "Ink": (30, 26, 30),
+        "Crest": (196, 46, 40), "CrestMark": (240, 236, 228), "Band": (40, 40, 48), "Piping": (236, 228, 210), "Plate": (200, 204, 210), "Hair": (24, 22, 30), "Ink": (30, 26, 30),
         "Sandal": (30, 30, 36)})]),
     "PnjV16": ("Uchiha Woman", [("V16UchihaWoman", {"Cloth": (40, 38, 56), "Collar": (236, 230, 216), "Apron": (230, 224, 214), "Obi": (150, 40, 40),
         "Crest": (196, 46, 40), "CrestMark": (240, 236, 228), "Hair": (24, 22, 30), "Ink": (30, 26, 30), "Tabi": (240, 238, 232), "Sole": (60, 50, 44),
@@ -1174,15 +1171,15 @@ SETS = {
     "PnjV19": ("Young Woman", [("V19YoungWoman", {"Top": (170, 60, 80), "TopCollar": (120, 40, 60), "Skirt": (60, 60, 76), "Shorts": (40, 40, 48),
         "Warmer": (230, 226, 216), "Wrap": (230, 226, 216), "Belt": (40, 40, 48), "Hair": (90, 50, 110), "Ink": (40, 30, 40), "Sandal": (44, 54, 86)})]),
     "PnjV20": ("Academy Teacher", [("V20Teacher", {"Suit": (40, 48, 76), "Tape": (232, 228, 218), "Vest": (104, 128, 78), "Pocket": (96, 118, 72),
-        "Trim": (70, 86, 52), "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Plate": (200, 204, 210), "Scroll": (236, 226, 196), "Glass": (40, 36, 34),
+        "Trim": (70, 86, 52), "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Piping": (236, 228, 210), "Plate": (200, 204, 210), "Scroll": (236, 226, 196), "Glass": (40, 36, 34),
         "Hair": (50, 36, 30), "Ink": (36, 28, 28)})]),
-    "PnjV21": ("Academy Pupil", [("V21Student", {"Shirt": (230, 150, 60), "Shorts": (60, 70, 100), "Band": (60, 90, 170), "Strap": (110, 76, 50),
+    "PnjV21": ("Academy Pupil", [("V21Student", {"Shirt": (230, 150, 60), "Shorts": (60, 70, 100), "Band": (60, 90, 170), "Piping": (236, 228, 210), "Strap": (110, 76, 50),
         "Bag": (130, 90, 56), "Goggles": (150, 210, 230), "Hair": (60, 40, 30), "Ink": (36, 28, 28), "Sole": (150, 112, 74), "Thong": (60, 50, 44)})]),
     "PnjV22": ("ANBU", [("V22Anbu", {"Suit": (34, 34, 40), "Armor": (196, 198, 204), "Guard": (180, 182, 188), "Wrap": (220, 216, 206),
         "Strap": (60, 56, 50), "Blade": (50, 50, 56), "Mask": (240, 238, 234), "Ink": (20, 20, 24), "Paint": (190, 40, 40), "Hair": (120, 120, 130),
         "Sandal": (30, 30, 36)})]),
     "PnjV23": ("Jonin", [("V23Jonin", {"Suit": (40, 48, 76), "Tape": (232, 228, 218), "Vest": (98, 124, 76), "Pocket": (90, 112, 70), "Trim": (66, 82, 50),
-        "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Plate": (200, 204, 210), "Holster": (40, 48, 76), "Glove": (36, 36, 42), "Hair": (90, 60, 40),
+        "Sandal": (44, 54, 86), "Band": (40, 48, 76), "Piping": (236, 228, 210), "Plate": (200, 204, 210), "Holster": (40, 48, 76), "Glove": (36, 36, 42), "Hair": (90, 60, 40),
         "Ink": (36, 28, 28)})]),
     "PnjV24": ("Young Man", [("V24YoungMan", {"Jacket": (230, 120, 40), "JacketCollar": (40, 40, 50), "Trim": (40, 40, 50), "Pants": (50, 56, 80),
         "Wrap": (230, 226, 216), "Hair": (40, 30, 26), "Ink": (36, 28, 28), "Sandal": (44, 54, 86)})]),
