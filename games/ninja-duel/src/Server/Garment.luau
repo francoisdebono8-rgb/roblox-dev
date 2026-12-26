@@ -79,6 +79,7 @@ end
 
 -- Every item's garments, once (yields; the server's start, in the background).
 function Garment.preload()
+	Garment.loading=true
 	for id,garments in LayeredWear.Items do
 		if Garment.templates[id]==nil then
 			local built={}
@@ -96,6 +97,7 @@ function Garment.preload()
 			if built then Garment.publish(id,built) end
 		end
 	end
+	Garment.loading=false
 end
 
 -- (DEC-062) The clients see the same garments: the shop's and the gate's
@@ -116,7 +118,15 @@ function Garment.publish(id,built)
 end
 
 -- Whether this item is worn as layered clothing now (its garments built).
+-- (26/12, ANIMATEUR, seen in ND-A91: the avatar came out in the layered tunic and the old
+-- trousers, the trousers' garment still loading) an item the server is still loading is waited for
+-- a few seconds before the old pieces are worn instead.
+Garment.WAIT=6
 function Garment.ready(id)
+	if Garment.templates[id]==nil and Garment.loading and LayeredWear.Items[id] then
+		local t0=os.clock()
+		while Garment.templates[id]==nil and Garment.loading and os.clock()-t0<Garment.WAIT do task.wait(.1) end
+	end
 	local built=Garment.templates[id]
 	return type(built)=="table" and #built>0
 end
