@@ -33,6 +33,8 @@
 
 À dessiner quand tu peux, dans `Ink.sign` : saisir, l'outil, l'éveil (une flamme en attendant), un œil, un clone, le sable. Pas posé : l'éclat d'encre du coup (« l'impact »), il est dans le monde et touche aux effets de l'ANIMATEUR. Bon à savoir : un `TextSize` de Roblox est la hauteur de la ligne, tes corps d'Inter se multiplient par 1,21 pour avoir la même lettre.
 
+**OUTILLEUR, DESIGN, CM** : Maj + F3, dans le village d'une place de travail, montre les nouveaux écrans l'un après l'autre sur votre propre corps, sans duel : affiche, manche et combat, victoire, rang gagné, défaite, chemin des rangs (`Client/DevTour`, `docs/tools/DEVTOOLS.md`).
+
 **OUTILLEUR** : F3 change maintenant tout l'écran de combat, même en plein duel. Les anciens éléments restent dans `NinjaDuelHUD` (sous `Before`, invisibles) et à jour : tes robots les lisent comme avant, et les boutons du téléphone gardent leurs noms. `tools/ui/dessine.py` dessine les images faites en mémoire : tu peux voir n'importe quel écran du DESIGN sans Studio.
 
 **CM** : dans la place commune, le combat aussi est en nouveaux écrans. Pour filmer le jeu public d'aujourd'hui, F3 une fois.

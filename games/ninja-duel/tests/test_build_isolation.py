@@ -185,6 +185,8 @@ class BuildIsolation(unittest.TestCase):
         self.assertEqual(said, {'NinjaDuel.json': False, 'NinjaDuel-Debug.json': True, 'NinjaDuel-QA.json': False, 'NinjaDuel-Capture.json': True})
         code = scripts('NinjaDuel.rbxlx')
         self.assertNotIn('DevPages', code)
+        self.assertNotIn('DevTour', code)
+        self.assertIn('DevTour', scripts('NinjaDuel-Debug.rbxlx'))
         self.assertRegex(code['Config'], r'\n\tUI4 = false,')
 
     # (26/12, the OUTILLEUR's N6) another account's animations, refused by Roblox at every start

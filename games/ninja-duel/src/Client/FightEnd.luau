@@ -194,6 +194,8 @@ end
 function E:close()
 	self.shownAt=nil
 	if self.passage then self.passage:close() end
+	-- (the page of a new rank had hidden the card: the next fight's end was drawn on nothing when another duel took it away)
+	self.root.Visible=self.on==true
 	self.ground.Visible=false
 	self.blur.Enabled=false;self.grey.Enabled=false
 	self:undress()

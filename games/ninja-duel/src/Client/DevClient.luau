@@ -75,6 +75,10 @@ function Dev.install(ctx)
 	local okP,Pages=pcall(function() return require(script.Parent.DevPages) end)
 	if okP then Pages.install(ctx);button("Écrans : nouveaux / avant (F3)",function() Pages.flip(ctx) end)
 	else warn("[NinjaDuel] DevPages: "..tostring(Pages)) end
+	-- (26/12) the same screens one after the other, without a fight (Shift+F3, Client/DevTour)
+	local okT,Tour=pcall(function() return require(script.Parent.DevTour).install(ctx,okP and Pages.say or print) end)
+	if okT then button("Écrans : la visite (Maj + F3)",function() self:toggle(false);Tour:press() end)
+	else warn("[NinjaDuel] DevTour: "..tostring(Tour)) end
 	button("Volumes ON / OFF",function()
 		volumes:set(not volumes.enabled)
 		status.Text=if volumes.enabled then "Volumes : racines bleues / hitboxes rouges" else "Volumes OFF"

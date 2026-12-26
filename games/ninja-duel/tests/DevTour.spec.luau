@@ -1,0 +1,135 @@
+-- (26/12, passe commune 6) The tour of the DESIGN's screens (Client/DevTour), in the work places only: with the real
+-- screens on stand-in objects (tools/ui/gui), each one comes in its turn, whole, on his own body; nothing is sent; the
+-- village comes back as it was; a real duel ends it.
+local H=require("./Harness")
+local Gui=require("../tools/ui/gui")
+local fs=require("@lune/fs")
+local serde=require("@lune/serde")
+local roblox=require("@lune/roblox")
+Gui.metrics=serde.decode("json",fs.readFile("tools/ui/inter.json"))
+local passed=0
+local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
+local env=H.envBase
+local Enum=env.Enum
+env.Instance={new=Gui.new}
+for _,k in {"UDim2","UDim","Vector2","Font","ColorSequence","ColorSequenceKeypoint","NumberSequence","NumberSequenceKeypoint","NumberRange","Rect"} do env[k]=roblox[k] end
+local warned={}
+env.warn=function(...) table.insert(warned,table.concat({...}," ")) end
+local clock=100
+env.os=setmetatable({clock=function() return clock end},{__index=env.os or os})
+local frames,keys={},{}
+local before=env.game
+local screens=Gui.new("PlayerGui")
+local lighting=Gui.new("Frame")
+local store=setmetatable({FindFirstChild=function() return nil end},{__index=before:GetService("ReplicatedStorage")})
+local shift=false
+local player=Gui.new("Player");player.Name="ForgeStudio";player.DisplayName="ForgeStudio";player.UserId=1;screens.Name="PlayerGui";screens.Parent=player
+env.workspace.CurrentCamera=Gui.new("Camera")
+env.workspace.GetServerTimeNow=function() return 1000+clock end
+local flags={}
+env.workspace.GetAttribute=function(_,k) return flags[k] end
+env.game={GetService=function(_,name)
+	if name=="Players" then return {LocalPlayer=player,GetPlayerFromCharacter=function(_,m) return if m==player.Character then player else nil end} end
+	if name=="Lighting" then return lighting end
+	if name=="ReplicatedStorage" then return store end
+	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end}} end
+	if name=="UserInputService" then return {GamepadEnabled=false,TouchEnabled=false,InputBegan={Connect=function(_,fn) table.insert(keys,fn) end},GetLastInputType=function() return {Name="Keyboard"} end,IsKeyDown=function() return shift end} end
+	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(0,0,1600,58)} end
+	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
+	if name=="TweenService" then return {Create=function(_,o,_,goal) return {Play=function() for k,v in goal do pcall(function() o[k]=v end) end end,Cancel=function() end,Completed=Gui.signal()} end} end
+	if name=="EncodingService" or name=="SoundService" or name=="ContentProvider" then return {} end
+	return before:GetService(name)
+end}
+H.load("Shared/Config").UI4=true
+local UI=H.load("Client/UI")
+local Tour=H.load("Client/DevTour")
+local Ranked=H.load("Shared/Ranked")
+local Rivals=H.load("Shared/Rivals")
+Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
+
+-- his village, and someone in it
+local function body(name)
+	local m=Gui.new("Model");m.Name=name
+	for _,p in {"HumanoidRootPart","Head","UpperTorso"} do local q=Gui.new("Part",m);q.Name=p;q.CFrame=roblox.CFrame.new();q.Position=roblox.Vector3.zero;q.Size=roblox.Vector3.one end
+	Gui.new("Humanoid",m).Name="Humanoid"
+	return m
+end
+player.Character=body("ForgeStudio")
+local wanderer=body("Someone")
+env.workspace.GetDescendants=function() return {player.Character:FindFirstChildOfClass("Humanoid"),wanderer:FindFirstChildOfClass("Humanoid")} end
+local sent={}
+local ui=UI.new(screens,function(...) table.insert(sent,{...}) end)
+local record=Ranked.new();record.rating=1180;record.peak=1180;record.games=12
+local kits={state="ready",owned={Lion=true},selected="Lion",ranked=Ranked.view(record),ladder=Rivals.view(1,nil,record,"ForgeStudio"),story={intro=true,first=true},ninja={}}
+local applied=0
+local hub={active=true,kits=kits,anyPanelOwn=false}
+local Hub={};Hub.__index=Hub
+function Hub:anyPanel() return false end
+function Hub:apply() applied+=1;self.panelOpen=self:anyPanel() end
+function Hub:closePanels() end
+function Hub:hideCard() end
+function Hub:toggleMenu() end
+setmetatable(hub,Hub)
+local lines={}
+local lobby={phase="Selection",epoch=3,kits=kits}
+ui:render(lobby)
+local tour=Tour.install({ui=ui,hub=function() return hub end,input={touch=false}},function(t) table.insert(lines,t) end)
+local function run(seconds) for _=1,math.ceil(seconds*30) do clock+=1/30;for _,fn in frames do pcall(fn,1/30) end end end
+local function press(code) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
+
+test("it waits for Shift+F3, in the village only",function()
+	run(.2);assert(not tour:on() and ui.render==UI.render)
+	press("F3");assert(not tour:on(),"F3 alone starts it")
+	shift=true;hub.active=false;press("F3");assert(not tour:on() and string.find(lines[#lines],"village"),"in a duel it starts");hub.active=true
+	press("F3");shift=false;assert(tour:on() and tour.at==1 and tour.foe==wanderer and hub.panelOpen==true,"it does not start: "..table.concat(warned," | "))
+end)
+test("each screen comes in its turn, whole, and stays until he goes on",function()
+	local cover=tour.cover.Next
+	assert(tour.cover.Enabled and cover.Size==roblox.UDim2.fromScale(1,1))
+	run(2)
+	local seen={}
+	for i,s in Tour.SCREENS do
+		assert(tour.at==i,s.name.." is not the one: "..table.concat(warned," | "))
+		if i>1 then run(5) end
+		local state=tour.data
+		if s.name=="affiche" then
+			assert(ui.poster and ui.poster.mode=="poster" and ui.poster.root.Visible and ui.poster.ground.Visible,"the poster is not up after two seconds");run(6)
+			assert(ui.poster.mode=="poster","it goes before he does")
+		elseif s.name=="combat" then assert(ui.fight.on and state.phase=="Duel" and state.intro==0 and state.bot.health<state.bot.maxHealth,"no blow lands");run(12);assert(tour.data.human.ultimateReady and tour.data.human.health>0 and tour.data.bot.health>0,"the fight ends by itself")
+		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
+		else
+			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
+			-- (the page of a new rank takes the place of the card)
+			assert(if s.name=="rang" then ui.ending.passage.root.Visible else ui.ending.root.Visible,s.name..": nothing on the screen")
+			assert((ui.ending.passage~=nil and ui.ending.passage.shown==true)==(s.name=="rang"),s.name..": the page of a new rank")
+		end
+		seen[s.name]=true
+		assert(string.find(lines[#lines],i.."/"..#Tour.SCREENS,1,true),"he is not told where he is")
+		cover.Activated:Fire()
+	end
+	assert(not tour:on(),"it goes round for ever")
+	for _,n in {"affiche","combat","victoire","rang","defaite","chemin"} do assert(seen[n],n.." is missing") end
+	assert(#warned==0,table.concat(warned," | "))
+end)
+test("the village comes back as it was, and nothing was sent",function()
+	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
+	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
+	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
+	local blur=false;for _,d in lighting:GetDescendants() do if d.Enabled==true then blur=true end end
+	assert(not blur,"the end page's blur stays over the village")
+end)
+test("Backspace leaves it, what the server says meanwhile waits, a real duel ends it at once",function()
+	shift=true;press("F3");shift=false;run(.5);assert(tour.at==1)
+	local later={phase="Selection",epoch=4,kits=kits};ui:render(later);assert(ui.lastPhaseSeen=="Duel","the village shows through")
+	press("Backspace");assert(not tour:on() and ui.lastPhaseSeen=="Selection" and tour.missed==later)
+	shift=true;press("F3");press("F3");shift=false;run(.5);assert(tour.at==2)
+	local real=Tour.duel(Tour.plate("Lion",{id="PlayerFighter",who="FORGESTUDIO"}),Tour.plate("Leaf",{id="AIFighter",who="SUMI"}),{epoch=5})
+	ui:render(real);assert(not tour:on() and ui.lastPhaseSeen=="Duel" and rawget(ui,"render")==nil and not tour.cover.Enabled,"a real duel begins behind it")
+	ui:render(lobby)
+end)
+test("in the game he publishes there is nothing of it",function()
+	local build=fs.readFile("build.py")
+	assert(string.find(build,"p.name.startswith('Dev')",1,true),"the release takes the Dev* sources")
+	for _,f in {"UI","Main.client","HubClient","FightEnd","FightPoster","RankPath"} do assert(not string.find(fs.readFile("src/Client/"..f..".luau"),"require(script.Parent.DevTour",1,true),f.." needs a debug module") end
+end)
+print("NinjaDuel the tour of the screens: "..passed.." PASS")

@@ -1,0 +1,204 @@
+-- (26/12, passe commune 6) THE TOUR of the DESIGN's screens, where he stands in the village and on his own body. A rank won, a
+-- duel one is dared to, a defeat: they do not all come in the half hour he has to judge them. Shift+F3 (or F6's panel): the
+-- first; a click, a touch, Shift+F3: the next; Backspace, or after the last: the village back. F3 alone shows the same one
+-- as it was before.
+-- Nothing is sent, nothing is kept. The screens are given a made-up fight, the one tools/ui draws them with (Tour.plate,
+-- Tour.duel); what the server says meanwhile waits, and a real duel ends the tour.
+-- Studio and the debug places only (build.py leaves every Dev* source out of the release).
+local Players=game:GetService("Players")
+local Shared=game:GetService("ReplicatedStorage").NinjaDuel
+local Fighters=require(Shared.Fighters)
+local Ranked=require(Shared.Ranked)
+local Text=require(Shared.Text)
+local Tour={}
+Tour.TICK=.1 -- s between two states, the server's own pace
+
+-- ------------------------------------------------------------------ the made-up fight (pure)
+-- What the server says of a fighter who stands there, whole.
+function Tour.plate(id:string,extra:any?):any
+	local def=Fighters[id]
+	local techniques={}
+	for _,spec in def.Techniques do table.insert(techniques,{id=spec.Id,name=spec.Name,card=spec.CardName,cost=spec.Cost,remaining=0,condition=true}) end
+	local d={id=id,fighterId=id,health=def.Health,maxHealth=def.Health,chakra=def.Chakra*.8,maxChakra=def.Chakra,stamina=100,state="Neutral",subCharges=2,subRegen=0,cue="",dodge=0,pursuit=0,counter=0,seals={},techniques=techniques,tenketsuPoints={},chakraRegen=1,sealed=0,awaken=0,ultimate=57,ultimateReady=false}
+	for k,v in extra or {} do d[k]=v end
+	return d
+end
+function Tour.duel(h:any,b:any,extra:any?):any
+	local d={phase="Duel",epoch=1,intro=0,round=1,roundsToWin=2,wins={human=1,bot=0},human=h,bot=b}
+	for k,v in extra or {} do (d::any)[k]=v end
+	return d
+end
+-- The exchange of the tour's fight, `t` seconds after BEGIN: each takes one in turn, more and more, the ultimate comes.
+function Tour.blows(h,b,t:number)
+	local n=math.floor(t/1.4)
+	local his,mine=0,0
+	for i=1,n do if i%3==0 then mine+=1 else his+=1 end end
+	h.health=h.maxHealth*math.max(.18,1-.11*mine);b.health=b.maxHealth*math.max(.12,1-.09*his)
+	local since=t-n*1.4
+	b.comboHits=if n>0 and n%3~=0 and since<1 then 2+n%6 else 0
+	h.comboHits=if n>0 and n%3==0 and since<1 then 3 else 0
+	h.chakra=h.maxChakra*(.35+.6*math.abs(math.sin(t*.35)));b.chakra=b.maxChakra*(.4+.5*math.abs(math.cos(t*.3)))
+	for i,q in h.techniques do local long=5+i*2;local at=(t+i*2.6)%(long+3);q.remaining=math.max(0,long-at) end
+	h.subCharges=if n%4<2 then 2 else 1
+	h.ultimate=math.min(100,t*9);h.ultimateReady=h.ultimate>=100
+	return h,b
+end
+local function won(epoch,h,b,progress)
+	b.health=0
+	return {phase="Result",epoch=epoch,intro=0,round=3,roundsToWin=2,wins={human=2,bot=1},human=h,bot=b,winner=h.id,progress=progress}
+end
+local function gains(fighter,extra) local p={fighter=fighter,gained=true,amount=110,mastery=520,need=300,ryo=180,ahead={}};for k,v in extra do (p::any)[k]=v end;return p end
+local function rung(id) for i,r in Ranked.Ranks do if r.id==id then return {id=r.id,name=r.name,from=r.from,index=i,emblem=r.emblem} end end return nil end
+
+-- The screens, in the order of a duel. `at(t,T)`: the state `t` seconds in (T: who he is, the epoch, the clock).
+-- `open`/`shut`: a page of the village instead.
+Tour.SCREENS={
+	{name="affiche",say="L'affiche, quand on te défie",at=function(_,T)
+		return Tour.duel(T.me(),T.other({whoSub="WANTS YOUR HEADBAND"}),{intro=2,wins={human=0,bot=0},site={place="The great bridge"},
+			dare={kit="Mirage",who="THE WANDERER",line="Give me that.",lineFor=.2,vsFor=600,at=T.began-.2}})
+	end},
+	{name="combat",say="La manche, puis le combat",at=function(t,T)
+		local h,b=T.me(),T.other({})
+		if t>2.6 then Tour.blows(h,b,t-2.6) end
+		return Tour.duel(h,b,{round=2,intro=math.max(0,2.6-t)})
+	end},
+	{name="victoire",say="La victoire",before=true,at=function(_,T)
+		return won(T.epoch,T.me(),T.other({}),gains(T.kit,{ranked={before=1124,after=1146,delta=22,rank=rung("Genin")},
+			rival={name="SUMI",won=true,place=20,from=22,of=33,passed={"SUMI","PAPER YUKI"},next={id="jun",name="JUN THE ECHO",rating=1180},say={who="SUMI",line="Good. You watched me this time."}}}))
+	end},
+	{name="rang",say="Un rang gagné : la carte, puis sa page",before=true,at=function(_,T)
+		return won(T.epoch,T.me(),T.other({}),gains(T.kit,{ranked={before=1438,after=1462,delta=24,rankUp=true,purse=700,rank=rung("Jonin")}}))
+	end},
+	{name="defaite",say="La défaite",before=true,at=function(_,T)
+		local h,b=T.me(),T.other({})
+		h.health=0;b.health=b.maxHealth*.12
+		return {phase="Result",epoch=T.epoch,intro=0,round=3,roundsToWin=2,wins={human=1,bot=2},human=h,bot=b,winner=b.id,progress=gains(T.kit,{amount=60,ryo=40})}
+	end},
+	{name="chemin",say="Ton chemin, de rang en rang",open=function(T)
+		local kits=table.clone(T.kits or {})
+		kits.owned=if next(kits.owned or {}) then kits.owned else {[T.kit]=true};kits.selected=kits.selected or T.kit
+		-- (the page he opens the duels on, not the first duel's)
+		kits.story={intro=true,first=true}
+		if not (kits.ladder and kits.ladder.next) then
+			local r=Ranked.new();r.rating=1390;r.peak=1390;r.games=40;r.wins=26
+			kits.ranked=Ranked.view(r);kits.ladder=require(Shared.Rivals).view(1,nil,r,T.name)
+		end
+		local board=T.ui.duelBoard
+		if not board then return end
+		local path=board.pathOf and board:pathOf()
+		if path then path:show(kits) else board:show(kits,"ladder") end
+	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
+}
+
+-- ------------------------------------------------------------------ on, off
+-- Someone of the village to stand for the other: the nearest whole body that is nobody's.
+function Tour.someone():Model?
+	local me=Players.LocalPlayer and Players.LocalPlayer.Character
+	local here=me and me:FindFirstChild("HumanoidRootPart")
+	local best,far=nil,math.huge
+	for _,h in workspace:GetDescendants() do
+		local m=h:IsA("Humanoid") and h.Parent or nil
+		if m and m~=me and m:IsA("Model") and m:FindFirstChild("Head") and m:FindFirstChild("UpperTorso") and not Players:GetPlayerFromCharacter(m) then
+			local r=m:FindFirstChild("HumanoidRootPart")
+			local d=if r and here then (r.Position-here.Position).Magnitude else 1e6
+			if d<far then best,far=m,d end
+		end
+	end
+	return best
+end
+function Tour:on():boolean return self.at~=nil end
+-- The screen `i`, from its first instant.
+function Tour:play(i:number)
+	self:shut()
+	local s=Tour.SCREENS[i]
+	if not s then self:stop() return end
+	self.at=i
+	self.epoch=(self.epoch or 9000)+1;self.began=self.now();self.t0=os.clock();self.next=0
+	if s.open then
+		-- (nothing of a fight behind it)
+		self.UI.render(self.ui,self.lobby())
+		s.open(self)
+	elseif s.before then
+		-- (an end comes after a fight: its last state first)
+		local h,b=self.me(),self.other({});b.health=b.maxHealth*.1
+		self.UI.render(self.ui,Tour.duel(h,b,{epoch=self.epoch,round=3,wins={human=1,bot=1}}))
+	end
+	self.say(string.format("%d/%d   %s   ·   clic : la suite   ·   Retour arrière : le village",i,#Tour.SCREENS,s.say))
+end
+function Tour:shut()
+	local s=self.at and Tour.SCREENS[self.at]
+	if s and s.shut then pcall(s.shut,self) end
+end
+-- A frame of it: the state at the server's pace, the two bodies every frame.
+function Tour:step()
+	local s=self.at and Tour.SCREENS[self.at]
+	if not s or not s.at then return end
+	local t=os.clock()-self.t0
+	if t>=self.next then
+		self.next=t+Tour.TICK
+		self.data=s.at(t,self);self.data.epoch=self.epoch;self.data.touch=self.touch()
+		self.UI.render(self.ui,self.data)
+	end
+	self.UI.faceCams(self.ui,self.data,Players.LocalPlayer.Character,self.foe)
+end
+function Tour:start()
+	if self.at then return end
+	local hub=self.hub()
+	if not hub or not hub.active then self.say("La visite des écrans se fait dans le village");return end
+	local ui=self.ui
+	self.kits=hub.kits
+	self.kit=(hub.kits and hub.kits.selected) or "Lion"
+	self.name=Players.LocalPlayer.DisplayName
+	self.foe=Tour.someone()
+	-- (what the server says waits; a real duel ends the tour)
+	self.missed=nil
+	ui.render=function(u,data)
+		if data.phase=="Duel" or data.phase=="Result" then self:stop();u:render(data) else self.missed=data end
+	end
+	ui.faceCams=function() end
+	-- the village waits as it does behind a page
+	hub.anyPanel=function() return true end
+	pcall(hub.closePanels,hub);pcall(hub.hideCard,hub);pcall(hub.toggleMenu,hub,false);hub:apply()
+	for _,make in {"fightScreen","endScreen","openScreen"} do pcall(ui[make],ui) end
+	self.cover.Enabled=true
+	self:play(1)
+end
+function Tour:stop()
+	if not self.at then return end
+	self:shut();self.at=nil
+	local ui,hub=self.ui,self.hub()
+	ui.render=nil;ui.faceCams=nil
+	self.cover.Enabled=false
+	self.UI.render(ui,self.missed or self.lobby())
+	if hub then hub.anyPanel=nil;hub:apply() end
+	self.say("Le village")
+end
+function Tour:press() if self.at then self:play(self.at+1) else self:start() end end
+
+-- `ctx`: Client/DevClient's. `say(text)`: Client/DevPages's line.
+function Tour.install(ctx,say)
+	local self=setmetatable({ui=ctx.ui,hub=function() return ctx.hub and ctx.hub() or nil end,say=say},{__index=Tour})
+	self.UI=require(script.Parent.UI)
+	self.now=function() return self.UI.serverNow() end
+	self.touch=function() return ctx.input~=nil and ctx.input.touch==true end
+	self.lobby=function() return self.ui.lastLobby or {phase="Selection",epoch=0} end
+	self.me=function() return Tour.plate(self.kit,{id="PlayerFighter",who=Text.upper(self.name)}) end
+	self.other=function(extra) local d=Tour.plate("Mirage",{id="AIFighter",who="THE WANDERER"});for k,v in extra or {} do d[k]=v end;return d end
+	local UIS=game:GetService("UserInputService")
+	local cover=Instance.new("ScreenGui");cover.Name="NinjaDuelDevTour";cover.ResetOnSpawn=false;cover.DisplayOrder=111;cover.IgnoreGuiInset=true;cover.Enabled=false
+	cover:SetAttribute("CleanKeep",true)
+	local b=Instance.new("TextButton");b.Name="Next";b.Text="";b.BackgroundTransparency=1;b.AutoButtonColor=false;b.Modal=true;b.Size=UDim2.fromScale(1,1);b.Parent=cover
+	b.Activated:Connect(function() self:press() end)
+	cover.Parent=Players.LocalPlayer:WaitForChild("PlayerGui")
+	self.cover=cover
+	UIS.InputBegan:Connect(function(key)
+		local shift=UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)
+		if key.KeyCode==Enum.KeyCode.F3 and shift then self:press()
+		-- (the same screen again, once the switch has turned: Client/DevPages)
+		elseif key.KeyCode==Enum.KeyCode.F3 and self.at then local i=self.at;task.delay(.1,function() if self.at==i then self:play(i) end end)
+		elseif key.KeyCode==Enum.KeyCode.Backspace and self.at then self:stop() end
+	end)
+	game:GetService("RunService").RenderStepped:Connect(function() if self.at then local ok,err=pcall(self.step,self);if not ok then warn("[DevTour] "..tostring(err));self:stop() end end end)
+	return self
+end
+return Tour

@@ -120,6 +120,7 @@ run FightEnd "$LUNE" run tests/FightEnd.spec.luau
 run FightPoster "$LUNE" run tests/FightPoster.spec.luau
 run RankUp "$LUNE" run tests/RankUp.spec.luau
 run RankPath "$LUNE" run tests/RankPath.spec.luau
+run DevTour "$LUNE" run tests/DevTour.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

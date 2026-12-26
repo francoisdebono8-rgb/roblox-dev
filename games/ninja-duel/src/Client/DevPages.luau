@@ -4,6 +4,7 @@
 -- written over the village, the words over the people, the techniques, the dressing room, the whole screen
 -- of a duel. What is made once stays new until the next Play: the painted map and the big map's page,
 -- the pebbles of the street's keys, the cut of the clothes.
+-- Shift+F3 shows them one after the other, without a fight (Client/DevTour).
 -- Studio and the debug places only (build.py leaves every Dev* source out of the release).
 local Pages={}
 Pages.KEY=Enum.KeyCode.F3
@@ -82,8 +83,10 @@ function Pages.say(text)
 end
 function Pages.install(ctx)
 	if not game:GetService("RunService"):IsStudio() then return nil end
-	game:GetService("UserInputService").InputBegan:Connect(function(key,processed)
-		if not processed and key.KeyCode==Pages.KEY then Pages.flip(ctx) end
+	local UIS=game:GetService("UserInputService")
+	UIS.InputBegan:Connect(function(key,processed)
+		-- (with Shift: the tour of the screens, Client/DevTour)
+		if not processed and key.KeyCode==Pages.KEY and not (UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)) then Pages.flip(ctx) end
 	end)
 	return Pages
 end

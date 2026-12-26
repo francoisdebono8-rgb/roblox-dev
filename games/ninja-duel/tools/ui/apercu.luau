@@ -108,19 +108,10 @@ world.FindFirstChild=world.FindFirstChild or function() return nil end
 
 -- ------------------------------------------------------------------ données
 local Fighters=H.load("Shared/Fighters")
-local function plate(id,extra)
-	local def=Fighters[id]
-	local techniques={}
-	for _,spec in def.Techniques do table.insert(techniques,{id=spec.Id,name=spec.Name,card=spec.CardName,cost=spec.Cost,remaining=0,condition=true}) end
-	local d={id=id,fighterId=id,health=def.Health,maxHealth=def.Health,chakra=def.Chakra*.8,maxChakra=def.Chakra,stamina=100,state="Neutral",subCharges=2,subRegen=0,cue="",dodge=0,pursuit=0,counter=0,seals={},techniques=techniques,tenketsuPoints={},chakraRegen=1,sealed=0,awaken=0,ultimate=57,ultimateReady=false}
-	for k,v in extra or {} do d[k]=v end
-	return d
-end
-local function duel(h,b,extra)
-	local d={phase="Duel",epoch=1,intro=0,round=1,roundsToWin=2,wins={human=1,bot=0},human=h,bot=b,touch=touch}
-	for k,v in extra or {} do d[k]=v end
-	return d
-end
+-- (26/12) un combattant et un combat inventés : ceux de la visite des écrans dans Studio (Client/DevTour)
+local Tour=H.load("Client/DevTour")
+local plate=Tour.plate
+local function duel(h,b,extra) local d=Tour.duel(h,b,{touch=touch});for k,v in extra or {} do d[k]=v end;return d end
 local kits={state="ready",owned={Leaf=true},mastery={Leaf=520},starter="Leaf",selected="Leaf",masters={GentleFist={ready=true,via="Leaf"}},masterWins={},beaten={},
 	trees={Leaf={points=52,free=22,unlocked={"Weights","LearnPrimaryLotus","EntryEconomy"},active={"Weights","LearnPrimaryLotus","EntryEconomy"},mastery=520}},ryo=640,
 	style={owned={HeadbandBlue=true,TopTunicNavy=true},equipped={top="TopTunicNavy",headband="HeadbandBlue"}}}

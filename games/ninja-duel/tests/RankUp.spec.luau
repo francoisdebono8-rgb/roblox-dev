@@ -192,6 +192,16 @@ test("it comes after the card has been read, hides it, gives it back; once for a
 	-- the street comes back in the middle of it
 	ui.result.Visible=false;assert(not e.passage.shown and not e.passage.root.Visible and not e.passage.ground.Visible and not e.blur.Enabled)
 end)
+-- (found by Client/DevTour: the card it had hidden stayed hidden, the next fight ended on an empty screen)
+test("another duel begins while it is up: the end of that one is there",function()
+	local e,_,on,data=card(JONIN)
+	on(3);assert(e.passage.shown and not e.root.Visible)
+	local over=table.clone(data)
+	data.phase="Duel";data.epoch=6;on(1);assert(not e.passage.shown and not e.ground.Visible)
+	for k,v in over do data[k]=v end
+	data.epoch=6;data.progress={ranked={before=1462,after=1480,delta=18,rank=Ranked.rank(1480)}}
+	on(1);assert(e.shownAt and e.root.Visible and e.ground.Visible and not e.passage.shown,"the next end is drawn on nothing")
+end)
 test("a fight that gives no rank has none of it",function()
 	for _,r in {{before=1300,after=1320,delta=20,rank=Ranked.rank(1320)},{before=1260,after=1245,delta=-15,rankDown=true,rank=Ranked.rank(1245)}} do
 		local e,_,on=card(r);on(4);assert(not e.passage and e.root.Visible)
