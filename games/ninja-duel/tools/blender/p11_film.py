@@ -3,8 +3,8 @@ recorded twice by tools/syphodev/fight_rows.luau, drawn by p9_film.py. Plain fig
 
     fight_rows.luau <kit> DIR/<kit>.air.slam.json - 3.4 99 plan:air.slam      (air.drive, air.spike, jump.heavy ...)
                     <kit> DIR/<kit>.t.json - 2.6 99                           the string on the ground
-                    <kit> DIR/<kit>.grab.json - 2.4 99 plan:grab              the hold and the throw (heavy, launcher, low, side, knee)
-    python3 tools/blender/p11_film.py OUT.mp4 BEFORE_DIR AFTER_DIR [--only end,route,ground,hold,special] [kit ...]
+                    <kit> DIR/<kit>.grab.json - 2.4 99 plan:grab              the hold and the throw (heavy, launcher, low, side, knee; cast.1 to cast.4: a jutsu)
+    python3 tools/blender/p11_film.py OUT.mp4 BEFORE_DIR AFTER_DIR [--only end,route,ground,hold,special,jutsu] [kit ...]
 
 Each scene at its real speed from the player's own lens, then slowly. Both recordings are cut on their own blow: they may not
 come at the same time in the two.
@@ -27,14 +27,19 @@ SCENES = {
     "ground": ("AU SOL", ["Leaf.t", "Mirage.t", "Copycat.t", "Sand.t"], None, (84, 26), (20, 20)),
     "hold": ("LA PRISE", [k + ".grab" for k in ("Lion", "Leaf", "Flashstep", "Mirage", "GentleFist", "Sand", "Copycat", "Legion")], "Throw", (44, 40), (20, 30)),
     "special": ("LE COUP FORT", ["Lion.side", "Leaf.low", "Flashstep.heavy", "Mirage.heavy", "GentleFist.launcher", "Sand.heavy", "Copycat.low", "Legion.knee"], None, (30, 34), (14, 20)),
+    "jutsu": ("LE GESTE", ["Lion.cast.1", "Lion.cast.4", "Mirage.cast.2", "Mirage.cast.3", "GentleFist.cast.1", "GentleFist.cast.2", "Sand.cast.2", "Sand.cast.3", "Copycat.cast.1", "Copycat.cast.3", "Legion.cast.2", "Leaf.cast.1"], None, (30, 40), (18, 26)),
 }
 LONGER = {"Leaf.air.slam": (0, 40), "Leaf.air.finisher": (0, 40)}      # (he goes all the way down with him: more of it, slowly)
-TITLE = {"Leaf.air.finisher": "SA FIN SPÉCIALE", "Lion.side": "DE CÔTÉ, SUR LES MAINS", "Leaf.low": "AUX JAMBES", "Copycat.low": "AUX JAMBES", "GentleFist.launcher": "CE QUI FAIT DÉCOLLER", "Legion.knee": "APRÈS UN COUP"}
+TITLE = {"Leaf.air.finisher": "SA FIN SPÉCIALE", "Lion.side": "DE CÔTÉ, SUR LES MAINS", "Leaf.low": "AUX JAMBES", "Copycat.low": "AUX JAMBES", "GentleFist.launcher": "CE QUI FAIT DÉCOLLER", "Legion.knee": "APRÈS UN COUP",
+         "Lion.cast.1": "TROIS PETITS FEUX", "Lion.cast.4": "IL POUSSE UNE PORTE", "Mirage.cast.2": "LE DEMI-CERCLE", "Mirage.cast.3": "LE RIDEAU", "GentleFist.cast.1": "LA PAUME", "GentleFist.cast.2": "LES PAUMES", "Sand.cast.2": "LE COUVERCLE",
+         "Sand.cast.3": "LE FILET", "Copycat.cast.1": "LA VAGUE", "Copycat.cast.3": "LA CLOCHE", "Legion.cast.2": "LE DISQUE", "Leaf.cast.1": "UN TOUR EN L’AIR"}
 ON = {"Leaf.t": "Light4", "Lion.side": "VaultKick", "Leaf.low": "LeafHurricane", "Copycat.low": "Sweep", "GentleFist.launcher": "Launcher", "Legion.knee": "Headbutt"}
 
 
 def blow(d, name):
-    """The frame of the contact a scene is cut on: the first one of that blow, or the last blow of all."""
+    """The frame of the contact a scene is cut on: the first one of that blow, or the last blow of all; a jutsu, the image it leaves him."""
+    if name == "leaves":
+        return next(i for i, f in enumerate(d["frames"]) if f["a"].get("state") == "TechniqueActive" or f["a"].get("move"))
     hits = [h for h in d["hits"] if name is None or h.get("move") == name] or d["hits"]
     return (hits[0] if name else hits[-1])["frame"]
 
@@ -45,7 +50,7 @@ def main(mp4, before, after, *rest):
         i = rest.index("--only"); only = rest[i + 1].split(","); del rest[i:i + 2]
     os.makedirs(os.path.dirname(os.path.abspath(mp4)), exist_ok=True); base = os.path.splitext(mp4)[0]; plan, marks, R = ([], []), [], ({}, {})
     for key in only:
-        title, names, on, real, slow = SCENES[key]
+        title, names, on, real, slow = SCENES[key]; on = "leaves" if key == "jutsu" else on
         for n in names:
             if rest and n.split(".")[0] not in rest:
                 continue

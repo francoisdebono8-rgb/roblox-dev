@@ -4468,7 +4468,11 @@ function presentBody(char,actor,clock,dt)
 			else
 				targets.__feet=authoredFeet(char,targets,dt)
 			end
-			mark(char,"cast:"..name,.1)
+			-- (26/12) one movement cut in three (tools/blender/p13_jutsu.py, « joined »): the change of
+			-- clip is none. As between two clips, his body kept for a tenth of a second the rest it was
+			-- at when the jutsu left: the whole gesture came after the fire.
+			local clip=Authored.clip(name)
+			mark(char,"cast:"..(if clip and clip.markers and clip.markers.joined then prefix else name),.1)
 			apply(char,targets,RATE.authored,dt)
 			return "technique"
 		end

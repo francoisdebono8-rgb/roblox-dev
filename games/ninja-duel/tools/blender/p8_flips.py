@@ -467,7 +467,7 @@ def rows(c):
             if l and sum(q[k] * l[-1][o + k] for k in range(4)) < 0:
                 q = -q
             l.append([round(float(v), 4) for v in (list(T[j][0]) if j == "Root" else []) + list(q)])
-    return {"fps": FPS, "frames": len(c["frames"]), "length": round(c["length"], 4), "loop": False, "markers": dict(c["markers"]), "meta": dict({"source": "blender", "e2": 1}, **c.get("meta", {})), "joints": J}
+    return {"fps": FPS, "frames": len(c["frames"]), "length": round(c["length"], 4), "loop": "loop" in c["markers"], "markers": dict(c["markers"]), "meta": dict({"source": "blender", "e2": 1}, **c.get("meta", {})), "joints": J}
 
 
 def measure(name, c):

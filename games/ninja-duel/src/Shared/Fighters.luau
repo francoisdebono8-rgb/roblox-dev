@@ -166,6 +166,7 @@ local Fighters = {
 		-- holds the body until the next one (stun), it hits harder, and only the finisher,
 		-- wound up longer, can still be guarded. The model for the seven others once he likes it.
 		AttackProfile = {
+			ChidoriThrust={startup=3},
 			Light1={startup=1.15,active=1.33,stun=.7,damage=1.32,side=1},
 			Light2={startup=1.3,active=1.25,stun=.66,damage=1.32,range=6.6,kind="strike",zone="head",side=-1},
 			Light4={startup=1.25,active=1.33,stun=.72,damage=1.32,kind="kick",zone="chin",side=-1},
@@ -286,6 +287,7 @@ local Fighters = {
 		-- damage and the health they cost grow with each.
 		Awakening = { Name = "EIGHT GATES", Unreadable = true, Speed = 1.18, Damage = 1.1, Regen = 1.6, Cooldown = 0.5, HealthDrain = 2, Gates = { Step = 4, Max = 5 }, Duration = 22, Color = { 120, 230, 140 } },
 		AttackProfile = {
+			GreatWhirlwind={startup=2},
 			-- (25/12, DEC-070) Five blows that come faster and faster, then the one he winds up for good.
 			Light1={startup=1,active=1.25,recovery=.9,travel=1.1,stun=.65,damage=1.32,kind="palm",zone="body",side=1},
 			Light2={startup=1.3,active=1.17,recovery=.9,range=6.6,kind="kick",stun=.61,damage=1.05,zone="belly",side=-1},
@@ -514,6 +516,7 @@ local Fighters = {
 				ra={raise=20,out=6,twist=10,elbow=50,wrist=0},la={raise=56,out=-20,twist=-30,elbow=80,wrist=-10},
 				rf={x=.2,z=.55,yaw=30},lf={x=-.1,z=-.55,yaw=-6},breath=.8,tempo=5} },
 		AttackProfile = {
+			ChidoriThrust={startup=3},
 			-- (25/12, DEC-070) Measured, a shade quicker each time, the last from the shoulder.
 			Light1={startup=1.05,active=1.33,recovery=.92,travel=1.04,stun=.7,damage=1.16,side=1},
 			Light2={startup=1.4,active=1.25,recovery=.9,travel=1.04,kind="kick",stun=.65,damage=1.16,zone="legs",side=-1},

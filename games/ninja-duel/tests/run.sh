@@ -66,6 +66,7 @@ run Answers "$LUNE" run tests/Answers.spec.luau
 run AirBlows "$LUNE" run tests/AirBlows.spec.luau
 run Wire "$LUNE" run tests/Wire.spec.luau
 run GroundBlows "$LUNE" run tests/GroundBlows.spec.luau
+run JutsuGestures "$LUNE" run tests/JutsuGestures.spec.luau
 # (19/12, audit du code B4) in the build's gate, missing here
 run Ultimates "$LUNE" run tests/Ultimates.spec.luau
 run Interactions "$LUNE" run tests/Interactions.spec.luau

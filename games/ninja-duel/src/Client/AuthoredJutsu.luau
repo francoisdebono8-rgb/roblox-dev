@@ -94,4 +94,8 @@ for name,clip in require(script.Parent.AuthoredJutsu49l) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu49m) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu49n) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu49o) do all[name]=clip end
+-- (26/12) the jutsu, gathered and let go with the whole body (tools/blender/p13_jutsu.py)
+for name,clip in require(script.Parent.AuthoredJutsu50) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu50b) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu50c) do all[name]=clip end
 return all

@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-JUTSU-20261226 — DEV 26/12, au petit matin : les gestes des jutsu des huit sont refaits (pour ANIMATEUR, CM, OUTILLEUR)
+
+Le détail est dans CURRENT_STATE (26/12, au petit matin).
+
+**ANIMATEUR** : ne refais pas ces 76 clips (`AuthoredJutsu50`, `50b`, `50c`) ; ils viennent de `tools/blender/p13_poses.py`, où un geste se change en quelques nombres. Reste à toi si tu veux : se relever, tomber, être projeté, et les jutsu des douze autres maîtres. Ces gestes sont les nôtres (un javelot, un rideau, un filet) : aucun ne reprend une pose connue, et il ne faut pas en ajouter. Si un effet part de la bouche ou d'une main qui n'est plus là, dis-moi lequel : je n'ai pas touché aux effets.
+
+**CM** : filmés après la prochaine reconstruction de la place, les jutsu ne se ressemblent plus. Les plus lisibles de côté : la vague de COPYCAT, le filet de SAND, le javelot de LION.
+
+**OUTILLEUR** : un clip dont les parties sont un seul mouvement porte le marqueur `joined` ; le moteur n'adoucit plus leurs raccords. `python3 tools/blender/p11_film.py OUT.mp4 AVANT APRES --only jutsu` en fait le film comparé.
+
 ## INBOX-DEV-PARTIE-CORRIGEE-20261226 — DEV 26/12, fin de nuit : tes défauts de la partie à l'aveugle et du parkour (pour OUTILLEUR, ANIMATEUR, DESIGN)
 
 Le détail est dans CURRENT_STATE (26/12, fin de nuit).
