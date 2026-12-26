@@ -84,7 +84,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 		b.InputBegan:Connect(function(io)
 			if not isPress(io) or self.held[io] then return end
 			self.held[io]={button=b,up=up}
-			b.BackgroundTransparency=.05
+			self:pressed(b,true)
 			if down then down() end
 		end)
 		b.InputEnded:Connect(function(io) self:release(io) end)
@@ -95,6 +95,7 @@ function Touch.new(input,send,getState,toggleLock,camera)
 
 	-- The fight cluster: every place counted from the screen's bottom right.
 	local cluster=new("Frame",{Name="Cluster",Size=UDim2.fromOffset(0,0),Position=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
+	self.cluster=cluster
 	local P=Touch.PLACE
 	local function from(name) local p=P[name] return Vector2.new(-p[1],-p[2]) end
 	local function act(action) return function() self:press(action) end end
@@ -160,10 +161,13 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	for _,group in {cluster,extras,base,self.skipButton} do table.insert(scales,new("UIScale",{Scale=1},group)) end
 	local function fit()
 		-- (B0, 04/11) under the health plates, whatever is ready
-		local s=Touch.fit(workspace.CurrentCamera.ViewportSize)
+		local size=workspace.CurrentCamera.ViewportSize
+		local s=if self.skin and self.skin.on then require(script.Parent.FightTouch).fit(size) else Touch.fit(size)
+		if self.skin then self.skin:place(size) end
 		scale.Scale=s
 		for _,u in scales do u.Scale=s end
 	end
+	self.refit=fit
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 
 	-- The stick and the camera drag: touches that no button took.
@@ -232,6 +236,25 @@ function Touch.jutsuAt(i)
 end
 function Touch.extraAt(i) return {28+((i-1)%2)*60,28+math.floor((i-1)/2)*60} end
 function Touch.fit(size):number return math.clamp(math.min((size.Y-98)/352,size.X/760),.6,1.5) end
+-- (26/12, the DESIGN's V7) Behind the switch, these buttons in the menu's ink (Client/FightTouch): the same ones, what they
+-- send and when they show are here. nil: the paint above.
+function Touch:look()
+	local on=false
+	pcall(function() on=require(script.Parent.UI).fightHud()~=nil end)
+	if on and self.skin==nil then
+		local ok,made=pcall(function() return require(script.Parent.FightTouch).new(self) end)
+		if not ok then warn("[FightTouch] "..tostring(made)) end
+		self.skin=ok and made or false
+	end
+	if self.skin and self.skin.on~=on then
+		self.skin:turn(on)
+		if not on then self:refreshPage() end
+	end
+	return if on and self.skin then self.skin else nil
+end
+function Touch:pressed(b,down)
+	if self.skin and self.skin.on then self.skin:press(b,down) else b.BackgroundTransparency=if down then .05 else .3 end
+end
 -- A press with the chakra button held goes out infused (Input: chakraOn).
 function Touch:press(action)
 	if self.chakra then self.send(action,{chakra=true}) else self.send(action) end
@@ -245,7 +268,7 @@ function Touch:release(io)
 	local h=self.held[io]
 	if not h then return end
 	self.held[io]=nil
-	h.button.BackgroundTransparency=.3
+	self:pressed(h.button,false)
 	if h.up then h.up() end
 	if self.page and h.button.Name:match("^Jutsu") then self.page=false;self:refreshPage() end
 end
@@ -284,7 +307,7 @@ function Touch:labels(h)
 	for i,b in self.jutsu do
 		local spec=list[i]
 		b.Visible=spec~=nil
-		if spec then
+		if spec and not (self.skin and self.skin.on) then
 			local word=short(spec.name or spec.Name)
 			local icon=UIAssets and UIAssets.id(UIAssets.iconName(spec.id or spec.Id or "")) or ""
 			local img=self.jutsuIcon and self.jutsuIcon[i]
@@ -323,10 +346,12 @@ function Touch:render(data)
 	if not show then self.page=false;return end
 	local h=data.human
 	self.lastHuman=h
+	local skin=self:look()
 	self:labels(h)
 	if h then
 		-- (they come when they are ready: a grey button of no use took their place)
-		self.buttons.Ultimate.Visible=h.ultimateReady==true
+		-- (26/12) in the DESIGN's arc its place is its own: it fills there, as on a computer
+		self.buttons.Ultimate.Visible=h.ultimateReady==true or (skin~=nil and (h.ultimate or 0)>0 and data.first==nil and data.bare~=true)
 		-- (26/12) why it did not go, on the button itself (Ultimates.said)
 		self.buttons.Ultimate.Text=if type(h.ultimateSay)=="string" then h.ultimateSay else "ULTIMATE"
 		self.buttons.Awaken.Visible=h.awakenReady==true
@@ -362,6 +387,10 @@ function Touch:render(data)
 		if b and bare and Bare.Refused[press] then b.Visible=false
 		elseif b and (name=="Arm" or name=="Chakra") then b.Visible=true
 		elseif b and name=="Substitute" then b.Visible=not first end
+	end
+	if skin then
+		local ok,err=pcall(skin.draw,skin,data)
+		if not ok and not self.skinSaid then self.skinSaid=true;warn("[FightTouch] "..tostring(err)) end
 	end
 end
 return Touch

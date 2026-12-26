@@ -5,6 +5,7 @@
 --   below    a seal of ink for each technique: full when it is ready, it fills again from the foot, the seconds left
 --            over it and nowhere else; its price goes out when he cannot pay it. The ultimate, whose ink turns once
 --            it is ready; it says why it does not go.
+--            On a phone they are the buttons themselves, in the arc of the mock-up: Client/FightTouch, with these seals.
 -- Every place, size and colour is the mock-up's (a computer 1600 x 900, a phone 844 x 390). What the game has and the
 -- mock-up has not, or the other way, is written where it is done, and in the DESIGN's box (SINCE_LAST_CLAUDE, 26/12).
 -- Client/UI goes on drawing the screen before it, unseen (`attic`): its rules stay the rules, this reads what they
@@ -30,7 +31,8 @@ F.SEAL={z=104,step=130,edge=38,up=158,name=16.5}
 -- baseline .969 em under the line's top (read in the font's own tables).
 F.EM,F.BASE=1.21,.969
 F.ULT={z=138,gap=180,up=184}
-F.HITS={x=.72,y=.30,cap=120,edge=8,word=44,wordAt=104,turn=-6,from=3}
+-- (on a phone the mock-up's own « hits » goes under the techniques' arc: there it stands on his side, free of buttons)
+F.HITS={x=.72,y=.30,phone=.155,cap=120,edge=8,word=44,wordAt=104,turn=-6,from=3}
 F.AROUND=8 -- the night line around the combo's number: the number again, that many times round it
 F.PHONE=.52 -- a phone's side is the computer's, this much smaller (at 844 x 390)
 F.GOOD,F.LOW,F.LOST=Color3.fromHex("#5BC07A"),Color3.fromHex("#F0A63C"),C.ivory
@@ -47,6 +49,8 @@ function F.scale(x:number,y:number):(number,boolean)
 	if y<560 and x>y then return F.PHONE*math.min(x/844,y/390),true end
 	return math.clamp(math.min(x/1600,y/900),.5,2.4),false
 end
+-- Where the plates end, from the top of the screen (px).
+function F.foot(x:number,y:number):number return (F.SIDE.disc[2]+F.SIDE.disc[4])*(F.scale(x,y)) end
 -- How much each side gives up for Roblox's own buttons (`left`, in the mock-up's pixels: there are none on the
 -- mock-up), the score staying in the middle of the screen: nothing when there is room.
 function F.cut(width:number,left:number):number
@@ -103,6 +107,9 @@ local function up(w) local n=utf8.offset(w,2) or #w+1;return Text.upper(string.s
 local KEYS={LMB=true,RMB=true,MMB=true,SPACE=true,SHIFT=true,CTRL=true,TAB=true,ALT=true,ESC=true,["D-PAD"]=true,OPTIONS=true,TOUCHPAD=true,["K.O."]=true}
 function F.line(t:string?):string
 	if type(t)~="string" or t=="" then return "" end
+	-- (what stands alone before a dash is the key, or the phone's button: as it is written on it)
+	local key,rest=string.match(t,"^(%S+) — (.+)$")
+	if key then return if key==rest then F.line(rest) else key.." — "..F.line(rest) end
 	local first=true
 	return (string.gsub(t,"[^%s]+",function(w)
 		if w=="•" or w=="—" or w=="–" or w==":" then first=true;return w end
@@ -191,8 +198,8 @@ function F.new(ui)
 	self.round=line(root,17,"strong",C.ivory,{Name="Round",AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,0),ZIndex=4})
 	self.roundHalo=halo(self.round,2.5)
 	self.mid=mid
-	for i=1,5 do self.seals[i]=self:seal(i) end
-	self.ult=self:ultimate()
+	for i=1,5 do self.seals[i]=F.seal(root,i) end
+	self.ult=F.ultimate(root)
 	-- the pad's second key, before the row
 	self.chord=line(root,17,"strong",C.ivory,{Name="Chord",AnchorPoint=Vector2.new(0,1),ZIndex=6});halo(self.chord,2.5)
 	-- his combo on the other
@@ -222,9 +229,9 @@ function F:side(right:boolean)
 	s.under=line(r,17,"half",C.ivory,{Name="Under",ZIndex=3,TextXAlignment=s.name.TextXAlignment,AnchorPoint=s.name.AnchorPoint});s.underHalo=halo(s.under,2)
 	return s
 end
--- A technique: a seal of night ink, its blue ink in it.
-function F:seal(i:number)
-	local b=K.make("Frame",self.root,{Name="Seal"..i,BackgroundTransparency=1,Visible=false,ZIndex=5})
+-- A technique: a seal of night ink, its blue ink in it. `bare`: a phone's, without a key nor a name.
+function F.seal(parent,i:number,bare:boolean?)
+	local b=K.make("Frame",parent,{Name="Seal"..i,BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=5})
 	local s={box=b,scale=K.make("UIScale",b,{Scale=1}),pop={x=0,v=0},key={}}
 	I.draw(b,"disc",C.night,{Size=UDim2.fromScale(1,1),ImageTransparency=.05,ZIndex=1})
 	s.full=I.draw(b,"disc",C.indigo,{Size=UDim2.fromScale(.9,.9),Position=UDim2.fromScale(.05,.05),ImageTransparency=.05,ZIndex=2})
@@ -232,28 +239,28 @@ function F:seal(i:number)
 	s.sign=I.sign(b,"fire",10,C.ivory,{Position=UDim2.fromScale(.22,.20),ZIndex=3});s.sign.Size=UDim2.fromScale(.56,.56)
 	s.lock=I.sign(b,"padlock",10,C.ivory,{Position=UDim2.fromScale(.30,.27),ZIndex=4,Visible=false});s.lock.Size=UDim2.fromScale(.40,.40)
 	s.left=line(b,48,"strong",C.ivory,{Name="Left",AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=5});s.leftHalo=halo(s.left,3.6)
-	s.key=self:key(b,C.ivory,C.ink)
+	if not bare then s.key=F.key(b,C.ivory,C.ink) end
 	s.drop=I.icon(b,"chakra",10,F.DROP,{Position=UDim2.fromScale(.62,.72),ZIndex=5});s.drop.Size=UDim2.fromScale(.24,.24)
 	s.price=line(b,20,"strong",F.PRICE,{Name="Price",AnchorPoint=Vector2.new(0,.5),Position=UDim2.fromScale(.90,.855),ZIndex=5});s.priceHalo=halo(s.price,2.6)
 	s.name=line(b,16.5,"strong",C.ivory,{Name="Word",AutomaticSize=Enum.AutomaticSize.None,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,TextYAlignment=Enum.TextYAlignment.Top,AnchorPoint=Vector2.new(.5,0),ZIndex=5});s.nameHalo=halo(s.name,2.5)
 	return s
 end
 -- A key, as it is written on the keyboard.
-function F:key(parent,ground,ink)
+function F.key(parent,ground,ink)
 	local cap=K.make("Frame",parent,{Name="Key",BackgroundColor3=ground,BorderSizePixel=0,ZIndex=6})
 	local corner=K.corner(cap,4)
 	local t=line(cap,17,"strong",ink,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=7})
 	return {cap=cap,text=t,corner=corner}
 end
 -- The ultimate: larger, its ink turns once it is ready.
-function F:ultimate()
-	local b=K.make("Frame",self.root,{Name="Ultimate",BackgroundTransparency=1,Visible=false,ZIndex=5})
+function F.ultimate(parent,bare:boolean?)
+	local b=K.make("Frame",parent,{Name="Ultimate",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=5})
 	local s={box=b,scale=K.make("UIScale",b,{Scale=1}),pop={x=0,v=0}}
 	s.ink=I.draw(b,"sp_shop",C.ivory,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1.32,1.32),ImageTransparency=.05,ZIndex=1})
 	s.disc=I.draw(b,"disc",C.night,{Size=UDim2.fromScale(1,1),ImageTransparency=.02,ZIndex=2})
 	s.part=I.draw(b,"disc",C.indigo,{AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1),ImageTransparency=.05,ZIndex=3,Visible=false})
 	s.sign=I.sign(b,"lightning",10,C.ivory,{Position=UDim2.fromScale(.23,.21),ZIndex=4});s.sign.Size=UDim2.fromScale(.54,.54)
-	s.key=self:key(b,C.ivory,C.ink)
+	if not bare then s.key=F.key(b,C.ivory,C.ink) end
 	s.band=I.draw(b,"stroke",C.night,{AnchorPoint=Vector2.new(.5,0),ZIndex=5})
 	s.word=line(b,21,"strong",C.ivory,{Name="Word",AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,.5),ZIndex=6})
 	return s
@@ -352,20 +359,17 @@ function F:place(view:Vector2,n:number)
 	for i,q in self.seals do
 		local x=at[i]
 		if x then
-			q.box.Size=UDim2.fromOffset(px(z),px(z));q.box.Position=UDim2.new(1,-px(x),1,-px(F.SEAL.up))
-			q.left.TextSize=size(z*.46);q.leftHalo.Thickness=math.max(1,px(z*.035))
-			self:cap(q.key,px(z*.27),-px(z*.05),-px(z*.05))
-			q.price.TextSize=size(z*.19);q.price.Size=UDim2.fromOffset(0,px(z*.26));q.priceHalo.Thickness=math.max(1,px(z*.025))
+			q.box.Position=UDim2.new(1,-px(x-z/2),1,-px(F.SEAL.up-z/2))
+			F.fitSeal(q,z,px,size)
+			F.cap(q.key,px(z*.27),-px(z*.05),-px(z*.05))
 			q.name.TextSize=size(F.SEAL.name);q.name.Size=UDim2.fromOffset(px(F.SEAL.step-4),px(48));q.name.Position=UDim2.new(.5,0,0,top(z+22,q.name.TextSize));q.nameHalo.Thickness=math.max(1,px(2.5))
 		end
 	end
 	local Z=F.ULT.z
 	local q=self.ult
-	q.box.Size=UDim2.fromOffset(px(Z),px(Z));q.box.Position=UDim2.new(1,-px(far),1,-px(F.ULT.up))
-	self:cap(q.key,px(Z*.23),-px(Z*.04),-px(Z*.02))
-	q.word.TextSize=size(Z*.155);q.word.Position=UDim2.fromScale(.5,1.018);q.word.Size=UDim2.fromOffset(px(Z*1.6),px(Z*.24))
-	q.band.Position=UDim2.fromScale(.5,.86)
-	self.bandFor=nil
+	q.box.Position=UDim2.new(1,-px(far-Z/2),1,-px(F.ULT.up-Z/2))
+	F.fitUltimate(q,Z,px,size)
+	F.cap(q.key,px(Z*.23),-px(Z*.04),-px(Z*.02))
 	self.chord.TextSize=size(17);self.chord.Position=UDim2.new(1,-px((at[1] or far)+4),1,-px(F.SEAL.up+12))
 	-- his combo
 	local H=F.HITS
@@ -373,7 +377,7 @@ function F:place(view:Vector2,n:number)
 	-- (the mock-up turns it round its corner, a Frame turns round its middle: put back by the difference)
 	local w,tall,a=px(260),px(H.cap*1.3),math.rad(H.turn)
 	box.Size=UDim2.fromOffset(w,tall)
-	box.Position=UDim2.new(H.x,(w*math.cos(a)-tall*math.sin(a)-w)/2,H.y,(w*math.sin(a)+tall*math.cos(a)-tall)/2)
+	box.Position=UDim2.new(if phone then H.phone else H.x,(w*math.cos(a)-tall*math.sin(a)-w)/2,H.y,(w*math.sin(a)+tall*math.cos(a)-tall)/2)
 	for _,w in self.hits.night do w.gui:Destroy() end
 	if self.hits.number then self.hits.number.gui:Destroy() end
 	for i=1,F.AROUND do self.hits.night[i]=I.word(box,px(H.cap),C.night,{ZIndex=1}) end
@@ -381,8 +385,22 @@ function F:place(view:Vector2,n:number)
 	self.hits.word.TextSize=size(H.word);self.hits.wordTop=top(H.wordAt,self.hits.word.TextSize);self.hits.halo.Thickness=math.max(1,px(5.5))
 	self.hits.shown=0
 end
-function F:cap(key,z,x,y) key.z=z;key.cap.Position=UDim2.fromOffset(x,y);key.for_=nil end
-function F:write(key,words:string)
+F.halo,F.words,F.resign=halo,line,resign
+-- `px`, `size`: the mock-up's pixels, a letter's size, in the units of what holds it.
+function F.fitSeal(q,z:number,px,size)
+	q.box.Size=UDim2.fromOffset(px(z),px(z))
+	q.left.TextSize=size(z*.46);q.leftHalo.Thickness=math.max(1,px(z*.035))
+	q.price.TextSize=size(z*.19);q.price.Size=UDim2.fromOffset(0,px(z*.26));q.priceHalo.Thickness=math.max(1,px(z*.025))
+end
+function F.fitUltimate(q,z:number,px,size)
+	q.z=px(z)
+	q.box.Size=UDim2.fromOffset(px(z),px(z))
+	q.word.TextSize=size(z*.155);q.word.Position=UDim2.fromScale(.5,1.018);q.word.Size=UDim2.fromOffset(px(z*1.6),px(z*.24))
+	q.band.Position=UDim2.fromScale(.5,.86)
+	q.bandFor=nil
+end
+function F.cap(key,z,x,y) key.z=z;key.cap.Position=UDim2.fromOffset(x,y);key.for_=nil end
+function F.write(key,words:string)
 	if key.for_==words then return end
 	key.for_=words
 	local z=key.z or 28
@@ -499,27 +517,9 @@ function F:below(data,h,pad)
 			id,name,cost,sign=t.id,t.card or t.name,t.cost,F.sign(t.id)
 			view=F.tech(t,h,q.id==id and q.whole or nil)
 		end
-		if q.id~=id then q.id=id;q.whole=nil;q.was=nil end
-		if view.left<=0 then q.whole=nil else q.whole=math.max(q.whole or 0,view.left) end
-		resign(q.sign,sign)
-		local cooling=view.left>0 and not view.shut
-		set(q.sign,"ImageTransparency",if view.shut then .8 elseif cooling then .7 elseif view.ready then 0 else .55)
-		set(q.lock,"Visible",view.shut)
-		set(q.full,"Visible",not cooling and not view.shut)
 		-- (the row his pad's key opens is lit)
-		set(q.full,"ImageColor3",if data.jutsuPage and view.ready then C.blue else C.indigo)
-		set(q.part,"Visible",cooling)
-		if cooling then
-			q.part.Size=UDim2.fromScale(1,view.part);q.part.ImageRectSize=Vector2.new(200,200*view.part);q.part.ImageRectOffset=Vector2.new(0,200*(1-view.part))
-		end
-		set(q.left,"Text",if cooling then tostring(math.ceil(view.left)) else "")
-		self:write(q.key,old.key.Text)
-		local priced=cost~=nil and cost>0 and not view.shut
-		set(q.drop,"Visible",priced);set(q.price,"Visible",priced)
-		if priced then
-			set(q.price,"Text",tostring(cost))
-			set(q.price,"TextColor3",if view.poor then F.OFF else F.PRICE);set(q.drop,"ImageColor3",if view.poor then F.OFF else F.DROP)
-		end
+		F.fill(q,id,view,sign,cost,data.jutsuPage==true)
+		F.write(q.key,old.key.Text)
 		-- a closed one says what opens it; one he cannot use now, why
 		local words=if view.shut then F.line(old.status.Text) else view.why or name
 		if not page and not view.shut and not view.why then
@@ -528,9 +528,6 @@ function F:below(data,h,pad)
 		end
 		set(q.name,"Text",words)
 		set(q.name,"TextColor3",if view.ready then C.ivory else F.DIM)
-		-- gone, back: the seal gives, then steps forward
-		if q.was~=nil and q.was~=view.ready then q.pop.x=if view.ready then .14 else -.10;q.pop.v=0 end
-		q.was=view.ready
 		if view.shut and h.lockedPress and h.lockedSlot==i and h.lockedPress~=q.shook then q.shook=h.lockedPress;q.shake=os.clock() end
 	end
 	-- the pad's chord, or the key held for the other page
@@ -541,34 +538,62 @@ function F:below(data,h,pad)
 	local shows=ui.ultimateScroll~=nil and ui.ultimateScroll.box.Visible
 	set(q.box,"Visible",shows)
 	if shows then
-		local level=h.ultimate or 0
-		local word,on=F.ready(level,h.ultimateReady,h.ultimateSay)
-		q.on=on
-		resign(q.sign,F.ULTIMATE[h.fighterId or ""] or "lightning")
-		set(q.disc,"ImageColor3",if on then C.ivory else C.night)
-		set(q.ink,"ImageColor3",if on then C.ivory else F.OFF);set(q.ink,"ImageTransparency",if on then .05 else .6)
-		set(q.sign,"ImageColor3",if on then C.ink else C.ivory);set(q.sign,"ImageTransparency",if on then 0 else .4)
-		local part=if h.ultimateReady then 0 else math.clamp(level/100,0,1)
-		set(q.part,"Visible",part>.01)
-		if part>.01 then q.part.Size=UDim2.fromScale(1,part);q.part.ImageRectSize=Vector2.new(200,200*part);q.part.ImageRectOffset=Vector2.new(0,200*(1-part)) end
+		local on=F.fillUltimate(q,h)
 		set(q.key.cap,"BackgroundColor3",if on then C.ink else C.ivory);set(q.key.text,"TextColor3",if on then C.ivory else C.ink)
-		self:write(q.key,if pad then Controls.PadLabel.Ultimate else Controls.KeyLabel.Ultimate)
-		set(q.word,"Text",word)
-		set(q.word,"TextColor3",if on then Color3.new(1,1,1) else C.ivory)
-		set(q.band,"ImageColor3",if on then C.red else C.night)
-		if self.bandFor~=word then
-			self.bandFor=word
-			local z=F.ULT.z
-			q.band.Size=UDim2.fromOffset(self.k*(#word*z*.115+z*.32),self.k*z*.30)
-		end
-		-- his press waits to go, or shakes its head
-		if h.ultimateSay~=q.said then
-			q.said=h.ultimateSay
-			if h.ultimateSay==true then q.pop.x=.12;q.pop.v=0 elseif h.ultimateSay then q.shake=os.clock() end
-		end
-		if q.was==false and h.ultimateReady then q.pop.x=.2;q.pop.v=0 end
-		q.was=h.ultimateReady==true
+		F.write(q.key,if pad then Controls.PadLabel.Ultimate else Controls.KeyLabel.Ultimate)
 	end
+end
+-- What a seal shows of a technique (`view`: F.tech). `lit`: his thumb is on its row.
+function F.fill(q,id,view,sign:string,cost:number?,lit:boolean?)
+	if q.id~=id then q.id=id;q.whole=nil;q.was=nil end
+	if view.left<=0 then q.whole=nil else q.whole=math.max(q.whole or 0,view.left) end
+	resign(q.sign,sign)
+	local cooling=view.left>0 and not view.shut
+	set(q.sign,"ImageTransparency",if view.shut then .8 elseif cooling then .7 elseif view.ready then 0 else .55)
+	set(q.lock,"Visible",view.shut)
+	set(q.full,"Visible",not cooling and not view.shut)
+	set(q.full,"ImageColor3",if lit and view.ready then C.blue else C.indigo)
+	set(q.part,"Visible",cooling)
+	if cooling then
+		q.part.Size=UDim2.fromScale(1,view.part);q.part.ImageRectSize=Vector2.new(200,200*view.part);q.part.ImageRectOffset=Vector2.new(0,200*(1-view.part))
+	end
+	set(q.left,"Text",if cooling then tostring(math.ceil(view.left)) else "")
+	local priced=cost~=nil and cost>0 and not view.shut
+	set(q.drop,"Visible",priced);set(q.price,"Visible",priced)
+	if priced then
+		set(q.price,"Text",tostring(cost))
+		set(q.price,"TextColor3",if view.poor then F.OFF else F.PRICE);set(q.drop,"ImageColor3",if view.poor then F.OFF else F.DROP)
+	end
+	-- gone, back: the seal gives, then steps forward
+	if q.was~=nil and q.was~=view.ready then q.pop.x=if view.ready then .14 else -.10;q.pop.v=0 end
+	q.was=view.ready
+end
+function F.fillUltimate(q,h):boolean
+	local level=h.ultimate or 0
+	local word,on=F.ready(level,h.ultimateReady,h.ultimateSay)
+	q.on=on
+	resign(q.sign,F.ULTIMATE[h.fighterId or ""] or "lightning")
+	set(q.disc,"ImageColor3",if on then C.ivory else C.night)
+	set(q.ink,"ImageColor3",if on then C.ivory else F.OFF);set(q.ink,"ImageTransparency",if on then .05 else .6)
+	set(q.sign,"ImageColor3",if on then C.ink else C.ivory);set(q.sign,"ImageTransparency",if on then 0 else .4)
+	local part=if h.ultimateReady then 0 else math.clamp(level/100,0,1)
+	set(q.part,"Visible",part>.01)
+	if part>.01 then q.part.Size=UDim2.fromScale(1,part);q.part.ImageRectSize=Vector2.new(200,200*part);q.part.ImageRectOffset=Vector2.new(0,200*(1-part)) end
+	set(q.word,"Text",word)
+	set(q.word,"TextColor3",if on then Color3.new(1,1,1) else C.ivory)
+	set(q.band,"ImageColor3",if on then C.red else C.night)
+	if q.bandFor~=word and q.z then
+		q.bandFor=word
+		q.band.Size=UDim2.fromOffset(#word*q.z*.115+q.z*.32,q.z*.30)
+	end
+	-- his press waits to go, or shakes its head
+	if h.ultimateSay~=q.said then
+		q.said=h.ultimateSay
+		if h.ultimateSay==true then q.pop.x=.12;q.pop.v=0 elseif h.ultimateSay then q.shake=os.clock() end
+	end
+	if q.was==false and h.ultimateReady then q.pop.x=.2;q.pop.v=0 end
+	q.was=h.ultimateReady==true
+	return on
 end
 -- The two heads, live (Client/Main, every drawn frame).
 function F:faces(data,mine,theirs,FaceCam,now)
@@ -597,6 +622,15 @@ function F:faces(data,mine,theirs,FaceCam,now)
 		end
 	end
 end
+-- A seal under his thumb, gone, come back, or that shakes its head.
+function F.give(q,dt:number,now:number)
+	local to=q.to or 0 -- (a phone's: held under his thumb)
+	if q.pop.x~=to then K.spring(q.pop,to,if to~=0 then .09 else .18,dt);q.scale.Scale=1+q.pop.x end
+	local s=q.shake and now-q.shake
+	if s then
+		if s>.4 then q.shake=nil;q.box.Rotation=0 else q.box.Rotation=math.sin(s*50)*9*(1-s/.4) end
+	end
+end
 -- What moves by itself.
 function F:step(dt)
 	self.clock+=dt
@@ -609,17 +643,10 @@ function F:step(dt)
 			q.trail.Visible=q.lag.x>q.life+.002
 		end
 	end
-	local function give(q)
-		if q.pop.x~=0 then K.spring(q.pop,0,.18,dt);q.scale.Scale=1+q.pop.x end
-		local s=q.shake and now-q.shake
-		if s then
-			if s>.4 then q.shake=nil;q.box.Rotation=0 else q.box.Rotation=math.sin(s*50)*9*(1-s/.4) end
-		end
-	end
-	for _,q in self.seals do if q.box.Visible then give(q) end end
+	for _,q in self.seals do if q.box.Visible then F.give(q,dt,now) end end
 	local u=self.ult
 	if u.box.Visible then
-		give(u)
+		F.give(u,dt,now)
 		if u.on and not self.still then u.ink.Rotation=(self.clock*20)%360 end
 	end
 	local H=self.hits

@@ -194,7 +194,7 @@ local function new(o)
 	elseif case=="dur" then
 		h.techniques[1].locked=true;h.techniques[3].condition=false;h.techniques[3].requires="Target";h.ultimateReady=false;h.ultimateSay=nil;h.ultimate=57
 		h.tenketsuPoints={"a","b"};h.chakraRegen=.6;b.fighterId="GentleFist";b.awaken=7.2;b.health=b.maxHealth*.2
-		h.cue="KNOCK AWAY • E TO CHASE";extra.wins={human=1,bot=1};extra.round=3;b.comboHits=14
+		h.cue="KNOCK AWAY • E TO CHASE";h.awakenReady=true;extra.wins={human=1,bot=1};extra.round=3;b.comboHits=14
 		extra.bodies={{owner=b.id,kind="clone"},{owner=b.id,kind="clone"}}
 	elseif case=="ecole" then extra.first={title="WATCH OUT!",line=""};extra.firstSlot=1;extra.tutorial={index=3,total=6,title="Your technique",key="1",pad="R1 + □",touch="FIRE",id="tech",first=true,coach=true}
 	end
@@ -224,6 +224,7 @@ local function new(o)
 	film(first)
 	advance(.5)
 	ui:render(whole)
+	if ui.touchPad then ui.touchPad:render(whole) end
 	film(whole)
 	return ui
 end

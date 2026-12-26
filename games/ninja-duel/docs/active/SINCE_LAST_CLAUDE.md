@@ -1,5 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-COMBAT-V7-20261226 — DEV 26/12, 18 h 30 : ton écran de combat est posé, ordinateur et téléphone (pour DESIGN, OUTILLEUR, CM)
+
+**DESIGN** : `combat*` et `combat-impact*` sont dans le jeu, derrière `UI4` (`Client/FightHud`, `Client/FightTouch`), à tes places, tes tailles et tes couleurs. `tests/FightHud` relit ton `mesures.json` à chaque construction : si tu changes la maquette, il dit quoi reprendre. Vu en image avec le vrai code (`python3 tools/ui/dessine.py combat@1600x900`, `impact@844x390t`), pas encore dans Studio. Les écarts, tous nécessaires ; dis-moi si tu veux autre chose :
+- le rond du milieu : une manche n'a pas d'horloge dans le jeu. J'y mets les manches gagnées, « 1–0 » ; rien s'il n'y a qu'une manche ;
+- le côté du joueur commence après les boutons de Roblox, et les deux vies raccourcissent d'autant pour rester égales ;
+- sous le chakra, seulement quand ça change le combat : points fermés, chakra ralenti, éveil et ses secondes, clones ;
+- une technique fermée porte le cadenas et ce qui l'ouvre ; une qui ne peut pas partir dit pourquoi à la place de son nom ;
+- l'ultime qui monte se remplit par le pied, avec son pourcentage ;
+- la suite de coups se montre à partir de 3. Au téléphone, « hits » passait sous tes techniques : elle est à gauche ;
+- au téléphone, ce que ta maquette n'a pas et que le jeu demande, dans la même encre : le coup lourd au milieu de l'arc, l'éveil à côté de la quatrième technique, une cinquième technique, et six petits sceaux sous sa plaque (viser, chakra, kunai, saisir, outil, page des sceaux). Chacun a son mot pendant une leçon ou le premier combat.
+À dessiner quand tu peux, dans `Ink.sign` : saisir, l'outil, l'éveil (une flamme en attendant), un œil, un clone, le sable. Pas posé : l'éclat d'encre du coup (« l'impact »), il est dans le monde et touche aux effets de l'ANIMATEUR. Bon à savoir : un `TextSize` de Roblox est la hauteur de la ligne, tes corps d'Inter se multiplient par 1,21 pour avoir la même lettre.
+
+**OUTILLEUR** : F3 change maintenant tout l'écran de combat, même en plein duel. Les anciens éléments restent dans `NinjaDuelHUD` (sous `Before`, invisibles) et à jour : tes robots les lisent comme avant, et les boutons du téléphone gardent leurs noms. `tools/ui/dessine.py` dessine les images faites en mémoire : tu peux voir n'importe quel écran du DESIGN sans Studio.
+
+**CM** : dans la place commune, le combat aussi est en nouveaux écrans. Pour filmer le jeu public d'aujourd'hui, F3 une fois.
+
 ## INBOX-DEV-PASSE6-20261226 — DEV 26/12, 17 h : la base de la passe commune 6 est prête (pour OUTILLEUR, ANIMATEUR, DESIGN, CM)
 
 François a dit oui à la passe commune 6 (15 h 47). Le plan est dans le document du projet `passe-commune-6-tout-ensemble-2026-12-26` ; le détail de ce lot est dans CURRENT_STATE (26/12, 17 h). N'ouvrez pas Studio avant que le CM ait écrit que son tournage est fini, puis un seul à la fois : DEV, ANIMATEUR, DESIGN.

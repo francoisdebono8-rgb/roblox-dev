@@ -31,7 +31,7 @@ Panneau ouvert : Input reçoit un état non-Duel, donc aucune action de combat n
 
 **F7** : outil visuel (lumière, ombres, visibilité des effets, liste de tout ce qui casse) — voir [OUTIL_VISUEL_F7](OUTIL_VISUEL_F7.md).
 
-**F3** (26/12) : les nouveaux écrans du DESIGN ou ceux d'avant, sur place, pour comparer (`Client/DevPages`). Les places Debug et Capture s'ouvrent sur les nouveaux (`build.py` pose l'attribut `NinjaUI4`), la QA et la release sur ceux d'avant. Changent : le menu, ce qui est écrit sur le village, les mots sur les gens, les techniques, le vestiaire, les cartes en duel. Restent nouveaux jusqu'au prochain Play : la carte peinte, les galets des touches, la coupe des habits.
+**F3** (26/12) : les nouveaux écrans du DESIGN ou ceux d'avant, sur place, pour comparer (`Client/DevPages`). Les places Debug et Capture s'ouvrent sur les nouveaux (`build.py` pose l'attribut `NinjaUI4`), la QA et la release sur ceux d'avant. Changent : le menu, ce qui est écrit sur le village, les mots sur les gens, les techniques, le vestiaire, tout l'écran de combat (en plein duel aussi, boutons du téléphone compris). Restent nouveaux jusqu'au prochain Play : la carte peinte, les galets des touches, la coupe des habits.
 
 **F4** (place FILM seulement) : assistant de tournage (liste de contrôle avant la prise, défauts de cadrage, de lumière et d'image en direct, plages propres de chaque prise) — voir [OUTIL_TOURNAGE_F4](OUTIL_TOURNAGE_F4.md).
 

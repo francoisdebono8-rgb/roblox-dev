@@ -17,8 +17,14 @@ env.warn=function() end
 local frames={}
 local bar=0
 local before=env.game
+local screens=Gui.new("PlayerGui")
+local me={DisplayName="ForgeStudio",UserId=1,WaitForChild=function() return screens end}
+local touches={TouchEnabled=true,KeyboardEnabled=false,GetLastInputType=function() return E.UserInputType.Touch end}
+for _,k in {"TouchStarted","TouchMoved","TouchEnded","LastInputTypeChanged"} do touches[k]=Gui.signal() end
+local lens=Gui.new("Camera");env.workspace.CurrentCamera=lens
 env.game={GetService=function(_,name)
-	if name=="Players" then return {LocalPlayer={DisplayName="ForgeStudio",UserId=1}} end
+	if name=="Players" then return {LocalPlayer=me} end
+	if name=="UserInputService" then return touches end
 	if name=="RunService" then return {IsStudio=function() return false end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end}} end
 	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(bar,0,1600,58),GetGuiInset=function() return roblox.Vector2.zero,roblox.Vector2.zero end} end
 	if name=="AssetService" or name=="EncodingService" or name=="TweenService" or name=="SoundService" or name=="ContentProvider" then return {} end
@@ -61,7 +67,7 @@ local function duel(h,b,extra)
 	for k,v in extra or {} do d[k]=v end
 	return d
 end
-local function run(fight,seconds) for _=1,math.ceil(seconds*60) do for _,fn in frames do fn(1/60) end end end
+local function run(_,seconds) for _=1,math.ceil(seconds*60) do for _,fn in frames do fn(1/60) end end end
 -- the mock-up's two moments
 local measures=serde.decode("json",fs.readFile("docs/design/systeme/maquettes/a-integrer/mesures.json"))
 local function layers(page,name,inside)
@@ -284,6 +290,120 @@ test("one round only: no score to tell, no disc",function()
 	assert(not fight.mid.Visible and not fight.round.Visible)
 	fight:draw(duel(h,b,{wins={human=1,bot=0},round=2}),h,b,false)
 	assert(fight.mid.Visible and fight.tally.Text=="1–0" and fight.round.Text=="Round 2")
+end)
+-- ------------------------------------------------------------------ the phone
+-- (the same buttons, Client/TouchControls, with the seals of Client/FightTouch under them)
+local newLook=true
+H.cached["Client/UI"]={fightHud=function() return if newLook then F else nil end}
+local Touch=H.load("Client/TouchControls")
+local T=H.load("Client/FightTouch")
+local sent={}
+local function pad(w,h)
+	Gui.view={X=w,Y=h};lens.ViewportSize=roblox.Vector2.new(w,h)
+	local input,camera={touch=true},{locked=false,look=roblox.Vector2.zero}
+	local t=Touch.new(input,function(a,o) table.insert(sent,a..(if o and o.chakra then "+chakra" else "")) end,function() end,function() camera.locked=not camera.locked end,camera)
+	return t,camera
+end
+test("on the mock-up's phone each button is where the mock-up has it, and its seal under it",function()
+	newLook=true
+	local t=pad(844,390)
+	local h=fighter("Lion",{ultimate=100,ultimateReady=true})
+	h.techniques[2].remaining=6
+	t:render(duel(h,fighter("Mirage")))
+	assert(t.skin and t.skin.on and t.gui.Enabled,"the new look does not come")
+	local page="combat-telephone"
+	for name,sign in {Attack="strike",Jump="jump",Dodge="dash",Guard="guard",Substitute="sub"} do
+		local want=at(layers(page,"galet d'encre","sceau "..sign)[1])
+		near(name.."'s seal",Gui.box(t.skin.seals[name].box),want);near(name.."'s button",Gui.box(t.buttons[name]),want)
+		assert(t.skin.seals[name].sign.Name==sign)
+	end
+	for i,tech in {"Phoenix Flower","Great Fireball","Wire Trap","Chidori"} do
+		local want=at(layers(page,"galet d'encre","technique "..tech)[1])
+		near("technique "..i,Gui.box(t.skin.jutsu[i].box),want);near("its button",Gui.box(t.jutsu[i]),want)
+		local price=layers(page,"texte","technique "..tech);price=price[#price]
+		local p=Gui.box(t.skin.jutsu[i].price);near("price "..i,{x=p.x,mid=p.y+p.h/2,size=t.skin.jutsu[i].price.TextSize},{x=price.x,mid=price.y+price.h/2,size=price.h})
+	end
+	near("the ultimate",Gui.box(t.skin.ult.box),at(layers(page,"galet","l'ultime")[1]))
+	near("its ink",Gui.box(t.skin.ult.ink),at(layers(page,"l'encre tourne","l'ultime")[1]))
+	near("its band",Gui.box(t.skin.ult.band),at(layers(page,"trait","l'ultime")[1]))
+	assert(t.skin.jutsu[2].left.Text=="6" and t.skin.ult.word.Text=="Ready")
+	-- nothing of the paint before it shows
+	for name,b in t.buttons do assert(b.BackgroundTransparency==1 and b.TextTransparency==1,name.." still has its old paint") end
+	for _,p in t.jutsuPaper do assert(p.Visible==false,"a paper under the ink") end
+end)
+test("a thumb hits one button, and one only, on every phone; none under his plate nor out of the window",function()
+	newLook=true
+	for _,v in {{667,375},{749,388},{844,390},{926,428},{1180,820},{1366,1024}} do
+		local t=pad(v[1],v[2])
+		local h=fighter("Sand",{ultimate=100,ultimateReady=true,awakenReady=true,id="PlayerFighter"})
+		t.page=true -- (his seals' page: five)
+		h.sealReady={}
+		t:render(duel(h,fighter("Mirage")))
+		local where=v[1].."x"..v[2]
+		local all={}
+		for name,b in t.buttons do if b.Visible and name~="SkipStep" then local g=Gui.box(b);table.insert(all,{name=name,x=g.x+g.w/2,y=g.y+g.h/2,r=g.w/2}) end end
+		assert(#all==14+5,where..": "..#all.." buttons")
+		for i,a in all do
+			assert(a.r*2>=40,where..": "..a.name.." is "..math.floor(a.r*2).." px")
+			assert(a.x-a.r>=0 and a.x+a.r<=v[1]+4 and a.y+a.r<=v[2] and a.y-a.r>=F.foot(v[1],v[2])-1,where..": "..a.name.." is out, or under a plate")
+			for k=i+1,#all do local b=all[k];local d=math.sqrt((a.x-b.x)^2+(a.y-b.y)^2);assert(d>=a.r+b.r-1,where..": "..a.name.." and "..b.name.." touch") end
+		end
+	end
+end)
+test("the same thumbs send the same things, with one look and the other; it gives and comes back",function()
+	local function play()
+		table.clear(sent)
+		local t,camera=pad(844,390)
+		local h=fighter("Lion",{ultimate=100,ultimateReady=true,awakenReady=true,sealReady={}})
+		local d=duel(h,fighter("Mirage"))
+		t:render(d)
+		local function press(b,hold)
+			local io={UserInputType=E.UserInputType.Touch}
+			b.InputBegan:Fire(io);if hold then hold() end;b.InputEnded:Fire(io);t:render(d)
+		end
+		for _,n in {"Attack","Heavy","Dodge","Jump","Guard","Substitute","Ultimate","Awaken","Arm","Grab","Tool","Lock"} do press(t.buttons[n]) end
+		for i=1,4 do press(t.jutsu[i]) end
+		press(t.buttons.Seals);press(t.jutsu[2]);press(t.jutsu[2])
+		press(t.buttons.Chakra,function() press(t.buttons.Attack) end)
+		return table.concat(sent," "),camera.locked,t
+	end
+	newLook=false;local before,lockedBefore=play()
+	newLook=true;local after,lockedAfter,t=play()
+	assert(#before>60 and before==after,"before: "..before.." | after: "..after)
+	assert(lockedBefore and lockedAfter)
+	-- it gives under the thumb
+	local io={UserInputType=E.UserInputType.Touch}
+	t.buttons.Attack.InputBegan:Fire(io);run(nil,.3)
+	assert(t.skin.seals.Attack.scale.Scale<.92,"it does not give: "..t.skin.seals.Attack.scale.Scale)
+	t.buttons.Attack.InputEnded:Fire(io);run(nil,.6)
+	assert(math.abs(t.skin.seals.Attack.scale.Scale-1)<.001,"it stays down")
+end)
+test("a phone goes back to the buttons before, each as it was",function()
+	newLook=false
+	local t=pad(844,390)
+	local d=duel(fighter("Lion",{ultimate=100,ultimateReady=true}),fighter("Mirage"))
+	t:render(d)
+	local function state() local out={};for name,b in t.buttons do out[name]=table.concat({tostring(b.Position),tostring(b.Size),b.BackgroundTransparency,b.TextTransparency,tostring(b.Visible),tostring(b:FindFirstChildOfClass("UIStroke").Enabled)}," ") end;out.scale=t.scale.Scale;out.paper=tostring(t.jutsuPaper[1].Visible);return out end
+	local was=state()
+	newLook=true;t:render(d);assert(state().Attack~=was.Attack)
+	newLook=false;t:render(d)
+	for k,v in state() do assert(v==was[k],k..": "..tostring(was[k]).." is now "..tostring(v)) end
+	for _,holder in t.skin.holders do assert(not holder.Visible) end
+	newLook=true
+end)
+test("while he is taught each button has its word, then its sign alone; what waits for its sign keeps its word",function()
+	local t=pad(844,390)
+	local h,b=fighter("Lion",{ultimate=40}),fighter("Mirage")
+	t:render(duel(h,b))
+	local S=t.skin.seals
+	assert(not S.Attack.word.Visible and S.Grab.word.Visible and S.Tool.word.Visible and not t.skin.jutsu[1].word.Visible)
+	assert(t.skin.ult.box.Visible and t.skin.ult.word.Text=="40%","his ultimate does not fill")
+	t:render(duel(h,b,{tutorial={index=1,total=6}}))
+	assert(S.Attack.word.Visible and S.Guard.word.Text=="Guard" and t.skin.jutsu[1].word.Text=="Phoenix Flower",t.skin.jutsu[1].word.Text)
+	-- his first fight: only what the coach asks for
+	h.ultimateReady=nil
+	t:render(duel(h,b,{first={},firstSlot=1}))
+	assert(t.skin.jutsu[1].box.Visible and not t.skin.jutsu[2].box.Visible and not S.Substitute.box.Visible and not t.skin.ult.box.Visible)
 end)
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end
 print("NinjaDuel the fight's screen (DESIGN V7): "..passed.." PASS (headless; the look is a Studio check)")
