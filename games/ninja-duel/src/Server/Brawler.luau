@@ -2030,14 +2030,14 @@ function Brawler.step(c,a,dt)
     -- stayed down for good, every key refused. Past 0.6 s it gets up there.
     if c.now>=a.reactionUntil+.6 then
      if Motor.grounded(a,c) then Motor.land(a,c,c.now) else a.airborne=false end
-     a.reaction="Wakeup";a.reactionUntil=c.now+.24;a.invulnerableUntil=c.now+.24
+     a.reaction="Wakeup";a.reactionUntil=c.now+Config.Wake;a.invulnerableUntil=c.now+Config.Wake
      Brawler.event(c,a,"WatchdogWakeup")
     end
    elseif a.reaction=="Knockdown" or a.reaction=="WallSplat" then
     -- (Studio agent 29/10: 0.7 s "airborne" through a wake-up at the foot of
     -- a wall) A body that gets up from the floor is on it.
     if a.airborne and Motor.grounded(a,c) then Motor.land(a,c,c.now) end
-    a.reaction="Wakeup";a.reactionUntil=c.now+.24;a.invulnerableUntil=c.now+.24
+    a.reaction="Wakeup";a.reactionUntil=c.now+Config.Wake;a.invulnerableUntil=c.now+Config.Wake
    else
     -- (Audit 29/10) A flight that ends in the air hands its speed on: the
     -- body went on with zero speed, stopped, then dropped at full gravity.
@@ -2127,7 +2127,7 @@ function Brawler.step(c,a,dt)
        local F=Brawler.FLOOR
        local high=(a.fellFrom or 0)-a.root.Position.Y>=F.from
        a.reactionUntil=math.max(a.reactionUntil,c.now+NinjaArts.downTime(a,if high then F.least else F.low))
-       a.invulnerableUntil=math.max(a.invulnerableUntil or 0,a.reactionUntil+.24)
+       a.invulnerableUntil=math.max(a.invulnerableUntil or 0,a.reactionUntil+Config.Wake)
        -- (told once the blow itself has been: some put him down on the next frame)
        a.floored={move=if high and -velocity.Y>=F.hard then "Floor.Hard" else "Floor.Soft",at=math.max(c.now,(a.reactionStartedAt or 0)+F.told)}
       end
@@ -2136,7 +2136,7 @@ function Brawler.step(c,a,dt)
        -- and lies there (Config.Flight.Down) before the usual get-up
        a.reaction="Knockdown";a.groundPose="Knockdown";a.reactionStartedAt=c.now
        local down=NinjaArts.downTime(a,Config.Flight.Down)
-       a.reactionUntil=c.now+down;a.invulnerableUntil=c.now+down+.24
+       a.reactionUntil=c.now+down;a.invulnerableUntil=c.now+down+Config.Wake
        local from=a.hitFrom or Vector3.zAxis
        a.groundSide=if a.root.CFrame.RightVector:Dot(from)>=0 then 1 else -1
        Brawler.event(c,a,"FlungLanded")

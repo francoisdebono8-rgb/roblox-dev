@@ -16,6 +16,7 @@
 -- the server.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Attacks=require(Shared.Attacks)
+local Config=require(Shared.Config)
 local Fighters=require(Shared.Fighters)
 local SealJutsu=require(game:GetService("ReplicatedStorage").NinjaDuel.SealJutsu)
 -- Weapon models come from the VFX module; required lazily so headless tools
@@ -3592,7 +3593,9 @@ local function groundTargets(actor)
 			local name=if side<0 and Authored.has(F..".Getup.L") then F..".Getup.L" else F..".Getup"
 			-- (21/11, DEC-045) Quick Rise (the ninja's tree): the ANIMATEUR's kip-up when it exists.
 			if actor.ninja and actor.ninja.rise and Authored.has(F..".Getup.Quick") then name=F..".Getup.Quick" end
-			out=Authored.sample(name,(actor.reactionElapsed or 0)*Authored.length(name)/.24)
+			-- (26/12) made at the server's time (« up »), it plays as it is; an older one is brought to it
+			local risen=Authored.clip(name)
+			out=Authored.sample(name,(actor.reactionElapsed or 0)*(if risen and risen.markers and risen.markers.up then 1 else Authored.length(name)/Config.Wake))
 			if side<0 and (name==F..".Getup" or name==F..".Getup.Quick") then out=Authored.mirror(out) end
 		else
 			out=Authored.sample(F..".Down",elapsedTime)

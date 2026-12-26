@@ -1267,7 +1267,7 @@ function Combat:request(a,action,aim,clientTime,opts)
 		local down=a.reaction=="Knockdown" or a.reaction=="WallSplat" or a.reaction=="Wakeup"
 		-- (DEC-032) the second seal of a weave comes back as that jutsu, not its slot
 		if a.sealResolved then opts=table.clone(opts or {});opts.sealCast=a.sealResolved end
-		a.latePress={action=action,aim=aim,opts=opts,at=self.now,window=if down then L.Hit+.24 elseif reason=="Reacting" then L.Hit else L.Own}
+		a.latePress={action=action,aim=aim,opts=opts,at=self.now,window=if down then L.Hit+Config.Wake elseif reason=="Reacting" then L.Hit else L.Own}
 	elseif ok~=false and action~="GuardOff" then a.latePress=nil end
 	-- (26/12) an ultimate's press that waits (Ultimates.press) gives way to what he does next; the guard is not a change of mind
 	if ok~=false and a.ultimateWant and action~="Ultimate" and action~="Guard" and action~="GuardOff" then a.ultimateWant=nil end

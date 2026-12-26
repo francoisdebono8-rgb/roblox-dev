@@ -16,6 +16,9 @@ return {
 	-- Share of the inward speed.
 	Push = {Share = 0.45},
 	ComboReset = 1.05, MeleeRange = 7.6, MeleeFacing = 0.18,
+	-- (26/12) From the floor to his feet, and nothing touches him for that long. It was .24: flat on his back, and
+	-- standing four images later. Each kit gets up its own way in it (tools/blender/p14_rise.py: after a change here, again).
+	Wake = 0.36,
 	DodgeCost = 10, DodgeCooldown = 0.8, DodgeTime = 0.32, DodgeIFrames = 0.22,
 	DodgeSpeed = 61, GuardSpeed = 8, ChannelSpeed = 7,
 	ToolCost = 4, PursuitCost = 8, PursuitWindow = 0.85, PursuitRange = 46, PursuitSpeed = 74,
