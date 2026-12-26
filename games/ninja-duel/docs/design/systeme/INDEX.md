@@ -26,15 +26,16 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | | Village | objectif, cartes, étiquettes | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | menu principal | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | vestiaire | **en jeu** | vu dans Studio, ordinateur et téléphone |
-| 1 | Choix du combattant | `combattants` | composition finie, **personnages à refaire** | |
-| 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur |
-| 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | conforme sans Studio, un point au téléphone ; Studio à faire |
+| 1 | Choix du combattant | `combattants` | composition finie, à poser avec les maîtres du jeu tels quels | |
+| 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur et téléphone ; **nom faux en vrai duel** |
+| 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | vu dans un vrai duel ; « K.O. » d'avant à changer |
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
-| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | `passage-de-rang` vu dans Studio ; `progression` à voir |
-| 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | `niveau` conforme ; `nouvelle` suit la carte et l'objectif du village ; Studio à faire |
-| 7 | Techniques | `dojo` | à intégrer avec les signes ; **dessins à refaire** | |
-| 8 | Arrivée | `chargement`, `creation`, `dialogue`, `premier-combat` | à intégrer | |
-| 9 | Duels | `defi` | **posée** (DEV, 26/12) | conforme sans Studio ; au téléphone, à droite des boutons de Roblox ; Studio à faire |
+| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
+| 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
+| 7 | Techniques | `dojo` | à intégrer avec les signes, sans les dessins | |
+| 8 | Arrivée | `chargement`, `dialogue` | **posés** (DEV, 26/12) | Studio à faire |
+| 8 | Arrivée | `creation`, `premier-combat` | à intégrer, **`creation` en premier** | vus dans Studio : encore tout anciens |
+| 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête coupée |
 | 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
@@ -152,7 +153,6 @@ Menu : N ou bas de la croix ouvre ; flèches, stick, croix choisissent ; Entrée
 - `OutfitDress.template` refait une tenue si son modèle a changé pendant qu'elle se construisait (la vieille tunique revenait dans le menu).
 
 - **Défauts vus de près sur les vêtements en couches** (menu et vestiaire) : la tunique montre des pointes au col, à l'ourlet et aux emmanchures ; le pantalon sombre traverse les sandales et les bottes ; mes hauts cousus s'ouvrent à l'aisselle dans les poses de combat.
-- **À dessiner avec toi** : les techniques des sept autres combattants. `tools/design/atelier_v6/powers6.py` est le modèle : une pose, un effet, la même encre.
 
 - **(V8) Les vraies auras sont presque invisibles en plein jour** : flammes de 0,4 à 0,6 stud, à moitié transparentes, qui éclairent au lieu de colorer (`MeritAuraFX`, `ShopAuraFX`). Au vestiaire, le dessin derrière lui les montre ; dans la rue, le joueur qui a payé 6 000 Ryō ne voit presque rien. À rapprocher des dix dessins : `illustrations/auras/`. Essai fait sans les images du jeu (un fichier local ne les reçoit pas) : à confirmer dans la place commune.
 - **Poses qui s'ajoutent** (V8) : `Gather`, `Power`, `PowerOn`, `Palm`, `PalmOn`, `Cross`, `CrossOn`.

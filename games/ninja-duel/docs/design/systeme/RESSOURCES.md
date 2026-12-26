@@ -180,7 +180,7 @@ Sources : `maquettes/a-integrer/combattants.svg` (calques nommés, textes modifi
 
 Lettrage découpé (`Ink.word`) : THE AVENGER.
 Inter, corps et graisse : 25 700, 24 700, 22 600, 18 500, 17 700, 17 600.
-**À refaire avec des combattants à nous** (pas livré) : THE AVENGER, THE COPYCAT, THE FATED GENIUS, THE HARD WORKER, THE LOUDMOUTH, THE PERFECT BROTHER, THE UNTOUCHABLE, THE YELLOW FLASH, le combattant choisi, dans sa garde, le pouvoir : Great Fireball, le pouvoir : Phoenix Flower.
+**Pas livré** (les maîtres du jeu restent tels quels) : THE AVENGER, THE COPYCAT, THE FATED GENIUS, THE HARD WORKER, THE LOUDMOUTH, THE PERFECT BROTHER, THE UNTOUCHABLE, THE YELLOW FLASH, le combattant choisi, dans sa garde, le pouvoir : Great Fireball, le pouvoir : Phoenix Flower.
 
 ## `commandes`
 
@@ -280,7 +280,7 @@ Sources : `maquettes/a-integrer/dojo.svg` (calques nommés, textes modifiables),
 
 Lettrage découpé (`Ink.word`) : TECHNIQUES, WIRE TRAP.
 Inter, corps et graisse : 25 700, 22 700, 20 700, 20 600, 19 600, 18.5 700, 18.4 700, 17 700, 17 600, 16 500, 14.5 500.
-**À refaire avec des combattants à nous** (pas livré) : le pouvoir : Chidori, le pouvoir : Curse Mark, le pouvoir : Great Fireball, le pouvoir : Phoenix Flower, le pouvoir : Wire Trap.
+**Pas livré** (les maîtres du jeu restent tels quels) : le pouvoir : Chidori, le pouvoir : Curse Mark, le pouvoir : Great Fireball, le pouvoir : Phoenix Flower, le pouvoir : Wire Trap.
 
 ## `duels`
 
@@ -509,7 +509,7 @@ Sources : `maquettes/a-integrer/verrouille.svg` (calques nommés, textes modifia
 
 Lettrage découpé (`Ink.word`) : NOT YET.
 Inter, corps et graisse : 25 700, 23 700, 22 700, 20 500, 20 700, 17 700.
-**À refaire avec des combattants à nous** (pas livré) : ce qu'il ne sait pas encore.
+**Pas livré** (les maîtres du jeu restent tels quels) : ce qu'il ne sait pas encore.
 
 ## `victoire`
 

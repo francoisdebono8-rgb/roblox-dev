@@ -55,7 +55,9 @@ Limite : `releve.luau` n'a pas encore tourné dans Studio.
 
 Dix écrans, ordinateur et téléphone (`combat-impact` à part) : `affiche`, `combat`, `victoire`, `defaite`, `passage-de-rang`, `progression`, `nouvelle`, `niveau`, `annonces`, `defi`. **Tous les mots sont conformes ou l'écart est accepté**, avec sa raison dans `accords.json`. Un écart accepté n'est plus surveillé au pixel : le regarder à l'œil dans Studio.
 
-**Reste un point** : au village, sur ordinateur, quatre chiffres « 1 2 3 4 » sont encore dans l'ancienne police (vers 1360 à 1527, 818). Ils ne se voient pas sur la planche : au DEV de dire s'ils s'affichent en jeu.
+**Le point qui restait** : les quatre chiffres « 1 2 3 4 » du village s'affichent bien, avec les anciens boutons, dès qu'un maître est choisi.
+
+**Vus dans Studio le 26/12 au soir** : les dix, ordinateur et iPhone 14 simulé, et un vrai duel. Résultat dans `ENVIRONNEMENT.md`, planche 6.
 
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 

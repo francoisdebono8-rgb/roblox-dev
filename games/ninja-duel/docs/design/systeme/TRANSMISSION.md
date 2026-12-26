@@ -8,10 +8,12 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 
 | État | Écrans |
 |---|---|
-| **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `affiche`, `victoire`, `defaite`, `passage-de-rang` |
-| **Posé** | `combat`, `combat-impact`, `progression`, `nouvelle`, `niveau`, `annonces`, `defi` |
-| **Prêt** | `confirmation`, `erreur`, `verrouille` (sans sa silhouette), `chargement`, `creation`, `dialogue`, `premier-combat`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
-| **À refaire** | `combattants` (les huit personnages), `dojo` (les cinq dessins), la silhouette de `verrouille` : ils reprennent des personnages connus. La composition, elle, est bonne |
+| **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces` |
+| **Vu, à corriger** | `affiche` (nom faux), `combat-impact` (« K.O. » d'avant), `progression` et `defi` (tête coupée) : `ENVIRONNEMENT.md` |
+| **Posé** | `confirmation`, `erreur`, `verrouille`, `chargement`, `dialogue` |
+| **Prêt** | `creation`, `premier-combat`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
+| **Sans dessin de maître** | `combattants` et `dojo` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
+| **Manque** | le choix du maître au début : maquette à faire par DESIGN |
 
 « Fini » ne veut pas dire jugé sur un vrai téléphone, à la manette, ni au bout d'un vrai duel : personne ne l'a encore fait.
 
@@ -23,7 +25,7 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 | Une seule pose de victoire, une seule de défaite | provisoire | ANIMATEUR |
 | Vraies auras presque invisibles en plein jour | provisoire : c'est le dessin derrière qui les montre | ANIMATEUR |
 | Éclat d'encre au contact | manquant | ANIMATEUR |
-| Huit combattants à nous | **en attente de la décision de François** : garder les compositions, ne pas toucher aux illustrations | François |
+| Les huit maîtres | Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. Ni redessin, ni remplacement. Le sujet est clos | |
 | Musique et rue séparées, écran calme | manquant | DEV |
 | Prix en Robux (`GetProductInfo`) | manquant ; la maquette écrit 000 exprès | DEV, François pour les offres |
 | Un seul module pour confirmer, dire une erreur, dire « pas encore » | manquant | DEV |
@@ -49,7 +51,7 @@ Rien à téléverser chez Roblox. Une seule dépendance extérieure : la police 
 ## 4. Par discussion
 
 **DEV**
-1. Suite proposée : `confirmation`, `erreur`, `verrouille` en un module, puis `dojo` **avec les signes, sans les dessins**, puis `duels`, `joueurs`, `classement`. `combattants` attend.
+1. Suite proposée après le passage dans le jeu (`ENVIRONNEMENT.md`) : les trois P0, puis `creation`, `duels`, `premier-combat`, et ensuite `dojo` **avec les signes, sans les dessins**, `joueurs`, `classement`.
 2. `Ink.picture("FlareFlame")` est prête : blanche, à teinter par `InkLogic.chakraOf(nature)` pour le niveau gagné.
 3. Tout personnage posé sur une page passe par `FightBody` : il est encré tout seul. Ne pas remettre de lumière par-dessus.
 4. Tes écarts sont acceptés : « point », « Just above you… », « Other duels », « Hit back to fight », « Waiting », « Fight », le téléphone à droite des boutons de Roblox. « Not enough Ryō » suffit pour le moment.

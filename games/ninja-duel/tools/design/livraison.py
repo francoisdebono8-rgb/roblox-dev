@@ -56,6 +56,6 @@ if __name__=="__main__":
             o.append("")
         if v["lame"]: o.append("Lettrage découpé (`Ink.word`) : "+", ".join(v["lame"])+".")
         t=sorted({(w["corps"],w["graisse"]) for w in v["textes"] if w["corps"]},key=lambda p:-p[0]);o.append("Inter, corps et graisse : "+", ".join(f"{c:g} {g}" for c,g in t)+"." if t else "Aucun texte en Inter.")
-        if v.get("a_refaire"): o.append("**À refaire avec des combattants à nous** (pas livré) : "+", ".join(v["a_refaire"])+".")
+        if v.get("a_refaire"): o.append("**Pas livré** (les maîtres du jeu restent tels quels) : "+", ".join(v["a_refaire"])+".")
         o.append("")
     open(S+"RESSOURCES.md","w").write("\n".join(o));print(len(files),"files",sum(map(len,files.values()))//1000,"k; to redo in",left)

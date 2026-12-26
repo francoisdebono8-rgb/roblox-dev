@@ -50,7 +50,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 ## 2. Le premier parcours complet (à intégrer en premier)
 
 ### Choix du combattant : `combattants`
-- **Statut** : **composition finie, personnages à refaire.** Les huit têtes et le corps de la maquette reprennent des personnages connus d'un manga : ne pas s'en servir comme images. Il faut huit combattants à nous (nom, silhouette, coiffure, couleurs, pose). La mise en page, le nom coupé, les barres et le bouton restent.
+- **Statut** : **composition finie.** Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. Ne pas se servir des têtes ni du corps de la maquette comme images : garder ce que le jeu montre déjà. La mise en page, le nom coupé, les barres et le bouton restent.
 - **Pourquoi cette image** : on choisit quelqu'un, pas une case. Il est grand, il pose, son nom est coupé.
 - **Remplace** : `UI.selection`, `Client/LobbyPanel` (la liste reste, § 3). **Ressources** : `PageActor`, `Ink.word`, `lavis-menu-A`.
 - **Mouvement** : changer de combattant fait passer un coup de pinceau (280 ms), le corps suit sans attendre. **Son** : `brush`.
@@ -76,10 +76,10 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Données** : rang, points, prochain palier (`Shared/Rivals`, `Progression`). **Dépend de** : DEV, déclenchement au retour au village.
 
 ### Techniques : `dojo`
-- **Statut** : **composition finie, dessins à refaire** : la figure des cinq parchemins reprend un personnage connu. À poser maintenant avec le signe de chaque technique, en grand (`FightHud.SIGNS`) ; les dessins viendront avec nos combattants.
+- **Statut** : **composition finie.** À poser avec le signe de chaque technique, en grand (`FightHud.SIGNS`), sans les dessins de la maquette.
 - **Pourquoi** : des parchemins qui montrent ce que fait la technique, pas une icône.
 - **Remplace** : `Client/Dojo` et `TreePanel`. **Ressources** : `Ink.draw` `tech_…` (cinq dessins du Vengeur).
-- **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : nos combattants.
+- **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : rien.
 
 ## 3. Les écrans autour (à intégrer ensuite)
 

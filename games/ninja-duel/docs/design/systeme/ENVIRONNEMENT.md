@@ -1,24 +1,50 @@
-# Le village vu par DESIGN : observations avant toute retouche (26/12, 23 h)
+# Le jeu entier vu par DESIGN (27/12, 0 h)
 
-Demande de François du 26/12, 22 h 39 : un regard sur les couleurs, la lumière, les matériaux et les contrastes, partagé avec les responsables **avant** toute modification. **Rien n'a été changé.** Chaque point est une proposition à celui dont c'est le périmètre.
+Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration. **Rien n'a été changé** : chaque point est une proposition à celui dont c'est le périmètre. NATIVE_STUDIO ; ce n'est pas l'avis de François.
 
-Limite : deux captures de Studio, dans la même rue (Main street, vers le marché), à l'heure du village. La forêt, les quatre lieux de duel et le dojo ne sont pas regardés. Couleurs relevées sur une capture compressée, à quelques unités près.
+**Vu** : une place à part, version `277f4b1a`, `UI4` allumé, ordinateur puis iPhone 14 simulé. Le vrai parcours : forêt, bandit, porte, création, choix du maître, menu, page Duels, deux duels classés (Onigiri Ken, Hiccup Hana), retour au village. Une fois le combat lancé, l'IA du jeu tenait le personnage (`autopilot`) : la caméra et les écrans sont ceux d'un joueur, les gestes non.
+**Planches annotées** : `docs/reports/design-ecrans-2026-12-25/monde/`. Le film est chez François, il est trop lourd pour le dépôt.
+
+**Pas vu** : un vrai téléphone, la manette, le toit de l'hôpital en duel, les 24 lieux un par un, la fluidité (l'enregistrement ralentissait le Mac). Aucun intérieur où l'on entre à pied n'a été trouvé, sans fouille complète ; l'atelier et la salle des techniques s'ouvrent par le menu. Le chargement et le dialogue de la porte ont été remplacés par DEV pendant ce passage : à revoir.
+**Découpage** : aucun document ne nomme « les sept quartiers » ni « les quatre lieux de duel ». DESIGN a pris sept zones (sud, centre, nord, stade, lac, est, ouest et domaines) et quatre lieux (grande rue, lac, entraînement, grand carrefour).
+
+## P0 : à corriger avant que François joue
+
+| | Problème | Vu | Piste | À qui |
+|---|---|---|---|---|
+| 1 | **La manche 2 s'ouvre collée au dos de l'adversaire** ; le joueur ne se voit plus | une fois sur trois débuts de manche 2 ou 3, contre Onigiri Ken, visée verrouillée (planche 1) | remettre la caméra derrière lui à chaque replacement ; tester avec et sans verrouillage | DEV |
+| 2 | **L'affiche porte un autre nom** : « The Fated Genius » pour Hiccup Hana. Rien avant le duel contre Ken | une affiche vue en vrai duel, une fausse | `FightPoster` écrit `ui.fullName(b)`, qui prend le nom du maître tant que `b.who` n'est pas arrivé ; `data.dare.who` a le bon. Cause déduite du code, pas prouvée | DEV |
+| 3 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
+
+## P1 : ce qui fait baisser la qualité
+
+| | Problème | Proposition | À qui |
+|---|---|---|---|
+| 4 | **La création du ninja est tout ancienne** : c'est le premier menu | poser `creation` avant `dojo` | DEV |
+| 5 | **Le choix du maître est ancien, et sa maquette manque** | DESIGN la dessine, sur le lin de `TalkInk` ; on ne touche pas aux maîtres | DESIGN, puis DEV |
+| 6 | **La page Duels est ancienne**, un clic après le menu neuf | poser `duels` juste après `creation` | DEV |
+| 7 | **Restes d'avant dans le jeu** : boutons 1 à 4 et « Click / Strike » du village (aussi au téléphone), consignes du premier combat, « Follow the path », « K.O. », bulles des rivaux | `premier-combat` pour les consignes ; `FightHud.SIGNS` pour les boutons | DEV |
+| 8 | **La peau traverse la tunique**, surtout le bras replié dans le dos au repos ; mains en pinces | le corps unique. D'ici là, retirer du repos le geste du bras derrière le dos | ANIMATEUR |
+| 9 | **Deux visages** : sourire d'origine dans la rue, visage dessiné dans les pages | porter le visage dessiné dans la rue, sinon le même style simplifié | ANIMATEUR et DEV |
+| 10 | **La tête cache celui qui parle** : bandit, rivaux, coup final | décaler la caméra d'épaule, ou effacer le joueur à moins de 6 studs | DEV |
+| 11 | **La forêt n'est pas du même jeu** : 44 à 46 % de l'image presque noire sur deux vues, 2 à 5 % dans la plupart des rues ; feuillages en boules, rochers en cubes, sols coupés en lignes droites | dans l'ordre : éclaircir les troncs, leur donner l'écorce du village, arrondir les rochers, casser le bord des sols, poser des buissons | ANIMATEUR |
+| 12 | **Le soleil brûle les murs jaunes** (jusqu'à 9 % de l'image au maximum de clarté), et **la peau se perd** : contraste de 1,1 à 1,6 sur la plupart des sols | essayer `Look.VILLAGE` exposition 0,22 puis 0,12 ; ensuite un contour d'encre sur le joueur seul. Deux essais séparés, avec captures. La lumière générale passe par François | DEV, avec ANIMATEUR |
+| 13 | **Têtes coupées droit** dans `progression` et `defi`, ordinateur et téléphone | plus d'air au-dessus des cheveux dans le portrait | DEV |
+| 14 | **Le mur cassé est un disque noir** qui flotte, visible de profil | le plaquer au mur, le bord en bois brisé, le fond brun plutôt que noir | ANIMATEUR |
+| 15 | **L'adversaire entre gris**, sa peau arrive une seconde après | attendre qu'il soit habillé avant de le montrer | DEV |
+| 16 | **« Your First Duel »** reste l'objectif après deux duels classés gagnés | compter aussi ces duels, ou changer la phrase | DEV |
+
+## P2 : à faire quand on y passe
+
+- **Village (ANIMATEUR)** : stèles du cimetière sans gravure ; cour du domaine clos vide ; hôpital sans enseigne ni entrée côté avenue ; stade bas, sans rien qui annonce les tournois ; stèle de l'entraînement en verre vide ; dos des échoppes ; vitres claires d'un côté de la maison, sombres de l'autre ; chemin de pierre sous l'eau du lac ; bains d'un rouge uni ; joints des pavés trop marqués ; muraille nue.
+- **Combat** : anneau rouge trop vif et plat, il traverse les rochers (DEV) ; troncs au milieu du cercle d'entraînement, poteaux devant l'action (ANIMATEUR).
+- **Textes (DEV)** : « Naruto uzumaki rendan », « again! Right now! » : majuscules perdues ; la ligne sous le nom de l'affiche passe derrière la jambe ; l'objectif se lit mal sur un mur clair.
+- **À reproduire** : une carte de victoire remplacée en moins de deux secondes par le duel suivant, sans clic de ma part. L'autre est restée.
 
 ## Ce qui marche, à garder
-La fin d'après-midi chaude, les toits de couleurs différentes, les lanternes et l'arbre rouge au bout de la rue. L'encre de nuit des écrans (`#141A30`) tranche sur ces tons chauds : l'interface se lit sans cadre.
-
-## Ce que je propose, dans l'ordre
-
-| | Observation | Mesure | Proposition | À qui |
-|---|---|---|---|---|
-| 1 | **Le personnage se perd dans la rue.** Sa peau, les pavés, le sable et les murs sont presque le même beige | contraste bras / pavés 1,1 ; bras / mur 1,8. Sa tunique, elle, ressort : 6,2 | un contour d'encre fin sur **le joueur seul** au village, comme en duel (`WorldLook` sait le faire). Un essai, à regarder avec lui en mouvement | DEV |
-| 2 | **Les murs jaunes au soleil sont ce qu'il y a de plus clair à l'écran**, plus que lui et plus que l'interface | `#FFEEA0` : le rouge est au maximum, le relief du mur disparaît (écart de gris 3) | baisser d'abord l'exposition du village (`Look.VILLAGE`, 0,22), par petits pas ; toucher à la texture seulement si ça ne suffit pas | DEV pour la lumière, OUTILLEUR pour la texture |
-| 3 | **Les joints des pavés attirent l'œil** au premier plan, sous ses pieds | vu sur les deux captures, pas chiffré | les ramener vers 40 % de leur contraste, sans changer la teinte. Déjà demandé pour le combat | OUTILLEUR |
-| 4 | **Trois dessins à la fois** : personnages lisses, murs peints, bois très contrasté des palissades | à l'œil | adoucir le bois des palissades avant de détailler autre chose | OUTILLEUR |
-| 5 | **Les dialogues du début gardent l'ancien style** (cadre arrondi, bouton vert d'eau, autre police) au milieu des nouveaux écrans | à l'œil | poser la maquette `dialogue` | DEV |
+La grande rue et ses lanternes, le lac, le conseil, l'arbre et le marché du carrefour. Le chemin de la forêt qui mène l'œil à la porte. Le menu, la victoire, le niveau, la barre de vie.
 
 ## Comment on en décide
-1. Un seul réglage à la fois, dans cet ordre, avec une capture avant et après au même endroit.
-2. Le responsable fait l'essai pendant son tour dans Studio ; DESIGN regarde les captures et répond le jour même.
-3. Un changement que tout le monde verrait (la lumière générale) passe par François.
-4. Avant de conclure, la même mesure dans la forêt et sur les quatre lieux de duel.
+1. Un seul réglage à la fois, une capture avant et après au même endroit. Les « avant » sont dans les planches.
+2. Le responsable fait l'essai à son tour dans Studio ; DESIGN répond le jour même et écrit le résultat ici.
+3. Un changement que tout le monde verrait passe par François.

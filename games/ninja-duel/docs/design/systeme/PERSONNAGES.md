@@ -45,7 +45,7 @@ Le vrai corps du joueur, avec ses cheveux, ses vêtements et son bandeau, trait�
 
 Pour en mettre une dans le jeu : la passer dans la forme de `InkPictures` (comme `auras6.py --fx`), environ 25 Ko par personnage en pied, et l'appeler par `Ink.picture`. Aucune n'est embarquée aujourd'hui : aucun écran posé n'en a besoin.
 
-**Les huit combattants jouables ne sont pas illustrés, et ne le seront pas tels quels.** Ils reprennent des personnages d'un manga connu. DESIGN ne dessine, n'extrait et ne pose que des personnages à nous. `combattants` et les dessins du `dojo` attendent donc huit combattants originaux : décision de François, puis DESIGN et ANIMATEUR ensemble.
+**Les huit maîtres ne sont pas illustrés.** Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. DESIGN ne dessine et n'extrait que des personnages à nous. `combattants` et `dojo` se posent avec ce que le jeu montre déjà et les signes des techniques.
 
 ## 5. Ce que DESIGN demande à l'ANIMATEUR
 
