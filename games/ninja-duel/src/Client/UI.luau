@@ -2367,6 +2367,14 @@ function UI:render(data)
 	self.queue.Visible=data.phase=="Queue"
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
 	self.intro.Visible=introActive;self:introBands()
+	-- (26/12) the DESIGN's screen of a duel is made while he walks, not in the frame a duel begins
+	if data.phase~="Duel" and self.fight==nil and not self.fightSoon and UI.fightHud() then
+		self.fightSoon=true
+		task.delay(4,function()
+			local Fight=UI.fightHud()
+			if Fight then pcall(Fight.prepare);self:fightScreen() end
+		end)
+	end
 	-- Gamepad focus moves only after the matching screen is visible.
 	if self.lastPhase~=data.phase then
 		-- A change of screen passes under the ink stroke.

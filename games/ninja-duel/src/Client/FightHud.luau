@@ -42,6 +42,7 @@ F.RIVAL=Color3.fromHex("#5A2B3A")
 F.LOWLIFE=.35
 F.STRUCK=.35 -- s his face says the blow
 F.FACES={"calm","focus","hurt","tired","smug","rage","wow","shut","joy"}
+F.DRAWN={"disc","stroke","duel_life","duel_life_r","signs","sp_shop"}
 
 -- ------------------------------------------------------------------ pure
 -- The mock-up's pixels on this screen, and whether it is a phone's.
@@ -185,6 +186,13 @@ local function cutLife(g,x,y,w,h,part,right)
 	g.ImageRectOffset=Vector2.new(if right then 720*(1-part) else 0,0)
 end
 
+-- Its pictures made ahead, one a frame (it yields): none is looked for in the frame a duel begins, nor in the middle of
+-- a blow. Client/UI asks for it while he walks.
+function F.prepare()
+	pcall(I.ready)
+	for _,name in F.DRAWN do pcall(I.art,name);task.wait() end
+	for _,mood in F.FACES do pcall(I.picture,"face_"..mood);task.wait() end
+end
 function F.new(ui)
 	local self=setmetatable({ui=ui,on=false,seals={},struck={},clock=0},F)
 	local root=K.make("Frame",ui.hud,{Name="FightHud",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false})
@@ -207,8 +215,7 @@ function F.new(ui)
 	self.hits={box=hits,shown=0,pop={x=0,v=0},night={}} -- (its numbers are cut to the window: F:place)
 	self.hits.word=line(hits,F.HITS.word,"heavy",C.ivory,{ZIndex=2,Text="hits"});self.hits.halo=halo(self.hits.word,5)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on and ui.hud.Visible then pcall(self.step,self,math.min(dt,.05)) end end)
-	-- (his faces are made ahead, one a frame: none is looked for in the middle of a blow)
-	task.spawn(function() for _,mood in F.FACES do pcall(I.picture,"face_"..mood);task.wait() end end)
+	task.spawn(F.prepare)
 	return self
 end
 -- One fighter's side of the top.
@@ -617,8 +624,11 @@ function F:faces(data,mine,theirs,FaceCam,now)
 			cam:step(now)
 			-- he shakes under the blow
 			local shake=if struck and not self.still then (1-(now-self.struck[q])/F.STRUCK)*4*(self.k or 1) else 0
-			cam.view.Position=UDim2.fromOffset(if shake>0 then (math.random()*2-1)*shake else 0,if shake>0 then (math.random()*2-1)*shake else 0)
-			cam.overlay.Position=cam.view.Position
+			if shake>0 or q.shaken then
+				q.shaken=shake>0
+				cam.view.Position=UDim2.fromOffset((math.random()*2-1)*shake,(math.random()*2-1)*shake)
+				cam.overlay.Position=cam.view.Position
+			end
 		end
 	end
 end
@@ -639,8 +649,9 @@ function F:step(dt)
 		if q.bar then
 			-- what a blow took stays a moment, then drains
 			if q.lag.x>q.life and now-(q.waitAt or 0)>.25 then q.lag.x=math.max(q.life,q.lag.x-math.max(.25,(q.lag.x-q.life)*4)*dt) end
-			cutLife(q.trail,q.bar[1],q.bar[2],q.bar[3],q.bar[4],q.lag.x,q.right)
-			q.trail.Visible=q.lag.x>q.life+.002
+			if q.lag.x>q.life+.002 then
+				cutLife(q.trail,q.bar[1],q.bar[2],q.bar[3],q.bar[4],q.lag.x,q.right)
+			else set(q.trail,"Visible",false) end
 		end
 	end
 	for _,q in self.seals do if q.box.Visible then F.give(q,dt,now) end end
