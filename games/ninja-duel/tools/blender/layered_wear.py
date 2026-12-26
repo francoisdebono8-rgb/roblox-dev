@@ -47,6 +47,9 @@ GARMENTS={
 	# BottomPantsDark: the dark trousers
 	"BaseTunic":{"type":"Jacket","lift":.04,"sleeveless":True,
 		"colors":{"cloth":(36,44,96),"trim":(92,132,204),"belt":(192,40,44),"seam":(28,34,78)}},
+	# the same tunic the CM's way (thick cream edges, flat colours), to compare (26/12, « vas-y »)
+	"BaseTunicCM":{"type":"Jacket","lift":.04,"sleeveless":True,"style":"cm",
+		"colors":{"cloth":(40,52,120),"trim":(240,232,214),"belt":(206,40,44),"seam":(32,40,96)}},
 	"BasePants":{"type":"Pants","lift":.022,
 		"colors":{"cloth":(30,34,52),"trim":(44,48,68),"belt":(24,24,30),"seam":(24,28,44)}},
 	# (26/12, François : « tout faire, que ça s'adapte mieux au corps, avec la texture ») the clans'
@@ -448,10 +451,12 @@ def jacket_tex(spec,arm):
 		z=np.zeros(len(P),int)
 		x,y,h=P[:,0],P[:,1],P[:,2]
 		arm_=_armmask(P); t=tl(P)
-		trim=(arm_&(t>.71))|(h>1.55)|(h<-.11)
-		xl=front_line(h)
-		trim|=(N[:,1]<-.35)&(h>.13)&(xl-.045<x)&(x<xl+.045)&~arm_
-		belt=(~arm_)&(np.abs(x)<.62)&(h>-.01)&(h<.13)
+		# (26/12, François : « du côté du CM… ses tenues bonnes ») the CM's way: thick cream edges
+		cm=spec.get("style")=="cm"
+		trim=(arm_&(t>(.64 if cm else .71)))|(h>(1.47 if cm else 1.55))|(h<(-.04 if cm else -.11))
+		xl=front_line(h); fw=.075 if cm else .045
+		trim|=(N[:,1]<-.35)&(h>.13)&(xl-fw<x)&(x<xl+fw)&~arm_
+		belt=(~arm_)&(np.abs(x)<.62)&(h>(-.03 if cm else -.01))&(h<(.17 if cm else .13))
 		if spec.get("sleeveless"): trim|=arm_          # the armholes' bands
 		z[belt]=2; z[trim]=1
 		kind=spec.get("crest")
@@ -514,6 +519,10 @@ def jacket_tex(spec,arm):
 		w=np.exp(-((P[:,2]-.2)/.07)**2)*(~arm_)*side
 		h+=.003*w*np.sin(2*np.pi*(P[:,2]+.25*np.abs(P[:,0]))/.07)**3
 		return h
+	if spec.get("style")=="cm":
+		# flat colours: a light occlusion, no colour noise, few stitches
+		return {"zones":zones,"colors":[C[k] for k in names],"rough":[.9,.85,.7,.9],
+			"seams":seams,"folds":folds,"thread":(60,52,44),"ao":.22,"lowf":0,"stitch":.35}
 	return {"zones":zones,"colors":[C[k] for k in names],"rough":[.88,.82,.6,.9],
 		"seams":seams,"folds":folds,"thread":(60,52,44),"ao":.5}
 
