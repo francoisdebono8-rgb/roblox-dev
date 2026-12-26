@@ -119,6 +119,47 @@ test("a player who leaves while his profile writes or loads: closed after, never
 	assert(not P.ready(early) and P.repo.handles.u_105==nil and loading.data.p_u_105.lease==nil,"ready after he left, or still locked")
 end)
 
+-- (26/12, JOUEUR-004: lab/outils-tiers/essais-dev, our saves and ProfileStore through the same accidents) after a server fell, a
+-- player waited 87 seconds for his profile; and as long when the server he had left still believed he was there
+test("a profile another server holds is asked for, let go of, or taken when nobody answers; never by the one who has lost him",function()
+	local store=fresh("New")
+	local before,messaging=P.now,P.messaging
+	P.now=function() return now end
+	local topics,heard={}, {}
+	P.messaging=function() return {PublishAsync=function(_,topic,data) table.insert(heard,topic);if topics[topic] then topics[topic]({Data=data}) end end,SubscribeAsync=function(_,topic,fn) topics[topic]=fn end} end
+	-- the old server: he has gained since its last save
+	local old=R.new(store,{owner="Old",clock=function() return now end,sleep=function() end})
+	local h=assert(old:load("u_140",{since=now-300}))
+	assert(old:apply(h,h.data.sequence+1,"earnRyo",{amount=40}))
+	topics.NinjaDuelProfile_Old=function(m) if m.Data.id=="u_140" and m.Data.since>=h.since then old:close(h) end end
+	local p,mine=newPlayer(140)
+	assert(mine and P.ready(p) and #heard==1 and heard[1]=="NinjaDuelProfile_Old","not asked for once, or not given: "..tostring(P.states[p]))
+	assert(mine.data.wallet.ryo==h.data.wallet.ryo and mine.data.wallet.ryo>=40,"what he had gained there is gone")
+	-- asked in its turn: not by the server he left before this one; by the one he has gone to since
+	P.listen()
+	local ask=assert(topics.NinjaDuelProfile_New,"the others cannot reach this server")
+	ask({Data={id="u_140",since=now-200}});assert(P.ready(p),"given back to a server he had left")
+	ask({Data="?"});ask({Data={id="u_140"}});ask({Data={id="u_999",since=now+9}})
+	assert(P.ready(p),"given to nobody")
+	ask({Data={id="u_140",since=now+60}})
+	assert(not P.ready(p) and store.data.p_u_140.lease==nil,"kept from the server he is on")
+	-- a server that has fallen: nobody answers, he is taken from it all the same, once; what it still writes is refused
+	topics.NinjaDuelProfile_Old=nil;table.clear(heard)
+	local gone=assert(old:load("u_141",{since=now-300}))
+	assert(old:apply(gone,gone.data.sequence+1,"earnRyo",{amount=70}) and old:save(gone))
+	assert(old:apply(gone,gone.data.sequence+1,"earnRyo",{amount=5}))
+	local q,his=newPlayer(141)
+	assert(his and P.ready(q) and his.data.wallet.ryo>=70 and #heard==1,"his profile waits for a server that has fallen")
+	local kept=store.data.p_u_141.profile.wallet.ryo
+	assert(old:save(gone)==false and gone.state=="Lost" and store.data.p_u_141.profile.wallet.ryo==kept,"written by two servers")
+	-- and that one cannot take him back: he reached it before
+	old.handles.u_141=nil
+	local again,why,holder=old:load("u_141",{since=now-300,steal=true})
+	assert(not again and why=="Session locked" and holder=="New","taken back from the server he is on")
+	P.release(q)
+	P.now=before;P.messaging=messaging
+end)
+
 -- (19/12, audit du code A1) the server closing while a profile saves: the
 -- closing waits for it and releases every profile, all at once
 test("the server closing during a save in flight: it waits, then every profile is saved and released",function()

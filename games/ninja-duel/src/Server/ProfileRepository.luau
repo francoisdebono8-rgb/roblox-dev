@@ -48,26 +48,35 @@ local function envelope(raw)
 end
 -- Acquire the lease and the profile (a missing profile starts fresh; a corrupt,
 -- foreign or locked one is refused and left untouched).
-function Repo:load(id)
+-- (26/12, JOUEUR-004, learnt from ProfileStore: lab/outils-tiers/essais-dev. After a server fell, a player waited 87 seconds for
+-- his profile) `options.since`: when he arrived on this server, kept on the lease. Locked: also says who holds it, to be asked
+-- for it (Progression). `options.steal`: the holder was asked and never answered: taken from him, if he has had him for longer
+-- than this server has. Nothing is written twice: the record then carries another writer's revision, and whatever the old one
+-- still sends is refused (save's fence).
+function Repo:load(id,options)
+	options=options or {}
 	if not S.profileId(id) then return nil,"Profile id required" end
 	if self.loading[id] then return nil,"Load busy" end
 	if self.handles[id] then return nil,"Already loaded" end
 	self.loading[id]=true
-	local reason
+	local reason,holder
+	local since=options.since or self.clock()
 	local ok,value=self:_update(keyOf(id),function(raw)
+		reason,holder=nil,nil
 		local okRead,current=pcall(envelope,raw)
 		if not okRead then reason=tostring(current);return nil end
 		local now=self.clock()
 		if current and current.profile.id~=id then reason="Identity mismatch";return nil end
-		if current and current.lease and current.lease.owner~=self.owner and current.lease.expires>now then reason="Session locked";return nil end
+		if current and current.lease and current.lease.owner~=self.owner and current.lease.expires>now
+			and not (options.steal and since>=(tonumber(current.lease.since) or 0)) then reason="Session locked";holder=current.lease.owner;return nil end
 		current=current or {envelopeVersion=1,revision=0,profile=S.new(id)}
 		current.revision+=1
-		current.lease={owner=self.owner,expires=now+self.config.LeaseSeconds}
+		current.lease={owner=self.owner,expires=now+self.config.LeaseSeconds,since=since}
 		return current
 	end)
 	self.loading[id]=nil
-	if not ok or not value then return nil,reason or value or "Load failed" end
-	local h={id=id,data=S.copy(value.profile),revision=value.revision,leaseUntil=value.lease.expires,state="Ready",busy=false,writeNumber=0,lastSave=self.clock()}
+	if not ok or not value then return nil,reason or value or "Load failed",holder end
+	local h={id=id,data=S.copy(value.profile),revision=value.revision,leaseUntil=value.lease.expires,since=since,state="Ready",busy=false,writeNumber=0,lastSave=self.clock()}
 	self.handles[id]=h
 	return h
 end
@@ -120,7 +129,7 @@ function Repo:save(h,release)
 		if not current or current.profile.id~=h.id or current.revision~=packet.revision or not current.lease
 			or current.lease.owner~=self.owner then reason="Writer fence / lease lost";return nil end
 		current.profile=S.copy(packet.data);current.revision+=1;current.lastWrite=packet.token
-		current.lease=if packet.release then nil else {owner=self.owner,expires=now+self.config.LeaseSeconds}
+		current.lease=if packet.release then nil else {owner=self.owner,expires=now+self.config.LeaseSeconds,since=h.since}
 		return current
 	end)
 	h.busy=false

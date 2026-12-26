@@ -44,10 +44,12 @@ local function boards()
 end
 
 local P={handles=setmetatable({},{__mode="k"}),states=setmetatable({},{__mode="k"}),boost=setmetatable({},{__mode="k"}),again=setmetatable({},{__mode="k"}),repo=nil}
-P.LoadTries=5
+P.LoadTries=7
 -- The server's clock (UTC seconds; the suites set their own).
 P.now=function() return os.time() end
-P.LoadRetry=3
+-- (26/12, JOUEUR-004) A profile another server still holds: he is asked for it at once, looked for again every LoadRetry seconds,
+-- and taken at the last try if he never answered (the server fell). Twelve seconds at most; it was eighty-seven on average.
+P.LoadRetry=2
 
 function P.config() return Config.Progression or {} end
 -- On once Config says so AND the profiles' store is up (Server/Main starts it):
@@ -106,6 +108,7 @@ function P.init(store)
 	end
 	P.offline=nil
 	P.repo=Repo.new(store)
+	P.listen()
 	return P.repo
 end
 -- (18/12) The offline server tries its store again; back, every player in it
@@ -121,16 +124,52 @@ function P.retryStore()
 	return true
 end
 
+-- (26/12, JOUEUR-004) The servers of the game ask each other for a profile (MessagingService, one topic a server, named after its
+-- writer). The one who is asked lets go of it if the player reached the other server after him: a server that has lost him
+-- cannot take him back from the one he is on.
+P.since=setmetatable({},{__mode="k"})
+P.messaging=function() return game:GetService("MessagingService") end
+local function topicOf(owner) return "NinjaDuelProfile_"..tostring(owner) end
+function P.askFor(holder,id,since)
+	if not holder then return end
+	task.spawn(function()
+		local ok,err=pcall(function() P.messaging():PublishAsync(topicOf(holder),{id=id,since=since}) end)
+		if not ok then warn("[NinjaDuel] progression: could not ask for "..id..": "..tostring(err)) end
+	end)
+end
+function P.letGo(id,since)
+	local h=P.repo and P.repo.handles[id]
+	if not h or type(since)~="number" or (h.since or 0)>since then return false end
+	for player,held in P.handles do if held==h then P.release(player);return true end end
+	P.repo:close(h)
+	return true
+end
+function P.listen()
+	local repo=P.repo
+	if not repo then return end
+	task.spawn(function()
+		local ok,err=pcall(function()
+			P.messaging():SubscribeAsync(topicOf(repo.owner),function(message)
+				local data=type(message)=="table" and message.Data
+				if type(data)=="table" and type(data.id)=="string" then P.letGo(data.id,data.since) end
+			end)
+		end)
+		if not ok and not P.isStudio() then warn("[NinjaDuel] progression: not reachable by the other servers: "..tostring(err)) end
+	end)
+end
+
 -- Loads a player's profile (yields): a locked one (he just left another
--- server) is retried a few times.
+-- server) is asked for, then taken.
 function P.load(player)
 	if P.states[player]=="ready" or P.states[player]=="loading" then return P.handles[player] end
 	if not P.init() then P.states[player]="offline";tell(player,"offline");return nil end
 	P.states[player]="loading"
-	local h,why
+	P.since[player]=P.since[player] or P.now()
+	local h,why,holder
 	for attempt=1,P.LoadTries do
-		h,why=P.repo:load(P.profileId(player))
+		h,why,holder=P.repo:load(P.profileId(player),{since=P.since[player],steal=attempt==P.LoadTries})
 		if h or why~="Session locked" or attempt==P.LoadTries then break end
+		if attempt==1 then P.askFor(holder,P.profileId(player),P.since[player]) end
 		task.wait(P.LoadRetry)
 	end
 	-- (18/12, JOUEUR-004: « lors d'un départ en plein chargement, le profil passe
