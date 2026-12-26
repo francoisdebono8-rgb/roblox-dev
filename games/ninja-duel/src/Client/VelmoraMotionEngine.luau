@@ -2986,6 +2986,7 @@ function Motion.answer(actor,elapsed,own)
 	local angle=rad(actor.hitAngle or 0)
 	if math.cos(angle)<(if actor.airborne then Motion.FACING_UP else Motion.FACING) then return nil end
 	local c=Authored.clip(name)
+	if c.markers.recover then Motion.said(actor,elapsed) end
 	local pose=Authored.sample(name,math.min(elapsed,c.length))
 	local from,to=c.markers.next,c.markers.free
 	if actor.reaction=="Knockdown" then from,to=Motion.letGo(actor),Motion.letGo(actor)+Motion.THROWN[2] end      -- (nothing follows it: he falls)
@@ -3008,6 +3009,20 @@ function Motion.fall(actor,since)
 	f.seen=elapsedTime
 	local pose=Authored.sample("Fall.Back",math.min(f.t,Authored.length("Fall.Back")))
 	return if (actor.groundSide or 1)<0 then Authored.mirror(pose) else pose
+end
+-- (26/12) Knocked down where he stood, he is on the floor before the blow is done with him (a sweep: a sixth of a second; a hand of
+-- sand: at once): the blow throws him as far as it was written to (`recover`), then the floor takes him. `said`: the answer he is
+-- in and how far; `thrown`: the rest of it, `step` seconds later; nil once it is over.
+function Motion.said(actor,elapsed)
+	local f=Motion.falls[actor.id or ""] or {};Motion.falls[actor.id or ""]=f
+	local s=f.said or {};f.said=s
+	s.id,s.hitMove,s.hitAngle,s.reaction,s.airborne=actor.id,actor.hitMove,actor.hitAngle,actor.reaction,true
+	s.elapsed,s.at=elapsed,elapsedTime
+end
+function Motion.thrown(actor,step)
+	local s=(Motion.falls[actor.id or ""] or {}).said
+	if not s or elapsedTime-s.at>.25 or s.elapsed>=Authored.clip("Taken."..s.hitMove).markers.recover then return nil end
+	return Motion.answer(s,s.elapsed+step)
 end
 -- (pure) When the blow he has just taken lets go of him, seconds into his answer to it.
 Motion.THROWN={.18,.2}      -- a blow of the string that ends with him thrown down: from when he falls, and over how long
@@ -3037,6 +3052,14 @@ function Motion.heldAnswer(actor,mark,elapsed,own)
 		pose=mixPoses({{pose,1-w},{own,w}}) or pose
 	end
 	return pose,name
+end
+-- (26/12, seen on the drawn fight: the one who throws turned once round by himself, and the other one stood there waiting) What the
+-- throw does with him before it lets him go (tools/blender/p12_moves.py led), on the clock of the one who throws, as he is drawn.
+function Motion.led(actor)
+	local c=actor.incoming
+	local name=c and "Taken."..tostring(c.move)..".Led"
+	if not name or not Authored.has(name) or c.t>.3 then return nil end
+	return Authored.sample(name,math.max(0,Authored.clip(name).markers.contact+math.min(c.t,0))),name
 end
 -- (25/12) The same for what he does about a blow before it lands. Client/Presentation.incoming says which one is on its way
 -- (actor.incoming: `move`, `blow` its number, `t` seconds after it lands, below zero before; `close` studs short of him, below
@@ -3180,6 +3203,9 @@ local function authoredReaction(actor)
 		if own then return own,RATE.authored,answer end
 		if p then return p,RATE.authored,name..(if mirror then ".L" else "") end
 	elseif kind=="Grabbed" then
+		-- (26/12) thrown: pulled in, swung round, lifted, as the one who holds him winds it up
+		local led,with=Motion.led(actor)
+		if led then return led,RATE.authored,with end
 		-- (25/12) taken down in his arms: held as he holds him, all the way
 		local held,by=Motion.heldAnswer(actor,"held",elapsed)
 		if held then return held,RATE.authored,by end
@@ -3200,12 +3226,13 @@ local function authoredReaction(actor)
 		local land=LANDINGS[actor.id or ""] or {}
 		LANDINGS[actor.id or ""]=land
 		-- (25/12) the blow that sends him off is taken before he flies: the screen stops on it, then his flight takes over
-		if elapsed<Motion.SENT[2] and not actor.koUp and not actor.flung then
+		-- (26/12: a flight across the street too)
+		if elapsed<Motion.SENT[2] and not actor.koUp then
 			local p,name=Motion.answer(actor,elapsed)
 			if p then
 				land.groundAt=nil
 				local w=smooth(math.clamp((elapsed-Motion.SENT[1])/(Motion.SENT[2]-Motion.SENT[1]),0,1))
-				local fly=w>0 and play((directional("Knockback")),elapsed+2/60,side<0)
+				local fly=w>0 and play(if actor.flung and Authored.has(F..".Knockback.Flung") then "Knockback.Flung" else (directional("Knockback")),elapsed+2/60,side<0)
 				if fly then p=mixPoses({{p,1-w},{fly,w}}) or p end
 				return p,RATE.authored,name
 			end
@@ -3527,7 +3554,10 @@ local function groundTargets(actor)
 			-- falling until he is seen to touch it (`late`: how high above it he is still drawn, Client/Presentation).
 			local f=Motion.falls[actor.id or ""] or {};Motion.falls[actor.id or ""]=f
 			if elapsed<(f.floor or 0) then f.touch=nil end
+			local step=math.max(0,elapsed-(f.floor or 0))
 			f.floor=elapsed
+			local thrown=not f.touch and Motion.thrown(actor,step) or nil
+			if thrown then return thrown,RATE.authored,"Falling" end
 			if not f.touch and (actor.late or 0)>Motion.TOUCH and elapsed<.35 then
 				local falling=Motion.fall(actor)
 				if falling then return falling,RATE.authored,"Falling" end
@@ -3536,6 +3566,12 @@ local function groundTargets(actor)
 			local down=Authored.sample(F..".Down",elapsedTime)
 			local crashed=Motion.heldAnswer(actor,"floor",elapsed-f.touch,if side<0 then Authored.mirror(down) else down)
 			if crashed then return crashed,RATE.authored,"Crash" end
+		end
+		if pose=="Knockdown" and actor.reaction=="Knockdown" and hits and not actor.flung and Authored.has(hits) and (Authored.clip(hits).markers.recover or 0)>elapsed then
+			-- (26/12) already on it, and the blow still throwing him
+			Motion.said(actor,elapsed)
+			local thrown=Motion.thrown(actor,0)
+			if thrown then return thrown,RATE.authored,"Falling" end
 		end
 		if pose=="Knockdown" and actor.reaction=="Knockdown" and flungLen>0 and elapsed<flungLen then
 			-- (27/11) the vol plané's end: the back takes the floor, a bounce, the

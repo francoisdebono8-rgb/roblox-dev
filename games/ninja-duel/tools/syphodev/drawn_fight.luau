@@ -43,7 +43,7 @@ local function visual(x,other)
 	v.reactionFor=if x.reaction=="HitStun" then x.reactionUntil-(x.reactionStartedAt or x.reactionUntil) else nil
 	if x.state=="Dodging" and x.dodgeDirection then v.velocity=x.dodgeDirection*35 end      -- (Server/Matches)
 	v.attackElapsed=if x.attackName then math.max(0,at-(k.at or at)) else 0
-	if held and x==struck and x.reaction then k.taken=math.clamp(clock-(k.hit or clock),0,.06) end      -- Presentation.SNAP
+	if held and x==struck and x.reaction then k.taken=if k.floor then 0 else math.clamp(clock-(k.hit or clock),0,.06) end      -- Presentation.SNAP
 	v.reactionElapsed=if not x.reaction then 0 elseif held and x==struck then k.taken else math.max(0,at-(k.hit or at))
 	return v
 end
@@ -73,15 +73,15 @@ local PLANS={
 	["jump.light"]={{act="Jump",at=.3},{act="Attack",wait=.16}},["jump.heavy"]={{act="Jump",at=.3},{act="Heavy",wait=.2}},
 	heavy={{act="Heavy",at=.35}},launcher={L1,L,{act="Heavy"}},knee={L1,{act="Heavy"}},low={L1,L,{act="Attack",dir="B"}},side={L1,L,{act="Attack",dir="R"},L},
 	grab={{act="Grab",at=.35},{act="Attack",wait=.3}},["grab.up"]={{act="Grab",at=.35},{act="Heavy",wait=.3}},
-	dash={{act="Attack",at=.35}},run={{act="Attack",at=.75,run=true}},["run.heavy"]={{act="Heavy",at=.75,run=true}},
+	dash={{act="Attack",at=.35}},run={{act="Attack",at=.4,run=true}},["run.heavy"]={{act="Heavy",at=.4,run=true}},
 }
 local plan,step,waited=what[1]=="plan" and PLANS[what[2]] or nil,1,nil
 if what[1]=="plan" then
 	assert(plan,"no plan named "..tostring(what[2]))
 	-- (his finisher in the gate, the one he has left when he is hurt; air.plain: too late for a finisher, the kit's own slam)
 	if what[2]=="air.gate" then a.awakenUntil=c.now+60 elseif what[2]=="air.hurt" then a.health=22;a.hum.Health=22 end
-	-- (a dash is thrown from further, a run from further still)
-	local d=if what[2]=="dash" then 9 elseif string.sub(what[2],1,3)=="run" then 26 else nil
+	-- (a dash is thrown from further, by who has the reach for it further still; a run from across the lane)
+	local d=if what[2]=="dash" then (if kit=="Flashstep" or kit=="Leaf" then 11.5 elseif kit=="Sand" then 8 else 9) elseif string.sub(what[2],1,3)=="run" then 26 else nil
 	if d then c:relocate(a,V.new(0,3,d/2));c:relocate(b,V.new(0,3,-d/2)) end
 end
 local rows,hits={},{}

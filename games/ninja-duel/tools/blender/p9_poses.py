@@ -71,15 +71,15 @@ PHRASE["Lion"] = {
     "Light3": {      # the knee to the chest, side-on, a beat; then the T: the heel goes through him, the body tipped right away
         "wind": {"root": {"turn": -55, "z": -.2, "sink": .25, "pitch": 6}, "Waist": {"turn": -6, "pitch": 6}, "Neck": {"turn": 56, "pitch": -4}, "RL": on(.3, .25, -70), "LL": limb(95, 20, 20, 125, -10),
                  "LA": CHIN_L, "RA": CHIN_R},
-        "hold": {"root": {"turn": -78, "z": -.05, "sink": .32, "pitch": 8, "lean": -8}, "Waist": {"turn": -8, "pitch": 10}, "Neck": {"turn": 76, "pitch": -8}, "RL": on(.3, .25, -95), "LL": limb(112, 30, 40, 138, -10),
+        "hold": {"root": {"turn": -78, "z": -.4, "sink": .32, "pitch": 8, "lean": -8}, "Waist": {"turn": -8, "pitch": 10}, "Neck": {"turn": 76, "pitch": -8}, "RL": on(.3, -.1, -95), "LL": limb(112, 30, 40, 138, -10),
                  "LA": CHIN_L, "RA": CHIN_R},
-        "hit": {"root": {"turn": -92, "z": -.4, "lean": -46}, "Waist": {"lean": -10}, "Neck": {"turn": 66, "lean": 34}, "RL": on(.2, .1, -115), "LL": kick(.0, 1.25, -2.95, 10, 118, 0, 2, 0, 0),
+        "hit": {"root": {"turn": -92, "z": -1.3, "lean": -44}, "Waist": {"lean": -10}, "Neck": {"turn": 66, "lean": 34}, "RL": on(.2, -.75, -115), "LL": kick(.0, 1.2, -3.85, 10, 118, 0, 2, 0, 0),
                 "LA": held(-1.25, -.75, -.35, 15, 25, 0, 60), "RA": limb(-10, 60, 0, 70)},
-        "thru": {"root": {"turn": -96, "z": -.52, "lean": -54}, "Waist": {"lean": -12}, "Neck": {"turn": 66, "lean": 38}, "RL": on(.2, .1, -118), "LL": kick(.0, 1.35, -3.1, 10, 120, 0, 0, 0, 0),
+        "thru": {"root": {"turn": -96, "z": -1.46, "lean": -52}, "Waist": {"lean": -12}, "Neck": {"turn": 66, "lean": 38}, "RL": on(.2, -.75, -118), "LL": kick(.0, 1.3, -4.05, 10, 120, 0, 0, 0, 0),
                  "LA": held(-1.3, -.85, -.3, 10, 25, 0, 50), "RA": limb(-15, 75, 0, 50)},
-        "stay": {"root": {"turn": -92, "z": -.45, "lean": -44}, "Waist": {"lean": -10}, "Neck": {"turn": 68, "lean": 32}, "RL": on(.2, .1, -112), "LL": kick(.0, .9, -2.9, 10, 105, 0, 10, 0, 0),
+        "stay": {"root": {"turn": -92, "z": -1.3, "lean": -42}, "Waist": {"lean": -10}, "Neck": {"turn": 68, "lean": 32}, "RL": on(.2, -.75, -112), "LL": kick(.0, .9, -3.7, 10, 105, 0, 10, 0, 0),
                  "LA": held(-1.25, -.7, -.35, 15, 25, 0, 60), "RA": limb(-10, 55, 0, 70)},
-        "back": {"root": {"turn": -66, "z": -.1, "sink": .2, "lean": -6}, "Neck": {"turn": 56}, "RL": on(.35, .35, -80), "LL": on(-.25, -.9, 35, 0, lift=.25), "LA": held(-1.2, -.2, -.8, 45, 15, 20, 60), "RA": CHIN_R},
+        "back": {"root": {"turn": -66, "z": -.5, "sink": .2, "lean": -6}, "Neck": {"turn": 56}, "RL": on(.35, -.2, -80, 0, lift=.1), "LL": on(-.25, -1.15, 35, 0, lift=.25), "LA": held(-1.2, -.2, -.8, 45, 15, 20, 60), "RA": CHIN_R},
     },
 }
 
@@ -162,8 +162,8 @@ ROBE = held(-.2, .0, -.9, 35, 15, 0, 120)
 PHRASE["Mirage"] = {
     "Light1": {      # the back of the hand, across the face
         "wind": {"root": {"turn": -40, "sink": .08}, "Waist": {"turn": -4}, "Neck": {"turn": 40, "pitch": 4}, "RA": held(.1, .45, -1.3, 75, 10, 35, 95), "LA": ROBE},
-        "hit": {"root": {"turn": -20, "z": -.18, "sink": .06}, "Waist": {"turn": 4}, "Neck": {"turn": 14, "pitch": 4}, "RL": on(.55, .35, -30, -8), "RA": hand(.25, 1.95, -3.05, 95, 18, -10, 5), "LA": ROBE},
-        "thru": {"root": {"turn": -34, "z": -.2, "sink": .06}, "Waist": {"turn": -12}, "Neck": {"turn": 40, "pitch": 4}, "RL": on(.55, .35, -36, -8), "RA": hand(1.75, 1.95, -2.35, 90, 40, -40, 4), "LA": ROBE},
+        "hit": {"root": {"turn": -20, "z": -.62, "sink": .14}, "Waist": {"turn": 4}, "Neck": {"turn": 14, "pitch": 4}, "LL": on(-.45, -1.2, 12), "RL": on(.55, .35, -30, -20), "RA": hand(.25, 1.95, -3.6, 95, 18, -10, 5), "LA": ROBE},
+        "thru": {"root": {"turn": -34, "z": -.66, "sink": .14}, "Waist": {"turn": -12}, "Neck": {"turn": 40, "pitch": 4}, "LL": on(-.45, -1.2, 12), "RL": on(.55, .35, -36, -20), "RA": hand(1.75, 1.95, -2.85, 90, 40, -40, 4), "LA": ROBE},
     },
     "Light2": {      # the hand comes back to his hip, he turns away on it; the palm, straight, in the chest
         "wind": {"root": {"turn": -66, "z": .08, "sink": .16}, "Waist": {"turn": -14}, "Neck": {"turn": 74, "pitch": 4}, "RA": held(1.2, -.35, .1, -45, 22, 0, 110, swing=-60), "LA": ROBE},

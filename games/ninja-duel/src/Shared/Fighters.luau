@@ -22,10 +22,12 @@ local Fighters = {
 			Light1={startup=.9,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.57,damage=1.21,zone="head",side=-1},
 			Light2={startup=1.1,recovery=.9,travel=1.12,angle=-.3,kind="slash",stun=.53,damage=1.21,side=1},
 			Light4={startup=1.11,active=1.08,recovery=.9,travel=1.08,angle=.24,kind="slash",stun=.64,damage=1.21,side=-1},
-			Light3={startup=1.75,recovery=.88,travel=1.2,angle=.36,impulseZ=52,damage=1.32,kind="knee",side=-1},Launcher={startup=.72,travel=1.16,impulseY=62},
-			DashAttack={startup=.78,travel=1.16,angle=-.18},Air1={startup=1.125,angle=.24,damage=1.15},Air2={startup=1.667,angle=-.3,damage=1.15},Slam={startup=1.267,recovery=.86},
+			Light3={startup=1.75,recovery=.88,travel=1.2,angle=.36,impulseZ=52,damage=1.32,kind="knee",side=-1},Launcher={startup=1,travel=1.16,impulseY=62},
+			DashAttack={startup=1.5,travel=1.16,angle=-.18},Air1={startup=1.125,angle=.24,damage=1.15},Air2={startup=1.667,angle=-.3,damage=1.15},Slam={startup=1.267,recovery=.86},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=1.875},AirSpike={startup=1.778},AirSwitch={startup=1.2},AirFlip={startup=1.118},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			Sweep={startup=1.333},AngleStep={startup=1.625},KneeStrike={startup=1.625},Throw={startup=1.667},ThrowUp={startup=1.667},
 		},
 		Skin = { 225, 196, 166 }, Hair = { 225, 228, 212 }, Outfit = { 45, 104, 156 },
 		Techniques = {
@@ -67,13 +69,17 @@ local Fighters = {
 			Light1={startup=1.15,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.74,damage=1.38,side=1},
 			Light2={startup=1.6,active=1.33,recovery=.88,travel=.9,range=7,chainTool=true,kind="palm",stun=.78,damage=1.38,side=-1},
 			Light4={startup=2,active=1.33,recovery=.9,travel=.92,range=6.6,stun=.87,damage=1.38,side=-1},
-			Light3={startup=2.5,active=1.1,recovery=1.0,travel=.86,impulseZ=60,kind="kick",damage=1.49,side=-1},Heavy={startup=.98,recovery=1.02,travel=.9},
+			Light3={startup=2.5,active=1.1,recovery=1.0,travel=.86,impulseZ=60,kind="palm",damage=1.49,side=-1},
+			-- (26/12) a hand laid on his head: he folds up where he stands, he is not sent off
+			Heavy={startup=.98,recovery=1.02,travel=.9,impulseY=6,impulseZ=12},
 			-- (07/11, Studio + gate: the body flew off at ~23 studs/s and the E chase,
 			-- ending where it was, came up 5 studs short: both air strikes missed)
-			Launcher={startup=1.0,travel=.86,impulseY=53,impulseZ=10},DashAttack={startup=.95,travel=.92},
+			Launcher={startup=1.235,travel=.86,impulseY=53,impulseZ=10},DashAttack={startup=1.7,travel=.92},
 			Air1={startup=1.375,travel=.9,damage=1.15},Air2={startup=1.889,travel=.88,damage=1.15},Slam={startup=1.533,recovery=1.0},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.25},AirSpike={startup=2.444},AirSwitch={startup=1.4},AirFlip={startup=1.176},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			Sweep={startup=1.5},FeintStep={startup=1.5},CounterPalm={startup=2},Throw={startup=1.667},ThrowUp={startup=1.667},
 		},
 		Skin = { 197, 164, 143 }, Hair = { 30, 31, 43 }, Outfit = { 69, 49, 66 },
 		Techniques = {
@@ -114,10 +120,12 @@ local Fighters = {
 			Light2={startup=1.2,active=1.17,recovery=.9,travel=1.0,range=6.6,kind="tenketsu",stun=.61,damage=1.32,side=-1},
 			Light4={startup=1.33,active=1.17,recovery=.9,travel=1.0,range=6.4,kind="tenketsu",zone="body",stun=.68,damage=1.32,side=1},
 			Light3={startup=1.83,recovery=.96,travel=1.05,impulseZ=54,kind="palm",damage=1.43},PalmThrust={startup=1.75,damage=1.38,side=-1},Heavy={startup=1.02,recovery=1.0,kind="palm"},
-			Launcher={startup=.98,travel=.95,impulseY=56},DashAttack={startup=.94,travel=1.02},
+			Launcher={startup=1.176,travel=.95,impulseY=56},DashAttack={startup=1.6,travel=1.02},
 			Air1={startup=1.25,damage=1.15},Air2={startup=1.667,damage=1.15},Slam={startup=1.333},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.25},AirSpike={startup=2},AirSwitch={startup=1.4},AirFlip={startup=1.353},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			Sweep={startup=1.5},CircleStep={startup=1.667},Throw={startup=1.667},ThrowUp={startup=1.667},
 		},
 		Skin = { 228, 202, 178 }, Hair = { 52, 36, 30 }, Outfit = { 226, 220, 206 },
 		Techniques = {
@@ -136,7 +144,7 @@ local Fighters = {
 		Routes = "rising: a kick into Shadow of the Dancing Leaf (heavy in the air: LION COMBO)  ·  low: kick sweep  ·  around: vault over into a back kick  ·  air: drive / axe kick (spike) / switch",
 		Description = "Pressure. Kicks, wire and fire. A launcher he follows into the air and a Chidori that ends everything — or him.",
 		Health = 136, Chakra = 105, ChakraRegen = 7.5, Speed = 19, SprintScale = 1.1, JumpScale = 1.15, AirControlScale = 1.15, AccelerationScale = 1.12,
-		CombatTravel = 1.12, CombatDamage = 1.2, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
+		CombatTravel = 1.12, CombatDamage = 1.28, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
 		ComboToolCancel = true, CombatStyle = "Lion", Tool = "Shuriken",
 		-- Aggressive shuriken use: a fast pair and a short recovery.
 		ToolMastery = { Kind = "shuriken", Count = 2, Speed = 92, Damage = 2, Recover = .6 },
@@ -148,7 +156,8 @@ local Fighters = {
 		-- launcher becomes the Dancing Leaf (CursedLeaf), the drain doubles when
 		-- he stops landing blows (Hunger) and pauses after each one (Feed, s),
 		-- and the cursed body takes more (Vulnerability).
-		Awakening = { Name = "CURSE MARK", Speed = 1.15, Damage = 1.12, Regen = 1.3, Cooldown = 0.6, HealthDrain = 1.4, Hunger = 2, Feed = 0.6, Vulnerability = 0.12, Extension = true, CursedLeaf = true, Color = { 120, 60, 200 } },
+		-- (26/12, BAL-002) the mark cost him more than it gave: 9 % of his life a round
+		Awakening = { Name = "CURSE MARK", Speed = 1.15, Damage = 1.12, Regen = 1.3, Cooldown = 0.6, HealthDrain = 1, Hunger = 2, Feed = 0.6, Vulnerability = 0.12, Extension = true, CursedLeaf = true, Color = { 120, 60, 200 } },
 		-- (24/12, François: « un moteur de combat jouissif, des animations jouissives aussi »;
 		-- measured) Hammered, his four blows landed at .08, .27, .43 and .65 s: the wind-ups
 		-- drawn up to twice too fast, the follow-through never seen, and whoever held his
@@ -161,10 +170,12 @@ local Fighters = {
 			Light2={startup=1.3,active=1.25,stun=.66,damage=1.32,range=6.6,kind="strike",zone="head",side=-1},
 			Light4={startup=1.25,active=1.33,stun=.72,damage=1.32,kind="kick",zone="chin",side=-1},
 			Light3={startup=1.8,active=1.15,recovery=1.05,impulseZ=62,range=6.8,damage=1.38,side=1},
-			DashAttack={startup=1.2,active=1.05,travel=1.1,stun=.6,damage=1.15},
+			DashAttack={startup=1.6,active=1.05,travel=1.1,stun=.6,damage=1.15},
 			Air1={startup=1.375,active=1.2,damage=1.15},Air2={startup=1.444,active=1.15,damage=1.15},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.25},AirSpike={startup=2},AirSwitch={startup=1.6},Slam={startup=1.333},AirFlip={startup=1.235},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			LionKick={startup=1.333},Sweep={startup=1.583},VaultKick={startup=1.667},KneeStrike={startup=1.875},FlyingKick={startup=1.6},Throw={startup=1.667},ThrowUp={startup=1.667},
 		},
 		Skin = { 236, 210, 190 }, Hair = { 24, 26, 40 }, Outfit = { 34, 40, 72 },
 		Techniques = {
@@ -223,8 +234,12 @@ local Fighters = {
 			Light1={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.7,side=-1},Light2={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=.74,stun=.66,side=-1},
 			-- (25/12, DEC-070: each lash holds until the next, the last can be guarded)
 			Light4={startup=1.8,recovery=1.45,travel=.25,range=8.5,depth=7.5,offset=4.3,width=3.4,damage=1.19,stun=.72,zone="chin",side=-1},
-			Light3={startup=2.2,recovery=1.5,travel=.25,range=9,depth=8,offset=4.5,width=4.2,impulseZ=56,damage=.74},DashAttack={startup=1.1,travel=.8,range=8.5},
+			Light3={startup=2.2,recovery=1.5,travel=.25,range=9,depth=8,offset=4.5,width=4.2,impulseZ=56,damage=.74},DashAttack={startup=1.7,travel=.8,range=8.5},
 			Air1={startup=1.75,range=8,damage=1.15},Air2={startup=1.889,range=8,damage=1.15},Slam={startup=1.6},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			SandLowWave={startup=1.25},SandGlide={startup=1.417},Throw={startup=1.667},ThrowUp={startup=1.667},
+			-- (his feet do not move: what the others do in two steps, the sand does for him; it holds the body away from him)
+			Grab={range=6.4,depth=4.4,offset=3.8,hold=4.6},
 		},
 		Skin = { 236, 214, 196 }, Hair = { 164, 42, 34 }, Outfit = { 52, 46, 52 },
 		Techniques = {
@@ -277,9 +292,11 @@ local Fighters = {
 			Light4={startup=1.33,active=1.08,recovery=.9,travel=1.1,stun=.57,damage=1.32,kind="palm",zone="belly",side=1},
 			Light5={startup=1.1,active=1.25,recovery=.9,range=6.6,kind="strike",stun=.8,damage=1.05,side=-1},
 			Light3={startup=2.25,active=1.1,recovery=.95,impulseZ=62,range=6.8,damage=1.1,zone="head",side=-1},Heavy={startup=.9},
-			DashAttack={startup=.9,travel=1.15},Air1={startup=1.25,damage=1.15},Air2={startup=1.778,damage=1.15},
+			DashAttack={startup=1.6,travel=1.15},Air1={startup=1.25,damage=1.15},Air2={startup=1.778,damage=1.15},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.125},AirSpike={startup=2},AirSwitch={startup=1.6},Slam={startup=1.333},AirFlip={startup=1.353},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			LeafRising={startup=1.462},LeafHurricane={startup=1.636},LeafWhirlwind={startup=1.583},KneeStrike={startup=1.875},FlyingKick={startup=1.6},Throw={startup=2.75},ThrowUp={startup=1.667},
 		},
 		Skin = { 238, 208, 180 }, Hair = { 16, 16, 20 }, Outfit = { 52, 140, 66 },
 		Techniques = {
@@ -342,9 +359,11 @@ local Fighters = {
 			Light4={startup=1.44,active=1.33,recovery=.96,travel=1.12,zone="belly",stun=.78,damage=1.22,kind="kick",side=-1},
 			Light5={startup=1.8,active=1.33,recovery=.94,travel=1.08,zone="head",stun=.84,damage=1.22,side=1},
 			Light3={startup=2.33,active=1.1,recovery=1.0,impulseZ=60,kind="kick",damage=1.28,side=-1},Heavy={startup=1.0,recovery=1.04},
-			DashAttack={startup=.95,travel=1.1},Air1={startup=1.5,damage=1.15},Air2={startup=1.778,damage=1.15},
+			DashAttack={startup=1.7,travel=1.1},Air1={startup=1.5,damage=1.15},Air2={startup=1.778,damage=1.15},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.375},AirSpike={startup=2.222},AirSwitch={startup=1.8},Slam={startup=1.533},AirFlip={startup=1.353},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			Tackle={startup=1.5},MirrorClone={startup=1.455},Headbutt={startup=1.7},HeadDive={startup=1.417},Throw={startup=2.75},ThrowUp={startup=1.667},
 		},
 		Skin = { 240, 204, 170 }, Hair = { 250, 206, 70 }, Outfit = { 244, 130, 36 },
 		Techniques = {
@@ -499,10 +518,12 @@ local Fighters = {
 			Light1={startup=1.05,active=1.33,recovery=.92,travel=1.04,stun=.7,damage=1.16,side=1},
 			Light2={startup=1.4,active=1.25,recovery=.9,travel=1.04,kind="kick",stun=.65,damage=1.16,zone="legs",side=-1},
 			Light4={startup=1.44,active=1.25,recovery=.92,travel=1.04,stun=.79,damage=1.16,kind="slash",side=1},
-			Light3={startup=2.25,active=1.1,recovery=.96,impulseZ=58,damage=1.21,zone="chin",side=-1},Heavy={startup=.98},
-			Launcher={startup=.96,impulseY=56},DashAttack={startup=.92,travel=1.08},Air1={startup=1.375,damage=1.15},Air2={startup=1.778,damage=1.15},
+			Light3={startup=2.25,active=1.1,recovery=.96,impulseZ=58,damage=1.21,zone="body",kind="slash",side=-1},Heavy={startup=.98},
+			Launcher={startup=1.235,impulseY=56},DashAttack={startup=1.6,travel=1.08},Air1={startup=1.375,damage=1.15},Air2={startup=1.778,damage=1.15},
 			-- (25/12, François: « après, vois les animes en l'air ») the blows of the air wound up as on the ground (tools/blender/p11_air.py)
 			AirDrive={startup=2.125},AirSpike={startup=2.111},AirSwitch={startup=1.4},Slam={startup=1.4},AirFlip={startup=1.235},
+			-- and those of the ground that are not the string's (tools/blender/p12_moves.py)
+			Sweep={startup=1.583},FeintStep={startup=1.6},KneeStrike={startup=2},Throw={startup=1.667},ThrowUp={startup=1.667},
 		},
 		Skin = { 226, 200, 178 }, Hair = { 214, 218, 222 }, Outfit = { 40, 50, 72 },
 		Techniques = {

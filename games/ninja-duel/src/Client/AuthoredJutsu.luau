@@ -78,4 +78,20 @@ for name,clip in require(script.Parent.AuthoredJutsu48e) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu48f) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu48g) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu48h) do all[name]=clip end
+-- 26/12, the rest of a duel: the heavies, the specials, the dash, the holds and the throws, how each is taken and guarded (tools/blender/p12_moves.py)
+for name,clip in require(script.Parent.AuthoredJutsu49) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49b) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49c) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49d) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49e) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49f) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49g) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49h) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49i) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49j) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49k) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49l) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49m) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49n) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu49o) do all[name]=clip end
 return all

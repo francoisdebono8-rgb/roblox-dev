@@ -261,11 +261,11 @@ end
 -- (tests/RivalLevels.sim.luau, Server/AI.LEVELS): the same kit on both sides.
 R.STRENGTH={{780,0},{1000,.4},{1100,.65},{1250,1},{1450,1.5},{1700,2.1},{2000,3.1},{2100,4}}
 -- What a kit alone is worth in the computer's hands, in points: at the same strength on
--- both sides Sand wins 58 rounds in 100, GentleFist 41 (measured, 25/12, easy and normal,
--- 112 rounds a kit: tests/kit_matrix.py, after the eight new rhythms; they were 77 and 32).
+-- both sides Legion wins 61 rounds in 100, Flashstep 43 (measured, 26/12, easy and normal,
+-- 224 rounds a kit: tests/kit_matrix.py, once every blow of a duel had its new rhythm).
 -- Taken off, so that two rivals of one rating are as hard. To be measured again when a
 -- kit's blows change.
-R.EDGE={Sand=55,Copycat=35,Legion=35,Flashstep=15,Leaf=-15,Mirage=-30,Lion=-40,GentleFist=-60}
+R.EDGE={Legion=80,Sand=35,Copycat=5,Lion=-15,Leaf=-15,GentleFist=-35,Mirage=-35,Flashstep=-50}
 function R.strength(rating,kit)
 	rating-=kit and R.EDGE[kit] or 0
 	local t=R.STRENGTH

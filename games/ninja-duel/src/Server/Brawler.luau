@@ -526,8 +526,15 @@ function Brawler.crash(c,a)
  return true
 end
 -- (26/12) A body that comes down on the floor from `from` studs or more is hit by it: harder past `hard` studs/s; it stays down
--- `least` seconds.
-Brawler.FLOOR={from=2.5,hard=60,least=.42}
+-- `least` seconds, `low` when it was knocked down where it stood. The client is told of it (`hitMove`) `told` seconds after the blow,
+-- never before.
+Brawler.FLOOR={from=2.5,hard=60,least=.42,low=.34,told=.1}
+function Brawler.floorHits(c,a)
+ local f=a.floored
+ if not f or c.now<f.at then return end
+ a.floored=nil
+ if a.reaction=="Knockdown" then a.hitMove=f.move;a.reactionStartedAt=c.now end
+end
 -- `cause` (optional): what threw the body (a move or technique name); a wall
 -- the flight ends on reports it, so the client can say which blow did it.
 -- (27/11, passe 4) The reactions that throw a body: off a wall it stood on
@@ -572,7 +579,7 @@ function Brawler.react(c,a,kind,velocity,duration,source,cause)
    a.reactionUntil=math.max(a.reactionUntil,c.now+Config.Flight.Air)
   end
  end
-	 a.reactionSource=source;a.reactionCause=cause
+	 a.reactionSource=source;a.reactionCause=cause;a.floored=nil
  a.pending=nil;a.buffered=nil;a.attackName=nil;a.guardHeld=false;a.state="Neutral";a.untilTime=c.now
  -- Hit out of it: his own strings and re-entry are over.
  Brawler.resetStrings(a);a.rush=nil;a.arrivalRecovery=nil;a.rushArriveUntil=0
@@ -718,6 +725,8 @@ function Brawler.start(c,a,name,drop)
 		spec.chainTool=profile.chainTool;spec.depth=profile.depth or spec.depth;spec.damageScale=profile.damage;spec.offset=profile.offset or spec.offset;spec.width=profile.width or spec.width;spec.impulse=Vector3.new(spec.impulse.X,profile.impulseY or spec.impulse.Y,profile.impulseZ or spec.impulse.Z)
 		-- A weapon's reach: the step-in stops further out (Temari's iron fan).
 		spec.contact=profile.contact or spec.contact
+		-- (26/12) how far from him the body he holds is kept: the sand's hold is not in his arms
+		spec.hold=profile.hold
 		-- (24/12) How long it holds the body it lands on: a kit whose blows are further
 		-- apart holds longer, or its own string would let go between two of them.
 		spec.stun=profile.stun or spec.stun
@@ -1783,7 +1792,8 @@ function Brawler.hit(c,a,p)
   if p.name=="Grab" then
    if not c:targetValid(a,b,spec.range,Config.Contact.Facing) then return false end
    local donor=p.donor
-   donor.hitbox.CFrame=a.root.CFrame*CFrame.new(0,0,-2)
+   donor.hitbox.CFrame=a.root.CFrame*CFrame.new(0,0,-(spec.offset or 2))
+   if spec.depth then donor.hitbox.Size=Vector3.new(5,5,spec.depth) end
    local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Include;params.FilterDescendantsInstances={b.model}
    if #workspace:GetPartBoundsInBox(donor.hitbox.CFrame,donor.hitbox.Size,params)==0 then return false end
   else
@@ -1798,7 +1808,10 @@ function Brawler.hit(c,a,p)
   if b.invulnerableUntil>c.now or b.grabbedBy or b.reaction=="Wakeup" then return false end
   Brawler.releaseGrab(b);b.pending=nil;b.state="Neutral";b.guardHeld=false
   b.lastHurt=c.now; b.reaction="Grabbed";b.reactionUntil=c.now+.8;b.grabbedBy=a;a.grabVictim=b;b.grabbedAt=c.now
-  a.grabUntil=c.now+.8;Brawler.event(c,a,"GrabHit");return true
+  a.grabUntil=c.now+.8;a.grabHold=spec.hold
+  -- (26/12, « tout ce qui peut intervenir dans un duel ») and which hold it is: each kit has its own (Client/AuthoredJutsu49)
+  b.hitMove=Brawler.moveName(a,"Grab");b.hitZone=spec.zone;b.hitKind=spec.kind
+  Brawler.event(c,a,"GrabHit");return true
  end
  if p.name=="Throw" or p.name=="ThrowUp" then
   c.damageTag=p.name;success=c:damage(a,b,spec.damage*(a.def.CombatDamage or 1),false,true);c.damageTag=nil
@@ -1962,7 +1975,7 @@ function Brawler.step(c,a,dt)
   if a.carry then Brawler.carried(c,a,b,dt)
   elseif c.now>=(a.grabUntil or 0) or a.health<=0 or b.health<=0 then Brawler.releaseGrab(a)
   else
-   local pos=a.root.Position+a.root.CFrame.LookVector*2.6
+   local pos=a.root.Position+a.root.CFrame.LookVector*(a.grabHold or 2.6)
    local delta=pos-b.root.Position
    local grip=b.root.Position+(if delta.Magnitude>.001 then delta.Unit*math.min(delta.Magnitude,26*dt) else Vector3.zero)
    -- (07/11, game feel: a body grabbed from behind spun 179 deg in one
@@ -2096,7 +2109,9 @@ function Brawler.step(c,a,dt)
       local by=a.reactionSource
       if by and by.lotusEntry and by.lotusEntry.target==a then
        local victim=a
-       c:schedule(c.now+.06,function() Brawler.lotusEntry(c,by,victim) end)
+       -- (he meets it .16 s after the bounce, however long the kick is wound up)
+       local kick=by.def.AttackProfile and by.def.AttackProfile.FlyingKick
+       c:schedule(c.now+math.max(0,.16-Attacks.FlyingKick.startup*(kick and kick.startup or 1)),function() Brawler.lotusEntry(c,by,victim) end)
       end
       -- The floor keeps the spike (EMB-004): a crater where the body went in.
       WorldReaction.landing(c,a,hit,-velocity.Y)
@@ -2108,12 +2123,13 @@ function Brawler.step(c,a,dt)
        a.reactionUntil=math.min(a.reactionUntil,c.now+.55);Brawler.event(c,a,"LandedSlam")
        -- (26/12, François: « corriger ce qui n'est pas cohérent [...] dans l'anim elle-même ») fallen from up there: the floor hits
        -- him, and he stays on it long enough for it to be seen (a long fall outlived its own reaction: he stood up as he touched it)
+       -- (26/12) and so for one knocked down where he stood: a shorter fall, the same floor
        local F=Brawler.FLOOR
-       if (a.fellFrom or 0)-a.root.Position.Y>=F.from then
-        a.hitMove=if -velocity.Y>=F.hard then "Floor.Hard" else "Floor.Soft";a.reactionStartedAt=c.now
-        a.reactionUntil=math.max(a.reactionUntil,c.now+NinjaArts.downTime(a,F.least))
-        a.invulnerableUntil=math.max(a.invulnerableUntil or 0,a.reactionUntil+.24)
-       end
+       local high=(a.fellFrom or 0)-a.root.Position.Y>=F.from
+       a.reactionUntil=math.max(a.reactionUntil,c.now+NinjaArts.downTime(a,if high then F.least else F.low))
+       a.invulnerableUntil=math.max(a.invulnerableUntil or 0,a.reactionUntil+.24)
+       -- (told once the blow itself has been: some put him down on the next frame)
+       a.floored={move=if high and -velocity.Y>=F.hard then "Floor.Hard" else "Floor.Soft",at=math.max(c.now,(a.reactionStartedAt or 0)+F.told)}
       end
       if a.reaction=="Knockback" and a.flung then
        -- (27/11) the vol plané comes down on its back: it bounces, slides
@@ -2169,6 +2185,7 @@ function Brawler.step(c,a,dt)
     -- string to drive forward instead of the attacker walking into it.
     Motor.travel(a,c,velocity,velocity.Magnitude*dt);velocity*=math.exp(-dt*(if a.reaction=="HitStun" then 8 else 14))
    end
+		 Brawler.floorHits(c,a)
 		 a.reactionVelocity=velocity;return true
   end
  end

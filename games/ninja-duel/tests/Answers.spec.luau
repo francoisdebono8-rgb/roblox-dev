@@ -140,7 +140,7 @@ test("the guard is on the blow before it lands, is driven home by it, and comes 
 	assert(late and driven,"nothing shown")
 	assert(angle(late.Root,driven.Root)+(late.Root.Position-driven.Root.Position).Magnitude*20>6,"a blow that falls short drives him back")
 	assert(Motion.kept(move,-Motion.SEEN-.01,false,own)==nil and Motion.kept(move,.2,false,own)==nil and Motion.kept(move,1,true,own)==nil,"it goes on")
-	assert(Motion.kept("Lion.DashAttack",0,true,own)==nil,"a blow without a cover")
+	assert(Motion.kept("Lion.Grab",0,true,own)==nil,"a hold, and he covers up")
 	-- and the clip is entered from his own guard, whatever it is, without a jump
 	local first=Motion.kept(move,-Motion.SEEN+1/60,false,own)
 	for _,k in JOINTS do assert(angle(first[k],own[k])<40,k.." jumps into the guard") end
@@ -194,7 +194,7 @@ test("a dodge has the shape of what it avoids, and goes where he asks",function(
 	local function shape(move,side,ahead,t,close) return (Motion.slipFor({move=move,blow=1,t=t or -.1,close=close or 0},side,ahead)) end
 	assert(shape("Leaf.Light1",-1,0)=="Slip.past.L" and shape("Flashstep.Light1",1,0)=="Slip.under.R" and shape("Lion.Light4",0,-1)=="Slip.back.B"
 		and shape("Legion.Light2",0,1)=="Slip.out.F" and shape("Copycat.Light2",1,.2)=="Slip.over.R","by the blow")
-	assert(shape("Leaf.Light1",1,0,-.6)==nil and shape("Leaf.Light1",1,0,.2)==nil and shape("Leaf.Light1",1,0,-.1,9)==nil and shape("Lion.Heavy",1,0)==nil and Motion.slipFor(nil,1,0)==nil,"nothing is coming")
+	assert(shape("Leaf.Light1",1,0,-.6)==nil and shape("Leaf.Light1",1,0,.2)==nil and shape("Leaf.Light1",1,0,-.1,9)==nil and shape("Lion.Grab",1,0)==nil and Motion.slipFor(nil,1,0)==nil,"nothing is coming")
 	for _,kit in KITS do for _,blow in string_(kit) do for _,way in {{-1,0},{1,0},{0,-1},{0,1}} do assert(shape(kit.."."..blow,way[1],way[2]),kit.."."..blow..": no way out") end end end
 	-- drawn: out of the way of it by the time it would have landed (contact - .1 s, then four frames)
 	local f=run("Leaf","GentleFist",1.2,1,{"dodge","Light1","L"})
@@ -364,7 +364,7 @@ test("an answer from the side turns the body to the blow, from behind it is the 
 	local function at(deg,t) return Motion.answer({fighterId="Leaf",hitMove="Lion.Light1",hitAngle=deg},t or .06) end
 	assert(at(0) and at(45) and not at(100) and not at(180),"from where")
 	assert(angle(at(0).Root,at(45).Root)>40,"he is not turned to it")
-	assert(Motion.answer({fighterId="Leaf",hitMove=nil,hitAngle=0},.06)==nil and Motion.answer({fighterId="Leaf",hitMove="Lion.Heavy",hitAngle=0},.06)==nil,"a blow without an answer")
+	assert(Motion.answer({fighterId="Leaf",hitMove=nil,hitAngle=0},.06)==nil and Motion.answer({fighterId="Leaf",hitMove="Temari.Heavy",hitAngle=0},.06)==nil,"a blow without an answer")
 	-- let go early (a buff, a counter): his own stance is back when he is
 	local own=Authored.sample("Leaf.Idle",0)
 	local c=Authored.clip("Taken.Lion.Light1")

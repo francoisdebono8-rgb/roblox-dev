@@ -34,7 +34,9 @@ Presentation.STOP={light=.07,air=.07,flow=.06,palm=.06,kunai=.035,shuriken=.03,b
 -- and a last blow the client had guessed as a light one, its sound, its kick and its stop with
 -- it) A string climbs: each blow of it weighs more than the one before, and the last one lands
 -- for good. `step`: 1, 2, 3, then "last" (what throws, what sends up, what slams).
-Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2}
+-- (26/12) The specials with the string's: what goes on after them stops the screen no longer than its blows do.
+Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2,KneeStrike=3,LeafHurricane=3,VaultKick=3,LeafWhirlwind=3,Headbutt=3,
+	AngleStep=2,FeintStep=2,CircleStep=2,SandGlide=2,MirrorClone=2}
 Presentation.STEP_STOP={.05,.075,.1,last=.17,hold=.06}      -- (hold: a body taken in his arms, the floor is the blow)
 Presentation.SNAP=.06
 -- (25/12, the answers to the blows, tools/blender/p10_answers.py) What is left, `t` seconds after the screen lets go, of the
@@ -78,7 +80,9 @@ function Presentation.holdOf(h)
 end
 local STRUCK={light=true,air=true,finisher=true,launcher=true,slam=true}   -- a blow on a body, not a blade nor a jutsu
 function Presentation.stepOf(name,style)
-	if style=="finisher" or style=="launcher" or style=="slam" or (name and Presentation.guessStyle(name)=="finisher") then return "last" end
+	if style=="finisher" or style=="launcher" or style=="slam" or (name and Presentation.guessStyle(name)~="light") then return "last" end
+	local spec=Attacks[name or ""]
+	if spec and spec.reaction=="Launched" then return "last" end      -- (26/12: what sends him up landed like the first blow of a string)
 	return Presentation.STEPS[name or ""] or 1
 end
 -- (pure) What the server will call the contact of the move `name` (Combat.damage).
@@ -744,7 +748,9 @@ function Presentation.struckAgain(clock,actor)
 end
 -- What he answers at once, on his feet, and in the air (25/12, « les animes en l'air »: `up`, he hangs there: thrown on, driven
 -- down, slammed). The rest of the server's words wait for the server: what they do to a body (a wall, a hold) is not in the blow.
-Presentation.TAKES={ground={HitStun=true,Knockback=true},air={Juggled=true,Knockback=true,Spiked=true,Knockdown=true,Grabbed=true}}
+-- (26/12, « tout ce qui peut intervenir dans un duel ») On his feet too: sent up, tripped, knocked down.
+Presentation.TAKES={ground={HitStun=true,Knockback=true,Launched=true,Juggled=true,Knockdown=true},air={Juggled=true,Knockback=true,Spiked=true,Knockdown=true,Grabbed=true}}
+Presentation.OFF={Launched=true,Juggled=true,Knockdown=true}      -- (off his feet from the instant it lands: he is drawn so before the server says so)
 function Presentation.struckBy(h,name,me,them,look,up)
 	local spec,prof=profileOf(name,h and h.fighterId)
 	local move=Presentation.moveOf(h,name)
@@ -759,7 +765,7 @@ function Presentation.struckBy(h,name,me,them,look,up)
 	from=from.Unit;face=face.Unit
 	return {reaction=reaction,hitMove=move,hitFrom=from,hitAngle=math.deg(math.atan2(face:Cross(from).Y,face:Dot(from))),hitStrength=.4,
 		hitZone=prof.zone or spec.zone,hitKind=prof.kind or spec.kind,hitTwist=prof.side or spec.side or 1,
-		reactionFor=if reaction=="HitStun" then prof.stun or spec.stun else nil,up=up==true or nil}
+		reactionFor=if reaction=="HitStun" then prof.stun or spec.stun else nil,up=up==true or nil,airborne=if Presentation.OFF[reaction] then true else nil}
 end
 function Presentation:applyTaken(actor,now)
 	local g=self.takenGuess
@@ -1313,7 +1319,8 @@ local function clockFor(self,key,actor,now)
  -- kind (Light1 -> Light2 are both HitStun), so every hit reads as a hit.
  if Presentation.struckAgain(clock,actor) then clock.reactionAt=now end
  clock.attackElapsed=if actor.attackName then math.max(0,at-clock.attackAt) else 0
- if struck and actor.reaction then clock.taken=math.clamp(now-clock.reactionAt,0,Presentation.SNAP) end
+ -- (26/12) (thrown on the floor while the screen is still stopped on the blow: the floor waits for him)
+ if struck and actor.reaction then clock.taken=if clock.floor then 0 else math.clamp(now-clock.reactionAt,0,Presentation.SNAP) end
  clock.reactionElapsed=if not actor.reaction then 0 elseif struck then clock.taken else math.max(0,at-clock.reactionAt)
  return clock
 end
