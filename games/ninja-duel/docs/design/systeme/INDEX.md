@@ -19,8 +19,8 @@ rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout 
 | Combat : l'écran | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightHud`, `FightTouch` (téléphone) ; `tests/FightHud` le compare à `mesures.json` | trois signes à dessiner (boîte de réception, 26/12), l'éclat du coup |
 | Combat : caméra et sol | à intégrer | `combat*`, `combat-impact*` | § 4, points 1 et 2 |
 | Techniques (dojo) | à intégrer | `dojo*` ; les cinq dessins du Vengeur sont déjà dans le code (`Ink.draw`, clés `tech_…`) | les dessins des sept autres combattants |
-| Progression | à intégrer | `progression*` | la plaque de rang est un tracé, à passer en `Ink.shape` ou en image |
-| Passage de rang | à intégrer | `passage-de-rang*` | l'enchaînement (§ 4) |
+| Progression | à intégrer | `progression*` | la plaque de rang est prête : `Client/RankPlate` (`Plate.new(parent,"Jonin",z)`, six métaux) |
+| Passage de rang | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `RankUp`, `RankPlate` ; `tests/RankUp` le compare à `mesures.json` | le son de métal à choisir dans Studio |
 | Choix du combattant | à intégrer | `combattants*` | la pose de chacun des huit |
 | Victoire, défaite | **posé dans le jeu** (DEV, 26/12), dessiné avec le vrai code, pas encore vu dans Studio | `FightEnd` ; `tests/FightEnd` le compare à `mesures.json` | le vrai corps, le flou et le gris à voir dans Studio |
 | Affiche | **posée dans le jeu** (DEV, 26/12), dessinée avec le vrai code, pas encore vue dans Studio | `FightPoster` (l'affiche quand on l'a défié ; ses mots seuls avant un autre duel ; les manches, BEGIN) ; `tests/FightPoster` | les deux vrais corps à voir dans Studio ; affiche ou poses d'entrée pour tous les duels : à DESIGN de dire |

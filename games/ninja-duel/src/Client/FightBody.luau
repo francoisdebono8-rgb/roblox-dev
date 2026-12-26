@@ -5,6 +5,7 @@
 --                                             `face`: a drawn face; `turn`: degrees, how much of his side is seen
 --   body:pose(t)        where he is `t` seconds after the page came (99: at rest in the last one)
 --   body:show(v)        0..1, how much of him is seen
+--   body:mood(face)     another of our faces
 --   body:gone()
 -- Presentation only.
 local K=require(script.Parent.PageKit)
@@ -41,8 +42,7 @@ function B.new(holder,model,o)
 		f.plates={}
 		self.over=K.make("Frame",holder,{Name="Face",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=z+1})
 		self.face=K.make("ImageLabel",self.over,{Name="Sketch",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=z+1})
-		local im=self.face
-		task.spawn(function() local p=I.picture("face_"..o.face);if p and im.Parent then im.ImageContent=p end end)
+		self:mood(o.face)
 	end
 	-- (framed as he will end)
 	self:pose(99)
@@ -50,6 +50,13 @@ function B.new(holder,model,o)
 	f.cam.CFrame=B.lens(cf.Position,size,o.turn)
 	self:show(1)
 	return self
+end
+-- Another of our faces.
+function B:mood(name:string)
+	local im=self.face
+	if not im or self.moodIs==name then return end
+	self.moodIs=name
+	task.spawn(function() local p=I.picture("face_"..name);if p and im.Parent and self.moodIs==name then im.ImageContent=p end end)
 end
 function B:pose(t:number)
 	local f=self.f

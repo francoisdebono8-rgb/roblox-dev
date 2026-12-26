@@ -35,6 +35,7 @@ E.CLOSE=.35 -- the other's life under which he was « that close »
 E.FACE={won="joy",lost="tired"}
 E.POSES={won={{"Win",.30},{"WinOn",.62}},lost={{"Kneel",.34},{"KneelOn",.90}}}
 E.TURN=14 -- seen from the front, a little on his side
+E.RANK=2.1 -- s this card is read, its figures done rolling, before the new rank he owes to it (Client/RankUp)
 E.INK={.70,.42} -- the share of the stroke that is thick enough to write on, and its middle: past it the brush runs dry
 
 -- ------------------------------------------------------------------ pure
@@ -173,6 +174,7 @@ function E:turn(on:boolean)
 	self.on=on
 	local ui=self.ui
 	self.root.Visible=on
+	self.risen=nil
 	if on then
 		local old={};self.old=old
 		put(old,ui.resultBox,"Visible",false)
@@ -191,9 +193,29 @@ function E:turn(on:boolean)
 end
 function E:close()
 	self.shownAt=nil
+	if self.passage then self.passage:close() end
 	self.ground.Visible=false
 	self.blur.Enabled=false;self.grey.Enabled=false
 	self:undress()
+end
+-- A rank gained by this fight: its own page, once, then this card again.
+function E:rise(ranked,epoch)
+	if not (ranked and ranked.rankUp and ranked.rank) or self.risen==epoch then return end
+	if self.passage==nil then
+		local ok,made=pcall(function()
+			return require(script.Parent.RankUp).new(self.ui,function()
+				self.root.Visible=self.on;self.ground.Visible=self.shownAt~=nil
+				pcall(function() local G=game:GetService("GuiService");if G.SelectedObject then G.SelectedObject=self.ui.rematchButton end end)
+			end)
+		end)
+		if not ok then warn("[FightEnd] "..tostring(made)) end
+		self.passage=ok and made or false
+	end
+	if self.passage and os.clock()-self.shownAt>=E.RANK then
+		self.risen=epoch
+		self.passage:open(ranked)
+		self.root.Visible=false;self.ground.Visible=false
+	end
 end
 -- (Client/UI sets its veil again when the window changes)
 function E:veil() if self.on then self.ui.result.BackgroundTransparency=1 end end
@@ -402,12 +424,18 @@ function E:draw(data,h,b)
 		self:undress()
 		self:enter(0)
 	end
+	self:rise(ranked,data.epoch)
 end
 
 -- ------------------------------------------------------------------ him
 -- (each frame, Client/Main hands the two bodies: Client/UI.faceCams) His own, or the winner's when he only watched.
 function E:bodies(data,mine,theirs)
-	if not self.on or not self.shownAt or self.body~=nil then return end
+	if not self.on or not self.shownAt then return end
+	-- (the page of his rank has its own copy of him: made after this one, before it opens)
+	if self.body~=nil then
+		if self.passage and self.risen~=data.epoch then self.passage:see(mine) end
+		return
+	end
 	local model=if data.spectate and data.winner~="PlayerFighter" then theirs else mine
 	if not model or not model:FindFirstChild("HumanoidRootPart") then return end
 	self.body=false

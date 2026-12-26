@@ -268,6 +268,7 @@ TEST_RUNNERS.append(('lune','tests/Pages.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/FightHud.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/FightEnd.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/FightPoster.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/RankUp.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Interactions.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,

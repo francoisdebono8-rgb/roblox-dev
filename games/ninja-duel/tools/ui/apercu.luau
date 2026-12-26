@@ -269,6 +269,7 @@ local function ending(won)
 	local p={fighter="Leaf",gained=true,amount=if won then 110 else 60,mastery=520,need=300,ryo=if won then 180 else 40,ahead={node={name="Faster Lotus",mastery=0}}}
 	if case=="classe" then p.ranked={before=1124,after=if won then 1146 else 1115,delta=if won then 22 else -9,rank={id="Genin",name="GENIN",from=1100}};p.rival={name="SUMI",won=won,place=20,from=22,of=33,passed=if won then {"SUMI","PAPER YUKI"} else {},next={id="jun",name="JUN THE ECHO",rating=1180},say={who="SUMI",line="Good. You watched me this time."}};b.who="SUMI" end
 	if case=="adepte" then p.mastery=606;p.firstWin=won end
+	if case=="rang" then p.ranked={before=1438,after=1462,delta=24,rankUp=true,purse=700,rank={id="Jonin",name="JONIN",from=1450,index=4,emblem="silver"}} end
 	local over={phase="Result",epoch=1,intro=0,round=3,roundsToWin=2,wins={human=if won then 2 else 1,bot=if won then 1 else 2},human=h,bot=b,winner=if won then h.id else b.id,progress=p,touch=touch}
 	if case=="seul" then over.roundsToWin=1;over.wins={human=1,bot=0} end
 	if case=="tournoi" then over.cup={me=1,seats={"Leaf"},next={roundName="SEMI-FINAL",round=2}} end
@@ -282,6 +283,17 @@ local function ending(won)
 	for _=1,90 do for _,fn in frames do pcall(fn,1/60) end;advance(1/30) end
 	ui.earningUntil=nil;ui:render(over)
 	if ui.ending then pcall(ui.ending.step,ui.ending,1/60) end
+	-- un rang gagné : sa page (Client/RankUp)
+	if case=="rang" and ui.ending then
+		local e=ui.ending
+		if e.passage then e.passage:close() end
+		e.risen=nil;e.shownAt=os.clock()-9;ui:render(over)
+		for _=1,3 do pcall(ui.faceCams,ui,over,me,him);advance(1/60) end
+		if e.passage then
+			e.passage:see(me);if e.passage.body then e.passage.body.born=0 end
+			e.passage.t0=os.clock()-(tonumber(process.env.ND_UI_APRES or "") or 9);local ok,err=pcall(e.passage.step,e.passage);if not ok then print("(rang) "..tostring(err)) end
+		end
+	end
 	return ui
 end
 -- (26/12) ce sur quoi un duel s'ouvre (Client/FightPoster) : l'affiche ; les noms (ND_UI_CAS=autre : le second plan) ;
