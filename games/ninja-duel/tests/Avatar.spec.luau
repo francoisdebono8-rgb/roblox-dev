@@ -174,7 +174,8 @@ test("an avatar grows to the prodigies' height, measured from its joints at rest
 	assert(AvatarBody.growth((fakeAvatar(1,"LeftKnee")))>0,"an incomplete body broke the measure")
 	-- The village and the duel grow the same body the same way.
 	local fs=require("@lune/fs")
-	assert(string.find(fs.readFile("src/Server/Hub.luau"),"AvatarBody).grow(character)",1,true),"the village does not grow the walker")
+	-- (26/12, the one body) the village puts him on the duel's skeleton (AvatarBody.village), grown only if it cannot
+	assert(string.find(fs.readFile("src/Server/Hub.luau"),"if not AB.village(character) then AB.grow(character) end",1,true),"the village does not put the walker on the duel's body")
 	assert(string.find(fs.readFile("src/Server/AvatarBody.luau"),"entry.growth=AvatarBody.grow(model)",1,true),"the duel's avatar does not grow")
 end)
 

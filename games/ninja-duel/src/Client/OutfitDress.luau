@@ -133,6 +133,10 @@ function Dress.fitted(entry,body,onlyCached)
 	if not okFit or not entry.spec or not okMeshes then return nil end
 	local ref=Dress.refOf(entry.on,entry.spec)
 	if not ref then return nil end
+	-- (26/12, the one body, seen in the village, ND-A95: the tunic pulled in off the shoulders) a
+	-- body of the very size the piece was modelled on needs no fitting: the piece goes as modelled
+	local bs=body.Size
+	if math.abs(bs.X-ref.X)<.02 and math.abs(bs.Y-ref.Y)<.02 and math.abs(bs.Z-ref.Z)<.02 then return nil end
 	local size=entry.part.Size
 	if entry.on=="LowerTorso" and entry.o.Y-size.Y/2+ref.Y/2<-.05 then return nil end
 	local ok,made=pcall(OutfitFit.piece,entry.spec,entry.o,body,ref,entry.model..":"..tostring(entry.index)..(if entry.spec.precise then "*" else ""),onlyCached)
@@ -357,7 +361,9 @@ Dress.CHAINS={
 	-- (26/12, ANIMATEUR, the creases check on the Gi in a duel: the back opened above the belt in the
 	-- heavy blow) the jacket's body bends at the waist in one piece, the hips' half and the chest's
 	-- half sharing the joint, as a sleeve at the elbow. `above`: the second part is over the joint.
-	{root="LowerTorso",low="UpperTorso",midAtt="WaistRigAttachment",name="Torso",above=true},
+	-- (seen in the village, ND-A95: skinned so, the tunic sank half a stud on the chest, its top
+	-- off the shoulders; rigid, it sits right) not yet: the torso keeps its rigid pieces
+	-- {root="LowerTorso",low="UpperTorso",midAtt="WaistRigAttachment",name="Torso",above=true},
 }
 -- the blend round a joint: over this fraction of the limb's length on each side, the weight
 -- goes from the limb's alone to half each at the joint.

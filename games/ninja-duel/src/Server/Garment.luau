@@ -79,6 +79,7 @@ end
 
 -- Every item's garments, once (yields; the server's start, in the background).
 function Garment.preload()
+	if LayeredWear.RETIRED then return end
 	Garment.loading=true
 	for id,garments in LayeredWear.Items do
 		if Garment.templates[id]==nil then
@@ -123,10 +124,11 @@ end
 -- a few seconds before the old pieces are worn instead.
 Garment.WAIT=6
 function Garment.ready(id)
-	if Garment.templates[id]==nil and Garment.loading and LayeredWear.Items[id] then
+	if not LayeredWear.RETIRED and Garment.templates[id]==nil and Garment.loading and LayeredWear.Items[id] then
 		local t0=os.clock()
 		while Garment.templates[id]==nil and Garment.loading and os.clock()-t0<Garment.WAIT do task.wait(.1) end
 	end
+	if LayeredWear.RETIRED then return false end
 	local built=Garment.templates[id]
 	return type(built)=="table" and #built>0
 end

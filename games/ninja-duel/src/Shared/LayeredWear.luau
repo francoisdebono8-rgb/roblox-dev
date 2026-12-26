@@ -52,6 +52,10 @@ LayeredWear.Items={
 		{name="BasePants",type="Pants",asset="rbxassetid://131238913771222"},
 	},
 }
+-- (26/12, François : « on n'utilise plus qu'une seule méthode » : the rigid pieces of
+-- Shared/OutfitMeshes, on one body for everyone) retired: nothing here is loaded nor worn
+-- (Server/Garment); the list stays for the record and the OUTILLEUR's batch tools.
+LayeredWear.RETIRED=true
 
 -- Inner to outer, as worn: shoes, then what is next to the skin, then over it.
 LayeredWear.ORDER={LeftShoe=1,RightShoe=1,TShirt=2,Shirt=3,Pants=3,Shorts=3,Sweater=4,DressSkirt=5,Jacket=6}
@@ -65,6 +69,7 @@ LayeredWear.RIGID={Hat=true,Hair=true,Face=true,Neck=true,Shoulder=true,Front=tr
 function LayeredWear.layered(garment) return LayeredWear.ORDER[garment.type]~=nil end
 
 function LayeredWear.garments(id)
+	if LayeredWear.RETIRED then return nil end
 	return id and LayeredWear.Items[id] or nil
 end
 function LayeredWear.order(garment)

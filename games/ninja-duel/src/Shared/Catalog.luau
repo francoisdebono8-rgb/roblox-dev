@@ -41,7 +41,7 @@ Catalog.Items={
 	-- of the avatar's body, `on` a part (UpperArm = both sides), `h` the share
 	-- of its height from the top (`y0` where it starts), `pad` how far out.
 	-- Free pieces to start (`base`), one colour each.
-	{id="TopTunicNavy",slot="top",name="GENIN TUNIC • NAVY",base=true,colors={Cloth={40,48,78},Trim={84,98,146},Belt={160,44,38}},
+	{id="TopTunicNavy",slot="top",name="GENIN TUNIC • NAVY",base=true,colors={Cloth={40,48,78},Trim={236,228,210},Belt={196,44,40}},
 		pieces={{on="UpperTorso",c="Cloth"},{on="LowerTorso",c="Cloth",h=.6},{on="UpperArm",c="Cloth",h=.55}}},
 	{id="TopTunicBlack",slot="top",name="GENIN TUNIC • BLACK",base=true,colors={Cloth={30,30,36},Trim={120,120,132},Belt={176,146,92}},
 		pieces={{on="UpperTorso",c="Cloth"},{on="LowerTorso",c="Cloth",h=.6},{on="UpperArm",c="Cloth",h=.55}}},

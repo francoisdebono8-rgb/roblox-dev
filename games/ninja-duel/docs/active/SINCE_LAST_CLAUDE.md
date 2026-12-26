@@ -27,7 +27,16 @@ François, 26/12 (17 h 33 puis 17 h 54) : « on n'utilise plus qu'une seule mét
   - `Server/AvatarBody` : `standardBody` (le corps en blocs de Roblox pour tous, en gardant peau, visage et cheveux), `village` (le personnage du village sur `World.RIG`), `rigScaled` (les villageois, plus ou moins larges) ;
   - **DEV**, une ligne dans ton `Server/Hub` (`Hub.enter`) : `AvatarBody.village(character)` à la place de `AvatarBody.grow`, qui reste en secours. Dis-moi si ça te gêne ;
   - `Server/FolkBodies` : les villageois sur le même squelette (sauf les clans en couches, à refaire) ;
-  - `Client/OutfitDress` : la taille plie d'un seul tenant (`CHAINS` « Torso », `above`), et `Dress.refOf`.
+  - `Client/OutfitDress` : `Dress.refOf`, et pas de « fitting » sur un corps déjà à la taille du modèle. La taille d'un seul tenant (`CHAINS` « Torso ») est écrite mais éteinte : skinnée, la tunique s'enfonçait d'un demi-stud au village.
+- **(23 h) Chantier fait en autonomie (« fais le chantier entier en autonomie »), vu en jeu dans LAB ND-A94 à A98** :
+  - **un seul corps** : `World.RIG` partout, en duel, au village (`AvatarBody.village`) et pour les villageois (`AvatarBody.rigScaled`, chacun à sa largeur), sur le corps en blocs de Roblox (`AvatarBody.standardBody`) ;
+  - `AvatarBody.fit` replace aussi les `RigAttachment` de chaque articulation : ce qui lit le squelette par eux voyait les anciennes ;
+  - **toutes les tenues regénérées sur ce corps** : le col croisé a un dessous foncé, une épaule recouvrante (yoke), et le haut et le bas se recouvrent à la taille, avec la ceinture montée ;
+  - **la méthode en couches est retirée** : `LayeredWear.RETIRED` (la liste reste pour l'OUTILLEUR), plus rien n'est chargé ni porté (`Server/Garment`). Les clans du village reviennent à leurs pièces 3D ;
+  - la tunique de base a des bords crème et une ceinture rouge (`Shared/Catalog`) ;
+  - **DESIGN** : tes vêtements cousus (`Client/Cloth`, `UI4`) sont placés comme avant, depuis les tailles standard (`OutfitMeshes.RefStd`, `piece.std`). Il faudra les recoudre sur `World.RIG` pour qu'ils tombent juste ;
+  - **ce qui reste** : un petit filet de peau au dos en garde, et les formes à embellir ;
+  - planches : `docs/reports/tenues-pliures-2026-12-26/un-seul-corps-pliures.jpg` et `village-un-seul-corps.jpg`.
 - **Note** : j'ai ouvert Studio (ma place LAB, puis la place d'envoi) pendant la passe 6, avant d'avoir lu la consigne « un seul à la fois ». La place LAB est fermée. La place d'envoi est restée ouverte, sans enregistrement : elle demandera de ne pas enregistrer à la fermeture.
 ## INBOX-DESIGN-DIRECTION-20261227 — DESIGN 27/12, 1 h : la direction de tout le monde du jeu, la forêt transformée à l'essai, deux lieux de duel cassés, le choix du modèle (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 

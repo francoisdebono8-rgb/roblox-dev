@@ -365,6 +365,13 @@ function AvatarBody.fit(model,rig)
 		m.C0=parentRest:Inverse()*pivotCF
 		rest[p1]=childRest
 		if m.Parent~=m.Part0 then m.Parent=m.Part0 end
+		-- (26/12, ANIMATEUR, the one body, seen in the village, ND-A95: the tunic sank and narrowed on
+		-- him) the joint's rig attachments follow its motor: what reads the skeleton from them (the
+		-- outfit's skinned pieces, Client/OutfitDress.skinChain) found the avatar's old joints.
+		local a0=m.Part0:FindFirstChild(name.."RigAttachment")
+		local a1=m.Part1:FindFirstChild(name.."RigAttachment")
+		if a0 and a0:IsA("Attachment") then a0.CFrame=m.C0 end
+		if a1 and a1:IsA("Attachment") then a1.CFrame=m.C1 end
 		joints[name]=m
 	end
 	return joints,rest

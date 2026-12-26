@@ -53,12 +53,12 @@ FolkLooks.ARCHETYPES.V24={name="Young Man",body="ADULT_BLOCK",skin={226,180,136}
 -- un corps logique ») These clans wear Roblox layered clothing on the standard block body: `wear`,
 -- the uploaded Accessories (tools/blender/layered_wear.py: jacket and trousers, texture, the
 -- house crest on the back), put on by Server/FolkBodies; their set is then the head alone.
-FolkLooks.ARCHETYPES.V07.wear={125486997234740,109377048538190};FolkLooks.ARCHETYPES.V07.set="PnjV07H"
-FolkLooks.ARCHETYPES.V08.wear={93405407308153,94195693185307};FolkLooks.ARCHETYPES.V08.set="PnjV08H"
-FolkLooks.ARCHETYPES.V09.wear={90148960596449,89471143905537};FolkLooks.ARCHETYPES.V09.set="PnjV09H"
-FolkLooks.ARCHETYPES.V10.wear={77526269714309,87772851949369};FolkLooks.ARCHETYPES.V10.set="PnjV10H"
-FolkLooks.ARCHETYPES.V11.wear={121312995370217,94188295477705};FolkLooks.ARCHETYPES.V11.set="PnjV11H"
-FolkLooks.ARCHETYPES.V14.wear={101681923053137,100922325119916};FolkLooks.ARCHETYPES.V14.set="PnjV14H"
+-- FolkLooks.ARCHETYPES.V07.wear={125486997234740,109377048538190};FolkLooks.ARCHETYPES.V07.set="PnjV07H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
+-- FolkLooks.ARCHETYPES.V08.wear={93405407308153,94195693185307};FolkLooks.ARCHETYPES.V08.set="PnjV08H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
+-- FolkLooks.ARCHETYPES.V09.wear={90148960596449,89471143905537};FolkLooks.ARCHETYPES.V09.set="PnjV09H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
+-- FolkLooks.ARCHETYPES.V10.wear={77526269714309,87772851949369};FolkLooks.ARCHETYPES.V10.set="PnjV10H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
+-- FolkLooks.ARCHETYPES.V11.wear={121312995370217,94188295477705};FolkLooks.ARCHETYPES.V11.set="PnjV11H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
+-- FolkLooks.ARCHETYPES.V14.wear={101681923053137,100922325119916};FolkLooks.ARCHETYPES.V14.set="PnjV14H"  -- (26/12, the one method: back to its rigid set, PnjVxx)
 FolkLooks.ORDER={"N04","V01","V02","V03","V04","V05","V06","V07","V08","V09","V10","V11","V12","V13","V14","V15","V16","V17","V18","V19","V20","V21","V22","V23","V24"}
 -- (25/12, « une multitude ») each type in three more colourings (tools/blender/folk_models2 _PALETTES:
 -- sets PnjV01a..c), on its type's body (`base`: Server/FolkBodies builds one body per type)

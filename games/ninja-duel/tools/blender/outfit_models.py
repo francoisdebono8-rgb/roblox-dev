@@ -437,6 +437,12 @@ def lapel(o, slot, width=.34, raise_=.035):
     loft(pc, rows, shade(.95, .04), cap0=True, cap1=True, closed=False)
     neck = o.add("UpperTorso", slot, name="NeckBand")
     collar(neck, "UpperTorso", h=.1, open_front=1.5, flare=.03, thick=.04, neck=(.66, .6))
+    # (26/12, the creases check on the fighters' body, heavy blow: skin in the crossed opening)
+    # the dark undershirt in the V: a panel just under the lapel, in the jacket's own colour
+    # darkened (a fold of cloth seen inside), so the opening shows cloth, never the chest
+    under = o.add("UpperTorso", slot, name="UnderV")
+    zu = -(S.z / 2 + .035) / K
+    box(under, (.12, S.y / 2 - .32, zu), (.46, .32, .012), lambda p, k: (.34, .34, .36))
     return pc
 
 
@@ -444,7 +450,9 @@ def obi(o, slot, knot_side=1):
     """A wide sash: a band over the waist (the torso's bottom and the hips' top), a flat knot
     on one side and its two short tails."""
     up = o.add("UpperTorso", slot, name="Obi")
-    ribbed(up, "UpperTorso", .8, 1.03, pad=.13, ribs=1, depth=.012, rings_per=4)
+    # (26/12, the creases check: skin just above the sash at the back, the chest leaning into a
+    # blow) the sash rises higher on the chest, over where the jacket's halves part
+    ribbed(up, "UpperTorso", .7, 1.12, pad=.13, ribs=1, depth=.012, rings_per=4)
     lo = o.add("LowerTorso", slot, name="ObiLow")
     ribbed(lo, "LowerTorso", -.1, .5, pad=.15, ribs=1, depth=.012, rings_per=4)
     S = size("LowerTorso")
@@ -463,11 +471,14 @@ def kimono_sleeve(o, slot, trim, length=.62):
 
 def tunic_body(o, slot="Cloth", lower_h=.6, collar_v=True, sleeve=.55, seed=0.0, trim="Trim", belt="Belt", skirt=True):
     pc = o.add("UpperTorso", slot)
-    shell(pc, "UpperTorso", .0, 1.0, pad=.07, flare1=.03, folds=.025, seed=seed, hem=False)
+    # (26/12, the creases check on the fighters' body: skin at the back above the belt when he
+    # crouched) the chest's cloth goes on over the waist, a quarter of a stud into the hips: bent,
+    # the two halves still overlap
+    shell(pc, "UpperTorso", .0, 1.18, pad=.07, flare1=.05, folds=.025, seed=seed, hem=False)
     if collar_v and trim:
         lapel(o, trim)
     lo = o.add("LowerTorso", slot)
-    shell(lo, "LowerTorso", -.1, max(lower_h, 1.0) if skirt else lower_h + .05, pad=.09, flare1=.06, folds=.02, seed=seed + 1,
+    shell(lo, "LowerTorso", -.35, max(lower_h, 1.0) if skirt else lower_h + .05, pad=.1, flare1=.06, folds=.02, seed=seed + 1,
           hem=not skirt)
     if skirt:   # the jacket's skirt: a short panel before and behind each thigh, swinging with it
         thigh_tails(o, slot, .62, y_top=-.06, pad=.12, flare=.22, folds=.025, seed=seed + 3)
@@ -475,6 +486,10 @@ def tunic_body(o, slot="Cloth", lower_h=.6, collar_v=True, sleeve=.55, seed=0.0,
         obi(o, belt)
     if sleeve:
         kimono_sleeve(o, slot, trim, length=sleeve + .07)
+        # (26/12, the creases check: the shoulder's top bare as the arm rose in the heavy blow) a
+        # yoke: the jacket's top widened over the shoulders, the sleeve's dome turning under it
+        yoke = o.add("UpperTorso", slot, name="Yoke")
+        shell(yoke, "UpperTorso", -.02, .2, pad=.07, flare0=.04, flare1=.0, folds=.01, hem=False, scale_x=1.16, seed=seed + 7)
     return pc
 
 
@@ -489,9 +504,9 @@ def item_tunic():
 def item_high_collar():
     o = Out()
     pc = o.add("UpperTorso", "Cloth")
-    shell(pc, "UpperTorso", 0, 1, pad=.07, folds=.02, hem=False)
+    shell(pc, "UpperTorso", 0, 1.18, pad=.07, flare1=.05, folds=.02, hem=False)
     lo = o.add("LowerTorso", "Cloth")
-    shell(lo, "LowerTorso", -.1, 1.0, pad=.09, flare1=.05, hem=False)
+    shell(lo, "LowerTorso", -.35, 1.0, pad=.1, flare1=.05, hem=False)
     thigh_tails(o, "Cloth", .5, y_top=-.06, pad=.12, flare=.2, folds=.02, seed=5)
     o.both("UpperArm", "Cloth", lambda pc, part: shell(pc, part, -.04, .5, pad=.09, flare1=.05))
     col = o.add("UpperTorso", "Collar")
@@ -505,10 +520,10 @@ def item_high_collar():
 def item_sleeveless():
     o = Out()
     pc = o.add("UpperTorso", "Cloth")
-    shell(pc, "UpperTorso", .02, 1, pad=.06, folds=.02, hem=False, scale_x=.99)
+    shell(pc, "UpperTorso", .02, 1.18, pad=.06, flare1=.05, folds=.02, hem=False, scale_x=.99)
     lapel(o, "Cloth", width=.24)
     lo = o.add("LowerTorso", "Cloth")
-    shell(lo, "LowerTorso", -.1, .9, pad=.08, hem=False)
+    shell(lo, "LowerTorso", -.35, .9, pad=.09, hem=False)
     obi(o, "Belt")
     return o.items
 

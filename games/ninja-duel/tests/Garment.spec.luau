@@ -14,6 +14,8 @@ local Vector3=roblox.Vector3
 local CFrame=roblox.CFrame
 local Shop=H.load("Shared/Shop")
 local LayeredWear=H.load("Shared/LayeredWear")
+-- (26/12) the method is retired in the game (LayeredWear.RETIRED); its mechanism is still tested
+LayeredWear.RETIRED=false
 local Garment=H.load("Server/Garment")
 local Outfit=H.load("Server/Outfit")
 local passed=0

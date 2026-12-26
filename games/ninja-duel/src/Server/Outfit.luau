@@ -100,7 +100,12 @@ end
 -- (15/11) The legs' length against the standard R15's (2.41), for what hangs
 -- from the hips (a tail): its length follows the legs, not the hips' height
 -- (0.4 standard, often 0.6 to 1 on a bundle).
+-- (26/12, the one body) the legs the pieces are modelled on (Shared/OutfitMeshes.Ref)
 Outfit.LEGS=1.217+1.193
+pcall(function()
+	local R=require(game:GetService("ReplicatedStorage").NinjaDuel.OutfitMeshes).Ref
+	Outfit.LEGS=R.RightUpperLeg.Y+R.RightLowerLeg.Y
+end)
 function Outfit.legScale(model)
 	local up,low=model and model:FindFirstChild("RightUpperLeg"),model and model:FindFirstChild("RightLowerLeg")
 	if not (up and low) then return 1 end
