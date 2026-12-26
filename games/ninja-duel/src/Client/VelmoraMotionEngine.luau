@@ -54,6 +54,8 @@ local JOINTS={
 	RightKnee={"RightUpperLeg","RightKnee"},LeftKnee={"LeftUpperLeg","LeftKnee"},
 	RightAnkle={"RightLowerLeg","RightAnkle"},LeftAnkle={"LeftLowerLeg","LeftAnkle"},
 }
+-- (26/12) how far a waist turns, in degrees, for a throw to go where it is thrown
+local THROW_TURN=72
 local UPPER={Waist=true,Neck=true,Right=true,Left=true,RightElbow=true,LeftElbow=true,RightWrist=true,LeftWrist=true}
 
 -- ------------------------------------------------------------------ state
@@ -4713,6 +4715,14 @@ function presentBody(char,actor,clock,dt)
 			local w=1-smooth((t-(c.length-.12))/.12)
 			local pose=Authored.sample(throwClip,t)
 			local targets=table.clone(base)
+			-- (26/12, tools/blender/p15_throws.py) « aimed »: his hips are where the walk or the run has them, his chest where
+			-- the throw needs it, towards the other one (the hand had left what it threw while it pointed behind him).
+			if c.markers.aimed and pose.Root and pose.Waist then
+				local waist=(base.Root or IDENTITY).Rotation:Inverse()*pose.Root.Rotation*pose.Waist.Rotation
+				local axis,turn=waist:ToAxisAngle()
+				if math.abs(turn)>rad(THROW_TURN) then waist=CFrame.fromAxisAngle(axis,math.sign(turn)*rad(THROW_TURN)) end
+				pose=table.clone(pose);pose.Waist=waist
+			end
 			for key in UPPER do if pose[key] then targets[key]=(base[key] or IDENTITY):Lerp(pose[key],w) end end
 			mark(char,"throw:"..throwClip,.07)
 			apply(char,targets,RATE.authored,dt)

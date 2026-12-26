@@ -100,4 +100,6 @@ for name,clip in require(script.Parent.AuthoredJutsu50b) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu50c) do all[name]=clip end
 -- (26/12) up from the floor, each his own way (tools/blender/p14_rise.py)
 for name,clip in require(script.Parent.AuthoredJutsu51) do all[name]=clip end
+-- (26/12) what they throw, towards the other one (tools/blender/p15_throws.py)
+for name,clip in require(script.Parent.AuthoredJutsu52) do all[name]=clip end
 return all

@@ -82,7 +82,7 @@ local PLANS={
 	["cast.1"]={{act="Technique1",at=.35}},["cast.2"]={{act="Technique2",at=.35}},["cast.3"]={{act="Technique3",at=.35}},["cast.4"]={{act="Technique4",at=.35}},["cast.5"]={{act="Technique5",at=.35}},
 	-- (a hand he has charged, then the blow it goes into; the ball, from where he throws himself with it)
 	charged={{act="Technique2",at=.35},{act="Attack",wait=.95}},rasengan={{act="Technique2",at=.35}},
-	kunai={{act="Tool",at=.35}},
+	kunai={{act="Tool",at=.35}},["kunai.run"]={{act="Tool",at=.5,run=true}},
 	dash={{act="Attack",at=.35}},run={{act="Attack",at=.4,run=true}},["run.heavy"]={{act="Heavy",at=.4,run=true}},
 }
 local plan,step,waited=what[1]=="plan" and PLANS[what[2]] or nil,1,nil
@@ -94,7 +94,7 @@ if what[1]=="plan" then
 	local slot=tonumber(string.match(what[2],"^cast%.(%d)$"))
 	local spec=(slot or what[2]=="charged" or what[2]=="rasengan") and Fighters[kit].Techniques[slot or 2]
 	if spec then a.chakra=100;a.masteryAll=true end
-	local d=if what[2]=="rasengan" then 9 elseif what[2]=="charged" then 7 elseif spec then math.clamp((spec.Range or 14)*.55,4.6,16) elseif what[2]=="kunai" then 14 elseif what[2]=="dash" then (if kit=="Flashstep" or kit=="Leaf" then 11.5 elseif kit=="Sand" then 8 else 9) elseif string.sub(what[2],1,3)=="run" then 26 else nil
+	local d=if what[2]=="rasengan" then 9 elseif what[2]=="charged" then 7 elseif spec then math.clamp((spec.Range or 14)*.55,4.6,16) elseif what[2]=="kunai" then 14 elseif what[2]=="kunai.run" then 30 elseif what[2]=="dash" then (if kit=="Flashstep" or kit=="Leaf" then 11.5 elseif kit=="Sand" then 8 else 9) elseif string.sub(what[2],1,3)=="run" then 26 else nil
 	if d then c:relocate(a,V.new(0,3,d/2));c:relocate(b,V.new(0,3,-d/2)) end
 end
 local rows,hits={},{}
