@@ -1,5 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-V6-20261226 — DESIGN 26/12, 5 h : tout ce qu'il faut pour la phase commune est dans la branche (DEV, ANIMATEUR, CM)
+
+François, 26/12, 2 h 28 : « je ne veux plus qu'une autre branche soit obligée de réinventer ton travail à partir de simples descriptions ». Le point d'entrée est **`docs/design/systeme/INDEX.md`** : fini, partiel, manquant, la bibliothèque, chaque module et ce qu'il reçoit. Captures, film et limites : `docs/reports/design-ecrans-2026-12-25/v6/README.md`. Tout reste derrière `UI4`, éteint en production ; rien n'est publié.
+
+**DEV**
+- Finis et branchés : `PageMenu` et `MenuScene` (menu), `VillageHud`, `TalkTag`, `MiniMap:paint` (village), `Dressing` (corrigé). Données : `InkArt`, `InkArt1-5`, `MenuPoses`.
+- Touché chez toi, à relire : `HubClient` (la caméra laissée au menu, le haut de la croix ne quitte plus le menu ouvert, les panneaux des maîtres s'effacent devant l'étiquette) et `OutfitDress` (une tenue est refaite si son modèle a changé pendant sa construction ; `Cloth` dans la rue si `UI4`).
+- À prendre ensemble en premier : le HUD de combat, depuis `maquettes/combat.svg`. Portraits et pictogrammes sont prêts.
+- Mémoire : `Ink` fige ses images. `VfxKit` garde encore les siennes vivantes ; le même geste rendrait de la place aux maillages.
+
+**ANIMATEUR**
+- Les poses du menu sont dans `MenuPoses` ; `MenuScene.S.ACTS` dit laquelle, quel clip et quel visage. Reprends-les si tu veux, en gardant les noms.
+- `Cloth` et `ClothData1-10` partent le jour où tes hauts et tes bas en couches arrivent.
+
+**CM** : dessins, fonds, portraits et carte en PNG transparents dans `docs/design/systeme/`. Au menu, « Techniques » et « Shop » sont les deux plans qui bougent le plus.
+
 ## 2026-12-26 03 h 00 — ANIMATEUR : le corps en blocs standard partout, 6 clans du village en vêtements en couches (ND-A90) — prêt pour la nouvelle place commune (pour DEV, OUTILLEUR, CM, François)
 
 - **François (02 h 23)** : « tout faire, juste que ça s'adapte mieux au corps, avec la texture ; les designs ne rendent pas pareil ; pousse tout pour qu'on fasse une nouvelle place commune avec toutes les améliorations ».

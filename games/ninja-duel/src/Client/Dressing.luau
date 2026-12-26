@@ -50,6 +50,8 @@ D.CHEST=Vector3.new(0,1.65,3.43) -- the top of the chest, where the rolls stand
 D.LIGHTS={
 	{at=Vector3.new(-9.5,9.6,-11),to=Vector3.new(1.5,2.2,3),power=1.6,range=40,angle=70,color=Color3.fromRGB(255,236,214),shadows=true},
 	{at=Vector3.new(9.5,7.5,-8),to=Vector3.new(2.5,3.2,2),power=.5,range=26,angle=80,color=Color3.fromRGB(214,226,250)},
+	-- (26/12) from the lens, soft: a navy cloth keeps its folds, a face its colour
+	{at=Vector3.new(0,4.8,-15),to=Vector3.new(2.2,3.2,2),power=.5,range=32,angle=58,color=Color3.fromRGB(255,244,232)},
 }
 D.FAMILIES={
 	{id="outfit",name="Outfit",slots={"set","top","bottom","arms","feet","headband","mask","cape","back","hair","hairColor"}},
@@ -742,7 +744,7 @@ function D:layout()
 	local hx=D.proj(L,self.aspect,Vector3.new(L.him.X,3,L.him.Z));self.hx=hx
 	local zn=L.eye.Z+(L.him.Z-L.eye.Z)/L.near
 	local top=self:un(hx,if self.phone then .235 else .215,zn)
-	self.homeNear=Vector3.new(top.X,top.Y-tall,zn)
+	self.nearTop=top;self.homeNear=Vector3.new(top.X,top.Y-tall,zn)
 	self.room.o=CFrame.identity
 	-- the curtain's rod, the garments' rail
 	local a,b=self:un(L.rod[1],L.rod[3],L.rod[4]),self:un(L.rod[2],L.rod[3],L.rod[4])
@@ -769,9 +771,10 @@ function D:furnish()
 	local function p(n) return self:px(n) end
 	-- back: a Porte, his thumb's size
 	local bs=p(if phone then 40 else 46)
-	local back=I.shape(g,"clef",I.C.porcelain,{Position=UDim2.fromOffset(p(if phone then 4 else 20),p(if phone then 10 else 22)),Size=UDim2.fromOffset(bs,bs),ZIndex=64})
+	local back=I.shape(g,"clef",I.C.porcelain,{Position=UDim2.fromOffset(math.max(p(if phone then 4 else 20),K.bar()+p(8)),if phone then p(10) else math.max(4,math.floor(v.Y*.062)-bs)),Size=UDim2.fromOffset(bs,bs),ZIndex=64})
 	I.icon(back,"chevron",bs*.5,I.C.ink,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),ZIndex=65})
 	self:pressed(self:touchOf(g,back.Position.X.Offset-p(4),back.Position.Y.Offset-p(4),bs+p(8),bs+p(8),function() self:close() end,"Back"),back)
+	g.Back.ZIndex=76 -- (seen with a mouse: the first pan, under it, took the press)
 	-- the pages
 	self.tabs={}
 	local fs=p(if phone then 14 else 18)
@@ -1143,21 +1146,19 @@ function D:tell(line,mood)
 	local L=self.L
 	local fx=self.hx+(if self.near==1 then .175 else .125)*(if self.phone then .8 else 1)
 	self.bubbleText.Text=line
-	local x,y=math.min(fx*self.v.X,(if self.phone then .49 else .5)*self.v.X-w*(if self.phone then 1 else .75)),(if self.phone then .20 else .245)*self.v.Y
+	local x,y=math.min(fx*self.v.X,(if self.phone then .49 else .495)*self.v.X-w),(if self.phone then .20 else .245)*self.v.Y
 	self.bubble.Size=UDim2.fromOffset(w*.9,h*.9);self.bubble.Position=UDim2.fromOffset(x,y+h*.1);self.bubble.Visible=true
 	K.tween(self.bubble,D.TIME.select,{Size=UDim2.fromOffset(w,h),Position=UDim2.fromOffset(x,y)})
-	task.delay(2.4,function() if mine==self.told and self.bubble then self.bubble.Visible=false;self:face(nil) end end)
+	task.delay(2.4,function() if mine==self.told and self.bubble then self.bubble.Visible=false;self:face(if D.GESTURE[self.slot] and self.actor.clips then mood else nil) end end) -- (a gesture held: so is the face)
 end
 -- His face says it too: on a classic head, one of the drawn faces (Client/InkPictures) for as long as
 -- he speaks, then his own again; a head with face controls moves its own.
-D.FACES={
-	joy={LeftLipCornerPuller=1,RightLipCornerPuller=1,JawDrop=.45,LeftCheekRaiser=.8,RightCheekRaiser=.8},
-	smug={RightLipCornerPuller=.9,LeftEyeClosed=.25,RightEyeClosed=.25,LeftOuterBrowRaiser=.8},
-	wink={RightEyeClosed=1,LeftLipCornerPuller=.9,RightLipCornerPuller=.9,JawDrop=.3},
-	wow={JawDrop=.8,LeftInnerBrowRaiser=1,RightInnerBrowRaiser=1,LeftUpperLidRaiser=1,RightUpperLidRaiser=1},
-	focus={LeftBrowLowerer=1,RightBrowLowerer=1,LipPresser=.6},shut={LeftEyeClosed=1,RightEyeClosed=1},calm={},look={EyesLookDown=.5},
+D.FACES={"calm","joy","smug","wink","wow","focus","shut","look","look_far"}
+D.CALM="calm" -- the face he keeps between two words
+D.MOODS={
+	top={"joy","smug","look"},bottom={"look","smug","focus"},arms={"focus","look","smug"},feet={"look","joy","focus"},headband={"smug","focus","joy"},mask={"wink","smug","focus"},
+	cape={"smug","look_far","wow"},back={"joy","look_far","focus"},hair={"wink","shut","joy"},hairColor={"wow","wink","joy"},set={"wow","joy","smug"},aura={"focus","wow"},chakra={"focus","wow"},
 }
-D.MOODS={top={"joy","smug","calm"},bottom={"look","smug"},arms={"focus","look"},feet={"look","joy"},headband={"smug","joy"},mask={"wink","focus"},cape={"smug","wow"},back={"joy","focus"},hair={"wink","joy"},hairColor={"wow","wink"},set={"wow","joy"},aura={"focus"},chakra={"focus"}}
 D.PLAYED={["Victory.NiceGuy"]="wink",["Victory.CalmSeal"]="shut",["Victory.TooEasy"]="smug",["Victory.ToTheSky"]="joy",["Victory.NotTired"]="smug",["Victory.StillHungry"]="focus",["Victory.KunaiTwirl"]="smug",["Victory.Bow"]="shut",["Emote.Meditate"]="shut",["Emote.PushUps"]="focus",["Emote.Laugh"]="joy",["Emote.Stretch"]="shut",["Emote.HandSeals"]="focus",["Emote.Wave"]="joy"}
 function D.mood(item,slot,turn)
 	if item.none then return nil end
@@ -1165,25 +1166,7 @@ function D.mood(item,slot,turn)
 	local l=D.MOODS[slot]
 	return l and l[(turn-1)%#l+1] or nil
 end
-function D:face(mood)
-	local head=self.model and self.model:FindFirstChild("Head")
-	if not head then return end
-	local controls=head:FindFirstChildWhichIsA("FaceControls")
-	if controls then
-		local to=D.FACES[mood or "calm"] or {}
-		for _,all in D.FACES do for k in all do pcall(function() controls[k]=to[k] or 0 end) end end
-		return
-	end
-	local decal=head:FindFirstChildOfClass("Decal")
-	if not decal then return end
-	if not self.ownFace or self.ownFace[1]~=decal then
-		if not mood then return end
-		self.ownFace={decal,decal.Texture}
-	end
-	local picture=mood and I.picture("face_"..mood)
-	pcall(function() if picture then decal.TextureContent=picture else decal.Texture="";decal.Texture=self.ownFace[2] end end)
-	if not mood then self.ownFace=nil end
-end
+function D:face(mood) if self.actor then self.actor:face(mood or D.CALM) end end
 D.LINES={
 	top={"This one fits.","Light. I can move in this.","The sleeves are just right."},bottom={"Good for running.","I can kick in these."},arms={"My hands are ready.","Nice and tight."},feet={"Quiet steps.","I could run all night."},
 	headband={"Now I look the part.","Not too tight."},mask={"Guess who.","They will never know."},cape={"It moves with me.","A bit dramatic. I like it."},back={"Not even heavy.","Ready for the road."},hair={"New hair, new me.","It stays up by itself."},hairColor={"They will see me coming.","Bold."},
@@ -1283,6 +1266,7 @@ function D:wearing(gesture)
 			local done=false
 			local ok=self.actor:dress(n.ids,n.paint,function(copy)
 				self.model=copy;self.dressedAs=n.key
+				if self.open then pcall(self.tallness,self) end
 				self:decorate()
 				if n.gesture then self:please() end
 				done=true
@@ -1428,7 +1412,7 @@ function D.warm()
 		pcall(I.ready)
 		pcall(Sets.prepare,D.NEEDS)
 		for _,name in D.DRAWN do pcall(I.picture,name);task.wait() end
-		for name in D.FACES do pcall(I.picture,"face_"..name);task.wait() end
+		for _,name in D.FACES do pcall(I.picture,"face_"..name);task.wait() end
 		for _,slot in D.FAMILIES[1].slots do
 			local seen={}
 			for _,item in Shop.inSlot(slot) do
@@ -1468,7 +1452,7 @@ function D:open_(kits)
 			while (self.cutting or not self.model) and not gone() and os.clock()-t0<D.GIVEUP do task.wait() end
 			if gone() then return end
 			if not self.model then error("his body did not come",0) end
-			self:tallness()
+			self:tallness();self:face(nil)
 			self.log.body=os.clock()-t0
 			-- the first page
 			local kinds=self:kinds()
@@ -1517,6 +1501,8 @@ function D:tallness()
 		end
 	end
 	self.tall=if top>-math.huge then math.clamp(top-base,4.8,7.4) else D.TALL
+	-- (seen with the WILD SPIKES: over the curtain's names) near, the top of his hair stays under the curtain
+	if self.nearTop then self.homeNear=Vector3.new(self.nearTop.X,self.nearTop.Y-self.tall,self.nearTop.Z);self.moving=true end
 end
 -- The cut: one frame, from the village to the terrace.
 function D:enter()
@@ -1559,7 +1545,7 @@ function D:close()
 end
 function D:leave()
 	pcall(function() RunService:UnbindFromRenderStep("NinjaDressingLens") end)
-	self.actor:still();self:face(nil)
+	self.actor:still()
 	self:day(false)
 	self:rest()
 	local cam=workspace.CurrentCamera

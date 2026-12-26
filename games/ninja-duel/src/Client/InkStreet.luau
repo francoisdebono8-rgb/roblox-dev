@@ -139,11 +139,20 @@ end
 -- (23/12, seen: the pictograms are drawn in black, on an ink disc they could not
 -- be read) `paper`: a disc of paper under them, as the duel's own tags.
 Street.PAPER=Color3.fromRGB(236,227,209)
+-- (DESIGN 26/12, V6) behind the switch: a pebble of night ink (Client/InkArt), an ivory one for a
+-- technique's drawing; the phone's moves by their pictogram, no word on them.
+local V6=false
+pcall(function() V6=require(script.Parent.PageKit).enabled() end)
+Street.SIGNS={Light="strike",Dodge="dash",Guard="guard"}
 local function sealFrame(parent,size,chakra,paper)
 	local holder=create("Frame",parent,{BackgroundTransparency=1,Size=UDim2.fromOffset(size,size),AnchorPoint=Vector2.new(.5,.5)})
 	local discId=id("nd_ink_disc")
 	local disc
-	if discId then
+	if V6 then
+		local I=require(script.Parent.Ink)
+		disc=I.draw(holder,"disc",I.C.night,{Size=UDim2.fromScale(1.14,1.14),Position=UDim2.fromScale(-.07,-.07),ImageTransparency=.05})
+		if paper then I.draw(holder,"disc",I.C.ivory,{Size=UDim2.fromScale(.92,.92),Position=UDim2.fromScale(.04,.04),Rotation=70}) end
+	elseif discId then
 		disc=create("ImageLabel",holder,{Image=discId,ImageColor3=Logic.INK,ImageTransparency=.12,BackgroundTransparency=1,Size=UDim2.fromScale(1.08,1.08),Position=UDim2.fromScale(-.04,-.04)})
 		if paper then
 			local p=create("Frame",holder,{BackgroundColor3=Street.PAPER,BorderSizePixel=0,Size=UDim2.fromScale(.84,.84),Position=UDim2.fromScale(.08,.08)})
@@ -201,6 +210,7 @@ function Street.new(parent,getFight)
 	-- (23/12, seen at a phone's size: his emblem's spark, a speck on a grey disc) its word,
 	-- the one of the duel's own button (Client/TouchControls)
 	c.pic.Visible=false;c.word.Visible=true;c.word.Text="CHAKRA"
+	if V6 then c.word.Visible=false;pcall(function() local I=require(script.Parent.Ink);task.spawn(function() I.ready();I.icon(c.holder,"chakra",10,I.C.ivory,{Size=UDim2.fromScale(.54,.54),Position=UDim2.fromScale(.23,.23),ZIndex=3}).Size=UDim2.fromScale(.54,.54) end) end) end
 	c.word.Size=UDim2.fromScale(.84,.4);c.word.Position=UDim2.fromScale(.08,.3)
 	c.button=create("TextButton",c.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8})
 	c.button.MouseButton1Down:Connect(function() local f=self.getFight();if f then self.usedAt=os.clock();pcall(f.charge,f,true) end end)
@@ -213,6 +223,7 @@ function Street.new(parent,getFight)
 	for name,word in {Light="STRIKE",Dodge="DASH",Guard="GUARD"} do
 		local m=sealFrame(root,Street.SEAL,self.chakra)
 		m.key.Visible=false;m.pic.Visible=false;m.word.Visible=true;m.word.Text=word
+		if V6 then m.word.Visible=false;local I=require(script.Parent.Ink);I.sign(m.holder,Street.SIGNS[name],10,I.C.ivory,{ZIndex=3,Position=UDim2.fromScale(.22,.22)}).Size=UDim2.fromScale(.56,.56) end
 		m.button=create("TextButton",m.holder,{BackgroundTransparency=1,Text="",Size=UDim2.fromScale(1.1,1.1),Position=UDim2.fromScale(-.05,-.05),ZIndex=8})
 		m.button.MouseButton1Down:Connect(function() local f=self.getFight();if f then self.usedAt=os.clock();if name=="Guard" then pcall(f.holdGuard,f,true) else pcall(f.press,f,name) end end end)
 		if name=="Guard" then
@@ -251,11 +262,34 @@ function Street.new(parent,getFight)
 	return self
 end
 
+-- (V6) The engine's jump button, the walk's run: the same pebbles.
+function Street.pebble(button,sign,lit)
+	if not V6 or not button then return end
+	local I=require(script.Parent.Ink)
+	local p=button:FindFirstChild("Pebble")
+	if not p then
+		p=create("Frame",button,{Name="Pebble",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=button.ZIndex+1})
+		I.draw(p,"disc",I.C.night,{Size=UDim2.fromScale(1.06,1.06),Position=UDim2.fromScale(-.03,-.03),ImageTransparency=.05,ZIndex=button.ZIndex+1})
+		I.sign(p,sign,10,I.C.ivory,{Position=UDim2.fromScale(.23,.23),ZIndex=button.ZIndex+2}).Size=UDim2.fromScale(.54,.54)
+		if button:IsA("ImageButton") then button.ImageTransparency=1;button:GetPropertyChangedSignal("ImageTransparency"):Connect(function() if button.ImageTransparency~=1 then button.ImageTransparency=1 end end) end
+		if button:IsA("TextButton") then button.TextTransparency=1;button.BackgroundTransparency=1;for _,st in button:GetChildren() do if st:IsA("UIStroke") then st.Enabled=false end end end
+	end
+	p.disc.ImageColor3=if lit then I.C.red else I.C.night
+end
+function Street.touchSkin()
+	if not V6 then return end
+	pcall(function()
+		local g=Players.LocalPlayer.PlayerGui:FindFirstChild("TouchGui")
+		local jump=g and g:FindFirstChild("JumpButton",true)
+		if jump then Street.pebble(jump,"jump") end
+	end)
+end
 -- Placement: the window `viewport`, Client/HubLayout's `jump` on a phone.
 function Street:place(viewport,touch,jump,scale)
 	self.touch=touch==true
 	local k=scale or 1
 	if self.touch and jump then
+		task.delay(1,Street.touchSkin)
 		local arc=Street.arc(jump)
 		for i,s in self.seals do
 			s.holder.Size=UDim2.fromOffset(arc.size,arc.size);s.holder.Position=UDim2.fromOffset(arc[i].x,arc[i].y)

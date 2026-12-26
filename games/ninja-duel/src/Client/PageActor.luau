@@ -12,6 +12,10 @@
 --   actor.jointed=true             his joints stay alive (Motor6D turns, his root held): his sleeves and
 --                                  his trousers are the game's own, one cloth that bends
 --                                  (Client/OutfitDress.skin), not two pieces that part at the elbow
+--   actor:pose({{"Guard",.2},…})   a list of poses and when he is in each (s); A.extend adds poses
+--   actor.ground=true              his soles stay on the floor in any of them; actor.breath=true: he
+--                                  breathes in the last one
+--   actor:face(mood)               one of the drawn faces (Client/InkPictures), nil: his own
 --   actor:step()                   every frame while the page is open
 --   actor:peak(clip)               the moment of a clip that says it best (the stills)
 local Players=game:GetService("Players")
@@ -41,6 +45,7 @@ function A.between(moves,t)
 	end
 	return before,before,1
 end
+function A.extend(poses) if Poses then for name,p in poses do Poses[name]=p end end end
 function A.new(parent,home)
 	return setmetatable({parent=parent,home=home,angle=18,serial=0,last={}},A)
 end
@@ -108,6 +113,9 @@ function A:dress(ids,paint,done)
 	local mine=self.serial
 	pcall(function() copy:PivotTo(self.home*CFrame.new(0,-300,0)) end)
 	copy.Name="PageNinja";copy.Parent=self.parent
+	-- (a whole mask, the fox's, the cat's: what he feels stays under it)
+	local masked=false
+	for _,id in ids do local it=Shop.item(id);if it and it.slot=="mask" and it.colors and it.colors.Mask then masked=true end end
 	local styled=false
 	for _,id in ids do local it=Shop.item(id);if it and it.slot=="hair" then styled=true end end
 	pcall(Preview.hair,copy,styled,paint)
@@ -120,9 +128,10 @@ function A:dress(ids,paint,done)
 		local f=self:frameOf(copy)
 		if not f then copy:Destroy();return end
 		local old=self.frame
-		self.frame=f;self.model=copy
+		self.frame=f;self.model=copy;self.masked=masked
 		self:step()
 		if old then old.model:Destroy() end
+		if self.mood then self:face(self.mood) end
 		if done then done(copy) end
 	end
 	if #ids==0 then enter();return true end
@@ -196,7 +205,69 @@ function A:playing()
 	local _,_,over=A.at(self.clips,Authored.length,os.clock()-self.at0)
 	return not over
 end
-function A:step()
+-- He breathes: his chest and his head, a little, never twice the same.
+function A.breathe(T,t)
+	local b=math.sin(t*1.9)+.3*math.sin(t*.73)
+	T.Waist=(T.Waist or CFrame.identity)*CFrame.Angles(math.rad(1.1*b),math.rad(.5*math.sin(t*.61)),0)
+	T.Neck=(T.Neck or CFrame.identity)*CFrame.Angles(math.rad(-.8*b),math.rad(1.4*math.sin(t*.47)),0)
+end
+-- His lowest sole on the floor, whatever he does with his knees.
+function A:grounded(f,T)
+	if not self.ground then return end
+	local off=self.home.Position.Y-A.sole(f.model)
+	if math.abs(off)>.015 and math.abs(off)<3 then f.home+=Vector3.new(0,off,0);if f.joints then self:put(f,T) else Move.place(f,T) end end
+end
+A.MOODS={joy={LeftLipCornerPuller=1,RightLipCornerPuller=1,JawDrop=.45},focus={LeftBrowLowerer=1,RightBrowLowerer=1,LipPresser=.6},shut={LeftEyeClosed=1,RightEyeClosed=1},look={EyesLookDown=.6},look_far={EyesLookLeft=.6},wow={JawDrop=.8,LeftInnerBrowRaiser=1,RightInnerBrowRaiser=1},calm={}}
+-- (26/12, seen in Studio: a head can carry FaceControls that move nothing, beside the drawn face that is
+-- seen; and a picture made in memory does not show through its Decal) The mood is drawn on a plate laid
+-- on the front of his head, his own face put aside the while.
+A.PLATE=.93 -- the plate's side, of the head's width
+function A:face(mood)
+	self.mood=mood
+	local head=self.model and self.model:FindFirstChild("Head")
+	if not head then return end
+	local decal=head:FindFirstChildOfClass("Decal")
+	if not decal then
+		local controls=head:FindFirstChildWhichIsA("FaceControls")
+		local to=A.MOODS[mood or "calm"] or {}
+		if controls then for _,all in A.MOODS do for k in all do pcall(function() (controls::any)[k]=to[k] or 0 end) end end end
+		return
+	end
+	local plate=self.plate
+	if plate and plate.head~=head then plate.part:Destroy();plate=nil;self.plate=nil end
+	if not mood or self.masked then
+		if plate then plate.part.Parent=nil end
+		decal.Transparency=0
+		return
+	end
+	task.spawn(function()
+		local picture=require(script.Parent.Ink).picture("face_"..mood)
+		if not picture or self.mood~=mood or self.masked or not decal.Parent then return end
+		local q=self.plate
+		if not q then
+			local side=head.Size.X*A.PLATE
+			local part=Instance.new("Part")
+			part.Name="FacePlate";part.Size=Vector3.new(side,side,.02);part.Transparency=1;part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;part.CastShadow=false
+			local gui=Instance.new("SurfaceGui")
+			gui.Face=Enum.NormalId.Front;gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize;gui.CanvasSize=Vector2.new(256,256);gui.LightInfluence=1;gui.Brightness=1;gui.ResetOnSpawn=false;gui.Parent=part
+			local im=Instance.new("ImageLabel")
+			im.BackgroundTransparency=1;im.Size=UDim2.fromScale(1,1);im.Parent=gui
+			q={part=part,im=im,head=head};self.plate=q
+		end
+		q.im.ImageContent=picture
+		decal.Transparency=1
+		self:lay()
+		q.part.Parent=self.model
+	end)
+end
+-- The plate where his head is.
+function A:lay()
+	local q=self.plate
+	if q and q.head.Parent then q.part.CFrame=q.head.CFrame*CFrame.new(0,0,-q.head.Size.Z/2+.004) end
+end
+-- One frame of him: his pose, then what is laid on him.
+function A:step() self:step_();if self.plate and self.mood then self:lay() end end
+function A:step_()
 	local f=self.frame
 	if not f then return end
 	-- (turned to the side a gesture is best seen from; a hand on him takes over)
@@ -219,9 +290,10 @@ function A:step()
 			local a,b,u=A.between(self.moves,t)
 			local pa,pb=a and Poses[a] or self.from,Poses[b]
 			if pa and u<1 then for name,cf in pb do T[name]=(pa[name] or CFrame.identity):Lerp(cf,u) end else for name,cf in pb do T[name]=cf end end
+			if self.breath then A.breathe(T,os.clock()) end
 			-- (the first pose is reached from the one he was in: no second blend over it)
-			if a==nil and t<self.moves[1][2] then self.last=T;self:put(f,T);return end
-		else for name,cf in Poses.B do T[name]=cf end end
+			if a==nil and t<self.moves[1][2] then self.last=T;self:put(f,T);self:grounded(f,T);return end
+		else for name,cf in Poses.B do T[name]=cf end;if self.breath then A.breathe(T,os.clock()) end end
 	end
 	local w=math.clamp(t/(if self.clips then A.BLEND else A.BLEND*1.6),0,1)
 	if self.moves then w=1 end
@@ -232,6 +304,7 @@ function A:step()
 		T=out
 	end
 	self.last=T
+	if self.ground and self.moves then self:put(f,T);self:grounded(f,T);return end
 	if f.joints and self.stance and self.clips then
 		-- (where his soles are in this pose, from his root, as the last frame drew it)
 		local rel=A.sole(f.model)-f.root.Position.Y

@@ -222,6 +222,11 @@ function Hub.new(ui,camera,send,controls)
 				self.ink=ink;self.Ink=InkHud
 				ink.root.ZIndex=21
 				if self.map then pcall(self.map.inkStyle,self.map,true,ink.chakra) end
+				-- (DESIGN 26/12, V6) the painted village, and the words over the people, behind the switch
+				if ink.hud4 then
+					if self.map then pcall(self.map.paint,self.map) end
+					pcall(function() self.tag=require(script.Parent.TalkTag);self.tag.changed=function() self:refreshMarkers() end;self.tag.start() end)
+				end
 				-- (DESIGN 19/12, passe 5) his kit in the street: four seals and
 				-- his chakra (Client/InkStreet), in the ink HUD's root
 				pcall(function()
@@ -325,7 +330,7 @@ function Hub.new(ui,camera,send,controls)
 		local key=input.KeyCode
 		local page=self.ui.duelBoard
 		if key==Enum.KeyCode.B and not processed and page and page:shown() then page:hide() return end
-		if (key==Enum.KeyCode.DPadUp or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
+		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
 			-- (24/12) the menu open, a pad's down goes to the next row: B closes it
@@ -420,6 +425,10 @@ function Hub:paintRun()
 	self.runButton.BackgroundColor3=if self.move.runLatch then M.red else M.ink
 	self.runButton.TextColor3=M.cream
 	self.runButton.BackgroundTransparency=if self.move.runLatch then 0 else .25
+	pcall(function()
+		local P=require(script.Parent.PageKit)
+		if P.enabled() then require(script.Parent.InkStreet).pebble(self.runButton,"run",self.move.runLatch);self.runButton.TextTransparency=1;self.runButton.BackgroundTransparency=1 end
+	end)
 end
 -- (DESIGN 25/12, audit UI 12) The dressing room (Client/Dressing), from the
 -- menu; back from it, the menu again on the same line.
@@ -443,7 +452,7 @@ function Hub:openDressing()
 	ui.dressing.actions.enter=function()
 		self:toggleMenu(false)
 		-- (seen on film: the menu faded over the terrace) the cut takes it in the same frame
-		pcall(function() self.ink.menu4.sheet.group.Visible=false end)
+		pcall(function() self.ink.menu4.sheet.group.Visible=false;self.ink.menu4.opened.x=0;self.ink.menu4.scene:cut() end)
 		self:closePanels()
 		self:hideCard()
 		self:apply()
@@ -617,6 +626,12 @@ function Hub:invitation()
 		self.story:play(scene)
 	end
 end
+-- (DESIGN 26/12, V6) The menu goes round him with the lens (Client/MenuScene): it is its own until it
+-- has given it back.
+function Hub:menuHolds()
+	local m=self.ink and self.ink.menu4
+	return m~=nil and m.holds~=nil and m:holds()
+end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()
 	local ui=self.ui
@@ -642,14 +657,15 @@ function Hub:apply()
 		-- (DESIGN 18/12) on a phone the ink menu sits where the thumbstick is:
 		-- while it is open the walk waits (the scroll closes it); (24/12) and with a
 		-- pad, whose stick goes from row to row
-		local inkMenu=self.menuOpen==true and self.ink~=nil and self:input()~="keys"
+		-- (26/12, V6) and with keys too once the lens is the menu's: to walk closes it
+		local inkMenu=self.menuOpen==true and self.ink~=nil and (self:input()~="keys" or self.ink.menu4~=nil)
 		if walking and not panel and not inkMenu then self.controls:Enable() else self.controls:Disable() end
 	end)
 	-- (19/11, OUTILLEUR's two-player test: a TALK bubble over a street duel)
 	-- the village's prompts (TALK, the dummy, the market, CHALLENGE) only
 	-- while he walks it, nothing over a duel, the board or a panel
-	pcall(function() PPS.Enabled=walking and not panel end)
-	if walking then
+	pcall(function() PPS.Enabled=walking and not panel and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
+	if walking and not self:menuHolds() then
 		local camera=workspace.CurrentCamera
 		local character=Players.LocalPlayer.Character
 		local hum=character and character:FindFirstChildOfClass("Humanoid")
@@ -708,6 +724,7 @@ function Hub:toggleMenu(on)
 	self:placeTop()
 	self:showHud()
 	if self.ink then self:apply() end
+	if self.ink and self.ink.menu4 then pcall(self.refreshMarkers,self) end
 end
 -- What of the HUD shows (no controls, no camera: Hub:refreshHud calls it
 -- four times a second).
@@ -740,9 +757,9 @@ function Hub:showHud()
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
-	self.runButton.Visible=walking and touch and not panel
+	self.runButton.Visible=walking and touch and not panel and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
-	if self.map then self.map:setVisible(village and not talking and not (inked and self.card.Visible) and not panel and self.mapRoom~=false) end
+	if self.map then self.map:setVisible(village and not talking and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end
 	local c8=self.kits and self.kits.challenges8
 	self.eightButton.Text=if c8 then string.format("THE 8   %d / %d BEATEN",c8.count or 0,c8.need or 8) else "THE 8"
 end
@@ -869,7 +886,7 @@ function Hub:step(dt)
 	if not hum then return end
 	if not self.board then
 		local camera=workspace.CurrentCamera
-		if camera.CameraSubject~=hum then camera.CameraType=Enum.CameraType.Custom;camera.CameraSubject=hum end
+		if camera.CameraSubject~=hum then if not self:menuHolds() then camera.CameraType=Enum.CameraType.Custom end;camera.CameraSubject=hum end
 	end
 	pcall(self.intro.step,self.intro,dt)
 	-- The walk (Client/HubMove): the run, the second jump, the fall to the gate.
@@ -1155,7 +1172,7 @@ function Hub:refreshMarkers()
 	end
 	for key,marker in self.markers do
 		if marker then
-			marker.gui.Enabled=self.active and not self.board and not self.ui.cleanHidden
+			marker.gui.Enabled=self.active and not self.board and not self.ui.cleanHidden and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) and not (self.tag~=nil and self.tag.speaks(marker.gui.Adornee))
 			if marker.id then
 				local status=self:status(marker.id)
 				local tag=TAG[status] or TAG.locked

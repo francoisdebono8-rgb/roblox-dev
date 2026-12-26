@@ -244,6 +244,13 @@ function Ink.new(gui,actions)
 	menu.Activated:Connect(function() if self.actions.toggle then self.actions.toggle() end end)
 	self:buildBand()
 	self:buildPanel()
+	-- (DESIGN 26/12, V6) the village's HUD after the audit, behind its switch: it takes the place of the
+	-- goal, the ring, the scroll, the place's name; the band stays for what he gains (Client/GainFX)
+	pcall(function()
+		if not require(script.Parent.PageKit).enabled() then return end
+		self.hud4=require(script.Parent.VillageHud).new(root,self.actions)
+		task.delay(3,function() pcall(self.make4,self) end)
+	end)
 	return self
 end
 
@@ -521,6 +528,7 @@ function Ink:place(L,touch)
 	-- (a phone: the arc of his moves stands where the name was)
 	self.mapName.Visible=not touch
 	self.mapRect=I.map
+	if self.hud4 then pcall(self.hud4.place,self.hud4,L,touch) end
 end
 -- The ink's sheet: from the glass's edge to the column's (the notch's width
 -- more than the column where there is one).
@@ -546,6 +554,7 @@ end
 function Ink:fill(d)
 	self.lastFill=d
 	if self.menu4 then pcall(self.menu4.fill,self.menu4,d) end
+	if self.hud4 then pcall(self.hud4.fill,self.hud4,d) end
 	self.pillHead.Text=d.head or ""
 	self.pillSub.Text=d.sub or ""
 	self.pillSub.Visible=(d.sub or "")~=""
@@ -609,6 +618,8 @@ end
 -- `style` (a level, a rank): rich (the title's words with their colours), tone
 -- (the line under it), shine (it springs, light behind it).
 function Ink:announce(chapter,head,sub,hold,style)
+	-- (V6) a new goal is a stroke in the corner, not a band across the street
+	if self.hud4 and style==nil and chapter==nil then self.hud4:say();return end
 	self.lastBand={chapter,head,sub,hold,style}
 	style=style or {}
 	self.bandChapter.Text=chapter and Text.upper(chapter) or ""
@@ -666,6 +677,7 @@ end
 function Ink:showPlace(name)
 	if not name or name=="" or name==self.placeShown then return end
 	self.placeShown=name
+	if self.hud4 then self.hud4:entered(name);return end
 	self.titleCut.set(Text.upper(name))
 	self.placeUntil=os.clock()+2.6
 	self.title.Visible=true
@@ -679,6 +691,15 @@ function Ink:showPlace(name)
 		if wash:IsA("ImageLabel") then wash.ImageTransparency=1;tween(wash,QUICK,{ImageTransparency=.34}) end
 	end
 end
+-- (DESIGN 26/12, V6) The menu after the audit, made once: ahead of the first press, so that it opens
+-- whole (its drawings, his copy).
+function Ink:make4()
+	if self.menu4 then return end
+	local okM,PageMenu=pcall(function() return require(script.Parent.PageMenu) end)
+	if not okM then return end
+	local made,m=pcall(PageMenu.new,self.gui,self.actions)
+	if made then self.menu4=m;if self.lastFill then pcall(m.fill,m,self.lastFill) end else warn("[PageMenu] ",m) end
+end
 -- The menu: the ink column slides in from the left, the game blurs behind.
 function Ink:setOpen(on,village)
 	on=on==true and village==true
@@ -687,13 +708,7 @@ function Ink:setOpen(on,village)
 	-- (DESIGN 25/12, audit UI 06) the menu after the audit, behind its switch
 	local okK,PageKit=pcall(function() return require(script.Parent.PageKit) end)
 	if okK and PageKit.enabled() then
-		if not self.menu4 then
-			local okM,PageMenu=pcall(function() return require(script.Parent.PageMenu) end)
-			if okM then
-				local made,m=pcall(PageMenu.new,self.gui,self.actions)
-				if made then self.menu4=m;if self.lastFill then pcall(m.fill,m,self.lastFill) end else warn("[PageMenu] ",m) end
-			end
-		end
+		self:make4()
 		if self.menu4 then
 			self.menu4:show(on)
 			pcall(function() self.menuLine.ImageColor3=if on then self.chakra else Ink.CREAM end)
@@ -757,6 +772,10 @@ function Ink:show(s)
 	self.pill.Visible=clear and (s.goal or "")~="" and not self.announcing
 	self.ring.Visible=walk and not s.panel and s.map==true
 	self.menuButton.Visible=walk and not s.panel
+	if self.hud4 then
+		self.pill.Visible=false;self.ring.Visible=false;self.menuButton.Visible=false
+		self.hud4:show(s,walk,clear and not self.announcing)
+	end
 	-- the district's name: its moment, then it fades
 	if self.placeUntil and now>self.placeUntil then
 		self.placeUntil=nil

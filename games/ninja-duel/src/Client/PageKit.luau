@@ -398,5 +398,26 @@ function K.scaled(frame)
 	return s
 end
 
+-- Where the engine's own buttons end, at the top left (its menu, its chat; they stand over everything
+-- and no picture taken in Studio shows them): nothing to press or to read goes under them.
+function K.bar():number
+	local x=0
+	pcall(function() x=game:GetService("GuiService").TopbarInset.Min.X end)
+	return x
+end
+-- ------------------------------------------------------------------ spring
+-- What moves by itself (V5, V6): critically damped, never past its goal, taken over from where it
+-- is. `s`: {x,v}; `time`: when 95 % of the way is done. False once it is there.
+function K.spring(s,goal,time,dt)
+	if K.still or time<=0 then s.x=goal;s.v=0;return false end
+	local w=4.744/time
+	local e=s.x-goal
+	local k=math.exp(-w*dt)
+	local v=s.v+w*e
+	s.x=goal+(e+v*dt)*k
+	s.v=(s.v-w*v*dt)*k
+	if math.abs(s.x-goal)<2e-4 and math.abs(s.v)<2e-3 then s.x=goal;s.v=0;return false end
+	return true
+end
 K.Marker,K.Knot,K.Sheet,K.Stitch=Marker,Knot,Sheet,Stitch
 return K

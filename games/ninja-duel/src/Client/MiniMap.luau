@@ -379,6 +379,7 @@ function Map:buildBig(phone)
 	kit.create("UIStroke",frame,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local village,seals,_,names=drawVillage(kit,frame,Map.BIG,3,true)
 	self.bigVillage,self.bigSeals=village,seals
+	if self.wantPaint then self.painted=nil;task.defer(function() self:paint() end) end
 	self.you=arrow(kit,self.bigVillage,if phone then 40 else 26)
 	do
 		-- the faces say whose home it is; the other names as large as there is room
@@ -426,6 +427,38 @@ end
 function Map:shown() return self.root.Visible end
 function Map:openBig() self.root.Visible=true;if self.onChange then self.onChange() end end
 function Map:closeBigMap() self.root.Visible=false;if self.onChange then self.onChange() end end
+-- (DESIGN 26/12, V6) The village painted (Client/InkArt « village », tools/design/atelier_v6/mapill.py:
+-- its own plan, roof by roof, in wash and ink) in place of the plan of shapes, on the round map and on
+-- the big one. The marks, the faces and the names stay over it.
+Map.OUTSIDE=Color3.fromRGB(118,139,96)
+Map.PAINTED=900 -- half of the picture's side, in studs, round the village's middle
+function Map.paintedAt(origin,zoom)
+	local x0,z0=Map.toBase(Vector3.new(-Map.PAINTED,0,-2898-Map.PAINTED))
+	local x,y=Map.toPixels(x0,z0,zoom)
+	return x,y,2*Map.PAINTED/(Layout.Scale or 1)*zoom
+end
+function Map:paint()
+	if not Layout.Round or self.painted then return end
+	self.painted,self.wantPaint=true,true
+	task.spawn(function()
+		local content=require(script.Parent.Ink).art("village")
+		if not content then self.painted=nil;return end
+		-- (out of the picture, south of the gate: the woods, not a blank sheet)
+		pcall(function() for _,f in {self.window,self.mini:FindFirstChild("Round",true)} do f.BackgroundColor3=Map.OUTSIDE end end)
+		for _,v in {{self.village,Map.ZOOM},{self.bigVillage,Map.BIG}} do
+			local village,zoom=v[1],v[2]
+			if village and village.Parent and not village:FindFirstChild("Painted") then
+				local x,y,size=Map.paintedAt(nil,zoom)
+				local img=Instance.new("ImageLabel")
+				img.Name="Painted";img.BackgroundTransparency=1;img.BorderSizePixel=0;img.ImageContent=content
+				img.Position=UDim2.fromOffset(x,y);img.Size=UDim2.fromOffset(size,size);img.ZIndex=8;img.Parent=village
+				for _,f in village:GetChildren() do if f:IsA("Frame") and f.Name=="Tile" then f:Destroy() end end
+				for _,f in village:GetChildren() do if f:IsA("Frame") and f.Name~="Tile" and f.ZIndex<8 then f.Visible=false end end
+			end
+		end
+		self.tiles=nil
+	end)
+end
 -- Where the minimap sits (window px) and its scale (Client/HubLayout's).
 function Map:place(x,y,scale)
 	self.mini.Position=UDim2.fromOffset(math.floor(x+.5),math.floor(y+.5))
