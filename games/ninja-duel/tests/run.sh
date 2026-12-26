@@ -129,6 +129,7 @@ run Say "$LUNE" run tests/Say.spec.luau
 run InviteInk "$LUNE" run tests/InviteInk.spec.luau
 run PageAsk "$LUNE" run tests/PageAsk.spec.luau
 run CurtainInk "$LUNE" run tests/CurtainInk.spec.luau
+run TalkInk "$LUNE" run tests/TalkInk.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

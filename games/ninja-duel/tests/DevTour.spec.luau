@@ -54,7 +54,7 @@ local I=H.load("Client/Ink");I.ready=function() return true end;I.art=function(n
 local UI=H.load("Client/UI")
 local Tour=H.load("Client/DevTour")
 -- (a file read inside a thread waits for the whole run to end: read before)
-for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass"} do H.load("Client/"..name) end
+for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass","TalkInk","TalkLens","InkPan","PageMenu"} do H.load("Client/"..name) end
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
 Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
@@ -90,6 +90,9 @@ local gains=H.load("Client/GainFX").new(ink,{loud=function(on) hub.gainLoud=on e
 gains:place(H.load("Client/HubLayout").compute({X=1600,Y=900},58,false),892,nil)
 gains:feed({state="ready",owned={Lion=true},selected="Lion",mastery={Lion=120},ryo=300,trees={},style={owned={}}})
 hub.gains=gains
+-- (the word at the gate; nobody of the village is there to be seen)
+env.workspace.FindFirstChild=function() return nil end
+hub.story=H.load("Client/StoryScene").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
 table.insert(frames,function() gains:step(not hub:anyPanel()) end)
 local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
@@ -136,6 +139,11 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			assert(first and first:FindFirstChild("CurtainInk",true) and tour.cover.DisplayOrder>first.DisplayOrder,"no first screen")
 			local n=0;local was=first;for _=1,24 do run(.25);local g=screens:FindFirstChild("NinjaDuelCurtain");if g and g~=was then n+=1;was=g end end;assert(n>=1,"it is seen once and never again")
 			assert(first.Parent==nil,"two of them")
+		elseif s.name=="dialogue" then
+			-- (E goes on, to the end; then it is said again)
+			local Talk=H.load("Client/TalkInk");for _=1,40 do if Talk.on() then break end;run(.1) end
+			assert(Talk.on() and Talk.name.Text=="The Ōtsutsuki" and not hub.story.root.Visible,"nobody speaks")
+			local n,was=0,false;for _=1,60 do press("E");run(.2);local on=Talk.on();if on and not was then n+=1 end;was=on end;assert(n>=2,"it is said once and never again")
 		elseif s.name=="annonces" then
 			local Say=H.load("Client/Say");local told={}
 			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
@@ -153,12 +161,13 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
 	assert(screens:FindFirstChild("NinjaDuelCurtain")==nil and screens:FindFirstChild("NinjaDuelCurtainGlass")==nil and tour.cover.DisplayOrder==111,"the first screen stays")
+	assert(not hub.story:shown() and hub.story.done==nil and rawget(hub.story,"onHide")==nil,"the word at the gate is taken for heard")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
 	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
 	assert(not gains.drawn.level and not gains.drawn.strip.Visible and not gains.drawn.purseBox.Visible and hub.gainLoud==false and gains.picture.ryo==300 and gains.busyUntil==0,"it keeps something of what he gains")

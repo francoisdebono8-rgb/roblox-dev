@@ -105,6 +105,7 @@ Tour.SCREENS={
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
 	-- (26/12) his very first minutes
 	{name="chargement",say="Le chargement, quand il arrive",open=function(T) T:loading() end,shut=function(T) T:loaded() end},
+	{name="dialogue",say="Quelqu'un te parle, dans la rue (E : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -175,6 +176,35 @@ function Tour:loaded()
 	self.saying=nil;self.cover.DisplayOrder=111
 	local pages=Players.LocalPlayer:WaitForChild("PlayerGui")
 	for _,name in {"NinjaDuelCurtain","NinjaDuelCurtainGlass"} do local g=pages:FindFirstChild(name);if g then g:Destroy() end end
+end
+-- The word at the gate, which he hears once: again and again here, and nobody is told that he heard it.
+function Tour:talks()
+	local hub=self.hub()
+	local s=hub and hub.story
+	if not s then return end
+	hub.anyPanel=nil;hub:apply()
+	self.story={s=s,send=s.send,done=s.done,hide=s.onHide}
+	s.send=function() end;s.onHide=function() hub:apply() end
+	local free=-1
+	self.saying=function()
+		local now=os.clock()
+		if s:shown() or s:holds() then free=now return end
+		if now-free<.7 then return end
+		free=now
+		s:play("invitation");hub:apply()
+	end
+	self.saying()
+end
+function Tour:talked()
+	self.saying=nil
+	local q,hub=self.story,self.hub()
+	self.story=nil
+	if q then
+		q.s.onHide=nil
+		q.s:close();q.s.root.Visible=false
+		q.s.send,q.s.done,q.s.onHide,q.s.id=q.send,q.done,q.hide,nil
+	end
+	if hub then hub.anyPanel=function() return true end;hub:apply() end
 end
 function Tour:hushed()
 	self.saying=nil

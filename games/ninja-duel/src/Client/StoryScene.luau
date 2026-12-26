@@ -47,6 +47,43 @@ function S.speaker(who)
 end
 S.CASE=132 -- the case's side, px
 
+-- (DEV 26/12, the DESIGN's V8 « Dialogue ») While his screens are on, whoever speaks is there in the street, his words under
+-- him (Client/TalkInk): two sentences of one voice are said together, the first louder; each stands his own way.
+S.SHORT=64 -- (letters) longer, a sentence is alone on the strip
+S.STANDS={Otsutsuki={{"Cross",.35}},Legion={{"Point",.24}},Leaf={{"Fist",.28}}}
+-- (pure) The pages: {who, line, sub}.
+function S.pages(lines)
+	local out={}
+	for _,l in lines do
+		local last=out[#out]
+		if last and last.who==l.who and not last.sub and (utf8.len(last.line) or 99)<=S.SHORT and (utf8.len(l.line or "") or 99)<=S.SHORT then last.sub=l.line
+		else table.insert(out,{who=l.who,line=l.line or ""}) end
+	end
+	return out
+end
+-- Who is seen, how he stands, his name as it is written.
+function S.cast(pages)
+	local named=require(script.Parent.FightHud).named
+	for _,p in pages do
+		local name=S.SPEAKERS[p.who or ""]
+		p.model=S.speaker(p.who)
+		if name and not p.model then
+			-- (not in the village yet: his portrait's body)
+			local all=game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuelPortraits")
+			local m=all and all:FindFirstChild(name);if m and m:FindFirstChild("HumanoidRootPart") then p.model=m end
+		end
+		p.moves=S.STANDS[name or ""]
+		p.who=named(p.who)
+	end
+	return pages
+end
+function S:holds()
+	local ok,h=pcall(function() return self.ink~=nil and require(script.Parent.TalkLens).holds() end)
+	return ok and h==true
+end
+-- The street was taken away (a duel, the forest): it will be told again.
+function S:close() if self.ink and self.ink.on() then self.ink.close();self.id=nil end end
+
 function S.new(kit,gui,send)
 	local self=setmetatable({kit=kit,send=send},S)
 	local M=kit.MANGA
@@ -112,7 +149,7 @@ function S.new(kit,gui,send)
 	return self
 end
 
-function S:shown() return self.root.Visible end
+function S:shown() return self.root.Visible or (self.ink~=nil and self.ink.on()) end
 -- The case films whoever speaks; the words leave it its room.
 function S:film(who)
 	local model=S.speaker(who)
@@ -142,6 +179,12 @@ function S:play(id,chapterName)
 	self.lines=S.lines(id,S.facts())
 	self.at=1
 	if #self.lines==0 then self:finish() return false end
+	local ok,Talk=pcall(function() return require(script.Parent.TalkInk) end)
+	if ok then
+		local told,said=pcall(function() return Talk.play(S.cast(S.pages(self.lines)),function() self:finish() end) end)
+		if told and said then self.ink=Talk;return true end
+		if not told then warn("[StoryScene] "..tostring(said)) end
+	end
 	self.title.Text=Text.upper(chapterName or "")
 	self.root.Visible=true
 	self:draw()

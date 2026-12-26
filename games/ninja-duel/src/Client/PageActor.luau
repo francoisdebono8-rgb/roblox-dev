@@ -3,6 +3,7 @@
 -- put by its joints (Client/MovePreview: Motor6D or AnimationConstraint, no physics).
 --   Actor.new(parent,home)         `home`: where he stands (a CFrame, his root's floor)
 --   actor:dress(ids,paint,done)    a new copy in these clothes; the one shown stays until ready
+--   actor:take(model)              someone else of the village instead, dressed as he is there
 --   actor:play(clips,again)        the gesture once, then its last pose held; another one takes
 --                                  it from the pose he is in (BLEND)
 --   actor:still()                  back to rest
@@ -159,6 +160,32 @@ function A:dress(ids,paint,done)
 		enter()
 	end)
 	task.delay(Preview.PATIENCE,enter)
+	return true
+end
+-- (DEV 26/12, Client/TalkLens) Someone else of the village instead of him, dressed as he is there: a copy of `model` that stands
+-- at `home` and is posed like him. Nothing of the village's own comes with it (its watchers, its prompt, its voice).
+A.LEFT_OUT={"Script","LocalScript","ModuleScript","Sound","BillboardGui","ProximityPrompt","ParticleEmitter","Highlight"}
+function A:take(model):boolean
+	local was=model.Archivable
+	model.Archivable=true
+	local ok,copy=pcall(function() return model:Clone() end)
+	model.Archivable=was
+	if not ok or not copy or not copy:FindFirstChild("HumanoidRootPart") then return false end
+	copy.Name="Speaker"
+	local CS=game:GetService("CollectionService")
+	for _,d in copy:GetDescendants() do
+		if table.find(A.LEFT_OUT,d.ClassName) then d:Destroy() else for _,tag in CS:GetTags(d) do CS:RemoveTag(d,tag) end end
+	end
+	for _,tag in CS:GetTags(copy) do CS:RemoveTag(copy,tag) end
+	for name in copy:GetAttributes() do copy:SetAttribute(name,nil) end
+	local hum=copy:FindFirstChildOfClass("Humanoid")
+	if hum then hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
+	pcall(function() copy:PivotTo(self.home*CFrame.new(0,3,0)) end)
+	copy.Parent=self.parent
+	local f=self:frameOf(copy)
+	if not f then copy:Destroy();return false end
+	self.frame,self.model=f,copy
+	self:step()
 	return true
 end
 -- (pure) Where a list of clips is at `t`: the clip and its time, the last held; and whether it is over.

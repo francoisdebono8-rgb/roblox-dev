@@ -636,7 +636,8 @@ end
 -- has given it back.
 function Hub:menuHolds()
 	local m=self.ink and self.ink.menu4
-	return m~=nil and m.holds~=nil and m:holds()
+	-- (26/12, V8) whoever speaks in the street has it too (Client/TalkLens)
+	return (m~=nil and m.holds~=nil and m:holds()) or (self.story~=nil and self.story.holds~=nil and self.story:holds())
 end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()
@@ -658,6 +659,7 @@ function Hub:apply()
 	self.ui.hubWalk=walking
 	self.camera.hubWalk=walking
 	if not walking then self.card.Visible=false end
+	if not walking and self.story and self.story.close then self.story:close() end
 	self:showHud()
 	pcall(function()
 		-- (DESIGN 18/12) on a phone the ink menu sits where the thumbstick is:

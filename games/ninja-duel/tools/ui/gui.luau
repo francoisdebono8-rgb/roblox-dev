@@ -153,7 +153,12 @@ meta.__index=function(o,k)
 	return nil
 end
 meta.__newindex=function(o,k,v)
-	if k=="Parent" then reparent(o,v) else set(o,k,v) end
+	if k=="Parent" then reparent(o,v)
+	elseif (k=="CFrame" or k=="Position") and PART[raw[o].class] and v~=nil then
+		-- (26/12) une pièce n'a qu'une place, qu'on l'écrive par l'une ou par l'autre
+		local cf=if k=="CFrame" then v else roblox.CFrame.new(v)*(raw[o].props.CFrame or roblox.CFrame.new()).Rotation
+		set(o,"CFrame",cf);set(o,"Position",cf.Position)
+	else set(o,k,v) end
 end
 meta.__tostring=function(o) return raw[o].props.Name end
 function Gui.new(class,parent)

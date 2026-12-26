@@ -58,7 +58,7 @@ local services={
 	-- (ND_UI_BARRE : où finissent les boutons de Roblox ; 0 pour comparer avec une maquette, qui ne les a pas)
 	GuiService={TopbarInset=roblox.Rect.new(tonumber(process.env.ND_UI_BARRE or "") or (if touch then 104 else 162),0,W,58),AutoSelectGuiEnabled=false,GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.new() end,GetPropertyChangedSignal=function() return signal() end,IsTenFootInterface=function() return false end},
 	TextService={GetTextSize=function(_,s,size) return roblox.Vector2.new(Gui.width(s,"bold",size),size) end},
-	StarterGui={SetCore=function() end,SetCoreGuiEnabled=function() end},Lighting=Gui.new("Lighting"),SoundService=Gui.new("SoundService"),CollectionService={GetTagged=function() return {} end,GetInstanceAddedSignal=function() return signal() end,HasTag=function() return false end,AddTag=function() end},
+	StarterGui={SetCore=function() end,SetCoreGuiEnabled=function() end},Lighting=Gui.new("Lighting"),SoundService=Gui.new("SoundService"),CollectionService={GetTagged=function() return {} end,GetInstanceAddedSignal=function() return signal() end,HasTag=function() return false end,AddTag=function() end,GetTags=function() return {} end,RemoveTag=function() end},
 	ContentProvider={PreloadAsync=function() end},HttpService={GenerateGUID=function() return "0" end},MarketplaceService={GetProductInfo=function() error("hors ligne") end},Debris={AddItem=function() end},
 }
 -- (26/12) les images faites en mémoire (Client/Ink, Client/InkArt) : le vrai code les déplie ici, avec le vrai
@@ -472,6 +472,41 @@ local SCENES={
 	invitation=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);invites("village");return ui end,
 	-- une question, une erreur, ce qui n'est pas encore à lui (Client/PageAsk) ; ND_UI_CAS : « tournoi », « erreur », « verrou »,
 	-- « signe » (une technique sans dessin) ; sinon, quitter le duel
+	-- (26/12) quelqu'un parle, dans la rue (Client/TalkInk) ; ND_UI_CAS : vrai (les phrases du jeu, ND_UI_PAGE), long ;
+	-- ND_UI_APRES : secondes depuis la première lettre
+	dialogue=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","Glass","InkPan","InkBar","TalkLens","StoryScene"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local Talk=H.load("Client/TalkInk")
+		local case=process.env.ND_UI_CAS
+		local pages={{who="The Gatekeeper",line="New face. Good. You look like you can fall down stairs.",sub="Three ninja are waiting past the gate. Pick the one you want to be like."}}
+		if case=="long" then pages={{who="The Gentle Fist of the Eight Trigrams",line="You walked the whole forest with those weights on, and you still have the nerve to stand here and ask me for more.",sub="Go and find the hard worker by the bridge, he will be so happy that he may cry, and then he will make you run."}} end
+		if case=="vrai" then
+			local S=H.load("Client/StoryScene")
+			pages=S.pages(H.load("Shared/Story").lines("invitation",H.load("Shared/Banter"),{}))
+			for _,p in pages do p.who=H.load("Client/FightHud").named(p.who) end
+			for _=2,tonumber(process.env.ND_UI_PAGE or "") or 1 do table.remove(pages,1) end
+		end
+		-- (la rue : un sol plat, personne ; lui, de dos, et celui qui parle, un corps en boîtes devant la vraie caméra)
+		local rgb,CF,V3=roblox.Color3.fromRGB,H.C,roblox.Vector3.new -- (CFrame.lookAt de Lune regarde à l'envers)
+		for _,n in {"MovePreview","MenuPoses","PagePoses","PageActor","MenuScene","StylePreview"} do pcall(H.load,"Client/"..n) end
+		local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));me.HumanoidRootPart.CFrame=CF.new(0,2.85,0);stand(me);player.Character=me
+		local him=figure(rgb(214,164,124),rgb(52,44,48),rgb(122,104,82),rgb(70,60,78));stand(him)
+		world.Raycast=function(_,from,dir) if dir.Y<0 and from.Y+dir.Y<=0 then return {Position=V3(from.X,0,from.Z),Distance=from.Y,Instance=me} end end
+		camera.CFrame=CF.lookAt(V3(0,8,17),V3(0,4,0));camera.FieldOfView=70
+		if case~="seul" then for i,p in pages do p.model=him;p.moves={{"Cross",.2}} end end
+		Talk.play(pages)
+		local Lens=H.load("Client/TalkLens")
+		local t0=os.clock();while os.clock()-t0<.5 do pcall(Lens.step,1/60) end
+		if Lens.at then
+			local g=Gui.new("ScreenGui");g.Name="Rue";g.IgnoreGuiInset=true;g.DisplayOrder=1;g.Parent=playerGui
+			local v=Gui.new("ViewportFrame",g);v.Name="Him";v.Size=roblox.UDim2.fromScale(1,1);v.BackgroundTransparency=1;v.CurrentCamera=camera
+			Lens.at.actor.model.Parent=v
+			if process.env.ND_UI_DIT then print("(la caméra)",Lens.at.his,Lens.at.far,camera.FieldOfView,camera.CFrame.Position,Lens.at.floor) end
+		elseif case~="seul" then print("(dialogue) personne devant la caméra") end
+		local at=tonumber(process.env.ND_UI_APRES or "") or 9
+		for _=1,4 do Talk.t0=os.clock()-9;Talk.named=os.clock()-9;Talk.from=os.clock()-at;if Talk.ended then Talk.ended=os.clock()-1.848 end;local ok,err=pcall(Talk.step);if not ok then print("(dialogue) "..tostring(err)) end;advance(1/60) end
+	end,
 	question=function()
 		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkTech","InkTech1","InkDuel"} do H.load("Client/"..n) end
 		H.load("Shared/Config").UI4=true
