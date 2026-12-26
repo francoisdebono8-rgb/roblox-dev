@@ -92,6 +92,14 @@ def check(root):
                    for p in (root / base).rglob('*')
                    if p.is_file() and (p.suffix in ('.luau', '.lua', '.py') or p.name.endswith('.project.json')))
     graph = {p: references(p, root) for p in files}
+    # Index each file under every folder that contains it, so following a
+    # folder target does not rescan the whole graph (same result, faster).
+    under = {}
+    for p in graph:
+        for parent in p.parents:
+            under.setdefault(parent, []).append(p)
+            if parent == root:
+                break
     errors = set()
     for source in files:
         origin = owner(source, root)
@@ -112,7 +120,10 @@ def check(root):
                 target_owner = owner(target, root)
                 if target_owner in forbidden:
                     errors.add(f'{source.relative_to(root)} -> {target.relative_to(root)}')
-                pending.extend(p for p in graph if p == target or (target.is_dir() and p.is_relative_to(target)))
+                if target in graph:
+                    pending.append(target)
+                if target.is_dir():
+                    pending.extend(under.get(target, ()))
     return sorted(errors), len(files)
 
 

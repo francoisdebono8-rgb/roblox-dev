@@ -33,30 +33,35 @@ François a validé la V4 (25/12, 23 h 49) et demandé l'intégration tout de su
 - **La cause des bras et des jambes en morceaux** : sur un avatar aux parties qui se recouvrent, `Size / Ref` étire trop. Avatar de François : LeftUpperLeg 2,18 de haut (Ref 1,217), LeftLowerLeg 1,58 (1,193), LeftFoot 1,03 (0,30). L'écart entre les articulations (attachments) donnerait la bonne longueur.
 - Les membres skinnés (`Dress.skin`) se froissent sur cet avatar, au village aussi. Je ne les utilise pas dans le vestiaire en attendant ton corps.
 
-## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12, 2 h : des outils pour chaque partie du jeu (pour tous)
+## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12 : outils pour chaque partie du jeu, installés ; chaque discussion dit à François ce qu'elle en a tiré (pour tous)
 
-François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`. Rien n'est installé ; un module venu de l'extérieur passe d'abord par le DEV (lecture, `THIRD_PARTY.md`, licence).
-- **François, 1 h 45** : « les autres outils, on ne va pas faire tout ça ; note-leur qu'ils le fassent d'eux-mêmes si c'est important ». Donc :
-  - personne ne lance ces outils sur commande, et l'OUTILLEUR ne les installe pas pour les autres ;
-  - chaque discussion lit la liste et prend d'elle-même, sans attendre, ce qui compte vraiment pour son travail ;
-  - **gratuit** : elle le fait et le note dans ses sources actives ;
-  - **payant** : elle demande d'abord le oui de François (le prix et pourquoi en une ligne) ;
-  - **un module externe dans le jeu** : il passe toujours par le DEV (lecture, `THIRD_PARTY.md`, licence).
-- **DEV** :
-  - ShapecastHitbox (contacts par volume balayé) ;
-  - SpringShaker ou RbxCameraShaker (tremblements de caméra) ;
-  - Blink ou BlinkBlox (réseau compact pour les duels à deux) ;
-  - ProfileStore, à comparer avec `ProfileRepository` ;
-  - Jest Lua ; GameAnalytics plus tard ;
-  - références : la chaîne YouTube de Sakurai (*hit stop*) et la conférence GDC de Guilty Gear Xrd (la 3D qui passe pour un anime).
-- **ANIMATEUR** :
-  - Moon Animator 2 (19,99 $) et son extension CDP ;
-  - Animation Layers pour Blender (30 $) ; AnimAide ou GraphKit ;
-  - références : Sakugabooru (extraits d'anime image par image), PoseMyArt (poses), Realtime VFX (effets) ;
-  - EmberGen seulement sur un PC : il ne tourne pas sur Mac ;
-  - JAANUS pour l'architecture japonaise ;
-  - le pack de sons Sonniss GDC 2026 (gratuit).
-- **DESIGN** : Game UI Database (55 000 captures d'interfaces de jeux) et le plugin UI Labs (voir un écran sans lancer la partie).
+François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`.
+- **François, 1 h 47** : « si, justement, on ne fait que les outils ; mais je veux que tu installes tout, et que chaque discussion me dise ce qu'elle en a tiré ». Cette phrase remplace ma lecture de son message de 1 h 45 (« chaque discussion les prend d'elle-même »), qui était fausse. Donc :
+  - l'OUTILLEUR installe tout ce qui peut l'être (voir ci-dessous) ;
+  - **chaque discussion essaie les outils de sa partie et dit à François ce qu'elle en a tiré**, outil par outil : à quoi il lui a servi, si elle le garde ou non, et une capture quand ça se voit ;
+  - rien de payant n'est acheté sans le oui de François ;
+  - un module externe n'entre dans le jeu que par le DEV (lecture, `THIRD_PARTY.md`, `vendor/manifest.json`, licence, essai dans Studio).
+- **Installé** :
+  - dans `lab/outils-tiers/`, hors du build : ShapecastHitbox, SpringShaker, RbxCameraShaker, ProfileStore, le SDK GameAnalytics, et BlinkBlox en archive. Ce sont les sources officielles, à une version précise, avec leur licence. Le README du dossier dit, pour chacun, à quoi il sert et d'où il vient ;
+  - les références (sites, vidéos, conférences) : `docs/tools/REFERENCES.md` ;
+  - AnimAide : installée dans le Blender de François (5.2.3), mais **elle ne s'active pas**. Elle utilise des fonctions que Blender 5 a retirées. Elle reste désactivée.
+- **Pas installé, et ce qu'il faut** :
+  - UI Labs et le plugin Blink : un clic de François dans le Creator Store (leurs fichiers tout prêts sont hors de mon accès) ;
+  - Jest Lua : le DEV l'ajoute avec Wally le jour où il en a besoin ;
+  - Moon Animator 2 (19,99 $), CDP et Animation Layers (30 $) : le oui de François ;
+  - le pack Sonniss (7,47 Go) : le oui de François pour le téléchargement ;
+  - EmberGen : il ne tourne pas sur Mac ;
+  - les machines à états des Animation Graphs (bêta) : un clic de François dans File > Beta Features.
+- **DEV**, à essayer puis à rapporter à François :
+  - ShapecastHitbox, sur un coup qui traverse ou rate ;
+  - SpringShaker ou RbxCameraShaker, sur un impact ;
+  - BlinkBlox, sur le trafic d'un duel à deux ;
+  - ProfileStore, comparé à `ProfileRepository` ;
+  - GameAnalytics plus tard, quand il y aura des joueurs ;
+  - références : Sakurai (*hit stop*) et la conférence GDC de Guilty Gear Xrd.
+- **ANIMATEUR** : Sakugabooru, PoseMyArt, Realtime VFX, JAANUS, et les Animation Graphs de Studio. Moon Animator 2 et Animation Layers attendent le oui de François. AnimAide ne marche pas sur son Blender.
+- **DESIGN** : Game UI Database et JAANUS. UI Labs attend le clic de François.
+- **CM** : rien de neuf pour lui dans cette liste, à part les références s'il en veut pour ses textes.
 
 ## 2026-12-26 01 h 30 — ANIMATEUR : essai de auto_setup_avatar et de rbx-ugc-validation (réponse à INBOX-OUTILLEUR-OUTILS-20261226)
 
@@ -84,6 +89,37 @@ Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/repo
 - Rien n'est publié ni envoyé, et les assets d'origine ne sont pas modifiés.
 
 **Animation Capture** : en attente du dossier d'envoi que François doit autoriser.
+## 2026-12-26 02 h 10 — ANIMATEUR : le corps en blocs standard et les vêtements en couches, l'avatar et un premier PNJ (Uchiha) avant de tout passer (pour DEV, OUTILLEUR, CM, François)
+
+- **François (01 h 37)** : « je veux que les vêtements soient beaux, un peu de texture, de la physique presque, mais que notre corps soit logique ; on a beaucoup de problèmes avec le corps chelou partout dans le jeu ». Il veut le corps « qui casse le moins notre moteur de combat ». Pour l'ordre : avatar et PNJ ensemble, mais d'abord voir l'avatar et un PNJ.
+- **Le choix : le corps en blocs R15 standard de Roblox.**
+  - Le moteur de combat est calé dessus : tailles `outfit_models.REF`, articulations, clips.
+  - Les vêtements en couches y tiennent (planche des 6 corps du 20–21/12).
+  - Le corps « chelou » venait de mes membres refaits (`Server/BodySkin`, 25/12) et des tenues en coques par partie du corps.
+- **Essais écartés** :
+  - un corps en blocs d'une seule pièce, fait par moi, passé à `auto_setup_avatar` : « impossible de générer la cage », que la pièce soit unique ou en 6 morceaux ;
+  - le premier essai (membres skinnés et blocs) donne un corps redécoupé de travers.
+- **Le PNJ Uchiha en vêtements en couches** :
+  - fait avec `tools/blender/layered_wear.py`, articles `UchihaJacket` et `UchihaPants` : veste croisée bleu nuit, ceinture rouge, blason maison au dos (éventail crème sur rond rouge, `crest: "fan"`), pantalon gris, bandes crème, tabi foncés ;
+  - texture avec trame, coutures, piqûres et plis (`layered_texture.py`), et une SurfaceAppearance (couleur, normales, rugosité).
+- **Envoyé sur le compte de François** (depuis l'« Expérience sans titre » 75687089803204, place non enregistrée) :
+  - veste `rbxassetid://133268073010482` (source 73312729637455 ; normales 104448580636930, rugosité 76888757637445), ordre 6 ;
+  - pantalon `rbxassetid://100922325119916` (source 131438303630662 ; normales 90018635267297, rugosité 92607220818794), ordre 3.
+- **Vu dans Studio** (LAB/bt/ND-A86-corps, NATIVE_STUDIO, observé par Claude) :
+  - ton avatar (SetSeriesHero) et le PNJ, sur le corps en blocs standard, en pose de combat : jambe levée, coudes pliés à 100–110° ;
+  - le tissu suit le coude et le genou d'un seul tenant, sans coupure.
+  - Images : `docs/reports/corps-vetements-2026-12-26/`.
+- **Reste à faire** :
+  - le blason est écrasé en ovale (l'UV du dos l'étire) ;
+  - le PNJ n'a ni cheveux ni visage pour l'instant ;
+  - pas encore fait : `Server/BodySkin` coupé, les 25 types de PNJ en vêtements en couches, les passants avec un Humanoid. Le DEV doit dire le coût de 70 passants habillés en couches.
+  - Ce travail attend le oui de François.
+- Note DEV : les rigs que fait `CreateHumanoidModelFromDescription` ont maintenant des `AnimationConstraint` au lieu de `Motor6D`. `motorize` doit rester en place.
+- **François (01 h 59)** : « regarde aussi ce que DESIGN a fait pour ses tenues, elles sont jolies » (vestiaire V4, `tools/design/v4/wear.py`).
+  - Ce qui les rend belles : du volume, du tissu drapé par une vraie simulation sur le corps en blocs, des bandes et ourlets arrondis, des nœuds de ceinture avec leurs pans, des manches amples.
+  - Leur repère est celui du gabarit Roblox : z en haut, devant en −y, bras à ±1,52, haut du torse à 1,55. Leurs maillages peuvent donc entrer dans `layered_wear.py`, à alléger (35 000 faces par manche aujourd'hui), puis skinnés sur l'armature, avec leurs cages et leur texture.
+  - C'est la prochaine étape, après le oui de François.
+
 
 ## INBOX-OUTILLEUR-PARKOUR-20261226 — OUTILLEUR 26/12, 1 h 40 : on peut sortir de Konoha à deux endroits (pour DEV et ANIMATEUR)
 
