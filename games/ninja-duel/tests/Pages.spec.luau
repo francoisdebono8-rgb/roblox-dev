@@ -50,8 +50,8 @@ test("a throw's blades are read in its own words",function()
 	assert(D.blades("A neutral shuriken pair recovers in 0.65 s instead of 0.75 s.")==nil)
 	assert(D.blades("Sharingan parry window 0.27 s")==nil and D.blades(nil)==nil)
 end)
-test("the tailor's screen: his first, one place a cut, nothing that is not on sale",function()
-	local D=pure("Dressing",{"group","shelved","cuts","place"})({COLS=3,ROWS=2})
+test("the tailor's rail: his first, one place a cut, nothing that is not on sale",function()
+	local D=pure("Dressing",{"group","shelved","cuts"})({})
 	assert(D.group({kind="equipped"})=="yours" and D.group({kind="ryo"})=="get" and D.group({kind="soon"})=="later")
 	local list=D.shelved({yours={1,2},get={3},later={4}})
 	assert(#list==3 and list[1]==1 and list[3]==3)
@@ -59,9 +59,8 @@ test("the tailor's screen: his first, one place a cut, nothing that is not on sa
 	local cut={navy="Tunic",black="Tunic",collar="Collar",green="Tunic"}
 	local cuts=D.cuts({e("navy"),e("collar"),e("black"),e("none"),e("green")},function(id) return cut[id] end)
 	assert(#cuts==3 and #cuts[1].entries==3 and cuts[1].key=="Tunic" and cuts[2].key=="Collar" and cuts[3].key=="none" and cuts[3].cut==nil)
-	local row,col=D.place(5);assert(row==2 and col==2)
 end)
-test("the label: one state, one action, a purchase never dressed as an equipment",function()
+test("the name: one state, one action, a purchase never dressed as an equipment",function()
 	local D=pure("Dressing",{"familyOf","amount","says"},{ShopPanel=nil})({FAMILIES={{id="outfit",slots={"top"}},{id="expression",slots={"emote"}}}})
 	local w,a,go=D.says({state={kind="equipped"}},"top",0);assert(w=="Worn" and a==nil and go==nil)
 	w,a,go=D.says({state={kind="owned"}},"top",0);assert(a=="Wear it" and go=="wear")
@@ -71,17 +70,46 @@ test("the label: one state, one action, a purchase never dressed as an equipment
 	w,a,go=D.says({state={kind="earn",how="Win 3 duels"}},"top",0);assert(w=="Win 3 duels" and a==nil)
 	w,a,go=D.says(nil,"top",0);assert(a==nil)
 end)
-test("the lens: his soles and his height where they are asked for",function()
-	local D=pure("Dressing",{"frame"},{Vector3={new=function(x,y,z) return {X=x,Y=y,Z=z} end}})({})
-	for _,q in {{5.8,.75,.915,.31,16/9},{5.8,.8,.9,.25,19.5/9},{7.2,.75,.915,.31,1.5}} do
-		local e,down=D.frame(q[1],q[2],q[3],q[4],q[5],30)
-		local tan=math.tan(math.rad(15))
-		-- where the floor under him falls in the picture (0 the top, 1 the foot)
-		local below=math.tan(math.atan(e.Y/-e.Z)-down)
-		assert(math.abs(.5+below/(2*tan)-q[3])<.004,"soles")
-		local across=.5+e.X/(-e.Z)/(2*tan*q[5])
-		assert(math.abs(across-q[4])<.01,"side "..across)
+test("the picture and the room agree: what is written falls on what it speaks of",function()
+	local D=pure("Dressing",{"unproj","proj"},{Vector3={new=function(x,y,z) return {X=x,Y=y,Z=z} end}})({})
+	for _,look in {{eye={X=0,Y=4.36,Z=-15.6},pitch=-1,fov=27.1},{eye={X=-1.45,Y=5.2,Z=-9.6},pitch=-1.5,fov=27.1}} do
+		for _,aspect in {4/3,16/9,19.5/9} do
+			for _,q in {{.02,.1,4.4},{.9,.62,3.5},{.24,.9,1.9}} do
+				local at=D.unproj(look,aspect,q[1],q[2],q[3])
+				local x,y=D.proj(look,aspect,at)
+				assert(math.abs(at.Z-q[3])<1e-6 and math.abs(x-q[1])<1e-6 and math.abs(y-q[2])<1e-6,x.." "..y)
+			end
+		end
 	end
+end)
+test("the rail: the one he looks at is the widest, all of it stays on the rail, the window follows",function()
+	local D=pure("Dressing",{"slots","window"})({})
+	local at=D.slots(5,3,.52,.99,.245,5)
+	assert(#at==5 and math.abs(at[3][2]-.245)<1e-9 and at[2][2]<at[3][2])
+	assert(math.abs(at[1][1]-at[1][2]/2-.52)<1e-9 and math.abs(at[5][1]+at[5][2]/2-.99)<1e-9)
+	for i=2,5 do assert(at[i][1]>at[i-1][1]) end
+	assert(D.window(1,7,10,5)==3 and D.window(3,4,10,5)==3 and D.window(3,1,10,5)==1 and D.window(9,nil,10,5)==6 and D.window(4,nil,2,5)==1)
+end)
+test("a spring stops where it goes, never past it, whatever takes it over",function()
+	local D=pure("Dressing",{"spring"})({})
+	local s={x=0,v=0}
+	local t=0
+	while D.spring(s,1,.17,1/60) do t+=1/60;assert(s.x<=1.0005,"past it");if t>=.17 and t<.17+1/60 then assert(s.x>.93,s.x) end;assert(t<1) end
+	assert(s.x==1)
+	for _=1,4 do D.spring(s,0,.17,1/60) end
+	local mid=s.x;assert(mid<1 and mid>0)
+	for _=1,120 do D.spring(s,1,.17,1/30) end
+	assert(s.x==1 and s.v==0)
+end)
+test("what he says: a gesture its own line, a garment one of its kind's in turn, nothing for nothing",function()
+	local D=pure("Dressing",{"line"})({LINES={top={"a","b"}},SPOKEN={["Victory.Bow"]="Good fight."}})
+	assert(D.line({clip="Victory.Bow"},"victory",3)=="Good fight." and D.line({},"top",1)=="a" and D.line({},"top",4)=="b" and D.line({none=true},"top",1)==nil and D.line({},"frame",1)==nil)
+end)
+test("Lame: letters in a row, tightened where they lean on each other",function()
+	local I=pure("Ink",{"line"})({})
+	local at={gA={0,0,1,1,0,0,.8},gT={0,0,1,1,0,0,.8},gV={0,0,1,1,0,0,.8}}
+	local l,w=I.line("ta v",at,{TA=-.1})
+	assert(#l==3 and l[1][1]=="gT" and math.abs(l[2][2]-.739)<1e-6 and l[3][2]>l[2][2]+1 and w>l[3][2])
 end)
 test("an outline: a hand raised aside reads better than a hand before the chest",function()
 	local D=pure("Dressing",{"reads"})({})

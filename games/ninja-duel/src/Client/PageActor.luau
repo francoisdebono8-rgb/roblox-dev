@@ -9,6 +9,9 @@
 --   actor:settle()                 his weight goes from one leg to the other, once (Client/PagePoses)
 --   actor:sleeve()                 he pulls his sleeve straight, once (.45 s; same poses)
 --   actor.stance=true              he rests in his stance (a page's set), not at attention
+--   actor.jointed=true             his joints stay alive (Motor6D turns, his root held): his sleeves and
+--                                  his trousers are the game's own, one cloth that bends
+--                                  (Client/OutfitDress.skin), not two pieces that part at the elbow
 --   actor:step()                   every frame while the page is open
 --   actor:peak(clip)               the moment of a clip that says it best (the stills)
 local Players=game:GetService("Players")
@@ -66,7 +69,36 @@ function A:frameOf(model)
 	local low=A.sole(model)
 	self.height=if low<math.huge then math.clamp(-low,1.5,7) else A.HEIGHT
 	f.home=self:stand()
+	if self.jointed then self:alive(f) end
 	return f
+end
+-- His joints alive again: what bends on him follows them (seen in the workshop: put part by part, the
+-- engine left every sleeve in its rest pose).
+function A:alive(f)
+	local model=f.model
+	f.joints={}
+	for _,j in model:GetDescendants() do if j:IsA("BallSocketConstraint") or j:IsA("NoCollisionConstraint") then j:Destroy() end end
+	for _,j in model:GetDescendants() do
+		if j:IsA("AnimationConstraint") and j.Attachment0 and j.Attachment1 then
+			local k=Instance.new("Motor6D")
+			k.Name=j.Name;k.Part0=j.Attachment0.Parent;k.Part1=j.Attachment1.Parent;k.C0=j.Attachment0.CFrame;k.C1=j.Attachment1.CFrame
+			j:Destroy();k.Parent=k.Part1;f.joints[k.Name]=k
+		elseif j:IsA("Motor6D") then f.joints[j.Name]=j end
+	end
+	local hum=model:FindFirstChildOfClass("Humanoid")
+	if hum then hum.PlatformStand=true;hum.EvaluateStateMachine=false;hum.RequiresNeck=false;hum.BreakJointsOnDeath=false end
+	for _,p in model:GetDescendants() do
+		if p:IsA("BasePart") then p.Anchored=p==f.root;p.Massless=p~=f.root;p.CanCollide=false;p.CanQuery=false;p.CanTouch=false end
+	end
+end
+-- In this pose: by his joints when they live, else part by part.
+function A:put(f,T)
+	if not f.joints then Move.place(f,T);return end
+	for name,k in f.joints do
+		local t=T[name] or CFrame.identity
+		if k.Transform~=t then k.Transform=t end
+	end
+	if f.root.CFrame~=f.home then f.root.CFrame=f.home end
 end
 function A:stand() return self.home*CFrame.new(0,self.height or A.HEIGHT,0)*CFrame.Angles(0,math.rad(self.angle),0) end
 function A:dress(ids,paint,done)
@@ -95,9 +127,11 @@ function A:dress(ids,paint,done)
 	end
 	if #ids==0 then enter();return true end
 	local holder=Instance.new("Model")
-	holder.Name="NinjaOutfit";holder:SetAttribute("NinjaOutfit",table.concat(ids,","));holder:SetAttribute("NinjaPreview",true)
+	holder.Name="NinjaOutfit";holder:SetAttribute("NinjaOutfit",table.concat(ids,","));holder:SetAttribute("NinjaPreview",true);if self.jointed then holder:SetAttribute("NinjaAlive",true) end
 	if okL and #layered>0 then holder:SetAttribute("NinjaLayered",table.concat(layered,",")) end
 	if typeof(paint)=="Color3" then holder:SetAttribute("NinjaHairPaint",paint) end
+	-- (seen in the workshop: dressed twice, by the page and by the street's own watch) he is dressed here
+	pcall(function() require(script.Parent.OutfitDress).dressed[holder]=true end)
 	holder.Parent=copy
 	task.spawn(function()
 		pcall(function() require(script.Parent.OutfitDress).wear(holder) end)
@@ -105,7 +139,7 @@ function A:dress(ids,paint,done)
 		-- later) he comes once every piece is cut to him
 		local cloth=copy:FindFirstChild("NinjaOutfitMesh")
 		local t0=os.clock()
-		while self.stance and cloth and cloth:GetAttribute("Settled")~=true and self.serial==mine and os.clock()-t0<A.CUT do task.wait() end
+		while self.stance and cloth and (cloth:GetAttribute("Settled")~=true or (self.jointed and cloth:GetAttribute("Skinned")==nil)) and self.serial==mine and os.clock()-t0<(if self.jointed then A.CUT*2 else A.CUT) do task.wait() end
 		enter()
 	end)
 	task.delay(Preview.PATIENCE,enter)
@@ -186,7 +220,7 @@ function A:step()
 			local pa,pb=a and Poses[a] or self.from,Poses[b]
 			if pa and u<1 then for name,cf in pb do T[name]=(pa[name] or CFrame.identity):Lerp(cf,u) end else for name,cf in pb do T[name]=cf end end
 			-- (the first pose is reached from the one he was in: no second blend over it)
-			if a==nil and t<self.moves[1][2] then self.last=T;Move.place(f,T);return end
+			if a==nil and t<self.moves[1][2] then self.last=T;self:put(f,T);return end
 		else for name,cf in Poses.B do T[name]=cf end end
 	end
 	local w=math.clamp(t/(if self.clips then A.BLEND else A.BLEND*1.6),0,1)
@@ -198,7 +232,15 @@ function A:step()
 		T=out
 	end
 	self.last=T
-	Move.place(f,T)
+	if f.joints and self.stance and self.clips then
+		-- (where his soles are in this pose, from his root, as the last frame drew it)
+		local rel=A.sole(f.model)-f.root.Position.Y
+		local under=self.home.Position.Y-(f.home.Position.Y+rel)
+		if under>.02 and under<2.5 then f.home+=Vector3.new(0,under,0) end
+		self:put(f,T)
+		return
+	end
+	self:put(f,T)
 	-- (seen in the workshop: a victory pose put his front foot through the board) the clips are
 	-- made on standard legs: his soles stay above the floor
 	if self.stance and self.clips then

@@ -5,12 +5,13 @@
 --   UiSets.prepare(names)          builds them (yields; ask in the background, ahead)
 --   UiSets.ready(name)             true once every piece of it is built
 --   UiSets.stand(name,parent,cf)   its pieces at `cf` (a Folder), or nil
+-- A piece with `pic` wears a picture of Client/Ink (the workshop, lit by Blender, on its own meshes).
 -- A piece with `tex` wears that surface of the village's own kit (Shared KonohaV2Surfaces): the
 -- same wood, the same tiles as the houses under it.
 -- Nothing stands in for a set that is not built: no box, no plank of the engine's own.
 local MeshKit=require(script.Parent.MeshKit)
 local Sets={built={},asked={}}
-Sets.QUIET={Deck=true,Gravel=true,Floor=true,Mats=true,Hems=true,Ground=true,Glow=true,Shoji=true,Under=true,Paper=true,Label=true,Sewn=true,Pin=true} -- what lies flat throws no shadow
+Sets.QUIET={Deck=true,Gravel=true,Floor=true,Mats=true,Hems=true,Ground=true,Glow=true,Shoji=true,Under=true,Paper=true,Label=true,Sewn=true,Pin=true,RoomL=true,RoomR=true} -- what lies flat throws no shadow
 local data
 local function dress(part,tex)
 	local kit=game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("KonohaV2Surfaces")
@@ -20,12 +21,15 @@ end
 function Sets.data()
 	if data then return data end
 	data={}
-	-- (UiSetData1, 2, ...: as many as the exporter wrote)
-	for i=1,99 do
-		local module=script.Parent:FindFirstChild("UiSetData"..i)
-		if not module then break end
-		local ok,list=pcall(function() return require(module) end)
-		if ok then for _,pair in list do data[pair[1]]=data[pair[1]] or {};table.insert(data[pair[1]],pair[2]) end end
+	-- (UiSetData1, 2, ...: as many as the exporter wrote; AtelierData: the tailor's workshop,
+	-- tools/design/atelier_v5)
+	for _,file in {"UiSetData","AtelierData"} do
+		for i=1,99 do
+			local module=script.Parent:FindFirstChild(file..i)
+			if not module then break end
+			local ok,list=pcall(function() return require(module) end)
+			if ok then for _,pair in list do data[pair[1]]=data[pair[1]] or {};table.insert(data[pair[1]],pair[2]) end end
+		end
 	end
 	return data
 end
@@ -43,6 +47,10 @@ function Sets.prepare(names)
 			local ok,part=pcall(MeshKit.build,spec)
 			if ok and part then
 				if spec.tex then pcall(dress,part,spec.tex) end
+				if spec.pic then
+					local ok2,err=pcall(function() part.TextureContent=require(script.Parent.Ink).picture(spec.pic) end)
+					if not ok2 then warn("[UiSets] ",spec.name,err) end
+				end
 				part.CastShadow=not Sets.QUIET[spec.name]
 				table.insert(out,{part=part,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name})
 			else whole=false;warn("[UiSets] ",name,spec.name,part) end

@@ -200,6 +200,8 @@ OutfitFit.HEM_OUT=.05
 -- into a flat ring); it keeps its modelled ring
 OutfitFit.KEEP_BOX={Collar=true}
 function OutfitFit.piece(spec,o,body,ref,cacheName,onlyCached)
+	-- (DESIGN 26/12) a cloth made for the box of the body, of one sheet (Client/Cloth), keeps its folds
+	if spec.both then return nil end
 	if not OutfitFit.enabled or not OutfitFit.PARTS[body.Name] or OutfitFit.KEEP_BOX[spec.slot or ""] then return nil end
 	local bk=key(body)
 	if not bk then return nil end

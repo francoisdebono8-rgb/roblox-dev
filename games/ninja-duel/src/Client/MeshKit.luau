@@ -197,6 +197,7 @@ local function finish(part,spec)
 	-- amber comes back a third lower
 	part.Color=if spec.seen and spec.mat=="Neon" then Color3.fromRGB(172,164,158) else Color3.new(1,1,1)
 	part.Material=MATERIAL[spec.mat] or Enum.Material.SmoothPlastic
+	if spec.both then part.DoubleSided=true end -- (a cloth of one sheet: seen from inside too)
 	part.Transparency=spec.alpha or 0
 	part.Reflectance=spec.reflect or 0
 	part.Size=Vector3.new(spec.h[1]*2,spec.h[2]*2,spec.h[3]*2)
@@ -213,6 +214,15 @@ function MeshKit.uv(p,n,axis,tile)
 	local across="x"
 	for _,k in {"x","z","y"} do if k~=flat and k~=along then across=k;break end end
 	return Vector2.new(at[across]/tile,-at[along]/tile)
+end
+-- (DESIGN 26/12, the workshop of V5) `from`: this piece wears a picture taken by one fixed lens
+-- (tools/design/atelier_v5/bake5.py: Blender's own light on it): where a point falls on it (pure).
+-- {eye x,y,z, pitch and fov in degrees, aspect, the picture's left and right edges}
+function MeshKit.seen(x,y,z,from)
+	local t=math.tan(math.rad(from[5]/2));local p=math.rad(from[4])
+	x-=from[1];y-=from[2];z-=from[3]
+	local f=y*math.sin(p)+z*math.cos(p)
+	return (.5-x/(2*f*t*from[6])-from[7])/(from[8]-from[7]),.5-(y*math.cos(p)-z*math.sin(p))/(2*f*t)
 end
 -- The packed vertices, colours and normals into an EditableMesh.
 local function fill(em,spec,override)
@@ -239,7 +249,14 @@ local function fill(em,spec,override)
 		if spec.flip then b,c=c,b end
 		local f=em:AddTriangle(ids[a],ids[b],ids[c])
 		em:SetFaceColors(f,{cols[a],cols[b],cols[c]})
-		if spec.tile then
+		if spec.from then
+			local list={}
+			for j,i in {a,b,c} do
+				local q,s=pos[i],spec.shift or {0,0,0}
+				list[j]=em:AddUV(Vector2.new(MeshKit.seen(q.X+spec.o[1]+s[1],q.Y+spec.o[2]+s[2],q.Z+spec.o[3]+s[3],spec.from)))
+			end
+			em:SetFaceUVs(f,list)
+		elseif spec.tile then
 			local n=(pos[b]-pos[a]):Cross(pos[c]-pos[a])
 			local list={}
 			for j,i in {a,b,c} do list[j]=em:AddUV(MeshKit.uv(pos[i],n,spec.axis,spec.tile)) end
@@ -262,6 +279,12 @@ local function fill(em,spec,override)
 		end
 	end
 end
+-- (DESIGN 26/12, seen from near in the dressing room: sleeves in rags, hems torn, a belt in shreds;
+-- the same meshes are whole in Blender) A mesh made here gets the engine's own simplified versions
+-- (RenderFidelity Automatic) and wears them at middle graphics, even close. `precise`: never.
+local function options(spec)
+	return if spec.precise or spec.both or spec.from then {RenderFidelity=Enum.RenderFidelity.Precise} else nil
+end
 local function fromEditable(spec)
 	local AssetService=game:GetService("AssetService")
 	local em=MeshKit.editable(function() return AssetService:CreateEditableMesh({}) end)
@@ -277,13 +300,13 @@ local function fromEditable(spec)
 		fill(em,spec)
 		local okBake,result,content=pcall(function() return AssetService:CreateDataModelContentAsync(Content.fromObject(em)) end)
 		if okBake and result==Enum.CreateContentResult.Success and content then
-			local baked=AssetService:CreateMeshPartAsync(content)
+			local baked=AssetService:CreateMeshPartAsync(content,options(spec))
 			em:Destroy()
 			MeshKit.baked=(MeshKit.baked or 0)+1
 			return baked
 		end
 		MeshKit.live=(MeshKit.live or 0)+1
-		return AssetService:CreateMeshPartAsync(Content.fromObject(em))
+		return AssetService:CreateMeshPartAsync(Content.fromObject(em),options(spec))
 	end)
 	if not ok then pcall(function() em:Destroy() end);error(part,0) end
 	return part
@@ -324,11 +347,11 @@ function MeshKit.buildWarped(spec,warp)
 			fill(em,spec,moved)
 			local okBake,result,content=pcall(function() return AssetService:CreateDataModelContentAsync(Content.fromObject(em)) end)
 			if okBake and result==Enum.CreateContentResult.Success and content then
-				local baked=AssetService:CreateMeshPartAsync(content)
+				local baked=AssetService:CreateMeshPartAsync(content,options(spec))
 				em:Destroy()
 				return baked
 			end
-			return AssetService:CreateMeshPartAsync(Content.fromObject(em))
+			return AssetService:CreateMeshPartAsync(Content.fromObject(em),options(spec))
 		end)
 		if not okFill then pcall(function() em:Destroy() end);error(made,0) end
 		return made

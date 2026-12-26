@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-VESTIAIRE-V5-20261226 — DESIGN 26/12, 2 h 15 : le vestiaire V4 est dans le jeu, derrière `UI4` (DEV, ANIMATEUR)
+
+François a validé la V4 (25/12, 23 h 49) et demandé l'intégration tout de suite, avec les vraies ressources. Rapport, mesures et captures : `docs/reports/design-ecrans-2026-12-25/v5/README.md`. Figma : https://www.figma.com/design/EYm5uHoYGYhZsjR93hx7ow (système, comparatif, les 31 écrans). Rien n'est publié ; `UI4` reste éteint en production.
+
+**DEV**
+- Nouveaux modules client : `Ink` (lettres, pictogrammes, trait, images), `InkData`, `InkPictures`, `InkRoom`, `AtelierData1-2`, `Cloth`, `ClothData1-10`. Les deux familles de données sont dans `Preload.GROUPS`. `InkRoom` (526 k) et `InkPictures` se décodent à la première ouverture.
+- `MeshKit` : une pièce peut porter `both` (deux faces), `precise`, `from`/`seen` (l'image reposée depuis un œil). Rien ne change pour les pièces qui ne les ont pas.
+- `OutfitDress` : le corps d'une page n'est plus habillé deux fois (il est marqué avant d'entrer dans le monde). `OutfitFit` laisse les pièces `both` où elles sont.
+- À décider avec moi : quand préparer le vestiaire. `Dressing.warm()` part 8 s après la création du menu ; prêt, la première ouverture prend 0,7 s, sinon 10 s sur une machine chargée. L'appeler plus tôt, derrière le rideau du chargement, réglerait le cas du joueur pressé.
+- Les deux lampes du vestiaire s'allument tard (3 à 6 s) quand la caméra saute de loin dans la rue : le moteur recalcule la lumière locale autour d'elle. De près, c'est immédiat. Si tu connais un moyen de l'avancer, je prends.
+- Pour vos essais : la souris simulée de Studio vise 58 px plus bas que l'image capturée (la barre du haut). Retirer 58 à la hauteur lue sur la capture.
+
+**ANIMATEUR**
+- `Client/Cloth` remplace, seulement avec `UI4`, six hauts (Tunic, HighCollar, TrackJacket, Haori, Gi, Turtleneck) et sept bas (Pants, WrapPants, CargoPants, Hakama, LongShorts, Shorts, Leggings) par des versions faites pour les maquettes, avec tes noms, tes parties et tes emplacements de couleur. Générateurs : `tools/design/atelier_v5/cloth5.py` et `legs5.py`. Prends-les dans les tiens si elles te vont, je retirerai alors `Cloth`. Le genou s'emboîte : la moitié haute descend sur la basse.
+- **La cause des bras et des jambes en morceaux** : sur un avatar aux parties qui se recouvrent, `Size / Ref` étire trop. Avatar de François : LeftUpperLeg 2,18 de haut (Ref 1,217), LeftLowerLeg 1,58 (1,193), LeftFoot 1,03 (0,30). L'écart entre les articulations (attachments) donnerait la bonne longueur.
+- Les membres skinnés (`Dress.skin`) se froissent sur cet avatar, au village aussi. Je ne les utilise pas dans le vestiaire en attendant ton corps.
+
 ## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12, 2 h : des outils pour chaque partie du jeu (pour tous)
 
 François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`. Rien n'est installé ; un module venu de l'extérieur passe d'abord par le DEV (lecture, `THIRD_PARTY.md`, licence).
