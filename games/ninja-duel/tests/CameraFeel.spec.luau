@@ -355,6 +355,64 @@ test("locked, back to the arena wall: the lens swings along it and keeps the pla
 	assert(onScreen(b.root.Position,2),"the swing lost the opponent")
 end)
 
+-- How far down the lens looks (degrees).
+local function pitch() return math.deg(math.asin(math.clamp(-camera.CFrame.LookVector.Y,-1,1))) end
+test("(26/12, a first evening played blind: seen from straight above, a house in his back) in a street the lens swings along the house; over it only a little",function()
+	local STREET={site={street=true}}
+	local _,a,b,cam=setup(10)
+	local house=H.addBox(V.new(27,20,0),V.new(30,40,60),"House");house.attributes.NinjaWall=true
+	a.root.CFrame=H.C.lookAt(V.new(10,3,0),V.new(-10,3,0))
+	b.root.CFrame=H.C.lookAt(V.new(-10,3,0),V.new(10,3,0))
+	cam:setLocked(true)
+	run(cam,a,b,150,STREET)
+	local down,high=pitch(),camera.CFrame.Position.Y
+	local both=onScreen(a.root.Position+V.new(0,1,0),2) and onScreen(b.root.Position,2)
+	-- the mouse's own lens, the same house: it cannot swing, it rises 8 at most
+	local _,a2,b2,free=setup(10)
+	a2.root.CFrame=H.C.lookAt(V.new(10,3,0),V.new(-10,3,0));b2.root.CFrame=H.C.lookAt(V.new(-10,3,0),V.new(10,3,0))
+	free:setLocked(true);free:setLocked(false)
+	run(free,a2,b2,150,STREET)
+	local freeDown=pitch()
+	H.clearBoxes()
+	if CALIBRATE then print(("  house in his back: %.0f degrees down, lens at %.1f, swing %.2f, both on screen %s; free %.0f degrees, crane %.1f"):format(down,high,cam.wallYaw or 0,tostring(both),freeDown,free.crane or 0)) end
+	assert(down<32,("locked, the lens looks %.0f degrees down"):format(down))
+	assert(both,"locked, one of the two left the frame")
+	assert((free.crane or 0)<=8.01 and freeDown<48,("free, the lens looks %.0f degrees down"):format(freeDown))
+	assert(Camera.rise({0,4,8},function() return false end)==0,"nothing clear, and it rises to the last step")
+end)
+
+test("(26/12, F7: a post over his ninja, the lens in and out as they go by) a post never brings the lens in; there for good, the locked lens steps aside",function()
+	local _,a,b,cam=setup(10)
+	a.root.CFrame=H.C.lookAt(V.new(10,3,0),V.new(-10,3,0))
+	b.root.CFrame=H.C.lookAt(V.new(-10,3,0),V.new(10,3,0))
+	cam:setLocked(true)
+	run(cam,a,b,120,{})
+	local lens,distance=camera.CFrame.Position,(camera.CFrame.Position-a.root.Position).Magnitude
+	-- a lantern's post, on the very line from the lens to the pair, four studs before the lens
+	local at=lens:Lerp(cam.focus or a.root.Position,.35)
+	local post=H.addBox(V.new(at.X,20,at.Z),V.new(.9,60,.9),"Post");post.attributes.NinjaWall=true
+	local nearest=math.huge
+	run(cam,a,b,8,{},function() nearest=math.min(nearest,(camera.CFrame.Position-a.root.Position).Magnitude) end)
+	assert(nearest>distance-1.5,("the post brought the lens in to %.1f studs (%.1f before)"):format(nearest,distance))
+	run(cam,a,b,120,{},function() nearest=math.min(nearest,(camera.CFrame.Position-a.root.Position).Magnitude) end)
+	local eye,body=camera.CFrame.Position,a.root.Position+V.new(0,1,0)
+	local hides=H.workspace:Raycast(body,eye-body,{})
+	local swing=cam.wallYaw or 0
+	H.clearBoxes()
+	if CALIBRATE then print(("  post: nearest %.1f of %.1f, swing %.2f, still over him %s"):format(nearest,distance,swing,tostring(hides~=nil))) end
+	assert(nearest>distance-2,"the lens came in for a post")
+	assert(math.abs(swing)>.1 and math.abs(swing)<.8,("a swing of %.2f"):format(swing))
+	assert(not hides,"the post is still over him")
+	assert(onScreen(b.root.Position,2),"the swing lost the opponent")
+	-- and a wall is no post
+	local reach=V.new(20,0,0)
+	local wall=H.addBox(V.new(10,3,0),V.new(1,20,30),"Wall")
+	local hit=H.workspace:Raycast(V.new(0,3,0),reach,{})
+	assert(hit and not Camera.post(V.new(0,3,0),reach,hit,{}),"a wall passes for a post")
+	H.clearBoxes()
+	local _=wall
+end)
+
 test("pad, free, backed into the arena wall: the lens swings along it too",function()
 	local _,a,b,cam=setup(10)
 	H.addWall(12)

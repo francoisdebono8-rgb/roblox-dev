@@ -327,6 +327,8 @@ function Touch:render(data)
 	if h then
 		-- (they come when they are ready: a grey button of no use took their place)
 		self.buttons.Ultimate.Visible=h.ultimateReady==true
+		-- (26/12) why it did not go, on the button itself (Ultimates.said)
+		self.buttons.Ultimate.Text=if type(h.ultimateSay)=="string" then h.ultimateSay else "ULTIMATE"
 		self.buttons.Awaken.Visible=h.awakenReady==true
 		self.buttons.Lock.BackgroundColor3=if self.camera.locked then RED else INK
 		self.buttons.Chakra.BackgroundColor3=if self.chakra then Color3.fromRGB(60,120,220) else INK

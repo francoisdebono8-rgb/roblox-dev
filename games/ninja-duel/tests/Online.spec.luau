@@ -649,6 +649,15 @@ test("the client UI renders the real roster, queue, pick, duel and result packet
 	local UIm=H.load("Client/UI")
 	assert(UIm.ultimateScroll(ui.ultimateScroll,{ultimate=100,ultimateReady=true},false,4) and ui.ultimateScroll.ready.Text=="READY" and ui.ultimateScroll.key.Text=="Y" and ui.ultimateScroll.seal.Visible,"HUD v3: the ultimate ready")
 	assert(not UIm.ultimateScroll(ui.ultimateScroll,{ultimate=40},true,4) and ui.ultimateScroll.ready.Text=="40%" and ui.ultimateScroll.seal.Visible and ui.ultimateScroll.key.Text~="","HUD v3: the ultimate filling (DESIGN 15/11: its key always on top)")
+	-- (26/12) his press on it: it burns while it waits to go, says why when it could not, then READY again
+	do
+		local scroll=ui.ultimateScroll
+		local function show(say) UIm.ultimateScroll(scroll,{ultimate=100,ultimateReady=true,ultimateSay=say},false,4);return scroll.ready.Text,scroll.fill.BackgroundColor3 end
+		local word,red=show(nil);assert(word=="READY")
+		local waits,burning=show(true);assert(waits=="READY" and burning~=red,"the ultimate's scroll: nothing shows that the key was heard")
+		for _,why in H.load("Server/Ultimates").WORDS do local said=show(why);assert(said==why and #why<=10,"the ultimate's scroll says "..tostring(said)) end
+		local back,again=show(nil);assert(back=="READY" and again==red,"the ultimate's scroll: READY did not come back")
+	end
 	-- (DESIGN 15/11, Mix-Duel) the scrolls hang tall and narrow on the rope, the numbers gone from the plate
 	assert(ui.techniqueButtons[1].box.Size.Y.Offset>ui.techniqueButtons[1].box.Size.X.Offset and ui.hp.status.Text=="" and ui.hp.medallion.Size.X.Offset>=112,"DESIGN 15/11: the tall scrolls and the face-cam case")
 	-- Two knockouts for Alpha: VICTORY from Alpha's side.

@@ -198,6 +198,27 @@ function District.clear(f,district)
 	return gone
 end
 
+-- The unseen walls of a village: its circle, open at its gates (`gaps`: {degrees, half width}, by whole
+-- segments), and the straight ones that join a gate to what lies outside (`wings`: {from, to} on the floor).
+function District.edges(folder,E)
+	local function wall(a,b)
+		local at=(a+b)/2+Vector3.new(0,E.height/2,0)
+		local edge=Instance.new("Part");edge.Name="Edge";edge.Anchored=true;edge.CanQuery=false;edge.CanTouch=false
+		edge.Transparency=1;edge.CastShadow=false;edge.Size=Vector3.new(2,E.height,(b-a).Magnitude+1)
+		edge.CFrame=CFrame.lookAt(at,at+(b-a))
+		edge:SetAttribute("NinjaNoClimb",true);edge:SetAttribute("KitPiece","Edge")
+		edge.Parent=folder
+	end
+	local seg=E.segments or 72
+	local function on(k) local a=math.rad(k/seg*360);return E.centre+Vector3.new(-E.radius*math.cos(a),0,E.radius*math.sin(a)) end
+	for k=0,seg-1 do
+		local a0,a1=k/seg*360,(k+1)/seg*360
+		local open=false
+		for _,g in E.gaps or {} do if a1>g[1]-g[2] and a0<g[1]+g[2] then open=true end end
+		if not open then wall(on(k),on(k+1)) end
+	end
+	for _,w in E.wings or {} do wall(w[1],w[2]) end
+end
 function District.build(f,district)
 	local folder=Instance.new("Folder");folder.Name="District_"..district.id
 	folder:SetAttribute("District",district.id)
@@ -222,25 +243,7 @@ function District.build(f,district)
 	if district.ground then pcall(district.ground.write) end
 	-- (22/12) the village's edge where the district has its own (the round wall): tall unseen walls on
 	-- its circle, open at its gates; the old village's square edge (Edge, swept by `unkeep`) cut it in two
-	if district.edgeRing then
-		local E=district.edgeRing
-		local seg=E.segments or 72
-		for k=0,seg-1 do
-			local a0,a1=k/seg*360,(k+1)/seg*360
-			local open=false
-			for _,g in E.gaps or {} do if a1>g[1]-g[2] and a0<g[1]+g[2] then open=true end end
-			if not open then
-				local am=math.rad((a0+a1)/2)
-				local len=2*E.radius*math.sin(math.rad(a1-a0)/2)+1
-				local at=E.centre+Vector3.new(-E.radius*math.cos(am),E.height/2,E.radius*math.sin(am))
-				local edge=Instance.new("Part");edge.Name="Edge";edge.Anchored=true;edge.CanQuery=false;edge.CanTouch=false
-				edge.Transparency=1;edge.CastShadow=false;edge.Size=Vector3.new(2,E.height,len)
-				edge.CFrame=CFrame.lookAt(at,Vector3.new(E.centre.X,at.Y,E.centre.Z))*CFrame.Angles(0,math.pi/2,0)
-				edge:SetAttribute("NinjaNoClimb",true);edge:SetAttribute("KitPiece","Edge")
-				edge.Parent=folder
-			end
-		end
-	end
+	if district.edgeRing then District.edges(folder,district.edgeRing) end
 	folder.Parent=f
 	District.built[district.id]=folder
 	return folder

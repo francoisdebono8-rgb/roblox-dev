@@ -24,7 +24,7 @@ Sheet.GROUPS={
 	{"MOVE",{
 		{"Move",keys="WASD",pad="L stick",touch="LEFT THUMB"},
 		{"Look around",keys="MOUSE",pad="R stick",touch="RIGHT THUMB"},
-		{"Run",act="Sprint",touch="PUSH FURTHER"},
+		{"Run",keys="HOLD SHIFT",pad="L3",touch="PUSH FURTHER"},
 		{"Jump",act="Jump"},
 		{"Lock on him",act="Lock"},
 		{"Run up a wall",keys="RUN AT IT",pad="RUN AT IT",touch="RUN AT IT"},

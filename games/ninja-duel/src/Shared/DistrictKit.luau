@@ -162,6 +162,18 @@ if DistrictKit.KONOHA_V2 then
 			d.area={-1200,-4260,1200,-1960}   -- (ND-A58: the old square edge, a palisade at z -1967, stood in front of his gate)
 			-- (23/12, DEV, seen in Studio) the first village's paths and lake bed showed through his ground
 			d.unkeep={"Edge","Path","LakeBed"}
+			-- (26/12, the OUTILLEUR's reckoning of every jump of the village, docs/reports/parties/2026-12-26-parkour.md)
+			-- P1: between this circle's ends at the great gate and the forest's own walls (Hub.forestOutside), 48 studs
+			-- were open on both sides: a body walked out there, along the ramparts, to the end of the ground, and fell.
+			-- P2: at 176 it stood lower than the cliff (299), whose top led over it
+			-- (the forest's walls start at x 193, z -1971, HubMap.Forest; plain numbers: HubMap itself reads this module,
+			-- and tests/District.spec holds the two together)
+			local E=d.edgeRing
+			E.height=340
+			local a=math.rad(80) -- the gap's half, by whole segments of 5 degrees
+			local gx,gz=E.radius*math.cos(a),E.centre.Z+E.radius*math.sin(a)
+			local fx,fz=193,-1970
+			E.wings={{Vector3.new(gx,0,gz),Vector3.new(fx,0,fz)},{Vector3.new(-gx,0,gz),Vector3.new(-fx,0,fz)}}
 		elseif d.id=="GreatGate" then
 			d.enabled=false
 		end

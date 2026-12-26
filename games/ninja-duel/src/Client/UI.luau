@@ -1995,8 +1995,23 @@ function UI.ultimateScroll(scroll,actor,pad,shown)
 	local T=UI.TAG
 	scroll.box.Position=UDim2.new(1,-T.margin-(shown or 0)*T.step-T.ultW,1,-(T.margin+T.ultH))
 	scroll.fill.Size=UDim2.fromScale(1,if ready then 1 else level)
-	scroll.ready.Text=if ready then "READY" else string.format("%d%%",math.floor(level*100))
-	scroll.ready.TextSize=if ready then 28 else 22
+	-- (26/12, a first evening played blind: READY, his key pressed three times,
+	-- nothing and no word) His press shows on the scroll: it steps forward and
+	-- burns while it waits to go (true), it shakes its head and says why when it
+	-- could not (Ultimates.said), READY again after
+	local say=ready and actor.ultimateSay or nil
+	local why=if type(say)=="string" then say else nil
+	scroll.ready.Text=if why then why elseif ready then "READY" else string.format("%d%%",math.floor(level*100))
+	scroll.ready.TextSize=if why then (if #why>8 then 18 else 23) elseif ready then 28 else 22
+	if say~=scroll.said then
+		scroll.said=say
+		if say then
+			scroll.box.Rotation=if why then 12 else 3
+			scroll.box.Size=UDim2.fromOffset(T.ultW*(if why then 1 else 1.12),T.ultH*(if why then 1 else 1.12))
+			Tween:Create(scroll.box,TweenInfo.new(.45,Enum.EasingStyle.Elastic,Enum.EasingDirection.Out),{Rotation=3,Size=UDim2.fromOffset(T.ultW,T.ultH)}):Play()
+		end
+	end
+	scroll.fill.BackgroundColor3=if say==true then MANGA.red:Lerp(UI.EMBER,.6) elseif why then UI.CHAR else MANGA.red
 	scroll.key.Text=if pad then Controls.PadLabel.Ultimate else Controls.KeyLabel.Ultimate
 	scroll.seal.Visible=true
 	-- full, it smoulders: a slow ember on its edge
@@ -2992,8 +3007,10 @@ function UI:resultEarned(progress,epoch)
 	end
 	if #leads>0 then
 		local list=if #leads>1 then table.concat(leads,", ",1,#leads-1).." AND "..leads[#leads] else leads[1]
-		local wants=if #leads>1 then "WANT" else "WANTS"
-		table.insert(lines,if after>=need then tone(chakra,list.." "..wants.." TO MEET YOU IN KONOHA.") else string.format("AT LEVEL %d, %s %s TO MEET YOU.",Masters.levelFor(need),list,wants))
+		-- (26/12, a first evening played blind: he had just beaten THE FATED GENIUS, who would « want to meet him at
+		-- level 4 ») what the level opens is a kit to win
+		local kits="THE KIT"..(if #leads>1 then "S" else "").." OF "..list
+		table.insert(lines,if after>=need then tone(chakra,"YOU CAN WIN "..kits..": FIND "..(if #leads>1 then "THEM" else "HIM").." IN KONOHA.") else string.format("AT LEVEL %d: WIN %s.",Masters.levelFor(need),kits))
 	end
 	if wonText then table.insert(lines,1,tone(GOLD,wonText)) end
 	-- (23/12, F80) what beating the one who dared him added to the figure above

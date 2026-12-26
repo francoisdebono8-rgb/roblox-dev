@@ -1330,7 +1330,9 @@ function Hub:fillWords()
 		if #leads>0 then
 			local names={}
 			for _,other in leads do table.insert(names,nameOf(other)) end
-			note..="  •  AT LEVEL "..Masters.levelFor(Masters.Need)..": "..table.concat(names,", ").." WANT TO MEET YOU"
+			-- (26/12, a first evening played blind: « show me on THE FATED GENIUS first », and under it « at level 4,
+			-- THE FATED GENIUS wants to meet you ») what level 4 opens is his kit to win, not the man
+			note..="  •  AT LEVEL "..Masters.levelFor(Masters.Need)..": WIN THE KIT"..(if #names>1 then "S" else "").." OF "..table.concat(names,", ")
 		end
 	end
 	self.cardNote.Text=note

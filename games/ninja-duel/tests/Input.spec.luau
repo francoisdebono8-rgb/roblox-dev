@@ -16,6 +16,8 @@ local bindings={}
 local uis={WindowFocusReleased=signal(),WindowFocused=signal(),TextBoxFocused=signal(),GamepadDisconnected=signal(),LastInputTypeChanged=signal(),focused=false}
 function uis:GetFocusedTextBox() return if self.focused then {} else nil end
 function uis:GetLastInputType() return E.UserInputType.Keyboard end
+uis.down={}
+function uis:IsKeyDown(code) return self.down[code.Name]==true end
 -- Only the chakra tool reads the mouse itself (aim parity with a plain throw).
 local mouseHit=V.new(0,3,-20)
 local players={LocalPlayer={Character=nil,GetMouse=function() return {Hit=H.C.new(mouseHit)} end}}
@@ -274,6 +276,37 @@ test("PS5 provides deliberate escape, feint and detach; re-engage is never a D-p
  state.human.pursuit=0;tap("Dodge",E.KeyCode.ButtonB);assert(last()=="Dodge","○ does not send the dodge the server reads")
  assert(Controls.HelpPad:find("sprint + ○ toward: chakra dash",1,true),"the pad help does not teach the chakra dash")
  assert(Controls.Help:find("E re-engage",1,true),"the keyboard help does not teach the re-engage")
+end)
+test("(26/12) SHIFT: held while he moves it runs, in a duel as in the village; a tap, or a press standing still, is the lock; CTRL still runs, R3 locks at the press",function()
+ local clock=100
+ local before=Input.now;Input.now=function() return clock end
+ local ok,err=pcall(function()
+  local function count() local n=0;for _,x in sent do if x.action=="Lock" then n+=1 end end return n end
+  -- a run: W held, SHIFT for a second
+  press("W",E.KeyCode.W)
+  press("Lock",E.KeyCode.LeftShift);assert(input.sprinting==true,"SHIFT does not run in a duel")
+  input:direction(camera);clock+=1;input:direction(camera)
+  press("Lock",E.KeyCode.LeftShift,E.UserInputState.End)
+  assert(input.sprinting==false and count()==0,"a run let go of his rival")
+  -- a tap on the move: the lock
+  press("Lock",E.KeyCode.LeftShift);clock+=.12;input:direction(camera);press("Lock",E.KeyCode.LeftShift,E.UserInputState.End)
+  assert(count()==1 and input.sprinting==false,"a tap does not lock")
+  press("W",E.KeyCode.W,E.UserInputState.End)
+  -- standing still, however long
+  press("Lock",E.KeyCode.LeftShift);clock+=.9;input:direction(camera);press("Lock",E.KeyCode.LeftShift,E.UserInputState.End)
+  assert(count()==2,"a slow press standing still does not lock")
+  -- CTRL is still held under it: he goes on running
+  uis.down.LeftControl=true;press("Sprint",E.KeyCode.LeftControl);tap("Lock",E.KeyCode.LeftShift)
+  assert(input.sprinting==true,"SHIFT let go of stopped the run CTRL holds");uis.down={}
+  press("Sprint",E.KeyCode.LeftControl,E.UserInputState.End);assert(input.sprinting==false)
+  -- pressed before the duel (he came running), let go of in it: nothing locks
+  local n=count();press("Lock",E.KeyCode.LeftShift,E.UserInputState.End);assert(count()==n,"a key let go of locks")
+  uis.down.LeftShift=true;input.pad=false;input:resync();assert(input.sprinting==true,"held through the round, it does not run");uis.down={}
+  -- the pad
+  press("Lock",E.KeyCode.ButtonR3);assert(count()==n+1,"R3 does not lock at the press");press("Lock",E.KeyCode.ButtonR3,E.UserInputState.End);assert(count()==n+1)
+ end)
+ Input.now=before
+ assert(ok,err)
 end)
 test("movement intent is current at a press and survives keyboard Change",function()
  press("W",E.KeyCode.W);press("W",E.KeyCode.W,E.UserInputState.Change)

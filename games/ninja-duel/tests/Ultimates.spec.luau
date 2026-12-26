@@ -99,6 +99,60 @@ test("(25/12, François: READY, pressed three times, nothing) from too far the p
  assert(not c:request(a,"Ultimate"),"the computer dashed into its ultimate")
 end)
 
+test("(26/12, a first evening played blind: READY, his key three times, nothing and no word) a press that cannot go waits and goes at the first moment it can; past that his scroll says why, and the bar stays",function()
+ local Brawler=H.load("Server/Brawler")
+ local function match(gap)
+  local c,a,b=H.duel("Lion","Mirage");place(c,a,b,gap)
+  b.health=999;a.playerInput=true;a.locked=true;a.ultimate=100
+  return c,a,b
+ end
+ -- being hit: it comes out of the blow with it
+ local c,a,b=match(4)
+ Brawler.react(c,a,"HitStun",V.zero,.45,b)
+ assert(c:request(a,"Ultimate"),"refused in the blow")
+ assert(a.ultimate==100 and Ultimates.said(c,a)==true,"the press is not shown as waiting")
+ until_(c,.8,function() return a.ultimate==0 end,"it did not come out of the blow")
+ assert(Ultimates.said(c,a)==nil,"the scroll still says something once it is gone")
+ -- something stands between them: it goes when he has stepped out of it
+ local blocked=true
+ local ws=H.workspace;local raycast=ws.Raycast
+ local ok,err=pcall(function()
+  ws.Raycast=function(self,origin,delta,params)
+   if blocked and math.abs(delta.Y)<.01 and delta.Magnitude>1 then return {Distance=2,Position=origin+delta.Unit*2,Normal=-delta.Unit,Instance=ws} end
+   return raycast(self,origin,delta,params)
+  end
+  c,a,b=match(6)
+  assert(c:request(a,"Ultimate"),"refused behind a post")
+  H.step(c,.3);assert(a.ultimate==100,"it went through the post")
+  blocked=false
+  until_(c,.3,function() return a.ultimate==0 end,"the way is clear and it did not go")
+  -- nobody moves: the word, for a moment, and the bar
+  blocked=true
+  c,a,b=match(6)
+  assert(c:request(a,"Ultimate"))
+  until_(c,Ultimates.KEEP+.1,function() return Ultimates.said(c,a)=="BLOCKED" end,"the scroll says "..tostring(Ultimates.said(c,a)))
+  assert(a.ultimate==100,"the bar went with a press that did nothing")
+  for _=1,math.ceil((Ultimates.SAY+.05)/.01) do H.step(c,.01) end
+  assert(Ultimates.said(c,a)==nil,"the word stays")
+  -- the computer is told at once, nothing waits for it
+  a.playerInput=nil
+  assert(not c:request(a,"Ultimate") and a.ultimateWant==nil,"the computer's press waits")
+ end)
+ ws.Raycast=raycast
+ assert(ok,err)
+ -- he does something else in the meantime: that is what he wants now; the guard is not a change of mind
+ c,a,b=match(4)
+ Brawler.react(c,a,"HitStun",V.zero,.45,b)
+ assert(c:request(a,"Ultimate"));c:request(a,"GuardOff");c:request(a,"Guard")
+ assert(a.ultimateWant,"the guard took its place")
+ c,a,b=match(4);b.root.CFrame+=V.new(0,0,-60)
+ a.ultimateWant={till=c.now+.9,why="Busy"}
+ assert(c:request(a,"Jump"),"fixture: he cannot jump");assert(a.ultimateWant==nil,"the ultimate still waits after another action")
+ -- a round over: nothing waits for the next one
+ a.ultimateWant={till=c.now+.9,why="Busy"};a.ultimateNo={say="BLOCKED",till=c.now+9}
+ c:clear();assert(a.ultimateWant==nil and a.ultimateNo==nil,"the next round begins with an old press")
+end)
+
 test("caught: both bodies are held for the sequence, the ticks and the last blow land, the bar is spent",function()
  for _,id in MAIN do
   local c,a,b=H.duel(id,"Mirage");place(c,a,b,4)

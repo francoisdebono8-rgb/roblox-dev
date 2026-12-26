@@ -228,7 +228,45 @@ function Camera.stand(gap)
 end
 -- (27/11, passe 4) the heights a street duel's lens may rise to over a house
 -- in its way (Camera:update)
-Camera.CRANE={0,4,8,12,16}
+Camera.CRANE={0,4,8}
+-- (26/12, a first evening played blind, seen from straight above with a house in his
+-- back) A lens that can swing along the house (locked, a pad's, a phone's) hardly
+-- rises: the swing (steerAroundWall) finds the clear side. Over none of these is
+-- there a clear way: it does not rise at all, and comes in instead.
+Camera.CRANE_SWUNG={0,3}
+-- (pure) How high a lens rises: the first step of `steps` that is `clear(step)`, else 0.
+function Camera.rise(steps,clear)
+	for _,k in steps do if clear(k) then return k end end
+	return 0
+end
+-- (26/12, the same evening: a post of the street over his ninja; the lens jumped in
+-- and out as they went by) Narrower than a body: what a line along `reach` meets at
+-- `hit` leaves both sides of itself free, POST studs off. Such a thing never brings
+-- the lens in; it swings a little (POST_TRIES, radians) when it stands there for good.
+Camera.POST=1.4
+Camera.POST_TRIES={.2,-.2,.34,-.34,.5,-.5}
+function Camera.post(from,reach,hit,ray)
+	local flat=Vector3.new(reach.X,0,reach.Z)
+	if flat.Magnitude<1 then return false end
+	local side=flat.Unit:Cross(Vector3.yAxis)*Camera.POST
+	for _,k in {1,-1} do
+		local beside=workspace:Raycast(from+side*k,reach,ray)
+		if beside and math.abs(beside.Distance-hit.Distance)<5 then return false end
+	end
+	return true
+end
+-- What stops a line from `from` along `reach`, `hit` the first thing it meets: that,
+-- or, past a post, the next solid; nil when nothing does. And the post looked past.
+-- (A post so near the line's end that the lens would stand in it stops it.)
+function Camera.stops(from,reach,hit,ray)
+	if not hit or not Camera.post(from,reach,hit,ray) then return hit,nil end
+	local skip=Camera.POST*2
+	local left=reach.Magnitude-hit.Distance-skip
+	if left<=.5 then return hit,nil end
+	local behind=workspace:Raycast(hit.Position+reach.Unit*skip,reach.Unit*left,ray)
+	if not behind or not solid(behind.Instance) then return nil,hit end
+	return {Instance=behind.Instance,Position=behind.Position,Normal=behind.Normal,Distance=(behind.Position-from).Magnitude},hit
+end
 function Camera.new()
 	-- (DEC-031, user 03/11: "on est sur du Storm total") Free by default:
 	-- the mouse turns the lens, SHIFT locks on.
@@ -456,17 +494,31 @@ end
 -- prefers what is closest to the swing it already has. Back at zero once the
 -- plain heading has been clear for 0.6 s. Only solids count: props fade.
 local WALL_TRIES={0,.5,-.5,1,-1,1.5,-1.5}
-function Camera:steerAroundWall(focus,distance,height,squeeze,ray,dt,clock)
+-- (26/12) `body`: a post stands between the lens and him (his place): once it has for
+-- a fifth of a second, a small swing that shows him and leaves the pair's line clear.
+function Camera:steerAroundWall(focus,distance,height,squeeze,ray,dt,clock,body)
 	local base=self.baseAngle
 	if not base or not distance then return end
 	local current=self.wallGoal or 0
-	local function clear(off)
+	local function spotAt(off)
 		local angle=base+off
-		local spot=focus+Vector3.new(math.sin(angle),0,math.cos(angle))*distance+Vector3.new(0,height,0)
-		local reach=spot-focus
+		return focus+Vector3.new(math.sin(angle),0,math.cos(angle))*distance+Vector3.new(0,height,0)
+	end
+	local function clear(off)
+		local reach=spotAt(off)-focus
 		local hit=workspace:Raycast(focus,reach,ray)
 		return not (hit and solid(hit.Instance) and hit.Distance<reach.Magnitude*.75)
 	end
+	-- nothing at all before the lens, from the pair's middle nor from him
+	local function open(off)
+		local spot=spotAt(off)
+		for _,from in {focus,(self.postBody or focus)+Vector3.new(0,1,0)} do
+			local hit=workspace:Raycast(from,spot-from,ray)
+			if hit and solid(hit.Instance) then return false end
+		end
+		return true
+	end
+	if body then self.postBody=body;self.postSince=self.postSince or clock else self.postSince=nil end
 	if squeeze>.3 then
 		self.wallClearSince=nil
 		local best,score=nil,math.huge
@@ -478,10 +530,17 @@ function Camera:steerAroundWall(focus,distance,height,squeeze,ray,dt,clock)
 			end
 		end
 		if best then self.wallGoal=best end
+	elseif self.postSince and clock-self.postSince>.2 then
+		self.wallClearSince=nil
+		if current==0 or not open(current) then
+			for _,step in Camera.POST_TRIES do
+				if open(current+step) and math.abs(current+step)<=1.6 then self.wallGoal=current+step;break end
+			end
+		end
 	elseif current~=0 then
-		if clear(0) then
+		if clear(0) and (not self.postBody or open(0)) then
 			self.wallClearSince=self.wallClearSince or clock
-			if clock-self.wallClearSince>.6 then self.wallGoal=0;self.wallClearSince=nil end
+			if clock-self.wallClearSince>.6 then self.wallGoal=0;self.wallClearSince=nil;self.postBody=nil end
 		else
 			self.wallClearSince=nil
 		end
@@ -1012,12 +1071,11 @@ function Camera:update(data,dt)
 	-- (a crane, Camera.CRANE) before it comes in or fades the house; it comes
 	-- down again slowly once the way is clear.
 	if data.site and data.site.street and not data.spectate then
-		local up=Camera.CRANE[#Camera.CRANE]
-		for _,k in Camera.CRANE do
+		local up=Camera.rise(if follow or auto then Camera.CRANE_SWUNG else Camera.CRANE,function(k)
 			local spot=desired+Vector3.new(0,k,0)
 			local blocked=workspace:Raycast(focus,spot-focus,ray)
-			if not blocked or blocked.Distance>(spot-focus).Magnitude*.9 then up=k;break end
-		end
+			return not blocked or blocked.Distance>(spot-focus).Magnitude*.9 or Camera.post(focus,spot-focus,blocked,ray)
+		end)
 		local was=self.crane or 0
 		self.crane=was+(up-was)*(1-math.exp(-dt*(if up>was then 7 else 1.5)))
 		desired+=Vector3.new(0,self.crane,0)
@@ -1057,6 +1115,15 @@ function Camera:update(data,dt)
 		ray.FilterDescendantsInstances=exclude
 		hit=cast()
 	end
+	-- (26/12) a post is looked past; what stands behind it still counts
+	local post
+	hit,post=Camera.stops(focus,desired-focus,hit,ray)
+	-- and one between the lens and his own body, off the line of its aim
+	if not hit and not post and typeof(a)=="Vector3" then
+		local reach=desired-(a+Vector3.new(0,1,0))
+		local own=workspace:Raycast(a+Vector3.new(0,1,0),reach,ray)
+		if own and solid(own.Instance) and Camera.post(a+Vector3.new(0,1,0),reach,own,ray) then post=own end
+	end
 	Camera.fadeWide(focus,desired,faded)
 	-- (and a tree between the lens and either fighter)
 	if typeof(a)=="Vector3" then Camera.fadeWide(a+Vector3.new(0,1.5,0),desired,faded) end
@@ -1087,7 +1154,7 @@ function Camera:update(data,dt)
 	-- the wall to the nearest clear side, so the body is seen three-quarter
 	-- with the opponent; the squeeze above stays the last resort.
 	if (follow or (auto and not lost)) and (data.intro or 0)<=0 and not data.ko then
-		self:steerAroundWall(focus,self.distance,height,squeeze,ray,dt,clock)
+		self:steerAroundWall(focus,self.distance,height,squeeze,ray,dt,clock,post~=nil and a or nil)
 	else
 		self.wallYaw=nil;self.wallGoal=nil;self.wallClearSince=nil
 	end
@@ -1292,6 +1359,7 @@ function Camera:update(data,dt)
 			table.insert(exclude,block.Instance);ray.FilterDescendantsInstances=exclude
 			block=workspace:Raycast(focus,reach,ray)
 		end
+		block=Camera.stops(focus,reach,block,ray)
 		if block then
 			-- Off the surface along its normal (a ray grazing the wall puts a
 			-- point "1.2 back along the ray" still on the wall's face).

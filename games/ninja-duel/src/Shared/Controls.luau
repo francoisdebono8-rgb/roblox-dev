@@ -59,11 +59,11 @@ local Controls = {
 		-- (05/11) The escape is taught on the dodge key (Q while hit, Combat:request);
 		-- X still does it.
 		Grab = "V", Tool = "R", Chakra = "Z", Pursuit = "E", Substitute = "Q", Feint = "G",
-		WallDetach = "C", Seals = "C + 1-4", Lock = "SHIFT", Sprint = "CTRL", Technique5 = "5", Awaken = "T", Ultimate = "Y", Arm = "B", Skip = "BACKSPACE", ChakraLoad = "Z + action",
+		WallDetach = "C", Seals = "C + 1-4", Lock = "SHIFT", Sprint = "SHIFT", Technique5 = "5", Awaken = "T", Ultimate = "Y", Arm = "B", Skip = "BACKSPACE", ChakraLoad = "Z + action",
 	},
 	-- HUD copy for the keyboard layout, kept next to the bindings it documents.
 	Hint = "LMB light \u{00B7} RMB heavy",
-	Help = "WASD move   SPACE jump   Q dodge (hit: escape)   LMB light   RMB heavy   F guard   V grab / throw break   E re-engage (chase / chakra dash)   R tool   hold Z + any action: chakra-infused (strike, heavy, jump, dodge, tool)   G feint   T awaken   Y ultimate (bar full)   B kunai (draw / sheathe, R throws it)   CTRL sprint   SHIFT lock   1-4 jutsu   hold C + 1-4 (Gaara 1-5): seal jutsu",
+	Help = "WASD move   SPACE jump   Q dodge (hit: escape)   LMB light   RMB heavy   F guard   V grab / throw break   E re-engage (chase / chakra dash)   R tool   hold Z + any action: chakra-infused (strike, heavy, jump, dodge, tool)   G feint   T awaken   Y ultimate (bar full)   B kunai (draw / sheathe, R throws it)   SHIFT held: run   SHIFT tapped: lock   1-4 jutsu   hold C + 1-4 (Gaara 1-5): seal jutsu",
 	-- The directional combo grammar, shared by every fighter.
 	-- The string's routes on buttons (04/11, user: « le plus simple à faire et
 	-- à jouer, sans perdre de mouvement »; Brawler.buttonRoute): no direction.

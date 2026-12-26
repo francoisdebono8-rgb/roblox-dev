@@ -1147,6 +1147,8 @@ function Matches:view(s,cursor,mine,theirs)
 			-- Presentation timing for throws, casts, teleports and variants:
 			-- elapsed values are measured on the server clock the client shares.
 			attackSerial=a.attackSerial or 0,attackVariant=a.attackVariant,armed=a.armed==true,ultimate=a.ultimate or 0,ultimateReady=Ultimates.ready(a),
+			-- (26/12) his press on it: waiting (true), or the word why it could not go
+			ultimateSay=if a.playerInput and not (s.autopilot or s.spectate) then Ultimates.said(s.combat,a) else nil,
 			-- (Stage 6) a whole-sequence clip (an ultimate's caster or held body).
 			ultClip=a.ultClip,ultSerial=a.ultSerial or 0,ultElapsed=if a.ultClip then now-(a.ultAt or now) else nil,
 			-- (É7) What the client's guess of its own next press needs (Brawler's

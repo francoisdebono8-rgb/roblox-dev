@@ -1269,6 +1269,8 @@ function Combat:request(a,action,aim,clientTime,opts)
 		if a.sealResolved then opts=table.clone(opts or {});opts.sealCast=a.sealResolved end
 		a.latePress={action=action,aim=aim,opts=opts,at=self.now,window=if down then L.Hit+.24 elseif reason=="Reacting" then L.Hit else L.Own}
 	elseif ok~=false and action~="GuardOff" then a.latePress=nil end
+	-- (26/12) an ultimate's press that waits (Ultimates.press) gives way to what he does next; the guard is not a change of mind
+	if ok~=false and a.ultimateWant and action~="Ultimate" and action~="Guard" and action~="GuardOff" then a.ultimateWant=nil end
 	-- (Audit 29/10) An air dodge leaves the hover: its speed was zeroed by the
 	-- remaining air hold on the next frame.
 	if ok~=false and action=="Dodge" and a.state=="Dodging" then a.airHold=0 end
@@ -1358,7 +1360,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 	-- R1 + L1 (Y): the ultimate; on a wall the same chord still lets go of it.
 	if action=="Ultimate" then
 		if a.wall then Motor.detach(a,self.now,false); return true end
-		return Ultimates.start(self,a)
+		return Ultimates.press(self,a)
 	end
 	-- Held in an ultimate, nothing answers (no substitution out of it).
 	if a.ultimateHeld then return false,"Held" end

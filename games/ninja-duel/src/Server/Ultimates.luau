@@ -76,18 +76,21 @@ end
 -- computer waits to be in reach.
 Ultimates.AFTER=.4 -- the opener comes this long after the dash at most
 function Ultimates.approach(c,a,u)
-	if not a.playerInput or a.airborne or a.wall then return false,"Out of range" end
+	if not a.playerInput or a.wall then return false,"Out of range" end
+	if a.airborne then return false,"Airborne" end
 	local cost,locked=Config.PursuitCost,a.locked
 	a.chakra+=cost;a.locked=true
-	local ok=c:rush(a)
+	local ok,why=c:rush(a)
 	a.locked=locked
-	if not ok then a.chakra-=cost;return false,"Out of range" end
+	if not ok then a.chakra-=cost;return false,if why=="Committed" or why=="Cooldown" then "Busy" else "Out of range" end
 	a.ultimateAfter=a.untilTime+Ultimates.AFTER
 	c:cue(a,u.Name,a.untilTime-c.now+.3)
 	return true
 end
 -- One step of a dash that opens an ultimate: in reach, the opener.
 function Ultimates.follow(c,a)
+	-- (26/12) the dash did not reach him: the scroll says so (nothing when a blow stopped it, he saw it)
+	if c.now>a.ultimateAfter then Ultimates.deny(c,a,if a.target and not c:lineOfSight(a,a.target) then "No sight" else "Out of range") end
 	if c.now>a.ultimateAfter or a.health<=0 or a.reaction or a.attackName or a.castId or a.airborne then a.ultimateAfter=nil;return end
 	local u,b=Ultimates.def(a),a.target
 	if not u or not b or b.health<=0 then a.ultimateAfter=nil;return end
@@ -97,6 +100,41 @@ function Ultimates.follow(c,a)
 	if a.state=="Rush" then a.rush=nil;a.aimIntent=nil;Brawler.brake(a,Config.Rush.Carry or 8);c:travelArrive(a) end
 	a.ultimateAfter=nil;a.state="Neutral";a.untilTime=c.now;a.rushArriveUntil=0
 	Ultimates.start(c,a)
+end
+-- (26/12, a first evening played blind: his scroll said READY, he pressed it
+-- three times in two duels, nothing moved and nothing said why. He was being
+-- hit, or a post stood between them) A press that cannot go yet is kept for
+-- KEEP seconds and goes at the first moment it can; past it, the scroll itself
+-- says why, for SAY seconds. Another action of his takes its place. Players
+-- only: the computer waits for its moment.
+Ultimates.KEEP=.9
+Ultimates.SAY=1.3
+-- the reasons that can pass, and what the scroll says of each
+Ultimates.WORDS={Busy="NOT NOW",["Out of range"]="TOO FAR",["No sight"]="BLOCKED",Airborne="LAND FIRST"}
+function Ultimates.deny(c,a,why)
+	a.ultimateWant=nil
+	if a.playerInput and Ultimates.WORDS[why] then a.ultimateNo={say=Ultimates.WORDS[why],till=c.now+Ultimates.SAY} end
+end
+function Ultimates.press(c,a)
+	local ok,why=Ultimates.start(c,a)
+	if ok~=false or not a.playerInput or not Ultimates.WORDS[why] then a.ultimateWant=nil;return ok,why end
+	a.ultimateNo=nil
+	a.ultimateWant={till=c.now+Ultimates.KEEP,why=why}
+	return true
+end
+-- What his scroll shows of his press: kept (true), refused (the word), nothing.
+function Ultimates.said(c,a)
+	if a.ultimateWant or a.ultimateAfter then return true end
+	local no=a.ultimateNo
+	return if no and no.till>c.now then no.say else nil
+end
+local function again(c,a)
+	local want=a.ultimateWant
+	if a.health<=0 or a.ultimateHeld or not Ultimates.ready(a) then a.ultimateWant=nil;return end
+	local ok,why=Ultimates.start(c,a)
+	if ok~=false then a.ultimateWant=nil;return end
+	want.why=why
+	if c.now>=want.till then Ultimates.deny(c,a,why) end
 end
 -- R1 + L1: start the ultimate (the bar is spent at the press).
 function Ultimates.start(c,a)
@@ -108,7 +146,7 @@ function Ultimates.start(c,a)
 	local b=a.target
 	if not b or b.health<=0 then return false,"No target" end
 	local gap=flat(b.root.Position-a.root.Position)
-	if not c:lineOfSight(a,b) then return false,"Out of range" end
+	if not c:lineOfSight(a,b) then return false,"No sight" end
 	if gap.Magnitude>u.Reach then return Ultimates.approach(c,a,u) end
 	a.ultimate=0;a.ultimateAfter=nil
 	a.pending=nil;a.guardHeld=false;a.attackName=nil;a.attackVariant=nil
@@ -271,6 +309,7 @@ function Ultimates.sequence(c,a,b,u)
 end
 -- A sequence cut short (the caster caught in another's ultimate, a KO).
 function Ultimates.abort(c,a)
+	a.ultimateWant=nil;a.ultimateNo=nil;a.ultimateAfter=nil
 	local seq=a.ultimateSeq
 	if not seq then return end
 	a.ultimateSeq=nil;a.ultimateRunning=nil
@@ -298,6 +337,7 @@ Ultimates.VICTIM_TURN=900
 function Ultimates.step(c)
 	for _,x in c.actors do
 		if x.ultimateAfter then Ultimates.follow(c,x) end
+		if x.ultimateWant then again(c,x) end
 		local glide=x.ultimateGlide
 		-- A body struck out of its glide stops gliding (the 64 Palms' step in
 		-- uses the same glide; an ultimate struck in its startup is lost anyway).

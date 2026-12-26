@@ -33,6 +33,7 @@ local function toolAim(state,pad)
  end)
  return if ok then hit else nil
 end
+Input.TAP=.3 -- SHIFT let go of within this is the lock, held longer while he moves it was a run
 function Input.new(send,getState,toggleLock,camera)
  local self=setmetatable({send=send,getState=getState,keys={},stick=Vector2.zero,look=Vector2.zero,
   sprinting=false,modifier=false,camera=camera,pad=Controls.isGamepad(UIS:GetLastInputType()),held={},guards={},jumps={},seals={}},Input)
@@ -191,7 +192,19 @@ function Input.new(send,getState,toggleLock,camera)
    send(if padObject(obj) and self.modifier then "Feint" else "Grab")
   end
  end)
- bind("Lock",both("Lock"),function(state,obj) if pressed(state,obj) then toggleLock() end end)
+ -- (26/12, a first evening played blind: SHIFT runs in the forest and in the
+ -- village; in a duel he held it to run and it locked and let go of his rival)
+ -- Held while he moves, SHIFT runs here too; a tap, or a press standing still,
+ -- is the lock, when the key comes up. The pad's R3 locks at the press.
+ bind("Lock",both("Lock"),function(state,obj)
+  if padObject(obj) then if pressed(state,obj) then toggleLock() end return end
+  if begin(state) then self.shiftAt=Input.now();self.shiftMoved=false;self.sprinting=true
+  elseif released(state) then
+   local at=self.shiftAt
+   self.shiftAt=nil;self.sprinting=UIS:IsKeyDown(KEYBOARD.Sprint)
+   if at and (Input.now()-at<=Input.TAP or not self.shiftMoved) then toggleLock() end
+  end
+ end)
  bind("Sprint",both("Sprint"),function(state,obj)
   if obj.KeyCode==GAMEPAD.Sprint then if pressed(state,obj) then self.sprinting=not self.sprinting end
   elseif begin(state) then self.sprinting=true elseif released(state) then self.sprinting=false end
@@ -255,7 +268,7 @@ function Input.new(send,getState,toggleLock,camera)
 end
 function Input:reset()
  table.clear(self.keys);table.clear(self.held);table.clear(self.guards);table.clear(self.jumps);table.clear(self.seals)
- self.sealKey=false;self.padL1=false;self.guardTaken=nil
+ self.sealKey=false;self.padL1=false;self.guardTaken=nil;self.shiftAt=nil
  self.stick=Vector2.zero;self.look=Vector2.zero;self.modifier=false;self.sprinting=false;self.camera.look=Vector2.zero
  self.chakra=false;self.chakraAt=nil;self.modifierSpent=true;self.chakraSpent=true;self.chakraPad=false;self.chakraPadAt=nil
 end
@@ -268,7 +281,7 @@ function Input:resync()
   for _,code in {Enum.KeyCode.W,Enum.KeyCode.A,Enum.KeyCode.S,Enum.KeyCode.D} do
    if UIS:IsKeyDown(code) then self.keys[code.Name]=true end
   end
-  if not self.pad and UIS:IsKeyDown(KEYBOARD.Sprint) then self.sprinting=true end
+  if not self.pad and (UIS:IsKeyDown(KEYBOARD.Sprint) or UIS:IsKeyDown(KEYBOARD.Lock)) then self.sprinting=true end
   for _,input in UIS:GetGamepadState(Enum.UserInputType.Gamepad1) do
    if input.KeyCode==Enum.KeyCode.Thumbstick1 and input.Position.Magnitude>.15 then self.stick=Vector2.new(input.Position.X,input.Position.Y) end
   end
@@ -315,6 +328,7 @@ function Input:direction(camera)
  end
  local x=stick.X+(if self.keys.D and keys then 1 else 0)-(if self.keys.A and keys then 1 else 0)
  local z=stick.Y+(if self.keys.W and keys then 1 else 0)-(if self.keys.S and keys then 1 else 0)
+ if self.shiftAt and (x~=0 or z~=0) then self.shiftMoved=true end
  local look=camera.CFrame.LookVector*Vector3.new(1,0,1)
  if look.Magnitude<.01 then look=-Vector3.zAxis end
  local right=Vector3.new(-look.Unit.Z,0,look.Unit.X)

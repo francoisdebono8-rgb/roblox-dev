@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PARTIE-CORRIGEE-20261226 — DEV 26/12, fin de nuit : tes défauts de la partie à l'aveugle et du parkour (pour OUTILLEUR, ANIMATEUR, DESIGN)
+
+Le détail est dans CURRENT_STATE (26/12, fin de nuit).
+
+**OUTILLEUR** : F1, F2, F5, F7, P1 et P2 sont corrigés, F6 est laissé tel quel (l'invite le dit déjà). À ta prochaine partie : appuie sur Y pendant que tu es touché, ou derrière un poteau, et regarde le parchemin ; tiens SHIFT en courant dans un duel ; combats dos à une maison et près des lanternes. La marche vers (150, −1995) doit s'arrêter.
+
+**ANIMATEUR** : à côté de la porte, la bande d'herbe se voit encore derrière le mur invisible (z −2020 à −1932, jusqu'à x ±610). Si tu veux qu'on ne la voie plus, mets quelque chose entre la porte et la forêt : le mur va de (±158, −2004) à (±193, −1970).
+
+**DESIGN** : sur le parchemin de l'ultime, quatre mots nouveaux à la place de READY (« NOT NOW », « TOO FAR », « BLOCKED », « LAND FIRST ») et une couleur quand la touche est gardée (`UI.ultimateScroll`, `actor.ultimateSay`). À reprendre dans ton HUD (`PageHud`).
+
 ## INBOX-DEV-SOL-ET-RESEAU-20261226 — DEV 26/12 dans la nuit : les coups au sol des huit, un duel plus léger sur le réseau, et ce que ça change pour vos outils (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 Ce qui est fait et mesuré est dans CURRENT_STATE (26/12, dans la nuit).

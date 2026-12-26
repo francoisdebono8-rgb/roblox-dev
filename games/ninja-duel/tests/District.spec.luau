@@ -83,6 +83,8 @@ end)
 
 -- (22/12) The game's own districts are checked as data above; the build tests
 -- below run on the test's own kit, apart from them.
+local konoha -- the village itself, before the list is emptied for the tests below
+for _,d in DistrictKit.Districts do if d.id=="Konoha" then konoha=d end end
 DistrictKit.Districts={}
 
 test("built: what the generator put in the area goes (houses, props), the ground and what is outside stay, the pieces stand",function()
@@ -200,6 +202,45 @@ test("a file Roblox shrank at the import is put back to its true size; one it di
 	local d=Instance.new("MeshPart");d.Size=Vector3.new(100,10,40)
 	assert(District.v2sized(d,1)==d and d.Size==Vector3.new(100,10,40),"touched for nothing")
 	assert(District.v2sized(d,1.5)==d and d.Size==Vector3.new(150,15,60),"not put back")
+end)
+
+test("(26/12) the world is closed: from the gate, the forest, the village, the ramparts' foot, no way leads out between two unseen walls; they stand over the cliff",function()
+	H.envBase.UDim2=roblox.UDim2;H.envBase.UDim=roblox.UDim;H.envBase.Vector2=roblox.Vector2
+	local Hub=H.load("Server/Hub")
+	assert(DistrictKit.KONOHA_V2 and konoha and konoha.edgeRing,"the village has no circle")
+	local folder=Hub.build(Instance.new("Folder"))
+	local ring=Instance.new("Folder");District.edges(ring,konoha.edgeRing)
+	-- the walls seen from above: the circle's, its wings, the forest's own (plain numbers: ten thousand looks)
+	local walls={}
+	local function add(p)
+		local along=if p.Size.Z>=p.Size.X then p.CFrame.LookVector*(p.Size.Z/2) else p.CFrame.RightVector*(p.Size.X/2)
+		local at=p.CFrame.Position
+		table.insert(walls,{at.X-along.X,at.Z-along.Z,2*along.X,2*along.Z})
+	end
+	for _,p in ring:GetChildren() do
+		add(p)
+		assert(p.Size.Y>=330 and p.CanCollide and p.Anchored and p.Transparency==1 and not p.CanQuery and p:GetAttribute("NinjaNoClimb"),"a wall of the circle, "..p.Size.Y.." high")
+	end
+	for _,p in folder:FindFirstChild("Forest"):GetChildren() do if p.Name=="Edge" then add(p) end end
+	assert(#walls>=71,"walls: "..#walls)
+	local function crosses(px,pz,dx,dz)
+		for _,w in walls do
+			local den=dx*w[4]-dz*w[3]
+			if den>1e-9 or den<-1e-9 then
+				local ax,az=w[1]-px,w[2]-pz
+				local t,u=(ax*w[4]-az*w[3])/den,(ax*dz-az*dx)/den
+				if t>0 and u>=0 and u<=1 then return true end
+			end
+		end
+		return false
+	end
+	for name,p in {gate={0,-1990},["beside the gate"]={150,-1995},["the other side"]={-150,-1995},["the forest"]={0,-1700},
+		["the forest's corner"]={180,-1965},["the village"]={0,-2898},["the cliff"]={0,-3780}} do
+		for i=0,1439 do
+			local a=i/1440*math.pi*2
+			assert(crosses(p[1],p[2],math.cos(a),math.sin(a)),string.format("from %s a body walks out of the world at %.2f degrees",name,i/4))
+		end
+	end
 end)
 
 test("the unseen floors: each at its height, a disc lies flat, nothing seen",function()
