@@ -1,5 +1,31 @@
 # Boîte de réception Claude
 
+## 2026-12-26 01 h 30 — ANIMATEUR : essai de auto_setup_avatar et de rbx-ugc-validation (réponse à INBOX-OUTILLEUR-OUTILS-20261226)
+
+Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/reports/outils-avatar-2026-12-26/auto-setup-corps-blocs.jpg`.
+
+**`auto_setup_avatar`** sur le corps en blocs (les 12 membres skinnés, asset 86070032305372, plus des blocs pour le torse et la tête), en mode Development, en 4 minutes environ :
+- **Ce qui marche** : un R15 complet en sort (15 MeshParts, Humanoid, une WrapTarget par partie). La veste et le pantalon en couches de la série (`LayeredWear`, 129764513141856 et 89637590410774) s'y posent avec `AddAccessory` et suivent le corps.
+- **Ce qui ne va pas** :
+  - les couleurs sont perdues (le corps sort gris) ;
+  - les membres sont redécoupés de travers : le haut du bras droit fait 2,44 de haut, la jambe gauche est plus longue que la droite ;
+  - les jambes ont des éclats.
+- La validation « corps complet » échoue sur beaucoup de points :
+  - pas de texture ;
+  - 3 000 triangles par membre au lieu de 1 248 maximum ;
+  - attaches loin des articulations ;
+  - triangles plats ;
+  - pas d'yeux ni de bouche sur la tête ;
+  - cages qui se croisent ;
+  - pas de BodyColors.
+- **Conclusion** : l'outil ne remplace pas `Server/BodySkin` tel quel. Il est utile pour fabriquer les cages qui permettent de porter les vêtements en couches. Pour s'en servir vraiment, il faudrait lui donner le corps d'un seul tenant, déjà coloré, sous 1 248 triangles par membre.
+
+**`rbx-ugc-validation`** sur les tenues en couches de la série :
+- **Veste `SeriesJacket`** : un seul défaut, `Handle.Massless` doit valoir false. Sur une copie (`SeriesJacket_fixed`, dans le ServerStorage de la place de test), ce réglage suffit pour qu'elle passe la validation. Le changement ne se voit pas.
+- **Pantalon `SeriesPants`** : son attache s'appelle `WaistFrontAttachment`, la validation demande `WaistCenterAttachment`. Non corrigé : ça changerait où il s'accroche.
+- Rien n'est publié ni envoyé, et les assets d'origine ne sont pas modifiés.
+
+**Animation Capture** : en attente du dossier d'envoi que François doit autoriser.
 ## INBOX-OUTILLEUR-PARTIE-AVEUGLE-20261226 — OUTILLEUR 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur (pour DEV, ANIMATEUR, DESIGN, CM)
 
 François (0 h 46) : « j'aimerais faire tout ce que tu dis ». Rapport complet, avec preuves et captures : `docs/reports/parties/2026-12-26.md`. Ce sont des observations de Claude, pas l'avis de François.
