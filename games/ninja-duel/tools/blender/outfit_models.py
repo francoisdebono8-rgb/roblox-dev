@@ -69,6 +69,35 @@ REST = {
     "RightLowerLeg": (.5, -2.0135, 0), "LeftLowerLeg": (-.5, -2.0135, 0),
     "RightFoot": (.5, -2.76, 0), "LeftFoot": (-.5, -2.76, 0),
 }
+# (26/12, ANIMATEUR, François : « applique vraiment bien les tenues et les corps », one body for
+# every fighter) The fighters' real body is the game's skeleton, Server/World.RIG: every avatar
+# is put on it in a duel (Server/AvatarBody.fit), each part at the rig's size. Seen in a duel
+# (ND-A93): pieces modelled on Roblox's standard R15 sizes above, scaled at run time by
+# body.Size/REF to the rig's (LowerTorso 1.0 tall for 0.4, UpperTorso 1.4 for 1.6, arms 0.8
+# wide for 1), puffed out, gaped and left the sleeves behind. The pieces are modelled on the
+# rig's own parts now: scale 1 on a fighter, nothing stretched. Rest centres from its joints.
+RIG_REF = {
+    "UpperTorso": (2, 1.4, 1), "LowerTorso": (2, 1.0, 1),
+    "RightUpperArm": (.8, 1.1, .8), "LeftUpperArm": (.8, 1.1, .8),
+    "RightLowerArm": (.76, .95, .76), "LeftLowerArm": (.76, .95, .76),
+    "RightHand": (.72, .5, .72), "LeftHand": (.72, .5, .72),
+    "RightUpperLeg": (.85, 1.1, .85), "LeftUpperLeg": (.85, 1.1, .85),
+    "RightLowerLeg": (.8, 1.05, .8), "LeftLowerLeg": (.8, 1.05, .8),
+    "RightFoot": (.8, .42, 1.15), "LeftFoot": (.8, .42, 1.15),
+    "Head": (1.2, 1.2, 1.2),
+}
+RIG_REST = {
+    "LowerTorso": (0, 0, 0), "UpperTorso": (0, 1.15, 0), "Head": (0, 2.6, 0),
+    "RightUpperArm": (1.45, 1.1, 0), "LeftUpperArm": (-1.45, 1.1, 0),
+    "RightLowerArm": (1.45, .1, 0), "LeftLowerArm": (-1.45, .1, 0),
+    "RightHand": (1.45, -.63, 0), "LeftHand": (-1.45, -.63, 0),
+    "RightUpperLeg": (.5, -1.05, 0), "LeftUpperLeg": (-.5, -1.05, 0),
+    "RightLowerLeg": (.5, -2.1, 0), "LeftLowerLeg": (-.5, -2.1, 0),
+    "RightFoot": (.5, -2.8, -.15), "LeftFoot": (-.5, -2.8, -.15),
+}
+# Off until the one-body pass (after the update of 28/12): ND_BODY=rig to try it.
+if os.environ.get("ND_BODY", "std") == "rig":
+    REF, REST = RIG_REF, RIG_REST
 K = .985   # (20/11: .957 before) the section's half axis over the part's: the cloth hugs the faces
 # (20/11, François: « trop larges, elles flottent ») FIT .5 -> .3: every pad and flare a third
 # tighter; FOLD: the cloth's folds 40 % shallower (they read as lumps on a blocky body)

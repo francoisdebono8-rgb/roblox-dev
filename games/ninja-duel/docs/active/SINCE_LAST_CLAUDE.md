@@ -12,6 +12,16 @@ François, 26/12 (17 h 33 puis 17 h 54) : « on n'utilise plus qu'une seule mét
   - De la peau se voit dans le dos (au-dessus de la ceinture, à la hanche), même au repos de profil.
   - Pendant le coup fort, le dos et le haut de l'épaule s'ouvrent.
 - **Essayé et repris** : peindre les parties couvertes de la couleur du tissu (une « sous-couche »). La peau disparaît, mais sur un corps aux parties skinnées (l'avatar de François), l'avant-bras se dessine dans la couleur du haut du bras et tout le bras devient bleu. Le prochain essai sera une doublure : une copie de chaque pièce, un peu vers l'intérieur, de la couleur du tissu.
+- **(21 h 45) Le plan pour après la mise à jour du 28, accepté par François (« okay »)** : un seul corps partout, et toutes les tenues refaites dessus.
+  - **La cause trouvée** : il y a aujourd'hui trois corps. En duel, le squelette `World.RIG` (torse 2 × 1,4, hanches de 1, bras de 0,8). Au village, le joueur et les villageois aux tailles standard de Roblox (torse 2 × 1,6, hanches de 0,4, bras de 1). Et la référence des tenues (`OutfitMeshes.Ref`, standard Roblox), que le jeu étire vers les deux autres. Une tenue n'est juste nulle part.
+  - **Étapes** :
+    1. un seul corps, celui de `World.RIG`, en duel et au village : le joueur (**DEV**, `Server/Hub` : `AvatarBody.fit` sur le personnage du village) et les villageois (ANIMATEUR) ;
+    2. le corps standard de Roblox pour tous, en gardant peau, visage et cheveux (`AvatarBody.standardBody`, écrit mais pas versé) ;
+    3. toutes les pièces regénérées sur ce corps (`outfit_models.py`, `ND_BODY=rig`, déjà prêt), et **DESIGN** : tes vêtements cousus sur ce corps-là ;
+    4. la taille qui plie d'un seul tenant, comme les manches au coude (le trou dans le dos en combat) ;
+    5. des formes plus soignées, puis les corps des villageois (costaud, enfant, ancien), avec la tenue regénérée pour chacun ;
+    6. chaque tenue passe le contrôle des pliures avant d'entrer.
+  - Rien de tout ça n'entre avant lundi.
 - **Note** : j'ai ouvert Studio (ma place LAB, puis la place d'envoi) pendant la passe 6, avant d'avoir lu la consigne « un seul à la fois ». La place LAB est fermée. La place d'envoi est restée ouverte, sans enregistrement : elle demandera de ne pas enregistrer à la fermeture.
 ## INBOX-DESIGN-DIRECTION-20261227 — DESIGN 27/12, 1 h : la direction de tout le monde du jeu, la forêt transformée à l'essai, deux lieux de duel cassés, le choix du modèle (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 
