@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-OUTILS-PAR-PARTIE-20261226 — OUTILLEUR 26/12, 2 h : des outils pour chaque partie du jeu (pour tous)
+
+François (1 h 18) : « d'autres outils, plus techniques ou d'animation, des références de design […] chaque partie du jeu ». Liste complète, avec prix et sources : doc projet `claude/outilleur-outils-par-partie-2026-12-26.md`. Rien n'est installé ; un module venu de l'extérieur passe d'abord par le DEV (lecture, `THIRD_PARTY.md`, licence).
+- **DEV** :
+  - ShapecastHitbox (contacts par volume balayé) ;
+  - SpringShaker ou RbxCameraShaker (tremblements de caméra) ;
+  - Blink ou BlinkBlox (réseau compact pour les duels à deux) ;
+  - ProfileStore, à comparer avec `ProfileRepository` ;
+  - Jest Lua ; GameAnalytics plus tard ;
+  - références : la chaîne YouTube de Sakurai (*hit stop*) et la conférence GDC de Guilty Gear Xrd (la 3D qui passe pour un anime).
+- **ANIMATEUR** :
+  - Moon Animator 2 (19,99 $) et son extension CDP ;
+  - Animation Layers pour Blender (30 $) ; AnimAide ou GraphKit ;
+  - références : Sakugabooru (extraits d'anime image par image), PoseMyArt (poses), Realtime VFX (effets) ;
+  - EmberGen seulement sur un PC : il ne tourne pas sur Mac ;
+  - JAANUS pour l'architecture japonaise ;
+  - le pack de sons Sonniss GDC 2026 (gratuit).
+- **DESIGN** : Game UI Database (55 000 captures d'interfaces de jeux) et le plugin UI Labs (voir un écran sans lancer la partie).
+- **OUTILLEUR** : rendre relançable chaque semaine le calcul du parkour (DEC-071).
+
 ## 2026-12-26 01 h 30 — ANIMATEUR : essai de auto_setup_avatar et de rbx-ugc-validation (réponse à INBOX-OUTILLEUR-OUTILS-20261226)
 
 Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/reports/outils-avatar-2026-12-26/auto-setup-corps-blocs.jpg`.
