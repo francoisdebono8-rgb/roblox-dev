@@ -59,7 +59,7 @@ end
 function Curtain.start(playerGui,options)
 	options=options or {}
 	local gui=Instance.new("ScreenGui")
-	gui.Name="NinjaDuelCurtain";gui.IgnoreGuiInset=true;gui.DisplayOrder=1000;gui.ResetOnSpawn=false
+	gui.Name="NinjaDuelCurtain";gui.IgnoreGuiInset=true;gui.DisplayOrder=1000;gui.ResetOnSpawn=false;gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 	local back=Instance.new("Frame")
 	back.Size=UDim2.fromScale(1,1);back.BackgroundColor3=Color3.fromRGB(14,12,18);back.BorderSizePixel=0;back.Parent=gui
 	local title=Instance.new("TextLabel")
@@ -71,6 +71,26 @@ function Curtain.start(playerGui,options)
 	stroke.Name="Stroke";stroke.AnchorPoint=Vector2.new(0,.5);stroke.Position=UDim2.fromScale(.37,.575);stroke.Size=UDim2.new(0,0,0,5)
 	stroke.BackgroundColor3=Color3.fromRGB(196,36,36);stroke.BorderSizePixel=0;stroke.Rotation=-1;stroke.Parent=back
 	gui.Parent=playerGui
+	-- (26/12) it stopped at a phone's notch, the bare street on both sides of it (Client/Glass)
+	local glass=nil
+	pcall(function()
+		glass=require(script.Parent.Glass).sheet(gui,"NinjaDuelCurtainGlass",-1)
+		if glass then local g=back:Clone();g:ClearAllChildren();g.Name="Night";g.Parent=glass;glass=g end
+	end)
+	-- (26/12, the DESIGN's V8) while his screens are on, a brush paints the great gate over it (Client/CurtainInk)
+	local ink=nil
+	local ok,on=pcall(function() return require(script.Parent.PageKit).enabled() end)
+	if ok and on then
+		local function plain() title.Visible=true;stroke.Visible=true end
+		title.Visible=false;stroke.Visible=false
+		back.BackgroundColor3=Color3.fromHex("#141A30");if glass then glass.BackgroundColor3=back.BackgroundColor3 end
+		-- (the night at once; what paints over it comes a frame later)
+		task.spawn(function()
+			task.wait()
+			local done,made=pcall(function() return require(script.Parent.CurtainInk).new(back,plain) end)
+			if done then ink=made else plain();warn("[Curtain] "..tostring(made)) end
+		end)
+	end
 	local CP=game:GetService("ContentProvider")
 	local state={fetched=false,hub=options.hub==true,loading=options.loading==true}
 	local left=0
@@ -112,12 +132,18 @@ function Curtain.start(playerGui,options)
 			local part=if state.loading then .75*(options.progress or 0) else .75+.25*(1-math.exp(-t/2.5))
 			shown=math.max(shown,part);drawn+=(shown-drawn)*.2
 			stroke.Size=UDim2.new(.26*drawn,0,0,5)
+			if ink then pcall(ink.step,ink,drawn,state,options.progress) end
 			task.wait()
 		end
 		TweenService:Create(back,TweenInfo.new(Curtain.FADE),{BackgroundTransparency=1}):Play()
 		TweenService:Create(title,TweenInfo.new(Curtain.FADE),{TextTransparency=1}):Play()
 		TweenService:Create(stroke,TweenInfo.new(Curtain.FADE),{BackgroundTransparency=1}):Play()
-		task.delay(Curtain.FADE+.05,function() gui:Destroy() end)
+		if glass then TweenService:Create(glass,TweenInfo.new(Curtain.FADE),{BackgroundTransparency=1}):Play() end
+		if ink then
+			ink:leave(Curtain.FADE)
+			task.spawn(function() while gui.Parent do pcall(ink.step,ink,1);task.wait() end end)
+		end
+		task.delay(Curtain.FADE+.05,function() gui:Destroy();if glass and glass.Parent then glass.Parent:Destroy() end end)
 		-- after: the effects' images and the replicated assets
 		pcall(function() CP:PreloadAsync(Curtain.later(options.effects,options.shared)) end)
 	end)

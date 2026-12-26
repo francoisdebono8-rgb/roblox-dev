@@ -103,6 +103,8 @@ Tour.SCREENS={
 	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
 	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
+	-- (26/12) his very first minutes
+	{name="chargement",say="Le chargement, quand il arrive",open=function(T) T:loading() end,shut=function(T) T:loaded() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -148,6 +150,31 @@ function Tour:asked()
 		Ask.show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},yes="Stay",no="Leave",brush="duels",him=true},{})
 	end
 	self.saying()
+end
+-- The first screen as he comes in: the village built again in LOAD seconds, then it lifts; and once more.
+Tour.LOAD=7
+function Tour:loading()
+	local pages=Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- (it is over everything, the click for the next one too)
+	self.cover.DisplayOrder=1001
+	local o,t0,gone=nil,0,nil
+	self.saying=function()
+		local t=os.clock()-t0
+		if o and pages:FindFirstChild("NinjaDuelCurtain") then
+			o.progress=math.min(1,t/Tour.LOAD);if t>=Tour.LOAD then o.loading=false end
+			gone=nil;return
+		end
+		gone=gone or os.clock()
+		if o and os.clock()-gone<1 then return end
+		o={loading=true,progress=0};t0=os.clock();gone=nil
+		require(script.Parent.Curtain).start(pages,o)
+	end
+	self.saying()
+end
+function Tour:loaded()
+	self.saying=nil;self.cover.DisplayOrder=111
+	local pages=Players.LocalPlayer:WaitForChild("PlayerGui")
+	for _,name in {"NinjaDuelCurtain","NinjaDuelCurtainGlass"} do local g=pages:FindFirstChild(name);if g then g:Destroy() end end
 end
 function Tour:hushed()
 	self.saying=nil

@@ -490,7 +490,7 @@ function Gui.dump(root)
 				for _,k in c.Color.Keypoints do table.insert(ks,{k.Time,c3(k.Value)}) end
 				local ts={}
 				for _,k in c.Transparency.Keypoints do table.insert(ts,{k.Time,1-k.Value}) end
-				n.gradient={c=ks,a=ts,rot=c.Rotation}
+				n.gradient={c=ks,a=ts,rot=c.Rotation,off={c.Offset.X,c.Offset.Y}}
 			end
 		end
 		if TEXT[r.class] then

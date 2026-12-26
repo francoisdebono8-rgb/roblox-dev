@@ -50,7 +50,7 @@ end)
 test("the new screens are left as they are drawn",function()
 	local fs=require("@lune/fs")
 	local skin=setmetatable({},{__index=S})
-	for file,names in {Say={"NinjaDuelSay"},InviteInk={"NinjaDuelInvite"},PageAsk={"NinjaDuelAsk","NinjaDuelAskGlass"},GainInk={"GainLevelGround"},FightEnd={"FightEnd","FightEndGround"},RankUp={"RankUp","RankUpGround"},RankPath={"RankPath","RankPathGround"},FightPoster={"FightPoster","FightPosterGround"}} do
+	for file,names in {Say={"NinjaDuelSay"},InviteInk={"NinjaDuelInvite"},PageAsk={"NinjaDuelAsk","NinjaDuelAskGlass"},Curtain={"NinjaDuelCurtain","NinjaDuelCurtainGlass"},GainInk={"GainLevelGround"},FightEnd={"FightEnd","FightEndGround"},RankUp={"RankUp","RankUpGround"},RankPath={"RankPath","RankPathGround"},FightPoster={"FightPoster","FightPosterGround"}} do
 		local src=fs.readFile("src/Client/"..file..".luau")
 		for _,name in names do
 			assert(string.find(src,'"'..name..'"',1,true),file.." has another name than "..name)

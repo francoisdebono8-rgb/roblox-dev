@@ -132,7 +132,8 @@ class Painter:
             return
         sk = self.sk
         ang = math.radians(g['rot'])
-        cx, cy = n['x'] + n['w'] / 2, n['y'] + n['h'] / 2
+        ox, oy = g.get('off') or (0, 0)
+        cx, cy = n['x'] + n['w'] * (.5 + ox), n['y'] + n['h'] * (.5 + oy)
         hx, hy = math.cos(ang) * n['w'] / 2, math.sin(ang) * n['h'] / 2
         stops = sorted({k[0] for k in g['c']} | {k[0] for k in g['a']})
 
@@ -175,7 +176,14 @@ class Painter:
                 p = sk.Paint(AntiAlias=True, Color=self.color(s['c'], s['a']), Style=sk.Paint.kStroke_Style, StrokeWidth=s['t'])
                 c.drawRRect(self.rrect(n, s['t'] / 2), p)
         if n.get('image'):
+            # (26/12) un dégradé posé sur une image la teinte et l'efface, comme dans le jeu
+            if n.get('gradient'):
+                c.saveLayer()
             self.image(c, n)
+            if n.get('gradient'):
+                p = sk.Paint(BlendMode=sk.BlendMode.kModulate); self.shade(p, n, [255, 255, 255], 1)
+                c.drawRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h']), p)
+                c.restore()
         if n.get('viewport'):
             self.body(c, n)
         if n.get('text'):

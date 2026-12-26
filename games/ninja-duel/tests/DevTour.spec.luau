@@ -18,6 +18,11 @@ env.warn=function(...) table.insert(warned,table.concat({...}," ")) end
 local clock=100
 env.os=setmetatable({clock=function() return clock end},{__index=env.os or os})
 local frames,keys={},{}
+-- (a thread that waits comes back in its time)
+local later={}
+local function go(fn,...) local co=if type(fn)=="thread" then fn else coroutine.create(fn);local ok,err=coroutine.resume(co,...);if not ok then error(err) end;return co end
+env.task={spawn=go,wait=function(t) if coroutine.isyieldable() then table.insert(later,{clock+(t or 0)+1/60,go,{coroutine.running()}});coroutine.yield() end;return t or 0 end,
+	defer=function(fn,...) table.insert(later,{clock,go,{fn,...}}) end,delay=function(t,fn,...) table.insert(later,{clock+t,go,{fn,...}}) end,cancel=function(co) for i=#later,1,-1 do if later[i][3][1]==co then table.remove(later,i) end end end}
 local before=env.game
 local screens=Gui.new("PlayerGui")
 local lighting=Gui.new("Frame")
@@ -26,6 +31,7 @@ local shift=false
 local player=Gui.new("Player");player.Name="ForgeStudio";player.DisplayName="ForgeStudio";player.UserId=1;screens.Name="PlayerGui";screens.Parent=player
 env.workspace.CurrentCamera=Gui.new("Camera")
 env.workspace.GetServerTimeNow=function() return 1000+clock end
+env.workspace.WaitForChild=function() return nil end
 local flags={}
 env.workspace.GetAttribute=function(_,k) return flags[k] end
 env.game={GetService=function(_,name)
@@ -33,17 +39,22 @@ env.game={GetService=function(_,name)
 	if name=="Lighting" then return lighting end
 	if name=="ReplicatedStorage" then return store end
 	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function() return {Disconnect=function() end} end}} end
-	if name=="UserInputService" then return {GamepadEnabled=false,TouchEnabled=false,InputBegan={Connect=function(_,fn) table.insert(keys,fn) end},GetLastInputType=function() return {Name="Keyboard"} end,IsKeyDown=function() return shift end} end
+	if name=="UserInputService" then return {GamepadEnabled=false,TouchEnabled=false,InputBegan={Connect=function(_,fn) table.insert(keys,fn) end},InputChanged=Gui.signal(),InputEnded=Gui.signal(),LastInputTypeChanged=Gui.signal(),GetLastInputType=function() return {Name="Keyboard"} end,IsKeyDown=function() return shift end} end
 	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(0,0,1600,58)} end
 	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
 	if name=="TweenService" then return {Create=function(_,o,_,goal) return {Play=function() for k,v in goal do pcall(function() o[k]=v end) end end,Cancel=function() end,Completed=Gui.signal()} end} end
 	if name=="TextService" then return {GetTextSize=function(_,t,size) return roblox.Vector2.new(#t*size*.5,size) end,GetTextBoundsAsync=function(_,q) return roblox.Vector2.new(#q.Text*q.Size*.5,q.Size) end} end
-	if name=="EncodingService" or name=="SoundService" or name=="ContentProvider" then return {} end
+	if name=="ContentProvider" then return {PreloadAsync=function() end} end
+	if name=="EncodingService" or name=="SoundService" then return {} end
 	return before:GetService(name)
 end}
 H.load("Shared/Config").UI4=true
+-- (no picture is made here)
+local I=H.load("Client/Ink");I.ready=function() return true end;I.art=function(name) return "picture of "..name end;I.picture=I.art
 local UI=H.load("Client/UI")
 local Tour=H.load("Client/DevTour")
+-- (a file read inside a thread waits for the whole run to end: read before)
+for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass"} do H.load("Client/"..name) end
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
 Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
@@ -83,8 +94,13 @@ table.insert(frames,function() gains:step(not hub:anyPanel()) end)
 local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
 ui:render(lobby)
+Tour.LOAD=2
 local tour=Tour.install({ui=ui,hub=function() return hub end,input={touch=false}},function(t) table.insert(lines,t) end)
-local function run(seconds) for _=1,math.ceil(seconds*30) do clock+=1/30;for _,fn in frames do pcall(fn,1/30) end end end
+local function run(seconds) for _=1,math.ceil(seconds*30) do
+	clock+=1/30
+	for i=#later,1,-1 do if later[i][1]<=clock then local q=table.remove(later,i);q[2](table.unpack(q[3])) end end
+	for _,fn in frames do pcall(fn,1/30) end
+end end
 local function press(code) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
 
 test("it waits for Shift+F3, in the village only",function()
@@ -114,6 +130,12 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			local Ask=H.load("Client/PageAsk");assert(Ask.on() and Ask.word.text=="GIVE UP?" and Ask.q.him,"nothing is asked");press("Return");run(1);assert(Ask.on(),"answered, it goes before he does")
 		elseif s.name=="defi" then
 			local V=H.load("Client/InviteInk");assert(V.strip and V.strip.Visible and V.title.Text=="Sumi wants to fight you" and H.load("Client/Say").where=="village","nobody asks");run(22);assert(V.strip.Visible,"it goes before he does");press("E");run(.2);assert(V.strip.Visible)
+		elseif s.name=="chargement" then
+			-- (over everything, the click too; it lifts when the village stands, then comes again)
+			local first=nil;for _=1,40 do first=screens:FindFirstChild("NinjaDuelCurtain");if first and first:FindFirstChild("CurtainInk",true) then break end;run(.1) end
+			assert(first and first:FindFirstChild("CurtainInk",true) and tour.cover.DisplayOrder>first.DisplayOrder,"no first screen")
+			local n=0;local was=first;for _=1,24 do run(.25);local g=screens:FindFirstChild("NinjaDuelCurtain");if g and g~=was then n+=1;was=g end end;assert(n>=1,"it is seen once and never again")
+			assert(first.Parent==nil,"two of them")
 		elseif s.name=="annonces" then
 			local Say=H.load("Client/Say");local told={}
 			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
@@ -131,11 +153,12 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
+	assert(screens:FindFirstChild("NinjaDuelCurtain")==nil and screens:FindFirstChild("NinjaDuelCurtainGlass")==nil and tour.cover.DisplayOrder==111,"the first screen stays")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
 	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
 	assert(not gains.drawn.level and not gains.drawn.strip.Visible and not gains.drawn.purseBox.Visible and hub.gainLoud==false and gains.picture.ryo==300 and gains.busyUntil==0,"it keeps something of what he gains")

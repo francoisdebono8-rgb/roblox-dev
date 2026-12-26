@@ -29,7 +29,7 @@ env.warn=function(...) if process.env.ND_UI_DIT then print("(avertit)",...) end 
 local later,now,turn={},0,0
 local function queue(t,fn,...) local a=table.pack(...);turn+=1;table.insert(later,{t=now+(t or 0),n=turn,fn=function() fn(table.unpack(a,1,a.n)) end}) end
 local function run(fn,...) local co=if type(fn)=="thread" then fn else coroutine.create(fn);local ok,err=coroutine.resume(co,...);if not ok and process.env.ND_UI_DIT then print("(fil) "..tostring(err)) end return co end
-env.task={spawn=run,defer=function(fn,...) queue(0,run,fn,...) end,delay=function(t,fn,...) queue(t,run,fn,...) end,wait=function(t) if coroutine.isyieldable() then local co=coroutine.running();queue(math.max(t or 0,1/60),function() coroutine.resume(co,t or 0) end);return coroutine.yield() end return t or 0 end,cancel=function() end}
+env.task={spawn=run,defer=function(fn,...) queue(0,run,fn,...) end,delay=function(t,fn,...) queue(t,run,fn,...) end,wait=function(t) if coroutine.isyieldable() then local co=coroutine.running();queue(math.max(t or 0,1/60),function() local ok,err=coroutine.resume(co,t or 0);if not ok and process.env.ND_UI_DIT then print("(fil) "..tostring(err)) end end);return coroutine.yield() end return t or 0 end,cancel=function() end}
 local frames={}
 local function advance(seconds)
 	local stop=now+seconds
@@ -509,6 +509,20 @@ local SCENES={
 	champion=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
 	suivi=function() local ui,UI=interface();local d=duel(plate("GentleFist"),plate("Lion"),{spectate=true,cup={next={roundName="QUARTER-FINAL"}}});ui:render(d);local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render(d);return ui end,
 	rideau=function() local ui=interface();H.load("Client/Curtain").start(playerGui,{loading=true,progress=.6});return ui end,
+	-- (26/12) le chargement, dessiné par le DESIGN (Client/CurtainInk) ; ND_UI_PART : ce qui est prêt (0 à 1)
+	chargement=function()
+		-- (un fichier lu dans un fil attend que tout le reste ait fini : tout est lu avant)
+		for _,n in {"PageKit","Glass","Ink","FightHud","InkBar","InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		math.randomseed(1)
+		local V=H.load("Client/CurtainInk");V.TIPS={V.TIPS[1]}
+		H.load("Client/Curtain").start(playerGui,{loading=true,hub=true,progress=(tonumber(process.env.ND_UI_PART or "") or .62)/.75})
+		-- (ses horloges sont les vraies)
+		local t0=os.clock()
+		local function painted() local g=playerGui:FindFirstChild("map",true);return g and g.ImageTransparency<.02 end
+		while os.clock()-t0<20 and not painted() do advance(1/60) end
+		if not painted() then print("(le rideau) la Porte n'est pas venue") end
+	end,
 	touches=function() local ui=fight(duel(plate("Leaf"),plate("Mirage")));ui:toggleControls()
 		-- (Main.client: his buttons go under a sheet)
 		for _,g in playerGui:GetChildren() do if g.Name=="NinjaTouch" then g.Enabled=false end end
