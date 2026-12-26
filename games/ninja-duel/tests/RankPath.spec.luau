@@ -34,7 +34,8 @@ env.game={GetService=function(_,name)
 	if name=="Lighting" then return lighting end
 	if name=="ReplicatedStorage" then return store end
 	if name=="GuiService" then return setmetatable({TopbarInset=roblox.Rect.new(0,0,1600,58)},{__index=focus,__newindex=focus}) end
-	if name=="AssetService" or name=="EncodingService" or name=="TweenService" or name=="SoundService" or name=="ContentProvider" then return {} end
+	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
+	if name=="EncodingService" or name=="TweenService" or name=="SoundService" or name=="ContentProvider" then return {} end
 	return before:GetService(name)
 end}
 local Config=H.load("Shared/Config")

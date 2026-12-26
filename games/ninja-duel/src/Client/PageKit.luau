@@ -23,6 +23,7 @@
 local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
 local TweenService=game:GetService("TweenService")
+local AssetService=game:GetService("AssetService")
 
 local K={}
 
@@ -30,6 +31,22 @@ local K={}
 -- (26/12, passe commune 6) in Studio the attribute decides, on or off, when it is there: build.py sets it in
 -- the work places, F3 turns it (Client/DevPages). `part`: "fight", the duel's screen (Client/FightHud), can stay
 -- with the ones before while the menu and the village go out (Config.UI4Fight).
+-- These screens are drawn: their titles, their buttons are pictures made in memory (Client/Ink). Where Roblox refuses
+-- one (the setting of the experience's page turned off, a device without the room), he would have words on nothing:
+-- asked once, with four points, and every screen stays the one before for the whole session.
+local can:boolean?=nil
+function K.draws():boolean
+	if can==nil then
+		local ok,im=pcall(function()
+			local im=AssetService:CreateEditableImage({Size=Vector2.new(4,4)})
+			im:WritePixelsBuffer(Vector2.zero,im.Size,buffer.create(64))
+			return im
+		end)
+		can=ok and im~=nil
+		if can then pcall(function() (im::any):Destroy() end) else warn("[PageKit] no picture can be made here, the screens before stay: "..tostring(im)) end
+	end
+	return can==true
+end
 function K.enabled(part:string?):boolean
 	local on,fight=false,true
 	pcall(function()
@@ -42,7 +59,7 @@ function K.enabled(part:string?):boolean
 		local set=workspace:GetAttribute("NinjaUI4")
 		if type(set)=="boolean" then on=set end
 	end)
-	return on
+	return on and K.draws()
 end
 
 -- ------------------------------------------------------------------ tokens

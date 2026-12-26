@@ -36,8 +36,16 @@ test("the switch: off for the players, on or off in Studio as the place says; th
 	local studio,set,config,fight=true,nil,false,nil
 	local env={RunService={IsStudio=function() return studio end},workspace={GetAttribute=function(_,k) return if k=="NinjaUI4" then set else nil end},
 		game={GetService=function() return {NinjaDuel={Config="config"}} end},require=function() return {UI4=config,UI4Fight=fight} end}
-	local K=pure("PageKit",{"enabled"},env)({})
-	assert(K.enabled()==false,"on with nothing said")
+	-- (Roblox makes pictures here; where it refuses, below)
+	local asked,refuses,told=0,nil,{}
+	env.AssetService={CreateEditableImage=function(_,o)
+		asked+=1;assert(o.Size.X<=8,"a large picture only to ask")
+		if refuses=="error" then error("the API is not enabled for this experience") elseif refuses=="no room" then return nil end
+		return {Size=o.Size,WritePixelsBuffer=function(_,at,size,px) assert(buffer.len(px)==size.X*size.Y*4) end,Destroy=function() end}
+	end}
+	env.Vector2=setmetatable({new=function(x,y) return {X=x,Y=y} end},{__index=function() return {X=0,Y=0} end});env.warn=function(t) table.insert(told,t) end
+	local K=pure("PageKit",{"enabled","draws"},env)({})
+	assert(K.enabled()==false and asked==0,"on with nothing said")
 	set=true;assert(K.enabled()==true,"the work place does not open on them")
 	set=false;config=true;assert(K.enabled()==false,"F3 cannot show those before them once Config.UI4 is on")
 	set=nil;assert(K.enabled()==true,"Config.UI4 no longer turns them on")
@@ -46,6 +54,15 @@ test("the switch: off for the players, on or off in Studio as the place says; th
 	assert(K.enabled("fight")==false and K.enabled()==true,"the duel's screen cannot be kept back alone");fight=nil
 	studio,config,set=false,false,true;assert(K.enabled()==false,"an attribute turns them on for the players")
 	config=true;assert(K.enabled()==true,"never on in the game")
+	-- (26/12) their titles and their buttons are pictures made in memory: where Roblox refuses one, the screens before, for
+	-- the whole session, asked once and said once
+	assert(asked==1 and #told==0,"asked "..asked.." times")
+	for _,how in {"error","no room"} do
+		refuses,asked=how,0;table.clear(told);K=pure("PageKit",{"enabled","draws"},env)({}) -- (another session)
+		assert(K.enabled()==false and K.enabled("fight")==false and K.enabled()==false,how..": he would have words on nothing")
+		assert(asked==1 and #told==1,how..": asked "..asked..", said "..#told)
+		refuses=nil;assert(K.enabled()==false,"the screens change in the middle of a session")
+	end
 	-- build.py: the debug and the filming places, not the native battery, not the release (tests/test_build_isolation.py reads the places)
 	local build=fs.readFile("build.py")
 	assert(string.find(build,"else: prefix+='workspace:SetAttribute(\"NinjaUI4\",true)",1,true),"the work places do not open on them")
