@@ -29,7 +29,7 @@ do
 	local okA,mod=pcall(function() return require(script.Parent.AuthoredMotion) end)
 	if okA then Authored=mod end
 end
-local Motion={}
+local Motion={MoveGraphs=require(Shared.MoveGraphs)}
 Motion.Authored=Authored
 local rad=math.rad
 local CF=CFrame.new
@@ -1485,13 +1485,30 @@ local function kunaiClip(subject,name)
 	return nil
 end
 Motion.kunaiClip=kunaiClip
+-- (25/12, François: « il faut qu'il prenne l'adversaire avec lui et lui fasse cogner ») The kit that takes the body down in his arms
+-- (Server/Brawler.takeHold; his slam waits for the floor on its `land` marker). His finishers that ride on the slam are holds of
+-- their own (MoveGraphs airCarry.as), but the one that is only a blow (airCarry.strikes). The clip of the hold, or nil.
+VARIANT_OF.SlamOver="Slam";VARIANT_OF.SlamFist="Slam"
+function Motion.holdClip(fighterId,variant)
+	local k=(Motion.MoveGraphs[fighterId or ""] or {}).airCarry
+	if not k or (variant and k.strikes and k.strikes[variant]) then return nil end
+	local name=variant and k.as and k.as[variant] or "Slam"
+	return if Authored~=nil and Authored.has(tostring(fighterId).."."..name) then name else nil
+end
 local function clipName(subject)
-	return if VARIANT_OF[subject.attackVariant or ""] then subject.attackVariant else subject.attackName
+	local variant=subject.attackVariant
+	if subject.attackName=="Slam" and (variant==nil or VARIANT_OF[variant]=="Slam") then
+		local hold=Motion.holdClip(subject.fighterId,variant)
+		if hold then return hold end
+	end
+	return if VARIANT_OF[variant or ""] then variant else subject.attackName
 end
 local function timing(name,fighterId)
 	local spec=Attacks[name] or Attacks[VARIANT_OF[name] or "DashAttack"]
 	local fighter=Fighters[fighterId]
-	local profile=fighter and fighter.AttackProfile and (fighter.AttackProfile[name] or fighter.AttackProfile[spec.clip or ""])
+	-- (25/12) a finisher that rides on another blow takes that blow's own times for this fighter, as the server does (the slam wound
+	-- up longer: his heel was open a tenth of a second before it landed)
+	local profile=fighter and fighter.AttackProfile and (fighter.AttackProfile[name] or fighter.AttackProfile[VARIANT_OF[name] or ""] or fighter.AttackProfile[spec.clip or ""])
 	local startup=spec.startup*(profile and profile.startup or 1)
 	local active=spec.active*(profile and profile.active or 1)
 	local recovery=spec.recovery*(profile and profile.recovery or 1)
@@ -2881,6 +2898,39 @@ local function wallRunTargets(char,actor,dt)
 		ra={raise=-30+swing*44,out=16,elbow=70},la={raise=-30-swing*44,out=16,elbow=70},
 		rl={lift=40-swing*46,knee=60+swing*30,ankle=-10},ll={lift=40+swing*46,knee=60-swing*30,ankle=-10}}),RATE.wall
 end
+-- (25/12, François: « après, vois les animes en l'air ») Up after the one he has just sent there: each kit goes up its own way,
+-- and is wound for the first blow by the time he is there (tools/blender/p11_air.py, Leap). `rise`: how much of a leap this chase is.
+function Motion.leap(memo,actor,rise)
+	local name=tostring(actor.fighterId)..".Leap"
+	if not (Authored and Authored.has(name)) then return nil end
+	if not memo.leapAt then
+		if rise<.35 then return nil end
+		memo.leapAt=elapsedTime
+	end
+	memo.leapTo=elapsedTime
+	return Authored.sample(name,math.min(elapsedTime-memo.leapAt,Authored.length(name)))
+end
+-- Arrived, and nothing thrown yet: he hangs there wound up, then lets it go (`base`: a body that falls).
+Motion.HANG={.16,.42}
+function Motion.hang(memo,actor,base)
+	local since=memo.leapTo and elapsedTime-memo.leapTo
+	if not since then return nil end
+	local w=if actor.airborne and actor.state=="Neutral" then 1-smooth(math.clamp((since-Motion.HANG[1])/(Motion.HANG[2]-Motion.HANG[1]),0,1)) else 0
+	if w<=0 then memo.leapAt=nil;memo.leapTo=nil;return nil end
+	local c=Authored.clip(tostring(actor.fighterId)..".Leap")
+	return mixPoses({{base,1-w},{Authored.sample(tostring(actor.fighterId)..".Leap",math.min(elapsedTime-(memo.leapAt or 0),c.length)),w}})
+end
+-- The slam lasts as long as the way down (Server/Brawler slamWindow): his clip waits for the floor on its `land` marker, and the
+-- rest of it is played when he is on it. The moment of the clip, or nil (a slam made otherwise).
+function Motion.slamTime(memo,actor,name,elapsed)
+	local c=Authored and Authored.has(name) and Authored.clip(name)
+	local land=c and c.markers.land
+	if not land then return nil end
+	local t=elapsed+LEAD
+	if actor.airborne or actor.state=="Startup" then memo.slamDown=nil;return math.min(t,land) end
+	if memo.slamSerial~=actor.attackSerial or not memo.slamDown then memo.slamSerial=actor.attackSerial;memo.slamDown=elapsedTime end
+	return math.min(c.length,land+elapsedTime-memo.slamDown)
+end
 local function chaseTargets(char,actor,dt)
 	local s=stateOf(char)
 	s.phase=(s.phase+(dt or 1/60)*3)%1
@@ -2895,6 +2945,8 @@ local function chaseTargets(char,actor,dt)
 	local v=actor.velocity or Vector3.zero
 	local flat=Vector3.new(v.X,0,v.Z).Magnitude
 	local rise=math.clamp((v.Y-flat*.4)/30,0,1)
+	local own=Motion.leap(s,actor,rise)
+	if own then mark(char,"leap",.03);return own,RATE.authored end
 	if rise<=.01 then return dash,RATE.chase end
 	local leap=build({root={pitch=-4},torso={pitch=-12},head={pitch=-26},ra={raise=150,out=22,elbow=34},la={raise=70,out=30,elbow=86},
 		rl={lift=100,knee=112,ankle=-18},ll={lift=-16,knee=22,ankle=-32}})
@@ -2927,20 +2979,63 @@ local HIT_RATE=70
 -- From one to the other he comes back to his own stance, whoever he is. Taken from the front only (his chest to the blow).
 Motion.SENT={.2,.42} -- seconds into the last blow of a string: from its answer to the flight
 Motion.FACING=.5 -- cosine: 60 degrees either side
+Motion.FACING_UP=-.55 -- and in the air, where nothing holds him: he is turned to it, up to sixty degrees
 function Motion.answer(actor,elapsed,own)
 	local name=actor.hitMove and "Taken."..actor.hitMove
 	if not name or not Authored.has(name) then return nil end
 	local angle=rad(actor.hitAngle or 0)
-	if math.cos(angle)<Motion.FACING then return nil end
+	if math.cos(angle)<(if actor.airborne then Motion.FACING_UP else Motion.FACING) then return nil end
 	local c=Authored.clip(name)
 	local pose=Authored.sample(name,math.min(elapsed,c.length))
 	local from,to=c.markers.next,c.markers.free
+	if actor.reaction=="Knockdown" then from,to=Motion.letGo(actor),Motion.letGo(actor)+Motion.THROWN[2] end      -- (nothing follows it: he falls)
 	if from and own and elapsed>from then
 		-- (a stun longer or shorter than the clip's: a counter, a buff)
 		if type(actor.reactionFor)=="number" then to=math.max(from+.08,math.min(to,actor.reactionFor)) end
 		pose=mixPoses({{pose,1-smooth(math.clamp((elapsed-from)/math.max(to-from,.05),0,1))},{own,smooth(math.clamp((elapsed-from)/math.max(to-from,.05),0,1))}}) or pose
 	end
-	if math.abs(angle)>.2 then pose=table.clone(pose);pose.Root=ANG(0,angle,0)*(pose.Root or IDENTITY) end
+	if math.abs(angle)>.2 then pose=table.clone(pose);pose.Root=ANG(0,math.clamp(angle,-math.pi/3,math.pi/3),0)*(pose.Root or IDENTITY) end
+	return pose,name
+end
+-- (26/12, François: « corriger ce qui n'est pas cohérent [...] dans l'anim elle-même ») A body thrown down falls on its back,
+-- everything it has trailing up behind it, once the blow is over (`since`: how long ago; nil: it goes on falling). It used to stay
+-- as the blow had left it, all the way down (tools/blender/p11_poses.py DROP).
+Motion.falls={}
+function Motion.fall(actor,since)
+	if not (Authored and Authored.has("Fall.Back")) then return nil end
+	local f=Motion.falls[actor.id or ""] or {};Motion.falls[actor.id or ""]=f
+	f.t=if since then math.max(0,since) else (f.t or 0)+math.min(elapsedTime-(f.seen or elapsedTime),.05)
+	f.seen=elapsedTime
+	local pose=Authored.sample("Fall.Back",math.min(f.t,Authored.length("Fall.Back")))
+	return if (actor.groundSide or 1)<0 then Authored.mirror(pose) else pose
+end
+-- (pure) When the blow he has just taken lets go of him, seconds into his answer to it.
+Motion.THROWN={.18,.2}      -- a blow of the string that ends with him thrown down: from when he falls, and over how long
+function Motion.letGo(actor)
+	local name=actor.hitMove and "Taken."..actor.hitMove
+	local next=name and Authored.has(name) and Authored.clip(name).markers.next or 0
+	return if actor.reaction=="Knockdown" then math.min(next,Motion.THROWN[1]) else next
+end
+-- An answer written for the two of them (tools/blender/p11_air.py kept): `held` in his arms, `floor` when he hits it. He is
+-- where the other one has him: no turning it to the blow.
+Motion.TOUCH=.8     -- (studs) drawn closer to the floor than this, he is on it
+function Motion.heldAnswer(actor,mark,elapsed,own)
+	local name=actor.hitMove and "Taken."..actor.hitMove
+	if not name or not Authored.has(name) then return nil end
+	local c=Authored.clip(name)
+	if not c.markers[mark] then return nil end
+	local pose=Authored.sample(name,math.min(elapsed,c.length))
+	local from,to=c.markers.next,c.markers.free
+	-- (fallen by himself: he lands as he was falling, turned to what sent him down, Motion.answer)
+	local angle=rad(actor.hitAngle or 0)
+	if string.sub(actor.hitMove,1,6)=="Floor." and math.abs(angle)>.2 and math.cos(angle)>=Motion.FACING_UP then
+		pose=table.clone(pose);pose.Root=ANG(0,math.clamp(angle,-math.pi/3,math.pi/3),0)*(pose.Root or IDENTITY)
+	end
+	if own and from and to and elapsed>from then
+		local w=smooth(math.clamp((elapsed-from)/math.max(to-from,.05),0,1))
+		if w>=1 then return nil end
+		pose=mixPoses({{pose,1-w},{own,w}}) or pose
+	end
 	return pose,name
 end
 -- (25/12) The same for what he does about a blow before it lands. Client/Presentation.incoming says which one is on its way
@@ -3079,12 +3174,28 @@ local function authoredReaction(actor)
 		-- (ANIM-005) The clip opens on the stance; a body already in the air
 		-- (and every juggle hit) starts on the whip, the transition carries it.
 		local name,mirror=directional("Launched")
-		local p=play(name,elapsed+3/60,mirror);if p then return p,RATE.authored,name..(if mirror then ".L" else "") end
+		local p=play(name,elapsed+3/60,mirror)
+		-- (25/12) and each blow taken up there has its own answer, as on the ground: then he hangs, thrown open
+		local own,answer=Motion.answer(actor,elapsed,p)
+		if own then return own,RATE.authored,answer end
+		if p then return p,RATE.authored,name..(if mirror then ".L" else "") end
 	elseif kind=="Grabbed" then
+		-- (25/12) taken down in his arms: held as he holds him, all the way
+		local held,by=Motion.heldAnswer(actor,"held",elapsed)
+		if held then return held,RATE.authored,by end
 		local name,mirror=directional("Grabbed")
 		local p=play(name,elapsed,mirror);if p then return p,RATE.authored,name..(if mirror then ".L" else "") end
 	elseif kind=="Knockdown" then
-		local p=play("Knockdown",elapsed*Authored.length(F..".Knockdown")/.34,side<0);if p then return p,RATE.authored,"Knockdown" end
+		local p=play("Knockdown",elapsed*Authored.length(F..".Knockdown")/.34,side<0)
+		if actor.airborne then
+			local own,answer=Motion.answer(actor,elapsed,Motion.fall(actor,elapsed-Motion.letGo(actor)))
+			if own then return own,RATE.authored,answer end
+		end
+		if p then return p,RATE.authored,"Knockdown" end
+	elseif kind=="Spiked" then
+		-- driven down: as the blow bent him, then on his back (what the floor does to him is Juggled again: Taken.Floor.Bounce)
+		local own,answer=Motion.answer(actor,elapsed,Motion.fall(actor,elapsed-Motion.letGo(actor)))
+		if own then return own,RATE.authored,answer end
 	elseif kind=="Knockback" then
 		local land=LANDINGS[actor.id or ""] or {}
 		LANDINGS[actor.id or ""]=land
@@ -3409,6 +3520,23 @@ local function groundTargets(actor)
 		local fallLen=if Authored.has(F..".Knockdown") then Authored.length(F..".Knockdown") else 0
 		local elapsed=actor.reactionElapsed or 0
 		local flungLen=if actor.flung and Authored.has(F..".Knockdown.Flung") then Authored.length(F..".Knockdown.Flung") else 0
+		local hits=actor.hitMove and "Taken."..actor.hitMove
+		if pose=="Knockdown" and actor.reaction=="Knockdown" and hits and Authored.has(hits) and Authored.clip(hits).markers.floor then
+			-- (25/12) taken down in the other one's arms, (26/12) or fallen from up there: what the floor does to him, then he lies
+			-- there as after any fall. The server has him on it before the screen has (it was stopped on the blow): he goes on
+			-- falling until he is seen to touch it (`late`: how high above it he is still drawn, Client/Presentation).
+			local f=Motion.falls[actor.id or ""] or {};Motion.falls[actor.id or ""]=f
+			if elapsed<(f.floor or 0) then f.touch=nil end
+			f.floor=elapsed
+			if not f.touch and (actor.late or 0)>Motion.TOUCH and elapsed<.35 then
+				local falling=Motion.fall(actor)
+				if falling then return falling,RATE.authored,"Falling" end
+			end
+			f.touch=f.touch or elapsed
+			local down=Authored.sample(F..".Down",elapsedTime)
+			local crashed=Motion.heldAnswer(actor,"floor",elapsed-f.touch,if side<0 then Authored.mirror(down) else down)
+			if crashed then return crashed,RATE.authored,"Crash" end
+		end
 		if pose=="Knockdown" and actor.reaction=="Knockdown" and flungLen>0 and elapsed<flungLen then
 			-- (27/11) the vol plané's end: the back takes the floor, a bounce, the
 			-- slide; it ends on Down's first frame
@@ -3789,6 +3917,7 @@ function Motion.locomotion(char,speed,airborne,velocity,fighterId,dt,actor,now)
 	end
 	apply(char,targets,rate,dt)
 end
+Motion.FLOOR_IN={Crash=.02,Falling=.05,Knockdown=.07}
 function Motion.defense(char,actor,dt)
 	local targets,rate
 	local floor=false
@@ -3809,7 +3938,7 @@ function Motion.defense(char,actor,dt)
 		-- (26/11) lying on the floor: never under it (Motion.FLOOR)
 		floor=not actor.airborne
 		-- Fall, down, get-up: each its own (inertialized) transition.
-		mark(char,"ground:"..tostring(clip or actor.groundPose or actor.reaction),if clip=="Knockdown" then .07 else .1)
+		mark(char,"ground:"..tostring(clip or actor.groundPose or actor.reaction),Motion.FLOOR_IN[clip or ""] or .1)
 	elseif actor.reaction then
 		-- Standing hit: the feet stay planted and stagger-step as the body is
 		-- pushed, instead of sliding with it.
@@ -4114,7 +4243,11 @@ function presentBody(char,actor,clock,dt)
 		return "intro"
 	end
 	if subject.groundPose~=nil and subject.airborne~=true then
-		local targets,rate=groundTargets(subject)
+		local targets,rate,clip=groundTargets(subject)
+		if clip=="Crash" or clip=="Falling" or memo.crashed then
+			mark(char,"ground:"..tostring(clip or subject.groundPose or subject.reaction),Motion.FLOOR_IN[clip or ""] or .1)
+			memo.crashed=subject.reaction=="Knockdown" or nil
+		end
 		apply(char,targets,rate,dt)
 		return "ground"
 	end
@@ -4225,7 +4358,10 @@ function presentBody(char,actor,clock,dt)
 	local base,baseRate
 	local attackName=clipName(subject)
 	local footwork=swinging and not subject.airborne and attackFeet(attackName,subject.attackElapsed or 0,subject.fighterId,kunaiClip(subject,attackName)) or nil
-	if subject.airborne then base,baseRate=airTargets(char,subject,subject.fighterId)
+	if subject.airborne then
+		base,baseRate=airTargets(char,subject,subject.fighterId)
+		local hung=not swinging and not casting and Motion.hang(memo,subject,base)
+		if hung then base=hung;mark(char,"leap",.03) end
 	elseif footwork then
 		-- Attack footwork: the clip says where each foot goes; the stepping
 		-- system plants it there in the world, so a lunge is a real step.
@@ -4326,6 +4462,9 @@ function presentBody(char,actor,clock,dt)
 	if swinging then
 		local name=clipName(subject)
 		local targets,weight=attackTargets(name,subject.attackElapsed or 0,subject.fighterId,kunaiClip(subject,name))
+		local down=subject.attackName=="Slam" and Motion.slamTime(memo,subject,tostring(subject.fighterId).."."..name,subject.attackElapsed or 0)
+		if down then targets=Authored.sample(tostring(subject.fighterId).."."..name,down);weight=1 end
+		memo.leapAt=nil;memo.leapTo=nil
 		-- (Clone: blend may hand back a cached clip pose, which must not change.)
 		local final=table.clone(blend(base,targets,weight))
 		local variant=subject.attackVariant

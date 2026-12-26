@@ -291,8 +291,8 @@ function AI:defend(now)
 			end
 		end
 	end
-	-- Grabbed: try to break the throw on reaction.
-	if a.reaction=="Grabbed" and a.grabbedAt and now-a.grabbedAt>.12 and self.rng:NextNumber()<.45 then
+	-- Grabbed: try to break the throw on reaction. (Taken down in his arms, Brawler.takeHold: nothing to break, grabbedAt below zero.)
+	if a.reaction=="Grabbed" and a.grabbedAt and now-a.grabbedAt>.12 and a.grabbedAt>=0 and self.rng:NextNumber()<.45 then
 		if c:request(a,"Grab") then return true end
 	end
 	-- Low on health: awaken (once per match).

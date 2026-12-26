@@ -35,7 +35,7 @@ Presentation.STOP={light=.07,air=.07,flow=.06,palm=.06,kunai=.035,shuriken=.03,b
 -- it) A string climbs: each blow of it weighs more than the one before, and the last one lands
 -- for good. `step`: 1, 2, 3, then "last" (what throws, what sends up, what slams).
 Presentation.STEPS={Light1=1,Light2=2,Light4=3,Light5=3,Air1=1,Air2=2,DashAttack=2}
-Presentation.STEP_STOP={.05,.075,.1,last=.17}
+Presentation.STEP_STOP={.05,.075,.1,last=.17,hold=.06}      -- (hold: a body taken in his arms, the floor is the blow)
 Presentation.SNAP=.06
 -- (25/12, the answers to the blows, tools/blender/p10_answers.py) What is left, `t` seconds after the screen lets go, of the
 -- place where the struck body was held: it used to jump to where the server had already carried it, half a stud or more in
@@ -44,6 +44,37 @@ Presentation.LET_GO=.05
 function Presentation.held(t)
 	if t>=.3 then return 0 end
 	return math.exp(-math.max(t,0)/Presentation.LET_GO)
+end
+-- (pure) (26/12) The same for a body thrown down (`gap` studs above where the server has it by now, often the floor): it falls
+-- there, faster and faster, and hits it. It used to slow down on its way and settle on the floor like a feather.
+Presentation.DROP={from=2.5,speed=105,start=.35}      -- (the share of its mean speed it leaves with)
+function Presentation.dropped(t,gap)
+	local D=Presentation.DROP
+	local s=math.max(t,0)/math.clamp(gap/D.speed,.05,.2)
+	return if s>=1 then 0 else 1-D.start*s-(1-D.start)*s*s
+end
+-- (pure) What is left of `gap` (where he was held, seen from where he is), `t` seconds after the screen lets go.
+function Presentation.back(actor,t,gap)
+	if gap.Y>=Presentation.DROP.from and (actor.reaction=="Knockdown" or actor.reaction=="Spiked") then return Presentation.dropped(t,gap.Y) end
+	return Presentation.held(t)
+end
+-- (pure) (25/12, seen on the drawn fight) The one who comes down on a body (the slam) is held on it with it: while the screen was
+-- stopped on the blow he went on through him, four studs further down, and the body caught up with him afterwards.
+function Presentation.rides(actor) return actor~=nil and actor.attackName=="Slam" and actor.airborne==true end
+-- (pure) (25/12, François: « il faut qu'il prenne l'adversaire avec lui ») `actor` comes down in the arms of `other`
+-- (Server/Brawler.takeHold): the two are one thing on the way.
+function Presentation.carried(actor,other)
+	return actor~=nil and other~=nil and actor.reaction=="Grabbed" and other.attackName=="Slam"
+end
+-- (pure) Whether the contact of `name` is a grip and not a blow: the kit that takes the body down (MoveGraphs airCarry), up there.
+function Presentation.holds(fighterId,name,up,variant)
+	local k=(MoveGraphs[fighterId or ""] or {}).airCarry
+	return name=="Slam" and up==true and k~=nil and not (variant and k.strikes and k.strikes[variant])
+end
+-- (pure) The name of that hold, as the held one's answer knows it (Server/Brawler.takeHold: the same rule).
+function Presentation.holdOf(h)
+	local k=(MoveGraphs[h.fighterId or ""] or {}).airCarry or {}
+	return tostring(h.clips or h.fighterId).."."..(k.as and k.as[h.attackVariant or ""] or "Slam")
 end
 local STRUCK={light=true,air=true,finisher=true,launcher=true,slam=true}   -- a blow on a body, not a blade nor a jutsu
 function Presentation.stepOf(name,style)
@@ -679,8 +710,8 @@ local function profileOf(name,fighterId)
 end
 -- (pure) (25/12) The name of the blow `name` of `actor`, as its answers know it (Server/Brawler.moveName: the same rule).
 function Presentation.moveOf(actor,name)
-	if not actor or not name or actor.attackVariant~=nil or actor.armed==true then return nil end
-	return tostring(actor.clips or actor.fighterId).."."..name
+	if not actor or not name or actor.armed==true then return nil end
+	return tostring(actor.clips or actor.fighterId).."."..tostring(actor.attackVariant or name)
 end
 -- (pure) (25/12, François: « le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se
 -- déplace ») The blow `foe` has on its way at a body `gap` studs from him, or has just thrown at it, read on the clock he is
@@ -703,19 +734,32 @@ end
 -- the server's word came, a round trip later: « ça fait un décalage ») What the server will say of the blow `name` of `h`,
 -- landed at `me` on the body at `them` that looks along `look`: he takes it on the frame it touches him.
 Presentation.TAKEN_WAIT=.35
-function Presentation.struckBy(h,name,me,them,look)
+-- (pure) Whether what `actor` takes is new to his clock (`clock` is brought up to date): another reaction, another contact, or
+-- (26/12) the floor he has just been thrown on (Server/Brawler.FLOOR: the reaction goes on, its gesture is the floor's).
+function Presentation.struckAgain(clock,actor)
+	local floor=if actor.reaction and actor.hitMove and string.sub(actor.hitMove,1,6)=="Floor." then actor.hitMove else nil
+	local new=actor.reaction~=clock.reaction or (actor.reaction~=nil and (actor.impactSerial or 0)~=clock.impactSerial) or (floor~=nil and floor~=clock.floor)
+	clock.reaction=actor.reaction;clock.impactSerial=actor.impactSerial or 0;clock.floor=floor
+	return new
+end
+-- What he answers at once, on his feet, and in the air (25/12, « les animes en l'air »: `up`, he hangs there: thrown on, driven
+-- down, slammed). The rest of the server's words wait for the server: what they do to a body (a wall, a hold) is not in the blow.
+Presentation.TAKES={ground={HitStun=true,Knockback=true},air={Juggled=true,Knockback=true,Spiked=true,Knockdown=true,Grabbed=true}}
+function Presentation.struckBy(h,name,me,them,look,up)
 	local spec,prof=profileOf(name,h and h.fighterId)
 	local move=Presentation.moveOf(h,name)
 	if not spec or not prof or not move then return nil end
 	local reaction=prof.reaction or spec.reaction
-	if reaction~="HitStun" and reaction~="Knockback" then return nil end
+	-- (the kit that takes the body down in his arms: it is held, not thrown)
+	if Presentation.holds(h.fighterId,name,up,h.attackVariant) then reaction="Grabbed";move=Presentation.holdOf(h) end
+	if not Presentation.TAKES[if up then "air" else "ground"][reaction] then return nil end
 	local from=Vector3.new(me.X-them.X,0,me.Z-them.Z)
 	local face=Vector3.new(look.X,0,look.Z)
 	if from.Magnitude<.05 or face.Magnitude<.05 then return nil end
 	from=from.Unit;face=face.Unit
 	return {reaction=reaction,hitMove=move,hitFrom=from,hitAngle=math.deg(math.atan2(face:Cross(from).Y,face:Dot(from))),hitStrength=.4,
 		hitZone=prof.zone or spec.zone,hitKind=prof.kind or spec.kind,hitTwist=prof.side or spec.side or 1,
-		reactionFor=if reaction=="HitStun" then prof.stun or spec.stun else nil}
+		reactionFor=if reaction=="HitStun" then prof.stun or spec.stun else nil,up=up==true or nil}
 end
 function Presentation:applyTaken(actor,now)
 	local g=self.takenGuess
@@ -728,7 +772,7 @@ function Presentation:applyTaken(actor,now)
 		if clock and actor.reaction and clock.reaction==g.view.reaction then clock.reaction=actor.reaction;clock.impactSerial=serial end
 		return actor
 	end
-	if now-g.at>Presentation.TAKEN_WAIT or actor.state=="Guarding" or actor.state=="Dodging" or (actor.health or 1)<=0 or actor.groundPose~=nil or actor.airborne then
+	if now-g.at>Presentation.TAKEN_WAIT or actor.state=="Guarding" or actor.state=="Dodging" or (actor.health or 1)<=0 or actor.groundPose~=nil or (actor.airborne==true)~=(g.view.up==true) then
 		self.takenGuess=nil
 		return actor
 	end
@@ -809,7 +853,7 @@ end
 -- name, used}): the one just before it, or the same move a little longer ago (a press the
 -- network held back: .46 s measured on a loaded computer).
 function Presentation.already(lh,impact,now)
-	if not lh or lh.used or not CONTACT_STYLE[impact.style or ""] then return false end
+	if not lh or lh.used or impact.floor or not CONTACT_STYLE[impact.style or ""] then return false end      -- (floor: the second blow of the same move)
 	return now-lh.at<.4 or (impact.name~=nil and impact.name==lh.name and now-lh.at<.9)
 end
 function Presentation:localContact(data,myPos,theirPos,now)
@@ -820,7 +864,9 @@ function Presentation:localContact(data,myPos,theirPos,now)
 	if not Presentation.contactOpen(data and data.bot,myPos,theirPos,g.reach) then return nil end
 	local style=Presentation.guessStyle(g.name)
 	local at=myPos:Lerp(theirPos,.7)+Vector3.new(0,.6,0)
-	self.localHit={at=now,name=g.name,style=style,position=at,step=Presentation.stepOf(g.name,style)}
+	local holds=data.human~=nil and Presentation.holds(data.human.fighterId,g.name,data.bot.airborne==true,data.human.attackVariant)
+	if holds then style="light" end
+	self.localHit={at=now,name=g.name,style=style,position=at,step=if holds then "hold" else Presentation.stepOf(g.name,style)}
 	return self.localHit
 end
 function Presentation:applyPrediction(actor,now)
@@ -995,7 +1041,11 @@ function Presentation:smoothStep(data,dt)
 	if not data or data.phase~="Duel" then return end
 	local character=game:GetService("Players").LocalPlayer.Character
 	local folder=character and character.Parent
-	for key,model in {human=character,bot=Presentation.opponent(data,folder)} do
+	-- (the one who is held is drawn after the one who holds him)
+	local bodies={human=character,bot=Presentation.opponent(data,folder)}
+	local first=if Presentation.carried(data.human,data.bot) then "bot" else "human"
+	for _,key in {first,if first=="human" then "bot" else "human"} do
+		local model=bodies[key]
 		local root=model and model:FindFirstChild("HumanoidRootPart")
 		local actor=data[key]
 		-- (Audit 29/10) Anchored roots too: the final blow's flight moves an
@@ -1035,6 +1085,14 @@ function Presentation:smoothStep(data,dt)
 			end
 			-- (Audit 04/11) a watched tournament match: the body is the AI's own.
 			if key=="human" and not data.spectate then drawn=self:leadLocal(actor,drawn,math.max(dt,1/240)) end
+			-- (25/12) In the other one's arms: where he has him, not where his own track says (two tracks at 118 studs/s, a frame
+			-- apart, are two studs apart).
+			local other=data[if key=="human" then "bot" else "human"]
+			local with=self.smooth[if key=="human" then "bot" else "human"]
+			if Presentation.carried(actor,other) and with and with.drawnCF and typeof(actor.position)=="Vector3" and typeof(other.position)=="Vector3" then
+				local at=with.drawnCF.Position+(actor.position-other.position)
+				drawn=drawn.Rotation+at
+			end
 			st=self.smooth[key]
 			st.replicatedCF=actualCF
 			-- (Tutorial probe 03/11: 12-19 pops per fighter, 3-9 studs in one
@@ -1071,7 +1129,10 @@ function Presentation:smoothStep(data,dt)
 			-- screen was stopped on the fist. The lens follows the track, not him.
 			local now=os.clock()
 			local isFrozen,f=self:frozen(key,now)
-			if isFrozen and f.struck and st.drawnCF then
+			if isFrozen and not f.struck and st.drawnCF and (f.hold or Presentation.rides(actor)) then
+				f.hold=f.hold or st.drawnCF.Position
+				target=target.Rotation+f.hold
+			elseif isFrozen and f.struck and st.drawnCF then
 				f.hold=f.hold or st.drawnCF.Position
 				local dir=f.dir
 				if typeof(dir)~="Vector3" or dir.Magnitude<.05 then dir=target.RightVector end
@@ -1079,9 +1140,9 @@ function Presentation:smoothStep(data,dt)
 				local wobble=math.sin((now-f.from)*2*math.pi*30)*f.amp*fade*(if key=="human" then .5 else 1)
 				target=target.Rotation+(f.hold+Vector3.new(dir.X,0,dir.Z).Unit*wobble)
 			elseif f and not isFrozen and f.hold then
-				local left=Presentation.held(now-f.untilT)
+				f.gap=f.gap or f.hold-target.Position
+				local left=Presentation.back(actor,now-f.untilT,f.gap)
 				if left<=0 then f.hold=nil else
-					f.gap=f.gap or f.hold-target.Position
 					target=target+f.gap*left
 				end
 			end
@@ -1089,6 +1150,8 @@ function Presentation:smoothStep(data,dt)
 				model:PivotTo(target*root.CFrame:Inverse()*model:GetPivot())
 			end
 			st.drawnCF=root.CFrame
+			-- (26/12) how far above the server's body he is still drawn: he is not on the floor before he is seen on it (Motion.TOUCH)
+			st.late=if typeof(actor.position)=="Vector3" then root.CFrame.Position.Y-actor.position.Y else 0
 		end
 	end
 end
@@ -1136,7 +1199,7 @@ function Presentation:impacts(data,camera)
    if mine and g and not g.checked and impact.name~=nil and impact.name==g.name then g.checked=true end
    if played then lh.used=true;impact.tinted=true
    else
-    local step=if impact.victim and not impact.guarded then Presentation.stepOf(impact.name,impact.style) else nil
+    local step=if impact.victim and not impact.guarded then (if impact.hold then "hold" else Presentation.stepOf(impact.name,impact.style)) else nil
     impact.step=step
     Feedback.impact(impact.style or "light",impact.position,impact)
     if camera and camera.impulse then camera:impulse(impact.style,impact.role,impact) end
@@ -1248,10 +1311,7 @@ local function clockFor(self,key,actor,now)
  end
  -- A fresh contact restarts the recoil even when it repeats the same reaction
  -- kind (Light1 -> Light2 are both HitStun), so every hit reads as a hit.
- if actor.reaction~=clock.reaction or (actor.reaction and (actor.impactSerial or 0)~=clock.impactSerial) then
-  clock.reaction=actor.reaction;clock.reactionAt=now
- end
- clock.impactSerial=actor.impactSerial or 0
+ if Presentation.struckAgain(clock,actor) then clock.reactionAt=now end
  clock.attackElapsed=if actor.attackName then math.max(0,at-clock.attackAt) else 0
  if struck and actor.reaction then clock.taken=math.clamp(now-clock.reactionAt,0,Presentation.SNAP) end
  clock.reactionElapsed=if not actor.reaction then 0 elseif struck then clock.taken else math.max(0,at-clock.reactionAt)
@@ -1342,7 +1402,7 @@ function Presentation:update(data,dt)
      self:hitstop({human=false,bot=true},hit.style,dir,now,hit.step)
      local flash=FLASH[hit.style]
      if flash and bot then pcall(Presentation.flash,bot,flash[1],flash[2]) end
-     local view=if me and them and data.bot then Presentation.struckBy(actor,hit.name,me.Position,them.Position,them.CFrame.LookVector) else nil
+     local view=if me and them and data.bot then Presentation.struckBy(actor,hit.name,me.Position,them.Position,them.CFrame.LookVector,data.bot.airborne==true) else nil
      self.takenGuess=if view then {at=now,serial=data.bot.impactSerial or 0,view=view} else nil
     end
    else actor=self:applyTaken(actor,now) end
@@ -1401,6 +1461,7 @@ function Presentation:update(data,dt)
    local other=if key=="human" then "bot" else "human"
    visual.lookAt=self:visualRoot(other) or (data[other] and data[other].position)
    visual.incoming=self:comingAt(root,models[other],shown[other])
+   visual.late=self.smooth[key] and self.smooth[key].late
    -- Throws and casts run on the shared server clock (slightly behind, like the
    -- projectiles), so the blade leaves the hand on the frame it starts flying.
    if data.serverNow then

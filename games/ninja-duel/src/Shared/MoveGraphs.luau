@@ -135,6 +135,18 @@ local Graphs = {
 		airFinisher={name="PrimaryLotus",cue="PRIMARY LOTUS",event="PrimaryLotus",damage=22,impulse=Vector3.new(0,-96,6),healthCost=10,minHealth=26,
 			fallback={name="LeafHeel",cue="LEAF HEEL • NO STRENGTH LEFT FOR THE LOTUS",event="LeafHeel",damage=14},
 			awakened={name="HiddenLotus",cue="FIFTH GATE • HIDDEN LOTUS",event="HiddenLotus",damage=26,reaction="Spiked",impulse=Vector3.new(0,-104,4),stun=.9}},
+		-- (25/12, François, on the fight in the air: « plusieurs plongeons vers le sol » are not coherent; « pour Lee ça peut être
+		-- intéressant mais il faut qu'il prenne l'adversaire avec lui et lui fasse cogner ») The heavy that ends his air string takes
+		-- hold of the body and goes down with it: the floor is the blow (Server/Brawler.carry). He is the only one who comes down
+		-- with a slam: the seven others send the body down and stay up there.
+		--   grip   how far ahead of him he holds it (studs, root to root)
+		--   hang   the moment the two of them tip over, up there, before they go down (seconds)
+		--   first  the share of the damage the hold does; the floor does the rest
+		--   skid   the speed it leaves him with, along the floor
+		--   as     his finishers do not hold him the same way: he is on top of him, both hands at his collar; in the gate, a fist up
+		--          that comes down with the floor (their clips, tools/blender/p11_poses.py)
+		--   strikes  and one is no hold at all: no strength left for it, a heel sends the body down and he stays up there
+		airCarry={grip=1.7,hang=.26,first=.25,skid=13,as={PrimaryLotus="SlamOver",HiddenLotus="SlamFist"},strikes={LeafHeel=true}},
 		-- Relentless: the fastest re-entry of all, straight down the line, from
 		-- closer than most, and the shortest recovery after an arrival.
 		reengage={name="leaf",speed=1.4,arrive=3,angle=0,minRange=6,chase=.24,recovery=.16},

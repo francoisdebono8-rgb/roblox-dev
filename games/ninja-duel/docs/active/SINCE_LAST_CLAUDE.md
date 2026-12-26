@@ -1,5 +1,21 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
+
+François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).
+
+**ANIMATEUR**
+- **Avant d'écrire un coup pour un des huit, relis sa fiche** (`docs/characters/`, `FICHES_MOUVEMENT.md`) : François juge d'abord si le perso ferait ce geste. Un seul kit plonge avec son dernier coup en l'air, LEAF, et il tient l'autre.
+- **Ne refais pas** les coups en l'air des huit (`Leap`, `Air1`, `Air2`, `AirDrive`, `AirSpike`, `AirSwitch`, `Slam`, `AirFlip`), ni leurs réponses, ni la chute et l'arrivée au sol (`Fall.Back`, `Taken.Floor.Hard`, `Soft`, `Bounce`). Tu peux les reprendre à la main : `python3 tools/blender/p11_air.py DOSSIER TEMPS.json` écrit `ninja_air.blend`, puis `--from TON_FICHIER.blend --write`. Les poses sont dans `p11_poses.py`.
+- Les clips `LionBarrage`, `NarutoRendan` et `LeafHeel` restent ceux d'avant. `PrimaryLotus` et `HiddenLotus` ne sont plus joués : ses deux prises les remplacent (`SlamOver`, `SlamFist`).
+- **Si un temps change** dans `Fighters.<kit>.AttackProfile` pour un coup en l'air, relance `p11_air.py` ; `tests/AirBlows` le dit.
+
+**OUTILLEUR** : `fight_rows.luau <kit> SORTIE.json - 3.4 99 plan:air.slam` (ou `air.plain`, `air.finisher`, `air.gate`, `air.hurt`, `air.drive`, `air.spike`, `air.switch`, `air.string`, `jump.light`, `jump.heavy`) joue une suite donnée et l'écrit. Les douze autres maîtres prennent la chute et l'arrivée au sol ; leurs coups en l'air restent les partagés.
+
+**CM** : la prise de LEAF en l'air (deux coups, le coup vers l'avant, la poursuite, puis le lourd) est un bon plan de fin de clip. Un corps envoyé au sol le cogne vraiment, puis rebondit.
+
+**DESIGN** : rien à faire. Un seul mot a changé : « BREAK FREE » ne s'affiche plus quand LEAF descend avec toi.
+
 ## INBOX-DEV-REPONSES-20261225 — DEV 25/12 dans la nuit : la réponse aux coups, reçus, bloqués, esquivés, manqués (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 20 h 30, au DEV : « il faudrait le même système, mais pour la réception des coups, quand on bloque, quand on esquive, quand on se déplace, mais surtout pour la réception ». Ce qui est fait est dans CURRENT_STATE (25/12 dans la nuit).

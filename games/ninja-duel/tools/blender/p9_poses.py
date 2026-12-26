@@ -84,7 +84,8 @@ PHRASE["Lion"] = {
 }
 
 # ------------------------------------------------------------------ LEAF, the hard worker
-# The long low lunge, the right hand folded in the small of the back for three blows; then it comes out, and he spins.
+# The long low lunge, the right hand folded in the small of the back while his legs work, one then the other; then it comes out,
+# and he spins.
 BACK_HAND = held(.25, -.75, .95, -45, 10, 0, 80)
 PHRASE["Leaf"] = {
     "Light1": {      # the open hand sent out from a full lunge, long and low
@@ -101,19 +102,19 @@ PHRASE["Leaf"] = {
         "thru": {"root": {"turn": 18, "z": -.92, "pitch": -21, "y": .08}, "Waist": {"turn": 6, "pitch": -5}, "Neck": {"turn": -22, "pitch": 16}, "LL": on(-.3, -.95, 16, -10),
                  "RL": kick(.2, 1.3, -2.95, 112, 5, 0, 0, -10, 0), "LA": held(-1.25, .25, -.8, 45, 32, 10, 80, swing=-60), "RA": BACK_HAND},
     },
-    "Light4": {      # down on that leg, right under him: the left palm in the belly
-        "wind": {"root": {"turn": 10, "z": -.75, "sink": .35, "pitch": 2}, "Waist": {"turn": 4, "pitch": 4}, "Neck": {"turn": -12, "pitch": -4}, "LL": on(-.32, -.7, 14, -14, step=.05), "RL": limb(62, 6, 0, 48, -10), "LA": held(-1.1, -.1, -.6, 20, 30, 0, 100, swing=-50), "RA": BACK_HAND},
-        "hit": {"root": {"turn": -52, "z": -.45, "sink": .8, "pitch": 16}, "Waist": {"turn": -18, "pitch": 10}, "Neck": {"turn": 64, "pitch": -18}, "LL": on(-.36, .3, -20, -34), "RL": on(.5, -1.45, -30),
-                "LA": hand(.0, .1, -2.95, 75, 15, 10, 3, swing=-75), "RA": BACK_HAND},
-        "thru": {"root": {"turn": -62, "z": -.6, "sink": .86, "pitch": 17}, "Waist": {"turn": -22, "pitch": 11}, "Neck": {"turn": 76, "pitch": -20}, "LL": on(-.36, .3, -26, -38), "RL": on(.5, -1.45, -34),
-                 "LA": hand(.05, .1, -3.15, 75, 18, 10, 1, swing=-80), "RA": BACK_HAND},
+    "Light4": {      # that leg comes down in front, and the other one is already there: the shin, low, inside the knee
+        "wind": {"root": {"turn": 34, "z": -.6, "sink": .3, "pitch": 2}, "Waist": {"turn": 8, "pitch": 4}, "Neck": {"turn": -40, "pitch": -4}, "RL": on(.35, -1.05, -10, 0, step=.05), "LL": limb(-22, 20, 0, 92, -20), "LA": held(-1.0, .2, -.9, 45, 28, 0, 98, swing=-50), "RA": BACK_HAND},
+        "hit": {"root": {"turn": -54, "z": -.75, "sink": .2, "pitch": -6, "lean": -10}, "Waist": {"turn": -12, "pitch": 2}, "Neck": {"turn": 62, "pitch": -2, "lean": 6}, "RL": on(.35, -.95, -58, -6),
+                "LL": kick(-.05, -1.25, -2.8, 50, 40, 20, 6, -20, 0), "LA": held(-1.05, .1, -.6, 20, 34, 0, 96, swing=-50), "RA": BACK_HAND},
+        "thru": {"root": {"turn": -78, "z": -.82, "sink": .2, "pitch": -7, "lean": -12}, "Waist": {"turn": -18, "pitch": 2}, "Neck": {"turn": 90, "pitch": -2, "lean": 8}, "RL": on(.35, -.95, -74, -8),
+                 "LL": kick(.8, -1.1, -2.6, 46, 46, 28, 6, -20, 0), "LA": held(-1.1, .05, -.5, 15, 36, 0, 92, swing=-50), "RA": BACK_HAND},
     },
-    "Light5": {      # and the hidden hand comes out
-        "wind": {"root": {"turn": -30, "z": -.5, "sink": .6, "pitch": 11}, "Waist": {"turn": -8, "pitch": 6}, "Neck": {"turn": 36, "pitch": -12}, "LL": on(-.36, .35, -4, -34), "RL": on(.5, -1.45, -24), "LA": limb(62, 22, 0, 42, swing=-60),
+    "Light5": {      # it lands in front of him, and the hidden hand comes out over it
+        "wind": {"root": {"turn": -58, "z": -.5, "sink": .45, "pitch": 6}, "Waist": {"turn": -14, "pitch": 5}, "Neck": {"turn": 70, "pitch": -10}, "LL": on(-.42, -1.35, 8), "RL": on(.5, .15, -60, -12), "LA": limb(62, 22, 0, 42, swing=-60),
                  "RA": held(1.1, -.5, -.3, -22, 24, 0, 112)},
-        "hit": {"root": {"turn": 36, "z": -.2, "sink": .3, "pitch": 8}, "Waist": {"turn": 20, "pitch": 4}, "Neck": {"turn": -52, "pitch": -4}, "LL": on(-.45, .4, 25, -34), "RL": on(.45, -1.5, -5),
+        "hit": {"root": {"turn": 38, "z": -.45, "sink": .35, "pitch": 9}, "Waist": {"turn": 20, "pitch": 5}, "Neck": {"turn": -54, "pitch": -5}, "LL": on(-.42, -1.35, 8), "RL": on(.45, .3, -6, -36),
                 "RA": hand(-.05, 1.6, -3.25, 95, 6, 30, 3), "LA": held(-1.15, -.4, -.15, -40, 20, 0, 110)},
-        "thru": {"root": {"turn": 44, "z": -.32, "sink": .36, "pitch": 9}, "Waist": {"turn": 24, "pitch": 5}, "Neck": {"turn": -64, "pitch": -5}, "LL": on(-.45, .4, 30, -38), "RL": on(.45, -1.5, 0),
+        "thru": {"root": {"turn": 48, "z": -.57, "sink": .4, "pitch": 10}, "Waist": {"turn": 24, "pitch": 6}, "Neck": {"turn": -66, "pitch": -6}, "LL": on(-.42, -1.35, 8), "RL": on(.45, .3, 2, -40),
                  "RA": hand(-.15, 1.62, -3.42, 95, 6, 40, 1), "LA": held(-1.15, -.45, .0, -50, 20, 0, 110)},
     },
     "Light3": {      # he goes on turning, his back to him, leaves the ground, and the right leg comes round at the height of the head
@@ -175,13 +176,13 @@ PHRASE["Mirage"] = {
         "hit": {"root": {"turn": 2, "z": -.55, "sink": .5, "pitch": 3}, "Waist": {"turn": 2, "pitch": 2}, "Neck": {"turn": -4, "pitch": 0}, "LL": on(-.5, -1.5, 12), "RL": on(.55, .35, -20, -26), "RA": hand(.2, 1.45, -3.15, 100, 8, 0, 4, twist=90), "LA": ROBE},
         "thru": {"root": {"turn": -2, "z": -.68, "sink": .95, "pitch": 5}, "Waist": {"turn": 0, "pitch": 3}, "Neck": {"turn": 2, "pitch": 2}, "LL": on(-.5, -1.5, 12), "RL": on(.55, .35, -20, -40), "RA": hand(.25, .1, -3.2, 80, 8, 0, 3, twist=90), "LA": ROBE},
     },
-    "Light3": {      # he turns his back on him; the heel goes, without a look
-        "wind": {"root": {"turn": -80, "z": -.15, "sink": .05}, "Waist": {"turn": -8}, "Neck": {"turn": 20, "pitch": 6}, "LL": on(-.2, -.35, -60, -8), "RL": on(.3, -.2, -70, -10), "RA": held(.45, -.1, -1.0, 45, 10, 10, 115), "LA": ROBE},
-        "hold": {"root": {"turn": -160, "z": -.2, "sink": .1}, "Waist": {"turn": -8, "pitch": 4}, "Neck": {"turn": -8, "pitch": 4}, "LL": on(.3, -.1, -165, -4), "RL": limb(80, 4, 0, 125, -10), "RA": held(.45, -.1, -1.0, 45, 10, 10, 115), "LA": ROBE},
-        "hit": {"root": {"turn": -180, "z": -.5, "pitch": 40}, "Waist": {"turn": -6, "pitch": -8}, "Neck": {"turn": -20, "pitch": -14}, "LL": on(.3, -.05, -178), "RL": kick(-.2, .65, -2.9, -120, 4, 0, 2, 20, 0), "RA": held(.45, -.1, -1.0, 45, 10, 10, 115), "LA": ROBE},
-        "thru": {"root": {"turn": -183, "z": -.62, "pitch": 48}, "Waist": {"turn": -6, "pitch": -12}, "Neck": {"turn": -24, "pitch": -18}, "LL": on(.3, -.05, -180), "RL": kick(-.2, .8, -3.05, -125, 4, 0, 0, 20, 0), "RA": held(.45, -.1, -1.0, 45, 10, 10, 115), "LA": ROBE},
-        "stay": {"root": {"turn": -178, "z": -.5, "pitch": 34}, "Waist": {"turn": -6, "pitch": -8}, "Neck": {"turn": -16, "pitch": -12}, "LL": on(.3, -.05, -176), "RL": kick(-.2, .1, -2.75, -95, 4, 0, 12, 20, 0), "RA": held(.45, -.1, -1.0, 45, 10, 10, 115), "LA": ROBE},
-        "back": {"root": {"turn": -104, "z": -.15, "sink": .08}, "Waist": {"turn": 0}, "Neck": {"turn": 60, "pitch": 6}, "LL": on(-.2, -.4, -60), "RL": on(.45, .2, -90), "RA": held(.7, -.6, -.8, 30, 15, 0, 70), "LA": ROBE},
+    "Light3": {      # he straightens up, looks at him; the flat of the hand on his chest. Nothing else of him has moved
+        "wind": {"root": {"turn": -34, "z": -.42, "sink": .45, "pitch": 2}, "Waist": {"turn": -10, "pitch": 2}, "Neck": {"turn": 42, "pitch": -2}, "LL": on(-.46, -1.2, 10), "RL": on(.5, .4, -34, -10), "RA": held(1.05, -.2, -.35, 0, 26, 0, 118, swing=-50), "LA": ROBE},
+        "hold": {"root": {"turn": -42, "z": -.35, "sink": .12}, "Waist": {"turn": -12, "pitch": -2}, "Neck": {"turn": 54, "pitch": 4}, "LL": on(-.46, -1.2, 10), "RL": on(.5, .4, -40, -6), "RA": held(1.05, .05, -.4, 10, 30, 0, 124, swing=-60), "LA": ROBE},
+        "hit": {"root": {"turn": 30, "z": -.62, "sink": .12, "pitch": 2}, "Waist": {"turn": 12, "pitch": 1}, "Neck": {"turn": -40, "pitch": 2}, "LL": on(-.46, -1.2, 10), "RL": on(.5, .4, -14, -18), "RA": hand(.0, 1.35, -3.2, 88, 8, 6, 3, swing=-78), "LA": ROBE},
+        "thru": {"root": {"turn": 40, "z": -.74, "sink": .14, "pitch": 3}, "Waist": {"turn": 16, "pitch": 1}, "Neck": {"turn": -54, "pitch": 3}, "LL": on(-.46, -1.2, 10), "RL": on(.5, .4, -8, -22), "RA": hand(.0, 1.4, -3.42, 88, 8, 8, 1, swing=-82), "LA": ROBE},
+        "stay": {"root": {"turn": 38, "z": -.7, "sink": .12, "pitch": 2}, "Waist": {"turn": 15, "pitch": 1}, "Neck": {"turn": -52, "pitch": 4}, "LL": on(-.46, -1.2, 10), "RL": on(.5, .4, -8, -20), "RA": hand(.05, 1.35, -3.3, 88, 8, 8, 2, swing=-80), "LA": ROBE},
+        "back": {"root": {"turn": -14, "z": -.2, "sink": .06}, "Waist": {"turn": -2}, "Neck": {"turn": 18, "pitch": 4}, "LL": on(-.46, -.9, 12), "RL": on(.5, .35, -26), "RA": held(.55, -.5, -.95, 34, 14, 0, 84), "LA": ROBE},
     },
 }
 
@@ -219,7 +220,7 @@ PHRASE["GentleFist"] = {
 }
 
 # ------------------------------------------------------------------ SAND, the one nobody touches
-# Arms folded, his feet do not move: he shows, and the sand goes. Only for the last one does he unfold for good, and stamp.
+# Arms folded, his feet do not move: he shows, and the sand goes. For the last one he opens both hands, no more than that.
 FOLD_L, FOLD_R = held(.45, -.1, -1.1, 45, 10, 0, 115), held(-.45, .05, -1.22, 45, 10, 0, 115)
 PHRASE["Sand"] = {
     "Light1": {      # one hand comes out and opens in front of him
@@ -237,17 +238,17 @@ PHRASE["Sand"] = {
         "hit": {"root": {"turn": 4, "sink": .05, "pitch": 0}, "Waist": {"turn": 4}, "Neck": {"turn": -6, "pitch": -4}, "RA": hand(.6, 1.6, -2.65, 92, 10, 0, 5, swing=40), "LA": limb(0, 30, 0, 25)},
         "thru": {"root": {"turn": 12, "y": .06, "pitch": -10}, "Waist": {"turn": 8, "pitch": -10}, "Neck": {"turn": -14, "pitch": -14}, "LL": on(-.55, -.15, 6, -14), "RL": on(.6, .15, -12, -14), "RA": hand(.95, 4.2, -.5, 168, 10, 0, 3, swing=40), "LA": limb(10, 38, 0, 20)},
     },
-    "Light3": {      # everything drawn in, the head down; a foot stamps, both arms thrown wide open over him
-        "wind": {"root": {"turn": -6, "z": .12, "sink": .35, "pitch": 10}, "Waist": {"pitch": 12}, "Neck": {"turn": 6, "pitch": 14}, "RA": held(-.55, .5, -.95, 65, -15, 45, 128), "LA": held(.55, .4, -1.05, 65, -15, -45, 122)},
-        "hold": {"root": {"turn": -8, "z": .18, "sink": .5, "pitch": 14}, "Waist": {"pitch": 16}, "Neck": {"turn": 8, "pitch": 18}, "LL": limb(35, 6, 0, 60, -10), "RA": held(-.6, .5, -.92, 65, -18, 48, 130), "LA": held(.6, .4, -1.02, 65, -18, -48, 124)},
-        "hit": {"root": {"turn": 0, "z": -.45, "sink": .3, "pitch": 2}, "Waist": {"pitch": -4}, "Neck": {"pitch": 4}, "LL": on(-.7, -1.35, 10), "RL": on(.65, .4, -20, -18), "RA": hand(1.3, 2.7, -2.3, 112, 24, -14, 4, swing=-75), "LA": hand(-1.3, 2.7, -2.3, 112, 24, -14, 4, swing=-75)},
-        "thru": {"root": {"turn": 0, "z": -.55, "sink": .34, "pitch": -2}, "Waist": {"pitch": -8}, "Neck": {"pitch": 10}, "LL": on(-.7, -1.35, 10), "RL": on(.65, .4, -20, -22), "RA": hand(2.0, 2.9, -1.75, 115, 42, -26, 2, swing=-85), "LA": hand(-2.0, 2.9, -1.75, 115, 42, -26, 2, swing=-85)},
-        "stay": {"root": {"turn": 0, "z": -.5, "sink": .32, "pitch": 0}, "Waist": {"pitch": -5}, "Neck": {"pitch": 6}, "LL": on(-.7, -1.35, 10), "RL": on(.65, .4, -20, -18), "RA": hand(2.0, 2.3, -1.9, 104, 42, -26, 8, swing=-80), "LA": hand(-2.0, 2.3, -1.9, 104, 42, -26, 8, swing=-80)},
+    "Light3": {      # both hands up there, brought back against him, a beat; then he opens them on it, as one opens two doors, and it goes
+        "wind": {"root": {"turn": 0, "z": .06, "sink": .06, "pitch": -4}, "Waist": {"pitch": -4}, "Neck": {"pitch": -4}, "RA": hand(.7, 3.7, -1.2, 150, 10, 0, 14, swing=30), "LA": hand(-.7, 3.5, -1.3, 146, 10, 0, 16, swing=30)},
+        "hold": {"root": {"turn": 0, "z": .14, "sink": .22, "pitch": 6}, "Waist": {"pitch": 10}, "Neck": {"pitch": 12}, "RA": held(.5, .45, -1.0, 62, 26, 0, 130, swing=-40), "LA": held(-.5, .45, -1.0, 62, 26, 0, 130, swing=-40)},
+        "hit": {"root": {"turn": 0, "z": -.18, "sink": .16, "pitch": 9}, "Waist": {"pitch": 9}, "Neck": {"pitch": -9}, "RA": hand(1.05, 1.65, -2.6, 90, 24, -8, 5, swing=-80), "LA": hand(-1.05, 1.65, -2.6, 90, 24, -8, 5, swing=-80)},
+        "thru": {"root": {"turn": 0, "z": -.28, "sink": .18, "pitch": 11}, "Waist": {"pitch": 11}, "Neck": {"pitch": -11}, "RA": hand(1.6, 1.7, -2.4, 92, 38, -14, 2, swing=-86), "LA": hand(-1.6, 1.7, -2.4, 92, 38, -14, 2, swing=-86)},
+        "stay": {"root": {"turn": 0, "z": -.22, "sink": .12, "pitch": 6}, "Waist": {"pitch": 7}, "Neck": {"pitch": -4}, "RA": hand(1.95, 1.4, -2.05, 84, 46, -16, 8, swing=-84), "LA": hand(-1.95, 1.4, -2.05, 84, 46, -16, 8, swing=-84)},
     },
 }
 
 # ------------------------------------------------------------------ COPYCAT, the one who has seen it all
-# Round-backed, a hand in his pocket, never more than needed: a palm, a shin; the blade for once; then he is not there any more.
+# Round-backed, a hand in his pocket, never more than needed: a palm, a shin; then the blade, twice, the flat and the point.
 POCKET = limb(-14, 12, 0, 48)
 PHRASE["Copycat"] = {
     "Light1": {      # the palm in the face, the other hand has not left the pocket
@@ -265,13 +266,13 @@ PHRASE["Copycat"] = {
         "hit": {"root": {"turn": -6, "z": -.4, "pitch": 10, "sink": .5}, "Waist": {"turn": 0, "pitch": 8}, "Neck": {"turn": 4, "pitch": -12}, "LL": on(-.5, .3, 20, -20), "RL": on(.5, -1.3, -14), "RA": hand(.35, 1.45, -3.1, 92, 18, -5, 4, twist=90), "LA": limb(-15, 40, 0, 70)},
         "thru": {"root": {"turn": -44, "z": -.45, "pitch": 6, "sink": .5}, "Waist": {"turn": -20, "pitch": 6}, "Neck": {"turn": 60, "pitch": -8}, "LL": on(-.5, .3, 0, -22), "RL": on(.5, -1.3, -26), "RA": hand(2.15, 1.75, -1.7, 88, 60, -40, 3, twist=90), "LA": limb(20, 45, 0, 80)},
     },
-    "Light3": {      # he drops under the answer, a hand on the ground, and the foot comes up from there
-        "wind": {"root": {"turn": 30, "z": .0, "pitch": 16, "sink": .95, "lean": 18}, "Waist": {"turn": 8, "pitch": 12, "lean": 8}, "Neck": {"turn": -36, "pitch": -14, "lean": -10}, "LL": on(-.45, .25, 60, -8), "RL": on(.55, -.8, 0, -10), "LA": hand(-1.3, -2.1, .3, 10, 20, 0, 15), "RA": held(.4, .0, -1.0, 50, 15, 0, 105, twist=80)},
-        "hold": {"root": {"turn": 78, "z": .1, "y": -1.25, "lean": 52}, "Waist": {"lean": 14}, "Neck": {"turn": -62, "lean": -30}, "LL": on(-.1, .2, 95, -4), "RL": limb(105, 35, -20, 130, -10), "LA": hand(-.6, -2.75, 1.9, 0, 35, 0, 6), "RA": held(.3, .1, -1.0, 50, 15, 10, 112, twist=80)},
-        "hit": {"root": {"turn": 88, "z": -.45, "y": -.85, "lean": 66}, "Waist": {"lean": 14}, "Neck": {"turn": -62, "lean": -40}, "LL": on(-.1, .1, 118), "RL": kick(.0, 1.15, -2.9, 10, 119, 0, 2, 0, 0), "LA": hand(-.6, -2.75, 1.9, 0, 35, 0, 6), "RA": held(.4, .0, -1.0, 45, 15, 0, 110, twist=80)},
-        "thru": {"root": {"turn": 92, "z": -.58, "y": -.8, "lean": 72}, "Waist": {"lean": 14}, "Neck": {"turn": -62, "lean": -44}, "LL": on(-.1, .1, 122), "RL": kick(.0, 1.4, -3.0, 10, 120, 0, 0, 0, 0), "LA": hand(-.6, -2.75, 1.9, 0, 35, 0, 4), "RA": held(.4, .0, -1.0, 45, 15, 0, 110, twist=80)},
-        "stay": {"root": {"turn": 84, "z": -.4, "y": -1.0, "lean": 56}, "Waist": {"lean": 12}, "Neck": {"turn": -60, "lean": -32}, "LL": on(-.1, .1, 112), "RL": kick(.1, -.2, -2.6, 20, 95, 0, 14, 0, 0), "LA": hand(-.6, -2.7, 1.8, 0, 35, 0, 8), "RA": held(.4, .0, -1.0, 45, 15, 0, 110, twist=80)},
-        "back": {"root": {"turn": 10, "z": -.1, "pitch": 14, "sink": .6, "lean": 8}, "Waist": {"pitch": 10}, "Neck": {"turn": -10, "pitch": -12}, "LL": on(-.5, .0, 40), "RL": on(.6, -.35, -20), "LA": held(-1.0, -.3, -.8, 30, 25, 0, 70), "RA": held(.5, -.25, -1.1, 50, 22, -10, 100, twist=80)},
+    "Light3": {      # the elbow goes back, a beat; the point goes straight in, the other hand already back in its pocket
+        "wind": {"root": {"turn": -30, "z": -.05, "sink": .4, "pitch": 6}, "Waist": {"turn": -10, "pitch": 8}, "Neck": {"turn": 40, "pitch": -8}, "LL": on(-.5, .25, 0, -16), "RL": on(.5, -1.15, -20), "RA": held(1.15, .2, .1, -20, 48, 0, 126, twist=90), "LA": limb(10, 20, 0, 60)},
+        "hold": {"root": {"turn": -14, "z": .12, "sink": .35, "pitch": 4}, "Waist": {"turn": -8, "pitch": 8}, "Neck": {"turn": 22, "pitch": -8}, "LL": on(-.5, .35, 10, -10), "RL": on(.45, -1.0, -8), "RA": held(1.15, .3, .2, -24, 54, 0, 130, twist=90), "LA": POCKET},
+        "hit": {"root": {"turn": 64, "z": -.75, "sink": .55, "pitch": 4}, "Waist": {"turn": 14, "pitch": 6}, "Neck": {"turn": -72, "pitch": -6}, "LL": on(-.5, .35, 62, -26), "RL": on(.35, -1.9, 6), "RA": hand(.0, 1.3, -3.28, 66, 80, 0, 3, twist=90), "LA": POCKET},
+        "thru": {"root": {"turn": 70, "z": -.9, "sink": .62, "pitch": 5}, "Waist": {"turn": 16, "pitch": 6}, "Neck": {"turn": -80, "pitch": -6}, "LL": on(-.5, .35, 68, -30), "RL": on(.35, -1.9, 6), "RA": hand(.0, 1.3, -3.48, 66, 84, 0, 1, twist=90), "LA": POCKET},
+        "stay": {"root": {"turn": 66, "z": -.82, "sink": .58, "pitch": 4}, "Waist": {"turn": 15, "pitch": 6}, "Neck": {"turn": -76, "pitch": -6}, "LL": on(-.5, .35, 66, -28), "RL": on(.35, -1.9, 6), "RA": hand(.05, 1.3, -3.36, 66, 82, 0, 2, twist=90), "LA": POCKET},
+        "back": {"root": {"turn": 16, "z": .0, "sink": .25, "pitch": 6}, "Waist": {"turn": 6, "pitch": 9}, "Neck": {"turn": -18, "pitch": -8}, "LL": on(-.5, .2, 30), "RL": on(.45, -.8, 0), "RA": held(.75, -.4, -.9, 34, 20, 0, 84, twist=80), "LA": POCKET},
     },
 }
 

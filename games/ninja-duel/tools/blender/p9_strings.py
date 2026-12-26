@@ -180,24 +180,25 @@ def limb_apart(A, B, limb):
     return max(math.degrees(math.acos(max(-1, min(1, (np.trace(A[j][1].T @ B[j][1]) - 1) / 2)))) for j in SA.LIMB[limb][:2])
 
 
-def poses(kit, name, far=None):
-    out = {}
-    for part in PARTS:
-        if part in PHRASE[kit][name]:
-            pose = copy.deepcopy(PHRASE[kit][name][part]); was = out.get({"thru": "hit", "stay": "thru"}.get(part)); swung = {l: pose.pop(l) for l in ("LA", "RA") if "swung" in pose.get(l, {})}
+def poses(kit, name, far=None, book=None, base=None, parts=PARTS):
+    """The solved poses of a blow. `book`, `base`, `parts`: another set of poses, over another body (p11_air.py)."""
+    out = {}; book = (book or PHRASE)[kit][name]; base = base or G[kit]
+    for part in parts:
+        if part in book:
+            pose = copy.deepcopy(book[part]); was = out.get({"thru": "hit", "stay": "thru"}.get(part)); swung = {l: pose.pop(l) for l in ("LA", "RA") if "swung" in pose.get(l, {})}
             for l in swung:                           # (an arm that sweeps on, as it is: turned about the shoulder, with nothing else moving in it)
-                pose[l] = PHRASE[kit][name]["hit"][l]
-            T, errs, spec = solved(over(G[kit], pose))
+                pose[l] = book["hit"][l]
+            T, errs, spec = solved(over(base, pose))
             if was:                                   # the end of a stroke is the same arm a little further: of two ways to reach there, the nearest
                 near = copy.deepcopy(pose)
                 for limb in ("LA", "RA", "LL", "RL"):
                     if "hint" in near.get(limb, {}) and was[0]["_x"].get(limb) is not None:
                         near[limb]["hint"] = [float(v) for v in was[0]["_x"][limb]][:max(4, len(near[limb]["hint"]))]
-                U, errs2, spec2 = solved(over(G[kit], near)); swap = [l for l in ("LA", "RA", "LL", "RL") if limb_apart(was[0], U, l) < limb_apart(was[0], T, l) - 5 and errs2.get(l, 0) < errs.get(l, 0) + .05]
+                U, errs2, spec2 = solved(over(base, near)); swap = [l for l in ("LA", "RA", "LL", "RL") if limb_apart(was[0], U, l) < limb_apart(was[0], T, l) - 5 and errs2.get(l, 0) < errs.get(l, 0) + .05]
                 if swap:
                     for l in swap:
                         pose[l] = near[l]
-                    T, errs, spec = solved(over(G[kit], pose))
+                    T, errs, spec = solved(over(base, pose))
             for l, how in swung.items():
                 for j in SA.LIMB[l][:3]:
                     T[j] = was[0][j]
@@ -312,14 +313,14 @@ def stance(kit, times):
     return T, spec
 
 
-def phrase(kit, times, chain=None):
+def phrase(kit, times, chain=None, book=None):
     """{"Kit.Blow": {length, markers, frames}} for a string, and what could not be reached. The blows are one flow; each clip is
-    its part of it, then the way back to the guard for a string that stops there."""
-    far = []; guard, g = stance(kit, times); keys = [(0.0, guard, g), (LEAD, guard, g)]; T0 = 0.0; blows = chain or order(kit, times); at_ = {}; gap, prev = 0.0, guard
+    its part of it, then the way back to the guard for a string that stops there. `book`: other poses than the strings'."""
+    book = book or PHRASE; far = []; guard, g = stance(kit, times); keys = [(0.0, guard, g), (LEAD, guard, g)]; T0 = 0.0; blows = chain or order(kit, times); at_ = {}; gap, prev = 0.0, guard
     for name in blows:
         # (on screen both bodies hold the contact for `stop`: the next blow leaves that much earlier in the clip)
-        t = times[kit]["blows"][name]; last = name == blows[-1]; S, A = t["startup"], t["active"] - (0 if last else t["stop"]); P = PHRASE[kit][name]; p = poses(kit, name, far)
-        if name == blows[0]:
+        t = times[kit]["blows"][name]; last = name == blows[-1]; S, A = t["startup"], t["active"] - (0 if last else t["stop"]); P = book[kit][name]; p = poses(kit, name, far, book)
+        if name == blows[0] and "hold" not in p:
             lost, w, T = opened(guard, p, S); p["wind"] = stood(T, p["wind"][1], guard, g, p["hit"][0]); way = apart(T, p["hit"][0]); when, push = {"wind": w}, max(1.0, min(1.4, FAST * (S - w) * FPS / max(way, 1)))
         else:
             when, push = clock(p, P, S, gap, prev)
@@ -332,13 +333,13 @@ def phrase(kit, times, chain=None):
         at_[name] = (T0, S, A, min(when.values())); T0 += S + A; gap, prev = A - CARRY, p["thru"][0]
     keys.append((T0 + .3, guard, g)); body = moving(keys); out = {}
     for name in blows:
-        a, S, A, wind = at_[name]; P = PHRASE[kit][name]; R = times[kit]["blows"][name]["recovery"]; last = name == blows[-1]; off = a + S + A
+        a, S, A, wind = at_[name]; P = book[kit][name]; R = times[kit]["blows"][name]["recovery"]; last = name == blows[-1]; off = a + S + A
         here, before = body(off), body(off - 1 / FPS); spec = spotted(here); near = [k for k in keys if k[0] <= off][-1]
         here["_x"] = {l: angles_of(here, l, near[1]["_x"][l]) for l in ("RL", "LL")}; before["_x"] = here["_x"]
         n = math.ceil((S + A + max(R, .24) + (.16 if last else .08) + P.get("slow", 0)) * FPS); tail = n / FPS - S - A; end = [(off - 1 / FPS, before, spec), (off, here, spec)]
         if "back" in P:
-            end.append((off + tail * P.get("back_at", .5), *poses(kit, name)["back"]))
-        end.append((off + tail, guard, g)); let_go = moving(end)
+            end.append((off + tail * P.get("back_at", .5), *poses(kit, name, None, book)["back"]))
+        end.append((off + tail, *poses(kit, name, None, book)["stay"]) if P.get("keep") else (off + tail, guard, g)); let_go = moving(end)
         fr = [body(a + f / FPS) if f / FPS <= S + A else let_go(a + f / FPS) for f in range(n + 1)]
         out[kit + "." + name] = {"length": round(n / FPS, 4), "markers": {"wind": round(float(wind), 4), "contact": round(S, 4), "recover": round(S + times[kit]["blows"][name]["active"], 4)}, "frames": fr}
     return out, far

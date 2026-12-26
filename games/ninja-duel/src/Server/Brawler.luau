@@ -437,8 +437,97 @@ end
 function Brawler.releaseGrab(a)
  local b=a.grabVictim
  if b then b.grabbedBy=nil;b.reaction=nil;b.reactionUntil=0;a.grabVictim=nil end
- if a.grabbedBy then a.grabbedBy.grabVictim=nil;a.grabbedBy=nil end
+ if a.grabbedBy then a.grabbedBy.grabVictim=nil;a.grabbedBy.carry=nil;a.grabbedBy=nil end
+ a.carry=nil
 end
+-- (25/12, François: « pour Lee ça peut être intéressant mais il faut qu'il prenne l'adversaire avec lui et lui fasse cogner ») The
+-- heavy that ends his air string takes hold of the body (MoveGraphs airCarry): it comes down in his arms, under him, and what hits
+-- it is the floor. The contact is the hold; Brawler.step keeps the two together on the way down; the floor does the rest.
+Brawler.CARRY={time=1.7,turn=1500}   -- the longest hold (s); how fast the body is turned to him (degrees/s)
+-- What he takes the body down with, if this blow of his is a hold (`a.finisher`: the one he is about to start).
+function Brawler.carry(a)
+ local k=(Brawler.graph(a) or {}).airCarry
+ local name=a.finisher or a.attackVariant
+ return if k and not (name and k.strikes and k.strikes[name]) then k else nil
+end
+function Brawler.takeHold(c,a,b,p,impulse)
+ local k=Brawler.carry(a)
+ local as=k.as and k.as[a.attackVariant or ""]
+ local cause=a.attackVariant or p.name
+ Brawler.react(c,b,"Juggled",Vector3.zero,Brawler.CARRY.time,a,cause)
+ b.reaction="Grabbed";b.grabbedBy=a;b.grabbedAt=-10;b.airborne=true;b.groundPose=nil     -- (-10: not a grab one breaks)
+ b.hitMove=tostring(a.clips or a.fighterId).."."..(as or "Slam")
+ a.grabVictim=b;a.grabUntil=c.now+Brawler.CARRY.time
+ -- (he took it higher than where he started from: the way down is as long as it is from here)
+ if a.state=="Active" then a.untilTime=math.max(a.untilTime,c.now+(k.hang or 0)+Brawler.fallTime(c,a)+.12) end
+ -- (a grip, not a blow: the client stops on it for no longer than it takes to see it)
+ local entry=Brawler.contactImpact(c,b)
+ if entry then entry.hold=true;entry.style="light" end
+ a.carry={serial=a.attackSerial,over=as~=nil,fallAt=c.now+(k.hang or 0),grip=k.grip,skid=k.skid,rest=p.rest or 0,reaction=p.spec.reaction,stun=p.spec.stun,impulse=impulse,cause=cause,
+  gap=(Vector3.new(b.root.Position.X-a.root.Position.X,0,b.root.Position.Z-a.root.Position.Z)).Magnitude}
+ Brawler.event(c,a,"Carry")
+end
+-- Each step of the way down: in his arms, turned to him, at his speed.
+function Brawler.carried(c,a,b,dt)
+ local k=a.carry
+ if k.serial~=a.attackSerial or a.state~="Active" or a.reaction or a.health<=0 or b.health<=0 or c.now>=(a.grabUntil or 0) then
+  -- (let go on the way: struck out of it, or no floor under them) it goes on falling by itself
+  local alive=b.health>0
+  local fall=a.root.AssemblyLinearVelocity
+  Brawler.releaseGrab(a)
+  if alive then Brawler.react(c,b,"Knockdown",Vector3.new(0,math.min(fall.Y,-20),0),k.stun or .5,a,k.cause) end
+  return
+ end
+ local look=Motor.flatLook(a)
+ k.gap+=math.clamp(k.grip-k.gap,-40*dt,40*dt)
+ local at=a.root.Position+look*k.gap
+ local face=Vector3.new(b.root.CFrame.LookVector.X,0,b.root.CFrame.LookVector.Z)
+ face=if face.Magnitude>.05 then face.Unit else -look
+ local angle=math.atan2(face:Cross(-look).Y,face:Dot(-look))
+ local most=math.rad(Brawler.CARRY.turn)*dt
+ face=CFrame.fromAxisAngle(Vector3.yAxis,math.clamp(angle,-most,most)):VectorToWorldSpace(face)
+ b.root.CFrame=CFrame.lookAt(at,at+face)
+ b.root.AssemblyLinearVelocity=a.root.AssemblyLinearVelocity;b.hum:Move(Vector3.zero)
+end
+-- The floor (Combat, the step he touches it): the body is under him, and takes it.
+function Brawler.crash(c,a)
+ local b,k=a.grabVictim,a.carry
+ if not b or not k then return false end
+ local look=Motor.flatLook(a)
+ Brawler.releaseGrab(a)
+ if b.health<=0 then return false end
+ b.root.AssemblyLinearVelocity=Vector3.zero
+ c.damageTag="Slam";local success=c:damage(a,b,k.rest*(a.def.CombatDamage or 1),true,false);c.damageTag=nil
+ local entry=if success then Brawler.contactImpact(c,b) else nil
+ if entry then entry.move="Slam";entry.variant=a.attackVariant;entry.owner=a.id;entry.fighter=a.fighterId;entry.victim=b.id;entry.floor=true;entry.style="slam" end
+ c:pushImpact(b.root.Position-Vector3.new(0,2.6,0),"groundbounce",true,{victim=b.id})
+ local params=c:rayParams(true);params.RespectCanCollide=true
+ local floor=workspace:Raycast(b.root.Position,Vector3.new(0,-5,0),params)
+ Brawler.event(c,a,"Crash")
+ if b.health<=0 then
+  if floor then WorldReaction.landing(c,b,floor,118) end
+  return true
+ end
+ c:applyHitstop(a,b,"slam",false)
+ b.hitMove=tostring(a.clips or a.fighterId)..(if k.over then ".CrashOver" else ".Crash")      -- (somebody on top of him, or not)
+ if k.reaction=="Spiked" then
+  -- (the top of his tree, the last gate) driven in so hard that it comes back up: the floor's own bounce (Brawler.step)
+  Brawler.react(c,b,"Spiked",Vector3.new(0,-90,0)+look*2,k.stun,a,k.cause)
+ else
+  Brawler.react(c,b,"Knockdown",look*k.skid,k.stun,a,k.cause)
+  b.airborne=false;b.airRecoverUsed=false;b.airStringHits=0;b.landedAt=c.now
+  Brawler.event(c,b,"LandedSlam")
+ end
+ b.reactionSource=a
+ if floor then
+  b.root.CFrame=CFrame.new(Vector3.new(b.root.Position.X,floor.Position.Y+Motor.standHeight(b),b.root.Position.Z))*b.root.CFrame.Rotation
+  if k.reaction~="Spiked" then WorldReaction.landing(c,b,floor,118) end
+ end
+ return true
+end
+-- (26/12) A body that comes down on the floor from `from` studs or more is hit by it: harder past `hard` studs/s; it stays down
+-- `least` seconds.
+Brawler.FLOOR={from=2.5,hard=60,least=.42}
 -- `cause` (optional): what threw the body (a move or technique name); a wall
 -- the flight ends on reports it, so the client can say which blow did it.
 -- (27/11, passe 4) The reactions that throw a body: off a wall it stood on
@@ -460,6 +549,7 @@ function Brawler.react(c,a,kind,velocity,duration,source,cause)
  -- reaction marks the body airborne)
  if (kind=="Knockback" or kind=="Launched" or kind=="Knockdown") and typeof(velocity)=="Vector3" then pcall(WorldReaction.blow,c,a,velocity,kind) end
  a.reaction=kind;a.reactionUntil=c.now+duration;a.reactionVelocity=velocity;a.reactionStartedAt=c.now
+ a.fellFrom=a.root.Position.Y
  -- (27/11) a vol plané: a Knockback fast along the floor, from anything but
  -- a light string's blow (Config.Flight); it ends on the back (below, landing)
  a.flung=nil;a.koUp=nil
@@ -585,7 +675,23 @@ function Brawler.recover(c,a,kind,action)
  c:pushImpact(a.root.Position,"recover",false,{owner=a.id,fighter=a.fighterId,kind=action=="Guard" and "guard" or "step"})
  return true,"Recovered"
 end
-function Brawler.start(c,a,name)
+-- (25/12, François: « des enchaînements dans les airs pas cohérents, plusieurs plongeons vers le sol ») Who comes down with his
+-- slam: the kit that holds the body on the way (MoveGraphs airCarry), and anyone whose body to hit is on the floor. The others
+-- send it down and stay up there, then fall as after any blow. (`drop` in Brawler.start: a held jutsu let go over a body.)
+function Brawler.falls(a)
+ if Brawler.carry(a) then return true end
+ local b=a.target
+ return not (b and b.health>0 and b.airborne)
+end
+-- How long the plunge takes from where he is. It starts from rest and accelerates at 320 studs/s² up to 118
+-- (Motor.descend): time that fall, not an instant 118, or the window ends in
+-- mid-air and the recovery hovers there.
+function Brawler.fallTime(c,a)
+ local drop=math.max(6,a.root.Position.Y-(c.match.origin.Y+3.4))
+ local reach=118*118/(2*320)
+ return if drop<=reach then math.sqrt(2*drop/320) else 118/320+(drop-reach)/118
+end
+function Brawler.start(c,a,name,drop)
  Bangla.close(a.pending)
  -- A strike pressed out of a dash or a chase (the arrival strike) takes over
  -- from it: the burst's speed does not carry the body on through its startup
@@ -606,6 +712,8 @@ function Brawler.start(c,a,name)
 	if profile then
 		spec.startup*=profile.startup or 1;spec.active*=profile.active or 1;spec.recovery*=profile.recovery or 1;spec.travel*=profile.travel or 1
 		spec.travelTime=spec.startup+spec.active;spec.range=profile.range or spec.range;spec.angle=profile.angle
+		-- (25/12) a blow from the side wound up longer goes round him as far as before, not further
+		if spec.orbit then spec.orbit*=(Attacks[name].startup+Attacks[name].active)/spec.travelTime end
 		spec.zone=profile.zone or spec.zone;spec.kind=profile.kind or spec.kind;spec.side=profile.side or spec.side
 		spec.chainTool=profile.chainTool;spec.depth=profile.depth or spec.depth;spec.damageScale=profile.damage;spec.offset=profile.offset or spec.offset;spec.width=profile.width or spec.width;spec.impulse=Vector3.new(spec.impulse.X,profile.impulseY or spec.impulse.Y,profile.impulseZ or spec.impulse.Z)
 		-- A weapon's reach: the step-in stops further out (Temari's iron fan).
@@ -643,6 +751,7 @@ function Brawler.start(c,a,name)
  -- connects (the string continues only while it is alive); a string ender
  -- (third light, route, heavy, grab, slam) closes its string now.
  local air=spec.air==true
+ local up=air and (a.airCombo or 0)>=1      -- (in an air string that works: this blow, even its last, is thrown from up there)
  local step=nil
  if spec.chain then
   if not Brawler.stringAlive(c,a,air) then Brawler.breakString(a,air) end
@@ -655,21 +764,16 @@ function Brawler.start(c,a,name)
  -- The swing must reach the client as fast as the contact it leads to.
  c.urgent=true
  local slamWindow=0
- if name=="Slam" then
+ local falls=name=="Slam" and (drop==true or Brawler.falls(a))
+ if falls then
   -- Size the descent so the active window provably ends on or near the floor.
-  local drop=math.max(6,a.root.Position.Y-(c.match.origin.Y+3.4))
-  -- The plunge starts from rest and accelerates at 320 studs/s² up to 118
-  -- (Motor.descend): time that fall, not an instant 118, or the window ends in
-  -- mid-air and the recovery hovers there.
-  local reach=118*118/(2*320)
-  local fall=if drop<=reach then math.sqrt(2*drop/320) else 118/320+(drop-reach)/118
-  slamWindow=math.clamp(fall+.04,.28,1.1)
+  slamWindow=math.clamp(Brawler.fallTime(c,a)+.04,.28,1.1)
  elseif name=="WallDive" then
   -- The dive lasts as long as the flight to the opponent (92 studs/s).
   local gap=(a.target.root.Position-a.root.Position).Magnitude
   slamWindow=math.clamp(gap/88,.16,.5)
  end
- a.pending={kind="Brawl",name=name,spec=spec,hit=false,slamWindow=slamWindow,flow=a.nextFlow==true,step=step,chakraFlow=chakraFlow}
+ a.pending={kind="Brawl",name=name,spec=spec,hit=false,slamWindow=slamWindow,falls=falls or nil,flow=a.nextFlow==true,step=step,chakraFlow=chakraFlow}
  -- (07/11, Studio: the Chidori Nagashi's current lasted 0.23 s, the pending
  -- strike is gone in recovery) the snapshot keeps the nature to its end.
  a.flowShown=if chakraFlow then {serial=a.attackSerial,nature=chakraFlow} else nil
@@ -717,12 +821,14 @@ function Brawler.start(c,a,name)
   local tgt=a.target and a.target.root
   local gap=tgt and (tgt.Position-a.root.Position)
   local inReach=gap~=nil and Vector3.new(gap.X,0,gap.Z).Magnitude<=(spec.range or 5)+4 and math.abs(gap.Y)<10
-  if name=="Slam" or (a.airCombo or 0)>=1 or (not a.airSwingUsed and inReach) then
+  -- (25/12, measured: the last blow of an air string closed it as it started, and lost its hold: wound up longer, he fell a stud
+  -- and a half under the body he was sending away) a route's blow is held as the ones before it.
+  if name=="Slam" or up or (a.airCombo or 0)>=1 or (not a.airSwingUsed and inReach) then
    -- Combat convergence (Studio: the body hung still ~0.4 s after the last
    -- air hit, a hover): the hold covers the swing itself; through the
    -- recovery gravity takes the body back (the juggled body falls with it, so
    -- the string still reaches). The slam keeps its full hold.
-   a.airHold=c.now+spec.startup+math.max(spec.active,slamWindow)+(if name=="Slam" then spec.recovery+.18 else .06)
+   a.airHold=c.now+spec.startup+math.max(spec.active,slamWindow)+(if falls then spec.recovery+.18 else .06)
   end
   a.airSwingUsed=true
  end
@@ -858,7 +964,8 @@ function Brawler.request(c,a,action)
    return Brawler.start(c,a,"WallDive")
   end
  end
- if a.grabVictim then
+ -- (25/12) taking him down in his arms is no grab to throw from: the button hammered on the way let go of him in mid-air
+ if a.grabVictim and not a.carry then
   if action=="Attack" or action=="Heavy" or action=="Grab" or action=="ThrowUp" then
    return Brawler.start(c,a,if action=="Heavy" or action=="ThrowUp" then "ThrowUp" else "Throw")
   end
@@ -904,7 +1011,11 @@ function Brawler.request(c,a,action)
    return ok
   end
   if action=="Heavy" then
-   if a.airborne then return arrival(Brawler.start(c,a,"Slam")) end
+   if a.airborne then
+    local ok=Brawler.start(c,a,"Slam")
+    if ok~=false then Brawler.over(c,a) end
+    return arrival(ok)
+   end
    return arrival(Brawler.start(c,a,"Launcher"))
   end
   if action=="Attack" then
@@ -1004,7 +1115,9 @@ function Brawler.request(c,a,action)
     a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+look)
     a.airborne=true
     local ok=Brawler.start(c,a,"Slam")
-    if a.pending then a.vault={goal=b.root.Position+Vector3.new(0,2.4,0)-look*1.2,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial} end
+    -- (25/12, measured: the body he was going over still went up, and the heel came down three studs under it) over him where
+    -- he is, not where he was (Combat follows `over`).
+    if a.pending then a.vault={goal=b.root.Position+Vector3.new(0,2.4,0)-look*1.2,over=Vector3.new(0,2.4,0)-look*1.2,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial} end
     if a.pending then a.pending.spec.damage=17;a.pending.spec.impulse=Vector3.new(0,-90,8);a.attackVariant="LionBarrage" end
     c:cue(a,"LION COMBO",.9);Brawler.event(c,a,"LionCombo")
     return ok
@@ -1020,6 +1133,7 @@ function Brawler.request(c,a,action)
    -- heavy is the salto heel kick (punishable), never a safe drop.
    if (a.airCombo or 0)>=1 or c.now-(a.airStringAt or -10)<1.0 then
     local ok=Brawler.start(c,a,"Slam")
+    if ok~=false then Brawler.over(c,a) end
     -- Naruto's ends with his clones driving the body down (MoveGraphs airCloneDrive).
     if ok~=false and a.pending and graph.airCloneDrive and a.target and a.target.health>0 then require(script.Parent.Legion).airDrive(c,a,a.target) end
     return ok
@@ -1035,7 +1149,8 @@ function Brawler.request(c,a,action)
     local look=b.root.Position-a.root.Position;look=Vector3.new(look.X,0,look.Z)
     look=if look.Magnitude>.1 then look.Unit else Motor.flatLook(a)
     a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+look)
-    a.vault={goal=b.root.Position+Vector3.new(0,2.2,0)-look*2.2,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial}
+    -- (25/12) level with him, an arm's length away: the salto's own leg is what comes down on him (p11_poses.py AirFlip)
+    a.vault={goal=b.root.Position+Vector3.new(0,.3,0)-look*3.9,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial}
     Brawler.event(c,a,"AirDive")
    end
    return ok
@@ -1260,18 +1375,22 @@ function Brawler.airFinisher(c,a,f)
  local side=look:Cross(Vector3.yAxis)
  -- (Continuity blocker) It vaults there through the startup (Combat's vault
  -- step), not a relocation.
- local goal=b.root.Position+Vector3.new(0,1.8,0)+side*3
+ -- (25/12) The kit that takes the body down in his arms goes to it instead (Brawler.takeHold).
+ a.finisher=use.name
+ local hold=Brawler.carry(a)
+ local goal=b.root.Position+(if hold then Vector3.new(0,.15,0)-look*(hold.grip+.2) else Vector3.new(0,1.8,0)+side*3)
  a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+look)
  a.airborne=true
  local ok=Brawler.start(c,a,"Slam")
  local p=a.pending
- if p then a.vault={goal=goal,untilTime=c.now+p.spec.startup,serial=a.attackSerial} end
+ if not p then a.finisher=nil end
+ if p then a.vault={goal=goal,over=goal-b.root.Position,untilTime=c.now+p.spec.startup,serial=a.attackSerial,hold=hold~=nil or nil} end
  if p then
   if use.damage then p.spec.damage=use.damage end
   if use.impulse then p.spec.impulse=use.impulse end
   if use.reaction then p.spec.reaction=use.reaction;p.spec.feedback=use.reaction end
   if use.stun then p.spec.stun=use.stun end
-  a.attackVariant=use.name
+  a.attackVariant=use.name;a.finisher=nil
   -- (21/11, DEC-045) The top of Lee's tree (SkillTrees LotusEntry): the
   -- Lotus drives the body in so it bounces, and he comes back feet first on
   -- the bounce (the ground bounce below calls Brawler.lotusEntry).
@@ -1668,6 +1787,9 @@ function Brawler.hit(c,a,p)
    local params=OverlapParams.new();params.FilterType=Enum.RaycastFilterType.Include;params.FilterDescendantsInstances={b.model}
    if #workspace:GetPartBoundsInBox(donor.hitbox.CFrame,donor.hitbox.Size,params)==0 then return false end
   else
+   -- (25/12) taken in his arms: this contact does a share of it, the floor the rest (Brawler.crash)
+   local k=p.name=="Slam" and b.airborne and Brawler.carry(a)
+   if k then p.whole=p.whole or p.spec.damage or 0;p.spec.damage=p.whole*k.first;p.rest=p.whole*(1-k.first) end
    success,guarded,protected=Bangla.tryHit(c,a,p)
    if not success then return false end
   end
@@ -1765,7 +1887,8 @@ function Brawler.hit(c,a,p)
  -- Super armour (Families Heavy buff): a plain hit-stun strike does not stop him.
  local Families=require(script.Parent.Families)
  if not (spec.reaction=="HitStun" and Families.withstands(b,c.now,false,spec.damage or 0)) then
-  Brawler.react(c,b,spec.reaction,impulse,spec.stun,a,a.attackVariant or p.name)
+  if p.rest and b.airborne then Brawler.takeHold(c,a,b,p,impulse)
+  else Brawler.react(c,b,spec.reaction,impulse,spec.stun,a,a.attackVariant or p.name) end
  end
  Techniques.awakenedReact(c,a,b,p)
  -- A family strike (Families Strike/Teleport) adds its contact fields; so
@@ -1796,7 +1919,8 @@ function Brawler.hit(c,a,p)
   c:cue(a,"KNOCK AWAY • E TO CHASE",.7)
  end
  if p.name=="Air1" or p.name=="Air2" then Brawler.event(c,a,"AirHit") end
- if p.name=="Slam" then Brawler.event(c,a,"SlamHit");a.airHold=0 end
+ -- (25/12) the one who falls with it is no longer held; the others stay up there the time of their gesture
+ if p.name=="Slam" then Brawler.event(c,a,"SlamHit");a.airHold=if p.falls then 0 else c.now+Brawler.OVER.stay end
  if p.name=="Throw" or p.name=="ThrowUp" then
   Brawler.event(c,a,"ThrowHit")
   -- Projection -> pursuit: the thrown body can be chased to where it lands.
@@ -1805,9 +1929,29 @@ function Brawler.hit(c,a,p)
  Brawler.event(c,a,"Hit");return true
 end
 -- (pure) The blow as its clips call it ("Lion.Light1"): bare-handed and not a variant, whose gesture is another one.
+-- (25/12, the air) A finisher that rides on another blow answers to its own name (Taken.Lion.LionBarrage), when it has an answer.
 function Brawler.moveName(a,name)
- if a.attackVariant~=nil or a.armed==true or not name then return nil end
- return tostring(a.clips or a.fighterId).."."..name
+ if a.armed==true or not name then return nil end
+ return tostring(a.clips or a.fighterId).."."..tostring(a.attackVariant or name)
+end
+-- (25/12, François: « après, vois les animes en l'air ») The slam comes from above: through its startup he goes over the body that
+-- hangs there, and stays over it as it falls (measured before: he hit it from 1.5 studs under it to 3.3 over it, the same clip).
+Brawler.OVER={up=1.6,back=3.9,reach=9,height=7,stay=.16}
+function Brawler.over(c,a)
+ local b,O=a.target,Brawler.OVER
+ if not a.pending or not a.airborne or not b or b.health<=0 or not b.airborne then return end
+ local to=b.root.Position-a.root.Position
+ local flat=Vector3.new(to.X,0,to.Z)
+ if flat.Magnitude>O.reach or math.abs(to.Y)>O.height then return end
+ local look=if flat.Magnitude>.1 then flat.Unit else Motor.flatLook(a)
+ -- (he who takes hold of it goes to it, chest to chest)
+ local k=Brawler.carry(a)
+ local from=if k then Vector3.new(0,.15,0)-look*(k.grip+.2) else Vector3.new(0,O.up,0)-look*O.back
+ a.vault={goal=b.root.Position+from,over=from,untilTime=c.now+a.pending.spec.startup,serial=a.attackSerial,hold=k~=nil or nil}
+end
+-- On his way to take hold of the body (Combat:separate leaves the two alone).
+function Brawler.holding(a)
+ return a.vault~=nil and a.vault.hold==true and a.vault.serial==a.attackSerial and (a.state=="Startup" or a.state=="Active")
 end
 -- Degrees/s a held body turns to its grabber (07/11, game feel).
 Brawler.GRAB_TURN=900
@@ -1815,7 +1959,8 @@ function Brawler.step(c,a,dt)
  if a.buffered and c.now>a.buffered.expires then a.buffered=nil end
  if a.grabVictim then
   local b=a.grabVictim
-  if c.now>=(a.grabUntil or 0) or a.health<=0 or b.health<=0 then Brawler.releaseGrab(a)
+  if a.carry then Brawler.carried(c,a,b,dt)
+  elseif c.now>=(a.grabUntil or 0) or a.health<=0 or b.health<=0 then Brawler.releaseGrab(a)
   else
    local pos=a.root.Position+a.root.CFrame.LookVector*2.6
    local delta=pos-b.root.Position
@@ -1918,6 +2063,7 @@ function Brawler.step(c,a,dt)
     velocity=skid*math.exp(-dt*7)
    elseif airReactions[a.reaction] then
     velocity+=Vector3.new(0,-75*dt,0)
+    a.fellFrom=math.max(a.fellFrom or a.root.Position.Y,a.root.Position.Y)
     local hit=Motor.flight(a,c,velocity*dt)
     -- (Studio check 28/10: a body knocked into a supply crate flew over it.)
     -- The sweep runs at the root, three studs up: a low prop (a crate, a
@@ -1943,6 +2089,7 @@ function Brawler.step(c,a,dt)
       -- back up once, low, for a pick-up.
       a.groundBounced=true;a.reaction="Juggled";a.reactionUntil=c.now+.62
       velocity=Vector3.new(velocity.X*.3,30,velocity.Z*.3)
+      a.hitMove="Floor.Bounce"      -- (26/12) (it is the floor's blow now: the first one was played over again on his way up)
       c:pushImpact(a.root.Position-Vector3.new(0,2.6,0),"groundbounce",true,{victim=a.id})
       Brawler.event(c,a,"GroundBounce")
       -- (21/11, DEC-045) Lee's Lotus into the Dynamic Entry: he meets the bounce.
@@ -1957,7 +2104,17 @@ function Brawler.step(c,a,dt)
      end
      if hit.Normal.Y>.5 and velocity.Y<0 then
       if a.reaction=="Spiked" then a.reaction="Knockdown";a.groundPose="Knockdown";a.reactionUntil=c.now+.6;a.invulnerableUntil=c.now+.85 end
-      if a.reaction=="Knockdown" then a.reactionUntil=math.min(a.reactionUntil,c.now+.55);Brawler.event(c,a,"LandedSlam") end
+      if a.reaction=="Knockdown" then
+       a.reactionUntil=math.min(a.reactionUntil,c.now+.55);Brawler.event(c,a,"LandedSlam")
+       -- (26/12, François: « corriger ce qui n'est pas cohérent [...] dans l'anim elle-même ») fallen from up there: the floor hits
+       -- him, and he stays on it long enough for it to be seen (a long fall outlived its own reaction: he stood up as he touched it)
+       local F=Brawler.FLOOR
+       if (a.fellFrom or 0)-a.root.Position.Y>=F.from then
+        a.hitMove=if -velocity.Y>=F.hard then "Floor.Hard" else "Floor.Soft";a.reactionStartedAt=c.now
+        a.reactionUntil=math.max(a.reactionUntil,c.now+NinjaArts.downTime(a,F.least))
+        a.invulnerableUntil=math.max(a.invulnerableUntil or 0,a.reactionUntil+.24)
+       end
+      end
       if a.reaction=="Knockback" and a.flung then
        -- (27/11) the vol plané comes down on its back: it bounces, slides
        -- and lies there (Config.Flight.Down) before the usual get-up

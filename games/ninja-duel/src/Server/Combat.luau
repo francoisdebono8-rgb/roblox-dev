@@ -2180,10 +2180,11 @@ function Combat:updateActor(a,dt)
 	elseif a.state=="Startup" and a.vault and a.vault.serial==a.attackSerial and now<a.vault.untilTime+.05 then
 		-- (Continuity blocker) A vault over the body (the Lion Combo's flip):
 		-- a short kinetic arc to its point, never a relocation.
+		if a.vault.over and a.target then a.vault.goal=a.target.root.Position+a.vault.over end
 		local to=a.vault.goal-a.root.Position
 		local left=math.max(.03,a.vault.untilTime-now)
 		a.aimIntent={target=a.vault.goal,speed=math.clamp(to.Magnitude/left,20,160),acceleration=4000}
-	elseif a.state=="Active" and a.pending and a.pending.kind=="Brawl" and a.attackName=="Slam" then
+	elseif a.state=="Active" and a.pending and a.pending.kind=="Brawl" and a.attackName=="Slam" and a.pending.falls then
   -- The slam owns a continuous plunge: a constant downward velocity with bounded
   -- acceleration, plus a gentle drift onto the victim. No per-frame correction.
   local delta=a.target.root.Position-a.root.Position
@@ -2193,12 +2194,16 @@ function Combat:updateActor(a,dt)
    -- the plunge (vertical velocity pulled toward 0) and moved it twice.
    Motor.travel(a,self,horizontal,math.min(horizontal.Magnitude-2.7,42*dt))
   end
-  if a.airborne then
+  if a.airborne and a.carry and now<a.carry.fallAt then
+   -- (25/12) he has just taken hold of it: the two of them tip over before they go down
+   a.root.AssemblyLinearVelocity=Vector3.zero
+  elseif a.airborne then
    local landed=Motor.descend(a,self,118,dt)
    if landed or a.root.Position.Y<=self.match.origin.Y+3.6 then
     a.hum:ChangeState(Enum.HumanoidStateType.Landed)
     a.airborne=false;a.airHold=0
     a.root.AssemblyLinearVelocity=Vector3.zero
+    if a.carry then Brawler.crash(self,a) end
    end
   end
 	elseif (a.state=="Startup" or a.state=="Active") and a.pending and a.pending.kind=="Brawl" and a.pending.spec.air and not a.pending.spec.orbit then
@@ -2276,7 +2281,14 @@ function Combat:updateActor(a,dt)
    if spec.orbit and a.state~="Recovery" then
     -- Lateral routes: swing around the opponent's guard while striking (an
     -- air switch vaults all the way to the other side).
-    if spec.air then Motor.flight(a,self,tangent*(a.angleSide or 1)*dt*spec.orbit)
+    if spec.air then
+     -- (25/12, measured on the drawn fight: he ended the turn 5.1 studs off and up to 2.3 under him, his heel in the
+     -- void) at arm's length all the way round, and level with him, as every other blow of the air.
+     local to=a.target.root.Position-a.root.Position
+     local out=Vector3.new(to.X,0,to.Z)
+     local over=out.Magnitude-(spec.contact or 3.6)
+     local near=if over>0 and over<8 then out.Unit*math.min(over,34*dt) else Vector3.zero
+     Motor.flight(a,self,tangent*(a.angleSide or 1)*dt*spec.orbit+near+Vector3.new(0,if math.abs(to.Y)<.3 then 0 else math.clamp(to.Y,-48*dt,48*dt),0))
     else Motor.travel(a,self,tangent*(a.angleSide or 1),dt*spec.orbit) end
    elseif a.fighterId=="Flashstep" and spec.angle then
     Motor.travel(a,self,tangent*(if spec.angle<0 then -1 else 1),dt*(if a.airborne then 9 else 7))
@@ -2314,7 +2326,7 @@ function Combat:updateActor(a,dt)
 		-- Chase, slam drift and any other aimed motion outrank the hover window;
 		-- hovering exists to hold a fighter still, never to cancel their movement.
 		Motor.step(a,self,dt,now)
-	elseif a.state=="Active" and a.attackName=="Slam" and a.airborne then
+	elseif a.state=="Active" and a.attackName=="Slam" and a.airborne and a.pending and a.pending.falls then
 		-- The slam branch above already drove this frame's plunge; holding the
 		-- body here would zero it every frame (a ~5 studs/s float, not a dive).
 	elseif now<(a.airHold or 0) and a.airborne then
@@ -2843,6 +2855,8 @@ end
 function Combat:separate()
 	local a,b=self.actors[1],self.actors[2]
 	if not a or not b or a.grabVictim or b.grabVictim then return end
+	-- (25/12) nor when one goes to the other to take hold of him in the air (Brawler.takeHold)
+	if Brawler.holding(a) or Brawler.holding(b) then return end
 	if a.ultimateRunning or b.ultimateRunning then return end
 	if a.health<=0 and b.health<=0 then return end
 	if a.health<=0 then return self:separateFallen(a,b) end

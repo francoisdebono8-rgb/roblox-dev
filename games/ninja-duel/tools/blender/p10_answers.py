@@ -181,7 +181,7 @@ def received(kit, times, blows, blows9):
         # the foot behind catches him, the one in front comes back under him; both are carried as far as he is
         gone = carried(end); aside = A.get("aside", 0.0); b = BASE["RL"]["foot"]; c = BASE["LL"]["foot"]; swept = A.get("swept")
         if swept == "LL":                         # the front leg taken from under him: it goes across, he hops on the other, it comes back
-            feet["LL"].step(U + .004, U + .11, [c[0] + .75, c[1] + Z + .35], 30, 0, .3); feet["RL"].step(step(.30), step(.62), [b[0] + .1, b[1] + Z + gone], -35, -8); feet["LL"].step(step(.64), step(.97), [c[0], c[1] + Z + gone], 10)
+            feet["LL"].step(U + .004, U + .11, [c[0] + A.get("across", .75), c[1] + Z + .35], 30, 0, .3); feet["RL"].step(step(.30), step(.62), [b[0] + .1, b[1] + Z + gone], -35, -8); feet["LL"].step(step(.64), step(.97), [c[0], c[1] + Z + gone], 10)
         else:
             feet["RL"].step(step(.02), step(.42), [b[0] + aside, b[1] + Z + gone], -35, -8); feet["LL"].step(step(.20 if not aside else .3), step(.80), [c[0] + aside * .6, c[1] + Z + gone], 10)
         at_[name] = (U, end, free); prev = still; U += end; Z += gone

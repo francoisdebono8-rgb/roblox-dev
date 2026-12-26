@@ -119,9 +119,20 @@ test("Primary Lotus: the air heavy in the shadow window drives the body into the
  assert(a.attackName=="Slam" and a.attackVariant=="PrimaryLotus","the air heavy was not the Primary Lotus ("..tostring(a.attackVariant)..")")
  assert(math.abs((health-a.health)-10)<.01,string.format("the lotus cost %.1f health instead of 10",health-a.health))
  assert(ev(a,"PrimaryLotus")==1,"the lotus was not reported")
+ -- (26/12, François: « pour Lee, il faut qu'il prenne l'adversaire avec lui et lui fasse cogner ») It takes hold of him first, a
+ -- quarter of it; the two of them go down together, and the floor does the rest.
  until_(c,1.2,function() return b.health<victim end,"the Primary Lotus never landed")
- assert(victim-b.health>=14,string.format("the Primary Lotus was light (%.1f)",victim-b.health))
- until_(c,.6,function() return b.reaction=="Knockdown" end,"the lotus did not knock the body down")
+ local hold=victim-b.health
+ assert(b.reaction=="Grabbed" and b.grabbedBy==a and a.grabVictim==b,"the lotus did not take hold of him ("..tostring(b.reaction)..")")
+ local high,apart=b.root.Position.Y,0
+ until_(c,1.2,function()
+  if b.reaction=="Grabbed" then apart=math.max(apart,(a.root.Position-b.root.Position).Magnitude) end
+  return b.reaction~="Grabbed"
+ end,"he never let go of him")
+ assert(ev(a,"Crash")==1 and high-b.root.Position.Y>4,"he did not take him down to the floor")
+ assert(apart<4.5,string.format("they came apart on the way down (%.1f studs)",apart))
+ assert(victim-b.health>=14 and hold<(victim-b.health)*.4,string.format("the Primary Lotus was light, or did not wait for the floor (%.1f, %.1f of it for the hold)",victim-b.health,hold))
+ assert(b.reaction=="Knockdown" and not a.airborne,"the lotus did not knock the body down")
  -- Sasuke keeps his own finisher in the same window.
  local c2,x,y=H.duel("Lion","Mirage");place(c2,x,y)
  assert(press(c2,x,"Attack"));chain(c2,x);assert(press(c2,x,"Attack"))

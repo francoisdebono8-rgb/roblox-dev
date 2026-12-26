@@ -60,7 +60,8 @@ static void raster(const Cam *c, const T *t, int n, int base) {
                 if (none) continue;
                 float dz = b1x * (z[1] - z[0]) + b2x * (z[2] - z[0]), z0 = z[0] + b1c * (z[1] - z[0]) + b2c * (z[2] - z[0]);
                 float *zb = zbuf + (size_t)py * w; int32_t *ib = idb + (size_t)py * w;
-                for (int px = (int)ceilf(lo); px <= (int)floorf(hi); px++) { float d = z0 + dz * (px + .5f); if (d > zb[px]) { zb[px] = d; ib[px] = base + i; } }
+                int px0 = (int)ceilf(lo), px1 = (int)floorf(hi); if (px0 < 0 || px1 > w - 1) continue;      /* (a sliver of a triangle, no width to speak of: its span is not a number) */
+                for (int px = px0; px <= px1; px++) { float d = z0 + dz * (px + .5f); if (d > zb[px]) { zb[px] = d; ib[px] = base + i; } }
             }
         }
     }

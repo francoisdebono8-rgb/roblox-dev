@@ -89,7 +89,7 @@ function BodyState.release(c,a,action)
 	a.state="Neutral";a.untilTime=c.now;a.evade=nil
 	Brawler.breakString(a,a.airborne==true)
 	BodyState.finish(c,a,"release")
-	local ok=Brawler.start(c,a,move)
+	local ok=Brawler.start(c,a,move,true)      -- (out of the air: he comes down with it, whoever he is)
 	local p=a.pending
 	if ok==false or not p then return ok end
 	p.spec.damage=st.Damage or p.spec.damage

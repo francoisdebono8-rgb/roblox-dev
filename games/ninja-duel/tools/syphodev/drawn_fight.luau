@@ -33,11 +33,11 @@ local function visual(x,other)
 	end
 	local at=k.held or clock
 	if x.attackName~=k.name or (x.attackSerial or 0)~=k.serial then k.name=x.attackName;k.serial=x.attackSerial or 0;k.blow=(k.blow or 0)+1;k.at=clock-math.clamp(c.now-(x.attackStarted or c.now),0,.12) end
-	if x.reaction~=k.reaction or (x.reaction and (x.impactSerial or 0)~=k.impact) then k.reaction=x.reaction;k.hit=clock end
-	k.impact=x.impactSerial or 0
+	if Presentation.struckAgain(k,x) then k.hit=clock end
 	local v={id=x.id,fighterId=x.fighterId,clips=x.clips,health=x.health,maxHealth=x.def.Health,state=x.state,airborne=x.airborne,reaction=x.reaction,attackName=x.attackName,
 		attackSerial=x.attackSerial or 0,attackVariant=x.attackVariant,whiffed=if x.state=="Recovery" and x.attackWhiffed then true else nil,impactSerial=x.impactSerial or 0,
 		impactHeavy=x.impactHeavy,impactStyle=x.impactStyle,hitFrom=x.hitFrom,hitAngle=x.hitAngle,hitStrength=x.hitStrength or 0,hitZone=x.hitZone,hitKind=x.hitKind,hitTwist=x.hitTwist,hitMove=x.hitMove,
+		flung=if x.flung and (x.reaction=="Knockback" or x.reaction=="Knockdown") then true else nil,
 		groundPose=x.groundPose,groundSide=x.groundSide,velocity=x.root.AssemblyLinearVelocity,speed=V.new(x.root.AssemblyLinearVelocity.X,0,x.root.AssemblyLinearVelocity.Z).Magnitude,
 		position=x.root.Position,lookAt=other.root.Position,guardImpact=math.max(0,(x.guardImpact or 0)-c.now),turn=x.turnRate or 0,events={Parry=x.events and x.events.Parry},combo=x.combo,cue=if (x.cueUntil or 0)>c.now then x.cue else ""}
 	v.reactionFor=if x.reaction=="HitStun" then x.reactionUntil-(x.reactionStartedAt or x.reactionUntil) else nil
@@ -48,15 +48,41 @@ local function visual(x,other)
 	return v
 end
 -- The struck body is held where the blow met it while the screen stops, then let go (Presentation.held).
-local holdAt,letGo,gap=nil,nil,V.zero
+-- And the one who comes down on him with him (Presentation.rides).
+local keep={}
 local function drawnRoot(x)
 	local cf=x.root.CFrame
-	if x~=struck or not x.reaction and not holdAt and not letGo then return cf end
-	if clock<freeze then holdAt=holdAt or cf.Position;letGo=nil;gap=holdAt-cf.Position
-	elseif holdAt then holdAt=nil;letGo=clock end
-	if holdAt then return cf.Rotation+holdAt end
-	if letGo and Presentation.held then return cf.Rotation+(cf.Position+gap*Presentation.held(clock-letGo)) end
+	local h=keep[x] or {};keep[x]=h
+	if clock<freeze and (h.at or (x==struck and (x.reaction~=nil or h.free~=nil)) or (Presentation.rides and Presentation.rides(x))) then
+		h.at=h.at or cf.Position;h.free=nil;h.gap=h.at-cf.Position
+		return cf.Rotation+h.at
+	end
+	if h.at then h.at=nil;h.free=clock end
+	if h.free then return cf.Rotation+(cf.Position+h.gap*Presentation.back(x,clock-h.free,h.gap)) end
 	return cf
+end
+-- What he presses, one after the other (what={"plan","air.spike"}): each once the blow before it has landed (or at its time).
+-- dir: where the stick is held, seen from him: F to the other one, B away, R, L.
+local L1={act="Attack",at=.35}
+local L={act="Attack"}
+local UP={L1,L,{act="Attack",dir="F"},{act="Pursuit",wait=.12}}                 -- two blows, then the route that sends him up, and up after him
+local function then_(first,...) local out=table.clone(first);for _,x in {...} do table.insert(out,x) end;return out end
+local PLANS={
+	["air.string"]=then_(UP,L,L,L,L),["air.drive"]=then_(UP,L,{act="Attack",dir="F"}),["air.spike"]=then_(UP,L,{act="Attack",dir="B"}),
+	["air.switch"]=then_(UP,L,{act="Attack",dir="R"},L),["air.slam"]=then_(UP,L,L,{act="Heavy"}),["air.finisher"]=then_(UP,{act="Heavy"}),["air.gate"]=then_(UP,{act="Heavy"}),["air.plain"]=then_(UP,L,L,{act="Heavy"}),["air.hurt"]=then_(UP,{act="Heavy"}),
+	["jump.light"]={{act="Jump",at=.3},{act="Attack",wait=.16}},["jump.heavy"]={{act="Jump",at=.3},{act="Heavy",wait=.2}},
+	heavy={{act="Heavy",at=.35}},launcher={L1,L,{act="Heavy"}},knee={L1,{act="Heavy"}},low={L1,L,{act="Attack",dir="B"}},side={L1,L,{act="Attack",dir="R"},L},
+	grab={{act="Grab",at=.35},{act="Attack",wait=.3}},["grab.up"]={{act="Grab",at=.35},{act="Heavy",wait=.3}},
+	dash={{act="Attack",at=.35}},run={{act="Attack",at=.75,run=true}},["run.heavy"]={{act="Heavy",at=.75,run=true}},
+}
+local plan,step,waited=what[1]=="plan" and PLANS[what[2]] or nil,1,nil
+if what[1]=="plan" then
+	assert(plan,"no plan named "..tostring(what[2]))
+	-- (his finisher in the gate, the one he has left when he is hurt; air.plain: too late for a finisher, the kit's own slam)
+	if what[2]=="air.gate" then a.awakenUntil=c.now+60 elseif what[2]=="air.hurt" then a.health=22;a.hum.Health=22 end
+	-- (a dash is thrown from further, a run from further still)
+	local d=if what[2]=="dash" then 9 elseif string.sub(what[2],1,3)=="run" then 26 else nil
+	if d then c:relocate(a,V.new(0,3,d/2));c:relocate(b,V.new(0,3,-d/2)) end
 end
 local rows,hits={},{}
 local WAYS={L=V.new(-1,0,0),R=V.new(1,0,0),B=V.new(0,0,1),F=V.new(0,0,-1)}
@@ -65,6 +91,31 @@ local gone,blocked=false,0
 local start=c.now
 local press,pressed,health,last=.35,0,b.health,nil
 for f=0,math.floor(seconds*60) do
+	if what[2]=="air.plain" and what[1]=="plan" then a.lionUntil=0 end
+	if plan then
+		local now=plan[step]
+		local away=(b.root.Position-a.root.Position)*V.new(1,0,1)
+		local to=if away.Magnitude>.05 then away.Unit else a.root.CFrame.LookVector
+		local stick={F=to,B=-to,R=V.new(-to.Z,0,to.X),L=V.new(to.Z,0,-to.X)}
+		local run=now and now.run or (plan[step-1] and plan[step-1].run and #hits==0)
+		a.sprinting=run==true;a.sprintHeld=run==true
+		a.move=if run then to elseif now and now.dir and (step==1 or #hits>=step-1-(plan.free or 0)) then stick[now.dir] else V.zero
+		if now then
+			-- (what the steps before it had to land: a jump, a chase and a grab land nothing)
+			local due=0
+			for k=1,step-1 do if plan[k].act=="Attack" or plan[k].act=="Heavy" then due+=1 end end
+			local ready=if now.at then clock>=now.at else #hits>=due
+			if now.dir and ready then a.move=stick[now.dir] end
+			if ready and now.wait then waited=waited or clock;ready=clock-waited>=now.wait end
+			if ready then
+				local serial=a.attackSerial or 0
+				local ok=c:request(a,now.act,to)
+				-- (some follow him up by themselves: nothing to press)
+				if now.act=="Pursuit" and (a.state=="Pursuit" or a.airborne) then ok=true end
+				if ok and (now.act~="Attack" and now.act~="Heavy" or (a.attackSerial or 0)~=serial or a.buffered) then step+=1;waited=nil end
+			end
+		end
+	end
 	if what[1]=="miss" and clock>=press-.1 then b.move=b.root.CFrame:VectorToWorldSpace(V.new(0,0,1)) end
 	if what[1]=="guard" and f==8 then c:request(b,"Guard",b.root.CFrame.LookVector) end
 	-- (his guard for the last blow of a string: as soon as he is let go)
@@ -76,12 +127,13 @@ for f=0,math.floor(seconds*60) do
 	if what[1]=="dodge" and pressed==1 and not gone and a.attackName==what[2] and c.now-(a.attackStarted or c.now)>=Presentation.contactOf(what[2],kit)-.1 then
 		gone=true;b.move=b.root.CFrame:VectorToWorldSpace(WAYS[what[3] or "L"]);c:request(b,"Dodge",b.root.CFrame.LookVector)
 	end
-	if not alone and clock>=press and pressed<blows then if c:request(a,"Attack",a.root.CFrame.LookVector) then pressed+=1 end;press+=.05 end
+	if not alone and not plan and clock>=press and pressed<blows then if c:request(a,"Attack",a.root.CFrame.LookVector) then pressed+=1 end;press+=.05 end
 	-- (the harness steps the server by hundredths: as many as the frame's time asks for)
 	clock+=1/60;local t1=c.now;while c.now-start<clock-.005 do H.step(c,.01);if c.now==t1 then break end;t1=c.now end
 	if (b.guardImpact or 0)>blocked then health=b.health end      -- (what a guard lets through)
 	if b.health<health-.01 then
-		freeze=clock+(Presentation.STEP_STOP[Presentation.stepOf(a.attackName)] or .07);table.insert(hits,{frame=f,move=a.attackName,lost=health-b.health,after=c.now-(a.attackStarted or c.now),gap=(a.root.Position-b.root.Position).Magnitude});health=b.health
+		local grip=b.reaction=="Grabbed" and Presentation.STEP_STOP.hold
+		freeze=clock+(grip or Presentation.STEP_STOP[Presentation.stepOf(a.attackName)] or .07);table.insert(hits,{frame=f,move=a.attackName,lost=health-b.health,after=c.now-(a.attackStarted or c.now),gap=(a.root.Position-b.root.Position).Magnitude});health=b.health
 	end
 	if (b.guardImpact or 0)>blocked then
 		blocked=b.guardImpact;freeze=math.max(freeze,clock+Presentation.STOP.block);table.insert(hits,{frame=f,move=a.attackName,lost=0,blocked=true,after=c.now-(a.attackStarted or c.now),gap=(a.root.Position-b.root.Position).Magnitude})
@@ -95,9 +147,11 @@ for f=0,math.floor(seconds*60) do
 	end
 	for name,x in {a=a,b=b} do
 		local v=shown[x]
+		local drawn=drawnRoot(x)
+		v.late=drawn.Position.Y-x.root.Position.Y
 		local mode=Motion.present(x.model,v,{attackElapsed=v.attackElapsed,reactionElapsed=v.reactionElapsed},1/60)
 		local j={};for key,m in x.model.joints do j[key]=m.Transform end
-		frame[name]={root=drawnRoot(x),joints=j,mode=mode,state=x.state,move=x.attackName,reaction=x.reaction,seen=v}
+		frame[name]={root=drawn,joints=j,mode=mode,state=x.state,move=x.attackName,reaction=x.reaction,seen=v}
 	end
 	table.insert(rows,frame)
 end

@@ -2689,7 +2689,8 @@ function UI:render(data)
 		elseif h.wall then (if pad then "× — LEAP OFF  •  "..P.WallDetach.." — DROP" else "SPACE — LEAP OFF  •  "..K.WallDetach.." — DROP")
 		-- (Audit 04/11) the pad's feint is R1 + R2 and its throw break L1 + □.
 		elseif h.state=="Startup" and h.attackName=="Heavy" then (if pad then P.Feint.." — FEINT" else K.Feint.." — FEINT")
-		elseif h.reaction=="Grabbed" then (if pad then P.Grab else K.Grab).." — BREAK FREE"
+		-- (26/12: not out of the arms of the one who takes him down, Server/Brawler.takeHold)
+		elseif h.reaction=="Grabbed" and b.attackName~="Slam" then (if pad then P.Grab else K.Grab).." — BREAK FREE"
 		-- (QA 12/11: « KNOCK AWAY • E TO CHASE » and « E / SPACE – CHASE » at
 		-- once) the chase is said once: the cue says it, the hint stays quiet.
 		elseif h.pursuit>0 and not UI.cueNamesChase(self.cue.Text) then (if pad then "× — CHASE" else Controls.KeyLabel.Pursuit.." / SPACE — CHASE")

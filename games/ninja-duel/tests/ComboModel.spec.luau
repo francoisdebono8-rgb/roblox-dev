@@ -591,7 +591,9 @@ test("re-engage: an unlocked dash is a straight reposition, not a homing one",fu
  assert(moved.Magnitude>10,"the unlocked dash barely moved ("..string.format("%.1f",moved.Magnitude)..")")
  assert(moved.Unit:Dot(line)>.9,"the unlocked dash homed onto the opponent")
 end)
-test("the AI re-engages: every CORE4 bot dashes or chases within a minute, without wedging",function()
+-- (26/12) One minute of one fight said it all: the blows of the air wound up longer, and the same bot that comes back six times a
+-- minute (12 minutes measured before, 12 after: 6.5 and 5.8) did not in that very minute. Three minutes each, and more asked.
+test("the AI re-engages: every CORE4 bot dashes or chases, minute after minute, without wedging",function()
  local saved=H.envBase.Random
  H.envBase.Random={new=function(seed)
   local state=(seed or 1)*2654435761%4294967296
@@ -602,9 +604,11 @@ test("the AI re-engages: every CORE4 bot dashes or chases within a minute, witho
  local ok,err=pcall(function()
   local AI=H.load("Server/AI")
   for k,pair in {{"Flashstep","Lion"},{"Mirage","GentleFist"},{"GentleFist","Flashstep"},{"Lion","Mirage"}} do
+   local minutes={}
+   for m=0,2 do
    local c,a,b,match=H.duel(pair[1],pair[2])
    place(c,a,b,24)
-   local one,two=AI.new(c,a,k*7),AI.new(c,b,k*7+3)
+   local one,two=AI.new(c,a,(k+m*2)*7),AI.new(c,b,(k+m*2)*7+3)
    local stuck={}
    local t=0
    while t<60 do
@@ -622,7 +626,13 @@ test("the AI re-engages: every CORE4 bot dashes or chases within a minute, witho
    for _,x in {a,b} do
     local used=(x.events.Rush or 0)+(x.events.Chase or 0)
     print(string.format("   %s: %d dashes, %d chases, %d feints",x.fighterId,x.events.Rush or 0,x.events.Chase or 0,x.events.RushFeint or 0))
-    assert(used>=1,x.fighterId.." never re-engaged in a minute")
+    minutes[x.fighterId]=minutes[x.fighterId] or {};table.insert(minutes[x.fighterId],used)
+   end
+   end
+   for id,l in minutes do
+    local all,none=0,0
+    for _,n in l do all+=n;if n==0 then none+=1 end end
+    assert(all>=6 and none<=1,string.format("%s re-engaged %d times in three minutes (%s)",id,all,table.concat(l,", ")))
    end
   end
  end)

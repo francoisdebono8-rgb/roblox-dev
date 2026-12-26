@@ -69,4 +69,13 @@ for name,clip in require(script.Parent.AuthoredJutsu47b) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu47c) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu47d) do all[name]=clip end
 for name,clip in require(script.Parent.AuthoredJutsu47e) do all[name]=clip end
+-- 25/12, the air: each kit's own blows up there, made on the server's times (tools/blender/p11_air.py)
+for name,clip in require(script.Parent.AuthoredJutsu48) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48b) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48c) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48d) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48e) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48f) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48g) do all[name]=clip end
+for name,clip in require(script.Parent.AuthoredJutsu48h) do all[name]=clip end
 return all

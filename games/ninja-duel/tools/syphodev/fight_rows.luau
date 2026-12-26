@@ -3,7 +3,8 @@
 -- For looking at the blows on a real opponent, before and after a change (tools/blender/p9_film.py draws it).
 --   lune run tools/syphodev/fight_rows.luau <kit> <out.json> [foe] [seconds] [blows] [what]        (from games/ninja-duel)
 --   (foe: a kit, or "-"; blows: how many before he lets go of the button; what the other one does about it: "guard" he holds his
---   guard, "late" he raises it for the last blow of the string, "miss" he is walking back out of it, "dodge:Light2:L" he dodges that one blow, to his left (R, B back, F ahead))
+--   guard, "late" he raises it for the last blow of the string, "miss" he is walking back out of it, "dodge:Light2:L" he dodges that one blow, to his left (R, B back, F ahead);
+--   or what the first one presses: "plan:air.spike", drawn_fight.luau PLANS)
 local fs=require("@lune/fs")
 local serde=require("@lune/serde")
 local args=require("@lune/process").args

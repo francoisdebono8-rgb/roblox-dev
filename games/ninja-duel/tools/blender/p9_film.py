@@ -81,13 +81,15 @@ def film(rows, plan, raw, S):
         for kit, mode, t in plan:
             fr = rows[kit]["frames"]; i = min(int(t), len(fr) - 2); u = min(1.0, t - i); A, B = pose(fr[i]["a"], fr[i + 1]["a"], u), pose(fr[i]["b"], fr[i + 1]["b"], u)
             pa, pb = A["HumanoidRootPart"][1], B["HumanoidRootPart"][1]; way = (pb - pa) * [1, 0, 1]; way = way / np.linalg.norm(way); right = np.cross(way, [0, 1, 0]); mid = pa + way * min(2.6, .5 * np.linalg.norm((pb - pa) * [1, 0, 1]))
+            # (one of them is sent to the ground and the other one stays up there: the lens keeps both, a little further away and wider)
+            apart = min(18.0, max(0.0, abs(pa[1] - pb[1]) - 2.5)); mid = mid + [0, np.sign(pb[1] - pa[1]) * apart * .5, 0]; far, wide = 1 + apart / 40, 1 + apart / 19
             if mode == "real":
-                boom = -way * math.cos(.55) + right * math.sin(.55); e = mid + boom * 12.2 + [0, 4.9, 0]; o = mid + np.array([0, .3, 0]); lens = .5 / math.tan(math.radians(23))
+                boom = -way * math.cos(.55) + right * math.sin(.55); e = mid + boom * 12.2 * far + [0, 4.9, 0]; o = mid + np.array([0, .3, 0]); lens = .5 / math.tan(math.radians(23)) / wide
             else:
-                boom = right * math.cos(.25) - way * math.sin(.25); e = mid + boom * 13.5 + [0, 1.9, 0]; o = mid + np.array([0, -.1, 0]); lens = .5 / math.tan(math.radians(20))
+                boom = right * math.cos(.25) - way * math.sin(.25); e = mid + boom * 13.5 * far + [0, 1.9, 0]; o = mid + np.array([0, -.1, 0]); lens = .5 / math.tan(math.radians(20)) / wide
             if last != (kit, mode):
                 look, eye = o, e; last = (kit, mode)
-            k = .3 if mode == "real" else .14; look = look + (o - look) * k; eye = eye + (e - eye) * k; d = look - eye; d = d / np.linalg.norm(d); r = np.cross(d, [0, 1, 0]); r = r / np.linalg.norm(r); up = np.cross(r, d)
+            k = np.array([.3, .3, .3] if mode == "real" else [.14, .3, .14]); look = look + (o - look) * k; eye = eye + (e - eye) * k; d = look - eye; d = d / np.linalg.norm(d); r = np.cross(d, [0, 1, 0]); r = r / np.linalg.norm(r); up = np.cross(r, d)
             f.write(struct.pack("13f", *(F.TO @ eye), *(F.TO @ r), *(F.TO @ up), *(F.TO @ d), lens))
             for X in (A, B):
                 out = np.empty_like(body)

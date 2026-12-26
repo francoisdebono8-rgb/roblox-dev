@@ -76,10 +76,10 @@ ANSWER["Leaf"] = {
         "hit": body(r(-10, 26, 0, .3, .5), w(0, 40), w(4, 6), AHEAD2, AHEAD2),
         "reel": body(r(-8, 32, 0, .55, .7), w(0, 46), w(4, 14), limb(105, 12, 0, 20), limb(105, 12, 0, 20)),
         "still": body(r(-14, 28, 0, .7, .45), w(2, 38), w(4, -6), BELLY_L, BELLY_R)},
-    "Light4": {      # lower still, the palm, from his left: a knee gives, he is screwed round it, an arm flung out to stay up
-        "hit": body(r(-42, 20, -10, .7, .5), w(-22, 28, -6), w(-14, 14, -6), BELLY_L, limb(20, 55, 0, 30)),
-        "reel": body(r(-60, 24, -14, .98, .65, .1), w(-28, 32, -8), w(-16, 8, -8), BELLY_L, OUT2),
-        "still": body(r(-36, 24, -8, .9, .5), w(-12, 28, -4), w(2, -10), BELLY_L, limb(34, 42, 0, 34))},
+    "Light4": {      # the shin inside the knee: the front leg goes, he drops into the hole it leaves
+        "hit": body(r(-16, 10, -8, .55, .1, .05), w(2, 12, 6), w(8, 14, 6), OUT, OUT),
+        "reel": body(r(-8, 22, -16, 1.1, .2, .15), w(6, 20, 10), w(8, 10, 8), limb(50, 30, 0, 40), OUT2),
+        "still": body(r(-14, 20, -8, 1.0, .15, .1), w(4, 18, 4), w(8, 0, 2), LOOSE, limb(34, 42, 0, 34)), "swept": "LL", "across": -.7},
     "Light5": {      # and the fist he had not seen: the head comes up out of it
         "hit": body(r(-26, 0, -4, .35, .2), w(-10, -10, -4), w(-34, -36, -6), OUT, UP),
         "reel": body(r(-44, -14, -10, .4, .35, .1), w(-18, -20, -6), w(-34, -30, -8), OUT2, UP2),
@@ -122,9 +122,9 @@ ANSWER["Mirage"] = {
         "hit": body(r(-8, 12, 18, .6, .1, -.05), w(8, 16, 16), w(20, 12, 22), LIMP, LOOSE),
         "reel": body(r(4, 20, 26, 1.15, .2, -.15), w(14, 22, 18), w(16, 16, 14), LIMP, held(-.45, .8, -.85, 98, -14, -30, 128)),
         "still": body(r(-4, 18, 14, 1.0, .1), w(8, 18, 8), w(10, 4, 4), LIMP, held(-.45, .75, -.85, 98, -14, -30, 128))},
-    "Light3": {      # the heel he never saw leave: bent in two
-        "hit": body(r(-10, 24, 0, .15, .5), w(0, 40), w(4, 30), AHEAD2, AHEAD2),
-        "reel": body(r(0, 44, 0, z=.6, y=.4), w(0, 44), w(0, 26), limb(112, 10, 0, 6), limb(112, 10, 0, 6), RL=limb(92, 8, 0, 20, 10), LL=limb(98, 8, 0, 10, 10), air=True)},
+    "Light3": {      # the flat of the hand: he was coming up, and he is no longer there
+        "hit": body(r(-8, 12, 0, .3, .42), w(0, 26), w(4, 16), AHEAD2, AHEAD2),
+        "reel": body(r(0, 24, 0, z=.58, y=.28), w(0, 32), w(0, 26), limb(100, 14, 0, 8), limb(100, 14, 0, 8), RL=limb(62, 8, 0, 28, 8), LL=limb(72, 8, 0, 18, 8), air=True)},
 }
 
 # ------------------------------------------------------------------ to THE FATED GENIUS: a short jolt, and what was touched no longer answers
@@ -182,9 +182,9 @@ ANSWER["Copycat"] = {
         "hit": body(r(6, 6, 8, .4, .08, -.1), w(18, 10, -20), w(18, 8, -14), OUT, held(.75, -.5, -.6, 15, 18, -10, 95)),
         "reel": body(r(24, 12, 16, .75, .15, -.3), w(26, 16, -26), w(22, 10, -14), limb(60, 55, 0, 15), held(.7, -.55, -.6, 12, 14, -14, 100)),
         "still": body(r(8, 14, 6, .8, .1, -.1), w(12, 16, -12), w(10, -2, -4), LOW_L, held(.7, -.55, -.6, 12, 14, -14, 100))},
-    "Light3": {      # from the ground, under the chin: he goes up like a cork
-        "hit": body(r(-10, -14, 0, z=.1, y=.2), w(0, -26), w(4, -56), UP, UP),
-        "reel": body(r(-4, -46, 0, z=.35, y=.7), w(0, -30), w(0, -46), UP2, UP2, RL=limb(44, 14, 0, 30, -25), LL=limb(28, 14, 0, 50, -25), air=True)},
+    "Light3": {      # the point in the chest: that side of him stops, all the rest goes on round it, and leaves
+        "hit": body(r(-2, 16, 0, .3, .44), w(10, 26), w(4, 22), AHEAD2, limb(66, 22, 0, 44)),
+        "reel": body(r(14, 30, 4, z=.56, y=.3), w(14, 34), w(6, 26), limb(104, 14, 0, 8), limb(88, 22, 0, 18), RL=limb(58, 10, 0, 34, 4), LL=limb(80, 8, 0, 14, 10), air=True)},
 }
 
 # ------------------------------------------------------------------ to THE LOUDMOUTH: thrown about
@@ -229,12 +229,12 @@ COVER = {
 }
 KEPT = {
     "Lion": {"Light1": ("face", 1, 0), "Light2": ("left", 2, -1), "Light4": ("under", 3, 0), "Light3": ("chest", 3, 0)},
-    "Leaf": {"Light1": ("chest", 1, 0), "Light2": ("belly", 2, 0), "Light4": ("belly", 2, 0), "Light5": ("face", 2, -1), "Light3": ("left", 3, -1)},
+    "Leaf": {"Light1": ("chest", 1, 0), "Light2": ("belly", 2, 0), "Light4": ("shin", 2, 0), "Light5": ("face", 2, -1), "Light3": ("left", 3, -1)},
     "Flashstep": {"Light1": ("left", 1, -1), "Light2": ("chest", 2, 0), "Light4": ("above", 2, 0), "Light3": ("under", 3, 0)},
-    "Mirage": {"Light1": ("right", 1, 1), "Light2": ("chest", 2, 0), "Light4": ("above", 2, 1), "Light3": ("belly", 3, 0)},
+    "Mirage": {"Light1": ("right", 1, 1), "Light2": ("chest", 2, 0), "Light4": ("above", 2, 1), "Light3": ("chest", 3, 0)},
     "GentleFist": {"Light1": ("ribs_r", 1, 1), "Light2": ("ribs_l", 1, -1), "Light4": ("belly", 1, 0), "Light3": ("chest", 3, 0), "PalmThrust": ("chest", 3, 0)},
     "Sand": {"Light1": ("face", 1, 0), "Light2": ("ribs_l", 2, -1), "Light4": ("under", 2, 0), "Light3": ("face", 3, 0)},
-    "Copycat": {"Light1": ("face", 1, 0), "Light2": ("shin", 2, 0), "Light4": ("ribs_r", 2, 1), "Light3": ("under", 3, 0)},
+    "Copycat": {"Light1": ("face", 1, 0), "Light2": ("shin", 2, 0), "Light4": ("ribs_r", 2, 1), "Light3": ("chest", 3, 0)},
     "Legion": {"Light1": ("right", 2, 1), "Light2": ("above", 3, 0), "Light4": ("belly", 2, 0), "Light5": ("face", 2, 0), "Light3": ("chest", 3, 0)},
 }
 
