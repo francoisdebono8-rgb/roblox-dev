@@ -1,6 +1,6 @@
 # Transmission pour la phase commune (DESIGN, 26/12 au soir)
 
-La direction est validée par François : plus de refonte générale. DESIGN garde le contrôle artistique : chaque écran posé est comparé à sa maquette, en ordinateur et en téléphone, avant d'être dit fini. Tout est derrière `UI4`, éteint dans le jeu public. Aucune publication sans l'accord de François.
+La direction est validée par François : plus de refonte générale. DESIGN garde le contrôle artistique : chaque écran posé est comparé à sa maquette, en ordinateur et en téléphone, avant d'être dit fini. **Validée par François le 26/12 à 22 h 39 : la phase commune est ouverte.** Pas de nouvelle version de DESIGN : on corrige, on contrôle, on juge le jeu entier. Tout est derrière `UI4`, éteint dans le jeu public. Aucune publication sans l'accord de François.
 
 ## 1. L'état, en une table
 
@@ -23,12 +23,12 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 | Une seule pose de victoire, une seule de défaite | provisoire | ANIMATEUR |
 | Vraies auras presque invisibles en plein jour | provisoire : c'est le dessin derrière qui les montre | ANIMATEUR |
 | Éclat d'encre au contact | manquant | ANIMATEUR |
-| Huit combattants à nous | manquant, bloque `combattants` et les dessins du `dojo` | François décide ; DESIGN et ANIMATEUR |
+| Huit combattants à nous | **en attente de la décision de François** : garder les compositions, ne pas toucher aux illustrations | François |
 | Musique et rue séparées, écran calme | manquant | DEV |
 | Prix en Robux (`GetProductInfo`) | manquant ; la maquette écrit 000 exprès | DEV, François pour les offres |
 | Un seul module pour confirmer, dire une erreur, dire « pas encore » | manquant | DEV |
 | Son du métal frappé (`passage-de-rang`) | manquant | DEV choisit, DESIGN écoute |
-| Maquettes V6 à V8 dans le fichier Figma | manquant : quota gratuit épuisé. Les `.svg` à calques nommés s'y glissent à la main | François, ou au retour du quota |
+| Maquettes V6 à V8 dans le fichier Figma | ne bloque rien (François) : les sources sont les `.svg`. Quota gratuit épuisé. Les `.svg` à calques nommés s'y glissent à la main | François, ou au retour du quota |
 
 ## 3. Où est chaque chose
 
@@ -68,5 +68,14 @@ Rien à téléverser chez Roblox. Une seule dépendance extérieure : la police 
 3. DESIGN pose la capture à côté de la maquette et écrit l'écart dans `CONTROLE.md`. Un écart accepté va dans `tools/design/controle/accords.json`.
 4. L'état change dans la table ci-dessus et dans `INDEX.md`.
 5. Refuser un écran : un deuxième rouge, un texte sous 13 px, une cible sous 44 px, un personnage sans contour, un cadre posé sur le jeu.
+
+## 6. Ce que DESIGN suit pendant la phase commune
+
+1. Chaque écran posé, le jour même : ordinateur, téléphone, puis Studio à son tour.
+2. Avec l'ANIMATEUR, les défauts relevés par François : mains en pinces, épaules dans la tunique, corps rigides, rival de l'affiche moins travaillé, vêtements sans volume.
+3. Les petits textes : les grandir sur l'affiche et les cartes de fin s'il y a la place, après les avoir vus sur un vrai téléphone.
+4. Un vrai parcours, de la forêt au premier rang : transitions, sons, gestes.
+5. Le village ([`ENVIRONNEMENT.md`](ENVIRONNEMENT.md)) : des propositions, jamais une retouche sans le responsable.
+6. Une régression vue après le travail d'une autre branche se dit tout de suite dans la boîte de réception, avec la capture et le commit.
 
 L'ordre de dimanche 27 reste celui de la passe commune 6 : un seul Studio à la fois, DESIGN après l'ANIMATEUR.

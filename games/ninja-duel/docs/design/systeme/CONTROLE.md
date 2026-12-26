@@ -51,6 +51,14 @@ Preuves, à ne pas confondre : TECHNICAL (tests), NATIVE_STUDIO (vu dans Studio)
 Les écarts acceptés sont dans `tools/design/controle/accords.json`. À voir dans Studio : les corps, les têtes, le flou, le contraste sur la rue, la caméra.
 Limite : `releve.luau` n'a pas encore tourné dans Studio.
 
-## 6. Rien ne dépend de la machine de DESIGN
+## 6. Deuxième contrôle : tous les écrans posés (26/12, 23 h, sans Studio)
+
+Dix écrans, ordinateur et téléphone (`combat-impact` à part) : `affiche`, `combat`, `victoire`, `defaite`, `passage-de-rang`, `progression`, `nouvelle`, `niveau`, `annonces`, `defi`. **Tous les mots sont conformes ou l'écart est accepté**, avec sa raison dans `accords.json`. Un écart accepté n'est plus surveillé au pixel : le regarder à l'œil dans Studio.
+
+**Reste un point** : au village, sur ordinateur, quatre chiffres « 1 2 3 4 » sont encore dans l'ancienne police (vers 1360 à 1527, 818). Ils ne se voient pas sur la planche : au DEV de dire s'ils s'affichent en jeu.
+
+Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
+
+## 7. Rien ne dépend de la machine de DESIGN
 - `python3 tools/design/controle/chemins.py` lit ce dossier et vérifie que chaque fichier cité est suivi par Git, puis que chaque maquette a son `.svg`, son `.jpg` et ses mesures.
 - `sh tools/design/preparer.sh tout` refait l'établi et tous les dessins depuis le dépôt seul.

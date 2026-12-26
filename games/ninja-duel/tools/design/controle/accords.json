@@ -15,6 +15,47 @@
   "Chunin, 12 wins in a row": "suit son nom, qui commence après les boutons de Roblox"
  },
  "defaite": {
-  "Best combo 7": "suit le niveau, plus grand quand il vient de monter"
+  "Best combo 7": "suit le niveau, plus grand quand il vient de monter",
+  "-9": "même règle que « +22 » de la victoire : hors classé, le niveau prend la place, plus grand"
+ },
+ "progression": {
+  "60 more to Jonin": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "Waiting for you there": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "The silver plate": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "700 Ryō": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "55 Ryō a win, not 35": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "55 Ryō a win": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "Two wins, if they are your rank": "le nombre de victoires est le vrai"
+ },
+ "nouvelle": {
+  "N": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "1,280": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "+40": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "Level 6": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "You can learn Wire Trap": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "E": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)",
+  "Main street": "le nom du lieu reste 4,2 s puis s'en va",
+  "One page, and you have three": "« point », comme partout dans le jeu"
+ },
+ "defi": {
+  "Mimi_Lune wants to fight you": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "Genin, first to two rounds": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "Not now": "la colonne commence après les boutons de Roblox (DEV, 26/12)",
+  "X": "suit son mot, plus court",
+  "Fight her": "« Fight » : le jeu ne sait pas si c'est une femme ou un homme",
+  "Main street": "le nom du lieu reste 4,2 s puis s'en va",
+  "N": "suit la vraie carte du village (DEV, 26/12)",
+  "E": "suit son mot, plus court"
+ },
+ "annonces": {
+  "Clumsy Riku hit you. Hit him back to fight": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "Asked Sumi for a duel. Waiting for her": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "Take it back": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "Paper Yuki said no": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "Nothing is being saved right now. You can play": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "See what pays": "la maquette montre cinq exemples, le jeu une annonce à la fois",
+  "Not enough Ryō, 360 short": "le serveur ne dit pas combien il manque",
+  "Main street": "le nom du lieu reste 4,2 s puis s'en va",
+  "N": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)"
  }
 }

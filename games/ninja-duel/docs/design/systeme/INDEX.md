@@ -8,6 +8,7 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | Contrôler un écran que je viens de poser | [`CONTROLE.md`](CONTROLE.md) |
 | Qui fait quoi pendant la phase commune, ce qui est fini, provisoire, manquant | [`TRANSMISSION.md`](TRANSMISSION.md) |
 | Les personnages des écrans : contour, lumière, poses, visages | [`PERSONNAGES.md`](PERSONNAGES.md) |
+| Le village : couleurs, lumière, matériaux, ce que DESIGN propose | [`ENVIRONNEMENT.md`](ENVIRONNEMENT.md) |
 | Chaque image de chaque écran, à part | [`RESSOURCES.md`](RESSOURCES.md) |
 | Les images, les signes, les couleurs, les temps | § 3 et § 4 |
 | Ce qui est pour l'ANIMATEUR, le CM | § 5, § 6 |
