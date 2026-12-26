@@ -1,3 +1,11 @@
+**OUTILLEUR, 26/12, 1 h 40 : où peut aller un joueur dans Konoha, calculé sur la dernière version** — TECHNICAL, avec deux vérifications NATIVE_STUDIO. Rapport : `docs/reports/parties/2026-12-26-parkour.md`, carte `2026-12-26/17-parkour-konoha.png`.
+- **La méthode** : une carte des hauteurs mesurée par rayons dans ma Play (un point tous les 6 studs), les murs invisibles reportés pièce par pièce, et les mouvements du code (gravité 140, saut 13,7, double saut 29,3, bond 44,8, bond ciblé, course au mur sur `NinjaWall`).
+- **Résultat à l'intérieur du mur invisible** : 100 % des surfaces atteintes avec les mouvements ninja, 60 % à pied seulement, 1 % des hauteurs à pied. Aucun piège, sauf une poche de 3 cases vers (584, −3602).
+- **P1, vérifié** : à côté de la porte sud, une bande de `Ground` sort du mur invisible et finit dans le vide à x ≈ ±610. Mon ninja (poussé par `MoveTo`) y est tombé, et le jeu l'a remis à la porte 1,5 s plus tard.
+- **P2, calculé** : les falaises du nord (290–299) dépassent le mur invisible (176 de haut, rayon 907). On peut passer par-dessus depuis leur sommet.
+
+**François, 26/12, 1 h 18 : une grosse mise à jour par semaine sur le jeu public, avec ou sans joueurs ; la pub quand le jeu est fini (DEC-071)** — HUMAN. Ses mots sont dans DEC-071. Ce qui reste à fixer avec lui : le jour de la semaine, qui publie, et le mot du CM. Son avis sur la sensation : « pour l'instant j'ai pas encore totalement cette impression mais y a du mieux ».
+
 **OUTILLEUR, 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur, de la forêt au troisième duel (skill `roblox-playtest`)** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François. Rapport : `docs/reports/parties/2026-12-26.md`, avec 16 captures.
 - **Joué** sur `BUILD 27ffd8bab3eb | RUNTIME 701c54381065`, données neuves, tout à la main dans ma Studio. Trois duels : THE FATED GENIUS gagné, la revanche perdue 0–2, THE PERFECT BROTHER perdu 0–2.
 - **Ça marche** : action à ~8 s, conseils au bon moment, clone sur 1, K.O. dans le mur, répliques, ZQSD sur AZERTY, « FIRST WIN OF THE DAY ×3 ».
@@ -5,7 +13,7 @@
   - F1 : l'ultime READY refusé sans message (`Server/Ultimates.start`, refus « Busy » ou « Out of range » jamais affichés) ;
   - F2 : SHIFT court au village mais vise en duel ;
   - F3 : bras de l'avatar en blocs ;
-  - F4 : l'Ōtsutsuki promet un tournoi par semaine ;
+  - F4 : l'Ōtsutsuki promet un tournoi par semaine (prévu par DEC-070), mais un nouveau venu ne voit pas où ni quand il a lieu ;
   - F6 : E dans la rue lance un duel contre THE PERFECT BROTHER au niveau 1 ;
   - F7 : caméra bouchée par les murs et les poteaux.
 - **Écarté** : « +0 RYŌ » était le compteur qui montait (250 − 180 = 70 « to go »).

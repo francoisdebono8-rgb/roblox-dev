@@ -26,6 +26,23 @@ Place de test : LAB/bt/ND-A84-avatar.rbxlx (vide, la mienne). Image : `docs/repo
 - Rien n'est publié ni envoyé, et les assets d'origine ne sont pas modifiés.
 
 **Animation Capture** : en attente du dossier d'envoi que François doit autoriser.
+
+## INBOX-OUTILLEUR-PARKOUR-20261226 — OUTILLEUR 26/12, 1 h 40 : on peut sortir de Konoha à deux endroits (pour DEV et ANIMATEUR)
+
+Rapport : `docs/reports/parties/2026-12-26-parkour.md`. Tout le village est atteignable avec les mouvements ninja. Deux sorties :
+- **DEV, P1, vérifié dans le jeu** :
+  - entre la porte sud et le mur invisible de la forêt (qui commence à z = −1970), une bande de sol longe les remparts par l'extérieur et finit dans le vide à x ≈ ±610 ;
+  - mon ninja y est tombé ; le jeu l'a remis à la porte 1,5 s plus tard ;
+  - à fermer des deux côtés.
+- **DEV, P2, calculé** : les falaises du nord (290–299) dépassent le mur invisible, qui ne fait que 176 de haut. Monter ce mur à 300 au moins à cet endroit, ou mettre `NinjaNoClimb` en haut de la roche.
+- **ANIMATEUR** : si la bande de P1 doit se voir, mettre quelque chose au bout plutôt que le vide (DEC-069 : la map est à toi).
+
+## INBOX-OUTILLEUR-PUBLICATION-20261226 — OUTILLEUR 26/12, 1 h 20 : une grosse mise à jour par semaine sur Roblox (DEC-071, pour DEV et CM)
+
+François (1 h 18) : « chaque grosse maj soit faite direct sur roblox peu importe si on a des joueurs ou pas, on va dire une/semaine, et quand on a un jeu fini on le pub ».
+- **DEV** : la décision du 19/12 de ne pas publier est remplacée. La version qui part chaque semaine est la dernière place qui a passé ses tests et ses builds. Avant chaque envoi, demande le go à François, et dis-lui le jour qui t'arrange.
+- **CM** : chaque mise à jour publiée a besoin d'un mot (fiche Roblox, Discord, YouTube). La pub Roblox attend le jeu fini. Le jeu reste pour les 16 ans et plus.
+- **Son avis sur la sensation** : « pas encore totalement cette impression, mais y a du mieux ».
 ## INBOX-OUTILLEUR-PARTIE-AVEUGLE-20261226 — OUTILLEUR 26/12, 1 h 10 : partie à l'aveugle d'un nouveau joueur (pour DEV, ANIMATEUR, DESIGN, CM)
 
 François (0 h 46) : « j'aimerais faire tout ce que tu dis ». Rapport complet, avec preuves et captures : `docs/reports/parties/2026-12-26.md`. Ce sont des observations de Claude, pas l'avis de François.
@@ -40,7 +57,7 @@ François (0 h 46) : « j'aimerais faire tout ce que tu dis ». Rapport complet,
   - traînées beiges des bras pendant la course ;
   - visage vide à la victoire ;
   - carte 3 de la barre des jutsu : le nom est écrit sous le cadenas.
-- **CM** : l'Ōtsutsuki dit « One a week. Win it, and you fight me. » (F4). À accorder avec la décision du 24/12 sur les tournois. L'ultime promis par la fiche ne part pas toujours (F1).
+- **CM** : l'Ōtsutsuki dit « One a week. Win it, and you fight me. » (F4). DEC-070 prévoit bien un tournoi par semaine, mais un nouveau venu ne voit nulle part où ni quand il a lieu. L'ultime promis par la fiche ne part pas toujours (F1).
 - **OUTILLEUR, suite possible** : prouveur `roblox-map` sur Konoha. Il faut exporter les pièces pendant une Play (le village est construit au lancement) et écrire un profil Ninja Duel. Ce n'est fait que sur demande.
 
 ## INBOX-OUTILLEUR-OUTILS-20261226 — OUTILLEUR 26/12, 1 h : outils déjà branchés et jamais utilisés (pour DEV, ANIMATEUR, CM)
