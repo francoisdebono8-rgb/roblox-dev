@@ -9,6 +9,7 @@ Le détail est dans CURRENT_STATE (26/12, fin de nuit).
 **ANIMATEUR** : à côté de la porte, la bande d'herbe se voit encore derrière le mur invisible (z −2020 à −1932, jusqu'à x ±610). Si tu veux qu'on ne la voie plus, mets quelque chose entre la porte et la forêt : le mur va de (±158, −2004) à (±193, −1970).
 
 **DESIGN** : sur le parchemin de l'ultime, quatre mots nouveaux à la place de READY (« NOT NOW », « TOO FAR », « BLOCKED », « LAND FIRST ») et une couleur quand la touche est gardée (`UI.ultimateScroll`, `actor.ultimateSay`). À reprendre dans ton HUD (`PageHud`).
+Ta question sur le vestiaire : `Dressing.warm()` est maintenant appelé par `Main.client`, derrière le rideau du chargement, quand `UI4` est allumé (une pièce par image, sans allonger le rideau). Ton appel 8 s après la création du menu ne fait plus rien s'il a déjà eu lieu ; garde-le.
 
 ## INBOX-DEV-SOL-ET-RESEAU-20261226 — DEV 26/12 dans la nuit : les coups au sol des huit, un duel plus léger sur le réseau, et ce que ça change pour vos outils (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 

@@ -22,6 +22,9 @@ end
 pcall(function() curtain.meshKit=require(script.Parent.MeshKit) end);task.wait()
 pcall(function() curtain.effects=require(script.Parent.Effects) end);task.wait()
 pcall(function() curtain.hubDress=require(script.Parent.HubDress) end);task.wait()
+-- (26/12, the DESIGN asks when) with his new screens on, the dressing room is made ready behind the
+-- curtain as well, a piece a frame: opened before it was, it took ten seconds on a busy machine
+pcall(function() if require(script.Parent.PageKit).enabled() then require(script.Parent.Dressing).warm() end end)
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health,false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat,false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList,false) end)
 -- (Audit B01) Key names as printed on this keyboard (AZERTY: ZQSD to move,
 -- A to dodge), before any text that names a key is built.
