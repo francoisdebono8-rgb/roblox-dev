@@ -342,7 +342,11 @@ test("Client/GainFX tells them there while the village's new screen is on: purse
 	told(fx,5.8);assert(d.strip.Visible and d.said and d.said.sign=="dressing");told(fx,1.2);assert(not d.strip.Visible)
 	-- what a press on the level opens: his tree; an aura: on him
 	fx.queue={{kind="level",kit="Lion",level=8,points=3}};told(fx,.5);d.level.button.Activated:Fire();assert(went[#went][1]=="tree")
-	fx.queue={{kind="aura",name="STORM AURA"}};told(fx,.6);assert(d.level,"no aura");d.level.button.Activated:Fire();assert(went[#went][1]=="market" and went[#went][2].slot=="aura")
+	-- (the DESIGN's V9) his own nature burns behind him; an aura earned keeps its own colours
+	local Logic=H.load("Client/InkLogic");local nature=nil;local get=player.GetAttribute
+	player.GetAttribute=function(_,k) return if k=="NinjaNature" then nature else nil end
+	for _,n in {"Fire","Lightning"} do nature=n;fx.queue={{kind="level",kit="Lion",level=9,points=3}};told(fx,.6);assert(d.level and d.level.flare.ImageColor3==Logic.CHAKRA[n],"not the colour of "..n);fx.queue={};told(fx,3) end
+	fx.queue={{kind="aura",name="STORM AURA"}};told(fx,.6);assert(d.level,"no aura");assert(d.level.flare.ImageColor3==roblox.Color3.new(1,1,1),"the aura is painted over");player.GetAttribute=get;d.level.button.Activated:Fire();assert(went[#went][1]=="market" and went[#went][2].slot=="aura")
 	for _,w in warned do assert(not string.find(w,"Gain",1,true),w) end
 end)
 test("what he comes back with is drawn ahead, while his purse rolls",function()
@@ -353,7 +357,7 @@ test("what he comes back with is drawn ahead, while his purse rolls",function()
 	fx.picture=nil
 	local function view(mastery,ryo,open) return {state="ready",owned={Lion=true},selected="Lion",mastery={Lion=mastery},ryo=ryo,style={owned={},equipped={}},trees={Lion={points=mastery//10,free=mastery//10,unlocked={},active={},mastery=mastery}}} end
 	fx:feed(view(0,0));assert(#fx.queue==0 and next(asked)==nil,"something is drawn on arrival")
-	fx:feed(view(190,60));assert(#fx.queue>=3 and asked.FlareStorm and asked.face_focus,"his level's chakra is not")
+	fx:feed(view(190,60));assert(#fx.queue>=3 and asked.FlareFlame and asked.face_focus,"his level's chakra is not")
 	fx.queue={};fx.told={};fx.picture=nil
 	fx:feed(view(0,0));fx:feed(view(60,0))
 	for _,q in fx.queue do if q.kind=="learn" then local key=G.drawn(q.name,"Lion");assert(key==nil or asked[key],"the technique he can learn is not") end end

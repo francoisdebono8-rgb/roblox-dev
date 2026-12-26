@@ -96,14 +96,15 @@ function G.news(n,now):any
 	elseif n.kind=="near" then return {title="One win from "..name,sub="Beat someone of your rank",sign="trophy"} end
 	return nil
 end
--- What a great moment says: {word, sub, flare, go}. A new rank has its own page, at the end of its fight (Client/RankUp).
+-- What a great moment says: {word, sub, flare, go}; `own`: the flame is white, his chakra's colour goes on it. A new rank has
+-- its own page, at the end of its fight (Client/RankUp).
 G.AURAS={"FlareEmber","FlareStorm","FlareLegend"}
 function G.moment(g,now):any
 	if g.kind=="level" then
 		local who=F.named(KitTexts.name(g.kit))
 		-- (what he has to spend, not only what this level gave)
 		local n=math.max(g.points or 0,if now and now.kit==g.kit then now.free or 0 else 0)
-		return {word="LEVEL "..g.level,sub=who..(if n>0 then ", "..points(n).." to spend" elseif g.tier then ", new techniques open" else ", stronger every day"),flare="FlareStorm",go="See what is new"}
+		return {word="LEVEL "..g.level,sub=who..(if n>0 then ", "..points(n).." to spend" elseif g.tier then ", new techniques open" else ", stronger every day"),flare="FlareFlame",own=true,go="See what is new"}
 	elseif g.kind=="aura" then
 		return {word=Text.upper(g.name or "A NEW AURA"),sub="Earned, never sold. It burns around you now",flare=G.AURAS[now and now.aura and now.aura.tier or 2] or "FlareStorm",go="See it on you"}
 	end
@@ -339,6 +340,8 @@ function G:rise(g,now):boolean
 	local R=M.flare
 	L.flareAt=off+Vector2.new(right(R[1]+R[3]/2),mid(R[2]+R[4]*G.FOOT))
 	L.flare=K.make("ImageLabel",ground,{Name="Chakra",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,G.FOOT),Position=UDim2.fromOffset(L.flareAt.X,L.flareAt.Y),Size=UDim2.fromOffset(px(R[3]),px(R[4])),ImageTransparency=1,ZIndex=3})
+	-- (the DESIGN's V9: the storm was violet for everyone) his own nature burns behind him
+	if said.own then pcall(function() L.flare.ImageColor3=require(script.Parent.InkLogic).chakraOf(Players.LocalPlayer:GetAttribute("NinjaNature")) end) end
 	task.spawn(function() local p=I.picture(said.flare);if p and L.flare.Parent then L.flare.ImageContent=p end end)
 	local h=M.him
 	L.himAt=off+Vector2.new(right(h[1]),mid(h[2]))
