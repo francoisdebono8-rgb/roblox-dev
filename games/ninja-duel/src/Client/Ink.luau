@@ -202,7 +202,10 @@ end
 local arts={}
 -- (pure) A mask's point: `v` of its `levels`, as an alpha.
 function I.level(v,levels) return math.floor(v*255/(levels-1)+.5) end
+-- (`name` with « # » after it, DEV 26/12: the shape alone, to be tinted: what is not his yet)
 local function unfold(name)
+	local shape=string.sub(name,-1)=="#"
+	if shape then name=string.sub(name,1,-2) end
 	local Art=require(script.Parent.InkArt)
 	-- (the techniques' drawings are a pack of their own, opened by the page that shows them)
 	if not Art.at[name] and string.sub(name,1,5)=="tech_" then Art=require(script.Parent.InkTech) end
@@ -224,7 +227,7 @@ local function unfold(name)
 	else
 		local k=a[4]
 		local of={}
-		for v=0,k-1 do of[v]=buffer.readu32(s,v*4) end
+		for v=0,k-1 do of[v]=buffer.readu32(s,v*4);if shape then of[v]=bit32.bor(of[v],0xFFFFFF) end end
 		for i=0,n-1 do
 			buffer.writeu32(px,i*4,of[buffer.readu8(s,k*4+i)])
 			if i%200000==199999 then task.wait() end

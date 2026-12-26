@@ -189,6 +189,10 @@ function Cup:press(which)
 	local cup=self.cup
 	if not cup then return end
 	if which=="leave" then
+		-- (26/12, the DESIGN's V8) on the one page that asks (Client/PageAsk)
+		local ok,asked=pcall(function() return require(script.Parent.PageAsk).show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},
+			yes="Stay",no="Leave",brush="duels",him=true,page=true,alive=function() return self.root.Visible and self.cup==cup end},{no=function() self.send("CupLeave") end}) end)
+		if ok and asked then return end
 		if self.leaveArmed and os.clock()-self.leaveArmed<4 then self.leaveArmed=nil;self.send("CupLeave");return end
 		self.leaveArmed=os.clock()
 		self.leave.Text="LEAVE?  AGAIN"

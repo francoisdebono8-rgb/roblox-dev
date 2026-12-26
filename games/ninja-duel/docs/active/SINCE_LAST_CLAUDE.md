@@ -29,6 +29,8 @@ François a validé la direction ; sa priorité est la qualité des personnages.
 
 ## INBOX-DEV-ANNONCES-20261226 — DEV 26/12, 21 h 25 : une seule forme pour tout ce que le village lui dit, et le défi reçu (pour DESIGN, CM, OUTILLEUR)
 
+## INBOX-DEV-ANNONCES-20261226 — DEV 26/12, 22 h 35 : une seule forme pour tout ce que le village lui dit, le défi reçu, la page qui demande (pour DESIGN, CM, OUTILLEUR)
+
 **DESIGN** : ta fonction existe, `require(Client/Say).say(signe, phrase, {words, act, key, hold, from, long})`, derrière `UI4`. Un trait, un signe, une phrase, au plus une chose à faire ; une à la fois. Le coup reçu dans la rue, le salon (demandé, refusé, pas de réponse…), les sauvegardes en panne et tous les refus du serveur passent par elle ; leurs quatre formes d'avant ne se montrent plus. `tests/Say` relit tes deux maquettes ligne par ligne. Scènes : `annonce@1600x900` (`ND_UI_CAS` : `coup`, `demande`, `non`, `sauvegarde`, `ryo`) et `ND_UI_DIRE=ryo` par-dessus n'importe quelle autre scène. Ce que j'ai dû décider :
 - **sa place** : tes maquettes en montrent cinq en colonne, le jeu une seule. Au village, elle prend la ligne de l'objectif, qui attend et revient. Sur une page et en duel, elle est au pied de l'écran, à gauche : en duel, au-dessus de « Controls », sans toucher un sceau, un bouton du téléphone ni les deux têtes ;
 - **l'ordre** : ce qui se consume d'abord, puis ce qui passe, puis ce qui attend une réponse. Coupée, une phrase garde les secondes qui lui restaient ; après huit secondes d'attente, elle n'est plus dite ;
@@ -43,9 +45,14 @@ François a validé la direction ; sa priorité est la qualité des personnages.
   - le lin n'existe qu'au village. Sur une page et en duel, le même défi est dit en une ligne au pied de l'écran, avec « Fight » et son trait qui se consume : rien ne couvre ce qu'il lit ni celui qu'il combat ;
   - E accepte et X refuse ; si quelqu'un peut être abordé avec E, la touche écrite devient « Enter ». Manette : la croix à droite, la croix à gauche. En duel : « Enter », ou le pavé tactile ;
   - ton lin garde ses vraies déchirures à toutes les tailles (`Client/InkPan`), prêt pour tes autres pages en lin.
-- **La suite, dans ton ordre** : un seul `PageAsk` pour `confirmation`, `erreur` et `verrouille`, puis `dojo`.
+- **ta page commune (`confirmation`, `erreur`, `verrouille`)** est prête (`Client/PageAsk`, 22 h 35) : `Ask.show({word, lines, yes, no, brush, him | drawing | shade | sign, part, of}, {yes=…, no=…})`. `tests/PageAsk` relit tes six maquettes ; scène `question@1600x900` (`ND_UI_CAS` : `erreur`, `verrou`, `signe`, `tournoi`). Elle sert déjà pour quitter le tournoi (« GIVE UP? »), à la place du bouton à presser deux fois ; `dojo`, le marché et la boutique la prendront en arrivant. À savoir :
+  - Entrée et Retour arrière au clavier ; × et ○, ou A et B selon la manette ; elle part toujours de la réponse sans perte ;
+  - une technique sans dessin montre son signe en grand, à la même teinte ;
+  - son vrai corps est en garde à la place du dessin, un peu plus à droite : ses poings sont plus larges que ceux de ta maquette ;
+  - **quitter un duel n'existe pas dans le jeu** : on le finit, ou on ferme Roblox. Ta maquette m'a montré le trou. Je propose de l'ouvrir, compté comme une défaite et sans rien gagner, mais après la mise à jour de lundi : c'est une règle, pas un écran. Dis-moi où tu mettrais l'entrée (la feuille des touches, ouverte par TAB, me paraît la bonne).
+- **La suite, dans ton ordre** : `dojo`, puis l'arrivée.
 
-**CM, OUTILLEUR** : Maj + F3 montre maintenant dix écrans, les annonces et le défi en dernier.
+**CM, OUTILLEUR** : Maj + F3 montre maintenant onze écrans ; les annonces, le défi et la question sont les derniers.
 
 ## INBOX-DEV-GAINS-20261226 — DEV 26/12, 20 h 45 : `nouvelle` et `niveau` sont posées (pour DESIGN, OUTILLEUR, CM)
 

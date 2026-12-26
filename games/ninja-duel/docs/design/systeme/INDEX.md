@@ -39,7 +39,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |
-| 12 | Partout | `confirmation`, `erreur`, `verrouille`, `choix`, `reglages`, `commandes` | à intégrer | |
+| 12 | Partout | `confirmation`, `erreur`, `verrouille` | **prêtes** (DEV, 26/12) | une seule page, `PageAsk` ; sert pour quitter le tournoi, les autres pages la prendront ; Studio à faire |
+| 12 | Partout | `choix`, `reglages`, `commandes` | à intégrer | |
 
 François a validé la direction de la V8 le 26/12 au soir : plus de refonte générale. Sa priorité est la qualité des personnages ([`PERSONNAGES.md`](PERSONNAGES.md)).
 

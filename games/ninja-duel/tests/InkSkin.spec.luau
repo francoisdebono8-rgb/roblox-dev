@@ -46,6 +46,20 @@ test("the names written on the drawn village keep their ink, even when their pag
 	assert(name.TextColor3==C(20,16,17),"the map's name turned cream on cream")
 	assert(word.TextColor3==S.CREAM,"a card's word stayed in ink on the ink")
 end)
+-- (26/12) each of the DESIGN's new screens keeps its own colours: its root is known here, by the name its module gives it
+test("the new screens are left as they are drawn",function()
+	local fs=require("@lune/fs")
+	local skin=setmetatable({},{__index=S})
+	for file,names in {Say={"NinjaDuelSay"},InviteInk={"NinjaDuelInvite"},PageAsk={"NinjaDuelAsk","NinjaDuelAskGlass"},GainInk={"GainLevelGround"},FightEnd={"FightEnd","FightEndGround"},RankUp={"RankUp","RankUpGround"},RankPath={"RankPath","RankPathGround"},FightPoster={"FightPoster","FightPosterGround"}} do
+		local src=fs.readFile("src/Client/"..file..".luau")
+		for _,name in names do
+			assert(string.find(src,'"'..name..'"',1,true),file.." has another name than "..name)
+			local child={Name="Words",IsA=function(_,c) return c=="TextLabel" end,FindFirstAncestor=function(_,n) return n==name or nil end,FindFirstAncestorWhichIsA=function() return nil end}
+			assert(skin:skipped(child)==true,name.." is painted over")
+		end
+	end
+	assert(skin:skipped({Name="Words",IsA=function() return false end,FindFirstAncestor=function() return nil end,FindFirstAncestorWhichIsA=function() return nil end})~=true,"everything is left alone")
+end)
 test("the gamepad's ring shows with a gamepad only, and waits meanwhile",function()
 	local F=H.load("Client/PadFocus")
 	assert(F.isPad("Gamepad1") and not F.isPad("Keyboard") and not F.isPad("MouseButton1") and not F.isPad("Touch"))

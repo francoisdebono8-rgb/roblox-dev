@@ -102,6 +102,7 @@ Tour.SCREENS={
 	-- (what it tells him, in its one form: one after the other, and round again)
 	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
 	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
+	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -137,8 +138,20 @@ function Tour:dared()
 	end
 	self.saying()
 end
+function Tour:asked()
+	local hub=self.hub()
+	if not hub then return end
+	hub.anyPanel=nil;hub:apply()
+	local Ask=require(script.Parent.PageAsk)
+	self.saying=function()
+		if Ask.q then return end
+		Ask.show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},yes="Stay",no="Leave",brush="duels",him=true},{})
+	end
+	self.saying()
+end
 function Tour:hushed()
 	self.saying=nil
+	pcall(function() require(script.Parent.PageAsk).close() end)
 	pcall(function() require(script.Parent.InviteInk).tell(nil) end)
 	pcall(function() require(script.Parent.Say).clear() end)
 	local hub=self.hub()

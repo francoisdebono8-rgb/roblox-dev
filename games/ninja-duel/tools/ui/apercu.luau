@@ -470,6 +470,27 @@ local SCENES={
 	annonce=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);says(process.env.ND_UI_CAS or "ryo","village");return ui end,
 	-- quelqu'un le défie (Client/InviteInk) ; ND_UI_INVITE=page le dit par-dessus n'importe quelle autre scène
 	invitation=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);invites("village");return ui end,
+	-- une question, une erreur, ce qui n'est pas encore à lui (Client/PageAsk) ; ND_UI_CAS : « tournoi », « erreur », « verrou »,
+	-- « signe » (une technique sans dessin) ; sinon, quitter le duel
+	question=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkTech","InkTech1","InkDuel"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local case=process.env.ND_UI_CAS
+		local rgb=roblox.Color3.fromRGB
+		local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+		for _,n in {"MovePreview","MenuPoses","PageActor","FaceCam","FightBody"} do H.load("Client/"..n) end
+		local Ask=H.load("Client/PageAsk")
+		local all={erreur={word="NO ANSWER",lines={"The village did not hear you. Nothing was paid","Your Ryō and your clothes are as they were"},yes="Ask again",no="Back to the village",brush="settings",drawing="settings"},
+			verrou={word="NOT YET",lines={"The Curse Mark comes at level 9","You are level 6. A duel against a player counts twice"},yes="Find a duel",no="Back",brush="techniques",shade="tech_curse_mark",part=.66,of="6 of 9"},
+			signe={word="NOT YET",lines={"The Eight Gates come at level 9","You are level 6. A duel against a player counts twice"},yes="Find a duel",no="Back",brush="techniques",sign="awaken",part=.66,of="6 of 9"},
+			tournoi={word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},yes="Stay",no="Leave",brush="duels",him=true}}
+		Ask.show(all[case or ""] or {word="LEAVE THE DUEL?",lines={"It counts as a loss: 9 points of your rank","Sumi keeps the round she won"},yes="Stay and fight",no="Leave",brush="duels",him=true},{})
+		local at=tonumber(process.env.ND_UI_APRES or "") or 9
+		for _=1,900 do if Ask.body or not (Ask.q and Ask.q.him) then break end;advance(1/60) end
+		if Ask.body then Ask.body.born=0 end
+		for _=1,3 do Ask.t0=os.clock()-at;local ok,err=pcall(Ask.step);if not ok then print("(question) "..tostring(err)) end;advance(1/60) end
+		Ask.step=function() end
+	end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,

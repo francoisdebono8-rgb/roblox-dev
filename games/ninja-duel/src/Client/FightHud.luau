@@ -468,7 +468,7 @@ function F.write(key,words:string)
 	key.for_=words;key.long=long
 	local z=key.z or 28
 	key.text.Text=words;key.text.TextSize=z*(if utf8.len(words)==1 then .6 else .5)*F.EM
-	if long>0 then key.long=math.floor(key.text.TextBounds.X) end
+	if utf8.len(words)~=1 then long=math.floor(key.text.TextBounds.X);key.long=long end
 	key.cap.Size=UDim2.fromOffset(if long==0 then z else math.max(z,key.text.TextBounds.X+z*.6),z)
 end
 
