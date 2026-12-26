@@ -5,7 +5,10 @@ local R=require(game.ReplicatedStorage.NinjaDuel.RoundVillage)
 _G.cacherV=_G.cacherV or {}
 if _G.village then _G.village:Destroy() end
 local G=Instance.new("Folder");G.Name="DZVillage";_G.village=G;_G.propose=G
-local P=_G.poser;local V=Vector3.new
+local V=Vector3.new
+-- (27/12, 0 h 41, Francois: « moins d'elements de decor superficiels comme les tentes ») what tells a place stays (gate, sign, cloth, lantern, plant); what only fills it is out
+local SANS={Caisses1=true,Caisses2=true,Tonneaux=true,Charrette=true,Parasol=true,Chat1=true,Chat2=true,Panneau=true,Mannequin=true,CordeLinge2=true,CerfsVolants=true,Pots=true,ToitJardin=true,Barque=true,Chiens=true,GrandeMarmite=true,Ruches=true}
+local function P(name,...) if not SANS[name] then _G.poser(name,...) end end
 local cast=RaycastParams.new();cast.FilterType=Enum.RaycastFilterType.Exclude
 cast.FilterDescendantsInstances={workspace.KonohaFolk,workspace.KonohaRogues,workspace.KonohaLife,workspace.NinjaDuelHub.Masters,workspace.NinjaDuelHub.Thugs,table.unpack(_G.duo or {})}
 local function y(x,z,top) local h=workspace:Raycast(V(x,top or 160,z),V(0,-(top or 160)-10,0),cast);return h and h.Position.Y or 0 end
@@ -61,7 +64,7 @@ local D={{"Lune",471,-3529,.6,-.8},{"Vague",-557,-2941,0,1},{"Patte",471,-3119,-
 for i,d in D do local n=V(d[4],0,d[5]).Unit;local r=n:Cross(Vector3.yAxis);local c=V(d[2],0,d[3])+n*2
 	local function w(a,b) local q=c+n*a+r*b;return face(q.X,.3,q.Z,n.X,n.Z) end
 	P("Portail"..d[1],w(0,0),1.15);P("Pin",w(-10,-30)*CFrame.Angles(0,0,0),1.0);P("Pots",w(4,-17));P("LanterneP",w(9,14),1.1);P("LanterneP",w(9,-14),1.1);P(i%2==0 and "Lierre2" or "Lierre1",w(-1.0,32),.62);P("BuissonV",w(3,24));P("BuissonF",w(3,-25))
-	if d[1]=="Patte" then P("Chiens",w(6,20),.9) elseif d[1]=="Marmite" then P("GrandeMarmite",w(16,24),1.1);P("Vapeur",w(16,24)*CFrame.new(0,10,0),.6) elseif d[1]=="Ruche" then P("Ruches",w(5,18)) elseif d[1]=="Fleur" then P("FleursDevant",w(2,24),.8) elseif d[1]=="Bois" then P("Caisses2",w(5,20)) end end
+end
 G.Parent=workspace
 _G.avantV=function(b) for p in _G.cacherV do p.LocalTransparencyModifier=if b then 0 else 1 end;G.Parent=if b then nil else workspace end
 _G.avantV(false)

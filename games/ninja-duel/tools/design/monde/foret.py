@@ -6,6 +6,17 @@ def vert(lo,hi,h0,h1):
         t=min(1,max(0,(p.y-h0)/(h1-h0)));q=.55*t+.45*(n.y*.5+.5);return lerp(lo,hi,q)
     return f
 LO,HI=(88,124,108),(190,212,148)
+LIANES=4                                           # (27/12, Francois, on seeing the first trial with five: « un peu moins de lianes »)
+def moins_clair(p,ombre=.95,clair=.76):
+    """(27/12, Francois: « tout ce qui est en mode jungle un peu moins clair ») the greens only, the light ones most: the shade does not go back to black"""
+    for mat,m in p.bm.items():
+        base=mat.split(':')[0]
+        if base in('ecorce','terre_battue','roche_falaise') or base.startswith('bois'):continue
+        L=m.loops.layers.color['c'];vert=base in('feuillage','feuillage_sombre','herbe')
+        for f in m.faces:
+            for l in f.loops:
+                r,g,b,a=l[L]
+                if vert or (g>r*1.04 and g>b*1.15):k=ombre+(clair-ombre)*min(1,max(r,g,b));l[L]=(r*k,g*k,b*k,a)
 def tronc(p,seed,foot=10.7,neck=6.6,ledge=42.9,top=87.7):
     g=R(seed);ph=g.uniform(0,6,6)
     def sill(a,y):return math.sin(a*13+ph[0]+.9*math.sin(y*.09+a*2)+y*.02)
@@ -23,9 +34,9 @@ def tronc(p,seed,foot=10.7,neck=6.6,ledge=42.9,top=87.7):
         a=i*1.2566+ph[5];tuyau(p,'ecorce',[(neck*.55*math.cos(a),top-9,neck*.55*math.sin(a)),(neck*1.15*math.cos(a),top-1,neck*1.15*math.sin(a)),(neck*2.0*math.cos(a+.15),top+8,neck*2.0*math.sin(a+.15)),(neck*3.2*math.cos(a+.25),top+17,neck*3.2*math.sin(a+.25))],[2.7,2.3,1.7,1.0],lambda q,n:(214,192,172),8)
     for i in range(16):                             # moss on the ledge
         a=i/16*2*math.pi;r=foot*g.uniform(.72,1.0);boule(p,'herbe',(r*math.cos(a),ledge+.05,r*math.sin(a)),g.uniform(1.2,2.4),(232,250,190),1,(1,.22,1),.2,1,i)
-    for i in range(5):                              # ivy down the trunk
-        a=ph[4]+i*1.27;y0=ledge-g.uniform(0,8);L=g.uniform(14,28);P=[(foot*1.04*math.cos(a+.12*math.sin(t*7)),y0-L*t,foot*1.04*math.sin(a+.12*math.sin(t*7))) for t in np.linspace(0,1,10)]
-        tuyau(p,'uni',P,.16,(74,92,50),4);feuilles_le_long(p,P,g,70,1.2)
+    for i in range(LIANES):                         # ivy down the trunk
+        a=ph[4]+i*1.27;y0=ledge-g.uniform(0,8);L=g.uniform(12,22);P=[(foot*1.04*math.cos(a+.12*math.sin(t*7)),y0-L*t,foot*1.04*math.sin(a+.12*math.sin(t*7))) for t in np.linspace(0,1,10)]
+        tuyau(p,'uni',P,.16,(74,92,50),4);feuilles_le_long(p,P,g,44,1.15)
 def feuilles_le_long(p,P,g,n,s,col=((92,146,66),(150,190,84))):
     m=bmesh.new();P=[Vector(q) for q in P]
     for _ in range(n):
@@ -118,13 +129,13 @@ def corde(p,L=62,fleche=6,n=9):
         z=[(0,0),(1.3,-1.2),(-.1,-2.4),(1.2,-3.6),(0,-4.9)];m=bmesh.new()
         for (a,b),(c,d) in zip(z,z[1:]):m.faces.new([m.verts.new((x+a-.7,y+b,.05*i%3*.1)),m.verts.new((x+a+.7,y+b,.1)),m.verts.new((x+c+.7,y+d,.12)),m.verts.new((x+c-.7,y+d,.02))])
         p.add('uni',m,(250,242,222))
-def sentier(p,L=352,w=6.2,seed=3,clair=(23.5,48),n=150):
+def sentier(p,L=430,w=6.2,seed=3,clair=(23.5,48),n=184,dz=39):
     """the path and its clearing in one worn shape; x across, z along (its middle at 0). clair: (radius/1, its z)"""
-    m=bmesh.new();rows=[];K=8
+    m=bmesh.new();rows=[];K=8                       # dz: how far its far end was carried on, up to the gate's sill
     for i in range(n+1):
-        z=-L/2+L*i/n;f=noise.noise(Vector((z*.045,seed,0)));cx=2.2*noise.noise(Vector((z*.02,9,0)));d=abs(z-clair[1]);R_=clair[0]*2;ex=math.sqrt(max(0,R_*R_-d*d)) if d<R_ else 0
+        z=-L/2+L*i/n+dz;f=noise.noise(Vector((z*.045,seed,0)));cx=2.2*noise.noise(Vector((z*.02,9,0)));d=abs(z-clair[1]);R_=clair[0]*2;ex=math.sqrt(max(0,R_*R_-d*d)) if d<R_ else 0
         l=max(w+4.6*f+2.0*noise.noise(Vector((z*.28,1,0))),ex*(1+.10*noise.noise(Vector((z*.11,4,0)))));r=max(w+4.6*noise.noise(Vector((z*.045,seed+5,0)))+2.0*noise.noise(Vector((z*.28,6,0))),ex*(1+.10*noise.noise(Vector((z*.11,8,0)))))
-        rows.append([m.verts.new((cx+(-l if k<K/2 else r)*abs(k/K*2-1) ,.10*(1-abs(k/K*2-1)**3),z)) for k in range(K+1)])
+        rows.append([m.verts.new((cx+(-l if k<K/2 else r)*abs(k/K*2-1) ,.10*(1-abs(k/K*2-1)**3),z-dz)) for k in range(K+1)])
     for A,B in zip(rows,rows[1:]):
         for k in range(K):m.faces.new((A[k],B[k],B[k+1],A[k+1]))
     bmesh.ops.recalc_face_normals(m,faces=m.faces)
@@ -145,7 +156,9 @@ def camp(p):
     tuyau(p,'ecorce',[(-7,-.4,0),(-6.8,9.4,.2)],.4,(255,236,214),7);tuyau(p,'ecorce',[(7,-.4,0),(6.9,8.4,-.2)],.4,(255,236,214),7);tuyau(p,'uni',[(-7,9,0),(0,8.1,0),(7,8.1,0)],.13,(200,180,136),5)
     def f(u,v):
         x=-6.6+13.2*u;t=v*2-1;return(x,8.4-.9*math.sin(u*math.pi)*.8-7.7*abs(t)**.9,t*6.2)
-    drap(p,'uni',f,12,12,lambda q:(150,64,52) if (abs(q.x+2)<1.3 and abs(q.y-5)<1.4) else ((116,120,84) if (abs(q.x-3.5)<1.2 and q.y<4) else lerp((150,132,98),(196,176,134),min(1,q.y/8))),.12)
+    drap(p,'uni',f,12,12,lambda q:lerp((150,132,98),(196,176,134),min(1,q.y/8)),.12)
+    for u0,v0,du,dv,col in ((.26,.66,.19,.15,(150,64,52)),(.68,.82,.17,.14,(116,120,84)),(.60,.24,.16,.14,(98,108,128))): # his patches, sewn on
+        drap(p,'uni',lambda u,v,a=(u0,v0,du,dv):(lambda q,s:(q[0],q[1]+.05,q[2]+s*.17))(f(a[0]+a[2]*u,a[1]+a[3]*v),1 if a[1]>.5 else -1),4,4,lambda q,c=col:c,.1)
     for (x,z,s,a) in ((9.6,2.5,3,14),(12.2,.6,2.4,-20),(10.4,1.2,2.2,30)):
         y=s/2 if x!=10.4 else 4.1;boite(p,'bois_miel',(x,y,z),(s,s,s),W,.1,RY(a))
         for k in(-1,1):boite(p,'bois_sombre',(x,y+k*s*.42,z),(s+.16,s*.12,s+.16),W,.05,RY(a))

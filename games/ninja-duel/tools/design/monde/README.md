@@ -8,10 +8,10 @@ Des modèles d'essai pour montrer une direction, dans une place à part. **Rien 
 | `foret.py`, `pieces_foret.py` | 31 pièces de forêt, 65 883 triangles |
 | `village.py`, `pieces_village.py` | 76 pièces de village, 116 706 triangles |
 | `export.py` | Blender (`pip install bpy`) vers un `.rbxm` au format de `Client/MeshKit` ; demande `lune` |
-| `pose.luau` | construit un kit dans une place en jeu. **Réécrit après la passe, pas relancé** : à essayer avant de s'y fier |
-| `pose_foret.luau`, `pose_village.luau` | la place exacte de chaque pièce ; `_G.avant(true)` et `_G.avantV(true)` remontrent le jeu tel qu'il est |
+| `pose.luau` | construit un kit dans une place en jeu ; relancé et vérifié le 27/12 à 0 h 45 |
+| `pose_foret.luau`, `pose_village.luau` | la place exacte de chaque pièce ; `SANS` (village) : les modèles que François a fait retirer, gardés dans les fichiers mais plus posés ; `_G.avant(true)` et `_G.avantV(true)` remontrent le jeu tel qu'il est |
 | `planches/` | les planches du rapport |
 
-`python3 export.py <sortie.rbxm> KitForet foret pose_foret.luau`, puis importer dans ReplicatedStorage d'une place de test, jouer, et dans le client `task.spawn(function() _G.charger("KitForet") end)` (60 à 100 secondes).
+`python3 export.py <sortie.rbxm> KitForet foret pose_foret.luau`, puis importer dans ReplicatedStorage d'une place de test, jouer, et dans le client `task.spawn(function() _G.charger("KitForet") end)` (5 à 20 secondes).
 
-**Connu** : les feuilles doivent rester mates (la surface brillante brûle au soleil bas). Le chemin de la forêt s'arrête avant la porte. La toile du camp est floue de près. La barque et le bas des séchoirs de l'est sont dans le cercle `EastBank` ; un ponton et des caisses touchent `Lake`, `Plaza`, `Avenue`, `Dumplings`, `NorthAvenue` par le bord : à vérifier avec `Shared/RoundVillage` avant de poser quoi que ce soit. Aucune collision n'a été donnée à ces pièces.
+**Connu** : les feuilles doivent rester mates (la surface brillante brûle au soleil bas). Le bas des séchoirs de l'est est dans le cercle `EastBank` ; le ponton touche le bord de `Lake`, un auvent celui d'`Avenue` : à vérifier avec `Shared/RoundVillage` avant de poser quoi que ce soit. Aucune collision n'a été donnée à ces pièces.

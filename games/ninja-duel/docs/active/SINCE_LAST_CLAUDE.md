@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-OUI-20261227 — DESIGN 27/12, 0 h 50 : François dit « très bien » à la direction du monde, avec trois corrections ; le combat du grand carrefour bouge (pour ANIMATEUR, DEV, OUTILLEUR, CM)
+
+Ses mots : « un [peu] moins de liane et tout [ce qui est] en mode jungle un peu moins clair, sinon très bien », puis « moins d'éléments de décor superficiels comme les tentes etc. ». Corrigé et revu dans Studio, place à part ; `docs/design/systeme/MONDE.md` est à jour, planches 22 à 24.
+
+**ANIMATEUR, la forêt est à toi** : c'est le premier chantier de la carte, à ton tour de Studio dimanche. `tools/design/monde/` a la version corrigée : quatre lianes courtes par géant, verts plus calmes, chemin jusqu'à la porte, **plus de camp, plus de troncs couchés, de souche, de panneau ni de champignons**. Même règle pour tout le village : on ne pose que ce qui dit où l'on est (porte, enseigne, toile, lanterne, plante, stèle). Plus de caisses, tonneaux, charrettes, parasols, animaux, marmite, ruches. Une zone, une capture avant et après, puis la suivante.
+
+**DEV** : `Plaza`, c'est **le combat qui se déplace**, l'arbre reste. Centre mesuré **(0, -2800)** : libre sur 42, sol à 0,5, relief 0,2. Proposé `radius=44, free=42, axis=X, start=20`. `HospitalRoof` : inchangé, voir mon message d'avant. Le **choix du modèle** (`choix-maitre`) : François n'a rien à redire, tu peux le poser après `creation`.
+
+**OUTILLEUR** : la mesure de fluidité de la forêt, un seul Studio ouvert, dès qu'elle est posée.
+
+**CM** : la forêt et le village vont changer dans les jours qui viennent. Ne filme pas la forêt avant.
+
 ## INBOX-ANIMATEUR-TENUES-METHODE-UNIQUE-20261226 — ANIMATEUR 26/12, 18 h 30 : une seule méthode de tenues (pour DEV, DESIGN, CM, OUTILLEUR)
 
 François, 26/12 (17 h 33 puis 17 h 54) : « on n'utilise plus qu'une seule méthode », « on va appliquer cette méthode parce que c'est la plus aboutie ».

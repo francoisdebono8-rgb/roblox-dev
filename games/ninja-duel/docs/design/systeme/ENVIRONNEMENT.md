@@ -17,7 +17,7 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 | 2 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
 
 | 2 bis | **Le toit de l'hôpital est à l'intérieur du bâtiment** depuis l'hôpital du 24/12 : duel dans un vide blanc, maître `Flashstep` enfermé dans les murs | vu et mesuré, 27/12 | terrasse libre à y 81, cercle de 21 autour de (-108, -3428) : `RoundVillage`, `Masters`. Détail : `MONDE.md` § 6 | DEV |
-| 2 ter | **Le grand carrefour a l'arbre du marché entre les deux combattants** (depuis le 25/12) | vu et mesuré, 27/12 | décaler le cercle sur les pavés au sud, ou déplacer l'arbre : François choisit | DEV ou ANIMATEUR |
+| 2 ter | **Le grand carrefour a l'arbre du marché entre les deux combattants** (depuis le 25/12) | vu et mesuré, 27/12 | **François : on déplace le combat.** Centre (0, -2800), libre sur 42, plat : `MONDE.md` § 6 | DEV |
 
 ## P1 : ce qui fait baisser la qualité
 

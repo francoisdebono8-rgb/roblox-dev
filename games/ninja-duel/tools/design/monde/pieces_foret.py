@@ -1,7 +1,7 @@
 from foret import *
 def pieces():
     L=[]
-    def P(n,f,*a,**k):p=Piece(n);f(p,*a,**k);L.append(p)
+    def P(n,f,*a,**k):p=Piece(n);f(p,*a,**k);moins_clair(p);L.append(p)
     for i in(1,2,3):P('Tronc%d'%i,tronc,i)
     P('Cime1',couronne,11,34,16,9);P('Cime2',couronne,23,30,18,8);P('Cime3',couronne,37,38,14,10)
     def arbre(p,seed,h,r):
@@ -22,7 +22,7 @@ def pieces():
             for k in(0,1):m.faces.new((A[k],B[k],B[k+1],A[k+1]))
         p.add('herbe',m,(226,244,176))
         m=bmesh.new()
-        for i in range(90):
+        for i in range(50):
             z=g.uniform(-L/2,L/2);s=g.choice([-1,1]);o=Vector((s*g.uniform(2.6,3.4),.1,z));t=Vector((s*.5,-1,g.normal(0,.3))).normalized();b=Vector((0,0,1));k=g.uniform(.9,2.6);m.faces.new([m.verts.new(o),m.verts.new(o+t*k*.4+b*k*.22),m.verts.new(o+t*k),m.verts.new(o+t*k*.4-b*k*.22)])
         p.add('uni',m,(116,164,70))
     P('Branche',branche)
