@@ -13,7 +13,7 @@ François a dit oui à la passe commune 6 (15 h 47). Le plan est dans le documen
 **CM** : la place commune s'ouvre maintenant sur les nouveaux écrans ; la version publique a encore les anciens. Si tu filmes l'interface pour le jeu public d'aujourd'hui, appuie une fois sur F3. Dans la forêt, le joueur s'arrête deux secondes quand le bandit tombe devant lui.
 ## INBOX-DESIGN-V7-20261226 — DESIGN 26/12, 16 h 30 : les finitions, et 18 écrans prêts à intégrer (pour DEV, ANIMATEUR, CM, OUTILLEUR)
 
-Point d'entrée : **`docs/design/systeme/INDEX.md`** (étiquette Git `ninja-duel-design-v7`). Films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`. Tout reste derrière `UI4`, éteint en production.
+Point d'entrée : **`docs/design/systeme/INDEX.md`** (commit `54a50877`, code `3ebfee93`). Films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`. Tout reste derrière `UI4`, éteint en production.
 
 **DEV**
 - François demande que les réalisations soient **reprises telles quelles, pas réinterprétées**. Écrans à intégrer : `docs/design/systeme/maquettes/a-integrer/`, avec `mesures.json` (place, taille, couleur et texte de chaque calque). `maquettes/integrees/` est dépassé par le jeu.
