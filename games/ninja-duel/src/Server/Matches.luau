@@ -712,7 +712,8 @@ function Matches:start(player,playerId,botId,training,options)
 	s.tutorial=nil; if training then Tutorial.new(s,if s.firstStage=="intro" then "first" elseif not Progression.owns(player,playerId) then "trial" else nil) end
 	-- (21/11, DEC-047) the first combat: one real round against the novice,
 	-- the coach's prompts when their moment comes (Server/Coach).
-	s.coach=nil; if s.firstFight and not training then Coach.new(s,s.combat.now) end
+	-- (« I know how to fight », said once: the novice stays a novice, the lines do not come back when he tries again)
+	s.coach=nil; if s.firstFight and not training then Coach.new(s,s.combat.now);if s.knowsFight then s.coach=nil end end
 	-- Tournament framing: both fighters are shown before the round begins.
 	s.introUntil=if training then nil else s.combat.now+2.6
 	local epoch=s.epoch
@@ -1272,7 +1273,7 @@ function Matches:view(s,cursor,mine,theirs)
 		if s.bare then d.techniques={};d.awakenReady=false;d.ultimateReady=false;d.sealReady=nil end
 		return d
 	end
-	return {phase=s.phase,epoch=s.epoch,first=s.firstStage,firstSlot=if s.firstStage then Coach.slotOf(mine) else nil,winner=s.winner and (if s.winner==mine.id then "PlayerFighter" else "AIFighter"),tutorial=Tutorial.snapshot(s) or Coach.snapshot(s),origin=s.origin,human=named(data(mine),mine),bot=named(data(theirs),theirs),impacts=feed,impactSerial=s.combat.impactSerial or 0,bare=s.bare or nil,
+	return {phase=s.phase,epoch=s.epoch,first=s.firstStage,firstSlot=if s.firstStage then Coach.slotOf(mine) else nil,winner=s.winner and (if s.winner==mine.id then "PlayerFighter" else "AIFighter"),tutorial=Tutorial.snapshot(s) or Coach.snapshot(s),lesson=Coach.progress(s),origin=s.origin,human=named(data(mine),mine),bot=named(data(theirs),theirs),impacts=feed,impactSerial=s.combat.impactSerial or 0,bare=s.bare or nil,
 		-- Bodies that are not fighters (Naruto's shadow clones), drawn by Client/BodyViews.
 		bodies=Bodies.view(s.combat),
 		-- zones: wind lanes and updrafts (Zones.snapshot), drawn per kind by the client.
@@ -1341,7 +1342,7 @@ function Matches:request(player,payload)
 	if self.online and self.online:request(player,s,action,payload,clock) then return end
 	-- (B1) held on the first minute: straight to its duel, not the roster.
 	if action=="TutorialSkip" and s.tutorial and s.tutorial.first then s.tutorial.done=true;return end
-	if action=="TutorialSkip" and s.coach then s.coach=nil;return end
+	if action=="TutorialSkip" and s.coach then s.coach=nil;s.knowsFight=true;return end
 	if action=="TutorialSkip" and s.tutorial then self:selection(player);s.tutorial=nil;return end
 	-- (Audit 04/11) one step skipped (the panel's "tap: skip the step").
 	if action=="TutorialStep" and s.tutorial then

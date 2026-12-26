@@ -40,7 +40,7 @@ function Input.new(send,getState,toggleLock,camera)
  local function bind(name,keys,callback)
   local list={};for _,code in keys do if code then table.insert(list,code) end end
   CAS:BindActionAtPriority("Ninja"..name,function(_,state,object)
-   if UIS:GetFocusedTextBox() or getState().phase~="Duel" or (name=="Skip" and not getState().tutorial) then
+   if UIS:GetFocusedTextBox() or getState().phase~="Duel" or (name=="Skip" and not getState().tutorial and not getState().lesson) then
     -- (Flight recorder, Debug) a press the client itself let go of.
     if Input.dropped and state==Enum.UserInputState.Begin and name~="MoveStick" and name~="LookStick" then
      table.insert(Input.dropped,{t=os.clock(),name=name,why=if UIS:GetFocusedTextBox() then "textbox" else "phase "..tostring(getState().phase)})
@@ -236,11 +236,13 @@ function Input.new(send,getState,toggleLock,camera)
  -- (Audit 04/11) The tutorial: a tap skips the step, held a second it leaves
  -- (BACKSPACE / touchpad; Escape is the Roblox menu and never arrives).
  bind("Skip",both("Skip"),function(state,obj)
-  if not getState().tutorial then return end
+  -- (26/12) his first fight's coach has no step to pass (a tap did nothing): a press says he knows how to fight
+  local st=getState()
+  if not st.tutorial and not st.lesson then return end
   if pressed(state,obj) then self.skipAt=Input.now()
   elseif released(state) and self.skipAt then
    local held=Input.now()-self.skipAt;self.skipAt=nil
-   send(if held>=1 then "TutorialSkip" else "TutorialStep")
+   send(if held>=1 or st.lesson then "TutorialSkip" else "TutorialStep")
   end
  end)
  for index,code in {Enum.KeyCode.One,Enum.KeyCode.Two,Enum.KeyCode.Three,Enum.KeyCode.Four} do

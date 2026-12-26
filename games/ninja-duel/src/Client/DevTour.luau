@@ -10,8 +10,15 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Fighters=require(Shared.Fighters)
 local Ranked=require(Shared.Ranked)
 local Text=require(Shared.Text)
+local PlayTexts=require(Shared.PlayTexts)
 local Tour={}
 Tour.TICK=.1 -- s between two states, the server's own pace
+-- What the bandit's fight teaches: its id, its key, a pad's, how many are counted.
+do
+	local Controls=require(Shared.Controls)
+	local K,P=Controls.KeyLabel,Controls.PadLabel
+	Tour.LESSON={{"move","WASD","L stick"},{"strike",K.Light.." x3",P.Light.." x3",3},{"guard","Hold "..K.Guard,"Hold "..P.Guard},{"grab",K.Grab,P.Grab},{"escape",K.Dodge.." as his blow lands",P.Dodge.." as his blow lands"}}
+end
 
 -- ------------------------------------------------------------------ the made-up fight (pure)
 -- What the server says of a fighter who stands there, whole.
@@ -61,6 +68,17 @@ Tour.SCREENS={
 		local h,b=T.me(),T.other({})
 		if t>2.6 then Tour.blows(h,b,t-2.6) end
 		return Tour.duel(h,b,{round=2,intro=math.max(0,2.6-t)})
+	end},
+	-- (26/12, « premier-combat ») one thing at a time; the lines Server/Coach would send, a new one every 3.6 s
+	{name="premier-combat",say="Ton premier combat : une consigne à la fois",at=function(t,T)
+		local h,b=T.me(),T.other({whoSub="THE ROAD'S THUG"})
+		h.techniques={} -- (bare hands)
+		local n=math.floor(t/3.6);local i=n%#Tour.LESSON+1;local since=t-n*3.6
+		local id,key,pad,of=table.unpack(Tour.LESSON[i])
+		local done=since>2.6
+		return Tour.duel(h,b,{first="duel",bare=true,roundsToWin=1,wins={human=0,bot=0},lesson={math.min(i-1+(if done then 1 else 0),#Tour.LESSON),#Tour.LESSON},
+			tutorial=if since<3.2 then {index=i,total=#Tour.LESSON,id=id,title=PlayTexts.coachTitle(id),key=key,pad=pad,touch=PlayTexts.Coach[id].touch,first=true,coach=true,done=done or nil,
+				got=if of then math.min(of,math.floor(since/.7)) else nil,of=of} else nil})
 	end},
 	{name="victoire",say="La victoire",before=true,at=function(_,T)
 		return won(T.epoch,T.me(),T.other({}),gains(T.kit,{ranked={before=1124,after=1146,delta=22,rank=rung("Genin")},
@@ -318,6 +336,9 @@ function Tour:start()
 	hub.anyPanel=function() return true end
 	pcall(hub.closePanels,hub);pcall(hub.hideCard,hub);pcall(hub.toggleMenu,hub,false);hub:apply()
 	for _,make in {"fightScreen","endScreen","openScreen"} do pcall(ui[make],ui) end
+	-- (« I know how to fight » : said here, the server is told nothing)
+	local lesson=ui.fight and ui.fight.lesson
+	self.lesson=lesson and {of=lesson,send=lesson.send};if lesson then lesson.send=nil end
 	self.cover.Enabled=true
 	self:play(1)
 end
@@ -326,6 +347,7 @@ function Tour:stop()
 	self:shut();self.at=nil
 	local ui,hub=self.ui,self.hub()
 	ui.render=nil;ui.faceCams=nil
+	if self.lesson then self.lesson.of.send=self.lesson.send;self.lesson=nil end
 	self.cover.Enabled=false
 	self.UI.render(ui,self.missed or self.lobby())
 	if hub then hub.anyPanel=nil;hub:apply() end

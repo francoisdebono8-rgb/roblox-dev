@@ -20,6 +20,7 @@ local Fighters=require(game:GetService("ReplicatedStorage").NinjaDuel.Fighters)
 -- (QA 12/11) capitals that keep the long vowels and accents.
 local Text=require(game:GetService("ReplicatedStorage").NinjaDuel.Text)
 local Bare=require(game:GetService("ReplicatedStorage").NinjaDuel.Config).Bare
+local FirstMinute=require(game:GetService("ReplicatedStorage").NinjaDuel.FirstMinute)
 -- (DESIGN 23/11, the A06: « le bouton RASENGAN illisible ») the jutsu buttons
 -- show the technique's pictogram, its word on an ink strip under it
 local okA,UIAssets=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.UIAssets) end)
@@ -153,7 +154,8 @@ function Touch.new(input,send,getState,toggleLock,camera)
 	self.extras=extras
 	self.skipButton=button(gui,"SkipStep","SKIP STEP",Vector2.new(0,0),60,nil,function() self.skipAt=os.clock() end,function()
 		local held=os.clock()-(self.skipAt or os.clock())
-		self.send(if held>=1 then "TutorialSkip" else "TutorialStep")
+		-- (26/12) his first fight's coach has no step to pass (a tap did nothing): it says he knows how to fight
+		self.send(if held>=1 or self.coached then "TutorialSkip" else "TutorialStep")
 	end)
 	self.skipButton.AnchorPoint=Vector2.new(.5,0);self.skipButton.Position=UDim2.new(.5,0,1,-60);self.skipButton.Size=UDim2.fromOffset(124,52)
 	round(self.skipButton,.25)
@@ -358,7 +360,9 @@ function Touch:render(data)
 		self.buttons.Lock.BackgroundColor3=if self.camera.locked then RED else INK
 		self.buttons.Chakra.BackgroundColor3=if self.chakra then Color3.fromRGB(60,120,220) else INK
 	end
-	self.skipButton.Visible=data.tutorial~=nil
+	self.coached=data.lesson~=nil
+	self.skipButton.Visible=data.tutorial~=nil or self.coached
+	self.skipButton.Text=if self.coached then "SKIP TIPS" else "SKIP STEP"
 	-- (B1 lot 2) the first minute and its duel: the core cluster and the
 	-- signature only; grab, tool, the extras and the seal page come next duel.
 	local first=data.first~=nil
@@ -367,6 +371,11 @@ function Touch:render(data)
 	self.buttons.Grab.Visible=not first
 	self.buttons.Tool.Visible=not first
 	self.buttons.Substitute.Visible=not first
+	-- (26/12: « He's guarding: grab him », « Tap GRAB », and no GRAB on a phone in his first fight) what the coach asks for
+	-- comes with his line, and stays: it is his from then on
+	if self.givenFor~=data.epoch then self.givenFor=data.epoch;self.given={} end
+	local asked=if first then FirstMinute.asked(data.tutorial,data.firstSlot) else nil
+	if asked and self.buttons[asked] then self.given[asked]=true end
 	if first then
 		self.sealsButton.Visible=false
 		-- (18/12, JOUEUR-005) the jutsu the coach asks for (the server's firstSlot)
@@ -387,6 +396,17 @@ function Touch:render(data)
 		if b and bare and Bare.Refused[press] then b.Visible=false
 		elseif b and (name=="Arm" or name=="Chakra") then b.Visible=true
 		elseif b and name=="Substitute" then b.Visible=not first end
+	end
+	-- (after the bare hands' rule: the coach never asks for what they refuse) Of the small ones, only those: the group
+	-- stays away until his next duel, but for the bandit's fight, whose LOCK was there
+	self.buttons.Lock.Visible=not first or bare or self.given.Lock==true
+	if first then
+		if not bare then self.buttons.Chakra.Visible=false;self.buttons.Arm.Visible=false end
+		for name in self.given do
+			local b=self.buttons[name]
+			b.Visible=true
+			if b.Parent==self.extras then self.extras.Visible=true end
+		end
 	end
 	if skin then
 		local ok,err=pcall(skin.draw,skin,data)

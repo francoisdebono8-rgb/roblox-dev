@@ -33,8 +33,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
 | 7 | Techniques | `dojo` | à intégrer avec les signes, sans les dessins | |
-| 8 | Arrivée | `chargement`, `dialogue` | **posés** (DEV, 26/12) | Studio à faire |
-| 8 | Arrivée | `creation`, `premier-combat` | à intégrer, **`creation` en premier** | vus dans Studio : encore tout anciens |
+| 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | conformes sans Studio, écarts dans la boîte ; Studio à faire |
+| 8 | Arrivée | `creation` | à intégrer, **en premier** | vue dans Studio : encore tout ancienne |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête coupée |
 | 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |

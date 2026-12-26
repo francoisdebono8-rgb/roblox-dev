@@ -189,6 +189,50 @@ local function setRing(ring,color,alpha)
 	else local s=ring:FindFirstChildOfClass("UIStroke");if s then s.Color=color;s.Transparency=alpha end end
 end
 
+-- (DEV 26/12, after the DESIGN's check: « 1 2 3 4 » in the letters of before) With the switch, the letters of the new
+-- screens: a key as it is on a keyboard, a line as it is said (Client/FightHud), no capitals.
+local function inked(self)
+	local I=require(script.Parent.Ink)
+	local C,FONT=I.C,I.FONT
+	local function stroke(label,thick)
+		local s=label:FindFirstChildOfClass("UIStroke") or create("UIStroke",label,{})
+		s.Color=C.night;s.Thickness=thick;s.Transparency=0;s.LineJoinMode=Enum.LineJoinMode.Round
+	end
+	for _,s in self.seals do
+		local k=s.key
+		k.BackgroundTransparency=0;k.BackgroundColor3=C.ivory;k.TextColor3=C.ink;k.FontFace=FONT.strong;k.TextSize=14
+		k.Size=UDim2.fromOffset(18,18);k.Position=UDim2.fromOffset(-5,-5)
+		local line=k:FindFirstChildOfClass("UIStroke");if line then line:Destroy() end
+		create("UICorner",k,{CornerRadius=UDim.new(0,4)})
+	end
+	for _,list in {self.seals,{self.chargeSeal},self.moveSeals} do for _,s in list do s.secs.FontFace=FONT.strong;stroke(s.secs,2.5) end end
+	self.noteTitle.FontFace=FONT.strong;self.noteText.FontFace=FONT.half
+	for _,g in self.note:GetChildren() do if not g:IsA("TextLabel") then g:Destroy() end end
+	-- (its words are on the right: the stroke is drawn from there)
+	require(script.Parent.FightHud).mirror(I.draw(self.note,"stroke",C.night,{Size=UDim2.new(1,40,1,34),Position=UDim2.fromOffset(-24,-17),ImageTransparency=.08,ZIndex=1}),720,132)
+	self.lessonKey.FontFace=FONT.strong;self.lessonKey.BackgroundColor3=C.ivory;self.lessonKey.TextColor3=C.ink
+	self.lessonWord.FontFace=FONT.strong;self.lessonWord.TextColor3=C.ivory;stroke(self.lessonWord,2)
+	local F=require(script.Parent.FightHud)
+	self.plain=F.plain
+	self.sign=function(s,id)
+		if id and not s.sign then s.sign=I.sign(s.holder,F.sign(id),10,C.ink,{Position=UDim2.fromScale(.21,.21),ZIndex=2});s.sign.Size=UDim2.fromScale(.58,.58) end
+		if not s.sign then return end
+		s.sign.Visible=id~=nil
+		if id then F.resign(s.sign,F.sign(id));s.sign.ImageTransparency=s.pic.ImageTransparency end
+	end
+end
+-- (pure) The new look's lesson: the key alone for its cap (none under a finger), and one sentence.
+function Street.told(lesson,touch,key:string,plain):(string?,string)
+	local does=string.gsub(plain(if touch then lesson.touchWord or lesson.word else lesson.word),"^%u",function(c) return string.char(string.byte(c)+32) end)
+	local join=if lesson.id=="Tech" then ": " else " to "
+	if touch then return nil,plain(key)..join..does end
+	local raw=string.gsub(key,"^HOLD ","Hold ")
+	local cap,how=require(script.Parent.CoachInk).split(raw)
+	if how=="Two times" or raw=="×  ×" then cap,how=if raw=="×  ×" then "×" else cap,"Twice" end
+	if not cap then cap,how=key,"" end
+	return cap,if how=="" then plain(lesson.word) else (if how=="Hold it" then "Hold it" else how)..join..does
+end
+
 function Street.new(parent,getFight)
 	local self=setmetatable({getFight=getFight,chakra=Logic.chakraOf(nil),usedAt=nil,touch=false,shown=0,noteUntil=0},Street)
 	local root=create("CanvasGroup",parent,{Name="InkStreet",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),GroupTransparency=1,ZIndex=22})
@@ -257,6 +301,7 @@ function Street.new(parent,getFight)
 	self.lessonWord=create("TextLabel",lesson,{BackgroundTransparency=1,Text="",TextColor3=Logic.CREAM,FontFace=TITLE,TextSize=19,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),LayoutOrder=2})
 	create("UIStroke",self.lessonWord,{Color=Logic.INK,Thickness=2,Transparency=.1})
 	self.lessonBox=lesson
+	if V6 then pcall(inked,self) end
 	Street.current=self
 	self.conn=RunService.Heartbeat:Connect(function() pcall(self.step,self) end)
 	return self
@@ -335,7 +380,7 @@ function Street:paint(nature)
 end
 -- A short word over the seals, in place of a notification.
 function Street:say(title,text,hold)
-	self.noteTitle.Text=Text.upper(tostring(title or ""))
+	self.noteTitle.Text=if self.plain then self.plain(tostring(title or "")) else Text.upper(tostring(title or ""))
 	self.noteText.Text=tostring(text or "")
 	self.noteUntil=os.clock()+(hold or Street.NOTE)
 	self.usedAt=os.clock()
@@ -386,6 +431,10 @@ function Street:step()
 		if lesson then
 			self.lessonKey.Text=Street.keyOf(lesson,self.touch,pad)
 			self.lessonWord.Text=if self.touch then lesson.touchWord or lesson.word else lesson.word
+			if self.plain then
+				local cap,line=Street.told(lesson,self.touch,self.lessonKey.Text,self.plain)
+				self.lessonKey.Visible=cap~=nil;self.lessonKey.Text=cap or "";self.lessonWord.Text=line
+			end
 		end
 	end
 	self.lessonBox.Visible=lesson~=nil and not note
@@ -407,7 +456,9 @@ function Street:step()
 			local look=Street.seal(t)
 			local picto=okA and UIAssets.iconName and id(UIAssets.iconName(t.id)) or nil
 			s.pic.Image=picto or "";s.pic.Visible=picto~=nil
-			s.word.Visible=picto==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
+			s.word.Visible=picto==nil and self.sign==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
+			-- (a technique not drawn yet: its sign, the one of the duel's seal, never the start of its name)
+			if self.sign then self.sign(s,if picto==nil then t.id else nil) end
 			s.pic.ImageTransparency=if look.lock then .82 elseif look.faded then .55 else 0
 			s.word.TextTransparency=if look.lock then .82 elseif look.faded then .55 else 0
 			self:lock(s,look.lock==true)

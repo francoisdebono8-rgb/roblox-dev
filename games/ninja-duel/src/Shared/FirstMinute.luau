@@ -29,6 +29,15 @@ FirstMinute.Touch={
 }
 -- (21/11, DEC-047) the first combat's coach (Server/Coach)
 for id,words in PlayTexts.Coach do FirstMinute.Touch[id]=words.touch end
+-- (26/12) The button of Client/TouchControls each thing asked is done with: the coach's, a kit's training's.
+FirstMinute.Button={strike="Attack",string="Attack",air="Attack",runStrike="Attack",interrupt="Attack",heavy="Heavy",launch="Heavy",airFinish="Heavy",routeDown="Heavy",
+	guard="Guard",escape="Dodge",dodge="Dodge",evade="Dodge",substitute="Dodge",routeSide="Dodge",grab="Grab",throwBreak="Grab",tool="Tool",jump="Jump",wall="Jump",chase="Jump",
+	lock="Lock",awaken="Awaken",ultimate="Ultimate",sealPage="Seals"}
+-- (its name, or the number of a technique; nothing once it is done)
+function FirstMinute.asked(tut:any?,slot:number?):(string?,number?)
+	if type(tut)~="table" or tut.done then return nil,nil end
+	return FirstMinute.Button[tut.id or ""],if tut.id=="signature" then slot else tonumber(string.match(tostring(tut.id),"^jutsu(%d)$"))
+end
 function FirstMinute.signature(def)
 	return def and def.Techniques and def.Techniques[FirstMinute.SignatureSlot]
 end

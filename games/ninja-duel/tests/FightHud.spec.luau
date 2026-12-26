@@ -20,7 +20,7 @@ local before=env.game
 local screens=Gui.new("PlayerGui")
 local me={DisplayName="ForgeStudio",UserId=1,WaitForChild=function() return screens end}
 local touches={TouchEnabled=true,KeyboardEnabled=false,GetLastInputType=function() return E.UserInputType.Touch end}
-for _,k in {"TouchStarted","TouchMoved","TouchEnded","LastInputTypeChanged"} do touches[k]=Gui.signal() end
+for _,k in {"TouchStarted","TouchMoved","TouchEnded","LastInputTypeChanged","InputBegan"} do touches[k]=Gui.signal() end
 local lens=Gui.new("Camera");env.workspace.CurrentCamera=lens
 env.game={GetService=function(_,name)
 	if name=="Players" then return {LocalPlayer=me} end

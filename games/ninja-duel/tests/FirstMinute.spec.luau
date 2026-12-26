@@ -90,12 +90,16 @@ test("PLAY: one real round against his rival played by the novice, the coach's p
 	local panel=last(player).tutorial
 	assert(panel and panel.first and panel.coach and panel.key and panel.pad and panel.touch,"the panel does not get the prompt")
 	assert(last(player).first=="duel","the snapshot does not say first duel")
+	-- (26/12) how far he is, told on every state: none of the seven yet
+	local function lesson() local l=last(player).lesson;return l and l[1].."/"..l[2] end
+	assert(lesson()=="0/7" and panel.of==nil,"how far he is: "..tostring(lesson()))
 	-- he walks to him: done, gone for good
 	for _=1,5 do s.combat:relocate(s.human,s.human.root.Position+H.V.new(0,0,-3));step(m,.04) end
 	assert(s.coach.done.move,"the walk did not count")
 	step(m,Coach.DoneHold+.1)
 	-- (23/12, F60) a moment without any, then the next
 	assert(s.coach.current==nil,"the next prompt came at once")
+	assert(last(player).tutorial==nil and lesson()=="1/7","between two prompts: "..tostring(lesson()))
 	step(m,Coach.Gap)
 	-- he winds up a strike close by: GUARD; a blocked blow ends it
 	s.combat:relocate(s.human,s.bot.root.Position+H.V.new(0,0,4))
@@ -103,6 +107,11 @@ test("PLAY: one real round against his rival played by the novice, the coach's p
 	step(m,.1)
 	-- (F60) the one on screen has the time to be read, then the more urgent one
 	assert(s.coach.current and s.coach.current.id=="strike","the prompt changed at once: "..tostring(s.coach.current and s.coach.current.id))
+	-- (26/12) his blows are counted since the prompt came, never more than it asks
+	assert(last(player).tutorial.got==0 and last(player).tutorial.of==3,"nothing is counted")
+	s.human.events=s.human.events or {};local hits=s.human.events.Hit or 0
+	s.human.events.Hit=hits+2;step(m,.04);assert(last(player).tutorial.got==2,"two blows are not two")
+	s.human.events.Hit=hits
 	step(m,Coach.MinRead)
 	assert(s.coach.current and s.coach.current.id=="guard","no guard prompt as he winds up: "..tostring(s.coach.current and s.coach.current.id))
 	s.human.events=s.human.events or {};s.human.events.GuardHit=(s.human.events.GuardHit or 0)+1
@@ -127,6 +136,12 @@ test("holding the skip silences the coach; the duel goes on",function()
 	send(m,player,"TutorialSkip")
 	step(m,.1)
 	assert(s.coach==nil and s.phase=="Duel" and s.firstFight,"the skip ended more than the prompts")
+	assert(last(player).lesson==nil and last(player).tutorial==nil,"he is still taught")
+	-- (26/12) said once: when he tries again the novice is as soft, and says nothing
+	send(m,player,"Selection");s.lastLifecycle=-10
+	send(m,player,"First",{player="Flashstep"})
+	assert(s.phase=="Duel" and s.firstFight and s.coach==nil,"the lines came back")
+	assert(s.bot.outScale==Coach.BotDamage and s.human.outScale==Coach.PlayerDamage and s.human.healthFloor>0,"the novice is not a novice any more")
 end)
 
 test("measures: joined, the first input, the first jutsu, in order and once",function()

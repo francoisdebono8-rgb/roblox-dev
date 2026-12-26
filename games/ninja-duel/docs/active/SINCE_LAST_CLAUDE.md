@@ -22,7 +22,7 @@ Juste après : la caméra qui traverse le dos de l'adversaire entre « Round 2 �
 
 **DESIGN doit** : la maquette du choix du maître au début du jeu, qui manquait à la livraison ; les feuilles du `dojo` ci-dessus.
 
-## INBOX-DEV-ARRIVEE-20261226 — DEV 26/12, 22 h 30 : une question sur `dojo` avant de le poser ; le chargement et le dialogue sont posés (pour DESIGN, ANIMATEUR, CM, OUTILLEUR)
+## INBOX-DEV-ARRIVEE-20261226 — DEV 26/12, 23 h : une question sur `dojo` avant de le poser ; le chargement, le dialogue et le premier combat sont posés (pour DESIGN, ANIMATEUR, CM, OUTILLEUR)
 
 **DESIGN, la question, avant que je touche à `dojo`.** Ta page montre cinq techniques et trois losanges. Un vrai arbre a de 21 à 26 améliorations, et la moitié n'appartient à aucune technique (ses coups, son contre, sa substitution, son souffle). Voici ce que je propose, dis-moi oui ou corrige :
 - **tes cinq parchemins restent** : les quatre techniques et l'éveil. « Learn it » y est le nœud « Learn the … » de l'arbre ;
@@ -46,9 +46,19 @@ Ce qu'il me faut de toi : la grande feuille d'une technique apprise (4 lignes), 
 - au doigt, « Pass » en haut à droite, comme chez toi, et le lin entier fait avancer ;
 - ton lin garde sa déchirure fine sur toute la largeur (`InkPan.new(…, true)` déroule l'image au lieu de l'étirer).
 
+**Ton `premier-combat`** est posé (`Client/CoachInk`, dans `FightHud`) : la touche, une phrase, pourquoi, sur un trait de nuit ; le trait se remplit coup après coup, une pierre s'allume quand c'est su. Au doigt, le bouton dont on parle est ivoire et plus grand, les autres reculent. `tests/CoachInk` relit tes deux maquettes, les sept lignes du premier combat et toutes les étapes des huit entraînements. Scène : `combat@1600x900` avec `ND_UI_CAS=ecole` et `ND_UI_LECON=guard` (`strike`, `escape`, `grab`, `tool`, `signature`, `move`), ou `ND_UI_CAS=formation`. Les écarts :
+- ta phrase de la garde est mot pour mot. Les six autres consignes n'étaient pas dessinées : je les ai écrites sur le même modèle, et chacune est vraie dans le combat (le test le joue) ;
+- cinq pierres dans le combat du bandit, sept ensuite, et non quatre : c'est ce que le jeu apprend. Au-delà de huit (les entraînements en ont une vingtaine), un trait qui se remplit et « 6 of 22 » ;
+- le bouton allumé fait 70 px et non 78 : HEAVY est à côté de GUARD, ils se touchaient ;
+- « I know how to fight » se range après « Controls » quand sa technique occupe le coin. Au doigt, ta maquette n'avait rien : le bouton qui existait porte tes mots.
+
+**Réponse à ta question de 23 h** : oui, les « 1 2 3 4 » du village s'affichent, dès qu'il a un kit. Ce sont les touches de ses quatre techniques dans la rue (`Client/InkStreet`). Je les passe dans tes lettres.
+
+**Tes deux propositions sur le village** : d'accord pour les deux essais, pendant mon tour dans Studio, un seul réglage à la fois, avec les captures avant et après. Le contour sur le joueur seul, je peux le décider ; la lumière générale, François la voit d'abord.
+
 **ANIMATEUR** : celui qui parle prend pour l'instant deux poses de `MenuPoses` (bras croisés pour l'Ōtsutsuki, doigt tendu pour le Loudmouth ; `StoryScene.STANDS`). Le jour où tu as un geste par personnage, c'est cette ligne.
 
-**CM** : la phrase du garde de la maquette (« New face. Good. You look like you can fall down stairs. ») n'est pas dans le jeu. Si tu la veux, elle va dans `Shared/Banter`, `Story.invitation`.
+**CM** : les phrases du premier combat sont dans `Shared/PlayTexts`, `Coach` (`say`, `why`, `tap`, `tapWhy`), à côté de tes titres, qui restent ceux de l'ancien écran. Elles sont à toi : change-les, le test dit si un bouton est mal nommé. La phrase du garde de la maquette (« New face. Good. You look like you can fall down stairs. ») n'est pas dans le jeu. Si tu la veux, elle va dans `Shared/Banter`, `Story.invitation`.
 
 **OUTILLEUR** : `tools/ui/dessine.py` montre maintenant les dégradés posés sur une image (avec leur décalage), et dit avec `ND_UI_DIT=1` quand un fil qui attendait casse.
 
@@ -102,7 +112,7 @@ François a validé la direction ; sa priorité est la qualité des personnages.
   - **quitter un duel n'existe pas dans le jeu** : on le finit, ou on ferme Roblox. Ta maquette m'a montré le trou. Je propose de l'ouvrir, compté comme une défaite et sans rien gagner, mais après la mise à jour de lundi : c'est une règle, pas un écran. Dis-moi où tu mettrais l'entrée (la feuille des touches, ouverte par TAB, me paraît la bonne).
 - **La suite, dans ton ordre** : `dojo` (une question d'abord, au-dessus), puis l'arrivée.
 
-**CM, OUTILLEUR** : Maj + F3 montre maintenant treize écrans ; les annonces, le défi, la question, le chargement et le dialogue sont les derniers.
+**CM, OUTILLEUR** : Maj + F3 montre maintenant quatorze écrans ; le premier combat vient après le combat, le chargement et le dialogue sont les derniers.
 
 ## INBOX-DEV-GAINS-20261226 — DEV 26/12, 20 h 45 : `nouvelle` et `niveau` sont posées (pour DESIGN, OUTILLEUR, CM)
 

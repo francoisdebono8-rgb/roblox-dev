@@ -105,6 +105,8 @@ Coach.Prompts={
 		end},
 	{id="strike",title=PlayTexts.coachTitle("strike"),key=function() return K.Light.." x3" end,pad=function() return P.Light.." x3" end,
 		when=function(c,a,b) return b.attackName==nil and b.state~="Guarding" and (b.root.Position-a.root.Position).Magnitude<7 end,
+		-- (26/12) counted on the screen: its stroke fills blow after blow
+		got=function(a,k) return ev(a,"Hit")-(k.base.Hit or 0) end,of=3,
 		done=function(c,a,b,k) return ev(a,"Hit")-(k.base.Hit or 0)>=3 end},
 	{id="move",title=PlayTexts.coachTitle("move"),key=function() return "WASD" end,pad=function() return "L stick" end,
 		when=function(c,a,b,k,now) return now-k.started<6 and (b.root.Position-a.root.Position).Magnitude>8 end,
@@ -173,6 +175,13 @@ function Coach.snapshot(s)
 	if not p or not s.human then return nil end
 	local a=s.human
 	return {index=k.count+(if k.doneAt then 0 else 1),total=#Coach.Prompts-(k.skip or 0),title=text(p.title,a),key=text(p.key,a),pad=text(p.pad,a),
-		touch=FirstMinute.Touch[p.id],id=p.id,first=true,coach=true,done=k.doneAt~=nil or nil}
+		touch=FirstMinute.Touch[p.id],id=p.id,first=true,coach=true,done=k.doneAt~=nil or nil,
+		got=if p.got then math.clamp(p.got(a,k),0,p.of) else nil,of=p.of}
+end
+-- (26/12, the DESIGN's `premier-combat`: a stone for each thing, there between two lines too) How many he has done, of
+-- how many: nil without a coach.
+function Coach.progress(s):{number}?
+	local k=s.coach
+	return if k then {k.count,#Coach.Prompts-(k.skip or 0)} else nil
 end
 return Coach

@@ -125,6 +125,12 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			assert(ui.poster and ui.poster.mode=="poster" and ui.poster.root.Visible and ui.poster.ground.Visible,"the poster is not up after two seconds");run(6)
 			assert(ui.poster.mode=="poster","it goes before he does")
 		elseif s.name=="combat" then assert(ui.fight.on and state.phase=="Duel" and state.intro==0 and state.bot.health<state.bot.maxHealth,"no blow lands");run(12);assert(tour.data.human.ultimateReady and tour.data.human.health>0 and tour.data.bot.health>0,"the fight ends by itself")
+		elseif s.name=="premier-combat" then
+			-- (the five lines of the bandit's fight in turn, each done, then the next; P tells the server nothing)
+			local q,told,full=ui.fight.lesson,{},0
+			for _=1,95 do run(.2);if q.box.Visible then told[q.title.Text]=true end;if q.part>.98 then full+=1 end;press("P") end
+			for _,say in {"Run at him","Hit him three times, he's open","Hold it when his arm goes up","Grab him, he's behind his guard","Press it as his blow lands"} do assert(told[say],"it never says: "..say) end
+			assert(full>10 and q.row.Visible and not ui.coach.Visible or ui.coach.Parent==ui.fight.attic,"no line is ever done")
 		elseif s.name=="nouvelle" then
 			local d=gains.drawn;assert(d and d.strip.Visible and d.purseBox.Visible and d.title.TextTransparency==0 and string.find(d.title.Text,"^You can learn [%u%l]"),"no news: "..tostring(d and d.title.Text));run(9);assert(d.strip.Visible and d.purseBox.Visible,"it goes before he does")
 		elseif s.name=="niveau" then
@@ -161,7 +167,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

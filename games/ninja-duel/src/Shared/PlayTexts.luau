@@ -23,14 +23,24 @@ local T={}
 
 -- The first combat: a prompt says the situation, then the order. Short: it
 -- is read in the middle of a fight. The key comes from Server/Coach.
+-- (DEV 26/12, the DESIGN's V8 « premier-combat » : the key, one sentence, why) `say`, `why`: what the key beside them does
+-- now, then what it is for; `tap`, `tapWhy`: the same under a finger, the button named. The guard's are the mock-up's own;
+-- the six others are written after it, each one true in the fight: the CM's to change.
 T.Coach={
-	move={title="Go get him",done="NICE",touch="Drag on the left of the screen"},
-	strike={title="He's open: hit him",done="NICE COMBO",touch="Tap ATTACK three times"},
-	guard={title="He's attacking: guard",done="BLOCKED",touch="Hold GUARD"},
-	escape={title="Caught! Dodge out",done="ESCAPED",touch="Tap DODGE as his blow lands"},
-	grab={title="He's guarding: grab him",done="GOT HIM",touch="Tap GRAB"},
-	tool={title="Too far? Throw your {tool}",done="NICE THROW",touch="Tap TOOL"},
-	signature={title="Chakra ready: {jutsu}!",done="SIGNATURE!",touch="Tap your jutsu button"},
+	move={title="Go get him",done="NICE",touch="Drag on the left of the screen",
+		say="Run at him",why="Your fists don't reach that far",tap="Drag on the left to run at him"},
+	strike={title="He's open: hit him",done="NICE COMBO",touch="Tap ATTACK three times",
+		say="Hit him three times, he's open",why="Each blow holds him for the next one",tap="Tap Strike three times, he's open"},
+	guard={title="He's attacking: guard",done="BLOCKED",touch="Hold GUARD",
+		say="Hold it when his arm goes up",why="The guard stops everything but a throw",tap="Hold Guard when his arm goes up",tapWhy="It stops everything but a throw"},
+	escape={title="Caught! Dodge out",done="ESCAPED",touch="Tap DODGE as his blow lands",
+		say="Press it as his blow lands",why="You slip away before the next one",tap="Tap Dash as his blow lands"},
+	grab={title="He's guarding: grab him",done="GOT HIM",touch="Tap GRAB",
+		say="Grab him, he's behind his guard",why="A throw goes right through it",tap="Tap Grab, he's behind his guard"},
+	tool={title="Too far? Throw your {tool}",done="NICE THROW",touch="Tap TOOL",
+		say="Throw your {tool}, he's far",why="It lands where your fists don't",tap="Tap Tool, he's far",tapWhy="Your {tool} lands where your fists don't"},
+	signature={title="Chakra ready: {jutsu}!",done="SIGNATURE!",touch="Tap your jutsu button",
+		say="Your chakra is ready: {jutsu}",why="The blue bar pays for it, then fills again",tap="Tap {jutsu}, your chakra is ready"},
 }
 -- The prompt's title, its {jutsu} / {tool} filled.
 function T.coachTitle(id,fill)

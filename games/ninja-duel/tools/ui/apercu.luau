@@ -191,7 +191,17 @@ local function new(o)
 		-- (26/12) la manche d'une seule technique : la sienne, puis partie
 		extra.lastJutsu=true;extra.round=3;extra.wins={human=1,bot=1};h.last={slot=2,used=case=="partie"};h.ultimateReady=false;h.ultimateSay=nil;h.ultimate=0
 		for i,t in h.techniques do t.closed=i~=2 or case=="partie" or nil;t.remaining=0 end
-	elseif case=="ecole" then extra.first={title="WATCH OUT!",line=""};extra.firstSlot=1;extra.tutorial={index=3,total=6,title="Your technique",key="1",pad="R1 + □",touch="FIRE",id="tech",first=true,coach=true}
+	elseif case=="ecole" then
+		-- (26/12) son premier combat, avec les vraies lignes de Server/Coach : ND_UI_LECON (guard, strike, escape, grab, tool,
+		-- signature, move), ND_UI_SU (combien il en sait), ND_UI_FAIT=1 (elle vient d'être faite)
+		local Coach=H.load("Server/Coach")
+		local s={human={def=Fighters[kit],events={Hit=2}},coach={current=Coach.ById[process.env.ND_UI_LECON or "guard"],count=tonumber(process.env.ND_UI_SU or "2"),skip=tonumber(process.env.ND_UI_MOINS or "3"),base={},doneAt=if process.env.ND_UI_FAIT then 1 else nil}}
+		extra.first="duel";extra.firstSlot=Coach.slotOf(s.human);extra.tutorial=Coach.snapshot(s);extra.lesson=Coach.progress(s)
+		if process.env.ND_UI_NUES then extra.bare=true;h.techniques={};extra.firstSlot=nil end
+	elseif case=="formation" then
+		-- un kit qu'il essaie : une étape de Server/Tutorial, ND_UI_ETAPE « titre|clavier|manette|id|rang|sur »
+		local p={};for v in string.gmatch((process.env.ND_UI_ETAPE or "Run up the wall, then rebound|Move into the wall, then SPACE|Push into the wall, then ×|wall|6|22").."|","([^|]*)|") do table.insert(p,v) end
+		extra.tutorial={title=p[1],key=p[2],pad=p[3],id=p[4],index=tonumber(p[5]),total=tonumber(p[6]),got=tonumber(p[7] or ""),of=tonumber(p[8] or "")}
 	end
 	local whole=duel(h,b,extra)
 	local before=table.clone(b);if o.hit then before.health=b.maxHealth*.55 end
@@ -451,6 +461,23 @@ local SCENES={
 	tableau=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=4,a=7,b=8,roundName="QUARTER-FINAL",lineA="You see the blow. You do not see the one behind it.",lineB="The outcome was decided before you stepped in."},build={spent=100,budget=100}}});return ui end,
 	histoire=function() local ui,UI=interface();local s=H.load("Client/StoryScene").new(UI.kit,ui.gui,function() end);local ids={};for k in H.load("Shared/Story").Scenes or {} do table.insert(ids,k) end table.sort(ids);s:play(process.env.ND_UI_SCENE or ids[1],"Chapter 1  •  The invitation");return ui end,
 	village=function() local ui=village();advance(tonumber(process.env.ND_UI_APRES or "8"));return ui end,
+	-- (26/12) dans la rue, son kit en main (Client/InkStreet) : ND_UI_MONTRE (la leçon montrée : 1 à 6), ND_UI_DITLE
+	-- « titre|texte » (la note), ND_UI_MANETTE=1
+	rue=function()
+		H.load("Shared/Config").UI4=true
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","FightHud","CoachInk"} do H.load("Client/"..n) end
+		local ui,hub=village()
+		local Street=H.load("Client/InkStreet")
+		local s=hub and hub.street;if not s then print("(rue) pas de rangée") return ui end
+		local n=tonumber(process.env.ND_UI_MONTRE or "0")
+		local done={};for i,l in Street.LESSON do if i<n or n==0 then done[l.id]=true end end
+		local t={};for i,x in Fighters.Lion.Techniques do if i<5 then t[i]={id=x.Id,name=x.Name,cost=x.Cost,left=if i==3 then 4.2 else 0,gap=8,paid=i~=4,ready=i<3} end end
+		s.getFight=function() return {techs=function() return t end,done=done,move={}} end
+		s:setWalking(true)
+		local said=process.env.ND_UI_DITLE
+		advance(1);if said then local a,b=string.match(said,"^(.-)|(.*)$");s:say(a,b,30) end
+		for _=1,40 do advance(.05);local ok,err=pcall(s.step,s);if not ok then print("(rue) "..tostring(err));break end end
+		return ui end,
 	menu=function() local ui,hub=village();if hub then hub:toggleMenu(true) end;advance(1);return ui end,
 	carte=function() local ui,hub=village();if hub and hub.map then hub.map:openBig() end;return ui end,
 	maitre=function() local ui,hub=village();if hub then advance(8);local ok,err=pcall(hub.showCard,hub,process.env.ND_UI_MAITRE or "GentleFist");if not ok then print("(fiche) "..tostring(err)) end;advance(.5);pcall(hub.showHud,hub) end;return ui end,
@@ -569,6 +596,7 @@ local SCENES={
 	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
 	-- (26/12) l'écran de combat du DESIGN (Client/FightHud), aux valeurs de ses deux maquettes ; ND_UI_KIT : un autre
 	-- combattant, ND_UI_CAS : « page » (la seconde page), « dur » (tout ce que la maquette ne montre pas), « ecole »
+	-- (la leçon du premier combat), « formation » (celle d'un kit)
 	combat=function() return new({}) end,
 	impact=function() return new({hit=true}) end,
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,

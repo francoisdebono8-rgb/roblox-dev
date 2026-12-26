@@ -350,6 +350,10 @@ test("tutorial (audit 04/11): BACKSPACE / touchpad tap skips the step, held a se
  state.tutorial={};tap("Skip",E.KeyCode.Backspace);assert(last()=="TutorialStep","a tap sent "..last())
  press("Skip",E.KeyCode.ButtonSelect);clock+=1.2;press("Skip",E.KeyCode.ButtonSelect,E.UserInputState.End)
  assert(last()=="TutorialSkip","a held touchpad sent "..last())
+ -- (26/12) his first fight's coach has no step to pass: a tap says he knows how to fight, between two of its lines too
+ state.tutorial={coach=true};state.lesson={1,5};tap("Skip",E.KeyCode.Backspace);assert(last()=="TutorialSkip","in his first fight a tap sent "..last())
+ state.tutorial=nil;before=#sent;tap("Skip",E.KeyCode.ButtonSelect);assert(#sent==before+1 and last()=="TutorialSkip","between two lines a tap does nothing")
+ state.lesson=nil;before=#sent;tap("Skip",E.KeyCode.Backspace);assert(#sent==before,"it acts once the lesson is over")
  Input.now=now
  state.tutorial=nil
 end)

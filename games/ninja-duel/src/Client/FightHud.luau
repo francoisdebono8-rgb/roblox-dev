@@ -263,6 +263,8 @@ function F.new(ui)
 	local hits=K.make("Frame",root,{Name="Hits",BackgroundTransparency=1,Rotation=F.HITS.turn,Visible=false,ZIndex=5})
 	self.hits={box=hits,shown=0,pop={x=0,v=0},night={}} -- (its numbers are cut to the window: F:place)
 	self.hits.word=line(hits,F.HITS.word,"heavy",C.ivory,{ZIndex=2,Text="hits"});self.hits.halo=halo(self.hits.word,5)
+	-- what he is asked to do now, in his first fight and in a training
+	self.lesson=require(script.Parent.CoachInk).new(root,ui.send)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on and ui.hud.Visible then pcall(self.step,self,math.min(dt,.05)) end end)
 	task.spawn(F.prepare)
 	return self
@@ -329,6 +331,8 @@ function F:before()
 	local out={ui.hp.box,ui.enemy.box,ui.round,ui.roundSub,ui.jutsuRope,ui.jutsuCaption,ui.ultimateScroll and ui.ultimateScroll.box,ui.comboMine.box,ui.comboTheirs.box}
 	for _,b in ui.techniqueButtons do table.insert(out,b.box) end
 	if ui.controlsChip then table.insert(out,ui.controlsChip) end
+	if ui.coach then table.insert(out,ui.coach) end
+	for _,l in ui.coachShadow or {} do table.insert(out,l.f) end -- (its shadow stands beside it, not in it)
 	return out
 end
 -- The lines it keeps, in our reading letters: a cue, the key to press now, why a button did nothing.
@@ -444,6 +448,7 @@ function F:place(view:Vector2,n:number)
 	self.hits.number=I.word(box,px(H.cap),C.ivory,{ZIndex=2})
 	self.hits.word.TextSize=size(H.word);self.hits.wordTop=top(H.wordAt,self.hits.word.TextSize);self.hits.halo.Thickness=math.max(1,px(5.5))
 	self.hits.shown=0
+	self.lesson:place(view,k,u,phone)
 end
 F.halo,F.words,F.resign,F.mirror=halo,line,resign,mirror
 -- `px`, `size`: the mock-up's pixels, a letter's size, in the units of what holds it.
@@ -534,6 +539,11 @@ function F:draw(data,h,b,pad)
 		set(self.round,"Text",if data.matchPoint and data.ko then "Match" else "Round "..(data.round or 1))
 	end
 	self:below(data,h,pad)
+	-- (« I know how to fight » stands in the corner when nothing else does: else after « Controls »)
+	local taken=self.ult.box.Visible;for _,q in self.seals do taken=taken or q.box.Visible end
+	local help=self.help
+	self.lesson:read(data,if data.touch then "touch" elseif pad then "pad" else "keys",
+		if not taken then nil elseif help.word.Visible then help.word.Position.X.Offset+help.word.TextBounds.X*self.k/self.u+self.k*34 else self.k*F.SEAL.edge)
 	-- his combo on the other: a string worth being told
 	local hits=if data.spectate or data.ko then 0 else (b.comboHits or 0)
 	if hits>=F.HITS.from then
@@ -567,6 +577,8 @@ function F:below(data,h,pad)
 	local page=if data.sealPage and ui.sealTurned then "seals" elseif data.chakraPage and ui.techniqueButtons[1].box.Visible and not ui.techniqueButtons[1].icon.Visible then "chakra" else nil
 	local Fighters=require(Shared.Fighters)
 	local def=Fighters[h.fighterId or ""]
+	-- (« on the thing itself ») the technique his lesson speaks of is lit
+	local _,slot=require(Shared.FirstMinute).asked(data.tutorial,data.firstSlot)
 	for i,q in self.seals do
 		local old=ui.techniqueButtons[i]
 		local shows=old.box.Visible
@@ -592,6 +604,7 @@ function F:below(data,h,pad)
 		end
 		-- (the row his pad's key opens is lit)
 		F.fill(q,id,view,sign,cost,data.jutsuPage==true)
+		F.light(q,page==nil and i==slot,false,view)
 		F.write(q.key,old.key.Text)
 		-- a closed one says what opens it; one he cannot use now, why
 		local words=if view.shut then F.line(old.status.Text) else view.why or name
@@ -641,6 +654,15 @@ function F.fill(q,id,view,sign:string,cost:number?,lit:boolean?)
 	-- gone, back: the seal gives, then steps forward
 	if q.was~=nil and q.was~=view.ready then q.pop.x=if view.ready then .14 else -.10;q.pop.v=0 end
 	q.was=view.ready
+end
+-- (DEV 26/12, « premier-combat ») A technique the lesson speaks of is lit as a key is, ivory and its sign in ink; the others
+-- step back while it speaks (what is left of a seal, of its sign: the mock-up's).
+function F.light(q,asked:boolean?,back:boolean?,view)
+	if asked then
+		set(q.full,"Visible",true);set(q.full,"ImageColor3",C.ivory);set(q.sign,"ImageColor3",C.ink)
+	else set(q.sign,"ImageColor3",C.ivory) end
+	set(q.full,"ImageTransparency",if back then .5 else .05)
+	if back and view.ready then set(q.sign,"ImageTransparency",.62) end
 end
 function F.fillUltimate(q,h):boolean
 	local level=h.ultimate or 0
@@ -729,5 +751,6 @@ function F:step(dt)
 	end
 	local H=self.hits
 	if H.box.Visible and H.pop.x~=0 then K.spring(H.pop,0,.16,dt);H.box.Rotation=F.HITS.turn-4*H.pop.x end
+	self.lesson:step(dt)
 end
 return F

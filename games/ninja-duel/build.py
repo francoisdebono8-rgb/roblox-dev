@@ -280,6 +280,7 @@ TEST_RUNNERS.append(('lune','tests/InviteInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/PageAsk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/CurtainInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/TalkInk.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/CoachInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Interactions.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,

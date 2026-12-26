@@ -10,8 +10,8 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 |---|---|
 | **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces` |
 | **Vu, à corriger** | `affiche` (nom faux), `combat-impact` (« K.O. » d'avant), `progression` et `defi` (tête coupée) : `ENVIRONNEMENT.md` |
-| **Posé** | `confirmation`, `erreur`, `verrouille`, `chargement`, `dialogue` |
-| **Prêt** | `creation`, `premier-combat`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
+| **Posé** | `confirmation`, `erreur`, `verrouille`, `chargement`, `dialogue`, `premier-combat` |
+| **Prêt** | `creation`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
 | **Sans dessin de maître** | `combattants` et `dojo` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
 | **Manque** | le choix du maître au début : maquette à faire par DESIGN |
 

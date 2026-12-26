@@ -8,6 +8,7 @@
 -- Presentation only.
 local RunService=game:GetService("RunService")
 local Fighters=require(game:GetService("ReplicatedStorage").NinjaDuel.Fighters)
+local FirstMinute=require(game:GetService("ReplicatedStorage").NinjaDuel.FirstMinute)
 local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local F=require(script.Parent.FightHud)
@@ -26,6 +27,12 @@ T.JUTSU={z=56,{212,100},{202,158},{168,206},{114,236},{268,64}} -- (the fifth: o
 -- Under his plate, two by two, from the top left. No sign is drawn yet for a grab nor for his tool: their word.
 T.EXTRA={z=46,step=52,from={23,23}}
 T.EXTRAS={Lock={1,"lock","Lock"},Chakra={2,"chakra","Chakra"},Arm={3,"kunai","Kunai"},Grab={4,"grab","Grab"},Tool={5,"tool","Tool"},Seals={6,"techniques","Seals"}}
+-- (« premier-combat-telephone ») the button his lesson speaks of is lit and larger, for his thumb too; the others step
+-- back: how much is left of a seal, of its sign. `side`: how large it becomes (the mock-up's is 78; ours has HEAVY beside
+-- GUARD: 70, they do not touch; those at the foot a little less, for their word). It gives ground to the edge of the
+-- screen it stands against (`shift`, its own pixels).
+T.ASKED={side=70,sides={Jump=62,Substitute=60,Lock=64,Chakra=64,Arm=64,Grab=64,Tool=64,Seals=64},least=.12,most=.5,seal=.55,sign=.38,
+	shift={Guard={-7,0},Jump={0,-6},Substitute={0,-8},Lock={2,4},Arm={2,0},Tool={2,0},Chakra={0,4}}}
 -- (pure) The window's scale: the mock-up's own on its phone, never so small that a thumb misses.
 function T.fit(size):number return math.clamp(math.min(size.X/760,size.Y/390),.6,1.5) end
 function T.extraAt(i:number):(number,number) return T.EXTRA.from[1]+((i-1)%2)*T.EXTRA.step,T.EXTRA.from[2]+math.floor((i-1)/2)*T.EXTRA.step end
@@ -47,6 +54,7 @@ local function action(parent,name,z:number,sign:string?,word:string)
 		Position=UDim2.fromScale(.5,if sign then .95 else .5),Size=UDim2.fromOffset(z*1.6,14),ZIndex=3})
 	s.word.TextSize=if sign then 13 else 14
 	F.halo(s.word,2)
+	s.z,s.name=z,name
 	s.always=sign==nil or name=="Awaken"
 	s.word.Visible=s.always
 	return s
@@ -82,8 +90,9 @@ function T.new(touch)
 	-- the lesson's step passed over: a stroke of the brush
 	local skip=touch.skipButton
 	local s=K.make("Frame",skip,{Name="FightHud",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false})
-	I.draw(s,"stroke",C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1.35,.95),ImageTransparency=.12,ZIndex=1})
-	F.words(s,15,"strong",C.ivory,{Text="Skip step",AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=2}).TextSize=18
+	self.skipInk=I.draw(s,"stroke",C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1.35,.95),ImageTransparency=.12,ZIndex=1})
+	self.skipWord=F.words(s,15,"strong",C.ivory,{Text="Skip step",AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=2})
+	self.skipWord.TextSize=18
 	self.skip=s
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on and touch.gui.Enabled then pcall(self.step,self,math.min(dt,.05)) end end)
 	return self
@@ -134,9 +143,16 @@ function T:press(b,down:boolean)
 	local s=self.seals[b.Name] or (b==self.touch.buttons.Ultimate and self.ult) or nil
 	if not s then for i,j in self.touch.jutsu do if j==b then s=self.jutsu[i] end end end
 	if not s then return end
-	s.to=if down then -.10 else nil
-	if down and s.pop.x==0 then s.pop.x=-.02 end
 	s.down=down
+	s.to=T.goal(s)
+	if down and s.pop.x==0 then s.pop.x=-.02 end
+end
+-- (pure) How much larger a button of `z` pixels is once the lesson speaks of it.
+function T.forward(z:number,name:string?):number return math.clamp((T.ASKED.sides[name or ""] or T.ASKED.side)/z-1,T.ASKED.least,T.ASKED.most) end
+-- (pure) Where a button goes to: given under the thumb, forward when the lesson speaks of it.
+function T.goal(s):number?
+	local x=(if s.asked then T.forward(s.z or T.JUTSU.z,s.name) else 0)+(if s.down then -.10 else 0)
+	return if x~=0 then x else nil
 end
 
 -- ------------------------------------------------------------------ what is told
@@ -149,14 +165,35 @@ function T:draw(data)
 	-- what is on stays lit: he is locked on, his chakra is held, the seals' page is open, he guards
 	-- (the awakening comes when it is ready: lit, as the ultimate is)
 	local lit={Awaken=true,Lock=touch.camera.locked==true,Chakra=touch.chakra==true,Seals=touch.page==true,Guard=touch.guarding==true}
+	-- (« on the thing itself ») what the lesson asks for now: one button, or a technique's number
+	local tut=data.tutorial
+	local asked,slot=FirstMinute.asked(tut,data.firstSlot)
+	local walks=type(tut)=="table" and not tut.done and (tut.id=="move" or tut.id=="sprint")
+	local one=asked~=nil or slot~=nil or walks
 	for name,s in self.seals do
 		set(s.box,"Visible",touch.buttons[name].Visible)
-		local on=lit[name]==true
+		s.asked=name==asked
+		s.to=T.goal(s)
+		local on=lit[name]==true or s.asked
+		local back=one and not s.asked
 		set(s.disc,"ImageColor3",if on then C.ivory elseif s.down then C.indigo else C.night)
-		if s.sign then set(s.sign,"ImageColor3",if on then C.ink else C.ivory) end
+		set(s.disc,"ImageTransparency",if back then 1-T.ASKED.seal elseif s.asked then 0 else .07)
+		if s.sign then set(s.sign,"ImageColor3",if on then C.ink else C.ivory);set(s.sign,"ImageTransparency",if back then 1-T.ASKED.sign else 0) end
 		set(s.word,"Visible",s.always or taught)
-		if s.always then set(s.word,"TextColor3",C.ivory) end
+		-- (on its own seal a word without a sign is ink; under a seal, on the picture, ivory)
+		set(s.word,"TextColor3",if s.sign==nil and s.asked then C.ink else C.ivory)
+		set(s.word,"TextTransparency",if back then 1-T.ASKED.sign-.2 else 0)
+		local shift=s.asked and T.ASKED.shift[name] or nil
+		local place=if shift then s.at+UDim2.fromOffset(shift[1],shift[2]) else s.at
+		local z=math.round(s.z*(if s.asked then 1+T.forward(s.z,name) else 1))
+		set(s.box,"Position",place)
+		set(touch.buttons[name],"Position",place);set(touch.buttons[name],"Size",UDim2.fromOffset(z,z))
 	end
+	-- the stick under his left thumb: it is what he moves with
+	set(self.stick[1],"ImageColor3",if walks then C.ivory else C.night);set(self.stick[1],"ImageTransparency",if walks then .35 else .58)
+	set(self.stick[2],"ImageColor3",if walks then C.ink else C.ivory)
+	set(self.skipWord,"Text",if data.lesson then "I know how to fight" else "Skip step")
+	set(self.skipInk,"Size",UDim2.fromScale(if data.lesson then 2 else 1.35,.95))
 	local def=Fighters[h and h.fighterId or ""]
 	for i,q in self.jutsu do
 		local shows=h~=nil and touch.jutsu[i].Visible
@@ -177,9 +214,17 @@ function T:draw(data)
 		end
 		F.fill(q,id,view,F.sign(id),cost,touch.page==true)
 		set(q.word,"Visible",taught);if taught then set(q.word,"Text",name) end
+		q.asked=i==slot
+		q.to=T.goal(q)
+		local z=math.round(T.JUTSU.z*(if q.asked then 1+T.forward(T.JUTSU.z) else 1))
+		set(touch.jutsu[i],"Size",UDim2.fromOffset(z,z))
+		F.light(q,q.asked,one and not q.asked,view)
 	end
 	set(self.ult.box,"Visible",h~=nil and touch.buttons.Ultimate.Visible)
-	if h then F.fillUltimate(self.ult,h) end
+	if h then
+		F.fillUltimate(self.ult,h)
+		self.ult.asked=asked=="Ultimate";self.ult.to=T.goal(self.ult)
+	end
 end
 function T:step(dt:number)
 	self.clock+=dt

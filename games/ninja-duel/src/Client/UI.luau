@@ -1411,7 +1411,7 @@ function UI.new(parent,send)
 	self.coachDone.BackgroundTransparency=0;self.coachDone.BackgroundColor3=MANGA.red;self.coachDone.Rotation=8;self.coachDone.ZIndex=44;self.coachDone.Visible=false
 	create("UIStroke",self.coachDone,{Color=MANGA.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	self.coach=coach
-	shadow(coach)
+	self.coachShadow=shadow(coach)
 	self.coachStep=text(coach,"",UDim2.fromOffset(14,-30),UDim2.fromOffset(420,24),18,MANGA.paper,TITLE_FONT)
 	create("UIStroke",self.coachStep,{Color=MANGA.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.coachSkip=text(coach,"",UDim2.new(0,14,1,10),UDim2.new(1,-28,0,20),15,MANGA.paper,STRONG_FONT or BODY_FONT,Enum.TextXAlignment.Center)
