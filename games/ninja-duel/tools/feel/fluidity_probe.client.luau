@@ -39,7 +39,7 @@ local function context(a)
 	return string.format("%s%s%s%s%s",a.state or "?",if a.attackName and a.state~="Neutral" then ":"..a.attackName else "",
 		if a.reaction then " r:"..a.reaction else "",if a.airborne then " air" else "",if a.wall then " wall" else "")
 end
-table.insert(P.conns,RS:WaitForChild("NinjaDuel"):WaitForChild("Action").OnClientEvent:Connect(function(d)
+table.insert(P.conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(RS:WaitForChild("NinjaDuel"):WaitForChild("Action"),function(d)
 	if type(d)=="table" and d.human then P.cur=d end
 end))
 local function fighters()

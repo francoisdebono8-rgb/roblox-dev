@@ -24,7 +24,7 @@ local function install()
 	local function push(l,x,max) if #l<max then table.insert(l,x) end end
 	function F.mark(label) table.insert(F.marks,{t=now(),label=label}) end
 	local remote=RS:WaitForChild("NinjaDuel"):WaitForChild("Action")
-	table.insert(F.conns,remote.OnClientEvent:Connect(function(d)
+	table.insert(F.conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(d)
 		if type(d)~="table" then return end
 		F.epoch=d.epoch or F.epoch
 		if not d.human then return end

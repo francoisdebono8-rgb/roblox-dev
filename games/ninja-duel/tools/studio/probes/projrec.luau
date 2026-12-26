@@ -3,7 +3,7 @@ local DUR=4
 local remote=game:GetService("ReplicatedStorage"):WaitForChild("NinjaDuel"):WaitForChild("Action")
 shared.NdProj={};shared.NdStates={}
 local seen,last={},nil
-local conn=remote.OnClientEvent:Connect(function(data)
+local conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" then return end
 	for _,p in data.projectiles or {} do
 		if not seen[p.id] then seen[p.id]=true;table.insert(shared.NdProj,tostring(p.kind)..":"..tostring(p.infusion)) end

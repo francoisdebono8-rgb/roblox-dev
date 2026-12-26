@@ -41,7 +41,7 @@ local function note(s) pcall(function() player:SetAttribute("NDNewPlayerState",s
 local function save() pcall(function() player:SetAttribute("NDNewPlayerLog",HttpService:JSONEncode(log)) end) end
 local function listen()
 	if conn then return end
-	conn=remote.OnClientEvent:Connect(function(d)
+	conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(d)
 		if type(d)~="table" then return end
 		if type(d.epoch)=="number" and d.epoch<(current.epoch or 0) then return end
 		for k,v in d do current[k]=v end

@@ -5,7 +5,7 @@ local cam=workspace.CurrentCamera
 local DUR=13
 local latest=nil
 local remote=game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuelCombatDebug")
-local rconn=remote and remote.OnClientEvent:Connect(function(snap) latest=snap end)
+local rconn=remote and require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(snap) latest=snap end)
 local function ctx()
  if not latest or not latest.actors then return "?" end
  local out={}

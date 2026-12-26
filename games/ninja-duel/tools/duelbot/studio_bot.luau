@@ -26,7 +26,7 @@ local results={}
 local function note(state) pcall(function() player:SetAttribute("NDBotState",state) end) end
 local function save() pcall(function() player:SetAttribute("NDBotLog",HttpService:JSONEncode(results)) end) end
 local conn=nil
-local function listen() if conn then return end conn=remote.OnClientEvent:Connect(function(data)
+local function listen() if conn then return end conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" or (data.epoch or 0)<(current.epoch or 0) then return end
 	current=data
 end) end

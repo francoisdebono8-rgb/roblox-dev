@@ -21,7 +21,7 @@ local function template(model)
  for _,x in copy:GetDescendants() do if x:IsA('LuaSourceContainer') then x:Destroy() end end
  return copy
 end
-remote.OnClientEvent:Connect(function(s)latest=s end)
+require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(s)latest=s end)
 RS:BindToRenderStep('NdFightRecord',Enum.RenderPriority.Camera.Value+4,function()
  local s=latest
  if not s or s.phase~='Duel' then return end

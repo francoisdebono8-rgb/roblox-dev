@@ -464,7 +464,7 @@ function M.start(fighters, others)
 	local nd = ReplicatedStorage:FindFirstChild("NinjaDuel")
 	local remote = nd and nd:FindFirstChild("Action")
 	if remote and remote:IsA("RemoteEvent") then
-		table.insert(conns, remote.OnClientEvent:Connect(noteDuel))
+		table.insert(conns, require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,noteDuel))
 	end
 	M.recording = true
 	RunService:BindToRenderStep("NDReplayRec", Enum.RenderPriority.Last.Value + 50, function()

@@ -4,7 +4,7 @@ local remote=game:GetService("ReplicatedStorage"):WaitForChild("NinjaDuel"):Wait
 shared.NdSeq={}
 local last
 local conn
-conn=remote.OnClientEvent:Connect(function(data)
+conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" or not data.human then return end
 	local h=data.human
 	local key=tostring(h.attackName or "-")

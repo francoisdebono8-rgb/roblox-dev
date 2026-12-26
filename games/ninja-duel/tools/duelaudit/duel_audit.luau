@@ -589,7 +589,7 @@ end
 function Audit.start()
 	Audit.stop()
 	runs={};run=nil;errors={};warnings={};lastPhase="?"
-	table.insert(conns,remote.OnClientEvent:Connect(function(data)
+	table.insert(conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 		if type(data)~="table" or (data.epoch or 0)<(snap.epoch or 0) then return end
 		snap=data
 	end))

@@ -3,7 +3,7 @@
 local GAP=.1
 local remote=game:GetService("ReplicatedStorage"):WaitForChild("NinjaDuel"):WaitForChild("Action")
 local epoch,names,last=nil,{},nil
-local conn=remote.OnClientEvent:Connect(function(data)
+local conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" then return end
 	epoch=data.epoch or epoch
 	local h=data.human

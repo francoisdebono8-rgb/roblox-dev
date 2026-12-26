@@ -33,7 +33,7 @@ local function ctx(a)
 	return (a.state or "?")..(if a.attackName and a.state~="Neutral" then ":"..a.attackName else "")..(if a.reaction then " r:"..a.reaction else "")..(if a.airborne then " air" else "")
 end
 -- The anchor of the drawn track jumps when a snapshot arrives (ground only).
-table.insert(D.conns,RS:WaitForChild("NinjaDuel"):WaitForChild("Action").OnClientEvent:Connect(function(d)
+table.insert(D.conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(RS:WaitForChild("NinjaDuel"):WaitForChild("Action"),function(d)
 	if type(d)~="table" or not d.human or d.phase~="Duel" or not d.serverNow then return end
 	local now=workspace:GetServerTimeNow()
 	local prev=D.prev

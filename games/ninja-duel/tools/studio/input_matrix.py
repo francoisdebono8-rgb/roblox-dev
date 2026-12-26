@@ -53,7 +53,7 @@ shared.NdRec={}
 if shared.NdRecConn then shared.NdRecConn:Disconnect() end
 local last
 local conn
-conn=remote.OnClientEvent:Connect(function(data)
+conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" or not data.human then return end
 	local h=data.human
 	local name=h.attackVariant or h.attackName or (if h.castId and (h.state=="TechniqueChannel" or h.state=="TechniqueActive") then "cast:"..h.castId else nil)

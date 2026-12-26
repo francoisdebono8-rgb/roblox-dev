@@ -386,7 +386,7 @@ local epoch,listening=nil,nil
 local function learnEpoch()
 	local remote=Shared:WaitForChild("Action")
 	if not listening then
-		listening=remote.OnClientEvent:Connect(function(d) if type(d)=="table" and type(d.epoch)=="number" then epoch=d.epoch end end)
+		listening=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(d) if type(d)=="table" and type(d.epoch)=="number" then epoch=d.epoch end end)
 	end
 	if epoch==nil then
 		remote:FireServer({action="Ready"})

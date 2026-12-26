@@ -41,7 +41,7 @@ local function r1(x) return math.floor(x*10+.5)/10 end
 local function save() pcall(function() player:SetAttribute("NDTrainingLog",HttpService:JSONEncode(results)) end) end
 local function listen()
 	if conn then return end
-	conn=remote.OnClientEvent:Connect(function(data)
+	conn=require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 		if type(data)~="table" or (data.epoch or 0)<(current.epoch or 0) then return end
 		current=data
 	end)

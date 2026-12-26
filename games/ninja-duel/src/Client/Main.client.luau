@@ -240,7 +240,8 @@ local hubOk,hubWhy=pcall(function()
 	end
 end)
 if not hubOk then warn("[NinjaDuel] the village did not start on this client: "..tostring(hubWhy)) end
-remote.OnClientEvent:Connect(function(data)
+-- (26/12, NET-002: Shared/Wire) whole snapshots, out of what the server says has changed
+require(shared:WaitForChild("Wire")).on(remote,function(data)
 	heard=true
 	if data.epoch<(current.epoch or 0) then return end
 	if data.epoch~=current.epoch or data.phase~=current.phase then input:resync() end

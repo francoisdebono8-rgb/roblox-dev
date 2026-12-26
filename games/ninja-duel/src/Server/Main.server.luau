@@ -26,7 +26,9 @@ start("Garment",function() task.spawn(function() require(script.Parent.Garment).
 start("Rivals",function() require(script.Parent.Rivals).prepare() end)
 -- The select screen's fighters, built once with the duel's rig (Server/Portraits).
 start("Portraits",function() require(script.Parent.Portraits).start() end)
-local matches=Matches.new(remote)
+-- (26/12, NET-002) a duel's snapshots go out as what they change (Shared/Wire)
+local wire=require(Shared:WaitForChild("Wire")).server(remote)
+local matches=Matches.new(wire)
 -- (23/11, passe 1) the rogue ninjas start their fights through the matches
 start("Hub.matches",function() require(script.Parent.Hub).matches=matches end)
 -- (DEC-038) Konoha: the village the player walks between duels, the masters
@@ -54,7 +56,10 @@ matches.lobby=lobby
 start("HubFight",function() require(script.Parent.HubFight).start(matches) end)
 -- (26/11, passe 3, STORY-001) the Ōtsutsuki waiting in the exam hall
 start("StoryPlay",function() require(script.Parent.StoryPlay).start(matches) end)
-remote.OnServerEvent:Connect(function(player,payload) matches:request(player,payload) end)
+remote.OnServerEvent:Connect(function(player,payload)
+	if wire:request(player,payload,os.clock()) then return end
+	matches:request(player,payload)
+end)
 Players.PlayerAdded:Connect(function(player) matches:selection(player);lobby:track(player) end)
 Players.PlayerRemoving:Connect(function(player) lobby:untrack(player);matches:remove(player) end)
 for _,player in Players:GetPlayers() do matches:selection(player);lobby:track(player) end

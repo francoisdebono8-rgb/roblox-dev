@@ -47,7 +47,7 @@ table.insert(rec.conns,Shared:WaitForChild("Lobby").OnClientEvent:Connect(functi
 	if type(data)~="table" or data.kind=="list" then return end
 	note("lobby",{kind=data.kind,text=data.text,from=data.from,to=data.to,id=data.id})
 end))
-table.insert(rec.conns,Shared:WaitForChild("Action").OnClientEvent:Connect(function(data)
+table.insert(rec.conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(Shared:WaitForChild("Action"),function(data)
 	if type(data)~="table" then return end
 	L.epoch=data.epoch or L.epoch
 	L.data=data

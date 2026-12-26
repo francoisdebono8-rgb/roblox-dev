@@ -20,7 +20,7 @@ local function now() return math.floor((os.clock()-rec.t0)*100)/100 end
 local function note(kind,data) table.insert(rec.events,{t=now(),k=kind,d=data}) end
 local last={}
 local remote=RS:WaitForChild("NinjaDuel"):WaitForChild("Action")
-table.insert(rec.conns,remote.OnClientEvent:Connect(function(data)
+table.insert(rec.conns,require(game:GetService("ReplicatedStorage").NinjaDuel.Wire).on(remote,function(data)
 	if type(data)~="table" then return end
 	if data.phase~=last.phase then note("phase",tostring(data.phase));last.phase=data.phase end
 	if data.first~=last.first then note("first",tostring(data.first));last.first=data.first end
