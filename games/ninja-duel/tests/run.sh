@@ -27,6 +27,9 @@ run() {
     status=1
     printf '%-12s FAIL  %s\n' "$label" "$(printf '%s\n' "$output" | tail -1)"
     printf '%s\n' "$output" | grep -E '^(FAIL|.*Error)' | head -5
+    # (26/12) a failure that does not come back must not be lost with its reason (AIVariety, once in twenty runs, « [Stack End] »)
+    printf '%s\n' "$output" > "${TMPDIR:-/tmp}/nd-fail-$label.txt"
+    printf '%s\n' "$output" | grep -vE '^(PASS|\[Stack|    Script|$)' | tail -3
   fi
 }
 run Rules      "$LUAU" tests/Rules.spec.luau
