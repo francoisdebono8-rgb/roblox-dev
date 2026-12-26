@@ -114,7 +114,13 @@ def check(game=GAME):
         if len(review.read_text(encoding='utf-8').splitlines()) > 60:
             errors.append('ENGINEERING_REVIEW must stay short (maximum 60 lines)')
     # (graphify-out: a generated code graph report, its links are node labels)
-    docs = sorted(p for p in game.rglob('*.md') if 'graphify-out' not in p.parts)
+    # (lab/outils-tiers/<outil>/: upstream third-party docs copied as is, their
+    #  links point at their own sites; our lab/outils-tiers/README.md is checked)
+    def upstream(p):
+        rel = p.relative_to(game).parts
+        return rel[:2] == ('lab', 'outils-tiers') and len(rel) > 3
+    docs = sorted(p for p in game.rglob('*.md')
+                  if 'graphify-out' not in p.parts and not upstream(p))
     for doc in docs:
         if not doc.exists():
             errors.append('Missing navigation document: ' + str(doc.relative_to(game)))
