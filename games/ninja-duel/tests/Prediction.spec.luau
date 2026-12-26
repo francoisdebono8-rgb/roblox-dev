@@ -48,11 +48,14 @@ local function run(lag)
   -- duels sooner, and two left too few dodge presses to judge; a fourth
   -- since DEC-046's short duels, 21/11: three left 45 strikes guessed at
   -- 100 ms, where one wrong guess moved the rate by 2 points)
-  for seed=1,4 do
+  -- (26/12: six, with the lock of a match on. On four, a share of thirty presses was judged: the computer's fights changed a
+  -- little, 7 dodges were caught by a blow in flight instead of 6, and nothing of the prediction had moved. 5 of 46 on six.)
+  for seed=1,6 do
    H.clearWalls()
    -- (one duel in two by a wall: the string's drive into it is read too)
    if seed==2 then H.addWall(14) end
    local c,a,b,match=H.duel(pair[1],pair[2])
+   a.locked=true;b.locked=true -- (26/12) as every match starts (Matches)
    c:relocate(a,V.new(0,3,10));c:relocate(b,V.new(0,3,-10))
    local one,two=AI.new(c,a,seed*7+index),AI.new(c,b,seed*13+1)
    -- (DEC-032) the sample is the fight this agreement was measured on: the
