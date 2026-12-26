@@ -253,6 +253,13 @@ local function figure(skin,hair,cloth,legs)
 	m.Parent=playerGui
 	return m
 end
+-- Le corps debout : chaque pièce à sa place, du bassin aux pieds (sans pose, elles sont toutes au même point).
+local function stand(model)
+	local joints={}
+	for _,j in model:GetDescendants() do if j:IsA("Motor6D") then joints[j.Part0]=joints[j.Part0] or {};table.insert(joints[j.Part0],j) end end
+	local function down(part) for _,j in joints[part] or {} do j.Part1.CFrame=part.CFrame*j.C0*j.C1:Inverse();down(j.Part1) end end
+	down(model:FindFirstChild("HumanoidRootPart"))
+end
 -- la fin d'un combat (Client/FightEnd) : ND_UI_CAS : « classe », « adepte », « tournoi », « foret », « seul »
 local function ending(won)
 	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
@@ -337,6 +344,7 @@ local SCENES={
 		k.owned={Lion=true};k.selected="Lion"
 		local rgb=roblox.Color3.fromRGB
 		local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78))
+		stand(me)
 		player.Character=me
 		local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
 		b:show(k)

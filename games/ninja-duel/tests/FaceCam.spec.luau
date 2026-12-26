@@ -43,6 +43,10 @@ test("the parts filmed: the head, its hair and what holds to it, the torso; not 
 	assert(got.Head and got.Hair and got.HairBand and got.UpperTorso,"missing a part of the head")
 	assert(not got.LeftUpperArm and not got.HumanoidRootPart and not got.FaceEye and not got.Sword,"filmed what is not the head")
 	assert(#FaceCam.collect(Instance.new("Model"))==0,"a model without a head")
+	-- (26/12, Client/RankPath) his head by itself: the same but the shoulders
+	local alone={}
+	for _,p in FaceCam.collect(model,true) do alone[p.Name]=true end
+	assert(alone.Head and alone.Hair and alone.HairBand and not alone.UpperTorso and not alone.LeftUpperArm and #FaceCam.collect(model,true)==#list-1,"the head alone")
 	-- (26/11, seen in the game) the avatars' new joints: AnimationConstraints, the hair on a RigidConstraint
 	local body=Instance.new("Model")
 	local head2=part("Head",Vector3.new(0,4.5,0),body)

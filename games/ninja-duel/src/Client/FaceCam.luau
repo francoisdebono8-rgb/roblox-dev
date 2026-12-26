@@ -64,8 +64,8 @@ end
 
 -- The parts that make the head seen: the head, everything joined to it (hair,
 -- accessories, the face's own pieces but its drawing plates), what is joined
--- to those (a hair band on a hair base), and the upper torso under it.
-function FaceCam.collect(model)
+-- to those (a hair band on a hair base), and the upper torso under it (`alone`: no torso, the head by itself).
+function FaceCam.collect(model,alone)
 	local head=model and model:FindFirstChild("Head")
 	if not head or not head:IsA("BasePart") then return {} end
 	local links={}
@@ -93,7 +93,7 @@ function FaceCam.collect(model)
 				seen[other]=true
 				local near=(other.CFrame.Position-head.CFrame.Position).Magnitude<=FaceCam.REACH
 				-- the torso shows, but what hangs from it (the arms) does not
-				if other==torso then table.insert(list,other)
+				if other==torso then if not alone then table.insert(list,other) end
 				elseif near and other.Name~="HumanoidRootPart" and not FaceCam.PLATES[other.Name] then
 					table.insert(list,other);table.insert(queue,other)
 				end
@@ -102,7 +102,7 @@ function FaceCam.collect(model)
 	end
 	-- (23/12) a torso hidden under pieces of its own (Client/BanditBody): those
 	-- pieces are his chest
-	if torso and torso.Transparency>=1 then
+	if torso and torso.Transparency>=1 and not alone then
 		for _,other in links[torso] or {} do
 			if not seen[other] and other:IsA("BasePart") and other.Transparency<1 and (other.Name==torso.Name or string.find(other.Name,"Torso",1,true)~=nil)
 				and string.find(other.Name,"Lower",1,true)==nil then
@@ -254,6 +254,7 @@ end
 --   sketch   function(mood) -> one of the DESIGN's drawn faces (Client/Ink.picture; it may yield), laid on the
 --            front of his head in place of his own; `express` then takes its names (calm, focus, hurt…). Someone
 --            masked keeps the face he has: `sketched` says which.
+--   alone    his head by itself, without the shoulders under it (Client/RankPath)
 FaceCam.SKETCH=.93 -- its side, of the head's width (Client/PageActor.PLATE)
 function FaceCam.masked(model)
 	for _,d in model:GetDescendants() do if d:IsA("BasePart") and string.sub(d.Name,1,4)=="Mask" and d.Transparency<1 then return true end end
@@ -263,6 +264,7 @@ function FaceCam.new(parent,options)
 	local self=setmetatable({},FaceCam)
 	self.turn=options and options.turn or nil
 	self.sketchOf=options and options.sketch or nil
+	self.alone=options and options.alone or nil
 	local view=Instance.new("ViewportFrame")
 	view.Name="FaceCam";view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0
 	view.Ambient=Color3.fromRGB(205,195,185);view.LightColor=Color3.fromRGB(255,244,228);view.LightDirection=FaceCam.LIGHT
@@ -374,7 +376,7 @@ function FaceCam:recheck(now)
 	if not model or not model.Parent then return false end
 	local have={}
 	for _,c in self.copies do have[c.part]=true end
-	local list=FaceCam.collect(model)
+	local list=FaceCam.collect(model,self.alone)
 	local same=#list==#self.copies
 	for _,p in list do if not have[p] then same=false end end
 	if same then return false end
@@ -427,7 +429,7 @@ function FaceCam:watch(model,now)
 	end)
 	local bare=FaceCam.needsCartoon(model:FindFirstChild("Head"))
 	self.sketched=self.sketchOf~=nil and not FaceCam.masked(model)
-	for _,part in FaceCam.collect(model) do
+	for _,part in FaceCam.collect(model,self.alone) do
 		local ok,copy=pcall(still,part)
 		-- (DESIGN 27/11, seen in the game: a white head) the dynamic head's
 		-- texture draws white in a ViewportFrame: its skin colour instead, the

@@ -22,11 +22,11 @@ R.__index=R
 -- ------------------------------------------------------------------ the mock-ups' places
 -- (what is on the left from the left and the top, the way from the middle, the rest from the right)
 R.WIDE={w=1600,h=900,way={{110,742},{330,718},{570,632},{810,624},{1010,528},{1200,462}},thick={7.2,8.8},plate={78,104},under={62,19},
-	head={241,210,-43.6},title={64,54,92},line={62,162,14},need={66,216,30},wins={66,250,19},wait={64,320,19},
+	head={272,237,-14},title={64,54,92},line={62,162,14},need={66,216,30},wins={66,250,19},wait={64,320,19},
 	item={64,340,46,32,48,24,20},ridges={-32,324,1680,594},brush={1006.4,-11.2,588},gate={1051.2,11.2,504},
 	go={1262,800,300,64,1398,841,22},stake={1398,784,17},back={24,840,28,64,860,20},other={134,840,28,174,860,20},dots={755,604}}
 R.PHONE={w=844,h=390,way={{64,322},{196,312},{330,272},{462,262},{576,214},{684,176}},thick={4.3,5.6},plate={46.8,62.4},under={32,12},
-	head={119.3,104,-24},title={76,18,40},need={78,84,16},wins={78,102,11.5},
+	head={134.8,117.5,-9},title={76,18,40},need={78,84,16},wins={78,102,11.5},
 	item={322,24,26,18,28,14,13},ridges={-16.9,140.4,886.2,257.4},brush={579,-5,262.5},gate={599,5,225},
 	go={636,326,194,48,724,356,15},stake={818,316,11.5},chevron={42,26,22},other={34,379,0,34,379,12.5},dots={398,318}}
 R.TODO,R.DONE,R.FAR=Color3.fromHex("#42507F"),C.ivory,Color3.fromHex("#9AA6CF")
@@ -220,7 +220,8 @@ function R:lay()
 		s.name.TextColor3=if has then C.ivory else R.FAR
 		put(s.name,at[i].X,at[i].Y+px(M.under[1])+(size(M.under[2])*.8-px(M.under[2])*.8),size(M.under[2]))
 	end
-	-- (at the first two plates it would touch what waits for him, written over them)
+	-- (the case is a little larger than the drawing's: the lens leaves room round a head; its chin comes where the
+	-- drawing has it. At the first two plates it would touch what waits for him, written over them)
 	local big=if not phone and said.index<3 then .84 else 1
 	self.head.Size=UDim2.fromOffset(px(M.head[1]*big),px(M.head[2]*big));self.headAt=at[said.index]+Vector2.new(0,px(M.head[3]));self.head.Position=UDim2.fromOffset(self.headAt.X,self.headAt.Y)
 	-- his rank
@@ -338,7 +339,7 @@ function R:film()
 	local model=Players.LocalPlayer and Players.LocalPlayer.Character
 	if not model or not model:FindFirstChild("Head") then return end
 	if not self.cam then
-		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.head,{turn=-1,sketch=function(mood) return I.picture("face_"..mood) end}) end)
+		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.head,{turn=-24,alone=true,sketch=function(mood) return I.picture("face_"..mood) end}) end)
 		self.cam=ok and cam or false
 		if not self.cam then return end
 	end

@@ -45,6 +45,8 @@ local Board=H.load("Client/DuelBoard")
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
 local Controls=H.load("Shared/Controls")
+local FaceCam=H.load("Client/FaceCam")
+local CF=roblox.CFrame
 
 local function window(w,h) Gui.view={X=w,Y=h};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function kits(points,peak)
@@ -133,7 +135,17 @@ for _,s in {{"progression",1600,900},{"progression-telephone",844,390}} do
 			assert(hex(st.name.TextColor3)==t.couleur,name.." "..hex(st.name.TextColor3))
 		end
 		-- him
-		l=layers(page,"lui, sur le chemin")[1];near("his head",Gui.box(p.head),{x=l.x,y=l.y,w=l.l,h=l.h})
+		-- (a head 1.2 wide, as the lens of his case sees it: over the plate, its chin where the drawing's is)
+		l=layers(page,"lui, sur le chemin")[1]
+		b=Gui.box(p.head)
+		local lens=FaceCam.lens({CFrame=CF.new()},nil,-24)
+		local x0,x1,y1=math.huge,-math.huge,-math.huge
+		for _,c in {{-1,-1},{1,-1},{-1,1},{1,1}} do for _,up in {-1,1} do
+			local x,y=FaceCam.project(lens,FaceCam.FOV,{X=b.w,Y=b.h},roblox.Vector3.new(c[1]*.6,up*.6,c[2]*.6))
+			x0,x1,y1=math.min(x0,b.x+x),math.max(x1,b.x+x),math.max(y1,b.y+y)
+		end end
+		near("his head",{x=(x0+x1)/2,chin=y1},{x=l.x+l.l/2,chin=l.y+l.h*.95},if phone then 5 else 9)
+		assert((x1-x0)/l.l>.68 and (x1-x0)/l.l<.92,"his head is "..(x1-x0).." wide in a drawing of "..l.l)
 		-- what it says
 		for _,q in {{p.need,"60 more to Jonin"},{p.wait,"Waiting for you there"},{p.items[1].word,"The silver plate"},{p.items[2].word,"700 Ryō"},{p.items[3].word,if phone then "55 Ryō a win" else "55 Ryō a win, not 35"}} do
 			if q[1].Visible then
@@ -235,7 +247,7 @@ test("at every window and every rank nothing read leaves the screen or lies on s
 		for _,b in {p.button,p.backButton,p.otherButton} do local q=Gui.box(b);assert(q.w>=44 and q.h>=44,where..": "..b.Name.." is "..q.w.." x "..q.h) end
 		-- his head is over his plate, on the screen but for a hair, and never on what is written
 		local q=Gui.box(p.head);assert(q.x>=-q.w*.1 and q.x+q.w<=s[1]+q.w*.1 and q.y>=0,where..": his head leaves the screen")
-		local face={x0=q.x+q.w*.1,x1=q.x+q.w*.9,y0=q.y-12*p.u,y1=q.y+q.h}
+		local face={x0=q.x+q.w*.1,x1=q.x+q.w*.9,y0=q.y+q.h*.02-12*p.u,y1=q.y+q.h*.84}
 		for _,b in boxes do assert(face.x1<=b.x0 or b.x1<=face.x0 or face.y1<=b.y0 or b.y1<=face.y0,where..": his head lies on « "..b.name.." »") end
 	end end
 end)
