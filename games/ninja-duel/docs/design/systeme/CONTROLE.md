@@ -67,7 +67,9 @@ Dix écrans, ordinateur et téléphone (`combat-impact` à part) : `affiche`, `c
 | `dialogue` | la caméra, le lin, le nom, les deux phrases : conforme | « Follow the path » et la ligne des touches restent par-dessus |
 | `confirmation` | la bande, le mot, l'action rouge, son corps encré : conforme | les mêmes deux textes d'avant restent derrière et devant |
 
-Le téléphone n'a pas été revu pour ces trois-là.
+Le téléphone n'a pas été revu dans Studio pour ces trois-là.
+
+**Sans Studio, avec le vrai code (27/12, 1 h)**, ordinateur et téléphone : `chargement`, `dialogue`, `premier-combat`, `confirmation`, `erreur`, `verrouille`. **Tous conformes.** Les écarts sont acceptés dans `accords.json` : les touches s'appellent « Enter » et « Backspace », et « I know how to fight » se range après « Controls ». Deux remarques, pas des blocages : pendant une leçon, « SHIFT, Lock on him » ajoute une deuxième consigne, à cacher ; et `verrouille` montre encore la silhouette dessinée d'une technique, le signe suffit (`ND_UI_CAS=signe`).
 
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 

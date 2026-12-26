@@ -17,5 +17,5 @@ cp -r "$HERE"/atelier_v6/. /tmp/dz/v6/; cd /tmp/dz/v6; mkdir -p own ink port pow
 echo "the bench is ready: /tmp/dz/v6"
 [ "$1" = tout ] || exit 0
 run() { echo "== $*"; python3 "$@" > /tmp/dz/last.log 2>&1 || { tail -5 /tmp/dz/last.log; exit 1; }; }
-run vign.py; run wash.py; run icons6.py; run faces6.py; cp faces/*.svg faces/*.png /tmp/dz/v4/faces/; run mapill.py; run ports.py HairSwept; run full.py; run powers6.py; run auras6.py; run auras6.py --fx; run cast6.py; run menus6.py; run huds6.py; run screens7.py; run screens8.py; run library6.py; run choix9.py --deposer
+run vign.py; run wash.py; run icons6.py; run faces6.py; cp faces/*.svg faces/*.png /tmp/dz/v4/faces/; run mapill.py; run ports.py HairSwept; run full.py; run powers6.py; run auras6.py; run auras6.py --fx; run cast6.py; run menus6.py; run huds6.py; run screens7.py; run screens8.py; run library6.py; run choix9.py --deposer; run dojo10.py --deposer
 echo "drawn again"

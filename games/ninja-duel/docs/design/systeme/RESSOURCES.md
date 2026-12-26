@@ -328,6 +328,49 @@ Sources : `maquettes/a-integrer/dialogue.svg` (calques nommés, textes modifiabl
 
 Inter, corps et graisse : 28 700, 24 700, 23 500, 19 700, 18 600.
 
+## `dojo-apprise`
+
+Sources : `maquettes/a-integrer/dojo-apprise.svg` (calques nommés, textes modifiables), `dojo-apprise-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| les cretes | `elements/les-cretes-c6c1.png` | Ink.draw : "ridges" |
+| galet | `elements/galet-b2ca.png` | Ink.draw : "disc" |
+| coup de pinceau | `elements/coup-de-pinceau-c53d.png` | Ink.draw : "stroke", ou "sp_<entrée>" |
+| celle qu'il regarde | `elements/celle-qu-il-regarde-7de3.png` | le vrai corps de ce personnage : FightBody, PageActor |
+
+Lettrage découpé (`Ink.word`) : RASENGAN, TECHNIQUES.
+Inter, corps et graisse : 25 700, 22 700, 20 700, 20 600, 19 700, 18 700, 17.5 600, 17 700, 16 700, 16 500.
+
+## `dojo-arts`
+
+Sources : `maquettes/a-integrer/dojo-arts.svg` (calques nommés, textes modifiables), `dojo-arts-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| les cretes | `elements/les-cretes-c6c1.png` | Ink.draw : "ridges" |
+| galet | `elements/galet-75e7.png` | Ink.draw : "disc" |
+| anneau | `elements/galet-e8fe.png` | Ink.draw : "disc" |
+| galet | `elements/galet-d214.png` | Ink.draw : "disc" |
+| celui qu'il regarde | `elements/celle-qu-il-regarde-7de3.png` | le vrai corps de ce personnage : FightBody, PageActor |
+| coup de pinceau | `elements/coup-de-pinceau-c53d.png` | Ink.draw : "stroke", ou "sp_<entrée>" |
+
+Lettrage découpé (`Ink.word`) : CLOUD STEP, NINJA ARTS.
+Inter, corps et graisse : 22 700, 20 700, 20 600, 19 700, 17 700, 17 600, 16 700.
+
+## `dojo-style`
+
+Sources : `maquettes/a-integrer/dojo-style.svg` (calques nommés, textes modifiables), `dojo-style-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| les cretes | `elements/les-cretes-c6c1.png` | Ink.draw : "ridges" |
+| galet | `elements/galet-b2ca.png` | Ink.draw : "disc" |
+| celle qu'il regarde | `elements/celle-qu-il-regarde-7de3.png` | le vrai corps de ce personnage : FightBody, PageActor |
+
+Lettrage découpé (`Ink.word`) : TECHNIQUES, THE STYLE.
+Inter, corps et graisse : 22 700, 20 700, 20 600, 19 700, 18 700, 17 700, 17 600, 16 700, 16 600, 16 500, 15.5 600.
+
 ## `dojo`
 
 Sources : `maquettes/a-integrer/dojo.svg` (calques nommés, textes modifiables), `dojo-telephone.svg`, et leurs `.jpg`.
@@ -335,7 +378,7 @@ Sources : `maquettes/a-integrer/dojo.svg` (calques nommés, textes modifiables),
 | Calque | Fichier | Dans le jeu |
 |---|---|---|
 | les cretes | `elements/les-cretes-5342.png` | Ink.draw : "ridges" |
-| le coup de pinceau | `elements/le-coup-de-pinceau-c53d.png` | Ink.draw : "stroke", ou "sp_<entrée>" |
+| le coup de pinceau | `elements/coup-de-pinceau-c53d.png` | Ink.draw : "stroke", ou "sp_<entrée>" |
 
 Lettrage découpé (`Ink.word`) : TECHNIQUES, WIRE TRAP.
 Inter, corps et graisse : 25 700, 22 700, 20 700, 20 600, 19 600, 18.5 700, 18.4 700, 17 700, 17 600, 16 500, 14.5 500.

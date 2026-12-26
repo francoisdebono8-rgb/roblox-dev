@@ -6612,6 +6612,1400 @@
   ],
   "lame": []
  },
+ "dojo-apprise-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 9.3,
+    "y": 18.0,
+    "l": 77.4,
+    "h": 77.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 14.0,
+    "y": 10.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celle qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -10.0,
+    "y": -2.0,
+    "l": 474.0,
+    "h": 48.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Techniques",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "The Loudmouth, level 9",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "9 pages",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Shadow",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Clone",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Clone",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Army",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Rasengan",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Swipe for the four others",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "22 damage, 18 chakra, back in 6 s",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "Rasengan Focus",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Formed in 0.38 s instead of 0.45",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Cheaper Rasengan",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "18 chakra instead of 22",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Faster Rasengan",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Back after 4.8 s instead of 6",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "Off",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Thrown Rasengan",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Hits like the strike, up to 44 studs away",
+    "corps": 13,
+    "graisse": 500
+   },
+   {
+    "mots": "8 pages",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Learn it, 8 pages",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "RASENGAN"
+  ]
+ },
+ "dojo-apprise": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 9.7,
+    "y": 29.4,
+    "l": 122.7,
+    "h": 122.7,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-c53d.png",
+    "x": 24.0,
+    "y": 10.0,
+    "l": 196.0,
+    "h": 196.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   },
+   {
+    "calque": "celle qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -18.0,
+    "y": -3.0,
+    "l": 434.0,
+    "h": 74.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Loudmouth, level 9",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "9 pages to spend",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Shadow",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Clone",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Clone Army",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Uzumaki",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Rendan",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Nine-Tails",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "10 pages",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "The style",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "3 of 9",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "The body",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Rasengan",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Another fighter",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Ninja arts",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "A ball of chakra",
+    "corps": 17.5,
+    "graisse": 600
+   },
+   {
+    "mots": "shaped by a clone.",
+    "corps": 17.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Damage",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "22",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Chakra",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "18",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Back in",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "6 s",
+    "corps": 25,
+    "graisse": 700
+   },
+   {
+    "mots": "Rasengan Focus",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Formed in 0.38 s instead of 0.45",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Cheaper Rasengan",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "18 chakra instead of 22",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Faster Rasengan",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Back after 4.8 s instead of 6",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "Off",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Thrown Rasengan",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Hits like the strike, up to 44 studs away",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "8 pages",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Learn it, 8 pages",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "RASENGAN",
+   "TECHNIQUES"
+  ]
+ },
+ "dojo-arts-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -28.5,
+    "y": -28.5,
+    "l": 57.0,
+    "h": 57.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -28.5,
+    "y": -28.5,
+    "l": 57.0,
+    "h": 57.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -41.7,
+    "y": -41.7,
+    "l": 83.4,
+    "h": 83.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d214.png",
+    "x": -36.6,
+    "y": -36.6,
+    "l": 73.2,
+    "h": 73.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -28.5,
+    "y": -28.5,
+    "l": 57.0,
+    "h": 57.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -28.5,
+    "y": -28.5,
+    "l": 57.0,
+    "h": 57.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celui qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -2.0,
+    "y": 8.8,
+    "l": 108.1,
+    "h": 70.4,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 16.0,
+    "y": 14.0,
+    "l": 88.0,
+    "h": 88.0,
+    "jeu": "Ink.draw : \"disc\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Ninja arts",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Yours, with every fighter",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "7 ninja pages",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "Fire",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Wind",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Earth",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Water",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Infused",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Kunai",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Infused",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Blade",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Element",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Mastery",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Wall Runner",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Cloud Step",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Quick Rise",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "4",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Explosive",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Tag",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Smoke Bomb",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Kick off the air itself:",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "a second jump before you land.",
+    "corps": 15,
+    "graisse": 600
+   },
+   {
+    "mots": "Works with the eight fighters",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "Learn it, 4 pages",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "CLOUD",
+   "STEP"
+  ]
+ },
+ "dojo-arts": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -58.9,
+    "y": -58.9,
+    "l": 117.8,
+    "h": 117.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -58.9,
+    "y": -58.9,
+    "l": 117.8,
+    "h": 117.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": -86.1,
+    "y": -86.1,
+    "l": 172.2,
+    "h": 172.2,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-d214.png",
+    "x": -75.5,
+    "y": -75.5,
+    "l": 151.0,
+    "h": 151.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -58.9,
+    "y": -58.9,
+    "l": 117.8,
+    "h": 117.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-75e7.png",
+    "x": -58.9,
+    "y": -58.9,
+    "l": 117.8,
+    "h": 117.8,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celui qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -4.0,
+    "y": 13.2,
+    "l": 220.3,
+    "h": 105.6,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   },
+   {
+    "calque": "coup de pinceau",
+    "fichier": "elements/coup-de-pinceau-c53d.png",
+    "x": 70.0,
+    "y": 18.0,
+    "l": 330.0,
+    "h": 330.0,
+    "jeu": "Ink.draw : \"stroke\", ou \"sp_<entrée>\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "Yours, with every fighter",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "7 ninja pages",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Fire",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Wind",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Earth",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Water",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Infused Kunai",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "4 pages",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Infused Blade",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Element Mastery",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Wall Runner",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "4 pages",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Cloud Step",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Quick Rise",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "4 pages",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "Explosive Tag",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Smoke Bomb",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Kick off the air itself:",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "a second jump before you land.",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Works with the eight fighters",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "Learn it, 4 pages",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Techniques",
+    "corps": 20,
+    "graisse": 600
+   }
+  ],
+  "lame": [
+   "CLOUD STEP",
+   "NINJA ARTS"
+  ]
+ },
+ "dojo-style-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 202.8,
+    "l": 844.0,
+    "h": 187.2,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "retour",
+    "fichier": "elements/retour-5732.png",
+    "x": 16.0,
+    "y": 8.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": "Ink.sign : \"way\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 8.3,
+    "y": 17.2,
+    "l": 69.4,
+    "h": 69.4,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celle qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -10.0,
+    "y": -2.0,
+    "l": 336.0,
+    "h": 46.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The style",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "The Perfect Copy, level 6",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "6 pages",
+    "corps": 15,
+    "graisse": 700
+   },
+   {
+    "mots": "The style",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "5 of 11",
+    "corps": 13,
+    "graisse": 700
+   },
+   {
+    "mots": "Swipe",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "White Light Tanto",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Long Edge",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Cut Through",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Off",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Pack Call",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Sharper Eye",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Longer Copy",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "5 pages",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Two Kunai",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "4 pages",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Counter-Rush",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "9 pages",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Wall Read",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Read and Step",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Copy Twice",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "The end of a string becomes the Lightning Cut",
+    "corps": 14,
+    "graisse": 600
+   },
+   {
+    "mots": "Or Pack Call, not both",
+    "corps": 13,
+    "graisse": 600
+   },
+   {
+    "mots": "Turn it on",
+    "corps": 15.5,
+    "graisse": 700
+   }
+  ],
+  "lame": []
+ },
+ "dojo-style": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "les cretes",
+    "fichier": "elements/les-cretes-c6c1.png",
+    "x": 0.0,
+    "y": 468.0,
+    "l": 1600.0,
+    "h": 432.0,
+    "jeu": "Ink.draw : \"ridges\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 9.7,
+    "y": 29.4,
+    "l": 122.7,
+    "h": 122.7,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "galet",
+    "fichier": "elements/galet-b2ca.png",
+    "x": 30.0,
+    "y": 20.0,
+    "l": 84.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "celle qu'il regarde",
+    "fichier": "elements/celle-qu-il-regarde-7de3.png",
+    "x": -18.0,
+    "y": -3.0,
+    "l": 434.0,
+    "h": 82.0,
+    "jeu": "le vrai corps de ce personnage : FightBody, PageActor"
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Perfect Copy, level 6",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "6 pages to spend",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Cut",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Tracking",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Fang",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Water",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Dragon",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Lightning",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Blade",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Uncovered",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Sharingan",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "The body",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "The style",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "5 of 11",
+    "corps": 16,
+    "graisse": 700
+   },
+   {
+    "mots": "B",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Back",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "Q",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Another fighter",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "N",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Ninja arts",
+    "corps": 20,
+    "graisse": 600
+   },
+   {
+    "mots": "How he strikes, dodges and copies",
+    "corps": 17,
+    "graisse": 600
+   },
+   {
+    "mots": "White Light Tanto",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Long Edge",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Cut Through",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "The end of a string becomes the Lightning Cut",
+    "corps": 16,
+    "graisse": 500
+   },
+   {
+    "mots": "Off",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Pack Call",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Sharper Eye",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "On",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Longer Copy",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "5 pages",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Two Kunai",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "4 pages",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Counter-Rush",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "9 pages",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Wall Read",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 15.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Read and Step",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 15.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Copy Twice",
+    "corps": 19,
+    "graisse": 700
+   },
+   {
+    "mots": "Level 9",
+    "corps": 15.5,
+    "graisse": 600
+   },
+   {
+    "mots": "Or Pack Call, not both",
+    "corps": 16,
+    "graisse": 600
+   },
+   {
+    "mots": "Turn it on",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 16,
+    "graisse": 700
+   }
+  ],
+  "lame": [
+   "TECHNIQUES",
+   "THE STYLE"
+  ]
+ },
  "dojo-telephone": {
   "cadre": [
    844,
@@ -6769,7 +8163,7 @@
    },
    {
     "calque": "le coup de pinceau",
-    "fichier": "elements/le-coup-de-pinceau-c53d.png",
+    "fichier": "elements/coup-de-pinceau-c53d.png",
     "x": 52.0,
     "y": 14.0,
     "l": 370.0,

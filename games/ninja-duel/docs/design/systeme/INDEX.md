@@ -33,8 +33,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
 | 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
-| 7 | Techniques | `dojo` | à intégrer avec les signes, sans les dessins | |
-| 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` à revoir |
+| 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV (27/12) | |
+| 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` conforme sans Studio |
 | 8 | Arrivée | `creation` | à intégrer, **en premier** | vue dans Studio : encore tout ancienne |
 | 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | à intégrer, après `creation` | |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête coupée |
@@ -42,7 +42,7 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |
-| 12 | Partout | `confirmation`, `erreur`, `verrouille` | **prêtes** (DEV, 26/12) | une seule page, `PageAsk` ; sert pour quitter le tournoi, les autres pages la prendront ; `confirmation` vue dans Studio, ordinateur : conforme |
+| 12 | Partout | `confirmation`, `erreur`, `verrouille` | **prêtes** (DEV, 26/12) | une seule page, `PageAsk` ; sert pour quitter le tournoi, les autres pages la prendront ; `confirmation` vue dans Studio ; les trois conformes sans Studio, ordinateur et téléphone |
 | 12 | Partout | `choix`, `reglages`, `commandes` | à intégrer | |
 
 François a validé la direction de la V8 le 26/12 au soir : plus de refonte générale. Sa priorité est la qualité des personnages ([`PERSONNAGES.md`](PERSONNAGES.md)).

@@ -81,6 +81,19 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : `Client/Dojo` et `TreePanel`. **Ressources** : `Ink.draw` `tech_…` (cinq dessins du Vengeur).
 - **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : rien.
 
+### Techniques, la suite : `dojo-apprise`, `dojo-style`, `dojo-arts` (27/12)
+- **Ce qui commande.** Ces trois maquettes répondent aux questions de DEV et **priment sur `dojo`** pour la composition : sept parchemins au lieu de cinq, le signe de la technique en grand, aucun dessin de maître. `dojo` garde la feuille d'une technique pas encore apprise (« Learn it » au pied, « Then » en une ligne).
+- **La rangée.** Les quatre techniques, l'éveil, « The style », « The body ». Les sept tiennent sur l'ordinateur (124 de large, un tous les 142) ; au téléphone, trois à la fois, on glisse. Au pied du parchemin : un losange par amélioration, « 3 of 9 » au-dessus de quatre, le prix si la technique est ouverte mais pas apprise, un cadenas si le niveau manque.
+- **La grande feuille d'une technique apprise** (`dojo-apprise`) : signe, nom, trois chiffres **avec ses améliorations allumées**, puis de 0 à 4 lignes. Chaque ligne : losange, nom, effet en quelques mots, et à droite son état.
+- **Le style et ses onze lignes** (`dojo-style`) : sur l'ordinateur, une ligne fait 38 de haut ; celle qu'on regarde s'ouvre à 74 et dit son effet. Au téléphone, deux colonnes de six lignes de 44, rien ne défile ; l'effet de la ligne choisie est au pied.
+- **Les états d'une ligne** (`TreeView.status`) : `active`, losange plein, « On » ; `off`, **losange vide, texte pâli, « Off »** ; `learn` et `short`, losange en trace, son prix ; `tier`, cadenas, « Level 9 » ; `locked`, cadenas, « First Longer Copy ». Si `short`, l'action rouge devient « 3 more pages », sans effet.
+- **L'action** suit la ligne regardée : « Learn it, 8 pages » ou « Turn it on » en rouge ; **« Turn it off » sur un trait d'encre, pas en rouge**. Deux lignes exclusives : une phrase à gauche de l'action, « Or Pack Call, not both » ; allumer l'une éteint l'autre sous ses yeux.
+- **Les arts du ninja** (`dojo-arts`) : cinq natures sur un fil, une seule en couleur, cerclée ; huit arts sur des bouts de lin. Même feuille à droite. Monnaie à part : « ninja pages ».
+- **Le geste entre les deux pages** (touche N, ou « Ninja arts ») : les sept parchemins s'enroulent de bas en haut vers leur baguette, de gauche à droite, 30 ms de décalage, 240 ms chacun ; le titre se coupe et se remplace au milieu ; puis le fil se tend, les cinq natures se posent dessus, 40 ms de décalage, et les huit lins tombent en 180 ms. La feuille de droite ne bouge pas, seul son contenu change. 520 ms en tout, on peut repartir en route. Retour : l'inverse. Mouvements réduits : un simple fondu de 120 ms.
+- **Sons** : `paper` quand la rangée s'enroule, `brush` au choix d'une ligne, `tie` quand le serveur a appris, un `wood` doux pour allumer ou éteindre.
+- **Gestes** : gauche et droite changent de parchemin, haut et bas de ligne, Entrée agit. À l'ouverture d'une feuille, la ligne choisie est la première qu'on peut acheter, sinon la première.
+- **Mots courts** : l'effet tient en 44 signes. Le jeu a des phrases plus longues (`Shows`) : le CM écrit la version courte, la longue reste pour plus tard.
+
 ## 3. Les écrans autour (à intégrer ensuite)
 
 ### Duels classés : `duels`

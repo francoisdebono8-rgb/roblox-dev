@@ -57,5 +57,25 @@
   "Not enough Ryō, 360 short": "le serveur ne dit pas combien il manque",
   "Main street": "le nom du lieu reste 4,2 s puis s'en va",
   "N": "suit la vraie carte et la vraie ligne d'objectif du village (DEV, 26/12)"
+ },
+ "confirmation": {
+  "A": "la touche du clavier porte son nom : Enter (DEV, 26/12)",
+  "B": "la touche du clavier porte son nom : Backspace (DEV, 26/12)",
+  "Leave": "suit sa touche, plus large"
+ },
+ "erreur": {
+  "A": "la touche du clavier porte son nom : Enter (DEV, 26/12)",
+  "B": "la touche du clavier porte son nom : Backspace (DEV, 26/12)",
+  "Back to the village": "suit sa touche, plus large"
+ },
+ "verrouille": {
+  "A": "la touche du clavier porte son nom : Enter (DEV, 26/12)",
+  "B": "la touche du clavier porte son nom : Backspace (DEV, 26/12)",
+  "Back": "suit sa touche, plus large"
+ },
+ "premier-combat": {
+  "You": "le vrai nom du joueur",
+  "I know how to fight": "après « Controls » : sa technique occupe le coin (DEV, 26/12)",
+  "P": "suit ses mots"
  }
 }
