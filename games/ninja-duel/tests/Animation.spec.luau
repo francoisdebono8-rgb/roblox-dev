@@ -705,33 +705,43 @@ local function ankleWorld(model,side)
  return model.root.CFrame:PointToWorldSpace(Motion._ankleFrame(pose,side).Position)
 end
 test("an authored strike keeps its planted feet on the floor while the server carries the body",function()
- local c,a=H.duel("Lion","Flashstep")
- assert(Motion.Authored and Motion.Authored.has("Lion.Heavy"),"fixture: Sasuke's authored Heavy is gone")
- local root=a.model.root
- root.CFrame=H.C.new(0,3,0)
- for _=1,30 do frame(a.model,body(a,{state="Neutral",velocity=V.zero}),{},1/60) end
- local planted={}
- local worst=0
- local wasHeld={}
- local heldFrames=0
- for i=1,40 do
-  -- The lunge: the server moves the root 3 studs forward over the swing.
-  root.CFrame=root.CFrame*H.C.new(0,0,-.075)
-  frame(a.model,body(a,{state="Active",attackName="Heavy",velocity=V.zero}),{attackElapsed=i/60},1/60)
-  for _,side in {"R","L"} do
-   local w=ankleWorld(a.model,side)
-   local p=planted[side]
-   -- A foot the engine holds planted on two frames must not move.
-   local held=(Motion._feetState(a.model) or {})[side]
-   held=held and held.planted
-   if p and held and wasHeld[side] then worst=math.max(worst,(w-p).Magnitude) end
-   planted[side]=w;wasHeld[side]=held
-   if held then heldFrames+=1 end
+ -- `held`: the images on which a foot is held; `worst`: how far a held foot creeps in one image, past the two it takes to land
+ local function lunge(kit,move)
+  local c,a=H.duel(kit,"Flashstep")
+  local root=a.model.root
+  root.CFrame=H.C.new(0,3,0)
+  for _=1,30 do frame(a.model,body(a,{state="Neutral",velocity=V.zero}),{},1/60) end
+  local planted,since={}, {R=0,L=0}
+  local worst,held=0,0
+  for i=1,40 do
+   -- The lunge: the server moves the root 3 studs forward over the swing.
+   root.CFrame=root.CFrame*H.C.new(0,0,-.075)
+   frame(a.model,body(a,{state="Active",attackName=move,velocity=V.zero}),{attackElapsed=i/60},1/60)
+   for _,side in {"R","L"} do
+    local w=ankleWorld(a.model,side)
+    -- A foot the engine holds planted on two frames must not move.
+    local on=(Motion._feetState(a.model) or {})[side]
+    on=on and on.planted
+    since[side]=if on then since[side]+1 else 0
+    if on then held+=1;if planted[side] and since[side]>2 then worst=math.max(worst,(w-planted[side]).Magnitude) end end
+    planted[side]=w
+   end
   end
+  return held,worst
  end
- assert(heldFrames>30,"the strike never held a foot on the floor ("..heldFrames..")")
+ -- (26/12: THE AVENGER's heavy, the example until then, now leaves the ground)
+ assert(Motion.Authored and Motion.Authored.has("Lion.Light1"),"fixture: Lion's authored first blow is gone")
+ local held,worst=lunge("Lion","Light1")
+ assert(held>30,"the strike never held a foot on the floor ("..held..")")
  -- A locked foot does not creep with the body (a glide would move it .075 a frame).
  assert(worst<.03,string.format("a planted foot glided %.3f studs in a frame",worst))
+ -- and the heavy of each of the eight has a foot on the floor for some of it
+ for _,x in {"Lion Heavy","Leaf Heavy","Flashstep Heavy","Mirage Heavy","GentleFist Heavy","Sand SandHand","Copycat Heavy","Legion Heavy"} do
+  local kit,move=string.match(x,"(%a+) (%a+)")
+  local on,creeps=lunge(kit,move)
+  assert(on>=7,x..": on the floor for "..on.." images")
+  assert(creeps<.03,string.format("%s: a held foot creeps %.3f studs in a frame",x,creeps))
+ end
 end)
 test("a strike thrown at a run keeps the stride; a clip change never snaps",function()
  local c,a=H.duel("Lion","Flashstep")

@@ -321,8 +321,9 @@ test("a Rasengan the AfterImage dodges runs on into the house behind and breaks 
 			released=true
 			assert(DevHooks.press(c,naruto,"Attack",lee.root.Position,nil),"the held Rasengan is not released")
 		end
-		-- the AfterImage once the blow is out (committed)
-		if released and not dodged and naruto.state=="Active" then
+		-- the AfterImage once the blow is on its way (committed). (26/12: his rush is wound up longer, it is on him by the time
+		-- it strikes: he goes as it comes)
+		if released and not dodged and (naruto.state=="Active" or naruto.state=="Startup" and naruto.root.Position.X>.5) then
 			dodged=true
 			assert(DevHooks.press(c,lee,"Dodge",lee.root.Position,{chakra=true}),"no AfterImage")
 		end

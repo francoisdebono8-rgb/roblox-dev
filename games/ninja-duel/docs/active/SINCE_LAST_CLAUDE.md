@@ -49,6 +49,7 @@ Ce qui est fait et mesuré est dans CURRENT_STATE (26/12, dans la nuit).
   - la tenue de base de l'avatar reste la tunique sans manches en pièces : prochaine étape, sa version en couches ;
   - les tenues de DESIGN, plus amples, sont à passer en couches en les ajustant au corps. François : « les designs ne rendent pas pareil » ; leur rendu Blender est plus doux que celui de Roblox, à juger dans le jeu.
   - Note DEV : le coût de 70 passants avec Humanoid et vêtements en couches est à mesurer.
+
 ## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).
