@@ -14,6 +14,7 @@ local Text=require(Shared.Text)
 local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local F=require(script.Parent.FightHud)
+local Body=require(script.Parent.FightBody)
 local C=I.C
 local E={}
 E.__index=E
@@ -33,7 +34,7 @@ E.BLUR=14
 E.CLOSE=.35 -- the other's life under which he was « that close »
 E.FACE={won="joy",lost="tired"}
 E.POSES={won={{"Win",.30},{"WinOn",.62}},lost={{"Kneel",.34},{"KneelOn",.90}}}
-E.LENS={fov=18,turn=14} -- from the front, a little on his side
+E.TURN=14 -- seen from the front, a little on his side
 E.INK={.70,.42} -- the share of the stroke that is thick enough to write on, and its middle: past it the brush runs dry
 
 -- ------------------------------------------------------------------ pure
@@ -162,13 +163,6 @@ function E.again(old:string?,won:boolean,named):string
 end
 function E.leave(old:string?):string return if old=="BACK TO KONOHA" or old==nil then "Back to the village" elseif old=="RETURN TO THE ROSTER" then "Back to the fighters" else E.plain(old) end
 
--- (pure) Where the lens stands so that a body of that size, its middle there, is whole in a square picture.
-function E.lens(mid:Vector3,size:Vector3):CFrame
-	local tan=math.tan(math.rad(E.LENS.fov)/2)
-	local d=math.max(size.X,size.Y)/2/tan+math.max(size.X,size.Z)/2
-	local turn=math.rad(E.LENS.turn)
-	return CFrame.lookAt(mid+Vector3.new(-math.sin(turn),.03,-math.cos(turn)).Unit*d,mid)
-end
 -- (pure) The stroke under a word `long`: how wide, its left, the word's middle. `G`: {right, w, at}.
 function E.stroke(long:number,G):(number,number,number)
 	if long<=G.w*E.INK[1]+1 then return G.w,G.right-G.w,G.right-G.w+G.w*G.at end
@@ -183,12 +177,15 @@ function E.new(ui)
 	local self=setmetatable({ui=ui,on=false,shownAt=nil,best=0,seen={}},E)
 	local root=K.make("Frame",ui.result,{Name="FightEnd",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ClipsDescendants=true,ZIndex=2})
 	self.root=root
-	local band=K.make("Frame",root,{Name="Band",BackgroundColor3=C.ivory,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=1})
+	-- its ground goes to the edges of the glass, notch or not (Client/Glass); what is read and pressed stays in the HUD
+	local ground=K.make("Frame",ui.glass or root,{Name="FightEndGround",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=if ui.glass then 30 else 1})
+	self.ground=ground
+	local band=K.make("Frame",ground,{Name="Band",BackgroundColor3=C.ivory,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=1})
 	self.band=band
 	self.edges={}
-	for i=1,2 do self.edges[i]=K.make("Frame",root,{Name="Edge",BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=2}) end
-	self.dots=I.draw(root,"dots",C.night,{ImageTransparency=.88,ZIndex=2,ScaleType=Enum.ScaleType.Stretch})
-	self.brush=I.draw(root,"sp_map",E.BRUSH.won[2],{ImageTransparency=.05,ZIndex=3})
+	for i=1,2 do self.edges[i]=K.make("Frame",ground,{Name="Edge",BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=2}) end
+	self.dots=I.draw(ground,"dots",C.night,{ImageTransparency=.88,ZIndex=2,ScaleType=Enum.ScaleType.Stretch})
+	self.brush=I.draw(ground,"sp_map",E.BRUSH.won[2],{ImageTransparency=.05,ZIndex=3})
 	self.him=K.make("Frame",root,{Name="Him",BackgroundTransparency=1,ZIndex=4})
 	self.verdict=tilted(root,"Verdict");self.verdict.ZIndex=5
 	self.under=I.shape(self.verdict,"ligne",C.red,{ZIndex=5})
@@ -204,6 +201,8 @@ function E.new(ui)
 	-- the fight behind goes soft, and grey when it is lost
 	self.blur=K.make("BlurEffect",Lighting,{Name="NinjaEndBlur",Size=E.BLUR,Enabled=false})
 	self.grey=K.make("ColorCorrectionEffect",Lighting,{Name="NinjaEndGrey",Saturation=-1,Enabled=false})
+	-- (the street comes back without a word from the duel: nothing of this page may stay)
+	ui.result:GetPropertyChangedSignal("Visible"):Connect(function() if not ui.result.Visible then self:close() end end)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on then pcall(self.step,self,math.min(dt,.05)) end end)
 	return self
 end
@@ -227,17 +226,24 @@ function E:turn(on:boolean)
 	else
 		for g,kept in self.old or {} do for k,v in kept do if k~="Parent" then g[k]=v end end;if kept.Parent then g.Parent=kept.Parent end end
 		self.old=nil
-		self.blur.Enabled=false;self.grey.Enabled=false
-		self:undress();self.shownAt=nil
+		self:close()
 	end
 	self.placed=nil
+end
+function E:close()
+	self.shownAt=nil
+	self.ground.Visible=false
+	self.blur.Enabled=false;self.grey.Enabled=false
+	self:undress()
 end
 -- (Client/UI sets its veil again when the window changes)
 function E:veil() if self.on then self.ui.result.BackgroundTransparency=1 end end
 
 -- ------------------------------------------------------------------ places
 function E:place(view:Vector2,won:boolean)
-	local key=table.concat({math.floor(view.X),math.floor(view.Y),tostring(won)}," ")
+	-- (where the HUD's sheet starts on the glass: past the notch)
+	local off=self.ui.gui.AbsolutePosition-self.ground.AbsolutePosition
+	local key=table.concat({math.floor(view.X),math.floor(view.Y),math.floor(off.X),math.floor(off.Y),tostring(won)}," ")
 	if key==self.placed then return end
 	self.placed=key
 	local M,u=E.measures(view.X,view.Y)
@@ -251,20 +257,20 @@ function E:place(view:Vector2,won:boolean)
 	local function down(y) return midY+px(y-M.h/2) end
 	-- the band: across the whole window, however wide
 	local long=math.sqrt(view.X^2+view.Y^2)*1.3
-	self.band.Size=UDim2.fromOffset(long,px(M.band[2]));self.band.Position=UDim2.fromOffset(midX,down(M.band[1]));self.band.Rotation=M.tilt
+	self.band.Size=UDim2.fromOffset(long,px(M.band[2]));self.band.Position=UDim2.fromOffset(off.X+midX,off.Y+down(M.band[1]));self.band.Rotation=M.tilt
 	local a=math.rad(M.tilt)
 	for i,e in self.edges do
 		set(e,"Visible",M.edge~=nil)
 		if M.edge then
 			-- (straight up from the band's side, along its own up)
-			local off=(M.band[2]/2+M.edge[1])*(if i==1 then -1 else 1)
+			local away=(M.band[2]/2+M.edge[1])*(if i==1 then -1 else 1)
 			e.Size=UDim2.fromOffset(long,px(M.edge[2]));e.Rotation=M.tilt
-			e.Position=UDim2.fromOffset(midX-math.sin(a)*px(off),down(M.band[1])+math.cos(a)*px(off))
+			e.Position=UDim2.fromOffset(off.X+midX-math.sin(a)*px(away),off.Y+down(M.band[1])+math.cos(a)*px(away))
 		end
 	end
 	set(self.dots,"Visible",won and M.dots~=nil)
-	if M.dots then self.dots.Size=UDim2.fromOffset(px(M.dots[3]),px(M.dots[4]));self.dots.Position=UDim2.fromOffset(right(M.dots[1]),down(M.dots[2])) end
-	self.brush.Size=UDim2.fromOffset(px(M.brush[3]),px(M.brush[3]));self.brush.Position=UDim2.fromOffset(right(M.brush[1]),down(M.brush[2]))
+	if M.dots then self.dots.Size=UDim2.fromOffset(px(M.dots[3]),px(M.dots[4]));self.dots.Position=UDim2.fromOffset(off.X+right(M.dots[1]),off.Y+down(M.dots[2])) end
+	self.brush.Size=UDim2.fromOffset(px(M.brush[3]),px(M.brush[3]));self.brush.Position=UDim2.fromOffset(off.X+right(M.brush[1]),off.Y+down(M.brush[2]))
 	local h=if won then M.him else M.lostHim
 	self.him.Size=UDim2.fromOffset(px(h[3]),px(h[3]));self.himAt=UDim2.fromOffset(right(h[1])-px(h[3]/2),down(h[2]));self.him.Position=self.himAt
 	-- the verdict and what he gained turn about their first letter
@@ -350,7 +356,7 @@ function E:draw(data,h,b)
 	self:watch(data,h,b)
 	local showing=data.phase=="Result"
 	if not showing then
-		if self.shownAt then self.shownAt=nil;self.blur.Enabled=false;self.grey.Enabled=false;self:undress() end
+		if self.shownAt then self:close() end
 		return
 	end
 	-- (a duel he watched: whoever won, it is a victory to tell)
@@ -432,6 +438,7 @@ function E:draw(data,h,b)
 	if self.layFor~=key then self.layFor=key;self:lay() end
 	if not self.shownAt or self.shownFor~=data.epoch then
 		self.shownFor=data.epoch;self.shownAt=os.clock();self.won=won;self.still=K.reduced()
+		self.ground.Visible=true
 		self.blur.Enabled=true;self.grey.Enabled=not won
 		self:undress()
 		self:enter(0)
@@ -445,62 +452,13 @@ function E:bodies(data,mine,theirs)
 	local model=if data.spectate and data.winner~="PlayerFighter" then theirs else mine
 	if not model or not model:FindFirstChild("HumanoidRootPart") then return end
 	self.body=false
-	local ok,err=pcall(self.dress,self,model)
-	if not ok then warn("[FightEnd] "..tostring(err)) end
-end
-function E:dress(model)
-	local Move=require(script.Parent.MovePreview)
-	local FaceCam=require(script.Parent.FaceCam)
-	local f=Move.shot(self.him,model,true)
-	if not f or not f.root then return end
-	f.vp.Name="Him";f.vp.Size=UDim2.fromScale(1,1);f.vp.ZIndex=4
-	f.home=CFrame.identity
-	f.cam.FieldOfView=E.LENS.fov
-	self.body=f
-	self.Move,self.FaceCam=Move,FaceCam
-	-- one of our faces on his head, unless he wears a mask
-	local head=f.model:FindFirstChild("Head")
-	if head and not FaceCam.masked(f.model) then
-		for _,d in head:GetChildren() do if d:IsA("Decal") then d:Destroy() end end
-		if f.overlay then f.overlay:Destroy();f.overlay=nil end
-		f.plates={}
-		local over=K.make("Frame",self.him,{Name="Face",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=5})
-		self.face=K.make("ImageLabel",over,{Name="Sketch",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=5})
-		self.faceOver=over
-		local mood="face_"..E.FACE[if self.won then "won" else "lost"]
-		local im=self.face
-		task.spawn(function() local p=I.picture(mood);if p and im.Parent then im.ImageContent=p end end)
-	end
-	self.from=nil
-	self:pose(99,true) -- (framed as he will end)
+	local way=if self.won then "won" else "lost"
+	local ok,made=pcall(Body.new,self.him,model,{moves=E.POSES[way],face=E.FACE[way],turn=E.TURN,z=4})
+	if ok then self.body=made or false else warn("[FightEnd] "..tostring(made)) end
 end
 function E:undress()
-	local f=self.body
-	if f then pcall(function() f.vp:Destroy();if f.overlay then f.overlay:Destroy() end end) end
-	if self.faceOver then self.faceOver:Destroy();self.faceOver=nil;self.face=nil end
+	if self.body then self.body:gone() end
 	self.body=nil
-end
--- His pose `t` seconds after the card; `frame`: the lens set so that all of him is in it.
-function E:pose(t:number,frame:boolean?)
-	local f=self.body
-	if not f then return end
-	local Poses=require(script.Parent.MenuPoses)
-	local Actor=require(script.Parent.PageActor)
-	local moves=E.POSES[if self.won then "won" else "lost"]
-	local a,b,u=Actor.between(moves,if self.still then 99 else t)
-	local pa,pb=a and Poses[a] or {},Poses[b]
-	local T={}
-	for name,cf in pb do T[name]=if u<1 then (pa[name] or CFrame.identity):Lerp(cf,u) else cf end
-	if not self.still and t>.9 and t<90 then Actor.breathe(T,os.clock()) end
-	self.Move.place(f,T)
-	if frame then
-		local cf,size=f.model:GetBoundingBox()
-		f.cam.CFrame=E.lens(cf.Position,size)
-	end
-	if self.face then
-		local view=f.vp.AbsoluteSize
-		self.face.Visible=self.FaceCam.lay(self.face,f.model:FindFirstChild("Head"),f.cam.CFrame,E.LENS.fov,view)
-	end
 end
 
 -- ------------------------------------------------------------------ what moves
@@ -522,7 +480,7 @@ function E:enter(t:number)
 	local him=ease(t,.20,.30)
 	self.brush.ImageTransparency=1-.95*ease(t,.14,.26)
 	self.him.Position=self.himAt+UDim2.fromOffset(0,(1-him)*70*self.u)
-	self.him.Visible=him>0
+	if self.body then self.body:show(him) end
 	local function show(k,from)
 		local v=1-ease(t,from,.18)
 		return v
@@ -545,6 +503,6 @@ function E:step(_:number)
 			if k<=0 then q.pop=nil end
 		end
 	end
-	self:pose(t)
+	if self.body then self.body:pose(if self.still then 99 else t) end
 end
 return E

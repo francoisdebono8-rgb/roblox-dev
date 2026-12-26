@@ -1,0 +1,80 @@
+-- (DEV 26/12, for the DESIGN's V7) One of the two, whole, in a small scene of his own over a page: the end of a fight
+-- (Client/FightEnd), the duel's poster (Client/FightPoster). A copy of the body he fights with, in his clothes, put in a
+-- pose by hand (Client/MenuPoses), one of our faces on his head unless he wears a mask, the lens where all of him is seen.
+--   B.new(holder,model,{moves,face,turn,z})   `moves`: {{"Win",.3},{"WinOn",.6}}, a pose and when he is in it;
+--                                             `face`: a drawn face; `turn`: degrees, how much of his side is seen
+--   body:pose(t)        where he is `t` seconds after the page came (99: at rest in the last one)
+--   body:show(v)        0..1, how much of him is seen
+--   body:gone()
+-- Presentation only.
+local K=require(script.Parent.PageKit)
+local I=require(script.Parent.Ink)
+local B={}
+B.__index=B
+B.FOV=18
+-- (the DESIGN's own finding) a layered cloth takes a few frames to sit on a new body, and he is bare until then: he is
+-- drawn meanwhile, which it asks for, but nothing of him can be seen
+B.FRESH=.24
+B.FAINT=.985
+-- (pure) Where the lens stands so that a body of that size, its middle there, is whole in a square picture.
+function B.lens(mid:Vector3,size:Vector3,turn:number?):CFrame
+	local tan=math.tan(math.rad(B.FOV)/2)
+	local d=math.max(size.X,size.Y)/2/tan+math.max(size.X,size.Z)/2
+	local a=math.rad(turn or 14)
+	return CFrame.lookAt(mid+Vector3.new(-math.sin(a),.03,-math.cos(a)).Unit*d,mid)
+end
+function B.new(holder,model,o)
+	if not model or not model:FindFirstChild("HumanoidRootPart") then return nil end
+	local Move=require(script.Parent.MovePreview)
+	local FaceCam=require(script.Parent.FaceCam)
+	local f=Move.shot(holder,model,true)
+	if not f or not f.root then return nil end
+	local z=o.z or 4
+	local self=setmetatable({f=f,moves=o.moves,Move=Move,FaceCam=FaceCam,born=os.clock(),seen=1},B)
+	f.vp.Name="Him";f.vp.Size=UDim2.fromScale(1,1);f.vp.ZIndex=z
+	f.home=CFrame.identity
+	f.cam.FieldOfView=B.FOV
+	local head=f.model:FindFirstChild("Head")
+	if head and o.face and not FaceCam.masked(f.model) then
+		for _,d in head:GetChildren() do if d:IsA("Decal") then d:Destroy() end end
+		if f.overlay then f.overlay:Destroy();f.overlay=nil end
+		f.plates={}
+		self.over=K.make("Frame",holder,{Name="Face",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=z+1})
+		self.face=K.make("ImageLabel",self.over,{Name="Sketch",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=z+1})
+		local im=self.face
+		task.spawn(function() local p=I.picture("face_"..o.face);if p and im.Parent then im.ImageContent=p end end)
+	end
+	-- (framed as he will end)
+	self:pose(99)
+	local cf,size=f.model:GetBoundingBox()
+	f.cam.CFrame=B.lens(cf.Position,size,o.turn)
+	self:show(1)
+	return self
+end
+function B:pose(t:number)
+	local f=self.f
+	local Poses=require(script.Parent.MenuPoses)
+	local Actor=require(script.Parent.PageActor)
+	local a,b,u=Actor.between(self.moves,t)
+	local pa,pb=a and Poses[a] or {},Poses[b]
+	local T={}
+	for name,cf in pb do T[name]=if u<1 then (pa[name] or CFrame.identity):Lerp(cf,u) else cf end
+	if t>.9 and t<90 then Actor.breathe(T,os.clock()) end
+	self.Move.place(f,T)
+	if self.face then self.face.Visible=self.FaceCam.lay(self.face,f.model:FindFirstChild("Head"),f.cam.CFrame,B.FOV,f.vp.AbsoluteSize) end
+	self:fade()
+end
+function B:show(v:number) self.seen=v;self:fade() end
+function B:fade()
+	local f=self.f
+	local faint=1-self.seen
+	if os.clock()-self.born<B.FRESH then faint=math.max(faint,B.FAINT) end
+	f.vp.ImageTransparency=faint
+	if self.face then self.face.ImageTransparency=if faint>=B.FAINT then 1 else faint end
+	if f.overlay then f.overlay.Visible=faint<.5 end
+end
+function B:gone()
+	pcall(function() self.f.vp:Destroy();if self.f.overlay then self.f.overlay:Destroy() end end)
+	if self.over then self.over:Destroy() end
+end
+return B

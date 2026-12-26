@@ -35,6 +35,7 @@ end}
 local UI=H.load("Client/UI")
 local E=H.load("Client/FightEnd")
 local F=H.load("Client/FightHud")
+local Body=H.load("Client/FightBody")
 local U,C3=roblox.UDim2,roblox.Color3
 
 -- ------------------------------------------------------------------ stand-ins
@@ -192,8 +193,8 @@ end
 test("the lens holds the whole of him, fist up or on one knee, and he fills his picture",function()
 	for _,size in {roblox.Vector3.new(5,6.4,2.4),roblox.Vector3.new(5.4,4.1,3.2),roblox.Vector3.new(4,5,1),roblox.Vector3.new(6,4,2)} do
 		local mid=roblox.Vector3.new(0,2,0)
-		local cf=E.lens(mid,size)
-		local tan=math.tan(math.rad(E.LENS.fov)/2)
+		local cf=Body.lens(mid,size,E.TURN)
+		local tan=math.tan(math.rad(Body.FOV)/2)
 		local top=0
 		for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do
 			local p=cf:PointToObjectSpace(mid+roblox.Vector3.new(x*size.X,y*size.Y,z*size.Z)/2)
@@ -377,6 +378,21 @@ test("the two buttons are the same ones, over the new art; F3 gives the old card
 		assert(not page.root.Visible and not page.blur.Enabled and not page.grey.Enabled)
 	end
 	page:turn(true);page:draw(data,h,b);on(.1);assert(ui.rematchButton.Parent==page.root)
+end)
+test("back in the street, which comes without a word from the duel, nothing of it stays: no blur, no grey, no band",function()
+	for _,glass in {false,true} do
+		local ui=card(1600,900)
+		if glass then ui.glass=Gui.new("ScreenGui",screens);ui.glass.Name="NinjaDuelGlass" end
+		local page,data,on,h,b=fight(ui,LOST)
+		on(1)
+		assert(page.ground.Visible and page.blur.Enabled and page.grey.Enabled and page.band:IsDescendantOf(ui.glass or page.root),"the ground is not up")
+		-- (Client/UI hides the card and draws the street: this page is not called again)
+		ui.result.Visible=false
+		assert(not page.ground.Visible and not page.blur.Enabled and not page.grey.Enabled and not page.body and not page.shownAt,"something stays on the street")
+		-- and the next card comes as the first did
+		ui.result.Visible=true;data.epoch=2;page:draw(data,h,b)
+		assert(page.ground.Visible and page.blur.Enabled and page.shownAt)
+	end
 end)
 test("a defeat greys what is behind, a victory does not; both come in under a second and a half",function()
 	for _,case in {WON,LOST} do
