@@ -8,12 +8,12 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 
 | État | Écrans |
 |---|---|
-| **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces` |
+| **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces`, `chargement`, `dialogue`, `confirmation` (ordinateur) |
 | **Vu, à corriger** | `affiche` (nom faux), `combat-impact` (« K.O. » d'avant), `progression` et `defi` (tête coupée) : `ENVIRONNEMENT.md` |
-| **Posé** | `confirmation`, `erreur`, `verrouille`, `chargement`, `dialogue`, `premier-combat` |
-| **Prêt** | `creation`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
+| **Posé** | `erreur`, `verrouille`, `premier-combat` |
+| **Prêt** | `creation`, `choix-maitre`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
 | **Sans dessin de maître** | `combattants` et `dojo` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
-| **Manque** | le choix du maître au début : maquette à faire par DESIGN |
+| **Manque** | les feuilles du `dojo` demandées par DEV (technique apprise, style, téléphone) : DESIGN |
 
 « Fini » ne veut pas dire jugé sur un vrai téléphone, à la manette, ni au bout d'un vrai duel : personne ne l'a encore fait.
 

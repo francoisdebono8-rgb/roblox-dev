@@ -6,6 +6,7 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 **Planches annotées** : `docs/reports/design-ecrans-2026-12-25/monde/`. Le film est chez François, il est trop lourd pour le dépôt.
 
 **Pas vu** : un vrai téléphone, la manette, le toit de l'hôpital en duel, les 24 lieux un par un, la fluidité (l'enregistrement ralentissait le Mac). Aucun intérieur où l'on entre à pied n'a été trouvé, sans fouille complète ; l'atelier et la salle des techniques s'ouvrent par le menu. Le chargement et le dialogue de la porte ont été remplacés par DEV pendant ce passage : à revoir.
+**Suite, 27/12, 1 h** : la direction par quartier, les 24 lieux mesurés et l'essai de la forêt sont dans [`MONDE.md`](MONDE.md). Le chargement, le dialogue et la question ont été revus dans Studio : conformes (`CONTROLE.md` § 6 bis).
 **Découpage** : aucun document ne nomme « les sept quartiers » ni « les quatre lieux de duel ». DESIGN a pris sept zones (sud, centre, nord, stade, lac, est, ouest et domaines) et quatre lieux (grande rue, lac, entraînement, grand carrefour).
 
 ## P0 : à corriger avant que François joue
@@ -15,15 +16,18 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 | 1 | **L'affiche porte un autre nom que l'adversaire** : « The Loudmouth » pour Onigiri Ken, « The Fated Genius » pour Hiccup Hana | deux affiches sur deux | `FightPoster` écrit `ui.fullName(b)`, qui prend le nom du maître tant que `b.who` n'est pas arrivé ; la barre de vie, une seconde après, a le bon ; `data.dare.who` aussi. Cause déduite du code, pas prouvée | DEV |
 | 2 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
 
+| 2 bis | **Le toit de l'hôpital est à l'intérieur du bâtiment** depuis l'hôpital du 24/12 : duel dans un vide blanc, maître `Flashstep` enfermé dans les murs | vu et mesuré, 27/12 | terrasse libre à y 81, cercle de 21 autour de (-108, -3428) : `RoundVillage`, `Masters`. Détail : `MONDE.md` § 6 | DEV |
+| 2 ter | **Le grand carrefour a l'arbre du marché entre les deux combattants** (depuis le 25/12) | vu et mesuré, 27/12 | décaler le cercle sur les pavés au sud, ou déplacer l'arbre : François choisit | DEV ou ANIMATEUR |
+
 ## P1 : ce qui fait baisser la qualité
 
 | | Problème | Proposition | À qui |
 |---|---|---|---|
 | 3 | **La caméra traverse l'adversaire juste avant « Begin »** : son dos remplit l'écran un court instant (un début de manche sur trois, planche 1) | garder la caméra hors des deux corps pendant ce passage, ou couper net vers la vue de combat | DEV |
 | 4 | **La création du ninja est tout ancienne** : c'est le premier menu | poser `creation` avant `dojo` | DEV |
-| 5 | **Le choix du maître est ancien, et sa maquette manque** | DESIGN la dessine, sur le lin de `TalkInk` ; on ne touche pas aux maîtres | DESIGN, puis DEV |
+| 5 | **Le choix du maître est ancien** | maquette faite le 27/12 : `choix-maitre-arrivee`, `choix-maitre` ; on ne touche pas aux maîtres | DEV, après `creation` |
 | 6 | **La page Duels est ancienne**, un clic après le menu neuf | poser `duels` juste après `creation` | DEV |
-| 7 | **Restes d'avant dans le jeu** : boutons 1 à 4 et « Click / Strike » du village (aussi au téléphone), consignes du premier combat, « Follow the path », « K.O. », bulles des rivaux | `premier-combat` pour les consignes ; `FightHud.SIGNS` pour les boutons | DEV |
+| 7 | **Restes d'avant dans le jeu** : boutons 1 à 4 et « Click / Strike » du village (aussi au téléphone), consignes du premier combat, « Follow the path » et la ligne « Shift run, Space twice » (**elles restent aussi par-dessus l'affiche, la question et le dialogue**), « K.O. », bulles des rivaux | `premier-combat` pour les consignes ; `FightHud.SIGNS` pour les boutons | DEV |
 | 8 | **La peau traverse la tunique**, surtout le bras replié dans le dos au repos ; mains en pinces | le corps unique. D'ici là, retirer du repos le geste du bras derrière le dos | ANIMATEUR |
 | 9 | **Deux visages** : sourire d'origine dans la rue, visage dessiné dans les pages | porter le visage dessiné dans la rue, sinon le même style simplifié | ANIMATEUR et DEV |
 | 10 | **La tête cache celui qui parle** : bandit, rivaux, coup final | décaler la caméra d'épaule, ou effacer le joueur à moins de 6 studs | DEV |

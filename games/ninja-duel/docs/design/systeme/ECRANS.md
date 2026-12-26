@@ -142,6 +142,14 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Pourquoi** : il est là, dans la rue, et ses mots passent sous lui. Pas de portrait dans un cadre.
 - **Remplace** : `Client/StoryScene`, `SayBubble` pour les scènes. **Envoie** : `StorySeen`. **Mouvement** : la caméra va à son visage (620 ms), les mots s'écrivent en 25 ms par lettre, un appui les finit, tenir passe tout. **Données** : `S.lines`, `S.speaker`. **Dépend de** : DEV, caméra ; ANIMATEUR, un geste par interlocuteur.
 
+### Choix du modèle, à la porte : `choix-maitre-arrivee`, puis `choix-maitre`
+- **Pourquoi** : les trois l'attendent dans la rue. Il marche vers celui qu'il aime ; la caméra vient près de lui, il se présente. Pas de carte, pas de portrait encadré. `choix-maitre-leaf` et `choix-maitre-lion` montrent les deux autres.
+- **Remplace** : la carte d'un premier modèle dans `Client/HubClient` (`a.kind=="choose"`) et « Choose your inspiration ». **Envoie** : ce que la carte envoie déjà (`a.primary`, `a.second`, `a.third`). **Données** : `Shared/Inspirations` (`title`, `line` coupée à sa première phrase, `with`), `Masters.Starters`.
+- **Personnages** : les maîtres du jeu tels quels, dans la rue. Rien à dessiner, rien à changer. Les médaillons sont une vue de leur vraie tête.
+- **Construction** : le lin de `TalkInk` pour les mots, la caméra de `TalkLens` (celui qu'on regarde à 27 % de la gauche), les traits de `choix` pour les trois actions.
+- **Gestes** : E fait l'action rouge, 2 et 3 les autres ; A et D, stick ou croix passent au suivant ; au doigt, deux flèches de 46 px ; s'éloigner ferme. **Mouvement** : la caméra glisse d'un modèle à l'autre en 480 ms, le lin reste, ses mots changent. Rien ne bloque la marche. **Son** : `brush` au changement, `tie` quand le serveur a répondu.
+- **Les cinq autres** : cinq cadenas dans la rangée du haut, sans nom. **Dépend de** : rien. L'image de fond est la proposition de décor de DESIGN : la rue du jeu suffit.
+
 ### Choix pressé, le racket : `choix`
 - **Pourquoi** : trois traits de pinceau penchés, un trait de feu qui se consume. On lit en une seconde.
 - **Remplace** : `Client/RacketPanel`. **Envoie** : `Racket`. **Gestes** : 1, 2, 3 ; carré, rond, triangle. **Mouvement** : le trait se consume vraiment au temps du serveur. **Dépend de** : rien.

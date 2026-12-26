@@ -8,7 +8,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | Contrôler un écran que je viens de poser | [`CONTROLE.md`](CONTROLE.md) |
 | Qui fait quoi pendant la phase commune, ce qui est fini, provisoire, manquant | [`TRANSMISSION.md`](TRANSMISSION.md) |
 | Les personnages des écrans : contour, lumière, poses, visages | [`PERSONNAGES.md`](PERSONNAGES.md) |
-| Le village : couleurs, lumière, matériaux, ce que DESIGN propose | [`ENVIRONNEMENT.md`](ENVIRONNEMENT.md) |
+| Le monde : la direction de chaque quartier, les bâtiments, les 24 lieux de duel, le début du jeu | [`MONDE.md`](MONDE.md) |
+| Ce qui ne va pas dans le jeu entier, par importance | [`ENVIRONNEMENT.md`](ENVIRONNEMENT.md) |
 | Chaque image de chaque écran, à part | [`RESSOURCES.md`](RESSOURCES.md) |
 | Les images, les signes, les couleurs, les temps | § 3 et § 4 |
 | Ce qui est pour l'ANIMATEUR, le CM | § 5, § 6 |
@@ -33,14 +34,15 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
 | 7 | Techniques | `dojo` | à intégrer avec les signes, sans les dessins | |
-| 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | conformes sans Studio, écarts dans la boîte ; Studio à faire |
+| 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` à revoir |
 | 8 | Arrivée | `creation` | à intégrer, **en premier** | vue dans Studio : encore tout ancienne |
+| 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | à intégrer, après `creation` | |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête coupée |
 | 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |
-| 12 | Partout | `confirmation`, `erreur`, `verrouille` | **prêtes** (DEV, 26/12) | une seule page, `PageAsk` ; sert pour quitter le tournoi, les autres pages la prendront ; Studio à faire |
+| 12 | Partout | `confirmation`, `erreur`, `verrouille` | **prêtes** (DEV, 26/12) | une seule page, `PageAsk` ; sert pour quitter le tournoi, les autres pages la prendront ; `confirmation` vue dans Studio, ordinateur : conforme |
 | 12 | Partout | `choix`, `reglages`, `commandes` | à intégrer | |
 
 François a validé la direction de la V8 le 26/12 au soir : plus de refonte générale. Sa priorité est la qualité des personnages ([`PERSONNAGES.md`](PERSONNAGES.md)).

@@ -86,6 +86,65 @@ Sources : `maquettes/a-integrer/chargement.svg` (calques nommés, textes modifia
 Lettrage découpé (`Ink.word`) : NINJA DUEL.
 Inter, corps et graisse : 23 600, 17 500.
 
+## `choix-maitre-arrivee`
+
+Sources : `maquettes/a-integrer/choix-maitre-arrivee.svg` (calques nommés, textes modifiables), `choix-maitre-arrivee-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| le village et les trois maitres (capture Studio) | aucun | le jeu lui-même, derrière la page (flou : BlurEffect) |
+| trait d'encre | `elements/trait-d-encre-06f5.png` | Ink.draw : "stroke" ; un filet : Ink.shape "ligne" |
+
+Inter, corps et graisse : 29 700, 20 700, 19 500.
+
+## `choix-maitre-leaf`
+
+Sources : `maquettes/a-integrer/choix-maitre-leaf.svg` (calques nommés, textes modifiables), `choix-maitre-leaf-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| le village et les trois maitres (capture Studio) | aucun | le jeu lui-même, derrière la page (flou : BlurEffect) |
+| trait d'encre | `elements/trait-d-encre-06f5.png` | Ink.draw : "stroke" ; un filet : Ink.shape "ligne" |
+| The Loudmouth | `elements/the-loudmouth-e292.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| anneau | `elements/galet-e8fe.png` | Ink.draw : "disc" |
+| The Hard Worker | `elements/the-hard-worker-181c.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| The Avenger | `elements/the-avenger-4a19.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| plus tard | `elements/plus-tard-ab22.png` | à poser comme image |
+
+Inter, corps et graisse : 28 700, 27 700, 24 700, 22 500, 22 700, 18 700, 18 600, 17 700.
+
+## `choix-maitre-lion`
+
+Sources : `maquettes/a-integrer/choix-maitre-lion.svg` (calques nommés, textes modifiables), `choix-maitre-lion-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| le village et les trois maitres (capture Studio) | aucun | le jeu lui-même, derrière la page (flou : BlurEffect) |
+| trait d'encre | `elements/trait-d-encre-06f5.png` | Ink.draw : "stroke" ; un filet : Ink.shape "ligne" |
+| The Loudmouth | `elements/the-loudmouth-e292.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| The Hard Worker | `elements/the-hard-worker-181c.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| anneau | `elements/galet-e8fe.png` | Ink.draw : "disc" |
+| The Avenger | `elements/the-avenger-4a19.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| plus tard | `elements/plus-tard-ab22.png` | à poser comme image |
+
+Inter, corps et graisse : 28 700, 27 700, 24 700, 22 500, 22 700, 18 700, 18 600, 17 700.
+
+## `choix-maitre`
+
+Sources : `maquettes/a-integrer/choix-maitre.svg` (calques nommés, textes modifiables), `choix-maitre-telephone.svg`, et leurs `.jpg`.
+
+| Calque | Fichier | Dans le jeu |
+|---|---|---|
+| le village et les trois maitres (capture Studio) | aucun | le jeu lui-même, derrière la page (flou : BlurEffect) |
+| trait d'encre | `elements/trait-d-encre-06f5.png` | Ink.draw : "stroke" ; un filet : Ink.shape "ligne" |
+| anneau | `elements/galet-e8fe.png` | Ink.draw : "disc" |
+| The Loudmouth | `elements/the-loudmouth-e292.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| The Hard Worker | `elements/the-hard-worker-181c.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| The Avenger | `elements/the-avenger-4a19.png` | le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner |
+| plus tard | `elements/plus-tard-ab22.png` | à poser comme image |
+
+Inter, corps et graisse : 28 700, 27 700, 24 700, 22 500, 22 700, 18 700, 18 600, 17 700.
+
 ## `choix`
 
 Sources : `maquettes/a-integrer/choix.svg` (calques nommés, textes modifiables), `choix-telephone.svg`, et leurs `.jpg`.

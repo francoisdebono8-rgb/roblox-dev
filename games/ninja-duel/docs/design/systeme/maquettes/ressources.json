@@ -1257,6 +1257,1402 @@
    "NINJA DUEL"
   ]
  },
+ "choix-maitre-arrivee-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 167.4,
+    "h": 30.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 187.0,
+    "h": 30.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 147.8,
+    "h": 30.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -216.0,
+    "y": -26.0,
+    "l": 432.0,
+    "h": 66.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Loudmouth",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "The Hard Worker",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "The Avenger",
+    "corps": 13.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Which one do you want to be like?",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Walk up to him, he will tell you",
+    "corps": 13.5,
+    "graisse": 500
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-arrivee": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 254.6,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 283.0,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 0.0,
+    "y": 0.0,
+    "l": 226.2,
+    "h": 50.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -400.0,
+    "y": -46.0,
+    "l": 800.0,
+    "h": 118.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Loudmouth",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "The Hard Worker",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "The Avenger",
+    "corps": 20,
+    "graisse": 700
+   },
+   {
+    "mots": "Which one do you want to be like?",
+    "corps": 29,
+    "graisse": 700
+   },
+   {
+    "mots": "Walk up to him, he will tell you",
+    "corps": 19,
+    "graisse": 500
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-leaf-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 364.6,
+    "y": 3.9,
+    "l": 375.0,
+    "h": 72.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 395.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 437.3,
+    "y": 12.2,
+    "l": 55.5,
+    "h": 55.5,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 441.1,
+    "y": 16.1,
+    "l": 47.9,
+    "h": 47.9,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 495.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 549.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 583.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 617.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 651.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 685.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -20.0,
+    "y": -9.0,
+    "l": 186.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Hard Worker",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Cannot do a single jutsu, so he runs five hundred laps before breakfast.",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "The most motivated boy in Konoha.",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: pure taijutsu, ankle weights and the springtime of youth!",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Later",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 13.2,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-leaf": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 796.8,
+    "y": 25.2,
+    "l": 627.0,
+    "h": 113.5,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 845.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 918.4,
+    "y": 38.4,
+    "l": 87.3,
+    "h": 87.3,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 924.4,
+    "y": 44.4,
+    "l": 75.2,
+    "h": 75.2,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 1017.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1109.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1167.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1225.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1283.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1341.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -40.0,
+    "y": -16.0,
+    "l": 330.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Hard Worker",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Cannot do a single jutsu, so he runs five hundred laps before breakfast.",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "The most motivated boy in Konoha.",
+    "corps": 22,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: pure taijutsu, ankle weights and the springtime of youth!",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "E",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "2",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Later",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "3",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "D",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Look at the next one",
+    "corps": 18,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-lion-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 364.6,
+    "y": 3.9,
+    "l": 375.0,
+    "h": 72.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 395.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 445.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 487.3,
+    "y": 12.2,
+    "l": 55.5,
+    "h": 55.5,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 491.1,
+    "y": 16.1,
+    "l": 47.9,
+    "h": 47.9,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 549.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 583.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 617.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 651.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 685.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -20.0,
+    "y": -9.0,
+    "l": 186.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Avenger",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Brooding genius with a grudge against the whole world.",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Never smiles. Trains out of pure spite.",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: fire, lightning and a lot of hate.",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Later",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 13.2,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-lion": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 796.8,
+    "y": 25.2,
+    "l": 627.0,
+    "h": 113.5,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 845.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 931.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 1004.4,
+    "y": 38.4,
+    "l": 87.3,
+    "h": 87.3,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 1010.4,
+    "y": 44.4,
+    "l": 75.2,
+    "h": 75.2,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1109.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1167.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1225.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1283.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1341.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -40.0,
+    "y": -16.0,
+    "l": 330.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Avenger",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Brooding genius with a grudge against the whole world.",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "Never smiles. Trains out of pure spite.",
+    "corps": 22,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: fire, lightning and a lot of hate.",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "E",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "2",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Later",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "3",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "D",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Look at the next one",
+    "corps": 18,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre-telephone": {
+  "cadre": [
+   844,
+   390
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 364.6,
+    "y": 3.9,
+    "l": 375.0,
+    "h": 72.2,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 387.3,
+    "y": 12.2,
+    "l": 55.5,
+    "h": 55.5,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 391.1,
+    "y": 16.1,
+    "l": 47.9,
+    "h": 47.9,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 445.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 495.3,
+    "y": 20.3,
+    "l": 39.5,
+    "h": 39.5,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 549.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 583.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 617.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 651.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 685.0,
+    "y": 26.0,
+    "l": 28.0,
+    "h": 28.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -20.0,
+    "y": -9.0,
+    "l": 186.0,
+    "h": 46.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -5.0,
+    "l": 410.0,
+    "h": 58.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "rond",
+    "fichier": "elements/galet-d-encre-41c0.png",
+    "x": -23.0,
+    "y": -23.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Loudmouth",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Loud, reckless and not the sharpest kunai in the pouch.",
+    "corps": 15.5,
+    "graisse": 700
+   },
+   {
+    "mots": "He never gives up, mostly because he never notices he is losing.",
+    "corps": 14,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: shadow clones, ramen and shouting your attacks.",
+    "corps": 14,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 13.2,
+    "graisse": 600
+   },
+   {
+    "mots": "Later",
+    "corps": 16.5,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 13.2,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
+ "choix-maitre": {
+  "cadre": [
+   1600,
+   900
+  ],
+  "images": [
+   {
+    "calque": "le village et les trois maitres (capture Studio)",
+    "fichier": null,
+    "jeu": "le jeu lui-même, derrière la page (flou : BlurEffect)"
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": 796.8,
+    "y": 25.2,
+    "l": 627.0,
+    "h": 113.5,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "anneau",
+    "fichier": "elements/galet-e8fe.png",
+    "x": 832.4,
+    "y": 38.4,
+    "l": 87.3,
+    "h": 87.3,
+    "jeu": "Ink.draw : \"disc\""
+   },
+   {
+    "calque": "The Loudmouth",
+    "fichier": "elements/the-loudmouth-e292.png",
+    "x": 838.4,
+    "y": 44.4,
+    "l": 75.2,
+    "h": 75.2,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Hard Worker",
+    "fichier": "elements/the-hard-worker-181c.png",
+    "x": 931.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "The Avenger",
+    "fichier": "elements/the-avenger-4a19.png",
+    "x": 1017.0,
+    "y": 51.0,
+    "l": 62.0,
+    "h": 62.0,
+    "jeu": "le vrai visage du maître, tel qu'il est dans le jeu : rien à dessiner"
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1109.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1167.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1225.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1283.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "plus tard",
+    "fichier": "elements/plus-tard-ab22.png",
+    "x": 1341.0,
+    "y": 59.0,
+    "l": 46.0,
+    "h": 46.0,
+    "jeu": ""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -40.0,
+    "y": -16.0,
+    "l": 330.0,
+    "h": 84.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   },
+   {
+    "calque": "trait d'encre",
+    "fichier": "elements/trait-d-encre-06f5.png",
+    "x": -30.0,
+    "y": -8.0,
+    "l": 700.0,
+    "h": 116.0,
+    "jeu": "Ink.draw : \"stroke\" ; un filet : Ink.shape \"ligne\""
+   }
+  ],
+  "textes": [
+   {
+    "mots": "The Loudmouth",
+    "corps": 24,
+    "graisse": 700
+   },
+   {
+    "mots": "Loud, reckless and not the sharpest kunai in the pouch.",
+    "corps": 27,
+    "graisse": 700
+   },
+   {
+    "mots": "He never gives up, mostly because he never notices he is losing.",
+    "corps": 22,
+    "graisse": 500
+   },
+   {
+    "mots": "With him: shadow clones, ramen and shouting your attacks.",
+    "corps": 22,
+    "graisse": 700
+   },
+   {
+    "mots": "He's my inspiration",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "His techniques become yours to learn",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "E",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Try his kit",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "In training, nothing at stake",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "2",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "Later",
+    "corps": 28,
+    "graisse": 700
+   },
+   {
+    "mots": "Go and see the other two first",
+    "corps": 18,
+    "graisse": 600
+   },
+   {
+    "mots": "3",
+    "corps": 18,
+    "graisse": 700
+   },
+   {
+    "mots": "A",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "D",
+    "corps": 17,
+    "graisse": 700
+   },
+   {
+    "mots": "Look at the next one",
+    "corps": 18,
+    "graisse": 600
+   }
+  ],
+  "lame": []
+ },
  "choix-telephone": {
   "cadre": [
    844,

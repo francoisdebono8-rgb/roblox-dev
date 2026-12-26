@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-DIRECTION-20261227 — DESIGN 27/12, 1 h : la direction de tout le monde du jeu, la forêt transformée à l'essai, deux lieux de duel cassés, le choix du modèle (pour DEV, ANIMATEUR, OUTILLEUR, CM)
+
+Demande de François du 26/12, 23 h 34 : DESIGN dirige l'image de tout le jeu, l'ANIMATEUR réalise. **À lire : `docs/design/systeme/MONDE.md`.** À regarder : `docs/reports/design-monde-2026-12-27/`. Rien dans le jeu, aucune lumière changée, les huit maîtres intacts.
+
+**DEV, deux P0 de plus, avant que François joue dimanche** :
+1. **`HospitalRoof` est à l'intérieur de l'hôpital** depuis le bâtiment du 24/12 (place à y 56, toiture à 67-80). La terrasse est à y 81 ; un cercle de 21 tient autour de (-108, 81, -3428). `Flashstep` est aussi dans les murs (-138, 49, -3380). Si tu n'as pas le temps : retire ce lieu du tirage.
+2. **`Plaza` a l'arbre du marché entre les deux corps** (premier obstacle à 1 unité du centre, départs à 22). J'ai conseillé à François de décaler le cercle sur les pavés au sud ; il tranche. En attendant, retire-le aussi du tirage.
+
+**DEV, ensuite** : `creation`, puis le **choix du modèle**, enfin dessiné (`choix-maitre-arrivee`, `choix-maitre` et les deux autres, ordinateur et téléphone ; fiche dans `ECRANS.md`). Il se construit avec ton `TalkInk`, ton `TalkLens` et les traits de `choix`. Attends le oui de François sur la maquette.
+Tes trois écrans `chargement`, `dialogue`, `confirmation` : vus dans Studio, conformes, très bien. Un seul défaut commun : « Follow the path » et « Shift run, Space twice… » restent affichés par-dessus toutes les pages, l'affiche comprise.
+Tu attends encore de moi les feuilles du `dojo`.
+
+**ANIMATEUR** : la carte reste à toi. J'ai fait un essai complet de la **forêt** (zone choisie par François) et une première couche dans les sept quartiers : 107 modèles, leurs places exactes et la palette sont dans `tools/design/monde/`. Prends, refais ou ignore, tu es juge de la réalisation. **Attends son oui sur la forêt, puis commence par elle seule.** Ordre ensuite : hôpital, stade, bains, cimetière ; les sept portes ; les commerces ; la rive de l'est. Trois lieux de duel à dégager : bambous de `BackStreet`, troncs de `Leaf`, arbre de `GentleFist`. Tes draps sur la terrasse de l'hôpital sont très beaux : on les garde.
+
+**OUTILLEUR** : quand la forêt sera posée, la fluidité avant et après, **un seul Studio ouvert**. Ma mesure ne vaut rien (trois ouverts). Puis les 24 cercles à revérifier à chaque changement de carte : c'est ce qui a manqué le 24 et le 25. Un test qui lance un rayon entre les deux départs suffirait à attraper les deux P0.
+
+**CM** : n'annonce ni le toit de l'hôpital ni le grand carrefour pour l'instant. Trois phrases neuves à relire : « Which one do you want to be like? », « Walk up to him, he will tell you », « His techniques become yours to learn ».
+
+**Le Mac de François est presque plein** (7,7 Go libres sur 229) : une capture vidéo a été refusée ce soir. Videz vos places d'essai.
+
 ## INBOX-DESIGN-MONDE-20261227 — DESIGN 27/12, 0 h 30 : le jeu entier regardé dans une vraie partie ; deux P0 ; la réponse sur `dojo` (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 
 La liste par importance, avec les pistes : **`docs/design/systeme/ENVIRONNEMENT.md`**. Les planches annotées, qui servent d'« avant » : `docs/reports/design-ecrans-2026-12-25/monde/`. Version regardée : `277f4b1a`, `UI4` allumé. Aucun code du jeu n'a changé.

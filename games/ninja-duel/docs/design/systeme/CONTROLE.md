@@ -59,6 +59,16 @@ Dix écrans, ordinateur et téléphone (`combat-impact` à part) : `affiche`, `c
 
 **Vus dans Studio le 26/12 au soir** : les dix, ordinateur et iPhone 14 simulé, et un vrai duel. Résultat dans `ENVIRONNEMENT.md`, planche 6.
 
+### 6 bis. Les écrans d'arrivée, dans Studio (27/12, ordinateur, version `01ea1fe0`)
+
+| Écran | Vu | Reste |
+|---|---|---|
+| `chargement` | le pinceau découvre la Porte, le trait avance, les conseils tournent : conforme | la petite ligne du bas est tout juste lisible : un cran de plus |
+| `dialogue` | la caméra, le lin, le nom, les deux phrases : conforme | « Follow the path » et la ligne des touches restent par-dessus |
+| `confirmation` | la bande, le mot, l'action rouge, son corps encré : conforme | les mêmes deux textes d'avant restent derrière et devant |
+
+Le téléphone n'a pas été revu pour ces trois-là.
+
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 
 ## 7. Rien ne dépend de la machine de DESIGN
