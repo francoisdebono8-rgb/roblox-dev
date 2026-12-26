@@ -132,7 +132,6 @@ end
 local TRACK_DELAY,TRACK_SNAP,TRACK_MAX,TRACK_SAMPLES=.045,45,12,8
 -- The drawn body's fastest turn (rad/s): the server's own fastest, a rush.
 local ROT_CAP=math.rad(2400)
-local LOCAL_EXTRAPOLATE=1/30
 local function yawOf(cf)
 	local look=cf.LookVector
 	return math.atan2(-look.X,-look.Z)
@@ -141,14 +140,14 @@ local function lerpAngle(a,b,t)
 	local d=(b-a+math.pi)%(2*math.pi)-math.pi
 	return a+d*t
 end
-function Presentation:smoothRoot(key,actualCF,dt,warp)
+function Presentation:smoothRoot(key,actualCF,dt,warp,arrived)
 	local now=os.clock()
 	local st=self.smooth[key]
 	if not st then st={samples={},vel=Vector3.zero};self.smooth[key]=st end
 	local samples=st.samples
 	local actual=actualCF.Position
 	local newest=samples[#samples]
-	if (warp and warp~=st.warp) or (newest and (actual-newest.p).Magnitude>TRACK_SNAP) then
+	if arrived or (warp and warp~=st.warp) or (newest and (actual-newest.p).Magnitude>TRACK_SNAP) then
 		table.clear(samples);newest=nil;st.vel=Vector3.zero;st.pos=nil
 	end
 	st.warp=warp
@@ -161,19 +160,15 @@ function Presentation:smoothRoot(key,actualCF,dt,warp)
 		newest.t=now
 	end
 	-- (É7, the player's own body) The opponent is drawn 45 ms behind on the
-	-- interpolated track; the player's own body is drawn on the PRESENT: past
-	-- the newest packet it carries on along the last segment, for at most one
-	-- packet's gap (the 45 ms were a quarter of the lag he felt).
+	-- interpolated track; the player's own body is drawn on the PRESENT (the
+	-- 45 ms were a quarter of the lag he felt).
+	-- (26/12, measured on a simulated line, tools/syphodev/net_view.luau) What comes here is already carried to the present
+	-- (Presentation.snapshotRoot): a place that does not change is a body that has stopped. It used to be carried on along its
+	-- last step for a tenth of a second all the same: a stop overshot, then came back; a landing went a stud or two into the
+	-- floor.
 	local at=now-(if key=="human" then 0 else TRACK_DELAY)
 	local pos,face=samples[#samples].p,samples[#samples].yaw
-	if key=="human" and #samples>=2 and at>samples[#samples].t then
-		local a,b=samples[#samples-1],samples[#samples]
-		local span=b.t-a.t
-		if span>1e-3 and span<.12 then
-			local ahead=math.min(at-b.t,LOCAL_EXTRAPOLATE)
-			pos=b.p+(b.p-a.p)*(ahead/span);face=b.yaw
-		end
-	elseif at<=samples[1].t then pos,face=samples[1].p,samples[1].yaw
+	if at<=samples[1].t then pos,face=samples[1].p,samples[1].yaw
 	else
 		for i=#samples-1,1,-1 do
 			local a,b=samples[i],samples[i+1]
@@ -846,7 +841,8 @@ end
 -- guarding, down, spinning or out of the fight), the hit sound, shards and lens
 -- kick play at once. The server's contact for that blow then plays its world
 -- effects only (no second sound). A guarded or dodged blow is never guessed.
-local CONTACT_STYLE={light=true,launcher=true,slam=true,finisher=true}
+-- (26/12, seen in Studio: the first palm of GentleFist seen and heard twice, a tenth of a second apart) a palm is a blow too
+local CONTACT_STYLE={light=true,launcher=true,slam=true,finisher=true,palm=true}
 function Presentation.contactOpen(bot,myPos,theirPos,reach)
 	if not bot or not myPos or not theirPos then return false end
 	if (bot.health or 1)<=0 or bot.state=="Dodging" or bot.state=="Guarding" or bot.rotation or bot.counter and bot.counter>0 then return false end
@@ -855,12 +851,104 @@ function Presentation.contactOpen(bot,myPos,theirPos,reach)
 	if math.abs(d.Y)>3 then return false end
 	return Vector3.new(d.X,0,d.Z).Magnitude<=reach
 end
+-- (26/12, seen in Studio, each blow stood still on its impact: a fist on the face and the spark at the belly, or behind him)
+-- Where a blow is seen to land: the striker's drawn hand, foot, knee, elbow or forehead that meets the struck body, and the
+-- place of that body it meets, on the striker's side. The server only knows two roots: its place was the middle of the body
+-- whatever the blow. Nothing in reach (sand, a double's blow, a blade): the server's place stands.
+Presentation.SPOT={reach=2.2,swing=.2,warp=6,
+	styles={light=true,air=true,flow=true,finisher=true,launcher=true,palm=true,tenketsu=true,block=true,parry=true}}
+-- what strikes (the part, and where on it, in shares of its size), what is struck
+local TIPS={{"RightHand",0,-.5,0},{"LeftHand",0,-.5,0},{"RightFoot",0,0,-.5},{"LeftFoot",0,0,-.5},{"RightFoot",0,-.5,.3},{"LeftFoot",0,-.5,.3},
+	{"RightLowerLeg",0,.5,-.5},{"LeftLowerLeg",0,.5,-.5},{"RightLowerLeg",0,-.3,-.5},{"LeftLowerLeg",0,-.3,-.5},
+	{"RightLowerArm",0,.5,0},{"LeftLowerArm",0,.5,0},{"RightLowerArm",0,-.3,0},{"LeftLowerArm",0,-.3,0},{"Head",0,.1,-.5}}
+local STRUCK_ON={"Head","UpperTorso","LowerTorso","RightUpperLeg","LeftUpperLeg","RightLowerLeg","LeftLowerLeg"}
+local GUARDED_ON={"RightUpperArm","LeftUpperArm","RightLowerArm","LeftLowerArm"}
+Presentation.STRIKES,Presentation.STRUCK_ON=TIPS,STRUCK_ON
+-- (pure) `tips`: {{where it was an image ago, where it is}, ...}; `boxes`: {{CFrame, size}, ...}; `side`: the striker's root.
+function Presentation.meets(tips,boxes,side)
+	local S=Presentation.SPOT
+	local best,on,at=math.huge,nil,nil
+	for _,t in tips do
+		local way=t[2]-t[1]
+		if way.Magnitude>S.warp then way=way*0 end      -- (a step through space, not a swing)
+		local from=t[2]-way
+		local swing=S.swing*math.min(way.Magnitude,3)      -- what flies at him rather than what is held near him
+		for k=0,4 do
+			local p=from+way*(k*.5)      -- (up to an image ahead: the one the spark is seen on)
+			for _,b in boxes do
+				local l,h=b[1]:PointToObjectSpace(p),b[2]*.5
+				local q=Vector3.new(math.clamp(l.X,-h.X,h.X),math.clamp(l.Y,-h.Y,h.Y),math.clamp(l.Z,-h.Z,h.Z))
+				local d=(l-q).Magnitude
+				if d<=S.reach and d-swing<best then
+					best=d-swing;on=b
+					if d<1e-3 then
+						-- gone into him: back out to the skin, towards the one who strikes
+						local out=b[1]:PointToObjectSpace(side)-l
+						local far=math.huge
+						for _,axis in {"X","Y","Z"} do
+							local v=out[axis]
+							if math.abs(v)>1e-4 then far=math.min(far,((if v>0 then h[axis] else -h[axis])-l[axis])/v) end
+						end
+						if far<math.huge then q=l+out*math.clamp(far,0,1) end
+					end
+					at=q
+				end
+			end
+		end
+	end
+	return on and (on[1]*CFrame.new(at)).Position or nil
+end
+local function tipsOf(model,into)
+	for i,t in TIPS do
+		local part=model:FindFirstChild(t[1])
+		into[i]=if part then (part.CFrame*CFrame.new(part.Size.X*t[2],part.Size.Y*t[3],part.Size.Z*t[4])).Position else nil
+	end
+	return into
+end
+-- Kept at the start of each image: where the two bodies' hands and feet were on the last one, and on the one before.
+function Presentation:noteTips(bodies)
+	local all=self.tips
+	if not all then all={};self.tips=all end
+	for key,model in bodies do
+		local t=all[key]
+		if not t then t={};all[key]=t end
+		t.before,t.last=t.last,tipsOf(model,t.before or {})
+	end
+end
+-- `by` strikes the other one: the place, or nil. `now`: asked between two images (a packet), the bodies stand as last seen;
+-- `moved`: how far he is about to be moved.
+function Presentation:spotOf(by,bodies,guarded,now,moved)
+	local striker,struck=bodies[by],bodies[if by=="human" then "bot" else "human"]
+	local kept=self.tips and self.tips[by]
+	if not striker or not struck or not kept or not kept.last then return nil end
+	local from,to=kept.before or kept.last,kept.last
+	if now then from,to=kept.last,tipsOf(striker,{}) end
+	local tips,boxes={},{}
+	for i=1,#TIPS do
+		if to[i] then
+			local at,was=to[i],from[i] or to[i]
+			if moved then at+=moved;was+=moved end      -- (he is about to be drawn there: Presentation:arrive)
+			table.insert(tips,{was,at})
+		end
+	end
+	for _,list in {STRUCK_ON,if guarded then GUARDED_ON else {}} do
+		for _,name in list do local part=struck:FindFirstChild(name);if part then table.insert(boxes,{part.CFrame,part.Size}) end end
+	end
+	local root=striker:FindFirstChild("HumanoidRootPart")
+	return Presentation.meets(tips,boxes,if root then root.Position else to[1])
+end
 -- (pure) Whether the server's contact `impact` is the blow already played here (`lh`: {at,
 -- name, used}): the one just before it, or the same move a little longer ago (a press the
 -- network held back: .46 s measured on a loaded computer).
 function Presentation.already(lh,impact,now)
 	if not lh or lh.used or impact.floor or not CONTACT_STYLE[impact.style or ""] then return false end      -- (floor: the second blow of the same move)
 	return now-lh.at<.4 or (impact.name~=nil and impact.name==lh.name and now-lh.at<.9)
+end
+-- (pure) (26/12, seen in Studio: Mirage's second blow, and the needle he lets go with it, on the same instant: heard and lit
+-- twice) The same move on the same body at the same tick of the server is one blow. `last`: the contact before `impact`.
+function Presentation.twin(last,impact)
+	return last~=nil and impact.at~=nil and last.at==impact.at and last.name~=nil and last.name==impact.name and last.victim==impact.victim
+		and (last.owner==nil or impact.owner==nil or last.owner==impact.owner) and CONTACT_STYLE[impact.style or ""]==true and CONTACT_STYLE[last.style or ""]==true
 end
 function Presentation:localContact(data,myPos,theirPos,now)
 	local g=self.strikeGuess
@@ -979,7 +1067,7 @@ end
 local BLEND_T,BLEND_YAW_RATE,SETTLE_MAX=.066,math.rad(1500),8
 local function wrapAngle(a) return (a+math.pi)%(2*math.pi)-math.pi end
 local function yawOfCF(cf) local look=cf.LookVector;return math.atan2(-look.X,-look.Z) end
-function Presentation:settleAnchor(key,data,actor,cf,dt,at)
+function Presentation:settleAnchor(key,data,actor,cf,dt,at,arrived)
 	local all=self.settled
 	if not all then all={};self.settled=all end
 	local st=all[key]
@@ -991,7 +1079,7 @@ function Presentation:settleAnchor(key,data,actor,cf,dt,at)
 	local hasYaw=Vector3.new(look.X,0,look.Z).Magnitude>.05
 	if data.serverNow~=st.serverNow then
 		local same=st.data~=nil and st.epoch==data.epoch and st.warp==(actor.warpSerial or 0) and st.drawn~=nil
-		if same and (st.drawn-pos).Magnitude<=SETTLE_MAX then
+		if same and not arrived and (st.drawn-pos).Magnitude<=SETTLE_MAX then
 			-- The velocity the body was being carried with (not its drawn
 			-- velocity: that one holds the last blend's own correction, and
 			-- feeding it back made the course oscillate).
@@ -1049,6 +1137,7 @@ function Presentation:smoothStep(data,dt)
 	local folder=character and character.Parent
 	-- (the one who is held is drawn after the one who holds him)
 	local bodies={human=character,bot=Presentation.opponent(data,folder)}
+	self:noteTips(bodies)
 	local first=if Presentation.carried(data.human,data.bot) then "bot" else "human"
 	for _,key in {first,if first=="human" then "bot" else "human"} do
 		local model=bodies[key]
@@ -1073,8 +1162,10 @@ function Presentation:smoothStep(data,dt)
 			actualCF=Presentation.snapshotRoot(data,actor,actualCF)
 			-- (Fluidity audit 05/11) and a new packet settles in instead of
 			-- moving the body in one frame.
-			actualCF=self:settleAnchor(key,data,actor,actualCF,math.max(dt,1/240))
-			local drawn=self:smoothRoot(key,actualCF,math.max(dt,1/240),actor.warpSerial)
+			-- (26/12) his blow has just been heard: he is there (Presentation:arrive)
+			local arrived=self.arriving~=nil and self.arriving[key]==true
+			actualCF=self:settleAnchor(key,data,actor,actualCF,math.max(dt,1/240),nil,arrived)
+			local drawn=self:smoothRoot(key,actualCF,math.max(dt,1/240),actor.warpSerial,arrived)
 			-- (20/12, ANIMATEUR, INBOX-CM-WALLRUN3) the track keeps only a yaw: standing on a wall
 			-- the body is laid on it (Motor.wallFrame), its whole rotation is the server's
 			-- (the client's copy of the root is the drawn one: its rotation is no reference; the
@@ -1108,7 +1199,7 @@ function Presentation:smoothStep(data,dt)
 			-- covers at most a body's top speed per frame; the rest is caught up
 			-- over the next frames. A declared warp still snaps.
 			local step=math.max(dt,1/240)
-			if st.drawnCF and st.capWarp==actor.warpSerial then
+			if st.drawnCF and st.capWarp==actor.warpSerial and not arrived then
 				local v=actor.velocity
 				local speed=math.max(actor.speed or 0,if typeof(v)=="Vector3" then v.Magnitude else 0)
 				local cap=math.max(80,speed*1.4)*step
@@ -1135,11 +1226,12 @@ function Presentation:smoothStep(data,dt)
 			-- screen was stopped on the fist. The lens follows the track, not him.
 			local now=os.clock()
 			local isFrozen,f=self:frozen(key,now)
+			local held=if arrived then drawn.Position else st.drawnCF and st.drawnCF.Position
 			if isFrozen and not f.struck and st.drawnCF and (f.hold or Presentation.rides(actor)) then
-				f.hold=f.hold or st.drawnCF.Position
+				f.hold=f.hold or held
 				target=target.Rotation+f.hold
 			elseif isFrozen and f.struck and st.drawnCF then
-				f.hold=f.hold or st.drawnCF.Position
+				f.hold=f.hold or held
 				local dir=f.dir
 				if typeof(dir)~="Vector3" or dir.Magnitude<.05 then dir=target.RightVector end
 				local fade=math.clamp((f.untilT-now)/math.max(f.untilT-f.from,1e-3),0,1)
@@ -1160,6 +1252,32 @@ function Presentation:smoothStep(data,dt)
 			st.late=if typeof(actor.position)=="Vector3" then root.CFrame.Position.Y-actor.position.Y else 0
 		end
 	end
+	self.arriving=nil
+end
+-- (26/12, seen in Studio image by image, then measured on every blow of the eight kits, tools/syphodev/net_view.luau) A blow
+-- that comes out of a rush (a dash, a run, a dive) was heard, lit and answered while its author was still drawn two to five
+-- studs away, there a tenth of a second later: the rest of the packet's blend (BLEND_T) and of the other one's track
+-- (TRACK_DELAY). And a body thrown down in his arms was held three studs over the floor it had just hit. On the image the blow
+-- is heard, the two of them are where the server has them. `by`: who strikes; returns how far he is moved, or nil.
+Presentation.ARRIVE={late=1,near=9,most=16,
+	styles={light=true,air=true,finisher=true,launcher=true,slam=true,palm=true,block=true,parry=true,jutsu=true,chidori=true}}
+function Presentation:arrive(by,data)
+	local A=Presentation.ARRIVE
+	local moved=nil
+	local other=if by=="human" then "bot" else "human"
+	local x,y=data[by] and data[by].position,data[other] and data[other].position
+	-- (from afar it is not his body that strikes)
+	if typeof(x)~="Vector3" or typeof(y)~="Vector3" or (x-y).Magnitude>A.near then return nil end
+	for key,at in {[by]=x,[other]=y} do
+		local st=self.smooth[key]
+		local way=st and st.drawnCF and at-st.drawnCF.Position
+		local far=way and way.Magnitude or 0
+		if far>A.late and far<=A.most then
+			self.arriving=self.arriving or {};self.arriving[key]=true
+			if key==by then moved=way end
+		end
+	end
+	return moved
 end
 -- Contact feed straight from the server: play the impact on the frame the hit
 -- happened, so sound and VFX never lead or lag the animation.
@@ -1199,14 +1317,32 @@ function Presentation:impacts(data,camera)
    local lh=self.localHit
    local mine=data.bot and impact.victim==data.bot.id
    local played=mine and Presentation.already(lh,impact,os.clock())
+   local before=self.contact
+   local twin=Presentation.twin(before,impact)
+   if CONTACT_STYLE[impact.style or ""] then self.contact=impact end
    -- (25/12, measured on fast clicks: the last blow heard and seen twice) the server's contact
    -- came first: the same blow, still on its way here, is not played again when it lands
    local g=self.strikeGuess
    if mine and g and not g.checked and impact.name~=nil and impact.name==g.name then g.checked=true end
-   if played then lh.used=true;impact.tinted=true
+   if played then
+    lh.used=true;impact.tinted=true
+    if lh.seen then impact.position=lh.position end      -- (where it was seen to land, not where his hand is by now)
+   elseif twin then
+    impact.tinted=true;impact.spot=before.spot;impact.position=before.spot or impact.position
    else
     local step=if impact.victim and not impact.guarded then (if impact.hold then "hold" else Presentation.stepOf(impact.name,impact.style)) else nil
     impact.step=step
+    -- where the blow is seen to land, for the sound, the spark and all that follows (FX:impact)
+    if impact.victim and not impact.projectile and data.human and data.bot then
+     local by=if impact.victim==data.bot.id then "human" elseif impact.victim==data.human.id then "bot" else nil
+     -- (a blow without a name is a double's, Server/Bodies: his own body is elsewhere, on its own business)
+     local own=impact.name~=nil or impact.move~=nil or impact.style=="jutsu" or impact.style=="chidori"
+     local moved=if by and own and Presentation.ARRIVE.styles[impact.style or ""] then self:arrive(by,data) else nil
+     if by and Presentation.SPOT.styles[impact.style or ""] then
+      local ok,spot=pcall(self.spotOf,self,by,{human=character,bot=Presentation.opponent(data,folder)},impact.guarded,true,moved)
+      if ok and spot then impact.position=spot;impact.spot=spot end
+     end
+    end
     Feedback.impact(impact.style or "light",impact.position,impact)
     if camera and camera.impulse then camera:impulse(impact.style,impact.role,impact) end
     if step and camera and camera.strike and data.human and data.bot and STRUCK[impact.style or ""] then
@@ -1400,6 +1536,8 @@ function Presentation:update(data,dt)
     local them=bot and bot:FindFirstChild("HumanoidRootPart")
     local hit=self:localContact(data,me and me.Position,them and them.Position,now)
     if hit then
+     local ok,spot=pcall(self.spotOf,self,"human",models)
+     if ok and spot then hit.position=spot;hit.seen=true end
      Feedback.impact(hit.style,hit.position,{victim=data.bot and data.bot.id,predicted=true,step=hit.step})
      if self.camera and self.camera.impulse then self.camera:impulse(hit.style,"attacker",{predicted=true}) end
      if self.camera and self.camera.strike then self.camera:strike(hit.step,false,now) end

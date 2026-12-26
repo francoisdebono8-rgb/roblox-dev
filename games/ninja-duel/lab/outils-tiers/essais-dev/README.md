@@ -1,6 +1,6 @@
 # Les outils tiers essayés par le DEV (26/12/2026)
 
-Demande de François (26/12, 1 h 47) : « que chaque discussion me dise ce qu'elle en a tiré ». Chaque outil a tourné par **son propre code** (`lab/outils-tiers/`), sur les données du jeu, hors de Studio. L'essai dans Studio reste à faire : le 26/12 dans la nuit, deux autres discussions y jouaient. **Aucun de ces outils n'est entré dans le jeu** ; deux idées, si, écrites par nous.
+Demande de François (26/12, 1 h 47) : « que chaque discussion me dise ce qu'elle en a tiré ». Chaque outil a tourné par **son propre code** (`lab/outils-tiers/`), sur les données du jeu : d'abord hors de Studio, puis dans Studio le 26/12 de 13 h 50 à 14 h 35, dans une place à moi, pendant de vrais duels (section « Dans Studio »). **Aucun de ces outils n'est entré dans le jeu** ; deux idées, si, écrites par nous.
 
 | Outil | Verdict | Ce qu'on en garde |
 |---|---|---|
@@ -10,12 +10,26 @@ Demande de François (26/12, 1 h 47) : « que chaque discussion me dise ce qu'el
 | BlinkBlox | non, l'idée oui | N'envoyer que ce qui change : **fait par nous**, `Shared/Wire` (NET-002). |
 | ProfileStore | non, l'idée oui | Demander à l'ancien serveur de lâcher le profil : **fait par nous**, `Progression.askFor` (JOUEUR-004). |
 
+## Dans Studio (26/12, 14 h ; version 9a140328, deux autres places en jeu sur le même Mac)
+
+**ShapecastHitbox** : posé sur les vrais corps dessinés (il a fallu rendre leurs membres visibles aux rayons : seuls la tête, le torse et la racine le sont).
+- Les quatre coups de LION touchent à une image près (40 ms, à 38 images par seconde) de l'impact dessiné.
+- Sa hitbox à durée limitée s'arrête trop tôt : à 59 images par seconde, 0,40 s pour 0,50 demandées. Confirmé.
+- **Il a montré trois vrais défauts, corrigés** : l'éclair du coup s'allumait au ventre, ou derrière le corps, alors que le poing touchait la tête ; la première paume de GENTLEFIST était jouée deux fois ; le deuxième coup de MIRAGE aussi, à cause de son aiguille.
+- En cherchant pourquoi, un quatrième : un coup donné au bout d'une ruée s'entendait quand il était encore dessiné jusqu'à 5 studs trop court (`tools/syphodev/net_view.luau`, `tests/Arrive`).
+
+**SpringShaker, RbxCameraShaker** : ajoutés par-dessus la caméra du jeu. Le premier (`Impact`) bouge de 0,8 stud pendant 0,7 à 1,1 s, dans une direction tirée au hasard ; deux secousses de suite montent à 1,65. Le second (`Bump`) bouge de 0,15 stud et tourne d'un degré pendant plus d'une seconde. À notre rythme, le coup suivant part avant la fin. Refusés.
+
+**BlinkBlox** : sur les mêmes envois d'un vrai duel, 28 Ko/s contre 192 en tables entières. Mesuré ensuite sur le canal du jeu lui-même : 99 Ko/s avant, 21 à 43 Ko/s avec `Shared/Wire`, dont 14 à 31 sont la réplication de Roblox (0,4 à 0,9 Ko par envoi, contre 6 à 7). 359 envois sur 359 relus à l'identique, sur une ligne simulée à 150 ms avec 0,5 % de pertes aussi. À savoir : un champ déclaré `f32` au lieu de `f64` (l'heure du serveur) se trompait de 64 secondes sans un mot.
+
+**ProfileStore** : sa fausse sauvegarde marche dans le moteur (première session en 2 ms, données gardées). Deux vrais serveurs ne se testent pas depuis Studio : ce qui les départage reste le calcul ci-dessous.
+
 ## ShapecastHitbox : 494 coups dessinés, 7 gestes à côté
 
 - Il ne peut pas décider des coups : les membres ne sont posés que chez le client, le serveur ne connaît que les racines. Il sert donc à contrôler les dessins.
 - Résultat : le dernier coup de pied de LION s'arrêtait à 0,9 stud de l'autre, son coup de pied sur les mains aussi ; le pas de côté de COPYCAT à 0,7 ; quatre coups de MIRAGE entre 0,3 et 0,7. Tous sont redessinés. `tests/GroundBlows` le vérifie désormais sans lui.
 - SAND n'est pas concerné (c'est le sable qui frappe), ni les coups donnés par les doubles de LEGION.
-- Vu en le lisant : un rayon ne voit pas un corps dans lequel il commence ; et au-dessus de 60 images par seconde, une hitbox à durée limitée s'arrête trop tôt (`activeTimer` baisse à chaque image, `lastClock` non). À confirmer dans Studio.
+- Vu en le lisant : un rayon ne voit pas un corps dans lequel il commence ; et au-dessus de 60 images par seconde, une hitbox à durée limitée s'arrête trop tôt (`activeTimer` baisse à chaque image, `lastClock` non).
 
 ```
 lune run tools/syphodev/fight_rows.luau Lion FIGHTS/Lion.string.json - 2.6 99

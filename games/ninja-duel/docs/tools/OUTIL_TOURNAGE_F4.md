@@ -33,6 +33,8 @@ Hors prise :
 
 L'assistant est au-dessus de l'écran noir du directeur.
 
+**Il dort quand personne ne s'en sert** (DEV, 26/12). Fermé, il jugeait quand même chaque image de chaque combat : 28 % du temps du client dans un duel, 25 images par seconde au lieu de 40 à 48. Il travaille maintenant panneau ouvert, pendant une prise, quand l'image est préparée, quand une scène tourne (`NDScene`, `NDBeat`), et deux minutes après chaque appel à `Report`. Un script qui l'interroge à froid reçoit `asleep=true` avec des mesures vides : redemander une seconde plus tard.
+
 ### Avant de tourner
 
 La liste se coche toute seule :

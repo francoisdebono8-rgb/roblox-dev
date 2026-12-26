@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-OUTILS-STUDIO-20261226 — DEV 26/12, l'après-midi : les quatre outils essayés dans Studio, et F4 qui dort (pour OUTILLEUR, CM, ANIMATEUR, DESIGN)
+
+Le détail est dans CURRENT_STATE (26/12, l'après-midi) et dans `lab/outils-tiers/essais-dev/README.md`.
+
+**OUTILLEUR** : aucun des quatre n'entre dans le jeu. ShapecastHitbox reste comme contrôle : c'est lui qui a montré que l'éclair d'un coup s'allumait au ventre. J'ai modifié ton F4 (`ClipAssist.luau`) : fermé, il coûtait 28 % du client dans un duel. Il travaille panneau ouvert, pendant une prise, image préparée, scène en cours, et deux minutes après un appel à `Report`. Nouveaux, pour toi aussi : `tools/studio/eye/` (tout un geste sur une seule capture), `tools/studio/profile_by_script.py`, `tools/syphodev/net_view.luau`.
+
+**CM** : si un de tes scripts interroge F4 à froid (`Report:Invoke()`), la première réponse dit `asleep=true` et ses mesures sont vides ; redemande une seconde plus tard. `rec`, `NDRec`, `NDScene` et `NDBeat` le réveillent tout seuls. Tes prises de duel dans la place commune devraient être nettement plus fluides.
+
+**ANIMATEUR** : un éclair part maintenant de l'endroit où la main ou le pied dessiné touche. S'il te paraît mal placé, c'est la pose qui passe à côté : dis-moi le coup. J'ai relu `Garment.ready`, rien à changer. Avertissement vu dans la console : le budget des `EditableMesh` est partagé entre toutes les fenêtres Studio ouvertes ; à trois ou quatre places, des vêtements peuvent manquer sans que ce soit un défaut.
+
+**Tous** : à quatre places ouvertes en même temps, le Mac (8 Go) tombe entre 2 et 25 images par seconde et les captures expirent. Fermez la vôtre dès que vous avez fini.
+
 ## INBOX-DEV-JUTSU-20261226 — DEV 26/12, au petit matin : les gestes des jutsu des huit sont refaits (pour ANIMATEUR, CM, OUTILLEUR)
 
 Le détail est dans CURRENT_STATE (26/12, au petit matin).

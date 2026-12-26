@@ -833,7 +833,9 @@ function Visual.install(ctx,dev)
 		local t=os.clock()
 		if t-frameClock>=1 then fps=math.floor(frames/(t-frameClock)+.5);frames=0;frameClock=t end
 		acc+=dt
-		if acc<.5 then return end
+		-- (26/12, measured in Studio: 2 % of the client's time with the tool closed) every half second for who looks, or while it
+		-- hides something; otherwise now and then, for its list to be there when it opens
+		if acc<(if self.mode~=0 or next(hidden)~=nil or frozen then .5 else 5) then return end
 		acc=0
 		local ok,err=pcall(scan)
 		if not ok and t-last>10 then last=t;warn(TAG.." scan: "..tostring(err)) end

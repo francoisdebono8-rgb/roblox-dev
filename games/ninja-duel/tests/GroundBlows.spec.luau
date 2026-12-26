@@ -244,4 +244,47 @@ test("what strikes gets there: on the image it lands, a hand, a foot, a knee or 
 	assert(n>150,n.." blows looked at")
 end)
 
+-- (26/12, seen in Studio, each blow stood still on its impact: a fist on the face and the spark at the belly, or behind him)
+test("the spark is where he is hit: on his skin, at the hand or the foot that struck, at the head for a blow at the head",function()
+	local fs,serde=require("@lune/fs"),require("@lune/serde")
+	local RIG=serde.decode("json",fs.readFile("tools/syphodev/rig.json"))
+	local order,have,left={},{HumanoidRootPart=true},table.clone(RIG.joints)
+	while #left>0 do for i=#left,1,-1 do local j=left[i];if have[j.part0] then have[j.part1]=true;table.insert(order,{key=RIG.clip_keys[j.name],name=j.name,from=j.part0,to=j.part1,c0=H.C.new(V.new(table.unpack(j.c0.pos))),c1=H.C.new(V.new(table.unpack(j.c1.pos))):Inverse()});table.remove(left,i) end end end
+	local function body(o) local W={HumanoidRootPart=o.root};for _,j in order do W[j.to]=W[j.from]*j.c0*(o.joints[j.key] or o.joints[j.name] or IDENTITY)*j.c1 end;return W end
+	local function size(part) return V.new(table.unpack(RIG.sizes[part])) end
+	local function tips(o) local W,out=body(o),{};for i,t in Presentation.STRIKES do local s=size(t[1]);out[i]=(W[t[1]]*H.C.new(V.new(s.X*t[2],s.Y*t[3],s.Z*t[4]))).Position end;return out end
+	local ANOTHER={UzumakiKick=true,MirrorClone=true,Throw=true,ThrowUp=true,Grab=true}
+	local n,middle=0,0
+	for _,kit in KITS do
+		if kit=="Sand" then continue end
+		fights[kit.." string"]=fights[kit.." string"] or run(kit,nil,2.6,99)
+		for _,plan in {"string","heavy","launcher","low","side","dash"} do
+			local f=fight(kit,plan)
+			for _,h in f.hits do
+				if not h.move or ANOTHER[h.move] or h.frame<3 then continue end
+				local last,now=f.frames[h.frame-1],f.frames[h.frame]
+				local a,b=tips(last.a),tips(now.a)
+				local pairs,boxes={},{}
+				for i,to in b do pairs[i]={a[i],to} end
+				local W=body(now.b)
+				for _,part in Presentation.STRUCK_ON do table.insert(boxes,{W[part],size(part)}) end
+				local at=Presentation.meets(pairs,boxes,now.a.root.Position)
+				assert(at,kit..", "..plan..": "..h.move.." lands nowhere on him")
+				local hand,skin=1e9,1e9
+				for i=math.max(1,h.frame-1),math.min(#f.frames,h.frame+1) do for _,p in tips(f.frames[i].a) do hand=math.min(hand,(p-at).Magnitude) end end
+				for _,box in boxes do
+					local l,s=box[1]:PointToObjectSpace(at),box[2]*.5
+					local out=V.new(math.max(0,math.abs(l.X)-s.X),math.max(0,math.abs(l.Y)-s.Y),math.max(0,math.abs(l.Z)-s.Z)).Magnitude
+					local deep=math.min(s.X-math.abs(l.X),s.Y-math.abs(l.Y),s.Z-math.abs(l.Z))
+					skin=math.min(skin,if out>0 then out else math.max(0,deep))
+				end
+				assert(hand<1.3,string.format("%s, %s: the spark of %s %.1f studs from what struck",kit,plan,h.move,hand))
+				assert(skin<.05,string.format("%s, %s: the spark of %s %.2f studs off his skin",kit,plan,h.move,skin))
+				n+=1;if math.abs(at.Y-now.b.root.Position.Y)<.5 then middle+=1 end
+			end
+		end
+	end
+	assert(n>100 and middle<n*.25,string.format("%d blows of %d land at the middle of him",middle,n))
+end)
+
 print(string.format("NinjaDuel the rest of a duel (26/12): %d PASS",passed))

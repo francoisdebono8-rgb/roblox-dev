@@ -482,6 +482,20 @@ test("a blow is played once, whether the screen or the server is first; the last
   P.impacts(p,packet(1,"Light1","light"),camera)
   assert(#got.beats==0 and p.localHit.used,"heard twice, "..late.." s late")
  end
+ -- (26/12, seen in Studio) a palm is a blow too: GentleFist's first one was seen and heard twice, a tenth of a second apart
+ p,camera,got=screen()
+ p.localHit={at=os.clock()-.08,name="Light1",style="light",position=H.V.new(0,4,-3),step=1,seen=true}
+ local palm=packet(1,"Light1","palm")
+ P.impacts(p,palm,camera)
+ assert(p.localHit.used and palm.impacts[1].position.Y==4,"a palm is played over the blow already seen")
+ -- and a move that lets go of something as it lands (Mirage's needle) is one blow; at another moment it is another one
+ for _,later in {0,.2} do
+  p,camera,got=screen()
+  local two=packet(2,"Light2","light")
+  two.impacts={{serial=1,at=5,style="light",name="Light2",victim="him",owner="me",position=them},{serial=2,at=5+later,style="light",name="Light2",victim="him",position=them}}
+  P.impacts(p,two,camera)
+  assert(#got.beats==(if later==0 then 1 else 2),"one blow heard "..#got.beats.." times")
+ end
  -- another blow is another blow
  p,camera,got=screen()
  p.localHit={at=os.clock()-.7,name="Light1",style="light",position=them,step=1}

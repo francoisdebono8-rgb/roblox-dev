@@ -343,7 +343,12 @@ function View:extras(dt)
 	local hub=workspace:FindFirstChild("NinjaDuelHub")
 	if not hub then return end
 	pcall(function()
-		local post=hub:FindFirstChild("RooftopRace",true)
+		-- (26/12, measured in Studio: the whole village searched for its post every two seconds, for good) found once
+		local post=self.post
+		if not (post and post.Parent) and os.clock()>=(self.postAt or 0) then
+			self.postAt=os.clock()+15
+			post=hub:FindFirstChild("RooftopRace",true);self.post=post
+		end
 		local anchor=post and post:FindFirstChild("Anchor")
 		if anchor and not self.board then
 			-- (18/12, JOUEUR-001, seen in Studio: from the gate, 118 studs away,

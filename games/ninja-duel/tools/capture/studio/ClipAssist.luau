@@ -1491,10 +1491,29 @@ function Assist.install(ctx,dev)
 		table.insert(take.frames,f)
 	end
 
+	-- (26/12, measured in Studio, a duel of the common place, the tool never opened: 28 % of the client's time, more than half of
+	-- all its scripts, 25 images a second) F4 judged every image of every fight, for nobody. It sleeps now: it works while its
+	-- panel is open, during a take, while the image is prepared, while a scene script runs, and for two minutes after an agent
+	-- asked it something (the first answer says `asleep`: ask again a second later).
+	local AWAKE=120
+	local askedAt,asleep,wokeAt=-math.huge,false,0
+	local function awake(now)
+		return self.shown==true or take~=nil or saved~=nil or now-askedAt<AWAKE or attr("NDScene")~=nil or attr("NDBeat")~=nil
+	end
 	local tickAcc,slowAt,drawAt=0,0,0
 	RunService:BindToRenderStep("NinjaDuelClipAssist",Enum.RenderPriority.Last.Value+400,function(dt)
 		local now=os.clock()
 		frameNo+=1
+		if not awake(now) then
+			if not asleep then
+				asleep=true;self.asleep=true
+				applyVisibility()
+				for id,c in live do closeSpan(c,now);live[id]=nil end
+				table.clear(fpsWin);table.clear(lastRoots);lastCam=nil;self.info={}
+			end
+			return
+		end
+		if asleep then asleep=false;self.asleep=nil;wokeAt=now;slowAt=0;drawAt=0 end
 		table.insert(fpsWin,{now,dt})
 		while fpsWin[1] and now-fpsWin[1][1]>2 do table.remove(fpsWin,1) end
 		applyVisibility()
@@ -1506,7 +1525,7 @@ function Assist.install(ctx,dev)
 		if syncLeft>0 then syncLeft-=1 end
 		-- A frozen image: a frame much longer than the ones around it.
 		local sdt=dt*slowFactor() -- what the frame lasts on screen once a slow render is sped up
-		if now-installedAt>3 and sdt>T.hitch then
+		if now-math.max(installedAt,wokeAt)>3 and sdt>T.hitch then
 			local sum=0
 			for _,f in fpsWin do sum+=f[2] end
 			local mean=#fpsWin>0 and sum/#fpsWin or dt
@@ -1577,7 +1596,9 @@ function Assist.install(ctx,dev)
 		local now=os.clock()
 		local list={}
 		for _,e in liveLines(now) do table.insert(list,{id=e.id,severity=SEVNAME[e.sev],owner=OWNER[e.owner],text=e.text,seconds=e.dur,ago=e.ago}) end
-		return {shown=self.shown,recording=take~=nil,takeSeconds=take and (now-take.start) or nil,label=take and take.label or nil,frame=frameNo,
+		local slept=asleep
+		askedAt=now
+		return {shown=self.shown,asleep=slept or nil,recording=take~=nil,takeSeconds=take and (now-take.start) or nil,label=take and take.label or nil,frame=frameNo,
 			check=self.check,quality=self.quality,fps=self.fps,narrow=self.narrow,band={x0=band.x0,x1=band.x1,height=band.h},
 			counter=self.counterGeometry,thresholds=T,ignore=self.ignore,now=list,last=public(last),build=buildLine(),
 			phase=self.phase,fxCover=self.fxCover,preset=self.preset,judge=Judge~=nil,
@@ -1585,6 +1606,7 @@ function Assist.install(ctx,dev)
 	end
 	local bindable=Instance.new("BindableFunction");bindable.Name="Report";bindable.Parent=gui
 	bindable.OnInvoke=function(op,arg,extra)
+		askedAt=os.clock()
 		if op=="rec" then
 			if arg=="start" then startTake(extra) elseif arg=="stop" then stopTake() end
 		elseif op=="frames" then

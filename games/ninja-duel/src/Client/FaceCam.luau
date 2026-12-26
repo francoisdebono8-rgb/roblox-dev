@@ -183,9 +183,10 @@ FaceCam.PROPS=PROPS
 -- ring) A smile is an arc seen through a box that hides the rest of its circle
 -- (ClipsDescendants), and Roblox stops hiding once a drawing is turned: with
 -- the head tilted the whole circle showed. In the copy such a box is a
--- CanvasGroup, which cuts its content however it is turned. Same tree, same
--- order: FaceCam.mirror follows it.
-local function drawn(source,parent,inBox)
+-- CanvasGroup, which cuts its content however it is turned.
+-- (26/12, seen in Studio: the mouth drawn again 13 times a second, a hundredth of the whole client) The engine does not give a
+-- CanvasGroup back in the place it was put in: followed by rank, the copy never matched its source. `pairs` keeps who is whose.
+local function drawn(source,parent,inBox,pairs)
 	for _,child in source:GetChildren() do
 		local copy
 		if child:IsA("Frame") and child.ClipsDescendants then
@@ -199,21 +200,20 @@ local function drawn(source,parent,inBox)
 			-- or the cut would take the whole bottom of the smile
 			if inBox and copy:IsA("UIStroke") then pcall(function() copy.BorderStrokePosition=Enum.BorderStrokePosition.Inner end) end
 		end
-		drawn(child,copy,inBox or copy:IsA("CanvasGroup"))
+		if pairs then table.insert(pairs,{child,copy}) end
+		drawn(child,copy,inBox or copy:IsA("CanvasGroup"),pairs)
 		copy.Parent=parent
 	end
+	return pairs
 end
 FaceCam.drawn=drawn
--- (pure) A copy's class is its source's, a cut box's apart.
-function FaceCam.sameKind(from,to) return from==to or (from=="Frame" and to=="CanvasGroup") end
--- Copies the drawing `source` onto `copy` (same shape: a copy of it). Returns
--- false when their shapes differ (a Sharingan drawn since: copy it again).
-function FaceCam.mirror(source,copy)
-	local a,b=source:GetDescendants(),copy:GetDescendants()
-	if #a~=#b then return false end
-	for i,from in a do
-		local to=b[i]
-		if not FaceCam.sameKind(from.ClassName,to.ClassName) then return false end
+-- Copies the drawing `source` onto its copy, piece by piece (`pairs`: {{of the source, its copy}, ...}, from FaceCam.drawn).
+-- Returns false when the drawing has changed since (a Sharingan drawn on it, a piece taken out): copy it again.
+function FaceCam.mirror(source,pairs)
+	if #source:GetDescendants()~=#pairs then return false end
+	for _,p in pairs do
+		local from,to=p[1],p[2]
+		if from.Parent==nil or to.Parent==nil then return false end
 		for _,prop in PROPS[from.ClassName] or {} do
 			local value=(from::any)[prop]
 			if (to::any)[prop]~=value then (to::any)[prop]=value end
@@ -413,7 +413,8 @@ function FaceCam:draw(plate)
 	local holder=Instance.new("Frame")
 	holder.Name="Plate";holder.BackgroundTransparency=1;holder.AnchorPoint=Vector2.new(.5,.5)
 	holder.ZIndex=self.overlay.ZIndex+1
-	pcall(drawn,plate.drawing,holder)
+	plate.pairs={}
+	pcall(drawn,plate.drawing,holder,nil,plate.pairs)
 	holder.Parent=self.overlay
 	plate.holder=holder
 end
@@ -507,7 +508,7 @@ function FaceCam:step(now)
 			plate.holder.Size=UDim2.fromScale(part.Size.X*perStud/w,part.Size.Y*perStud/h)
 			plate.holder.Rotation=FaceCam.roll(part,lens)
 			if mirror and not self.mood then
-				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.holder)
+				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.pairs)
 				if ok and not same then self:draw(plate) end
 			end
 		end

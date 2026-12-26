@@ -30,17 +30,29 @@ function Dusk.weight(distance)
 	return 1-(distance-Dusk.NEAR)/(Dusk.FAR-Dusk.NEAR)
 end
 
--- The arena's centre: its unit's DressAt (Server/Hub tags it), nil while there is none.
-function Dusk.find()
-	for _,d in workspace:GetDescendants() do
-		if d:IsA("Model") and (d:GetAttribute("Dress")==Dusk.MODEL or d:GetAttribute("LayoutModel")==Dusk.MODEL) then
-			local at=d:GetAttribute("DressAt")
-			if typeof(at)=="CFrame" then return at end
-			local cf=d:GetPivot()
-			return cf
-		end
+-- The arena's centre when `d` is it: its unit's DressAt (Server/Hub tags it), else its pivot; nil for anything else.
+function Dusk.placeOf(d)
+	if not d:IsA("Model") or not (d:GetAttribute("Dress")==Dusk.MODEL or d:GetAttribute("LayoutModel")==Dusk.MODEL) then return nil end
+	local at=d:GetAttribute("DressAt")
+	return if typeof(at)=="CFrame" then at else d:GetPivot()
+end
+-- (26/12, measured in Studio: the whole world gone through every two seconds for two minutes, 15 to 100 ms each time, an image
+-- stuck with it; and the village has no such arena today) Gone through once, a few thousand pieces an image, and listened to
+-- while it is being built. `most`: seconds before giving up.
+function Dusk.wait(most)
+	local at
+	local heard=workspace.DescendantAdded:Connect(function(d)
+		if at==nil and d:IsA("Model") then task.defer(function() at=at or Dusk.placeOf(d) end) end
+	end)
+	for i,d in workspace:GetDescendants() do
+		at=at or Dusk.placeOf(d)
+		if at then break end
+		if i%4000==0 then task.wait() end
 	end
-	return nil
+	local waited=0
+	while not at and waited<most do waited+=task.wait(1) end
+	heard:Disconnect()
+	return at
 end
 
 -- The moon: a pale disc with three tomoe, far behind the torii (the arena's -Z), facing it.
@@ -77,8 +89,7 @@ function Dusk.start()
 		local okW,WorldLook=pcall(require,script.Parent.WorldLook)
 		local okL,Look=pcall(require,game:GetService("ReplicatedStorage").NinjaDuel.Look)
 		if not (okW and okL) then return end
-		local at
-		for _=1,60 do at=Dusk.find();if at then break end;task.wait(2) end
+		local at=Dusk.wait(120)
 		if not at then return end
 		local moonFolder,moon=Dusk.moon(at)
 		-- (22/12) from the light of where it stands: the village's end of afternoon

@@ -13,6 +13,7 @@ local Folk={}
 Folk.WALKERS=26
 Folk.ROUND_WALKERS=40   -- (23/12) in the round village, three times wider
 Folk.NEAR=260           -- studs from the camera within which they move
+Folk.AWAY=1200          -- studs from the village beyond which it stops (the arena is 2 400 away)
 -- studs a second (base units x HubMap.Scale); (19/12) the village grew, the
 -- bodies did not: their pace stays a walk's (divided by HubMap.Grow)
 Folk.SPEED=5.2
@@ -559,11 +560,19 @@ function Folk.start()
 		local GO=Folk.GO
 		local me=game:GetService("Players").LocalPlayer
 		local pace=Folk.SPEED*S/(HubMap.Grow or 1)
+		local away=false
 		RunService.Heartbeat:Connect(function(dt)
 			dt=math.min(dt,.25)
 			local t=os.clock()
 			local cam=workspace.CurrentCamera
 			local eye=cam and cam.CFrame.Position or O
+			-- (26/12, measured in Studio: 6 % of the client's time in an arena, for a village 2 400 studs away) nobody is
+			-- looking: they stop, and stand where their round has them when he comes back
+			if (eye-O).Magnitude>Folk.AWAY then
+				if not away then away=true;for _,w in walkers do w.pos=nil;w.vel=nil end end
+				return
+			end
+			away=false
 			local sight=cam and cam.CFrame.LookVector or Vector3.zero
 			if t-ringsAt>.5 then
 				ringsAt=t;rings={}
@@ -589,7 +598,8 @@ function Folk.start()
 				local off=if w.pos then w.pos-eye else Vector3.zero
 				local gap=off.Magnitude
 				-- (behind the lens nobody sees his legs)
-				if w.acc<(if gap>30 and off:Dot(sight)<0 then 1/8 elseif gap<GO.near then 0 elseif gap<GO.mid then 1/31 else 1/15) then continue end
+				-- (26/12: too far to be drawn, he was worked out again at every image; four times a second says when he comes near)
+				if w.acc<(if not w.pos then 1/4 elseif gap>30 and off:Dot(sight)<0 then 1/8 elseif gap<GO.near then 0 elseif gap<GO.mid then 1/31 else 1/15) then continue end
 				local step=w.acc;w.acc=0
 				-- struck: back from the blow, then off along his street, faster
 				local hurt=w.struck

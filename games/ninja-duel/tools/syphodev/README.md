@@ -58,6 +58,12 @@ LUNE=... python3 tools/syphodev/audit_clips.py --gate          # échoue si une 
 LUNE=... python3 tools/syphodev/audit_clips.py                 # rapport complet : sol, glissement, mains dans le corps
 # clip_passes.py tourne seul dans tools/blender/clips_to_luau.py à chaque export (ND_NO_FILM=1 le coupe)
 
+# Un combat vu par le client (26/12) : le combat simulé est envoyé comme le serveur l'envoie, les deux corps sont placés comme
+# le client les place ; pour chaque coup, l'écart entre l'endroit où il est dessiné et celui où il touche quand on l'entend.
+# Le saut simple n'y est pas (pas de physique) : une plongée se juge dans Studio.
+lune run tools/syphodev/net_view.luau all                            # les huit kits, 18 situations, deux côtés, trois lignes
+lune run tools/syphodev/net_view.luau Lion dash 60 .05 me more       # une seule, image par image (sans situation : la liste)
+
 # Konoha au prouveur de carte (roblox-map) : environ 11 min à 4 studs, 2 min 30 à 8 (RES=8)
 lune run tools/syphodev/konoha_dump.luau work/map/konoha.json       # le village que Hub.build construit
 python3 tools/syphodev/konoha_spec.py work/map/konoha.json work/map/konoha_spec.json

@@ -13,6 +13,7 @@ local AwakenFX=require(script.Parent.AwakenFX)
 local emit=AwakenFX.emitter
 
 local Life={}
+Life.AWAY=1200          -- studs from the village beyond which nothing of it moves (the arena is 2 400 away)
 Life.clock=os.clock
 local C=Color3.fromRGB
 local function seq(points)
@@ -565,7 +566,10 @@ function Life.start()
 			if acc<1/30 then return end   -- 30 steps a second is plenty for birds and flags
 			acc=0
 			local cam=workspace.CurrentCamera
-			Life.step(made,Life.clock(),cam and cam.CFrame.Position)
+			local eye=cam and cam.CFrame.Position
+			-- (26/12) from an arena, 2 400 studs away, no bird is seen
+			if eye and (eye-HubMap.Origin).Magnitude>Life.AWAY then return end
+			Life.step(made,Life.clock(),eye)
 		end)
 	end)
 end

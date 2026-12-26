@@ -136,14 +136,26 @@ test("the drawing is mirrored from the real face, and copied again when its shap
 	local source=Instance.new("Folder")
 	local white=Instance.new("Frame");white.Name="White";white.Parent=source
 	local iris=Instance.new("Frame");iris.Name="Iris";iris.Parent=white
+	local curve=Instance.new("Frame");curve.Name="Curve";curve.ClipsDescendants=true;curve.Parent=source
+	local arc=Instance.new("Frame");arc.Name="Arc";arc.Parent=curve
+	local line=Instance.new("Frame");line.Name="Line";line.Parent=source
 	local copy=Instance.new("Folder")
-	for _,c in source:GetChildren() do c:Clone().Parent=copy end
-	white.Size=roblox.UDim2.fromScale(.4,.1);iris.Visible=false
-	assert(FaceCam.mirror(source,copy),"same shape refused")
+	local pairs=FaceCam.drawn(source,copy,nil,{})
+	white.Size=roblox.UDim2.fromScale(.4,.1);iris.Visible=false;arc.Rotation=12
+	assert(FaceCam.mirror(source,pairs),"same shape refused")
 	local w2=copy:FindFirstChild("White")
 	assert(w2.Size==white.Size and w2:FindFirstChild("Iris").Visible==false,"the lid did not close on the copy")
+	-- (26/12, seen in Studio: the mouth copied again 13 times a second) the engine gives the cut box back last, not at its rank
+	local box=copy:FindFirstChild("Curve")
+	assert(box.ClassName=="CanvasGroup" and box:FindFirstChild("Arc").Rotation==12,"the box that cuts, and what it holds")
+	box.Parent=nil;box.Parent=copy
+	line.Visible=false;arc.Rotation=20
+	assert(FaceCam.mirror(source,pairs),"a copy in another order is taken for another drawing")
+	assert(box:FindFirstChild("Arc").Rotation==20 and copy:FindFirstChild("Line").Visible==false,"each piece onto its own copy")
 	local tomoe=Instance.new("Frame");tomoe.Parent=iris
-	assert(not FaceCam.mirror(source,copy),"a new drawing (the Sharingan) is not noticed")
+	assert(not FaceCam.mirror(source,pairs),"a new drawing (the Sharingan) is not noticed")
+	tomoe.Parent=nil;line.Parent=nil
+	assert(not FaceCam.mirror(source,pairs),"a piece taken out is not noticed")
 end)
 
 -- (DESIGN 20/11, face-cam v2) the six cartoon expressions, the strongest first
