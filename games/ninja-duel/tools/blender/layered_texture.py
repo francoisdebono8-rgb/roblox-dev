@@ -164,10 +164,11 @@ def make(ob,spec,out,name,size=SIZE,arm=None):
 	if "folds" in spec: h+=spec["folds"](p,n)
 	# colour: flat zone colour, a whisper of low-frequency variation, seams,
 	# stitches in thread colour, then the baked occlusion
-	lowf=.035*np.sin(p[:,0]*7.3+p[:,1]*3.1)*np.sin(p[:,1]*5.7-p[:,2]*4.3)
+	lowf=spec.get("lowf",1)*.035*np.sin(p[:,0]*7.3+p[:,1]*3.1)*np.sin(p[:,1]*5.7-p[:,2]*4.3)
 	col=col*(1+lowf)[:,None]*shade[:,None]
 	thread=np.asarray(spec.get("thread",(70,60,50)),np.float32)/255
-	col=col*(1-stitch[:,None]*.85)+thread[None,:]*stitch[:,None]*.85
+	sk=.85*spec.get("stitch",1)
+	col=col*(1-stitch[:,None]*sk)+thread[None,:]*stitch[:,None]*sk
 	# folds darken a little in their valleys (the eye reads the fold from both maps)
 	if "folds" in spec:
 		fh=spec["folds"](p,n); col=col*(1+np.clip(fh,-.01,.01)[:,None]*3)

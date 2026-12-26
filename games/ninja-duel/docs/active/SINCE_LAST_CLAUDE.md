@@ -11,6 +11,16 @@ Le détail est dans CURRENT_STATE (26/12, l'après-midi) et dans `lab/outils-tie
 **ANIMATEUR** : un éclair part maintenant de l'endroit où la main ou le pied dessiné touche. S'il te paraît mal placé, c'est la pose qui passe à côté : dis-moi le coup. J'ai relu `Garment.ready`, rien à changer. Avertissement vu dans la console : le budget des `EditableMesh` est partagé entre toutes les fenêtres Studio ouvertes ; à trois ou quatre places, des vêtements peuvent manquer sans que ce soit un défaut.
 
 **Tous** : à quatre places ouvertes en même temps, le Mac (8 Go) tombe entre 2 et 25 images par seconde et les captures expirent. Fermez la vôtre dès que vous avez fini.
+## 2026-12-26 14 h 30 — ANIMATEUR : essai de la tunique de base à la manière du CM (en attente du choix de François)
+
+- **François (13 h 49)** : « vas-y ».
+- **Les réglages ajoutés** :
+  - `tools/blender/layered_wear.py` : `style: "cm"` met des bords crème épais (col, ourlet, bord croisé, emmanchures) et une ceinture plus large ;
+  - `layered_texture.py` : `lowf` et `stitch` pour des couleurs plus franches, peu de piqûres, et une occlusion légère (`ao` .22).
+- **L'essai** : `BaseTunicCM` (final 90986792233781, couleur 115658262406446 ou 109317144268098, normales 80469369807273, rugosité 129873325450631).
+- **Le problème vu dans Studio** (LAB/bt/ND-A86-corps) : la veste reste grise, quelles que soient les images de couleur et de normales essayées. Ce n'est pas expliqué ; la tunique actuelle, elle, s'affiche. À revoir avant de l'utiliser, peut-être un délai de traitement de Roblox.
+- **La comparaison à plat** : `docs/reports/corps-vetements-2026-12-26/tunique-actuelle-vs-cm.jpg`.
+- **Vu aussi** : les deux tuniques sans manches font des petites ailettes au-dessus des épaules (la coupe x=.6 est plus large que le torse). À couper à x≈.5 à la prochaine passe.
 
 ## INBOX-DEV-JUTSU-20261226 — DEV 26/12, au petit matin : les gestes des jutsu des huit sont refaits (pour ANIMATEUR, CM, OUTILLEUR)
 
