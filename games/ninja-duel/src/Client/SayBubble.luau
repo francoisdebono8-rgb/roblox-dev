@@ -22,6 +22,7 @@ SayBubble.NEAR=13
 -- the pop when it comes (s), from this scale
 SayBubble.POP=.18
 SayBubble.FROM=.55
+SayBubble.PER_STUD=84 -- the linen's pixels in a stud (Client/SpokenInk)
 
 -- (23/12, the playtest, F122: a dare said by someone at the screen's edge ran
 -- under the round map and the scroll) The HUD's pieces a bubble leaves clear:
@@ -46,19 +47,21 @@ local function step()
 		if not bill.Parent or not b.head.Parent then live[bill]=nil;continue end
 		local size=bill.AbsoluteSize
 		if size.X<2 then continue end
+		if b.fit then b.fit.Scale=size.X/b.wide end
 		local p,on=camera:WorldToViewportPoint(b.head.Position+camera.CFrame.UpVector*b.over)
 		local left=if on then SayBubble.aside(p.X,p.Y,size.X,size.Y,SayBubble.keep,camera.ViewportSize.X)/size.X else 0
 		if math.abs(left-(b.left or 0))>.01 then
 			b.left=left
 			bill.SizeOffset=Vector2.new(-left,0)
 			-- (its tail stays over his head)
-			b.tail.Position=UDim2.fromScale(math.clamp(.5+left,.08,.92),b.tail.Position.Y.Scale)
+			if b.spoken then b.spoken:point(left*b.wide) else b.tail.Position=UDim2.fromScale(math.clamp(.5+left,.08,.92),b.tail.Position.Y.Scale) end
 		end
 	end
 	if next(live)==nil then stepping=false;pcall(function() game:GetService("RunService"):UnbindFromRenderStep("NinjaSayAside") end) end
 end
-local function follow(bill,head,over,tail)
-	live[bill]={head=head,over=over,tail=tail}
+SayBubble.step=step
+local function follow(bill,head,over,tail,spoken,fit,wide)
+	live[bill]={head=head,over=over,tail=tail,spoken=spoken,fit=fit,wide=wide}
 	if stepping then return end
 	stepping=pcall(function() game:GetService("RunService"):BindToRenderStep("NinjaSayAside",Enum.RenderPriority.Last.Value,step) end)
 end
@@ -71,6 +74,27 @@ function SayBubble.make(kit,head,line,opts)
 	bill.LightInfluence=0;bill.MaxDistance=opts.reach or SayBubble.REACH;bill:SetAttribute("Line",line)
 	pcall(function() bill.DistanceLowerLimit=SayBubble.NEAR end)
 	bill.Parent=head
+	-- (27/12) on the DESIGN's linen while his pages are on (Client/SpokenInk), PER_STUD of its pixels to a stud
+	local inked=false
+	pcall(function() inked=require(script.Parent.PageKit).enabled() end)
+	if inked then
+		local ok,spoken,fit,w=pcall(function()
+			local hold=Instance.new("Frame");hold.Name="Hold";hold.BackgroundTransparency=1;hold.Parent=bill
+			local fit=Instance.new("UIScale");fit.Parent=hold
+			local spoken=require(script.Parent.SpokenInk).new(hold,1)
+			local w,h=spoken:say(nil,line)
+			hold.Size=UDim2.fromOffset(w,h)
+			-- (its foot over his head, the corner under it)
+			bill.Size=UDim2.fromScale(w/SayBubble.PER_STUD,(h+20)/SayBubble.PER_STUD)
+			return spoken,fit,w
+		end)
+		if ok then
+			pcall(follow,bill,head,opts.over or SayBubble.OVER,nil,spoken,fit,w)
+			if opts.pop then SayBubble.grow(bill) end
+			return bill
+		end
+		bill:ClearAllChildren();bill.Size=UDim2.fromScale(SayBubble.SIZE.X,SayBubble.SIZE.Y)
+	end
 	local page=kit.frame(bill,UDim2.fromScale(0,0),UDim2.fromScale(1,.8),M.paper,0)
 	kit.corner(page,12)
 	kit.create("UIStroke",page,{Color=M.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
@@ -81,15 +105,16 @@ function SayBubble.make(kit,head,line,opts)
 	words.TextScaled=true;words.ZIndex=3;page.ZIndex=2;tail.ZIndex=1
 	kit.create("UITextSizeConstraint",words,{MaxTextSize=22,MinTextSize=8})
 	pcall(follow,bill,head,opts.over or SayBubble.OVER,tail)
-	if opts.pop then
-		-- (a world bubble scales by its Size: the pop grows it from FROM to whole)
-		local whole=bill.Size
-		bill.Size=UDim2.fromScale(whole.X.Scale*SayBubble.FROM,whole.Y.Scale*SayBubble.FROM)
-		pcall(function()
-			game:GetService("TweenService"):Create(bill,TweenInfo.new(SayBubble.POP,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=whole}):Play()
-		end)
-	end
+	if opts.pop then SayBubble.grow(bill) end
 	return bill
+end
+-- (a world bubble scales by its Size: the pop grows it from FROM to whole)
+function SayBubble.grow(bill)
+	local whole=bill.Size
+	bill.Size=UDim2.fromScale(whole.X.Scale*SayBubble.FROM,whole.Y.Scale*SayBubble.FROM)
+	pcall(function()
+		game:GetService("TweenService"):Create(bill,TweenInfo.new(SayBubble.POP,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Size=whole}):Play()
+	end)
 end
 
 -- (pure) Whether the bubble shown (`shown`: {line, serial} or nil) is still

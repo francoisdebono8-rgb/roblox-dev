@@ -274,7 +274,7 @@ function Board.new(kit,gui,send,ui)
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:build();if self:shown() then self:draw() end end) end)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input)
-			if self:shown() and input.KeyCode==Enum.KeyCode.ButtonB then self:hide() end
+			if self:shown() and input.KeyCode==Enum.KeyCode.ButtonB then self:back() end
 		end)
 		game:GetService("RunService").RenderStepped:Connect(function(dt) if self:shown() then self:step(dt) end end)
 	end)
@@ -311,7 +311,7 @@ function Board:build()
 	-- the tabs
 	self.tabs={}
 	for i,t in Board.TABS do
-		local b=self:button(page,t.name,L.tabs.x+(i-1)*(L.tabs.w+L.tabs.gap),L.tabs.y,L.tabs.w,L.tabs.h,L.tabs.size,function() self.tab=t.id;self:draw() end)
+		local b=self:button(page,t.name,L.tabs.x+(i-1)*(L.tabs.w+L.tabs.gap),L.tabs.y,L.tabs.w,L.tabs.h,L.tabs.size,function() self:goTo(t.id) end)
 		local mark=box(b,16,L.tabs.h-9,L.tabs.w-32,4,Ink.CREAM,0,2);mark.Name="Mark"
 		self.tabs[t.id]={button=b,mark=mark}
 	end
@@ -428,7 +428,9 @@ local function glow(parent,w,h,color)
 end
 
 -- ------------------------------------------------------------------- draw
-function Board:shown() return self.root.Visible or (self.path~=nil and self.path~=false and self.path:shown()) end
+function Board:shown()
+	return self.root.Visible or (self.path~=nil and self.path~=false and self.path:shown()) or (self.leaf~=nil and self.leaf~=false and self.leaf:shown())
+end
 -- (26/12, V7) With the DESIGN's screens on, the page the duels open on: his path from rank to rank (Client/RankPath),
 -- held here so that whoever opens, closes or refreshes the duels speaks to both. This one is a word away from it.
 function Board:pathOf()
@@ -437,7 +439,7 @@ function Board:pathOf()
 	if on and self.path==nil then
 		local ok,made=pcall(function()
 			return require(script.Parent.RankPath).new(self.root.Parent,require(script.Parent.Glass).of(self.root.Parent),{
-				close=function() self:hide() end,others=function() self.path:hide();self:show(self.kits,"ladder") end,
+				close=function() self:hide() end,others=function() self.path:hide();self:show(self.kits,"ladder","path") end,
 				fight=function(id) self:press({send={"Rival",{id=id}}}) end})
 		end)
 		if not ok then warn("[RankPath] "..tostring(made)) end
@@ -445,8 +447,43 @@ function Board:pathOf()
 	end
 	return if on and self.path then self.path else nil
 end
-function Board:show(kits,tab)
+-- (26/12, V8) The DESIGN's page of the duels (Client/DuelPage), held here the same way: it answers the words it has
+-- (`NEW`: ranked), this one the others, and each hands over to the other.
+function Board:leafOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.leaf==nil then
+		local ok,made=pcall(function()
+			return require(script.Parent.DuelPage).new(self.root.Parent,require(script.Parent.Glass).of(self.root.Parent),{
+				back=function() self:back() end,before=function(tab) self:goTo(tab) end,send=function(sent) self:press({send=sent}) end})
+		end)
+		if not ok then warn("[DuelPage] "..tostring(made)) end
+		self.leaf=ok and made or false
+	end
+	return if on and self.leaf then self.leaf else nil
+end
+-- One word of the page to another, whichever of the two pages has it.
+function Board:goTo(tab)
+	local leaf=self:leafOf()
+	if leaf and leaf.NEW[tab] then
+		if self.root.Visible then self.root.Visible=false;self:clearBodies() end
+		if leaf:shown() then leaf:turnTo(tab) else leaf:show(self.kits,tab) end
+		return
+	end
+	if leaf and leaf:shown() then leaf:hide();self:show(self.kits,tab,self.from) return end
+	self.tab=tab
+	self:draw();self:focus()
+end
+-- Back: to his path when he came from it, else to the village.
+function Board:back()
+	local path=self.from=="path" and self.path
+	local there=path and not path:shown()
+	self:hide()
+	if there then path:show(self.kits) end
+end
+function Board:show(kits,tab,from)
 	self.kits=kits or self.kits
+	self.from=from
 	if tab==nil and not MastersView.firstDuel(self.kits) and Board.kitOf(self.kits) then
 		local path=self:pathOf()
 		if path then path:show(self.kits) return end
@@ -454,6 +491,8 @@ function Board:show(kits,tab)
 	-- (24/12) his first duel is against one of the eight; then the page opens on the
 	-- ladder, on who is next for him
 	self.tab=tab or (if MastersView.firstDuel(self.kits) or not Board.kitOf(self.kits) then "rivals" else "ladder")
+	local leaf=self:leafOf()
+	if leaf and leaf.NEW[self.tab] then leaf:show(self.kits,self.tab) return end
 	self.pick=nil
 	if self.rival==nil or MastersView.firstDuel(self.kits) then self.rival=Board.rivalOf(self.kits) end
 	self:build()
@@ -466,17 +505,19 @@ function Board:show(kits,tab)
 end
 function Board:hide()
 	if self.path then self.path:hide() end
+	if self.leaf then self.leaf:hide() end
+	self.from=nil
 	self.root.Visible=false
 	self:clearBodies()
 	pcall(function() local GS=game:GetService("GuiService");if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(self.root) then GS.SelectedObject=nil end end)
 end
 function Board:refresh(kits)
 	self.kits=kits
-	if self.path and self.path:shown() then self.path:refresh(kits) elseif self:shown() then self:draw() end
+	if self.path and self.path:shown() then self.path:refresh(kits) elseif self.leaf and self.leaf:shown() then self.leaf:refresh(kits) elseif self:shown() then self:draw() end
 end
 function Board:notice(text)
 	if not text then return end
-	if self.path and self.path:shown() then self.path:notice(text) elseif self:shown() then self.note.Text=Text.upper(text) end
+	if self.path and self.path:shown() then self.path:notice(text) elseif self.leaf and self.leaf:shown() then self.leaf:notice(text) elseif self:shown() then self.note.Text=Text.upper(text) end
 end
 function Board:focus()
 	pcall(function()
@@ -487,10 +528,10 @@ end
 -- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
 function Board:turn(step)
 	if self.path and self.path:shown() then self.path:others() return end
+	if self.leaf and self.leaf:shown() then self.leaf:turn(step) return end
 	local at=1
 	for i,t in Board.TABS do if t.id==self.tab then at=i end end
-	self.tab=Board.TABS[(at-1+step)%#Board.TABS+1].id
-	self:draw();self:focus()
+	self:goTo(Board.TABS[(at-1+step)%#Board.TABS+1].id)
 end
 -- What a button sends; a fight closes the page, a refusal is said in the village.
 function Board:press(item)

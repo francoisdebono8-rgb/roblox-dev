@@ -416,4 +416,30 @@ test("the full sprint is each fighter's: Lee drives low, Itachi stays economical
  assert(math.abs(lee)>math.abs(itachi)+.05,string.format("Lee's sprint is no lower than Itachi's (%.2f vs %.2f)",lee,itachi))
 end)
 
+-- (27/12, the DESIGN's run) he ran on the other while the lens filmed his face
+test("the round announced: both keep their place, the stick held or not; it takes him on from the first step of BEGIN",function()
+ local begin=H.load("Shared/Config").IntroBegin or .75
+ local c,a,b=H.duel("Leaf","Lion")
+ c.match.introUntil=c.now+1.8
+ a.playerInput=true
+ local from,to=a.root.Position,b.root.Position
+ local flat=function(v) return V.new(v.X,0,v.Z) end
+ local dir=flat(to-from).Unit
+ local last=c.now+1.8-begin
+ while c.now<last-1/30 do
+  a.move=dir;a.sprinting=true;b.move=-dir
+  H.step(c,1/60)
+  assert(flat(a.root.Position-from).Magnitude<.05 and flat(b.root.Position-to).Magnitude<.05,string.format("%.2f studs, %.2f s before BEGIN",flat(a.root.Position-from).Magnitude,last-c.now))
+  assert(a.move==dir and a.sprinting==true and b.move==-dir,"his stick is lost: he starts late")
+ end
+ -- (nothing sent again: what he held is enough)
+ H.step(c,.2)
+ assert(flat(a.root.Position-from).Magnitude>1.5,string.format("he does not leave at BEGIN: %.2f studs",flat(a.root.Position-from).Magnitude))
+ -- a training, a duel already on: nothing holds them
+ local d,e=H.duel("Leaf","Lion")
+ local at=e.root.Position
+ e.playerInput=true;e.move=dir;H.step(d,.3)
+ assert(flat(e.root.Position-at).Magnitude>1.5,"held for nothing")
+end)
+
 print(string.format("NinjaDuel movement overhaul: %d PASS (headless; the look and feel are Studio checks)",passed))

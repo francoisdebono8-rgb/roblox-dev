@@ -2,8 +2,11 @@
 -- (Client/FightEnd), the duel's poster (Client/FightPoster). A copy of the body he fights with, in his clothes, put in a
 -- pose by hand (Client/MenuPoses), one of our faces on his head unless he wears a mask, the lens where all of him is seen.
 --   (DESIGN 26/12) inked: a line round him, a light made for a picture, twelve images a second (Client/InkBody)
---   B.new(holder,model,{moves,face,turn,z,px,near})   `moves`: {{"Win",.3},{"WinOn",.6}}, a pose and when he is in it;
---                                             `face`: a drawn face; `turn`: degrees, how much of his side is seen
+--   B.new(holder,model,{moves,face,turn,z,px,near,bust,foot})   `moves`: {{"Win",.3},{"WinOn",.6}}, a pose (its name, or
+--                                             itself: joint -> its turn) and when he is in it;
+--                                             `face`: a drawn face; `turn`: degrees, how much of his side is seen;
+--                                             `bust`: the part of him that fills the picture, from the top of his head;
+--                                             `foot`: where in the picture (0..1, from its top) he begins to go out
 --   body:pose(t)        where he is `t` seconds after the page came (99: at rest in the last one)
 --   body:show(v)        0..1, how much of him is seen
 --   body:mood(face)     another of our faces
@@ -27,6 +30,11 @@ function B.lens(mid:Vector3,size:Vector3,turn:number?,near:number?):CFrame
 	d*=1-(near or 0)
 	local a=math.rad(turn or 14)
 	return CFrame.lookAt(mid+Vector3.new(-math.sin(a),.03,-math.cos(a)).Unit*d,mid)
+end
+-- (pure) The upper part of a body of that size: its middle, its size.
+function B.bust(mid:Vector3,size:Vector3,part:number):(Vector3,Vector3)
+	local tall=size.Y*part
+	return Vector3.new(mid.X,mid.Y+(size.Y-tall)/2,mid.Z),Vector3.new(math.min(size.X,tall),tall,size.Z)
 end
 function B.new(holder,model,o)
 	if not model or not model:FindFirstChild("HumanoidRootPart") then return nil end
@@ -53,9 +61,17 @@ function B.new(holder,model,o)
 	-- (framed as he will end)
 	self:pose(99)
 	local cf,size=f.model:GetBoundingBox()
-	f.cam.CFrame=B.lens(cf.Position,size,o.turn,o.near)
+	local mid=cf.Position
+	if o.bust then mid,size=B.bust(mid,size,o.bust) end
+	f.cam.CFrame=B.lens(mid,size,o.turn,o.near)
 	local ok,ink=pcall(Ink.new,f,{px=o.px,z=z})
 	if ok then self.ink=ink else warn("[FightBody] "..tostring(ink)) end
+	if o.foot then
+		-- (his line goes out with him)
+		local function out(vp) K.make("UIGradient",vp,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(o.foot,0),NumberSequenceKeypoint.new(1,1)})}) end
+		out(f.vp)
+		if ok then for _,l in ink.lines do out(l.vp) end end
+	end
 	self:show(1)
 	return self
 end
@@ -77,7 +93,9 @@ function B:pose(t:number)
 	local Poses=require(script.Parent.MenuPoses)
 	local Actor=require(script.Parent.PageActor)
 	local a,b,u=Actor.between(self.moves,t)
-	local pa,pb=a and Poses[a] or {},Poses[b]
+	-- (a pose by its name, or the pose itself: joint -> its turn)
+	local function of(p) return if type(p)=="table" then p else Poses[p] end
+	local pa,pb=a and of(a) or {},of(b)
 	local T={}
 	for name,cf in pb do T[name]=if u<1 then (pa[name] or CFrame.identity):Lerp(cf,u) else cf end
 	if t>.9 and t<90 then Actor.breathe(T,os.clock()) end

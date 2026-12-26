@@ -206,7 +206,7 @@ function Matches:thugFight(player,kit,key,level,opts)
 	-- fight) without a kit, a fight with bare hands, as against the forest's
 	-- bandit: the kit's blows, no technique, no lesson
 	if own==nil then s.bare=true;s.techniquesDisabled=true end
-	local ok=self:start(player,own or "Leaf",kit,false,if own==nil then {} else nil)
+	local ok=self:startUnseen(player,own or "Leaf",kit,false,if own==nil then {} else nil)
 	s.nextSite=nil
 	if ok==false then s.thug=nil;s.bare=nil;s.techniquesDisabled=nil;return false end
 	-- (19/12) without a kit, he fights as the beginner he is (Novice.*)
@@ -218,6 +218,7 @@ function Matches:thugFight(player,kit,key,level,opts)
 		s.bot.clips=Matches.CLIPS.rogue
 		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
 	end
+	self:snapshot(player,s)
 	return true
 end
 -- (26/11, passe 3, STORY-001, DEC-055) The final of the Ōtsutsuki's
@@ -242,7 +243,7 @@ function Matches:finalFight(player,rematch)
 	s.final={level=story.final.level,won=story.final.won}
 	s.aiLevel=B.level
 	s.nextSite={key=d.key,origin=HubMap.Origin+d.at,radius=d.radius,place=d.place,street=true,axis=d.axis,start=d.start,final=true,back=d.back}
-	local ok=self:start(player,own,B.kit,false)
+	local ok=self:startUnseen(player,own,B.kit,false)
 	s.nextSite=nil
 	if ok~=true then s.final=nil;return false,"start" end
 	s.roundsToWin=2
@@ -323,7 +324,7 @@ function Matches:forestFight(player)
 		local way=Vector3.new(gate.X-set.me.X,0,gate.Z-set.me.Z)
 		site.back={at=set.me-O,face=if way.Magnitude>.1 then way.Unit else -set.axis}
 	end
-	local ok=self:start(player,Forest.KIT,Forest.BANDIT_KIT,false,{})
+	local ok=self:startUnseen(player,Forest.KIT,Forest.BANDIT_KIT,false,{})
 	s.nextSite=nil
 	if ok~=true then s.forest=nil;s.bare=nil;s.techniquesDisabled=nil;s.firstFight=nil;return false end
 	s.roundsToWin=1
@@ -719,8 +720,18 @@ function Matches:start(player,playerId,botId,training,options)
 	local epoch=s.epoch
 	s.human.hum.Died:Connect(function() if s.epoch==epoch and s.phase=="Duel" then s.human.health=0; s.human.state="Defeated"; s.finish(s.bot,s.human) end end)
 	s.bot.hum.Died:Connect(function() if s.epoch==epoch and s.phase=="Duel" then s.bot.health=0; s.bot.state="Defeated"; s.finish(s.human,s.bot) end end)
-	self:snapshot(player,s)
+	if not s.unseen then self:snapshot(player,s) end
 	return true
+end
+-- (27/12, the DESIGN's run: « The Loudmouth » on the poster for Onigiri Ken, twice out of two) A start whose caller has
+-- still something to say of it: the other's name, his dare, how long they look at each other. The first picture waits, so
+-- that the client writes the right name, once; the caller sends it (self:snapshot).
+function Matches:startUnseen(player,...)
+	local s=self:session(player)
+	s.unseen=true
+	local ok,why=self:start(player,...)
+	s.unseen=nil
+	return ok,why
 end
 -- (24/12, DEC-070) A ranked duel against a rival of the village, `id` (Shared/
 -- Rivals): from the page DUELS, from the street where he stands (`opts.site`), or
@@ -752,7 +763,7 @@ function Matches:rivalFight(player,id,opts)
 		s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,axis=c.axis,start=c.start}
 	else s.nextSite=self:talkSite(player,opts.here,s) end
 	s.opened=if opts.struck and opts.struck~="folk" then true else nil
-	local ok,why=self:start(player,own,r.kit,false,{player=Progression.kitSpec(player,own),bot=Rivals.spec(id,rating)})
+	local ok,why=self:startUnseen(player,own,r.kit,false,{player=Progression.kitSpec(player,own),bot=Rivals.spec(id,rating)})
 	s.nextSite=nil;s.opened=nil
 	if ok~=true then s.rival=nil;return false,why or "Busy" end
 	if s.bot then s.bot.displayName=r.name;s.bot.displaySub="LEARNED FROM "..Text.upper(KitTexts.name(r.kit)) end
@@ -807,7 +818,7 @@ function Matches:masterStruck(player,master,kind)
 	s.firstStage=nil;s.challenge=nil;s.thug=nil;s.firstFight=nil;s.coach=nil;s.final=nil;s.rival=nil
 	if not can then s.aiLevel=Matches.challengeLevel(SkillBuilds.cost(own,(Progression.kitSpec(player,own) or {}).nodes or {})) end
 	s.nextSite=self:talkSite(player,master,s);s.opened=true
-	local ok=self:start(player,own,master,false)
+	local ok=self:startUnseen(player,own,master,false)
 	s.nextSite=nil;s.opened=nil
 	if ok~=true then s.masterTrial=nil;return false,"Busy" end
 	s.struckSaid=(s.struckSaid or 0)+1
@@ -848,7 +859,7 @@ function Matches:challengeStart(player,kit,c,now,level)
 	end
 	s.aiLevel=level
 	s.nextSite={key=c.site.key,origin=HubMap.Origin+c.site.at,radius=c.site.radius,place=c.site.place,street=true,axis=c.site.axis,start=c.site.start}
-	local ok=self:start(player,kit,c.kit,false)
+	local ok=self:startUnseen(player,kit,c.kit,false)
 	s.nextSite=nil
 	if not ok then s.challenge=nil;self.solo:challengeEnded(player,false,now);return false end
 	local D=Matches.Dare

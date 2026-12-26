@@ -332,7 +332,7 @@ function Hub.new(ui,camera,send,controls)
 		if not self.active or self.board then return end
 		local key=input.KeyCode
 		local page=self.ui.duelBoard
-		if key==Enum.KeyCode.B and not processed and page and page:shown() then page:hide() return end
+		if key==Enum.KeyCode.B and not processed and page and page:shown() then if page.back then page:back() else page:hide() end return end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
@@ -1222,7 +1222,8 @@ function Hub:refreshMarkers()
 				marker.gui.AlwaysOnTop=not busy;marker.gui.MaxDistance=if busy then 140 else 2000
 			end
 			if marker.ink then
-				marker.tag.Text=require(script.Parent.PageMenu).words((string.gsub(marker.tag.Text,"%s*[•▪]%s*",", ")))
+				local Menu=require(script.Parent.PageMenu)
+				marker.tag.Text=Menu.words(Menu.commas(marker.tag.Text))
 				marker.tag.TextColor3=require(script.Parent.Ink).C.haze
 			end
 		end

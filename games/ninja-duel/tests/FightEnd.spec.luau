@@ -244,7 +244,7 @@ test("the old card shouts, this one speaks, and every name keeps its capitals",f
 	assert(s("YOU CAN LEARN FASTER LOTUS: MENU, SKILL TREE.")=="You can learn Faster Lotus: Menu, skill tree.")
 	assert(s("YOU CAN BUY PUSH-UPS: 800 RYŌ.")=="You can buy Push-ups: 800 Ryō.",s("YOU CAN BUY PUSH-UPS: 800 RYŌ."))
 	assert(s("65 BEHIND JUN THE ECHO  •  135 MORE TO CHUNIN")=="65 behind Jun the Echo, 135 more to Chunin",s("65 BEHIND JUN THE ECHO  •  135 MORE TO CHUNIN"))
-	assert(s("AT LEVEL 4: WIN THE KIT OF THE FATED GENIUS.")=="At level 4: win the kit of The Fated Genius.",s("AT LEVEL 4: WIN THE KIT OF THE FATED GENIUS."))
+	assert(s("AT LEVEL 4: WIN THE KIT OF THE FATED GENIUS.")=="At level 4: win the kit of the Fated Genius.",s("AT LEVEL 4: WIN THE KIT OF THE FATED GENIUS."))
 	assert(s("")=="" and E.plain(nil)=="")
 end)
 test("what its two buttons say, for everything the old ones can say, and it fits on the thick of the stroke",function()

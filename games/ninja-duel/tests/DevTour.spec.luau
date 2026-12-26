@@ -54,7 +54,7 @@ local I=H.load("Client/Ink");I.ready=function() return true end;I.art=function(n
 local UI=H.load("Client/UI")
 local Tour=H.load("Client/DevTour")
 -- (a file read inside a thread waits for the whole run to end: read before)
-for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass","TalkInk","TalkLens","InkPan","PageMenu"} do H.load("Client/"..name) end
+for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass","TalkInk","TalkLens","InkPan","PageMenu","DuelPage","DuelWall","PageCast","FightPoster","FightEnd","FightBody","FaceCam","StylePreview"} do H.load("Client/"..name) end
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
 Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
@@ -155,6 +155,10 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
 			for _,q in Tour.LINES do assert(told[q[2]],"it never says: "..q[2]) end
 			assert(not hub.panelOpen and Say.where=="village","the village is hidden behind it")
+		elseif s.name=="duels" then
+			-- (the names as they hang after his win; he goes on by himself, and a press on the red sends nothing: the cover is over it)
+			local leaf=ui.duelBoard.leaf;assert(leaf and leaf:shown() and not ui.result.Visible and leaf.tab=="ladder","no wall of names")
+			local w=leaf.part;assert(w.act==3 and w.rose==true and #w.rows==5 and w.about_ and w.line.Text~="","nobody has won: "..tostring(w.act))
 		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
 		else
 			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
@@ -167,7 +171,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

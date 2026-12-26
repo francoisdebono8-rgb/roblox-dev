@@ -130,6 +130,7 @@ local function named(parent,z)
 	end
 	return q
 end
+P.named=named -- (Client/DuelPage: a name over a body)
 function P.new(ui)
 	local self=setmetatable({ui=ui,on=false,mode=nil,bodies={}},P)
 	local ground=K.make("Frame",ui.glass or ui.gui,{Name="FightPosterGround",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=if ui.glass then 40 else 68})
@@ -259,13 +260,13 @@ function P:say(data,h,b)
 		self.placeAt={UDim2.fromOffset(P.edge(M,W,H,H)+px(M.place[1]),top(H-px(M.place[2]),z)),UDim2.fromOffset(px(M.name[1]),top(H-px(M.place[2]),z))}
 	end
 end
--- ROUND 2, BEGIN: one word in the middle, a red line under it, a line of words.
-function P:shout(word:string,note:string)
+-- ROUND 2, BEGIN, K.O.: one word, a red line under it, a line of words. `down`: its middle, down the screen.
+function P:shout(word:string,note:string,down:number?)
 	local M,u=self.M,self.u
 	if self.shouted==word.."|"..note..self.laid then return end
 	self.shouted=word.."|"..note..self.laid
 	local cap=self.big.set(word,M.big[2]*u,M.big[3]*u,C.night,self.view.X*.8)
-	self.bigAt=Vector2.new(self.view.X/2-self.big.width/2,self.view.Y*M.big[1]-cap/2)
+	self.bigAt=Vector2.new(self.view.X/2-self.big.width/2,self.view.Y*(down or M.big[1])-cap/2)
 	self.bigLine.Size=UDim2.fromOffset(self.big.width*1.02,M.under*u);self.bigLine.Position=UDim2.fromOffset(self.view.X/2,self.bigAt.Y+cap*1.12)
 	local z=math.max(M.note*F.EM*u,14)
 	self.note.TextSize=z;self.note.Size=UDim2.fromOffset(0,z);self.note.Text=note
@@ -274,8 +275,19 @@ end
 
 -- ------------------------------------------------------------------ what it follows
 -- (Client/UI, each time it draws: `now` the server's clock)
+-- (27/12, the DESIGN's run: « K.O. garde l'ancienne lettre rouge et blanche ») K.O. in the same hand, struck under the two
+-- bodies (as the old one: UI.KO_AT): the one who stands and the one who fell both in sight.
+P.KO=.82
+function P:fallen(data,h,b)
+	if self.epoch~=data.epoch or not self.at then self:close();self.epoch=data.epoch;self:lay();self:say(data,h,b) end
+	self:lay()
+	self:shout("K.O.","",P.KO)
+	if self.mode~="ko" then self.mode="ko";self.t0=os.clock();self.still=K.reduced() end
+	self:step()
+end
 function P:follow(data,h,b,now:number)
 	if not self.on then return end
+	if data.phase=="Duel" and data.ko==true and (data.intro or 0)<=0 and h and b then return self:fallen(data,h,b) end
 	if data.phase~="Duel" or (data.intro or 0)<=0 or not h or not b then
 		if self.mode then self:close() end
 		return
@@ -284,7 +296,8 @@ function P:follow(data,h,b,now:number)
 	self.total=math.max(self.total or 0,data.intro)
 	self:lay()
 	local ui=self.ui
-	local said=self.laid..tostring(data.epoch)
+	-- (27/12) said again when what is said has changed: a name that comes after the first picture
+	local said=table.concat({self.laid,tostring(data.epoch),ui.fullName(h),ui.fullName(b),tostring(h.whoSub),tostring(b.whoSub),if data.dare then "dare" else ""},"|")
 	if self.saidFor~=said then self.saidFor=said;self:say(data,h,b) end
 	local phase,since=nil,nil
 	if data.dare then phase,since=ui.darePhase(data.dare,now) end
@@ -320,7 +333,7 @@ function P:step()
 	self.ground.Visible=poster
 	self.disc.Visible=poster
 	for i=1,2 do self.holds[i].Visible=poster end
-	local big=mode=="round" or mode=="begin"
+	local big=mode=="round" or mode=="begin" or mode=="ko"
 	self.big.gui.Visible=big;self.bigLine.Visible=big;self.note.Visible=big and self.note.Text~=""
 	self.place_.Visible=(poster or names) and M.place~=nil
 	-- (over the street the words are ivory and need their line; on the night they do not)
@@ -328,6 +341,9 @@ function P:step()
 		self.film=names
 		for i,t in {self.subs[1],self.subs[2],self.place_} do t.TextColor3=if names then C.ivory else P.PALE[math.min(i,2)] end
 		for _,h in {self.halos[1],self.halos[2],self.placeHalo} do h.Enabled=names;h.Thickness=2.6 end
+		-- (27/12, the DESIGN's run: « la ligne sous le nom passe derrière la jambe ») pale words on a bare leg: their dark line
+		-- stays on the poster too, unseen on the night it has the colour of
+		if not names then self.halos[2].Enabled=true end
 	end
 	if self.placeAt then self.place_.Position=self.placeAt[if names then 2 else 1] end
 	-- which of the two is on the screen: both on the poster, one after the other while the lens goes from one to the other
@@ -373,7 +389,7 @@ function P:step()
 	end
 	if big and self.bigAt then
 		local k=ease(t,0,.14)
-		self.big.gui.Position=UDim2.fromOffset(self.bigAt.X,self.bigAt.Y-(1-k)*26*u)
+		self.big.gui.Position=UDim2.fromOffset(self.bigAt.X,self.bigAt.Y-(1-k)*(if mode=="ko" then 80 else 26)*u)
 		self.big.gui.Visible=k>.15
 		self.bigLine.ImageTransparency=1-ease(t,.08,.14)
 		self.note.TextTransparency=1-ease(t,.12,.16);self.noteHalo.Transparency=self.note.TextTransparency

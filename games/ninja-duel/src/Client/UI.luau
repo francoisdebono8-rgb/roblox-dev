@@ -2199,6 +2199,14 @@ function UI:buildDare()
 	create("UIStroke",word,{Color=MANGA.red,Thickness=6,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.dareVS=vs
 end
+-- The DESIGN's linen in the bubble's place, or the bubble again (F3).
+function UI:spokenLook(on:boolean)
+	self.spokenOn=on;self.spokenSaid=nil
+	for _,g in self.dareBubble:GetChildren() do if g:IsA("GuiObject") and not (self.spoken and g==self.spoken.page) then g.Visible=not on end end
+	if on and not self.spoken then self.spoken=require(script.Parent.SpokenInk).new(self.dareBubble,71) end
+	if self.spoken then self.spoken.page.Visible=on end
+	if not on then self.dareBubble.Size=UDim2.fromOffset(560,150) end
+end
 -- The ground of the two bands of « VS », on the glass (Client/Glass): there when their
 -- words are.
 function UI:introBands()
@@ -2215,6 +2223,8 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 	if poster and phase=="vs" then phase=nil end
 	if not phase and not self.dareBubble then return end
 	self:buildDare()
+	-- (27/12) what he says, on the DESIGN's linen while his pages are on (Client/SpokenInk)
+	if (poster==true)~=(self.spokenOn==true) then self:spokenLook(poster==true) end
 	self.dareBubble.Visible=phase=="line"
 	self.dareVS.Visible=phase=="vs"
 	-- the bands of the usual intro wait behind the dare
@@ -2232,6 +2242,16 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 		self.dareLine.Text=dare.line or ""
 		local camera=workspace.CurrentCamera
 		local f=UI.hudFit(camera.ViewportSize)
+		local w,h=560,150
+		if self.spokenOn then
+			local said=who.."|"..(dare.line or "").."|"..f
+			if self.spokenSaid~=said then
+				self.spokenSaid=said
+				local a,b=self.spoken:say(require(script.Parent.PageMenu).words(who),dare.line or "",f)
+				self.dareBubble.Size=UDim2.fromOffset(a,b)
+			end
+			w,h=self.dareBubble.Size.X.Offset,self.dareBubble.Size.Y.Offset
+		end
 		local head=theirs and theirs:FindFirstChild("Head")
 		if self.dareShown~=dare.at then
 			self.dareShown=dare.at
@@ -2248,8 +2268,9 @@ function UI:dare(data,mine,theirs,FaceCam,now)
 		if head then
 			local p,on=camera:WorldToViewportPoint(head.Position+camera.CFrame.UpVector*(self.dareOver or 1.4))
 			if on then
-				local at=UI.bubbleAt(camera.ViewportSize,p.X-self.gui.AbsolutePosition.X,p.Y,560*f,150*f,f)
+				local at=UI.bubbleAt(camera.ViewportSize,p.X-self.gui.AbsolutePosition.X,p.Y,w*f,h*f,f)
 				self.dareBubble.Position=UDim2.fromOffset(at.x,at.foot)
+				if self.spokenOn then self.spoken:point(if at.side then nil else at.tail/f,at.side) return end
 				-- its corner comes out by 27 px at scale 1, under the page or on its side
 				self.dareTail.Position=if at.side then UDim2.new(if at.side<0 then 1 else 0,(if at.side<0 then -6 else 6)-23,.5,-23) else UDim2.new(.5,at.tail/f-23,1,-29)
 				self.dareSeam.Size=if at.side then UDim2.fromOffset(9,44) else UDim2.fromOffset(44,9)
@@ -2472,7 +2493,8 @@ function UI:render(data)
 		-- (the round of one jutsu: his techniques are in sight, he is picking one)
 		if not data.lastJutsu then return end
 	end
-	if data.ko and not self.ko.Visible then
+	if not data.ko then self.koSaid=nil elseif not self.koSaid then
+		self.koSaid=true
 		-- The knockout whitens the screen for an instant.
 		pcall(function()
 			self.koFlash=self.koFlash or frame(self.glass or self.hud,UDim2.fromScale(0,0),UDim2.fromScale(1,1),palette.paper,1)
@@ -2482,7 +2504,8 @@ function UI:render(data)
 		self.ko.TextSize=170
 		Tween:Create(self.ko,TweenInfo.new(.35,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{TextSize=120}):Play()
 	end
-	self.ko.Visible=data.ko==true
+	-- (27/12) with the DESIGN's pages the poster strikes it, in his letters (Client/FightPoster:fallen)
+	self.ko.Visible=data.ko==true and not (self.poster and self.poster.on)
 	self.round.Text=if data.matchPoint and data.ko then "MATCH" else "ROUND "..(data.round or 1)
 	-- (in the tournament, the stage of the bracket under the round)
 	self.roundSub.Text=if data.cup and data.cup.next and data.cup.next.roundName then data.cup.next.roundName else UI.stageName(data)

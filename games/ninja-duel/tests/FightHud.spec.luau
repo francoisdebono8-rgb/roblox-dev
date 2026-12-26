@@ -234,6 +234,13 @@ test("a line of the fight in small letters, the keys as they are on the keyboard
 	assert(F.line("SŌSHŪHA")=="Sōshūha" and F.line("A CLEAN HIT")=="A clean hit",F.line("A CLEAN HIT"))
 	assert(F.line("R1 + □")=="R1 + □" and F.line("STRIKE X3")=="Strike x3" and F.line(nil)=="" and F.line("")=="")
 	assert(F.line("Already small, left alone")=="Already small, left alone")
+	-- (27/12, the DESIGN's run: « “again! Right now! », « Naruto uzumaki rendan »)
+	assert(F.line("“AGAIN! Right now!”")=="“Again! Right now!”" and F.line("(WAIT)")=="(Wait)" and F.line("“")=="“",F.line("“AGAIN! Right now!”"))
+	for _,q in {{"NARUTO UZUMAKI RENDAN","Naruto Uzumaki Rendan"},{"E, THEN HEAVY: NARUTO RENDAN","E, then heavy: Naruto Rendan"},{"LEARN THE PRIMARY LOTUS FIRST","Learn the Primary Lotus first"},{"CLOSED BY FLYING THUNDER GOD","Closed by Flying Thunder God"}} do
+		assert(F.plain(q[1])==q[2] and F.plain(q[2])==q[2],q[1]..": "..F.plain(q[1]).." / "..F.plain(q[2]))
+	end
+	for i=1,900 do F.plain("LEFT "..i.." S") end
+	assert(F.plain("PARRY! • HIT BACK")=="Parry! • Hit back")
 end)
 test("what is written under his chakra: only what changes the fight, the seconds apart from their number",function()
 	local words,own=F.under({says=1},"BYAKUGAN FULL FIELD  7.2s",2)
@@ -280,6 +287,13 @@ test("the row follows what the screen before it decided: the cards that show, th
 	ui.jutsuCaption.Visible=true;ui.jutsuCaption.Text="C +"
 	h.sealReady={[2]={remaining=3.2}}
 	fight:draw(duel(h,b,{sealPage=true}),h,b,false)
+	-- (27/12) the round over, nothing to press: the foot of the screen is K.O.'s; the next round it is all back
+	ui.controlsChip.Visible=true
+	fight:draw(duel(h,b,{ko=true}),h,b,false)
+	for i=1,4 do assert(not fight.seals[i].box.Visible,"seal "..i.." under K.O.") end
+	assert(not fight.ult.box.Visible and not fight.chord.Visible and not fight.help.word.Visible and not fight.help.key.cap.Visible,"something to press under K.O.")
+	fight:draw(duel(h,b,{sealPage=true}),h,b,false)
+	assert(fight.seals[2].box.Visible and fight.help.word.Visible,"it does not come back");ui.controlsChip.Visible=false
 	assert(fight.seals[2].name.Text==Fighters.Lion.SealJutsu[2].Name and fight.seals[2].left.Text=="4" and fight.chord.Visible and fight.chord.Text=="C +")
 	-- a technique closed by the tree: what opens it, no price, no seconds
 	h.techniques[1].locked=true;ui.techniqueButtons[1].status.Text="ON YOUR TREE"

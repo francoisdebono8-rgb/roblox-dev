@@ -16,7 +16,13 @@ function of its class:
     function Leap.flight(...) end ... self.flight=nil ... if self.flight then
 
 A field left nil gives the class's function back (__index), so the test is always true:
-the village's chakra leap failed every frame that way. It needs no Selene and no network:
+the village's chakra leap failed every frame that way. And (27/12) for a sign that is not plain ASCII between the
+brackets of a pattern:
+
+    string.gsub(text,"%s*[•▪]%s*",", ")
+
+A Lua pattern reads bytes: the set holds the three bytes of each sign, and one « • » gave three commas on the
+village's goal (« the Loudmouth, , , the Ramen Stand »). It needs no Selene and no network:
 
     python3 tools/syphodev/lint_src.py          (from games/ninja-duel; in tests/run.sh)
 """
@@ -82,7 +88,33 @@ def shared_names():
     return found
 
 
+# A set of a pattern that holds a sign of several bytes, in a call that reads patterns.
+WIDE = re.compile(r"\b(?:gsub|gmatch|match|find)\s*\(|:(?:gsub|gmatch|match|find)\s*\(")
+SET = re.compile(r"\[[^\]\n]*[^\x00-\x7F][^\]\n]*\]")
+
+
+def wide_sets():
+    """A pattern with a non-ASCII sign between brackets: it is matched byte by byte."""
+    found = []
+    for path in sorted(ROOT.rglob("*.luau")):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("--") or not WIDE.search(line):
+                continue
+            for text in re.findall(r'"((?:[^"\\]|\\.)*)"', line.split(" -- ", 1)[0]):
+                if SET.search(text):
+                    found.append(f"{path.relative_to(ROOT.parent)}:{n}: a sign of several bytes between brackets, "
+                                 f"read byte by byte: {text[:60]}")
+    return found
+
+
 if __name__ == "__main__":
+    wide = wide_sets()
+    for b in wide:
+        print(b)
+    if wide:
+        print(f"FAIL {len(wide)} pattern(s) with a sign that is not ASCII between brackets")
+        sys.exit(1)
+    print("PASS no pattern reads a sign byte by byte in src/")
     shared = shared_names()
     for b in shared:
         print(b)

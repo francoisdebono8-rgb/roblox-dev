@@ -103,7 +103,17 @@ local LONG={["Ā"]="ā",["Ē"]="ē",["Ī"]="ī",["Ō"]="ō",["Ū"]="ū"}
 local function low(t)
 	return (string.gsub(string.gsub(t,"[A-Z]",function(c) return string.char(string.byte(c)+32) end),utf8.charpattern,LONG))
 end
-local function up(w) local n=utf8.offset(w,2) or #w+1;return Text.upper(string.sub(w,1,n-1))..string.sub(w,n) end
+-- (27/12, the DESIGN's run: « “again! Right now! ») its first letter, past the quote or the bracket that opens it
+local OPENS={["“"]=true,["”"]=true,["‘"]=true,["’"]=true,["«"]=true,["("]=true,['"']=true,["'"]=true}
+local function up(w)
+	local at=1
+	while at<=#w do
+		local n=utf8.offset(w,2,at) or #w+1
+		if not OPENS[string.sub(w,at,n-1)] then return string.sub(w,1,at-1)..Text.upper(string.sub(w,at,n-1))..string.sub(w,n) end
+		at=n
+	end
+	return w
+end
 -- A line of the fight in sentence case, its keys left as they are written on them.
 local KEYS={LMB=true,RMB=true,MMB=true,SPACE=true,SHIFT=true,CTRL=true,TAB=true,ALT=true,ESC=true,["D-PAD"]=true,OPTIONS=true,TOUCHPAD=true,["K.O."]=true}
 function F.line(t:string?):string
@@ -135,11 +145,19 @@ local function names()
 		local Kit=require(Shared.KitTexts)
 		for _,id in require(Shared.BetaRoster) do add(words(Kit.name(id))) end
 	end)
+	-- (27/12: « Naruto uzumaki rendan ») a technique is a name too
+	pcall(function()
+		local Fighters=require(Shared.Fighters)
+		for _,id in require(Shared.BetaRoster) do
+			for _,list in {Fighters[id].Techniques or {},Fighters[id].SealJutsu or {}} do for _,t in list do add(t.Name);add(t.CardName) end end
+		end
+		add("Naruto Rendan") -- (as its cue says it: Server/Legion)
+	end)
 	pcall(function() for _,list in require(Shared.Ranked).Ranks do local n=list.name;proper[n]=string.sub(n,1,1)..string.lower(string.sub(n,2)) end end)
 	proper["RYŌ"]="Ryō";proper["KONOHA"]="Konoha"
 	return proper
 end
-local said={}
+local said,saidMany={},0
 -- `more`: names this line may hold ({[in capitals]=as written}).
 function F.plain(t:string?,more):string
 	if type(t)~="string" or t=="" then return "" end
@@ -158,12 +176,16 @@ function F.plain(t:string?,more):string
 		while true do
 			local a,b=string.find(s,p[1],from,true)
 			if not a then break end
-			-- (F.line keeps each letter's length: the same place in both)
-			out=string.sub(out,1,a-1)..p[2]..string.sub(out,b+1)
+			-- (F.line keeps each letter's length: the same place in both; « Learned from the Loudmouth »: a name's own
+			-- THE follows its place in the sentence)
+			local name=if string.sub(p[2],1,4)=="The " then string.sub(out,a,a)..string.sub(p[2],2) else p[2]
+			out=string.sub(out,1,a-1)..name..string.sub(out,b+1)
 			from=b+1
 		end
 	end
 	out=string.gsub(out,"  •  ",", ")
+	-- (a line that counts seconds is never the same twice)
+	saidMany+=1;if saidMany>400 then said={};saidMany=1 end
 	said[t]=out
 	return out
 end
@@ -560,10 +582,10 @@ function F:draw(data,h,b,pad)
 		set(H.box,"Visible",true)
 	elseif self.hits.box.Visible and now-(self.hits.last or 0)>.5 then self.hits.box.Visible=false;self.hits.shown=0 end
 	-- the lines it keeps
-	for _,t in self:lines() do if t.Text~="" then set(t,"Text",F.line(t.Text)) end end
+	for _,t in self:lines() do if t.Text~="" then set(t,"Text",F.plain(t.Text)) end end
 	-- (« TAB   CONTROLS »: its key, then the word)
 	local chip,help=self.ui.controlsChip,self.help
-	local told=chip~=nil and chip.Visible and string.match(chip.Text,"^(.-)%s%s+") or nil
+	local told=chip~=nil and chip.Visible and data.ko~=true and string.match(chip.Text,"^(.-)%s%s+") or nil
 	set(help.key.cap,"Visible",told~=nil);set(help.word,"Visible",told~=nil)
 	if told then
 		F.write(help.key,told)
@@ -574,6 +596,12 @@ end
 -- The techniques and the ultimate.
 function F:below(data,h,pad)
 	local ui=self.ui
+	-- (27/12) the round is over: nothing is left to press, and K.O. is struck there (Client/FightPoster:fallen)
+	if data.ko==true then
+		for _,q in self.seals do set(q.box,"Visible",false);q.id=nil end
+		set(self.chord,"Visible",false);set(self.ult.box,"Visible",false)
+		return
+	end
 	local page=if data.sealPage and ui.sealTurned then "seals" elseif data.chakraPage and ui.techniqueButtons[1].box.Visible and not ui.techniqueButtons[1].icon.Visible then "chakra" else nil
 	local Fighters=require(Shared.Fighters)
 	local def=Fighters[h.fighterId or ""]

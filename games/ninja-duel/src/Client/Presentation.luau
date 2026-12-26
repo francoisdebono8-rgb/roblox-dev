@@ -225,7 +225,8 @@ function Presentation:leadLocal(actor,drawn,dt)
 		local g=self.movePrediction
 		if g then g.covered=(g.covered or 0)+want.Magnitude*dt end
 	elseif free then
-		local dir=self.inputDir or Vector3.zero
+		-- (while he is presented he keeps his place: Server/Combat.presented)
+		local dir=if self.announced then Vector3.zero else self.inputDir or Vector3.zero
 		dir=Vector3.new(dir.X,0,dir.Z)
 		if dir.Magnitude>1 then dir=dir.Unit end
 		local def=Fighters[actor.fighterId]
@@ -368,12 +369,19 @@ function Presentation:dashes(h,v,data,dt)
 	if gap>(tune.Range or 48) then return false end
 	return true
 end
+-- (27/12) A press the server is sure to refuse once it gets there, `ahead` seconds from now: the round is still announced
+-- (Server/Combat.requestInner « Intro »), or it is over. The body started its blow or its dash all the same, a step or two
+-- on, then came back. (pure)
+function Presentation.closed(data,ahead:number):boolean
+	return (data.ko~=nil and data.ko~=false) or (data.intro or 0)>ahead
+end
 function Presentation:predictMove(action,data,ahead)
 	local h=data and data.human
 	if not h or h.wall or h.groundPose or (h.health or 1)<=0 or (h.guess and h.guess.held) then return end
 	if h.reaction and action~="Dodge" then return end
 	local now=os.clock()
 	ahead=ahead or self:pressAhead(data)
+	if Presentation.closed(data,ahead) then return end
 	local def=Fighters[h.fighterId]
 	local root=nil
 	pcall(function()
@@ -797,6 +805,7 @@ function Presentation:predictStrike(action,data,now,ahead)
 	if h.throwKind and (h.throwElapsed or 99)<(h.throwRelease or .1) then return end
 	now=now or os.clock()
 	ahead=ahead or self:pressAhead(data)
+	if Presentation.closed(data,ahead) then return end
 	-- (25/12, measured on fast clicks: a contact played for a blow that never was, the
 	-- string's own rhythm blurred by it) his last blow is on its way and the server has not
 	-- shown it yet: this press waits behind it, it does not start the same one again
@@ -1133,6 +1142,7 @@ end
 -- frame; advance each track and draw the body on it (position and facing).
 function Presentation:smoothStep(data,dt)
 	if not data or data.phase~="Duel" then return end
+	self.announced=(data.intro or 0)>(Config.IntroBegin or .75)
 	local character=game:GetService("Players").LocalPlayer.Character
 	local folder=character and character.Parent
 	-- (the one who is held is drawn after the one who holds him)

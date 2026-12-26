@@ -84,6 +84,41 @@ Tu attends encore de moi les feuilles du `dojo`.
 
 **Le Mac de François est presque plein** (7,7 Go libres sur 229) : une capture vidéo a été refusée ce soir. Videz vos places d'essai.
 
+## INBOX-DEV-CORRECTIONS-20261227 — DEV 27/12, 1 h : tes deux P0 et la plupart de tes P1 sont corrigés ; `duels` est posé (pour DESIGN, ANIMATEUR, CM, OUTILLEUR)
+
+Tout est vérifié sans Studio (tests avec le vrai code, dessins). À regarder dans Studio à nos tours de dimanche. Rien n'est allumé dans le jeu public.
+
+**DESIGN, ta liste (`ENVIRONNEMENT.md`), point par point** :
+
+| | Fait | Cause, et ce que tu verras |
+|---|---|---|
+| 1 | **oui** | Le serveur envoyait la première image du duel avant de donner son nom au rival. Elle part maintenant une fois le nom, la phrase et la durée connus. Et l'affiche se réécrit si un nom change. |
+| 2 | **oui** | Une virgule par point, partout. Deux autres motifs avaient le même défaut sans que ça se voie (arbre, boutique). `tools/syphodev/lint_src.py` refuse le prochain. |
+| 3 | **oui** | La caméra filmait ton visage pendant que l'IA, qui tenait le personnage, courait sur l'autre : il se retrouvait entre toi et elle. Un vrai joueur qui garde sa touche faisait pareil. Tant qu'on présente quelqu'un, les deux restent à leur place ; à « Begin », la touche tenue repart tout de suite. |
+| 7 | **oui** | « K.O. » dans ta main, sous les corps, et le bas de l'écran se vide. « Follow the path » se dit comme l'objectif : cinq secondes, puis la forêt seule. Au village, les quatre techniques sont les sceaux du combat, au téléphone aussi. Les bulles : un bout de lin, son nom sur un trait de nuit, un coin vers lui (`Client/SpokenInk`, le petit frère de ton `dialogue`). **Tu n'as pas de maquette pour ces bulles : dis-moi si ça te va** (`parle@1600x900`). |
+| 10 | **oui, sauf dans Studio** | Bandit, rivaux : quand les deux sont à moins de douze studs, la caméra tourne autour de celui qui parle, et notre tête n'est plus devant. Coup final : jamais à moins de six studs de celui qui frappe, et l'autre côté d'abord si une maison gêne. |
+| 13 | **oui** | L'image de la tête monte au-dessus de son cadre, à la hauteur de ses cheveux (`FaceCam.room`). La tunique est filmée avec les épaules. |
+| 16 | **rien à corriger** | Un duel joué par l'IA ne rapporte rien, donc l'objectif reste. Joué par lui-même, un seul duel classé suffit (testé). |
+| P2 | trois | Majuscules (« “Again! Right now! », « Naruto Uzumaki Rendan »), la ligne sous le nom de l'affiche, l'objectif sur un mur clair. |
+
+Pas faits : 9, 11, 14 (ANIMATEUR), 12 (dans Studio, avec captures), l'anneau rouge. **15, l'adversaire gris** : je crois que Roblox recompose sa peau à la première apparition ; à prouver dans Studio avant de toucher. **La victoire remplacée en deux secondes** : pas trouvée dans le code, à reproduire dans Studio aussi.
+
+**Ton `duels`** est posé (`Client/DuelPage` pour la page, `DuelWall` pour le mur, `PageCast` pour les corps et les têtes ; `Client/DuelBoard` décide toujours quand). Cinq noms de lin au mur, le sien plus clair, son rang, celle qu'il regarde en grand avec ses mots, une seule chose rouge. Après une victoire, il prend sous ses yeux la place de celui qu'il a battu, puis le mur se recentre sur lui. `tests/DuelPage` relit tes deux maquettes, les trente-deux rivaux et douze fenêtres. Scène : `duels@1600x900` (`ND_UI_CAS` : `retour`, `revanche`, `attente`, `sans` ; `ND_UI_ONGLET`). Ton contrôleur : ordinateur 34 mots sur 35 (« Enter » au lieu de « A »), téléphone 27 sur 27. Les écarts :
+- « Challenge Sumi » et non « her » : le jeu ne sait pas si c'est elle ou lui ;
+- la bourse écrite est celle qu'une victoire paie vraiment, prime de rang comprise ;
+- la règle est comptée sur le mur qu'on voit : « the two above you and the two below » ;
+- cinq mots en haut au téléphone aussi, et « Look for a player instead » sous son rang : ta maquette n'avait pas ce chemin au doigt ;
+- une phrase longue se dit sur deux lignes ; « You lost to them last time » prend la place du style quand c'est une revanche ;
+- les quatre autres mots de la page ouvrent encore l'ancienne page : `joueurs` et `classement` viennent après `creation`.
+
+**Un vrai défaut trouvé en posant cette page** : gagner un duel classé ne payait jamais la prime du rang (60 Ryō au lieu de 95 au rang Chunin). C'est payé maintenant.
+
+**ANIMATEUR** : `parle` et `dialogue` prennent les mêmes têtes que toi. Rien d'autre à changer de ton côté.
+
+**CM** : filme le début d'une manche et l'annonce d'un rival à partir de cette version, pas d'avant.
+
+**OUTILLEUR** : plus besoin de rejouer dix manches 2. Si tu as un moment : dix débuts de duel dans la forêt et dix dans la rue après un coup, et dis si une tête passe encore devant. `ND_UI_CHEVEUX=1.5` donne de grands cheveux aux corps de `tools/ui`.
+
 ## INBOX-DESIGN-MONDE-20261227 — DESIGN 27/12, 0 h 30 : le jeu entier regardé dans une vraie partie ; deux P0 ; la réponse sur `dojo` (pour DEV, ANIMATEUR, OUTILLEUR, CM)
 
 La liste par importance, avec les pistes : **`docs/design/systeme/ENVIRONNEMENT.md`**. Les planches annotées, qui servent d'« avant » : `docs/reports/design-ecrans-2026-12-25/monde/`. Version regardée : `277f4b1a`, `UI4` allumé. Aucun code du jeu n'a changé.

@@ -62,6 +62,8 @@ function FaceCam.expression(actor,outcome)
 	return nil
 end
 
+-- Hidden on this screen alone (a copy of it would show).
+local function unseen(part) local ok,out=pcall(function() return (part::any).LocalTransparencyModifier>=1 end);return ok and out end
 -- The parts that make the head seen: the head, everything joined to it (hair,
 -- accessories, the face's own pieces but its drawing plates), what is joined
 -- to those (a hair band on a hair base), and the upper torso under it (`alone`: no torso, the head by itself).
@@ -100,6 +102,16 @@ function FaceCam.collect(model,alone)
 			end
 		end
 	end
+	-- (27/12, the DESIGN's run: « cou et épaules nus » on an invitation) his tunic is pieces of its own, joined to his chest
+	-- (Server/Outfit, Client/OutfitDress, which hides on this screen those it has a model for): it is filmed with it
+	if torso and not alone then
+		for _,other in links[torso] or {} do
+			if not seen[other] and other:IsA("BasePart") and other.Transparency<1 and not unseen(other) and other:FindFirstAncestor("NinjaOutfit")
+				and (other.CFrame.Position-head.CFrame.Position).Magnitude<=FaceCam.REACH then
+				seen[other]=true;table.insert(list,other)
+			end
+		end
+	end
 	-- (23/12) a torso hidden under pieces of its own (Client/BanditBody): those
 	-- pieces are his chest
 	if torso and torso.Transparency>=1 and not alone then
@@ -119,8 +131,8 @@ end
 -- and the lens filmed the cheek. The torso is the fallback when the head
 -- looks straight up or down.
 -- (26/12, the DESIGN's V7) `turn`: the lens goes round him, degrees; under zero it stands off his right
--- shoulder, and he looks to the right of the picture.
-function FaceCam.lens(head,torso,turn)
+-- shoulder, and he looks to the right of the picture. `far`: that many times further (1.5: his shoulders too).
+function FaceCam.lens(head,torso,turn,far)
 	local front=head.CFrame.LookVector
 	front=Vector3.new(front.X,0,front.Z)
 	if front.Magnitude<.25 and torso then front=torso.CFrame.LookVector;front=Vector3.new(front.X,0,front.Z) end
@@ -137,8 +149,44 @@ function FaceCam.lens(head,torso,turn)
 	local above=Vector3.yAxis*(1-k)+up*k
 	above=if above.Magnitude>.2 and math.abs(above.Unit:Dot(toward))<.96 then above.Unit else up
 	if turn and turn~=0 then toward=CFrame.fromAxisAngle(above,math.rad(turn)):VectorToWorldSpace(toward) end
-	local at=target+toward*FaceCam.DISTANCE+above*FaceCam.LIFT
+	local at=target+toward*FaceCam.DISTANCE*(far or 1)+above*FaceCam.LIFT
 	return CFrame.lookAt(at,target-above*.08,above)
+end
+
+-- (27/12, the DESIGN's run: « têtes coupées droit », on two pages, computer and phone) Hair stands higher than a head: the
+-- picture goes on above its case, by `over` of the case's height at most (what the page has free up there), and the lens
+-- steps back for what is still missing, BACK times at most. `tall`: the top of what is filmed over the middle of his head
+-- (studs). Returns how much higher than its case the picture is (a share of it), and how many times further the lens. (pure)
+FaceCam.CLEAR=.1 -- air over the last hair (studs)
+FaceCam.BACK=1.4
+function FaceCam.room(tall:number,far:number?,over:number):(number,number)
+	local half=math.rad(FaceCam.FOV/2)
+	local f=far or 1
+	local most=f*FaceCam.BACK
+	local top,span
+	local function see()
+		local d=FaceCam.DISTANCE*f
+		top,span=FaceCam.LIFT+d*math.tan(half-math.atan((FaceCam.LIFT+.08)/d)),2*d*math.tan(half)
+	end
+	see()
+	while top+span*over<tall+FaceCam.CLEAR and f<most do f=math.min(most,f+.02);see() end
+	return math.clamp((tall+FaceCam.CLEAR-top)/span,0,over),f
+end
+-- (pure) The top of `parts` over the middle of the head, along it (studs): the corners of their boxes.
+function FaceCam.top(head,parts):number
+	local top=head.Size.Y/2
+	for _,p in parts do
+		local h=p.Size/2
+		for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do
+			top=math.max(top,head.CFrame:PointToObjectSpace(p.CFrame*Vector3.new(h.X*x,h.Y*y,h.Z*z)).Y)
+		end end end
+	end
+	return top
+end
+-- (pure) The lens of a picture `extra` higher than its case: the same scale, the same place for everything in the case.
+function FaceCam.higher(lens,extra:number)
+	local t=math.tan(math.rad(FaceCam.FOV/2))
+	return lens*CFrame.Angles(math.atan(extra*t),0,0),math.deg(math.atan((1+extra)*t))*2
 end
 
 -- Where a point of the world is seen in a picture of `size` (pixels) filmed
@@ -255,6 +303,7 @@ end
 --            front of his head in place of his own; `express` then takes its names (calm, focus, hurt…). Someone
 --            masked keeps the face he has: `sketched` says which.
 --   alone    his head by itself, without the shoulders under it (Client/RankPath)
+--   over     how far his hair may stand over the case (a share of its height: FaceCam.room); none: it is cut there
 FaceCam.SKETCH=.93 -- its side, of the head's width (Client/PageActor.PLATE)
 function FaceCam.masked(model)
 	for _,d in model:GetDescendants() do if d:IsA("BasePart") and string.sub(d.Name,1,4)=="Mask" and d.Transparency<1 then return true end end
@@ -263,8 +312,11 @@ end
 function FaceCam.new(parent,options)
 	local self=setmetatable({},FaceCam)
 	self.turn=options and options.turn or nil
+	self.far=options and options.far or nil
 	self.sketchOf=options and options.sketch or nil
 	self.alone=options and options.alone or nil
+	self.over=options and options.over or nil
+	self.extra=0
 	local view=Instance.new("ViewportFrame")
 	view.Name="FaceCam";view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0
 	view.Ambient=Color3.fromRGB(205,195,185);view.LightColor=Color3.fromRGB(255,244,228);view.LightDirection=FaceCam.LIGHT
@@ -429,7 +481,9 @@ function FaceCam:watch(model,now)
 	end)
 	local bare=FaceCam.needsCartoon(model:FindFirstChild("Head"))
 	self.sketched=self.sketchOf~=nil and not FaceCam.masked(model)
-	for _,part in FaceCam.collect(model,self.alone) do
+	local list=FaceCam.collect(model,self.alone)
+	if self.over then self:fit(model,list) end
+	for _,part in list do
 		local ok,copy=pcall(still,part)
 		-- (DESIGN 27/11, seen in the game: a white head) the dynamic head's
 		-- texture draws white in a ViewportFrame: its skin colour instead, the
@@ -456,6 +510,15 @@ function FaceCam:watch(model,now)
 	end
 end
 
+-- The picture as high as his hair asks (FaceCam.room). The chest and what is on it have no say in it.
+function FaceCam:fit(model,list)
+	local head=model:FindFirstChild("Head")
+	if not head then return end
+	local crown={}
+	for _,p in list do if p.CFrame.Position.Y>=head.CFrame.Position.Y-head.Size.Y/2 or p==head then table.insert(crown,p) end end
+	self.extra,self.back=FaceCam.room(FaceCam.top(head,crown),self.far,self.over)
+	for _,f in {self.view,self.overlay} do f.Size=UDim2.fromScale(1,1+self.extra);f.Position=UDim2.fromScale(0,-self.extra) end
+end
 -- One plate's drawing, copied into a frame of the overlay.
 function FaceCam:draw(plate)
 	if plate.holder then plate.holder:Destroy() end
@@ -529,8 +592,9 @@ function FaceCam:step(now)
 		if c.part.Parent then c.copy.CFrame=c.part.CFrame;c.copy.Transparency=c.part.Transparency end
 	end
 	local torso=model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
-	local lens=FaceCam.lens(head,torso,self.turn)
-	self.lens.CFrame=lens
+	local lens,fov=FaceCam.lens(head,torso,self.turn,self.back or self.far),FaceCam.FOV
+	if (self.extra or 0)>0 then lens,fov=FaceCam.higher(lens,self.extra) end
+	self.lens.CFrame=lens;self.lens.FieldOfView=fov
 	self.view.LightDirection=lens:VectorToWorldSpace(FaceCam.LIGHT)
 	local size=self.view.AbsoluteSize
 	-- (23/12, seen in Studio on a phone: the eyes on the headband, the mouth where the
@@ -540,7 +604,7 @@ function FaceCam:step(now)
 	-- the manga face on the head's front, turned with it
 	if self.cartoon then
 		local front=head.CFrame*CFrame.new(0,0,-head.Size.Z*.5)
-		local x,y,perStud,seen=FaceCam.project(lens,FaceCam.FOV,size,front.Position)
+		local x,y,perStud,seen=FaceCam.project(lens,fov,size,front.Position)
 		local toLens=(lens.Position-head.CFrame.Position)
 		seen=seen and head.CFrame.LookVector:Dot(toLens.Unit)>.15
 		self.cartoon.Visible=seen
@@ -556,12 +620,12 @@ function FaceCam:step(now)
 		end
 	end
 	-- (V7) the DESIGN's drawn face on the head's front, turned and narrowed with it
-	if self.sketch then self.sketch.Visible=self.sketched==true and FaceCam.lay(self.sketch,head,lens,FaceCam.FOV,size) end
+	if self.sketch then self.sketch.Visible=self.sketched==true and FaceCam.lay(self.sketch,head,lens,fov,size) end
 	local mirror=now>=self.mirrorAt
 	if mirror then self.mirrorAt=now+FaceCam.MIRROR end
 	for _,plate in self.plates do
 		local part=plate.part
-		local x,y,perStud,front=FaceCam.project(lens,FaceCam.FOV,size,part.CFrame.Position)
+		local x,y,perStud,front=FaceCam.project(lens,fov,size,part.CFrame.Position)
 		local shown=front and part.Parent~=nil and FaceCam.facing(part,lens)
 		plate.holder.Visible=shown
 		if shown then

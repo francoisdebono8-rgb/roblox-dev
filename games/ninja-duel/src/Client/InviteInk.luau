@@ -30,6 +30,7 @@ V.LEAN=-.9
 V.TIME={come=.26,go=.20}
 V.LINEN,V.SHADE,V.DISC,V.SOFT,V.BACK=Color3.fromHex("#EEE4CE"),Color3.fromHex("#0B0F1E"),Color3.fromHex("#8FA3DA"),Color3.fromHex("#3A332D"),Color3.fromHex("#CDBF9F")
 V.TURN=-24 -- his head looks at what is written
+V.OVER=.12 -- his hair may stand a little over the linen, never out of a phone's screen
 
 -- ------------------------------------------------------------------ pure
 local ROUNDS={"one round","first to two rounds","first to three rounds"}
@@ -236,7 +237,7 @@ function V.watch(now)
 	local model=V.other and V.other.Character
 	if not (V.head.Visible and model) or V.cam==false then return end
 	if not V.cam then
-		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(V.head,{turn=V.TURN,sketch=function(mood) return I.picture("face_"..mood) end}) end)
+		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(V.head,{turn=V.TURN,over=V.OVER,sketch=function(mood) return I.picture("face_"..mood) end}) end)
 		V.cam=ok and cam or false
 		if not V.cam then return end
 	end

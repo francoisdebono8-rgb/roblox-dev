@@ -514,6 +514,8 @@ function Gui.dump(root)
 				tile={o.TileSize.X.Offset*b.s+o.TileSize.X.Scale*b.w,o.TileSize.Y.Offset*b.s+o.TileSize.Y.Scale*b.h},rect={o.ImageRectOffset.X,o.ImageRectOffset.Y,o.ImageRectSize.X,o.ImageRectSize.Y}}
 		elseif r.class=="ViewportFrame" then
 			n.viewport=true
+			-- (26/12) un corps qui arrive ou s'en va
+			n.efface=o.ImageTransparency
 			-- (26/12) la tête filmée du combat (Client/FaceCam) : ses pièces et sa caméra, pour la voir où elle est vraiment
 			local lens=o.CurrentCamera
 			if (o.Name=="FaceCam" or o.Name=="Him") and lens then

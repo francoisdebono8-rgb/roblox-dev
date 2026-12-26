@@ -241,14 +241,16 @@ local function figure(skin,hair,cloth,legs)
 	local function part(name,size,color) local p=Gui.new("Part",m);p.Name=name;p.Size=V(table.unpack(size));p.Color=color;p.CFrame=CF.new();parts[name]=p;return p end
 	part("HumanoidRootPart",{2,2,1},skin).Transparency=1
 	part("LowerTorso",{2,.4,1},legs);part("UpperTorso",{2,1.6,1},cloth);part("Head",{1.2,1.2,1.2},skin)
-	part("Hair",{1.34,.42,1.34},hair);part("HairBack",{1.3,.9,.34},hair);part("Headband",{1.26,.2,1.26},roblox.Color3.fromRGB(70,84,120));part("Belt",{2.06,.3,1.06},roblox.Color3.fromRGB(226,72,60))
+	-- (27/12, DESIGN : « têtes coupées droit ») ND_UI_CHEVEUX : jusqu'où montent ses cheveux au-dessus du milieu de sa tête (studs)
+	local top=tonumber(process.env.ND_UI_CHEVEUX or "") or .73
+	part("Hair",{1.34,top-.31,1.34},hair);part("HairBack",{1.3,.9,.34},hair);part("Headband",{1.26,.2,1.26},roblox.Color3.fromRGB(70,84,120));part("Belt",{2.06,.3,1.06},roblox.Color3.fromRGB(226,72,60))
 	for _,side in {"Left","Right"} do
 		part(side.."UpperArm",{1,1.17,1},cloth);part(side.."LowerArm",{1,1.05,1},skin);part(side.."Hand",{1,.3,1},skin)
 		part(side.."UpperLeg",{1,1.22,1},legs);part(side.."LowerLeg",{1,1.19,1},legs);part(side.."Foot",{1,.3,1},roblox.Color3.fromRGB(30,34,60))
 	end
 	local function joint(name,a,b,c0,c1) local j=Gui.new("Motor6D",parts[b]);j.Name=name;j.Part0=parts[a];j.Part1=parts[b];j.C0=CF.new(table.unpack(c0));j.C1=CF.new(table.unpack(c1)) end
 	joint("Root","HumanoidRootPart","LowerTorso",{0,-1,0},{0,-.2,0});joint("Waist","LowerTorso","UpperTorso",{0,.2,0},{0,-.8,0});joint("Neck","UpperTorso","Head",{0,.8,0},{0,-.6,0})
-	joint("Hair","Head","Hair",{0,.52,.05},{0,0,0});joint("HairBack","Head","HairBack",{0,.1,.5},{0,0,0});joint("Headband","Head","Headband",{0,.28,0},{0,0,0});joint("Belt","LowerTorso","Belt",{0,.2,0},{0,0,0})
+	joint("Hair","Head","Hair",{0,.31+(top-.31)/2,.05},{0,0,0});joint("HairBack","Head","HairBack",{0,.1,.5},{0,0,0});joint("Headband","Head","Headband",{0,.28,0},{0,0,0});joint("Belt","LowerTorso","Belt",{0,.2,0},{0,0,0})
 	for _,e in {{"Left",-1},{"Right",1}} do
 		local s,k=e[1],e[2]
 		joint(s.."Shoulder","UpperTorso",s.."UpperArm",{k,.563,0},{-.5*k,.394,0});joint(s.."Elbow",s.."UpperArm",s.."LowerArm",{0,-.334,0},{0,.259,0});joint(s.."Wrist",s.."LowerArm",s.."Hand",{0,-.501,0},{0,.125,0})
@@ -323,6 +325,7 @@ local function opening(kind)
 	if kind=="affiche" then data.dare={kit="Mirage",who="THE WANDERER",line="Give me that.",lineFor=1.6,vsFor=1.5,at=now-1.7} end
 	if kind=="manche" then data.round=if case=="derniere" then 3 else 2;data.wins={human=if case=="derniere" then 1 else 0,bot=1} end
 	if kind=="begin" then data.intro=.6 end
+	if kind=="ko" then data.intro=.6;ui:render(data);advance(.7);data.intro=0;data.ko=true;data.bot.health=0 end
 	-- (26/12) la manche d'une seule technique, annoncée (Server/LastJutsu)
 	if case=="technique" then
 		data.round=3;data.wins={human=1,bot=1};data.lastJutsu=true;h.last={slot=2,used=false}
@@ -419,7 +422,69 @@ local function invites(where)
 	if V.q and V.came then V.came=os.clock()-1 end
 	for _=1,3 do local ok,err=pcall(V.step);if not ok then print("(invitation) "..tostring(err)) end;if Say.now then Say.came=os.clock()-1;pcall(Say.step) end;advance(1/60) end
 end
+-- (26/12) la page des duels (Client/DuelPage) : ND_UI_ONGLET (ladder), ND_UI_POINTS, ND_UI_CHOIX (qui il regarde), ND_UI_CAS
+-- (« retour » : il vient de battre celui du dessus ; « revanche » ; « attente » ; « sans » : pas encore de maître ; « dessin » :
+-- l'échelle de la maquette), ND_UI_APRES
+local function duels(tab)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Ranked,Rivals,Shop=H.load("Shared/Ranked"),H.load("Shared/Rivals"),H.load("Shared/Shop")
+	local case=process.env.ND_UI_CAS
+	local rgb=roblox.Color3.fromRGB
+	local k=table.clone(kits)
+	k.owned={Lion=true};k.selected="Lion"
+	local r=Ranked.new();r.rating=tonumber(process.env.ND_UI_POINTS or "1262");r.peak=r.rating;r.games=40;r.wins=26
+	local record=Rivals.new()
+	if case=="revanche" then record.revenge=process.env.ND_UI_CHOIX or "ito" end
+	k.ranked=Ranked.view(r);k.ladder=if case=="attente" then nil else Rivals.view("2026-12-25",record,r,"ForgeStudio")
+	if case=="sans" then k.owned={};k.needStarter=true end
+	if case=="dessin" then
+		-- l'échelle dessinée par DESIGN, mot pour mot (tools/design/controle/comparer.py)
+		r.rating=1390;k.ranked=Ranked.view(r)
+		local rows={}
+		for i,q in {{"riku",1310},{"sumi",1290},{false,1262},{"jun",1244},{"yuki",1231}} do
+			local v=q[1] and Rivals.of(q[1]) or nil
+			rows[i]={place=10+i,rating=q[2],id=v and v.id,me=v==nil or nil,name=v and v.name or "ForgeStudio",kit=v and v.kit,can=v and true or nil,win=22,loss=-9}
+		end
+		k.ladder={place=13,of=33,next="sumi",why="climb",rows=rows}
+	end
+	-- (les corps : des blocs aux couleurs de chacun)
+	local Cast=H.load("Client/PageCast")
+	local bodies={}
+	local function tone(id,slot) local c;pcall(function() for _,v in Shop.item(id).colors do c=c or v end;c=Shop.item(id).colors[slot] or c end);return c and rgb(c[1],c[2],c[3]) or rgb(90,96,120) end
+	Cast.rival=function(id)
+		if not bodies[id] then local q=Rivals.of(id);bodies[id]=figure(rgb(table.unpack(Rivals.SKINS[q.skin])),tone(q.look.hairColor,"Hair"),tone(q.look.top),tone(q.look.bottom));stand(bodies[id]) end
+		return bodies[id]
+	end
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
+	b:show(k,tab)
+	local page=b.leaf
+	if not page then print("(duels) pas de page") return ui end
+	if process.env.ND_UI_CHOIX and page.part.choose then page.part:choose(process.env.ND_UI_CHOIX) end
+	local at=tonumber(process.env.ND_UI_APRES or "") or 9
+	local function film(t,n)
+		page.t0,page.t1=os.clock()-t,os.clock()-t
+		for _,key in {"since","planAt","actAt"} do if page.part[key] then page.part[key]=os.clock()-t end end
+		for _=1,n do local ok,err=pcall(page.step,page,1/60);if not ok then print("(duels) "..tostring(err));break end;advance(1/60) end
+	end
+	if case=="retour" then
+		-- il battait celui du dessus : son rang d'après, la page rouverte
+		film(9,20);b:hide()
+		local over=nil;for i,row in k.ladder.rows do if row.me then over=k.ladder.rows[i-1] end end
+		r.rating+=over.win;Rivals.record(record,"2026-12-25",over.id,true,over.win)
+		k=table.clone(k);k.ranked=Ranked.view(r);k.ladder=Rivals.view("2026-12-25",record,r,"ForgeStudio")
+		b:show(k,tab)
+		local from,t=os.clock()+5,0
+		env.os=setmetatable({clock=function() return from+t end},{__index=os})
+		page.t0,page.t1=from,from;page.part.planAt=from;page.part.since=from
+		while t<at do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(duels) "..tostring(err));break end;advance(1/60) end
+	else film(at,90) end
+	return ui
+end
 local SCENES={
+	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
 	chemin=function()
 		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
@@ -447,6 +512,7 @@ local SCENES={
 	entree=function() return opening("noms") end,
 	manche=function() return opening("manche") end,
 	begin=function() return opening("begin") end,
+	ko=function() return opening("ko") end,
 	victoire=function() return ending(true) end,
 	perdu=function() return ending(false) end,
 	resultat=function() return (result(true)) end,
@@ -602,6 +668,26 @@ local SCENES={
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,
 	lecon=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{tutorial={index=3,total=9,title="Run up the wall, then rebound",key="MOVE INTO THE WALL, THEN SPACE",pad="× AT THE WALL",touch="Push into the wall, then JUMP",id="wall"}})) end,
 	coach=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{first={title="WATCH OUT!",line=""},tutorial={index=1,total=6,title="He's attacking: guard",key="HOLD F",pad="L1",touch="Hold GUARD",id="guard",first=true,coach=true}})) end,
+	-- (27/12) ce que quelqu'un dit au-dessus de sa tête, sur le lin de DESIGN (Client/SpokenInk) : ND_UI_DITLE « nom|phrase »,
+	-- ND_UI_TETE « x|y » : où est sa tête (px)
+	parle=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPan","FightHud","SpokenInk"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local ui=interface()
+		local who,line=string.match(process.env.ND_UI_DITLE or "ONIGIRI KEN|Loser buys the rice balls.","^(.-)|(.*)$")
+		local x,y=string.match(process.env.ND_UI_TETE or "","^(%d+)|(%d+)$")
+		local camera=workspace_ and workspace_.CurrentCamera or env.workspace.CurrentCamera
+		local V=roblox.Vector3
+		local view=camera.ViewportSize
+		camera.WorldToViewportPoint=function() return V.new(tonumber(x) or view.X/2,tonumber(y) or view.Y*.52,20),true end
+		local head=Gui.new("Part");head.Name="Head"
+		local him=Gui.new("Model");head.Parent=him
+		ui:openScreen()
+		local now=H.load("Client/UI").serverNow()
+		local d={phase="Duel",epoch=1,intro=3,dare={kit="Legion",who=who,line=line,lineFor=9,vsFor=1.5,at=now}}
+		local ok,err=pcall(ui.dare,ui,d,nil,him,nil,now);if not ok then print("(parle) "..tostring(err)) end
+		advance(.5);pcall(ui.dare,ui,d,nil,him,nil,now)
+		return ui end,
 	defi=function() local ui=fight(duel(plate("Leaf"),plate("Legion"),{intro=2}))
 		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
 		local head=Gui.new("Part");head.Name="Head";head.Position=roblox.Vector3.new(W*.5,HT*.37,0);head.Size=roblox.Vector3.new(0,0,0)

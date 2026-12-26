@@ -210,6 +210,8 @@ test("dared: his line first, with nothing of ours over it; the poster; BEGIN",fu
 	assert(p.mode=="line" and not p.root.Visible and not p.ground.Visible)
 	at_(1.62);assert(p.mode=="poster" and p.ground.Visible and p.root.Visible and not p.big.gui.Visible)
 	at_(2.6);assert(p.names[1].gui.Visible and p.names[2].gui.Visible and p.subs[1].TextTransparency<.01 and p.disc.ImageTransparency<.01 and p.discScale.Scale==1)
+	-- (the other's line stands over his legs: read there too)
+	assert(p.halos[2].Enabled and p.halos[2].Transparency<.01 and hex(p.halos[2].Color)=="#2A1220" and not p.halos[1].Enabled,"pale words on a bare leg")
 	at_(3.15);at_(3.3);assert(p.mode=="begin" and not p.ground.Visible and p.big.gui.Visible and p.big.key and string.find(p.big.key,"^BEGIN") and not p.names[1].gui.Visible and not p.disc.Visible and not p.holds[1].Visible)
 	at_(3.9);assert(p.mode==nil and not p.root.Visible and not p.ground.Visible,"it stays over the fight")
 end)
@@ -230,6 +232,89 @@ test("the second round: its word, who leads, then BEGIN; the next duel starts fr
 	d.phase="Result";p:follow(d,d.human,d.bot,1010);assert(p.mode==nil and not p.root.Visible)
 	d.phase="Duel";d.epoch=2;d.round=1;d.intro=2.6;d.bot={who="SUMI",fighterId="Leaf"};clock=300;p:follow(d,d.human,d.bot,1200)
 	assert(p.mode=="names" and p.names[2].key and string.find(p.names[2].key,"^SUMI") and p.total==2.6)
+end)
+test("K.O.: in the same hand, struck once, under the two bodies; gone with the round, and with the old one",function()
+	for _,size in {{1600,900},{844,390},{1024,768}} do
+		local ui=screen(size[1],size[2],CHUNIN)
+		local p,d,at_=open(ui,{},.5)
+		at_(2.7);assert(p.mode==nil and not p.root.Visible,"something is left over the fight")
+		d.ko=true;clock=120;p:follow(d,d.human,d.bot,1020);local first=p.t0
+		assert(p.mode=="ko" and p.root.Visible and not p.ground.Visible and string.find(p.big.key,"^K%.O%."),"no K.O.")
+		clock=120.6;p:follow(d,d.human,d.bot,1020.6);assert(p.t0==first,"struck again")
+		assert(p.big.gui.Visible and p.bigLine.ImageTransparency<.01 and not p.note.Visible and not p.names[1].gui.Visible and not p.names[2].gui.Visible and not p.subs[1].Visible and not p.place_.Visible and not p.disc.Visible)
+		-- under the bodies (they stand in the middle), whole on the screen
+		local top,foot=p.big.gui.Position.Y.Offset,p.bigLine.Position.Y.Offset+p.bigLine.Size.Y.Offset
+		assert(top>size[2]*.68 and foot<size[2]*.97,string.format("%d x %d: from %.0f to %.0f",size[1],size[2],top,foot))
+		assert(math.abs(p.big.gui.Position.X.Offset+p.big.width/2-size[1]/2)<2,"not in the middle")
+		d.ko=false;d.round=2;d.epoch=2;d.intro=1.8;clock=130;p:follow(d,d.human,d.bot,1030)
+		assert(p.mode=="round" and string.find(p.big.key,"^ROUND 2"),"the next round")
+		assert(math.abs(p.big.gui.Position.Y.Offset/size[2]-(p.M.big[1]))<.2,"the round is written where K.O. was")
+		d.ko=true;d.intro=0;p:follow(d,d.human,d.bot,1031);assert(p.mode=="ko");d.phase="Result";p:follow(d,d.human,d.bot,1032);assert(p.mode==nil and not p.root.Visible)
+	end
+	-- opened in the middle of a fight (F3): it knows where to write
+	local ui=screen(1600,900,CHUNIN);local p=P.new(ui);p:turn(true)
+	local d=duel({ko=true,intro=0});clock=200;p:follow(d,d.human,d.bot,1100);assert(p.mode=="ko" and p.big.gui)
+	-- the old one is not under it, and the white of the screen comes once
+	local src=fs.readFile("src/Client/UI.luau")
+	assert(string.find(src,"self.ko.Visible=data.ko==true and not (self.poster and self.poster.on)",1,true) and string.find(src,"if not data.ko then self.koSaid=nil elseif not self.koSaid then",1,true))
+end)
+test("a name that comes after the first picture is written again; the same one is not",function()
+	local ui=screen(1600,900,CHUNIN)
+	local p,d=open(ui,dared({bot={fighterId="Lion"}}),.4)
+	assert(string.find(p.names[2].key,"^THE AVENGER"),"a prodigy's own: "..tostring(p.names[2].key))
+	d.bot={who="ONIGIRI KEN",whoSub="LEARNED FROM THE LOUDMOUTH",fighterId="Lion"}
+	p:follow(d,d.human,d.bot,1000.5)
+	assert(string.find(p.names[2].key,"^ONIGIRI KEN") and p.subs[2].Text=="Learned from the Loudmouth",p.names[2].key.." / "..p.subs[2].Text)
+	-- (each frame gives it again: written once)
+	local n,real=0,p.say
+	p.say=function(...) n+=1;return real(...) end
+	for i=1,20 do p:follow(d,d.human,d.bot,1000.5+i/60) end
+	assert(n==0,"written "..n.." times for nothing")
+	-- and no round is announced for the master (Client/UI and the poster read the same name)
+	d.dare=nil;p:follow(d,d.human,d.bot,1001);assert(n==1,"a dare that ends: "..n)
+end)
+-- (27/12, the DESIGN's run: « bulles des rivaux », a leftover of before)
+test("what someone says before a duel: on the linen, his name on the ink, whole on the screen whoever speaks, wherever he stands",function()
+	local Rivals,Banter,Forest=H.load("Shared/Rivals"),H.load("Shared/Banter"),nil
+	local Spoken=H.load("Client/SpokenInk")
+	local K=H.load("Client/PageKit")
+	local F=H.load("Client/FightHud")
+	local lines={{"FOREST BANDIT",Banter.Bandit.beforeFight}}
+	for _,r in Rivals.LIST do for turn=0,2 do table.insert(lines,{r.name,Rivals.line(r.id,"dare",turn,Banter)}) end end
+	assert(#lines>90)
+	local camera=env.workspace.CurrentCamera
+	local at=roblox.Vector2.zero
+	camera.WorldToViewportPoint=function() return roblox.Vector3.new(at.X,at.Y,20),true end
+	local head=Gui.new("Part");head.Name="Head";local him=Gui.new("Model");head.Parent=him
+	for _,s in {{1600,900},{1280,720},{844,390},{1024,768}} do
+		local ui=screen(s[1],s[2],CHUNIN);camera.ViewportSize=roblox.Vector2.new(s[1],s[2])
+		ui.poster={on=true}
+		local f=UI.hudFit(camera.ViewportSize)
+		for i,q in lines do
+			at=roblox.Vector2.new(s[1]*({.5,.1,.95})[i%3+1],s[2]*({.45,.2,.6})[i//3%3+1])
+			ui:dare({phase="Duel",dare={kit="Legion",who=q[1],line=q[2],lineFor=1.6,vsFor=1.5,at=UI.serverNow()}},nil,him,nil,0)
+			local b=ui.dareBubble
+			local p=ui.spoken
+			assert(b.Visible and p.page.Visible and p.line.Text==q[2] and p.who.Text==F.named(q[1]),q[1])
+			for _,g in b:GetChildren() do if g:IsA("GuiObject") and g~=p.page then assert(not g.Visible,"the old bubble is under it") end end
+			local w,h=b.Size.X.Offset*f,b.Size.Y.Offset*f
+			local x,y=b.Position.X.Offset-w/2,b.Position.Y.Offset-h
+			assert(x>=0 and x+w<=s[1] and y>=s[2]*.1 and y+h<=s[2],string.format("%s at %dx%d: %.0f %.0f, %.0f x %.0f",q[1],s[1],s[2],x,y,w,h))
+			assert(p.who.TextSize*f>=K.LEAST.read-.01 and p.line.TextSize*f>=K.LEAST.read,"too small to read: "..p.who.TextSize*f)
+			assert(p.line.TextBounds.Y<=p.line.Size.Y.Offset+1 and p.line.TextBounds.X<=p.line.Size.X.Offset+1,q[1].." leaves his linen")
+			assert(p.stroke.Size.X.Offset*.72>=p.who.TextBounds.X+20,"his name leaves its ink")
+			-- its corner goes down to him, or to his side
+			local over=p.tail.Position.Y.Offset>b.Size.Y.Offset*.6
+			if over then assert(math.abs(x+p.tail.Position.X.Offset*f-at.X)<=60*f+70,"its corner points beside him: "..x+p.tail.Position.X.Offset*f.." for "..at.X) end
+		end
+		-- off (F3): the bubble he had
+		ui.poster.on=false
+		ui:dare({phase="Duel",dare={kit="Legion",who="ONIGIRI KEN",line="Again?",lineFor=1.6,vsFor=1.5,at=UI.serverNow()}},nil,him,nil,0)
+		assert(not ui.spoken.page.Visible and ui.dareLine.Text=="Again?" and ui.dareBubble.Size==U.fromOffset(560,150) and ui.dareBubble:FindFirstChild("Page").Visible)
+	end
+	-- one row, two rows cut even; a short word keeps a linen of its own
+	local w,h,rows=Spoken.size(90,38,0);assert(w==Spoken.LEAST and rows==1)
+	local w2,h2,r2=Spoken.size(520,38,80);assert(r2==2 and w2<Spoken.ROOM+80 and h2>h+30)
 end)
 test("the bodies: one a frame while the other speaks, none for a duel that needs none, gone with it",function()
 	local made={}

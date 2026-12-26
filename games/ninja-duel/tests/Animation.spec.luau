@@ -892,6 +892,39 @@ test("É7, the player's own body: drawn on the present (not 45 ms behind), a dod
  assert(p.movePrediction==nil,"a pad jump in a chase window was guessed as a jump")
 end)
 
+-- (27/12) The server refuses every press until the round has begun, and once it is over
+test("a round announced, or over: a press is not guessed; the stick moves nobody before BEGIN; from BEGIN on it does",function()
+ local P=H.load("Client/Presentation")
+ local p=setmetatable({smooth={human={pos=V.new(0,3,0)},bot={pos=V.new(0,3,-8)}},clocks={},last={}},{__index=P})
+ local function press(over,ahead)
+  p.movePrediction=nil;p.prediction=nil;p.guessed=nil;p.lastDodgeGuess=-10
+  local function data() local d={human={state="Neutral",fighterId="Lion",health=100,warpSerial=0,chakra=100,dodge=0,attackSerial=0},bot={}};for k,v in over do d[k]=v end;return d end
+  P.predictStrike(p,"Attack",data(),nil,ahead);local blow=p.prediction~=nil
+  p.movePrediction=nil
+  P.predictMove(p,"Dodge",data(),ahead);local dash=p.movePrediction~=nil
+  p.movePrediction=nil
+  P.predictMove(p,"Jump",data(),ahead);local jump=p.movePrediction~=nil
+  assert(blow==dash and dash==jump,"one is guessed and not the other")
+  return blow
+ end
+ assert(press({},.05) and press({intro=0},.05),"nothing is guessed in the round")
+ assert(not press({intro=1.2},.05) and not press({intro=.3},.05),"guessed while the round is announced")
+ assert(press({intro=.04},.05),"a press that gets there once it has begun is not guessed")
+ assert(not press({ko=true},.05) and press({ko=false},.05),"guessed after the K.O.")
+ -- the stick: he is drawn where the server keeps him, up to BEGIN
+ local human={state="Neutral",fighterId="Lion",health=100}
+ for _,case in {{true,0},{false,.6}} do
+  p.lead=nil;p.movePrediction=nil;p.inputDir=V.new(1,0,0);p.announced=case[1]
+  local out
+  for _=1,8 do out=P.leadLocal(p,human,H.C.new(0,3,0),1/60) end
+  assert(if case[1] then math.abs(out.Position.X)<1e-3 else out.Position.X>case[2],string.format("announced %s: %.2f studs",tostring(case[1]),out.Position.X))
+ end
+ local begin=H.load("Shared/Config").IntroBegin
+ for _,case in {{begin+.3,true},{begin-.05,false},{0,false}} do
+  P.smoothStep(p,{phase="Duel",intro=case[1],human={},bot={}},1/60)
+  assert(p.announced==case[2],"intro "..case[1]..": "..tostring(p.announced))
+ end
+end)
 test("É7: a light pressed in reach steps the body in at once, never past the strike's reach",function()
  local P=H.load("Client/Presentation")
  local p=setmetatable({smooth={human={pos=V.new(0,3,0)},bot={pos=V.new(0,3,-8)}},clocks={},last={}},{__index=P})

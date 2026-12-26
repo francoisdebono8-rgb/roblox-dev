@@ -582,7 +582,8 @@ Panel.SUB={
 -- the end cut) Whose look it is stands on the line above: the name says the rest.
 function Panel.shortName(item):string
 	if not item.kit then return item.name end
-	local rest=string.match(item.name,"^THE .-['’]S? (.+)$") or string.match(item.name,"^.-['’]S? (.+)$")
+	local name=string.gsub(item.name,"’","'")
+	local rest=string.match(name,"^THE .-'S? (.+)$") or string.match(name,"^.-'S? (.+)$")
 	return rest or item.name
 end
 -- (DESIGN 25/12, audit UI) The little drawing of a look that is no cloth: its pose

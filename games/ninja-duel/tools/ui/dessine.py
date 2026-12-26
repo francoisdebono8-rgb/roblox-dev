@@ -266,13 +266,22 @@ class Painter:
     def body(self, c, n):
         """Un corps debout, gris : la place que prend l'avatar, rien de plus."""
         sk = self.sk
+        gone = n.get('efface') or 0
+        if gone >= .98:
+            return
+        if gone > .004:
+            c.saveLayerAlpha(None, int(255 * (1 - gone)))
         if n.get('world'):
             self.world(c, n)
+            if gone > .004:
+                c.restore()
             return
         h = min(n['h'] * .86, n['w'] * 1.9); x, y = n['x'] + n['w'] / 2, n['y'] + (n['h'] - h) / 2
         p = sk.Paint(AntiAlias=True, Color=sk.Color(150, 142, 134, 150))
         for a, b, w, k in ((0, .0, .2, .19), (0, .21, .3, .3), (-.21, .21, .1, .3), (.21, .21, .1, .3), (-.085, .53, .13, .42), (.085, .53, .13, .42)):
             c.drawRoundRect(sk.Rect.MakeXYWH(x + (a - w / 2) * h, y + b * h, w * h, k * h), h * .02, h * .02, p)
+        if gone > .004:
+            c.restore()
 
     def world(self, c, n):
         """(26/12) Les pièces filmées par une case, en boîtes, par sa vraie caméra (Client/FaceCam)."""

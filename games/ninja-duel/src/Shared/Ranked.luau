@@ -35,11 +35,12 @@ R.Ranks={
 
 function R.new() return {rating=R.START,games=0,wins=0,peak=R.START} end
 
--- The rank of a rating: {id,name,from,emblem,index}.
+-- The rank of a rating: {id,name,from,emblem,index,win}. (26/12: without `win`, what a ranked win pays on top was
+-- read here by the server and never paid.)
 function R.rank(rating)
 	local out,index=R.Ranks[1],1
 	for i,r in R.Ranks do if rating>=r.from then out,index=r,i end end
-	return {id=out.id,name=out.name,from=out.from,emblem=out.emblem,index=index}
+	return {id=out.id,name=out.name,from=out.from,emblem=out.emblem,index=index,win=out.win}
 end
 -- What a player expects to score against another (0 to 1).
 function R.expected(mine,theirs) return 1/(1+10^((theirs-mine)/400)) end

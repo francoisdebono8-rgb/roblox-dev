@@ -172,6 +172,7 @@ end
 -- UltimateScripts); in a street their lens could stand in a house or in a
 -- body. KEEP_OFF: the nearest its lens comes to a body's middle.
 Camera.KEEP_OFF=4.2
+Camera.LAST_OFF=6 -- the last blow's, the closest look at the two of them there is
 Camera.SHOT_TURNS={0,25,-25,50,-50,80,-80,120,-120}
 -- (pure) `eye` pushed out of the bodies at `bodies` (their middles). `least`:
 -- one distance for all, or a list of each one's.
@@ -184,6 +185,22 @@ function Camera.keepOff(eye,bodies,least)
 		end
 	end
 	return eye
+end
+-- (27/12, the DESIGN's run: our own head over half of the bandit who speaks; the other's back over the whole screen under
+-- « ROUND 2 ») A close shot stands between the two and films one of them. When they are nearer to each other than its lens is
+-- far (nine studs in the forest, eight in a duel a blow has opened), the other one is in the way like a wall. (pure) The share
+-- of the way along `reach` from `from` that is free of the body at `body`: BESIDE to either side of his middle, FRONT before
+-- it; one within `near` of `from` is what is filmed.
+Camera.BESIDE=2.6
+Camera.FRONT=1.8
+function Camera.past(from:Vector3,reach:Vector3,body:Vector3,near:number?):number
+	local way=Vector3.new(reach.X,0,reach.Z)
+	local to=Vector3.new(body.X-from.X,0,body.Z-from.Z)
+	if way.Magnitude<.1 or to.Magnitude<=(near or 0) then return 1 end
+	local along=to:Dot(way.Unit)
+	if along<=0 or (to-way.Unit*along).Magnitude>=Camera.BESIDE then return 1 end
+	local free=(along-Camera.FRONT)/way.Magnitude
+	return if free>=.92 then 1 else math.max(0,free)
 end
 -- (23/12, the playtest, F225: the Ōtsutsuki's hair, then his back, over the whole
 -- screen of an ultimate; F223: his horns in his own bubble) A body's size: how
@@ -203,22 +220,28 @@ end
 -- turn for the whole shot: `turn`, nil on its first frame), then brought in
 -- before what still stands in the way. `blocked(from, reach)` gives the share
 -- of the way that is free (1: all of it). (pure) Returns the lens, the turn.
-function Camera.clearShot(eye,at,blocked,turn)
+-- `beside(turned)`: the same of the bodies it must not look through (Camera.past), for a turn: `turned(v)` turns a way by it.
+function Camera.clearShot(eye,at,blocked,turn,beside)
 	local offset=eye-at
-	local function turned(deg) return if deg==0 then offset else CFrame.Angles(0,math.rad(deg),0):VectorToWorldSpace(offset) end
+	local function free(deg)
+		local spin=CFrame.Angles(0,math.rad(deg),0)
+		local function way(v) return if deg==0 then v else spin:VectorToWorldSpace(v) end
+		local reach=way(offset)
+		local share=blocked(at,reach)
+		return if beside then math.min(share,beside(way)) else share,reach
+	end
 	if turn==nil then
 		local best=-1
 		for _,deg in Camera.SHOT_TURNS do
-			local free=blocked(at,turned(deg))
-			if free>=.92 then turn=deg;break end
-			if free>best+.05 then best=free;turn=deg end
+			local share=free(deg)
+			if share>=.92 then turn=deg;break end
+			if share>best+.05 then best=share;turn=deg end
 		end
 	end
-	local reach=turned(turn or 0)
-	local free=blocked(at,reach)
-	if free<1 then
+	local share,reach=free(turn or 0)
+	if share<1 then
 		local length=reach.Magnitude
-		reach=reach.Unit*math.max(math.min(length,2.6),length*free-1.2)
+		reach=reach.Unit*math.max(math.min(length,2.6),length*share-1.2)
 	end
 	return at+reach,turn or 0
 end
@@ -1006,8 +1029,9 @@ function Camera:update(data,dt)
 		end
 		local tall=if mine then 0 else self.tall or 0
 		local closeFocus=subject+Vector3.new(0,(if dareShot then Camera.DARE_LOOK+tall*.8 else 1.3+tall*.4)-u*.3,0)
-		local reach=(if dareShot then Camera.DARE_REACH+u*1 else 6.2+u*1.2)+tall*1.6
-		local close=closeFocus+toward*reach+across*sign*(2.6-u*1.6)+Vector3.new(0,(if dareShot then .1 else .4)+u*.3,0)
+		-- how far it stands from his face, `u` through the shot
+		local function stands(k) return toward*((if dareShot then Camera.DARE_REACH+k*1 else 6.2+k*1.2)+tall*1.6)+across*sign*(2.6-k*1.6) end
+		local close=closeFocus+stands(u)+Vector3.new(0,(if dareShot then .1 else .4)+u*.3,0)
 		-- (QA 12/11: at BEGIN only the opponent was in the frame, far, the
 		-- player behind the lens) BEGIN cuts to the duel frame, as a fighting
 		-- game cuts to play: the old ease crossed the whole gap between the two
@@ -1023,7 +1047,10 @@ function Camera:update(data,dt)
 			-- a clear line to his face, the same turn for the whole shot
 			if self.introShot~=shot then self.introTurn=nil end
 			local eye
-			eye,self.introTurn=Camera.clearShot(close,closeFocus,self:shotBlocked(character,bot,folder),self.introTurn)
+			-- (and the other one out of the way, from the first image of the shot to its last)
+			eye,self.introTurn=Camera.clearShot(close,closeFocus,self:shotBlocked(character,bot,folder),self.introTurn,function(way)
+				return math.min(Camera.past(closeFocus,way(stands(0)),other),Camera.past(closeFocus,way(stands(1)),other))
+			end)
 			focus=closeFocus;desired=eye
 		end
 		if self.introShot and self.introShot~=shot then self.cutNow=true end
@@ -1046,8 +1073,15 @@ function Camera:update(data,dt)
 			if self.blowShot~=blow.at then self.blowLine=nil;self.blowTurn=nil end
 			focus,desired,self.blowLine=Camera.lastBlow(blow.pos,if mine then a else target,if mine then target else a,t/hold,self.blowLine)
 			-- (23/12) out of the houses and of the two bodies, as the other close shots
-			desired,self.blowTurn=Camera.clearShot(desired,focus,self:shotBlocked(character,bot,folder),self.blowTurn)
-			desired=Camera.keepOff(desired,{a,target},Camera.KEEP_OFF)
+			local seen=desired-focus
+			-- (27/12, the DESIGN's run: « au coup final, la tête de l'autre remplit l'image ») a house on one side turned it
+			-- over the shoulder of the one who struck, four studs from his hair: the other side first
+			local hitter=if mine then a else target
+			desired,self.blowTurn=Camera.clearShot(desired,focus,self:shotBlocked(character,bot,folder),self.blowTurn,function(way)
+				local free=math.min(Camera.past(focus,way(seen),a,Camera.BESIDE),Camera.past(focus,way(seen),target,Camera.BESIDE))
+				return if ((focus+way(seen)-hitter)*Vector3.new(1,0,1)).Magnitude<Camera.LAST_OFF then math.min(free,.9) else free
+			end)
+			desired=Camera.keepOff(desired,{a,target},Camera.LAST_OFF)
 			blowShot=blow.at
 		end
 	end

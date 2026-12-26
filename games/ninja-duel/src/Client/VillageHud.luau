@@ -41,6 +41,9 @@ function H.new(root,actions)
 	-- (what he reads as he walks is in Inter: the cut letters are for the great moments)
 	self.head=I.text(g,"",26,"strong",C.ivory,{ZIndex=25})
 	self.sub=I.text(g,"",16,"body",C.haze,{ZIndex=25})
+	-- (27/12, the DESIGN's run: « l'objectif se lit mal sur un mur clair ») the ink has gaps: the letters have a line of their own
+	self.halos={}
+	for i,t in {self.head,self.sub} do self.halos[i]=K.make("UIStroke",t,{Color=C.night,Thickness=2,LineJoinMode=Enum.LineJoinMode.Round,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual}) end
 	-- the map's ring, the place's name on its own stroke
 	local ring=K.make("Frame",all,{Name="Ring",BackgroundTransparency=1,ZIndex=26})
 	self.ring=ring
@@ -95,7 +98,7 @@ function H:words()
 	local px=self.px
 	if not px or not self.d then return end
 	local head=if (self.d.head or "")~="" then self.d.head else ""
-	local sub=Menu.words((string.gsub(self.d.sub or "","%s*[•▪]%s*",", ")))
+	local sub=Menu.words(Menu.commas(self.d.sub))
 	local key=head.."|"..sub.."|"..self.k.."|"..tostring(self.room)
 	if key==self.wordFor then return end
 	self.wordFor=key
@@ -168,6 +171,7 @@ function H:step(dt)
 		self.stroke.ImageTransparency=if want then .05 else 1-.95*u
 		local t=1-math.clamp(u*1.9-.9,0,1)
 		self.sign.ImageTransparency=t;self.sub.TextTransparency=t;self.head.TextTransparency=t
+		for _,h in self.halos do h.Transparency=t end
 	end
 	if b then
 		local u=self.name.x

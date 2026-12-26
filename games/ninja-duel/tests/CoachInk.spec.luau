@@ -468,6 +468,9 @@ test("under a finger one tap says he knows how to fight; a training's passes one
 end)
 test("in the street, his four techniques and what he is shown there, in the same letters (the DESIGN's question of 23 h)",function()
 	H.load("Shared/Config").UI4=true;K.draws=function() return true end
+	local function hex(c) return "#"..string.upper(c:ToHex()) end
+	local clock,watch=os.clock()+100,H.envBase.os
+	H.envBase.os=setmetatable({clock=function() return clock end},{__index=watch or os})
 	local Street=H.load("Client/InkStreet")
 	-- each move he is shown: its key alone in the cap, one sentence; under a finger the sentence alone
 	local says={}
@@ -494,10 +497,29 @@ test("in the street, his four techniques and what he is shown there, in the same
 		assert(k.Text==tostring(i) and k.BackgroundTransparency==0 and k.BackgroundColor3==C.ivory and k.TextColor3==C.ink and string.find(tostring(k.FontFace.Family),"12187365364"),"the key "..i.." is in the old letters")
 		assert(not s.seals[i].word.Visible and s.seals[i].holder.Visible)
 	end
-	assert(s.seals[3].secs.Text=="5" and string.find(tostring(s.seals[3].secs.FontFace.Family),"12187365364"))
-	-- a technique not drawn yet: its sign, the duel's own; one that is: its drawing alone
-	local drawn=0;for i=1,4 do local q=s.seals[i];if q.pic.Visible then drawn+=1;assert(not (q.sign and q.sign.Visible)) else assert(q.sign.Visible and q.sign.Name==F.sign(techs[i].id),"nothing says what "..techs[i].id.." is") end end
+	-- (27/12, the DESIGN's run: « boutons blancs d'avant mêlés aux boutons encrés ») the duel's own seals: blue ink and an ivory
+	-- sign, the ink that fills it again and the seconds left, a padlock; nothing of the old disc
+	for i=1,4 do
+		local q=s.seals[i].q
+		assert(q and q.box.Visible and q.sign.Name==F.sign(techs[i].id) and hex(q.sign.ImageColor3)==hex(C.ivory),"nothing says what "..techs[i].id.." is")
+		for _,g in s.seals[i].holder:GetChildren() do if g:IsA("GuiObject") and g~=q.box and g~=s.seals[i].key then assert(not g.Visible,"the old "..g.Name.." is under it") end end
+	end
+	assert(s.seals[1].q.full.Visible and hex(s.seals[1].q.full.ImageColor3)==hex(C.indigo) and s.seals[1].q.sign.ImageTransparency==0 and s.seals[1].q.left.Text=="")
+	assert(not s.seals[3].q.full.Visible and s.seals[3].q.left.Text=="5" and math.abs(s.seals[3].q.part.Size.Y.Scale-(1-4.2/8))<1e-6)
+	techs[4].paid=false;techs[4].ready=false;techs[2]={id=techs[2].id,name=techs[2].name,left=0,paid=true,ready=false,locked=true};s:step()
+	assert(s.seals[4].q.sign.ImageTransparency>.3 and not s.seals[4].q.lock.Visible,"no chakra for it, and it looks ready")
+	assert(s.seals[2].q.lock.Visible and s.seals[2].q.sign.ImageTransparency>.6,"not learned, and no padlock")
+	-- back: the seal steps forward, then it is still
+	techs[3].left=0;techs[3].ready=true;s:step();assert(s.seals[3].q.pop.x>.05 and s.seals[3].q.full.Visible);for _=1,90 do clock+=1/60;s:step() end;assert(math.abs(s.seals[3].q.scale.Scale-1)<.01,"it stays large: "..s.seals[3].q.scale.Scale)
+	-- under a finger: the same, a thumb finds each; no ring round the strike, the dash and the guard, but round the one he holds
+	local fight={charging=false,techs=function() return techs end,done={},move={}}
+	local p=Street.new(root,function() return fight end);p:place(roblox.Vector2.new(844,390),true,{x=674,y=280,w=70,h=70},1);p:setWalking(true);for _=1,3 do p:step() end
+	for i=1,4 do assert(p.seals[i].button.Visible and p.seals[i].button.AbsoluteSize.X>=K.LEAST.touch-.5 and not p.seals[i].key.Visible and p.seals[i].q.box.Size.X.Offset==p.seals[i].holder.Size.X.Offset,"the seal "..i.." under a thumb: "..p.seals[i].button.AbsoluteSize.X) end
+	local function ring(q) return if q.ring:IsA("ImageLabel") then q.ring.ImageTransparency else q.ring:FindFirstChildOfClass("UIStroke").Transparency end
+	for name,m in p.moveSeals do assert(ring(m)==1,"a white ring round "..name) end
+	assert(ring(p.chargeSeal)==1);fight.charging=true;p:step();assert(ring(p.chargeSeal)==0)
 	s:say("NOT ENOUGH CHAKRA","Gather it: hold Z",5);s:step()
 	assert(s.note.Visible and s.noteTitle.Text=="Not enough chakra" and not s.lessonBox.Visible and string.find(tostring(s.noteText.FontFace.Family),"12187365364"))
+	H.envBase.os=watch
 end)
 print(string.format("NinjaDuel the lesson of the first fight (DESIGN V8): %d PASS (headless; the look is a Studio check)",passed))

@@ -953,7 +953,8 @@ function Panel:detail(shown)
 	self.stage.Visible=id~=nil
 	if not d then self.kicker.Text="";self.head.Text="";self.shows.Text="";self.counter.Text="";self.note.Text="";self.action.Visible=false;return end
 	local pieces={}
-	for piece in string.gmatch(d.head,"[^•]+") do table.insert(pieces,(string.gsub(piece,"^%s*(.-)%s*$","%1"))) end
+	-- (one plain sign for the dot: between brackets it is three bytes, and « ’ » shares two of them)
+	for piece in string.gmatch((string.gsub(d.head,"•","\1")),"[^\1]+") do table.insert(pieces,(string.gsub(piece,"^%s*(.-)%s*$","%1"))) end
 	self.head.Text=pieces[1] or ""
 	table.remove(pieces,1)
 	self.kicker.Text=if d.plain and d.plain~="" then d.plain else table.concat(pieces,"  •  ")

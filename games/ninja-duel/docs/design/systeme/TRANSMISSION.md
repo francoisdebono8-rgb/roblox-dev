@@ -9,9 +9,9 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 | État | Écrans |
 |---|---|
 | **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces`, `chargement`, `dialogue`, `confirmation` (ordinateur) |
-| **Vu, à corriger** | `affiche` (nom faux), `combat-impact` (« K.O. » d'avant), `progression` et `defi` (tête coupée) : `ENVIRONNEMENT.md` |
-| **Posé** | `erreur`, `verrouille`, `premier-combat` |
-| **Prêt** | `creation`, `choix-maitre`, `duels`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
+| **Corrigé le 27/12, à revoir** | `affiche` (nom), `combat-impact` (« K.O. »), `progression` et `defi` (tête) : boîte INBOX-DEV-CORRECTIONS-20261227 |
+| **Posé** | `erreur`, `verrouille`, `premier-combat`, `duels` |
+| **Prêt** | `creation`, `choix-maitre`, `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `choix`, `reglages`, `commandes` |
 | **Sans dessin de maître** | `combattants` et `dojo` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
 | **Manque** | rien. Les feuilles du `dojo` demandées par DEV sont là : `dojo-apprise`, `dojo-style`, `dojo-arts` |
 

@@ -262,10 +262,11 @@ test("the duels open on it with the switch on, and one page speaks for both",fun
 	assert(b.path==nil and not b:shown(),"it is made before it is asked for")
 	b:show(kits(1390));wait(2)
 	assert(b.path and b.path:shown() and b:shown() and not b.root.Visible,"the old page opened: "..table.concat(warned," "))
-	-- the other duels: the page it was, on its ladder
+	-- the other duels: the DESIGN's page (Client/DuelPage), on its ladder; and back to where he came from
 	b.path.otherButton.Activated:Fire()
-	assert(not b.path:shown() and b.root.Visible and b.tab=="ladder" and b:shown())
-	b:hide();assert(not b:shown())
+	assert(not b.path:shown() and not b.root.Visible and b.leaf and b.leaf:shown() and b.leaf.tab=="ladder" and b:shown(),table.concat(warned," "))
+	press("ButtonB");assert(b.path:shown() and not b.leaf:shown() and b:shown(),"back from the other duels")
+	b:hide();assert(not b:shown() and not b.path:shown())
 	-- a tab asked for by name opens that page at once
 	b:show(kits(1390),"cup");assert(b.root.Visible and not b.path:shown() and b.tab=="cup");b:hide()
 	-- what the server sends while it is open, and the way out by the pad

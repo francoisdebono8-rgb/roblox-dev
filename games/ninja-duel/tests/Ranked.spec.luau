@@ -37,6 +37,8 @@ test("six ranks read at a glance, in order, each with its emblem and the next on
 	end
 	assert(table.concat(names," ")=="ACADEMY GENIN CHUNIN JONIN ANBU KAGE",table.concat(names," "))
 	assert(Ranked.rank(1099).name=="ACADEMY" and Ranked.rank(1100).name=="GENIN" and Ranked.rank(2500).name=="KAGE")
+	-- (26/12) what a win over that rank pays goes with it: the server reads it there
+	for _,r in Ranked.Ranks do assert(r.win>0 and Ranked.rank(r.from).win==r.win,"what a win over a "..r.name.." pays is lost on the way") end
 	local v=Ranked.view({rating=1080,games=3,wins=3,peak=1080})
 	assert(v.rank.name=="ACADEMY" and v.next.name=="GENIN" and v.next.need==20,"the view")
 	assert(Ranked.view({rating=2100,games=90,wins=70,peak=2150}).next==nil,"KAGE has a next rank")

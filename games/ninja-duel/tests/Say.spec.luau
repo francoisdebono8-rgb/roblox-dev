@@ -275,6 +275,61 @@ test("a blow in the street, and saves that are down",function()
 	state=nil;changed();run(.3);assert(not words());run(95);assert(not words(),"it is saved again")
 	for k,t in N.SENTENCE do assert(N.TEXT[k] and not string.find(t,"%u%u%u"),k) end
 end)
+test("what someone says in the street: on the same linen, as wide as his words, drawn whole at any distance; off, the bubble he had",function()
+	local UI=H.load("Client/UI");local Bubble=H.load("Client/SayBubble");local Spoken=H.load("Client/SpokenInk")
+	local V=roblox.Vector3
+	local camera=env.workspace.CurrentCamera;camera.ViewportSize=roblox.Vector2.new(1600,900);camera.CFrame=roblox.CFrame.new()
+	camera.WorldToViewportPoint=function() return V.new(800,400,20),true end
+	Bubble.keep={}
+	local function man() local head=Gui.new("Part",screens);head.Name="Head";head.Position=V.new(0,5,0);return head end
+	local short,long=Bubble.make(UI.kit,man(),"Again?",{name="Dare"}),Bubble.make(UI.kit,man(),"I train on the roofs. Come and see how it ends.",{})
+	for _,b in {short,long} do
+		local hold=b:FindFirstChild("Hold");local page=hold and hold:FindFirstChild("Spoken")
+		assert(page and page:FindFirstChild("Line").Text==b:GetAttribute("Line") and not page:FindFirstChild("Who").Visible,"not on the linen")
+		-- drawn at the size of the world's own bubble
+		local w=hold.Size.X.Offset
+		assert(math.abs(b.Size.X.Scale*Bubble.PER_STUD-w)<.01 and b.Size.X.Scale<7.4 and b.Size.Y.Scale<2.4,"larger than the one before: "..b.Size.X.Scale.." x "..b.Size.Y.Scale)
+	end
+	assert(short.Size.X.Scale<long.Size.X.Scale*.6 and short.Name=="Dare","a word has the linen of a sentence")
+	assert(short.MaxDistance==Bubble.REACH and math.abs(short.StudsOffset.Y-Bubble.OVER)<1e-4)
+	on=false
+	local old=Bubble.make(UI.kit,man(),"Again?",{});assert(old:FindFirstChild("Hold")==nil and #old:GetChildren()==2 and old.Size.X.Scale==Bubble.SIZE.X);on=true
+	-- each picture: the linen follows what the world gives it, its corner stays over his head when it steps aside
+	local src=fs.readFile("src/Client/SayBubble.luau")
+	assert(string.find(src,"if b.fit then b.fit.Scale=size.X/b.wide end",1,true) and string.find(src,"if b.spoken then b.spoken:point(left*b.wide) else",1,true))
+end)
+test("the way in: where to go is said once, then the forest alone; again when he stands still, never over the gate's card or a duel",function()
+	screen(1600,900)
+	local Intro=H.load("Client/ForestIntro")
+	local gui=Gui.new("ScreenGui",screens)
+	local open=false
+	local hub={active=true,send=function() end,ui={gui=gui,creator={shown=function() return open end}}}
+	local intro=Intro.new(hub)
+	local body={AssemblyLinearVelocity=roblox.Vector3.new(0,0,16)}
+	local character=player.Character
+	player.Character={FindFirstChild=function(_,name) return if name=="HumanoidRootPart" then body else nil end}
+	local function walk(seconds,stage) local seen=0;for _=1,math.ceil(seconds*20) do intro:hint(if stage then Intro.HINT[stage] else nil,stage);run(1/20);if words() then seen+=1/20 end end;return seen end
+	walk(1,"forest");assert(words()=="Follow the path",tostring(words()))
+	walk(6,"forest");assert(not words(),"it stays over the forest")
+	assert(walk(20,"forest")<.2,"said again to someone who walks")
+	-- he stands there: again, once, then every so often
+	body.AssemblyLinearVelocity=roblox.Vector3.zero
+	local seen=walk(Intro.STILL+Intro.HOLD-.5,"forest");assert(seen>3 and seen<6,"he stands still: "..seen)
+	seen=walk(26,"forest");assert(seen>8 and seen<14,"he stands still for long: "..seen)
+	body.AssemblyLinearVelocity=roblox.Vector3.new(0,0,16);walk(7,"forest");assert(not words())
+	-- the bandit drops in: at once, in place of the other
+	walk(.5,"ambush");assert(words()=="Watch out!",tostring(words()));assert(#Say.list==1)
+	-- his duel, the gate's card: gone
+	hub.active=false;walk(.5,"ambush");assert(not words() and #Say.list==0,"over the bandit's duel")
+	hub.active=true;walk(.5,"path");assert(words()=="The great gate is ahead",tostring(words()))
+	open=true;walk(.5,"create");assert(not words(),"over the gate's card");open=false;walk(.5,"create");assert(words()=="Make your ninja, then enter Konoha",tostring(words()))
+	walk(.5,nil);assert(not words(),"said in Konoha")
+	assert(gui:FindFirstChild("ForestHint")==nil,"the old line is made")
+	-- off: as it was
+	on=false;intro:hint(Intro.HINT.forest,"forest");local old=gui:FindFirstChild("ForestHint");assert(old and old.Visible and old.Text=="FOLLOW THE PATH");on=true
+	intro:hint(Intro.HINT.forest,"forest");assert(not old.Visible,"both of them");intro:hint(nil,nil);run(.5)
+	player.Character=character
+end)
 test("off, each one speaks as it did",function()
 	on=false
 	assert(Say.say("shop","x")==nil and Say.notice("NOT ENOUGH RYŌ",{})==nil and #Say.list==0)

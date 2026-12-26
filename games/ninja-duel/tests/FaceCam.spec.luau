@@ -215,6 +215,84 @@ test("the lens round him: each looks to the middle, the drawn face narrows as he
 	end
 	local wide,tall=FaceCam.flat(head,straight);assert(wide>.99 and tall>.98)
 end)
+-- (27/12, the DESIGN's run: « têtes coupées droit », on two pages, computer and phone)
+test("his hair is whole: the picture rises over its case, what is in the case does not move; the lens steps back for the rest",function()
+	local CF=CFrame
+	-- the case is as it was for a bare head, whatever the page leaves over it
+	for _,over in {0,.12,.35} do local extra,f=FaceCam.room(.6,nil,over);assert(extra==0 and f==1,"a bare head: "..extra.." "..f) end
+	for _,far in {1,1.5} do for _,over in {.12,.35} do
+		local before=nil
+		for tall=.6,1.6,.05 do
+			local extra,f=FaceCam.room(tall,far,over)
+			assert(extra>=0 and extra<=over and f>=far and f<=far*FaceCam.BACK+1e-6)
+			local head=Instance.new("Part");head.Size=Vector3.new(1.2,1.2,1.2);head.CFrame=CF.new(3,4.5,-2)*CF.Angles(0,.7,0)
+			local lens,fov=FaceCam.lens(head,nil,-24,f),FaceCam.FOV
+			if extra>0 then lens,fov=FaceCam.higher(lens,extra) end
+			local W,H=200,200*(1+extra)
+			local _,y=FaceCam.project(lens,fov,Vector2.new(W,H),(head.CFrame*CF.new(0,tall,0)).Position)
+			-- (as long as there is room for it: over .12 a head of hair 1.6 high is cut, a little)
+			if tall<=(if over>.3 then 1.6 else 1.3) then assert(y>=0,string.format("%.2f of hair, cut %.0f px (far %.1f, over %.2f)",tall,-y,far,over)) end
+			-- his chin is in the case
+			local _,chin=FaceCam.project(lens,fov,Vector2.new(W,H),(head.CFrame*CF.new(0,-.6,0)).Position)
+			assert(chin<H*.98,"his chin is out")
+			-- never smaller than it has to be
+			if extra<over-.02 then assert(f==far,"further for nothing") end
+			if before then assert(extra>=before[1]-1e-6 and f>=before[2]-1e-6,"it jumps back") end
+			before={extra,f}
+		end
+	end end
+	-- higher: the same place in the case for the head, the chin, the shoulders
+	local head=Instance.new("Part");head.Size=Vector3.new(1.2,1.2,1.2);head.CFrame=CF.new(0,4.5,0)
+	local lens=FaceCam.lens(head,nil,24)
+	for _,extra in {.05,.2,.35} do
+		local up,fov=FaceCam.higher(lens,extra)
+		for _,at in {Vector3.zero,Vector3.new(0,-.6,0),Vector3.new(.5,.3,0),Vector3.new(-.5,-.7,0),Vector3.new(0,.7,0)} do
+			local p=head.CFrame.Position+at
+			local x0,y0,s0=FaceCam.project(lens,FaceCam.FOV,Vector2.new(200,200),p)
+			local x1,y1,s1=FaceCam.project(up,fov,Vector2.new(200,200*(1+extra)),p)
+			assert(math.abs(x1-x0)<4 and math.abs(y1-200*extra-y0)<5 and math.abs(s1/s0-1)<.05,string.format("%.2f higher: %.1f %.1f -> %.1f %.1f",extra,x0,y0,x1,y1-200*extra))
+		end
+	end
+	-- on a body: his hair counts, not his chest, nor a tail of hair down his back
+	local model=Instance.new("Model")
+	local h=part("Head",Vector3.new(0,4.5,0),model);h.Size=Vector3.new(1.2,1.2,1.2)
+	local torso=part("UpperTorso",Vector3.new(0,3,0),model);torso.Size=Vector3.new(2,2,1)
+	local hair=part("Handle",Vector3.new(0,5.1,0),model);hair.Size=Vector3.new(1.4,1.1,1.4)
+	weld(torso,h,"Motor6D");weld(h,hair)
+	local view,overlay={AbsoluteSize=Vector2.new(200,240)},{}
+	local cam=setmetatable({view=view,overlay=overlay,over=.35},FaceCam)
+	cam:fit(model,FaceCam.collect(model))
+	local want=FaceCam.room(1.15,1,.35)
+	assert(math.abs(cam.extra-want)<1e-4 and cam.back==1 and want>.1,"his hair is 1.15 over his head's middle: "..cam.extra.." for "..want)
+	assert(math.abs(view.Size.Y.Scale-1-cam.extra)<1e-6 and math.abs(view.Position.Y.Scale+cam.extra)<1e-6 and overlay.Size==view.Size and overlay.Position==view.Position,"the drawing is not over the picture")
+	-- turned, thrown: the same
+	local was=cam.extra
+	local turn=CF.new(7,2,1)*CF.Angles(1.1,.4,.3)
+	for _,p in {h,torso,hair} do p.CFrame=turn*p.CFrame end
+	cam:fit(model,FaceCam.collect(model));assert(math.abs(cam.extra-was)<1e-3,"thrown on his back, his picture jumps")
+end)
+-- « Cou et épaules nus sous le portrait »
+test("his tunic is filmed with his shoulders, not what this screen hides, nor what hangs from his arms",function()
+	local model=Instance.new("Model")
+	local head=part("Head",Vector3.new(0,4.5,0),model);local torso=part("UpperTorso",Vector3.new(0,3,0),model)
+	local arm=part("LeftUpperArm",Vector3.new(-1.5,3,0),model)
+	weld(torso,head,"Motor6D");weld(torso,arm,"Motor6D")
+	local holder=Instance.new("Model");holder.Name="NinjaOutfit";holder.Parent=model
+	local tunic=part("Tunic",Vector3.new(0,3,0),holder);weld(torso,tunic)
+	local sleeve=part("Sleeve",Vector3.new(-1.5,3,0),holder);weld(arm,sleeve)
+	local ghost=part("Cloth",Vector3.new(0,3,0),holder);ghost.Transparency=1;weld(torso,ghost)
+	-- (what this screen alone hides, Client/OutfitDress: read there, no such property here)
+	assert(string.find(require("@lune/fs").readFile("src/Client/FaceCam.luau"),"other.Transparency<1 and not unseen(other) and other:FindFirstAncestor(\"NinjaOutfit\")",1,true),"a piece hidden on this screen shows in the picture")
+	local pack=part("Pack",Vector3.new(0,3,1),model);weld(torso,pack)
+	local tail=part("Tail",Vector3.new(0,-1,0),holder);weld(torso,tail)
+	local got={}
+	for _,p in FaceCam.collect(model) do got[p.Name]=true end
+	assert(got.Head and got.UpperTorso and got.Tunic,"his tunic is not there")
+	assert(not got.Sleeve and not got.Cloth and not got.Pack and not got.LeftUpperArm and not got.Tail,"too much of him")
+	local alone={}
+	for _,p in FaceCam.collect(model,true) do alone[p.Name]=true end
+	assert(alone.Head and not alone.Tunic and not alone.UpperTorso,"alone, his head by itself")
+end)
 test("someone masked keeps the face he has",function()
 	local model=Instance.new("Model");part("Head",Vector3.new(0,4.5,0),model)
 	assert(not FaceCam.masked(model))

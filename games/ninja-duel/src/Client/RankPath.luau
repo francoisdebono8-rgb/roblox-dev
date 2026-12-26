@@ -333,13 +333,15 @@ function R:step()
 	self.rested=t>R.REST
 	self:film()
 end
--- His own head, live, over the plate he wears (Client/FaceCam: the fight's).
+-- His own head, live, over the plate he wears (Client/FaceCam: the fight's). His hair stands over its case, up to where
+-- the last line of what waits for him is written.
+R.OVER=.35
 function R:film()
 	if self.cam==false then return end
 	local model=Players.LocalPlayer and Players.LocalPlayer.Character
 	if not model or not model:FindFirstChild("Head") then return end
 	if not self.cam then
-		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.head,{turn=-24,alone=true,sketch=function(mood) return I.picture("face_"..mood) end}) end)
+		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.head,{turn=-24,alone=true,over=R.OVER,sketch=function(mood) return I.picture("face_"..mood) end}) end)
 		self.cam=ok and cam or false
 		if not self.cam then return end
 	end

@@ -289,7 +289,7 @@ end
 -- A full page (shop, tree, outfit, settings…) is open over the roster.
 function Panel:pageOpen()
 	local ui=self.ui
-	for _,p in {ui.shopPanel,ui.treePanel,ui.outfitPanel,ui.wardrobe,ui.settingsPanel,ui.creatorPanel} do
+	for _,p in {ui.shopPanel,ui.treePanel,ui.outfitPanel,ui.wardrobe,ui.settingsPanel,ui.creatorPanel,ui.duelBoard} do
 		if type(p)=="table" and p.shown then
 			local ok,on=pcall(p.shown,p)
 			if ok and on then return true end

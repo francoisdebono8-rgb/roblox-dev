@@ -64,6 +64,15 @@ function Menu.words(t:string?):string
 		return if keep then w else up(w)
 	end))
 end
+-- (pure) « THE LOUDMOUTH  •  THE RAMEN STAND » → « THE LOUDMOUTH, THE RAMEN STAND ». (27/12, the DESIGN's run: « the
+-- Loudmouth, , , the Ramen Stand »: between the brackets of a pattern a sign that is not plain ASCII is its three bytes, and
+-- each gave its comma. One sign after the other; tools/syphodev/lint_src.py looks for the next one.)
+Menu.DOTS={"•","▪","·"}
+function Menu.commas(t:string?):string
+	local out=t or ""
+	for _,dot in Menu.DOTS do out=(string.gsub(out,"%s*"..dot.."%s*",", ")) end
+	return out
+end
 -- (pure) A line in sentence case, whatever its capitals.
 function Menu.line(t:string?):string
 	if type(t)~="string" or t=="" then return "" end
@@ -246,7 +255,7 @@ end
 function Menu:said()
 	local d=self.d or {}
 	self.head.Text=if (d.head or "")~="" then Menu.words(d.head) else "Walk the village"
-	local sub=(string.gsub(Menu.words((string.gsub(d.sub or "","%s*[•▪]%s*",", "))),"%s+"," "))
+	local sub=(string.gsub(Menu.words(Menu.commas(d.sub)),"%s+"," "))
 	self.next.Text=if sub~="" then sub else "Show me the way"
 	-- (V8: "the Hard…", seen on both screens) too long for its linen, it stops at a whole name
 	task.defer(function()

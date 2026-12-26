@@ -198,28 +198,32 @@ local function inked(self)
 		local s=label:FindFirstChildOfClass("UIStroke") or create("UIStroke",label,{})
 		s.Color=C.night;s.Thickness=thick;s.Transparency=0;s.LineJoinMode=Enum.LineJoinMode.Round
 	end
-	for _,s in self.seals do
+	-- (27/12, the DESIGN's run: « boutons blancs d'avant mêlés aux boutons encrés ») his four techniques are the duel's own seals
+	-- (Client/FightHud.seal): blue ink, an ivory sign, a padlock, the ink that fills it again
+	local Seal=require(script.Parent.FightHud)
+	for i,s in self.seals do
+		for _,g in s.holder:GetChildren() do if g:IsA("GuiObject") and g~=s.key then g.Visible=false end end
+		local q=Seal.seal(s.holder,i,true)
+		q.box.Position=UDim2.fromScale(.5,.5);q.box.Visible=true
+		s.q=q
 		local k=s.key
 		k.BackgroundTransparency=0;k.BackgroundColor3=C.ivory;k.TextColor3=C.ink;k.FontFace=FONT.strong;k.TextSize=14
 		k.Size=UDim2.fromOffset(18,18);k.Position=UDim2.fromOffset(-5,-5)
 		local line=k:FindFirstChildOfClass("UIStroke");if line then line:Destroy() end
 		create("UICorner",k,{CornerRadius=UDim.new(0,4)})
 	end
-	for _,list in {self.seals,{self.chargeSeal},self.moveSeals} do for _,s in list do s.secs.FontFace=FONT.strong;stroke(s.secs,2.5) end end
 	self.noteTitle.FontFace=FONT.strong;self.noteText.FontFace=FONT.half
 	for _,g in self.note:GetChildren() do if not g:IsA("TextLabel") then g:Destroy() end end
 	-- (its words are on the right: the stroke is drawn from there)
 	require(script.Parent.FightHud).mirror(I.draw(self.note,"stroke",C.night,{Size=UDim2.new(1,40,1,34),Position=UDim2.fromOffset(-24,-17),ImageTransparency=.08,ZIndex=1}),720,132)
 	self.lessonKey.FontFace=FONT.strong;self.lessonKey.BackgroundColor3=C.ivory;self.lessonKey.TextColor3=C.ink
 	self.lessonWord.FontFace=FONT.strong;self.lessonWord.TextColor3=C.ivory;stroke(self.lessonWord,2)
-	local F=require(script.Parent.FightHud)
-	self.plain=F.plain
-	self.sign=function(s,id)
-		if id and not s.sign then s.sign=I.sign(s.holder,F.sign(id),10,C.ink,{Position=UDim2.fromScale(.21,.21),ZIndex=2});s.sign.Size=UDim2.fromScale(.58,.58) end
-		if not s.sign then return end
-		s.sign.Visible=id~=nil
-		if id then F.resign(s.sign,F.sign(id));s.sign.ImageTransparency=s.pic.ImageTransparency end
-	end
+	self.plain=Seal.plain
+end
+-- (pure) What the duel's seal shows of a technique of the street (Client/HubFightClient's techState).
+function Street.view(t:any):any
+	local left=t.left or 0
+	return {left=left,part=if left>0 then 1-math.clamp(left/math.max(.01,t.gap or 1),0,1) else 1,ready=t.ready==true,poor=not t.paid,shut=t.locked==true,closed=false}
 end
 -- (pure) The new look's lesson: the key alone for its cap (none under a finger), and one sentence.
 function Street.told(lesson,touch,key:string,plain):(string?,string)
@@ -329,6 +333,11 @@ function Street.touchSkin()
 		if jump then Street.pebble(jump,"jump") end
 	end)
 end
+-- One of the duel's seals, `z` px wide.
+function Street.fit(q,z:number)
+	local F=require(script.Parent.FightHud)
+	F.fitSeal(q,z,function(v) return v end,function(v) return math.max(v*F.EM,11) end)
+end
 -- Placement: the window `viewport`, Client/HubLayout's `jump` on a phone.
 function Street:place(viewport,touch,jump,scale)
 	self.touch=touch==true
@@ -338,7 +347,13 @@ function Street:place(viewport,touch,jump,scale)
 		local arc=Street.arc(jump)
 		for i,s in self.seals do
 			s.holder.Size=UDim2.fromOffset(arc.size,arc.size);s.holder.Position=UDim2.fromOffset(arc[i].x,arc[i].y)
-			s.button.Active=true;s.key.Visible=false
+			s.button.Active=true;s.button.Visible=true;s.key.Visible=false
+			if s.q then
+				Street.fit(s.q,arc.size)
+				-- (a thumb asks for 44 px, whatever is drawn: Client/PageKit.LEAST)
+				local b=math.max(arc.size*1.1,44)
+				s.button.Size=UDim2.fromOffset(b,b);s.button.Position=UDim2.fromOffset((arc.size-b)/2,(arc.size-b)/2)
+			end
 		end
 		local c=self.chargeSeal
 		c.holder.Visible=true;c.holder.Size=UDim2.fromOffset(arc.size,arc.size);c.holder.Position=UDim2.fromOffset(arc.charge.x,arc.charge.y)
@@ -362,6 +377,7 @@ function Street:place(viewport,touch,jump,scale)
 			s.holder.Size=UDim2.fromOffset(size,size)
 			s.holder.Position=UDim2.fromOffset(right-size/2-(4-i)*(size+gap),y)
 			s.button.Active=false;s.key.Visible=true
+			if s.q then Street.fit(s.q,size) end
 		end
 		self.chargeSeal.holder.Visible=false
 		local width=4*size+3*gap
@@ -452,13 +468,17 @@ function Street:step()
 	for i,s in self.seals do
 		local t=techs[i]
 		s.holder.Visible=t~=nil
-		if t then
+		if t and s.q then
+			local F=require(script.Parent.FightHud)
+			local K=require(script.Parent.PageKit)
+			F.fill(s.q,t.id,Street.view(t),F.sign(t.id),nil)
+			K.spring(s.q.pop,0,.24,math.min(now-(s.seenAt or now),.05));s.seenAt=now
+			s.q.scale.Scale=1+s.q.pop.x
+		elseif t then
 			local look=Street.seal(t)
 			local picto=okA and UIAssets.iconName and id(UIAssets.iconName(t.id)) or nil
 			s.pic.Image=picto or "";s.pic.Visible=picto~=nil
-			s.word.Visible=picto==nil and self.sign==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
-			-- (a technique not drawn yet: its sign, the one of the duel's seal, never the start of its name)
-			if self.sign then self.sign(s,if picto==nil then t.id else nil) end
+			s.word.Visible=picto==nil;s.word.Text=Text.upper(string.sub(t.name or t.id or "",1,6))
 			s.pic.ImageTransparency=if look.lock then .82 elseif look.faded then .55 else 0
 			s.word.TextTransparency=if look.lock then .82 elseif look.faded then .55 else 0
 			self:lock(s,look.lock==true)
@@ -476,9 +496,10 @@ function Street:step()
 			s.ring.Position=UDim2.fromScale(if pop then -.17 else -.11,if pop then -.17 else -.11)
 		end
 	end
-	for _,m in self.moveSeals do setRing(m.ring,self.chakra,.7) end
+	-- (the new look's have no ring at rest: the one he holds is lit)
+	for _,m in self.moveSeals do setRing(m.ring,self.chakra,if self.plain then 1 else .7) end
 	local c=self.chargeSeal
-	if c.holder.Visible then setRing(c.ring,self.chakra,if f and f.charging then 0 else .7) end
+	if c.holder.Visible then setRing(c.ring,self.chakra,if f and f.charging then 0 elseif self.plain then 1 else .7) end
 	local frac=if chakra and max and max>0 then math.clamp(chakra/max,0,1) else 1
 	self.fill.Size=UDim2.fromScale(frac,1)
 	self.track.Visible=hasKit and chakra~=nil

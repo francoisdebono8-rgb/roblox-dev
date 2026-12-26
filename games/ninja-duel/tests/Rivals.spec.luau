@@ -295,8 +295,17 @@ test("a ranked duel, from the page to the next one: his name, his strength, the 
 	assert(s.phase=="Selection","the top of the ladder at the first duel")
 	ask({action="Rival",id=4});ask({action="Rival",id=string.rep("x",40)})
 	assert(s.phase=="Selection","a name that is not one")
+	inbox[player]={}
 	ask({action="Rival",id=target.id})
 	assert(s.phase=="Duel" and s.playerId=="Leaf" and s.botId==target.kit,"the duel: "..s.phase)
+	-- (27/12, the DESIGN's run: « The Loudmouth » on the poster for Onigiri Ken) his name and his word are in the very
+	-- first picture of it: the poster is written once
+	do
+		local first=nil
+		for _,d in inbox[player] do if d.phase=="Duel" then first=d;break end end
+		assert(first and first.bot.who==target.name and first.bot.whoSub and string.find(first.bot.whoSub,"^LEARNED FROM ") and first.dare and first.dare.who==target.name,"the first picture says "..tostring(first and first.bot.who))
+		assert(s.unseen==nil,"the next duel would start unseen")
+	end
 	assert(s.rival and s.rival.id==target.id and s.bot.displayName==target.name,"his name: "..tostring(s.bot.displayName))
 	assert(s.dare and s.dare.who==target.name and s.dare.line==List.of(target.id).dare,"his word")
 	assert(type(Matches.aiLevel(s))=="table","his strength")
@@ -307,6 +316,21 @@ test("a ranked duel, from the page to the next one: his name, his strength, the 
 	assert(r and r.before==1000 and r.after>1000 and player:GetAttribute("NinjaRating")==r.after,"the rank did not move")
 	assert(v and v.won==true and v.name==target.name and v.say and v.say.who==target.name and v.place<v.from and v.passed[1],"what the result says of him")
 	assert(v.next and v.next.id~=target.id and List.of(v.next.id),"who is next")
+	-- (27/12, the DESIGN's run: « Your First Duel » still the goal after two ranked duels won, by the computer in his place:
+	-- those teach him nothing) fought by himself, one is enough
+	do
+		local View=H.load("Shared/MastersView")
+		assert(View.firstDuel(Progression.view(player))==nil,"« YOUR FIRST DUEL » after a ranked duel")
+	end
+	-- (26/12: never paid until then) the purse: a duel's, and the share of the rank of whoever he beat
+	do
+		local Shop,Ranks=H.load("Shared/Shop"),H.load("Shared/Ranked")
+		local share=Ranks.rank(target.rating).win
+		local want=Shop.duelRyo({won=true,firstWinToday=true,ranked=share})
+		assert(share and share>0 and s.progress.ryo==want,"a ranked win paid "..tostring(s.progress.ryo).." Ryō, not "..want)
+		local other=Progression.versusEnded(player,"Leaf",true,0,1500)
+		assert(other and other.ryo==Shop.duelRyo({won=true,ranked=Ranks.rank(1500).win}) and other.ryo>=Shop.Ryo.Finished+Shop.Ryo.Won+55,"a player beaten paid "..tostring(other and other.ryo))
+	end
 	-- straight to the next one, at the same place
 	local site=s.site
 	ask({action="Rival",id=v.next.id})

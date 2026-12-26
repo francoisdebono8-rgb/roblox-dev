@@ -28,17 +28,18 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | | Menu | menu principal | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | vestiaire | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | 1 | Choix du combattant | `combattants` | composition finie, à poser avec les maîtres du jeu tels quels | |
-| 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur et téléphone ; **nom faux en vrai duel** |
-| 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | vu dans un vrai duel ; « K.O. » d'avant à changer |
+| 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur et téléphone ; nom corrigé le 27/12, à revoir en vrai duel |
+| 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | vu dans un vrai duel ; « K.O. » refait le 27/12, à revoir |
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
-| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
+| 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête entière depuis le 27/12, à revoir |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
 | 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV et sont **validées par François (27/12)** | |
 | 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` conforme sans Studio |
 | 8 | Arrivée | `creation` | à intégrer, **en premier** | vue dans Studio : encore tout ancienne |
 | 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | à intégrer, après `creation` | |
-| 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête coupée |
-| 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
+| 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête entière depuis le 27/12, à revoir |
+| 9 | Duels | `duels` | **posé** (DEV, 27/12) | conforme sans Studio, écarts dans la boîte ; Studio à faire |
+| 9 | Duels | `joueurs`, `classement` | à intégrer, après `creation` | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |

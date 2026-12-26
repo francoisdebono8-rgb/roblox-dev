@@ -2952,6 +2952,12 @@ function Combat:separate()
 		end
 	end
 end
+-- (27/12, the DESIGN's run) While the two are presented (a face filmed close, the round's word on the screen), both keep
+-- their place: the one who held his stick ran into the lens that films him, and stood on the other before BEGIN. From BEGIN
+-- on (the last Config.IntroBegin of the intro) they move. (pure)
+function Combat.presented(match,now):boolean
+	return match.introUntil~=nil and now<match.introUntil-(Config.IntroBegin or .75)
+end
 function Combat:update(dt,now)
 	self.now=now
 	if self.match.phase~="Duel" then return end
@@ -2959,9 +2965,14 @@ function Combat:update(dt,now)
 	-- position up to a third of a second stale while the attacker closed in,
 	-- so visibly connected strikes were rejected as out of range.
 	for _,a in self.actors do HitDetection.record(a.root,now) end
+	local held=Combat.presented(self.match,now)
 	for _,a in self.actors do
 		if self.match.phase~="Duel" then break end
+		local move,sprint=a.move,a.sprinting
+		if held then a.move=Vector3.zero;a.sprinting=false end
 		self:updateActor(a,dt)
+		-- (the stick he holds takes him on from the first image of BEGIN)
+		if held then a.move=move;a.sprinting=sprint end
 	end
 	-- (Stage 6) an ultimate carries its bodies along its own lines.
 	if self.match.phase=="Duel" then Ultimates.step(self) end

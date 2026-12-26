@@ -57,6 +57,18 @@ end
 local function gains(fighter,extra) local p={fighter=fighter,gained=true,amount=110,mastery=520,need=300,ryo=180,ahead={}};for k,v in extra do (p::any)[k]=v end;return p end
 local function rung(id) for i,r in Ranked.Ranks do if r.id==id then return {id=r.id,name=r.name,from=r.from,index=i,emblem=r.emblem} end end return nil end
 
+-- What his duels' pages read, at so many points (nil: his own), with that record against the village's rivals.
+function Tour.onLadder(T,points:number?,record)
+	local kits=table.clone(T.kits or {})
+	kits.owned=if next(kits.owned or {}) then kits.owned else {[T.kit]=true};kits.selected=kits.selected or T.kit
+	-- (the page he opens the duels on, not the first duel's)
+	kits.story={intro=true,first=true}
+	if points then
+		local r=Ranked.new();r.rating=points;r.peak=points;r.games=40;r.wins=26
+		kits.ranked=Ranked.view(r);kits.ladder=require(Shared.Rivals).view(1,record,r,T.name)
+	end
+	return kits
+end
 -- The screens, in the order of a duel. `at(t,T)`: the state `t` seconds in (T: who he is, the epoch, the clock).
 -- `open`/`shut`: a page of the village instead.
 Tour.SCREENS={
@@ -93,18 +105,24 @@ Tour.SCREENS={
 		return {phase="Result",epoch=T.epoch,intro=0,round=3,roundsToWin=2,wins={human=1,bot=2},human=h,bot=b,winner=b.id,progress=gains(T.kit,{amount=60,ryo=40})}
 	end},
 	{name="chemin",say="Ton chemin, de rang en rang",open=function(T)
-		local kits=table.clone(T.kits or {})
-		kits.owned=if next(kits.owned or {}) then kits.owned else {[T.kit]=true};kits.selected=kits.selected or T.kit
-		-- (the page he opens the duels on, not the first duel's)
-		kits.story={intro=true,first=true}
-		if not (kits.ladder and kits.ladder.next) then
-			local r=Ranked.new();r.rating=1390;r.peak=1390;r.games=40;r.wins=26
-			kits.ranked=Ranked.view(r);kits.ladder=require(Shared.Rivals).view(1,nil,r,T.name)
-		end
+		local kits=T.kits and T.kits.ladder and T.kits.ladder.next and Tour.onLadder(T,nil) or Tour.onLadder(T,1390)
 		local board=T.ui.duelBoard
 		if not board then return end
 		local path=board.pathOf and board:pathOf()
 		if path then path:show(kits) else board:show(kits,"ladder") end
+	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
+	-- (26/12, V8) the names on the wall, as they hung before a win over the one just above him, then as they hang after it
+	{name="duels",say="Les duels classés : tu reviens d'une victoire",open=function(T)
+		local board=T.ui.duelBoard
+		if not board then return end
+		local Rivals=require(Shared.Rivals)
+		local was=Tour.onLadder(T,1240)
+		local above=nil
+		for i,r in was.ladder.rows do if r.me then above=was.ladder.rows[i-1] end end
+		board:show(was,"ladder")
+		if not above then return end
+		local record=Rivals.new();Rivals.record(record,1,above.id,true,above.win)
+		board:hide();board:show(Tour.onLadder(T,1240+above.win,record),"ladder")
 	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
 	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)

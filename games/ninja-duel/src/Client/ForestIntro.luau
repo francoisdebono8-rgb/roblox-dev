@@ -35,7 +35,34 @@ function Intro.stage()
 	local ok,stage=pcall(function() return Players.LocalPlayer:GetAttribute("NinjaIntro") end)
 	return if ok then stage else nil
 end
-function Intro:hint(text)
+-- (27/12, the DESIGN's run: « Follow the path », a line of before) With his pages on, it is said as the village's goal is
+-- (Client/Say, Client/VillageHud): five seconds, then the forest alone; again when he has stood still a while.
+Intro.HOLD=5.2
+Intro.STILL=7
+Intro.SIGN={ambush="strike"}
+function Intro:tell(text,stage)
+	local Say=require(script.Parent.Say)
+	if self.label then self.label.Visible=false end
+	local card=self.hub.ui and self.hub.ui.creator
+	if not text or self.hub.active~=true or (card and card:shown()) then
+		if self.told then self.told.gone();self.told=nil end
+		self.toldFor=nil
+		return
+	end
+	local now=os.clock()
+	local character=Players.LocalPlayer.Character
+	local root=character and character:FindFirstChild("HumanoidRootPart")
+	local v=root and root.AssemblyLinearVelocity or Vector3.zero
+	if (v*Vector3.new(1,0,1)).Magnitude>2 then self.stoodAt=nil elseif not self.stoodAt then self.stoodAt=now end
+	local lost=self.stoodAt~=nil and now-math.max(self.stoodAt,(self.toldAt or 0)+Intro.HOLD)>Intro.STILL
+	if text==self.toldFor and not lost then return end
+	self.toldFor,self.toldAt=text,now
+	self.told=Say.say(Intro.SIGN[stage] or "way",require(script.Parent.FightHud).plain(text),{key="the way in",hold=Intro.HOLD})
+end
+function Intro:hint(text,stage)
+	local on=false
+	pcall(function() on=require(script.Parent.Say).on() end)
+	if on then return self:tell(text,stage) end
 	local ui=self.hub.ui
 	local gui=ui and ui.gui
 	if not gui then return end
@@ -112,7 +139,7 @@ function Intro:step(dt)
 	local ok,playing=pcall(self.arrival,self,dt,stage)
 	if not ok then self:release() end
 	-- (the line waits for the end of the shots)
-	self:hint(if stage and not (ok and playing) then Intro.HINT[stage] else nil)
+	self:hint(if stage and not (ok and playing) then Intro.HINT[stage] else nil,stage)
 	if stage~="create" then
 		self.opened=false
 		if stage==nil then self.sent=false end

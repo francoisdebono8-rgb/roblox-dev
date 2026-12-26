@@ -108,6 +108,121 @@ test("a challenge's intro: he who dares first, for his line; then the player",fu
 	assert(near(a)<near(b),("under the VS card the lens is %.1f from the player, %.1f from him"):format(near(a),near(b)))
 end)
 
+-- (27/12, the DESIGN's run: our own head over half of the bandit who speaks; the other's back over the whole screen under
+-- « ROUND 2 ») However near they stand, a close shot shows the one it films: the other is neither before the lens nor in it.
+test("a close shot never looks through the other one, however near they stand: names, a dare, rounds two and three",function()
+	-- the one filmed, the one who is not, from where the lens is: how far the second is from the line to the first
+	local function look(who,x,y,film)
+		local eye=camera.CFrame.Position
+		local flat=function(v) return V.new(v.X,0,v.Z) end
+		local to,other=flat(x.root.Position-eye),flat(y.root.Position-eye)
+		local along=other:Dot(to.Unit)
+		local off=(other-to.Unit*along).Magnitude
+		-- (behind the lens he is not on the picture: only its near plane counts)
+		assert(along<0 or along>to.Magnitude or off>=1.9,string.format("%s: he stands %.1f before the lens, %.1f off its line (the one it films at %.1f)",who,along,off,to.Magnitude))
+		assert(other.Magnitude>1.3,who..": the lens is in him")
+		local face=flat(camera.CFrame.LookVector).Unit:Dot(to.Unit)
+		assert(face>.97 or not film,who..": it looks elsewhere")
+		return to.Magnitude
+	end
+	local cases={
+		{who="names",total=2.6,extra={},film=function(t) return if t<1.3 then "a" else "b" end},
+		{who="dare",total=3.85,extra={dare={kit="Legion",line="Hey!",lineFor=1.6,vsFor=1.5}},film=function(t) return if t<1.6 then "b" else "a" end},
+		{who="struck",total=2.35,extra={dare={kit="Legion",line="Hey!",lineFor=.95,vsFor=.95,struck=true}},film=function(t) return if t<.95 then "b" else "a" end},
+		{who="round 2",total=1.8,extra={round=2},film=function() return "a" end},
+		{who="round 3",total=1.8,extra={round=3},film=function() return "b" end},
+	}
+	local before={}
+	for _,gap in {5,6,7,8,9,10,11,12,14,18,24,48} do
+		for _,case in cases do
+			local _,a,b,cam=setup(gap)
+			for f=0,math.floor((case.total-.75)*60)-1 do
+				clock+=1/60
+				local extra=table.clone(case.extra);extra.intro=case.total-f/60
+				cam:update(data(a,b,extra),1/60)
+				local mine=case.film(f/60)=="a"
+				local d=look(string.format("%s, %d studs apart, %.2f s",case.who,gap,f/60),if mine then a else b,if mine then b else a,true)
+				-- the same frame as in the open: he is not a dot, nor a nose
+				assert(d>2.5 and d<11,case.who.." from "..d)
+			end
+			-- far from each other nothing has changed: straight before him
+			if gap>=14 then assert(cam.introTurn==0,case.who.." turned for nobody at "..gap) end
+		end
+	end
+	-- a wall on the side it would take: it takes the other one
+	local walled=Camera.clearShot(V.new(1,1,9.4),V.zero,function(_,reach) return if reach.X>2 then .3 else 1 end,nil,function(way) return Camera.past(V.zero,way(V.new(1,1,9.4)),V.new(0,0,8)) end)
+	assert(walled.X<-2 and walled.Magnitude>9,"it took the wall: "..tostring(walled))
+	-- walls on both sides: in front of the other one, close to the face
+	local boxed=Camera.clearShot(V.new(1,1,9.4),V.zero,function(_,reach) return if math.abs(reach.X)>2 then .2 else 1 end,nil,function(way) return Camera.past(V.zero,way(V.new(1,1,9.4)),V.new(0,0,8)) end)
+	assert(math.abs(boxed.X)<1.5 and boxed.Z<6.2 and boxed.Z>2,"behind the other one: "..tostring(boxed))
+end)
+-- The rule by itself.
+test("how much of a shot's way the other one leaves free",function()
+	local past=Camera.past
+	local at,way=V.new(3,2,0),V.new(0,1,10)
+	assert(past(at,way,at+V.new(0,0,30))==1 and past(at,way,at+V.new(0,0,12))==1,"behind the lens")
+	assert(math.abs(past(at,way,at+V.new(0,0,8))-.62)<1e-6 and math.abs(past(at,way,at+V.new(1,5,5))-.32)<1e-6,"before it, whatever his height")
+	assert(past(at,way,at+V.new(2.7,0,5))==1 and past(at,way,at+V.new(-2.5,0,5))<.4,"beside it")
+	assert(past(at,way,at+V.new(0,0,-4))==1 and past(at,way,at+V.new(0,0,1))==0,"behind the one it films")
+	-- (the last blow is filmed where the loser is)
+	assert(past(at,way,at+V.new(0,0,2),2.6)==1 and past(at,way,at+V.new(0,0,4),2.6)<.3)
+	assert(past(at,V.zero,at)==1)
+end)
+test("the last blow, a house on its side: not from behind the one who struck",function()
+	H.workspace.GetServerTimeNow=function() return clock end
+	local real=Camera.shotBlocked
+	-- (walls on both sides of the blow: what is left is straight behind the one who struck, or behind the one who falls)
+	for _,side in {1,-1} do
+		local _,a,b,cam=setup(6)
+		run(cam,a,b,30,{})
+		local line=((b.root.Position-a.root.Position)*V.new(1,0,1)).Unit
+		local across=line:Cross(V.yAxis)
+		Camera.shotBlocked=function() return function(_,reach) local r=(reach*V.new(1,0,1)).Unit;return if math.abs(r:Dot(across))>.3 then .3 else 1 end end
+		local blow={at=clock,by=if side==1 then "PlayerFighter" else "AIFighter",pos=if side==1 then b.root.Position else a.root.Position,decisive=true,slowFor=.6}
+		local ok,err=pcall(function()
+			run(cam,a,b,8,{ko=true,finalBlow=blow})
+			local hitter,loser=if side==1 then a else b,if side==1 then b else a
+			local eye=camera.CFrame.Position
+			local to,other=(loser.root.Position-eye)*V.new(1,0,1),(hitter.root.Position-eye)*V.new(1,0,1)
+			local along=other:Dot(to.Unit)
+			assert(along>to.Magnitude or along<0 or (other-to.Unit*along).Magnitude>1.9,string.format("he hides the one who falls: %.1f before, %.1f off",along,(other-to.Unit*along).Magnitude))
+		end)
+		Camera.shotBlocked=real
+		assert(ok,err)
+	end
+end)
+
+-- (« au coup final, la tête de l'autre remplit l'image ») a house stands on the side the lens would take
+test("the last blow, a house on one side: the other side, not the shoulder of the one who struck; never nearer than six studs",function()
+	H.workspace.GetServerTimeNow=function() return clock end
+	local real=Camera.shotBlocked
+	for _,gap in {4,6,9} do for _,wall in {0,1,2} do
+		local _,a,b,cam=setup(gap)
+		run(cam,a,b,30,{})
+		local line=((b.root.Position-a.root.Position)*V.new(1,0,1)).Unit
+		-- (the corner of a house: what the lens takes with nothing in its way, and further on the side of the one who falls:
+		-- the first place free is over the shoulder of the one who strikes)
+		Camera.shotBlocked=function() return function(_,reach)
+			local r=(reach*V.new(1,0,1)).Unit
+			local toward=(line:Cross(V.yAxis)*8-line*2).Unit
+			local turned=math.deg(math.atan2(toward:Cross(r).Y,toward:Dot(r)))
+			-- (2: a yard, a wall wherever it turns)
+			return if wall==2 then .5 elseif wall==1 and turned>-35 and turned<70 then .3 else 1
+		end end
+		local ok,err=pcall(function()
+			local blow={at=clock,by="PlayerFighter",pos=b.root.Position,decisive=true,slowFor=.6}
+			run(cam,a,b,20,{ko=true,finalBlow=blow})
+			local eye=camera.CFrame.Position
+			local d=((eye-a.root.Position)*V.new(1,0,1)).Magnitude
+			assert(d>5.8,string.format("%.1f studs from the one who struck (gap %d, turned %s)",d,gap,tostring(cam.blowTurn)))
+			-- (he is on the far side of the one who falls, not over the lens)
+			if wall==1 then assert(d>8,string.format("over his shoulder: %.1f studs, turned %s",d,tostring(cam.blowTurn))) end
+			if wall==0 then assert(cam.blowTurn==0,"turned for nothing") elseif wall==1 then assert(cam.blowTurn~=0,"in the house") end
+		end)
+		Camera.shotBlocked=real
+		assert(ok,err)
+	end end
+end)
 -- (24/11, DEC-053 § 3.2) The blow that decides the duel: a close shot on the
 -- impact while it is held in slow motion, then back to the K.O.'s drift.
 test("the decisive blow: the lens close on the impact while it is held, then the K.O.'s drift",function()
