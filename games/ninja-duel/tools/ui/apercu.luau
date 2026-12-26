@@ -391,6 +391,24 @@ local function says(case,where)
 	Say.where=where;Say.dirty=true
 	if Say.now then Say.came=os.clock()-1;local ok,err=pcall(Say.step);if not ok then print("(annonce) "..tostring(err)) end end
 end
+-- Someone asks him for a duel (« defi »): on its linen in the village, in one line over a page or a duel (Client/InviteInk).
+-- ND_UI_CAS : « ailleurs » (il joue dans un autre village : la photo Roblox), « long » (un nom de vingt lettres)
+local function invites(where)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkDuel"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local case=process.env.ND_UI_CAS
+	local rgb=roblox.Color3.fromRGB
+	local her=figure(rgb(236,200,170),rgb(196,72,66),rgb(236,232,226),rgb(214,208,200));stand(her)
+	services.Players.GetPlayerByUserId=function() if case=="ailleurs" then return nil end;return {Character=her,GetAttribute=function(_,k) return if k=="NinjaRank" then "GENIN" else nil end} end
+	local Say,V=H.load("Client/Say"),H.load("Client/InviteInk")
+	Say.stage(where)
+	local now=os.clock()
+	V.tell({id="1",from=if case=="long" then "Midnight_Wanderer_Xx" else "Mimi_Lune",fromId=2,fighter="Leaf",until_=now+700,length=1000},{})
+	for _=1,12 do for _,fn in frames do pcall(fn,1/30) end;advance(1/30) end
+	Say.where=where
+	if V.q and V.came then V.came=os.clock()-1 end
+	for _=1,3 do local ok,err=pcall(V.step);if not ok then print("(invitation) "..tostring(err)) end;if Say.now then Say.came=os.clock()-1;pcall(Say.step) end;advance(1/60) end
+end
 local SCENES={
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
 	chemin=function()
@@ -450,6 +468,8 @@ local SCENES={
 	-- (26/12) ce que le village lui dit (Client/Say) : ND_UI_CAS, « coup », « demande », « non », « sauvegarde », « ryo » ;
 	-- ND_UI_DIRE=ryo le dit par-dessus n'importe quelle autre scène
 	annonce=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);says(process.env.ND_UI_CAS or "ryo","village");return ui end,
+	-- quelqu'un le défie (Client/InviteInk) ; ND_UI_INVITE=page le dit par-dessus n'importe quelle autre scène
+	invitation=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);invites("village");return ui end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,
@@ -515,6 +535,7 @@ local SCENES={
 if not scene or not SCENES[scene] then local l={};for k in SCENES do table.insert(l,k) end table.sort(l);print("scènes : "..table.concat(l,", "));process.exit(1) end
 SCENES[scene]()
 advance(1.2)
+if process.env.ND_UI_INVITE and process.env.ND_UI_INVITE~="" then invites(process.env.ND_UI_INVITE) end
 if process.env.ND_UI_DIRE and process.env.ND_UI_DIRE~="" then says(process.env.ND_UI_DIRE,process.env.ND_UI_OU or "page") end
 for _=1,2 do Gui.settle(playerGui) end
 -- the ink over the pages (Client/InkSkin), as in the game

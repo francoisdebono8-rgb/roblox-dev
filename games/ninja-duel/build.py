@@ -275,6 +275,7 @@ TEST_RUNNERS.append(('lune','tests/LastJutsu.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/LastLight.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/GainInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Say.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/InviteInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Interactions.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,

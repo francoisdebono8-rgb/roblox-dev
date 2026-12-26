@@ -125,6 +125,7 @@ run LastJutsu "$LUNE" run tests/LastJutsu.spec.luau
 run LastLight "$LUNE" run tests/LastLight.spec.luau
 run GainInk "$LUNE" run tests/GainInk.spec.luau
 run Say "$LUNE" run tests/Say.spec.luau
+run InviteInk "$LUNE" run tests/InviteInk.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

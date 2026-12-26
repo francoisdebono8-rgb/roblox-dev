@@ -106,18 +106,7 @@ function Panel.new(ui,remote,kit)
 	-- (Audit 04/11) and the pad's: off a duel the gamepad selection sits on
 	-- ACCEPT (A) and B declines; in a duel (A, B are the jump and the dodge)
 	-- SELECT accepts and the invitation runs out on its own.
-	UIS.InputBegan:Connect(function(input,processed)
-		if not self.invite then return end
-		local code=input.KeyCode
-		if code==Enum.KeyCode.ButtonSelect then self:answer(true);return end
-		if code==Enum.KeyCode.ButtonB and self.phase~="Duel" then self:answer(false);return end
-		if processed then return end
-		-- (OUTILLEUR 27/11) over the shop or another page, the keys belong to
-		-- the page: the challenge is answered with its own buttons
-		if self:pageOpen() then return end
-		if code==Enum.KeyCode.Return then self.ui.keyAnsweredAt=os.clock();self:answer(true)
-		elseif code==Enum.KeyCode.Backspace then self:answer(false) end
-	end)
+	UIS.InputBegan:Connect(function(input,processed) self:key(input,processed) end)
 	remote.OnClientEvent:Connect(function(data) self:receive(data) end)
 	-- The fighter picked on the roster is what the others see next to the name.
 	task.spawn(function()
@@ -181,6 +170,19 @@ function Panel:build()
 			self.subtitle.Position=UDim2.fromOffset(after,L.sub[2]);self.subtitle.Size=UDim2.fromOffset(L.dnd[1]-10-after,L.sub[4])
 		end
 	end
+end
+function Panel:key(input,processed)
+	if not self.invite then return end
+	local code=input.KeyCode
+	if code==Enum.KeyCode.ButtonSelect then self:answer(true);return end
+	-- (B is his dash as he walks: the new screens refuse with the cross, Client/InviteInk)
+	if code==Enum.KeyCode.ButtonB and self.phase~="Duel" and not self.inked then self:answer(false);return end
+	if processed then return end
+	-- (OUTILLEUR 27/11) over the shop or another page, the keys belong to
+	-- the page: the challenge is answered with its own buttons
+	if self:pageOpen() then return end
+	if code==Enum.KeyCode.Return then self.ui.keyAnsweredAt=os.clock();self:answer(true)
+	elseif code==Enum.KeyCode.Backspace then self:answer(false) end
 end
 function Panel:send(payload) pcall(function() self.remote:FireServer(payload) end) end
 function Panel:shown() return self.overlay.Visible end
@@ -256,7 +258,7 @@ function Panel:receive(data)
 	elseif data.kind=="invite" then
 		if self.blocked[data.fromId] then self:send({op="answer",id=data.id,accept=false});return end
 		self.invitedBy=tostring(data.from)
-		self.invite={id=data.id,from=data.from,fighter=data.fighter,until_=os.clock()+(data.remaining or 20),length=data.remaining or 20}
+		self.invite={id=data.id,from=data.from,fromId=data.fromId,fighter=data.fighter,until_=os.clock()+(data.remaining or 20),length=data.remaining or 20}
 		self:drawInvite()
 	elseif data.kind=="closed" then
 		if self.invite and self.invite.id==data.id then self.invite=nil;self:drawInvite() end
@@ -297,8 +299,14 @@ function Panel:pageOpen()
 end
 function Panel:drawInvite()
 	local invite=self.invite
-	self.inviteCard.Visible=invite~=nil
-	if not invite then return end
+	-- (26/12, the DESIGN's V8) on its linen in the village, in one line anywhere else (Client/InviteInk)
+	local ok,told=pcall(function()
+		return require(script.Parent.InviteInk).tell(if invite then {id=invite.id,from=tostring(invite.from),fromId=invite.fromId,fighter=invite.fighter,until_=invite.until_,length=invite.length} else nil,
+			{yes=function() self.ui.keyAnsweredAt=os.clock();self:answer(true) end,no=function() self:answer(false) end})
+	end)
+	self.inked=ok and told==true and invite~=nil
+	self.inviteCard.Visible=invite~=nil and not self.inked
+	if not invite or self.inked then return end
 	local def=Fighters[invite.fighter or ""]
 	self.inviteText.Text=Text.upper(invite.from).." CHALLENGES YOU"
 	local pad=false

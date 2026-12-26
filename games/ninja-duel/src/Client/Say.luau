@@ -7,6 +7,7 @@
 --      more.key                 what it is about: a new one takes the place of the old
 --      more.hold                how long it stays (4 s); true: until it is taken away (an answer is awaited)
 --      more.from, more.long     its time burns down (s, os.clock)
+--      more.wait                it burns, and waits for an answer all that time: what passes is said before it
 --   Say.notice(text,acts)       a line of the server's, in capitals: its sentence, its sign, what can be done about it
 --   Say.stage(where)            "village"; "duel" and "page": at the foot of the screen, over nothing he reads or presses
 --   Say.place(at)               the village's own places (Client/HubLayout's `ink`)
@@ -30,7 +31,7 @@ S.ACT=Color3.fromHex("#A9BBE8")
 function S.first(list:{any},now:number):any?
 	local best,rank=nil,-1
 	for _,q in list do
-		local r=if q.long then 3 elseif q.hold~=true then 2 else 1
+		local r=if q.wait or q.hold==true then 1 elseif q.long then 3 else 2
 		-- (the last to burn, the first to pass, the last to wait)
 		if r>rank or (r==rank and r~=2) then best,rank=q,r end
 	end
@@ -90,6 +91,8 @@ function S.corner(at,view:Vector2,where:string,bar:number):any
 		out.x=at.pill.x+68*at.scale-M.text[1]*u
 		out.y=at.pill.y+46*at.scale-(M.sign[2]+M.sign[3]/2)*u
 		out.far=at.map.x-70*u
+		-- (`S.below`: the invitation is there, it goes under it)
+		if S.below then out.y=math.max(out.y,S.below) end
 	else
 		out.x=16*u+8;out.y=view.Y-(M.stroke[3]+M.stroke[2]+10)*u
 		if where=="duel" then
@@ -111,7 +114,7 @@ function S.say(sign:string,phrase:string,more:any?):any?
 	if not S.on() then return nil end
 	more=more or {}
 	local now=os.clock()
-	local q={sign=sign,phrase=phrase,words=more.words,act=more.act,key=more.key,hold=more.hold or S.HOLD,from=more.from or now,long=more.long,born=now,told=0}
+	local q={sign=sign,phrase=phrase,words=more.words,act=more.act,key=more.key,hold=more.hold or S.HOLD,from=more.from or now,long=more.long,wait=more.wait,born=now,told=0}
 	for i,p in S.list do
 		-- (the same again: one, said a little longer)
 		if (q.key~=nil and p.key==q.key) or (p.phrase==phrase and p.sign==sign) then
@@ -165,19 +168,50 @@ function S.wake()
 	S.button=K.make("TextButton",box,{Name="Do",Text="",BackgroundTransparency=1,AutoButtonColor=false,Selectable=false,ZIndex=4})
 	S.button.Activated:Connect(function() S.press() end)
 	S.button.MouseEnter:Connect(function() S.hot=true end);S.button.MouseLeave:Connect(function() S.hot=nil end)
-	-- (a pad has no pointer: its cross to the right, written beside the words)
+	-- (its key, where nothing points at the words)
 	S.key=F.key(box,C.ivory,C.ink);S.key.cap.ZIndex=3;S.key.text.ZIndex=4;S.key.cap.Visible=false
 	local UIS=game:GetService("UserInputService")
-	UIS.InputBegan:Connect(function(input,processed) if input.KeyCode==Enum.KeyCode.DPadRight and not processed and S.asks() then S.press() end end)
+	UIS.InputBegan:Connect(function(input,processed)
+		if processed or not S.asks() then return end
+		local _,code=S.keyed()
+		if code and input.KeyCode==code then S.press() end
+	end)
 	gui.Parent=home
 	S.gui=gui
 	RunService.RenderStepped:Connect(function() if #S.list>0 or S.now then local ok,err=pcall(S.step);if not ok and not S.told then S.told=true;warn("[Say] "..tostring(err)) end end end)
 end
 -- Whether what is said waits for a press.
 function S.asks():boolean return S.now~=nil and S.now.act~=nil and not S.leaving end
-local function padInHand():boolean
-	local ok,name=pcall(function() return game:GetService("UserInputService"):GetLastInputType().Name end)
-	return ok and string.sub(name,1,7)=="Gamepad"
+-- What is in his hand: "pad", "touch", or "keys" (and its mouse).
+function S.hand():string
+	local ok,last=pcall(function() return game:GetService("UserInputService"):GetLastInputType() end)
+	if not ok or not last then return "keys" end
+	if last==Enum.UserInputType.Touch then return "touch" end
+	return if string.sub(last.Name,1,7)=="Gamepad" then "pad" else "keys"
+end
+-- The key that does what is offered, as it is written, and the key itself. None where a finger or a mouse presses the words.
+-- `S.claim`: the invitation on its linen has the village's keys first (Client/InviteInk).
+function S.keyed():(string?,any)
+	local hand=S.hand()
+	if hand=="pad" then
+		if S.where=="village" then if S.claim then return nil,nil end;return "→",Enum.KeyCode.DPadRight end
+		-- (on a page the cross walks from one thing to the next; in a duel it is his weapon's and his escape's)
+		return require(script.Parent.PageMenu).words(require(Shared.Controls).padText("TOUCHPAD")),Enum.KeyCode.ButtonSelect
+	end
+	-- (a duel holds the mouse)
+	if hand=="keys" and S.where=="duel" then return "Enter",Enum.KeyCode.Return end
+	return nil,nil
+end
+-- Whether E belongs to someone he can speak to: his own word is on the screen then.
+S.prompts={}
+pcall(function()
+	local PPS=game:GetService("ProximityPromptService")
+	PPS.PromptShown:Connect(function(prompt) S.prompts[prompt]=true end)
+	PPS.PromptHidden:Connect(function(prompt) S.prompts[prompt]=nil end)
+end)
+function S.crowded():boolean
+	for p in S.prompts do if p.Parent==nil or p.Enabled==false then S.prompts[p]=nil else return true end end
+	return false
 end
 function S.press()
 	local q=S.now
@@ -202,15 +236,15 @@ function S.lay()
 	S.sign.Size=UDim2.fromOffset(s,s);S.sign.Position=UDim2.fromOffset(px(M.sign[1]),px(M.sign[2]+M.sign[3]/2)-s/2)
 	S.text.Text=q.phrase;put(S.text,px(M.text[1]),M.text[2],M.text[3])
 	-- (a long sentence stays on the screen, smaller, never under what is read)
-	local room=at.far-at.x-px(M.text[1])-(if q.words then px(150) else 0)
+	local room=at.far-at.x-px(M.text[1])-(if q.words then px(150)+(if S.keyed() then px(56) else 0) else 0)
 	if S.text.TextBounds.X>room then put(S.text,px(M.text[1]),M.text[2],M.text[3]*math.max(.62,room/S.text.TextBounds.X)) end
 	local wide=S.text.TextBounds.X
 	local right=px(M.text[1])+wide
 	S.word.Visible=q.words~=nil;S.button.Visible=q.words~=nil
-	S.pad=padInHand();S.key.cap.Visible=S.pad and q.words~=nil
-	if S.key.cap.Visible then
-		S.key.z=math.max(px(28),22);S.key.cap.Position=UDim2.fromOffset(right+px(M.act[1]),px(M.sign[2]+M.sign[3]/2)-S.key.z/2);F.write(S.key,"→")
-		right+=S.key.z+px(12)
+	S.cap=if q.words then (S.keyed()) else nil;S.key.cap.Visible=S.cap~=nil
+	if S.cap then
+		S.key.z=math.max(px(28),22);S.key.cap.Position=UDim2.fromOffset(right+px(M.act[1]),px(M.sign[2]+M.sign[3]/2)-S.key.z/2);F.write(S.key,S.cap)
+		right+=S.key.cap.Size.X.Offset+px(12)
 	end
 	if q.words then
 		S.word.Text=q.words;put(S.word,right+px(M.act[1]),M.text[2],M.act[2])
@@ -222,8 +256,10 @@ function S.lay()
 	S.long=long
 	S.stroke.Position=UDim2.fromOffset(px(M.stroke[1]),px(M.stroke[2]));S.stroke.Size=UDim2.fromOffset(long,px(M.stroke[3]))
 	S.bar:lay(px(M.text[1]),px(M.bar[1]),math.min(px(M.bar[2]),wide),math.max(px(M.bar[3]),4));S.bar:show(q.long~=nil)
-	S.laid=table.concat({view.X,view.Y,wide,S.where},"|")
+	S.laid=S.seal(view)
 end
+-- What its places depend on.
+function S.seal(view):string return table.concat({view.X,view.Y,S.text.TextBounds.X,S.key.text.TextBounds.X,S.where,tostring(S.below)},"|") end
 function S.step()
 	local now=os.clock()
 	if not S.on() then S.clear() end
@@ -245,7 +281,7 @@ function S.step()
 	S.hush(S.where=="village")
 	local q=S.now
 	local view=S.gui.AbsoluteSize
-	if S.dirty or S.pad~=padInHand() or S.laid~=table.concat({view.X,view.Y,S.text.TextBounds.X,S.where},"|") then S.dirty=nil;S.lay() end
+	if S.dirty or (q.words~=nil and S.cap~=(S.keyed())) or S.laid~=S.seal(view) then S.dirty=nil;S.lay() end
 	local still=K.reduced()
 	local come=if still then 1 else ease(now-S.came,S.TIME.come)
 	local v=if S.leaving then 1-math.clamp((now-S.leaving)/S.TIME.go,0,1) else come

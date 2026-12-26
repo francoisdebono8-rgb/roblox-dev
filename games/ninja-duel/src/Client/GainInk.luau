@@ -142,7 +142,7 @@ local function ease(t:number,from:number,long:number):number local k=math.clamp(
 -- `ink`: Client/InkHud's (its root, its village screen); `take(what)`: what a press opens, "news" or "level"; `glass`: a sheet
 -- over the whole glass of a phone; `loud(on)`: a level takes the screen, or gives it back.
 function G.new(ink,take,glass,loud)
-	local self=setmetatable({ink=ink,take=take,glass=glass,loud=loud,prompts={},drop={x=0,v=0}},G)
+	local self=setmetatable({ink=ink,take=take,glass=glass,loud=loud,drop={x=0,v=0}},G)
 	local root=ink.root
 	-- the purse
 	local p=K.make("Frame",root,{Name="GainPurseInk",BackgroundTransparency=1,Size=UDim2.fromOffset(10,10),Visible=false,ZIndex=26})
@@ -161,14 +161,8 @@ function G.new(ink,take,glass,loud)
 	self.under=I.shape(n,"trait",C.red,{ZIndex=3,Rotation=-1})
 	self.key=F.key(n,C.ink,G.LINEN);self.key.cap.ZIndex=3;self.key.text.ZIndex=4
 	n.Activated:Connect(function() self:open() end)
-	-- (its key also speaks to people: while someone can be spoken to, it is theirs)
-	pcall(function()
-		local PPS=game:GetService("ProximityPromptService")
-		PPS.PromptShown:Connect(function(prompt) self.prompts[prompt]=true end)
-		PPS.PromptHidden:Connect(function(prompt) self.prompts[prompt]=nil end)
-	end)
 	UIS.InputBegan:Connect(function(input,processed)
-		if processed or not (self.level or self.strip.Visible) then return end
+		if processed or Say.claim or not (self.level or self.strip.Visible) then return end
 		-- (the cross answers what is asked first)
 		if (input.KeyCode==Enum.KeyCode.DPadRight and not Say.asks()) or (input.KeyCode==Enum.KeyCode.E and self:keyed()) then self:open() end
 	end)
@@ -177,15 +171,13 @@ function G.new(ink,take,glass,loud)
 	end end)
 	return self
 end
--- Whether its key is its own now, and how it is written: nil on a touch screen.
+-- Whether its key is its own now, and how it is written: nil on a touch screen, while someone can be spoken to (E is
+-- theirs), and while an invitation waits for its answer (Client/InviteInk).
 function G:keyed():string?
-	local last=UIS:GetLastInputType()
-	if last==Enum.UserInputType.Touch then return nil end
-	if string.sub(last.Name,1,7)=="Gamepad" then return "→" end
-	for p in self.prompts do
-		if p.Parent==nil or p.Enabled==false then self.prompts[p]=nil else return nil end
-	end
-	return "E"
+	local hand=Say.hand()
+	if hand=="touch" or Say.claim then return nil end
+	if hand=="pad" then return "→" end
+	return if Say.crowded() then nil else "E"
 end
 function G:open()
 	if self.level then self:leave();self.take("level") elseif self.strip.Visible and not self.going then self.take("news") end
@@ -206,9 +198,14 @@ function G:purse(q)
 	self.coin.Size=UDim2.fromOffset(px(M.coin[3]),px(M.coin[3]));self.coin.Position=UDim2.fromOffset(px(M.coin[1]),px(M.coin[2]))
 	self.bar:lay(px(M.bar[1]),px(M.bar[2]),px(M.bar[3]),px(M.bar[4]))
 	self.p={q=q,t0=os.clock(),M=M,u=u}
-	self.drop.x=if self:goalThere() then 1 else 0;self.drop.v=0
+	self.drop.x=self:row();self.drop.v=0
 	b.Visible=true
 	self:step(0)
+end
+-- How far down the purse goes, in lines: under the goal or what he is told; under an invitation's linen first.
+function G:row():number
+	local P=self.at.purse
+	return (if Say.below then math.max(0,Say.below-P.y)/(P.under-P.y) else 0)+(if self:goalThere() then 1 else 0)
 end
 -- Whether the goal, or what the village tells him (Client/Say), is read there now.
 function G:goalThere():boolean
@@ -418,13 +415,15 @@ function G:step(dt:number)
 		else
 			self:drawPurse(if still then 9 else t)
 			-- (the goal comes or goes meanwhile: it makes room, or takes its place)
-			K.still=still;K.spring(self.drop,if self:goalThere() then 1 else 0,.3,dt);K.still=nil
+			K.still=still;K.spring(self.drop,self:row(),.3,dt);K.still=nil
 			local come=if still then 1 else ease(t,0,.3)
 			local P=self.at.purse
 			self.purseBox.Position=UDim2.fromOffset(P.x-(1-come+out)*(self.purseBox.Size.X.Offset+P.x),P.y+(P.under-P.y)*self.drop.x)
 		end
 	end
 	if self.strip.Visible then
+		-- (a phone has no room for it beside an invitation: it waits in the menu)
+		if Say.claim and self.at.M==G.PHONE then self:tuck() end
 		self:fit()
 		if self.going then
 			local k=math.clamp((now-self.going)/.30,0,1)

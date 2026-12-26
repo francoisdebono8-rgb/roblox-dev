@@ -30,7 +30,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | `niveau` conforme ; `nouvelle` suit la carte et l'objectif du village ; Studio à faire |
 | 7 | Techniques | `dojo` | à intégrer | sept combattants sans dessins |
 | 8 | Arrivée | `chargement`, `creation`, `dialogue`, `premier-combat` | à intégrer | |
-| 9 | Duels | `duels`, `joueurs`, `classement`, `defi` | à intégrer | |
+| 9 | Duels | `defi` | **posée** (DEV, 26/12) | conforme sans Studio ; au téléphone, à droite des boutons de Roblox ; Studio à faire |
+| 9 | Duels | `duels`, `joueurs`, `classement` | à intégrer | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |

@@ -149,6 +149,8 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		assert(string.find(Hub.cupLine({story={next={kind="final"}}}),"waiting for you",1,true),"the host waits")
 		assert(string.find(Hub.cupLine({story={next={kind="free"}}}),"Sunday",1,true),"won: when the next one comes")
 		assert(string.find(Hub.cupLine({story={next={kind="cup"}},exam={open=true}}),"Sunday",1,true) and string.find(Hub.cupLine(nil),"Three duels",1,true),"to win")
+		-- (its own drawings are not this test's: a stand-in that hears where he is)
+		local Say={notice=function() end};Say.stage=function(where) Say.where=where end;H.cached["Client/Say"]=Say
 		local hub=Hub.new(ui,{},function(action,payload) table.insert(sent,{action,payload}) end,{Enable=function() end,Disable=function() end})
 		-- (27/11, the OUTILLEUR's human robot) in the way in, the keys' banner
 		-- has no shop nor duels; one menu at a time; the controls' sheet frees
@@ -183,8 +185,12 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		assert(not hub.goal.Visible,"the goal's flash stays")
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.N},false) end
 		assert(hub.menuOpen and hub.hud.Visible and hub.shopBox.Visible and not hub.bar.Visible,"N opens the menu")
+		-- (26/12) what the village tells him knows where he is (Client/Say): a page, his walk, a duel
+		assert(Say.where=="page","the menu is open: "..Say.where)
 		for _,fn in began do fn({KeyCode=Enum.KeyCode.N},false) end
-		assert(not hub.menuOpen and not hub.hud.Visible and hub.bar.Visible,"N closes the menu")
+		assert(not hub.menuOpen and not hub.hud.Visible and hub.bar.Visible,"N closes the menu");assert(Say.where=="village")
+		hub.active=false;hub:apply();assert(Say.where=="duel","a duel: "..Say.where);hub.active=true;hub:apply();assert(Say.where=="village" and Say.loud==false)
+		hub.gainLoud=true;hub:showHud();assert(Say.loud==true);hub.gainLoud=nil;hub:showHud()
 		hub.menuButton.click()
 		assert(hub.menuOpen,"the MENU button opens the menu")
 		-- a laptop: the place box under Roblox's bar, the goal under the top row

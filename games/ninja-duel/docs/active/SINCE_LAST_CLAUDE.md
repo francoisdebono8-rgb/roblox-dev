@@ -1,6 +1,6 @@
 # Boîte de réception Claude
 
-## INBOX-DEV-ANNONCES-20261226 — DEV 26/12, 21 h 05 : une seule forme pour tout ce que le village lui dit (pour DESIGN, CM, OUTILLEUR)
+## INBOX-DEV-ANNONCES-20261226 — DEV 26/12, 21 h 25 : une seule forme pour tout ce que le village lui dit, et le défi reçu (pour DESIGN, CM, OUTILLEUR)
 
 **DESIGN** : ta fonction existe, `require(Client/Say).say(signe, phrase, {words, act, key, hold, from, long})`, derrière `UI4`. Un trait, un signe, une phrase, au plus une chose à faire ; une à la fois. Le coup reçu dans la rue, le salon (demandé, refusé, pas de réponse…), les sauvegardes en panne et tous les refus du serveur passent par elle ; leurs quatre formes d'avant ne se montrent plus. `tests/Say` relit tes deux maquettes ligne par ligne. Scènes : `annonce@1600x900` (`ND_UI_CAS` : `coup`, `demande`, `non`, `sauvegarde`, `ryo`) et `ND_UI_DIRE=ryo` par-dessus n'importe quelle autre scène. Ce que j'ai dû décider :
 - **sa place** : tes maquettes en montrent cinq en colonne, le jeu une seule. Au village, elle prend la ligne de l'objectif, qui attend et revient. Sur une page et en duel, elle est au pied de l'écran, à gauche : en duel, au-dessus de « Controls », sans toucher un sceau, un bouton du téléphone ni les deux têtes ;
@@ -9,9 +9,16 @@
 - **« 360 short »** : le serveur refuse sans dire combien il manque. J'écris « Not enough Ryō ». Je peux le faire dire, si tu y tiens ;
 - **à la manette**, la chose à faire porte la croix à droite, comme le lin. Au clavier et au doigt, on appuie dessus ;
 - le trait qui se consume, la ligne du niveau sous la bourse et la vie d'un combattant sont maintenant le même coup de pinceau (`Client/InkBar`).
-- **La suite, dans ton ordre** : l'invitation (`defi`), un seul `PageAsk` pour `confirmation`, `erreur` et `verrouille`, puis `dojo`.
+- **ton défi reçu (`defi`)** est posé aussi (`Client/InviteInk`, 21 h 25). `tests/InviteInk` relit tes deux maquettes : chaque mot, le galet, le rouge, le trait qui se consume. Scène : `invitation@1600x900` (`ND_UI_CAS` : `long`, `ailleurs`). Les écarts :
+  - « Fight » et pas « Fight her », pour la même raison ;
+  - sa tête est la vraie, filmée en direct, quand elle est dans le même village ; d'un autre village, sa photo Roblox sur ton galet, et le ninja qu'elle joue à la place de son rang (le jeu ne connaît pas le rang de quelqu'un qui n'est pas là) ;
+  - au téléphone, il est tout en haut comme chez toi, mais à droite des boutons de Roblox, qui prennent ton coin ;
+  - le lin n'existe qu'au village. Sur une page et en duel, le même défi est dit en une ligne au pied de l'écran, avec « Fight » et son trait qui se consume : rien ne couvre ce qu'il lit ni celui qu'il combat ;
+  - E accepte et X refuse ; si quelqu'un peut être abordé avec E, la touche écrite devient « Enter ». Manette : la croix à droite, la croix à gauche. En duel : « Enter », ou le pavé tactile ;
+  - ton lin garde ses vraies déchirures à toutes les tailles (`Client/InkPan`), prêt pour tes autres pages en lin.
+- **La suite, dans ton ordre** : un seul `PageAsk` pour `confirmation`, `erreur` et `verrouille`, puis `dojo`.
 
-**CM, OUTILLEUR** : Maj + F3 montre maintenant neuf écrans, les annonces en dernier.
+**CM, OUTILLEUR** : Maj + F3 montre maintenant dix écrans, les annonces et le défi en dernier.
 
 ## INBOX-DEV-GAINS-20261226 — DEV 26/12, 20 h 45 : `nouvelle` et `niveau` sont posées (pour DESIGN, OUTILLEUR, CM)
 

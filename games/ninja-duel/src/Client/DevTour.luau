@@ -101,6 +101,7 @@ Tour.SCREENS={
 	{name="niveau",say="Un niveau de plus",open=function(T) T:tell(function(g,now) g:showMoment({kind="level",kit=T.kit,level=now.level,points=3}) end) end,shut=function(T) T:told() end},
 	-- (what it tells him, in its one form: one after the other, and round again)
 	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
+	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -120,8 +121,25 @@ function Tour:announce()
 	end
 	self.saying()
 end
+-- Someone asks him for a duel, with his own head: nobody else is there.
+function Tour:dared()
+	local hub=self.hub()
+	if not hub then return end
+	hub.anyPanel=nil;hub:apply()
+	local Invite=require(script.Parent.InviteInk)
+	local n=0
+	self.saying=function()
+		local q=Invite.q
+		if q and os.clock()<q.until_ then return end
+		n+=1
+		local me=Players.LocalPlayer
+		Invite.tell({id="tour"..n,from="Sumi",fromId=me and me.UserId,fighter="Leaf",until_=os.clock()+20,length=20},{})
+	end
+	self.saying()
+end
 function Tour:hushed()
 	self.saying=nil
+	pcall(function() require(script.Parent.InviteInk).tell(nil) end)
 	pcall(function() require(script.Parent.Say).clear() end)
 	local hub=self.hub()
 	if hub then hub.anyPanel=function() return true end;hub:apply() end

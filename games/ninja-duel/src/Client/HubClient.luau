@@ -732,6 +732,8 @@ function Hub:toggleMenu(on)
 	if self.ink then self:apply() end
 	if self.ink and self.ink.menu4 then pcall(self.refreshMarkers,self) end
 end
+-- (pure) Where he is, for what the village tells him (Client/Say): his walk, a page over it, or a duel and its end.
+function Hub.stage(walks:any,page:any):string return if not walks then "duel" elseif page then "page" else "village" end
 -- What of the HUD shows (no controls, no camera: Hub:refreshHud calls it
 -- four times a second).
 function Hub:showHud()
@@ -763,7 +765,7 @@ function Hub:showHud()
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
-	pcall(function() require(script.Parent.Say).stage(if self.board then "duel" elseif panel or menu then "page" else "village") end)
+	pcall(function() local Say=require(script.Parent.Say);Say.loud=self.gainLoud==true;Say.stage(Hub.stage(self.active,self.board or panel or menu)) end)
 	self.runButton.Visible=walking and touch and not panel and not self.gainLoud and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
 	if self.map then self.map:setVisible(village and not talking and not self.gainLoud and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end
