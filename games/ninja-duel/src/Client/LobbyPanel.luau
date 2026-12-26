@@ -190,7 +190,50 @@ function Panel:toggle(open)
 	self:send({op=if open then "open" else "close"})
 	pcall(function() game:GetService("GuiService").SelectedObject=if open then self.closeButton else nil end)
 end
+-- (26/12, the DESIGN's V8) The lobby's lines in the village's one form (Client/Say). (pure) {sign, phrase}, or nil when it has
+-- nothing to say. `names`: people as they write themselves ({[in capitals]=name}): the server shouts them.
+Panel.SAID={
+	{"^(.+) DECLINED$","players","%s said no"},{"^NO ANSWER FROM (.+)$","players","%s did not answer"},{"^(.+) IS BUSY$","players","%s is busy"},
+	{"^(.+) DOES NOT WANT TO BE DISTURBED$","players","%s does not want to be disturbed"},{"^(.+) LEFT$","players","%s left"},
+	{"^ACCEPTED  •  WAITING FOR (.+)$","duels","Accepted. Waiting for %s"},{"^(.+) ACCEPTED  •  LEAVING FOR THE DUEL","duels","%s accepted. The duel begins"},
+	{"^(.+) ACCEPTED$","duels","%s accepted"},{"^LEAVING FOR THE DUEL AGAINST (.+)…$","duels","Leaving for the duel against %s"},
+	{"^LEAVING FOR THE DUEL","duels","Leaving for the duel"},{"^CHALLENGE CANCELLED$","players","The duel is called off"},
+	{"^THE DUEL COULD NOT START","close","The duel could not start. Try again"},{"^BACK TO THE LOBBY FIRST$","close","Finish what you are doing first"},
+	{"^WAIT A MOMENT","close","Wait a moment before asking again"},{"^TOO MANY CHALLENGES","close","Too many are waiting for your answer already"},
+	{"^FINISH YOUR DUEL FIRST$","close","Finish your duel first"},{"^THIS PLAYER IS NO LONGER ONLINE$","players","This player is gone"},{"^THIS CHALLENGE HAS EXPIRED$","players","Too late, this duel is off"},
+}
+function Panel.read(text:string?,names:any?):any
+	if type(text)~="string" or text=="" then return nil end
+	for _,q in Panel.SAID do
+		local who=string.match(text,q[1])
+		if who then
+			who=if string.find(q[3],"%s",1,true) then (names and names[who]) or require(script.Parent.PageMenu).words(who) else nil
+			return {sign=q[2],phrase=if who then string.format(q[3],who) else q[3]}
+		end
+	end
+	return {sign="players",phrase=require(script.Parent.FightHud).plain(text,names)}
+end
+function Panel:names():any
+	local out={}
+	for _,e in self.players do if type(e.name)=="string" then out[Text.upper(e.name)]=e.name end end
+	if self.sentTo then out[Text.upper(self.sentTo)]=self.sentTo end
+	if self.invitedBy then out[Text.upper(self.invitedBy)]=self.invitedBy end
+	return out
+end
 function Panel:status(text,tone,cancellable)
+	local ok,told=pcall(function()
+		local Say=require(script.Parent.Say)
+		if not Say.on() then return false end
+		if cancellable and self.sentTo then
+			-- (it waits for the other's answer: it stays, and can be taken back)
+			Say.say("duels","Asked "..self.sentTo.." for a duel. Waiting",{key="lobby",hold=true,words="Take it back",act=function() if self.sentId then self:send({op="cancel",id=self.sentId}) end end})
+		else
+			local q=Panel.read(text,self:names())
+			if q then Say.say(q.sign,q.phrase,{key="lobby"}) else Say.clear("lobby") end
+		end
+		return true
+	end)
+	if ok and told then self.statusBox.Visible=false;return end
 	self.statusText.Text=text or ""
 	self.statusText.TextColor3=if tone=="bad" then self.kit.palette.gold else self.kit.palette.paper
 	self.statusBox.Visible=text~=nil and text~=""
@@ -212,14 +255,19 @@ function Panel:receive(data)
 		self:drawList()
 	elseif data.kind=="invite" then
 		if self.blocked[data.fromId] then self:send({op="answer",id=data.id,accept=false});return end
+		self.invitedBy=tostring(data.from)
 		self.invite={id=data.id,from=data.from,fighter=data.fighter,until_=os.clock()+(data.remaining or 20),length=data.remaining or 20}
 		self:drawInvite()
 	elseif data.kind=="closed" then
 		if self.invite and self.invite.id==data.id then self.invite=nil;self:drawInvite() end
-		if self.sentId==data.id then self.sentId=nil end
+		if self.sentId==data.id then
+			self.sentId=nil
+			-- (nothing is waited for any more, whether or not there is a word for it)
+			if not data.text then pcall(function() require(script.Parent.Say).clear("lobby") end) end
+		end
 		if data.text then self:status(data.text,"bad") end
 	elseif data.kind=="sent" then
-		self.sentId=data.id
+		self.sentId=data.id;self.sentTo=tostring(data.to)
 		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true)
 	elseif data.kind=="status" then
 		if self.sentId and data.tone=="bad" then self.sentId=nil end

@@ -12,6 +12,13 @@ Notice.TEXT={
 	-- (19/12, audit du code A4) his profile's lease lost: loaded again
 	lost="YOUR PROFILE WAS TAKEN BACK  •  RELOADING IT, THE LAST GAINS MAY BE LOST",
 }
+-- (26/12, the DESIGN's V8) the same in the village's one form (Client/Say): said six seconds, and again while it lasts
+Notice.SENTENCE={
+	offline="Nothing is being saved right now. You can play",
+	failed="Your profile did not load yet. Nothing is saved",
+	lost="Reloading your profile. The last gains may be lost",
+}
+Notice.AGAIN=90
 -- (pure) The line for a state, or nil.
 function Notice.line(state) return Notice.TEXT[state or ""] end
 
@@ -21,9 +28,18 @@ function Notice.start()
 	local player=Players.LocalPlayer
 	if not player then return end
 	local gui,label
-	local function show()
-		local line=Notice.line(player:GetAttribute("NinjaProfile"))
-		if not line then if gui then gui.Enabled=false end;return end
+	local show
+	function show()
+		local state=player:GetAttribute("NinjaProfile")
+		local line=Notice.line(state)
+		local stamp={};Notice.stamp=stamp
+		if not line then if gui then gui.Enabled=false end;pcall(function() require(script.Parent.Say).clear("profile") end);return end
+		local okS,told=pcall(function() return require(script.Parent.Say).say("close",Notice.SENTENCE[state],{key="profile",hold=6}) end)
+		if okS and told then
+			if gui then gui.Enabled=false end
+			task.delay(Notice.AGAIN,function() if Notice.stamp==stamp then show() end end)
+			return
+		end
 		if not gui then
 			local pg=player:WaitForChild("PlayerGui",10)
 			if not pg then return end

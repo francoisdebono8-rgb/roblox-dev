@@ -18,6 +18,8 @@ local Gains=require(Shared.Gains)
 local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local F=require(script.Parent.FightHud)
+local Bar=require(script.Parent.InkBar)
+local Say=require(script.Parent.Say)
 local C=I.C
 local G={}
 G.__index=G
@@ -148,8 +150,7 @@ function G.new(ink,take,glass,loud)
 	self.wash=I.draw(p,"stroke",C.night,{Size=UDim2.fromScale(1,1),ImageTransparency=.05,ZIndex=1})
 	self.coin=I.sign(p,"shop",10,C.ivory,{ZIndex=2})
 	self.ryo=F.words(p,29,"strong",C.ivory,{Name="Ryo",ZIndex=2});self.plus=F.words(p,21,"strong",G.SOFT,{Name="Plus",ZIndex=2});self.levelWord=F.words(p,16,"half",G.SOFT,{Name="Level",ZIndex=2})
-	self.track=K.make("Frame",p,{Name="Track",BackgroundColor3=G.TRACK,BackgroundTransparency=.18,BorderSizePixel=0,ZIndex=2});K.corner(self.track,8)
-	self.fill=K.make("Frame",self.track,{Name="Fill",BackgroundColor3=G.BLUE,BorderSizePixel=0,Size=UDim2.fromScale(0,1),ZIndex=3});K.corner(self.fill,8)
+	self.bar=Bar.new(p,G.BLUE,G.TRACK,2)
 	-- the news
 	local n=K.make("TextButton",root,{Name="GainNewsInk",Text="",AutoButtonColor=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Rotation=G.LEAN,Selectable=false,Visible=false,ZIndex=30})
 	self.strip=n
@@ -168,7 +169,8 @@ function G.new(ink,take,glass,loud)
 	end)
 	UIS.InputBegan:Connect(function(input,processed)
 		if processed or not (self.level or self.strip.Visible) then return end
-		if input.KeyCode==Enum.KeyCode.DPadRight or (input.KeyCode==Enum.KeyCode.E and self:keyed()) then self:open() end
+		-- (the cross answers what is asked first)
+		if (input.KeyCode==Enum.KeyCode.DPadRight and not Say.asks()) or (input.KeyCode==Enum.KeyCode.E and self:keyed()) then self:open() end
 	end)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.level or self.strip.Visible or self.purseBox.Visible then
 		local ok,err=pcall(self.step,self,math.min(dt or 0,.05));if not ok and not self.told then self.told=true;warn("[GainInk] "..tostring(err)) end
@@ -202,15 +204,16 @@ function G:purse(q)
 	local b=self.purseBox
 	b.Size=UDim2.fromOffset(px(M.purse[1]),px(M.purse[2]))
 	self.coin.Size=UDim2.fromOffset(px(M.coin[3]),px(M.coin[3]));self.coin.Position=UDim2.fromOffset(px(M.coin[1]),px(M.coin[2]))
-	self.track.Position=UDim2.fromOffset(px(M.bar[1]),px(M.bar[2]));self.track.Size=UDim2.fromOffset(px(M.bar[3]),px(M.bar[4]))
+	self.bar:lay(px(M.bar[1]),px(M.bar[2]),px(M.bar[3]),px(M.bar[4]))
 	self.p={q=q,t0=os.clock(),M=M,u=u}
 	self.drop.x=if self:goalThere() then 1 else 0;self.drop.v=0
 	b.Visible=true
 	self:step(0)
 end
+-- Whether the goal, or what the village tells him (Client/Say), is read there now.
 function G:goalThere():boolean
 	local hud=self.ink.hud4
-	return hud~=nil and hud.goalFrame~=nil and hud.goalFrame.Visible==true
+	return hud~=nil and hud.goalFrame~=nil and hud.goalFrame.Visible==true or Say.there()
 end
 function G:drawPurse(t:number)
 	local p=self.p
@@ -231,7 +234,7 @@ function G:drawPurse(t:number)
 	end
 	self.levelWord.Text="Level "..level
 	put(self.levelWord,x+M.level[1]*u,M.level[2]*u,size(u,M.level[3]))
-	self.fill.Size=UDim2.fromScale(math.clamp(part,0,1),1)
+	self.bar:set(part)
 end
 
 -- ------------------------------------------------------------------ the news
@@ -258,7 +261,7 @@ function G:tell(n,now):boolean
 	local U=M.under;self.under.Position=UDim2.fromOffset(px(U[1]),px(U[2]));self.under.Size=UDim2.fromOffset(px(U[3]),px(U[4]))
 	self.t1=os.clock();self.going=nil;self.fitted=nil
 	self.strip.Visible=true
-	if M==G.PHONE and self.ink.hud4 then self.ink.hud4.quiet=true end
+	if M==G.PHONE and self.ink.hud4 then self.ink.hud4:hush("news",true) end
 	self:step(0)
 	return true
 end
@@ -303,7 +306,7 @@ function G:fit()
 end
 function G:fold()
 	self.strip.Visible=false;self.going=nil;self.said=nil
-	if self.ink.hud4 then self.ink.hud4.quiet=nil end
+	if self.ink.hud4 then self.ink.hud4:hush("news",false) end
 end
 -- It goes into the menu's own mark, where it can be found.
 function G:tuck() if self.strip.Visible and not self.going then self.going=os.clock() end end

@@ -99,7 +99,33 @@ Tour.SCREENS={
 		if pick then g:showNews({kind="learn",id="tour",name=pick.Name,cost=pick.Cost,more=0}) end
 	end) end,shut=function(T) T:told() end},
 	{name="niveau",say="Un niveau de plus",open=function(T) T:tell(function(g,now) g:showMoment({kind="level",kit=T.kit,level=now.level,points=3}) end) end,shut=function(T) T:told() end},
+	-- (what it tells him, in its one form: one after the other, and round again)
+	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
 }
+Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
+function Tour:announce()
+	local hub=self.hub()
+	if not hub then return end
+	hub.anyPanel=nil;hub:apply()
+	local Say=require(script.Parent.Say)
+	Say.clear()
+	-- (as it was before: each has its own way, this is the brown pill's)
+	if not Say.on() then if hub.say then hub:say("NOT ENOUGH RYŌ") end;return end
+	local i=0
+	self.saying=function()
+		if Say.now or #Say.list>0 then return end
+		i=i%#Tour.LINES+1
+		local q=Tour.LINES[i]
+		Say.say(q[1],q[2],if q[3] then table.clone(q[3]) else nil)
+	end
+	self.saying()
+end
+function Tour:hushed()
+	self.saying=nil
+	pcall(function() require(script.Parent.Say).clear() end)
+	local hub=self.hub()
+	if hub then hub.anyPanel=function() return true end;hub:apply() end
+end
 -- The village's own screen while he walks, and what it tells (Client/GainFX), held until he goes on.
 function Tour:tell(show)
 	local hub=self.hub()
@@ -175,6 +201,7 @@ end
 function Tour:step()
 	local s=self.at and Tour.SCREENS[self.at]
 	if self.gains then self:hold() end
+	if self.saying then self.saying() end
 	if not s or not s.at then return end
 	local t=os.clock()-self.t0
 	if t>=self.next then

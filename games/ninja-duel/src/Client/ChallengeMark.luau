@@ -17,6 +17,11 @@ function C.words(struck,name,left)
 	return "CHALLENGE!",string.format("WAITING FOR %s TO HIT BACK  •  %d",Text.upper(name or ""),math.ceil(left))
 end
 
+-- The same in one sentence (pure), its time told by the stroke under it.
+function C.sentence(struck,name)
+	return if struck then string.format("%s hit you. Hit back to fight",name or "") else string.format("Waiting for %s to hit back",name or "")
+end
+
 local function stamp(character)
 	-- (the ninja body may hide the avatar's head: fall back on the root)
 	local head=character and (character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart"))
@@ -59,11 +64,15 @@ function C.show(struck,other)
 	local name=other and other.DisplayName or ""
 	local bill=stamp(other and other.Character)
 	local sg,band=nil,nil
-	pcall(function() sg,band=prompt() end)
 	local t0=os.clock()
+	-- (26/12, the DESIGN's V8) said in the village's one form, its time burning under it (Client/Say)
+	local okS,told=pcall(function() return require(script.Parent.Say).say("strike",C.sentence(struck,name),{key="challenge",from=t0,long=C.WINDOW}) end)
+	if not (okS and told) then pcall(function() sg,band=prompt() end) end
 	task.spawn(function()
 		while os.clock()-t0<C.WINDOW do
 			local left=C.WINDOW-(os.clock()-t0)
+			-- (the duel began: taken away before its time, Mark.clear)
+			if band and not band:FindFirstChild("Head") then break end
 			if band then
 				local h,l=C.words(struck,name,left)
 				band.Head.Text=h;band.Line.Text=l
@@ -77,6 +86,7 @@ function C.show(struck,other)
 end
 -- The duel started (or the window passed): clear it.
 function C.clear()
+	pcall(function() require(script.Parent.Say).clear("challenge") end)
 	pcall(function()
 		local gui=Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 		local sg=gui and gui:FindFirstChild("NinjaChallengePrompt")

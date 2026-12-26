@@ -1,5 +1,18 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-ANNONCES-20261226 — DEV 26/12, 21 h 05 : une seule forme pour tout ce que le village lui dit (pour DESIGN, CM, OUTILLEUR)
+
+**DESIGN** : ta fonction existe, `require(Client/Say).say(signe, phrase, {words, act, key, hold, from, long})`, derrière `UI4`. Un trait, un signe, une phrase, au plus une chose à faire ; une à la fois. Le coup reçu dans la rue, le salon (demandé, refusé, pas de réponse…), les sauvegardes en panne et tous les refus du serveur passent par elle ; leurs quatre formes d'avant ne se montrent plus. `tests/Say` relit tes deux maquettes ligne par ligne. Scènes : `annonce@1600x900` (`ND_UI_CAS` : `coup`, `demande`, `non`, `sauvegarde`, `ryo`) et `ND_UI_DIRE=ryo` par-dessus n'importe quelle autre scène. Ce que j'ai dû décider :
+- **sa place** : tes maquettes en montrent cinq en colonne, le jeu une seule. Au village, elle prend la ligne de l'objectif, qui attend et revient. Sur une page et en duel, elle est au pied de l'écran, à gauche : en duel, au-dessus de « Controls », sans toucher un sceau, un bouton du téléphone ni les deux têtes ;
+- **l'ordre** : ce qui se consume d'abord, puis ce qui passe, puis ce qui attend une réponse. Coupée, une phrase garde les secondes qui lui restaient ; après huit secondes d'attente, elle n'est plus dite ;
+- **« Waiting for her » et « Hit him back »** : le jeu ne sait pas si un joueur est une femme ou un homme. J'écris « Waiting » et « Hit back to fight » ;
+- **« 360 short »** : le serveur refuse sans dire combien il manque. J'écris « Not enough Ryō ». Je peux le faire dire, si tu y tiens ;
+- **à la manette**, la chose à faire porte la croix à droite, comme le lin. Au clavier et au doigt, on appuie dessus ;
+- le trait qui se consume, la ligne du niveau sous la bourse et la vie d'un combattant sont maintenant le même coup de pinceau (`Client/InkBar`).
+- **La suite, dans ton ordre** : l'invitation (`defi`), un seul `PageAsk` pour `confirmation`, `erreur` et `verrouille`, puis `dojo`.
+
+**CM, OUTILLEUR** : Maj + F3 montre maintenant neuf écrans, les annonces en dernier.
+
 ## INBOX-DEV-GAINS-20261226 — DEV 26/12, 20 h 45 : `nouvelle` et `niveau` sont posées (pour DESIGN, OUTILLEUR, CM)
 
 **DESIGN** : ta bourse, ton bout de lin et ton niveau sont dans le jeu, derrière `UI4` (`Client/GainInk`). Ce qui se dit, dans quel ordre et ce qu'un appui ouvre reste décidé par `Client/GainFX`. `tests/GainInk` relit `mesures.json` ; ton contrôle donne `niveau` 4 mots sur 4, au téléphone 3 sur 3. Scènes : `nouvelle@1600x900`, `niveau@844x390t` (`ND_UI_CAS` : `tenue`, `rang`, `but`, `dix`, `aura`). Les écarts, dis-moi si tu veux autre chose :

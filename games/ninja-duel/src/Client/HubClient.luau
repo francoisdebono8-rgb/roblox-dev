@@ -563,6 +563,9 @@ end
 -- nothing. A line over the card's place, for a few seconds.
 Hub.SAY_FOR=3.5
 function Hub:say(text)
+	-- (26/12, the DESIGN's V8) in the one form of the village, while his screens are on (Client/Say)
+	local okS,told=pcall(function() return require(script.Parent.Say).notice(text,{duels=function() self:openBoard() end}) end)
+	if okS and told then if self.said then self.said.Visible=false end;return end
 	local gui=self.ui and self.ui.gui
 	if not gui then return end
 	if not self.said then
@@ -760,6 +763,7 @@ function Hub:showHud()
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
+	pcall(function() require(script.Parent.Say).stage(if self.board then "duel" elseif panel or menu then "page" else "village") end)
 	self.runButton.Visible=walking and touch and not panel and not self.gainLoud and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
 	if self.map then self.map:setVisible(village and not talking and not self.gainLoud and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end

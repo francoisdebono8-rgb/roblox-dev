@@ -83,7 +83,7 @@ local function village(w,h,touch)
 	local lay=L.compute({X=w,Y=h},0,touch==true)
 	button.Position=U.fromOffset(lay.ink.map.x-80,lay.ink.map.y+4);button.Size=U.fromOffset(66,66)
 	last={Name=if touch then "Touch" else "Keyboard"};if touch then last=env.Enum.UserInputType.Touch end
-	local ink={gui=gui,root=root,hud4={goalFrame=goal,button=button}}
+	local ink={gui=gui,root=root,hud4={goalFrame=goal,button=button,hush=function(self,who,on) self.quiet=if on then true else nil end}}
 	local opened,loud={},{}
 	local g=G.new(ink,function(what) table.insert(opened,what) end,nil,function(on) table.insert(loud,on) end)
 	local jump=if touch then L.jump({X=w,Y=h}) else nil
@@ -168,8 +168,8 @@ for _,s in {{"nouvelle",1600,900},{"nouvelle-telephone",844,390,true}} do
 			assert(hex(t.TextColor3)==l.couleur and t.TextSize>=13)
 		end
 		local box=Gui.box(g.purseBox);near("the purse",{w=box.w,h=box.h,x=first.x-box.x},{w=d.l,h=d.h,x=words[1].x-d.x},2)
-		local bar=layers(page,"fond","la bourse")[1];local tr=Gui.box(g.track);near("its line",{x=tr.x-first.x,w=tr.w,h=tr.h},{x=bar.x-words[1].x,w=bar.l,h=bar.h},1.5)
-		assert(math.abs(g.fill.Size.X.Scale-.6)<.01 and hex(g.fill.BackgroundColor3)=="#6FB1F5")
+		local bar=layers(page,"fond","la bourse")[1];local tr=Gui.box(g.bar.back);near("its line",{x=tr.x-first.x,w=tr.w,h=tr.h},{x=bar.x-words[1].x,w=bar.l,h=bar.h},1.5)
+		assert(math.abs(g.bar.part-.6)<.01 and hex(g.bar.fill.ImageColor3)=="#6FB1F5" and math.abs(Gui.box(g.bar.fill).w-tr.w*.6)<1.1 and math.abs(g.bar.fill.ImageRectSize.X-432)<1 and hex(g.bar.back.ImageColor3)==bar.couleur)
 		-- and where it stands: the coin under the goal's own sign (8 + 24 from its corner)
 		local k=v.lay.ink.scale
 		near("the number, as the goal's words",{x=first.x,y=box.y+(first.y-box.y)+first.h/2},{x=v.lay.ink.pill.x+68*k,y=v.lay.ink.pill.y+46*k},if h<500 then 5 else 4)
@@ -299,8 +299,8 @@ test("the purse: his Ryō roll, his level's line fills to its end and starts aga
 	local g=village(1600,900)
 	g:purse({was={ryo=405,level=2,mastery=192},now={ryo=640,level=3,mastery=228},a=.92,b=.28,up=true})
 	run(.1);assert(g.ryo.Text=="405" and g.levelWord.Text=="Level 2" and g.plus.Text=="+235")
-	run(.65);assert(g.fill.Size.X.Scale>.98 and g.levelWord.Text=="Level 2")
-	run(.7);assert(g.ryo.Text=="640" and g.levelWord.Text=="Level 3" and math.abs(g.fill.Size.X.Scale-.28)<.02)
+	run(.65);assert(g.bar.part>.98 and g.levelWord.Text=="Level 2")
+	run(.7);assert(g.ryo.Text=="640" and g.levelWord.Text=="Level 3" and math.abs(g.bar.part-.28)<.02)
 	g:rise({kind="level",kit="Lion",level=3,points=9},LION);run(.4);assert(not g.purseBox.Visible,"two things at once")
 	-- nothing earned: no « +0 »
 	g:hush();g:purse({was=LION,now=LION,a=.6,b=.6});run(1);assert(g.plus.Text=="")

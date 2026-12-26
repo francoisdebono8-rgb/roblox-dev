@@ -110,6 +110,11 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			local d=gains.drawn;assert(d and d.strip.Visible and d.purseBox.Visible and d.title.TextTransparency==0 and string.find(d.title.Text,"^You can learn [%u%l]"),"no news: "..tostring(d and d.title.Text));run(9);assert(d.strip.Visible and d.purseBox.Visible,"it goes before he does")
 		elseif s.name=="niveau" then
 			local d=gains.drawn;assert(d and d.level and not d.strip.Visible and hub.gainLoud==true,"no level");run(9);assert(d.level,"it goes before he does")
+		elseif s.name=="annonces" then
+			local Say=H.load("Client/Say");local told={}
+			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
+			for _,q in Tour.LINES do assert(told[q[2]],"it never says: "..q[2]) end
+			assert(not hub.panelOpen and Say.where=="village","the village is hidden behind it")
 		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
 		else
 			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
@@ -122,7 +127,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","victoire","rang","defaite","chemin","nouvelle","niveau","annonces"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
@@ -130,6 +135,7 @@ test("the village comes back as it was, and nothing was sent",function()
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
 	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
 	assert(not gains.drawn.level and not gains.drawn.strip.Visible and not gains.drawn.purseBox.Visible and hub.gainLoud==false and gains.picture.ryo==300 and gains.busyUntil==0,"it keeps something of what he gains")
+	run(1);assert(not H.load("Client/Say").box.Visible and #H.load("Client/Say").list==0,"it goes on telling him things")
 	local blur=false;for _,d in lighting:GetDescendants() do if d.Enabled==true then blur=true end end
 	assert(not blur,"the end page's blur stays over the village")
 end)

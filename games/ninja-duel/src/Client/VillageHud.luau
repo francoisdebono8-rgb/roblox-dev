@@ -65,6 +65,8 @@ function H.new(root,actions)
 	b.MouseButton1Down:Connect(function() self.down=true end)
 	b.MouseButton1Up:Connect(function() self.down=nil end)
 	b.MouseLeave:Connect(function() self.down=nil end)
+	-- (what the village tells him comes where the goal is said: Client/Say)
+	pcall(function() require(script.Parent.Say).hud=self end)
 	self.conn=RunService.Heartbeat:Connect(function(dt) if self.root.Visible then pcall(self.step,self,math.min(dt,.05)) end end)
 	return self
 end
@@ -74,6 +76,7 @@ function H:place(L,touch)
 	if not N then return end
 	local k=N.scale
 	self.k,self.touch=k,touch==true
+	pcall(function() require(script.Parent.Say).place(N) end)
 	local function px(v) return math.floor(v*k+.5) end
 	self.px=px
 	self.ring.Position=UDim2.fromOffset(math.floor(N.map.x),math.floor(N.map.y));self.ring.Size=UDim2.fromOffset(N.map.w,N.map.h)
@@ -119,6 +122,11 @@ function H:fill(d)
 	if d.menuKey then self.key.Text=d.menuKey end
 	self:words()
 end
+-- Another line is read where the goal is (Client/Say), or where a phone has room for one of the two (Client/GainInk): it waits.
+function H:hush(who:string,on:boolean)
+	self.quiet=self.quiet or {}
+	self.quiet[who]=on or nil
+end
 -- A new goal: it is laid; it goes by itself.
 function H:say() self.saidAt=os.clock();self.stillAt=nil end
 function H:entered(name)
@@ -143,8 +151,7 @@ function H:step(dt)
 	local v=root and (root.AssemblyLinearVelocity*Vector3.new(1,0,1)).Magnitude or 0
 	if v>2 then self.stillAt=nil elseif not self.stillAt then self.stillAt=now end
 	K.still=K.reduced()
-	-- (`quiet`: a piece of news is read where a phone has room for one of the two, Client/GainFX)
-	local want=self.clear and not self.quiet and H.wants({now=now,saidAt=self.saidAt,stillAt=self.stillAt,head=self.d and self.d.head})
+	local want=self.clear and not (self.quiet and next(self.quiet)) and H.wants({now=now,saidAt=self.saidAt,stillAt=self.stillAt,head=self.d and self.d.head})
 	local a=K.spring(self.goal,if want then 1 else 0,if want then H.TIME.come else H.TIME.go,dt)
 	local named=self.placeAt~=nil and now-self.placeAt<H.PLACE
 	local b=K.spring(self.name,if named then 1 else 0,if named then .26 else .4,dt)

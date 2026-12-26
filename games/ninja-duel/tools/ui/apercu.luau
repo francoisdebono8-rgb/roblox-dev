@@ -331,7 +331,7 @@ local function opening(kind)
 	return ui
 end
 local function gain(kind)
-	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkFlare","InkTech","InkTech1"} do H.load("Client/"..n) end
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkFlare","InkTech","InkTech1","InkDuel"} do H.load("Client/"..n) end
 	H.load("Shared/Config").UI4=true
 	local case=process.env.ND_UI_CAS
 	local rgb=roblox.Color3.fromRGB
@@ -375,6 +375,21 @@ local function gain(kind)
 	-- (l'image est prise à cet instant : ses horloges ne courent plus)
 	d.step=function() end
 	return ui
+end
+-- What the village tells him, over a screen: the DESIGN's own five examples (« annonces »).
+local function says(case,where)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkPictures","InkDuel"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local Say=H.load("Client/Say")
+	local none=function() end
+	local all={coup={"strike","Clumsy Riku hit you. Hit back to fight",{from=os.clock()-100,long=500}},demande={"duels","Asked Sumi for a duel. Waiting",{hold=true,words="Take it back",act=none}},
+		non={"players","Paper Yuki said no"},sauvegarde={"close","Nothing is being saved right now. You can play"},profil={"close","Reloading your profile. The last gains may be lost"},
+		ryo={"shop","Not enough Ryō",{words="See what pays",act=none}}}
+	local q=all[case] or all.ryo
+	Say.say(q[1],q[2],q[3])
+	for _=1,12 do for _,fn in frames do pcall(fn,1/30) end;advance(1/30) end
+	Say.where=where;Say.dirty=true
+	if Say.now then Say.came=os.clock()-1;local ok,err=pcall(Say.step);if not ok then print("(annonce) "..tostring(err)) end end
 end
 local SCENES={
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
@@ -432,6 +447,9 @@ local SCENES={
 	gains=function() local ui,hub=village();if hub and hub.gains then advance(8)
 		local a={ryo=405,mastery=92,level=2,kit="Leaf"};local b={ryo=640,mastery=128,level=3,kit="Leaf"}
 		local ok,err=pcall(function() hub.gains:showPurse({was=a,now=b});if process.env.ND_UI_GAIN=="niveau" then hub.gains:showMoment({kind="level",kit="Leaf",level=3,points=11}) else hub.gains:showNews({kind="learn",name="Faster Lotus",cost=5,id="x",more=1}) end end);if not ok then print("(gains) "..tostring(err)) end end return ui end,
+	-- (26/12) ce que le village lui dit (Client/Say) : ND_UI_CAS, « coup », « demande », « non », « sauvegarde », « ryo » ;
+	-- ND_UI_DIRE=ryo le dit par-dessus n'importe quelle autre scène
+	annonce=function() H.load("Shared/Config").UI4=true;local ui=village();advance(4);says(process.env.ND_UI_CAS or "ryo","village");return ui end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,
@@ -497,6 +515,7 @@ local SCENES={
 if not scene or not SCENES[scene] then local l={};for k in SCENES do table.insert(l,k) end table.sort(l);print("scènes : "..table.concat(l,", "));process.exit(1) end
 SCENES[scene]()
 advance(1.2)
+if process.env.ND_UI_DIRE and process.env.ND_UI_DIRE~="" then says(process.env.ND_UI_DIRE,process.env.ND_UI_OU or "page") end
 for _=1,2 do Gui.settle(playerGui) end
 -- the ink over the pages (Client/InkSkin), as in the game
 local Skin=H.load("Client/InkSkin")

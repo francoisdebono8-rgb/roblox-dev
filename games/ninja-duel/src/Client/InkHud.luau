@@ -721,6 +721,7 @@ function Ink:swap4(on)
 			if not made then warn("[VillageHud] ",h) return end
 			self.hud4=h
 		end
+		pcall(function() require(script.Parent.Say).hud=self.hud4 end)
 		if self.lastPlace then pcall(self.hud4.place,self.hud4,self.lastPlace[1],self.lastPlace[2]) end
 		if self.lastFill then pcall(self.hud4.fill,self.hud4,self.lastFill) end
 		self.title.Visible=false

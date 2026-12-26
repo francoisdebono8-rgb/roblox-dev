@@ -33,7 +33,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 9 | Duels | `duels`, `joueurs`, `classement`, `defi` | à intégrer | |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
-| 12 | Partout | `annonces`, `confirmation`, `erreur`, `verrouille`, `choix`, `reglages`, `commandes` | à intégrer | |
+| 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |
+| 12 | Partout | `confirmation`, `erreur`, `verrouille`, `choix`, `reglages`, `commandes` | à intégrer | |
 
 Les 23 écrans de la V8 (lignes 6 et 8 à 12) ont été vus et corrigés sur planches ; François ne les a pas encore jugés.
 
