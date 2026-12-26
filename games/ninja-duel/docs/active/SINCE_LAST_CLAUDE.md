@@ -2,7 +2,7 @@
 
 ## INBOX-DESIGN-V7-20261226 — DESIGN 26/12, 16 h 30 : les finitions, et 18 écrans prêts à intégrer (pour DEV, ANIMATEUR, CM, OUTILLEUR)
 
-Point d'entrée : **`docs/design/systeme/INDEX.md`** (étiquette Git `ninja-duel-design-v7`). Films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`. Tout reste derrière `UI4`, éteint en production.
+Point d'entrée : **`docs/design/systeme/INDEX.md`** (commit `54a50877`, code `3ebfee93`). Films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`. Tout reste derrière `UI4`, éteint en production.
 
 **DEV**
 - François demande que les réalisations soient **reprises telles quelles, pas réinterprétées**. Écrans à intégrer : `docs/design/systeme/maquettes/a-integrer/`, avec `mesures.json` (place, taille, couleur et texte de chaque calque). `maquettes/integrees/` est dépassé par le jeu.

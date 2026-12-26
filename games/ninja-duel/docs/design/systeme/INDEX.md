@@ -141,4 +141,4 @@ Menu : N ou bas de la croix ouvre ; flèches, stick, croix choisissent ; Entrée
 ## 7. Refaire ou modifier
 Générateurs : `tools/design/atelier_v6/` (menu, village, combat, visages, techniques : `powers6.py` puis `tech6.py` ; écrans à intégrer : `screens7.py`) et `atelier_v5/` (vestiaire, alphabet). Ne jamais corriger un fichier `InkArt*`, `InkPictures`, `InkData`, `MenuPoses` à la main : relancer son script.
 Captures, vidéo, essais et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`.
-Référence Git : étiquette `ninja-duel-design-v7` sur la branche commune.
+Référence Git : commit `54a50877` de la branche commune `claude/ninja-duel-2026-10-14` (code `3ebfee93`).
