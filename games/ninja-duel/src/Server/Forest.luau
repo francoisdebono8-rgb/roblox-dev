@@ -65,6 +65,7 @@ Forest.landing={}          -- player -> where he landed in front of him (Matches
 -- a log or a rock, nothing between the two, and no giant tree on the ring's line.
 Forest.STANDS={Tree=true,GiantTrunk=true,GiantRoot=true,Log=true,Rock=true}
 Forest.BODY=2.4      -- half a body and a breath of air round it (studs)
+Forest.TREE_FOOT=3.4 -- a tree is drawn that wide at the floor (Client/HubMeshData's TreeA to C, its roots), before its scale
 Forest.CLOSE=9       -- nearer than this, two bodies are on each other: he steps back
 Forest.RING=20       -- the smallest ring (the hospital's roof has 21)
 Forest.EDGE=8        -- nobody starts nearer to its line than this
@@ -263,25 +264,31 @@ function Forest.landingFor(walker,spot,from,y)
 	local at=walker+d.Unit*reach
 	return Vector3.new(at.X,y,at.Z)
 end
--- What stands on the forest's floor within `reach` of `at`: {cf, size, giant}.
+-- What stands on the forest's floor within `reach` of `at`: {cf, size (what stops a body), seen (what is
+-- drawn, where it is wider: a tree's roots), giant}.
 function Forest.around(folder,at,reach)
 	local out={}
 	for _,d in (folder and folder:GetDescendants()) or {} do
 		if d:IsA("BasePart") and Forest.STANDS[d.Name] then
 			local c=d.CFrame.Position
 			if Vector3.new(c.X-at.X,0,c.Z-at.Z).Magnitude<reach+d.Size.Magnitude/2 then
-				table.insert(out,{cf=d.CFrame,size=d.Size,giant=d.Name=="GiantTrunk" or d.Name=="GiantRoot"})
+				local scale=d.Name=="Tree" and d.Parent and d.Parent:GetAttribute("DressScale") or nil
+				local w=if typeof(scale)=="Vector3" then 2*Forest.TREE_FOOT*scale.X else 0
+				table.insert(out,{cf=d.CFrame,size=d.Size,giant=d.Name=="GiantTrunk" or d.Name=="GiantRoot",
+					seen=if w>d.Size.X then Vector3.new(w,d.Size.Y,w) else nil})
 			end
 		end
 	end
 	return out
 end
--- (pure) Whether a body `m` wide each side of the ground point `p` touches none of them.
-function Forest.free(p,solids,m)
+-- (pure) Whether a body `m` wide each side of the ground point `p` touches none of them; `drawn`: nor what is
+-- drawn of them.
+function Forest.free(p,solids,m,drawn)
 	for _,s in solids do
+		local size=if drawn and s.seen then s.seen else s.size
 		for _,up in {.8,2.6,4.6} do
 			local l=s.cf:PointToObjectSpace(p+Vector3.new(0,up,0))
-			if math.abs(l.X)<s.size.X/2+m and math.abs(l.Y)<s.size.Y/2+.6 and math.abs(l.Z)<s.size.Z/2+m then return false end
+			if math.abs(l.X)<size.X/2+m and math.abs(l.Y)<size.Y/2+.6 and math.abs(l.Z)<size.Z/2+m then return false end
 		end
 	end
 	return true
@@ -299,7 +306,7 @@ function Forest.footOf(at,solids)
 	for r=3,45,3 do for k=0,23 do
 		local a=k/24*math.pi*2
 		local p=at+Vector3.new(math.cos(a)*r,0,math.sin(a)*r)
-		if Forest.free(p,solids,Forest.BODY) then return p end
+		if Forest.free(p,solids,Forest.BODY,true) then return p end
 	end end
 	return at
 end
@@ -316,7 +323,7 @@ function Forest.before(me,to,reach,solids)
 				if c<cost and reach*part>=Forest.CLOSE then
 					local a=base+side*math.rad(k*10)
 					local p=me+Vector3.new(math.sin(a),0,math.cos(a))*(reach*part)
-					if Forest.free(p,solids,Forest.BODY) and Forest.between(me,p,solids) then best,cost=p,c end
+					if Forest.free(p,solids,Forest.BODY,true) and Forest.between(me,p,solids) then best,cost=p,c end
 				end
 			end
 		end
@@ -391,7 +398,7 @@ function Forest.setting(at,landed,toward,y,clearing,solids)
 	local me=Forest.footOf(Vector3.new(at.X,y,at.Z),solids)
 	local him=landed and Vector3.new(landed.X,y,landed.Z)
 	local d=him and (him-me).Magnitude or 0
-	if not him or d<Forest.CLOSE or d>clearing.start*2 or not Forest.free(him,solids,Forest.BODY-.4) or not Forest.between(me,him,solids) then
+	if not him or d<Forest.CLOSE or d>clearing.start*2 or not Forest.free(him,solids,Forest.BODY-.4,true) or not Forest.between(me,him,solids) then
 		local reach=math.min(Forest.AMBUSH_IN*(HubMap.Scale or 1),clearing.start*2)
 		local to=if him and d>1 then him else Vector3.new(toward.X,y,toward.Z)
 		him=Forest.before(me,to,reach,solids)

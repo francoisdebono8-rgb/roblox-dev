@@ -42,6 +42,7 @@ function Hub.enabled() return Config.Hub~=nil and Config.Hub.Enabled==true end
 
 function Hub.new(ui,camera,send,controls)
 	local self=setmetatable({ui=ui,camera=camera,send=send,controls=controls,active=false,board=false,markers={},kits=nil,move=HubMove.new()},Hub)
+	ui.walks=Hub.enabled() -- (between two duels he walks Konoha: UI.comesBack)
 	-- (24/12) no blow behind a page; nor, with a pad, behind the menu or a card (its ○
 	-- closes them, its stick goes from button to button)
 	self.move.fightBlocked=function() return self.panelOpen==true or (self:input()=="pad" and ((self.card~=nil and self.card.Visible) or self.menuOpen==true)) end

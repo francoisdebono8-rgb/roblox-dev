@@ -1626,15 +1626,42 @@ function UI:toggleControls()
 end
 -- The ink stroke crosses the screen (0.5 s): the new screen is already under
 -- it, uncovered by its trailing edge.
-function UI:sweep()
+-- (26/12, the OUTILLEUR's N5: after a win the forest stood on the screen with nobody in it, the time Roblox
+-- takes to make his body) `wait`: as long as it says true, the stroke stays over the screen, HOLD s at most.
+UI.HOLD=2.5
+function UI:sweep(wait)
 	pcall(function()
 		local w=self.wipe
+		local mine=(self.sweeping or 0)+1
+		self.sweeping=mine
 		w.Visible=true
 		w.Position=UDim2.fromScale(-.9,.5)
-		local tween=Tween:Create(w,TweenInfo.new(.55,Enum.EasingStyle.Quint,Enum.EasingDirection.InOut),{Position=UDim2.fromScale(1.9,.5)})
-		tween.Completed:Connect(function() w.Visible=false end)
-		tween:Play()
+		local function off(time,way)
+			local tween=Tween:Create(w,TweenInfo.new(time,Enum.EasingStyle.Quint,way),{Position=UDim2.fromScale(1.9,.5)})
+			tween.Completed:Connect(function() if self.sweeping==mine then w.Visible=false end end)
+			tween:Play()
+		end
+		if not wait then off(.55,Enum.EasingDirection.InOut) return end
+		Tween:Create(w,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=UDim2.fromScale(.5,.5)}):Play()
+		task.spawn(function()
+			local t0=os.clock()
+			task.wait(.2)
+			while self.sweeping==mine and os.clock()-t0<UI.HOLD and wait() do task.wait() end
+			if self.sweeping~=mine then return end
+			task.wait(.1) -- (set on his place, the frame after)
+			off(.34,Enum.EasingDirection.In)
+		end)
 	end)
+end
+-- (pure) Whether the screen waits for his body: he walks Konoha again, a duel behind him.
+function UI.comesBack(last,phase,walks) return walks==true and phase=="Selection" and (last=="Duel" or last=="Result") end
+-- His own body in Konoha (Server/Hub.enter), not come yet.
+function UI.bodyless()
+	local ok,there=pcall(function()
+		local c=game:GetService("Players").LocalPlayer.Character
+		return c~=nil and c.Parent~=nil and c:GetAttribute("NinjaHubBody")==true and c:FindFirstChild("HumanoidRootPart")~=nil
+	end)
+	return not (ok and there)
 end
 -- The result card drops in and the judges' seal is stamped on it.
 function UI:stampResult()
@@ -2319,7 +2346,9 @@ function UI:render(data)
 	-- Gamepad focus moves only after the matching screen is visible.
 	if self.lastPhase~=data.phase then
 		-- A change of screen passes under the ink stroke.
-		if self.lastPhase~=nil then self:sweep() end
+		-- (a duel's own server has no Konoha to walk)
+		local walks=self.walks==true and workspace:FindFirstChild("NinjaDuelHub")~=nil
+		if self.lastPhase~=nil then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
 		if data.phase=="Result" then self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self.controls.Visible then self:toggleControls() end

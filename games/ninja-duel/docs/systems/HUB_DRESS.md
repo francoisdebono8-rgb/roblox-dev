@@ -3,6 +3,7 @@
 **Demande de François, 14/11 à 12 h 20 :** « les models 3d peuvent être fait par l'animateur ». L'ANIMATEUR modélise, la discussion DEV boucle pose les modèles en jeu.
 
 ## Qui fait quoi
+- **(26/12) Sous le village de François, presque rien de tout cela n'est construit** : le serveur pose le sol, la forêt et l'horizon (`Hub.buildRound`), et la place ne porte que les modèles nommés par `Shared/RoundVillage.Models` (les trois arbres, le poteau d'entraînement). Les autres restent dans `src/`, pour l'ancien village (`Config.Hub.Round = false`). En poser un de nouveau : ajouter son nom à cette liste.
 - **ANIMATEUR :** `tools/blender/konoha_models.py`. Il écrit `src/Client/HubMeshData.luau` et `HubMeshData1..n.luau`, au format `nd_mesh.model_luau`, en morceaux de moins de 110 ko. Les `MeshData*.luau` des armes ne bougent pas.
 - **DEV boucle :**
   - `Server/Hub` découpe le village en unités ;

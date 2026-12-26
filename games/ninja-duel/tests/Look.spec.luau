@@ -72,6 +72,35 @@ test("one light: the server's start and arena use the client's look, held on eve
  assert(string.find(stage,"WorldLook.setStudio(on)",1,true),"the menu's studio writes the lighting itself again")
 end)
 
+-- (26/12, the OUTILLEUR's N5) back from a duel, the ink stroke waits for his body
+test("back in Konoha the ink stroke stays over the screen until his body has come, never for long; any other change of screen passes as before",function()
+ local src=require("@lune/fs").readFile("src/Client/UI.luau")
+ local _,_,sweep=string.find(src,"\n(function UI:sweep%(wait%).-\nend)\n")
+ local _,_,comes=string.find(src,"\n(function UI%.comesBack[^\n]* end)\n")
+ assert(sweep and comes and string.find(src,"self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil)",1,true),"the screen does not ask")
+ local now,plays=0,{}
+ local body=false
+ local env={os={clock=function() return now end},
+  task={spawn=function(fn) fn() end,wait=function(t) now+=t or 1/60;if now>.9 then body=true end end},
+  Tween={Create=function(_,_,info,goal) return {Completed={Connect=function(_,fn) table.insert(plays,{at=now,x=goal.Position.X.Scale,done=fn}) end},Play=function() end} end}}
+ local R=require("@lune/roblox")
+ env.pcall=function(fn) fn();return true end;env.UDim2=R.UDim2;env.Enum=R.Enum;env.TweenInfo={new=function(t,s,d) return {t,s,d} end}
+ local UI=require("@lune/luau").load("local UI={HOLD=2.5}\n"..sweep.."\n"..comes.."\nreturn UI",{debugName="sweep",environment=env})()
+ UI.__index=UI
+ assert(UI.comesBack("Result","Selection",true) and UI.comesBack("Duel","Selection",true),"back from a duel")
+ assert(not UI.comesBack("Result","Selection",false) and not UI.comesBack("Selection","Duel",true) and not UI.comesBack("Queue","Selection",true),"a wait for nobody")
+ local ui=setmetatable({wipe={}},UI)
+ ui:sweep(function() return not body end)
+ assert(#plays==1 and plays[1].at>.9 and plays[1].at<1.2 and ui.wipe.Visible==true,"it left before his body came, or long after: "..tostring(plays[1] and plays[1].at))
+ plays[1].done();assert(ui.wipe.Visible==false,"it stays")
+ -- he never comes
+ plays={};now=0;ui:sweep(function() return true end)
+ assert(#plays==1 and plays[1].at<=UI.HOLD+.2,"a dark screen for good")
+ -- a duel begins meanwhile: the newer stroke has the screen
+ plays={};now=0;ui:sweep(function() if now>.5 and not ui.other then ui.other=true;ui:sweep() end return true end)
+ assert(#plays==1,"two strokes at once: "..#plays)
+ plays={};ui:sweep();assert(#plays==1 and plays[1].x>1.5,"the plain one")
+end)
 -- (14/11) the first screens load behind a curtain (Client/Curtain).
 test("the curtain lifts once the first screens are fetched and the models built (the village dressed)",function()
  local H=require("./Harness")

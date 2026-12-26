@@ -405,7 +405,10 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	for _,s in all do if s.giant then table.insert(giants,s) end end
 	assert(#giants==#Hub.GIANTS*9,"the giants' trunks and roots: "..#giants)
 	local Matches=H.load("Server/Matches")
-	local met,before_,moved,on,often,onOften=0,0,0,0,0,0
+	local met,before_,roots,moved,on,often,onOften=0,0,0,0,0,0,0
+	-- (what is drawn of a tree at the floor is wider than what stops a body: its roots)
+	local drawn=0;for _,s in all do if s.seen then drawn+=1;assert(s.seen.X>s.size.X and s.seen.X<18 and not s.giant,"a tree drawn "..s.seen.X.." wide") end end
+	assert(drawn>=80,"the trees' roots: "..drawn)
 	for x=F.x0+4,F.x1-4,10 do for z=F.z0+30,F.z1-10,10 do
 		local at=O+Vector3.new(x,3,z)
 		local ground=Vector3.new(at.X,O.Y,at.Z)
@@ -418,9 +421,10 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 		-- how it was: he landed there whatever stood there
 		local was=Vector3.new(landing.X,O.Y,landing.Z)
 		if not Forest.free(was,near,1.2) or not Forest.between(ground,was,near) then before_+=1 end
+		if Forest.free(was,near,1.2) and not Forest.free(was,near,1.2,true) then roots+=1 end
 		local set=Forest.setting(at,landing,spot,O.Y,F.clearing,near)
 		assert((set.me-ground).Magnitude<.01,"carried "..(set.me-ground).Magnitude.." studs from "..tostring(at))
-		assert(Forest.free(set.him,near,1.8),"the bandit in a trunk at "..tostring(set.him)..", the walker at "..tostring(at))
+		assert(Forest.free(set.him,near,1.8,true),"the bandit in a trunk, or its roots, at "..tostring(set.him)..", the walker at "..tostring(at))
 		assert(Forest.between(set.me,set.him,near),"something between them at "..tostring(at))
 		local d=(set.me-set.him).Magnitude
 		assert(d>=Forest.CLOSE-.01 and d<=F.clearing.start*2+.01,"they are "..d.." apart")
@@ -449,7 +453,7 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 		if usual then often+=1 end
 		if crossed then on+=1;if usual then onOften+=1 end end
 	end end
-	print(("     %d places: %d had him in a trunk or behind one, now none; the ring under a giant at %d (%d of the %d usual ones); turned more than 45 degrees at %d"):format(met,before_,on,onOften,often,moved))
+	print(("     %d places: %d had him in a trunk or behind one, %d more in a tree's roots, now none; the ring under a giant at %d (%d of the %d usual ones); turned more than 45 degrees at %d"):format(met,before_,roots,on,onOften,often,moved))
 	assert(met>250 and before_>20,"the test does not see what the check saw: "..met..", "..before_)
 	assert(on<=met*.1 and often>=20 and onOften<=often*.06,"the ring still runs through the giants")
 	-- who comes down from a giant's ledge (he stood over its trunk): beside it, free
@@ -457,7 +461,7 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	local over=O+Vector3.new(g[1],22,g[2])*HubMap.Scale
 	local near=Forest.around(forest,over,90)
 	local set=Forest.setting(over,nil,gate,O.Y,F.clearing,near)
-	assert(Forest.free(set.me,near,1.8) and Forest.free(set.him,near,1.8) and (set.me-Vector3.new(over.X,O.Y,over.Z)).Magnitude<30,"set down in the giant")
+	assert(Forest.free(set.me,near,1.8,true) and Forest.free(set.him,near,1.8,true) and (set.me-Vector3.new(over.X,O.Y,over.Z)).Magnitude<30,"set down in the giant")
 	-- and on the path itself, by the clearing, nothing changes: he lands in front, on the path
 	local at=O+F.bandit+Vector3.new(0,3,Forest.TRIGGER-2)
 	set=Forest.setting(at,Forest.landingFor(at,bandit,bandit,O.Y+3),bandit,O.Y,F.clearing,Forest.around(forest,at,90))

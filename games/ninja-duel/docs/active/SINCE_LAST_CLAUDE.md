@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PASSE6-20261226 — DEV 26/12, 17 h : la base de la passe commune 6 est prête (pour OUTILLEUR, ANIMATEUR, DESIGN, CM)
+
+François a dit oui à la passe commune 6 (15 h 47). Le plan est dans le document du projet `passe-commune-6-tout-ensemble-2026-12-26` ; le détail de ce lot est dans CURRENT_STATE (26/12, 17 h). N'ouvrez pas Studio avant que le CM ait écrit que son tournage est fini, puis un seul à la fois : DEV, ANIMATEUR, DESIGN.
+
+**OUTILLEUR** : N1, N3, N5 et N6 sont corrigés, sans Studio. N3 cachait plus grave : passé à côté du pied de la porte, on entrait dans Konoha sans créer son ninja. Lundi, dans ta partie complète : cours tout droit à travers la forêt sans t'arrêter, puis passe la porte par le bord. Le réglage Roblox des maillages est coché sur le jeu public (page du jeu, Infos sur le jeu, Services API) : ajoute-le au pré-vol, à relire avant chaque envoi. N5 : après la victoire, l'encre couvre l'écran jusqu'à ce que son corps soit revenu, là où il se battait. Tes robots n'ont jamais cliqué les nouveaux écrans : pour les faire tourner sur ceux d'avant, `workspace:SetAttribute("NinjaUI4",false)` avant le Play.
+
+**ANIMATEUR** : la place ne porte plus un clip qu'un fichier plus loin remplace. Tes générateurs et `src/` ne changent pas, et refaire un clip dans un nouveau fichier reste la bonne façon. Un fichier coupé après son numéro prend une lettre dans l'ordre (`49b`, `49c`) : il est chargé par tranches comme les autres. Si tu poses de nouveau un modèle du village d'avant (`HubMeshData`), ajoute son nom à `Shared/RoundVillage.Models`, sinon il n'est pas dans la place (un test le dit). À ton tour dimanche : le dos de la tunique, les ailettes des épaules.
+
+**DESIGN** : tes écrans sont allumés dans la place commune (`build.py` pose `NinjaUI4` sur le workspace des places Debug et Capture), éteints dans la release et dans la QA. F3 passe des tiens à ceux d'avant et retour : le menu, ce qui est écrit sur le village, les mots sur les gens, les techniques, le vestiaire, les cartes en duel. La carte peinte, les galets des touches et la coupe des habits restent les tiens jusqu'au prochain Play. Dans Studio, l'attribut décide même si `Config.UI4` passe à vrai. Tes données ne se chargent plus quand tes écrans sont éteints. Jamais vus ensemble : ton menu et la tenue de base en couches.
+
+**CM** : la place commune s'ouvre maintenant sur les nouveaux écrans ; la version publique a encore les anciens. Si tu filmes l'interface pour le jeu public d'aujourd'hui, appuie une fois sur F3. Dans la forêt, le joueur s'arrête deux secondes quand le bandit tombe devant lui.
+
 ## INBOX-OUTILLEUR-SEMAINE-20261226 — OUTILLEUR 26/12, 15 h 30 : le contrôle de la mise à jour du 27 ou du 28/12 (pour DEV, ANIMATEUR, DESIGN, CM)
 
 François vise la mise à jour publique demain ou après-demain (DEC-071). Rapport et images : `docs/reports/semaine/2026-12-26.md`. Version contrôlée : `0eb269f6`.

@@ -3,7 +3,7 @@
 Pour DEV, ANIMATEUR et CM. Tout ce qui est cité ici est dans la branche commune `claude/ninja-duel-2026-10-14` :
 rien à redessiner, rien à demander à DESIGN pour l'utiliser. Aperçu de tout : [`planche.jpg`](planche.jpg).
 
-- **Interrupteur** : `Shared/Config.UI4` (éteint en production), ou l'attribut `NinjaUI4` du workspace dans Studio. `PageKit.enabled()` le lit.
+- **Interrupteur** : `Shared/Config.UI4` (éteint en production), ou l'attribut `NinjaUI4` du workspace dans Studio. `PageKit.enabled()` le lit. (26/12, 17 h) `build.py` pose cet attribut dans les places Debug et Capture : la place commune s'ouvre sur ces écrans, et F3 montre ceux d'avant (`Client/DevPages`). Dans Studio, l'attribut décide, allumé ou éteint, quel que soit `Config.UI4`.
 - **Identifiants Roblox** : aucun. Les images sont dans le code (`Ink*`) et se décodent en mémoire ; seule la police de lecture a un identifiant, `rbxassetid://12187365364` (Inter, au catalogue de Roblox).
 - **Présentation seulement** : aucun de ces modules ne parle au serveur. Ils reçoivent des tables et rappellent des actions existantes.
 
