@@ -1,3 +1,8 @@
+**DESIGN, 26/12, 16 h 30 : V7, les finitions du menu, du village et du vestiaire ; 18 écrans prêts à intégrer** — TECHNICAL / NATIVE_STUDIO, pas l'avis de François. Demande de François du 26/12, 14 h 04. Entrée : `docs/design/systeme/INDEX.md` ; films, preuves et limites : `docs/reports/design-ecrans-2026-12-25/v7/README.md`.
+- Dans le jeu, derrière `UI4` : menu aéré à six dessins, grande carte et panneaux de la rue dans le même langage, vestiaire sans chevauchement, version téléphone des bas et des chaussures.
+- Corrigé en filmant : le menu poussait le joueur de 2 à 3 studs à chaque ouverture ; corps nu et visage absent un instant pendant les essayages.
+- Maquettes avec mesures, à intégrer : combat, techniques, progression, passage de rang, choix du combattant, affiche, victoire, défaite.
+
 **OUTILLEUR, 26/12, 15 h 30 : le contrôle de la semaine, pour la mise à jour du 27 ou du 28/12 (DEC-071)** — TECHNICAL et NATIVE_STUDIO, pas l'avis de François. François, 14 h 50 : « on vise la mise à jour demain ou après-demain, je pense ». Rapport : `docs/reports/semaine/2026-12-26.md`.
 - **Version** : `0eb269f6`, release, ouverte dans ma Studio ; suites Luau vertes sur GitHub.
 - **Pré-vol : un seul bloquant**, les 26 offres sans ID Roblox (SOON partout) : François crée les produits, ou décide de publier ainsi. `NinjaDuelStreak` retiré par DEC-070 : la référence du pré-vol est mise au 26/12.
