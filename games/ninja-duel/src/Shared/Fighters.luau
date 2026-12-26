@@ -45,7 +45,7 @@ local Fighters = {
 		Routes = "rising: palm (shuriken cover the climb)  ·  low: reaping sweep  ·  around: feint step (an afterimage stays)  ·  air: side kick (drive) / hammer drop (spike) / hook switch",
 		Description = "Sharingan already awakened. Reads, precise shuriken, deception and Katon fire.",
 		Health = 136, Chakra = 125, ChakraRegen = 8.6, Speed = 18.5, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 0.98,
-		CombatTravel = 0.98, CombatDamage = 1.22, DashScale = 0.8, StrikeTurnScale = 1.1, GuardStrength = 0.08, PreferredRange = 10,
+		CombatTravel = 0.98, CombatDamage = 1.3, DashScale = 0.8, StrikeTurnScale = 1.1, GuardStrength = 0.08, PreferredRange = 10,
 		-- The Sharingan (three tomoe at 13): it sees strikes coming. Wider parry
 		-- and perfect-dodge windows, each successful one opens a counter, and a
 		-- raised guard tracks a teleport instead of being crossed up.
@@ -94,7 +94,7 @@ local Fighters = {
 		Routes = "rising: palm heel under the chin  ·  low: rotation sweep (closes two points)  ·  around: circular step onto a chakra point  ·  air: twin palms (drive) / descending palm (spike) / spinning palm (switch)",
 		Description = "Byakugan and the Gentle Fist. Palms that close chakra points, a perfect rotation defence.",
 		Health = 142, Chakra = 115, ChakraRegen = 7.6, Speed = 19, SprintScale = 1.0, JumpScale = 0.98, AirControlScale = 0.95, AccelerationScale = 1.02,
-		CombatTravel = 1.05, CombatDamage = 1.38, DashScale = 1.1, GuardStrength = 0.12, PreferredRange = 5,
+		CombatTravel = 1.05, CombatDamage = 1.33, DashScale = 1.1, GuardStrength = 0.12, PreferredRange = 5,
 		ComboToolCancel = true, CombatStyle = "GentleFist", Tool = "Kunai",
 		-- Neji: standard kunai, secondary to the Gentle Fist.
 		ToolMastery = { Kind = "kunai", Count = 1, Speed = 86, Damage = 3, Recover = .85 },
@@ -136,7 +136,7 @@ local Fighters = {
 		Routes = "rising: a kick into Shadow of the Dancing Leaf (heavy in the air: LION COMBO)  ·  low: kick sweep  ·  around: vault over into a back kick  ·  air: drive / axe kick (spike) / switch",
 		Description = "Pressure. Kicks, wire and fire. A launcher he follows into the air and a Chidori that ends everything — or him.",
 		Health = 136, Chakra = 105, ChakraRegen = 7.5, Speed = 19, SprintScale = 1.1, JumpScale = 1.15, AirControlScale = 1.15, AccelerationScale = 1.12,
-		CombatTravel = 1.12, CombatDamage = 1.2, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
+		CombatTravel = 1.12, CombatDamage = 1.34, DashScale = 1.08, GuardStrength = 0.08, PreferredRange = 6,
 		ComboToolCancel = true, CombatStyle = "Lion", Tool = "Shuriken",
 		-- Aggressive shuriken use: a fast pair and a short recovery.
 		ToolMastery = { Kind = "shuriken", Count = 2, Speed = 92, Damage = 2, Recover = .6 },
@@ -247,7 +247,7 @@ local Fighters = {
 		Health = 140, Chakra = 100, ChakraRegen = 9.5, Speed = 20, SprintScale = 1.2, JumpScale = 1.15, AirControlScale = 1.12, AccelerationScale = 1.22,
 		-- (Stage 6) His ground string is five hits (everyone else four).
 		StringLength = 5,
-		CombatTravel = 1.15, CombatDamage = 1.06, DashScale = 1.12, GuardStrength = 0.08, PreferredRange = 4.5,
+		CombatTravel = 1.15, CombatDamage = 1.09, DashScale = 1.12, GuardStrength = 0.08, PreferredRange = 4.5,
 		ComboToolCancel = false, CombatStyle = "Taijutsu", Tool = "Deflect",
 		-- Heavy after two clean hits is the rising kick too (into the chase).
 		LauncherMove = "LeafRising",
@@ -304,7 +304,7 @@ local Fighters = {
 		Health = 148, Chakra = 160, ChakraRegen = 6.5, Speed = 18.5, SprintScale = 1.12, JumpScale = 1.1, AirControlScale = 1.0, AccelerationScale = 1.08,
 		-- (Stage 6) His ground string is five hits (everyone else four).
 		StringLength = 5,
-		CombatTravel = 1.05, CombatDamage = 0.82, DashScale = 1.05, GuardStrength = 0.08, PreferredRange = 6,
+		CombatTravel = 1.05, CombatDamage = 0.75, DashScale = 1.05, GuardStrength = 0.08, PreferredRange = 6,
 		ComboToolCancel = true, CombatStyle = "Legion", Tool = "Kunai",
 		-- A plain kunai; with the chakra chord (Z + R) it is a clone transformed
 		-- (Bodies.transform): near the target it pops back and strikes from there.

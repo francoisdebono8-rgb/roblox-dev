@@ -220,6 +220,7 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - sources: [DEC-070](DECISIONS.md#dec-070) · [CURRENT_STATE](CURRENT_STATE.md)
 - validation: chaque kit entre 42 et 58 % contre les sept autres dans le même calcul, sans retirer à aucun ce qui le rend lui-même ; puis des duels joués par François avec Lion et contre Sand.
 - evidence: 24/12 DEV (TECHNICAL) : les deux tableaux. 24/12, 3 h (TECHNICAL) : THE AVENGER a son nouveau rythme (FINI-002, `Fighters.Lion.AttackProfile`) ; mesuré de nouveau, moyenne EASY et NORMAL : Sand 77, Legion 63, Copycat 58, Leaf 46, Lion 45 (il était à 33), Flashstep 42, Mirage 36, GentleFist 32. `Rivals.EDGE` suit.
+- evidence_addendum: 26/12 DEV (TECHNICAL) : après les nouveaux coups en l'air, 63-37, contre 56-43 la veille au soir avec le même calcul (`tests/kit_matrix.py`, forces 0,5 et 1,5). `CombatDamage` de LION, MIRAGE, LEAF, GENTLEFIST et LEGION repris : 62-35 à 140 manches par kit, sept des huit entre 45 et 62 ; puis LION 1,34 et LEGION 0,75, pas encore mesurés. LION donne autant qu'il prend (72 % contre 71 % de vie par manche) et perd pourtant deux manches sur trois : à regarder manche par manche, pas à compenser encore par les dégâts. `Rivals.EDGE` suit.
 - outcome: PENDING
 
 <a id="rank-001"></a>
