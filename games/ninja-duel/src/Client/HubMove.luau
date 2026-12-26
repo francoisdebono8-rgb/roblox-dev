@@ -120,6 +120,15 @@ function Move.robbed(m,seq,act)
 	return act=="Robbed"
 end
 function Move.falling(m,now) return m.fallAt~=nil and now-m.fallAt<Move.FALL end
+-- (26/12) The forest's bandit stops him (Server/Forest.ambush): his feet wait while he drops, lands and says
+-- his line, two seconds. He used to run on, and the fight began wherever he had got to, 80 studs further, in
+-- the trunks. (pure) `stage`: his NinjaIntro; never longer than STOP, whatever the server does.
+Move.STOP=3
+function Move.stopped(m,stage,now)
+	if stage~="ambush" then m.stopAt=nil;return false end
+	m.stopAt=m.stopAt or now
+	return now-m.stopAt<Move.STOP
+end
 function Move:emote(id)
 	if type(id)~="string" then return end
 	local remote=self.poseRemote or game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuel") and game:GetService("ReplicatedStorage").NinjaDuel:FindFirstChild("HubPose")
@@ -585,7 +594,7 @@ end
 function Move:jump()
 	local _,hum,root=body()
 	if not hum or not root then return false end
-	if Move.falling(self,os.clock()) then return false end
+	if Move.falling(self,os.clock()) or Move.stopped(self,Players.LocalPlayer:GetAttribute("NinjaIntro"),os.clock()) then return false end
 	-- (25/12) one press, one jump: Roblox asks again every frame the key is held
 	-- (held from the ground onto a wall, it kicked him off it at once)
 	if self.pressing then return false end
@@ -779,7 +788,17 @@ function Move:step(dt)
 		root.AssemblyLinearVelocity=away*Move.FALL_PUSH+Vector3.new(0,Move.FALL_UP,0)
 		pcall(function() hum:ChangeState(Enum.HumanoidStateType.Freefall) end)
 	end
-	local falling=Move.falling(self,os.clock())
+	local robbed=Move.falling(self,os.clock())
+	local stopped=Move.stopped(self,Players.LocalPlayer:GetAttribute("NinjaIntro"),os.clock())
+	if stopped and not self.halted then
+		-- (in the middle of a leap, up a giant's trunk: down, here)
+		if self.stand then self:leaveWall(hum,root) end
+		self.climb=nil;self.side=nil;self.stand=nil;self.queued=nil;self.over=nil;self.free=nil;self.gather=nil;self.gatherAt=nil
+		if self.leap then self.leap.arc=nil end
+		root.AssemblyLinearVelocity=Vector3.new(0,math.min(root.AssemblyLinearVelocity.Y,0),0)
+	end
+	self.halted=stopped
+	local falling=stopped or robbed
 	if falling then hum.WalkSpeed=0;hum.JumpPower=0 end
 	if grounded and not self.climb and not self.stand and not self.over then Move.landed(self) end
 	local share=tonumber(Players.LocalPlayer:GetAttribute("NinjaWallRun")) or 1
@@ -997,7 +1016,7 @@ function Move:step(dt)
 		local ok,a,at=pcall(self.fight.step,self.fight,dt,hum,root)
 		if ok then act,actAt=a,at else Move.broke("fight",a) end
 	end
-	if falling then
+	if robbed then
 		local okR,Rules=pcall(function() return require(Shared.HubFight) end)
 		act,actAt=okR and Rules.Falls and Rules.Falls.Robbed or nil,self.fallAt
 	end

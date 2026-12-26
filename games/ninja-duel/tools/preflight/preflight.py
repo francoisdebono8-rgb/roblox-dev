@@ -317,7 +317,8 @@ def check_place(r, rbxlx, manifest_path, manifests):
     debug = sorted(names & DEBUG_ONLY)
     capture = sorted(names & CAPTURE_TOOLS)
     markers = [m for m in MARKERS if m in sources]
-    flags = [f for f in ("NinjaDuelDebug", "NinjaDuelQA") if f'workspace:SetAttribute("{f}",true)' in sources]
+    # (26/12) NinjaUI4 : les nouveaux écrans du DESIGN, allumés dans les places de travail seulement (build.py)
+    flags = [f for f in ("NinjaDuelDebug", "NinjaDuelQA", "NinjaUI4") if f'workspace:SetAttribute("{f}",true)' in sources]
     profile = values.get("BuildProfile")
     bad = debug + capture + markers + flags + ([] if profile == "release" else [f"BuildProfile={profile}"])
     if bad:
@@ -326,7 +327,7 @@ def check_place(r, rbxlx, manifest_path, manifests):
     else:
         r.add("Outils", "Aucun outil de debug ni de tournage", GREEN,
               f"Profil release ; aucun des {len(DEBUG_ONLY)} modules Studio, des {len(CAPTURE_TOOLS)} outils de tournage, "
-              f"des {len(MARKERS)} marqueurs de debug ; pas de drapeau NinjaDuelDebug/QA.")
+              f"des {len(MARKERS)} marqueurs de debug ; pas de drapeau NinjaDuelDebug, QA ni UI4.")
 
     tests = sorted(n for n in names if n in TEST_NAMES or re.search(r"(\.spec|Spec|_spec|Test)$", n or ""))
     found = [m for m in TEST_MARKERS if m in sources]

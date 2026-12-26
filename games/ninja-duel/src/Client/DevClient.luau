@@ -71,6 +71,10 @@ function Dev.install(ctx)
 	button("Répéter situation",function() run("repeat") end)
 	button("Mesures ON / OFF",function() run("profile",{enabled=not profile}) end)
 	button("Rapport → Output",function() run("report") end)
+	-- (26/12) the DESIGN's new screens or those before them (F3, Client/DevPages)
+	local okP,Pages=pcall(function() return require(script.Parent.DevPages) end)
+	if okP then Pages.install(ctx);button("Écrans : nouveaux / avant (F3)",function() Pages.flip(ctx) end)
+	else warn("[NinjaDuel] DevPages: "..tostring(Pages)) end
 	button("Volumes ON / OFF",function()
 		volumes:set(not volumes.enabled)
 		status.Text=if volumes.enabled then "Volumes : racines bleues / hitboxes rouges" else "Volumes OFF"

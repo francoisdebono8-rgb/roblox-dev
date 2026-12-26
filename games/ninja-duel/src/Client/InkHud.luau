@@ -498,6 +498,7 @@ end
 function Ink:place(L,touch)
 	local I=L.ink
 	if not I then return end
+	self.lastPlace={L,touch}
 	local k=I.scale
 	self.k=k
 	local function at(gui,r) gui.Position=UDim2.fromOffset(math.floor(r.x+.5),math.floor(r.y+.5)) end
@@ -699,6 +700,30 @@ function Ink:make4()
 	if not okM then return end
 	local made,m=pcall(PageMenu.new,self.gui,self.actions)
 	if made then self.menu4=m;if self.lastFill then pcall(m.fill,m,self.lastFill) end else warn("[PageMenu] ",m) end
+end
+-- (26/12, the work places' key F3, Client/DevPages) The screens after the audit or those before them, on
+-- the spot, to compare. Both are kept; nothing calls this in the release.
+function Ink:swap4(on)
+	if on==(self.hud4~=nil) then return end
+	if self.open then self:setOpen(false) end
+	if on then
+		local kept=self.kept4 or {}
+		self.kept4=nil
+		self.menu4,self.hud4=kept.menu,kept.hud
+		if not self.hud4 then
+			local made,h=pcall(function() return require(script.Parent.VillageHud).new(self.root,self.actions) end)
+			if not made then warn("[VillageHud] ",h) return end
+			self.hud4=h
+		end
+		if self.lastPlace then pcall(self.hud4.place,self.hud4,self.lastPlace[1],self.lastPlace[2]) end
+		if self.lastFill then pcall(self.hud4.fill,self.hud4,self.lastFill) end
+		self.title.Visible=false
+		task.defer(function() if self.hud4 then pcall(self.make4,self) end end)
+	else
+		self.kept4={hud=self.hud4,menu=self.menu4}
+		self.hud4.root.Visible=false
+		self.hud4,self.menu4=nil,nil
+	end
 end
 -- The menu: the ink column slides in from the left, the game blurs behind.
 function Ink:setOpen(on,village)

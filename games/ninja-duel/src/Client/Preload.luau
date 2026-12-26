@@ -11,17 +11,19 @@
 -- numbers: a quarter of the memory); Client/AuthoredMotion reads both.
 local Preload={}
 Preload.SLICE=.014 -- s of work before a frame is given back
--- The split files, in the order of their indexes: `name`1, `name`2…
+-- The split files, in the order of their indexes: `name`1, `name`2… and a file
+-- cut again after its number (49, 49b, 49c…). `pages`: only the DESIGN's screens
+-- read them; behind their switch (Client/PageKit), they are not loaded for nothing.
 Preload.GROUPS={
 	{name="AuthoredClips",clips=true},
 	{name="AuthoredJutsu",clips=true},
 	{name="MeshData"},
 	{name="HubMeshData"},
 	{name="BossMeshData"},
-	{name="UiSetData"}, -- (DESIGN 25/12) the sets and the things of the pages (Client/UiSets)
-	{name="AtelierData"}, -- (DESIGN 26/12) the tailor's workshop, from Blender
-	{name="InkArt"}, -- (DESIGN 26/12) the drawings of the menu and the village's HUD (Client/Ink)
-	{name="ClothData"}, -- (DESIGN 26/12) the six tops sewn for it (Client/Cloth)
+	{name="UiSetData",pages=true}, -- (DESIGN 25/12) the sets and the things of the pages (Client/UiSets)
+	{name="AtelierData",pages=true}, -- (DESIGN 26/12) the tailor's workshop, from Blender
+	{name="InkArt",pages=true}, -- (DESIGN 26/12) the drawings of the menu and the village's HUD (Client/Ink)
+	{name="ClothData",pages=true}, -- (DESIGN 26/12) the six tops sewn for it (Client/Cloth)
 	{name="OutfitMeshData",shared=true},
 }
 -- A joint's rows (numbers) in a buffer.
@@ -45,29 +47,37 @@ function Preload.packClips(part)
 	end
 	return n
 end
--- The files to load: {module, clips}. `client`, `shared`: their folders.
-function Preload.list(client,shared)
+-- The files to load: {module, clips}. `client`, `shared`: their folders;
+-- `pages`: the DESIGN's screens are on (nil: yes).
+-- (26/12: 30 files with a letter, 5 MB of clips, were not in this list. The index
+-- asked for them all at once, the very thing this module is there against.)
+function Preload.list(client,shared,pages)
 	local out={}
 	for _,group in Preload.GROUPS do
 		local folder=if group.shared then shared else client
-		local i=1
-		while folder do
+		local i=if group.pages and pages==false then nil else 1
+		while folder and i do
 			local module=folder:FindFirstChild(group.name..i)
 			if not module then break end
 			table.insert(out,{module=module,clips=group.clips==true})
+			for letter=string.byte("b"),string.byte("z") do
+				local part=folder:FindFirstChild(group.name..i..string.char(letter))
+				if not part then break end
+				table.insert(out,{module=part,clips=group.clips==true})
+			end
 			i+=1
 		end
 	end
 	return out
 end
--- Loads them all; `options`: breathe (task.wait), clock, load (require),
+-- Loads them all; `options`: breathe (task.wait), clock, load (require), pages,
 -- progress(0..1). A file that fails is said and left to its index.
 function Preload.run(client,shared,options)
 	options=options or {}
 	local breathe=options.breathe or task.wait
 	local clock=options.clock or os.clock
 	local load=options.load or require
-	local list=Preload.list(client,shared)
+	local list=Preload.list(client,shared,options.pages)
 	local since=clock()
 	local failed=0
 	for i,entry in list do

@@ -40,10 +40,69 @@ DEBUG_SOURCES={'DevHooks.luau','CombatInspector.luau','CombatDebug.client.luau',
     'DevClient.luau','DevVolumes.luau','DevVisual.luau','ChakraLab.luau','ChakraDev.luau','ChakraStudioView.luau','ChakraStudioQA.luau','DevRosterCheck.luau','DevGateCheck.luau','DevFlight.luau','TutorialBot.luau','TutorialProbe.luau','Repro.luau','DevChallengeFilm.luau','DevSceneFilm.luau'}
 def dev_tool(p):
     return p.name in DEBUG_SOURCES or p.name.startswith('Dev')
+# (26/12) What the place does not carry: data nothing in it can read. The sources keep it (their generators
+# write them); every player downloaded it, 11 MB of 48, and unpacked it at every arrival.
+#   clips    one written again under its name in a later file: the files are laid in the order of their
+#            indexes and the last one wins (Client/AuthoredClips, Client/AuthoredJutsu over it: AuthoredMotion)
+#   models   of the village before François's, those his does not ask for (Shared/RoundVillage.Models)
+#   KK1      the maquette his village replaced (Shared/DistrictKit)
+# Same clips on screen, checked below at every build, and on the four places by tests/test_build_isolation.py.
+def source_text(relative): return (ROOT/relative).read_text(encoding='utf-8')
+CLIP=re.compile(r'^\t\["([^"]+)"\]=\{.*?^\t\}\},\n',re.M|re.S)
+MODEL=re.compile(r'^\t\{"([^"]+)",\{name=.*?"\}\},\n',re.M|re.S)
+SLIM={} # source path -> its text in the place
+LEFT_OUT=set()
+def visible(texts):
+    """The clips the game plays: {name: text}, `texts` the files in the order they are laid."""
+    return {m.group(1):m.group(0) for text in texts for m in CLIP.finditer(text)}
+def slim_clips():
+    files=['src/Client/'+n+'.luau' for index in ('AuthoredClips','AuthoredJutsu')
+           for n in re.findall(r'require\(script\.Parent\.('+index+r'\d+[a-z]?)\)',source_text('src/Client/'+index+'.luau'))]
+    texts=[source_text(f) for f in files]
+    check(sum(len(CLIP.findall(t)) for t in texts)==sum(len(re.findall(r'^\t\["',t,re.M)) for t in texts),'a clip file is not written as the others: its clips cannot be told apart')
+    last={m.group(1):(i,m.start()) for i,t in enumerate(texts) for m in CLIP.finditer(t)}
+    gone=weight=0
+    for i,(f,t) in enumerate(zip(files,texts)):
+        def keep(m):
+            return m.group(0) if last[m.group(1)]==(i,m.start()) else ''
+        slim=CLIP.sub(keep,t)
+        if slim!=t:
+            gone+=len(CLIP.findall(t))-len(CLIP.findall(slim));weight+=len(t)-len(slim)
+            SLIM[f]=slim
+    after=[SLIM.get(f,t) for f,t in zip(files,texts)]
+    check(visible(after)==visible(texts) and sum(len(CLIP.findall(t)) for t in after)==len(last),'the clips left in the place are not those the game plays')
+    return f'{gone} clips a later file replaces ({weight/1e6:.1f} MB)'
+def slim_village():
+    his='\nDistrictKit.KONOHA_V2=true\n' in source_text('src/Shared/DistrictKit.luau')
+    there=his and re.search(r'^\t\tRound = true \},',source_text('src/Shared/Config.luau'),re.M)
+    said=[]
+    if his:
+        LEFT_OUT.update({'src/Shared/KonohaKK1.luau','src/Shared/KonohaKK1Ground.luau'})
+        said.append(f'the KK1 maquette ({sum((ROOT/f).stat().st_size for f in LEFT_OUT)/1e6:.1f} MB)')
+    if there:
+        found=re.search(r'^R\.Models=\{([^}]*)\}',source_text('src/Shared/RoundVillage.luau'),re.M)
+        names=set(re.findall(r'(\w+)=true',found.group(1))) if found else set()
+        check(names,'Shared/RoundVillage.Models does not say which models of the village before stay')
+        gone=set();kept=set();weight=0
+        for p in sorted((ROOT/'src/Client').glob('HubMeshData*.luau')):
+            if not p.stem[len('HubMeshData'):].isdigit(): continue
+            t=p.read_text(encoding='utf-8')
+            check(len(MODEL.findall(t))==len(re.findall(r'^\t\{"',t,re.M)),p.name+' is not written as the others: its models cannot be told apart')
+            for name in MODEL.findall(t): (kept if name in names else gone).add(name)
+            slim=MODEL.sub(lambda m:m.group(0) if m.group(1) in names else '',t)
+            if slim!=t: weight+=len(t)-len(slim);SLIM[p.relative_to(ROOT).as_posix()]=slim
+        check(kept==names,'models named by Shared/RoundVillage.Models and not drawn: '+', '.join(sorted(names-kept)))
+        said.append(f'{len(gone)} models of the village before ({weight/1e6:.1f} MB)')
+    return ', '.join(said)
+print('Left out of the place:',', '.join(x for x in (slim_clips(),slim_village()) if x))
+def path_of(p): return p.relative_to(ROOT).as_posix()
+def shipped(p):
+    """A source as the place carries it."""
+    return SLIM.get(path_of(p)) or p.read_text(encoding='utf-8')
 def included(p):
-    return (args.qa or p.stem!='NativeQA') and (STUDIO_ONLY or not dev_tool(p))
+    return (args.qa or p.stem!='NativeQA') and (STUDIO_ONLY or not dev_tool(p)) and path_of(p) not in LEFT_OUT
 def runtime(p):
-    return p.stem!='NativeQA' and not dev_tool(p)
+    return p.stem!='NativeQA' and not dev_tool(p) and path_of(p) not in LEFT_OUT
 # The capture tools (ported 07/11 from claude/ninja-duel-tutorial-v2
 # tools/marketing/factory/studio, see tools/capture/README.md): where each one
 # lives in the filming place, as the CLIPS factory's make_clip_place.py put them.
@@ -91,7 +150,7 @@ def sources(parent, directory):
         if not included(source): continue
         cls = 'Script' if source.name.endswith('.server.luau') else 'LocalScript' if source.name.endswith('.client.luau') else 'ModuleScript'
         name = source.name.split('.')[0]
-        item(parent, cls, name, [('Source','ProtectedString',source.read_text(encoding='utf-8'))])
+        item(parent, cls, name, [('Source','ProtectedString',shipped(source))])
 
 workspace = item(xml,'Workspace','Workspace', [('Gravity','float',140),('FallenPartsDestroyHeight','float',-100)])
 # Only the QA build sets the explicit Studio-only test attribute.
@@ -99,6 +158,12 @@ replicated = item(xml, 'ReplicatedStorage','ReplicatedStorage')
 shared=item(replicated,'Folder','NinjaDuel')
 sources(shared,ROOT/'src/Shared')
 # Extracted data-only dependencies, never a merged donor place or unknown script.
+# (26/12, the OUTILLEUR's N6: « Requester does not have permission for Asset », four times at every start) The
+# donor's four Animation objects are another account's, nothing plays them (Config.DonorAnimations is off:
+# the bodies are posed by our own clips), and Client/Curtain asked for them all the same, with everything
+# else in this folder. The file keeps them (its licence, its print in vendor/manifest.json).
+DONOR_ANIMATIONS_OFF='DonorAnimations = false' in source_text('src/Shared/Config.luau')
+DONOR_ANIMATIONS={18342131933,18342045122,18341956985,18341905406}
 asset_files=sorted((ROOT/'assets').glob('*.rbxmx'))
 for asset_file in asset_files:
     donor_xml=ET.parse(asset_file).getroot()
@@ -108,7 +173,11 @@ for asset_file in asset_files:
         n.set('referent',references[n.get('referent')])
     for ref in donor_xml.iter('Ref'):
         if ref.text in references: ref.text=references[ref.text]
-    for node in donor_xml.findall('Item'): shared.append(node)
+    for node in donor_xml.findall('Item'):
+        if asset_file.name=='BanglaAssets.rbxmx' and DONOR_ANIMATIONS_OFF:
+            for folder in node.findall('Item'):
+                if folder.findtext("Properties/string[@name='Name']")=='Animations': node.remove(folder)
+        shared.append(node)
 fingerprint=hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'src').rglob('*.luau')) if included(p))+b''.join(p.read_bytes() for p in asset_files)+b''.join(p.read_bytes() for p in capture_files)).hexdigest()
 runtime_fingerprint=hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'src').rglob('*.luau')) if runtime(p))+b''.join(p.read_bytes() for p in asset_files)).hexdigest()
 item(shared,'StringValue','BuildFingerprint',[('Value','string',fingerprint)])
@@ -141,6 +210,9 @@ if args.capture:
 if STUDIO_ONLY:
     prefix='workspace:SetAttribute("NinjaDuelDebug",true)\n'
     if args.qa: prefix+='workspace:SetAttribute("NinjaDuelQA",true)\n'
+    # (26/12, passe commune 6) the place François plays in opens on the DESIGN's new screens (Client/PageKit;
+    # F3 shows those before them); the native battery and the release run the ones the public game has
+    else: prefix+='workspace:SetAttribute("NinjaUI4",true)\n'
     for props in server.iter('Properties'):
         if props.findtext("string[@name='Name']") == 'Main':
             source = props.find("ProtectedString[@name='Source']")
@@ -156,7 +228,7 @@ ET.indent(xml)
 staged=output.with_name(output.name+'.staged')
 # Binary handle: identical LF bytes on macOS and Windows (text mode would emit CRLF).
 with open(staged,'wb') as handle: ET.ElementTree(xml).write(handle,encoding='utf-8',xml_declaration=True)
-expected = [p.read_text(encoding='utf-8') for p in (ROOT/'src').rglob('*.luau') if included(p)]+[p.read_text(encoding='utf-8') for p in capture_files]
+expected = [shipped(p) for p in (ROOT/'src').rglob('*.luau') if included(p)]+[p.read_text(encoding='utf-8') for p in capture_files]
 if STUDIO_ONLY:
     main_source=(ROOT/'src/Server/Main.server.luau').read_text(encoding='utf-8')
     expected[expected.index(main_source)]=prefix+main_source
@@ -167,6 +239,7 @@ if sorted(embedded)!=sorted(expected):
 external_ids={1778999,18342131933,18342045122,18341956985,18341905406,5835032207,8595980577,9117969717,656117400,656118852,656121766,656117878,656115606,656114359}
 for asset_file in asset_files:
     external_ids.update(map(int,re.findall(r'rbxassetid://(\d+)',asset_file.read_text(encoding='utf-8'))))
+if DONOR_ANIMATIONS_OFF: external_ids-=DONOR_ANIMATIONS
 # Automated gate: every headless spec must pass on the exact sources built here.
 TEST_RUNNERS=[('lune','tests/Input.spec.luau'),('luau','tests/Rules.spec.luau'),('lune','tests/Combat.spec.luau'),('lune','tests/Sequences.spec.luau'),('lune','tests/Regression.spec.luau'),('lune','tests/Feedback.spec.luau'),('lune','tests/Animation.spec.luau'),('lune','tests/Branches.spec.luau'),('lune','tests/Phase4.spec.luau'),('lune','tests/Neji.spec.luau'),('lune','tests/Systems.spec.luau'),('lune','tests/Tools.spec.luau'),('lune','tests/Sasuke.spec.luau'),('lune','tests/Gaara.spec.luau'),('lune','tests/Lee.spec.luau'),('lune','tests/Online.spec.luau'),('lune','tests/Progression.spec.luau'),('lune','tests/Profiles.spec.luau'),('lune','tests/Preparation.spec.luau'),('lune','tests/DevInfra.spec.luau'),('lune','tests/ComboModel.spec.luau'),('lune','tests/Chakra.spec.luau'),('lune','tests/ChakraFlow.spec.luau'),('lune','tests/AirCombat.spec.luau')]
 # CORE4 identity pass (Mirage, Read, Wind Cut, tenketsu, awakenings, jutsu flow).

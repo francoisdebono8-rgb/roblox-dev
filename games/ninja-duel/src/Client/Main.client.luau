@@ -14,7 +14,10 @@ local curtain={heard=function() return heard end,hub=hubOn,shared=shared,loading
 pcall(function() require(script.Parent.Curtain).start(player:WaitForChild("PlayerGui"),curtain) end)
 do
 	local ok,why=pcall(function()
-		require(script.Parent.Preload).run(script.Parent,shared,{progress=function(p) curtain.progress=p end})
+		-- (26/12) the DESIGN's screens' data only with their switch
+		local pages=true
+		pcall(function() pages=require(script.Parent.PageKit).enabled() end)
+		require(script.Parent.Preload).run(script.Parent,shared,{pages=pages,progress=function(p) curtain.progress=p end})
 	end)
 	if not ok then warn("[NinjaDuel] Preload: "..tostring(why)) end
 end
@@ -393,7 +396,7 @@ local devModule=RunService:IsStudio() and script.Parent:FindFirstChild("DevClien
 if devModule then
 	task.spawn(function()
 		local ok,err=pcall(function()
-			dev=require(devModule).install({player=player,input=input,presentation=presentation,camera=camera,ui=ui,state=function() return current end,send=send})
+			dev=require(devModule).install({player=player,input=input,presentation=presentation,camera=camera,ui=ui,state=function() return current end,send=send,hub=function() return hubClient end})
 		end)
 		if not ok then warn("[NinjaDuel] dev panel unavailable: "..tostring(err)) end
 	end)

@@ -42,10 +42,13 @@ do
 	-- forest's trees, the masters' posts)
 	local okV,Village=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.VillageMap) end)
 	local plan=okV and type(Village)=="table" and Village.on==true and Village.Plan or nil
+	-- (26/12) and round François's own village, only what Shared/RoundVillage.Models names
+	local okR,Round=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage) end)
+	local only=if okR and type(Round)=="table" and (plan or Round.on==true) then Round.Models else nil
 	local okHub,HubData=pcall(require,script.Parent.HubMeshData)
 	if okHub and type(HubData)=="table" then
 		for name,pieces in HubData do
-			if not plan or string.match(name,"^Tree[A-C]$") or name=="TrainingPost" then MeshKit.Data[name]=pieces;MeshKit.Late[name]=true end
+			if not only or only[name] then MeshKit.Data[name]=pieces;MeshKit.Late[name]=true end
 		end
 	end
 	if plan then

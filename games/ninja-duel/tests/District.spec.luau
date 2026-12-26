@@ -180,16 +180,50 @@ test("an imported model (21/12): its shapes and looks kept, every script and the
 end)
 
 -- (23/12, DEV) François's village v2: its nine models, the scale Roblox took from two of them, its floors
-test("his village's models: all asked for even where nothing runs beside, one missing keeps the village before",function()
+test("his village's models: all asked for even where nothing runs beside; one missing is said, and asked for alone the next time",function()
 	local asked_={}
 	District.deps.load=function(id) table.insert(asked_,id);local m=Instance.new("Model");Instance.new("MeshPart").Parent=m;return m end
 	local ok,missing=District.preloadV2({id="V2",v2={models={sol=1,lieux=2,mur=3}}})
 	assert(ok and #missing==0 and #asked_==3,"asked for "..#asked_)
 	assert(District.v2models.V2.sol and District.v2models.V2.lieux and District.v2models.V2.mur,"a model lost")
 	District.deps.load=function(id) if id==2 then error("not here") end return Instance.new("Model") end
+	District.v2models={}
 	ok,missing=District.preloadV2({id="V2",v2={models={sol=1,lieux=2,mur=3}}})
 	assert(not ok and #missing==1 and string.find(missing[1],"lieux",1,true),"nothing said of the missing one")
+	-- (26/12) the two that came are kept
+	asked_={}
+	District.deps.load=function(id) table.insert(asked_,id);return Instance.new("Model") end
+	ok,missing=District.preloadV2({id="V2",v2={models={sol=1,lieux=2,mur=3}}})
+	assert(ok and #missing==0 and #asked_==1 and asked_[1]==2,"asked again for what it had: "..table.concat(asked_,","))
 	District.v2models={}
+end)
+
+-- (26/12) the village before his is no longer built under it: one model refused by Roblox left a server
+-- without a village for its whole life
+test("a model Roblox refuses: the ground holds, nobody waits, it is asked for again until the village stands, once, then everyone is set right",function()
+	District.templates={};District.built={};District.v2models={};District.ready=false
+	local saved=H.envBase.task
+	local waits,refusals={},3
+	local f=village();f.Parent=Instance.new("Folder")
+	local during={}
+	H.envBase.task={spawn=function(fn,...) fn(...) end,wait=function(t)
+		table.insert(waits,t or 0)
+		during={ready=District.ready,stands=f:GetAttribute("NinjaStands"),floors=f:FindFirstChild("Waiting_V2")~=nil,half=f:FindFirstChild("District_V2")~=nil}
+	end}
+	District.deps.load=function(id) if id==2 and refusals>0 then refusals-=1;error("HTTP 500") end return Instance.new("Model") end
+	local builds,was=0,District.build
+	District.build=function(hub,district) builds+=1;local folder=Instance.new("Folder");folder.Name="District_"..district.id;folder.Parent=hub;District.built[district.id]=folder;return folder end
+	table.insert(DistrictKit.Districts,{id="V2",name="HIS",area={-200,-200,200,200},enabled=true,placed={},v2={models={sol=1,lieux=2,mur=3}},edgeRing={centre=Vector3.zero,radius=100,height=40,gaps={}}})
+	local settled=0
+	District.start(f,function() settled+=1 end)
+	District.build=was;H.envBase.task=saved
+	table.remove(DistrictKit.Districts)
+	assert(during.ready==true and during.stands==nil and during.floors and not during.half,"while it is missing: who is there waits, or stands on nothing: ready "..tostring(during.ready)..", stands "..tostring(during.stands)..", floors "..tostring(during.floors)..", half "..tostring(during.half))
+	assert(builds==1 and refusals==0,"built "..builds.." times")
+	assert(#waits>=3 and waits[1]==District.AGAIN[1] and waits[2]>waits[1],"no pause, or never longer: "..table.concat(waits,","))
+	assert(f:GetAttribute("NinjaStands")==true and f:FindFirstChild("Waiting_V2")==nil and f:FindFirstChild("District_V2"),"it never stood, or the floors stayed twice")
+	assert(settled==1,"nobody was set back on the ground")
+	District.v2models={};District.built={}
 end)
 
 test("a file Roblox shrank at the import is put back to its true size; one it did not is left alone",function()

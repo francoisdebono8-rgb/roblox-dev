@@ -61,21 +61,55 @@ test("a packed clip gives the same poses, for a quarter of the memory",function(
 	assert(tried>=2,"no clip to try")
 end)
 
-test("every family of split data files is in the list (a new one is loaded in slices too)",function()
+test("every family of split data files is in the list, every file of it, a letter after its number or not",function()
 	local known={}
 	for _,g in Preload.GROUPS do known[g.name]=if g.shared then "Shared" else "Client" end
 	-- not data split in numbered files
 	local other={KonohaKK=true,KonohaV=true,Wave=true}
-	for _,dir in {"Client","Shared"} do
-		local count={}
-		for _,file in fs.readDir("src/"..dir) do
-			local base=string.match(file,"^(%a+)%d+%.luau$")
-			if base then count[base]=(count[base] or 0)+1 end
-		end
-		for base,n in count do
-			assert(other[base] or known[base]==dir,dir.."/"..base.."1.."..n.." is loaded in one go: add it to Client/Preload.GROUPS")
-		end
+	-- the real files, as the game's folders hold them
+	local names={Client={},Shared={}}
+	for dir,set in names do for _,file in fs.readDir("src/"..dir) do
+		local name=string.match(file,"^(.+)%.luau$")
+		if name then table.insert(set,name) end
+	end end
+	local listed={}
+	for _,entry in Preload.list(folder(names.Client),folder(names.Shared)) do
+		assert(not listed[entry.module],entry.module.." is loaded twice")
+		listed[entry.module]=entry
 	end
+	local files=0
+	for dir,set in names do for _,name in set do
+		-- (26/12: 30 files with a letter, AuthoredJutsu45b to 50c, 5 MB, came in one go with the index)
+		local base=string.match(name,"^(%a+)%d+%l?$")
+		if base and not other[base] then
+			assert(known[base]==dir,dir.."/"..name.." is loaded in one go: add its family to Client/Preload.GROUPS")
+			assert(listed[name],dir.."/"..name.." is loaded in one go: Preload.list does not see it")
+			assert(listed[name].clips==(string.sub(base,1,8)=="Authored"),name..": packed or not?")
+			files+=1
+		end
+	end end
+	assert(files>250,"only "..files.." files read")
+	-- a file and those cut after it, before the next number (their index's order)
+	local order={}
+	for _,entry in Preload.list(folder({"AuthoredClips1","AuthoredJutsu1","AuthoredJutsu1b","AuthoredJutsu1c","AuthoredJutsu2","AuthoredJutsu2d"}),folder({})) do table.insert(order,entry.module) end
+	assert(table.concat(order," ")=="AuthoredClips1 AuthoredJutsu1 AuthoredJutsu1b AuthoredJutsu1c AuthoredJutsu2","order: "..table.concat(order," "))
+end)
+
+test("the DESIGN's screens' data: loaded with their switch, not for nothing without it",function()
+	local client=folder({"AuthoredClips1","MeshData1","UiSetData1","AtelierData1","InkArt1","ClothData1"})
+	local function names(pages)
+		local out={}
+		for _,entry in Preload.list(client,folder({}),pages) do table.insert(out,entry.module) end
+		return table.concat(out," ")
+	end
+	assert(names(true)=="AuthoredClips1 MeshData1 UiSetData1 AtelierData1 InkArt1 ClothData1" and names(nil)==names(true),"with them: "..names(true))
+	assert(names(false)=="AuthoredClips1 MeshData1","without: "..names(false))
+	local loaded={}
+	Preload.run(client,folder({}),{pages=false,clock=function() return 0 end,breathe=function() end,load=function(m) table.insert(loaded,m);return {} end})
+	assert(table.concat(loaded," ")=="AuthoredClips1 MeshData1","loaded: "..table.concat(loaded," "))
+	local main=fs.readFile("src/Client/Main.client.luau")
+	local _,_,call=string.find(main,"Preload%)%.run(%b())")
+	assert(call and string.find(call,"pages=pages",1,true) and string.find(main,"pages=require(script.Parent.PageKit).enabled()",1,true),"the game does not say which screens it has")
 end)
 
 test("the curtain holds while the data loads, and never for ever",function()

@@ -339,4 +339,129 @@ test("the water of the village is brought down under the soles of who runs on it
 	assert(District.lowerWater(C)==0,"nothing left to lower")
 	H.workspace.Terrain=was
 end)
+-- (26/12) the village before his was built whole at every start (6 019 parts) and taken away a moment later
+test("the server builds what stays round his village, nothing of the one before; every model it asks for is one the place carries",function()
+	local Hub=H.load("Server/Hub")
+	local District=H.load("Server/District")
+	local DistrictKit=H.load("Shared/DistrictKit")
+	local konoha;for _,d in DistrictKit.Districts do if d.id=="Konoha" then konoha=d end end
+	Hub.folder=nil;Hub.built=false
+	local f=Hub.build(roblox.Instance.new("Folder"))
+	local stays={Ground=true,HubSpawn=true,Forest=true,Horizon=true,Buildings=true}
+	for _,x in f:GetChildren() do assert(stays[x.Name],x.Name.." of the village before is built") end
+	for name in stays do assert(f:FindFirstChild(name),"no "..name) end
+	assert(#f.Buildings:GetChildren()==0,"a house of the village before")
+	local parts=0;for _,d in f:GetDescendants() do if d:IsA("BasePart") then parts+=1 end end
+	assert(parts>400 and parts<1200,parts.." parts")
+	-- one ground under all of his village's middle, under the soles: no bed of the old river in it
+	local g=f.Ground
+	assert(math.abs(g.CFrame.Position.Y+g.Size.Y/2)<.01 and g.Size.X>1000 and g.Size.Z>900 and math.max(g.Size.X,g.Size.Z)<2048,"the ground: "..tostring(g.Size))
+	assert(Hub.lake==nil,"the old river's water under his streets")
+	local spawn=f.HubSpawn.CFrame.Position
+	assert(math.abs(spawn.X)<1 and spawn.Z>C.Z+Round.RADIUS and spawn.Z<C.Z+Round.RADIUS+80,"the spawn is not before his gate: "..tostring(spawn))
+	-- nobody waits up on planks: those above the street stand on his roofs
+	for id,spot in HubMap.Masters do assert(spot.at.Y<2*HubMap.Scale or spot.roof,id.." would stand on nothing") end
+	-- his village comes: what the forest puts inside its circle goes, the rest stays
+	local gone=District.clear(f,konoha)
+	assert(gone<60,gone.." things were built to be taken away")
+	for name in stays do assert(f:FindFirstChild(name),name.." went with it") end
+	-- (his floors, as Server/District lays them) the posts of the masters, then every model asked for by who dresses the village (Client/HubDress)
+	District.floors(f,Round.Floors)
+	local holder=roblox.Instance.new("Folder");holder.Name="Masters";holder.Parent=f
+	assert(Hub.placePosts(holder)>=6,"no post by the masters")
+	local Data=H.load("Client/HubMeshData")
+	local asked={}
+	for _,d in f:GetDescendants() do
+		if d:IsA("Model") then
+			for _,key in {"Dress","DressFallback"} do
+				local name=d:GetAttribute(key)
+				if name then asked[name]=true;assert(Round.Models[name],name.." is asked for, and Shared/RoundVillage.Models does not name it: build.py leaves it out of the place") end
+			end
+		end
+	end
+	for name in Round.Models do
+		assert(asked[name],name.." is named and nobody asks for it")
+		assert(Data[name] and #Data[name]>0,name.." is not modelled")
+	end
+	-- and the screens read no other
+	local MeshKit=H.load("Client/MeshKit")
+	for name in Data do assert((MeshKit.Data[name]~=nil)==(Round.Models[name]==true),name.." on the screens") end
+	assert(MeshKit.Data.Kunai and not MeshKit.Late.Kunai,"the weapons went too")
+	Hub.folder=nil;Hub.built=false
+end)
+-- (26/12, the OUTILLEUR's check of the week, N1: « le bandit se bat à moitié dans un tronc d'arbre », in the
+-- very first fight of the game) every place of the forest where he can meet the bandit, on the forest itself
+test("the first fight: wherever he meets the bandit, neither stands in a trunk, a root, a log or a rock, nothing is between them, the ring keeps clear of the giants; he is where he was",function()
+	local Hub=H.load("Server/Hub")
+	local Forest=H.load("Server/Forest")
+	Hub.folder=nil;Hub.built=false
+	local f=Hub.build(roblox.Instance.new("Folder"))
+	local forest=f:FindFirstChild("Forest")
+	local F=HubMap.Forest
+	local bandit,gate=O+F.bandit,O+F.gate
+	local all=Forest.around(forest,O+F.clearing.at,1e4)
+	assert(#all>150,"only "..#all.." things stand in the forest")
+	local giants={}
+	for _,s in all do if s.giant then table.insert(giants,s) end end
+	assert(#giants==#Hub.GIANTS*9,"the giants' trunks and roots: "..#giants)
+	local Matches=H.load("Server/Matches")
+	local met,before_,moved,on,often,onOften=0,0,0,0,0,0
+	for x=F.x0+4,F.x1-4,10 do for z=F.z0+30,F.z1-10,10 do
+		local at=O+Vector3.new(x,3,z)
+		local ground=Vector3.new(at.X,O.Y,at.Z)
+		if not Forest.meets(at,bandit,gate) then continue end
+		local near=Forest.around(forest,at,90)
+		if not Forest.free(ground,near,1.2) then continue end -- (a body cannot be there)
+		met+=1
+		local spot=if Forest.past(at,bandit,gate) then gate else bandit
+		local landing=Forest.landingFor(at,spot,spot,O.Y+3)
+		-- how it was: he landed there whatever stood there
+		local was=Vector3.new(landing.X,O.Y,landing.Z)
+		if not Forest.free(was,near,1.2) or not Forest.between(ground,was,near) then before_+=1 end
+		local set=Forest.setting(at,landing,spot,O.Y,F.clearing,near)
+		assert((set.me-ground).Magnitude<.01,"carried "..(set.me-ground).Magnitude.." studs from "..tostring(at))
+		assert(Forest.free(set.him,near,1.8),"the bandit in a trunk at "..tostring(set.him)..", the walker at "..tostring(at))
+		assert(Forest.between(set.me,set.him,near),"something between them at "..tostring(at))
+		local d=(set.me-set.him).Magnitude
+		assert(d>=Forest.CLOSE-.01 and d<=F.clearing.start*2+.01,"they are "..d.." apart")
+		-- the two bodies are put exactly there (Server/Matches.start), well inside the ring
+		local a,b=Matches.startOffset({site={origin=set.origin,radius=set.radius,axis=set.axis,start=set.start,spots={set.me-set.origin,set.him-set.origin}}})
+		assert((set.origin+a-set.me).Magnitude<.01 and (set.origin+b-set.him).Magnitude<.01,"the fight is not where they stand")
+		assert(math.max(a.Magnitude,b.Magnitude)<=set.radius-6,"one of them starts on the ring's line at "..tostring(at))
+		assert(math.abs(set.start*2-d)<.01 and (set.axis-(set.me-set.him).Unit).Magnitude<1e-3,"their distance")
+		-- in front of him: on the way he was going, or as near to it as the trees let him
+		local turn=math.deg(math.acos(math.clamp((set.him-set.me).Unit:Dot(Vector3.new(spot.X-at.X,0,spot.Z-at.Z).Unit),-1,1)))
+		if turn>45 then moved+=1 end
+		assert(set.radius>=Forest.RING and set.radius<=F.clearing.radius+.01,"a ring of "..set.radius)
+		-- the line of the ring and the giants
+		local crossed=false
+		for k=0,71 do
+			local w=k/72*math.pi*2
+			local p=set.origin+Vector3.new(math.cos(w),0,math.sin(w))*set.radius
+			for _,s in giants do
+				local l=s.cf:PointToObjectSpace(p+Vector3.new(0,1,0))
+				if math.abs(l.X)<s.size.X/2 and math.abs(l.Y)<s.size.Y/2 and math.abs(l.Z)<s.size.Z/2 then crossed=true break end
+			end
+			if crossed then break end
+		end
+		-- (where he usually is: on the path or beside it, a second past the bandit at most)
+		local usual=math.abs(x)<=26 and at.Z>=bandit.Z-32
+		if usual then often+=1 end
+		if crossed then on+=1;if usual then onOften+=1 end end
+	end end
+	print(("     %d places: %d had him in a trunk or behind one, now none; the ring under a giant at %d (%d of the %d usual ones); turned more than 45 degrees at %d"):format(met,before_,on,onOften,often,moved))
+	assert(met>250 and before_>20,"the test does not see what the check saw: "..met..", "..before_)
+	assert(on<=met*.1 and often>=20 and onOften<=often*.06,"the ring still runs through the giants")
+	-- who comes down from a giant's ledge (he stood over its trunk): beside it, free
+	local g=Hub.GIANTS[5]
+	local over=O+Vector3.new(g[1],22,g[2])*HubMap.Scale
+	local near=Forest.around(forest,over,90)
+	local set=Forest.setting(over,nil,gate,O.Y,F.clearing,near)
+	assert(Forest.free(set.me,near,1.8) and Forest.free(set.him,near,1.8) and (set.me-Vector3.new(over.X,O.Y,over.Z)).Magnitude<30,"set down in the giant")
+	-- and on the path itself, by the clearing, nothing changes: he lands in front, on the path
+	local at=O+F.bandit+Vector3.new(0,3,Forest.TRIGGER-2)
+	set=Forest.setting(at,Forest.landingFor(at,bandit,bandit,O.Y+3),bandit,O.Y,F.clearing,Forest.around(forest,at,90))
+	assert(math.abs(set.him.X-bandit.X)<.5 and set.him.Z<at.Z and math.abs(set.radius-F.clearing.radius)<.01,"moved for nothing")
+	Hub.folder=nil;Hub.built=false
+end)
 print("NinjaDuel round village: "..passed.." PASS")

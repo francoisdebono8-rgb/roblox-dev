@@ -22,6 +22,12 @@ local R={}
 -- (the suite's tests of that village do).
 R.on=DistrictKit.KONOHA_V2==true and HubConfig.Round~=false
 
+-- (26/12) The models of the village before his (Client/HubMeshData, 64 of them, 4.3 MB) that still stand
+-- round it: the forest's trees and the masters' posts (Server/Hub). Client/MeshKit reads no other, and
+-- build.py leaves the others out of the place; tests/RoundVillage builds what the server builds and says so
+-- when something asks for one that is not here.
+R.Models={TreeA=true,TreeB=true,TreeC=true,TrainingPost=true}
+
 local O=Vector3.new(0,0,-2400) -- HubMap.Origin
 R.CENTRE=Vector3.new(0,0,-2898)
 R.RADIUS=850

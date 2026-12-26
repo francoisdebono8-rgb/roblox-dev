@@ -22,6 +22,9 @@ Curtain.FADE=.4
 -- server's first word, on the old roster and its PLAY) it waits for that word,
 -- WAIT s at most; past MAX, only that word holds it.
 Curtain.WAIT=30
+-- (26/12) A server's first player is there before the village is (Server/District raises it in some seconds):
+-- it came up under his eyes. The curtain waits for it (the hub's attribute NinjaStands), STAND s at most.
+Curtain.STAND=15
 Curtain.LOAD=120 -- (a client that broke on the way shows what it has)
 -- What the first screens show (each optional; the menu's set is made of the
 -- portraits' copies). Not waited for one after the other: a missing one held
@@ -43,14 +46,14 @@ end
 function Curtain.ready(state)
 	local meshes=state.meshes==nil or state.meshes=="ready" or state.meshes=="failed"
 	local dressed=not state.hub or state.dressed==true
-	return state.fetched==true and meshes and dressed and state.heard~=false and state.loading~=true
+	return state.fetched==true and meshes and dressed and state.heard~=false and state.loading~=true and state.stands~=false
 end
 -- Whether it still holds after `t` s (pure). While the client's data loads
 -- (Client/Preload: `loading`) it holds, whatever the time: nothing is under it.
 function Curtain.holds(state,t)
 	if state.loading==true then return t<Curtain.LOAD end
 	if t>=Curtain.WAIT or Curtain.ready(state) then return false end
-	return t<Curtain.MAX or state.heard==false
+	return t<Curtain.MAX or state.heard==false or (state.stands==false and t<Curtain.STAND)
 end
 
 function Curtain.start(playerGui,options)
@@ -97,6 +100,10 @@ function Curtain.start(playerGui,options)
 			state.meshes=MeshKit and MeshKit.state or nil
 			state.dressed=options.hubDress and options.hubDress.dressed
 			if options.heard then state.heard=options.heard()==true end
+			if state.hub then
+				local hub=workspace:FindFirstChild("NinjaDuelHub")
+				state.stands=hub~=nil and hub:GetAttribute("NinjaStands")==true
+			end
 			-- (its time counts from the end of the loading)
 			if state.loading and options.loading~=true then state.loading=false;t0=os.clock() end
 			local t=os.clock()-t0

@@ -921,8 +921,17 @@ local function prop(f,p)
 	local piece=part(f,"Prop_"..tostring(kind),size,rel(x,(y or 0)+size.Y/2,z)*CFrame.Angles(0,math.rad(yaw or 0),0),C.wood,Enum.Material.Wood)
 	if kind=="barrel" then piece.Shape=Enum.PartType.Cylinder;piece.CFrame=piece.CFrame*CFrame.Angles(0,0,math.pi/2) end
 end
+local function hubSpawn(f)
+	local spawn=Instance.new("SpawnLocation")
+	spawn.Name="HubSpawn";spawn.Anchored=true;spawn.CanCollide=false;spawn.CanQuery=false;spawn.Transparency=1
+	spawn.Size=Vector3.new(6,1,6);spawn.CFrame=rel(0,.5,192);spawn.Neutral=true;spawn.Duration=0;spawn.Enabled=true
+	local decal=spawn:FindFirstChildOfClass("Decal");if decal then decal:Destroy() end
+	spawn.Parent=f
+end
+-- The village's own rectangle of ground (Hub.plain leaves it open).
+local function layoutArea() return -Layout.HalfX-20,Layout.HalfX+20,Layout.MinZ-20,Layout.MaxZ+24 end
 local function layoutGround(f)
-	local x0,x1,z0,z1=-Layout.HalfX-20,Layout.HalfX+20,Layout.MinZ-20,Layout.MaxZ+24
+	local x0,x1,z0,z1=layoutArea()
 	-- the ground around the Naka river's bed (Layout.Open "the Naka river"):
 	-- the water is filled into it like the old lake (Hub.water, swimming)
 	local river
@@ -947,11 +956,7 @@ local function layoutGround(f)
 	for _,b in {{0,Layout.MinZ-4,640,1},{0,Layout.MaxZ+6,640,1},{-Layout.HalfX-6,-23,1,520},{Layout.HalfX+6,-23,1,520}} do
 		local edge=part(f,"Edge",Vector3.new(b[3],90,b[4]),rel(b[1],45,b[2]),C.stone);edge.Transparency=1;edge.CanQuery=false
 	end
-	local spawn=Instance.new("SpawnLocation")
-	spawn.Name="HubSpawn";spawn.Anchored=true;spawn.CanCollide=false;spawn.CanQuery=false;spawn.Transparency=1
-	spawn.Size=Vector3.new(6,1,6);spawn.CFrame=rel(0,.5,192);spawn.Neutral=true;spawn.Duration=0;spawn.Enabled=true
-	local decal=spawn:FindFirstChildOfClass("Decal");if decal then decal:Destroy() end
-	spawn.Parent=f
+	hubSpawn(f)
 end
 -- (26/11, DEC-054, François: « en dehors du village […] on arrive par une
 -- forêt ») The forest outside the great gate (HubMap.Forest), where a new
@@ -1138,7 +1143,7 @@ end
 function Hub.plain()
 	local H=Hub.HORIZON
 	local R=H.Tile*H.Tiles/2
-	local vx0,vx1,vz0,vz1=-Layout.HalfX-20,Layout.HalfX+20,Layout.MinZ-20,Layout.MaxZ+24
+	local vx0,vx1,vz0,vz1=layoutArea()
 	local out={}
 	local function fill(ax,az,bx,bz)
 		if bx-ax<=.1 or bz-az<=.1 then return end
@@ -1303,6 +1308,25 @@ function Hub.buildLayout(f)
 	end
 	return f
 end
+-- (26/12) Under François's own village (Shared/RoundVillage, raised by Server/District): what of the hub's
+-- stays round it and under it, and nothing else. The plan's village of 21/11 was built whole at every start,
+-- 6 019 parts, for the district to take 5 123 of them away a moment later: the server's first seconds, all
+-- of it sent to whoever was there, the wrong streets under his feet until then, and 4.3 MB of its models in
+-- every player's download. One ground (no bed of the old river under his streets), the forest before the
+-- gate, the land to the horizon, the spawn; `Buildings` empty, for those who look into it.
+function Hub.round()
+	local ok,Round=pcall(function() return require(Shared.RoundVillage) end)
+	return ok and type(Round)=="table" and Round.on==true
+end
+function Hub.buildRound(f)
+	local x0,x1,z0,z1=layoutArea()
+	part(f,"Ground",Vector3.new(x1-x0,8,z1-z0),rel((x0+x1)/2,-4,(z0+z1)/2),C.grass,Enum.Material.Grass)
+	hubSpawn(f)
+	Hub.forestOutside(f)
+	Hub.horizon(f)
+	local buildings=Instance.new("Folder");buildings.Name="Buildings";buildings.Parent=f
+	return f
+end
 -- Which village: "konoha2" (the plan, DEC-042) or "classic" (the old one).
 -- "auto": the plan in the work places (debug, qa, capture), the old one in
 -- the release build (kept for a step back if ND-JEU needs it).
@@ -1332,7 +1356,7 @@ function Hub.build(parent)
 		return f
 	end
 	if Hub.layoutMode()=="konoha2" then
-		Hub.buildLayout(f)
+		if Hub.round() then Hub.buildRound(f) else Hub.buildLayout(f) end
 		f:SetAttribute("Layout","konoha2")
 		Hub.scaleVillage(f,HubMap.Scale or 1)
 		Hub.water(f)
@@ -1976,7 +2000,8 @@ function Hub.start()
 	-- the generated houses there (Server/District; none until their yes)
 	-- (22/12) not in the village of François's plan: these three stand there at its
 	-- own size, on the ANIMATEUR's drawing (tools/blender/plan01_places.py)
-	if not Hub.PLAN then pcall(function() require(script.Parent.District).start(Hub.folder) end) end
+	if not Hub.PLAN then pcall(function() require(script.Parent.District).start(Hub.folder,Hub.settleAll) end)
+	else Hub.folder:SetAttribute("NinjaStands",true) end
 	Hub.startPoses()
 	-- (14/11) the creator and the champions carved on the cliff. Its own
 	-- thread: (14/11, seen in Studio) MessagingService:SubscribeAsync never

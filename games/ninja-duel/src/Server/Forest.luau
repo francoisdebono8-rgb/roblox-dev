@@ -60,6 +60,14 @@ Forest.AMBUSH_APEX=6
 Forest.PERCH_NEAR={6,34}   -- the tree he waits on: this far from his spot on the path (flat studs)
 Forest.perch=nil           -- the statue's root where he waits (CFrame)
 Forest.landing={}          -- player -> where he landed in front of him (Matches.forestFight)
+-- (26/12, the OUTILLEUR's check of the week, N1: in the game's very first fight the bandit stood half inside a
+-- giant trunk, the ring drawn across it) Where a fight of the forest is set: neither body in a trunk, a root,
+-- a log or a rock, nothing between the two, and no giant tree on the ring's line.
+Forest.STANDS={Tree=true,GiantTrunk=true,GiantRoot=true,Log=true,Rock=true}
+Forest.BODY=2.4      -- half a body and a breath of air round it (studs)
+Forest.CLOSE=9       -- nearer than this, two bodies are on each other: he steps back
+Forest.RING=20       -- the smallest ring (the hospital's roof has 21)
+Forest.EDGE=8        -- nobody starts nearer to its line than this
 -- (26/11) The CM's words (Shared/Banter.Bandit): his name, the toll on his tag,
 -- his line in a bubble before the fight (Matches:forestFight, the duel's dare).
 local okBanter,Banter=pcall(require,Shared.Banter)
@@ -171,14 +179,25 @@ function Forest.created(player)
 	return true
 end
 
+-- (pure) Whether a walker at `at` is past the bandit's line, toward the gate.
+function Forest.past(at,bandit,gate)
+	local toGate=Vector3.new(gate.X-bandit.X,0,gate.Z-bandit.Z)
+	if toGate.Magnitude<.1 then return false end
+	return Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z):Dot(toGate.Unit)>Forest.PASS
+end
 -- (pure) Whether a walker at `at` meets the bandit (at `bandit`, the gate at
 -- `gate`): near him, or past his line toward the gate.
 function Forest.meets(at,bandit,gate)
-	local flat=Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z)
-	if flat.Magnitude<Forest.TRIGGER then return true end
-	local toGate=Vector3.new(gate.X-bandit.X,0,gate.Z-bandit.Z)
-	if toGate.Magnitude<.1 then return false end
-	return flat:Dot(toGate.Unit)>Forest.PASS
+	if Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z).Magnitude<Forest.TRIGGER then return true end
+	return Forest.past(at,bandit,gate)
+end
+-- (pure) Whether he is at the gate: at its foot, or anywhere past its line. (26/12, the OUTILLEUR's N3, « THE
+-- GREAT GATE IS AHEAD » left on the screen inside Konoha: the foot is 27 studs round, the forest 370 wide; who
+-- ran by to one side was in the village without his ninja made, with the forest's words for good)
+function Forest.arrived(at,bandit,gate,radius)
+	if Vector3.new(at.X-gate.X,0,at.Z-gate.Z).Magnitude<radius then return true end
+	local way=Vector3.new(gate.X-bandit.X,0,gate.Z-bandit.Z)
+	return way.Magnitude>.1 and Vector3.new(at.X-gate.X,0,at.Z-gate.Z):Dot(way.Unit)>0
 end
 -- Every quarter second.
 function Forest.tick(now)
@@ -209,7 +228,7 @@ function Forest.tick(now)
 				stage(player,"forest")
 			end
 		elseif st.stage=="path" and root then
-			if (Vector3.new(root.Position.X,0,root.Position.Z)-Vector3.new(gate.X,0,gate.Z)).Magnitude<F.gateRadius then Forest.atGate(player) end
+			if Forest.arrived(root.Position,bandit,gate,F.gateRadius) then Forest.atGate(player) end
 		end
 	end
 end
@@ -244,6 +263,151 @@ function Forest.landingFor(walker,spot,from,y)
 	local at=walker+d.Unit*reach
 	return Vector3.new(at.X,y,at.Z)
 end
+-- What stands on the forest's floor within `reach` of `at`: {cf, size, giant}.
+function Forest.around(folder,at,reach)
+	local out={}
+	for _,d in (folder and folder:GetDescendants()) or {} do
+		if d:IsA("BasePart") and Forest.STANDS[d.Name] then
+			local c=d.CFrame.Position
+			if Vector3.new(c.X-at.X,0,c.Z-at.Z).Magnitude<reach+d.Size.Magnitude/2 then
+				table.insert(out,{cf=d.CFrame,size=d.Size,giant=d.Name=="GiantTrunk" or d.Name=="GiantRoot"})
+			end
+		end
+	end
+	return out
+end
+-- (pure) Whether a body `m` wide each side of the ground point `p` touches none of them.
+function Forest.free(p,solids,m)
+	for _,s in solids do
+		for _,up in {.8,2.6,4.6} do
+			local l=s.cf:PointToObjectSpace(p+Vector3.new(0,up,0))
+			if math.abs(l.X)<s.size.X/2+m and math.abs(l.Y)<s.size.Y/2+.6 and math.abs(l.Z)<s.size.Z/2+m then return false end
+		end
+	end
+	return true
+end
+-- (pure) Whether nothing stands between two ground points.
+function Forest.between(a,b,solids)
+	local n=math.max(2,math.ceil((b-a).Magnitude/2.5))
+	for k=1,n-1 do if not Forest.free(a:Lerp(b,k/n),solids,1.4) then return false end end
+	return true
+end
+-- (pure) The ground point nearest `at` where a body stands free (`at` itself most of the time; who came
+-- down from a giant's ledge stood over its trunk).
+function Forest.footOf(at,solids)
+	if Forest.free(at,solids,1.2) then return at end
+	for r=3,45,3 do for k=0,23 do
+		local a=k/24*math.pi*2
+		local p=at+Vector3.new(math.cos(a)*r,0,math.sin(a)*r)
+		if Forest.free(p,solids,Forest.BODY) then return p end
+	end end
+	return at
+end
+-- (pure) Where the bandit stands before a walker at the ground point `me`: `reach` from him toward `to`,
+-- else the nearest way to that, and a little closer, where he is free and nothing is between them. nil: none.
+function Forest.before(me,to,reach,solids)
+	local d=Vector3.new(to.X-me.X,0,to.Z-me.Z)
+	local base=if d.Magnitude>.1 then math.atan2(d.X,d.Z) else math.pi
+	local best,cost=nil,math.huge
+	for k=0,17 do
+		for _,side in {1,-1} do
+			for _,part in {1,.8,.62} do
+				local c=k*10/90+(1-part)*1.5
+				if c<cost and reach*part>=Forest.CLOSE then
+					local a=base+side*math.rad(k*10)
+					local p=me+Vector3.new(math.sin(a),0,math.cos(a))*(reach*part)
+					if Forest.free(p,solids,Forest.BODY) and Forest.between(me,p,solids) then best,cost=p,c end
+				end
+			end
+		end
+	end
+	return best
+end
+-- (pure) Where the giants stand, seen from above: for each trunk and root, points of its outline {x, z, …}.
+function Forest.outlines(solids)
+	local out={}
+	for _,s in solids do
+		if s.giant then
+			local line={}
+			for _,x in {-.5,0,.5} do for _,y in {-.5,.5} do for _,z in {-.5,0,.5} do
+				if x~=0 or z~=0 then
+					local q=s.cf:PointToWorldSpace(Vector3.new(x*s.size.X,y*s.size.Y,z*s.size.Z))
+					table.insert(line,q.X);table.insert(line,q.Z)
+				end
+			end end end
+			table.insert(out,line)
+		end
+	end
+	return out
+end
+-- (pure) The widest ring round (x, z), from RING to `most`, with no giant tree on its line (past them, or
+-- wholly inside); nil: none.
+function Forest.ring(x,z,most,outlines)
+	local spans={}
+	for _,line in outlines do
+		local lo,hi=math.huge,0
+		for i=1,#line,2 do
+			local r=math.sqrt((line[i]-x)^2+(line[i+1]-z)^2)
+			if r<lo then lo=r end
+			if r>hi then hi=r end
+		end
+		table.insert(spans,lo-1.5);table.insert(spans,hi+1.5)
+	end
+	local r=most
+	while r>=Forest.RING do
+		local inner=nil
+		for i=1,#spans,2 do
+			if r>spans[i] and r<spans[i+1] and (not inner or spans[i]<inner) then inner=spans[i] end
+		end
+		if not inner then return r end
+		r=inner-.01 -- (just inside that tree)
+	end
+	return nil
+end
+-- (pure) The ring of a fight between two ground points: as wide as can be, its centre as near their middle
+-- as can be, both well inside it, no giant on its line. Returns centre, radius (none is clear: the middle
+-- and `most`, its line goes under a trunk).
+function Forest.circle(me,him,most,solids)
+	local mid=me:Lerp(him,.5)
+	local lines=Forest.outlines(solids)
+	local best,wide,score=mid,most,-math.huge
+	for away=0,32,8 do for k=0,if away==0 then 0 else 15 do
+		local a=k/16*math.pi*2
+		local x,z=mid.X+math.cos(a)*away,mid.Z+math.sin(a)*away
+		if most-away*.5>score then
+			local r=Forest.ring(x,z,most,lines)
+			if r and r-away*.5>score then
+				local c=Vector3.new(x,mid.Y,z)
+				if math.max((me-c).Magnitude,(him-c).Magnitude)<=r-Forest.EDGE then best,wide,score=c,r,r-away*.5 end
+			end
+		end
+	end end
+	return best,wide
+end
+-- (pure) The fight of a walker at `at`, the bandit landed at `landed` (or not), `toward` where he comes from:
+-- {me, him, origin, radius, axis, start} on the floor `y`. The walker stays where he is; the ring's centre
+-- is not always their middle.
+function Forest.setting(at,landed,toward,y,clearing,solids)
+	local me=Forest.footOf(Vector3.new(at.X,y,at.Z),solids)
+	local him=landed and Vector3.new(landed.X,y,landed.Z)
+	local d=him and (him-me).Magnitude or 0
+	if not him or d<Forest.CLOSE or d>clearing.start*2 or not Forest.free(him,solids,Forest.BODY-.4) or not Forest.between(me,him,solids) then
+		local reach=math.min(Forest.AMBUSH_IN*(HubMap.Scale or 1),clearing.start*2)
+		local to=if him and d>1 then him else Vector3.new(toward.X,y,toward.Z)
+		him=Forest.before(me,to,reach,solids)
+		if not him then
+			local flat=Vector3.new(to.X-me.X,0,to.Z-me.Z)
+			him=me+(if flat.Magnitude>.1 then flat.Unit else Vector3.new(0,0,-1))*reach
+		end
+	end
+	local flat=me-him
+	local origin,radius=Forest.circle(me,him,clearing.radius,solids)
+	return {me=me,him=him,origin=origin,radius=radius,axis=flat.Unit,start=flat.Magnitude/2}
+end
+function Forest.folder()
+	local Hub=require(script.Parent.Hub)
+	return Hub.folder and Hub.folder:FindFirstChild("Forest")
+end
 -- (pure) His arc at `t` of `time`: from `a` to `b`, APEX over the higher.
 function Forest.arc(a,b,t,time)
 	local u=math.clamp(t/time,0,1)
@@ -261,8 +425,17 @@ function Forest.ambush(player,walker)
 	stage(player,"ambush")
 	local entry=Forest.bandit
 	local root=entry and entry.root
-	local spot=HubMap.Origin+HubMap.Forest.bandit
-	local landing=Forest.landingFor(walker,spot,root and root.Position or spot,HubMap.Origin.Y+3)
+	local F=HubMap.Forest
+	local spot=HubMap.Origin+F.bandit
+	-- (26/12) whoever ran past him finds him between himself and the gate, not behind his back; and he
+	-- lands where nothing stands
+	local gate=HubMap.Origin+F.gate
+	if Forest.past(walker,spot,gate) then spot=gate end
+	local y=HubMap.Origin.Y
+	local landing=Forest.landingFor(walker,spot,root and root.Position or spot,y+3)
+	local solids=Forest.around(Forest.folder(),walker,60)
+	local set=Forest.setting(walker,landing,spot,y,F.clearing,solids)
+	landing=set.him+Vector3.new(0,3,0)
 	Forest.landing[player]=landing
 	if root and entry.model.Parent and not Forest.dropping then
 		Forest.dropping=player

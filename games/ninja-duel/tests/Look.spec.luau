@@ -90,6 +90,10 @@ test("the curtain lifts once the first screens are fetched and the models built 
  local silent=table.clone(all);silent.heard=false
  assert(not Curtain.holds(all,0) and Curtain.holds(silent,Curtain.MAX+1),"it rose before the server's first word")
  silent.heard=true;assert(not Curtain.holds(silent,1),"the server spoke, still down")
+ -- (26/12) a server's first player: the village stands before it rises, and he never waits for ever
+ local rising={fetched=true,meshes="ready",hub=true,dressed=true,heard=true,stands=false}
+ assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"the village rises in front of him, or a dark screen for ever")
+ rising.stands=true;assert(not Curtain.holds(rising,1),"the village stands, still down")
  assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
  local main=fs.readFile("src/Client/Main.client.luau")
  local at=string.find(main,'require(script.Parent.Curtain).start(',1,true)

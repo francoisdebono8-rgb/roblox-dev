@@ -27,16 +27,20 @@ local TweenService=game:GetService("TweenService")
 local K={}
 
 -- ------------------------------------------------------------------ the switch
+-- (26/12, passe commune 6) in Studio the attribute decides, on or off, when it is there: build.py sets it in
+-- the work places, F3 turns it (Client/DevPages).
 function K.enabled():boolean
 	local on=false
 	pcall(function()
 		local Config=require(game:GetService("ReplicatedStorage").NinjaDuel.Config)
 		on=Config.UI4==true
 	end)
-	if on then return true end
-	local lab=false
-	pcall(function() lab=RunService:IsStudio() and workspace:GetAttribute("NinjaUI4")==true end)
-	return lab
+	pcall(function()
+		if not RunService:IsStudio() then return end
+		local set=workspace:GetAttribute("NinjaUI4")
+		if type(set)=="boolean" then on=set end
+	end)
+	return on
 end
 
 -- ------------------------------------------------------------------ tokens

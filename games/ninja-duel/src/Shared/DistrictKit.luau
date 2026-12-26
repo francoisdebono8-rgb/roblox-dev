@@ -125,21 +125,28 @@ DistrictKit.Districts={
 -- academy, 128313311609116 cliff, 119881116968681 hospital, 132703029321158 Kage, 73783351916822 stadium,
 -- 126232442527268 ramen, shops and police (docs/reports/village/kk1-2026-12-22/kit2_ids.json).
 -- 15 h 17, François: « la prochaine fois que j'ouvre le jeu je dois sentir le village qu'on a établi »: on.
-local KK1=require(script.Parent.KonohaKK1)
-for name,piece in KK1.Subs do DistrictKit.Pieces[name]=piece end
-local placedKK1={}
-for _,pl in KK1.placed do
-	local name,at,sx,sy,cols=pl[1],pl[2],pl[3] or 1,pl[4] or 1,pl[5]
-	local scale=if sx~=1 or sy~=1 then Vector3.new(sx,1,sy) else nil
-	for _,sub in KK1.Groups[name] or {} do
-		local role=sub[5]
-		table.insert(placedKK1,{piece=sub[1],at=at*CFrame.new(sub[2]*sx,sub[3],sub[4]*sy),scale=scale,
-			color=role and cols and cols[role] or nil})
+-- (23/12, 02 h 29) KONOHA_V2: François's own village stands in the maquette's place (below).
+-- (26/12) And then the maquette's pieces (600 KB) are not even read, by the server nor by any screen: they
+-- were unpacked at every start to be thrown away. build.py leaves both files out of the place meanwhile.
+DistrictKit.KONOHA_V2=true
+local placedKK1,groundKK1={},nil
+if not DistrictKit.KONOHA_V2 then
+	local KK1=require(script.Parent.KonohaKK1)
+	groundKK1=require(script.Parent.KonohaKK1Ground)
+	for name,piece in KK1.Subs do DistrictKit.Pieces[name]=piece end
+	for _,pl in KK1.placed do
+		local name,at,sx,sy,cols=pl[1],pl[2],pl[3] or 1,pl[4] or 1,pl[5]
+		local scale=if sx~=1 or sy~=1 then Vector3.new(sx,1,sy) else nil
+		for _,sub in KK1.Groups[name] or {} do
+			local role=sub[5]
+			table.insert(placedKK1,{piece=sub[1],at=at*CFrame.new(sub[2]*sx,sub[3],sub[4]*sy),scale=scale,
+				color=role and cols and cols[role] or nil})
+		end
 	end
 end
 DistrictKit.KONOHA_KK1=true
 table.insert(DistrictKit.Districts,1,{id="Konoha",name="KONOHA",area={-910,-3860,910,-1990},enabled=DistrictKit.KONOHA_KK1,
-	sweep={"Forest","Giants"},placed=placedKK1,ground=(require(script.Parent.KonohaKK1Ground)::any),
+	sweep={"Forest","Giants"},placed=placedKK1,ground=groundKK1::any,
 	-- (22/12) the old village's square edge goes; the round wall's own (open at the great gate, east)
 	unkeep={"Edge"},edgeRing={centre=Vector3.new(0,0,-2898),radius=908,height=176,gaps={{90,6}}}})
 for _,d in DistrictKit.Districts do
@@ -152,7 +159,6 @@ end
 -- place of the KK1 maquette. His wall is 857 studs round, inside our circle (908); his south gate stands
 -- where the great gate was, so the great gate district gives way to his. His cliff runs north past the
 -- old square, so the district's area reaches it.
-DistrictKit.KONOHA_V2=true
 if DistrictKit.KONOHA_V2 then
 	for _,d in DistrictKit.Districts do
 		if d.id=="Konoha" then

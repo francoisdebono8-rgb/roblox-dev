@@ -7,7 +7,7 @@
 --
 -- District.start(f) after the village is built (Server/Hub): the pieces load
 -- in the background; a district whose pieces all loaded replaces its area,
--- one that did not keeps the generated houses (and says why).
+-- one that did not is not built by halves (it says why, and asks again).
 local District={}
 local DistrictKit=require(game:GetService("ReplicatedStorage").NinjaDuel.DistrictKit)
 
@@ -100,11 +100,12 @@ end
 
 -- (23/12) François's village v2: his models, loaded once (yields). His nine
 -- models are asked for side by side, as the pieces below.
+-- (26/12) Those that came are kept: a new try asks only for the ones that did not.
 District.v2models={}
 function District.preloadV2(district)
-	local loaded,missing={},{}
+	local loaded,missing=District.v2models[district.id] or {},{}
 	local groups={}
-	for group in district.v2.models do table.insert(groups,group) end
+	for group in district.v2.models do if not loaded[group] then table.insert(groups,group) end end
 	table.sort(groups)
 	local nextGroup,done=0,0
 	local function worker()
@@ -637,6 +638,17 @@ function District.buildV2(folder,district)
 	return root
 end
 
+-- (26/12) The village before his no longer stands under his (Server/Hub.buildRound): while his models are
+-- on their way, or when Roblox does not give one, who is there stands on the village's own unseen floors,
+-- inside its edge; both go when it stands.
+function District.hold(f,district)
+	local name="Waiting_"..district.id
+	if not district.v2 or f:FindFirstChild(name) then return end
+	local folder=Instance.new("Folder");folder.Name=name
+	District.floors(folder,require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage).Floors)
+	if district.edgeRing then District.edges(folder,district.edgeRing) end
+	folder.Parent=f
+end
 -- Loads and builds every district François said yes to. Returns the ids built.
 function District.apply(f)
 	local done={}
@@ -646,24 +658,62 @@ function District.apply(f)
 			local ok,missing=District.preload(district)
 			if ok then
 				District.clear(f,district)
-				District.build(f,district)
-				table.insert(done,district.id)
-				print(string.format("[District] %s stands after %.1f s",district.id,os.clock()-t0))
+				local whole,err=pcall(District.build,f,district)
+				local waiting=f:FindFirstChild("Waiting_"..district.id)
+				if waiting then waiting:Destroy() end
+				if whole then
+					table.insert(done,district.id)
+					print(string.format("[District] %s stands after %.1f s",district.id,os.clock()-t0))
+				else
+					-- (what is up stays; building it twice would lay one over the other)
+					District.built[district.id]=f:FindFirstChild("District_"..district.id) or f
+					warn("[District] "..district.id.." stands in part: "..tostring(err))
+				end
 			else
-				warn("[District] "..district.id.." keeps the generated village: "..table.concat(missing,", "))
+				District.hold(f,district)
+				-- (a piece that failed is asked for again too)
+				for name,template in District.templates do if template==false then District.templates[name]=nil end end
+				warn("[District] "..district.id.." does not stand yet: "..table.concat(missing,", "))
 			end
 		end
 	end
 	return done
+end
+-- What is left to build (pure).
+function District.left()
+	local n=0
+	for _,d in DistrictKit.Districts do if d.enabled and not District.built[d.id] then n+=1 end end
+	return n
 end
 
 -- (23/12) Whether the village stands (its districts built, or none to build):
 -- who and what is placed in it waits for its ground and its houses
 -- (Server/Hub.start), instead of being set over the old one.
 District.ready=false
-function District.start(f)
-	if #DistrictKit.Districts==0 then District.ready=true return end
-	task.spawn(function() pcall(District.apply,f);District.ready=true end)
+-- (26/12) One of nine models refused once by Roblox left a whole server without his village, for its whole
+-- life. It is asked for again, AGAIN s after each refusal (the last pause for ever); `settle` then sets
+-- everyone on his ground. The hub's attribute NinjaStands tells the screens (Client/Curtain).
+District.AGAIN={3,6,12,25,60}
+function District.start(f,settle)
+	local function stands() District.ready=true;f:SetAttribute("NinjaStands",true) end
+	if #DistrictKit.Districts==0 then stands() return end
+	task.spawn(function()
+		local ok,err=pcall(District.apply,f)
+		if not ok then warn("[District] "..tostring(err)) end
+		if District.left()==0 then stands() return end
+		-- (nobody waits for a refusal: they are placed on its floors, set right once it stands)
+		District.ready=true
+		local try=0
+		while District.left()>0 and f.Parent do
+			try+=1
+			task.wait(District.AGAIN[math.min(try,#District.AGAIN)])
+			pcall(District.apply,f)
+		end
+		if District.left()==0 then
+			stands()
+			if settle then pcall(settle) end
+		end
+	end)
 end
 
 return District

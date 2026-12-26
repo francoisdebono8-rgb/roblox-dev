@@ -31,6 +31,55 @@ test("the pages are behind the switch, and it is off",function()
 	for _,file in {"InkHud","HubClient"} do assert(string.find(fs.readFile("src/Client/"..file..".luau"),"PageKit.enabled()",1,true),file.." opens them without the switch") end
 	assert(string.find(fs.readFile("src/Client/UI.luau"),"PageKit).enabled()",1,true))
 end)
+-- (26/12, passe commune 6) on in the place François plays in, off in the release until he says yes
+test("the switch: off for the players, on or off in Studio as the place says; the key goes both ways, nothing of it in the release",function()
+	local studio,set,config=true,nil,false
+	local env={RunService={IsStudio=function() return studio end},workspace={GetAttribute=function(_,k) return if k=="NinjaUI4" then set else nil end},
+		game={GetService=function() return {NinjaDuel={Config="config"}} end},require=function() return {UI4=config} end}
+	local K=pure("PageKit",{"enabled"},env)({})
+	assert(K.enabled()==false,"on with nothing said")
+	set=true;assert(K.enabled()==true,"the work place does not open on them")
+	set=false;config=true;assert(K.enabled()==false,"F3 cannot show those before them once Config.UI4 is on")
+	set=nil;assert(K.enabled()==true,"Config.UI4 no longer turns them on")
+	studio,config,set=false,false,true;assert(K.enabled()==false,"an attribute turns them on for the players")
+	config=true;assert(K.enabled()==true,"never on in the game")
+	-- build.py: the debug and the filming places, not the native battery, not the release (tests/test_build_isolation.py reads the places)
+	local build=fs.readFile("build.py")
+	assert(string.find(build,"else: prefix+='workspace:SetAttribute(\"NinjaUI4\",true)",1,true),"the work places do not open on them")
+	-- the key: its module is a debug one, what it calls exists, each way
+	local Dev=fs.readFile("src/Client/DevPages.luau")
+	assert(string.find(Dev,"IsStudio() then return nil end",1,true) and string.find(Dev,"Enum.KeyCode.F3",1,true))
+	for file,call in {InkHud="function Ink:swap4(on)",TalkTag="function T.stop()",PageHud="function H.clear(self)",UI="function UI.pageHud(again)"} do
+		assert(string.find(fs.readFile("src/Client/"..file..".luau"),call,1,true),file.." no longer has "..call)
+	end
+	for _,file in {"InkHud","HubClient","UI","PageMenu","VillageHud"} do assert(not string.find(fs.readFile("src/Client/"..file..".luau"),"require(script.Parent.DevPages",1,true),file.." needs a debug module") end
+	local W=pure("DevPages",{"words"})({})
+	assert(string.find(W.words(true),"F3",1,true) and W.words(true)~=W.words(false))
+end)
+test("the menu and the village's words go back and forth on the spot, both kept",function()
+	local made,shown=0,{}
+	local function hud() return {root={Visible=true},place=function(self,L,t) self.at={L,t} end,fill=function(self,d) self.d=d end} end
+	local env={require=function() return {new=function() made+=1;return hud() end} end,script={Parent={VillageHud="v"}},warn=function() end,task={defer=function(fn) fn() end}}
+	local src=fs.readFile("src/Client/InkHud.luau")
+	local _,_,body=string.find(src,"\n(function Ink:swap4%(on%).-\nend)\n")
+	assert(body,"no swap")
+	local Ink=require("@lune/luau").load("local Ink=...\n"..body.."\nreturn Ink",{debugName="swap4",environment=setmetatable(env,{__index=H.envBase})})({})
+	Ink.__index=Ink
+	function Ink:setOpen(on) self.open=on;table.insert(shown,on) end
+	function Ink:make4() self.menu4=self.menu4 or {name="menu"} end
+	local first=hud()
+	local ink=setmetatable({hud4=first,menu4={name="menu"},open=true,lastPlace={"L",true},lastFill={head="go"},title={Visible=true}},Ink)
+	local menu=ink.menu4
+	ink:swap4(false)
+	assert(ink.hud4==nil and ink.menu4==nil and first.root.Visible==false and shown[1]==false,"the new one stays over the old one")
+	ink:swap4(false)
+	ink:swap4(true)
+	assert(ink.hud4==first and ink.menu4==menu and made==0 and first.at[1]=="L" and first.d.head=="go","not the one he had")
+	-- a place that opened on the screens before: made at the first press
+	ink=setmetatable({lastPlace={"L",false},title={Visible=true}},Ink)
+	ink:swap4(true)
+	assert(made==1 and ink.hud4 and ink.menu4,"the first press shows nothing")
+end)
 test("a branch reads in the order it is learned, and opens on what is next",function()
 	local D=pure("Dojo",{"way","own","next","first"})({})
 	local b={nodes={{id="c",tier=3,status="tier"},{id="a",tier=1,status="active"},{id="b",tier=1,status="learn"},{id="d",tier=2,status="locked"}}}

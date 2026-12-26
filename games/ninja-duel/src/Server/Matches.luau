@@ -140,15 +140,17 @@ function Matches.sameFloor(at,centre,up)
 end
 -- (15/11) Where the two fighters start, from the centre: along the street a
 -- place runs (its `axis`), `start` studs away (the stadium's distance, held
--- inside a small place's circle).
+-- inside a small place's circle). Returns the player's offset and the other's.
 function Matches.startOffset(s)
 	local site=s and s.site
+	-- (26/12) a site may say where each one stands: the forest's, whose ring is drawn clear of the trees
+	if site and site.spots then return site.spots[1],site.spots[2] end
 	local axis=site and site.axis or Vector3.zAxis
 	local half=Config.StartDistance
 	if site and site.start then half=site.start elseif site and site.radius then half=math.min(half,site.radius*.7) end
 	-- (25/12) a duel a blow has opened: a step from each other (Matches.Struck)
 	if s and s.opened then half=math.min(half,Matches.Struck.start) end
-	return axis*half
+	return axis*half,-axis*half
 end
 -- (15/11) A place of the village holds one fight at a time: a duel at a
 -- master's home or a 1v1 in the street (Server/Online). `except`: the session
@@ -304,14 +306,21 @@ function Matches:forestFight(player)
 	-- the clearing's middle)
 	local root=Forest.root(player)
 	if root then
-		-- (19/12) where the bandit landed in front of him (Forest.ambush)
-		local at,bandit=root.Position,Forest.landing[player] or (HubMap.Origin+HubMap.Forest.bandit)
+		-- (19/12) where the bandit landed in front of him (Forest.ambush); (26/12) as
+		-- long as nothing stands there, nor between the two (Forest.setting): the walker
+		-- may have run on while he fell
+		local F,O=HubMap.Forest,HubMap.Origin
+		local gate=O+F.gate
+		local landed=Forest.landing[player]
 		Forest.landing[player]=nil
-		local flat=Vector3.new(at.X-bandit.X,0,at.Z-bandit.Z)
-		local axis=if flat.Magnitude>.5 then flat.Unit else c.axis
-		local start=math.clamp(flat.Magnitude/2,5,c.start)
-		local foot=Vector3.new(at.X,HubMap.Origin.Y,at.Z)
-		s.nextSite.origin=foot-axis*start;s.nextSite.axis=axis;s.nextSite.start=start
+		local toward=if Forest.past(root.Position,O+F.bandit,gate) then gate else O+F.bandit
+		local set=Forest.setting(root.Position,landed,toward,O.Y,F.clearing,Forest.around(Forest.folder(),root.Position,90))
+		local site=s.nextSite
+		site.origin,site.radius,site.axis,site.start=set.origin,set.radius,set.axis,set.start
+		site.spots={set.me-set.origin,set.him-set.origin}
+		-- after it, he is back where he stood, on his way to the gate
+		local way=Vector3.new(gate.X-set.me.X,0,gate.Z-set.me.Z)
+		site.back={at=set.me-O,face=if way.Magnitude>.1 then way.Unit else -set.axis}
 	end
 	local ok=self:start(player,Forest.KIT,Forest.BANDIT_KIT,false,{})
 	s.nextSite=nil
@@ -668,14 +677,15 @@ function Matches:start(player,playerId,botId,training,options)
 		if not model then model,hum,root,joints=World.rig(s.folder,Fighters[def],cf,id) end
 		return s.combat:add(id,model,hum,root,joints,def,kit)
 	end
-	local off,up=Matches.startOffset(s),Vector3.new(0,3,0)
-	s.human=actor("PlayerFighter",playerId,s.origin+up+off,s.origin+up-off,playerKit)
+	local off,other=Matches.startOffset(s)
+	local up=Vector3.new(0,3,0)
+	s.human=actor("PlayerFighter",playerId,s.origin+up+off,s.origin+up+other,playerKit)
 	-- (21/12, François: « mon avatar au début avec les poids ») his kit's
 	-- objects show on his own body only when he earned them on his tree: a kit
 	-- he only tries, or before he owns one, lends him its techniques, not
 	-- Lee's weights round his shins (Client/LeeFX)
 	s.kitGated=playerKit~=nil and playerKit.gated==true
-	s.bot=actor("AIFighter",botId,s.origin+up-off,s.origin+up+off,botKit)
+	s.bot=actor("AIFighter",botId,s.origin+up+other,s.origin+up+off,botKit)
 	s.human.target=s.bot; s.bot.target=s.human; s.human.locked=true; s.bot.locked=true
 	player.Character=s.human.model
 	-- (13/11) The looks his own ninja wears (Shared/Shop): his weapons' skins.
@@ -1077,8 +1087,8 @@ function Matches:resetRound(s)
 		if a.embedded then pcall(function() a.root.CanCollide=a.embedded.collide~=false;a.root.Anchored=false end);a.embedded=nil end
 		a.shieldCharges=a.def.SandShield and a.def.SandShield.Charges or 0
 	end
-	local off=Matches.startOffset(s)
-	c:relocate(first,s.origin+Vector3.new(0,3,0)+off);c:relocate(second,s.origin+Vector3.new(0,3,0)-off)
+	local off,other=Matches.startOffset(s)
+	c:relocate(first,s.origin+Vector3.new(0,3,0)+off);c:relocate(second,s.origin+Vector3.new(0,3,0)+other)
 	first.root.CFrame=CFrame.lookAt(first.root.Position,second.root.Position)
 	second.root.CFrame=CFrame.lookAt(second.root.Position,first.root.Position)
 	s.introUntil=c.now+1.8

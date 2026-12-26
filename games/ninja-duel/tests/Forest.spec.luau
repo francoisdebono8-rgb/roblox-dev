@@ -381,6 +381,59 @@ test("the bandit stops only the walker who comes to him or tries to pass him; wa
 	end
 end)
 
+-- (26/12, the OUTILLEUR's check of the week, N1 and N3)
+test("he is stopped while the bandit drops, two seconds, never for good; who ran past him finds him in front, not behind",function()
+	local Move=H.load("Client/HubMove")
+	local m={}
+	assert(not Move.stopped(m,"forest",10) and not Move.stopped(m,nil,10),"held for nothing")
+	assert(Move.stopped(m,"ambush",10) and Move.stopped(m,"ambush",10+Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD),"he runs on while the bandit falls")
+	assert(not Move.stopped(m,"ambush",10+Move.STOP+.1),"held for good if the server says nothing more")
+	assert(not Move.stopped(m,"fight",11) and Move.stopped(m,"ambush",50),"the second time")
+	local src=require("@lune/fs").readFile("src/Client/HubMove.luau")
+	local _,_,step=string.find(src,"\nfunction Move:step(.-)\nend\n")
+	assert(string.find(step,"local falling=stopped or robbed",1,true) and string.find(step,"if falling then hum.WalkSpeed=0;hum.JumpPower=0 end",1,true),"the walk does not ask")
+	local F,O=HubMap.Forest,HubMap.Origin
+	local bandit,gate=O+F.bandit,O+F.gate
+	assert(not Forest.past(bandit+V.new(0,0,15),bandit,gate) and Forest.past(bandit-V.new(0,0,15),bandit,gate),"past his line")
+	-- running to the gate, 15 studs past him: the bandit lands between him and the gate
+	local player=fakePlayer(61)
+	local ms=Matches.new(remote);ms:selection(player);Forest.matches=ms
+	local body,root=walker(bandit+V.new(3,3,-15));Hub.bodies[player]=body
+	Forest.state[player]={stage="forest",at=0}
+	Forest.tick(1)
+	assert(Forest.of(player)=="ambush","not stopped")
+	local landed=Forest.landing[player]
+	assert(landed and landed.Z<root.Position.Z-8,"he landed behind his back: "..tostring(landed))
+	clock+=Forest.AMBUSH_TIME+Forest.AMBUSH_HOLD+.01;runTimers()
+	local s=ms.sessions[player]
+	assert(s.phase=="Duel","no fight")
+	local me,him=s.human.root.Position,s.bot.root.Position
+	assert((V.new(me.X,0,me.Z)-V.new(root.Position.X,0,root.Position.Z)).Magnitude<1,"carried")
+	assert((V.new(him.X,0,him.Z)-V.new(landed.X,0,landed.Z)).Magnitude<1,"the bandit is not where he landed")
+	-- after it, back where he stood, his way to the gate
+	assert((s.returnTo.at+O-V.new(me.X,O.Y,me.Z)).Magnitude<.5 and s.returnTo.face:Dot(V.new(gate.X-me.X,0,gate.Z-me.Z).Unit)>.99,"back somewhere else")
+	Forest.state[player]=nil;Hub.bodies[player]=nil
+	pcall(function() ms:selection(player) end)
+end)
+test("the gate: at its foot, or anywhere past its line, his ninja is made; nobody is in Konoha with the forest's words",function()
+	local F,O=HubMap.Forest,HubMap.Origin
+	local bandit,gate=O+F.bandit,O+F.gate
+	local function at(x,z) return Forest.arrived(O+V.new(x,3,z),bandit,gate,F.gateRadius) end
+	assert(at(0,F.gate.Z) and at(20,F.gate.Z+15),"at its foot")
+	assert(not at(0,F.gate.Z+F.gateRadius+3) and not at(60,F.gate.Z+10) and not at(0,F.bandit.Z),"before it")
+	assert(at(60,F.gate.Z-4) and at(-150,F.gate.Z-10) and at(35,F.gate.Z-60),"he ran by it, 60 studs to the side, and nothing opened")
+	local player=fakePlayer(62)
+	local ms=Matches.new(remote);ms:selection(player);Forest.matches=ms
+	local body,root=walker(O+V.new(45,3,F.gate.Z+20));Hub.bodies[player]=body
+	Forest.state[player]={stage="path",at=0}
+	Forest.tick(1);assert(Forest.of(player)=="path","too soon")
+	root.Position=O+V.new(40,3,F.gate.Z-22) -- (a quarter of a second at the run)
+	Forest.tick(1.25)
+	assert(Forest.of(player)=="create" and player:GetAttribute("NinjaIntro")=="create","in Konoha without his ninja")
+	Forest.state[player]=nil;Hub.bodies[player]=nil
+	pcall(function() ms:selection(player) end)
+end)
+
 -- (19/12, François: « on n'a pas d'animation, d'introduction ») the bandit's
 -- entrance: up a tree by the path, he drops in front of the walker
 test("the bandit's entrance: up a tree by the path, he drops on the path in front of the walker, then the fight",function()

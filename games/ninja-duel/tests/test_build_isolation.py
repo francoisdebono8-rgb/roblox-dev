@@ -105,9 +105,105 @@ class BuildIsolation(unittest.TestCase):
     def test_the_clip_aggregators_list_every_chunk_in_order(self):
         for base in ('AuthoredJutsu', 'AuthoredClips'):
             source = (ROOT / 'src/Client' / (base + '.luau')).read_text(encoding='utf-8')
-            listed = [int(n) for n in re.findall(r'require\(script\.Parent\.' + base + r'(\d+)\)', source)]
-            on_disk = sorted(int(p.stem[len(base):]) for p in (ROOT / 'src/Client').glob(base + '*.luau') if p.stem[len(base):].isdigit())
+            # (26/12) a letter after the number too: 49, 49b, 49c… (they were outside this check)
+            listed = re.findall(r'require\(script\.Parent\.' + base + r'(\d+[a-z]?)\)', source)
+            on_disk = [p.stem[len(base):] for p in (ROOT / 'src/Client').glob(base + '*.luau')]
+            on_disk = sorted((n for n in on_disk if re.fullmatch(r'\d+[a-z]?', n)), key=lambda n: (int(re.match(r'\d+', n).group()), n))
             self.assertEqual(listed, on_disk, base + ': chunks on disk and chunks merged differ')
+
+    # (26/12) The place leaves out data nothing in it can read (build.py: 11 MB of 48). Read again here on
+    # the four files, line by line, apart from build.py's own rules.
+    def test_the_place_plays_the_same_clips_and_carries_every_model_it_asks_for(self):
+        def entries(text):
+            """A data file's entries, in order: [(name, its text)]."""
+            out, name, lines = [], None, []
+            for line in text.split('\n'):
+                head = re.match(r'\t(?:\["([^"]+)"\]=|\{"([^"]+)",)\{', line)
+                if head:
+                    name, lines = head.group(1) or head.group(2), []
+                if name is not None:
+                    lines.append(line)
+                    if line == '\t}},' or line.endswith('"}},'):
+                        out.append((name, '\n'.join(lines)))
+                        name = None
+            self.assertIsNone(name, 'an entry without its end')
+            return out
+
+        def laid(read):
+            """The clips as the game lays them (the last of a name is the one it plays), and how many are written."""
+            played, written = {}, 0
+            for index in ('AuthoredClips', 'AuthoredJutsu'):
+                files = re.findall(r'require\(script\.Parent\.(' + index + r'\d+[a-z]?)\)', read(index))
+                self.assertTrue(files, index)
+                for file in files:
+                    for name, text in entries(read(file)):
+                        played[name] = text
+                        written += 1
+            return played, written
+        source = {p.name.split('.')[0]: p.read_text(encoding='utf-8') for p in (ROOT / 'src').rglob('*.luau') if not p.name.startswith('Main.')}
+        played, _ = laid(source.__getitem__)
+        self.assertGreater(len(played), 1200)
+        village = set(re.findall(r'(\w+)=true', re.search(r'^R\.Models=\{([^}]*)\}', source['RoundVillage'], re.M).group(1)))
+        models = [n for n in source if re.fullmatch(r'HubMeshData\d+', n)]
+        drawn = [e for n in sorted(models, key=lambda n: int(n[11:])) for e in entries(source[n]) if e[0] in village]
+        self.assertEqual({name for name, _ in drawn}, village)
+        slim = {'KonohaKK1', 'KonohaKK1Ground'}
+        self.assertIn('\nDistrictKit.KONOHA_V2=true\n', source['DistrictKit'])
+        for name, text in source.items():
+            if name in slim:
+                continue
+            for left in slim:
+                if re.search(r'require\(.*\b' + left + r'\)', text):
+                    self.assertEqual(name, 'DistrictKit', name + ' reads ' + left + ', which the place does not carry')
+        guarded = source['DistrictKit'].split('if not DistrictKit.KONOHA_V2 then', 1)[1].split('\nend\n', 1)[0]
+        for left in slim:
+            self.assertEqual(len(re.findall(r'require\(.*\b' + left + r'\)', source['DistrictKit'])), 1)
+            self.assertIn('.' + left + ')', guarded, left + ' is read while his village stands')
+        for profile in PROFILES:
+            code = scripts(profile.replace('.json', '.rbxlx'))
+            there, written = laid(code.__getitem__)
+            self.assertEqual(there, played, profile + ': other clips than the sources play')
+            self.assertEqual(written, len(there), profile + ': a clip nobody can see is still carried')
+            carried = [e for n in sorted(models, key=lambda n: int(n[11:])) for e in entries(code[n])]
+            self.assertEqual(carried, drawn, profile + ': not the models of Shared/RoundVillage.Models')
+            self.assertEqual(slim & set(code), set(), profile)
+            # every other source is there whole (a name may be both the client's and the server's)
+            data = re.compile(r'(?:AuthoredClips|AuthoredJutsu|HubMeshData)\d+[a-z]?')
+            carried = {(i.findtext("Properties/string[@name='Name']"), i.findtext("Properties/ProtectedString[@name='Source']") or '')
+                       for i in ET.parse(ROOT / 'dist' / profile.replace('.json', '.rbxlx')).iter('Item') if i.get('class') in ('Script', 'LocalScript', 'ModuleScript')}
+            for p in (ROOT / 'src').rglob('*.luau'):
+                name = p.name.split('.')[0]
+                if name in slim or name == 'Main' or data.fullmatch(name) or name in DEBUG_ONLY or name == 'NativeQA' or name.startswith('Dev'):
+                    continue
+                self.assertTrue((name, p.read_text(encoding='utf-8')) in carried, f'{profile}: {p.relative_to(ROOT)} is not in the place as written')
+        self.assertLess((ROOT / 'dist/NinjaDuel.rbxlx').stat().st_size, 42e6, 'the place grew again: what of it does the game read?')
+
+    # (26/12, passe commune 6) the DESIGN's new screens (Client/PageKit): on where François plays, off in the
+    # release until he says yes, and in the native battery, which plays what the public game has
+    def test_the_new_screens_are_on_in_the_work_places_only(self):
+        said = {p: any('workspace:SetAttribute("NinjaUI4",true)' in s for s in scripts(p.replace('.json', '.rbxlx')).values()) for p in PROFILES}
+        self.assertEqual(said, {'NinjaDuel.json': False, 'NinjaDuel-Debug.json': True, 'NinjaDuel-QA.json': False, 'NinjaDuel-Capture.json': True})
+        code = scripts('NinjaDuel.rbxlx')
+        self.assertNotIn('DevPages', code)
+        self.assertRegex(code['Config'], r'\n\tUI4 = false,')
+
+    # (26/12, the OUTILLEUR's N6) another account's animations, refused by Roblox at every start
+    def test_no_place_carries_an_animation_that_is_not_ours(self):
+        self.assertIn('DonorAnimations = false', (ROOT / 'src/Shared/Config.luau').read_text(encoding='utf-8'))
+        refused = {'18342131933', '18342045122', '18341956985', '18341905406'}
+        for profile in PROFILES:
+            root = ET.parse(ROOT / 'dist' / profile.replace('.json', '.rbxlx')).getroot()
+            self.assertEqual([i.get('class') for i in root.iter('Item') if i.get('class') == 'Animation'], [], profile)
+            for item in root.iter('Item'):
+                if item.get('class') in ('Script', 'LocalScript', 'ModuleScript'):
+                    continue
+                for value in item.find('Properties').iter():
+                    self.assertFalse(refused & set(re.findall(r'\d{8,}', value.text or '')), f'{profile}: {item.get("class")}')
+            # his effects stay
+            names = {i.findtext("Properties/string[@name='Name']") for i in root.iter('Item')}
+            self.assertTrue({'BanglaAssets', 'BasicPunch', 'ComboPunch'} <= names, profile)
+            manifest = json.loads((ROOT / 'dist' / profile).read_text())
+            self.assertEqual(refused & {str(n) for n in manifest['externalAssets']}, set(), profile)
 
     def test_no_shipped_module_requires_a_debug_only_module(self):
         # Only Main.server may name one, inside its Studio + NinjaDuelDebug/QA guards;

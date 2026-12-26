@@ -1979,8 +1979,10 @@ end
 -- (HUD v3) The red scroll of the ultimate, at the head of the rope: `shown`
 -- jutsu scrolls after it.
 -- (DESIGN 25/12) Client/PageHud when the screens after the audit are on (Client/PageKit), else nil.
+-- (`again`: the switch was turned, Client/DevPages)
 local pageHud=nil
-function UI.pageHud()
+function UI.pageHud(again)
+	if again then pageHud=nil end
 	if pageHud==nil then
 		local ok,m=pcall(function() return require(script.Parent.PageKit).enabled() and require(script.Parent.PageHud) end)
 		pageHud=ok and m or false

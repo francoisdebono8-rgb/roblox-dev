@@ -75,6 +75,14 @@ function H.cards(self,h,otherPage)
 		end
 	end
 end
+-- (26/12, Client/DevPages) What it laid over the cards goes: Client/UI's own are under it.
+function H.clear(self)
+	for _,ui in self.techniqueButtons or {} do
+		local four=ui.four
+		if four then four.clip.Visible=false;four.left.Text="";four.notch.Visible=false end
+	end
+	if self.tickRow4 then self.tickRow4.Visible=false end
+end
 -- The exercise's ticks, on the coach's own caption.
 function H.ticks(self,tut)
 	local coach=self.coach
