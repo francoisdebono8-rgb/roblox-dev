@@ -1085,7 +1085,14 @@ function Hub:marker(model,id,title,place)
 	local tag=K.text(gui,"",UDim2.fromOffset(0,30),UDim2.fromOffset(220,20),15,P.gold,K.TITLE_FONT,Enum.TextXAlignment.Center)
 	K.create("UIStroke",tag,{Color=P.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	local distance=K.text(gui,"",UDim2.fromOffset(0,50),UDim2.fromOffset(220,18),13,P.muted,K.BODY_FONT,Enum.TextXAlignment.Center)
-	return {gui=gui,model=model,id=id,name=name,tag=tag,distance=distance,place=place}
+	-- (DESIGN 26/12, V7, behind the switch) what is read in the street is in the reading letters
+	local ink=require(script.Parent.PageKit).enabled()
+	if ink then
+		local I=require(script.Parent.Ink)
+		name.FontFace=I.FONT.strong;name.TextSize=20;name.TextColor3=I.C.ivory;name.Text=require(script.Parent.PageMenu).words(title)
+		tag.FontFace=I.FONT.half;tag.TextSize=15;distance.FontFace=I.FONT.half;distance.TextColor3=I.C.haze
+	end
+	return {gui=gui,model=model,id=id,name=name,tag=tag,distance=distance,place=place,ink=ink}
 end
 -- (DEC-041, user 14/11: « tu vas vraiment les rencontrer avec ton personnage
 -- […] ensemble près de la porte ») A new player meets the three first
@@ -1202,6 +1209,10 @@ function Hub:refreshMarkers()
 				-- to find or a first duel to fight, the proctor stays quiet
 				local busy=self.kits~=nil and (self.kits.needStarter==true or MastersView.firstDuel(self.kits)~=nil)
 				marker.gui.AlwaysOnTop=not busy;marker.gui.MaxDistance=if busy then 140 else 2000
+			end
+			if marker.ink then
+				marker.tag.Text=require(script.Parent.PageMenu).words((string.gsub(marker.tag.Text,"%s*[•▪]%s*",", ")))
+				marker.tag.TextColor3=require(script.Parent.Ink).C.haze
 			end
 		end
 	end

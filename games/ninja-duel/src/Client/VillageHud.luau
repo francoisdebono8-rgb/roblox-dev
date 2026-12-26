@@ -38,7 +38,8 @@ function H.new(root,actions)
 	self.stroke=I.draw(g,"stroke",C.night,{ImageTransparency=.05,ZIndex=24})
 	self.sweep=K.make("UIGradient",self.stroke,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.44,0),NumberSequenceKeypoint.new(.56,1),NumberSequenceKeypoint.new(1,1)})})
 	self.sign=I.sign(g,"way",40,C.ivory,{ZIndex=25})
-	self.head=I.word(g,26,C.ivory,{ZIndex=25})
+	-- (what he reads as he walks is in Inter: the cut letters are for the great moments)
+	self.head=I.text(g,"",26,"strong",C.ivory,{ZIndex=25})
 	self.sub=I.text(g,"",16,"body",C.haze,{ZIndex=25})
 	-- the map's ring, the place's name on its own stroke
 	local ring=K.make("Frame",all,{Name="Ring",BackgroundTransparency=1,ZIndex=26})
@@ -61,9 +62,10 @@ function H.new(root,actions)
 	b.MouseEnter:Connect(function() over(true) end);b.MouseLeave:Connect(function() over(false) end)
 	b.SelectionGained:Connect(function() over(true) end);b.SelectionLost:Connect(function() over(false) end)
 	b.Activated:Connect(function() self.press.x=-1;self.press.v=0;if self.actions.toggle then self.actions.toggle() end end)
+	b.MouseButton1Down:Connect(function() self.down=true end)
+	b.MouseButton1Up:Connect(function() self.down=nil end)
+	b.MouseLeave:Connect(function() self.down=nil end)
 	self.conn=RunService.Heartbeat:Connect(function(dt) if self.root.Visible then pcall(self.step,self,math.min(dt,.05)) end end)
-	-- (the letters' picture is made in the background: the words come with it)
-	task.spawn(function() pcall(I.ready);self.wordFor=nil;self:words() end)
 	return self
 end
 -- Where each piece is (Client/HubLayout's `ink`).
@@ -75,7 +77,7 @@ function H:place(L,touch)
 	local function px(v) return math.floor(v*k+.5) end
 	self.px=px
 	self.ring.Position=UDim2.fromOffset(math.floor(N.map.x),math.floor(N.map.y));self.ring.Size=UDim2.fromOffset(N.map.w,N.map.h)
-	local fs=math.max(if touch then 11 else 13,px(16))
+	local fs=math.max(if touch then 12 else 14,px(19))
 	self.nameText.TextSize=fs
 	self.nameFrame.AnchorPoint=Vector2.new(.5,0);self.nameFrame.Position=UDim2.new(.5,0,1,-px(6))
 	local size=math.max(touch and 46 or 40,px(66))
@@ -95,22 +97,21 @@ function H:words()
 	if key==self.wordFor then return end
 	self.wordFor=key
 	local small=self.touch
-	local cap=px(if small then 24 else 25)
-	local _,wide=I.line(head,require(script.Parent.InkData).at,require(script.Parent.InkData).kern)
-	local left=px(66)
+	local fs=math.max(if small then 15 else 17,px(29))
+	local left=px(68)
 	local room=math.max(160,(self.room or 500)-left-px(40))
-	cap=H.cap(cap,wide*cap,room)
-	self.head.gui:Destroy()
-	self.head=I.word(self.goalFrame,cap,C.ivory,{ZIndex=25,Position=UDim2.fromOffset(left,px(22))})
-	self.head.set(head,false)
+	self.head.Text=Menu.words(head);self.head.TextSize=fs
+	local fit=H.cap(fs,self.head.TextBounds.X,room)
+	if fit<fs then self.head.TextSize=math.floor(fit);fs=math.floor(fit) end
+	self.head.Position=UDim2.fromOffset(left,px(18));self.head.Size=UDim2.fromOffset(0,math.ceil(fs*1.2))
 	self.sub.Text=sub;self.sub.Visible=sub~=""
-	local fs=math.max(if small then 11 else 13,px(16))
-	self.sub.TextSize=fs;self.sub.Position=UDim2.fromOffset(left+1,px(22)+cap+px(9))
-	local w=math.max(self.head.width,self.sub.TextBounds.X,px(120))
+	local fine=math.max(if small then 12 else 14,px(19))
+	self.sub.TextSize=fine;self.sub.Size=UDim2.fromOffset(0,math.ceil(fine*1.3));self.sub.Position=UDim2.fromOffset(left,px(18)+math.ceil(fs*1.2)+px(3))
+	local w=math.max(self.head.TextBounds.X,self.sub.TextBounds.X,px(120))
 	self.goalFrame.Size=UDim2.fromOffset(left+w+px(90),px(94))
-	self.stroke.Position=UDim2.fromOffset(-px(54),-px(12));self.stroke.Size=UDim2.fromOffset(left+w+px(54+120),px(122))
-	self.sign.Position=UDim2.fromOffset(px(8),px(24));self.sign.Size=UDim2.fromOffset(px(44),px(44))
-	self.letters=self.head.gui:GetChildren()
+	-- (its ink is full to .72 of its length, dry after: every word stays on what is full)
+	self.stroke.Position=UDim2.fromOffset(-px(54),-px(12));self.stroke.Size=UDim2.fromOffset(math.ceil((left+w+px(54+10))/.72),px(122))
+	self.sign.Position=UDim2.fromOffset(px(8),px(22));self.sign.Size=UDim2.fromOffset(px(48),px(48))
 	self.fresh=true
 end
 function H:fill(d)
@@ -146,7 +147,7 @@ function H:step(dt)
 	local a=K.spring(self.goal,if want then 1 else 0,if want then H.TIME.come else H.TIME.go,dt)
 	local named=self.placeAt~=nil and now-self.placeAt<H.PLACE
 	local b=K.spring(self.name,if named then 1 else 0,if named then .26 else .4,dt)
-	local c=K.spring(self.press,if self.hot then 1 else 0,.17,dt)
+	local c=K.spring(self.press,if self.down then -1 elseif self.hot then 1 else 0,if self.down then .09 else .17,dt)
 	K.still=nil
 	if a or self.fresh then
 		self.fresh=nil
@@ -158,8 +159,7 @@ function H:step(dt)
 		self.sweep.Offset=Vector2.new(if want then -1.1+1.7*u else .6,0)
 		self.stroke.ImageTransparency=if want then .05 else 1-.95*u
 		local t=1-math.clamp(u*1.9-.9,0,1)
-		self.sign.ImageTransparency=t;self.sub.TextTransparency=t
-		for _,l in self.letters or {} do l.ImageTransparency=t end
+		self.sign.ImageTransparency=t;self.sub.TextTransparency=t;self.head.TextTransparency=t
 	end
 	if b then
 		local u=self.name.x

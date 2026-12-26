@@ -1,6 +1,7 @@
 -- (DESIGN 26/12, V6) Someone he can speak to, something he can open: the engine's grey box gives way
--- to his name in Lame over him, and one red stroke with the key and the word (a phone: the stroke is
--- the button). It is laid when he comes near, wiped when he goes; held, the stroke fills.
+-- to his name over him, and under it a stroke of night ink with the key and the word (a phone: the
+-- stroke is the button). It is laid when he comes near, wiped when he goes; held, it fills in red: the
+-- red says what his hand is doing, nothing else.
 -- Every ProximityPrompt of the village goes through it (Client/HubClient starts it when
 -- PageKit.enabled()); what it does is the prompt's own. Presentation only.
 --   Tag.start()   Tag.stop()
@@ -13,7 +14,7 @@ local Menu=require(script.Parent.PageMenu)
 local C=I.C
 local T={live={}}
 T.TIME={come=.20,go=.14}
-T.OVER=2.6 -- over what it speaks of (studs)
+T.OVER=3.1 -- over what it speaks of (studs)
 -- (pure) The key as he reads it: a letter, or the pad's own face.
 function T.key(kind:string,keyboard:string,pad:string):string?
 	if kind=="Touch" then return nil end
@@ -37,26 +38,25 @@ local function build(prompt,kind)
 	-- his name, its night behind it
 	local who=prompt.ObjectText or ""
 	if who~="" then
-		local wash=I.draw(bill,"stroke",C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,px(28)),ImageTransparency=.05,ZIndex=1})
-		local word=I.word(bill,px(23),C.ivory,{ZIndex=2})
-		word.set(who,false)
-		if word.width>px(330) then local cap=px(23)*px(330)/word.width;word.gui:Destroy();word=I.word(bill,cap,C.ivory,{ZIndex=2});word.set(who,false) end
-		word.gui.Position=UDim2.new(.5,-word.width/2,0,px(28)-word.cap/2)
-		wash.Size=UDim2.fromOffset(word.width+px(96),px(58))
+		local wash=I.draw(bill,"stroke",C.night,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,px(30)),ImageTransparency=.05,ZIndex=1})
+		local word=I.text(bill,Menu.words(who),px(25),"strong",C.ivory,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,px(29)),ZIndex=2})
+		local wide=word.TextBounds.X
+		if wide>px(330) then word.TextSize=math.floor(px(25)*px(330)/wide);wide=word.TextBounds.X end
+		wash.Size=UDim2.fromOffset(wide+px(104),px(56))
 		t.word,t.wash=word,wash
 	end
-	-- the one red
+	-- what a press does
 	local say=Menu.words(if (prompt.ActionText or "")~="" then prompt.ActionText else "Look")
 	local key=T.key(kind,if prompt.KeyboardKeyCode==Enum.KeyCode.Unknown then "" else UIS:GetStringForKeyCode(prompt.KeyboardKeyCode),prompt.GamepadKeyCode.Name)
 	if key=="" then key=prompt.KeyboardKeyCode.Name end
 	local line=K.make("TextButton",bill,{Name="Say",AutoButtonColor=false,Text="",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,px(58)),ZIndex=3})
-	local text=I.text(line,say,px(20),"strong",C.porcelain,{ZIndex=5})
-	local w=text.TextBounds.X+(if key then px(34) else 0)+px(74)
+	local text=I.text(line,say,px(21),"half",C.ivory,{ZIndex=5})
+	local w=text.TextBounds.X+(if key then px(38) else 0)+px(92)
 	line.Size=UDim2.fromOffset(w,px(48))
-	local stroke=I.shape(line,"trait",C.red,{Size=UDim2.fromScale(1,1),ZIndex=3})
-	t.fill=I.shape(line,"trait",Color3.fromHex("#8E2219"),{Size=UDim2.fromScale(1,1),ZIndex=4,Visible=false})
+	local stroke=I.draw(line,"stroke",C.night,{Size=UDim2.fromScale(1,1),ZIndex=3})
+	t.fill=I.draw(line,"stroke",C.red,{Size=UDim2.fromScale(1,1),ZIndex=4,Visible=false})
 	t.fillClip=K.make("UIGradient",t.fill,{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.499,0),NumberSequenceKeypoint.new(.501,1),NumberSequenceKeypoint.new(1,1)}),Offset=Vector2.new(-.5,0)})
-	local x=px(24)
+	local x=if key then px(34) else px(44)
 	if key then
 		local cap=K.make("TextLabel",line,{Name="Key",BackgroundColor3=C.ivory,BorderSizePixel=0,Text=key,TextColor3=C.ink,FontFace=I.FONT.strong,TextSize=px(15),AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,x,.48,0),Size=UDim2.fromOffset(math.max(px(26),px(11)*#key+px(8)),px(26)),ZIndex=5})
 		K.corner(cap,px(4));x+=cap.Size.X.Offset+px(10);t.cap=cap
@@ -82,10 +82,10 @@ function T.draw(t)
 	local px=t.px
 	local a=1-math.clamp(u*1.5-.2,0,1)
 	if t.word then
-		for _,l in t.word.gui:GetChildren() do l.ImageTransparency=a end
+		t.word.TextTransparency=a
 		t.wash.ImageTransparency=1-.95*math.clamp(u*1.6,0,1)
 	end
-	t.stroke.Size=UDim2.fromScale(math.clamp(u*1.2,0.02,1),1);t.stroke.ImageTransparency=1-math.clamp(u*3,0,1)
+	t.stroke.Size=UDim2.fromScale(math.clamp(u*1.2,0.02,1),1);t.stroke.ImageTransparency=1-.95*math.clamp(u*3,0,1)
 	t.text.TextTransparency=a
 	if t.cap then t.cap.TextTransparency=a;t.cap.BackgroundTransparency=a end
 	local h=if t.held then math.clamp((os.clock()-t.held)/math.max(t.prompt.HoldDuration,.01),0,1) else 0

@@ -4,7 +4,17 @@ P=lambda n:cv2.imread(f"port/{n}.png",-1)
 def bust(im,keep=.62,fade=.16):
     im=crop(im);im=im[:int(im.shape[0]*keep)].copy();h=im.shape[0];n=int(h*fade);im[h-n:,:,3]=(im[h-n:,:,3]*np.linspace(1,0,n)[:,None]**.8).astype(np.uint8);return im
 def crop(im): a=im[...,3]>8;y,x=np.where(a);return im[y.min():y.max()+1,x.min():x.max()+1]
-def fight(k=0): return cv2.imread(sorted(glob.glob(D+"*28apaq*"))[0]) if k==0 else cv2.imread(sorted(glob.glob(D+"*vzv40o*"))[0])
+def quiet(im,k=.62):
+    """the paving as it is asked for: its joints lighter, its stones closer to each other (contrast x .38), nothing else touched"""
+    h,w=im.shape[:2];hs=cv2.cvtColor(im,cv2.COLOR_BGR2HSV);y=np.arange(h)[:,None]/h
+    m=((hs[...,1]<120)&(y>.565)).astype(np.uint8)*255;m[int(h*.86):]=np.where(hs[int(h*.86):,:,1]<150,255,m[int(h*.86):])
+    sk=cv2.inRange(hs,(8,40,200),(30,150,255))   # his skin, his shoes keep theirs
+    blk=(hs[...,2]<46).astype(np.uint8)*255;keep=cv2.dilate(cv2.morphologyEx(cv2.bitwise_or(sk*0,blk),cv2.MORPH_OPEN,np.ones((9,9),np.uint8)),np.ones((9,9),np.uint8))
+    m[keep>0]=0;m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((21,21),np.uint8));m[keep>0]=0
+    m=cv2.GaussianBlur(m,(0,0),3).astype(np.float32)[...,None]/255
+    low=cv2.GaussianBlur(cv2.bilateralFilter(im,9,60,9),(0,0),38).astype(np.float32);t=low*k+im.astype(np.float32)*(1-k)
+    return (im*(1-m)+t*m).clip(0,255).astype(np.uint8)
+def fight(k=0): return quiet(cv2.imread("cap/duel.jpg" if k==0 else "cap/impact.jpg"))
 def bar(s,x,y,w,h,f,c,flip=False,back="#0C1020",lag=None):
     """a life is one stroke of the brush: what is lost stays as its dry trace"""
     d=path(trait(300,56,3,.10),1);tr=lambda g:(f"translate({x+w} {y}) scale(-{g*w/300:.4f} {h/56:.4f})" if flip else f"translate({x} {y}) scale({g*w/300:.4f} {h/56:.4f})")
@@ -18,7 +28,7 @@ def side(s,who,state,name,life,lag,ck,subs,flip,k=1.,W=1600):
     s.img(tint(cv2.flip(STR,1) if flip else STR,NIGHT),X(96*k,560*k),20*k,560*k,112*k,"trait d'encre",.80)
     z=166*k;im=bust(P(f"{who}_{state}"));ww=z*im.shape[1]/im.shape[0]
     s.img(tint(DISC,"#2E427E" if not flip else "#5A2B3A"),X(8*k,178*k),6*k,178*k,178*k,"galet d'encre",.95);s.img(cv2.resize(im,(int(im.shape[1]*.6),int(im.shape[0]*.6)),interpolation=cv2.INTER_AREA),X(96*k-ww/2,ww),14*k,ww,z,f"portrait, {state}")
-    s.lame(X(196*k),30*k,name,21*k,IVORY,False,1,"end" if flip else "start")
+    s.t(X(196*k),49*k,name,max(12.5,24*k),800,IVORY,"end" if flip else "start")
     bar(s,X(188*k,430*k),58*k,430*k,30*k,life,"#F3EAD8" if False else "#5BC07A" if life>.35 else "#F0A63C",flip,lag=lag)
     bar(s,X(190*k,270*k),94*k,270*k,13*k,ck,"#6FB1F5",flip)
     for i in range(2): s.ic("sub",X((478+i*32)*k,26*k),90*k,26*k,IVORY,1 if i<subs else .3)
@@ -46,7 +56,7 @@ def versus():
     s=S(1600,900,"L'affiche du duel");im=street("356238f5");s.img(cv2.GaussianBlur(im,(0,0),5),0,0,1600,900,"le village, flou",1,".jpg",80)
     night(s,"#1B2650",.62,.40,True,.96);night(s,"#3A1A2A",.62,.40,False,.96)
     s.d.append('<clipPath id="g"><path d="M0 0L992 0L640 900L0 900Z"/></clipPath><clipPath id="d"><path d="M992 0L1600 0L1600 900L640 900Z"/></clipPath>')
-    s.raw('<g clip-path="url(#g)">');dots(s,0,0,60,34,17,lambda a,b:6*(1-a)*(1-b*.7),"#6F8BD2",.22);s.img(tint("ink/sp_duels.png","#4A66B8"),-160,60,1000,900,"coup de pinceau",.9);im=crop(P("moi_garde"));z=860;s.img(im,60,110,z*im.shape[1]/im.shape[0],z,"lui");s.e()
+    s.raw('<g clip-path="url(#g)">');dots(s,0,0,60,34,17,lambda a,b:6*(1-a)*(1-b*.7),"#6F8BD2",.22);s.img(tint("ink/sp_duels.png","#4A66B8"),-160,60,1000,900,"coup de pinceau",.9);im=crop(P("moi_garde"));z=860;s.img(im,84,196,z*im.shape[1]/im.shape[0],z,"lui");s.e()
     s.raw('<g clip-path="url(#d)">');dots(s,820,0,50,34,17,lambda a,b:6*a*(1-b*.7),"#E08C7C",.20);s.img(tint(cv2.flip(cv2.imread("ink/sp_duels.png",0),1),"#8E3B52"),760,20,1000,900,"coup de pinceau",.9);im=crop(P("rival_garde"));w=z*im.shape[1]/im.shape[0];s.img(im,1540-w,120,w,z,"son rival");s.e()
     s.raw(f'<path id="la lame" d="M986 0L998 0L646 900L634 900Z" fill="{IVORY}"/>')
     s.g("les noms");s.lame(56,60,"FORGESTUDIO",74,IVORY,True,1,out=NIGHT,ow=16);s.t(60,176,"Chunin, 12 wins in a row",22,600,PALE);w=s.lame(1544,690,"THE WANDERER",74,IVORY,True,1,"end",out="#2A1220",ow=16);s.t(1544,806,"Wants your headband",22,600,"#F2C9BF","end");s.e()
@@ -61,7 +71,7 @@ def select():
     s.g("les huit")
     for i,(f,n,own) in enumerate(names):
         x=930+(i%4)*150-(i//4)*60;y=150+(i//4)*164;on=i==2;z=132 if on else 118;s.img(tint(DISC,IVORY if on else "#26315C"),x-z/2+59,y-z/2+59,z,z,"galet",1);a=cv2.imread(D8+f"nd_face_{f}.png",-1);s.img(cv2.resize(a,(220,220),interpolation=cv2.INTER_AREA),x+59-z*.40,y+59-z*.42,z*.80,z*.80,n,1 if own else .45)
-        if not own: s.ic("lock",x+80,y+78,30,IVORY,.9)
+        if not own: s.ic("padlock",x+80,y+78,30,IVORY,.9)
     s.e()
     s.g("sa fiche",0,0);s.lame(842,498,"THE HARD WORKER",50,IVORY,True);s.line(840,560,560,12);s.t(842,606,"No ninjutsu. Only work, and a kick you hear before you see it.",19,500,PALE)
     for i,(n,v) in enumerate((("Taijutsu",.95),("Speed",.8),("Range",.25),("Chakra",.35))):
@@ -83,7 +93,7 @@ def over(win=True):
     x=0
     for ic,t in L: s.ic(ic,x,26,34,k);s.t(x+46,52,t,26,700,k);x+=70+len(t)*15.5+30
     s.e()
-    s.trait(1240,790,320,70,RED,2,.3);s.t(1386,834,"Fight again" if win else "Take your revenge",23,700,"#fff","middle");s.t(60,850,"Back to the village",21,600,IVORY,"start",1,f'stroke="{NIGHT}" stroke-width="6" paint-order="stroke" stroke-linejoin="round"');return s.out("maq/victoire.svg" if win else "maq/defaite.svg")
+    s.trait(1240,790,320,70,RED,2,.3);s.t(1386,834,"Fight again" if win else "Take your revenge",23,700,"#fff","middle");s.t(60,850,"Back to the village",21,600,NIGHT if win else IVORY);return s.out("maq/victoire.svg" if win else "maq/defaite.svg")
 def dojo():
     """his scrolls, hung in the dojo: one is a technique; the line between them is what leads to what"""
     s=S(1600,900,"Le dojo, ses techniques");s.rect(0,0,1600,900,NIGHT,1);s.img(tint("ink/ridges.png","#4A66B8"),0,430,1600,470,"les cretes",.28);dots(s,0,0,96,14,17,lambda a,b:5.6*(1-b),IVORY,.08)

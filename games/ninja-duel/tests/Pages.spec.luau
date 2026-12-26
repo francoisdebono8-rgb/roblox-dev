@@ -203,4 +203,35 @@ test("the drawings of V6 are whole: every piece there, none over the engine's 10
 	end
 	assert(n>=28,n)
 end)
+-- (DESIGN 26/12, V7) nothing over its neighbour on the rail, a word that is true under it, his goal on the map
+test("the rail: a cut is turned, then made smaller, and never wider than its place",function()
+	local D=pure("Dressing",{"fit","tag"})({amount=function(n) return tostring(n) end})
+	local function wide(w,d,a,k) local q=math.rad(a);return k*(w*math.cos(q)+d*math.sin(q)) end
+	-- (room enough: nothing moves)
+	local a,k=D.fit(2,.5,1,4,20,60);assert(a==20 and k==1)
+	-- (a large cut: turned first; a cut too large even so: smaller)
+	local b,k2=D.fit(4,.5,1,3,20,60);assert(b>20 and b<=60 and k2>.99 and wide(4,.5,b,k2)<=3+1e-6)
+	local c,k3=D.fit(9,2,1,3,20,60);assert(c==60 and k3<1 and math.abs(wide(9,2,c,k3)-3)<1e-6)
+	local w,i=D.tag({kind="owned"},true);assert(w=="Worn" and i=="check")
+	assert(D.tag({kind="owned"},true,"In use")=="In use" and D.tag({kind="owned"},false)=="Yours")
+	local p,q=D.tag({kind="ryo",price=350},false);assert(p=="350" and q=="ryo")
+	assert(D.tag({kind="earn"},false)=="To earn")
+end)
+test("the map: a goal out of it is held on its rim, on the way to it",function()
+	local M=pure("MiniMap",{"held"})({})
+	local x,y,out=M.held(10,-20,100,14);assert(x==10 and y==-20 and not out)
+	x,y,out=M.held(300,400,100,14)
+	assert(out and math.abs(math.sqrt(x*x+y*y)-86)<1e-9 and math.abs(y/x-4/3)<1e-9)
+end)
+test("the brush crosses the whole drawing, from off it to off it",function()
+	local M=pure("PageMenu",{"tip"})({})
+	assert(M.tip(0)<-.6 and M.tip(1)>.6 and M.tip(.7)>M.tip(.3))
+end)
+test("the techniques' drawings are whole, in a pack the menu does not open",function()
+	local index=fs.readFile("src/Client/InkTech.luau")
+	local all="";for i=1,tonumber(string.match(index,"parts=(%d+)")) do all..=fs.readFile("src/Client/InkTech"..i..".luau") end
+	local n=0
+	for name,w in string.gmatch(index,'\n%s(tech_[%w_]+)={"p",(%d+)') do n+=1;assert(tonumber(w)<=1024 and string.find(all,'{"'..name..'",1,',1,true),name) end
+	assert(n==5 and not string.find(fs.readFile("src/Client/InkArt.luau"),"tech_",1,true))
+end)
 print("NinjaDuel pages after the audit (DESIGN 25/12): "..passed.." PASS (headless; the look is a Studio check)")

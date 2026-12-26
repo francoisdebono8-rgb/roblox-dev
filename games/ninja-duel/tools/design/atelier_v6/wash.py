@@ -61,7 +61,7 @@ def ridges(h=400,w=1000,seed=3):
     e=np.minimum(X,w-1-X)/w;return np.clip(m*sm(e,0,.10)[None]*sm(1-Y/h,0,.10),0,1)
 if __name__=="__main__":
     os.makedirs("ink",exist_ok=True)
-    for i,n in enumerate(("duels","techniques","dressing","map","shop")): cv2.imwrite(f"own/{n}_b.png",brushed(cv2.imread(f"own/{n}.png",-1),i*17+3))
+    for i,n in enumerate(("duels","techniques","dressing","map","shop","settings")): cv2.imwrite(f"own/{n}_b.png",brushed(cv2.imread(f"own/{n}.png",-1),i*17+3))
     A=(900,900);o={}
     o["panel"]=panel(1024,1024);o["ridges"]=ridges(520,1300)
     o["sp_duels"]=np.maximum(np.maximum(sweep(*A,[(.04,.80),(.40,.52),(.97,.16)],.30,1,.7),sweep(*A,[(.96,.86),(.60,.60),(.05,.22)],.16,2,.8)*.9),drops(*A,(.80,.24),60,.16,4,-.5))
@@ -69,10 +69,11 @@ if __name__=="__main__":
     o["sp_dressing"]=np.maximum(np.maximum(sweep(*A,[(.03,.34),(.5,.28),(.97,.36)],.24,4,.7),sweep(*A,[(.95,.60),(.5,.58),(.06,.70)],.24,5,.7)),drops(*A,(.9,.36),36,.12,8,0))
     o["sp_map"]=np.maximum(sweep(*A,[(.0,.84),(.45,.78),(1.0,.86)],.20,6,.5),sweep(*A,[(.10,.30),(.5,.10),(.92,.32)],.18,7,.8)*.8)
     o["sp_shop"]=np.maximum(sweep(*A,[(.92,.20),(.42,.10),(.08,.46),(.34,.86),(.90,.82)],.25,8,.6),drops(*A,(.88,.8),40,.12,9,.3))
+    o["sp_settings"]=np.maximum(np.maximum(sweep(*A,[(.06,.62),(.26,.20),(.62,.10),(.92,.36)],.21,13,.6),sweep(*A,[(.94,.50),(.76,.84),(.40,.92),(.12,.74)],.17,14,.7)*.85),drops(*A,(.14,.24),40,.13,15,-2.4))
     o["stroke"]=sweep(220,1200,[(.01,.52),(.5,.46),(.99,.50)],.78,12,.45,.35)
     for k,v in o.items(): cv2.imwrite(f"ink/{k}.png",(v*255).astype(np.uint8))
     L=[]
-    for n in ("duels","techniques","dressing","map","shop"):
+    for n in ("duels","techniques","dressing","map","shop","settings"):
         a=cv2.imread(f"own/{n}_b.png",-1).astype(float);bg=np.zeros((900,900,3))+[206,221,238];s=o["sp_"+n][...,None];bg=bg*(1-s*.9)+np.array([74,44,30])*s*.9;q=a[...,3:]/255;L.append(cv2.resize(a[...,:3]*q+bg*(1-q),(420,420),interpolation=cv2.INTER_AREA))
     cv2.imwrite("v.jpg",np.hstack(L))
     p=cv2.resize(o["panel"],(900,900));r=np.zeros((900,1300));r[:520]=o["ridges"];r[600:820,:1200]=o["stroke"];cv2.imwrite("t.jpg",np.hstack([255-p*255,255-r*255]))
