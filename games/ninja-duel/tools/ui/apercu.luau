@@ -24,17 +24,19 @@ env.Instance={new=Gui.new}
 for _,k in {"UDim2","UDim","Vector2","Font","ColorSequence","ColorSequenceKeypoint","NumberSequence","NumberSequenceKeypoint","NumberRange","Rect"} do env[k]=roblox[k] end
 local base=typeof
 env.typeof=function(v) if type(v)=="table" and Gui.is(v) then return "Instance" end return base(v) end
-env.warn=function(...) end
+env.warn=function(...) if process.env.ND_UI_DIT then print("(avertit)",...) end end
 -- time: what is spawned runs, what waits is kept with its hour
-local later,now={},0
-local function queue(t,fn,...) local a=table.pack(...);table.insert(later,{t=now+(t or 0),fn=function() fn(table.unpack(a,1,a.n)) end}) end
+local later,now,turn={},0,0
+local function queue(t,fn,...) local a=table.pack(...);turn+=1;table.insert(later,{t=now+(t or 0),n=turn,fn=function() fn(table.unpack(a,1,a.n)) end}) end
 local function run(fn,...) local co=if type(fn)=="thread" then fn else coroutine.create(fn);local ok,err=coroutine.resume(co,...);if not ok and process.env.ND_UI_DIT then print("(fil) "..tostring(err)) end return co end
-env.task={spawn=run,defer=function(fn,...) queue(0,run,fn,...) end,delay=function(t,fn,...) queue(t,run,fn,...) end,wait=function(t) if coroutine.isyieldable() then local co=coroutine.running();queue(t or 0,function() coroutine.resume(co,t or 0) end);return coroutine.yield() end return t or 0 end,cancel=function() end}
+env.task={spawn=run,defer=function(fn,...) queue(0,run,fn,...) end,delay=function(t,fn,...) queue(t,run,fn,...) end,wait=function(t) if coroutine.isyieldable() then local co=coroutine.running();queue(math.max(t or 0,1/60),function() coroutine.resume(co,t or 0) end);return coroutine.yield() end return t or 0 end,cancel=function() end}
 local frames={}
 local function advance(seconds)
 	local stop=now+seconds
 	for _=1,20000 do
-		table.sort(later,function(a,b) return a.t<b.t end)
+		-- (26/12 : ce qui attend à la même heure passe dans l'ordre, sinon qui attend une image faite
+		-- en mémoire pouvait passer toujours avant qui la fait)
+		table.sort(later,function(a,b) if a.t~=b.t then return a.t<b.t end return a.n<b.n end)
 		local e=later[1]
 		if not e or e.t>stop then break end
 		table.remove(later,1);now=math.max(now,e.t);pcall(e.fn)
@@ -53,11 +55,47 @@ local services={
 		GetStringForKeyCode=function(_,k) return "" end,GetMouseLocation=function() return roblox.Vector2.new() end,GetConnectedGamepads=function() return {} end,
 		InputBegan=signal(),InputEnded=signal(),InputChanged=signal(),TouchStarted=signal(),TouchMoved=signal(),TouchEnded=signal(),LastInputTypeChanged=signal(),WindowFocused=signal(),WindowFocusReleased=signal(),TextBoxFocused=signal(),GamepadConnected=signal(),GamepadDisconnected=signal(),JumpRequest=signal(),MouseBehavior=E.MouseBehavior.Default,MouseIconEnabled=true,
 		GetPropertyChangedSignal=function() return signal() end},
-	GuiService={TopbarInset=roblox.Rect.new(if touch then 104 else 162,0,W,58),AutoSelectGuiEnabled=false,GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.new() end,GetPropertyChangedSignal=function() return signal() end,IsTenFootInterface=function() return false end},
+	-- (ND_UI_BARRE : où finissent les boutons de Roblox ; 0 pour comparer avec une maquette, qui ne les a pas)
+	GuiService={TopbarInset=roblox.Rect.new(tonumber(process.env.ND_UI_BARRE or "") or (if touch then 104 else 162),0,W,58),AutoSelectGuiEnabled=false,GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.new() end,GetPropertyChangedSignal=function() return signal() end,IsTenFootInterface=function() return false end},
 	TextService={GetTextSize=function(_,s,size) return roblox.Vector2.new(Gui.width(s,"bold",size),size) end},
 	StarterGui={SetCore=function() end,SetCoreGuiEnabled=function() end},Lighting=Gui.new("Lighting"),SoundService=Gui.new("SoundService"),CollectionService={GetTagged=function() return {} end,GetInstanceAddedSignal=function() return signal() end,HasTag=function() return false end,AddTag=function() end},
 	ContentProvider={PreloadAsync=function() end},HttpService={GenerateGUID=function() return "0" end},MarketplaceService={GetProductInfo=function() error("hors ligne") end},Debris={AddItem=function() end},
 }
+-- (26/12) les images faites en mémoire (Client/Ink, Client/InkArt) : le vrai code les déplie ici, avec le vrai
+-- zstd ; dessine.py les reçoit en fichiers
+local made={}
+do
+	local of={}
+	for i,c in string.split("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/","") do of[string.byte(c)]=i-1 end
+	services.EncodingService={
+		Base64Decode=function(_,b)
+			local n=buffer.len(b)
+			local pad=0
+			while n>0 and buffer.readu8(b,n-1-pad)==61 do pad+=1 end
+			local out=buffer.create(n//4*3-pad)
+			local at,size=0,n//4*3-pad
+			for i=0,n-4,4 do
+				local v=(of[buffer.readu8(b,i)] or 0)*262144+(of[buffer.readu8(b,i+1)] or 0)*4096+(of[buffer.readu8(b,i+2)] or 0)*64+(of[buffer.readu8(b,i+3)] or 0)
+				buffer.writeu8(out,at,v//65536)
+				if at+1<size then buffer.writeu8(out,at+1,v//256%256) end
+				if at+2<size then buffer.writeu8(out,at+2,v%256) end
+				at+=3
+			end
+			return out
+		end,
+		DecompressBuffer=function(_,b) return buffer.fromstring(serde.decompress("zstd",buffer.tostring(b))) end,
+	}
+	services.AssetService={
+		CreateEditableImage=function(_,o)
+			local im={Size=o.Size,id=#made+1};table.insert(made,im)
+			function im.WritePixelsBuffer(self,_,_,px) self.px=px end
+			function im.Destroy() end
+			return im
+		end,
+		CreateDataModelContentAsync=function(_,content) return E.CreateContentResult.Success,content end,
+	}
+	env.Content={fromObject=function(im) return {made=im} end}
+end
 local baseGame=env.game
 services.ReplicatedStorage=setmetatable({FindFirstChild=function() return nil end},{__index=baseGame:GetService("ReplicatedStorage")})
 env.game={GetService=function(_,name) return services[name] or baseGame:GetService(name) end}
@@ -135,6 +173,60 @@ local function village()
 	if not good then print("(village) "..tostring(err)) end
 	return ui,hub
 end
+-- (26/12) les écrans du DESIGN allumés
+local function new(o)
+	-- (lus d'avance : un module lu depuis un fil rend la main à Lune, qui ne la redonne qu'après le dessin)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local kit=process.env.ND_UI_KIT or "Lion"
+	local case=process.env.ND_UI_CAS
+	local h,b=plate(kit),plate("Mirage")
+	h.who="FORGESTUDIO";b.who="THE WANDERER"
+	h.id,b.id="PlayerFighter","AIFighter"
+	local function at(p,life,chakra,subs) p.health=p.maxHealth*life;p.chakra=p.maxChakra*chakra;p.subCharges=subs end
+	at(h,.82,if o.hit then .20 else .62,2);at(b,if o.hit then .31 else .55,.8,1)
+	h.ultimate=100;h.ultimateReady=true
+	if o.hit then h.ultimateSay="TOO FAR";b.comboHits=7;h.techniques[1].remaining=3;h.techniques[2].remaining=4 else h.techniques[2].remaining=6 end
+	local extra={wins={human=0,bot=0}}
+	if case=="page" then
+		h.sealReady={};for i,s in Fighters[kit].SealJutsu do h.sealReady[i]={id=s.Id,cost=s.Cost,remaining=if i==2 then 3.2 else 0} end
+		extra.sealPage=true
+	elseif case=="dur" then
+		h.techniques[1].locked=true;h.techniques[3].condition=false;h.techniques[3].requires="Target";h.ultimateReady=false;h.ultimateSay=nil;h.ultimate=57
+		h.tenketsuPoints={"a","b"};h.chakraRegen=.6;b.fighterId="GentleFist";b.awaken=7.2;b.health=b.maxHealth*.2
+		h.cue="KNOCK AWAY • E TO CHASE";extra.wins={human=1,bot=1};extra.round=3;b.comboHits=14
+		extra.bodies={{owner=b.id,kind="clone"},{owner=b.id,kind="clone"}}
+	elseif case=="ecole" then extra.first={title="WATCH OUT!",line=""};extra.firstSlot=1;extra.tutorial={index=3,total=6,title="Your technique",key="1",pad="R1 + □",touch="FIRE",id="tech",first=true,coach=true}
+	end
+	local whole=duel(h,b,extra)
+	local before=table.clone(b);if o.hit then before.health=b.maxHealth*.55 end
+	local mine=table.clone(h);mine.techniques={};for i,t in h.techniques do mine.techniques[i]=table.clone(t);if t.remaining>0 then mine.techniques[i].remaining=({9,9.7,9,9})[i] end end
+	local first=table.clone(whole);first.human,first.bot=mine,before
+	local ui=fight(first)
+	-- les deux corps filmés : une tête, ses cheveux, son torse, debout face à face
+	local function body(x,yaw,skin,hair,cloth)
+		local m=Gui.new("Model")
+		local at=roblox.CFrame.new(x,0,0)*roblox.CFrame.Angles(0,math.rad(yaw),0)
+		local parts={}
+		for _,p in {{"Head",{0,4.5,0},{1.2,1.2,1.2},skin},{"UpperTorso",{0,3.05,0},{2,1.6,1},cloth},{"Hair",{0,5.02,.05},{1.34,.42,1.34},hair},{"HairBack",{0,4.6,.5},{1.3,1,.34},hair},{"Headband",{0,4.78,0},{1.26,.2,1.26},roblox.Color3.fromRGB(70,84,120)}} do
+			local part=Gui.new("Part",m)
+			part.Name=p[1];part.Size=roblox.Vector3.new(table.unpack(p[3]));part.Color=p[4];part.CFrame=at*roblox.CFrame.new(table.unpack(p[2]));part.Position=part.CFrame.Position
+			parts[p[1]]=part
+			if p[1]~="Head" then local j=Gui.new("WeldConstraint",m);j.Part0=parts.Head;j.Part1=part end
+		end
+		local face=Gui.new("Decal",parts.Head);face.Transparency=0;face.Texture="rbxasset://face"
+		m.Parent=playerGui
+		return m
+	end
+	local rgb=roblox.Color3.fromRGB
+	local me,him=body(-3,-90,rgb(236,200,160),rgb(92,62,46),rgb(214,40,40)),body(3,90,rgb(232,204,172),rgb(70,72,92),rgb(40,56,150))
+	local function film(d) for _=1,8 do for _,fn in frames do pcall(fn,1/60) end;local ok,err=pcall(ui.faceCams,ui,d,me,him);if not ok then print("(visages) "..tostring(err)) end;advance(1/60) end end
+	film(first)
+	advance(.5)
+	ui:render(whole)
+	film(whole)
+	return ui
+end
 local SCENES={
 	resultat=function() return (result(true)) end,
 	defaite=function() return (result(false)) end,
@@ -185,6 +277,10 @@ local SCENES={
 	entrainement=function() return fight(duel(plate("Leaf"),plate("Mirage"),{tutorial={index=3,total=9,title="Break his guard",key="RMB",pad="△",touch="HEAVY",id="break"}})) end,
 	voyou=function() local ui,UI=interface();H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end):show({id=7,name="Ryoji",line="Your Ryō or we fight.",ask=120,win=200,lose=60,ryo=640},0);return ui end,
 	duel=function() return fight(duel(plate("Leaf",{health=96,ultimate=100,ultimateReady=true}),plate("Mirage",{health=70}),{})) end,
+	-- (26/12) l'écran de combat du DESIGN (Client/FightHud), aux valeurs de ses deux maquettes ; ND_UI_KIT : un autre
+	-- combattant, ND_UI_CAS : « page » (la seconde page), « dur » (tout ce que la maquette ne montre pas), « ecole »
+	combat=function() return new({}) end,
+	impact=function() return new({hit=true}) end,
 	noms=function() return fight(duel(plate("Leaf",{health=140}),plate("Mirage",{subCharges=1}),{round=3,wins={human=1,bot=1}})) end,
 	lecon=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{tutorial={index=3,total=9,title="Run up the wall, then rebound",key="MOVE INTO THE WALL, THEN SPACE",pad="× AT THE WALL",touch="Push into the wall, then JUMP",id="wall"}})) end,
 	coach=function() return fight(duel(plate("Leaf"),plate("GentleFist"),{first={title="WATCH OUT!",line=""},tutorial={index=1,total=6,title="He's attacking: guard",key="HOLD F",pad="L1",touch="Hold GUARD",id="guard",first=true,coach=true}})) end,
@@ -245,6 +341,8 @@ if okU then
 	local function walk(t,depth) for k,v in t do if type(v)=="string" and string.find(v,"rbxassetid") then images[v]=k elseif type(v)=="number" and v>1e6 and type(k)=="string" then images["rbxassetid://"..string.format("%d",v)]=k elseif type(v)=="table" and depth<4 then walk(v,depth+1) end end end
 	walk(Assets,0)
 end
-fs.writeFile(out,serde.encode("json",{w=W,h=HT,notch=Gui.notch,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
+local memory={}
+for _,im in made do if im.px then local path=string.format("%s.%d.rgba",out,im.id);fs.writeFile(path,buffer.tostring(im.px));memory["mem:"..im.id]={im.Size.X,im.Size.Y,path} end end
+fs.writeFile(out,serde.encode("json",{memory=memory,w=W,h=HT,notch=Gui.notch,scene=scene,screens=list,images=images,bar={services.GuiService.TopbarInset.Min.X,services.GuiService.TopbarInset.Max.Y}}))
 for line in Gui.refused do print("(Roblox refuserait) "..line) end
 print("écrit "..out)

@@ -14,6 +14,10 @@ Pas de corps, pas de rue, pas la police exacte de Roblox (Builder Sans est
 remplacée par Figtree, à la largeur des vraies lettres, largeurs.json) : on y voit la
 composition, les débordements et les chevauchements d'une page, à toutes les tailles,
 en quelques secondes.
+(26/12) Les dessins du DESIGN faits en mémoire (Client/Ink) sont dépliés par le vrai code et dessinés ; les
+scènes « combat » et « impact » montrent son écran de combat (Client/FightHud) aux valeurs de ses maquettes,
+avec les têtes filmées par leur vraie caméra. ND_UI_BARRE=0 enlève les boutons de Roblox pour comparer,
+ND_UI_KIT=Leaf change de combattant, ND_UI_CAS=dur|page|ecole montre ce que la maquette ne montre pas.
 --lire dit, page par page, les mots trop petits (ligne de moins de 10 px au
 doigt, 12 au clavier) et ceux qui se détachent mal de leur fond (moins de 4,5 pour 1 ;
 3 pour les grands), les mots qui se chevauchent, puis ceux que les boutons de
@@ -30,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path.home() / '.ninja-duel-tools' / 'ui-fonts'
 LUNE = Path.home() / '.ninja-duel-tools' / 'lune'
 METRICS = Path('/tmp/nd-ui-mesures.json')
-FONTS = {'title': ('oswald', 700), 'extrabold': ('figtree', 800), 'bold': ('figtree', 700), 'medium': ('figtree', 500), 'voice': ('comic-neue', 700)}
+FONTS = {'title': ('oswald', 700), 'extrabold': ('figtree', 800), 'bold': ('figtree', 700), 'medium': ('figtree', 500), 'voice': ('comic-neue', 700),
+         'inter': ('inter', 700), 'interhalf': ('inter', 600), 'interbody': ('inter', 500)}   # (26/12) la police de lecture du DESIGN
 
 
 def fonts():
@@ -102,6 +107,12 @@ class Painter:
         return self.sk.Color(int(c[0]), int(c[1]), int(c[2]), max(0, min(255, int(a * 255 + .5))))
 
     def picture(self, ident):
+        if ident not in self.pictures and str(ident).startswith('mem:'):
+            # (26/12) faite en mémoire par le vrai code (Client/Ink)
+            import numpy as np
+            w, h, path = self.data['memory'][ident]
+            a = np.fromfile(path, np.uint8).reshape(int(h), int(w), 4).copy()
+            self.pictures[ident] = self.sk.Image.fromarray(a, colorType=self.sk.ColorType.kRGBA_8888_ColorType)
         if ident not in self.pictures:
             name = self.data['images'].get(ident)
             f = self.files.get(str(name).lower()) if name else None
@@ -234,18 +245,68 @@ class Painter:
             c.restore()
         else:
             ox, oy, rw, rh = i['rect']
-            src = sk.Rect.MakeXYWH(ox, oy, rw, rh) if rw > 0 else sk.Rect.MakeWH(iw, ih)
-            c.drawImageRect(im, src, r, o, p)
+            if rw < 0:   # (26/12) une largeur négative : l'image lue de droite à gauche
+                c.save(); c.translate(2 * r.centerX(), 0); c.scale(-1, 1)
+                c.drawImageRect(im, sk.Rect.MakeXYWH(ox + rw, oy, -rw, rh), r, o, p)
+                c.restore()
+            else:
+                src = sk.Rect.MakeXYWH(ox, oy, rw, rh) if rw > 0 else sk.Rect.MakeWH(iw, ih)
+                c.drawImageRect(im, src, r, o, p)
         if n.get('radius'):
             c.restore()
 
     def body(self, c, n):
         """Un corps debout, gris : la place que prend l'avatar, rien de plus."""
         sk = self.sk
+        if n.get('world'):
+            self.world(c, n)
+            return
         h = min(n['h'] * .86, n['w'] * 1.9); x, y = n['x'] + n['w'] / 2, n['y'] + (n['h'] - h) / 2
         p = sk.Paint(AntiAlias=True, Color=sk.Color(150, 142, 134, 150))
         for a, b, w, k in ((0, .0, .2, .19), (0, .21, .3, .3), (-.21, .21, .1, .3), (.21, .21, .1, .3), (-.085, .53, .13, .42), (.085, .53, .13, .42)):
             c.drawRoundRect(sk.Rect.MakeXYWH(x + (a - w / 2) * h, y + b * h, w * h, k * h), h * .02, h * .02, p)
+
+    def world(self, c, n):
+        """(26/12) Les pièces filmées par une case, en boîtes, par sa vraie caméra (Client/FaceCam)."""
+        import numpy as np
+        sk, w = self.sk, n['world']
+
+        def frame(v):
+            return np.array(v[:3], float), np.array(v[3:], float).reshape(3, 3)
+        eye, turn = frame(w['cam'])
+        tan = math.tan(math.radians(w['fov']) / 2)
+        sides = []
+        for p in w['parts']:
+            at, rot = frame(p['cf'])
+            half = np.array(p['s'], float) / 2
+            for axis in range(3):
+                for sign in (-1, 1):
+                    a, b = [i for i in range(3) if i != axis]
+                    quad = []
+                    for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                        q = np.zeros(3); q[axis] = sign; q[a] = u; q[b] = v
+                        quad.append(turn.T @ (at + rot @ (q * half) - eye))
+                    out = turn.T @ (rot[:, axis] * sign)
+                    mid = sum(quad) / 4
+                    if out @ mid >= 0 or any(q[2] > -.05 for q in quad):
+                        continue
+                    pts = [(n['x'] + n['w'] * (.5 + .5 * (q[0] / -q[2]) / (tan * n['w'] / n['h'])), n['y'] + n['h'] * (.5 - .5 * (q[1] / -q[2]) / tan)) for q in quad]
+                    light = .72 + .28 * max(0, float(out @ np.array([-.3, .56, .77])))
+                    sides.append((float(np.linalg.norm(mid)), pts, [v * light for v in p['c']]))
+        c.save(); c.clipRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h']))
+        if n.get('gradient'):
+            c.saveLayer()
+        for _, pts, col in sorted(sides, key=lambda s: -s[0]):
+            path = sk.Path(); path.moveTo(*pts[0])
+            for q in pts[1:]:
+                path.lineTo(*q)
+            path.close()
+            c.drawPath(path, sk.Paint(AntiAlias=True, Color=self.color(col)))
+        if n.get('gradient'):
+            p = sk.Paint(BlendMode=sk.BlendMode.kDstIn); self.shade(p, n, [255, 255, 255], 1)
+            c.drawRect(sk.Rect.MakeXYWH(n['x'], n['y'], n['w'], n['h']), p)
+            c.restore()
+        c.restore()
 
     def runs(self, line, t):
         """Le texte riche : les couleurs, les gras sont ignorés."""

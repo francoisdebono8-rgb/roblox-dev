@@ -33,14 +33,17 @@ test("the pages are behind the switch, and it is off",function()
 end)
 -- (26/12, passe commune 6) on in the place François plays in, off in the release until he says yes
 test("the switch: off for the players, on or off in Studio as the place says; the key goes both ways, nothing of it in the release",function()
-	local studio,set,config=true,nil,false
+	local studio,set,config,fight=true,nil,false,nil
 	local env={RunService={IsStudio=function() return studio end},workspace={GetAttribute=function(_,k) return if k=="NinjaUI4" then set else nil end},
-		game={GetService=function() return {NinjaDuel={Config="config"}} end},require=function() return {UI4=config} end}
+		game={GetService=function() return {NinjaDuel={Config="config"}} end},require=function() return {UI4=config,UI4Fight=fight} end}
 	local K=pure("PageKit",{"enabled"},env)({})
 	assert(K.enabled()==false,"on with nothing said")
 	set=true;assert(K.enabled()==true,"the work place does not open on them")
 	set=false;config=true;assert(K.enabled()==false,"F3 cannot show those before them once Config.UI4 is on")
 	set=nil;assert(K.enabled()==true,"Config.UI4 no longer turns them on")
+	-- (26/12) the duel's screen can stay with the one before while the rest goes out
+	assert(K.enabled("fight")==true);fight=false
+	assert(K.enabled("fight")==false and K.enabled()==true,"the duel's screen cannot be kept back alone");fight=nil
 	studio,config,set=false,false,true;assert(K.enabled()==false,"an attribute turns them on for the players")
 	config=true;assert(K.enabled()==true,"never on in the game")
 	-- build.py: the debug and the filming places, not the native battery, not the release (tests/test_build_isolation.py reads the places)
@@ -49,7 +52,7 @@ test("the switch: off for the players, on or off in Studio as the place says; th
 	-- the key: its module is a debug one, what it calls exists, each way
 	local Dev=fs.readFile("src/Client/DevPages.luau")
 	assert(string.find(Dev,"IsStudio() then return nil end",1,true) and string.find(Dev,"Enum.KeyCode.F3",1,true))
-	for file,call in {InkHud="function Ink:swap4(on)",TalkTag="function T.stop()",PageHud="function H.clear(self)",UI="function UI.pageHud(again)"} do
+	for file,call in {InkHud="function Ink:swap4(on)",TalkTag="function T.stop()",PageHud="function H.clear(self)",UI="function UI.pageHud(again)",FightHud="function F:turn(on:boolean)"} do
 		assert(string.find(fs.readFile("src/Client/"..file..".luau"),call,1,true),file.." no longer has "..call)
 	end
 	for _,file in {"InkHud","HubClient","UI","PageMenu","VillageHud"} do assert(not string.find(fs.readFile("src/Client/"..file..".luau"),"require(script.Parent.DevPages",1,true),file.." needs a debug module") end
@@ -62,7 +65,7 @@ test("F3 goes through all its steps both ways, and one that breaks does not stop
 	local said,done,set={},{},true
 	local Tag={start=function() table.insert(done,"tag on") end,stop=function() table.insert(done,"tag off") end}
 	local parts={PageKit={enabled=function() return set end},TalkTag=Tag,
-		UI={pageHud=function(again) assert(again==true);table.insert(done,"cards") end},
+		UI={pageHud=function(again) assert(again==true);table.insert(done,"cards") end,fightHud=function(again) assert(again==true) end},
 		PageHud={clear=function() table.insert(done,"cards off") end}}
 	local env={workspace={SetAttribute=function(_,k,v) assert(k=="NinjaUI4");set=v;table.insert(done,"switch") end},warn=function(t) table.insert(said,t) end,
 		script={Parent=setmetatable({},{__index=function(_,k) return k end})},require=function(k) return assert(parts[k],k) end,Enum={KeyCode={F3="F3"}}}
@@ -73,18 +76,18 @@ test("F3 goes through all its steps both ways, and one that breaks does not stop
 	local hub={markers={Lion={gui={Destroy=step("sign gone")}},Proctor=false},closePanels=step("close"),hideCard=step("card"),toggleMenu=step("menu"),
 		layout=step("layout"),refreshMarkers=function(self) assert(next(self.markers)==nil,"the old signs are still there");table.insert(done,"signs");self.markers.Lion={gui={Destroy=step("sign gone")}} end,refreshHud=step("hud"),
 		ink={swap4=function(_,on) table.insert(done,"swap "..tostring(on)) end}}
-	local ctx={hub=function() return hub end,ui={dressing={shown=function() return true end,close=step("dressing")}}}
+	local ctx={hub=function() return hub end,ui={fightScreen=step("fight"),dressing={shown=function() return true end,close=step("dressing")}}}
 	assert(Pages.flip(ctx)==false and #said==0,table.concat(said," "))
-	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap false, tag off, sign gone, cards, cards off, layout, signs, hud",table.concat(done,", "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap false, tag off, sign gone, cards, cards off, fight, layout, signs, hud",table.concat(done,", "))
 	assert(hub.tag==nil and Pages.line==Pages.words(false))
 	table.clear(done)
 	assert(Pages.flip(ctx)==true and #said==0,table.concat(said," "))
-	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap true, tag on, sign gone, cards, layout, signs, hud",table.concat(done,", "))
+	assert(table.concat(done,", ")=="dressing, close, card, menu, switch, swap true, tag on, sign gone, cards, fight, layout, signs, hud",table.concat(done,", "))
 	assert(hub.tag==Tag and Pages.line==Pages.words(true))
 	broken=true;Pages.flip(ctx)
 	assert(#said==1 and string.find(said[1],"DevPages, hub",1,true) and Pages.line==Pages.words(false),"a step that breaks takes the others with it")
 	-- in a duel's own place: no Konoha, no hub
-	table.clear(said);assert(Pages.flip({ui={}})==true and #said==0,table.concat(said," "))
+	table.clear(said);assert(Pages.flip({ui={fightScreen=step("fight")}})==true and #said==0,table.concat(said," "))
 end)
 test("the menu and the village's words go back and forth on the spot, both kept",function()
 	local made,shown=0,{}

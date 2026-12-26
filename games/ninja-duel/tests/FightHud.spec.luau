@@ -1,0 +1,289 @@
+-- (DEV 26/12, the DESIGN's V7) The fight's screen (Client/FightHud): made for real on stand-in screen objects
+-- (tools/ui/gui) and laid beside the mock-up's own measures (docs/design/systeme/maquettes/a-integrer/mesures.json),
+-- then its rules: what a seal shows, which face, which words, back and forth with the screen before it.
+-- How it looks is drawn by tools/ui/dessine.py (« combat », « impact ») and seen in Studio.
+local H=require("./Harness")
+local Gui=require("../tools/ui/gui")
+local fs=require("@lune/fs")
+local serde=require("@lune/serde")
+local roblox=require("@lune/roblox")
+local E=roblox.Enum
+local passed=0
+local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
+local env=H.envBase
+env.Instance={new=Gui.new}
+for _,k in {"UDim2","UDim","Vector2","Font","ColorSequence","ColorSequenceKeypoint","NumberSequence","NumberSequenceKeypoint","NumberRange","Rect"} do env[k]=roblox[k] end
+env.warn=function() end
+local frames={}
+local bar=0
+local before=env.game
+env.game={GetService=function(_,name)
+	if name=="Players" then return {LocalPlayer={DisplayName="ForgeStudio",UserId=1}} end
+	if name=="RunService" then return {IsStudio=function() return false end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end}} end
+	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(bar,0,1600,58),GetGuiInset=function() return roblox.Vector2.zero,roblox.Vector2.zero end} end
+	if name=="AssetService" or name=="EncodingService" or name=="TweenService" or name=="SoundService" or name=="ContentProvider" then return {} end
+	return before:GetService(name)
+end}
+local F=H.load("Client/FightHud")
+local Fighters=H.load("Shared/Fighters")
+local Art=H.load("Client/InkArt")
+
+-- ------------------------------------------------------------------ stand-ins
+local function box(parent,name) local g=Gui.new("Frame",parent);g.Name=name;return g end
+-- The screen before it, reduced to what the new one reads: which card shows, its key, its words.
+local function screen(w,h)
+	Gui.view={X=w,Y=h}
+	local gui=Gui.new("ScreenGui")
+	local hud=box(gui,"HUD");hud.Size=roblox.UDim2.fromScale(1,1);hud.BackgroundTransparency=1
+	local ui={gui=gui,hud=hud,hudK=1,techniqueButtons={},sealTurned=true}
+	for _,k in {"hp","enemy","comboMine","comboTheirs","ultimateScroll"} do ui[k]={box=box(hud,k)} end
+	for _,k in {"round","roundSub","jutsuRope","jutsuCaption","cue","hint","channel"} do ui[k]=Gui.new("TextLabel",hud);ui[k].Name=k end
+	ui.jutsuCaption.Visible=false
+	for i=1,5 do
+		local b=box(hud,"Card"..i);b.Visible=i<=4
+		ui.techniqueButtons[i]={box=b,key=Gui.new("TextLabel",b),status=Gui.new("TextLabel",b),icon=Gui.new("ImageLabel",b)}
+		ui.techniqueButtons[i].key.Text=tostring(i)
+	end
+	ui.awakening=function(a) return a.says end
+	ui.fullName=function(a) return a.who end
+	return ui
+end
+local function fighter(kit,extra)
+	local def=Fighters[kit]
+	local t={}
+	for _,s in def.Techniques do table.insert(t,{id=s.Id,name=s.Name,card=s.CardName,cost=s.Cost,remaining=0,condition=true}) end
+	local a={id=kit=="Lion" and "PlayerFighter" or "AIFighter",fighterId=kit,health=100,maxHealth=100,chakra=100,maxChakra=100,subCharges=2,techniques=t,ultimate=0,awaken=0,sealed=0,state="Neutral",who=string.upper(kit)}
+	for k,v in extra or {} do a[k]=v end
+	return a
+end
+local function duel(h,b,extra)
+	local d={phase="Duel",epoch=1,round=1,roundsToWin=2,wins={human=0,bot=0},human=h,bot=b,bodies={}}
+	for k,v in extra or {} do d[k]=v end
+	return d
+end
+local function run(fight,seconds) for _=1,math.ceil(seconds*60) do for _,fn in frames do fn(1/60) end end end
+-- the mock-up's two moments
+local measures=serde.decode("json",fs.readFile("docs/design/systeme/maquettes/a-integrer/mesures.json"))
+local function layers(page,name,inside)
+	local out={}
+	for _,l in measures[page].calques do if l.calque==name and (inside==nil or l.dans==inside) then table.insert(out,l) end end
+	assert(#out>0,page.." has no more "..name)
+	return out
+end
+local function near(what,got,want,slack)
+	for k,v in want do assert(math.abs(got[k]-v)<=(slack or 1.5),string.format("%s: %s is %.1f, the mock-up has %.1f",what,k,got[k],v)) end
+end
+local function at(l) return {x=l.x,y=l.y,w=l.l,h=l.h} end
+local function name(root,n,k)
+	local list={}
+	for _,d in root:GetDescendants() do if d.Name==n then table.insert(list,d) end end
+	return assert(list[k or 1],"no "..n)
+end
+
+-- ------------------------------------------------------------------ places
+test("on the mock-up's window, everything stands where the mock-up has it, at its size, in its colours",function()
+	bar=0
+	local ui=screen(1600,900)
+	local h,b=fighter("Lion",{health=82,chakra=62,ultimate=100,ultimateReady=true,who="FORGESTUDIO"}),fighter("Mirage",{health=55,chakra=80,subCharges=1,who="THE WANDERER"})
+	h.techniques[2].remaining=6
+	local fight=F.new(ui);fight:turn(true);fight:draw(duel(h,b),h,b,false)
+	local inks,discs=layers("combat","trait d'encre"),layers("combat","galet d'encre")
+	for i,side in {fight.mine,fight.his} do
+		near("wash "..i,Gui.box(side.wash),at(inks[i]))
+		near("disc "..i,Gui.box(side.disc),at(discs[i]))
+		local face=layers("combat",if i==1 then "portrait, focus" else "portrait, smug")[1]
+		near("face "..i,Gui.box(side.face),{y=face.y,h=face.h})
+		-- (a word: its line, the baseline with it)
+		local words=nil;for _,l in layers("combat","texte") do if l.mots==(if i==1 then "ForgeStudio" else "The Wanderer") then words=l end end
+		local n=Gui.box(side.name)
+		near("name "..i,{y=n.y,h=n.h,x=if i==1 then n.x else n.x+n.w},{y=words.y,h=words.h,x=if i==1 then words.x else words.x+words.l})
+		assert(side.name.Text==words.mots,side.name.Text)
+		near("life "..i,Gui.box(side.back),at(layers("combat","fond")[i*2-1]),2.6)
+		near("chakra "..i,Gui.box(side.chakraBack),at(layers("combat","fond")[i*2]),2.6)
+		local subs=layers("combat","icone sub")
+		for k=1,2 do
+			local s,l=Gui.box(side.subs[k]),subs[(i-1)*2+k]
+			assert(s.x<=l.x and s.y<=l.y and s.x+s.w>=l.x+l.l and s.y+s.h>=l.y+l.h-.5,"substitution "..k.." of side "..i)
+		end
+	end
+	assert(fight.his.subs[1].ImageTransparency==0 and fight.his.subs[2].ImageTransparency==.7,"the one he spent")
+	local round=layers("combat","galet d'encre","le round")[1]
+	near("the middle disc",Gui.box(fight.mid),at(round))
+	local r=Gui.box(fight.round);near("the round's words",{y=r.y,h=r.h,mid=r.x+r.w/2},{y=112,h=20,mid=800})
+	for i,tech in {"Phoenix Flower","Great Fireball","Wire Trap","Chidori"} do
+		local seal,inside=fight.seals[i],"technique "..tech
+		near(tech,Gui.box(seal.box),at(layers("combat","galet d'encre",inside)[1]))
+		near(tech.."'s key",Gui.box(seal.key.cap),at(layers("combat","touche",inside)[1]))
+		local texts=layers("combat","texte",inside)
+		local price,title=texts[#texts-1],texts[#texts]
+		local p=Gui.box(seal.price);near(tech.."'s price",{x=p.x,mid=p.y+p.h/2,size=seal.price.TextSize},{x=price.x,mid=price.y+price.h/2,size=price.h})
+		local t=Gui.box(seal.name);near(tech.."'s name",{y=t.y,mid=t.x+t.w/2,size=seal.name.TextSize},{y=title.y,mid=title.x+title.l/2,size=title.h})
+	end
+	near("ready",Gui.box(fight.seals[1].full),at(layers("combat","prete","technique Phoenix Flower")[1]))
+	local six=Gui.box(fight.seals[2].left);local said=layers("combat","texte","technique Great Fireball")[1]
+	assert(said.mots=="6" and fight.seals[2].left.Text=="6");near("the seconds",{mid=six.y+six.h/2,x=six.x+six.w/2},{mid=said.y+said.h/2,x=said.x+said.l/2},2)
+	near("the ultimate",Gui.box(fight.ult.box),at(layers("combat","galet","l'ultime")[1]))
+	near("its ink",Gui.box(fight.ult.ink),at(layers("combat","l'encre tourne","l'ultime")[1]))
+	near("its key",Gui.box(fight.ult.key.cap),at(layers("combat","touche","l'ultime")[1]))
+	near("its band",Gui.box(fight.ult.band),at(layers("combat","trait","l'ultime")[1]))
+	local word=layers("combat","texte","l'ultime")[2]
+	local w=Gui.box(fight.ult.word);near("its word",{mid=w.x+w.w/2,y=w.y+w.h/2,size=fight.ult.word.TextSize},{mid=word.x+word.l/2,y=word.y+word.h/2,size=word.h})
+	-- the colours
+	local function hex(c) return "#"..string.upper(c:ToHex()) end
+	assert(hex(fight.mine.fill.ImageColor3)==layers("combat","vie")[1].couleur,"life")
+	assert(hex(fight.mine.chakra.ImageColor3)==layers("combat","vie")[2].couleur,"chakra")
+	assert(hex(fight.mine.back.ImageColor3)==layers("combat","fond")[1].couleur,"the well")
+	assert(hex(fight.seals[1].price.TextColor3)=="#BFDCFB" and hex(fight.seals[1].drop.ImageColor3)==layers("combat","icone chakra","technique Phoenix Flower")[1].couleur,"the price")
+	assert(hex(fight.seals[2].name.TextColor3)==layers("combat","texte","technique Great Fireball")[4].couleur,"a name that cannot go")
+end)
+test("the blow's moment: what it took stays in ivory, then drains; the combo at its place; the price he cannot pay goes out",function()
+	bar=0
+	local ui=screen(1600,900)
+	local h,b=fighter("Lion",{health=82,chakra=20,ultimate=100,ultimateReady=true,ultimateSay="TOO FAR"}),fighter("Mirage",{health=55,comboHits=6})
+	local fight=F.new(ui);fight:turn(true)
+	fight:draw(duel(h,b),h,b,false);run(fight,.2)
+	assert(not fight.his.trail.Visible,"a fighter seen for the first time already bleeds")
+	b.health=31;b.comboHits=7
+	fight:draw(duel(h,b),h,b,false);run(fight,.1)
+	assert(fight.his.trail.Visible and math.abs(fight.his.lag.x-.55)<.01,"what the blow took is not told")
+	local lost,life=layers("combat-impact","vie")[3],layers("combat-impact","vie")[4]
+	local function hex(c) return "#"..string.upper(c:ToHex()) end
+	assert(hex(fight.his.trail.ImageColor3)==lost.couleur and hex(fight.his.fill.ImageColor3)==life.couleur,"its two inks")
+	-- (os.clock is the real one: the wait is not run here)
+	fight.his.waitAt=os.clock()-1;run(fight,2)
+	assert(not fight.his.trail.Visible,"it never drains")
+	-- his combo, turned round its corner at 72 %, 30 % of the screen
+	local box,turn=Gui.box(fight.hits.box),math.rad(F.HITS.turn)
+	local cx,cy=box.x+box.w/2,box.y+box.h/2
+	near("the combo's corner",{x=cx-math.cos(turn)*box.w/2+math.sin(turn)*box.h/2,y=cy-math.sin(turn)*box.w/2-math.cos(turn)*box.h/2},{x=1600*.72,y=900*.30})
+	assert(fight.hits.box.Visible and fight.hits.number.text=="7" and fight.hits.word.Text=="hits")
+	-- what he cannot pay
+	assert(fight.seals[1].sign.ImageTransparency==0,"twenty of chakra pay twenty")
+	assert(fight.seals[4].sign.ImageTransparency>.4 and hex(fight.seals[4].price.TextColor3)=="#8C99C8")
+	-- the ultimate says why, on night ink
+	assert(fight.ult.word.Text=="Too far" and hex(fight.ult.band.ImageColor3)=="#141A30" and hex(fight.ult.key.cap.BackgroundColor3)=="#F3EAD8")
+	b.comboHits=0;fight.hits.last=os.clock()-1;fight:draw(duel(h,b),h,b,false)
+	assert(not fight.hits.box.Visible,"a combo that is over stays")
+end)
+test("Roblox's own buttons: nothing under them, both sides as long, the score stays in the middle",function()
+	for _,v in {{1600,900,162},{1280,720,162},{1292,860,162},{1920,1080,162},{844,390,104},{749,388,104},{2560,1080,162},{1024,768,162}} do
+		bar=v[3]
+		local ui=screen(v[1],v[2])
+		local h,b=fighter("Lion",{health=100}),fighter("Mirage")
+		local fight=F.new(ui);fight:turn(true);fight:draw(duel(h,b),h,b,false)
+		local where=v[1].."x"..v[2]
+		local face,mine,his,mid=Gui.box(fight.mine.face),Gui.box(fight.mine.back),Gui.box(fight.his.back),Gui.box(fight.mid)
+		assert(face.x>=v[3],where..": his face under them, at "..face.x)
+		assert(math.abs(mine.w-his.w)<.6,where..": one life is longer than the other")
+		assert(math.abs(mid.x+mid.w/2-v[1]/2)<1,where..": the score is not in the middle")
+		assert(mine.x+mine.w<=mid.x and his.x>=mid.x+mid.w,where..": a life goes under the score")
+		assert(Gui.box(fight.his.face).x+Gui.box(fight.his.face).w<=v[1]+1,where..": out of the window")
+		assert(mine.w>v[1]*.13,where..": "..math.floor(mine.w).." px of life")
+		bar=0
+	end
+end)
+
+-- ------------------------------------------------------------------ what it says
+test("each technique of the eight, and each ultimate, has a sign that is drawn",function()
+	local n=0
+	for _,id in H.load("Shared/BetaRoster") do
+		local def=Fighters[id]
+		for _,list in {def.Techniques,def.SealJutsu or {}} do
+			for _,t in list do n+=1;local s=F.sign(t.Id);assert(s~="techniques",t.Id.." has no sign");assert(Art.signs[s],t.Id..": « "..s.." » is not drawn") end
+		end
+		assert(Art.signs[assert(F.ULTIMATE[id],id.." has no sign for its ultimate")])
+	end
+	assert(n>=60,n.." techniques only")
+	for _,s in F.CHAKRA_SIGNS do assert(Art.signs[s],s) end
+	assert(Art.signs.sub and Art.signs.padlock)
+end)
+test("the face of the moment, the DESIGN's list: the blow for a third of a second, then what he is in",function()
+	local function m(a,o,s) local p={health=100,maxHealth=100,state="Neutral"};for k,v in a do p[k]=v end;return F.mood(p,o,s) end
+	assert(m({})=="calm" and m({state="Guarding"})=="focus" and m({},nil,true)=="hurt" and F.STRUCK==.35)
+	assert(m({health=24})=="tired" and m({health=26})=="calm" and m({ultimateReady=true})=="smug")
+	assert(m({ultClip="x",state="Attacking"})=="rage","the ultimate that goes")
+	assert(m({health=20,ultimateReady=true})=="tired","he has the ultimate and nothing left")
+	assert(m({health=0})=="shut" and m({},"won")=="joy" and m({},"lost")=="shut" and F.mood(nil)=="calm")
+	for _,mood in F.FACES do assert(H.load("Client/InkPictures")["face_"..mood],mood.." is not drawn") end
+end)
+test("a line of the fight in small letters, the keys as they are on the keyboard",function()
+	assert(F.line("KNOCK AWAY • E TO CHASE")=="Knock away • E to chase",F.line("KNOCK AWAY • E TO CHASE"))
+	assert(F.line("HIT = Q TO ESCAPE")=="Hit = Q to escape")
+	assert(F.line("SHIFT — LOCK ON HIM")=="SHIFT — Lock on him")
+	assert(F.line("SŌSHŪHA")=="Sōshūha" and F.line("A CLEAN HIT")=="A clean hit",F.line("A CLEAN HIT"))
+	assert(F.line("R1 + □")=="R1 + □" and F.line("STRIKE X3")=="Strike x3" and F.line(nil)=="" and F.line("")=="")
+	assert(F.line("Already small, left alone")=="Already small, left alone")
+end)
+test("what is written under his chakra: only what changes the fight, the seconds apart from their number",function()
+	local words,own=F.under({says=1},"BYAKUGAN FULL FIELD  7.2s",2)
+	assert(words=="Byakugan full field 7.2 s, 2 clones" and own,words)
+	assert(F.under({},nil,0)=="" and F.under({chakraRegen=.6},nil,0)=="Chakra slowed" and F.under({chakraRegen=0,tenketsuSevere=true},nil,0)=="Chakra almost sealed")
+	assert(F.under({sealed=1.25,chakraRegen=.5},nil,1)=="Jutsu sealed 1.2 s, 1 clone" or F.under({sealed=1.25,chakraRegen=.5},nil,1)=="Jutsu sealed 1.3 s, 1 clone",F.under({sealed=1.25,chakraRegen=.5},nil,1))
+end)
+test("a seal: full when it goes, it fills from the foot over the longest wait seen, closed it has a padlock",function()
+	local h={chakra=50}
+	local t=F.tech({cost=20,remaining=0,condition=true},h);assert(t.ready and t.part==1 and t.why==nil)
+	t=F.tech({cost=20,remaining=3,condition=true},h,12);assert(not t.ready and math.abs(t.part-.75)<1e-6)
+	t=F.tech({cost=20,remaining=3,condition=true},h);assert(t.part==0,"seen for the first time, it starts empty")
+	assert(F.tech({cost=60,remaining=0,condition=true},h).poor and not F.tech({cost=60,remaining=0,condition=true},h).ready)
+	assert(F.tech({cost=0,remaining=0,condition=false,requires="Target"},h).why=="Out of range")
+	assert(F.tech({cost=0,remaining=0,condition=false,requires="Anchor"},h).why=="Needs a seal")
+	t=F.tech({cost=0,remaining=0,condition=true,locked=true},h);assert(t.shut and not t.ready)
+	t=F.tech({cost=0,remaining=0,condition=true},{chakra=50,sealed=2});assert(t.left==2 and not t.ready,"his chakra is sealed, it says ready")
+	assert(F.ready(57,false)=="57%" and F.ready(100,true)=="Ready" and select(2,F.ready(100,true)) and F.ready(100,true,"NEEDS A CLONE")=="Needs a clone" and not select(2,F.ready(100,true,"NEEDS A CLONE")))
+	assert(F.score({human=1,bot=0},2)=="1–0" and F.score({human=0,bot=0},1)==nil)
+end)
+test("the row follows what the screen before it decided: the cards that show, their keys, the page held",function()
+	bar=0
+	local ui=screen(1600,900)
+	local h,b=fighter("Lion"),fighter("Mirage")
+	local fight=F.new(ui);fight:turn(true)
+	ui.techniqueButtons[3].box.Visible=false;ui.techniqueButtons[4].box.Visible=false;ui.techniqueButtons[1].key.Text="□"
+	ui.ultimateScroll.box.Visible=false
+	fight:draw(duel(h,b),h,b,true)
+	assert(fight.seals[2].box.Visible and not fight.seals[3].box.Visible and not fight.ult.box.Visible,"a card it hid is shown")
+	assert(fight.seals[1].key.text.Text=="□")
+	-- two cards: they stand at the right end
+	local right=Gui.box(fight.seals[2].box);assert(math.abs(right.x+right.w-(1600-F.SEAL.edge))<1,"the row does not end at its edge")
+	-- the seals' page
+	for i=1,4 do ui.techniqueButtons[i].box.Visible=true end
+	ui.jutsuCaption.Visible=true;ui.jutsuCaption.Text="C +"
+	h.sealReady={[2]={remaining=3.2}}
+	fight:draw(duel(h,b,{sealPage=true}),h,b,false)
+	assert(fight.seals[2].name.Text==Fighters.Lion.SealJutsu[2].Name and fight.seals[2].left.Text=="4" and fight.chord.Visible and fight.chord.Text=="C +")
+	-- a technique closed by the tree: what opens it, no price, no seconds
+	h.techniques[1].locked=true;ui.techniqueButtons[1].status.Text="ON YOUR TREE"
+	ui.jutsuCaption.Visible=false
+	fight:draw(duel(h,b),h,b,false)
+	local s=fight.seals[1]
+	assert(s.lock.Visible and s.name.Text=="On your tree" and not s.price.Visible and s.left.Text=="" and not s.full.Visible)
+end)
+test("it goes back to the screen before it, whole, and comes again",function()
+	bar=0
+	local ui=screen(1600,900)
+	ui.cue.FontFace=roblox.Font.new("rbxasset://fonts/families/Oswald.json")
+	local gold=roblox.Color3.fromRGB(200,160,60);ui.cue.TextColor3=gold
+	local h,b=fighter("Lion"),fighter("Mirage")
+	local fight=F.new(ui)
+	local function where() local out={};for _,g in fight:before() do table.insert(out,g.Parent.Name) end return out end
+	fight:turn(true);fight:draw(duel(h,b),h,b,false)
+	for _,p in where() do assert(p=="Before","one of the old ones still shows") end
+	assert(fight.root.Visible and string.find(tostring(ui.cue.FontFace.Family),"12187365364") and ui.cue:GetAttribute("OwnColors"))
+	fight:turn(false)
+	for _,p in where() do assert(p=="HUD","one of the old ones is lost") end
+	assert(not fight.root.Visible and string.find(tostring(ui.cue.FontFace.Family),"Oswald") and ui.cue.TextColor3==gold and ui.cue:GetAttribute("OwnColors")==nil)
+	fight:draw(duel(h,b),h,b,false) -- (off: it does nothing)
+	fight:turn(true);fight:draw(duel(h,b),h,b,false)
+	assert(fight.root.Visible and fight.seals[1].box.Visible)
+end)
+test("one round only: no score to tell, no disc",function()
+	bar=0
+	local ui=screen(1600,900)
+	local h,b=fighter("Lion"),fighter("Mirage")
+	local fight=F.new(ui);fight:turn(true);fight:draw(duel(h,b,{roundsToWin=1}),h,b,false)
+	assert(not fight.mid.Visible and not fight.round.Visible)
+	fight:draw(duel(h,b,{wins={human=1,bot=0},round=2}),h,b,false)
+	assert(fight.mid.Visible and fight.tally.Text=="1–0" and fight.round.Text=="Round 2")
+end)
+for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end
+print("NinjaDuel the fight's screen (DESIGN V7): "..passed.." PASS (headless; the look is a Studio check)")

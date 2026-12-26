@@ -1806,6 +1806,7 @@ local function fullName(actor)
 	local def=Fighters[actor.fighterId]
 	return if def then KitTexts.fullName(actor.fighterId) else Text.upper(actor.fighter or "")
 end
+UI.fullName=fullName
 -- (pure) The name over a life bar: on a phone, where it has 100 px, without its THE.
 function UI.plateName(name,phone)
 	if not phone then return name end
@@ -2015,6 +2016,28 @@ function UI.pageHud(again)
 		pageHud=ok and m or false
 	end
 	return pageHud or nil
+end
+-- (DEV 26/12, the DESIGN's V7) The fight's screen in the menu's language (Client/FightHud), behind the same switch: made at
+-- the first duel drawn with it, kept after. nil: the one before it.
+local fightHud=nil
+function UI.fightHud(again)
+	if again then fightHud=nil end
+	if fightHud==nil then
+		local ok,m=pcall(function() return require(script.Parent.PageKit).enabled("fight") and require(script.Parent.FightHud) end)
+		if not ok then warn("[FightHud] "..tostring(m)) end
+		fightHud=ok and m or false
+	end
+	return fightHud or nil
+end
+function UI:fightScreen()
+	local Fight=UI.fightHud()
+	if Fight and self.fight==nil then
+		local ok,made=pcall(Fight.new,self)
+		if not ok then warn("[FightHud] "..tostring(made)) end
+		self.fight=ok and made or false
+	end
+	if self.fight then self.fight:turn(Fight~=nil) end
+	return if Fight and self.fight then self.fight else nil
 end
 function UI.ultimateScroll(scroll,actor,pad,shown)
 	if not scroll then return end
@@ -2273,6 +2296,7 @@ function UI:faceCams(data,mine,theirs)
 	if not ok then return end
 	local now=os.clock()
 	pcall(self.dare,self,data,mine,theirs,FaceCam,now)
+	if self.fight and self.fight.on then self.fight:faces(data,mine,theirs,FaceCam,now) return end
 	for _,pair in {{self.hp,mine},{self.enemy,theirs}} do
 		local widget,model=pair[1],pair[2]
 		if widget.faceCam==nil and widget.medallion then
@@ -2676,7 +2700,10 @@ function UI:render(data)
 	if not otherPage then for i=#h.techniques+1,5 do self.techniqueButtons[i].box.Visible=false end end
 	-- (DESIGN 25/12, audit UI 28) behind the switch: the price in its place, the symbol fills again
 	local PageHud=UI.pageHud()
-	if PageHud then PageHud.cards(self,h,otherPage);PageHud.ticks(self,data.tutorial) end
+	if PageHud then
+		if not UI.fightHud() then PageHud.cards(self,h,otherPage) end
+		PageHud.ticks(self,data.tutorial)
+	end
 	-- the rope over the scrolls, as long as the row
 	local shown=if chakraPage then #ChakraMoves.Slots elseif sealPage then math.min(#second,5) else #h.techniques
 	self.jutsuRope.Visible=shown>0
@@ -2766,6 +2793,12 @@ function UI:render(data)
 	self.lastHuman=h
 	self.controlsChip.Text=(if pad then Controls.padText("OPTIONS") else "TAB").."   CONTROLS"
 	self.controlsChip.Visible=(os.clock()<(self.helpUntil or 0) or data.tutorial~=nil) and not data.touch
+	-- (26/12, the DESIGN's V7) behind the switch, the screen drawn over all this: it reads what is decided above
+	local fight=self:fightScreen()
+	if fight then
+		local ok,err=pcall(fight.draw,fight,data,h,b,pad)
+		if not ok and not self.fightSaid then self.fightSaid=true;warn("[FightHud] "..tostring(err)) end
+	end
 	local won=data.winner=="PlayerFighter"
 	local winner=if won then h else b
 	self.resultTitle.Text=(if won then "VICTORY" else "DEFEAT")..(if (data.roundsToWin or 1)>1 and data.wins then string.format("  %d–%d",data.wins.human or 0,data.wins.bot or 0) else "")

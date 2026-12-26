@@ -65,7 +65,7 @@ function Signal:Fire(...) for _,c in table.clone(self.list) do if c.Connected th
 local M={}
 local raw=setmetatable({},{__mode="k"})
 -- (a page is laid out again only after a change that moves something)
-local STILL={BackgroundColor3=true,BackgroundTransparency=true,TextColor3=true,TextTransparency=true,ImageColor3=true,ImageTransparency=true,Color=true,Transparency=true,ZIndex=true,Rotation=true,Name=true,Image=true,Active=true,Thickness=true}
+local STILL={ImageContent=true,ImageRectOffset=true,ImageRectSize=true,BackgroundColor3=true,BackgroundTransparency=true,TextColor3=true,TextTransparency=true,ImageColor3=true,ImageTransparency=true,Color=true,Transparency=true,ZIndex=true,Rotation=true,Name=true,Image=true,Active=true,Thickness=true}
 local version,kept=0,setmetatable({},{__mode="k"})
 -- What Roblox would refuse: a property its class does not have, read only, or a value of
 -- another type (Roblox's own list, from Lune). {["TextLabel.Foo: …"]=true}
@@ -106,6 +106,8 @@ local function set(o,k,v)
 	-- (mesuré dans Studio le 23/12 : les deux vont ensemble, couper le retour à la ligne
 	-- arrête aussi la mise à l'échelle)
 	if k=="TextScaled" and v==true then r.props.TextWrapped=true end
+	-- (une police donnée par FontFace : Font ne nomme plus l'ancienne)
+	if k=="FontFace" then r.props.Font=E.Font.Unknown end
 	if k=="TextWrapped" and v==false then r.props.TextScaled=false end
 	local s=r.changed[k];if s then s:Fire() end
 	if r.events.Changed then r.events.Changed:Fire(k) end
@@ -210,6 +212,11 @@ function Gui.fontOf(o)
 	local face=r.props.FontFace
 	if face then
 		local f=tostring(face.Family)
+		-- (26/12) Inter, la police de lecture du DESIGN (Client/Ink.FONT)
+		if string.find(f,"12187365364") then
+			local w=tostring(face.Weight)
+			return if string.find(w,"SemiBold") then "interhalf" elseif string.find(w,"Bold") then "inter" else "interbody"
+		end
 		if string.find(f,"Oswald") then return "title" end
 		if string.find(f,"Comic") or string.find(f,"Cartoon") then return "voice" end
 		local w=tostring(face.Weight)
@@ -472,9 +479,20 @@ function Gui.dump(root)
 			n.text.old=not r.props.FontFace and o.Font==E.Font.Bangers or nil
 			if o.TextStrokeTransparency<1 then table.insert(n.strokes,{c=c3(o.TextStrokeColor3),a=1-o.TextStrokeTransparency,t=1,border=false}) end
 		elseif r.class=="ImageLabel" or r.class=="ImageButton" then
-			n.image={id=o.Image,c=c3(o.ImageColor3),a=1-o.ImageTransparency,mode=o.ScaleType.Name,slice={o.SliceCenter.Min.X,o.SliceCenter.Min.Y,o.SliceCenter.Max.X,o.SliceCenter.Max.Y},ss=o.SliceScale*b.s,
+			-- (26/12) une image faite en mémoire (Client/Ink) : son numéro, écrite à côté par apercu.luau
+			local made=r.props.ImageContent
+			n.image={id=if type(made)=="table" and made.made then "mem:"..made.made.id else o.Image,c=c3(o.ImageColor3),a=1-o.ImageTransparency,mode=o.ScaleType.Name,slice={o.SliceCenter.Min.X,o.SliceCenter.Min.Y,o.SliceCenter.Max.X,o.SliceCenter.Max.Y},ss=o.SliceScale*b.s,
 				tile={o.TileSize.X.Offset*b.s+o.TileSize.X.Scale*b.w,o.TileSize.Y.Offset*b.s+o.TileSize.Y.Scale*b.h},rect={o.ImageRectOffset.X,o.ImageRectOffset.Y,o.ImageRectSize.X,o.ImageRectSize.Y}}
-		elseif r.class=="ViewportFrame" then n.viewport=true
+		elseif r.class=="ViewportFrame" then
+			n.viewport=true
+			-- (26/12) la tête filmée du combat (Client/FaceCam) : ses pièces et sa caméra, pour la voir où elle est vraiment
+			local lens=o.CurrentCamera
+			if o.Name=="FaceCam" and lens then
+				n.world={cam={lens.CFrame:GetComponents()},fov=lens.FieldOfView,parts={}}
+				for _,d in o:GetDescendants() do
+					if d:IsA("BasePart") and d.Transparency<1 then table.insert(n.world.parts,{cf={d.CFrame:GetComponents()},s={d.Size.X,d.Size.Y,d.Size.Z},c=c3(d.Color)}) end
+				end
+			end
 		elseif r.class=="CanvasGroup" then n.group=1-o.GroupTransparency
 		elseif r.class=="ScrollingFrame" and b.canvas then n.scroll={th=o.ScrollBarThickness,ch=b.canvas.h,cw=b.canvas.w,at=o.CanvasPosition.Y,c=c3(o.ScrollBarImageColor3),a=1-o.ScrollBarImageTransparency} end
 		local kids={}

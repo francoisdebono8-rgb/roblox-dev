@@ -204,6 +204,8 @@ local function unfold(name)
 	local Art=require(script.Parent.InkArt)
 	-- (the techniques' drawings are a pack of their own, opened by the page that shows them)
 	if not Art.at[name] and string.sub(name,1,5)=="tech_" then Art=require(script.Parent.InkTech) end
+	-- (DEV 26/12) the life's brush stroke, the one drawing the duel's screen adds (Client/FightHud)
+	if not Art.at[name] and string.sub(name,1,5)=="duel_" then Art=require(script.Parent.InkDuel) end
 	local a=Art.at[name]
 	if not a then return nil end
 	local w,h,n=a[2],a[3],a[2]*a[3]

@@ -5,6 +5,8 @@ return {
 	-- Dressing): off until François validates them; the lab turns them on with
 	-- the workspace attribute NinjaUI4 (Studio only).
 	UI4 = false,
+	-- (26/12) the duel's screen goes out with them (Client/FightHud); false: the menu and the village without it.
+	UI4Fight = true,
 	ArenaRadius = 143, ArenaHeight = 76, WalkSpeed = 19, JumpPower = 68, Chakra = 100,
 	ChakraRegen = 9, GuardDrain = 19, GuardChip = 0.12,
 	GuardBreak = 0.65, HitStun = 0.22, InterruptStun = 0.42,

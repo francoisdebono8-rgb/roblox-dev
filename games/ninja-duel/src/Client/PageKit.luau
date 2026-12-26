@@ -28,13 +28,15 @@ local K={}
 
 -- ------------------------------------------------------------------ the switch
 -- (26/12, passe commune 6) in Studio the attribute decides, on or off, when it is there: build.py sets it in
--- the work places, F3 turns it (Client/DevPages).
-function K.enabled():boolean
-	local on=false
+-- the work places, F3 turns it (Client/DevPages). `part`: "fight", the duel's screen (Client/FightHud), can stay
+-- with the ones before while the menu and the village go out (Config.UI4Fight).
+function K.enabled(part:string?):boolean
+	local on,fight=false,true
 	pcall(function()
 		local Config=require(game:GetService("ReplicatedStorage").NinjaDuel.Config)
-		on=Config.UI4==true
+		on=Config.UI4==true;fight=Config.UI4Fight~=false
 	end)
+	if part=="fight" and not fight then return false end
 	pcall(function()
 		if not RunService:IsStudio() then return end
 		local set=workspace:GetAttribute("NinjaUI4")

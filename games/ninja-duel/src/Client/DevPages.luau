@@ -1,8 +1,8 @@
 -- (26/12, passe commune 6) The work places open on the DESIGN's new screens: build.py sets the workspace's
 -- NinjaUI4 there, the release keeps the screens before them until François says yes (Config.UI4). F3 goes
 -- from the ones to the others, on the spot, so that he compares them where he plays: the menu, what is
--- written over the village, the words over the people, the techniques, the dressing room, the jutsu's
--- cards in a duel. What is made once stays new until the next Play: the painted map and the big map's page,
+-- written over the village, the words over the people, the techniques, the dressing room, the whole screen
+-- of a duel. What is made once stays new until the next Play: the painted map and the big map's page,
 -- the pebbles of the street's keys, the cut of the clothes.
 -- Studio and the debug places only (build.py leaves every Dev* source out of the release).
 local Pages={}
@@ -52,6 +52,10 @@ function Pages.flip(ctx)
 			local UI=require(script.Parent.UI)
 			UI.pageHud(true)
 			if not want then require(script.Parent.PageHud).clear(ctx.ui) end
+		end)
+		try("fight",function()
+			require(script.Parent.UI).fightHud(true)
+			ctx.ui:fightScreen()
 		end)
 	end
 	-- (the round map is larger on the new ones: everything set again for this window)

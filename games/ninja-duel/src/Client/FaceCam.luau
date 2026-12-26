@@ -118,7 +118,9 @@ end
 -- looks, not the chest: running, the torso leans and turns up to 40° away
 -- and the lens filmed the cheek. The torso is the fallback when the head
 -- looks straight up or down.
-function FaceCam.lens(head,torso)
+-- (26/12, the DESIGN's V7) `turn`: the lens goes round him, degrees; under zero it stands off his right
+-- shoulder, and he looks to the right of the picture.
+function FaceCam.lens(head,torso,turn)
 	local front=head.CFrame.LookVector
 	front=Vector3.new(front.X,0,front.Z)
 	if front.Magnitude<.25 and torso then front=torso.CFrame.LookVector;front=Vector3.new(front.X,0,front.Z) end
@@ -134,6 +136,7 @@ function FaceCam.lens(head,torso)
 	toward=if toward.Magnitude>.2 then toward.Unit else look
 	local above=Vector3.yAxis*(1-k)+up*k
 	above=if above.Magnitude>.2 and math.abs(above.Unit:Dot(toward))<.96 then above.Unit else up
+	if turn and turn~=0 then toward=CFrame.fromAxisAngle(above,math.rad(turn)):VectorToWorldSpace(toward) end
 	local at=target+toward*FaceCam.DISTANCE+above*FaceCam.LIFT
 	return CFrame.lookAt(at,target-above*.08,above)
 end
@@ -166,6 +169,13 @@ end
 function FaceCam.roll(plate,lens)
 	local right=lens:VectorToObjectSpace(-plate.CFrame.RightVector)
 	return -math.deg(math.atan2(right.Y,right.X))
+end
+
+-- How wide and how tall a plate's drawing is seen (1: full face), once it is turned from the lens. (pure)
+function FaceCam.flat(plate,lens)
+	local r=lens:VectorToObjectSpace(plate.CFrame.RightVector)
+	local u=lens:VectorToObjectSpace(plate.CFrame.UpVector)
+	return math.sqrt(r.X*r.X+r.Y*r.Y),math.sqrt(u.X*u.X+u.Y*u.Y)
 end
 
 -- What is copied from a drawing to its copy, by class.
@@ -223,8 +233,20 @@ function FaceCam.mirror(source,pairs)
 end
 
 -- ------------------------------------------------------------------ the case
-function FaceCam.new(parent)
+-- (DEV 26/12, the DESIGN's V7: « la tête du vrai personnage, avec un de nos visages posé devant ») `options`:
+--   turn     where the lens stands round him (FaceCam.lens): each of the two looks to the middle of the screen
+--   sketch   function(mood) -> one of the DESIGN's drawn faces (Client/Ink.picture; it may yield), laid on the
+--            front of his head in place of his own; `express` then takes its names (calm, focus, hurt…). Someone
+--            masked keeps the face he has: `sketched` says which.
+FaceCam.SKETCH=.93 -- its side, of the head's width (Client/PageActor.PLATE)
+function FaceCam.masked(model)
+	for _,d in model:GetDescendants() do if d:IsA("BasePart") and string.sub(d.Name,1,4)=="Mask" and d.Transparency<1 then return true end end
+	return false
+end
+function FaceCam.new(parent,options)
 	local self=setmetatable({},FaceCam)
+	self.turn=options and options.turn or nil
+	self.sketchOf=options and options.sketch or nil
 	local view=Instance.new("ViewportFrame")
 	view.Name="FaceCam";view.Size=UDim2.fromScale(1,1);view.BackgroundTransparency=1;view.BorderSizePixel=0
 	view.Ambient=Color3.fromRGB(205,195,185);view.LightColor=Color3.fromRGB(255,244,228);view.LightDirection=FaceCam.LIGHT
@@ -237,6 +259,12 @@ function FaceCam.new(parent)
 	overlay.ZIndex=view.ZIndex+1
 	overlay.Parent=parent
 	self.view,self.lens,self.overlay,self.parent=view,lens,overlay,parent
+	if self.sketchOf then
+		local im=Instance.new("ImageLabel")
+		im.Name="Sketch";im.BackgroundTransparency=1;im.BorderSizePixel=0;im.AnchorPoint=Vector2.new(.5,.5);im.Visible=false
+		im.ZIndex=overlay.ZIndex+1;im.Parent=overlay
+		self.sketch=im
+	end
 	self.copies={};self.plates={}
 	self.mirrorAt=0
 	return self
@@ -382,14 +410,17 @@ function FaceCam:watch(model,now)
 		self.addedConn=model.DescendantAdded:Connect(function(d) if d:IsA("BasePart") or d:IsA("WeldConstraint") then self.added=true end end)
 	end)
 	local bare=FaceCam.needsCartoon(model:FindFirstChild("Head"))
+	self.sketched=self.sketchOf~=nil and not FaceCam.masked(model)
 	for _,part in FaceCam.collect(model) do
 		local ok,copy=pcall(still,part)
 		-- (DESIGN 27/11, seen in the game: a white head) the dynamic head's
 		-- texture draws white in a ViewportFrame: its skin colour instead, the
 		-- manga face goes over it
 		if ok and copy and bare and part.Name=="Head" and copy:IsA("MeshPart") then pcall(function() copy.TextureID="" end) end
+		if ok and copy and self.sketched and part.Name=="Head" then for _,d in copy:GetDescendants() do if d:IsA("Decal") then d:Destroy() end end end
 		if ok and copy then copy.Parent=self.view;table.insert(self.copies,{part=part,copy=copy}) end
 	end
+	if self.sketched then return end -- (his face is the drawing, FaceCam:step lays it)
 	for _,p in model:GetChildren() do
 		if FaceCam.PLATES[p.Name] and p:IsA("BasePart") then
 			local drawing=p:FindFirstChild("Drawing")
@@ -447,6 +478,16 @@ end
 -- quick flicker reads.
 function FaceCam:express(name,now)
 	now=now or os.clock()
+	if self.sketched then
+		-- (the one he has stays until the new one is made)
+		if name==self.drawnMood then return end
+		self.drawnMood=name
+		task.spawn(function()
+			local picture=self.sketchOf(name)
+			if picture and self.drawnMood==name and self.sketch then self.sketch.ImageContent=picture end
+		end)
+		return
+	end
 	if name==nil and self.mood and now<(self.expressionUntil or 0) then return end
 	if name==self.mood then return end
 	self.mood=name
@@ -470,7 +511,7 @@ function FaceCam:step(now)
 		if c.part.Parent then c.copy.CFrame=c.part.CFrame;c.copy.Transparency=c.part.Transparency end
 	end
 	local torso=model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
-	local lens=FaceCam.lens(head,torso)
+	local lens=FaceCam.lens(head,torso,self.turn)
 	self.lens.CFrame=lens
 	self.view.LightDirection=lens:VectorToWorldSpace(FaceCam.LIGHT)
 	local size=self.view.AbsoluteSize
@@ -494,6 +535,20 @@ function FaceCam:step(now)
 				self.cartoonShape=shape
 				FaceCam.drawCartoon(self.cartoon,FaceCam.CARTOON[shape] or FaceCam.CARTOON.none)
 			end
+		end
+	end
+	-- (V7) the DESIGN's drawn face on the head's front, turned and narrowed with it
+	if self.sketch then
+		local front=head.CFrame*CFrame.new(0,0,-head.Size.Z*.5)
+		local x,y,perStud,seen=FaceCam.project(lens,FaceCam.FOV,size,front.Position)
+		seen=seen and self.sketched==true and head.CFrame.LookVector:Dot((lens.Position-front.Position).Unit)>.15
+		self.sketch.Visible=seen
+		if seen then
+			local wide,tall=FaceCam.flat(head,lens)
+			local side=head.Size.X*FaceCam.SKETCH*perStud
+			self.sketch.Position=UDim2.fromScale(x/w,y/h)
+			self.sketch.Size=UDim2.fromScale(side*wide/w,side*tall/h)
+			self.sketch.Rotation=FaceCam.roll(head,lens)
 		end
 	end
 	local mirror=now>=self.mirrorAt
