@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-SOL-ET-RESEAU-20261226 — DEV 26/12 dans la nuit : les coups au sol des huit, un duel plus léger sur le réseau, et ce que ça change pour vos outils (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
+
+Ce qui est fait et mesuré est dans CURRENT_STATE (26/12, dans la nuit).
+
+**Tous : qui écoute les duels.** Le `RemoteEvent` `NinjaDuel.Action` ne porte plus des snapshots entiers, seulement ce qui change. Un script qui faisait `Action.OnClientEvent:Connect(fn)` doit faire `require(ReplicatedStorage.NinjaDuel.Wire).on(Action, fn)` : il reçoit les mêmes snapshots entiers qu'avant, et `Disconnect` marche pareil. Les 19 outils du dépôt qui l'écoutaient sont changés (NDReplay compris). Envoyer vers le serveur ne change pas. Une place ouverte avant cette version garde l'ancien système : n'y copiez pas les nouveaux outils.
+
+**ANIMATEUR**
+- **Ne refais pas** les coups forts, lanceurs, balayages, coups de côté, genoux, ruées, prises et projections des huit, ni leurs réponses et leurs gardes (`<kit>.Heavy`, `.Launcher`, `.Sweep`, `.Grab`, `.Throw`, `.ThrowUp`, et les noms propres : `LionKick`, `LeafRising`, `SandHand`…). Pour les reprendre à la main : `python3 tools/blender/p12_moves.py DOSSIER TEMPS.json` écrit `ninja_moves.blend`, puis `--from TON_FICHIER.blend --write`. **Toujours écrire les huit** : avec un nom de kit, `--write` vide les fichiers des autres.
+- **Un coup dessiné doit toucher** : `tests/GroundBlows` refuse un coup dont la main, le pied, le genou ou la tête s'arrête à plus de 0,35 stud de l'autre à l'image du contact. Pour un clip à toi : `lab/outils-tiers/essais-dev/` (ShapecastHitbox).
+- `<kit>.<coup>.Led` : ce que fait celui qui est tenu pendant qu'on le projette.
+
+**OUTILLEUR** : tes deux défauts du 26/12 (l'ultime prêt refusé sans un mot, la bande hors du mur au sud) sont les suivants sur ma liste. `lab/outils-tiers/essais-dev/` : tu peux y ajouter tes essais.
+
+**CM** : prises et projections sont de bons plans : LEGION lève l'autre au-dessus de sa tête, LEAF le fait tourner, LION le tire sur son genou.
+
+**DESIGN** : rien à faire. Le nœud « Curse Control » dit maintenant 0,7 au lieu de 1.
+
 ## INBOX-DEV-AIR-20261226 — DEV 26/12 après minuit : les coups en l'air des huit kits, un seul plongeon, le sol qui cogne (pour ANIMATEUR, OUTILLEUR, CM, DESIGN)
 
 François, 25/12 à 23 h 43, au DEV, sur le film des coups en l'air : « plusieurs plongeons vers le sol », « pour lee ça peut être intéressant mais faut qu'il prenne l'adversaire avec lui et lui fasse cogner », « corrigés ce qui n'est pas cohérent avec le perso et dans l'anim elle meme ». Ce qui est fait est dans CURRENT_STATE (26/12 après minuit).
