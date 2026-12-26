@@ -105,6 +105,11 @@ function K.scaleFor(view:Vector2):number
 	return math.clamp(k,.62,1.35)
 end
 function K.isPhone(view:Vector2):boolean return view.Y<560 and view.X>view.Y end
+-- (26/12, V8: « icônes et textes encore minuscules sur téléphone ») Nothing smaller, on any screen: what is
+-- read, a pictogram, what a thumb presses (px). A small phone keeps these when the page shrinks with it.
+K.LEAST={read=13,sign=20,touch=44}
+-- (pure) A size of words once its page is scaled: never under what is read.
+function K.read(size:number):number return math.max(K.LEAST.read,math.floor(size+.5)) end
 
 -- ------------------------------------------------------------------ motion
 K.T={press=.09,select=.165,open=.22,close=.15,scene=.28}

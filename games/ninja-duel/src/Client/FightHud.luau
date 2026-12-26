@@ -66,17 +66,17 @@ function F.row(n:number):({number},number)
 end
 -- What a technique is, in our signs (the mock-up's rule: its nature, else what it does).
 F.SIGNS={
-	PhoenixFlower="fire",Chidori="lightning",WireTrap="kunai",FireBloom="fire",Soshuha="kunai",WindmillBlades="kunai",SharinganCounter="guard",SharinganCopy="lock",
-	ShadowClone="players",CloneRasengan="wind",MassShadowClone="players",NarutoRendan="strike",CloneAmbush="players",HiddenFuma="kunai",SummonGamakichi="heavy",CloneThrow="dash",
-	SandShuriken="kunai",SandCoffin="earth",DesertWave="wind",SandArmor="guard",ShukakuArm="strike",SandSpikes="earth",Quicksand="earth",ThirdEye="lock",SandClone="players",
+	PhoenixFlower="fire",Chidori="lightning",WireTrap="kunai",FireBloom="fire",Soshuha="kunai",WindmillBlades="kunai",SharinganCounter="guard",SharinganCopy="eye",
+	ShadowClone="clone",CloneRasengan="wind",MassShadowClone="clone",NarutoRendan="strike",CloneAmbush="clone",HiddenFuma="kunai",SummonGamakichi="heavy",CloneThrow="dash",
+	SandShuriken="kunai",SandCoffin="sand",DesertWave="sand",SandArmor="guard",ShukakuArm="strike",SandSpikes="earth",Quicksand="sand",ThirdEye="eye",SandClone="clone",
 	LeafGreatWhirlwind="wind",PrimaryLotus="heavy",RemoveWeights="run",DynamicEntry="dash",Nunchaku="strike",DancingLeafShadow="jump",DrunkenFist="strike",GorikiSenpu="heavy",
-	VacuumPalm="wind",SixtyFourPalms="strike",Rotation="guard",ByakuganSight="lock",Hasangeki="heavy",LegPoints="strike",GentleCounter="guard",TrigramField="lock",
-	NeedleFan="kunai",MirageCast="lock",Read="guard",CrowGenjutsu="wind",ExplodingClone="players",SharinganParalysis="lock",PhoenixSageFire="fire",
+	VacuumPalm="wind",SixtyFourPalms="strike",Rotation="guard",ByakuganSight="eye",Hasangeki="heavy",LegPoints="strike",GentleCounter="guard",TrigramField="lock",
+	NeedleFan="kunai",MirageCast="eye",Read="guard",CrowGenjutsu="wind",ExplodingClone="clone",SharinganParalysis="eye",PhoenixSageFire="fire",
 	WaterDragon="water",LightningBlade="lightning",TrackingFang="run",LightningCut="lightning",EarthWall="earth",EarthHeadhunter="earth",EarthDragon="earth",WhiteChakraSabre="kunai",
 	MarkedBlade="kunai",LightningStrike="lightning",Flashstep="dash",WindCut="wind",BurstStrike="wind",SealingTrap="pin",SpaceTimeBarrier="guard",FlyingThunderTwo="dash",
 	GreatGust="wind",Kamaitachi="wind",Cyclone="wind",ProtectiveTrigrams="guard",TwinLionFists="strike",
 }
-F.ULTIMATE={Lion="lightning",Legion="wind",Sand="earth",Leaf="heavy",GentleFist="strike",Mirage="fire",Copycat="lightning",Flashstep="wind"}
+F.ULTIMATE={Lion="lightning",Legion="wind",Sand="sand",Leaf="heavy",GentleFist="strike",Mirage="fire",Copycat="lightning",Flashstep="wind"}
 F.CHAKRA_SIGNS={light="strike",heavy="heavy",leap="jump",dash="dash",tool="kunai"}
 function F.sign(id:string?):string return F.SIGNS[id or ""] or "techniques" end
 -- The face his moment calls for (the DESIGN's list, INDEX § 4; the K.O., the win and the broken guard are added).
@@ -455,7 +455,8 @@ end
 function F.fitUltimate(q,z:number,px,size)
 	q.z=px(z)
 	q.box.Size=UDim2.fromOffset(px(z),px(z))
-	q.word.TextSize=size(z*.155);q.word.Position=UDim2.fromScale(.5,1.018);q.word.Size=UDim2.fromOffset(px(z*1.6),px(z*.24))
+	-- (the DESIGN's check of the 26th: 11 on a phone; nothing read is under K.LEAST)
+	q.word.TextSize=math.max(K.LEAST.read,size(z*.155));q.word.Position=UDim2.fromScale(.5,1.018);q.word.Size=UDim2.fromOffset(px(z*1.6),px(z*.24))
 	q.band.Position=UDim2.fromScale(.5,.86)
 	q.bandFor=nil
 end

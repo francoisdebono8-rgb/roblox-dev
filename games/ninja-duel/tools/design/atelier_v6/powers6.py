@@ -126,6 +126,7 @@ def stand(): man("stand",STAND,"focus",(-6.4,8.6,.4),(0,0,.1),S3)
 if __name__=="__main__":
     os.makedirs("pow",exist_ok=True);w=[a for a in sys.argv[1:] if a[0]!="-"]
     for k in (w[0].split(",") if w else A): A[k]()
+    if not w: stand()
     T=[]
     for k in A:
         a=cv2.imread(f"pow/{k}.png",-1)

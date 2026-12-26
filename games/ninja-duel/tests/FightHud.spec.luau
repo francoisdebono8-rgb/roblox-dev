@@ -415,12 +415,12 @@ test("a phone goes back to the buttons before, each as it was",function()
 	for _,holder in t.skin.holders do assert(not holder.Visible) end
 	newLook=true
 end)
-test("while he is taught each button has its word, then its sign alone; what waits for its sign keeps its word",function()
+test("while he is taught each button has its word, then its sign alone",function()
 	local t=pad(844,390)
 	local h,b=fighter("Lion",{ultimate=40}),fighter("Mirage")
 	t:render(duel(h,b))
 	local S=t.skin.seals
-	assert(not S.Attack.word.Visible and S.Grab.word.Visible and S.Tool.word.Visible and not t.skin.jutsu[1].word.Visible)
+	assert(not S.Attack.word.Visible and not S.Grab.word.Visible and S.Grab.sign and S.Tool.sign and not t.skin.jutsu[1].word.Visible and t.skin.ult.word.TextSize>=13,"a word too many, or too small: "..t.skin.ult.word.TextSize)
 	assert(t.skin.ult.box.Visible and t.skin.ult.word.Text=="40%","his ultimate does not fill")
 	t:render(duel(h,b,{tutorial={index=1,total=6}}))
 	assert(S.Attack.word.Visible and S.Guard.word.Text=="Guard" and t.skin.jutsu[1].word.Text=="Phoenix Flower",t.skin.jutsu[1].word.Text)

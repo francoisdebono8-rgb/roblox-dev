@@ -22,7 +22,7 @@ R.WIDE={w=1600,h=900,top={144,-8.95},foot={774,-7.69},plate={424,360,430,-7},lef
 	gains={280,871,20,32,44,54},go={1270,809,292,67,1410,850,22}}
 R.PHONE={w=844,h=390,top={62.4,-7.37},foot={335.4,-6.33},plate={223.7,156,189.2,-7},left={88.6,93.6,51.9,-24},right={371.4,224.3,51.9,18},
 	name={46.4,247.7,66,-7.4,5.3},under={2.6,76,10.5,8.8},him={620.3,7.8,397.8},brush={388.2,-31.2,452.4},
-	gains={160.4,381.4,12,18,24,24},go={644,332.4,179,47,730,361,14.5}}
+	gains={160.4,381.4,13,18,24,24},go={644,332.4,179,47,730,361,14.5}}
 R.CUT={gap=.044,shift=.129}
 R.BRUSH=Color3.fromHex("#4A66B8")
 -- when (s): the old plate splits; the new one is struck, and holds; its name is cut; he answers; what it brings falls
@@ -124,7 +124,7 @@ function R:lay()
 	self.M,self.u=M,u
 	local phone=M==R.PHONE
 	local function px(v) return v*u end
-	local function size(v) return math.max(v*F.EM*u,if phone then 11 else 14) end
+	local function size(v) return math.max(v*F.EM*u,if phone then K.LEAST.read else 14) end
 	local function right(x) return view.X-px(M.w-x) end
 	local function down(y) return view.Y/2+px(y-M.h/2) end
 	-- (each corner shows as much of it as its quarter of the screen holds, round dots)
@@ -179,7 +179,8 @@ function R:lay()
 			q.y=down(G[2])
 			q.x=x
 			q.wordX=x+px(G[5])
-			x+=px(G[5])+q.word.TextBounds.X+px(G[6])
+			-- (the drawing's own step, a letter counted for .55 of its size; never into what comes before)
+			x+=math.max(px((utf8.len(q.word.Text) or 0)*G[3]*.55+(if phone then 36 else 72)),px(G[5])+q.word.TextBounds.X+px(if phone then 9 else 18))
 		end
 	end
 	local O=M.go

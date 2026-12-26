@@ -1,5 +1,5 @@
 {
- "_": "Valeurs communes de l'interface (V4 a V7). Lues par Client/Ink (I.C, I.FONT) et Client/PageKit (K.spring).",
+ "_": "Valeurs communes de l'interface (V4 a V8). Lues par Client/Ink (I.C, I.FONT) et Client/PageKit (K.spring).",
  "couleurs": {
   "nuit": "#141A30",
   "encre": "#17181C",
@@ -24,8 +24,9 @@
   "lecture": "Inter, rbxassetid://12187365364",
   "minimum": {
    "ordinateur": 13,
-   "telephone": 11
-  }
+   "telephone": 13
+  },
+  "pictogramme minimum": 20
  },
  "ressorts_ms": {
   "appui": 90,

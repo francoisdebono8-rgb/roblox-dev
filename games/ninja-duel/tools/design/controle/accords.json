@@ -1,0 +1,20 @@
+{
+ "_": "Les différences acceptées par le DESIGN : elles sont dites par comparer.py, pas comptées. Par maquette (sans « -telephone » : les deux), le mot de la maquette ou du jeu, et la raison.",
+ "combat": {
+  "ForgeStudio": "le côté du joueur commence après les boutons de Roblox (DEV, 26/12)",
+  "Great Fireball": "les cartes sont dans l'ordre du combattant, pas dans celui de la maquette",
+  "Chidori": "les cartes sont dans l'ordre du combattant, pas dans celui de la maquette",
+  "24": "suit sa carte",
+  "34": "suit sa carte"
+ },
+ "victoire": {
+  "+1 page": "une page n'est pas un gain du jeu : le rouleau dit le niveau atteint, sinon l'XP (DEV, 26/12)",
+  "+22": "l'exemple n'est pas un duel classé : le niveau prend la place, en rouge quand il vient de monter"
+ },
+ "affiche": {
+  "Chunin, 12 wins in a row": "suit son nom, qui commence après les boutons de Roblox"
+ },
+ "defaite": {
+  "Best combo 7": "suit le niveau, plus grand quand il vient de monter"
+ }
+}

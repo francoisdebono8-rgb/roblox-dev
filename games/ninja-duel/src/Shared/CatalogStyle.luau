@@ -61,7 +61,7 @@ Style.Items={
 	{id="ChakraGold",slot="chakra",name="SAGE GOLD",robux="ChakraGold",colors={Chakra=rgb(255,214,90)}},
 	-- AURA: the merit auras, chosen among those earned (never sold); the
 	-- shop's own auras come from the ANIMATEUR (Catalog, slot "aura").
-	{id="AuraNone",slot="aura",name="NO AURA",base=true},
+	{id="AuraNone",slot="aura",name="NO AURA",base=true,none=true},
 	{id="AuraEmber",slot="aura",name="EMBER AURA",earned="merit1",how="25 merit: win duels",tier=1},
 	{id="AuraStorm",slot="aura",name="STORM AURA",earned="merit2",how="100 merit: win duels",tier=2},
 	{id="AuraLegend",slot="aura",name="LEGEND AURA",earned="merit3",how="300 merit: win duels",tier=3},

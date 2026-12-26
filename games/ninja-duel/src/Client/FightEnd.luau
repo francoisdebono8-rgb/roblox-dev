@@ -25,7 +25,7 @@ E.WIDE={w=1600,h=900,tilt=-6.42,band={500,576.4},edge={10,8},won={96,400,150},lo
 	gains={120,664},lostGains={120,640},say=24,sign={26,34},word={46,52,26},gap=50,more={92,31,20},room=690,name=850,
 	brush={760,10,900},him={1210,40,900},lostHim={1210,190,700},go={1240,793,310,70,1386,834,23,23},back={60,850,21},dots={818,88,831,575}}
 E.PHONE={w=844,h=390,tilt=-5.4,band={207.5,262},won={64,160,70},lost={64,168,58},under={3,81.5,11.5},
-	gains={70,286},lostGains={70,280},say=13.5,sign={12,19},word={25,27,14.5},gap=31,more={47,15.5,12},room=350,name=430,
+	gains={70,286},lostGains={70,280},say=13.5,sign={12,19},word={25,27,14.5},gap=31,more={47,15.5,13},room=350,name=430,
 	brush={410,-10,410},him={650,8,392},lostHim={650,76,310},go={640,332.4,184,49.7,727,361,15,14},back={64,380,13}}
 E.NIGHT=Color3.fromHex("#10142A")
 E.BRUSH={won={"sp_map",Color3.fromHex("#2E427E")},lost={"sp_dressing",Color3.fromHex("#3A4676")}}
@@ -234,7 +234,7 @@ function E:place(view:Vector2,won:boolean)
 	local phone=M==E.PHONE
 	local midX,midY=view.X/2,view.Y/2
 	local function px(v) return v*u end
-	local function size(v) return math.max(v*F.EM*u,if phone then 11 else 14) end
+	local function size(v) return math.max(v*F.EM*u,if phone then K.LEAST.read else 14) end
 	local function left(x) return px(x) end
 	local function right(x) return view.X-px(M.w-x) end
 	local function down(y) return midY+px(y-M.h/2) end
@@ -488,7 +488,7 @@ function E:step(_:number)
 		if q.pop then
 			local k=1-math.clamp((os.clock()-q.pop)/.5,0,1)
 			self:word(q,q.size*(1+.45*k*k*k))
-			q.word.TextColor3=self.ink:Lerp(C.red,k)
+			-- (one red on a page, the DESIGN's check of the 26th: it jumps, in its own ink)
 			if k<=0 then q.pop=nil end
 		end
 	end

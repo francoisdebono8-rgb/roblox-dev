@@ -19,13 +19,13 @@ T.__index=T
 T.PLACE={
 	Attack={58,60,88,"strike","Strike"},Jump={143,31,50,"jump","Jump"},Dodge={155,89,50,"dash","Dash"},
 	Guard={30,140,48,"guard","Guard"},Substitute={209,29,46,"sub","Sub"},
-	Heavy={98,150,52,"heavy","Heavy"},Awaken={172,268,48,"fire","Awaken"}, -- (ours)
+	Heavy={98,150,52,"heavy","Heavy"},Awaken={172,268,48,"awaken","Awaken"}, -- (ours)
 }
 T.ULTIMATE={38,218,60}
 T.JUTSU={z=56,{212,100},{202,158},{168,206},{114,236},{268,64}} -- (the fifth: ours)
 -- Under his plate, two by two, from the top left. No sign is drawn yet for a grab nor for his tool: their word.
 T.EXTRA={z=46,step=52,from={23,23}}
-T.EXTRAS={Lock={1,"lock","Lock"},Chakra={2,"chakra","Chakra"},Arm={3,"kunai","Kunai"},Grab={4,nil,"Grab"},Tool={5,nil,"Tool"},Seals={6,"techniques","Seals"}}
+T.EXTRAS={Lock={1,"lock","Lock"},Chakra={2,"chakra","Chakra"},Arm={3,"kunai","Kunai"},Grab={4,"grab","Grab"},Tool={5,"tool","Tool"},Seals={6,"techniques","Seals"}}
 -- (pure) The window's scale: the mock-up's own on its phone, never so small that a thumb misses.
 function T.fit(size):number return math.clamp(math.min(size.X/760,size.Y/390),.6,1.5) end
 function T.extraAt(i:number):(number,number) return T.EXTRA.from[1]+((i-1)%2)*T.EXTRA.step,T.EXTRA.from[2]+math.floor((i-1)/2)*T.EXTRA.step end

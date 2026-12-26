@@ -1,0 +1,56 @@
+# Contrôler un écran intégré contre sa maquette (V8, 26/12)
+
+DESIGN fait ce contrôle après chaque écran posé, et reste responsable du résultat. Rien ne passe « en jeu » dans l'INDEX sans lui.
+
+## 1. Quand
+1. DEV annonce l'écran dans la boîte de réception, avec les écarts qu'il a dû faire.
+2. DESIGN contrôle **le jour même**, d'abord sans Studio, puis dans Studio quand son tour vient.
+3. Chaque écart est corrigé ou accepté par écrit. Un écart accepté va dans `tools/design/controle/accords.json`, avec sa raison.
+
+## 2. Sans Studio, en deux minutes
+`tools/ui/dessine.py` (du DEV) dessine le vrai code du jeu. La comparaison :
+```
+python3 tools/design/controle/comparer.py combat combat@1600x900
+python3 tools/design/controle/comparer.py combat-telephone combat@844x390t
+```
+Elle écrit dans `/tmp/controle/` une planche (maquette, jeu, l'un sur l'autre, différences) et la liste des écarts, mot par mot. Elle sort en erreur s'il reste quelque chose à traiter. L'écran doit avoir une scène dans `tools/ui/apercu.luau` : le DEV l'ajoute en le posant.
+
+## 3. Dans Studio
+1. L'écran ouvert en jeu, à 1600 × 900, puis en iPhone 14 paysage (simulateur d'appareil).
+2. Faire tourner `tools/design/controle/releve.luau` côté client, garder sa réponse dans `releve.json`, et prendre la capture au même moment.
+3. `python3 tools/design/controle/comparer.py duels --image capture.png --releve releve.json`
+4. Filmer dix secondes : ouvrir, changer de choix trois fois vite, agir, fermer.
+
+## 4. Ce qu'on juge
+
+| | Toléré | Qui corrige |
+|---|---|---|
+| Place d'un mot | 2,2 % de la hauteur (20 px sur 900) | DEV |
+| Taille d'une lettre | 14 % ; jamais un `TextSize` sous 13 | DEV |
+| Couleur | une nuance (distance 40 sur 441) | DEV |
+| Police | Inter pour lire, Lame pour les noms ; plus une seule ancienne police | DEV |
+| Rouge | un seul par écran | DESIGN |
+| Cible au doigt | 44 px | DEV |
+| Dessin flou, déchiré ou étiré | rien | DESIGN |
+| Mouvement | les temps d'`ECRANS.md`, à 50 ms près ; se reprend en route | DEV |
+| Pose, vêtement, effet | rien ne traverse | ANIMATEUR |
+| Réduire les mouvements, manette, téléphone | tout reste faisable | DEV, avec DESIGN |
+
+Puis la question que la machine ne pose pas : côte à côte à la taille d'une vignette, voit-on **la même image** ? Sinon, dire en une phrase ce qui s'est perdu.
+Preuves, à ne pas confondre : TECHNICAL (tests), NATIVE_STUDIO (vu dans Studio), HUMAN_VISUAL_FEEL (François), LIVE_ROBLOX (en ligne).
+
+## 5. Premier contrôle : du défi à la victoire (26/12, sans Studio)
+
+| Écran | Ordinateur | Téléphone | Reste |
+|---|---|---|---|
+| `affiche` | 3 mots sur 3 | 2 sur 2 | rien |
+| `combat` | 19 sur 19 | 10 sur 10 | « Ready » en `TextSize` 11 au téléphone |
+| `victoire` | 6 sur 6 | 6 sur 6 | le niveau gagné en rouge : un deuxième rouge |
+| `defaite` | 5 sur 6 | 5 sur 6 | le même rouge |
+
+Les écarts acceptés sont dans `tools/design/controle/accords.json`. À voir dans Studio : les corps, les têtes, le flou, le contraste sur la rue, la caméra.
+Limite : `releve.luau` n'a pas encore tourné dans Studio.
+
+## 6. Rien ne dépend de la machine de DESIGN
+- `python3 tools/design/controle/chemins.py` lit ce dossier et vérifie que chaque fichier cité est suivi par Git, puis que chaque maquette a son `.svg`, son `.jpg` et ses mesures.
+- `sh tools/design/preparer.sh tout` refait l'établi et tous les dessins depuis le dépôt seul.

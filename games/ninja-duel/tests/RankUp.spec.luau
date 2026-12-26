@@ -110,7 +110,7 @@ for _,s in {{"passage-de-rang",1600,900},{"passage-de-rang-telephone",844,390}} 
 			assert(q.word.Visible and q.word.Text==t.mots,q.word.Text.." / "..t.mots)
 			local g=Gui.box(q.word)
 			near(t.mots,{y=g.y+g.h/2,size=q.word.TextSize},{y=t.y+t.h/2,size=t.corps*1.21},1.6)
-			near(t.mots.."'s place",{x=g.x},{x=t.x},if i<3 then (if phone then 5 else 8) else (if phone then 24 else 36))
+			near(t.mots.."'s place",{x=g.x},{x=t.x},if phone then 6 else 9)
 			assert(hex(q.word.TextColor3)==t.couleur)
 		end
 		-- the way on

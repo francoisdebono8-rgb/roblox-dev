@@ -47,6 +47,14 @@ S6={
 "trophy":U([Polygon([(6,2.8),(18,2.8),(17,11),(13.4,14.6),(13.4,17.6),(17,20.8),(7,20.8),(10.6,17.6),(10.6,14.6),(7,11)]),arc(6,6.6,3.4,70,290,1.7),arc(18,6.6,3.4,-110,110,1.7)]).difference(L([(9.6,6),(10.2,10)],1.1)),
 "pin":U([Polygon(cr([(12,22.4),(6.2,14.4),(4.6,8.6),(7.4,3.4),(12,1.8)],8).tolist()+cr([(12,1.8),(16.6,3.4),(19.4,8.6),(17.8,14.4),(12,22.4)],8).tolist())]).difference(Point(12,8.8).buffer(2.9)),
 }
+# (V8, asked by the DEV for the fight's buttons and techniques) seize, the tool, the awakening, an eye, a clone, sand
+S6["grab"]=U([Polygon([(6.2,12.4),(17.6,11.4),(18.6,16),(15.6,20.8),(9.4,21.4),(6.6,18)]).buffer(.7),curve([(7.2,13),(5.4,8.2),(7.6,4.6)],2.5),curve([(10.6,12),(9.8,6.2),(12.2,2.4)],2.5),curve([(14,11.8),(14.6,6),(17.4,3)],2.5),curve([(17.2,12.6),(19,8.4),(21.8,6.6)],2.3),curve([(7.4,17.6),(3.6,15.6),(1.8,11.6)],2.5)])
+S6["tool"]=U([Polygon(cr([(3.6,9.6),(3,17),(6.2,21.2),(17.8,21.2),(21,17),(20.4,9.6)],8).tolist()),Polygon(cr([(2.6,8.8),(5.2,3.8),(12,2.8),(18.8,3.8),(21.4,8.8)],8).tolist()+cr([(21.4,8.8),(16.6,12.2),(12,15.2),(7.4,12.2),(2.6,8.8)],8).tolist()).buffer(.1)]).difference(U([curve([(2.4,10.6),(7.4,13.8),(12,16.8),(16.6,13.8),(21.6,10.6)],1.15,2),Point(12,11.2).buffer(1.6)]))
+S6["awaken"]=U([affinity.scale(flame,.72,.72,origin=(12,14.4))]+[L([(12+7.6*math.cos(math.radians(t)),12.6+7.6*math.sin(math.radians(t))),(12+11*math.cos(math.radians(t)),12.6+11*math.sin(math.radians(t)))],1.9) for t in (-152,-118,-62,-28,8,172)])
+S6["eye"]=U([Polygon(cr([(1,12.6),(6,6.8),(12,5),(18,6.8),(23,12.6)],8).tolist()+cr([(23,12.6),(18,17.6),(12,19.2),(6,17.6),(1,12.6)],8).tolist()).difference(Point(12,12).buffer(5.4)),Point(12,12).buffer(3.5).difference(Point(13.3,10.6).buffer(1.05))])
+_h=lambda x:U([Point(x,7).buffer(3.7),Polygon(cr([(x-6.6,21),(x-5.2,13.8),(x,11.9),(x+5.2,13.8),(x+6.6,21)],8).tolist())])
+S6["clone"]=U([_h(8.2),_h(15.8).difference(_h(8.2).buffer(1.)).difference(_h(15.8).buffer(-1.45))])
+S6["sand"]=U([Polygon(cr([(1.2,20.8),(6,17.4),(11,11.4),(14.6,7.4)],8).tolist()+cr([(14.6,7.4),(15.2,11.6),(18.6,16.8),(22.8,20.8)],8).tolist()).difference(curve([(14.2,9.8),(12.4,14),(14.4,17.4),(12.8,20.9)],1.15)),curve([(1.6,11.6),(5,9.8),(8.4,6.4),(12.2,3.6)],1.9),curve([(2.6,6.6),(5,5.2),(7.2,2.8)],1.7)]+[Point(x,y).buffer(r) for x,y,r in ((16.6,3.4,1.25),(19.6,7,1.25),(21.4,11.4,1.1))])
 for k in ("techniques","shop","map","strike","water","pin","trophy"): S6[k]=cutit(S6[k],{"techniques":None,"shop":(12,16.4),"map":None,"strike":None,"water":None,"pin":None,"trophy":None}[k])
 D6={k:path(v,1,0,0,2) for k,v in S6.items()}
 def ic6(k,s,c="currentColor",x=""): return f'<svg xmlns="http://www.w3.org/2000/svg" width="{s}" height="{s}" viewBox="0 0 24 24" fill="{c}" style="display:block;flex:none;{x}"><path fill-rule="evenodd" d="{D6[k]}"/></svg>'

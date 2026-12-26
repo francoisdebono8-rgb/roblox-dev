@@ -159,7 +159,7 @@ for _,s in {{"progression",1600,900},{"progression-telephone",844,390}} do
 		-- (the mock-up counts two wins, the game's own points ask four)
 		local t=said(page,"Two wins, if they are your rank");local b=Gui.box(p.wins)
 		assert(p.wins.Text=="Four wins, if they are your rank",p.wins.Text)
-		near("the wins",{x=b.x,y=b.y+b.h/2,size=p.wins.TextSize},{x=t.x,y=t.y+t.h/2,size=math.max(t.corps*1.21,if phone then 12 else 14)},1.6)
+		near("the wins",{x=b.x,y=b.y+b.h/2,size=p.wins.TextSize},{x=t.x,y=t.y+t.h/2,size=math.max(t.corps*1.21,if phone then 13 else 14)},1.6)
 		-- his rank, and what he can do
 		l=layers(page,"Lame CHUNIN")[1]
 		local x0,y0,x1,y1=math.huge,math.huge,-math.huge,-math.huge
@@ -231,7 +231,7 @@ test("at every window and every rank nothing read leaves the screen or lies on s
 			local x=if g.TextXAlignment==Enum.TextXAlignment.Center then b.x+b.w/2-t.X/2 elseif g.TextXAlignment==Enum.TextXAlignment.Right then b.x+b.w-t.X else b.x
 			local q={name=name,x0=x,x1=x+t.X,y0=b.y+b.h/2-g.TextSize*.36,y1=b.y+b.h/2+g.TextSize*.36}
 			assert(q.x0>=0 and q.x1<=s[1] and q.y0>=0 and q.y1<=s[2],string.format("%s: %s leaves the screen (%.0f %.0f %.0f %.0f)",where,name,q.x0,q.y0,q.x1,q.y1))
-			assert(g.TextSize>=(if s[2]<560 then 12 else 14)-.01,where..": "..name.." is "..g.TextSize)
+			assert(g.TextSize>=(if s[2]<560 then 13 else 14)-.01,where..": "..name.." is "..g.TextSize)
 			table.insert(boxes,q)
 		end end
 		add("need",p.need);add("wins",p.wins);add("wait",p.wait);add("stake",p.stake);add("fight",p.goWord);add("back",p.backWord);add("other",p.otherWord)

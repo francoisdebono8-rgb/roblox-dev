@@ -33,7 +33,8 @@ Menu.TIME={press=.09,select=.18,draw=.28,open=.34,close=.24}
 -- where the blade crosses the top and the foot of the picture (fractions of its width)
 Menu.BLADE={.66,.42}
 Menu.DESK={w=1600,h=900,cols={772,966,1254},rows={704,786},sign=44,read=32,gap=13,cell=74,art=610,at={.955,.435},way={56,752,440,92},name={.575,150,.87},porte={56,36,72},purse=56}
-Menu.PHONE={w=844,h=390,cols={414,516,664},rows={286,338},sign=26,read=17,gap=7,cell=50,art=288,at={.97,.395},way={24,318,272,52},name={.53,60,.385},porte={24,14,40},purse=24}
+-- (26/12, V8: « icônes et textes encore minuscules sur téléphone ») nothing read under PageKit.LEAST
+Menu.PHONE={w=844,h=390,cols={414,510,652},rows={284,337},sign=27,read=18,gap=6,cell=50,art=288,at={.97,.395},way={24,312,300,58},name={.53,60,.385},porte={24,14,40},purse=24}
 -- the way each stroke is laid: its lean (degrees), and from which side (1: from the left)
 Menu.BRUSH={duels={-26,1},techniques={64,1},dressing={12,-1},map={-10,1},shop={24,-1},settings={8,1}}
 -- (pure) What a stroke shows and what it covers once its tip is at `d` (0..1): the offsets of the two
@@ -148,6 +149,7 @@ function Menu:build()
 	local function R(x) return ox+x*u end
 	local function B(y) return H-(L.h-y)*u end
 	local function px(n) return math.floor(n*u+.5) end
+	local function fs(n) return K.read(n*u) end -- (words)
 	-- the night: a sheet turned as the blade, its light edge before it
 	local lean,nx,ny=Menu.lean(W,H)
 	local long=math.sqrt(W*W+H*H)*1.3
@@ -200,7 +202,7 @@ function Menu:build()
 	self.nameHold=over
 	self.halves={I.draw(over,"disc",nil,{ImageTransparency=1,ZIndex=49}),I.draw(over,"disc",nil,{ImageTransparency=1,ZIndex=49})}
 	self.trait=I.shape(over,"ligne",C.red,{AnchorPoint=Vector2.new(0,.5),Size=UDim2.fromOffset(0,px(if phone then 8 else 15)),Rotation=-4,ZIndex=50})
-	self.sub=I.text(over,"",px(if phone then 13 else 21),"half",C.ivory,{Rotation=-4,ZIndex=50})
+	self.sub=I.text(over,"",fs(if phone then 15 else 21),"half",C.ivory,{Rotation=-4,ZIndex=50})
 	K.make("UIStroke",self.sub,{Color=C.night,Thickness=math.max(1.5,u*3),LineJoinMode=Enum.LineJoinMode.Round})
 	-- what waits for him, and the way there: a strip of the lookout's linen
 	local w=L.way
@@ -209,10 +211,10 @@ function Menu:build()
 	self.strip=strip;self.stripAt=Vector2.new(notch+px(w[1]),B(w[2]))
 	I.draw(strip,"linen",Color3.fromHex("#0B0F1E"),{Position=UDim2.fromOffset(px(3),px(6)),Size=UDim2.fromScale(1,1),Rotation=-1.4,ZIndex=48})
 	I.draw(strip,"linen",C.linen,{Size=UDim2.fromScale(1,1),Rotation=-1.4,ZIndex=49})
-	I.sign(strip,"way",px(if phone then 26 else 46),C.ink,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,px(if phone then 11 else 22),.5,0),ZIndex=50})
-	self.head=I.text(strip,"",px(if phone then 13 else 21),"strong",C.ink,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 7 else 17)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 18 else 28)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
-	self.next=I.text(strip,"",px(if phone then 11 else 16),"body",C.soft,{Position=UDim2.fromOffset(px(if phone then 45 else 84),px(if phone then 24 else 46)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 54 else 104)),px(if phone then 16 else 24)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
-	self.stripLine=I.shape(strip,"ligne",C.ink,{Position=UDim2.new(0,px(if phone then 44 else 82),1,-px(if phone then 7 else 15)),Size=UDim2.fromOffset(0,px(if phone then 6 else 10)),Rotation=-1.4,ZIndex=50})
+	I.sign(strip,"way",px(if phone then 32 else 46),C.ink,{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,px(if phone then 11 else 22),.5,0),ZIndex=50})
+	self.head=I.text(strip,"",fs(if phone then 15 else 21),"strong",C.ink,{Position=UDim2.fromOffset(px(if phone then 52 else 84),px(if phone then 8 else 17)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 62 else 104)),math.max(px(28),20)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
+	self.next=I.text(strip,"",fs(if phone then 13 else 16),"body",C.soft,{Position=UDim2.fromOffset(px(if phone then 52 else 84),px(if phone then 29 else 46)),AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromOffset(px(w[3]-(if phone then 62 else 104)),math.max(px(24),18)),TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=50})
+	self.stripLine=I.shape(strip,"ligne",C.ink,{Position=UDim2.new(0,px(if phone then 51 else 82),1,-px(if phone then 7 else 15)),Size=UDim2.fromOffset(0,px(if phone then 6 else 10)),Rotation=-1.4,ZIndex=50})
 	strip.MouseEnter:Connect(function() self:select("way") end)
 	strip.SelectionGained:Connect(function() self:select("way") end)
 	strip.MouseButton1Down:Connect(function() self:down("way",true) end)
@@ -226,14 +228,19 @@ function Menu:build()
 	I.draw(who,"disc",C.night,{Size=UDim2.fromOffset(px(p[3]*1.18),px(p[3]*1.18)),Position=UDim2.fromOffset(-px(p[3]*.09),-px(p[3]*.09)),ImageTransparency=.06,ZIndex=48})
 	I.shape(who,"mark",C.ivory,{Position=UDim2.fromOffset(px(p[3]*.22),px(p[3]*.24)),Size=UDim2.fromOffset(px(p[3]*.56),px(p[3]*.52)),ZIndex=49})
 	local function edged(t) K.make("UIStroke",t,{Color=C.night,Thickness=math.max(1.5,u*2.4),LineJoinMode=Enum.LineJoinMode.Round,Transparency=.05});return t end
-	edged(I.text(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",px(if phone then 14 else 22),"strong",C.ivory,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.12)),ZIndex=49}))
-	self.rank=edged(I.text(who,"",px(if phone then 11 else 16),"half",C.haze,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.54)),ZIndex=49}))
+	edged(I.text(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",fs(if phone then 15 else 22),"strong",C.ivory,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.12)),ZIndex=49}))
+	self.rank=edged(I.text(who,"",fs(if phone then 13 else 16),"half",C.haze,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*(if phone then .58 else .54))),ZIndex=49}))
 	who.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
 	-- his purse
-	self.purse=I.text(hold,"",px(if phone then 15 else 23),"strong",C.ivory,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(W-px(L.purse),px(if phone then 17 else 41)),ZIndex=46})
-	self.coin=I.sign(hold,"shop",px(if phone then 18 else 28),C.ivory,{AnchorPoint=Vector2.new(1,0),ZIndex=46})
+	self.purse=I.text(hold,"",fs(if phone then 16 else 23),"strong",C.ivory,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(W-px(L.purse),px(if phone then 17 else 41)),ZIndex=46})
+	self.coin=I.sign(hold,"shop",px(if phone then 21 else 28),C.ivory,{AnchorPoint=Vector2.new(1,0),ZIndex=46})
 	self:said()
 	self:place()
+end
+-- (pure) A line with its last item off ("a, b, c" → "a, b…"); nil: nothing to take off.
+function Menu.shorter(t:string):string?
+	local head=string.match((string.gsub(t,"…$","")),"^(.+),[^,]+$")
+	return if head then head.."…" else nil
 end
 -- The words that change.
 function Menu:said()
@@ -241,6 +248,15 @@ function Menu:said()
 	self.head.Text=if (d.head or "")~="" then Menu.words(d.head) else "Walk the village"
 	local sub=(string.gsub(Menu.words((string.gsub(d.sub or "","%s*[•▪]%s*",", "))),"%s+"," "))
 	self.next.Text=if sub~="" then sub else "Show me the way"
+	-- (V8: "the Hard…", seen on both screens) too long for its linen, it stops at a whole name
+	task.defer(function()
+		local t=self.next
+		for _=1,4 do
+			local short=if t.Parent and not t.TextFits then Menu.shorter(t.Text) else nil
+			if not short then return end
+			t.Text=short
+		end
+	end)
 	self.rank.Text=if d.rank then Menu.words(d.rank.name) else ""
 	local n=tostring(math.floor(tonumber(d.ryo) or 0))
 	repeat local m,k=string.gsub(n,"^(%d+)(%d%d%d)","%1,%2");n=m until k==0

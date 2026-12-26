@@ -25,10 +25,10 @@ R.WIDE={w=1600,h=900,way={{110,742},{330,718},{570,632},{810,624},{1010,528},{12
 	head={272,237,-14},title={64,54,92},line={62,162,14},need={66,216,30},wins={66,250,19},wait={64,320,19},
 	item={64,340,46,32,48,24,20},ridges={-32,324,1680,594},brush={1006.4,-11.2,588},gate={1051.2,11.2,504},
 	go={1262,800,300,64,1398,841,22},stake={1398,784,17},back={24,840,28,64,860,20},other={134,840,28,174,860,20},dots={755,604}}
-R.PHONE={w=844,h=390,way={{64,322},{196,312},{330,272},{462,262},{576,214},{684,176}},thick={4.3,5.6},plate={46.8,62.4},under={32,12},
-	head={134.8,117.5,-9},title={76,18,40},need={78,84,16},wins={78,102,11.5},
+R.PHONE={w=844,h=390,way={{64,322},{196,312},{330,272},{462,262},{576,214},{684,176}},thick={4.3,5.6},plate={46.8,62.4},under={32,13},
+	head={134.8,117.5,-9},title={76,18,40},need={78,84,16},wins={78,102,13},
 	item={322,24,26,18,28,14,13},ridges={-16.9,140.4,886.2,257.4},brush={579,-5,262.5},gate={599,5,225},
-	go={636,326,194,48,724,356,15},stake={818,316,11.5},chevron={42,26,22},other={34,379,0,34,379,12.5},dots={398,318}}
+	go={636,326,194,48,724,356,15},stake={818,316,13},chevron={42,26,22},other={34,379,0,34,379,13},dots={398,318}}
 R.TODO,R.DONE,R.FAR=Color3.fromHex("#42507F"),C.ivory,Color3.fromHex("#9AA6CF")
 R.PALE=Color3.fromHex("#C9D3F0")
 R.CUT_OFF=Color3.fromHex("#8C99C8") -- La Porte on a plate he has not
@@ -192,7 +192,7 @@ function R:lay()
 	local said=R.read(self.kits and self.kits.ranked,phone)
 	self.said=said
 	local function px(v) return v*u end
-	local function size(v) return math.max(v*F.EM*u,if phone then 12 else 14) end
+	local function size(v) return math.max(v*F.EM*u,if phone then K.LEAST.read else 14) end
 	local function top(baseline,z) return baseline-z*F.BASE/F.EM end
 	local function right(x) return view.X-px(M.w-x) end
 	local function low(y) return view.Y-px(M.h-y) end

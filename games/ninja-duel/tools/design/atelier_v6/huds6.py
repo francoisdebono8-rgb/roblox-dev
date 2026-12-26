@@ -1,7 +1,7 @@
 from svg6 import *
 from wash import noise,sm
 import json,os
-D="/tmp/claude-tool-results/9addf9dd-2fba-5cc6-9c14-efcdcc255262/";import glob
+D="/tmp/dz/captures/";import glob
 street=lambda k:cv2.imread(glob.glob(D+f"*{k}*")[0])
 MJ=json.load(open("map.json"));MAP=cv2.imread("map.png")
 def maptile(x,z,studs,px,seed=1,round_=1.):

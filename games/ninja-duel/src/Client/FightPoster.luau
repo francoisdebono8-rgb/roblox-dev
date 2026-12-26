@@ -26,7 +26,7 @@ P.WIDE={w=1600,h=900,blade={.62,.40,12},body={{.2125,-156,860},{.7886,-80,860}},
 	name={56,60,74,8},sub={60,176,22},other={56,210,74,8},otherSub={56,94,22},disc={184,104},place={60,38,20},
 	dots={{-6,-6,907.7,490.8},{-67.3,-6.6,746,491.3}},big={.40,118,8},under=22,note=24,drift=7}
 P.PHONE={w=844,h=390,blade={.60,.42,6.3},body={{.2473,-68,392},{.7858,-36,392}},wash={{.2014,170,460,420},{.782,180,460,420}},
-	name={64,20,31,4},sub={66,72,12.5},other={22,78,31,4},otherSub={22,26,12.5},disc={80,46},big={.42,62,5},under=11,note=14,drift=3.3}
+	name={64,20,31,4},sub={66,72,13},other={22,78,31,4},otherSub={22,26,13},disc={80,46},big={.42,62,5},under=11,note=14,drift=3.3}
 P.NIGHT={Color3.fromHex("#1B2650"),Color3.fromHex("#3A1A2A")}
 P.WASH={Color3.fromHex("#4A66B8"),Color3.fromHex("#8E3B52")}
 P.DOTS={Color3.fromHex("#6F8BD2"),Color3.fromHex("#E08C7C")}
@@ -230,7 +230,7 @@ function P:say(data,h,b)
 	local ui=self.ui
 	local phone=M==P.PHONE
 	local function px(v) return v*u end
-	local function size(v) return math.max(v*F.EM*u,if phone then 12 else 14) end
+	local function size(v) return math.max(v*F.EM*u,if phone then K.LEAST.read else 14) end
 	local function top(baseline,z) return baseline-z*F.BASE/F.EM end
 	-- his name starts past Roblox's own buttons, which stand at the top left
 	local bar=K.bar()
