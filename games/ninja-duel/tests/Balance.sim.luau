@@ -20,6 +20,7 @@ for _,x in ids do for _,y in ids do if x~=y then
  for seed=1,seeds do
   H.clearWalls()
   local c,a,b,match=H.duel(x,y)
+  a.locked=true;b.locked=true -- (26/12) as every match starts (Matches): unlocked, nothing turned them towards each other here
   c:relocate(a,V.new(0,3,24));c:relocate(b,V.new(0,3,-24))
   local one,two=AI.new(c,a,seed*7),AI.new(c,b,seed*13+1)
   local t=0

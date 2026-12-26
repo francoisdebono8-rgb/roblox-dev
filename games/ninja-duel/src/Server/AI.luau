@@ -414,7 +414,7 @@ function AI:zone(now,distance,toward,tangent,target)
 		if slot and c:request(a,slot,aim or target.root.Position) then self.techReadyAt=now+.5+self.rng:NextNumber()*.9;return true end
 		return false
 	end
-	local tool=now>=(a.neutralToolAt or 0) and a.chakra>=Config.ToolCost
+	local tool=now>=(a.neutralToolAt or 0) and a.chakra>=Config.ToolCost and not self:bladed(now)
 	local closing=(target.locomotion or Vector3.zero):Dot(-toward)
 	local threat=target.state=="Rush" or target.state=="Pursuit" or closing>6
 	local hurt=target.reaction~=nil or target.state=="Stunned"
@@ -520,7 +520,16 @@ function AI:used(key,now)
 	self.placed=self.placed or {}
 	self.placed[key]=true
 end
+-- (26/12) All his blades, whoever decided to throw them (a string's end, a body pinned on a wall, a scythe): four in ten
+-- seconds and no more. Only some of them were counted; seen once the simulated fighters faced each other as in a match.
+AI.BLADES={4,10}
+function AI:bladed(now)
+	local n=0
+	for _,press in self.actor.pressLog or {} do if press.action=="Tool" and press.ok and now-press.t<=AI.BLADES[2] then n+=1 end end
+	return n>=AI.BLADES[1]
+end
 function AI:tired(key,now,rule)
+	if key=="Tool" and self:bladed(now) then return true end
 	rule=rule or AI.Variety[key]
 	if not rule then return false end
 	local n=0
@@ -545,6 +554,26 @@ end
 -- A technique of the kit not placed yet, once the round has run a while.
 function AI:owed(id,now)
 	return not (self.placed and self.placed[id]) and now-(self.roundStart or now)>=AI.Variety.OweAfter
+end
+-- He pays one of the jutsu he owes (above), if one can be paid from here. Of several, the one with the shortest reach first: he is
+-- seldom that close, and the long ones can wait (26/12: the turning guard of the open hand was left for last, and some rounds
+-- ended without it). `reach`: only one that reaches no further than that. True when it is thrown.
+function AI:settle(now,distance,reach)
+	local c,a=self.combat,self.actor
+	if now<(self.oweTryAt or 0) then return false end
+	local slot,spec
+	for i,t in a.def.Techniques do
+		local r=t.Range or 20
+		if not t.Copied and not t.Hold and not t.State and t.Id~="Read" and t.Id~="Flashstep" and r<=(reach or 1e9)
+			and self:owed(t.Id,now) and distance<r+1 and (a.cooldowns[t.Id] or 0)<=now and a.chakra>=(t.Cost or 0)
+			and (not spec or r<(spec.Range or 20)) then slot,spec=i,t end
+	end
+	if not spec then return false end
+	self.oweTryAt=now+1.2+self.rng:NextNumber()*1.2
+	if self.rng:NextNumber()>=.5 or not c:request(a,"Technique"..slot,a.target.root.Position) then return false end
+	self:used(spec.Id,now);self.lastTech=spec.Id;self:countTech(spec.Id)
+	self.techReadyAt=now+(self.tune.TechniqueGap or 0)+self.rng:NextNumber()*(self.tune.TechniqueJitter or 0)
+	return true
 end
 function AI:update(now)
 	local c,a=self.combat,self.actor; local target=a.target; local tune=self.tune
@@ -970,7 +999,7 @@ function AI:update(now)
 		local gap=(target.root.Position-a.root.Position).Magnitude
 		if gap<7 then a.move=toward;c:request(a,if self.rng:NextNumber()<.45 then "Heavy" else "Attack");return end
 		if a.pursuitUntil>now and gap<Config.PursuitRange and c:request(a,"Pursuit") then return end
-		if not minato and gap<32 and c:request(a,"Tool",target.root.Position) then return end
+		if not minato and gap<32 and not self:bladed(now) and c:request(a,"Tool",target.root.Position) then return end
 		a.move=toward;a.sprinting=true;return
 	end
 	-- A marked kunai that is about to pass the opponent is a teleport cue.
@@ -987,6 +1016,8 @@ function AI:update(now)
 	if a.pursuitUntil>now and (distance>8 or above) and distance<Config.PursuitRange and self.rng:NextNumber()<(CHASE[a.fighterId] or .58) and not self:habit("DashAttack") then
 		c:request(a,"Pursuit"); return
 	end
+	-- (26/12) up close his fists always came first: what only reaches this far is paid before them
+	if distance<8 and a.state=="Neutral" and not a.airborne and not above and self:settle(now,distance,8) then return end
 	if a.state=="Recovery" and a.chainOpen then
 		-- In the air Minato may finish with a plunging Rasengan instead of the slam.
 		if a.airborne and minato and (a.airCombo or 0)>=1 and self.rng:NextNumber()<.25 then
@@ -1035,7 +1066,7 @@ function AI:update(now)
 			local sign=if self.rng:NextNumber()<.5 then 1 else -1
 			a.move=tangent*sign;press(c,a,"Attack","side",sign);return
 		end
-		if roll>=.92 then
+		if roll>=.92 and not self:bladed(now) then
 			-- Tool inside the string; away + tool hops out behind it.
 			local away=not nearWall and self.rng:NextNumber()>=.5
 			a.move=if away then -toward else Vector3.zero
@@ -1074,20 +1105,7 @@ function AI:update(now)
 	-- outside the jutsu pace, every couple of seconds until it is placed.
 	-- (Not the ones that only answer something: a read, a teleport to a seal,
 	-- a held or formed jutsu, which keep their own rules.)
-	if now>=(self.oweTryAt or 0) then
-		for slot,spec in a.def.Techniques do
-			if not spec.Copied and not spec.Hold and not spec.State and spec.Id~="Read" and spec.Id~="Flashstep"
-				and self:owed(spec.Id,now) and distance<(spec.Range or 20)+1 and (a.cooldowns[spec.Id] or 0)<=now and a.chakra>=(spec.Cost or 0) then
-				self.oweTryAt=now+1.2+self.rng:NextNumber()*1.2
-				if self.rng:NextNumber()<.5 and c:request(a,"Technique"..slot,target.root.Position) then
-					self:used(spec.Id,now);self.lastTech=spec.Id;self:countTech(spec.Id)
-					self.techReadyAt=now+(tune.TechniqueGap or 0)+self.rng:NextNumber()*(tune.TechniqueJitter or 0)
-					return
-				end
-				break
-			end
-		end
-	end
+	if self:settle(now,distance) then return end
 	-- (Rock Lee has no blade to probe with: his tool is the deflecting kick.)
 	if distance>7 and distance<46 and a.def.Tool~="Deflect" and self.rng:NextNumber()<(if a.def.Name=="Itachi" then 0.11 else 0.09)*(if self.probing then tune.ProbeTool else 1) and target.state~="Guarding"
 		and not self:tired("Tool",now) then

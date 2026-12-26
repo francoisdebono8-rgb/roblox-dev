@@ -35,6 +35,7 @@ for _,pair in pairs4 do
  for seed=1,seeds do
   H.clearWalls()
   local c,a,b,match=H.duel(x,y)
+  a.locked=true;b.locked=true -- (26/12) as every match starts (Matches): unlocked, nothing turned them towards each other here
   c:relocate(a,V.new(0,3,24));c:relocate(b,V.new(0,3,-24))
   local request=c.request
   c.request=function(self,actor,action,...)

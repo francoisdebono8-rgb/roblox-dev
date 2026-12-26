@@ -99,9 +99,17 @@ if what[1]=="plan" then
 end
 local rows,hits={},{}
 local WAYS={L=V.new(-1,0,0),R=V.new(1,0,0),B=V.new(0,0,1),F=V.new(0,0,-1)}
-local alone=what[1]=="dodge" or what[1]=="miss"          -- one blow of the string, thrown by itself
+local alone=what[1]=="dodge" or what[1]=="miss" or what[1]=="ai"          -- one blow of the string, thrown by itself
 local gone,blocked=false,0
 local start=c.now
+-- (what={"ai",seed}: a real round, the computer on both sides, drawn; it ends with one of them)
+local bots
+if what[1]=="ai" then
+	local AI,seed=H.load("Server/AI"),tonumber(what[2] or "1")
+	c:relocate(a,V.new(0,3,20));c:relocate(b,V.new(0,3,-20))
+	a.locked=true;b.locked=true      -- (as the game's match starts: Matches)
+	bots={AI.new(c,a,seed*7),AI.new(c,b,seed*13+1)}
+end
 local press,pressed,health,last=.35,0,b.health,nil
 for f=0,math.floor(seconds*60) do
 	if what[2]=="air.plain" and what[1]=="plan" then a.lionUntil=0 end
@@ -133,7 +141,11 @@ for f=0,math.floor(seconds*60) do
 	if what[1]=="guard" and f==8 then c:request(b,"Guard",b.root.CFrame.LookVector) end
 	-- (his guard for the last blow of a string: as soon as he is let go)
 	if what[1]=="late" and #hits>=(Fighters[kit].StringLength or 4)-1 and b.state~="Guarding" then c:request(b,"Guard",b.root.CFrame.LookVector) end
-	if alone and pressed==0 and clock>=press then
+	if bots then
+		if a.health<=0 or b.health<=0 then break end
+		for _,bot in bots do bot:update(c.now) end
+	end
+	if alone and not bots and pressed==0 and clock>=press then
 		pressed=1;a.combo=({Light1=0,Light2=1,Light4=2,Light5=3,Light3=(Fighters[kit].StringLength or 4)-1})[what[2] or "Light1"] or 0;a.stringUntil=c.now+2
 		Brawler.start(c,a,what[2] or "Light1")
 	end

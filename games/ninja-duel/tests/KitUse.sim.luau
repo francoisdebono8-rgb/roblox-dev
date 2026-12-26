@@ -25,6 +25,7 @@ for _,kb in kits do
 	for seed=1,seeds do for side=1,2 do
 		H.clearWalls()
 		local c,a,b,match=H.duel(if side==1 then me else kb,if side==1 then kb else me)
+		a.locked=true;b.locked=true -- (26/12) as every match starts (Matches): unlocked, nothing turned them towards each other here
 		c:relocate(a,V.new(0,3,14));c:relocate(b,V.new(0,3,-14))
 		local m,o=if side==1 then a else b,if side==1 then b else a
 		local old=c.damage
