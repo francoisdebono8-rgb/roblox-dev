@@ -10,6 +10,7 @@ local RunService=game:GetService("RunService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Config=require(Shared.Config)
 local Text=require(Shared.Text)
+local Controls=require(Shared.Controls)
 local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local F=require(script.Parent.FightHud)
@@ -83,6 +84,14 @@ function P.round(n:number,wins,toWin:number?,who:string?):(string,string)
 	local last=mine==his and mine>0 and mine==(toWin or 2)-1
 	local score=function(a,b) return (COUNT[a] or tostring(a)).." to "..(if b==0 then "none" else COUNT[b] or tostring(b)) end
 	return if last then "FINAL ROUND" else "ROUND "..n,if mine==his then (if mine==0 then "" elseif mine==1 then "One round each" else "Level") elseif mine>his then "You lead, "..score(mine,his) else (who or "He").." leads, "..score(his,mine)
+end
+-- (26/12, Server/LastJutsu) One round each, one jutsu left: the one he keeps, and how to take another while it is announced.
+function P.last(h,touch:boolean?,pad:boolean?):(string,string)
+	local own=h and h.last and h.techniques and h.techniques[h.last.slot]
+	local many=0
+	for _,t in (h and h.techniques) or {} do if not t.locked then many+=1 end end
+	local how=if touch then "tap it" elseif pad then "R1 and its button" else "1 to "..#((h and h.techniques) or {})
+	return "ONE  JUTSU  LEFT",(if own then "You keep "..(own.card or own.name or "one") else "One each, once")..(if own and many>1 then ". Another one: "..Controls.padText(how) else "")
 end
 -- Which moment it is: "line" (he speaks: nothing of ours), "poster", "names", "round", "begin", and how long it has been.
 function P.moment(data,total:number,phase:string?,since:number?):(string,number)
@@ -280,7 +289,7 @@ function P:follow(data,h,b,now:number)
 	local phase,since=nil,nil
 	if data.dare then phase,since=ui.darePhase(data.dare,now) end
 	local mode,t=P.moment(data,self.total,phase,since)
-	if mode=="round" then self:shout(P.round(data.round or 1,data.wins,data.roundsToWin,F.named(ui.fullName(b)))) elseif mode=="begin" then self:shout("BEGIN","") end
+	if mode=="round" and data.lastJutsu then self:shout(P.last(h,data.touch,data.gamepad)) elseif mode=="round" then self:shout(P.round(data.round or 1,data.wins,data.roundsToWin,F.named(ui.fullName(b)))) elseif mode=="begin" then self:shout("BEGIN","") end
 	if self.mode~=mode then self.mode=mode;self.t0=os.clock()-(if mode=="begin" then 0 else t);self.still=K.reduced();if mode=="poster" then K.sound("brush") end end
 	self:step()
 end

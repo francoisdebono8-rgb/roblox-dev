@@ -198,8 +198,10 @@ function F.tech(t,h,whole:number?)
 	local poor=(h.chakra or 0)<(t.cost or 0)
 	local shut=t.locked==true
 	local barred=t.condition==false
-	return {left=left,part=F.full(left,whole),ready=left<=0 and not poor and not shut and not barred,poor=poor,shut=shut,
-		why=if shut or left>0 then nil elseif barred then (if t.requires=="Anchor" then "Needs a seal" elseif t.requires=="Target" then "Out of range" else "Not now") else nil}
+	-- (26/12, Server/LastJutsu) the round of one jutsu: the others are closed until it ends, his own once it is out
+	local closed=t.closed==true
+	return {left=left,part=F.full(left,whole),ready=left<=0 and not poor and not shut and not barred and not closed,poor=poor,shut=shut,closed=closed,
+		why=if shut or closed or left>0 then nil elseif barred then (if t.requires=="Anchor" then "Needs a seal" elseif t.requires=="Target" then "Out of range" else "Not now") else nil}
 end
 
 -- ------------------------------------------------------------------ making
@@ -592,6 +594,7 @@ function F:below(data,h,pad)
 		F.write(q.key,old.key.Text)
 		-- a closed one says what opens it; one he cannot use now, why
 		local words=if view.shut then F.line(old.status.Text) else view.why or name
+		if view.closed and h.last and h.last.slot==i then words="Spent" end
 		if not page and not view.shut and not view.why then
 			local t=h.techniques[i]
 			if t.copied then words="Copied: "..words elseif t.id=="Flashstep" and #(h.seals or {})>0 then words=words.." ("..#h.seals..")" end
@@ -618,17 +621,17 @@ function F.fill(q,id,view,sign:string,cost:number?,lit:boolean?)
 	if q.id~=id then q.id=id;q.whole=nil;q.was=nil end
 	if view.left<=0 then q.whole=nil else q.whole=math.max(q.whole or 0,view.left) end
 	resign(q.sign,sign)
-	local cooling=view.left>0 and not view.shut
-	set(q.sign,"ImageTransparency",if view.shut then .8 elseif cooling then .7 elseif view.ready then 0 else .55)
+	local cooling=view.left>0 and not view.shut and not view.closed
+	set(q.sign,"ImageTransparency",if view.shut then .8 elseif view.closed then .84 elseif cooling then .7 elseif view.ready then 0 else .55)
 	set(q.lock,"Visible",view.shut)
-	set(q.full,"Visible",not cooling and not view.shut)
+	set(q.full,"Visible",not cooling and not view.shut and not view.closed)
 	set(q.full,"ImageColor3",if lit and view.ready then C.blue else C.indigo)
 	set(q.part,"Visible",cooling)
 	if cooling then
 		q.part.Size=UDim2.fromScale(1,view.part);q.part.ImageRectSize=Vector2.new(200,200*view.part);q.part.ImageRectOffset=Vector2.new(0,200*(1-view.part))
 	end
 	set(q.left,"Text",if cooling then tostring(math.ceil(view.left)) else "")
-	local priced=cost~=nil and cost>0 and not view.shut
+	local priced=cost~=nil and cost>0 and not view.shut and not view.closed
 	set(q.drop,"Visible",priced);set(q.price,"Visible",priced)
 	if priced then
 		set(q.price,"Text",tostring(cost))

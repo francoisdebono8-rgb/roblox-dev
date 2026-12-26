@@ -15,6 +15,7 @@ local SealKits = require(script.Parent.SealKits)
 -- (06/11) Kakashi's Sharingan copy: the jutsu cast in front of him.
 local Copy = require(script.Parent.Copy)
 local Ultimates = require(script.Parent.Ultimates)
+local LastJutsu = require(script.Parent.LastJutsu)
 local Interactions = require(script.Parent.Interactions)
 local Looks = require(Shared.Looks)
 local Brawler = require(script.Parent.Brawler)
@@ -1076,6 +1077,11 @@ function Combat.awakeScale(a,key,now)
 	if not gate then return full end
 	return 1+(full-1)*gate/(tune.Gates.Max or 5)
 end
+-- (26/12, Server/LastJutsu) A press the round of one jutsu does not take: said over his plate, to him only.
+function Combat:lastRefused(a,why)
+	if a.playerInput then self:cue(a,LastJutsu.WORDS[why],.9) end
+	return false,why
+end
 function Combat:awaken(a)
 	local tune=a.def.Awakening
 	if not tune or a.awakened then return false,"No awakening" end
@@ -1287,7 +1293,11 @@ function Combat:request(a,action,aim,clientTime,opts)
 end
 function Combat:requestInner(a,action,aim,clientTime,opts)
 	if self.match.phase~="Duel" or a.health<=0 then return false,"No duel" end
-	if self.match.introUntil and self.now<self.match.introUntil then return false,"Intro" end
+	if self.match.introUntil and self.now<self.match.introUntil then
+		-- (26/12, Server/LastJutsu) the round of one jutsu is announced: his keys choose it
+		if self.match.lastJutsu then LastJutsu.pick(self,a,action) end
+		return false,"Intro"
+	end
 	if self.match.finishing then return false,"Intro" end
 	-- The press carries its own stick (Matches:act): remember it as intent.
 	Brawler.observe(self,a)
@@ -1348,6 +1358,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 		end
 		action="Technique1"
 	end
+	if a.last and (action=="Seals" or a.sealCast) then return self:lastRefused(a,"Closed") end
 	if action=="Seals" then return self:openSeals(a) end
 	-- Off a wall the seal key only holds the page open (the client's), nothing to do here.
 	if action=="WallDetach" and not a.wall then return true end
@@ -1360,6 +1371,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 	-- R1 + L1 (Y): the ultimate; on a wall the same chord still lets go of it.
 	if action=="Ultimate" then
 		if a.wall then Motor.detach(a,self.now,false); return true end
+		if a.last then return self:lastRefused(a,"Closed") end
 		return Ultimates.press(self,a)
 	end
 	-- Held in an ultimate, nothing answers (no substitution out of it).
@@ -1397,6 +1409,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 		if self.match.bare then return false,"Not yet" end
 		return self:substitute(a)
 	end
+	if action=="Awaken" and a.last then return self:lastRefused(a,"Closed") end
 	if action=="Awaken" then return self:awaken(a) end
 	if action=="Arm" then return self:arm(a) end
 	-- The chakra modifier held alone: the next action is infused (ChakraFlow).
@@ -1687,6 +1700,9 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 		local handled,why=technique.recast(self,a,spec)
 		if handled~=nil then return handled,why end
 	end
+	-- (26/12) one jutsu left, once (what it left out answers its key above)
+	local shut=LastJutsu.refuses(a,action,slot,a.sealCast~=nil)
+	if shut then return self:lastRefused(a,shut) end
 	-- (Stage 6) A blade technique draws the blade itself (Kakashi's Lightning
 	-- Cut): the tanto comes out with the signs, it stays out after.
 	if spec.Armed and not a.armed and not a.def.WeaponLocked then
@@ -1720,6 +1736,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 		-- committed now, but the body stays in Neutral so the legs keep moving
 		-- while the arm throws; the payoff fires on the release frame.
 		Brawler.event(self,a,"Technique"); Brawler.event(self,a,"Cast:"..spec.Id); a.chakra-=spec.Cost; a.cooldowns[spec.Id]=self.now+spec.Cooldown; a.guardHeld=false
+		LastJutsu.spend(a,spec,self.now)
 		SealKits.noteCast(self,a,spec)
 		Copy.cast(self,a,spec)
 		-- Same for a thrown technique: no guard pose (and guard speed) without a guard.
@@ -1736,6 +1753,7 @@ function Combat:requestInner(a,action,aim,clientTime,opts)
 		return true
 	end
 	Brawler.event(self,a,"Technique"); Brawler.event(self,a,"Cast:"..spec.Id); Rules.reserve(a,spec,self.now); a.guardHeld=false
+	LastJutsu.spend(a,spec,self.now)
 	SealKits.noteCast(self,a,spec)
 	-- The Sharingan across the field may copy it; a copied one is spent.
 	Copy.cast(self,a,spec)

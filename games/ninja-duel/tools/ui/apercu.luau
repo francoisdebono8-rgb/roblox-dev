@@ -187,6 +187,10 @@ local function new(o)
 		h.tenketsuPoints={"a","b"};h.chakraRegen=.6;b.fighterId="GentleFist";b.awaken=7.2;b.health=b.maxHealth*.2
 		h.cue="KNOCK AWAY • E TO CHASE";h.awakenReady=true;extra.wins={human=1,bot=1};extra.round=3;b.comboHits=14
 		extra.bodies={{owner=b.id,kind="clone"},{owner=b.id,kind="clone"}}
+	elseif case=="technique" or case=="partie" then
+		-- (26/12) la manche d'une seule technique : la sienne, puis partie
+		extra.lastJutsu=true;extra.round=3;extra.wins={human=1,bot=1};h.last={slot=2,used=case=="partie"};h.ultimateReady=false;h.ultimateSay=nil;h.ultimate=0
+		for i,t in h.techniques do t.closed=i~=2 or case=="partie" or nil;t.remaining=0 end
 	elseif case=="ecole" then extra.first={title="WATCH OUT!",line=""};extra.firstSlot=1;extra.tutorial={index=3,total=6,title="Your technique",key="1",pad="R1 + □",touch="FIRE",id="tech",first=true,coach=true}
 	end
 	local whole=duel(h,b,extra)
@@ -309,6 +313,11 @@ local function opening(kind)
 	if kind=="affiche" then data.dare={kit="Mirage",who="THE WANDERER",line="Give me that.",lineFor=1.6,vsFor=1.5,at=now-1.7} end
 	if kind=="manche" then data.round=if case=="derniere" then 3 else 2;data.wins={human=if case=="derniere" then 1 else 0,bot=1} end
 	if kind=="begin" then data.intro=.6 end
+	-- (26/12) la manche d'une seule technique, annoncée (Server/LastJutsu)
+	if case=="technique" then
+		data.round=3;data.wins={human=1,bot=1};data.lastJutsu=true;h.last={slot=2,used=false}
+		for i,t in h.techniques do if i~=2 then t.closed=true end end
+	end
 	ui:render(data)
 	local rgb=roblox.Color3.fromRGB
 	local me,him=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78)),figure(rgb(232,204,172),rgb(70,72,92),rgb(120,44,58),rgb(48,54,78))

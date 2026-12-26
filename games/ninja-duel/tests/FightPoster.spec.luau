@@ -192,6 +192,17 @@ test("a round after the first says who leads; at one each it is the last",functi
 	assert(s(3,{human=1,bot=1},2)=="FINAL ROUND | One round each" and s(3,{human=1,bot=1},3)=="ROUND 3 | One round each" and s(5,{human=2,bot=2},3)=="FINAL ROUND | Level")
 end)
 
+-- (26/12, Server/LastJutsu)
+test("one jutsu left: which one he keeps, and how to take another, in the words of what he plays with",function()
+	local h={last={slot=2},techniques={{name="Phoenix Flower"},{name="Wind Step",card="Wind Step"},{name="Wire Trap"},{name="Great Fireball"}}}
+	local function s(...) local a,b=P.last(...);return string.gsub(a," +"," ").." | "..b end
+	assert(s(h)=="ONE JUTSU LEFT | You keep Wind Step. Another one: 1 to 4",s(h))
+	assert(s(h,true)=="ONE JUTSU LEFT | You keep Wind Step. Another one: tap it" and string.find(s(h,false,true),"R1 and its button$"))
+	-- (he knows one only: nothing to choose)
+	for _,i in {1,3,4} do h.techniques[i].locked=true end
+	assert(s(h)=="ONE JUTSU LEFT | You keep Wind Step",s(h))
+end)
+
 -- ------------------------------------------------------------------ when
 test("dared: his line first, with nothing of ours over it; the poster; BEGIN",function()
 	local ui=screen(1600,900,CHUNIN)

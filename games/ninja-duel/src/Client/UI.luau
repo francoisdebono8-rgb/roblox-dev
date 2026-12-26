@@ -2396,7 +2396,8 @@ function UI:render(data)
 	local bars=self:ultimateBars()
 	-- the K.O. ends the sequence: its white flash takes the bars away
 	if bars and data.ko and data.phase=="Duel" then pcall(function() bars:Destroy() end);bars=nil end
-	self.hud.Visible=UI.hudShown(data.phase,introActive,bars~=nil,data.ko)
+	-- (26/12, Server/LastJutsu) the round of one jutsu is announced with his techniques in sight: he picks one of them
+	self.hud.Visible=UI.hudShown(data.phase,introActive and not data.lastJutsu,bars~=nil,data.ko)
 	self.queue.Visible=data.phase=="Queue"
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
 	local poster=if introActive or self.poster then self:openScreen() else nil
@@ -2457,7 +2458,7 @@ function UI:render(data)
 		self.introLeftName.Text=fullName(h);self.introLeftTitle.Text=subtitle(h)
 		self.introRightName.Text=fullName(b);self.introRightTitle.Text=subtitle(b)
 		self.introLeftName.TextColor3=accentOf(Fighters[h.fighterId]);self.introRightName.TextColor3=accentOf(Fighters[b.fighterId])
-		self.introRound.Text=UI.stageName(data).."  —  ROUND "..(data.round or 1)..(if (data.round or 1)>1 and (data.wins and (data.wins.human==1 and data.wins.bot==1)) then "  •  FINAL ROUND" else "")
+		self.introRound.Text=UI.stageName(data).."  —  ROUND "..(data.round or 1)..(if (data.round or 1)>1 and (data.wins and (data.wins.human==1 and data.wins.bot==1)) then (if data.lastJutsu then "  •  ONE JUTSU LEFT" else "  •  FINAL ROUND") else "")
 		self.introBegin.Text=if data.intro<(Config.IntroBegin or .75) then "BEGIN!" else ""
 		if self.introShown~=data.epoch then
 			self.introShown=data.epoch
@@ -2468,7 +2469,8 @@ function UI:render(data)
 				end
 			end
 		end
-		return
+		-- (the round of one jutsu: his techniques are in sight, he is picking one)
+		if not data.lastJutsu then return end
 	end
 	if data.ko and not self.ko.Visible then
 		-- The knockout whitens the screen for an instant.
@@ -2706,11 +2708,11 @@ function UI:render(data)
 		-- (06/11) Kakashi's copy slot: the jutsu his Sharingan copied, in red.
 		if tech.copied then ui.status.Text="COPY • "..ui.status.Text end
 		-- (25/12) not learned yet: its padlock over its faded picture, and what opens it
-		local shut=tech.locked==true
-		ui.lock.Visible=shut
+		local shut=tech.locked==true or tech.closed==true -- (closed: for the round of one jutsu, Server/LastJutsu)
+		ui.lock.Visible=tech.locked==true
 		ui.icon.ImageTransparency=if shut then .78 else 0
 		ui.title.TextTransparency=if shut then .6 else 0
-		if shut then ready=false;ui.status.Text=UI.lockWord(h.fighterId,tech.id,UI.mastery()) end
+		if shut then ready=false;ui.status.Text=if tech.closed then (if h.last and h.last.slot==i then "SPENT" else "CLOSED") else UI.lockWord(h.fighterId,tech.id,UI.mastery()) end
 		if tech.id=="Flashstep" and #(h.seals or {})>0 and tech.remaining==0 and not sealed then
 			local count=#(h.seals or {})
 			ui.status.Text=count.." SEAL"..(if count>1 then "S" else "").."  •  "..ui.status.Text
@@ -2757,6 +2759,7 @@ function UI:render(data)
 	local T=UI.TAG
 	self.jutsuRope.Position=UDim2.new(1,-T.margin-shown*T.step-T.ultW-6,1,-(T.margin+T.ultH)-10);self.jutsuRope.Size=UDim2.fromOffset(shown*T.step+T.ultW+6,3)
 	UI.ultimateScroll(self.ultimateScroll,h,pad,shown)
+	if h.last then self.ultimateScroll.box.Visible=false end -- (closed for this round)
 	self:sealHud(h,pad,data.sealPage)
 	if sealPage then self.sealPanel.Visible=false end
 	local caption=self.jutsuCaption

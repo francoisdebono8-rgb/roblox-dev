@@ -7,6 +7,9 @@ return {
 	UI4 = false,
 	-- (26/12) the duel's screen goes out with them (Client/FightHud); false: the menu and the village without it.
 	UI4Fight = true,
+	-- (26/12) one round each: in the one that decides, each has one jutsu, once (Server/LastJutsu). Off until it has
+	-- been played; in Studio the workspace attribute NinjaLastJutsu turns it on.
+	LastJutsu = {Enabled = false},
 	ArenaRadius = 143, ArenaHeight = 76, WalkSpeed = 19, JumpPower = 68, Chakra = 100,
 	ChakraRegen = 9, GuardDrain = 19, GuardChip = 0.12,
 	GuardBreak = 0.65, HitStun = 0.22, InterruptStun = 0.42,

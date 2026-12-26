@@ -211,6 +211,20 @@ Avant tout nouvel ID, rechercher une intention équivalente dans le backlog, y c
 - evidence_addendum: 26/12, fin de nuit (DEV, TECHNICAL ; partie à l'aveugle et parkour de l'OUTILLEUR) : l'ultime gardé et son mot (F1, `Ultimates` 16), SHIFT qui court et verrouille (F2, `Input` 24), le niveau 4 (F5), les bords du monde (P1 et P2, `District` 10). Studio PENDING.
 - outcome: PENDING
 
+<a id="last-001"></a>
+## LAST-001 — La manche ONE JUTSU LEFT : à une manche partout, une technique chacun, une fois
+
+- status: IN_PROGRESS
+- priority: P1
+- dependencies: NONE
+- subsystem: combat
+- character: ALL
+- summary: Demandée par le CM, « vas-y » de François le 25/12. La manche qui décide un duel : la lumière descend, chacun garde une technique et ne la lance qu'une fois ; les coups, la garde, l'esquive, la substitution, l'outil et les déplacements restent ; les autres techniques, la page des sceaux, l'ultime et l'éveil sont fermés. Il la choisit pendant l'annonce, avec la touche de la technique ; sans choix, la plus chère qu'il connaît. Écrite et essayée hors de Studio, éteinte (`Config.LastJutsu.Enabled`) ; dans une place de travail, F6, « Manche : une seule technique » y va tout de suite.
+- sources: [SINCE_LAST_CLAUDE](SINCE_LAST_CLAUDE.md) (INBOX-CM-ANIME-20261225) · [CURRENT_STATE](CURRENT_STATE.md)
+- validation: François perd ou gagne cette manche et sait pourquoi sans qu'on lui explique. Puis il dit si elle s'allume pour tous.
+- evidence: 26/12 DEV (TECHNICAL) : `tests/LastJutsu` (11), `tests/LastLight` (3). Mesurée, ordinateur contre ordinateur, 112 manches de chaque (`tests/LastJutsu.sim.luau`) : elle dure autant qu'une autre (55 s contre 54), la technique part 98 fois sur 100, SAND n'y gagne rien (43 % contre 64 ; 28 manches par kit, à dix points près).
+- outcome: PENDING
+
 <a id="bal-002"></a>
 ## BAL-002 — L'équilibre des huit, mesuré : Sand gagne 77 manches sur 100, GentleFist 32
 

@@ -66,6 +66,12 @@ function Tools:run(player,op,arg)
 	elseif op=="ko" then
 		a.invulnerableUntil=0;a.rotationUntil=0;a.readUntil=0;a.guardHeld=false;a.shieldCharges=0;a.comboHits=0
 		c:damage(a.target,a,a.health+200,false,false)
+	elseif op=="lastjutsu" then
+		-- (26/12, Server/LastJutsu) the round of one jutsu, without fighting the two before it: one round each, the next begins
+		if s.tutorial or s.firstFight or s.bare then return {ok=false,error="Not in a lesson"} end
+		workspace:SetAttribute("NinjaLastJutsu",true)
+		s.roundsToWin=2;s.wins={[s.human.id]=1,[s.bot.id]=1};s.round=2
+		matches:nextRound(player,s)
 	else
 		return {ok=false,error="Unknown command"}
 	end

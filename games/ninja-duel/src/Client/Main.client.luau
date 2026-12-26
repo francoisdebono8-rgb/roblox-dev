@@ -266,6 +266,8 @@ require(shared:WaitForChild("Wire")).on(remote,function(data)
 	current=data; presentation.receivedAt=os.clock(); presentation:impacts(data,camera)
 	if hubClient then pcall(hubClient.render,hubClient,data) end
 	if soundscape then pcall(soundscape.render,soundscape,data) end
+	-- (26/12, Server/LastJutsu) the round of one jutsu is fought at the end of the day
+	pcall(function() require(script.Parent.LastLight).render(data) end)
 	if streetRing then pcall(streetRing.render,streetRing,data) end
 	-- (13/11, the shop) a thrown blade wears its thrower's look.
 	pcall(function() require(script.Parent.Effects).setLooks(data) end)

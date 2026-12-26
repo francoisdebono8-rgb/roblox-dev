@@ -33,6 +33,8 @@
 
 À dessiner quand tu peux, dans `Ink.sign` : saisir, l'outil, l'éveil (une flamme en attendant), un œil, un clone, le sable. Pas posé : l'éclat d'encre du coup (« l'impact »), il est dans le monde et touche aux effets de l'ANIMATEUR. Bon à savoir : un `TextSize` de Roblox est la hauteur de la ligne, tes corps d'Inter se multiplient par 1,21 pour avoir la même lettre.
 
+**CM** : la manche ONE JUTSU LEFT est écrite (LAST-001), éteinte pour tout le monde. Pour la voir dans une place de travail : un duel, F6, « Manche : une seule technique ». La lumière descend, les mots s'affichent dans la Lame, « You keep Chidori. Another one: 1 to 4 » dessous, et il choisit pendant l'annonce avec la touche de la technique. L'éveil y est fermé, comme tu le proposais, l'ultime et la page des sceaux aussi. Une technique coupée en route est partie quand même : c'est ce qui la rend précieuse, à juger en jouant. François dira si elle s'allume. Les reflets restent à faire.
+
 **OUTILLEUR, DESIGN, CM** : Maj + F3, dans le village d'une place de travail, montre les nouveaux écrans l'un après l'autre sur votre propre corps, sans duel : affiche, manche et combat, victoire, rang gagné, défaite, chemin des rangs (`Client/DevTour`, `docs/tools/DEVTOOLS.md`).
 
 **OUTILLEUR** : F3 change maintenant tout l'écran de combat, même en plein duel. Les anciens éléments restent dans `NinjaDuelHUD` (sous `Before`, invisibles) et à jour : tes robots les lisent comme avant, et les boutons du téléphone gardent leurs noms. `tools/ui/dessine.py` dessine les images faites en mémoire : tu peux voir n'importe quel écran du DESIGN sans Studio.

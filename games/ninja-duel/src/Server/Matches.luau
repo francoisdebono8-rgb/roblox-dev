@@ -20,6 +20,7 @@ local Coach=require(script.Parent.Coach)
 local AntiCheat=require(script.Parent.VelmoraAntiCheat)
 local Techniques=require(script.Parent.Techniques)
 local Ultimates=require(script.Parent.Ultimates)
+local LastJutsu=require(script.Parent.LastJutsu)
 local Bodies=require(script.Parent.Bodies)
 local Copy=require(script.Parent.Copy)
 local Brawler=require(script.Parent.Brawler)
@@ -703,6 +704,7 @@ function Matches:start(player,playerId,botId,training,options)
 	s.finishing=false
 	-- Tournament rounds: first to two (one in training).
 	s.round=1;s.wins={PlayerFighter=0,AIFighter=0};s.roundsToWin=if training or s.firstFight then 1 else Config.RoundsToWin
+	LastJutsu.done(s)
 	s.finish=function(winner,_loser)
 		self:roundOver(s,winner,function() self:snapshot(player,s) end,function() self:nextRound(player,s) end)
 	end
@@ -1091,7 +1093,10 @@ function Matches:resetRound(s)
 	c:relocate(first,s.origin+Vector3.new(0,3,0)+off);c:relocate(second,s.origin+Vector3.new(0,3,0)+other)
 	first.root.CFrame=CFrame.lookAt(first.root.Position,second.root.Position)
 	second.root.CFrame=CFrame.lookAt(second.root.Position,first.root.Position)
-	s.introUntil=c.now+1.8
+	-- (26/12) one round each: the one that decides is the round of one jutsu
+	LastJutsu.done(s)
+	if LastJutsu.due(s) then LastJutsu.begin(s) end
+	s.introUntil=c.now+(if s.lastJutsu then LastJutsu.INTRO else 1.8)
 end
 function Matches:snapshot(player,s)
 	self:send(player,self:view(s,s,s.human,s.bot))
@@ -1130,10 +1135,12 @@ function Matches:view(s,cursor,mine,theirs)
 			local live=technique and technique.view and technique.view(s.combat,a,spec,now)
 			if live then for k,v in live do ready[i][k]=v end;ready[i].requires=nil;ready[i].alt=true end
 			if copied then ready[i].copied=true;ready[i].from=copied.CopiedFrom end
+			-- (26/12, Server/LastJutsu) closed for this round, or spent: no clock to show
+			if a.last and (i~=a.last.slot or a.last.used) then ready[i].closed=true;ready[i].remaining=0 end
 		end
 		-- (DEC-032) the hand-seal jutsu (cooldowns) and the weave in progress
 		local sealReady=nil
-		if a.def.SealJutsu then
+		if a.def.SealJutsu and not a.last then
 			sealReady={}
 			for i,spec in a.def.SealJutsu do sealReady[i]={id=spec.Id,remaining=math.max(0,(a.cooldowns[spec.Id] or 0)-now),cost=spec.Cost} end
 		end
@@ -1182,7 +1189,8 @@ function Matches:view(s,cursor,mine,theirs)
 			awaken=math.max(0,(a.awakenUntil or 0)-now),gate=if (a.awakenUntil or 0)>now then a.gateOpen else nil,sight=if (a.sightUntil or 0)>now then true else nil,
 			-- (23/12, the playtest: « T — AWAKEN » on screen, and T refused) offered
 			-- only to who has learned it on his tree
-			awakenReady=a.def.Awakening~=nil and not a.def.AwakeningLocked and not a.awakened and a.health>0 and a.health<=a.def.Health*Config.Awaken.Threshold,
+			last=if a.last then {slot=a.last.slot,used=a.last.used,picked=a.last.picked} else nil,
+			awakenReady=a.last==nil and a.def.Awakening~=nil and not a.def.AwakeningLocked and not a.awakened and a.health>0 and a.health<=a.def.Health*Config.Awaken.Threshold,
 			-- Neji: Rotation dome, closed chakra points and sealed techniques.
 			-- (27/11) a vol plané: its flight and its landing on the back (Config.Flight)
 			flung=if a.flung and (a.reaction=="Knockback" or a.reaction=="Knockdown") then true else nil,
@@ -1269,7 +1277,7 @@ function Matches:view(s,cursor,mine,theirs)
 		bodies=Bodies.view(s.combat),
 		-- zones: wind lanes and updrafts (Zones.snapshot), drawn per kind by the client.
 		projectiles=projectiles,hazards=hazards,zones=Zones.snapshot(s.combat,now),serverNow=now,intro=math.max(0,(s.introUntil or 0)-now),ko=s.finishing==true,
-		round=s.round or 1,wins={human=wins[mine.id] or 0,bot=wins[theirs.id] or 0},roundsToWin=s.roundsToWin or 1,matchPoint=s.matchPoint,
+		round=s.round or 1,wins={human=wins[mine.id] or 0,bot=wins[theirs.id] or 0},roundsToWin=s.roundsToWin or 1,matchPoint=s.matchPoint,lastJutsu=s.lastJutsu,
 		-- (Tournament) the bracket in play, and a match the player only watches.
 		cup=if s.cup and self.tournament then self.tournament:view(s.cup) else nil,spectate=s.spectate==true,
 		-- (DEC-037) the masters' path: mastery gained, a kit learned, the master being fought.

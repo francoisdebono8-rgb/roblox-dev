@@ -56,7 +56,8 @@ function Ultimates.gain(c,attacker,victim,amount)
 	end
 end
 function Ultimates.ready(a)
-	return Ultimates.def(a)~=nil and (a.ultimate or 0)>=Ultimates.MAX
+	-- (26/12) not in the round of one jutsu (Server/LastJutsu): the bar waits
+	return Ultimates.def(a)~=nil and (a.ultimate or 0)>=Ultimates.MAX and a.last==nil
 end
 
 -- A body plays a whole-sequence clip (the snapshot's ultClip / ultElapsed).
