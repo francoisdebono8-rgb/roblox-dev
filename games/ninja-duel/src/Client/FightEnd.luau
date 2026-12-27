@@ -159,6 +159,7 @@ function E.new(ui)
 	self.go=I.shape(root,"trait",C.red,{ZIndex=6})
 	self.goWord=F.words(root,23,"strong",Color3.new(1,1,1),{AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,0),ZIndex=7})
 	self.back=F.words(root,21,"half",C.night,{ZIndex=7});self.backHalo=F.halo(self.back,2,C.night);self.backHalo.Enabled=false
+	self.goHalo=F.halo(self.goWord,2,C.night);self.goHalo.Enabled=false
 	-- the fight behind goes soft, and grey when it is lost
 	self.blur=K.make("BlurEffect",Lighting,{Name="NinjaEndBlur",Size=E.BLUR,Enabled=false})
 	self.grey=K.make("ColorCorrectionEffect",Lighting,{Name="NinjaEndGrey",Enabled=false})
@@ -413,7 +414,10 @@ function E:draw(data,h,b)
 	end
 	for k=i,#self.extra do set(self.extra[k],"Text","") end
 	local go=ui.rematchButton.Visible
-	set(self.go,"Visible",go);set(self.goWord,"Visible",go);set(self.back,"Visible",ui.rosterButton.Visible)
+	-- (27/12: the other has left, that is said and not pressed: no red under it)
+	local gone=ui.otherGone==true
+	set(self.go,"Visible",go and not gone);set(self.goWord,"Visible",go);set(self.back,"Visible",ui.rosterButton.Visible)
+	set(self.goWord,"TextColor3",if gone then self.back.TextColor3 else Color3.new(1,1,1));set(self.goHalo,"Enabled",gone and self.backHalo.Enabled)
 	set(self.goWord,"Text",E.again(ui.rematchButton.Text,won,ui.PROPER));set(self.back,"Text",E.leave(ui.rosterButton.Text))
 	local key=table.concat({self.placed or "",title,self.goWord.Text,self.back.Text},"|")
 	-- (a word's length can be known a frame late)

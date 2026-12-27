@@ -27,8 +27,9 @@ return table.freeze({
 		ChallengeLife=20,Gap=10,MaxOut=3,MaxIn=3,
 		-- Requests of one player: one every OpGap s.
 		OpGap=0.25,
-		-- Duel server: both players within Arrival s, its record kept DuelRecordLife s.
-		Arrival=45,DuelRecordLife=600,
+		-- Duel server: both players within Arrival s, its record kept DuelRecordLife s; both there, a screen that is still
+		-- loading is waited for Loading s.
+		Arrival=45,DuelRecordLife=600,Loading=25,
 		PresenceMap="ND_Presence_v1",DuelMap="ND_DuelServers_v1",Topic="ND_Lobby_v1",
 	}),
 })

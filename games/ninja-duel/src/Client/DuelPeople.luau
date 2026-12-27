@@ -36,8 +36,8 @@ P.TIME={look=.2,heard=.8,said=5}
 -- ------------------------------------------------------------------ pure
 -- Where they are, and whether they can be asked now.
 function P.state(e):(string,boolean)
-	local free=not e.gone and not e.dnd and e.state~="duel"
-	local where=if e.gone then "gone" elseif e.dnd then "do not disturb" elseif e.state=="duel" then "in a duel" elseif e.state=="queue" then "looking for a duel"
+	local free=not e.gone and not e.dnd and e.state~="duel" and e.state~="arriving"
+	local where=if e.gone then "gone" elseif e.state=="arriving" then "just arriving" elseif e.dnd then "do not disturb" elseif e.state=="duel" then "in a duel" elseif e.state=="queue" then "looking for a duel"
 		elseif e.state=="cup" then "in the tournament" elseif e.state=="training" then "fighting the computer" elseif e.here then "in your village" else "in another village"
 	local t=(if e.friend and not e.gone then "friend, " else "")..where
 	return Text.upper(string.sub(t,1,1))..string.sub(t,2),free
@@ -51,9 +51,9 @@ function P.about(e):any?
 	local rank=e.rating and F.named(Ranked.rank(e.rating).name) or nil
 	local sub=if (e.run or 0)>=2 then e.run.." wins in a row" elseif style then "fights like "..style else nil
 	sub=if rank and sub then rank..", "..sub elseif rank then rank elseif sub then Text.upper(string.sub(sub,1,1))..string.sub(sub,2) else ""
-	local why=if e.gone then "Gone" elseif e.dnd then "Not to be disturbed" elseif e.state=="duel" then "In a duel for now" else nil
+	local why=if e.gone then "Gone" elseif e.state=="arriving" then "Just arriving" elseif e.dnd then "Not to be disturbed" elseif e.state=="duel" then "In a duel for now" else nil
 	return {id=e.id,name=e.name,sub=sub,can=can and not e.pending,why=why,pending=e.pending==true and can,
-		rule=if e.gone then "They have left the game" elseif e.dnd then "They are not taking challenges" elseif e.state=="duel" then "Ask them when it is over" elseif e.pending then "Waiting for an answer"
+		rule=if e.gone then "They have left the game" elseif e.state=="arriving" then "Ask them once they are in the village" elseif e.dnd then "They are not taking challenges" elseif e.state=="duel" then "Ask them when it is over" elseif e.pending then "Waiting for an answer"
 			elseif e.here then "First to two rounds, in the nearest street" else "First to two rounds, you both travel to it"}
 end
 -- The face they make: their own, always the same; eyes shut for whoever wants peace, set for whoever fights.

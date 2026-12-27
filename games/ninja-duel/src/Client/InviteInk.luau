@@ -28,6 +28,7 @@ V.PHONE={w=844,h=390,top=14,left=20,size={440,122},disc={8,9,104},head={60,3,106
 V.SHADE_AT={6,9}
 V.LEAN=-.9
 V.TIME={come=.26,go=.20}
+V.AFTER=.8 -- a page just left with the same key (someone's last words): not heard yet
 V.LINEN,V.SHADE,V.DISC,V.SOFT,V.BACK=Color3.fromHex("#EEE4CE"),Color3.fromHex("#0B0F1E"),Color3.fromHex("#8FA3DA"),Color3.fromHex("#3A332D"),Color3.fromHex("#CDBF9F")
 V.TURN=-24 -- his head looks at what is written
 V.OVER=.12 -- his hair may stand a little over the linen, never out of a phone's screen
@@ -95,7 +96,8 @@ end
 -- The two keys as they are written, and what they are: E speaks to people, and is theirs while one can be spoken to.
 function V.keys():(string?,string?,any,any)
 	local hand=Say.hand()
-	if hand=="touch" then return nil,nil,nil,nil end
+	-- (27/12: someone is speaking to him, E is « go on »: it took the duel with a stranger. The linen is pressed, or it waits)
+	if hand=="touch" or K.top()~=nil or os.clock()-(K.turnedTime or -9)<V.AFTER then return nil,nil,nil,nil end
 	if hand=="pad" then return "→","←",Enum.KeyCode.DPadRight,Enum.KeyCode.DPadLeft end
 	if Say.crowded() then return "Enter","X",Enum.KeyCode.Return,Enum.KeyCode.X end
 	return "E","X",Enum.KeyCode.E,Enum.KeyCode.X

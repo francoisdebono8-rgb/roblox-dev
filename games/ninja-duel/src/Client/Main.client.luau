@@ -44,6 +44,7 @@ local Presentation=require(script.Parent.Presentation)
 task.wait()
 local presentation=Presentation.new()
 local camera=Camera.new(); local current={phase="Selection",epoch=0}; local ui; local input
+curtain.phase=function() return current.phase end
 camera.presentation=presentation
 local mouse=player:GetMouse()
 -- (Debug places) Flight recorder, client half: every packet sent, the

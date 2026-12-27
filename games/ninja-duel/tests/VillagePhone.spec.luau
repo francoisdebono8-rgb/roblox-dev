@@ -2,7 +2,7 @@
 -- press given to whatever is on top at that place. A new player's first minutes, then every page of the menu: each button is as
 -- wide as a thumb and nothing covers it, and each page has its way back, down to the street. The first time, he could open the
 -- menu and never leave it: only keys closed it.
-local S=require("./VillageStage")({new=true,phone=true})
+local S=require("./VillageStage")({new=true,phone=true,two=true})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned=S.hub,S.ui,S.server,S.who,S.sent,S.warned
 local run,sends,tap,buttons,under=S.run,S.sends,S.tap,S.buttons,S.under
@@ -86,6 +86,22 @@ test("the street closes the menu at once and has his thumb at once; it does so s
 	local was=Gui.view;Gui.view={X=932,Y=430};H.envBase.workspace.CurrentCamera.ViewportSize=require("@lune/roblox").Vector2.new(932,430);local root=hub.ink.menu4.root;Gui.settle(root.Parent);run(.4)
 	assert(up()=="menu" and hub.ink.menu4.view.X==932,"it is not laid again");press("PageMenu/Street",.6);assert(up()=="","« "..up().." »");Gui.view=was;quiet()
 end)
-assert(passed==3)
+test("a real player asks him: his finger takes it, or leaves it; on every page what is said is over no word and no button, and his finger takes it there too",function()
+	local other,Say=S.other,H.load("Client/Say")
+	local function ask() S.finger();S.wait(12);other.ask("challenge",{to=1});S.play(.9,true);assert(ui.lobbyPanel.invite,"nobody asks him") end
+	local function covers():string?
+		local t,b,w=Gui.box(Say.text),Gui.box(Say.sign),Gui.box(Say.word)
+		return S.over({x=b.x,y=t.y,w=w.x+w.w-b.x,h=t.h},Say.OWN)
+	end
+	local function leaves() if S.now().phase=="Pick" then S.send("Cancel");S.play(.8,true) end;assert(S.now().phase=="Selection") end
+	S.play(3,true);ask();local n=#sent;press("Invite/Refuse",1);assert(sends(n)=="answer" and S.now().phase=="Selection");ask();n=#sent;press("Invite/Accept",1.2);assert(sends(n)=="answer" and S.now().phase=="Pick",sends(n));leaves()
+	for _,q in PAGES do if not string.find(q[1],"old",1,true) then
+		for _,m in q[2] do press(m,.8) end;assert(up()==q[1],"« "..up().." »");ask()
+		assert(Say.box.Visible and Say.text.Text=="KibaPlays wants to fight you",q[1]..": "..tostring(Say.box.Visible));assert(covers()==nil,q[1]..": over "..tostring(covers()))
+		local b=Gui.box(Say.button);assert(math.min(b.w,b.h)>=43.5,q[1]..": "..b.w.." by "..b.h);n=#sent;assert(tap(Say.button)==Say.button,q[1]..": « Fight » is under something");S.play(.8,true)
+		assert(sends(n)=="answer" and S.now().phase=="Pick",q[1]..": "..sends(n));leaves();S.home();S.play(.4,true);quiet()
+	end end
+end)
+assert(passed==4)
 print("NinjaDuel the village on a phone: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

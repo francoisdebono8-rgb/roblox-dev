@@ -107,7 +107,32 @@ def wide_sets():
     return found
 
 
+TWICE = re.compile(r"^function ([A-Za-z_]\w*(?:\.\w+)*[.:]\w+)\s*\(", re.M)
+
+
+def twins():
+    """The same function written twice in a module: the last one silently takes the first one's place."""
+    found = []
+    for path in sorted(ROOT.rglob("*.luau")):
+        text = path.read_text(encoding="utf-8")
+        first = {}
+        for m in TWICE.finditer(text):
+            name = m.group(1).replace(":", ".")
+            line = text.count("\n", 0, m.start()) + 1
+            if name in first:
+                found.append(f"{path.relative_to(ROOT.parent)}:{line}: {name} is already written line {first[name]}")
+            first.setdefault(name, line)
+    return found
+
+
 if __name__ == "__main__":
+    double = twins()
+    for b in double:
+        print(b)
+    if double:
+        print(f"FAIL {len(double)} function(s) written twice in the same module")
+        sys.exit(1)
+    print("PASS no function is written twice in a module of src/")
     wide = wide_sets()
     for b in wide:
         print(b)

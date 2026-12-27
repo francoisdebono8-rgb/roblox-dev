@@ -42,6 +42,8 @@ function Curtain.later(fx,shared)
 	return list
 end
 
+-- (27/12) (pure) He was sent to a duel's own server, or his duel has begun: the village is not what he will see, it is not waited for.
+function Curtain.away(phase:string?):boolean return phase~=nil and phase~="Selection" end
 -- True once nothing is left to wait for (pure: the suite reads it).
 function Curtain.ready(state)
 	local meshes=state.meshes==nil or state.meshes=="ready" or state.meshes=="failed"
@@ -120,6 +122,7 @@ function Curtain.start(playerGui,options)
 			state.meshes=MeshKit and MeshKit.state or nil
 			state.dressed=options.hubDress and options.hubDress.dressed
 			if options.heard then state.heard=options.heard()==true end
+			if state.hub and Curtain.away(options.phase and options.phase()) then state.hub=false;state.stands=nil end
 			if state.hub then
 				local hub=workspace:FindFirstChild("NinjaDuelHub")
 				state.stands=hub~=nil and hub:GetAttribute("NinjaStands")==true

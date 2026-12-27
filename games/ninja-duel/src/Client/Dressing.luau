@@ -1751,6 +1751,23 @@ function D.warm()
 		end
 	end)
 end
+-- What he is told on the screen he still has: at its foot, unless something is read there (a phone: the menu's own words).
+function D:cover(text:string)
+	local w=self.wait
+	w.Text=text;w.AnchorPoint=Vector2.new(.5,1);w.Position=UDim2.new(.5,0,1,-26);w.Size=UDim2.fromOffset(620,30)
+	pcall(function()
+		local Place=require(script.Parent.SayPlace)
+		local view,z=self.gui.AbsoluteSize,w.TextBounds
+		local busy=Place.busy(self.gui.Parent,{},self.gui)
+		local at={x=(view.X-z.X)/2,y=view.Y-41-z.Y/2,w=z.X,h=z.Y}
+		for _,b in busy do if Place.touches(at,b) then
+			local to=Place.find(z,view,1,K.bar(),view.Y<560 and view.X>view.Y,busy)
+			w.AnchorPoint=Vector2.zero;w.Position=UDim2.fromOffset(to.X-10,to.Y);w.Size=UDim2.fromOffset(z.X+20,z.Y)
+			break
+		end end
+	end)
+	w.Visible=true
+end
 -- In: everything he will see is made first; the screen he has stays until then.
 function D:open_(kits)
 	if self.open or self.coming or self.leaving then return end
@@ -1762,7 +1779,14 @@ function D:open_(kits)
 	self.log={at=t0}
 	-- (made: the wait is over, even while the cloth passes; else the words stay on the workshop)
 	local made=false
-	task.delay(D.LATE,function() if self.coming and not made and mine==self.ask then self.wait.Text="The tailor is laying out your clothes…";self.wait.Visible=true end end)
+	-- (27/12: he left the menu, and the words stayed in the street until all was made) they are there while he is
+	task.delay(D.LATE,function()
+		while self.coming and not made and mine==self.ask do
+			local here=self.actions.still==nil or self.actions.still()
+			if here~=self.wait.Visible then if here then self:cover("The tailor is laying out your clothes…") else self.wait.Visible=false end end
+			task.wait(.1)
+		end
+	end)
 	task.spawn(function()
 		local function gone() return mine~=self.ask or not (self.actions.still==nil or self.actions.still()) end
 		local ok,err=pcall(function()
@@ -1806,7 +1830,7 @@ function D:open_(kits)
 		if not ok then
 			warn("[Dressing] ",err)
 			self:rest()
-			self.wait.Text="The workshop did not open. Try again";self.wait.Visible=true
+			self:cover("The workshop did not open. Try again")
 			task.delay(3,function() if not self.coming and not self.open then self.wait.Visible=false end end)
 			return
 		end

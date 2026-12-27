@@ -115,6 +115,8 @@ function Online:pair(first,second,mode,code)
 	end
 	d.epoch+=1
 	self.duels[d]=true
+	local lobby=self.matches.lobby
+	if lobby and lobby.paired then lobby:paired(first.player,second.player);lobby:paired(second.player,first.player) end
 	self:broadcast(d)
 	return d
 end
@@ -212,7 +214,7 @@ function Online:fight(d)
 		end
 	end
 	d.round=1;d.wins={[a.id]=0,[b.id]=0};d.roundsToWin=Config.RoundsToWin
-	d.introUntil=c.now+2.6
+	d.introUntil=c.now+2.6;d.beganAt=c.now
 	d.finish=function(winner)
 		m:roundOver(d,winner,function() self:broadcast(d) end,function() m:resetRound(d);self:broadcast(d) end)
 	end
@@ -253,6 +255,13 @@ function Online:dispose(d)
 	self:teardown(d)
 	table.insert(self.freeLanes,d.lane)
 end
+-- (pure) Whether a duel left before its end was one: a round decided, or FOUGHT seconds of it and a blow of his that landed.
+Online.FOUGHT=20
+function Online.fought(d,mine,theirs):boolean
+	for _,n in d.wins or {} do if n>0 then return true end end
+	local now=d.combat and d.combat.now or 0
+	return now-(d.beganAt or now)>=Online.FOUGHT and theirs~=nil and theirs.def~=nil and (theirs.health or 0)<(theirs.def.Health or 0)
+end
 -- The fight ends early: the player who stays wins, unless the final knockout
 -- had already decided the match (its winner stands).
 function Online:forfeit(d,stay)
@@ -262,7 +271,15 @@ function Online:forfeit(d,stay)
 		local left=d.seats[3-stay.index]
 		if stay.player and left and left.player then
 			local ok,ranked=pcall(function() return require(script.Parent.Progression).rankedDuel(stay.player,left.player) end)
-			if ok and ranked and ranked[stay.player] then
+			ranked=if ok and ranked then ranked else {}
+			-- (27/12) … and when it was really fought, the one who stays has what a won duel pays: he had won all but the last
+			-- blow, and the other took his Ryō away by closing the game
+			local paid=false
+			if Online.fought(d,stay.actor,left.actor) then
+				paid=pcall(self.matches.paySeat,stay,true,ranked,left.player)
+				if paid and stay.session then self.matches.measure(stay.player,stay.session,"duel");self.matches.measure(stay.player,stay.session,"won") end
+			end
+			if not paid and ranked[stay.player] then
 				stay.progress=stay.progress or {}
 				stay.progress.ranked=ranked[stay.player]
 			end

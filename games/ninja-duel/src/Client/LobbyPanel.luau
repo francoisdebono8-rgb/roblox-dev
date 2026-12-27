@@ -22,7 +22,7 @@ local KitTexts=require(Shared.KitTexts)
 local Panel={};Panel.__index=Panel
 
 -- (23/12: « ON THE ROSTER », « SEARCHING » named screens of ours) where he is
-local STATE={training="FIGHTING THE AI",queue="LOOKING FOR A DUEL",duel="IN A DUEL",cup="IN THE TOURNAMENT"}
+local STATE={arriving="JUST ARRIVING",training="FIGHTING THE AI",queue="LOOKING FOR A DUEL",duel="IN A DUEL",cup="IN THE TOURNAMENT"}
 local okInk,InkLogic=pcall(function() return require(script.Parent.InkLogic) end)
 local okAssets,UIAssets=pcall(function() return require(Shared.UIAssets) end)
 local function faceOf(id) return okInk and okAssets and InkLogic.FACES[id or ""] and UIAssets.id and UIAssets.id(InkLogic.FACES[id]) or nil end
@@ -107,6 +107,7 @@ function Panel.new(ui,remote,kit)
 	-- ACCEPT (A) and B declines; in a duel (A, B are the jump and the dodge)
 	-- SELECT accepts and the invitation runs out on its own.
 	UIS.InputBegan:Connect(function(input,processed) self:key(input,processed) end)
+	game:GetService("RunService").RenderStepped:Connect(function() if self.invite and self:pageOpen() then self.overAt=os.clock() end end)
 	remote.OnClientEvent:Connect(function(data) self:receive(data) end)
 	-- The fighter picked on the roster is what the others see next to the name.
 	task.spawn(function()
@@ -175,12 +176,16 @@ function Panel:key(input,processed)
 	if not self.invite then return end
 	local code=input.KeyCode
 	if code==Enum.KeyCode.ButtonSelect then self:answer(true);return end
-	-- (B is his dash as he walks: the new screens refuse with the cross, Client/InviteInk)
-	if code==Enum.KeyCode.ButtonB and self.phase~="Duel" and not self.inked then self:answer(false);return end
-	if processed then return end
+	-- (27/12) with the DESIGN's screens on, the challenge has the keys it writes (Client/InviteInk on its linen, Client/Say at the
+	-- foot of a page or of a fight), and these two in the street alone. Enter in the menu opened nothing and took the challenge;
+	-- on the card of a duel's end it asked for another one and took it too
+	if self.inked and (code==Enum.KeyCode.ButtonB or require(script.Parent.Say).claim~="invite" or not require(script.Parent.InviteInk).keys()) then return end
 	-- (OUTILLEUR 27/11) over the shop or another page, the keys belong to
 	-- the page: the challenge is answered with its own buttons
-	if self:pageOpen() then return end
+	-- (27/12: this same press may have just closed it: a pad's B left the settings, and refused the duel)
+	if self:pageOpen() or os.clock()-(self.overAt or -9)<.15 then return end
+	if code==Enum.KeyCode.ButtonB and self.phase~="Duel" then self:answer(false);return end
+	if processed then return end
 	if code==Enum.KeyCode.Return then self.ui.keyAnsweredAt=os.clock();self:answer(true)
 	elseif code==Enum.KeyCode.Backspace then self:answer(false) end
 end
@@ -191,7 +196,10 @@ function Panel:listen(fn)
 	local was=self.listener
 	self.listener=fn
 	if (fn~=nil)~=(was~=nil) and not self.open then self:send({op=if fn then "open" else "close"}) end
+	-- (the page said that he waits for an answer: out of it, the village says it)
+	if was and not fn and self.sentId then self:waits() end
 end
+function Panel:waits() self:status("CHALLENGE SENT TO "..Text.upper(tostring(self.sentTo)).."  •  WAITING…","info",true,true) end
 function Panel:tell(kind:string,text:string?) if self.listener then local ok,err=pcall(self.listener,kind,text);if not ok then warn("[LobbyPanel] "..tostring(err)) end end end
 function Panel:shown() return self.overlay.Visible end
 function Panel:toggle(open)
@@ -203,12 +211,13 @@ end
 -- (26/12, the DESIGN's V8) The lobby's lines in the village's one form (Client/Say). (pure) {sign, phrase}, or nil when it has
 -- nothing to say. `names`: people as they write themselves ({[in capitals]=name}): the server shouts them.
 Panel.SAID={
-	{"^(.+) DECLINED$","players","%s said no"},{"^NO ANSWER FROM (.+)$","players","%s did not answer"},{"^(.+) IS BUSY$","players","%s is busy"},
+	{"^(.+) DECLINED$","players","%s said no"},{"^(.+) IS JUST ARRIVING$","players","%s is just arriving"},{"^NO ANSWER FROM (.+)$","players","%s did not answer"},{"^(.+) IS BUSY$","players","%s is busy"},
 	{"^(.+) DOES NOT WANT TO BE DISTURBED$","players","%s does not want to be disturbed"},{"^(.+) LEFT$","players","%s left"},
 	{"^ACCEPTED  •  WAITING FOR (.+)$","duels","Accepted. Waiting for %s"},{"^(.+) ACCEPTED  •  LEAVING FOR THE DUEL","duels","%s accepted. The duel begins"},
 	{"^(.+) ACCEPTED$","duels","%s accepted"},{"^LEAVING FOR THE DUEL AGAINST (.+)…$","duels","Leaving for the duel against %s"},
 	{"^LEAVING FOR THE DUEL","duels","Leaving for the duel"},{"^CHALLENGE CANCELLED$","players","The duel is called off"},
-	{"^THE DUEL COULD NOT START","close","The duel could not start. Try again"},{"^BACK TO THE LOBBY FIRST$","close","Finish what you are doing first"},
+	{"^THE DUEL COULD NOT START","close","The duel could not start. Try again"},{"^FINISH THIS DUEL FIRST$","close","Finish this duel first"},
+	{"^BACK TO THE VILLAGE","pin","Back to the village"},{"^YOUR OPPONENT DID NOT ARRIVE$","players","The other one never came. Back to the village"},
 	{"^WAIT A MOMENT","close","Wait a moment before asking again"},{"^TOO MANY CHALLENGES","close","Too many are waiting for your answer already"},
 	{"^FINISH YOUR DUEL FIRST$","close","Finish your duel first"},{"^THIS PLAYER IS NO LONGER ONLINE$","players","This player is gone"},{"^THIS CHALLENGE HAS EXPIRED$","players","Too late, this duel is off"},
 }
@@ -230,10 +239,12 @@ function Panel:names():any
 	if self.invitedBy then out[Text.upper(self.invitedBy)]=self.invitedBy end
 	return out
 end
-function Panel:status(text,tone,cancellable)
+-- `read`: (27/12) the page of who is online says it too, under their name: said once.
+function Panel:status(text,tone,cancellable,read)
 	local ok,told=pcall(function()
 		local Say=require(script.Parent.Say)
 		if not Say.on() then return false end
+		if read and self.listener then Say.clear("lobby") return true end
 		if cancellable and self.sentTo then
 			-- (it waits for the other's answer: it stays, and can be taken back)
 			Say.say("duels","Asked "..self.sentTo.." for a duel. Waiting",{key="lobby",hold=true,words="Take it back",act=function() if self.sentId then self:send({op="cancel",id=self.sentId}) end end})
@@ -279,11 +290,12 @@ function Panel:receive(data)
 		self:tell("closed",data.text)
 	elseif data.kind=="sent" then
 		self.sentId=data.id;self.sentTo=tostring(data.to)
-		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true);self:tell("sent");self:nears()
+		self:waits();self:tell("sent");self:nears()
 	elseif data.kind=="status" then
 		if self.sentId and data.tone=="bad" then self.sentId=nil end
-		self:status(data.text,data.tone,false)
-		if string.find(tostring(data.text),"LEAVING FOR THE DUEL",1,true) or string.find(tostring(data.text),"ACCEPTED",1,true) then
+		local going=string.find(tostring(data.text),"LEAVING FOR THE DUEL",1,true)~=nil or string.find(tostring(data.text),"ACCEPTED",1,true)~=nil
+		self:status(data.text,data.tone,false,not going)
+		if going then
 			self.sentId=nil;self:toggle(false);self:tell("going")
 		else local q=Panel.read(data.text,self:names());self:tell("said",q and q.phrase) end
 	end
@@ -300,6 +312,9 @@ end
 -- A full page (shop, tree, outfit, settings…) is open over the roster.
 function Panel:pageOpen()
 	local ui=self.ui
+	-- (27/12) the end of a duel, a tournament's table; the menu and every page over the street (Client/HubClient)
+	if self.phase~="Selection" and self.phase~="Queue" and self.phase~="Duel" then return true end
+	if ui.pageOver and ui.pageOver() then return true end
 	for _,p in {ui.shopPanel,ui.treePanel,ui.outfitPanel,ui.wardrobe,ui.settingsPanel,ui.creatorPanel,ui.duelBoard} do
 		if type(p)=="table" and p.shown then
 			local ok,on=pcall(p.shown,p)

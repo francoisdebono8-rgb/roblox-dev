@@ -79,6 +79,7 @@ end
 function K.turned(page:any?,on:boolean?)
 	K.turnedAt=K.frame
 	if page==nil then return end
+	K.turnedTime=os.clock()
 	local i=table.find(there,page);if i then table.remove(there,i) end
 	if on then table.insert(there,page) end
 end

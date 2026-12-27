@@ -545,6 +545,14 @@ end
 function Matches:kitsLoaded(player)
 	local s=self.sessions[player]
 	if s and s.phase=="Selection" then self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player)}) end
+	-- (27/12) he has just been sent to a duel's own server (Server/Lobby): he waits for the other, or they choose already. Who is
+	-- his was only told in the street: the choice took all eight for his, and he fought as another than the one he had picked
+	if s and (s.phase=="Queue" or s.phase=="Pick") then
+		local o=s.online
+		local packet=if o and o.kind=="duel" then self.online:packet(o.duel,o.seat) elseif o then self.online:waiting(s) else {phase="Queue",epoch=s.epoch,online={mode="challenge"}}
+		packet.kits=Progression.view(player)
+		self:send(player,packet)
+	end
 	-- (26/11, DEC-054) his profile came after his first steps in the village:
 	-- a new player goes back to the forest
 	if s and s.phase=="Selection" and not s.finishing and Matches.hubOn() then
@@ -1007,16 +1015,7 @@ function Matches:roundOver(s,winner,notify,advance)
 				seat.session.logDecided=true
 			end
 			if seat.present and seat.actor and seat.player then
-				local used=0
-				for _ in seat.actor.usedJutsu or {} do used+=1 end
-				local won=winner==seat.actor
-				local other=if seat.player==w then l elseif seat.player==l then w else nil
-				local was=other and ranked[other] and ranked[other].before or nil
-				local gained=Progression.versusEnded(seat.player,seat.fighter,won,used,was)
-				seat.progress={mastery=gained and gained.mastery or Progression.masteryOf(seat.player,seat.fighter),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
-					points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
-					ahead=Progression.ahead(seat.player,seat.fighter),earned=gained and gained.earned,
-					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap,purse=Progression.purse(seat.player)}
+				Matches.paySeat(seat,winner==seat.actor,ranked,if seat.player==w then l elseif seat.player==l then w else nil)
 			end
 		end
 	end
@@ -1039,6 +1038,19 @@ function Matches:roundOver(s,winner,notify,advance)
 		for _,a in s.combat.actors do a.hum.WalkSpeed=0; a.root.Anchored=true end
 		notify()
 	end)
+end
+-- What a duel between two players pays one of them: his kit's mastery, his Ryō, his rank's share, for the card of its end.
+-- `ranked`: what it did to both ratings (Progression.rankedDuel); `other`: the other player. (27/12: also when the other ran
+-- from it, Server/Online.)
+function Matches.paySeat(seat,won,ranked,other)
+	local used=0
+	for _ in seat.actor.usedJutsu or {} do used+=1 end
+	local was=other and ranked[other] and ranked[other].before or nil
+	local gained=Progression.versusEnded(seat.player,seat.fighter,won,used,was)
+	seat.progress={mastery=gained and gained.mastery or Progression.masteryOf(seat.player,seat.fighter),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
+		points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
+		ahead=Progression.ahead(seat.player,seat.fighter),earned=gained and gained.earned,
+		ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap,purse=Progression.purse(seat.player)}
 end
 -- (pure) Two lists of looks earned, as one; nil when there is nothing.
 function Matches.names(a,b)

@@ -209,6 +209,23 @@ test("the duel server pairs the two players its record names and sends anyone el
 	assert(world.teleports[#world.teleports].player==bob and world.teleports[#world.teleports].code==nil,"Bob was not sent home")
 end)
 
+-- (27/12) a player is there as soon as he joins, his game still loading
+test("the duel server waits for both screens before the choice; not for ever; and for the other when one of them leaves",function()
+	local world=cloud()
+	world.store:GetHashMap(T.DuelMap):SetAsync("ps8",{a=801,b=802,fa="Lion",fb="Leaf",id="y"},6000)
+	local function fresh() local d=server(world,"D",{privateServerId="ps8"});local seen={};d.lobby.svc.ready=function(p) return seen[p]==true end;return d,seen end
+	local function arrive(d,id,name) local p={UserId=id,Name=name,DisplayName=name,Parent=H.Players};d.m:selection(p);d.lobby:track(p);return p end
+	local d,seen=fresh();local alice=arrive(d,801,"Alice");seen[alice]=true;tick(world,{d},1);local bob=arrive(d,802,"Bob");tick(world,{d},2)
+	assert(d.m.sessions[alice].phase=="Queue" and d.m.sessions[bob].phase=="Queue" and not d.lobby.duel.paired,"the choice begins behind his loading screen")
+	seen[bob]=true;tick(world,{d},.3);local o=d.m.sessions[alice].online;assert(o and o.duel.phase=="Pick" and d.m.sessions[bob].online.duel==o.duel,"both are there and nothing begins")
+	-- a screen that never comes: they begin all the same, and past the time a lone player is given nobody is sent home
+	d,seen=fresh();alice=arrive(d,801,"Alice");seen[alice]=true;tick(world,{d},T.Arrival-5);bob=arrive(d,802,"Bob");local n=#world.teleports;tick(world,{d},T.Loading-1);assert(d.m.sessions[alice].phase=="Queue" and #world.teleports==n,"sent home while the other's game loads")
+	tick(world,{d},2);assert(d.m.sessions[alice].phase=="Pick" and d.m.sessions[bob].phase=="Pick","they wait for ever")
+	-- he goes while it loads: the one who stays is told and goes home
+	d,seen=fresh();alice=arrive(d,801,"Alice");seen[alice]=true;bob=arrive(d,802,"Bob");tick(world,{d},3);d.lobby:untrack(bob);d.m:remove(bob);n=#world.teleports;tick(world,{d},T.Arrival)
+	assert(#world.teleports==n+1 and world.teleports[n+1].player==alice and string.find(lastOf(alice,"status").text,"DID NOT ARRIVE",1,true),"Alice stays alone")
+end)
+
 test("the duel server sends a lone player home when the other one never arrives",function()
 	local world=cloud()
 	world.store:GetHashMap(T.DuelMap):SetAsync("ps3",{a=601,b=602,fa="Lion",fb="Legion"},600)
@@ -258,6 +275,32 @@ test("a challenge by a blow, accepted: the duel at once, no pick",function()
 	assert(o.duel.seats[1].fighter=="Copycat" and o.duel.seats[2].fighter=="GentleFist","fighters")
 end)
 
+-- (27/12, two real players on the stage) Each asks the other: one more invitation stayed over their duel, and one of them read
+-- that the other had not answered
+test("asking someone who has asked is a yes; a duel that begins ends all that each of the two had asked, or was asked; here and across servers",function()
+	local world=cloud()
+	local a,b=server(world,"A"),server(world,"B")
+	local alice,bob,carol=join(a,"Alice"),join(a,"Bob"),join(a,"Carol");local dan=join(b,"Dan")
+	settle(world,{a,b})
+	local function told(player) local list={};for _,d in inbox[player] or {} do if d.kind=="status" or (d.kind=="closed" and d.text) then table.insert(list,d.text) end end;return table.concat(list," | ") end
+	local function pending(sv) local n=0;for _ in sv.lobby.outgoing do n+=1 end;for _ in sv.lobby.incoming do n+=1 end return n end
+	-- Alice asks Bob, Carol and Dan; Carol asks Bob; then Bob asks Alice
+	op(a,alice,{op="challenge",to=bob.UserId});freeGap(a,alice);op(a,alice,{op="challenge",to=carol.UserId});freeGap(a,alice);op(a,alice,{op="challenge",to=dan.UserId});world.pump()
+	op(a,carol,{op="challenge",to=bob.UserId});assert(lastOf(dan,"invite") and lastOf(bob,"invite").from=="Carol" and pending(a)>0)
+	op(a,bob,{op="challenge",to=alice.UserId});world.pump()
+	local o=a.m.sessions[alice].online;assert(o and o.kind=="duel" and a.m.sessions[bob].online.duel==o.duel and o.duel.phase=="Pick","two who want it wait for each other")
+	assert(pending(a)==0 and pending(b)==0,"something is still asked")
+	assert(lastOf(carol,"closed").text=="CHALLENGE CANCELLED" and lastOf(dan,"closed").text=="CHALLENGE CANCELLED" and string.find(told(carol),"BOB IS BUSY",1,true),told(carol).." / "..told(dan))
+	tick(world,{a,b},T.ChallengeLife+5);for _,q in {alice,bob} do local t=told(q);assert(not string.find(t,"NO ANSWER",1,true) and not string.find(t,"CANCELLED",1,true) and not string.find(t,"BUSY",1,true),q.Name..": "..t) end
+	-- the same from two servers: both leave for one duel, and nothing else is said to them
+	local erin=join(a,"Erin");settle(world,{a,b});op(a,erin,{op="challenge",to=dan.UserId});world.pump();op(b,dan,{op="challenge",to=erin.UserId});world.pump();world.pump()
+	assert(#world.teleports==2 and world.teleports[1].code==world.teleports[2].code,"they do not leave together: "..#world.teleports);assert(pending(a)==0 and pending(b)==0)
+	assert(not string.find(told(erin),"CANCELLED",1,true) and not string.find(told(erin),"NO ANSWER",1,true),told(erin))
+	-- the queue puts two together: what one of them had asked is over too
+	local fay,gus,hal=join(a,"Fay"),join(a,"Gus"),join(a,"Hal");freeGap(a,fay);op(a,fay,{op="challenge",to=hal.UserId});assert(pending(a)==2)
+	for _,q in {fay,gus} do a.m.sessions[q].lastLifecycle=-math.huge;a.m:request(q,{action="Queue",epoch=a.m.sessions[q].epoch,player="Lion"}) end
+	assert(a.m.sessions[fay].online and a.m.sessions[fay].online.kind=="duel" and pending(a)==0 and lastOf(hal,"closed").text=="CHALLENGE CANCELLED")
+end)
 test("guards: decline, no answer, do not disturb, in a duel, one challenge every 10 s, cancel",function()
 	local world=cloud()
 	local a=server(world,"A");local b=server(world,"B")

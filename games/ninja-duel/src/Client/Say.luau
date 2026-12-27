@@ -9,7 +9,7 @@
 --      more.from, more.long     its time burns down (s, os.clock)
 --      more.wait                it burns, and waits for an answer all that time: what passes is said before it
 --   Say.notice(text,acts)       a line of the server's, in capitals: its sentence, its sign, what can be done about it
---   Say.stage(where)            "village"; "duel" and "page": at the foot of the screen, over nothing he reads or presses
+--   Say.stage(where,held)       "village"; "duel" and "page": at the foot of the screen, over nothing he reads or presses
 --   Say.place(at)               the village's own places (Client/HubLayout's `ink`)
 -- Presentation only.
 local Players=game:GetService("Players")
@@ -141,7 +141,9 @@ function S.notice(text:string,acts:any?):any?
 	local act=acts and r.act and acts[r.act]
 	return S.say(r.sign,r.phrase,{words=if act then r.words else nil,act=act})
 end
-function S.stage(where:string) if where~=S.where then S.where=where;S.dirty=true end end
+-- `held`: (27/12) the fight is on, it holds his mouse and leaves Enter free; at its end, at a tournament's table, Enter is theirs.
+S.held=true
+function S.stage(where:string,held:boolean?) held=held~=false;if where~=S.where or held~=S.held then S.where,S.held=where,held;S.dirty=true end end
 function S.place(at) S.at=at;S.dirty=true end
 -- Whether one is seen in the village, where the goal and the purse are said too.
 function S.there():boolean return S.where=="village" and S.now~=nil and (S.seen or 0)>.02 end
@@ -172,7 +174,8 @@ function S.wake()
 	S.key=F.key(box,C.ivory,C.ink);S.key.cap.ZIndex=3;S.key.text.ZIndex=4;S.key.cap.Visible=false
 	local UIS=game:GetService("UserInputService")
 	UIS.InputBegan:Connect(function(input,processed)
-		if processed or not S.asks() then return end
+		-- (27/12: a page came or went with this same press, it was for that page)
+		if processed or not S.asks() or not K.free() then return end
 		local _,code=S.keyed()
 		if code and input.KeyCode==code then S.press() end
 	end)
@@ -198,8 +201,8 @@ function S.keyed():(string?,any)
 		-- (on a page the cross walks from one thing to the next; in a duel it is his weapon's and his escape's)
 		return require(script.Parent.PageMenu).words(require(Shared.Controls).padText("TOUCHPAD")),Enum.KeyCode.ButtonSelect
 	end
-	-- (a duel holds the mouse)
-	if hand=="keys" and S.where=="duel" then return "Enter",Enum.KeyCode.Return end
+	-- (a fight holds the mouse)
+	if hand=="keys" and S.where=="duel" and S.held then return "Enter",Enum.KeyCode.Return end
 	return nil,nil
 end
 -- Whether E belongs to someone he can speak to: his own word is on the screen then.
@@ -226,7 +229,8 @@ function S.lay()
 	local I=require(script.Parent.Ink)
 	local F=require(script.Parent.FightHud)
 	local view=S.gui.AbsoluteSize
-	local at=S.corner(S.at,view,S.where,K.bar())
+	local loose=S.loose()
+	local at=S.corner(S.at,view,if loose then "page" else S.where,K.bar())
 	local M,u=at.M,at.u
 	S.home=at
 	local function px(v) return v*u end
@@ -251,6 +255,12 @@ function S.lay()
 		local tall=math.max(48,px(M.stroke[3]*.6))
 		S.button.Position=UDim2.fromOffset(right+px(M.act[1])-14,px(M.sign[2]+M.sign[3]/2)-tall/2);S.button.Size=UDim2.fromOffset(S.word.TextBounds.X+28,tall)
 	end
+	-- (27/12: at the foot on the left it was on every page's « Back »)
+	S.size=Vector2.new((if q.words then right+px(M.act[1])+S.word.TextBounds.X else right)-px(M.sign[1]),px(M.sign[3]))
+	if loose then
+		local to=S.spot(view,u)
+		at.x,at.y=to.X-px(M.sign[1]),to.Y-px(M.sign[2])
+	end
 	local long=(wide*1.115+px(M.stroke[4])+(if q.words then S.word.TextBounds.X*1.02+px(M.stroke[5]) else 0))/.70
 	if at.last then long=math.min(long,at.last-at.x-px(M.stroke[1])) end
 	S.long=long
@@ -258,8 +268,15 @@ function S.lay()
 	S.bar:lay(px(M.text[1]),px(M.bar[1]),math.min(px(M.bar[2]),wide),math.max(px(M.bar[3]),4));S.bar:show(q.long~=nil)
 	S.laid=S.seal(view)
 end
+-- Whether it looks for its place: over a page and over the end of a duel. In the street and in a fight it has its own.
+function S.loose():boolean return S.where=="page" or (S.where=="duel" and not S.held) end
+S.OWN={NinjaDuelSay=true,NinjaDuelInvite=true}
+function S.spot(view,u:number):(Vector2,number)
+	local Place=require(script.Parent.SayPlace)
+	return Place.find(S.size,view,u,K.bar(),view.Y<560 and view.X>view.Y,Place.busy(S.gui.Parent,S.OWN,S.gui))
+end
 -- What its places depend on.
-function S.seal(view):string return table.concat({view.X,view.Y,S.text.TextBounds.X,S.key.text.TextBounds.X,S.where,tostring(S.below)},"|") end
+function S.seal(view):string return table.concat({view.X,view.Y,S.text.TextBounds.X,S.key.text.TextBounds.X,S.where,tostring(S.below),tostring(S.loose() and K.turnedTime)},"|") end
 function S.step()
 	local now=os.clock()
 	if not S.on() then S.clear() end

@@ -61,6 +61,14 @@ function Lobby.defaultServices()
 		if kit and view.owned and view.owned[kit] then return kit end
 		return nil
 	end
+	-- (27/12) he is on his way in: the forest, his ninja not made yet, nobody chosen to fight like. A blow in the street
+	-- did not ask him for a duel (Server/HubFight), the page of who is online did, and the duel took him out of the forest
+	svc.arriving=function(player)
+		if player:GetAttribute("NinjaIntro")~=nil then return true end
+		local P=require(script.Parent.Progression)
+		local h=P.enabled() and P.ready(player) and P.handles[player]
+		return h and h.data.kits.selected==nil or false
+	end
 	-- (27/12, the DESIGN's « joueurs ») his rating and how many he won in a row: what the tables already tell
 	svc.standing=function(player) return player:GetAttribute("NinjaRating"),player:GetAttribute("NinjaRun") end
 	svc.friends=function(userId)
@@ -91,6 +99,8 @@ function Lobby.target(to)
 end
 function Lobby.new(matches,services)
 	local svc=services or Lobby.defaultServices()
+	-- (27/12) his screen is there: Client/Main says so once it is loaded (Matches: « Ready »)
+	if not services then svc.ready=function(player) local s=matches.sessions[player];return s~=nil and s.lastReady~=nil end end
 	local self=setmetatable({matches=matches,svc=svc,players={},directory={},outgoing={},incoming={},
 		nextPublish=0,nextRead=0,readAt=-math.huge},Lobby)
 	self.remote=svc.remote
@@ -165,23 +175,41 @@ function Lobby:untrack(player)
 	if not p then return end
 	self.players[player.UserId]=nil
 	-- Invitations this player sent die with him; those he received are refused.
-	for id,rec in table.clone(self.outgoing) do
-		if rec.from==p.id then self.outgoing[id]=nil;self:deliver({k="drop",id=id,to=rec.to,toJob=rec.toJob}) end
-	end
-	for id,rec in table.clone(self.incoming) do
-		if rec.to==p.id then self.incoming[id]=nil;self:deliver({k="no",id=id,to=rec.from,toJob=rec.fromJob,reason="gone",name=p.name}) end
-	end
+	self:letGo(p,"gone")
 	if self.presence then
 		local key=tostring(p.id)
 		self.svc.spawn(function() pcall(function() self.presence:RemoveAsync(key) end) end)
 	end
 end
+-- What he asked and what he was asked is over: he leaves (`reason`: "gone"), or his duel begins ("busy"). `with`: (27/12) the
+-- one he fights now, who may have asked him too: nothing is said of that one. It stayed over their duel, « wants to fight you »,
+-- and one of them read that the other had not answered.
+function Lobby:letGo(p,reason,with)
+	for id,rec in table.clone(self.outgoing) do
+		if rec.from==p.id then self.outgoing[id]=nil;if rec.to~=with then self:deliver({k="drop",id=id,to=rec.to,toJob=rec.toJob}) end end
+	end
+	for id,rec in table.clone(self.incoming) do
+		if rec.to==p.id then
+			self.incoming[id]=nil
+			if self.players[p.id]==p then self:send(p.player,{kind="closed",id=id}) end
+			if rec.from~=with then self:deliver({k="no",id=id,to=rec.from,toJob=rec.fromJob,reason=reason,name=p.name}) end
+		end
+	end
+end
+-- Two of them are put together (Server/Online), however they met: a challenge, the queue, a code.
+function Lobby:paired(player,other)
+	local p=self.players[player.UserId]
+	if p then self:letGo(p,"busy",other.UserId) end
+end
 -- What the others see of a player here: free on the roster, training against
 -- the AI (still challengeable: accepting ends the AI duel), or in a duel.
 function Lobby:stateOf(p)
 	if self.duel then return "duel" end
+	if self.svc.arriving then local ok,yes=pcall(self.svc.arriving,p.player);if ok and yes then return "arriving" end end
 	local s=self.matches.sessions[p.player]
 	if not s then return "free" end
+	-- (his very first duel, the lesson beside him: it is his)
+	if s.firstFight then return "arriving" end
 	if s.online and (s.online.kind=="duel" or s.online.kind=="travel") then return "duel" end
 	if s.online then return "queue" end
 	if s.cup then return "cup" end
@@ -284,7 +312,7 @@ function Lobby:onMessage(msg)
 	if msg.k=="ask" then return self:receive(p,msg) end
 	if msg.k=="no" then return self:refused(p,msg) end
 	if msg.k=="yes" then return self:accepted(p,msg) end
-	if msg.k=="go" then return self:depart(p,msg.code,msg.name) end
+	if msg.k=="go" then return self:depart(p,msg.code,msg.name,if type(msg.from)=="number" then msg.from else nil) end
 	if msg.k=="drop" then
 		if self.incoming[msg.id] then self.incoming[msg.id]=nil;self:send(p.player,{kind="closed",id=msg.id,text="CHALLENGE CANCELLED"}) end
 	end
@@ -300,15 +328,18 @@ end
 -- `quick` (26/11, passe 3, DEC-055: a challenge by a blow in the street):
 -- accepted, the duel starts there and then, without the pick.
 function Lobby:challenge(p,to,fighter,now,quick)
-	if self.duel then return self:status(p,"BACK TO THE LOBBY FIRST","bad") end
+	if self.duel then return self:status(p,"FINISH THIS DUEL FIRST","bad") end
 	if to==p.id then return end
 	if now-p.lastChallenge<Protocol.Tune.Gap then return self:status(p,"WAIT A MOMENT BEFORE THE NEXT CHALLENGE","bad") end
 	if self:outgoingOf(p.id)>=Protocol.Tune.MaxOut then return self:status(p,"TOO MANY CHALLENGES WAITING","bad") end
 	if not Lobby.challengeable(self:stateOf(p)) then return self:status(p,"FINISH YOUR DUEL FIRST","bad") end
 	for _,rec in self.outgoing do if rec.from==p.id and rec.to==to then return end end
+	-- (27/12) the other has already asked him: they both want it, it is a yes
+	for id,rec in self.incoming do if rec.to==p.id and rec.from==to and now<=rec.expires then return self:answer(p,id,true,fighter,now) end end
 	local target=self:locate(to)
 	if not target then return self:status(p,"THIS PLAYER IS NO LONGER ONLINE","bad") end
 	if target.dnd then return self:status(p,string.upper(target.name).." DOES NOT WANT TO BE DISTURBED","bad") end
+	if target.state=="arriving" then return self:status(p,string.upper(target.name).." IS JUST ARRIVING","bad") end
 	if not Lobby.challengeable(target.state) then return self:status(p,string.upper(target.name).." IS IN A DUEL","bad") end
 	p.lastChallenge=now
 	if fighter then p.fighter=fighter end
@@ -415,8 +446,8 @@ function Lobby:accepted(p,msg)
 			self:status(p,REASONS.error,"bad")
 			return self:deliver({k="no",id=msg.id,to=msg.from,toJob=msg.fromJob,reason="error",name=p.name})
 		end
-		self:deliver({k="go",id=msg.id,to=msg.from,toJob=msg.fromJob,code=code,name=p.name})
-		self:depart(p,code,rec.toName)
+		self:deliver({k="go",id=msg.id,to=msg.from,toJob=msg.fromJob,code=code,name=p.name,from=p.id})
+		self:depart(p,code,rec.toName,msg.from)
 	end)
 end
 -- Both players here: straight into the online pick (Server/Online).
@@ -437,8 +468,9 @@ function Lobby:pairHere(a,b,fa,fb,quick)
 	if d and quick then d.quick=true;m.online:fight(d) end
 	return d
 end
-function Lobby:depart(p,code,opponent)
+function Lobby:depart(p,code,opponent,with)
 	if type(code)~="string" or #code>200 then return end
+	self:letGo(p,"busy",with)
 	local s=self.matches:session(p.player)
 	-- (Audit 04/11) out of an AI duel first: a travel that failed left the
 	-- player in a frozen duel, every button refused.
@@ -493,8 +525,23 @@ function Lobby:arrive(player)
 	local rec=d.record
 	if not rec then return end
 	if player.UserId~=rec.a and player.UserId~=rec.b then return self:home(player,nil) end
+	if not self:meet() and not d.paired then
+		local s=self.matches:session(player)
+		s.phase="Queue";s.epoch+=1
+		self.matches:send(player,{phase="Queue",epoch=s.epoch,online={mode="challenge"}})
+	end
+end
+-- The two of them put together, once both are there and both screens with them: (27/12) a player is there as soon as he joins, his
+-- game still loading, and the fifteen seconds of the choice, then the first blows, went by before he saw anything.
+function Lobby:meet():boolean
+	local d=self.duel
+	local rec=d.record
 	local a,b=d.arrived[rec.a],d.arrived[rec.b]
-	if a and b and not d.paired and a.Parent and b.Parent then
+	if not (a and b) or a.Parent==nil or b.Parent==nil then d.bothAt=nil return false end
+	local ready=self.svc.ready
+	d.bothAt=d.bothAt or self.svc.now()
+	if ready and not (ready(a) and ready(b)) and self.svc.now()-d.bothAt<Protocol.Tune.Loading then return false end
+	if not d.paired then
 		d.paired=true
 		local m=self.matches
 		-- (Security review 04/11, finding 3) a local duel or cup started while
@@ -504,16 +551,13 @@ function Lobby:arrive(player)
 		local fa=if type(rec.fa)=="string" and table.find(BetaRoster,rec.fa) then rec.fa else BetaRoster[1]
 		local fb=if type(rec.fb)=="string" and table.find(BetaRoster,rec.fb) then rec.fb else BetaRoster[2]
 		m.online:pair({player=a,session=m:session(a),fighter=fa},{player=b,session=m:session(b),fighter=fb},"challenge")
-	elseif not d.paired then
-		local s=self.matches:session(player)
-		s.phase="Queue";s.epoch+=1
-		self.matches:send(player,{phase="Queue",epoch=s.epoch,online={mode="challenge"}})
 	end
+	return true
 end
 -- Back to a public server (the roster), with a word on the way.
 function Lobby:home(player,text)
 	local p=self.players[player.UserId]
-	if p then self:status(p,text or "BACK TO THE LOBBY…") end
+	if p then self:status(p,text or "BACK TO THE VILLAGE…") end
 	self:teleport(player,nil)
 end
 -- Matches:selection calls this: in a duel server the roster is the lobby.
@@ -593,7 +637,7 @@ function Lobby:update(now)
 		end
 	end
 	local d=self.duel
-	if d and d.record and not d.paired and now-d.startedAt>Protocol.Tune.Arrival then
+	if d and d.record and not d.paired and not d.failed and not self:meet() and d.bothAt==nil and now-d.startedAt>Protocol.Tune.Arrival then
 		d.failed=true
 		for _,p in self.players do self:home(p.player,"YOUR OPPONENT DID NOT ARRIVE") end
 		d.startedAt=math.huge

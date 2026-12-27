@@ -128,6 +128,8 @@ run VillageDuels "$LUNE" run tests/VillageDuels.spec.luau
 run VillagePhone "$LUNE" run tests/VillagePhone.spec.luau
 run VillagePad "$LUNE" run tests/VillagePad.spec.luau
 run VillagePublic "$LUNE" run tests/VillagePublic.spec.luau
+run VillagePeople "$LUNE" run tests/VillagePeople.spec.luau
+run VillageTravel "$LUNE" run tests/VillageTravel.spec.luau
 run LastJutsu "$LUNE" run tests/LastJutsu.spec.luau
 run LastLight "$LUNE" run tests/LastLight.spec.luau
 run GainInk "$LUNE" run tests/GainInk.spec.luau

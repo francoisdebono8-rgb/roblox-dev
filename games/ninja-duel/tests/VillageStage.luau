@@ -5,6 +5,10 @@
 --   S.tap(button)  S.buttons()  phone=true: a phone, his finger
 --   pad=true: a pad, and what Roblox does with it: what is chosen takes A, the arrows go from one to another; S.beside(o,"Left")
 --   old=true: the screens of the public game, the DESIGN's off
+--   two=true: somebody else is in the village, a real player with his own profile: S.other.now() what his screen was told last,
+--   S.other.send(action,extra), S.other.ask(op,extra) and S.other.heard: the lobby (Server/Lobby); both: led by the computer too
+--   duel=true (and two): this server is a duel's own, made for the two of them (they were on two servers): he is there first,
+--   S.other.arrives(); S.left(player): where he is sent back to (« home »), or nil
 --   new=true: S.stand(where)  S.at("Leaf"): where the one who waits at the gate is
 --   S.press("Q")  S.run(.3)  S.play(60,true,till)  S.up()  S.sends(n)  S.menu("shop")  S.home()  S.now().phase  S.last(true)  S.wait(3)
 local H=require("./Harness")
@@ -62,7 +66,9 @@ local UIS={GamepadEnabled=false,TouchEnabled=phone,KeyboardEnabled=not phone,Inp
 -- (a key goes first to whoever took it, the last by its rank; what he keeps, the others hear as already taken)
 local taken={}
 local CAS={BindActionAtPriority=function(_,name,fn,_,rank,...) taken[name]={fn=fn,rank=rank,keys={...}} end,BindAction=function(_,name,fn,_,...) taken[name]={fn=fn,rank=2000,keys={...}} end,UnbindAction=function(_,name) taken[name]=nil end}
-local players={LocalPlayer=player,GetPlayerFromCharacter=function(_,m) return if m==player.Character then player else nil end,GetPlayers=function() return {player} end,PlayerAdded=Gui.signal(),PlayerRemoving=Gui.signal()}
+local guest=nil
+if opts.two then guest=Gui.new("Player");guest.Name="KibaPlays";guest.DisplayName="KibaPlays";guest.UserId=2 end
+local players={LocalPlayer=player,GetPlayerByUserId=function(_,id) return if id==player.UserId then player elseif guest and id==guest.UserId then guest else nil end,GetPlayerFromCharacter=function(_,m) return if m==player.Character then player elseif guest and m==guest.Character then guest else nil end,GetPlayers=function() return {player,guest} end,PlayerAdded=Gui.signal(),PlayerRemoving=Gui.signal()}
 env.game={GetService=function(_,name)
 	if name=="Players" then return players end
 	if name=="Lighting" then return lighting end
@@ -105,6 +111,7 @@ local function body(name)
 	return m
 end
 player.Character=body("ForgeStudio")
+if guest then guest.Character=body("KibaPlays") end
 -- the real server, on a profile kept in memory: what a page asks is answered as in the game
 local Progression=H.load("Server/Progression")
 local Repo=H.load("Server/ProfileRepository")
@@ -120,13 +127,16 @@ local current={epoch=0,phase="Selection"}
 local hub,ui
 local function hear(data)
 	if data.epoch<(current.epoch or 0) then return end
+	-- (what Client/Main adds to it: what is in his hand)
+	data.touch=hand==Enum.UserInputType.Touch;data.gamepad=hand==Enum.UserInputType.Gamepad1
 	current=data
 	if hub then hub:render(data) end
 	if ui then ui:render(data);ui.lobbyPanel:render(data);ui.cupScreen:render(data) end
 end
 -- (the village is there: its duels are fought in its places, its own bodies and walls are tests/Hub's)
 local Village=H.load("Server/Hub");Village.built=true;Village.enter=function() end;Village.bodies=Village.bodies or {}
-local server=Matches.new({FireClient=function(_,_,data) hear(data) end})
+local other=nil
+local server=Matches.new({FireClient=function(_,to,data) if other and to==other.who then if data.epoch>=(other.current.epoch or 0) then other.current=data end else hear(data) end end})
 local sent={}
 local function send(action,extra)
 	local payload={action=action,epoch=current.epoch}
@@ -136,13 +146,59 @@ local function send(action,extra)
 end
 server:selection(who)
 assert(Progression.load(who),"his profile is not read")
+-- somebody else, and the lobby between them, on this server alone (two servers are tests/Lobby's)
+local lobbyTells=Gui.signal()
+local lobby=nil
+if guest then
+	local his={}
+	local q={UserId=guest.UserId,Name=guest.Name,DisplayName=guest.DisplayName,Parent=players,GetAttribute=function(_,k) return his[k] end,SetAttribute=function(_,k,v) his[k]=v;guest:SetAttribute(k,v) end,Character=nil}
+	other={who=q,player=guest,current={epoch=0,phase="Selection"},heard={}}
+	server:selection(q)
+	assert(Progression.load(q),"the other's profile is not read")
+	local Shop=H.load("Shared/Shop")
+	local picks={hair=""};for _,slot in {"top","bottom","feet"} do for _,item in Shop.inSlot(slot) do if item.base and not item.hidden then picks[slot]=item.id;break end end end
+	assert(Progression.create(q,picks) and Progression.chooseStarter(q,"Leaf") and Progression.run(q,"earnRyo",{amount=5000}),"the other has no life before today")
+	server:selection(q)
+	local Lobby=H.load("Server/Lobby")
+	local svc=Lobby.defaultServices()
+	svc.store,svc.messaging,svc.teleport=nil,nil,nil
+	svc.players,svc.jobId,svc.placeId,svc.privateServerId=players,"server-1",0,""
+	S.sentTo={}
+	if opts.duel then
+		svc.privateServerId,svc.privateServerOwnerId="duel-1",0
+		svc.store={GetSortedMap=function() return {SetAsync=function() end,RemoveAsync=function() end,GetRangeAsync=function() return {} end} end,
+			GetHashMap=function() return {GetAsync=function(_,id) return if id=="duel-1" then {a=2,b=1,fa="Leaf",fb="Lion"} else nil end,SetAsync=function() end} end}
+		svc.teleport={TeleportAsync=function(_,_,list,options) for _,p in list do S.sentTo[p]=if options and options.ReservedServerAccessCode then "a duel" else "home" end end}
+		svc.teleportOptions=function(code) return {ReservedServerAccessCode=code} end
+	end
+	svc.now=function() return clock end;svc.spawn=go;svc.friends=function() return {} end
+	local n=0;svc.guid=function() n+=1;return "challenge-"..n end
+	svc.remote={FireClient=function(_,to,data) if to==q then table.insert(other.heard,data) else lobbyTells:Fire(data) end end}
+	lobby=Lobby.new(server,svc);server.lobby=lobby
+	if not opts.duel then lobby:track(who);lobby:track(q) end
+	function other.arrives() server:selection(q);lobby:track(q) end
+	function S.left(p) return S.sentTo[p] end
+	function other.now() return other.current end
+	function other.send(action,extra)
+		local payload={action=action,epoch=other.current.epoch}
+		if type(extra)=="table" then for k,v in extra do payload[k]=v end end
+		server:request(q,payload)
+	end
+	function other.ask(op,extra) local payload={op=op};if type(extra)=="table" then for k,v in extra do payload[k]=v end end;lobby:request(q,payload) end
+	-- what the lobby told him last of that kind
+	function other.told(kind) for i=#other.heard,1,-1 do if other.heard[i].kind==kind then return other.heard[i] end end return nil end
+	-- he leaves the game
+	function other.leaves() lobby:untrack(q);server:remove(q);other.gone=true end
+	-- … and comes back
+	function other.comes() other.gone=nil;other.current={epoch=0,phase="Selection"};server:selection(q);lobby:track(q) end
+end
 if not opts.new then
 	local Shop=H.load("Shared/Shop")
 	local picks={hair=""};for _,slot in {"top","bottom","feet"} do for _,item in Shop.inSlot(slot) do if item.base and not item.hidden then picks[slot]=item.id;break end end end
 	assert(Progression.create(who,picks) and Progression.chooseStarter(who,"Lion") and Progression.run(who,"earnRyo",{amount=5000}),"he has no life before today")
 end
 ui=UI.new(screens,send)
-ui.lobbyPanel=H.load("Client/LobbyPanel").new(ui,{OnClientEvent={Connect=function() end},FireServer=function(_,q) if q.op~="open" and q.op~="close" and q.op~="fighter" then table.insert(sent,q) end end},UI.kit)
+ui.lobbyPanel=H.load("Client/LobbyPanel").new(ui,{OnClientEvent=lobbyTells,FireServer=function(_,q) if q.op~="open" and q.op~="close" and q.op~="fighter" then table.insert(sent,q) end;if lobby then lobby:request(who,q) end end},UI.kit)
 ui.cupScreen=H.load("Client/CupScreen").new(ui,send,UI.kit)
 local made
 made,hub=pcall(Hub.new,ui,{},send,{Enable=function() end,Disable=function() end})
@@ -181,7 +237,16 @@ if opts.pad then -- (as Client/Main does)
 	H.load("Client/PadFocus").start()
 	local Pads=H.load("Client/PadPages");Pads.screens(ui,ui.cupScreen);Pads.village(hub)
 end
-if not opts.new then
+if opts.duel then
+	-- he has just left another server for this one: his screen is new, and his profile comes after him, `meanwhile` over
+	function S.arrives(meanwhile)
+		server:remove(who);current={epoch=0,phase="Selection"}
+		local was=Progression.states[who];Progression.states[who]="loading"
+		server:selection(who);lobby:track(who);run(.5)
+		if meanwhile then meanwhile() end
+		Progression.states[who]=was;server:kitsLoaded(who);run(.5)
+	end
+elseif not opts.new then
 	-- a life before today: his first duel done, a few rungs climbed
 	for _=1,6 do assert(Progression.run(who,"gainMastery",{fighter="Lion",amount=80})) end
 	server:selection(who)
@@ -259,6 +324,7 @@ end
 -- the work places do, Server/DevHooks); till: stops when it says so. Gives how long it was.
 local AI=H.load("Server/AI")
 local pilot
+local seats={} -- (a duel between two players: both are led)
 local function play(limit,both,till)
 	local t=0
 	while t<limit and not (till and till(current)) do
@@ -270,14 +336,22 @@ local function play(limit,both,till)
 				local ok,err=pcall(pilot.update,pilot,s.combat.now);if not ok then table.insert(warned,"pilot: "..tostring(err)) end
 				s.human.lastMove=env.os.clock() -- (his stick is not stale; `autopilot` would do it, and pay nothing)
 			end
+			local d=s and s.online and s.online.duel
+			if both and d and d.phase=="Duel" and d.combat then for i,seat in d.seats do if seat.actor then
+				if not seats[i] or seats[i].actor~=seat.actor then seats[i]=AI.new(d.combat,seat.actor,98+i) end
+				local ok,err=pcall(seats[i].update,seats[i],d.combat.now);if not ok then table.insert(warned,"pilot "..i..": "..tostring(err)) end
+				seat.actor.lastMove=env.os.clock()
+			end end end
 			local ok,err=pcall(server.update,server,1/30,env.workspace.GetServerTimeNow());if not ok then table.insert(warned,"server: "..tostring(err)) end
 		end
+		if lobby then local ok,err=pcall(lobby.update,lobby);if not ok then table.insert(warned,"lobby: "..tostring(err)) end end
 		clock-=1/10;run(.1);t+=.1
 	end
 	return t
 end
 local function menu(name) press("N");run(.3);assert(up()=="menu","no menu: « "..up().." »");hub.ink.menu4:select(name,true);press("Return");run(.4) end
 S.hub,S.ui,S.server,S.who,S.player,S.sent,S.warned,S.Progression,S.guiService,S.lighting=hub,ui,server,who,player,sent,warned,Progression,guiService,lighting
+S.other,S.lobby=other,lobby
 -- a brand new player: the foot of the gate, the three who wait there where the village has them, and where he stands
 if opts.new then
 	local HubMap=H.load("Shared/HubMap")
@@ -303,12 +377,32 @@ function S.beside(o,way)
 	end end
 	return best
 end
+-- What is read or pressed under a box of the screen (measured here, not by the page itself): its words, or nil. `skip`: the
+-- screens left out; a button larger than half the screen both ways is a page's own ground.
+function S.over(box,skip):string?
+	local out=nil
+	local function hit(x,y,w,h,what) if not out and w>1 and h>1 and x<box.x+box.w-.5 and box.x<x+w-.5 and y<box.y+box.h-.5 and box.y<y+h-.5 then out=string.format("« %s » (%d,%d %dx%d)",what,x,y,w,h) end end
+	local function go(o)
+		for _,c in o:GetChildren() do if c:IsA("GuiObject") and c.Visible then
+			local b=Gui.box(c)
+			if (c.ClassName=="TextLabel" or c.ClassName=="TextButton") and c.Text~="" and c.TextTransparency<.8 then
+				local w,h=c.TextBounds.X,c.TextBounds.Y;local a,v=c.TextXAlignment.Name,c.TextYAlignment.Name
+				hit(if a=="Left" then b.x elseif a=="Right" then b.x+b.w-w else b.x+(b.w-w)/2,if v=="Top" then b.y elseif v=="Bottom" then b.y+b.h-h else b.y+(b.h-h)/2,w,h,c.Text)
+			end
+			if BUTTON[c.ClassName] and not (b.w>wide*.5 and b.h>tall*.5) then hit(b.x,b.y,b.w,b.h,c.Name) end
+			if not (c.ClipsDescendants and (b.x>=box.x+box.w or b.y>=box.y+box.h or b.x+b.w<=box.x or b.y+b.h<=box.y)) then go(c) end
+		end end
+	end
+	for _,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled and not skip[g.Name] then go(g) end end
+	return out
+end
 S.under,S.buttons,S.tap=under,buttons,tap
 S.press,S.run,S.up,S.sends,S.village,S.home,S.menu,S.send,S.body,S.PPS,S.prompts,S.play=press,run,up,sends,village,home,menu,send,body,PPS,prompts,play
 function S.now() return current end
 function S.last(on) last=on end
 function S.keys() takes(Enum.UserInputType.Keyboard) end
 function S.pad() takes(Enum.UserInputType.Gamepad1) end
+function S.finger() takes(Enum.UserInputType.Touch) end
 function S.wait(t) clock+=t end
 return S
 end

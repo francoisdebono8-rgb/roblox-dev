@@ -1332,6 +1332,7 @@ function UI.new(parent,send)
 	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() self:endLeave() end,MANGA.ink)
 	-- what the two of them do, for a press and for his keys (UI:endKey)
 	self.endAgain=function()
+		if self.otherGone then return end
 		if self.cupAgain then send("CupStart",{player=self.cupAgain})
 		elseif self.nextRival then send("Rival",{id=self.nextRival})
 		else send(if self.inCup then "CupBracket" else "Rematch") end
@@ -1814,6 +1815,7 @@ end
 -- Roster, online waiting screen and online pick (the roster in versus mode).
 function UI:lobby(data)
 	local online=data.online
+	if data.phase=="Selection" or data.kits~=nil then self:setKits(data.kits) end
 	self.picking=data.phase=="Pick" and online~=nil
 	if self.picking then
 		if Fighters[online.me or ""] then self.player=online.me end
@@ -1826,7 +1828,6 @@ function UI:lobby(data)
 		self.opponentPick=nil
 		-- (19/11) a code's answer is said in the shop's code card too
 		if data.phase=="Selection" and self.shopPanel then self.shopPanel.codeNotice=if data.codeOk~=nil then {text=data.notice,ok=data.codeOk==true} else nil;if data.codeOk~=nil then self.shopPanel:heard() end end
-		if data.phase=="Selection" then self:setKits(data.kits) end
 		self.opponentLabel.Text=if self.simple then "YOUR RIVAL" else "OPPONENT (AI)"
 		self.startButton.Text=if self.simple then "PLAY" else "ENTER THE STAGE"
 		self.tutorialButton.Text=if self.simple then "ALL MODES" else "TRAINING"
@@ -2517,7 +2518,7 @@ function UI:render(data)
 		if data.phase=="Result" then self.resultAt=os.clock();self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
-		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then (if UI.noRematch(data.progress) then self.rosterButton else self.rematchButton)
+		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then (if UI.noAgain(data) then self.rosterButton else self.rematchButton)
 			elseif data.phase=="Queue" then self.cancelButton else nil
 		-- Only a button that is on screen can take the focus (the engine warns
 		-- "invalid GuiObject" otherwise): wait the frame the screen appears in.
@@ -2991,6 +2992,13 @@ function UI:render(data)
 	local online=data.online
 	self.rematchButton.Text=if not online then "REMATCH" elseif online.opponentLeft then "OPPONENT LEFT" elseif online.rematch then "WAITING FOR OPPONENT…"
 		elseif online.theirRematch then "REMATCH  •  OPPONENT IS READY" else "REMATCH"
+	-- (27/12, two real players on the stage) the other is gone: that is said, it is no button any more, and Enter goes home
+	local gone=UI.noAgain({online=online})
+	if gone~=self.otherGone then
+		self.otherGone=gone
+		self.rematchButton.Active=not gone;self.rematchButton.Selectable=not gone;self.rematchButton.BackgroundColor3=if gone then MANGA.ink else MANGA.red
+		if gone then pcall(function() local G=game:GetService("GuiService");if G.SelectedObject==self.rematchButton then G.SelectedObject=self.rosterButton end end) end
+	end
 	-- (24/12, DEC-070) the next fight is one button away
 	self.nextRival=if rival and rival.won and type(rival.next)=="table" then rival.next.id else nil
 	if rival then self.rematchButton.Text=UI.rivalButton(rival) or "REMATCH" end
@@ -3085,6 +3093,8 @@ end
 function UI.noRematch(progress):boolean
 	return type(progress)=="table" and (progress.forest~=nil or (type(progress.final)=="table" and progress.final.won==true))
 end
+-- (pure) Nobody to fight again: that, or the other player has left.
+function UI.noAgain(data):boolean return UI.noRematch(data.progress) or (type(data.online)=="table" and data.online.opponentLeft==true) end
 -- (27/12, whole duels played with his keys, tests/VillageDuels: Enter did nothing here, he had to take the mouse) The DESIGN's
 -- rule for every page (systeme/ECRANS.md, « Gestes »), on the end of a duel too, the card before his as well: Enter does the
 -- red, B or N goes back. Nothing more is drawn.
@@ -3101,11 +3111,11 @@ function UI:endKey(input,taken)
 	local pass=self.ending and self.ending.passage
 	if pass and pass.shown then K.turned();pass:press();return end
 	if os.clock()-(self.resultAt or 0)<UI.END_KEYS then return end
-	if BACK[code] or not self.rematchButton.Visible then if self.rosterButton.Visible then K.turned();self.endLeave() end
+	if BACK[code] or self:endButton()==self.rosterButton then if self.rosterButton.Visible then K.turned();self.endLeave() end
 	else K.turned();self.endAgain() end
 end
 -- The button the end of a duel holds out first.
-function UI:endButton() return if self.rematchButton.Visible then self.rematchButton else self.rosterButton end
+function UI:endButton() return if self.rematchButton.Visible and not self.otherGone then self.rematchButton else self.rosterButton end
 -- (pure) The look he is closest to with what he has now: what is missing, or
 -- that he can have it. `kits`: his view in the street, before this duel and those he fought in a row before it; `won`: its
 -- Ryō; `purse`: what he has now, the server's word (Matches: progress.purse).

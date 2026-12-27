@@ -2,7 +2,7 @@
 -- (tests/VillageStage), with his keys: the forest and its bandit, his ninja at the foot of the gate, the host who speaks, the
 -- one he wants to be like, his first duel. Each page alone has its own test; here, what goes from one to the next, and what a key of the village does
 -- meanwhile.
-local S=require("./VillageStage")({new=true})
+local S=require("./VillageStage")({new=true,two=true})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned,player=S.hub,S.ui,S.server,S.who,S.sent,S.warned,S.player
 local press,run,sends=S.press,S.run,S.sends
@@ -19,6 +19,9 @@ local function up()
 end
 local VILLAGE={"B","N","M","Escape","Backspace","ButtonB","DPadUp","DPadDown"}
 
+-- somebody of the village tries to ask him for a duel, at each step: what he is told of him
+local seen={}
+local function asks(step) S.wait(11);S.other.ask("open");local list=S.other.told("list");for _,e in list and list.players or {} do if e.id==who.UserId then seen[step]=e.state end end;S.other.ask("challenge",{to=who.UserId}) end
 test("the forest: the path, the bandit who falls in front of him, the fight, the gate; no key opens a page of the village on the way, nor later by itself",function()
 	local HubMap,Forest,Village=H.load("Shared/HubMap"),H.load("Server/Forest"),H.load("Server/Hub")
 	local clock=H.envBase.os.clock
@@ -40,6 +43,7 @@ test("at the foot of the gate he makes his ninja: no key of the village goes thr
 	assert(up()=="creation" and S.now().kits.needStarter==true,"the page does not come by itself: « "..up().." »")
 	for _,order in {false,true} do for _,k in {"B","N","M","Tab","Escape","Backspace","ButtonB","DPadUp","DPadDown"} do S.last(order);press(k);run(.1);assert(up()=="creation" and sends(0)=="",k.." goes through: « "..up().." » "..sends(0)) end end
 	S.last(false);S.keys()
+	asks("gate");assert((S.other.told("status") or {}).text=="FORGESTUDIO IS JUST ARRIVING" and ui.lobbyPanel.invite==nil,"he is asked as he makes his ninja")
 	local page=ui.creator.leaf;local was=ui.creator.picks.hair;press("Right");run(.2);assert(ui.creator.picks.hair~=was,"the arrows do nothing")
 	local tab=page.tab;press("E");run(.1);assert(page.tab~=tab);press("Q");run(.1);assert(page.tab==tab,"his other words do not come");press("X");run(.2)
 	local pick=ui.creator.picks.hair
@@ -50,14 +54,14 @@ test("at the foot of the gate he makes his ninja: no key of the village goes thr
 end)
 test("the host speaks to him: every key is for the one who speaks; heard, it is never said again",function()
 	stand(at("Leaf")+V(0,0,60))
-	assert(up()=="talk","nobody speaks: « "..up().." »")
+	assert(up()=="talk","nobody speaks: « "..up().." »");asks("host")
 	for _,order in {false,true} do for _,k in {"B","N","M","DPadUp","DPadDown"} do S.last(order);press(k);run(.1);assert(up()=="talk",k.." goes through: « "..up().." »") end end
 	S.last(false);S.keys()
 	local n=#sent;for _=1,20 do if up()=="" then break end;press("E");run(.3) end
 	assert(up()=="" and sends(n)=="StorySeen","he never stops: « "..up().." » "..sends(n));assert(#warned==0,warned[1])
 end)
 test("he has chosen nobody: he is asked from afar; near one, his page; B or N is « later », the controls give it back",function()
-	run(1);assert(hub.model and hub.model.asking and up()=="","he is not asked")
+	run(1);assert(hub.model and hub.model.asking and up()=="","he is not asked");asks("asked")
 	for _,order in {false,true} do for _,k in {"B","N","ButtonB","Three"} do
 		S.last(order);stand(at("Leaf")+V(0,0,60));stand(at("Leaf")+V(0,0,5));assert(up()=="model" and hub.model.id=="Leaf","near him, « "..up().." »")
 		press("M");run(.1);assert(up()=="model","M goes through");press("D");run(.1);assert(up()=="model" and hub.model.id~="Leaf","the next one does not come");press("A");run(.1)
@@ -74,13 +78,21 @@ test("he chooses him: the server gives his kit, the page asks for his first duel
 	assert(#warned==0,warned[1])
 end)
 test("he fights it, the computer in his corner, the lesson beside him: won, its card pays him, N and he is in the street, nothing left over it",function()
-	local s=server.sessions[who];assert(s.coach~=nil,"no lesson beside him")
+	local s=server.sessions[who];assert(s.coach~=nil,"no lesson beside him");asks("lesson");assert(ui.lobbyPanel.invite==nil,"he is asked in the middle of his lesson")
 	local function weak(d) if s.phase=="Duel" and s.bot and not s.finishing and s.bot.health>60 then s.bot.health=60 end;return d.phase~="Duel" end
 	assert(S.play(300,true,weak)<300 and S.now().phase=="Result" and S.now().winner=="PlayerFighter","he does not win it");S.play(4.5,true)
 	assert(ui.ending.root.Visible and ui.ending.items[1].word.Text=="+180","his first win pays "..ui.ending.items[1].word.Text)
 	local n=#sent;press("N");S.play(2);assert(sends(n)=="Selection" and S.now().phase=="Selection" and up()=="","« "..up().." » "..sends(n))
 	assert(S.now().kits.starter=="Leaf" and not S.now().kits.needStarter);assert(#warned==0,warned[1])
 end)
-assert(passed==6)
+test("nobody asks him for a duel while he is on his way in, nor in his first one; once it is over, they can",function()
+	local L,other=S.lobby,S.other
+	local function state() return L:stateOf(L.players[who.UserId]) end
+	-- (what the tests before this one saw at each step)
+	for step,said in seen do assert(said=="arriving",step..": « "..said.." »") end
+	assert(seen.gate and seen.host and seen.asked and seen.lesson,"a step was not looked at")
+	S.wait(12);assert(state()=="free",state());other.ask("challenge",{to=who.UserId});S.play(.6,true);assert(ui.lobbyPanel.invite~=nil,"nobody can ask him any more");assert(#warned==0,warned[1])
+end)
+assert(passed==7)
 print("NinjaDuel his first steps: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

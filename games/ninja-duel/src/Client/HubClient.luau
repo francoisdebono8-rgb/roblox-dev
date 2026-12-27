@@ -43,6 +43,8 @@ function Hub.enabled() return Config.Hub~=nil and Config.Hub.Enabled==true end
 function Hub.new(ui,camera,send,controls)
 	local self=setmetatable({ui=ui,camera=camera,send=send,controls=controls,active=false,board=false,markers={},kits=nil,move=HubMove.new()},Hub)
 	ui.walks=Hub.enabled() -- (between two duels he walks Konoha: UI.comesBack)
+	-- (27/12) whether a page, the menu or someone's card is over the street, or over his duel: Enter is theirs (Client/LobbyPanel)
+	ui.pageOver=function() return self:anyPanel() or self.menuOpen==true or self.card.Visible==true or (self.model~=nil and self.model:holds()==true) or require(script.Parent.PageKit).top()~=nil end
 	-- (24/12) no blow behind a page; nor, with a pad, behind the menu or a card (its ○
 	-- closes them, its stick goes from button to button)
 	self.move.fightBlocked=function() return self.panelOpen==true or self:barred() or (self:input()=="pad" and ((self.card~=nil and self.card.Visible) or self.menuOpen==true)) end
@@ -548,6 +550,7 @@ end
 
 -- ------------------------------------------------------------------ state
 function Hub:render(data)
+	self.phase=data.phase
 	if data.kits~=nil or data.phase=="Selection" then
 		if data.kits~=nil then
 			self.kits=data.kits
@@ -834,7 +837,7 @@ function Hub:showHud()
 		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=if model and model:asks() then "" else self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
-	pcall(function() local Say=require(script.Parent.Say);Say.loud=self.gainLoud==true;Say.stage(Hub.stage(self.active,self.board or panel or menu)) end)
+	pcall(function() local Say=require(script.Parent.Say);Say.loud=self.gainLoud==true;Say.stage(Hub.stage(self.active,self.board or panel or menu),self.phase=="Duel") end)
 	self.runButton.Visible=walking and touch and not panel and not self.gainLoud and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
 	if self.map then self.map:setVisible(village and not talking and not self.gainLoud and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end

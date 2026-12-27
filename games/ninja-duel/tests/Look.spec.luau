@@ -124,7 +124,10 @@ test("the curtain lifts once the first screens are fetched and the models built 
  assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"the village rises in front of him, or a dark screen for ever")
  rising.stands=true;assert(not Curtain.holds(rising,1),"the village stands, still down")
  assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
+ -- (27/12) sent here for a duel: the village he will not see is not waited for
+ assert(not Curtain.away(nil) and not Curtain.away("Selection") and Curtain.away("Queue") and Curtain.away("Pick") and Curtain.away("Duel"),"the village is waited for")
  local main=fs.readFile("src/Client/Main.client.luau")
+ assert(string.find(main,"curtain.phase=function() return current.phase end",1,true),"the curtain does not know where he is")
  local at=string.find(main,'require(script.Parent.Curtain).start(',1,true)
  assert(at and at<string.find(main,"local UI=require",1,true),"the curtain is not up first")
  local dress=fs.readFile("src/Client/HubDress.luau")

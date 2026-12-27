@@ -1,7 +1,7 @@
 -- (27/12) The public game as it is without the DESIGN's screens (Config.UI4 off): the real client and the real server together
 -- (tests/VillageStage). What leaves on an update day if François keeps the old screens is gone through as well: each page with
 -- his keys and a pad, a duel and its card, the wait for another player.
-local S=require("./VillageStage")({old=true})
+local S=require("./VillageStage")({old=true,two=true})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned=S.hub,S.ui,S.server,S.who,S.sent,S.warned
 local press,run,up,sends,home,play=S.press,S.run,S.up,S.sends,S.home,S.play
@@ -36,6 +36,21 @@ test("he waits for another player: nothing opens under that page, B, N or a pad'
 	end
 	quiet()
 end)
-assert(passed==3)
+test("a real player waits for his answer: Enter in the street or in a fight; on a page, in the menu, on the card of a duel's end the keys are theirs",function()
+	local other,panel=S.other,ui.lobbyPanel
+	local function ask() other.ask("challenge",{to=1});play(.9,true);assert(panel.invite and panel.inviteCard.Visible,"nobody asks him") end
+	local function back() other.ask("cancel",{id=other.told("sent").id});play(.6,true) end
+	local function weak(d) local s=server.sessions[who];if s and s.phase=="Duel" and s.bot and not s.finishing and s.bot.health>40 then s.bot.health=40 end;return d.phase~="Duel" end
+	S.keys();home();S.wait(12);ask();local n=#sent;assert(string.find(panel.inviteSub.Text,"ENTER ACCEPTS",1,true),panel.inviteSub.Text);press("Return");play(1.4,true);assert(sends(n)=="answer" and S.now().phase=="Pick",sends(n));S.send("Cancel");play(.8,true)
+	for name,q in {menu={function() press("N") end,{"Return","Backspace"}},duels={function() press("B") end,{"Return"}},shop={function() hub:openMarket() end,{"Return"}},map={function() press("M") end,{"Return"}},ranks={function() hub:openRanks() end,{"Return","ButtonB"}},settings={function() hub.openSettings() end,{"Return","ButtonB"}}} do
+		for _,k in q[2] do home();S.wait(12);q[1]();run(.4);ask();assert(string.find(panel.inviteSub.Text,"BELOW",1,true) or k=="ButtonB",name..": "..panel.inviteSub.Text);n=#sent;press(k);play(.4,true);assert(not string.find(sends(n),"answer",1,true),name..", "..k.." answered the duel");S.keys();back() end
+	end
+	home();S.wait(12);server:start(who,"Lion","Leaf",nil,{level="easy"});play(4,true);ask();n=#sent;press("Return");play(1,true);assert(sends(n)=="answer" and S.now().phase=="Pick","in the fight: "..sends(n));S.send("Cancel");play(.8,true)
+	for _,q in {{"Return","Rematch"},{"B","Selection"},{"ButtonB","Selection"}} do
+		home();S.wait(12);server:start(who,"Lion","Leaf",nil,{level="easy"});assert(play(420,true,weak)<420);play(4.5,true);ask();n=#sent;press(q[1]);play(.5,true);assert(sends(n)==q[2],"on the card, "..q[1]..": "..sends(n));S.keys();back()
+	end
+	quiet()
+end)
+assert(passed==4)
 print("NinjaDuel the public game's own screens: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end
