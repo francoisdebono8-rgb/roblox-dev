@@ -101,12 +101,14 @@ for _,id in {"Legion","Leaf","Lion"} do local m=body(id);m.Parent=masters end
 env.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then village else nil end
 hub.story=H.load("Client/StoryScene").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
 hub.racketPanel=H.load("Client/RacketPanel").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
+ui.cupScreen=H.load("Client/CupScreen").new(ui,function(...) table.insert(sent,{...}) end,UI.kit)
 table.insert(frames,function() gains:step(not hub:anyPanel()) end)
 local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
 ui:render(lobby)
 Tour.LOAD=2
 local tour=Tour.install({ui=ui,hub=function() return hub end,input={touch=false}},function(t) table.insert(lines,t) end)
+local function known(w) local n=0;for m=1,7 do if w.known[m] then n+=1 end end return n end
 local function run(seconds) for _=1,math.ceil(seconds*30) do
 	clock+=1/30
 	for i=#later,1,-1 do if later[i][1]<=clock then local q=table.remove(later,i);q[2](table.unpack(q[3])) end end
@@ -198,6 +200,23 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			local leaf=ui.duelBoard.leaf;local w=leaf and leaf.part;assert(leaf:shown() and leaf.tab=="ranks" and w.name=="Tables" and #w.three==3 and #w.list==5,"no table")
 			assert(w.posts[2].name.Text=="Sumi" and w.posts[2].value.Text=="2,044" and w.lines[5].place.Text=="13" and w.lines[5].name.Text=="You" and w.lines[5].value.Text=="1,390" and w.lines[5].note.Text=="60 more to Jonin",w.lines[5].note.Text)
 			assert(H.load("Client/PageCast").actors[-21]=="sumi");for i=2,7 do w:turn(i);run(1.3);assert(#w.three==3 and w.posts[1].name.Text~="" and w.posts[2].value.Text~="",i) end;assert(#sent==0)
+		elseif s.name=="inscription" then
+			-- (what he takes is taken, his mouse and his keys at once; he enters: nothing begins, it opens again; closed too)
+			local entry=ui.cupEntry;local page=entry.page;local w=page and page.part
+			assert(page and page:shown() and not entry.root.Visible and w.at==0 and #entry.nodes==0 and w.sum.Text=="0 of 100","no entry")
+			press("Up");press("Space");run(.5);assert(#entry.nodes>0 and w.sum.Text~="0 of 100" and H.load("Client/CupEntry").last.Lion==nil,"nothing is taken")
+			press("Down");for _=1,3 do press("Down") end;assert(w.at==0);press("Space");run(1);assert(page:shown() and #sent==0,"it does not come back, or it is sent")
+			press("B");run(1);assert(page:shown() and #sent==0,"closed, it does not come back")
+		elseif s.name=="tournoi" then
+			-- (he is back from his first win, the others' matches were settled when it asked; the red wins the next one, up to the gate, and it begins again; he leaves: again)
+			local screen=ui.cupScreen;local page=screen.page;local w=page and page.part
+			local function at(round,n) assert(page:shown() and w.said.round==round and known(w)==n,w.said.round.." "..known(w)) end
+			assert(page and page:shown() and not screen.root.Visible,"no hill");run(1);at("Semi-finals",4);assert(w.redWord.Text=="Fight "..({w.said.foe})[1]:gsub("^The ","the "),w.redWord.Text)
+			press("Return");run(3);at("The final",6);press("Return");run(1.5);at("You went through the gate",7)
+			assert(w.redWord.Text=="Face the Ōtsutsuki" and w.said.back=="Back to the village" and w.gains[3].word.Text=="+150 mastery")
+			press("Return");run(.8);at("Semi-finals",1);press("Q");run(.8);assert(known(w)==2 and w.known[1]==1,"nobody is watched")
+			press("B");local Ask=H.load("Client/PageAsk");assert(Ask.q and Ask.q.word=="GIVE UP?" and screen:shown(),"he is not asked");run(.6);press("Q");assert(known(w)==2,"it hears a key under the question")
+			Ask.answer(false);run(1.2);at("Semi-finals",1);assert(#sent==0,"it is sent")
 		elseif s.name=="marche" then
 			-- (what he buys is answered by the tour, and it is his; closed, it opens again as it was; the game is asked nothing)
 			local panel=ui.shopPanel;local page=panel.market;local w=page and page.part
@@ -229,11 +248,14 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","marche","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","inscription","tournoi","marche","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
+	assert(not ui.cupEntry:shown() and next(H.load("Client/CupEntry").last)==nil,"what he took in the tour is what he takes for real")
+	ui.cupEntry.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the entry is deaf after the tour")
+	assert(not ui.cupScreen:shown() and rawget(ui.cupScreen,"render")==nil);ui.cupScreen.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the tournament is deaf after the tour")
 	assert(screens:FindFirstChild("NinjaDuelCurtain")==nil and screens:FindFirstChild("NinjaDuelCurtainGlass")==nil and tour.cover.DisplayOrder==111,"the first screen stays")
 	assert(not hub.story:shown() and hub.story.done==nil and rawget(hub.story,"onHide")==nil,"the word at the gate is taken for heard")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())

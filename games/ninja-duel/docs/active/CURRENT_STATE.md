@@ -1,3 +1,9 @@
+**DEV, 27/12 : le tournoi du DESIGN (`tournoi`) est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-TOURNOI-20261227.
+- `Client/CupInk`, `CupHill`, tenus par `Client/CupScreen` ; `tests/CupInk` (12). `Server/Tournament` : il joue son match sans attendre ceux des autres, et une nouvelle demande, `CupOthers`, les règle une fois le sien gagné. L'ancienne page garde son ordre.
+
+**DEV, 27/12 : l'inscription au tournoi du DESIGN (`inscription`) est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-INSCRIPTION-20261227.
+- `Client/EntryInk`, `EntryPack`, tenus par `Client/CupEntry` ; `Client/InkWidths` ; `tests/EntryInk` (13). Le serveur n'a pas changé : la page demande la même chose (`CupStart`), et tout ce qu'elle laisse prendre, il l'accepte (vérifié pour les huit).
+
 **DEV, 27/12 : les commandes du DESIGN (`commandes`) sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-COMMANDES-20261227.
 - `Client/ControlsInk`, `ControlsKeys`, `ControlsThumbs`, tenus par `Client/ControlsSheet` ; `tests/ControlsInk` (9). La page suit ce qu'il a en main. Pendant un duel elle prend ses touches (`Input:leave`, `tests/Input`) ; l'ancienne feuille, elle, n'a pas changé.
 

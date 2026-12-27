@@ -265,14 +265,15 @@ function D:lay()
 		self.chevron.Position=UDim2.fromOffset(px(c[1])+push,px(c[2]));self.chevron.Size=UDim2.fromOffset(px(c[3]),px(c[3]))
 		local k=math.max(px(q[3]),48);self.backButton.Size=UDim2.fromOffset(k,k);self.backButton.Position=UDim2.fromOffset(px(q[1]+q[3]/2)+push-k/2,math.max(0,px(q[2]+q[3]/2)-k/2))
 	end
-	local function way(k,word,b,B,letter)
+	local function way(k,word,b,B,letter,after)
 		local keyed=k.cap.Visible
+		local x=math.max(px(B[1]),after or 0)
 		-- (never so small that its letter is not read)
-		if keyed then k.z=math.max(px(B[3]),D.KEY);k.for_=nil;F.write(k,letter);k.cap.Position=UDim2.fromOffset(px(B[1]),low(B[2]+B[3]/2)-k.z/2) end
-		local tx=if keyed then px(B[1])+k.cap.Size.X.Offset+px(B[4]-B[1]-B[3]) else px(B[4])
+		if keyed then k.z=math.max(px(B[3]),D.KEY);k.for_=nil;F.write(k,letter);k.cap.Position=UDim2.fromOffset(x,low(B[2]+B[3]/2)-k.z/2) end
+		local tx=if keyed then x+k.cap.Size.X.Offset+px(B[4]-B[1]-B[3]) else x+px(B[4]-B[1])
 		put(word,tx,low(B[5]),size(B[6]))
 		local tall=math.max(px(48),48)
-		b.Size=UDim2.fromOffset(math.max(word.TextBounds.X+tx-px(B[1])+px(20),48),tall);b.Position=UDim2.fromOffset(px(B[1])-px(8),low(B[2]+B[3]/2)-tall/2)
+		b.Size=UDim2.fromOffset(math.max(word.TextBounds.X+tx-x+px(20),48),tall);b.Position=UDim2.fromOffset(x-px(8),low(B[2]+B[3]/2)-tall/2)
 		return tx+word.TextBounds.X
 	end
 	local at=0
@@ -280,7 +281,10 @@ function D:lay()
 	local says=self.part.other
 	self.otherWord.Text=says or ""
 	self.otherWord.Visible=says~=nil and not phone;self.otherButton.Visible=self.otherWord.Visible;self.otherKey.cap.Visible=self.otherWord.Visible and not finger
-	if self.otherWord.Visible and not phone then way(self.otherKey,self.otherWord,self.otherButton,M.other,if hand=="pad" then Controls.face("Y") else "Q") end
+	if self.otherWord.Visible and not phone then
+		-- (after the first, never on it: a small window's words are larger than its drawing's)
+		way(self.otherKey,self.otherWord,self.otherButton,M.other,if hand=="pad" then Controls.face("Y") else self.spec.second or "Q",if M.other[1]>M.back[1] then at+math.max(px(24),20) else nil)
+	end
 	self.part:lay(L)
 	self.laid=self:seal()
 end

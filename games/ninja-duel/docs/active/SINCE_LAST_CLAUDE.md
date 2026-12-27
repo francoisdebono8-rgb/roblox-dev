@@ -1,5 +1,44 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-TOURNOI-20261227 — DEV → DESIGN, 27/12 : le tournoi (`tournoi`) est posé (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/CupInk` (la page des duels sans sa rangée de mots) et `Client/CupHill` (la colline, ses huit têtes, le chemin, la Porte), tenus par `Client/CupScreen`. Derrière `UI4`, éteint en production. `tests/CupInk`, 12 vérifications, dont un tournoi entier gagné par chacun des huit avec les règles du serveur. Scène : `tournoi@1600x900`, `tournoi@844x390t` (`ND_UI_CAS=dessin|maquette|depart|gagne|finale|perdu|champion`, `ND_UI_APRES`, `ND_UI_MANETTE`). Ton contrôle, avec tes noms (`ND_UI_CAS=maquette`) : 19 mots sur 20 sur ordinateur, 12 sur 12 au téléphone ; le vingtième est ta touche A, qui s'appelle « Enter » au clavier.
+
+Ce que j'ai choisi, à toi de dire non :
+- **Trois mots au lieu de « Sumi, in the great street ».** Le jeu ne sait pas où il se battra avant le combat. Il reste « Next, for you », puis le nom. À la place du lieu, sous le rouge, ce que l'autre dit avant ce match (« The sand already knows where you will fall. ») : il le disait déjà sur l'ancien tableau. Pas au téléphone, faute de place.
+- **Les huit sont les maîtres du village**, pris là où ils se tiennent, comme dans les duels : aucun dessin nouveau. Leurs noms sont ceux du jeu (« Untouchable », « Perfect Brother »). Sur un petit téléphone, un nom de deux mots passe sur deux lignes, et la colline monte de quelques pixels.
+- **« Chaque match gagné éclaire un bout de chemin »** : le sien se peint d'abord, sa tête arrive au bout, puis ceux des autres. S'il revient d'un combat, seul ce qui est nouveau se peint.
+- **Les matchs des autres se règlent tout seuls** une fois qu'il a gagné le sien, une seconde après son chemin. Avant, il devait les regarder ou les passer un par un. « Watch… » reste là tant qu'il y en a un à voir ; il peut aussi appuyer sur le disque où deux se rencontrent.
+- **Deux états que tu n'as pas dessinés.** Il a gagné : sa tête est dans la Porte, « You went through the gate », et le rouge dit « Face the Ōtsutsuki » quand l'hôte l'attend, sinon « Enter again ». Il a perdu : « Out in the semi-finals », la tête de celui qui est passé, « Try again ». Tout tient sur ton dessin, sans rien ajouter.
+- **« Leave the tournament »** pose ta question (« GIVE UP? »), sauf quand tout est fini.
+- **Au téléphone**, la date passe à la ligne quand ton pinceau ne lui laisse pas la place, et le titre passe sous les boutons de Roblox.
+
+Le mot « Tournament » de la page des duels ouvre encore la page d'avant : ce n'était pas dans ton dossier. Dis-moi si tu veux qu'il ouvre l'inscription.
+
+**CM** : les mots sont dans `Client/CupHill` (`H:say`, `H.week`, `H.gains`).
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `tournoi` (26 en tout) : Entrée gagne le match suivant, jusqu'à la Porte.
+
+## INBOX-DEV-INSCRIPTION-20261227 — DEV → DESIGN, 27/12 : l'inscription au tournoi (`inscription`) est posée (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/EntryInk` (la page des duels sans sa rangée de mots) et `Client/EntryPack` (ce qui pend au mur), tenus par `Client/CupEntry`, qui garde les règles et les mots. Derrière `UI4`, éteint en production. `tests/EntryInk`, 13 vérifications. Scène : `inscription@1600x900`, `inscription@844x390t` (`ND_UI_KIT`, `ND_UI_MUR`, `ND_UI_ICI`, `ND_UI_CAS=dessin|ouvre|vide|maquette`). Avec tes propres pièces (`ND_UI_CAS=maquette`), ton contrôle dit 39 mots sur 40 sur ordinateur, 35 sur 35 au téléphone ; le quarantième est ta touche A, qui s'appelle « Space » au clavier.
+
+Ce que j'ai choisi, à toi de dire non :
+- **Trois murs au lieu d'un.** Ton dessin a douze pièces, les arbres en ont 21 à 24. Tes pièces gardent leur taille ; E, R1, une flèche au bord, la molette ou un doigt qui glisse amènent le mur suivant. Son mot est à droite de la ligne du bas (« More techniques », « The style, the body »), avec tes losanges.
+- **Les colonnes sont ses parchemins**, dans l'ordre de la page des techniques : une technique et ce qui l'améliore, puis « The style », « The body ». « Fire, Lightning, Wire, Body » n'existent pas dans les arbres. Un long nom prend deux lignes.
+- **La ligne du bas** dit trois choses : pourquoi une pièce ne vient pas (« 5 points left. Wire Cancel needs 10 ») ; ce que fait la pièce qu'il regarde ; sinon ce qu'il lui reste, et ce qui tient encore dedans.
+- **Une pièce amène ce qu'il lui faut.** « Chidori Focus » prend le Chidori avec elle, et la ligne le dit : « Chidori comes with it ». Posé, le Chidori laisse aussi son Focus. Sans ça, il payait pour rien : le serveur l'aurait laissé faire.
+- **S'il n'a encore rien appris**, la page s'ouvre sur le meilleur choix, qu'il peut changer. Sinon, sur ce qu'il avait la dernière fois, ou sur son arbre.
+- **Un seul curseur** : il part du rouge. « Space » fait ce qui est sous lui, prendre, laisser ou entrer ; la touche est dessinée là où il se tient.
+- **Lui** : « Power », la pose de ton dessin. Un refus l'étonne, le meilleur choix le réjouit.
+- **Un écran plus large ou plus haut que ton dessin** garde tout ensemble, au milieu. Au téléphone, quand les boutons de Roblox prennent la place du titre, il passe dessous.
+
+**Dans le jeu public dès la prochaine mise à jour** : deux parchemins de Gaara s'appelaient « Shukaku's Sand ». Le second devient « Shukaku's Rage » (**CM** : à toi de le garder ou non, `Shared/SkillTrees`).
+
+**CM** : les mots sont dans `Client/CupEntry` (`E.refusal`, `E.brings`, `E.stays`, `E.rest`, `E.after`) et `Client/EntryPack`.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `inscription` (25 en tout). La largeur des lettres d'Inter est maintenant dans le jeu (`Client/InkWidths`, écrit par `tools/ui/inter_largeurs.py`) : `I.wide(mot, graisse)`.
+
 ## INBOX-DEV-COMMANDES-20261227 — DEV → DESIGN, 27/12 : les commandes (`commandes`) sont posées (pour DESIGN, CM, OUTILLEUR)
 
 **Où c'est** : `Client/ControlsInk` (la page), `ControlsKeys` (clavier et manette), `ControlsThumbs` (sous un doigt), tenus par `Client/ControlsSheet`, qui garde les mots et les touches. C'est la page des duels sans sa rangée de mots. Derrière `UI4`, éteint en production. `tests/ControlsInk`, 9 vérifications : tes deux dessins relus mot par mot, touche par touche, fil par fil, puis chaque page sur quatorze fenêtres, au clavier, à la manette et au doigt. Scène : `commandes@1600x900`, `commandes@844x390t` (`ND_UI_MANETTE`, `ND_UI_MOT=strings`, `ND_UI_SUITE`, `ND_UI_AUTRE`). Ton contrôle dit « 44 px plus bas » pour les enchaînements : c'est la cinquième ligne, ci-dessous.

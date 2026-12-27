@@ -577,7 +577,7 @@ return {
 		{ Id = "ArmorEconomy", Tier = 2, Name = "Cheaper Sand Armor", Branch = "Coffin", Kind = "jutsu", Cost = 4,
 			Effects = { { "tech.SandArmor.Cost", "add", -4 } },
 			Shows = "Sand Armor costs 16 chakra instead of 20.", Counter = "It still takes two blows only.", Lore = "PLAUSIBLE_YOUNG" },
-		{ Id = "ShukakuRage", Tier = 3, Name = "Shukaku's Sand", Branch = "Shukaku", Kind = "awakening", Cost = 5, Requires = { "Gourd" },
+		{ Id = "ShukakuRage", Tier = 3, Name = "Shukaku's Rage", Branch = "Shukaku", Kind = "awakening", Cost = 5, Requires = { "Gourd" },
 			Effects = { { "def.Awakening.ShieldRegen", "add", 0.4 } },
 			Shows = "Awakened, his sand charges come back ×2.4 faster instead of ×2.", Counter = "Fire still burns the charges.", Lore = "CANON_YOUNG" },
 		{ Id = "ShukakuChakra", Tier = 1, Name = "Shukaku's Chakra", Branch = "Shukaku", Kind = "awakening", Cost = 4,

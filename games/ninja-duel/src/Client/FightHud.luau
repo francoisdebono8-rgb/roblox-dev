@@ -501,7 +501,8 @@ function F.write(key,words:string)
 	if key.for_==words and key.long==long then return end
 	key.for_=words;key.long=long
 	local z=key.z or 28
-	key.text.Text=words;key.text.TextSize=z*(if utf8.len(words)==1 then .6 else .5)*F.EM
+	-- (on a small window its letters stay readable: the key is smaller, not what is on it)
+	key.text.Text=words;key.text.TextSize=math.max(z*(if utf8.len(words)==1 then .6 else .5)*F.EM,K.LEAST.read)
 	if utf8.len(words)~=1 then long=math.floor(key.text.TextBounds.X);key.long=long end
 	key.cap.Size=UDim2.fromOffset(if long==0 then z else math.max(z,key.text.TextBounds.X+z*.6),z)
 end

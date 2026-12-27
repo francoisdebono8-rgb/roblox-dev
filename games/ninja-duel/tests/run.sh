@@ -143,6 +143,8 @@ run Stall "$LUNE" run tests/Stall.spec.luau
 run MarketInk "$LUNE" run tests/MarketInk.spec.luau
 run SettingsInk "$LUNE" run tests/SettingsInk.spec.luau
 run ControlsInk "$LUNE" run tests/ControlsInk.spec.luau
+run EntryInk "$LUNE" run tests/EntryInk.spec.luau
+run CupInk "$LUNE" run tests/CupInk.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

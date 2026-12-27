@@ -40,7 +40,8 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête entière depuis le 27/12, à revoir |
 | 9 | Duels | `duels` | **posé** (DEV, 27/12) | conforme sans Studio, écarts dans la boîte ; Studio à faire |
 | 9 | Duels | `joueurs`, `classement` | **posés** (DEV, 27/12) | conformes sans Studio, ordinateur et téléphone ; les quatre tableaux ajoutés : à juger ; la feuille du code d'un ami n'est pas dessinée ; Studio à faire |
-| 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
+| 10 | Tournoi | `tournoi` | **posée** (DEV, 27/12) | conforme sans Studio, ordinateur et téléphone ; ce que dit l'autre à la place du lieu, gagné et perdu : à juger ; Studio à faire |
+| 10 | Tournoi | `inscription` | **posée** (DEV, 27/12) | conforme sans Studio, ordinateur et téléphone ; les trois murs, leurs colonnes et ce qui vient avec une pièce : à juger ; Studio à faire |
 | 11 | Achats | `marche`, `achat`, `achat-fait` | **posés** (DEV, 27/12) | conformes sans Studio, ordinateur et téléphone ; le septième mot et les murs : à juger ; Studio à faire |
 | 11 | Achats | `boutique` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |

@@ -2,6 +2,8 @@
 -- matches, the spectator banner on a match the player watches, the champion's
 -- card. House ink cards (UI.kit); the server decides every result and every
 -- next match, the buttons only send CupFight / CupSkip / CupStart / CupLeave.
+-- (27/12, DEV, the DESIGN's V8) Behind the switch the bracket and the champion's
+-- card are one page, Client/CupInk; the banner of a watched match stays this one's.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 -- (QA 12/11) capitals that keep the long vowels and accents.
 local Text=require(Shared.Text)
@@ -185,13 +187,24 @@ function Cup:placeNext(phone)
 		if not t:FindFirstChildOfClass("UITextSizeConstraint") then self.kit.create("UITextSizeConstraint",t,{MaxTextSize=t.TextSize,MinTextSize=10}) end
 	end
 end
+function Cup:pageOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.page==nil then
+		local ok,made=pcall(function() return require(script.Parent.CupInk).open(self) end)
+		if not ok then warn("[CupScreen] "..tostring(made)) end
+		self.page=ok and made or false
+	end
+	return if on and self.page then self.page else nil
+end
+function Cup:shown() return self.root.Visible or (self.page~=nil and self.page~=false and self.page:shown()) end
 function Cup:press(which)
 	local cup=self.cup
 	if not cup then return end
 	if which=="leave" then
 		-- (26/12, the DESIGN's V8) on the one page that asks (Client/PageAsk)
 		local ok,asked=pcall(function() return require(script.Parent.PageAsk).show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},
-			yes="Stay",no="Leave",brush="duels",him=true,page=true,alive=function() return self.root.Visible and self.cup==cup end},{no=function() self.send("CupLeave") end}) end)
+			yes="Stay",no="Leave",brush="duels",him=true,page=true,alive=function() return self:shown() and self.cup==cup end},{no=function() self.send("CupLeave") end}) end)
 		if ok and asked then return end
 		if self.leaveArmed and os.clock()-self.leaveArmed<4 then self.leaveArmed=nil;self.send("CupLeave");return end
 		self.leaveArmed=os.clock()
@@ -317,10 +330,17 @@ end
 -- Called with every game packet.
 function Cup:render(data)
 	local phase=data.phase
-	self.root.Visible=phase=="Bracket" or phase=="Champion"
+	local on=phase=="Bracket" or phase=="Champion"
+	-- who waits for him once he has won, else the week's best (the view comes with the packet)
+	local won=phase=="Champion" and data.cup~=nil and data.cup.champion~=nil
+	local waits=won and (if data.cup.host~=nil then data.cup.host==true else require(Shared.MastersView).week(self.ui.kits)=="final")
+	local page=if on or self.page then self:pageOf() else nil
+	if self.page and self.page:shown() and not (on and page and data.cup) then self.page:hide() end
+	self.root.Visible=on and page==nil
 	self.championCard.Visible=phase=="Champion"
 	self.shell.Visible=phase=="Bracket"
-	if data.cup and (phase=="Bracket" or phase=="Champion") then self:draw(data.cup) end
+	if data.cup and on then self:draw(data.cup) end
+	if page and on and data.cup then page:tell(data.cup,waits) end
 	-- (pad focus after the UI's own screen change has settled)
 	local function focus(target) task.delay(.25,function() pcall(function() game:GetService("GuiService").SelectedObject=target end) end) end
 	if phase=="Champion" and data.cup and data.cup.champion then
@@ -331,13 +351,11 @@ function Cup:render(data)
 		if reward and ((reward.amount or 0)>0 or (reward.ryo or 0)>0) then
 			self.championName.Text..=string.format("  •  +%d XP  •  +%d RYŌ",reward.amount or 0,reward.ryo or 0)
 		end
-		-- who waits for him now, else the week's best (the view comes with the packet)
-		local waits=if data.cup.host~=nil then data.cup.host==true else require(Shared.MastersView).week(self.ui.kits)=="final"
 		self.hostWaits=waits
 		self.championAgain.Text=if waits then "FACE THE ŌTSUTSUKI" else "ENTER AGAIN"
 		self.championNote.Text=if waits then "Its host comes down to face you. Two rounds." else Cup.examLine(data.cup.exam) or Cup.CHAMPION_NOTE
-		if self.lastPhase~="Champion" then focus(self.championAgain) end
-	elseif phase=="Bracket" and self.lastPhase~="Bracket" then
+		if self.lastPhase~="Champion" and not page then focus(self.championAgain) end
+	elseif phase=="Bracket" and self.lastPhase~="Bracket" and not page then
 		focus(self.primary)
 	end
 	-- Watching a match: whose, which round, SKIP.

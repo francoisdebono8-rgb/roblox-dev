@@ -803,8 +803,8 @@ test("a name on the left: the rows that let it be the largest, never more than i
 	rows=W.named("NOT EVEN TIRED",60,200,3,wide);assert(#rows==3);rows=W.named("NOT EVEN TIRED",60,200,2,wide);assert(#rows==2 and table.concat(rows," ")=="NOT EVEN TIRED")
 	rows,z=W.named("RESPIRATORSSSSSSSSSSS",60,200,3,wide);assert(#rows==1 and math.abs(z*21*.6-200)<.01)
 	rows=W.named("A B",60,284,3,wide);assert(#rows==1,"two rows for nothing")
-	local best,least=W.split("THE LONG COAT OF RAIN",2,wide);assert(best and #best==2 and math.abs(least-#"THE LONG COAT"*.6)<.01 or best[1]=="THE LONG",best[1])
-	assert(W.split("ONE",2,wide)==nil)
+	local best,least=K.split("THE LONG COAT OF RAIN",2,wide);assert(best and #best==2 and math.abs(least-#"THE LONG COAT"*.6)<.01 or best[1]=="THE LONG",best[1])
+	assert(K.split("ONE",2,wide)==nil)
 	assert(M.amount(0)=="0" and M.amount(640)=="640" and M.amount(1240)=="1,240" and M.amount(1234567)=="1,234,567" and M.amount(nil)=="0" and M.amount(999.6)=="1,000")
 	assert(M.rolled(1240,640,0)==1240 and M.rolled(1240,640,M.ROLL)==640 and M.rolled(1240,640,99)==640);local l=1241;for i=0,10 do local v=M.rolled(1240,640,M.ROLL*i/10);assert(v<=l and v>=640);l=v end
 	-- the breath of ink: the thing's own colour, paler; what has none, or is grey, has the page's

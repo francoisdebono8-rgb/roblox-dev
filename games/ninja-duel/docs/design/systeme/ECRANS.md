@@ -116,11 +116,13 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : `Client/Leaderboard`. **Données** : `rows(list,me,most)`. **Mouvement** : les trois traits montent (280 ms, 60 d'écart), les nombres roulent (0,4 s). **Dépend de** : rien.
 
 ### Tournoi : `tournoi`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/CupInk`, `CupHill`), avec deux états de plus que le dessin (il a gagné, il a perdu). Écarts dans la boîte INBOX-DEV-TOURNOI-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : huit au pied de la colline, un seul passe La Porte. Chaque match gagné éclaire un bout de chemin.
 - **Remplace** : `Client/CupScreen`. **Envoie** : `CupFight`, `CupSkip`, `CupLeave`. **Ressources** : `Ink.draw` map (La Porte), tracés de `mesures.json`.
 - **Mouvement** : le chemin gagné se peint (0,5 s), les autres matchs se règlent dessous. **Téléphone** : la colline est resserrée, les noms sous les têtes. **Données** : `render(data)`. **Connu** : le chemin est un tracé ; dans Roblox, des `Path2D` ou une image par tronçon.
 
 ### Inscription au tournoi : `inscription`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/EntryInk`, `EntryPack`), sur trois murs : les arbres ont 21 à 24 pièces. Écarts dans la boîte INBOX-DEV-INSCRIPTION-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : ce qu'il emporte pend sur le fil, ce qu'il laisse reste dans le noir.
 - **Remplace** : `Client/CupEntry`. **Envoie** : `CupStart`. **Données** : `opening`, `spent`, `why`, `toggle`. **Mouvement** : un parchemin pris s'éclaire et la barre de 100 points avance (180 ms) ; trop cher, il recule et la ligne du bas dit pourquoi. **Son** : `paper`, `wood` au refus.
 

@@ -272,7 +272,7 @@ test("at every window, in every hand: all inside, apart, readable, under a thumb
 				if what~="touch" then
 					for i,q in p.part.cols do for j,r in q.rows do box("key "..i.." "..j,r.key.cap);assert(Gui.box(r.key.cap).w>=r.key.text.TextBounds.X+4,at..": « "..r.key.text.Text.." » is wider than its key") end end
 					for i,q in p.part.strings do for j,k in q.keys do box("press "..i.." "..j,k.cap) end end
-				elseif state==1 then for name,q in p.part.seals do local b=Gui.box(q.box);local k=b.w*.08;table.insert(boxes,{"seal "..name,b.x+k,b.y+k,b.x+b.w-k,b.y+b.h-k}) end;box("stick",p.part.ring) -- (discs; between them they are as in a duel: tests/FightTouch)
+				elseif state==1 then for name,q in p.part.seals do local b=Gui.box(q.box);local k=b.w*.08;table.insert(boxes,{"seal "..name,b.x+k,b.y+k,b.x+b.w-k,b.y+b.h-k}) end;box("stick",p.part.ring) -- (discs; between them they are as in a duel: Client/FightTouch, tests/FightHud)
 				else for i,q in p.part.strings do if q.on then for j,d in q.seals do box("press "..i.." "..j,d.box) end end end end
 				for _,k in {p.backKey,p.otherKey,p.moreKey} do box("way",k.cap) end;box("the stroke",p.under)
 				if what=="touch" and state==1 and s[1]<700 then assert(p.part.look[1].AbsolutePosition.Y<100 and p.part.look[2].AbsolutePosition.Y<104,at..": no room beside his thumb") end

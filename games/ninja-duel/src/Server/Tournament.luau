@@ -106,6 +106,28 @@ function Tournament.pair(cup,m)
 	return cup.winners[5],cup.winners[6]
 end
 function Tournament.roundOf(m) return if m<=4 then 1 elseif m<=6 then 2 else 3 end
+-- (27/12, DEV, the DESIGN's page: he fights when he wants to, and watches the ones he wants to)
+-- The first match that is still to be decided.
+function Tournament.following(cup)
+	for m=1,7 do if not cup.winners[m] then return m end end
+	return 7
+end
+-- His own next match, whoever plays before him, and the other's seat (nil: nobody knows yet who it is).
+function Tournament.own(cup)
+	if cup.out then return nil end
+	for m=1,7 do
+		if not cup.winners[m] then
+			local a,b=Tournament.pair(cup,m)
+			if a==cup.me or b==cup.me then return m,(if a==cup.me then b else a) end
+		end
+	end
+	return nil
+end
+-- Whether he has won his match of that round.
+function Tournament.through(cup,round)
+	for m=1,7 do if Tournament.roundOf(m)==round and cup.winners[m]==cup.me then return true end end
+	return false
+end
 -- How likely the fighter on seat a beats the one on seat b (the engine's own
 -- AI-vs-AI record; even when unknown).
 function Tournament:chance(x,y)
@@ -141,7 +163,10 @@ function Tournament:view(cup)
 		next_={match=m,round=Tournament.roundOf(m),roundName=Tournament.RoundNames[Tournament.roundOf(m)],a=a,b=b,
 			mine=(a==cup.me or b==cup.me),lineA=la,lineB=lb}
 	end
+	local mine,foe=Tournament.own(cup)
 	return {seats=table.clone(cup.seats),me=cup.me,winners=table.clone(cup.winners),skipped=table.clone(cup.skipped),
+		-- (27/12) his own next match: {match, foe (a seat), line (what the other says before it)}
+		own=if mine then {match=mine,foe=foe,line=if foe then (select(2,self:line(cup.seats[cup.me],cup.seats[foe]))) else nil} else nil,
 		next=next_,over=cup.over==true,champion=cup.champion,out=cup.out,eliminatedIn=cup.eliminatedIn,
 		-- (DEC-040) what the cup gave his kit: {amount (mastery), ryo}
 		reward=cup.reward and {amount=cup.reward.amount,ryo=cup.reward.ryo} or nil,
@@ -186,12 +211,18 @@ function Tournament:start(player,fighter,nodes)
 	self:send(player,s)
 	return true
 end
--- The next match: his own (a duel), or the AI's (watched).
-function Tournament:fight(player)
+-- The next match: his own (a duel), or the AI's (watched). `match` (27/12): that one, if it can be played now.
+function Tournament:fight(player,match)
 	local m=self.matches
 	local s=m:session(player)
 	local cup=s.cup
 	if not cup or cup.over or s.phase~="Bracket" then return end
+	if match~=nil then
+		if type(match)~="number" or match%1~=0 or match<1 or match>7 or cup.winners[match] then return end
+		local one,other=Tournament.pair(cup,match)
+		if not one or not other then return end
+		cup.match=match
+	end
 	local a,b=Tournament.pair(cup,cup.match)
 	if not a or not b then return end
 	local mine=a==cup.me or b==cup.me
@@ -241,6 +272,22 @@ function Tournament:skip(player)
 	self:decide(cup,cup.match)
 	self:advance(player,s)
 end
+-- (27/12, the DESIGN's page: « les autres matchs se règlent dessous ») The others' matches of the rounds he is through with,
+-- decided at once: those he wanted to see, he has watched. Nothing of his, nothing of a round he still has to fight in.
+function Tournament:others(player)
+	local s=self.matches:session(player)
+	local cup=s.cup
+	if not cup or cup.over or cup.out or s.phase~="Bracket" then return false end
+	local did=false
+	for m=1,7 do
+		local a,b=Tournament.pair(cup,m)
+		if not cup.winners[m] and a and b and a~=cup.me and b~=cup.me and Tournament.through(cup,Tournament.roundOf(m)) then self:decide(cup,m);did=true end
+	end
+	if not did then return false end
+	cup.match=Tournament.following(cup)
+	self:send(player,s)
+	return true
+end
 -- A match of the cup has its result (Matches:update calls this once).
 function Tournament:matchOver(player,s)
 	local cup=s.cup
@@ -278,7 +325,8 @@ end
 -- week's exam is sent once (19/11, DEV 5). True when there is a champion.
 function Tournament:settle(player,cup)
 	if cup.out then
-		for m=cup.match+1,7 do if not cup.winners[m] then cup.match=m;self:decide(cup,m) end end
+		-- (from the first: he may have fought before the others of his round)
+		for m=1,7 do if not cup.winners[m] then cup.match=m;self:decide(cup,m) end end
 	end
 	if not cup.winners[7] then return false end
 	cup.over=true
@@ -317,7 +365,7 @@ function Tournament:advance(player,s)
 			return self:send(player,s,"Champion")
 		end
 	else
-		cup.match+=1
+		cup.match=Tournament.following(cup)
 	end
 	s.epoch+=1
 	s.autopilot=nil;s.spectate=nil;s.cupPilot=nil
@@ -358,7 +406,8 @@ function Tournament:request(player,s,action,payload)
 		return true
 	end
 	if not s.cup then return false end
-	if action=="CupFight" then self:fight(player);return true end
+	if action=="CupFight" then self:fight(player,payload.match);return true end
+	if action=="CupOthers" then self:others(player);return true end
 	if action=="CupSkip" then self:skip(player);return true end
 	if action=="CupBracket" then
 		if s.phase=="Result" and s.cupResolved then self:advance(player,s) end

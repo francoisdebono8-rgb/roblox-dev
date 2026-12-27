@@ -20,6 +20,21 @@ local I={}
 I.C={night=Color3.fromHex("#141A30"),ivory=Color3.fromHex("#F3EAD8"),blue=Color3.fromHex("#4A66B8"),far=Color3.fromHex("#6F8BD2"),haze=Color3.fromHex("#C9D3F0"),porcelain=Color3.fromHex("#F7F7F5"),ink=Color3.fromHex("#17181C"),red=Color3.fromHex("#E84B3C"),indigo=Color3.fromHex("#2E427E"),wood=Color3.fromHex("#6E4028"),soft=Color3.fromHex("#3A332D"),pale=Color3.fromHex("#E6EAF6"),linen=Color3.fromHex("#EEE4CE")}
 local function inter(w) return Font.new("rbxassetid://12187365364",w) end
 I.FONT={body=inter(Enum.FontWeight.Medium),strong=inter(Enum.FontWeight.Bold),half=inter(Enum.FontWeight.SemiBold)}
+-- (DEV 27/12) (pure) How long a line is in one of those, in parts of its size: what a label measures is true a frame after it
+-- is written; this is known before. A sign that is not in the table counts as a wide one.
+local widths:any={}
+function I.wide(t:string,weight:string?):number
+	local kind=weight or "body"
+	local w=widths[kind]
+	if not w then
+		w={};widths[kind]=w
+		local data=require(script.Parent.InkWidths)[kind]
+		for i=1,#data//4 do w[31+i]=(tonumber(string.sub(data,i*4-3,i*4))::number)/1000 end
+	end
+	local n=0
+	for _,c in utf8.codes(t) do n+=w[c] or .72 end
+	return n
+end
 
 local function unpacked(d) return Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(d)),Enum.CompressionAlgorithm.Zstd) end
 -- A picture made in memory, frozen into plain content, its editable freed. (26/12, read in Studio: « Failed
@@ -291,12 +306,68 @@ local function band(name)
 	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
 	return frozen(im)
 end
+-- (DEV 27/12) A stroke along a way, worked out here too: the way is the page's own, no picture is stretched along it. The DESIGN's
+-- flat brush (tools/design/v4/lang.py, `stroke`): heavy where it goes up, lighter where it goes level.
+--   I.brushed(name,{w,h,k,way={Vector2…},thick,a,b})   w, h: its picture, in the mock-up's points; k: how many points of the
+--                                                     picture for one of them; a, b: how it lands, how it leaves (parts of `thick`)
+I.STROKES={}
+function I.brushed(name:string,q) I.STROKES[name]=q end
+-- (pure) {x, y, radius} along the way, one every `gap` of the mock-up's points: a curve through all its points.
+function I.along(q,gap:number):{{number}}
+	local at,n=q.way,#q.way
+	local fine={}
+	for i=1,n-1 do
+		local a,b,c,d=at[i-1] or at[1]*2-at[2],at[i],at[i+1],at[i+2] or at[n]*2-at[n-1]
+		for s=0,23 do
+			local t=s/24
+			table.insert(fine,(b*2+(c-a)*t+(a*2-b*5+c*4-d)*(t*t)+(b*3-a-c*3+d)*(t*t*t))*.5)
+		end
+	end
+	table.insert(fine,at[n])
+	local from,long={0},0
+	for i=2,#fine do long+=(fine[i]-fine[i-1]).Magnitude;from[i]=long end
+	local out,i={},1
+	for s=0,long,gap do
+		while i<#fine-1 and from[i+1]<s do i+=1 end
+		local step=fine[i+1]-fine[i]
+		local far=math.max(step.Magnitude,1e-6)
+		local p=fine[i]+step*math.clamp((s-from[i])/far,0,1)
+		local level=math.abs(step.X/far*.990+step.Y/far*.139)
+		table.insert(out,{p.X,p.Y,q.thick/2*(q.a+(q.b-q.a)*(s/long)^1.35)*(1.05-.40*level)})
+	end
+	return out
+end
+-- (pure) The picture's size.
+function I.strokeSize(q):(number,number) return math.ceil(q.w*q.k),math.ceil(q.h*q.k) end
+local function stroke(name)
+	local q=I.STROKES[name]
+	local k=q.k
+	local w,h=I.strokeSize(q)
+	local seen=buffer.create(w*h)
+	for i,d in I.along(q,.6/k) do
+		local x,y,r=d[1]*k,d[2]*k,d[3]*k
+		for yy=math.max(0,(y-r-1)//1),math.min(h-1,(y+r+1)//1) do
+			for xx=math.max(0,(x-r-1)//1),math.min(w-1,(x+r+1)//1) do
+				local dx,dy=xx+.5-x,yy+.5-y
+				local a=(math.clamp(r+.5-math.sqrt(dx*dx+dy*dy),0,1)*255)//1
+				local at=yy*w+xx
+				if a>buffer.readu8(seen,at) then buffer.writeu8(seen,at,a) end
+			end
+		end
+		if i%400==0 then task.wait() end
+	end
+	local px=buffer.create(w*h*4)
+	for i=0,w*h-1 do buffer.writeu32(px,i*4,bit32.bor(0xFFFFFF,bit32.lshift(buffer.readu8(seen,i),24))) end
+	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
+	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
+	return frozen(im)
+end
 -- (it yields the first time; nil when it cannot be made)
 function I.art(name)
 	while arts[name]==false do task.wait() end
 	if arts[name] then return arts[name] end
 	arts[name]=false
-	local ok,made=pcall(if I.BANDS[name] then band else unfold,name)
+	local ok,made=pcall(if I.BANDS[name] then band elseif I.STROKES[name] then stroke else unfold,name)
 	if not ok then warn("[Ink] ",name,made) end
 	arts[name]=ok and made or nil
 	return arts[name]

@@ -737,6 +737,99 @@ local function set()
 	page.step=function() end
 	return ui
 end
+-- (27/12) l'inscription au tournoi (Client/EntryInk) : ND_UI_KIT (Lion), ND_UI_CAS : « dessin » (le meilleur choix, puis un refus), « ouvre » (comme
+-- elle s'ouvre), « vide », « maquette » (ses pièces à elle) ; ND_UI_MUR (1), ND_UI_ICI, la pièce où il se tient, ND_UI_PRENDRE, celle qu'il prend, ND_UI_MANETTE, ND_UI_APRES
+local function entering()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightEnd","DuelPage","CupEntry","EntryInk","EntryPack"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui=interface()
+	local rgb=roblox.Color3.fromRGB
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	if process.env.ND_UI_MANETTE then H.load("Client/Say").hand=function() return "pad" end end
+	local kit=process.env.ND_UI_KIT or "Lion"
+	local case=process.env.ND_UI_CAS or "dessin"
+	local entry=ui.cupEntry
+	local best=H.load("Server/Tournament").defaultBuild(kit,nil)
+	H.load("Client/CupEntry").last={}
+	entry:show(kit,{active={},best=best})
+	local page=entry.page
+	if not page then print("(inscription) pas de page") return ui end
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	page.t0,page.t1=from,from;page.part.s0,page.part.since,page.part.tried=from,from,from
+	local function run(s) local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(inscription) "..tostring(err));break end;advance(1/60) end end
+	local part=page.part
+	if process.env.ND_UI_POSE then local q=string.split(process.env.ND_UI_POSE,",");part.him.moves={{q[1],0},{q[2] or q[1],.5}} end
+	run(1.5)
+	if case=="maquette" then
+		-- (les pièces de la maquette, à leur place : pour tools/design/controle/comparer.py)
+		local wall,kept={},{}
+		for i,c in {{"Fire","Phoenix Flower",10,true,"Great Fireball",15,true,"Dragon Flame",20,false},{"Lightning","Chidori",25,true,"Chidori Stream",15,false,"From a wall run",10,true},
+			{"Wire","Wire Trap",10,true,"Wire Pin",10,true,"Wire Cancel",10,false},{"Body","Lion Combo",15,true,"Air fan",10,false,"Quick hands",10,false}} do
+			local items={};for r=0,2 do local n=c[2+r*3];table.insert(items,{id=n,name=n,cost=c[3+r*3],says=""});kept[n]=c[4+r*3] end
+			wall[i]={name=c[1],kind="tech",first=true,items=items}
+		end
+		part.walls={wall};part.tell=function(self) for _,p in self.pieces do p.taken=p.item~=nil and kept[p.item.id]==true end;self.spent=95;self.rest=false end
+		part.look=function(self) self:say({"5 points left. Wire Cancel needs 10"}) end
+		part:hang(1,0,0);run(2);page.step=function() end;return ui
+	end
+	if case=="vide" then part:empty() end
+	for _=2,tonumber(process.env.ND_UI_MUR or "1") do part:turn(1) end
+	run(1)
+	local take=tonumber(process.env.ND_UI_PRENDRE or "")
+	if case=="dessin" and not take then for k,p in part.pieces do if p.item and not p.taken then take=k;break end end end
+	if take then part:take(take) end
+	local here=tonumber(process.env.ND_UI_ICI or "");if here then part:stand(here) end
+	run(tonumber(process.env.ND_UI_APRES or "") or 1.6)
+	page.step=function() end
+	return ui
+end
+-- (27/12) le tournoi entre deux duels (Client/CupInk, CupHill) : ND_UI_CAS : « dessin » (les demi-finales de la maquette), « maquette » (avec ses noms), « depart », « gagne » (il revient de sa
+-- victoire, les autres se règlent), « finale », « perdu », « champion » ; ND_UI_MANETTE ; ND_UI_APRES, à quel instant
+local function hill()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightEnd","DuelPage","CupScreen","CupInk","CupHill","PageAsk"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local rgb,V3,CF=roblox.Color3.fromRGB,roblox.Vector3.new,roblox.CFrame
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	if process.env.ND_UI_MANETTE then H.load("Client/Say").hand=function() return "pad" end end
+	-- (les huit : des silhouettes de travail, une couleur chacune)
+	local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=village
+	local find=env.workspace.FindFirstChild
+	env.workspace.FindFirstChild=function(o,n) if n=="NinjaDuelHub" then return village end return find(o,n) end
+	local looks={{rgb(238,206,168),rgb(214,170,70),rgb(214,120,50)},{rgb(236,214,190),rgb(70,50,44),rgb(222,214,200)},{rgb(240,214,190),rgb(48,44,66),rgb(66,84,140)},{rgb(236,206,178),rgb(150,60,50),rgb(120,60,50)},
+		{rgb(214,164,124),rgb(34,32,36),rgb(60,120,76)},{rgb(238,206,168),rgb(222,190,90),rgb(70,96,150)},{rgb(232,206,186),rgb(30,30,40),rgb(52,50,66)},{rgb(236,210,186),rgb(190,194,206),rgb(80,104,90)}}
+	local seats=H.load("Client/CupHill").SEATS
+	for i,id in seats do local l=looks[i];local m=figure(l[1],l[2],l[3],l[3]);m.Name=id;m.Parent=masters;stand(m) end
+	local case=process.env.ND_UI_CAS or "dessin"
+	local T=H.load("Server/Tournament")
+	local lines=setmetatable({odds={}},T)
+	local function view(cup) cup.seats=seats;cup.skipped={};cup.build={nodes={},spent=95,budget=100};cup.match=T.following(cup);return T.view(lines,cup) end
+	local sent={}
+	local screen=H.load("Client/CupScreen").new(ui,function(a,p) table.insert(sent,{a,p}) end,UI.kit)
+	ui.kits={exam={enabled=true,open=case~="depart",["in"]=tonumber(process.env.ND_UI_RESTE or "") or 200000}}
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	local function run(s) local page=screen.page;local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(tournoi) "..tostring(err));break end;advance(1/60) end end
+	local after=tonumber(process.env.ND_UI_APRES or "") or 3
+	-- (« maquette » : les noms et l'heure du dessin, pour le contrôle du DESIGN)
+	if case=="maquette" then
+		local Hill=H.load("Client/CupHill")
+		local names={Legion="Ken",GentleFist="You",Lion="Hana",Sand="Sumi",Leaf="Goro",Flashstep="Jun",Mirage="Mimi",Copycat="Wataru"}
+		Hill.name=function(id,how) return if id=="Sand" and how==nil then "Sumi, in the great street" else names[id] end
+		Hill.week=function() return {"It closes on Sunday at 9 pm","closes Sunday at 9 pm","Closes Sunday at 9 pm"} end
+		lines.line=function() return nil,nil end
+	end
+	local cups={maquette={me=2,winners={2,4,6,7}},dessin={me=2,winners={2,4,6,7}},depart={me=5,winners={}},finale={me=5,winners={1,4,5,8,[5]=4,[6]=5}},perdu={me=5,winners={1,4,5,8,4,8,8},out=true,over=true,champion=8,eliminatedIn="SEMI-FINAL"},
+		champion={me=5,winners={1,4,5,8,4,5,5},over=true,champion=5,reward={amount=150,ryo=300},host=true}}
+	if case=="gagne" then
+		screen:render({phase="Bracket",cup=view({me=5,winners={[3]=5}})});run(after)
+		if after>1.6 then screen:render({phase="Bracket",cup=view({me=5,winners={1,4,5,8}})});run(process.env.ND_UI_PUIS and tonumber(process.env.ND_UI_PUIS) or 2) end
+	else screen:render({phase=if case=="champion" then "Champion" else "Bracket",cup=view(cups[case])});if screen.page then run(after) else print("(tournoi) pas de page") end end
+	for _,q in sent do print("(tournoi) demande "..q[1]) end
+	if screen.page then screen.page.step=function() end end
+	return ui
+end
 local SCENES={
 	creation=making,
 	reglages=set,
@@ -783,7 +876,7 @@ local SCENES={
 	reglages_avant=function() local ui=interface();local p=ui.settings or ui.settingsPanel;if p then p:show("village") end;return ui end,
 	coupe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"cup");return ui end,
 	huit=function() local ui,UI=interface();H.load("Client/EightBoard").new(UI.kit,ui.gui):show({beaten={Legion=true,Lion=true},count=2,need=8});return ui end,
-	tableau=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=4,a=7,b=8,roundName="QUARTER-FINAL",lineA="You see the blow. You do not see the one behind it.",lineB="The outcome was decided before you stepped in."},build={spent=100,budget=100}}});return ui end,
+	tableau_avant=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=4,a=7,b=8,roundName="QUARTER-FINAL",lineA="You see the blow. You do not see the one behind it.",lineB="The outcome was decided before you stepped in."},build={spent=100,budget=100}}});return ui end,
 	histoire=function() local ui,UI=interface();local s=H.load("Client/StoryScene").new(UI.kit,ui.gui,function() end);local ids={};for k in H.load("Shared/Story").Scenes or {} do table.insert(ids,k) end table.sort(ids);s:play(process.env.ND_UI_SCENE or ids[1],"Chapter 1  •  The invitation");return ui end,
 	village=function() local ui=village();advance(tonumber(process.env.ND_UI_APRES or "8"));return ui end,
 	-- (26/12) dans la rue, son kit en main (Client/InkStreet) : ND_UI_MONTRE (la leçon montrée : 1 à 6), ND_UI_DITLE
@@ -1023,7 +1116,7 @@ local SCENES={
 			v:stampShow(E(table.unpack(ends[fin] or ends["or"],1,5)))
 		end
 		return ui end,
-	champion=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
+	champion_avant=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Champion",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,champion=5,winners={[1]=2,[2]=3,[3]=5,[4]=7,[5]=2,[6]=5,[7]=5},over=true,reward={amount=150,ryo=300}}});return ui end,
 	suivi=function() local ui,UI=interface();local d=duel(plate("GentleFist"),plate("Lion"),{spectate=true,cup={next={roundName="QUARTER-FINAL"}}});ui:render(d);local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render(d);return ui end,
 	rideau=function() local ui=interface();H.load("Client/Curtain").start(playerGui,{loading=true,progress=.6});return ui end,
 	-- (26/12) le chargement, dessiné par le DESIGN (Client/CurtainInk) ; ND_UI_PART : ce qui est prêt (0 à 1)
@@ -1102,7 +1195,9 @@ local SCENES={
 	marche_avant=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
 	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
 	creation_avant=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
-	inscription=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,
+	inscription_avant=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,
+	inscription=entering,
+	tournoi=hill,
 	rivaux=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,process.env.ND_UI_ONGLET or "rivals");return ui end,
 	classe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"ladder");return ui end,
 }

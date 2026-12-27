@@ -293,6 +293,8 @@ TEST_RUNNERS.append(('lune','tests/Stall.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/MarketInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/SettingsInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/ControlsInk.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/EntryInk.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/CupInk.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Interactions.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/Prediction.spec.luau'))
 # (OUTILLEUR, 19/11) The new player's loop played on the real server modules,

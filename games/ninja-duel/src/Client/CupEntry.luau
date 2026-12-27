@@ -7,6 +7,7 @@
 -- The server judges (Tournament.admit); this page only proposes.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local TreeView=require(Shared.TreeView)
+local Scrolls=require(Shared.Scrolls)
 local KitTexts=require(Shared.KitTexts)
 local Text=require(Shared.Text)
 
@@ -113,6 +114,163 @@ function E.says(kit,id)
 	if not node then return "" end
 	return Text.upper(node.Name)..(if type(node.Shows)=="string" and node.Shows~="" then "  •  "..node.Shows else "")
 end
+-- ---- for the DESIGN's page (27/12, Client/EntryInk, Client/EntryPack)
+-- The whole tree in columns of `rows` at the most, as the techniques' page hangs it (Shared/Scrolls): a technique, what it costs
+-- where it does, then what makes it better. {{name, kind, first (false: the one before goes on), items={{id,name,cost,says}}}}
+local function wallOf(kit:string):any return Scrolls.wall(kit,{points=999,free=999,mastery=1e9,unlocked={},active={}}) end
+function E.columns(kit:string,rows:number):{any}
+	local out={}
+	local wall=wallOf(kit)
+	for _,roll in (wall and wall.rolls or {}) do
+		local items={}
+		if roll.node and roll.cost then table.insert(items,{id=roll.node,name=roll.name,cost=roll.cost,says=roll.what}) end
+		for _,l in roll.lines do table.insert(items,{id=l.id,name=l.name,cost=l.cost,says=l.short}) end
+		for from=1,#items,rows do table.insert(out,{name=roll.name,kind=roll.kind,first=from==1,items=table.move(items,from,math.min(#items,from+rows-1),1,{})}) end
+	end
+	return out
+end
+-- The walls they hang on, `n` columns each: a technique is not cut between two walls when it can be whole on the next one.
+function E.walls(columns:{any},n:number):{any}
+	local out={}
+	local i=1
+	while i<=#columns do
+		local long=1
+		while columns[i+long] and not columns[i+long].first do long+=1 end
+		if #out==0 or (long<=n and #out[#out]+long>n) then table.insert(out,{}) end
+		for k=i,i+long-1 do
+			if #out[#out]>=n then table.insert(out,{}) end
+			table.insert(out[#out],columns[k])
+		end
+		i+=long
+	end
+	return out
+end
+-- What the next wall holds, in a word; nil when there is no other.
+function E.after(walls:{any},at:number):string?
+	if #walls<2 then return nil end
+	if at==#walls then return "The first techniques" end
+	local on={}
+	for _,c in walls[at+1] do on[c.kind]=true end
+	if on.tech or on.awaken then return "More techniques" end
+	return if on.style and on.body then "The style, the body" elseif on.style then "The style" else "The body"
+end
+-- How each is called on that page: its technique's own name, without « Learn the ».
+local named,keyed={},{}
+function E.names(kit:string):{[string]:string}
+	local out=named[kit]
+	if not out then out={};named[kit]=out;for _,c in E.columns(kit,3) do for _,q in c.items do out[q.id]=q.name end end end
+	return out
+end
+-- What makes his the technique a node is for. The server would let him in with « Chidori Focus » and no Chidori, or « Wire Cancel »
+-- and no Wire Trap: points for nothing. On this page the technique comes with them, and they stay when it stays.
+function E.key(kit:string,id:string):string?
+	local map=keyed[kit]
+	if not map then
+		map={};keyed[kit]=map
+		local learn={}
+		local wall=wallOf(kit)
+		for _,roll in (wall and wall.rolls or {}) do
+			if roll.node and roll.cost then learn[roll.key]=roll.node;for _,l in roll.lines do map[l.id]=roll.node end end
+		end
+		for _,n in TreeView.tree(kit) do
+			for _,e in n.Effects or {} do
+				local tech=string.match(e[1],"^graph%.stringCancels%.(%w+)")
+				if tech and learn[tech] then map[n.Id]=map[n.Id] or learn[tech] end
+			end
+		end
+	end
+	return map[id]
+end
+-- What he takes with a node besides: all it asks for that he does not have (the Chidori with « Cheaper Chidori »), and what the
+-- whole costs; nil and why when it cannot come with what he has: {kind="either", id, other} | {kind="unknown", id}.
+function E.with(kit:string,nodes:{string},id:string):({string}?,any)
+	local all=byId(kit)
+	local now=table.clone(nodes)
+	local why=nil
+	local function add(one:string,deep:number):boolean
+		if table.find(now,one) then return true end
+		local node=all[one]
+		if not node or deep>8 then why={kind="unknown",id=one};return false end
+		for _,need in node.Requires or {} do if not add(need,deep+1) then return false end end
+		if node.RequiresAny then
+			local any=false
+			for _,need in node.RequiresAny do any=any or table.find(now,need)~=nil end
+			-- (the first of them that can)
+			for _,need in node.RequiresAny do
+				if any then break end
+				local kept=table.clone(now)
+				if add(need,deep+1) then any=true else now=kept end
+			end
+			if not any then return false end
+		end
+		if node.Exclusive then
+			for _,other in now do if all[other] and all[other].Exclusive==node.Exclusive then why={kind="either",id=one,other=other};return false end end
+		end
+		local key=E.key(kit,one)
+		if key and not add(key,deep+1) then return false end
+		table.insert(now,one)
+		return true
+	end
+	if not add(id,0) then return nil,why end
+	return table.move(now,#nodes+1,#now-1,1,{}),{cost=E.spent(kit,now)-E.spent(kit,nodes)}
+end
+-- Takes it, and what it asks for; false and why when he cannot: as above, or {kind="budget", id, more, cost, left}.
+function E.take(kit:string,nodes:{string},id:string,budget:number?):(boolean,any)
+	local more,q=E.with(kit,nodes,id)
+	if not more then return false,q end
+	local left=(budget or E.BUDGET)-E.spent(kit,nodes)
+	if q.cost>left then return false,{kind="budget",id=id,more=more,cost=q.cost,left=left} end
+	for _,n in more do table.insert(nodes,n) end
+	if not table.find(nodes,id) then table.insert(nodes,id) end
+	return true,more
+end
+-- Leaves it, and what cannot do without it: those.
+function E.leave(kit:string,nodes:{string},id:string):{string}
+	local was,out=table.clone(nodes),{id}
+	local i=1
+	while out[i] do
+		if table.find(nodes,out[i]) then E.toggle(kit,nodes,out[i]) end
+		for _,n in was do if not table.find(out,n) and (not table.find(nodes,n) or E.key(kit,n)==out[i]) then table.insert(out,n) end end
+		i+=1
+	end
+	return table.move(out,2,#out,1,{})
+end
+-- The dearest of what still fits, for what he has left; nil: nothing does.
+function E.fits(kit:string,nodes:{string},budget:number?):string?
+	local left=(budget or E.BUDGET)-E.spent(kit,nodes)
+	local best,most=nil,0
+	for _,n in TreeView.tree(kit) do
+		if not table.find(nodes,n.Id) then
+			local more,q=E.with(kit,nodes,n.Id)
+			if more and q.cost<=left and q.cost>most then best,most=n.Id,q.cost end
+		end
+	end
+	return best
+end
+-- What is told of it, the longest first: a small screen takes the one it has room for.
+local function points(n:number):string return n..(if n==1 then " point" else " points") end
+local function both(names,list:{string}):string
+	return if #list==1 then names[list[1]] elseif #list==2 then names[list[1]].." and "..names[list[2]] else #list.." more"
+end
+function E.refusal(kit:string,why:any):{string}
+	local names=E.names(kit)
+	if why.kind=="either" then return {names[why.id].." or "..names[why.other]..", not both"} end
+	if why.kind~="budget" then return {"It cannot come with you"} end
+	local left=(if why.left==0 then "No points" else points(why.left)).." left. "
+	if #why.more==0 then return {left..names[why.id].." needs "..why.cost,names[why.id].." needs "..why.cost} end
+	local pair=(if #why.more==1 then names[why.more[1]].." and "..names[why.id] else names[why.id].." and what it asks for").." need "..why.cost
+	return {left..pair,pair,names[why.id].." needs "..why.cost}
+end
+function E.brings(kit:string,more:{string}):string return both(E.names(kit),more)..(if #more==1 then " comes with it" else " come with it") end
+function E.stays(kit:string,gone:{string}):string return both(E.names(kit),gone)..(if #gone==1 then " stays too" else " stay too") end
+E.HINT=25 -- points: with more than that left, nothing is proposed
+function E.rest(kit:string,nodes:{string},budget:number?):{string}
+	local left=(budget or E.BUDGET)-E.spent(kit,nodes)
+	if left<=0 then return {"Every point is used"} end
+	local one=if left<=E.HINT then E.fits(kit,nodes,budget) else nil
+	if not one then return {points(left).." left"} end
+	return {points(left).." left. "..E.names(kit)[one].." still fits",points(left).." left"}
+end
 -- The height of a row so the longest branch ends above the buttons.
 function E.rowHeight(rows,room) return math.clamp(math.floor(room/math.max(1,rows)),30,46) end
 
@@ -196,12 +354,29 @@ function E:build()
 	if open and self.fighter then self:say();self:draw() end
 end
 
-function E:shown() return self.root.Visible end
-function E:hide() self.root.Visible=false end
+-- (27/12, DEV, the DESIGN's V8) The page drawn since, behind the switch (Client/EntryInk): made the first time it is asked for,
+-- it shows what this one holds, and enters with it.
+function E:pageOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.page==nil then
+		local ok,made=pcall(function() return require(script.Parent.EntryInk).open(self) end)
+		if not ok then warn("[CupEntry] "..tostring(made)) end
+		self.page=ok and made or false
+	end
+	return if on and self.page then self.page else nil
+end
+function E:shown() return self.root.Visible or (self.page~=nil and self.page~=false and self.page:shown()) end
+function E:hide()
+	self.root.Visible=false
+	if self.page and self.page:shown() then self.page:hide() end
+end
 function E:show(fighter,state)
 	self.fighter=fighter
 	self.nodes=E.opening(fighter,state,self.budget)
 	self.bestNodes=state and type(state.best)=="table" and state.best or nil
+	local page=self:pageOf()
+	if page then self.root.Visible=false;page:show() return end
 	self.note.Text=""
 	self:build();self:say()
 	self.root.Visible=true

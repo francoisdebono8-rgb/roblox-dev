@@ -336,30 +336,11 @@ function W:aim(now:boolean?)
 	end
 	self.rest=false
 end
--- (pure) A name in `n` rows, the longest as short as it can be; `wide(text)`: how long one is. Nil: it has fewer words.
-function W.split(name:string,n:number,wide:(string)->number):({string}?,number)
-	local words={};for w in string.gmatch(name,"%S+") do table.insert(words,w) end
-	if #words<n then return nil,0 end
-	local best,least=nil,math.huge
-	local function cut(from:number,left:number,rows:{string},most:number)
-		if left==1 then
-			local t=table.concat(words," ",from);local m=math.max(most,wide(t))
-			if m<least then best=table.clone(rows);table.insert(best,t);least=m end
-			return
-		end
-		for to=from,#words-left+1 do
-			local t=table.concat(words," ",from,to)
-			table.insert(rows,t);cut(to+1,left-1,rows,math.max(most,wide(t)));table.remove(rows)
-		end
-	end
-	cut(1,n,{},0)
-	return best,least
-end
 -- (pure) A name on the wall's left: the rows that let it be written the largest, the fewest of those. {rows}, the capital.
 function W.named(name:string,cap:number,room:number,most:number,wide:(string)->number):({string},number)
 	local rows,size={name},0
 	for n=1,most do
-		local out,long=W.split(name,n,wide)
+		local out,long=K.split(name,n,wide)
 		if out then local z=math.min(cap,room/math.max(long,.01));if z>size*1.04 then rows,size=out,z end end
 	end
 	return rows,size

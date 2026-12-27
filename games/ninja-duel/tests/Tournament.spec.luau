@@ -377,6 +377,48 @@ test("AI levels: the roster's choice for a duel, climbing in the cup",function()
 	assert(Matches.cupStrength(7,1900)>3,"an ANBU's final is not hard")
 end)
 
+-- (27/12, DEV, the DESIGN's page: he fights when he wants to, he watches the one he wants to)
+test("he chooses: his own match before the others of his round, any of theirs to watch; the rest is settled when he is through",function()
+	local m,player=fresh({Legion={GentleFist=.9}})
+	send(m,player,"CupStart",{player="Leaf"}) -- seat 5: the third match
+	local s=m.sessions[player]
+	local own=last(player).cup.own
+	assert(own.match==3 and own.foe==6 and own.line=="Fast is a start. Let's see if it lasts." and not last(player).cup.next.mine,"his own match is not told")
+	-- nothing to settle before he has fought; nothing that cannot be played
+	send(m,player,"CupOthers");assert(next(s.cup.winners)==nil and s.phase=="Bracket","the others are decided before he has fought")
+	for _,bad in {0,5,7,8,-1,2.5,0/0,1/0,"3",true,{}} do send(m,player,"CupFight",{match=bad});assert(s.phase=="Bracket" and s.cup.match==1,"it plays "..tostring(bad)) end
+	-- one of theirs, the last of the round, watched; then his own, the first still to be decided not being his
+	send(m,player,"CupFight",{match=4});assert(s.phase=="Duel" and s.spectate and s.human.fighterId=="Mirage" and s.bot.fighterId=="Copycat" and s.cupMatch==4,"not the one he asked for")
+	finish(m,player,true);send(m,player,"CupBracket");assert(s.phase=="Bracket" and s.cup.winners[4]==7 and s.cup.match==1 and last(player).cup.next.match==1,"the bracket goes on from the wrong match")
+	send(m,player,"CupFight",{match=4});assert(s.phase=="Bracket","played twice")
+	send(m,player,"CupFight",{match=3});assert(s.phase=="Duel" and not s.spectate and s.human.fighterId=="Leaf" and s.bot.fighterId=="Flashstep","not his own")
+	send(m,player,"CupOthers");assert(s.phase=="Duel" and s.cup.winners[1]==nil,"settled in the middle of his duel")
+	finish(m,player,true);send(m,player,"CupBracket")
+	assert(s.cup.winners[3]==5 and s.cup.winners[1]==nil and s.cup.winners[2]==nil and s.cup.match==1,"what he has not watched is decided by itself")
+	own=last(player).cup.own;assert(own.match==6 and own.foe==7,"his semi-final: "..tostring(own.match).." "..tostring(own.foe))
+	-- through: the two others of that round, at once, and nothing of the next
+	local sent=#inbox[player]
+	send(m,player,"CupOthers");assert(s.cup.winners[1]==1 and s.cup.winners[2]~=nil and s.cup.skipped[1] and s.cup.winners[5]==nil and s.cup.winners[6]==nil and s.cup.match==5 and #inbox[player]==sent+1 and last(player).phase=="Bracket","the others are not settled")
+	send(m,player,"CupOthers");assert(#inbox[player]==sent+1,"told twice")
+	-- his semi-final before theirs, lost: all the rest is decided, the match before his too
+	send(m,player,"CupFight",{match=6});assert(s.phase=="Duel" and not s.spectate);finish(m,player,false);send(m,player,"CupBracket")
+	local cup=last(player).cup
+	assert(cup.out and cup.over and cup.eliminatedIn=="SEMI-FINAL" and cup.winners[5] and cup.winners[6]==7 and cup.winners[7] and cup.champion==cup.winners[7] and cup.own==nil,"the bracket is not played out")
+	send(m,player,"CupOthers");assert(last(player).cup==cup,"settled once it is over")
+end)
+test("a final: nobody is known before the other half is done; won, there is nothing after it",function()
+	local m,player=fresh()
+	send(m,player,"CupStart",{player="Legion"}) -- seat 1
+	local s=m.sessions[player]
+	for _,match in {1,5} do
+		send(m,player,"CupFight",{match=match});assert(s.phase=="Duel" and not s.spectate,"match "..match);finish(m,player,true);send(m,player,"CupBracket")
+		if match==1 then assert(last(player).cup.own.match==5 and last(player).cup.own.foe==nil and last(player).cup.own.line==nil,"his next rival is known too soon") end
+		send(m,player,"CupFight",{match=if match==1 then 5 else 7});assert(s.phase=="Bracket","he fights nobody")
+		send(m,player,"CupOthers")
+	end
+	local own=last(player).cup.own;assert(own.match==7 and own.foe==s.cup.winners[6] and type(own.line)=="string")
+	send(m,player,"CupFight",{match=7});finish(m,player,true);send(m,player,"CupBracket");assert(s.phase=="Champion" and last(player).cup.own==nil and last(player).cup.champion==1)
+end)
 -- (Security review 04/11, finding 1) the cup's arena builds share the
 -- roster's 0.8 s gap: CupFight right after CupStart is dropped.
 test("cup actions are gated like the roster's: no arena rebuilt in a burst",function()

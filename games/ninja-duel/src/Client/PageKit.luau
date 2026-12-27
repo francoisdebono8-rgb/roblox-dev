@@ -493,6 +493,25 @@ function K.even(t:string,n:number):{string}
 	cut(1,math.min(rows,#words),{},0,0)
 	return best
 end
+-- (pure) A name in `n` rows, the longest as short as it can be; `wide(text)`: how long one is. Nil: it has fewer words.
+function K.split(name:string,n:number,wide:(string)->number):({string}?,number)
+	local words={};for w in string.gmatch(name,"%S+") do table.insert(words,w) end
+	if #words<n then return nil,0 end
+	local best,least=nil,math.huge
+	local function cut(from:number,left:number,rows:{string},most:number)
+		if left==1 then
+			local t=table.concat(words," ",from);local m=math.max(most,wide(t))
+			if m<least then best=table.clone(rows);table.insert(best,t);least=m end
+			return
+		end
+		for to=from,#words-left+1 do
+			local t=table.concat(words," ",from,to)
+			table.insert(rows,t);cut(to+1,left-1,rows,math.max(most,wide(t)));table.remove(rows)
+		end
+	end
+	cut(1,n,{},0)
+	return best,least
+end
 -- A word in its room (px): smaller when it must, down to what can be read, then cut. What a label measures is true a frame
 -- after it is written: written whole first, then fitted, then measured again as it is drawn (small letters are a little wider
 -- than their share). True: ask again on the next frame.

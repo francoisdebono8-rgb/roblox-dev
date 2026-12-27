@@ -128,6 +128,10 @@ Tour.SCREENS={
 	{name="joueurs",say="Les joueurs en ligne (flèches ; Entrée : demander un duel, ou le reprendre ; Q : la suite)",open=function(T) T:meets() end,shut=function(T) T:met() end},
 	-- (27/12, V8) who is first: the village's rivals stand for the best of every player
 	{name="classement",say="Les classements (flèches : un autre tableau ; Q : cette semaine)",open=function(T) T:counts() end,shut=function(T) T:counted() end},
+	-- (27/12, V8) what he takes into the tournament: nothing begins when he enters here
+	{name="inscription",say="Ton entrée au tournoi (flèches ; Espace : prendre, laisser, entrer ; E : la suite ; X, Y)",open=function(T) T:enters() end,shut=function(T) T:entered() end},
+	-- (27/12, V8) between two of its duels: he comes back from his first win; what he plays there is won, for nothing
+	{name="tournoi",say="Le tournoi, entre deux combats (Entrée : le suivant, gagné d'avance ; B : partir)",open=function(T) T:climbs() end,shut=function(T) T:climbed() end},
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
 	-- (27/12) the market, for made-up Ryō: what he buys there is his until he leaves it
 	{name="marche",say="Le marché (flèches ; Q : un autre mur ; Entrée : acheter, pour de faux)",open=function(T) T:buys() end,shut=function(T) T:bought() end},
@@ -254,6 +258,81 @@ end
 function Tour:counted()
 	if self.ui.duelBoard then self.ui.duelBoard:hide() end
 	pcall(function() require(script.Parent.DuelTables).sample=nil;require(script.Parent.PageCast).actors=nil end)
+end
+-- The tournament's entry: his own points, his own choice; what he took the last time is given back when he goes on.
+function Tour:enters()
+	local entry=self.ui.cupEntry
+	if not entry then return end
+	local Entry=require(script.Parent.CupEntry)
+	self.entry=self.entry or {send=entry.send,last=Entry.last}
+	Entry.last=table.clone(self.entry.last)
+	entry.send=function() end
+	local trees=self.kits and self.kits.trees
+	self.saying=function() if not entry:shown() then entry:show(self.kit,trees and trees[self.kit]) end end
+	self.saying()
+end
+function Tour:entered()
+	self.saying=nil
+	local entry,was=self.ui.cupEntry,self.entry
+	self.entry=nil
+	if not (entry and was) then return end
+	if entry:shown() then entry:hide() end
+	entry.send=was.send;require(script.Parent.CupEntry).last=was.last
+end
+-- (pure) What the server would say of the tour's tournament: his seat, who has won so far.
+function Tour.bracket(me:number,won:any):any
+	local Hill=require(script.Parent.CupHill)
+	local own=nil
+	for m=1,7 do if not own and not won[m] then
+		local a,b=Hill.pair(won,m)
+		if a==me or b==me then own={match=m,foe=if a==me then b else a,line="You took your time."} end
+	end end
+	local over=won[7]~=nil
+	return {seats=table.clone(Hill.SEATS),me=me,winners=table.clone(won),own=own,over=over,champion=won[7],host=over or nil,reward=if over then {amount=150,ryo=300} else nil}
+end
+-- The tournament: he has just won his first match there. He goes on: he wins the next one; he leaves, or enters again: it begins again.
+function Tour:climbs()
+	local screen=self.ui.cupScreen
+	if not screen then return end
+	local Hill,Cup=require(script.Parent.CupHill),require(script.Parent.CupScreen)
+	local me=table.find(Hill.SEATS,self.kit) or 1
+	local mine=(me+1)//2
+	local won={}
+	local function say() Cup.render(screen,{phase=if won[7] then "Champion" else "Bracket",cup=Tour.bracket(me,won)}) end
+	-- (the others' matches of the rounds he is through with: the first of the two wins)
+	local function others()
+		for m=1,7 do
+			local a,b=Hill.pair(won,m)
+			local through=false;for k=1,7 do if won[k]==me and Hill.round(k)==Hill.round(m) then through=true end end
+			if through and not won[m] and a and b then won[m]=a end
+		end
+	end
+	self.climb={screen=screen,send=screen.send}
+	screen.render=function() end
+	local busy=false
+	screen.send=function(action,q)
+		local rest=action=="CupOthers"
+		busy=busy or not rest
+		task.delay(if rest then .2 else .7,function()
+			if not self.climb or (rest and busy) then return end
+			busy=false
+			if rest then others()
+			elseif action=="CupFight" then
+				-- (his own is won, one he watches is the first's)
+				local a,b=Hill.pair(won,q.match)
+				won[q.match]=if a==me or b==me then me else a
+			else won={[mine]=me} end
+			say()
+		end)
+	end
+	won={[mine]=me};say()
+end
+function Tour:climbed()
+	local q=self.climb
+	self.climb=nil
+	if not q then return end
+	q.screen.send=q.send;q.screen.render=nil
+	q.screen:render({phase="Selection"})
 end
 -- Someone asks him for a duel, with his own head: nobody else is there.
 function Tour:dared()
