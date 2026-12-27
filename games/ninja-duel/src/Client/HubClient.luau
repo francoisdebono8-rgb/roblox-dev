@@ -208,8 +208,8 @@ function Hub.new(ui,camera,send,controls)
 	do
 		local ok,InkHud=pcall(function() return require(script.Parent.InkHud) end)
 		-- (27/12) nothing of the street opens a page while a thief bars his way or one of the three speaks to him (Hub:barred): his
-		-- keys knew it, his finger did not
-		local function doors(list) local out={};for k,fn in list do out[k]=function(...) if not self:barred() then return fn(...) end end end return out end
+		-- keys knew it, his finger did not; nor in a duel (E twice on somebody, right after a gain: his techniques over the fight)
+		local function doors(list) local out={};for k,fn in list do out[k]=function(...) if self.active and not self:barred() then return fn(...) end end end return out end
 		if ok and InkHud then
 			local made,ink=pcall(InkHud.new,ui.gui,doors({
 				toggle=function() self:toggleMenu() end,
@@ -581,6 +581,8 @@ function Hub:render(data)
 			-- (27/12) no page of the village over the fight that begins: he was in the settings, in the tables, when the other one
 			-- said yes, and they stayed over it
 			self:closeAll()
+			-- (nor what he had just gained: Hub:step no longer runs it)
+			if self.gains then pcall(self.gains.step,self.gains,false) end
 			-- (23/12, seen: back from a duel the menu stood open over the village)
 			self.menuOpen=false
 		end
@@ -738,7 +740,8 @@ function Hub:apply()
 	-- (19/11, OUTILLEUR's two-player test: a TALK bubble over a street duel)
 	-- the village's prompts (TALK, the dummy, the market, CHALLENGE) only
 	-- while he walks it, nothing over a duel, the board or a panel
-	pcall(function() PPS.Enabled=walking and not panel and not (self.model and self.model:holds()) and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
+	-- (27/12) nor while a thief bars his way: E beside a master or the market opened over his page
+	pcall(function() PPS.Enabled=walking and not panel and not self:barred() and not (self.model and self.model:holds()) and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
 	if walking and not self:menuHolds() then
 		local camera=workspace.CurrentCamera
 		local character=Players.LocalPlayer.Character
@@ -862,7 +865,8 @@ function Hub:racket(r)
 		if self.model then self.model:hide() end
 		self.racketPanel:show(r)
 	else self.racketPanel:hide() end
-	self:showHud()
+	self.barredLast=self:barred()
+	self:apply()
 end
 -- (27/12) A thief bars his way, or one of the three at the gate speaks to him: 1, 2, 3 (□, ○, △) are the answers, not blows;
 -- the map, the goal and the scroll wait behind the DESIGN's pages (Client/RacketInk, Client/ModelInk). He can still walk off.
@@ -916,7 +920,7 @@ end
 function Hub:modelChanged()
 	self:showHud()
 	pcall(self.refreshMarkers,self)
-	pcall(function() PPS.Enabled=self.active==true and not self.board and not self:anyPanel() and not (self.model and self.model:holds()) end)
+	pcall(function() PPS.Enabled=self.active==true and not self.board and not self:anyPanel() and not self:barred() and not (self.model and self.model:holds()) end)
 end
 -- The week's tournament: its tab of the page DUELS.
 function Hub:openCup()
@@ -1030,7 +1034,9 @@ function Hub:step(dt)
 	self.asideClock=(self.asideClock or 0)+dt
 	if self.asideClock>.25 then self.asideClock=0;pcall(self.stepAside,self) end
 	if not self.active then return end
-	if self:anyPanel()~=self.panelOpen then self:apply() end
+	-- (his page comes, and goes, by itself: the signs of the street with it)
+	local barred=self:barred()
+	if self:anyPanel()~=self.panelOpen or barred~=(self.barredLast==true) then self.barredLast=barred;self:apply() end
 	if self.gains then
 		pcall(self.gains.step,self.gains,not self.board and not self.panelOpen and not self.menuOpen and not self.card.Visible and not Hub.inIntro() and not Hub.soloOn()
 			and not (self.racketPanel and self.racketPanel.shown and self.racketPanel:shown()))

@@ -401,7 +401,7 @@ test("the village: a first master's card is the page, the others keep theirs; bl
 	local asked={};fake.request=function(_,what,payload) table.insert(asked,{what,payload}) end;made.ctx.act("Lion","primary");assert(#asked==1 and asked[1][1]=="ChooseStarter" and asked[1][2].player=="Lion" and fake.cardId==nil);made.ctx.act("Lion","second");assert(asked[2][1]=="Tutorial" and asked[2][2].here=="Lion","he tries the kit far from him")
 	-- the source: what waits, what goes at once
 	local source=fs.readFile("src/Client/HubClient.luau")
-	for _,line in {"if not walking and self.model then self.model:hide(true) end","or (model and model:holds()) or false",'goal=if model and model:asks() then "" else self.goalHead.Text',"if model then pcall(model.walk,model,root) end","not (self.model and self.model:holds())\n			if marker.id then","PPS.Enabled=walking and not panel and not (self.model and self.model:holds())"} do assert(string.find(source,line,1,true),line) end
+	for _,line in {"if not walking and self.model then self.model:hide(true) end","or (model and model:holds()) or false",'goal=if model and model:asks() then "" else self.goalHead.Text',"if model then pcall(model.walk,model,root) end","not (self.model and self.model:holds())\n			if marker.id then","PPS.Enabled=walking and not panel and not self:barred() and not (self.model and self.model:holds())"} do assert(string.find(source,line,1,true),line) end
 	-- the names at the gate: alone, on a stroke, as large as the mock-ups'; as they were once he has chosen
 	for _,q in {{"choix-maitre-arrivee",false},{"choix-maitre-arrivee-telephone",true}} do
 		local gui=Gui.new("BillboardGui",screens);local name,tag,far=Gui.new("TextLabel",gui),Gui.new("TextLabel",gui),Gui.new("TextLabel",gui);Gui.new("UIStroke",name)

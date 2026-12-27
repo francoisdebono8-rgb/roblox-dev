@@ -132,6 +132,20 @@ test("a duel that begins closes whatever is open; back in the street, nothing co
 		assert(up()=="" and not hub.card.Visible and not hub.menuOpen and Kit.top()==nil,"« "..page.." » stays over the duel: « "..up().." »")
 		S.wait(3);server:selection(who);run(.3);assert(village(),"after « "..page.." », in the street: « "..up().." »")
 	end
+	-- (27/12: E twice on somebody, right after a gain: his techniques opened over the fight) what he has just gained goes with
+	-- the street, and its key and its words with it
+	local seen={}
+	for _=1,6 do
+		S.Progression.run(who,"gainMastery",{fighter="Lion",amount=120});server:kitsLoaded(who)
+		local drawn=nil;for _=1,60 do run(.1);drawn=hub.gains.drawn;if drawn and (drawn.level or (drawn.strip.Visible and not drawn.going)) then break end end
+		if not (drawn and (drawn.level or drawn.strip.Visible)) then continue end
+		seen[if drawn.level then "level" else "news"]=true
+		server:start(who,"Lion","Leaf",true);press("E");run(.1)
+		assert(S.now().phase=="Duel" and up()=="" and not drawn.level and not drawn.strip.Visible,"what he gained over the duel: « "..up().." »")
+		press("E");press("DPadRight");S.keys();hub.gains.actions.tree();run(.1);assert(up()=="","its key in the duel opens « "..up().." »")
+		S.wait(3);server:selection(who);run(.3)
+	end
+	assert(seen.level or seen.news,"nothing gained");home()
 	assert(#warned==0,warned[1])
 end)
 -- (27/12, a player who presses anything, a rogue about: tests/VillageRandom)
@@ -142,12 +156,14 @@ test("a thief bars his way: what he had just opened goes, nothing of the street 
 		open[page]();hub:racket(offer);run(.3);assert(alone(),"« "..page.." » stays with him: « "..up().." »")
 		hub:racket(nil);run(.6);assert(not hub:barred());home()
 	end
-	hub:racket(offer);run(.4)
+	hub:racket(offer);assert(S.PPS.Enabled==false,"E, the moment he comes, opens over him");run(.4)
 	for _,k in {"N","B","M","DPadUp","DPadDown"} do press(k);run(.1);assert(alone(),k.." opens « "..up().." »") end;S.keys()
 	for name,door in hub.ink.actions do door();run(.1);assert(alone(),"« "..name.." » opens « "..up().." »") end
 	for _,name in {"tree","ninja","market","duels"} do hub.gains.actions[name]({});run(.1);assert(alone(),"what he gained opens « "..up().." » ("..name..")") end
 	hub.map:openBig();run(.1);assert(alone(),"the map opens")
+	assert(S.PPS.Enabled==false,"E beside a master opens over him")
 	local n=#sent;press("One");run(.8);assert(sends(n)=="Racket" and not hub:barred(),"his answer: "..sends(n))
+	assert(S.PPS.Enabled==true,"nobody has his sign back")
 	press("N");run(.3);assert(up()=="menu","the street is not his again: « "..up().." »");home()
 	for _,door in {"map","settings"} do hub.ink.actions[door]();run(.2);assert(up()==door,"« "..door.." » is shut for good: "..up());home() end
 	assert(#warned==0,warned[1])

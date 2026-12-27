@@ -88,10 +88,18 @@ local function rogue()
 	local ok,err=pcall(Thugs.tick,H.envBase.os.clock(),{who},function(p) local q=server.sessions[p];return q~=nil and q.phase=="Selection" and not q.finishing end,function(p) local q=server.sessions[p];return q~=nil and q.clientScreen~=nil end)
 	if not ok then table.insert(warned,"rogue: "..tostring(err)) end
 end
+-- somebody or something of the street beside him, and the E of Roblox's own sign over it (it is there only while the game leaves it)
+local talked=0
+local SIGNS={{"NinjaMaster","Leaf"},{"NinjaMaster","Lion"},{"NinjaMaster","Copycat"},{"NinjaMaster","Sand"},{"NinjaBoard",true},{"NinjaTrain",true},{"NinjaMarket",true}}
+local function sign()
+	if S.now().phase~="Selection" or S.PPS.Enabled~=true or rand(12)~=1 then return end
+	local q=SIGNS[rand(#SIGNS)];talked+=1;table.insert(log,"    E on "..q[1].." "..tostring(q[2]))
+	S.prompts:Fire({GetAttribute=function(_,k) return if k==q[1] then q[2] else nil end});run(.2)
+end
 for i=1,steps do
 	local what
 	local d=S.now()
-	if not new then rogue() end
+	if not new then rogue();sign() end
 	if two and rand(3)==1 then his() end
 	-- (his keys seldom find the page of who is online: he asks from there now and then all the same)
 	if two and not other.gone and d.phase=="Selection" and rand(20)==1 then ui.lobbyPanel:send({op="challenge",to=other.who.UserId,fighter=ui.player});table.insert(log,"asks him") end
@@ -114,6 +122,10 @@ for i=1,steps do
 	if S.now().phase=="Duel" and up()~="" and up()~="controls" then wrong="over a duel: "..up() end
 	local thief=hub.racketPanel~=nil and hub.racketPanel:shown()
 	if thief and S.now().phase~="Selection" then wrong="the rogue's page over "..S.now().phase end
+	if hub.card.Visible and S.now().phase~="Selection" then wrong="somebody's card over "..S.now().phase end
+	-- (the public tree is over his card, and goes back to it)
+	if hub.card.Visible and up()~="" and up()~="controls" and not string.find(up(),"old tree",1,true) then wrong="somebody's card and « "..up().." »" end
+	if hub.card.Visible and thief then wrong="somebody's card and the rogue's page" end
 	if thief and up()~="" and up()~="controls" then wrong="the rogue's page and « "..up().." »" end
 	local chosen=GS.SelectedObject
 	if mode=="pad" and chosen and not H.load("Client/PadFocus").alive(chosen) then S.play(.4,true);chosen=GS.SelectedObject;if chosen and not H.load("Client/PadFocus").alive(chosen) then wrong="the pad holds what is gone: "..name(chosen) end end
@@ -139,5 +151,5 @@ if two then
 	local n=0;for _ in lobby.outgoing do n+=1 end;for _ in lobby.incoming do n+=1 end;for _ in server.online.duels do n+=1 end
 	if n>0 or #server.online.queue>0 then bad+=1;print("something is left between them: "..n.." "..#server.online.queue) end
 end
-print("draw",seed,args[2] or "keys","done; asked",#sent,"rogues",met,"warned",#warned,"wrong",bad)
+print("draw",seed,args[2] or "keys","done; asked",#sent,"rogues",met,"signs",talked,"warned",#warned,"wrong",bad)
 if bad>0 then process.exit(1) end

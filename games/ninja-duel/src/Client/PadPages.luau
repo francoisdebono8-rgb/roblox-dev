@@ -39,6 +39,7 @@ function Pages.village(hub)
 	of(function() return hub.racketPanel end,function() return hub.racketPanel.buttons.fight end)
 	of(function() return hub.story end,function() return hub.story.nextButton end)
 	Focus.page(function() return if hub.card and hub.card.Visible then hub.card else nil end,function() return hub.primary end)
-	Focus.page(function() return if hub.ink and hub.menuOpen and hub.ink.panel.Visible then hub.ink.panel else nil end,function() return hub.ink.rows.duels.row end)
+	-- (27/12) not beside the one who speaks to him: the menu kept what is chosen, and A opened the map over his card
+	Focus.page(function() return if hub.ink and hub.menuOpen and hub.ink.panel.Visible and not (hub.card and hub.card.Visible) then hub.ink.panel else nil end,function() return hub.ink.rows.duels.row end)
 end
 return Pages
