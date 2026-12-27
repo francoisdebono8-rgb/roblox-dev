@@ -36,8 +36,9 @@ test("a rival of the path: the rank he gains has its page first; Enter goes on, 
 	local pass=ui.ending.passage;assert(pass and pass.shown and not ui.ending.root.Visible,"his new rank has no page")
 	n=#sent;press("Return");run(.1);assert(not pass.shown and ui.ending.root.Visible and sends(n)=="","Enter on the new rank: "..sends(n))
 	local said=card();assert(string.find(said,"Next: ",1,true),said)
-	for _,k in {"N","B","Tab"} do press("Tab");run(.5);assert(up()=="controls","« "..up().." »");press(k);run(.4);assert(up()=="" and sends(n)=="" and phase()=="Result","the card heard a key of the controls, "..k..": "..sends(n).." « "..up().." »") end
-	press("Return");play(1,true);assert(sends(n)=="Rival" and phase()=="Duel",sends(n));fight();if pass.shown then press("Return");run(.1) end
+	-- (Roblox does not say who hears a key first: both ways)
+	for _,order in {false,true} do for _,k in {"N","B","Tab"} do S.last(order);press("Tab");run(.5);assert(up()=="controls","« "..up().." »");press(k);run(.4);assert(up()=="" and sends(n)=="" and phase()=="Result","the card heard a key of the controls, "..k..": "..sends(n).." « "..up().." »") end end
+	S.last(false);press("Return");play(1,true);assert(sends(n)=="Rival" and phase()=="Duel",sends(n));fight();if pass.shown then press("Return");run(.1) end
 	n=#sent;press("B");play(1);assert(sends(n)=="Selection" and S.village(),"B: "..sends(n).." « "..up().." »");quiet()
 end)
 test("a tournament to its host: each card counts from what he has now; the host is named; beaten, he is not fought again this week",function()
