@@ -4,6 +4,7 @@
 --   local S=require("./VillageStage")({new=true})   new: nothing done yet, at the foot of the gate; else a life before today
 --   S.tap(button)  S.buttons()  phone=true: a phone, his finger
 --   pad=true: a pad, and what Roblox does with it: what is chosen takes A, the arrows go from one to another; S.beside(o,"Left")
+--   old=true: the screens of the public game, the DESIGN's off
 --   new=true: S.stand(where)  S.at("Leaf"): where the one who waits at the gate is
 --   S.press("Q")  S.run(.3)  S.play(60,true,till)  S.up()  S.sends(n)  S.menu("shop")  S.home()  S.now().phase  S.last(true)  S.wait(3)
 local H=require("./Harness")
@@ -85,7 +86,7 @@ env.game={GetService=function(_,name)
 	return before:GetService(name)
 end}
 local Config=H.load("Shared/Config")
-Config.UI4=true;Config.Hub=Config.Hub or {};Config.Hub.Enabled=true
+Config.UI4=opts.old~=true;Config.Hub=Config.Hub or {};Config.Hub.Enabled=true
 local I=H.load("Client/Ink");I.ready=function() return true end;I.art=function(name) return "picture of "..name end;I.picture=I.art
 local UI=H.load("Client/UI")
 local Hub=H.load("Client/HubClient")

@@ -107,10 +107,14 @@ test("what he asks on a page the game grants, and the page says it",function()
 	assert(S.now().kits.ryo<ryo and m.part.scene=="done" and m.part.item and S.now().kits.style.owned[m.part.item.id],"nothing bought in twelve posters: "..tostring(m.part.scene));home()
 	assert(#warned==0,warned[1])
 end)
-test("he looks for a player from his menu: he is in the street while he waits, and the menu opens when he asks",function()
-	open.ranked();press("Q");run(.2);assert(S.now().phase=="Queue" and up()=="" and not hub.menuOpen,"« "..up().." » while he waits")
-	press("N");run(.2);hub:render(S.now());run(.2);assert(up()=="menu" and S.now().phase=="Queue","told again that he waits, the menu he opened is « "..up().." »");press("N");run(.2);assert(up()=="");S.wait(3);send("Cancel");run(.2);assert(village(),S.now().phase.." « "..up().." »")
-	assert(#warned==0,warned[1])
+test("he looks for a player: the wait holds the screen, nothing opens under it, B or N stops it, and he is in the street",function()
+	for _,order in {false,true} do for _,k in {"B","N","ButtonB"} do
+		home();S.wait(3);open.ranked();press("Q");run(.2);assert(S.now().phase=="Queue" and ui.queue.Visible and up()=="" and not hub.menuOpen,"« "..up().." » while he waits")
+		S.last(order);S.wait(1);local n=#sent
+		for _,other in {"Return","DPadDown","DPadUp","ButtonY"} do press(other);run(.1);hub:render(S.now());run(.1);assert(up()=="" and sends(n)=="" and not hub.menuOpen,other.." while he waits: « "..up().." » "..sends(n)) end
+		press(k);run(.2);assert(sends(n)=="Cancel" and village() and not ui.queue.Visible,k..": "..sends(n)..", "..S.now().phase.." « "..up().." »")
+	end end
+	S.last(false);S.keys();assert(#warned==0,warned[1])
 end)
 test("a duel that begins closes whatever is open; back in the street, nothing comes by itself",function()
 	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","controls","card"} do

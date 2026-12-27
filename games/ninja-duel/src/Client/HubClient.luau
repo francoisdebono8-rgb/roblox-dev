@@ -341,12 +341,16 @@ function Hub.new(ui,camera,send,controls)
 		if not free or (self.ui.controlsShown and self.ui:controlsShown()) then return end
 		local key=input.KeyCode
 		-- (the DESIGN's rule for every page: B or N goes back; on his menu too, where B opened the duels)
+		-- (27/12) he waits for another player: that page holds the screen. Only the mouse left it, and N opened the menu under it
+		local waits=self.ui.queue~=nil and self.ui.queue.Visible
 		if (key==Enum.KeyCode.B or key==Enum.KeyCode.N) and not processed then
 			if self:leavePage() then return end
+			if waits then self.send("Cancel") return end
 			local menu=self.ink and self.ink.menu4
 			if menu and menu.open and self.menuOpen then self:toggleMenu(false) return end
 			if key==Enum.KeyCode.B and self.card.Visible and not self.panelOpen then self:hideCard() return end
 		end
+		if waits then if key==Enum.KeyCode.ButtonB then self.send("Cancel") end return end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then

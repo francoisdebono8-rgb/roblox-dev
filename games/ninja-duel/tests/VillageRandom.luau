@@ -2,12 +2,13 @@
 -- computer in his corner in the duels. Looked at after each press: an error or a warning, two pages one over the other, a page
 -- over a duel, a pad that holds what is gone. Not one of the suite's: before an update, or after a new page.
 --   lune run tests/VillageRandom.luau 12 keys 2000     a draw, his hands (keys, pad, phone; new-keys, new-pad, new-phone: a new
---   player, from the foot of the gate), how many presses
+--   player, from the foot of the gate; old-keys, old-new-keys…: the public game's screens), how many presses
 -- What is wrong is said once, with the fourteen presses before it; the same draw gives the same game again.
 local process=require("@lune/process");local args=process.args;if args[1]=="--" then args=table.move(args,2,#args,1,{}) end
 local seed=tonumber(args[1] or "1");local mode=args[2] or "keys"
+local old=string.sub(mode,1,4)=="old-";if old then mode=string.sub(mode,5) end
 local new=string.sub(mode,1,4)=="new-";if new then mode=string.sub(mode,5) end
-local S=require("./VillageStage")({phone=mode=="phone",pad=mode=="pad",new=if new then true else nil})
+local S=require("./VillageStage")({phone=mode=="phone",pad=mode=="pad",new=if new then true else nil,old=old})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned,GS=S.hub,S.ui,S.server,S.who,S.sent,S.warned,S.guiService
 local press,run,up,sends,play,tap,buttons=S.press,S.run,S.up,S.sends,S.play,S.tap,S.buttons
@@ -19,7 +20,7 @@ local log={}
 local w=0
 local function name(o) local t={};local p=o;for _=1,4 do if p and p:IsA("GuiObject") then table.insert(t,1,p.Name);p=p.Parent end end;return table.concat(t,"/")..(if o.ClassName=="TextButton" and o.Text~="" then " « "..o.Text:sub(1,20).." »" else "") end
 local function over() -- pages one over another, the controls apart
-	local at=up();local n=0;for part in string.gmatch(at,"[^+]+") do local p=string.match(part,"^%s*(.-)%s*$");if p~="" and p~="controls" and p~="lobby" then n+=1 end end;return n>1 and not string.find(at,"path + duels",1,true)
+	local at=up();local n=0;for part in string.gmatch(at,"[^+]+") do local p=string.match(part,"^%s*(.-)%s*$");if p~="" and p~="controls" and p~="lobby" then n+=1 end end;return n>1 and not string.find(at,"path + duels",1,true) and at~="outfits + wardrobe" -- (the wardrobe is the outfits' own page)
 end
 local bad=0
 local last={}
@@ -56,12 +57,12 @@ if mode~="phone" then
 	local back=if mode=="pad" then "ButtonB" else "B"
 	for _=1,14 do
 		local d=S.now()
-		if d.phase=="Selection" and up()=="" and not (ui.creator and ui.creator:shown()) then break end
+		if (d.phase=="Selection" or d.phase=="Queue") and up()=="" and not (ui.creator and ui.creator:shown()) then break end
 		if d.phase=="Duel" and server.sessions[who].tutorial then S.send("TutorialSkip");play(1,true)
 		elseif d.phase=="Duel" then play(300,true,function(x) local s=server.sessions[who];if s and s.bot and s.phase=="Duel" and s.bot.health>30 then s.bot.health=30 end;return x.phase~="Duel" end);play(4,true)
 		else press(if ui.creator and ui.creator:shown() then (if mode=="pad" then "ButtonA" else "Return") else back);play(1.2,true) end
 	end
-	if S.now().phase~="Selection" or up()~="" then bad+=1;print("he does not get back to the street: "..S.now().phase.." « "..up().." »");for _,l in log do print("      ",l) end end
+	if (S.now().phase~="Selection" and S.now().phase~="Queue") or up()~="" then bad+=1;print("he does not get back to the street: "..S.now().phase.." « "..up().." »");for _,l in log do print("      ",l) end end
 end
 print("draw",seed,args[2] or "keys","done; asked",#sent,"warned",#warned,"wrong",bad)
 if bad>0 then process.exit(1) end
