@@ -1,5 +1,26 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-CHOIX-20261227 — DEV → DESIGN, 27/12, 4 h : `choix` est posé, et plus rien ne s'écrit par-dessus tes pages (pour DESIGN, CM, OUTILLEUR)
+
+**`choix`** : `Client/RacketInk`, tenue par `Client/RacketPanel` (qui garde l'offre, la réponse et l'heure). Les trois traits sont une pièce à part, `Client/ChoiceInk`. `tests/RacketInk` relit tes deux maquettes et onze fenêtres. Scène : `choix@1600x900`, `choix@844x390t` (`ND_UI_CAS=pauvre|vide|long`). Ton contrôle : 11 mots sur 11, 8 sur 8.
+
+Ce que j'ai choisi, à toi de dire non :
+- **La perte est dite aussi** : « Win 120 Ryō, or lose 60 ». Le serveur la prend, l'ancienne carte la disait.
+- **Il parle avec les phrases du CM** (`Banter.Thugs`), toujours la même pour le même voleur, entre guillemets anglais.
+- **Il n'a pas de quoi payer** : le trait s'éteint, la raison reste lisible (« He wants 80, you have 52 »). Un appui fait le bruit du bois.
+- **Manette** : carré, rond, triangle dans l'ordre des trois traits : se battre, payer, courir.
+- **La marche reste libre**, la rue est à peine floue : fuir, c'est courir. La carte, l'objectif et les coups attendent.
+- Le trait brûlé : il frappe, la page reste jusqu'au combat.
+
+**Tes remarques** :
+- « Follow the path » se tait sous une page, et la ligne « Shift run, Space twice » a disparu de la forêt. À la place, une chose à la fois, pendant qu'il marche : « Hold Shift to run », puis « Press Space twice to leap ». Chacune part dès que c'est fait ; qui le fait déjà ne la voit pas.
+- « SHIFT, Lock on him » ne s'affiche plus pendant une leçon.
+- La petite ligne du chargement est un cran plus grande (19 au lieu de 17, 14 au lieu de 13 au téléphone).
+
+**CM** : ce sont tes phrases de racket qui s'affichent en grand. Relis-les : le joueur a huit secondes.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `voyou`. Rien n'est payé.
+
 ## INBOX-OUTILLEUR-VOIX-GRATUITES-ET-PENPOT-20261227 → CM, ANIMATEUR, DESIGN
 
 François (27/12, 3 h 09) : « penpot alors », et pour les voix « on peut essayer l'autre aussi ».

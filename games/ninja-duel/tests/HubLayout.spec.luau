@@ -431,4 +431,15 @@ test("a speech bubble keeps clear of the map, the scroll and the screen's edges"
 	assert(Say.aside(950,500,212,60,keep,978)==950+106-970,"off the right edge")
 end)
 
+-- (27/12, the DESIGN's run of the real game) « SHIFT RUN • SPACE TWICE: LEAP » stood over the poster, the question, the dialogue
+test("the line of the keys: on the way in, in the menu before; under no page, never beside what says them one at a time",function()
+	local Hub=H.load("Client/HubClient")
+	local function shows(w) local q={walking=true,touch=false,panel=false,intro=false,told=false,menu=false,inked=false};for k,v in w do q[k]=v end;return Hub.keysLine(q) end
+	assert(shows({intro=true}) and shows({menu=true}),"it is gone where it was wanted")
+	assert(not shows({}) and not shows({intro=true,walking=false}) and not shows({intro=true,touch=true}))
+	assert(not shows({intro=true,panel=true}) and not shows({menu=true,panel=true}),"over a page")
+	assert(not shows({intro=true,told=true}) and not shows({menu=true,inked=true}),"said twice")
+	assert(string.find(require("@lune/fs").readFile("src/Client/HubClient.luau"),"self.keys.Visible=Hub.keysLine(",1,true),"the village does not ask it")
+end)
+
 print(string.format("NinjaDuel Konoha HUD layout: %d PASS",passed))

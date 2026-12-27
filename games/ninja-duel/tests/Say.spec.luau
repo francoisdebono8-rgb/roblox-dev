@@ -309,6 +309,7 @@ test("the way in: where to go is said once, then the forest alone; again when he
 	local character=player.Character
 	player.Character={FindFirstChild=function(_,name) return if name=="HumanoidRootPart" then body else nil end}
 	local function walk(seconds,stage) local seen=0;for _=1,math.ceil(seconds*20) do intro:hint(if stage then Intro.HINT[stage] else nil,stage);run(1/20);if words() then seen+=1/20 end end;return seen end
+	hub.move={};intro.did={run=true,leap=true} -- (what his body can do: the test after this one)
 	walk(1,"forest");assert(words()=="Follow the path",tostring(words()))
 	walk(6,"forest");assert(not words(),"it stays over the forest")
 	assert(walk(20,"forest")<.2,"said again to someone who walks")
@@ -328,6 +329,50 @@ test("the way in: where to go is said once, then the forest alone; again when he
 	-- off: as it was
 	on=false;intro:hint(Intro.HINT.forest,"forest");local old=gui:FindFirstChild("ForestHint");assert(old and old.Visible and old.Text=="FOLLOW THE PATH");on=true
 	intro:hint(Intro.HINT.forest,"forest");assert(not old.Visible,"both of them");intro:hint(nil,nil);run(.5)
+	player.Character=character
+end)
+test("the way in: after the way, what his body can do, one thing at a time, gone once he has done it; nothing over a page",function()
+	screen(1600,900)
+	local Intro=H.load("Client/ForestIntro")
+	local Move=H.load("Client/HubMove")
+	local V=roblox.Vector3.new
+	local gui=Gui.new("ScreenGui",screens)
+	local body={AssemblyLinearVelocity=V(0,0,Move.WALK)}
+	local character=player.Character
+	player.Character={FindFirstChild=function(_,name) return if name=="HumanoidRootPart" then body else nil end}
+	local hand="keys"
+	local function new(more) local hub={active=true,send=function() end,ui={gui=gui},move={},input=function() return hand end};for k,v in more or {} do hub[k]=v end;return hub,Intro.new(hub) end
+	local hub,intro=new()
+	local function walk(seconds,stage) local heard={};for _=1,math.ceil(seconds*20) do intro:hint(Intro.HINT[stage],stage);run(1/20);local w=words();if w and heard[#heard]~=w then table.insert(heard,w) end end;return heard end
+	-- he only walks: the way, a breath, then the run, held until its time is over; then the leap
+	assert(walk(5,"forest")[1]=="Follow the path")
+	local heard=walk(9,"forest");assert(heard[#heard]=="Hold Shift to run",table.concat(heard," / "))
+	heard=walk(16,"forest");assert(heard[#heard]=="Press Space twice to leap" and not words(),table.concat(heard," / "))
+	assert(#walk(30,"forest")==0,"said twice to someone who walks on")
+	-- one that is done goes at once; the next waits a moment
+	hub,intro=new();walk(6,"forest");walk(1,"forest");assert(words()=="Hold Shift to run",tostring(words()))
+	body.AssemblyLinearVelocity=V(0,0,Move.RUN);walk(.5,"forest");assert(not words(),"he runs, and he is told to")
+	assert(#walk(1.2,"forest")==0,"no breath between the two")
+	walk(1.6,"forest");assert(words()=="Press Space twice to leap",tostring(words()))
+	hub.move.leapAt=1;walk(.5,"forest");assert(not words(),"he leaps, and he is told to")
+	-- who does it already is told nothing of it
+	hub,intro=new();hub.move.leapAt=1;heard=walk(20,"forest");assert(#heard==1 and heard[1]=="Follow the path",table.concat(heard," / "))
+	-- standing there he is told the way again, not to run
+	body.AssemblyLinearVelocity=V(0,0,0);hub,intro=new();heard=walk(20,"forest");for _,w in heard do assert(w=="Follow the path",w) end
+	-- he stood there a while and walks off: not in his first step
+	body.AssemblyLinearVelocity=V(0,0,0);hub,intro=new();walk(Intro.HOLD+1.5,"forest");body.AssemblyLinearVelocity=V(0,0,Move.WALK);walk(1,"forest");assert(not intro.tip,"told as he takes his first step");walk(1,"forest");assert(intro.tip and intro.tip.id=="run")
+	-- a page over the walk, a dialogue: nothing over it; behind it, the way first
+	body.AssemblyLinearVelocity=V(0,0,Move.WALK);hub,intro=new();walk(7,"forest");assert(words())
+	hub.panelOpen=true;walk(.5,"forest");assert(not words() and #Say.list==0,"over the page: "..tostring(words()));hub.panelOpen=false
+	assert(walk(1,"forest")[1]=="Follow the path","the way is not said again after the page")
+	-- the bandit, the gate's card: not the time for it
+	hub,intro=new();walk(12,"ambush");assert(not intro.tip)
+	for _,stage in {"ambush","create"} do assert(Intro.next(stage,{},{})==nil,stage) end
+	assert(Intro.next("path",{run=true},{}).id=="leap" and Intro.next("path",{},{run=true,leap=true})==nil and Intro.next(nil,{},{})==nil)
+	-- a pad and a finger have their own words
+	hand="pad";hub,intro=new();walk(7,"forest");assert(string.find(words() or "","^Press .+ to run$"),tostring(words()))
+	hand="touch";hub,intro=new();walk(7,"forest");assert(words()=="Tap Run to go faster",tostring(words()))
+	intro:hint(nil,nil);run(.5);assert(not words())
 	player.Character=character
 end)
 test("off, each one speaks as it did",function()

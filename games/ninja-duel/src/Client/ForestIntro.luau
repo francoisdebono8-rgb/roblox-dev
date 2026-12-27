@@ -40,22 +40,67 @@ end
 Intro.HOLD=5.2
 Intro.STILL=7
 Intro.SIGN={ambush="strike"}
+-- (27/12, the DESIGN's run again: the old line of keys, « SHIFT RUN • SPACE TWICE: LEAP », over every page) After the way, what
+-- his body can do, one thing at a time, while he walks: gone as soon as he has done it, never asked of who does it already.
+-- `keys`, `pad`, `touch`: what he has in hand.
+Intro.TIPS={
+	{id="run",sign="run",keys="Hold Shift to run",pad="Press L3 to run",touch="Tap Run to go faster"},
+	{id="leap",sign="jump",keys="Press Space twice to leap",pad="Press × twice to leap",touch="Tap Jump twice to leap"},
+}
+Intro.TIP={hold=7,gap=2.4,walked=1.2} -- s: how long one stays, the quiet between two, how long he has walked before one
+-- (pure) The next one to say: the first he has not done nor been told; none where he has better to do (`stage`: the way).
+function Intro.next(stage:string?,done:any,said:any):any?
+	if stage~="forest" and stage~="path" then return nil end
+	for _,tip in Intro.TIPS do if not done[tip.id] and not said[tip.id] then return tip end end
+	return nil
+end
+-- What his body has done since he came: he ran, he leapt a second time in the air.
+function Intro:watch(speed:number)
+	local move=self.hub.move
+	local M=require(script.Parent.HubMove)
+	self.did=self.did or {}
+	if speed>(M.WALK+M.RUN)/2 then self.did.run=true end
+	if move and move.leapAt then self.did.leap=true end
+	return self.did
+end
 function Intro:tell(text,stage)
 	local Say=require(script.Parent.Say)
 	if self.label then self.label.Visible=false end
 	local card=self.hub.ui and self.hub.ui.creator
-	if not text or self.hub.active~=true or (card and card:shown()) then
+	-- (a page over the walk, the one who speaks: nothing over them)
+	if not text or self.hub.active~=true or self.hub.panelOpen==true or (card and card:shown()) then
 		if self.told then self.told.gone();self.told=nil end
-		self.toldFor=nil
+		self.toldFor=nil;self.tip=nil
 		return
 	end
 	local now=os.clock()
 	local character=Players.LocalPlayer.Character
 	local root=character and character:FindFirstChild("HumanoidRootPart")
 	local v=root and root.AssemblyLinearVelocity or Vector3.zero
-	if (v*Vector3.new(1,0,1)).Magnitude>2 then self.stoodAt=nil elseif not self.stoodAt then self.stoodAt=now end
+	local speed=(v*Vector3.new(1,0,1)).Magnitude
+	if speed>2 then self.stoodAt=nil;self.walkedAt=self.walkedAt or now elseif not self.stoodAt then self.stoodAt=now;self.walkedAt=nil end
+	local done=self:watch(speed)
 	local lost=self.stoodAt~=nil and now-math.max(self.stoodAt,(self.toldAt or 0)+Intro.HOLD)>Intro.STILL
-	if text==self.toldFor and not lost then return end
+	if text==self.toldFor and not lost then
+		-- one that is said: until he does it, or its time is over
+		if self.tip then
+			if done[self.tip.id] or now-self.toldAt>Intro.TIP.hold then
+				if self.told then self.told.gone();self.told=nil end
+				self.tip=nil;self.quietAt=now
+			end
+			return
+		end
+		self.said=self.said or {}
+		local tip=Intro.next(stage,done,self.said)
+		local quiet=if self.quietAt then self.quietAt+Intro.TIP.gap else (self.toldAt or 0)+Intro.HOLD+.5
+		if not tip or not self.walkedAt or now-self.walkedAt<Intro.TIP.walked or now<quiet then return end
+		self.said[tip.id]=true;self.tip=tip;self.toldAt=now
+		local hand=if self.hub.input then self.hub:input() else "keys"
+		local phrase=if hand=="pad" then require(game:GetService("ReplicatedStorage").NinjaDuel.Controls).padText(tip.pad) elseif hand=="touch" then tip.touch else tip.keys
+		self.told=Say.say(tip.sign,phrase,{key="the way in",hold=Intro.TIP.hold})
+		return
+	end
+	self.tip,self.quietAt=nil,nil
 	self.toldFor,self.toldAt=text,now
 	self.told=Say.say(Intro.SIGN[stage] or "way",require(script.Parent.FightHud).plain(text),{key="the way in",hold=Intro.HOLD})
 end

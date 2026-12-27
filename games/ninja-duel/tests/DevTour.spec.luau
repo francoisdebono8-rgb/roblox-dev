@@ -93,6 +93,7 @@ hub.gains=gains
 -- (the word at the gate; nobody of the village is there to be seen)
 env.workspace.FindFirstChild=function() return nil end
 hub.story=H.load("Client/StoryScene").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
+hub.racketPanel=H.load("Client/RacketPanel").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
 table.insert(frames,function() gains:step(not hub:anyPanel()) end)
 local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
@@ -153,6 +154,12 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			local Talk=H.load("Client/TalkInk");for _=1,40 do if Talk.on() then break end;run(.1) end
 			assert(Talk.on() and Talk.name.Text=="The Ōtsutsuki" and not hub.story.root.Visible,"nobody speaks")
 			local n,was=0,false;for _=1,60 do press("E");run(.2);local on=Talk.on();if on and not was then n+=1 end;was=on end;assert(n>=2,"it is said once and never again")
+		elseif s.name=="voyou" then
+			-- (answered, or his stroke burnt: he comes back; the server is told nothing)
+			local panel=hub.racketPanel;local page=panel.leaf
+			assert(page and page:shown() and not panel.root.Visible and page.three.rows[2].sub.Text=="80 of your 1,240 Ryō","nobody bars his way")
+			local n,was=0,true;for k=1,60 do if k==12 then press("Two") end;run(.25);local on=page:shown();if on and not was then n+=1 end;was=on end
+			assert(n>=2 and #sent==0,"he is seen once and never again, or he is paid: "..n)
 		elseif s.name=="annonces" then
 			local Say=H.load("Client/Say");local told={}
 			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
@@ -174,7 +181,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

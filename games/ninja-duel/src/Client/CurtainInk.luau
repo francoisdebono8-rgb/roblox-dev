@@ -11,8 +11,8 @@ local V={}
 V.__index=V
 -- the mock-ups' places, in heights of the screen: the brush and the gate {top, side}; the name {top, its capitals}; the stroke
 -- under it {under the name's top, in capitals, its thickness}; the two lines {baseline, size}
-V.WIDE={brush={-.10,1.12},gate={.01,.70},name={.655,112/900},stroke={1.24,18/900},tip={.905,23/900},state={.945,17/900}}
-V.PHONE={brush={-.10,1.12},gate={.01,.70},name={.650,52/390},stroke={1.28,9/390},tip={.925,15/390},state={.975,13/390}}
+V.WIDE={brush={-.10,1.12},gate={.01,.70},name={.655,112/900},stroke={1.24,18/900},tip={.905,23/900},state={.946,19/900}}
+V.PHONE={brush={-.10,1.12},gate={.01,.70},name={.650,52/390},stroke={1.28,9/390},tip={.925,15/390},state={.976,14/390}}
 V.CUT={gap=.62/14,shift=1.7/14}
 V.EDGE=.098 -- the night round the letters, in capitals
 V.BRUSH,V.RIDGES,V.LEFT,V.DIM=Color3.fromHex("#4A66B8"),Color3.fromHex("#5E79C4"),Color3.fromHex("#42507F"),Color3.fromHex("#9AA6CF")

@@ -671,6 +671,34 @@ local SCENES={
 		for _=1,3 do Ask.t0=os.clock()-at;local ok,err=pcall(Ask.step);if not ok then print("(question) "..tostring(err)) end;advance(1/60) end
 		Ask.step=function() end
 	end,
+	-- (27/12) un voleur barre la route (Client/RacketInk), aux valeurs de la maquette ; ND_UI_CAS : « pauvre » (il ne peut pas
+	-- payer), « vide » (rien en poche), « long » (la plus longue phrase, de gros nombres) ; ND_UI_APRES : secondes depuis l'arrivée
+	choix=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPan","InkBar","Glass","MovePreview","MenuPoses","PageActor","FaceCam","FightBody","ChoiceInk","GainInk"} do H.load("Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local ui,UI=interface()
+		local case=process.env.ND_UI_CAS
+		local rgb=roblox.Color3.fromRGB
+		local him=figure(rgb(214,164,124),rgb(52,44,48),rgb(122,104,82),rgb(70,60,78));stand(him);him.Name="Rogue"
+		local Page=H.load("Client/RacketInk")
+		Page.model=function() return him end
+		local names=H.load("Server/Thugs").NAMES
+		local r={id="Avenue",name="SLY TANUKI",line="",ask=80,win=120,lose=60,ryo=1240,seconds=8}
+		if case=="pauvre" then r.ryo,r.lose=52,52 elseif case=="vide" then r.ryo,r.lose=0,0
+		elseif case=="long" then r.ask,r.win,r.lose,r.ryo=1200,2400,1800,98765;for _,n in names do if #Page.line(n)>#Page.line(r.name) then r.name=n end end end
+		local panel=H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end)
+		panel:show(r)
+		local page=panel.leaf
+		if not page then print("(choix) la page n'est pas là") return ui end
+		for _=1,900 do if page.body then break end;advance(1/60) end
+		if page.body then page.body.born=0 else print("(choix) il n'y a personne") end
+		-- (at the mock-up's own moment: five seconds and a half of his eight are left)
+		local at=tonumber(process.env.ND_UI_APRES or "") or 2.5
+		for _=1,3 do page.t0=os.clock()-at;panel.started=os.clock()-at;local ok,err=pcall(page.step,page,1/60);if not ok then print("(choix) "..tostring(err)) end;advance(1/60) end
+		for _=1,40 do page.t0=os.clock()-at;panel.started=os.clock()-at;pcall(page.step,page,1/60) end
+		page.step=function() end
+		return ui
+	end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,

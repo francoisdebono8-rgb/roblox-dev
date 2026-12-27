@@ -2842,8 +2842,9 @@ function UI:render(data)
 		elseif h.pursuit>0 and not UI.cueNamesChase(self.cue.Text) then (if pad then "× — CHASE" else Controls.KeyLabel.Pursuit.." / SPACE — CHASE")
 		elseif awakeSays then awakeSays
 		elseif (h.combo or 0)>=2 and h.state=="Recovery" and not h.airborne and (h.comboHits or 0)==0 and b.reaction then Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad)
-		-- (23/12) two blows in the air with the lens free: the key that locks on him
-		elseif self.lockWord and not data.spectate and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
+		-- (23/12) two blows in the air with the lens free: the key that locks on him (27/12, the DESIGN: not beside a lesson,
+		-- which asks one thing at a time)
+		elseif self.lockWord and not data.spectate and not data.tutorial and not data.lesson and self.lockWord() then (if data.touch then "LOCK" elseif pad then P.Lock else K.Lock).." — LOCK ON HIM"
 		else ""
 	-- (audit UI 28) a free duel is no exercise: the combo's keys are for the training
 	if PageHud and not data.tutorial and (h.combo or 0)>=2 and self.hint.Text==Controls.comboHelp(MoveGraphs[h.fighterId] or {},pad) then self.hint.Text="" end

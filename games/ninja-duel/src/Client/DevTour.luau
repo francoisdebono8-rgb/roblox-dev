@@ -153,6 +153,8 @@ Tour.SCREENS={
 		if panel then panel:hide();panel.send=T.sends or panel.send;T.sends=nil end
 	end},
 	{name="dialogue",say="Quelqu'un te parle, dans la rue (E : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
+	-- (27/12) a thief, as he stops people in the streets; nothing is paid
+	{name="voyou",say="Un voleur te barre la route (1, 2, 3)",open=function(T) T:robbed() end,shut=function(T) T:spared() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -198,6 +200,28 @@ function Tour:asked()
 		Ask.show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},yes="Stay",no="Leave",brush="duels",him=true},{})
 	end
 	self.saying()
+end
+-- A thief before him: one of those of the streets, with an offer of his own. Answered, or once his stroke is burnt, he comes back.
+Tour.THIEF={name="SLY TANUKI",ask=80,win=60,lose=120,ryo=1240,seconds=8}
+function Tour:robbed()
+	local hub=self.hub()
+	local panel=hub and hub.racketPanel
+	if not panel then return end
+	self.robs=self.robs or panel.send
+	panel.send=function() end
+	local r=table.clone(Tour.THIEF)
+	pcall(function() for _,e in require(script.Parent.KonohaRogueFX).live do r.id=e.key end end)
+	self.saying=function()
+		local page=panel.leaf
+		if not panel:shown() and not (page and page:holds()) then panel:show(r) end
+	end
+	self.saying()
+end
+function Tour:spared()
+	self.saying=nil
+	local hub=self.hub()
+	local panel=hub and hub.racketPanel
+	if panel then panel:hide();panel.send=self.robs or panel.send;self.robs=nil end
 end
 -- The first screen as he comes in: the village built again in LOAD seconds, then it lifts; and once more.
 Tour.LOAD=7

@@ -45,7 +45,7 @@ function Hub.new(ui,camera,send,controls)
 	ui.walks=Hub.enabled() -- (between two duels he walks Konoha: UI.comesBack)
 	-- (24/12) no blow behind a page; nor, with a pad, behind the menu or a card (its ○
 	-- closes them, its stick goes from button to button)
-	self.move.fightBlocked=function() return self.panelOpen==true or (self:input()=="pad" and ((self.card~=nil and self.card.Visible) or self.menuOpen==true)) end
+	self.move.fightBlocked=function() return self.panelOpen==true or self:barred() or (self:input()=="pad" and ((self.card~=nil and self.card.Visible) or self.menuOpen==true)) end
 	-- (26/11, DEC-054) a new player's first steps in the forest, the creation at the gate
 	self.intro=require(script.Parent.ForestIntro).new(self)
 	ui.walkKit=function() return if self.active then Hub.treeKit(self.kits) else nil end
@@ -333,12 +333,12 @@ function Hub.new(ui,camera,send,controls)
 		local key=input.KeyCode
 		local page=self.ui.duelBoard
 		if key==Enum.KeyCode.B and not processed and page and page:shown() then if page.back then page:back() else page:hide() end return end
-		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self.card.Visible then
+		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
 			-- (24/12) the menu open, a pad's down goes to the next row: B closes it
 			self:toggleMenu(false)
-		elseif (key==Enum.KeyCode.N and not processed or (key==Enum.KeyCode.DPadDown and not (self.menuOpen and self.ink))) and not self.panelOpen and not self.card.Visible then
+		elseif (key==Enum.KeyCode.N and not processed or (key==Enum.KeyCode.DPadDown and not (self.menuOpen and self.ink))) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:toggleMenu()
 		elseif key==Enum.KeyCode.ButtonL3 and not self.panelOpen then
 			self.move:toggleRun();self:paintRun()
@@ -738,11 +738,17 @@ function Hub:toggleMenu(on)
 end
 -- (pure) Where he is, for what the village tells him (Client/Say): his walk, a page over it, or a duel and its end.
 function Hub.stage(walks:any,page:any):string return if not walks then "duel" elseif page then "page" else "village" end
+-- (pure, 27/12, the DESIGN's run: « SHIFT RUN • SPACE TWICE: LEAP » over every page of the way in) Whether the line of the keys
+-- shows: under no page; with his pages on (`told`), the way in says them one at a time (Client/ForestIntro).
+function Hub.keysLine(w:any):boolean
+	return (w.walking and not w.touch and not w.panel and ((w.intro and not w.told) or (w.menu and not w.inked))) and true or false
+end
 -- What of the HUD shows (no controls, no camera: Hub:refreshHud calls it
 -- four times a second).
 function Hub:showHud()
 	local walking=self.active and not self.board
-	local panel=self.panelOpen
+	local thief=self.racketPanel and self.racketPanel.leaf
+	local panel=self.panelOpen or (thief and thief.holds and thief:holds()) or false
 	local touch=self.lay~=nil and self.lay.touch
 	-- (a phone's card takes the top row: the place box and the shop step aside)
 	local talking=self.card.Visible and self.lay~=nil and self.lay.card.overTop==true
@@ -759,7 +765,10 @@ function Hub:showHud()
 	-- (23/12, the playtest: the round map beside its ring from the gate on,
 	-- until the menu was opened once) the way in done, the HUD takes its places
 	if self.inkedLast~=inked then self.inkedLast=inked;self:placeTop() end
-	self.hud.Visible=village and not talking and menu and not inked;self.keys.Visible=walking and not touch and (intro or (menu and not inked))
+	self.hud.Visible=village and not talking and menu and not inked;
+	local told=false
+	pcall(function() told=require(script.Parent.Say).on() end)
+	self.keys.Visible=Hub.keysLine({walking=walking,touch=touch,panel=panel,intro=intro,told=told,menu=menu,inked=inked})
 	self.bar.Visible=village and not talking and not panel and not menu and not inked
 	self.goal.Visible=village and self.goalHead.Text~="" and not self.card.Visible and (menu or intro or os.clock()<(self.goalUntil or 0)) and not inked
 	if self.ink then
@@ -781,6 +790,13 @@ end
 function Hub:racket(r)
 	if not self.racketPanel then return end
 	if r then self:hideCard();self.racketPanel:show(r) else self.racketPanel:hide() end
+	self:showHud()
+end
+-- (27/12) A thief bars his way: 1, 2, 3 (□, ○, △) are the answers, not blows; the map, the goal and the scroll wait behind
+-- the DESIGN's page (Client/RacketInk). He can still walk off.
+function Hub:barred():boolean
+	local p=self.racketPanel
+	return p~=nil and p.shown~=nil and p:shown()==true
 end
 -- The week's tournament: its tab of the page DUELS.
 function Hub:openCup()

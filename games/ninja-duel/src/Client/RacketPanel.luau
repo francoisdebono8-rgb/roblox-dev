@@ -90,7 +90,25 @@ function R.new(kit,gui,send)
 	return self
 end
 
-function R:shown() return self.root.Visible end
+-- (27/12) The DESIGN's page, while his screens are on (Client/PageKit); made the first time. This card keeps the offer, the
+-- answer and the clock; the page shows them (Client/RacketInk).
+function R:page()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if not on then return nil end
+	if self.leaf==nil then
+		local ok,page=pcall(function() return require(script.Parent.RacketInk).new(self) end)
+		if not ok then warn("[RacketPanel] "..tostring(page)) end
+		self.leaf=ok and page or false
+	end
+	return self.leaf or nil
+end
+function R:shown() return self.r~=nil and (self.root.Visible or (self.leaf~=nil and self.leaf~=false and self.leaf:shown())) end
+-- What is left before he swings, of how many: s.
+function R:left(now)
+	local total=self.r and self.r.seconds or R.FUSE
+	return if self.r then math.max(0,total-(now-self.started)) else 0,total
+end
 -- (24/12) Each choice's key in what he has in hand: 1, 2, 3, or the pad's □, ○, △.
 R.PAD={pay="X",run="B",fight="Y"}
 function R:named()
@@ -103,7 +121,9 @@ function R:named()
 end
 function R:show(r,now)
 	self.r=r
-	self.started=now or os.clock()
+	self.started=now or os.clock();self.swung=nil
+	local page=self:page()
+	if page then self.root.Visible=false;page:show() return end
 	self.name.Text=Text.upper(r.name or "A THUG")
 	self.line.Text=r.line or "Your Ryō, or we fight."
 	local lines=R.lines(r)
@@ -117,11 +137,14 @@ function R:show(r,now)
 	self.root.Visible=true
 	self:tick(self.started)
 end
-function R:hide() self.root.Visible=false;self.r=nil end
+function R:hide()
+	self.root.Visible=false
+	if self.leaf then self.leaf:hide() end
+	self.r=nil
+end
 function R:tick(now)
 	if not self.r then return end
-	local total=self.r.seconds or R.FUSE
-	local left=math.max(0,total-(now-self.started))
+	local left,total=self:left(now)
 	self.fuse.Size=UDim2.fromScale(left/total,1)
 	self.fuseText.Text=string.format("HE SWINGS IN %d s",math.ceil(left))
 	if left<=0 then self:choose("fight") end
@@ -133,6 +156,12 @@ function R:choose(choice)
 	self.send("Racket",{id=r.id,choice=choice})
 	self:hide()
 	return true
+end
+-- (27/12) The stroke is burnt: he swings (the server does it by itself too; said once, the page stays until the fight comes).
+function R:burn()
+	if not self.r or self.swung then return end
+	self.swung=true
+	self.send("Racket",{id=self.r.id,choice="fight"})
 end
 
 return R

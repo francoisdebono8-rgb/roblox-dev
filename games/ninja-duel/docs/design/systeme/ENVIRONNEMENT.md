@@ -24,10 +24,10 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 | | Problème | Proposition | À qui |
 |---|---|---|---|
 | 3 | **La caméra traverse l'adversaire juste avant « Begin »** : son dos remplit l'écran un court instant (un début de manche sur trois, planche 1) | garder la caméra hors des deux corps pendant ce passage, ou couper net vers la vue de combat | DEV |
-| 4 | **La création du ninja est tout ancienne** : c'est le premier menu | poser `creation` avant `dojo` | DEV |
+| 4 | **La création du ninja est tout ancienne** : c'est le premier menu | poser `creation` avant `dojo` | **posée, 27/12** (`Client/CreatorInk`) |
 | 5 | **Le choix du maître est ancien** | maquette faite le 27/12 : `choix-maitre-arrivee`, `choix-maitre` ; on ne touche pas aux maîtres | DEV, après `creation` |
-| 6 | **La page Duels est ancienne**, un clic après le menu neuf | poser `duels` juste après `creation` | DEV |
-| 7 | **Restes d'avant dans le jeu** : boutons 1 à 4 et « Click / Strike » du village (aussi au téléphone), consignes du premier combat, « Follow the path » et la ligne « Shift run, Space twice » (**elles restent aussi par-dessus l'affiche, la question et le dialogue**), « K.O. », bulles des rivaux | `premier-combat` pour les consignes ; `FightHud.SIGNS` pour les boutons | DEV |
+| 6 | **La page Duels est ancienne**, un clic après le menu neuf | poser `duels` juste après `creation` | **posée, 27/12** (`Client/DuelPage`) |
+| 7 | **Restes d'avant dans le jeu** : boutons 1 à 4 et « Click / Strike » du village (aussi au téléphone), consignes du premier combat, « Follow the path » et la ligne « Shift run, Space twice » (**elles restent aussi par-dessus l'affiche, la question et le dialogue**), « K.O. », bulles des rivaux | `premier-combat` pour les consignes ; `FightHud.SIGNS` pour les boutons | **corrigé, 27/12** : « K.O. », bulles, techniques du village, consignes, « Follow the path » sous toutes les pages, ligne des touches retirée. Restent « Click / Strike » |
 | 8 | **La peau traverse la tunique**, surtout le bras replié dans le dos au repos ; mains en pinces | le corps unique. D'ici là, retirer du repos le geste du bras derrière le dos | ANIMATEUR |
 | 9 | **Deux visages** : sourire d'origine dans la rue, visage dessiné dans les pages | porter le visage dessiné dans la rue, sinon le même style simplifié | ANIMATEUR et DEV |
 | 10 | **La tête cache celui qui parle** : bandit, rivaux, coup final | décaler la caméra d'épaule, ou effacer le joueur à moins de 6 studs | DEV |

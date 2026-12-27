@@ -1049,6 +1049,16 @@ local function plate(fighterId,extra)
  return data
 end
 local function duelView(h,b) return {phase="Duel",epoch=1,intro=0,round=1,roundsToWin=2,wins={human=0,bot=0},human=h,bot=b} end
+test("HUD · the key that locks on him is said in a free duel, never beside a lesson, which asks one thing at a time",function()
+ hudScene(function(ui)
+  ui.lockWord=function() return true end
+  local d=duelView(plate("Lion"),plate("Mirage"))
+  ui:render(d);assert(ui.hint.Text:find("LOCK ON HIM",1,true),"not said in a free duel ("..ui.hint.Text..")")
+  d.lesson={1,5};ui:render(d);assert(not ui.hint.Text:find("LOCK",1,true),"between two lessons ("..ui.hint.Text..")")
+  d.lesson=nil;d.tutorial={id="guard",coach=true,title="Guard",key="Hold F",pad="Hold L1",index=1,total=5};ui:render(d)
+  assert(not ui.hint.Text:find("LOCK",1,true),"beside a lesson ("..ui.hint.Text..")")
+ end)
+end)
 test("HUD · Minato: after a jump the arrival strike and the Lightning Strike are prompted; Yellow Flash says what it changes and how long it lasts",function()
  hudScene(function(ui)
   local me=plate("Flashstep",{flash=true})
