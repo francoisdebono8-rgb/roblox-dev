@@ -586,16 +586,10 @@ local function tables()
 	for _=1,90 do local ok,err=pcall(page.step,page,1/60);if not ok then print("(classement) "..tostring(err));break end;advance(1/60);if after<9 then page.t1=os.clock()-after;page.part.since=os.clock()-after end end
 	return ui
 end
--- (27/12) la création à la porte (Client/CreatorInk) : ND_UI_ONGLET (outfit, hair, color, headband), ND_UI_CHOIX (l'objet choisi),
--- ND_UI_SIX (les six suivants), ND_UI_APRES ; ND_UI_CAS : « dessin » (la maquette : la coupe au bol, sa phrase)
-local function making()
-	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd","DuelPage"} do H.load("Client/"..n) end
-	H.load("Shared/Config").UI4=true
-	local ui,UI=interface()
-	local Shop,Cast,C=H.load("Shared/Shop"),H.load("Client/PageCast"),H.load("Client/CreatorPanel")
+-- (27/12) lui dans d'autres habits (Client/PageCast, Cast.look), en blocs : chaque coiffure a sa hauteur et sa carrure, chaque pièce sa couleur
+local function wardrobe(Cast,Shop)
 	local rgb=roblox.Color3.fromRGB
 	local function tone(id,slot,other) local c;pcall(function() local all=Shop.item(id).colors;for _,v in all do c=c or v end;c=all[slot] or c end);return c and rgb(c[1],c[2],c[3]) or other end
-	-- (des blocs : chaque coiffure a sa hauteur et sa carrure, chaque pièce sa couleur)
 	local bodies={}
 	Cast.look=function(key,ids,paint)
 		if not bodies[key] then
@@ -616,6 +610,16 @@ local function making()
 		end
 		return bodies[key]
 	end
+end
+-- (27/12) la création à la porte (Client/CreatorInk) : ND_UI_ONGLET (outfit, hair, color, headband), ND_UI_CHOIX (l'objet choisi),
+-- ND_UI_SIX (les six suivants), ND_UI_APRES ; ND_UI_CAS : « dessin » (la maquette : la coupe au bol, sa phrase)
+local function making()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd","DuelPage"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Shop,Cast,C=H.load("Shared/Shop"),H.load("Client/PageCast"),H.load("Client/CreatorPanel")
+	local rgb=roblox.Color3.fromRGB
+	wardrobe(Cast,Shop)
 	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
 	local panel=C.new(UI.kit,ui.gui,function() end)
 	local case=process.env.ND_UI_CAS
@@ -637,8 +641,53 @@ local function making()
 	page.step=function() end
 	return ui
 end
+-- (27/12) le marché (Client/MarketInk) : ND_UI_CAS : « dessin » (la maquette : le haori court, 1 240 Ryō), « pauvre » (il lui en manque), « a » (il l'a),
+-- « porte » (il le porte) ; ND_UI_MOT (Outfit, Hair, Chakra, Victory, Aura, Weapons, Frames), ND_UI_OBJET (l'affiche qu'il regarde), ND_UI_MURS (les murs d'après),
+-- ND_UI_RYO, ND_UI_ETAPE (« achat », la question ; « fait », c'est à lui), ND_UI_APRES
+local function market()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","InkAura","InkFlare","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd","DuelPage","Dressing","CreatorInk","StylePreview"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Shop,Cast=H.load("Shared/Shop"),H.load("Client/PageCast")
+	local rgb=roblox.Color3.fromRGB
+	wardrobe(Cast,Shop)
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me)
+	local worn=Gui.new("Model",me);worn.Name="NinjaOutfit";worn:SetAttribute("NinjaOutfit","TopTunicNavy,BottomPantsDark,FeetSandals,HeadbandBlue")
+	player.Character=me
+	local case=process.env.ND_UI_CAS or "dessin"
+	local look=process.env.ND_UI_OBJET or (if process.env.ND_UI_MOT then nil else "TopHaori")
+	local k=table.clone(kits)
+	k.ryo=tonumber(process.env.ND_UI_RYO or "") or (if case=="pauvre" then 240 else 1240)
+	k.style={owned={},equipped={}}
+	if case=="a" or case=="porte" then k.style.owned[look]=true end
+	if case=="porte" then k.style.equipped[Shop.item(look).slot]=look end
+	local panel=H.load("Client/ShopPanel").new(UI.kit,ui.gui,function() end)
+	local tab=nil;for _,t in Shop.Tabs do if t.id==process.env.ND_UI_MOT then tab=t.name end end
+	panel:show(k,tab,"market",look)
+	local page=panel.market
+	if not page then print("(marche) pas de page") return ui end
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	page.t0,page.t1=from,from;page.part.came,page.part.since=from,from
+	local at=tonumber(process.env.ND_UI_APRES or "") or 3
+	local function run(s) local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(marche) "..tostring(err));break end;advance(1/60) end end
+	local step=process.env.ND_UI_ETAPE
+	run(if step or process.env.ND_UI_MURS then 2 else at)
+	for _=1,tonumber(process.env.ND_UI_MURS or "0") do page.part:second();run(if step then 2 else at) end
+	if step then
+		page.part:go();run(if step=="achat" then at else 1)
+		if step=="fait" then
+			page.part:go();run(.2)
+			k=table.clone(k);k.ryo-=page.part.till.price;k.style={owned=table.clone(k.style.owned),equipped=k.style.equipped};k.style.owned[page.part.item.id]=true
+			panel:refresh(k);run(at)
+		end
+	end
+	page.step=function() end
+	return ui
+end
 local SCENES={
 	creation=making,
+	marche=market,
 	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
 	enligne=people,
 	classement=tables,
@@ -996,7 +1045,7 @@ local SCENES={
 	arbre=function() local ui=interface();ui.treePanel:show("Leaf",kits);local b=tonumber(process.env.ND_UI_BRANCHE or "");if b then ui.treePanel.branch=b;ui.treePanel.selected=nil;ui.treePanel:draw() end return ui end,
 	ninja=function() local ui=interface();ui.treePanel:show("Leaf",kits);ui.treePanel.tab="ninja";ui.treePanel.branch=nil;ui.treePanel.selected=nil;ui.treePanel:draw();return ui end,
 	boutique=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
-	marche=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
+	marche_avant=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
 	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
 	creation_avant=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
 	inscription=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,

@@ -73,6 +73,7 @@ D.TURN=24
 -- a gesture is seen from the side that opens it (D.moment looks for it); these two, in profile
 D.SIDE={["Victory.Bow"]=78,["Emote.PushUps"]=78}
 D.SIDES={10,42,-34}
+D.ROUND={10,42,-34,82,-82} -- where his face is looked for: he may turn his back and look over his shoulder
 D.GLOW={AuraEmber=Color3.fromRGB(255,120,40),AuraStorm=Color3.fromRGB(110,150,255),AuraLegend=Color3.fromRGB(232,185,96)}
 D.INK=Color3.fromRGB(37,50,55) -- the ink, as neon shows it: a shade lighter
 D.DRAWN={["Victory.NiceGuy"]="ink_nice",["Victory.CalmSeal"]="ink_seal",["Victory.TooEasy"]="ink_easy",["Victory.ToTheSky"]="ink_sky",["Victory.NotTired"]="ink_tired",["Victory.StillHungry"]="ink_hungry",["Victory.KunaiTwirl"]="ink_twirl",["Victory.Bow"]="ink_bow",["Emote.Laugh"]="ink_laugh",["Emote.HandSeals"]="ink_signs",["Emote.Stretch"]="ink_stretch",["Emote.Meditate"]="ink_meditate",["Emote.PushUps"]="ink_pushups",["Emote.Wave"]="ink_wave"}
@@ -375,31 +376,34 @@ function D.reads(hands,head,shoulder)
 	for _,h in hands do n+=math.max(0,math.abs(h.X)-1.15)+.8*math.max(0,h.Y-shoulder.Y)+.25*math.max(0,.6-math.abs(h.X)) end
 	return n
 end
--- The moment of a gesture and the side it is seen from that say it best on his own body.
-function D:moment(clip)
-	self.moments=self.moments or {}
-	if self.moments[clip] then return self.moments[clip] end
-	local body=self:form()
+-- The moment of a gesture and the side it is seen from that say it best on a body, which is left as it stood.
+-- (`face`: his face is to be seen in it; an outline does not care)
+function D.best(body,clip,face:boolean?)
 	local out={at=Actor.peak(clip),turn=D.SIDE[clip] or D.TURN}
 	local root=body and body:FindFirstChild("HumanoidRootPart")
 	local head,l,r,top=body and body:FindFirstChild("Head"),body and body:FindFirstChild("LeftHand"),body and body:FindFirstChild("RightHand"),body and body:FindFirstChild("UpperTorso")
 	if root and head and l and r and top and Authored and Authored.has(clip) then
 		local f={model=body,root=root,home=CFrame.identity,order=Move.links(body)}
-		local length,best=Authored.length(clip),-1
+		local length,best=Authored.length(clip),-math.huge
 		for i=2,12 do
 			local t=length*i/13
 			local T={};for name,cf in Authored.sample(clip,t) or {} do T[Move.NAME[name] or name]=if name=="Root" then cf.Rotation else cf end
 			Move.place(f,T)
-			for _,turn in if D.SIDE[clip] then {D.SIDE[clip]} else D.SIDES do
+			for _,turn in if D.SIDE[clip] then {D.SIDE[clip]} elseif face then D.ROUND else D.SIDES do
 				local R=CFrame.Angles(0,math.rad(turn),0)
 				local n=D.reads({R*l.Position,R*r.Position},R*head.Position,R*(top.Position+Vector3.new(0,.6,0)))
+				if face then n-=12*math.max(0,.55+(R*head.CFrame.LookVector).Z) end
 				if n>best+.05 then best=n;out={at=t,turn=turn} end
 			end
 		end
 		Move.place(f,{})
 	end
-	self.moments[clip]=out
 	return out
+end
+function D:moment(clip)
+	self.moments=self.moments or {}
+	self.moments[clip]=self.moments[clip] or D.best(self:form(),clip)
+	return self.moments[clip]
 end
 -- His outline in a gesture (or standing), flat ink: the shape is what is read.
 function D:outline(clip,rim)

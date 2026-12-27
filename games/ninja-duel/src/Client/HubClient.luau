@@ -245,7 +245,7 @@ function Hub.new(ui,camera,send,controls)
 					return require(script.Parent.GainFX).new(ink,{
 						tree=function() self:openTree(nil,"kit") end,
 						ninja=function() self:openTree(nil,"ninja") end,
-						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot)) end,
+						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot),news and news.id) end,
 						duels=function() self:openBoard() end,
 						-- (26/12) a level takes the screen: the map, the menu, the goal and his moves wait
 						loud=function(on) self.gainLoud=on or nil;self:showHud() end,
@@ -335,6 +335,9 @@ function Hub.new(ui,camera,send,controls)
 		local key=input.KeyCode
 		local page=self.ui.duelBoard
 		if key==Enum.KeyCode.B and not processed and page and page:shown() then if page.back then page:back() else page:hide() end return end
+		-- (27/12) the DESIGN's market tells the same key
+		local market=self.ui.shopPanel and self.ui.shopPanel.market
+		if key==Enum.KeyCode.B and not processed and market and market:shown() then market:back() return end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
@@ -474,11 +477,11 @@ end
 
 -- The looks sold for Ryō: at the merchant's, or from the card that says he can
 -- afford one (Client/GainFX).
-function Hub:openMarket(tab)
+function Hub:openMarket(tab,look)
 	if not self.ui.shopPanel or Hub.inIntro() then return end
 	self:closePanels()
 	self:hideCard()
-	self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market")
+	self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market",look)
 	if self.gains then pcall(self.gains.seen,self.gains,"market") end
 end
 

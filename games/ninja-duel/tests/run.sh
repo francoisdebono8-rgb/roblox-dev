@@ -139,6 +139,8 @@ run Scrolls "$LUNE" run tests/Scrolls.spec.luau
 run DojoInk "$LUNE" run tests/DojoInk.spec.luau
 run DuelPeople "$LUNE" run tests/DuelPeople.spec.luau
 run DuelTables "$LUNE" run tests/DuelTables.spec.luau
+run Stall "$LUNE" run tests/Stall.spec.luau
+run MarketInk "$LUNE" run tests/MarketInk.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

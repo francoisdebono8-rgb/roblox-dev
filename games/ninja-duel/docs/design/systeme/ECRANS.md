@@ -125,6 +125,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : `Client/CupEntry`. **Envoie** : `CupStart`. **Données** : `opening`, `spent`, `why`, `toggle`. **Mouvement** : un parchemin pris s'éclaire et la barre de 100 points avance (180 ms) ; trop cher, il recule et la ligne du bas dit pourquoi. **Son** : `paper`, `wood` au refus.
 
 ### Marché en Ryō : `marche`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/MarketInk`, `MarketWall`, `MarketPoster`), avec un septième mot, « Frames », et plusieurs murs par mot. Écarts dans la boîte INBOX-DEV-MARCHE-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : au marché, on colle des affiches. Celle qu'on regarde se décolle du mur, et il porte la tenue dessus.
 - **Remplace** : `Client/ShopPanel`, comptoir du marché, et `Wardrobe` pour acheter. **Envoie** : `BuyItem`. **Ressources** : `Ink.draw` linen, `cap/street.jpg` pour la maquette seulement.
 - **Mouvement** : l'affiche vient en 180 ms, tourne de 2°, l'ancienne se recolle. **Son** : `paper`. **Téléphone** : une grande affiche et trois petites, on glisse.
@@ -136,6 +137,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Il manque** : les prix. « 000 Robux » est volontaire : le prix se lit chez Roblox (`GetProductInfo`), jamais écrit en dur. **Dépend de** : François (les 26 offres), DEV. **Connu** : la fenêtre de paiement est celle de Roblox, on n'imite rien.
 
 ### Achat et reçu : `achat`, `achat-fait`
+- **Statut** : **posés** par le DEV le 27/12 (`Client/MarketTill`), pour le marché ; la boutique en Robux passe par la fenêtre de Roblox. Écarts dans la même boîte. Pas encore vus dans Studio.
 - **Pourquoi** : avant et après, l'un à côté de l'autre. Puis le lin prend l'écran et il essaie ce qu'il a eu.
 - **Remplace** : `ShopPanel:confirm`. **Mouvement** : le montant descend en roulant (0,4 s) après la réponse du serveur ; `Win` une fois. **Son** : `tie`. **Rouge** : acheter, puis porter. **Dépend de** : rien.
 

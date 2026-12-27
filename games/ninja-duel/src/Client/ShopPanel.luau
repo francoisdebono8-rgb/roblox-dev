@@ -236,7 +236,7 @@ function Panel.new(kit,gui,send,onTree)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input)
-			if input.KeyCode==Enum.KeyCode.ButtonB and self.root.Visible then self:hide() end
+			if input.KeyCode==Enum.KeyCode.ButtonB and self:shown() then self:back() end
 		end)
 	end)
 	return self
@@ -338,7 +338,26 @@ function Panel.closeRect(viewport,kit)
 	local left,top=viewport.X/2-W*s/2,viewport.Y/2-H*s/2
 	return {x=left+Panel.CLOSE.X*s,y=top+Panel.CLOSE.Y*s,w=Panel.CLOSE.W*s,h=Panel.CLOSE.H*s,scale=s}
 end
-function Panel:shown() return self.root.Visible end
+function Panel:shown() return self.root.Visible or (self.market~=nil and self.market~=false and self.market:shown()) end
+-- (27/12, DEV, the DESIGN's V8) With his screens on, the market is a page of its own (Client/MarketInk), held here: whoever opens,
+-- closes, refreshes or turns this counter speaks to both. The Robux shop keeps this card until his is laid.
+Panel.WORD={}
+for _,t in Shop.Tabs do Panel.WORD[t.name]=t.id end
+function Panel:marketOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.market==nil then
+		local ok,made=pcall(function()
+			local gui=self.root.Parent
+			return require(script.Parent.MarketInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() self:hide() end,send=function(action,payload) self.send(action,payload) end})
+		end)
+		if not ok then warn("[MarketInk] "..tostring(made)) end
+		self.market=ok and made or false
+	end
+	return if on and self.market then self.market else nil
+end
+-- What closes first closes: a question over the market, then the market.
+function Panel:back() if self.market and self.market:shown() then self.market:back() else self:hide() end end
 -- (14/11) A pad gets the focus on the open tab (no button of the shop could
 -- be reached with a pad before) and gives it back when the shop closes.
 function Panel.padFocus(target)
@@ -354,7 +373,10 @@ function Panel.dropFocus(root)
 		if selected and selected:IsDescendantOf(root) then GuiService.SelectedObject=nil end
 	end)
 end
-function Panel:hide() self.root.Visible=false;Panel.dropFocus(self.root) end
+function Panel:hide()
+	self.root.Visible=false;Panel.dropFocus(self.root)
+	if self.market and self.market:shown() then self.market:hide() end
+end
 -- (14/11, François: « tout ce qu'il y a dans la boutique, c'est des Robux. Et
 -- on va créer une boutique propre au jeu avec des Ryō ») `counter`: "shop"
 -- (the SHOP: kits, looks, passes and Ryō for Robux) or "market" (Konoha's
@@ -376,9 +398,13 @@ end
 Panel.TABS={shop=TABS,market={}}
 -- (DESIGN 19/11) what a tab says: the passes page is VIP & PASSES
 Panel.TAB_LABEL={PASSES="VIP & PASSES",["RYŌ"]="BUY RYŌ"}
-function Panel:show(kits,tab,counter)
+-- (`look`: the thing he wants to see: « You can buy… », Client/HubClient.openMarket)
+function Panel:show(kits,tab,counter,look)
 	self.kits=kits
 	self.counter=counter or "shop"
+	local page=if self.counter=="market" then self:marketOf() else nil
+	if page then self.root.Visible=false;page:show(kits,Panel.WORD[tab or ""],look) return end
+	if self.market and self.market:shown() then self.market:hide() end
 	if tab then self.tab=tab end
 	self.visibleTabs=Panel.tabsFor(self.counter,kits and kits.style)
 	if not table.find(self.visibleTabs,self.tab) then self.tab=self.visibleTabs[1] end
@@ -388,6 +414,7 @@ function Panel:show(kits,tab,counter)
 end
 -- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
 function Panel:turn(step)
+	if self.market and self.market:shown() then self.market:turn(step) return end
 	local list=self.visibleTabs or {}
 	if #list==0 then return end
 	self.tab=list[((table.find(list,self.tab) or 1)-1+step)%#list+1]
@@ -396,6 +423,7 @@ function Panel:turn(step)
 end
 function Panel:refresh(kits)
 	self.kits=kits
+	if self.market and self.market:shown() then self.market:refresh(kits) return end
 	if self.root.Visible then self:draw() end
 	-- (26/11) a look worn: the server dresses his body just after; the big
 	-- avatar is taken again then (StylePreview: what he wears is in its key)

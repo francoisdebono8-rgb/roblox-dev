@@ -177,5 +177,17 @@ function Style.color(item,key)
 	local c=item and item.colors and item.colors[key]
 	return c and Color3.fromRGB(c[1],c[2],c[3]) or nil
 end
+-- (27/12, DEV, found while laying the market) The colour of the frame a fighter wears round his face, from the looks he fights
+-- in; nil for the plain ink. Three frames are sold for Ryō and one for Robux, and no screen ever read « NinjaFrame »: whoever
+-- bought one saw nothing. The duel's two faces have it now (Client/FightHud, Client/UI).
+local frames:any=nil
+function Style.frame(looks:any):any
+	if not frames then
+		frames={}
+		for _,item in Style.Items do if item.slot=="frame" and not item.base then frames[item.id]=item end end
+	end
+	local item=type(looks)=="table" and frames[looks.frame or ""] or nil
+	return if item then Style.color(item,"Frame") else nil
+end
 
 return Style

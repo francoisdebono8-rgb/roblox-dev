@@ -197,6 +197,13 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			local leaf=ui.duelBoard.leaf;local w=leaf and leaf.part;assert(leaf:shown() and leaf.tab=="ranks" and w.name=="Tables" and #w.three==3 and #w.list==5,"no table")
 			assert(w.posts[2].name.Text=="Sumi" and w.posts[2].value.Text=="2,044" and w.lines[5].place.Text=="13" and w.lines[5].name.Text=="You" and w.lines[5].value.Text=="1,390" and w.lines[5].note.Text=="60 more to Jonin",w.lines[5].note.Text)
 			assert(H.load("Client/PageCast").actors[-21]=="sumi");for i=2,7 do w:turn(i);run(1.3);assert(#w.three==3 and w.posts[1].name.Text~="" and w.posts[2].value.Text~="",i) end;assert(#sent==0)
+		elseif s.name=="marche" then
+			-- (what he buys is answered by the tour, and it is his; closed, it opens again as it was; the game is asked nothing)
+			local panel=ui.shopPanel;local page=panel.market;local w=page and page.part
+			assert(page and page:shown() and not panel.root.Visible and w.item.id=="TopHaori" and page.purse.word.Text=="2,400","no market")
+			press("Return");run(1.2);assert(w.scene=="ask","nothing is asked");press("Return");run(2);assert(w.scene=="done" and page.purse.word.Text=="1,800","nobody answers: "..w.scene.." "..page.purse.word.Text)
+			press("Return");run(1.5);assert(w.scene=="wall" and w.price.Text=="On you" and #sent==0,w.scene.." "..w.price.Text)
+			panel:hide();run(1);assert(page:shown() and page.purse.word.Text=="2,400" and w.price.Text=="600","it does not come back as it was")
 		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
 		else
 			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
@@ -209,7 +216,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","marche","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

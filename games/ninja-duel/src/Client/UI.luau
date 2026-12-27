@@ -923,6 +923,9 @@ function UI.new(parent,send)
 		picture(medallion,"halftone_tile",{ScaleType=Enum.ScaleType.Tile,TileSize=UDim2.fromOffset(32,32),ImageTransparency=.78})
 		local inkFrame=picture(medallion,"ink_frame_9s",{ZIndex=(medallion.ZIndex or 1)+6,Size=UDim2.new(1,8,1,8),Position=UDim2.fromOffset(-4,-4)})
 		if inkFrame then ring.Transparency=1 end
+		-- (27/12, DEV) the frame he bought for his face, sold since 21/11 and never drawn: its colour round the ink (UI.framed)
+		local rim=frame(box,medallion.Position,medallion.Size,MANGA.ink,1);rim.Name="Rim";rim.ZIndex=math.max(1,(medallion.ZIndex or 1)-1)
+		local rimStroke=create("UIStroke",rim,{Color=MANGA.ink,Thickness=0,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 		local glow=frame(medallion,UDim2.fromScale(.5,.45),UDim2.fromScale(.9,.9),palette.red,1)
 		glow.AnchorPoint=Vector2.new(.5,.5)
 		-- The fighter's initial in brush capitals (a ViewportFrame cannot draw
@@ -1022,7 +1025,7 @@ function UI.new(parent,send)
 		koMark.ZIndex=(medallion.ZIndex or 1)+7;koMark.Visible=false;koMark.TextTransparency=.15
 		create("UIStroke",koMark,{Color=MANGA.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 		local caseStroke=create("UIStroke",medallion,{Color=MANGA.ink,Thickness=0,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-		return {run=RUN,flash=flash,koMark=koMark,caseStroke=caseStroke,home=medallion.Position,box=box,name=name,title=title,fill=fill,lag=lag,chakra=chakra,ultimate=ultimate,status=status,pips=pips,subLabel=subLabel,medals=medals,points=points,pointsShown=0,awake=awake,initial=initial,ring=ring,glow=glow,right=right,base=base,medallion=medallion}
+		return {run=RUN,rim=rim,rimStroke=rimStroke,flash=flash,koMark=koMark,caseStroke=caseStroke,home=medallion.Position,box=box,name=name,title=title,fill=fill,lag=lag,chakra=chakra,ultimate=ultimate,status=status,pips=pips,subLabel=subLabel,medals=medals,points=points,pointsShown=0,awake=awake,initial=initial,ring=ring,glow=glow,right=right,base=base,medallion=medallion}
 	end
 	self.hp=plate("left")
 	self.enemy=plate("right")
@@ -2340,6 +2343,16 @@ function UI:ultimateBars()
 	local ok,screen=pcall(function() local screens=self.gui.Parent;return screens and screens:FindFirstChild("NinjaUltimate") end)
 	return if ok then screen else nil
 end
+-- (27/12, DEV) The frame each has round his face, from the looks he fights in; the plain ink adds nothing.
+UI.RIM=9
+function UI.framed(widget,actor)
+	local worn=actor and actor.looks and actor.looks.frame or false
+	if not widget.rimStroke or widget.framedBy==worn then return end
+	widget.framedBy=worn
+	local c=require(Shared.CatalogStyle).frame(actor and actor.looks)
+	widget.rimStroke.Thickness=if c then UI.RIM else 0
+	if c then widget.rimStroke.Color=c end
+end
 function UI:faceCams(data,mine,theirs)
 	if not data or (data.phase~="Duel" and data.phase~="Result") then
 		if self.dareBubble then self.dareBubble.Visible=false;self.dareVS.Visible=false end
@@ -2519,6 +2532,7 @@ function UI:render(data)
 	for _,pair in {{self.hp,h},{self.enemy,b}} do
 		local widget,actor=pair[1],pair[2]
 		widget.actor=actor
+		UI.framed(widget,actor)
 		-- The fighter's initial in the medallion, his colour on its ring.
 		if widget.faceFor~=actor.fighterId and Fighters[actor.fighterId or ""] then
 			local def=Fighters[actor.fighterId]

@@ -197,7 +197,8 @@ test("from one to the next: two a row, three rows, then the next six",function()
 	press("Right");assert(w.pick==12);press("Down");press("Down");assert(w.pick==16 and w.from==0);press("Down");run(1)
 	assert(w.pick==18 and w.from==6 and w.cells[2].id==18 and w.cells[2].name.Text=="Ninja_8" and not w.cells[6].box.Visible and w.cells[5].box.Visible,tostring(w.pick))
 	press("Up");assert(w.pick==16 and w.from==0);press("Q");assert(w.from==6 and w.pick==17);press("Q");assert(w.from==0 and w.pick==11)
-	p,w=open(1600,900);press("Q");assert(w.from==0 and not p.otherWord.Visible and not w.more.Visible)
+	p,w=open(1600,900);press("Right");press("Q");assert(w.from==0 and w.pick==12 and not p.otherWord.Visible and not w.more.Visible,"six are one page: Q changes whom he looks at")
+	p,w=open(844,390);assert(not w.more.Visible and not w.moreButton.Visible,"« Six more » for six")
 	for i,q in w.cells do assert(q.head.mood==P.mood(w.list[i]) and q.head.mood,"no face of their own") end
 	-- it opens on the first who can be asked, wherever they are
 	local busy=more(8);for i=1,7 do busy[i].state="duel" end;p,w=open(1600,900,busy);assert(w.pick==18 and w.from==6 and w.cells[2].id==18,w.pick.." "..w.from)
@@ -213,10 +214,11 @@ test("nobody moves under his eyes: who comes is after them, who leaves is dim un
 	assert(w.cells[1].id==12 and w.cells[2].id==15 and w.cells[3].id==11 and w.pick==12,"they changed places")
 	assert(w.cells[1].state.Text=="In a duel" and w.goWord.Text=="In a duel for now" and not w.button.Active and w.go_.ImageTransparency>.4 and not w.goKey.cap.Visible and w.cells[1].head.disc.ImageColor3==Cast.OFF)
 	near("someone who cannot be asked is dim",w.cells[1].head.faint,1-P.OUT,.02)
+	assert(w.cells[1].name.TextColor3==P.DIM and w.cells[1].state.TextColor3==P.DIM and w.cells[2].name.TextColor3==C.ivory and w.cells[2].state.TextColor3==P.PALE,"his name is as bright as the others")
 	-- he leaves the game; the other one asks nothing any more
 	news({l[1],l[5]});run(1);assert(w.cells[1].id==12 and w.cells[1].state.Text=="Gone" and w.goWord.Text=="Gone" and w.rule.Text=="They have left the game" and #w.list==3)
 	-- and comes back
-	l[2].state="free";news({l[2],l[1],l[5]});run(1);assert(w.cells[1].state.Text=="In your village" and w.goWord.Text=="Challenge" and w.button.Active)
+	l[2].state="free";news({l[2],l[1],l[5]});run(1);assert(w.cells[1].state.Text=="In your village" and w.goWord.Text=="Challenge" and w.button.Active and w.cells[1].name.TextColor3==C.ivory)
 	-- opened again: the list as it is
 	news({l[1],l[5]});p:hide();assert(lobby.fn==nil,"it still listens");p:show(kits(),"players");lobby.fn("list");run(1);assert(#w.list==2 and w.cells[1].id==11 and w.pick==11 and w.cells[3].id==nil and not w.cells[3].box.Visible)
 	-- someone he blocked is not there
@@ -251,6 +253,7 @@ test("nobody else: it says so once the lobby has answered, and the red looks for
 	assert(w.alone and w.none[1].Visible and w.none[1].Text=="Nobody else right now" and w.goWord.Text=="Look for a duel" and w.button.Active and not w.cap.gui.Visible and not w.sub.Visible)
 	assert(#bodies==1 and bodies[1].model==me and bodies[1].seen>.99)
 	press("Return");assert(#got.sent==1 and got.sent[1][1]=="Queue" and got.sent[1][2].player=="Lion" and #lobby.sent==0)
+	p,w,got=open(1600,900,{},nil,kits({owned={},needStarter=true}));press("Return");w.button.Activated:Fire();assert(#got.sent==0 and w.goWord.Text=="Choose your inspiration first","it looks for a duel with no kit")
 	-- (it is said as soon as the lobby has answered)
 	p,w,got=open(1600,900,{});p:hide();p:show(kits(),"players");run(.1);assert(not w.alone);lobby.fn("list");run(.1);assert(w.alone and w.none[1].Visible,"it waits although it knows")
 	news(six());run(1);assert(not w.none[1].Visible and w.pick==11 and w.goWord.Text=="Challenge" and w.cap.gui.Visible)
@@ -275,6 +278,10 @@ test("a pad: where it stands is whom he looks at, A asks them; its other keys",f
 	for i=1,6 do assert(w.cells[i].button.Selectable==(i<=2),"it can stand on nobody") end
 	-- (a mouse or a finger looks at them, and only the red asks)
 	p,w=open(1600,900);w.cells[1].button.Activated:Fire();w.cells[1].button.Activated:Fire();assert(#lobby.sent==0)
+	local n=#sounds;w.cells[2].button.Activated:Fire();assert(#sounds==n+1);w.cells[2].button.Activated:Fire();assert(#sounds==n+1,"he is already looking at them: it sounds again")
+	-- (the mouse over someone else: a breath of the brush, gone when it leaves; none more under whom he looks at)
+	run(1);w.cells[3].button.MouseEnter:Fire();w.cells[2].button.MouseEnter:Fire();run(1);near("the brush under the mouse",1-w.cells[3].wash.ImageTransparency,.21,.01);near("under whom he looks at",1-w.cells[2].wash.ImageTransparency,.6,.01)
+	assert(w.cells[3].wash.AbsoluteSize.X<w.cells[2].wash.AbsoluteSize.X*.5);w.cells[3].button.MouseLeave:Fire();run(1);near("the mouse gone",1-w.cells[3].wash.ImageTransparency,0,.01);assert(w.rest)
 end)
 
 -- ------------------------------------------------------------------ who is shown
@@ -296,7 +303,9 @@ test("one body at a time: the one they walk in here, the one Roblox has of them 
 	p:hide();assert(not bodies[1].alive and not bodies[2].alive and next(w.bodies)==nil)
 	-- Roblox gives none: his name alone, and it is not asked again
 	refuse=true;warned={};table.clear(asked);Cast.guests={}
-	local g=Cast.guest(77);assert(g==nil and #asked==1 and #warned==1);assert(Cast.guest(77)==nil and #asked==1);refuse=false;table.clear(warned)
+	local g=Cast.guest(77);assert(g==nil and #asked==1 and #warned==1);assert(Cast.guest(77)==nil and #asked==1)
+	-- (someone Roblox knows nothing of holds nobody back)
+	refuse=false;Cast.guest(78);assert(#asked==2 and Cast.guest(78),"the next one waits for someone who will never come");table.clear(warned)
 	-- (one that never comes holds the others back for a while only)
 	Cast.guests={};ask(80);assert(Cast.guests[80] and ask(81)==nil and not Cast.guests[81]);clock+=9;ask(81);assert(Cast.guests[81]);Cast.guests={}
 	for id=100,112 do Cast.guest(id);clock+=.1 end;local n=0;for _ in Cast.guests do n+=1 end;assert(n<=Cast.GUESTS,"every one of them is kept: "..n);assert(Cast.guest(112) and not Cast.guests[100]);Cast.guest=ask
@@ -312,6 +321,16 @@ test("a name in cut letters when each of its letters is drawn, whole in Inter wh
 end)
 
 -- ------------------------------------------------------------------ its room
+test("a word in its room: whole when it can be, smaller, then cut; another word on the same label is measured again; it always ends",function()
+	local t=F.words(Gui.new("Frame",screens),23,"strong",C.ivory,{Name="Word"})
+	local function fit(said,room) for n=1,60 do if not K.fit(t,said,23,room) then return n end end error("« "..said.." » is measured for ever") end
+	fit("Bo",120);assert(t.Text=="Bo" and t.TextSize==23)
+	fit("The long long name of someone",120);assert(t.TextBounds.X<=120.5 and t.TextSize>=K.LEAST.read and t.Text~="The long long name of someone" and string.sub(t.Text,-3)=="…",t.Text.." "..t.TextSize)
+	fit("A longer name",120);assert(t.Text=="A longer name" and t.TextSize<23 and t.TextBounds.X<=120.5,t.Text.." "..t.TextSize)
+	fit("A longer name",400);assert(t.TextSize==23,"it stays small in a wide room")
+	fit("Bo",120);assert(t.Text=="Bo" and t.TextSize==23)
+	fit("WWWW",4);assert(#t.Text>0)
+end)
 test("on seven windows, with the longest names: each word has its room and can be read, each thing to press its 44 px",function()
 	local l=more(8)
 	l[1].name="xX_TheLegendaryNinja_XxX";l[2].name="WWWWWWWWWWWWWWWWWWWWWWWW";l[3].name="Élodie_du_quatre-vingt93";l[1].friend=true;l[3].here=false;l[4].friend=true;l[5].state="queue";l[5].friend=true;l[6].state="cup"

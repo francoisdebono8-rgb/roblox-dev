@@ -129,6 +129,8 @@ Tour.SCREENS={
 	-- (27/12, V8) who is first: the village's rivals stand for the best of every player
 	{name="classement",say="Les classements (flèches : un autre tableau ; Q : cette semaine)",open=function(T) T:counts() end,shut=function(T) T:counted() end},
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
+	-- (27/12) the market, for made-up Ryō: what he buys there is his until he leaves it
+	{name="marche",say="Le marché (flèches ; Q : un autre mur ; Entrée : acheter, pour de faux)",open=function(T) T:buys() end,shut=function(T) T:bought() end},
 	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)
 		local was=table.clone(now);was.ryo-=40;was.mastery=math.max(0,was.mastery-22);was.level=now.level
 		g:showPurse({was=was,now=now})
@@ -352,6 +354,35 @@ function Tour.taught(kits:any,action:string,q:any):any
 	end
 	out.trees=table.clone(kits.trees);out.trees[q.player]=tree
 	return out
+end
+-- (pure) The server's answer to what he buys or puts on at the tour's market: a new view of his profile.
+function Tour.sold(kits,action:string,id:string):any
+	local item=require(Shared.Shop).item(id)
+	local out=table.clone(kits)
+	local style={owned=table.clone(kits.style.owned),equipped=table.clone(kits.style.equipped)}
+	out.style=style
+	if not item then return out end
+	if action=="BuyItem" and item.ryo and not style.owned[id] and out.ryo>=item.ryo then style.owned[id]=true;out.ryo-=item.ryo
+	elseif action=="EquipItem" and (item.base or style.owned[id]) then style.equipped[item.slot]=id end
+	return out
+end
+Tour.PURSE=2400 -- his Ryō there
+function Tour:buys()
+	local panel=self.ui.shopPanel
+	if not panel then return end
+	local function new() return {state="ready",ryo=Tour.PURSE,style={owned={},equipped={}}} end
+	local kits=new()
+	self.sells={send=panel.send}
+	panel.send=function(action,q) task.delay(.4,function() kits=Tour.sold(kits,action,q.item);if self.sells and panel:shown() then panel:refresh(kits) end end) end
+	-- (he leaves it: it opens again, with all of his Ryō)
+	self.saying=function() if not panel:shown() then kits=new();panel:show(kits,"OUTFIT","market","TopHaori") end end
+	self.saying()
+end
+function Tour:bought()
+	self.saying=nil
+	local q,panel=self.sells,self.ui.shopPanel
+	self.sells=nil
+	if panel and q then panel:hide();panel.send=q.send end
 end
 Tour.ARTS=44 -- his ninja points there
 function Tour:trains()

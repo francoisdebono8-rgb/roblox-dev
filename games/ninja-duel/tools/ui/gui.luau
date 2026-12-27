@@ -541,7 +541,8 @@ function Gui.dump(root)
 			n.image={id=if type(made)=="table" and made.made then "mem:"..made.made.id else o.Image,c=c3(o.ImageColor3),a=1-o.ImageTransparency,mode=o.ScaleType.Name,slice={o.SliceCenter.Min.X,o.SliceCenter.Min.Y,o.SliceCenter.Max.X,o.SliceCenter.Max.Y},ss=o.SliceScale*b.s,
 				tile={o.TileSize.X.Offset*b.s+o.TileSize.X.Scale*b.w,o.TileSize.Y.Offset*b.s+o.TileSize.Y.Scale*b.h},rect={o.ImageRectOffset.X,o.ImageRectOffset.Y,o.ImageRectSize.X,o.ImageRectSize.Y}}
 		elseif r.class=="ViewportFrame" then
-			n.viewport=true
+			-- (27/12) ses copies noires, son trait (Client/InkBody), ne sont pas d'autres corps : elles ne se dessinent pas ici
+			n.viewport=o.Name~="Line" or nil
 			-- (26/12) un corps qui arrive ou s'en va
 			n.efface=o.ImageTransparency
 			-- (26/12) la tête filmée du combat (Client/FaceCam) : ses pièces et sa caméra, pour la voir où elle est vraiment

@@ -5,7 +5,8 @@
 --   the inside:  a black copy, a little larger and pushed away from the lens, of what stands out in front of him: his
 --                head, his hair, his hands, his forearms, the headband. Never of a part that is under a cloth.
 -- He then moves like a drawing, by twelve images a second (IB.STEP): less to draw, and the line never lags behind him.
---   IB.new(f,{px,z})   f: MovePreview.shot's; px: the line's width in points; z: his layer
+--   IB.new(f,{px,z,around})   f: MovePreview.shot's; px: the line's width in points; z: his layer; `around`: how many copies make the
+--                             line (a small picture that stands still asks for few: Client/MarketPoster)
 --   ink:follow()       after each pose; ink:fade(faint); ink:gone()
 -- Presentation only.
 local IB={}
@@ -64,7 +65,7 @@ function IB.new(f,o)
 	local look=f.cam.CFrame
 	vp.Ambient=IB.AMBIENT;vp.LightColor=IB.LIGHT;vp.LightDirection=look:VectorToWorldSpace(IB.FROM)
 	-- the outside
-	for i=1,if high<IB.SMALL then IB.AROUND_SMALL else IB.AROUND do
+	for i=1,o.around or (if high<IB.SMALL then IB.AROUND_SMALL else IB.AROUND) do
 		local line=Instance.new("ViewportFrame")
 		line.Name="Line";line.BackgroundTransparency=1;line.Size=vp.Size;line.AnchorPoint=vp.AnchorPoint;line.ZIndex=(o.z or vp.ZIndex)-1
 		line.ImageColor3=Color3.new();line.ImageTransparency=1;line.CurrentCamera=f.cam

@@ -227,6 +227,29 @@ test("the face of the moment, the DESIGN's list: the blow for a third of a secon
 	assert(m({health=0})=="shut" and m({},"won")=="joy" and m({},"lost")=="shut" and F.mood(nil)=="calm")
 	for _,mood in F.FACES do assert(H.load("Client/InkPictures")["face_"..mood],mood.." is not drawn") end
 end)
+test("the frame he bought for his face is round it: a ring of its colour, nothing for the plain ink",function()
+	local Style,Shop=H.load("Shared/CatalogStyle"),H.load("Shared/Shop")
+	-- (every frame that is sold or earned has its colour, and a colour of its own)
+	local seen={}
+	for _,item in Shop.Items do if item.slot=="frame" then
+		local c=Style.frame({frame=item.id})
+		if item.base then assert(c==nil,"the plain ink is a frame") else assert(c and not seen[c:ToHex()],item.id);seen[c:ToHex()]=true end
+	end end
+	assert(Style.frame(nil)==nil and Style.frame({})==nil and Style.frame({frame="Nothing"})==nil)
+	table.clear(frames)
+	local ui=screen(1600,900)
+	local fight=F.new(ui);fight.on=true
+	local h,b=fighter("Lion",{looks={frame="FrameLeaf"}}),fighter("Leaf",{looks={frame="FramePlain"}})
+	fight:draw(duel(h,b),h,b)
+	local q=fight.mine
+	assert(q.frame.Visible and q.frame.ImageColor3==Style.frame(h.looks) and not fight.his.frame.Visible)
+	-- (it stands out of the disc on every side, and stays under it)
+	local d,f=q.disc,q.frame
+	assert(f.AbsolutePosition.X<d.AbsolutePosition.X-3 and f.AbsolutePosition.Y<d.AbsolutePosition.Y-3 and f.AbsoluteSize.X>d.AbsoluteSize.X+6 and f.ZIndex<d.ZIndex)
+	-- another fighter, another frame; none
+	h.looks={frame="FrameStorm"};b.looks={frame="FrameVermilion"};fight:draw(duel(h,b),h,b);assert(q.frame.ImageColor3==Style.frame(h.looks) and fight.his.frame.Visible and fight.his.frame.ImageColor3==Style.frame(b.looks))
+	h.looks=nil;fight:draw(duel(h,b),h,b);assert(not q.frame.Visible)
+end)
 test("a line of the fight in small letters, the keys as they are on the keyboard",function()
 	assert(F.line("KNOCK AWAY • E TO CHASE")=="Knock away • E to chase",F.line("KNOCK AWAY • E TO CHASE"))
 	assert(F.line("HIT = Q TO ESCAPE")=="Hit = Q to escape")

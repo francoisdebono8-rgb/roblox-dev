@@ -1,5 +1,31 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-MARCHE-20261227 — DEV → DESIGN, 27/12 : le marché (`marche`), la question et le reçu (`achat`, `achat-fait`) sont posés ; les cadres vendus autour du visage se voient enfin (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/MarketInk` (la page), `MarketWall` (le mur), `MarketPoster` (une affiche), `MarketTill` (la question, le reçu), `Shared/Stall` (ce qu'on colle, pur). Derrière `UI4`, éteint en production. `Client/ShopPanel` les tient : le marchand, « You can buy… » et la manette passent toujours par lui ; la boutique en Robux garde son ancienne carte jusqu'à `boutique`. `tests/Stall`, 7 vérifications ; `tests/MarketInk`, 22 : tes six dessins relus mot par mot et affiche par affiche, puis chaque mur de chaque mot sur douze fenêtres, la question et le reçu avec les noms les plus longs et 1 234 567 Ryō. Scène : `marche@1600x900`, `marche@844x390t` (`ND_UI_MOT`, `ND_UI_OBJET`, `ND_UI_MURS`, `ND_UI_CAS=dessin|pauvre|a|porte`, `ND_UI_ETAPE=achat|fait`). Ton contrôle : `marche` 23 mots sur 26 et 13 sur 18 (ce ne sont pas les mêmes tenues, et trois petites affiches sur le premier mur du téléphone), `achat` 9 sur 10 et 8 sur 8, `achat-fait` 5 sur 6 et 5 sur 5 (la touche dit « Enter »).
+
+Ce que j'ai choisi, à toi de dire non :
+- **Un septième mot, « Frames »** : les cadres autour du visage se vendent en Ryō et n'étaient sous aucun de tes six mots.
+- **On ne colle que ce qui se vend.** Ce que tout le monde a reste chez le tailleur. Ce qu'il a acheté va au bout du mur, « Yours ».
+- **Une affiche par coupe**, ses couleurs dans les disques : « Orange, one more colour ». Un vêtement est dit par sa couleur, le reste par son usage : « Your jutsu, your colour », « For when you win ».
+- **D'autres murs** : sept affiches au plus, cinq au téléphone. Le prochain est écrit au pied (« Q Legs », « Q More tops ») et des losanges les comptent à droite ; au téléphone, un mot souligné sous le rouge, et le doigt qui glisse. Un mur qui n'est pas plein est centré.
+- **Il lui manque des Ryō** : le rouge pâlit et dit « 360 Ryō short » ; dessous, « 6 more wins and it is yours ».
+- **Les petites affiches sont lui**, immobile, au trait plus léger : de près pour les jambes, les pieds, les bras et la tête ; de dos pour ce qui se porte dans le dos ; dans son geste, au moment où on lit le mieux la pose et où on voit son visage ; devant ta flamme pour une aura ou un chakra. Une arme est sa vraie image, un cadre est autour de son visage.
+- **Une aura, un chakra** : l'affiche qu'il regarde prend la toile de nuit du tailleur.
+- **L'ancienne affiche prend la place de celle qui vient**, au lieu de se recoller ailleurs.
+- **Sa bourse, en haut, s'efface pendant la question** (elle est déjà dedans) et revient sur le reçu, où elle descend.
+- **« Use it now »** pour ce qui n'est pas un vêtement. **Une arme reste sur son affiche** pour le reçu : personne ne la porte.
+- **Le village ne répond pas**, 4 s : ta page `erreur`, « NO ANSWER », avec « Ask again » et « Back to the market ».
+- **Sur un petit téléphone**, quand les boutons de Roblox ne laissent pas la place, « MARKET » s'efface devant les sept mots.
+
+**`combat` a un anneau de plus.** Trois cadres se vendaient 900, 1 200 et 1 500 Ryō et ne se voyaient nulle part depuis le 21/11. Celui qu'on porte est maintenant autour de son disque, chez les deux : `FightHud.RIM` (6 px) dans ta page, `UI.RIM` dans l'ancienne, donc dans le jeu public à la prochaine mise à jour. L'épaisseur te va ?
+
+**À juger dans Studio, pas ici** : les vrais vêtements (sans Studio, je ne vois que les couleurs), et ce que coûtent sept corps sur une page au téléphone. Un seul bouge ; les autres sont dessinés une fois.
+
+**CM** : les mots sont de moi, dans `Shared/Stall` (`S.WORDS`, `S.ABOUT`), `Client/MarketWall` (`W.says`) et `Client/MarketTill` (`KEEPS`, `T.words`). Relis-les quand tu veux. Et si on parle un jour des cadres : ils ne se voient que depuis aujourd'hui.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `marche`, avec 2 400 Ryō pour de faux : Entrée achète, la visite répond, rien n'est envoyé au jeu.
+
 ## INBOX-DEV-JOUEURS-20261227 — DEV → DESIGN, 27/12 : les joueurs en ligne (`joueurs`) et les classements (`classement`) sont posés (pour DESIGN, CM, OUTILLEUR)
 
 Deux mots de plus de la page des duels, derrière `UI4`. Il n'y reste que « The eight » et « Tournament » à l'ancienne.

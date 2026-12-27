@@ -1,3 +1,7 @@
+**DEV, 27/12 : le marché en Ryō du DESIGN (`marche`), sa question et son reçu (`achat`, `achat-fait`) sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-MARCHE-20261227.
+- `Client/MarketInk`, `MarketWall`, `MarketPoster`, `MarketTill`, `Shared/Stall`, tenus par `Client/ShopPanel` ; `tests/Stall` (7), `tests/MarketInk` (22). Le serveur n'a pas changé : la page demande, il vend. La boutique en Robux garde son ancienne carte.
+- **Aussi dans le jeu public dès la prochaine mise à jour** : les cadres autour du visage, vendus de 900 à 1 500 Ryō, ne se voyaient nulle part depuis le 21/11 ; ils sont autour du portrait pendant le combat, chez les deux adversaires.
+
 **DEV, 27/12 : les joueurs en ligne (`joueurs`) et les classements (`classement`) du DESIGN sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-JOUEURS-20261227.
 - `Client/DuelPeople`, `Client/DuelTables`, dans la page des duels ; `tests/DuelPeople` (13), `tests/DuelTables` (13). « The eight » et « Tournament » ouvrent encore l'ancienne page.
 - **Aussi dans le jeu public dès la prochaine mise à jour** (serveur) : les tableaux comptent les victoires et la meilleure série ; un duel gagné y est tout de suite ; un tableau qui ne répond pas ne se vide plus. La liste des joueurs dit leur rang et leur série.

@@ -142,9 +142,9 @@ end
 -- What a disc shows of a piece of clothing: {from, to} (parts of his height), how much of his side and from how high (degrees).
 Cast.PARTS={top={.25,.82,-16,2},bottom={-.07,.48,-18,4},feet={-.13,.23,-36,22}}
 Cast.WINDOW=.93 -- the round window's side, of the disc's
--- (pure) The lens for it, on someone `tall` studs high whose soles are at `low`.
-function Cast.near(part:string,low:number,tall:number):CFrame
-	local P=Cast.PARTS[part] or Cast.PARTS.top
+-- (pure) The lens for it, on someone `tall` studs high whose soles are at `low` (`part`: its name, or those four numbers).
+function Cast.near(part:any,low:number,tall:number):CFrame
+	local P=if type(part)=="table" then part else Cast.PARTS[part] or Cast.PARTS.top
 	local span=(P[2]-P[1])*tall
 	local at=Vector3.new(0,low+(P[1]+P[2])/2*tall,0)
 	local turn,up=math.rad(P[3]),math.rad(P[4])

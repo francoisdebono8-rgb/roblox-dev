@@ -183,6 +183,17 @@ test("a fight speaks plainly: the key to press or one short thing, no engine wor
 	assert(seen>120,"the server's words were not read: "..seen)
 end)
 
+-- (27/12, DEV) three frames for the face-cam are sold for Ryō, and nothing drew them
+test("the frame he bought is round his face-cam's case, in its colour; the plain ink adds nothing",function()
+	local UI=H.load("Client/UI")
+	local Style=H.load("Shared/CatalogStyle")
+	local widget={rimStroke={Thickness=0}}
+	UI.framed(widget,{looks={frame="FrameVermilion"}});assert(widget.rimStroke.Thickness==UI.RIM and widget.rimStroke.Color==Style.frame({frame="FrameVermilion"}) and widget.rimStroke.Color~=nil)
+	UI.framed(widget,{looks={frame="FrameLeaf"}});assert(widget.rimStroke.Color==Style.frame({frame="FrameLeaf"}))
+	UI.framed(widget,{looks={frame="FramePlain"}});assert(widget.rimStroke.Thickness==0)
+	UI.framed(widget,{looks={frame="FrameLeaf"}});UI.framed(widget,{});assert(widget.rimStroke.Thickness==0);UI.framed({},nil)
+end)
+
 -- (23/12, the playtest F134, F192) the bar was empty past 300: it is his level's now
 test("the card's bar runs from what he had to what he has, through the level he gains",function()
 	local UI=H.load("Client/UI")

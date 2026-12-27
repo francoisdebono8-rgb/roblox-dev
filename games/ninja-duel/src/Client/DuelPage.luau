@@ -11,6 +11,8 @@
 -- A part: P.new(page) → {name, root, brush}, part:fill(kits), part:lay(L), part:step(t,dt), part:go(), part:second(),
 -- part:move(x,y), part:leave(), part.button (what a pad starts on), part.other (what Q says).
 -- It sends what that page sent. Presentation only.
+-- (27/12) Another page of words is the same one with another `spec` (Client/MarketInk): its names, its title, its words, what
+-- each shows; its own places (WIDE, PHONE) and its own ground (D:paper, D:spread, D:dawn).
 local RunService=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
@@ -28,6 +30,7 @@ D.PHONE={w=844,h=390,title={76,12,26},tabs={214,32,15,24,6,6},disc={16,8,46},che
 D.CUT={gap=.5/14,shift=1.15/14}
 D.TABS={{id="ladder",name="Ranked"},{id="rivals",name="The eight"},{id="players",name="Players"},{id="cup",name="Tournament"},{id="ranks",name="Tables"}}
 D.NEW={ladder="DuelWall",players="DuelPeople",ranks="DuelTables"}
+D.SPEC={name="DuelPage",title="DUELS",tabs=D.TABS,new=D.NEW,first="ladder"}
 D.RIDGES,D.BRUSH,D.PALE,D.DIM,D.GREY=Color3.fromHex("#5E79C4"),Color3.fromHex("#4A66B8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF"),Color3.fromHex("#26315C")
 D.REST=.8 -- s
 
@@ -60,11 +63,13 @@ end
 
 -- Where each word starts: the drawing's own step (its letters', `letter` each, and `gap`), never closer than 8 to the one
 -- before; on a small screen the gaps give until the last word ends before `finish`.
-function D.steps(x:number,wide:{number},letter:number,gap:number,finish:number):{number}
-	return D.stepsOf(x,wide,function(i) return #D.TABS[i].name*letter+gap end,finish)
+-- `least`: what is kept between two of them when there is room for it.
+function D.steps(x:number,wide:{number},letter:number,gap:number,finish:number,tabs:any?,least:number?):{number}
+	local words=tabs or D.TABS
+	return D.stepsOf(x,wide,function(i,w) return math.max(#words[i].name*letter+gap,w+(least or 0)) end,finish)
 end
 -- (the same for any row of words: `drawn`, the drawing's own step after the i-th)
-function D.stepsOf(x:number,wide:{number},drawn:(number)->number,finish:number):{number}
+function D.stepsOf(x:number,wide:{number},drawn:(number,number)->number,finish:number):{number}
 	local function lay(step)
 		local out,at={},x
 		for i,w in wide do out[i]=at;at+=math.max(step(i,w),w+8) end
@@ -80,18 +85,17 @@ function D.stepsOf(x:number,wide:{number},drawn:(number)->number,finish:number):
 end
 
 -- ------------------------------------------------------------------ making
-function D.new(gui,glass,actions)
-	local self=setmetatable({gui=gui,actions=actions or {},open=false,parts={},tab=nil},D)
-	local ground=K.make("Frame",glass or gui,{Name="DuelPageGround",BackgroundColor3=C.night,BorderSizePixel=0,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=if glass then 50 else 59})
+function D.new(gui,glass,actions,spec,class)
+	spec=spec or D.SPEC
+	local self=setmetatable({gui=gui,actions=actions or {},open=false,parts={},tab=nil,spec=spec,stay=1},class or D)
+	local ground=K.make("Frame",glass or gui,{Name=spec.name.."Ground",BackgroundColor3=C.night,BorderSizePixel=0,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=if glass then 50 else 59})
 	self.ground=ground
-	self.dots=I.draw(ground,"band",C.ivory,{ImageTransparency=.92,ZIndex=1})
-	self.ridges=I.draw(ground,"ridges",D.RIDGES,{ImageTransparency=.74,ZIndex=2})
-	self.brush=I.draw(ground,"sp_duels",D.BRUSH,{ImageTransparency=.1,ZIndex=3})
+	self:paper(ground)
 	-- (every click stops here: none reaches the village behind)
-	local root=K.make("TextButton",gui,{Name="DuelPage",Text="",AutoButtonColor=false,Selectable=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,Active=true,ZIndex=60})
+	local root=K.make("TextButton",gui,{Name=spec.name,Text="",AutoButtonColor=false,Selectable=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,Active=true,ZIndex=60})
 	self.root=root
 	self.tabWords={}
-	for i,q in D.TABS do
+	for i,q in spec.tabs do
 		local w=F.words(root,21,"strong",D.DIM,{Name="Tab_"..q.id,Text=q.name,ZIndex=6})
 		local b=self:press("Go_"..q.id,function() self:turnTo(q.id) end)
 		self.tabWords[i]={id=q.id,word=w,button=b}
@@ -106,9 +110,15 @@ function D.new(gui,glass,actions)
 	self.conn=RunService.RenderStepped:Connect(function(dt)
 		if not self.open then return end
 		local ok,err=pcall(self.step,self,math.min(dt,.05))
-		if not ok and self.told~=err then self.told=err;warn("[DuelPage] "..tostring(err)) end
+		if not ok and self.told~=err then self.told=err;warn("["..spec.name.."] "..tostring(err)) end
 	end)
 	return self
+end
+-- Its ground: the night, its dots, its ridges, a brush behind whoever is shown.
+function D:paper(ground)
+	self.dots=I.draw(ground,"band",C.ivory,{ImageTransparency=.92,ZIndex=1})
+	self.ridges=I.draw(ground,"ridges",D.RIDGES,{ImageTransparency=.74,ZIndex=2})
+	self.brush=I.draw(ground,"sp_duels",D.BRUSH,{ImageTransparency=.1,ZIndex=3})
 end
 -- Something to press over the page: nothing of it is seen.
 function D:press(name:string,act,parent)
@@ -146,7 +156,7 @@ function D:show(kits,tab:string?)
 	self.open=true
 	self.t0=os.clock();self.still=K.reduced()
 	self.ground.Visible=true;self.root.Visible=true
-	self:turnTo(tab or self.tab or "ladder",true)
+	self:turnTo(tab or self.tab or self.spec.first,true)
 	K.sound("open")
 end
 function D:hide()
@@ -157,19 +167,20 @@ function D:hide()
 	pcall(function() local GS=game:GetService("GuiService");if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(self.root) then GS.SelectedObject=nil end end)
 end
 function D:turnTo(tab:string,fresh:boolean?)
-	local name=D.NEW[tab]
+	local name=self.spec.new[tab]
 	if not name then if self.actions.before then self.actions.before(tab) end return end
 	if self.tab==tab and self.part and not fresh then return end
-	if self.part then self.part:leave() end
+	-- (several words can be the same part's: it turns to its own page)
+	local part=self.parts[name]
+	if self.part and self.part~=part then self.part:leave() end
 	self.tab=tab
-	local part=self.parts[tab]
-	if not part then part=require((script.Parent::any)[name]).new(self);self.parts[tab]=part end
+	if not part then part=require((script.Parent::any)[name]).new(self);self.parts[name]=part end
 	self.part=part
 	part.root.Visible=true
 	-- (its own clock: what it shows comes when its word is pressed)
 	self.t1=os.clock()
 	part:fill(self.kits)
-	I.show(self.brush,part.brush[1])
+	if self.brush and part.brush then I.show(self.brush,part.brush[1]) end
 	self.laid=nil
 	if not fresh then K.sound("brush") end
 	self:lay()
@@ -177,9 +188,9 @@ function D:turnTo(tab:string,fresh:boolean?)
 end
 -- The next word, or the one before (a pad's R1 and L1).
 function D:turn(step:number)
-	local at=1
-	for i,q in D.TABS do if q.id==self.tab then at=i end end
-	self:turnTo(D.TABS[(at-1+step)%#D.TABS+1].id)
+	local at,tabs=1,self.spec.tabs
+	for i,q in tabs do if q.id==self.tab then at=i end end
+	self:turnTo(tabs[(at-1+step)%#tabs+1].id)
 end
 function D:refresh(kits)
 	self.kits=kits or self.kits
@@ -200,8 +211,8 @@ function D:lay()
 	local seal=self:seal()
 	if self.laid==seal then return end
 	local view=self.gui.AbsoluteSize
-	local M,u=D.measures(view.X,view.Y)
-	local phone=M==D.PHONE
+	local M,u=self.measures(view.X,view.Y)
+	local phone=M==self.PHONE
 	local hand=D.hand()
 	local off=self.gui.AbsolutePosition-self.ground.AbsolutePosition
 	local glass=self.ground.AbsoluteSize
@@ -214,13 +225,7 @@ function D:lay()
 	function L.put(t,x,baseline,z,words) if words then t.Text=words end;t.TextSize=z;t.Size=UDim2.fromOffset(0,z);t.Position=UDim2.fromOffset(x,baseline-z*F.BASE/F.EM) end
 	self.L=L
 	local px,size,put,low=L.px,L.size,L.put,L.low
-	-- the ground: its ridges at the foot, its dots at the head, its brush behind whoever is shown
-	I.band(self.dots,phone,u,glass.X)
-	local g=M.ridges;self.ridges.Size=UDim2.fromOffset(glass.X,px(g[2]));self.ridges.Position=UDim2.fromOffset(0,off.Y+low(g[1]))
-	local b=self.part.brush
-	local z=b[4]*M.h
-	self.brush.Size=UDim2.fromOffset(px(z),px(z))
-	self.brush.Position=UDim2.fromOffset(off.X+(if b[2]>=0 then L.right(b[2]*M.w) else px(b[2]*M.w)),off.Y+px((if phone and b[5] then b[5] else b[3])*M.h))
+	self:spread(L)
 	-- its name, right of Roblox's own buttons, and its words with it
 	local bar=K.bar()
 	local push=if bar>0 and phone then math.max(0,bar+12-px(M.disc[1])) elseif bar>0 and px(M.title[2])<58 then math.max(0,bar+14-px(M.title[1])) else 0
@@ -228,13 +233,17 @@ function D:lay()
 	if self.nameFor~=px(M.title[3]) then
 		self.nameFor=px(M.title[3])
 		if self.name then self.name.gui:Destroy() end
-		self.name=I.word(self.root,self.nameFor,C.ivory,{Name="Title",ZIndex=6},D.CUT);self.name.set("DUELS",true)
+		self.name=I.word(self.root,self.nameFor,C.ivory,{Name="Title",ZIndex=6},D.CUT);self.name.set(self.spec.title,true)
 	end
 	self.name.gui.Position=UDim2.fromOffset(px(M.title[1])+push,px(M.title[2]))
 	local T=M.tabs
 	local ts=size(T[3])
 	local wide={};for i,q in self.tabWords do q.word.TextSize=ts;wide[i]=q.word.TextBounds.X end
-	local at=D.steps(px(T[1])+push,wide,px(T[3]*.56),px(T[4]),view.X-px(24))
+	local finish=self:finish(L)
+	local at=D.steps(px(T[1])+push,wide,px(T[3]*.56),px(T[4]),finish,self.spec.tabs,px(self.spec.least or 0))
+	-- (no room left for its name between Roblox's own buttons and what stands at the right: the words take its place)
+	self.unnamed=at[#at]+wide[#wide]>finish+1
+	if self.unnamed then at=D.steps(px(M.title[1])+push,wide,px(T[3]*.56),px(T[4]),finish,self.spec.tabs,px(self.spec.least or 0)) end
 	for i,q in self.tabWords do
 		local on=q.id==self.tab
 		put(q.word,at[i],px(T[2]),ts);q.word.TextColor3=if on then C.ivory else D.DIM
@@ -243,7 +252,7 @@ function D:lay()
 		local from=if i>1 then (at[i-1]+wide[i-1]+at[i])/2 else at[i]-12
 		local to=if at[i+1] then (at[i]+wide[i]+at[i+1])/2 else at[i]+wide[i]+12
 		q.button.Position=UDim2.fromOffset(from,px(T[2])-ts*.4-tall/2);q.button.Size=UDim2.fromOffset(to-from,tall)
-		if on then self.under.Position=UDim2.fromOffset(at[i]-px(3),px(T[2]+T[6]));self.under.Size=UDim2.fromOffset(px(#D.TABS[i].name*T[3]*.56+8),px(T[5])) end
+		if on then self.under.Position=UDim2.fromOffset(at[i]-px(3),px(T[2]+T[6]));self.under.Size=UDim2.fromOffset(px(#self.spec.tabs[i].name*T[3]*.56+8),px(T[5])) end
 	end
 	-- the ways out: a key and a word; under a finger, a disc
 	local finger=hand=="touch"
@@ -274,7 +283,27 @@ function D:lay()
 	self.laid=self:seal()
 end
 
+-- Its ridges at the foot, its dots at the head, its brush behind whoever is shown.
+function D:spread(L)
+	local M,px,off=L.M,L.px,L.off
+	I.band(self.dots,L.phone,L.u,L.glass.X)
+	local g=M.ridges;self.ridges.Size=UDim2.fromOffset(L.glass.X,px(g[2]));self.ridges.Position=UDim2.fromOffset(0,off.Y+L.low(g[1]))
+	local b=self.part.brush
+	local z=b[4]*M.h
+	self.brush.Size=UDim2.fromOffset(px(z),px(z))
+	self.brush.Position=UDim2.fromOffset(off.X+(if b[2]>=0 then L.right(b[2]*M.w) else px(b[2]*M.w)),off.Y+px((if L.phone and b[5] then b[5] else b[3])*M.h))
+end
+-- Where its words must end (px).
+function D:finish(L):number return L.view.X-L.px(24) end
+
 -- ------------------------------------------------------------------ what moves
+-- Its ground, as the page comes (`t`) and as a word is turned to (`t1`), s.
+function D:dawn(t:number,t1:number)
+	local ease=D.ease
+	self.ground.BackgroundTransparency=1-ease(t,0,.16)
+	self.dots.ImageTransparency=1-.08*ease(t,.1,.3);self.ridges.ImageTransparency=1-.26*ease(t,.04,.3)
+	self.brush.ImageTransparency=1-.9*ease(t1,.06,.28)
+end
 function D:step(dt:number)
 	self:lay()
 	local now=os.clock()
@@ -282,16 +311,16 @@ function D:step(dt:number)
 	local t1=if self.still then 99 else now-self.t1
 	local ease=D.ease
 	-- (all of it has come: only what this word shows goes on)
-	if t>D.REST and t1>D.REST and self.rested==self.laid then self.part:step(t1,dt) return end
+	-- (`stay`: a part can ask the page's own words to go, for something it shows alone)
+	local stay=self.stay
+	if t>D.REST and t1>D.REST and self.rested==self.laid and self.stood==stay then self.part:step(t1,dt) return end
 	if t>D.REST and t1>D.REST then self.rested=self.laid else self.rested=nil end
-	local night=ease(t,0,.16)
-	self.ground.BackgroundTransparency=1-night
-	self.dots.ImageTransparency=1-.08*ease(t,.1,.3);self.ridges.ImageTransparency=1-.26*ease(t,.04,.3)
-	self.brush.ImageTransparency=1-.9*ease(t1,.06,.28)
-	self.name.gui.Visible=t>.08
-	for i,q in self.tabWords do q.word.TextTransparency=1-ease(t,.10+i*.03,.18) end
-	self.under.ImageTransparency=1-ease(t1,.10,.18)
-	local way=1-ease(t,.2,.2)
+	self.stood=stay
+	self:dawn(t,t1)
+	self.name.gui.Visible=t>.08 and stay>.5 and not self.unnamed
+	for i,q in self.tabWords do q.word.TextTransparency=1-ease(t,.10+i*.03,.18)*stay end
+	self.under.ImageTransparency=1-ease(t1,.10,.18)*stay
+	local way=1-ease(t,.2,.2)*stay
 	self.backWord.TextTransparency=way;self.otherWord.TextTransparency=way;self.backDisc.ImageTransparency=way;self.chevron.ImageTransparency=way
 	for _,k in {self.backKey,self.otherKey} do k.cap.BackgroundTransparency=way;k.text.TextTransparency=way end
 	self.part:step(t1,dt)

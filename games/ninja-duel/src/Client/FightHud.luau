@@ -16,6 +16,7 @@ local Players=game:GetService("Players")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Controls=require(Shared.Controls)
 local Text=require(Shared.Text)
+local Style=require(Shared.CatalogStyle)
 local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local C=I.C
@@ -42,6 +43,7 @@ F.RIVAL=Color3.fromHex("#5A2B3A")
 F.LOWLIFE=.35
 F.STRUCK=.35 -- s his face says the blow
 F.FACES={"calm","focus","hurt","tired","smug","rage","wow","shut","joy"}
+F.RIM=6 -- px of the drawing: how far the frame he bought for his face stands out of his disc
 F.DRAWN={"disc","stroke","duel_life","duel_life_r","signs","sp_shop"}
 
 -- ------------------------------------------------------------------ pure
@@ -296,6 +298,8 @@ function F:side(right:boolean)
 	local r=self.root
 	local s={right=right,lag={x=1},life=1,moodAt=0}
 	s.wash=I.draw(r,"stroke",C.night,{ImageTransparency=.2,ZIndex=1});if right then mirror(s.wash,720,132) end
+	-- (27/12, DEV) the frame he bought for his face: a ring of its colour round the disc (Shared/CatalogStyle.frame)
+	s.frame=I.draw(r,"disc",C.ivory,{Name="Frame",Visible=false,ZIndex=1})
 	s.disc=I.draw(r,"disc",if right then F.RIVAL else C.indigo,{ImageTransparency=.05,ZIndex=2})
 	s.face=K.make("Frame",r,{Name="Face",BackgroundTransparency=1,ZIndex=3})
 	s.name=line(r,24,"heavy",C.ivory,{Name="Name",ZIndex=3,TextXAlignment=if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,AnchorPoint=Vector2.new(if right then 1 else 0,0)})
@@ -404,6 +408,7 @@ function F:place(view:Vector2,n:number)
 			g.Position=if right then UDim2.new(1,-px(b[1]+w),0,px(b[2])) else UDim2.fromOffset(px(from+b[1]),px(b[2]))
 		end
 		box(q.wash,F.SIDE.wash,cut);box(q.disc,F.SIDE.disc)
+		local d,rim=F.SIDE.disc,F.RIM;box(q.frame,{d[1]-rim,d[2]-rim,d[3]+rim*2,d[4]+rim*2})
 		local fc=F.SIDE.face
 		box(q.face,{fc[1]-fc[3]/2,fc[2],fc[3],fc[4]})
 		local function words(t,b)
@@ -529,6 +534,13 @@ function F:draw(data,h,b,pad)
 		local q,a,foe=pair[1],pair[2],pair[3]
 		q.actor=a
 		set(q.name,"Text",person(ui,a,data,a==h))
+		local worn=a.looks and a.looks.frame or false
+		if q.framed~=worn then
+			q.framed=worn
+			local c=Style.frame(a.looks)
+			q.frame.Visible=c~=nil
+			if c then q.frame.ImageColor3=c end
+		end
 		local ratio=math.clamp((a.health or 0)/math.max(a.maxHealth or 1,1),0,1)
 		-- (another fight, another fighter, or the first sight of him: nothing has just been taken)
 		if q.of~=a.id..tostring(data.epoch)..tostring(data.round) then q.of=a.id..tostring(data.epoch)..tostring(data.round);q.life=ratio;q.lag.x=ratio;self.struck[q]=nil end

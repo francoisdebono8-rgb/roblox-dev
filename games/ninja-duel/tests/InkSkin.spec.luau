@@ -65,9 +65,11 @@ test("every page made with the DESIGN's kit keeps its colours, whatever its size
 			-- (a sheet that hangs in the world is marked piece by piece: Client/TalkTag)
 			if not own and class~="BillboardGui" and (last=="gui" or last=="glass" or last=="layer") then top(name,file) end
 		end
+		-- (27/12) the pages made on Client/DuelPage: their name, their ground's
+		for name in string.gmatch(src,'%.SPEC={name="(%w+)"') do top(name,file);top(name.."Ground",file) end
 	end
 	assert(files>=14,"only "..files.." files")
-	for _,name in {"DuelPage","DuelPageGround","CreatorPage","CreatorGround","RankPath","FightPoster","NinjaDuelSay","PageMenu","Dressing4"} do assert(seen[name],name.." was not looked at") end
+	for _,name in {"DuelPage","DuelPageGround","MarketPage","MarketPageGround","CreatorPage","CreatorGround","RankPath","FightPoster","NinjaDuelSay","PageMenu","Dressing4"} do assert(seen[name],name.." was not looked at") end
 	-- (the ones whose sheets are made by Client/Glass)
 	for _,name in {"NinjaDuelAskGlass","NinjaDuelCurtain","NinjaDuelCurtainGlass","NinjaDuelTalkGlass"} do assert(S.OWN[name],name) end
 	assert(not skin:skipped(piece("Frame",{Name="Shop",Parent={Name="NinjaDuelHUD"}})),"everything is left alone")
