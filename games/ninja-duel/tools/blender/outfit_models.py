@@ -432,9 +432,12 @@ def lapel(o, slot, width=.34, raise_=.035):
     zf = -(S.z / 2 + .07) / K - raise_
     pts = [Vector((lerp(-.32, .62, k / 11), S.y / 2 + .02 - k / 11 * S.y * .9, zf)) for k in range(12)]
     pc = o.add("UpperTorso", slot, name="Lapel")
+    # (27/12, seen in ND-A99: the cream band read grey in the forest's sun) a thin band's smooth
+    # normals bend toward its sides at every corner; faceted, its face is lit as the cloth is
+    pc.flat = True
     rows = [[p + Vector((-width / 2, 0, .02)) for p in pts], [p + Vector((-width / 2 + .02, 0, -.015)) for p in pts],
             [p + Vector((width / 2 - .02, 0, -.015)) for p in pts], [p + Vector((width / 2, 0, .02)) for p in pts]]
-    loft(pc, rows, shade(.95, .04), cap0=True, cap1=True, closed=False)
+    loft(pc, rows, shade(1.0, .02), cap0=True, cap1=True, closed=False)
     neck = o.add("UpperTorso", slot, name="NeckBand")
     collar(neck, "UpperTorso", h=.1, open_front=1.5, flare=.03, thick=.04, neck=(.66, .6))
     # (26/12, the creases check on the fighters' body, heavy blow: skin in the crossed opening)
@@ -452,9 +455,10 @@ def obi(o, slot, knot_side=1):
     up = o.add("UpperTorso", slot, name="Obi")
     # (26/12, the creases check: skin just above the sash at the back, the chest leaning into a
     # blow) the sash rises higher on the chest, over where the jacket's halves part
-    ribbed(up, "UpperTorso", .7, 1.12, pad=.13, ribs=1, depth=.012, rings_per=4)
+    # (27/12, still a sliver at the back in guard) its lower half goes up under the chest's too
+    ribbed(up, "UpperTorso", .64, 1.16, pad=.13, ribs=1, depth=.012, rings_per=4)
     lo = o.add("LowerTorso", slot, name="ObiLow")
-    ribbed(lo, "LowerTorso", -.1, .5, pad=.15, ribs=1, depth=.012, rings_per=4)
+    ribbed(lo, "LowerTorso", -.3, .5, pad=.15, ribs=1, depth=.012, rings_per=4)
     S = size("LowerTorso")
     knot = o.add("LowerTorso", slot, name="Knot")
     box(knot, (knot_side * .62, .12, -(S.z / 2 + .2)), (.16, .13, .05), shade(.9, .04))
@@ -478,7 +482,7 @@ def tunic_body(o, slot="Cloth", lower_h=.6, collar_v=True, sleeve=.55, seed=0.0,
     if collar_v and trim:
         lapel(o, trim)
     lo = o.add("LowerTorso", slot)
-    shell(lo, "LowerTorso", -.35, max(lower_h, 1.0) if skirt else lower_h + .05, pad=.1, flare1=.06, folds=.02, seed=seed + 1,
+    shell(lo, "LowerTorso", -.45, max(lower_h, 1.0) if skirt else lower_h + .05, pad=.1, flare1=.06, folds=.02, seed=seed + 1,
           hem=not skirt)
     if skirt:   # the jacket's skirt: a short panel before and behind each thigh, swinging with it
         thigh_tails(o, slot, .62, y_top=-.06, pad=.12, flare=.22, folds=.025, seed=seed + 3)

@@ -216,10 +216,14 @@ def novice_idle():
                          "LA": {"swing": 2, "spread": 9, "bend": 16}, "RA": {"swing": 6, "spread": 11, "bend": 12}})
     left = {"root": {"turn": -2, "x": 0.08}, "Waist": {"turn": 8}, "Neck": {"turn": 34, "pitch": 2}}
     up = {"root": {"turn": -4, "x": 0.02}, "Waist": {"turn": 2, "pitch": -5}, "Neck": {"turn": 6, "pitch": -16}}
+    # (27/12, DESIGN, ENVIRONNEMENT n° 8: « la peau traverse la tunique, surtout le bras replié dans
+    # le dos au repos ») the hand no longer goes round behind the head: the forearm folded behind it
+    # crossed the tunic's back. He scratches the side of his head instead, the elbow out to the side,
+    # the arm entirely beside the body
     back = {"root": {"turn": -12, "x": -0.05, "sink": .07}, "Waist": {"turn": -10}, "Neck": {"turn": -30, "pitch": 0},
-            "RA": {"chest": [0.6, 1.25, 1.2], "hint": [150, 20, -30, 120]}}
+            "RA": {"chest": [1.22, 1.3, -0.1], "hint": [120, 70, -20, 125]}}
     rub = merge(back, {"Neck": {"turn": -22, "pitch": 10},
-                       "RA": {"chest": [0.5, 1.3, 1.2], "hint": [150, 20, -30, 128]}})
+                       "RA": {"chest": [1.2, 1.42, -0.05], "hint": [125, 70, -20, 132]}})
     shrug = {"root": {"turn": -6, "x": 0.04, "sink": .02}, "Waist": {"turn": 2, "pitch": -3}, "Neck": {"turn": 4, "pitch": 6},
              "LA": {"swing": 8, "spread": 22, "bend": 40}, "RA": {"swing": 10, "spread": 24, "bend": 42}}
     return {"keys": [key(0, base), key(.55, base, "smooth", **merge(left, {"Neck": {"turn": 12}})),

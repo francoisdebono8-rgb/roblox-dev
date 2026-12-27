@@ -5,6 +5,7 @@
 -- that everything that dresses a body or hangs a garment takes them. His files are not touched;
 -- if he takes them into his own generator, this module and ClothData go.
 local Cloth={put=false}
+Cloth.LIFT={Trim="auto",Collar="auto",Belt="auto"}
 function Cloth.wear()
 	if Cloth.put then return end
 	Cloth.put=true
@@ -20,6 +21,11 @@ function Cloth.wear()
 			made[row[1]]=made[row[1]] or {}
 			-- (26/12, the one body) sewn on Roblox's standard sizes: placed by those (OutfitDress.refOf)
 			local piece=row[4];piece.on=row[2];piece.slot=row[3];piece.std=true
+			-- (27/12, ANIMATEUR, seen in a duel, ND-A99: the tunic's cream edge read grey) a top's second
+			-- colours (its edges, its collar, its sash) came out of the sewing with their shading at 0.42
+			-- (107 of 255, every vertex; its cloth's are near 1): lifted back to the cloth's light, only
+			-- while they are dark (MeshKit `gain="auto"`): a sewing with the right shading is left as it is
+			if Cloth.LIFT[piece.slot] then piece.gain=Cloth.LIFT[piece.slot] end
 			table.insert(made[row[1]],piece)
 		end
 	end

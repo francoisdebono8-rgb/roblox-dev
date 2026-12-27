@@ -89,7 +89,27 @@ function Dress.fill(body,on)
 	if id and Dress.BLOCKY[id] then return Dress.BLOCKY_OPEN end
 	return f
 end
+-- (27/12, ANIMATEUR, the creases check in a duel, ND-A99: skin in a line across the back above
+-- the sash, in the guard and even at rest) The DESIGN's sewn tunic (Client/Cloth, `std`) was cut
+-- on Roblox's standard torso, where the chest's bottom IS the hips' top: its chest half ends
+-- there, its hips' half starts there. On the fighters' body the two parts stand 0.15 apart round
+-- the waist joint: the halves met edge to edge and the back opened as soon as he leaned. Such a
+-- half is drawn on over the seam: the chest's down, the hips' up (studs), the other end in place.
+Dress.SEAM={UpperTorso=-.24,LowerTorso=.2}
+local placeBox
 function Dress.place(body,on,size,o,character,spec)
+	local s,cf=placeBox(body,on,size,o,character,spec)
+	local seam=s and spec and spec.std and Dress.SEAM[on]
+	if not seam then return s,cf end
+	local rel=body.CFrame:ToObjectSpace(cf)
+	local half=body.Size.Y/2
+	local top,bottom=rel.Y+s.Y/2,rel.Y-s.Y/2
+	if seam<0 and math.abs(bottom+half)<.04 then bottom+=seam
+	elseif seam>0 and math.abs(top-half)<.04 then top+=seam
+	else return s,cf end
+	return Vector3.new(s.X,top-bottom,s.Z),body.CFrame*CFrame.new(rel.X,(top+bottom)/2,rel.Z)
+end
+function placeBox(body,on,size,o,character,spec)
 	local ref=Dress.refOf(on,spec)
 	if not ref then return nil end
 	local k=Vector3.new(body.Size.X/ref.X,body.Size.Y/ref.Y,body.Size.Z/ref.Z)
@@ -133,6 +153,8 @@ function Dress.fitted(entry,body,onlyCached)
 	if not okFit or not entry.spec or not okMeshes then return nil end
 	local ref=Dress.refOf(entry.on,entry.spec)
 	if not ref then return nil end
+	-- (27/12) a sewn torso half goes on the box, drawn over the waist's seam (Dress.SEAM)
+	if entry.spec.std and Dress.SEAM[entry.on] then return nil end
 	-- (26/12, the one body, seen in the village, ND-A95: the tunic pulled in off the shoulders) a
 	-- body of the very size the piece was modelled on needs no fitting: the piece goes as modelled
 	local bs=body.Size

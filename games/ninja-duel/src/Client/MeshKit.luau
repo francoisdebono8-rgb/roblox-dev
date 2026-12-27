@@ -135,8 +135,22 @@ function MeshKit.unpack(spec)
 		pos[i]=Vector3.new(x*h[1],y*h[2],z*h[3])
 		at+=6
 	end
+	-- (27/12) `gain`: the colours lifted (a piece whose shading was baked too dark, Client/Cloth)
+	local g=tonumber(spec.gain) or 1
+	-- "auto": only a piece whose colours are dark as a whole (its mean under half) is lifted to 0.92
+	if spec.gain=="auto" then
+		local sum=0
+		for i=0,n-1 do
+			local o=at+i*3
+			sum+=(buffer.readu8(raw,o)+buffer.readu8(raw,o+1)+buffer.readu8(raw,o+2))/3
+		end
+		local mean=if n>0 then sum/n/255 else 1
+		g=if mean<.5 then .92/mean else 1
+	end
 	for i=1,n do
-		col[i]=Color3.fromRGB(buffer.readu8(raw,at),buffer.readu8(raw,at+1),buffer.readu8(raw,at+2))
+		local r,gr,b=buffer.readu8(raw,at),buffer.readu8(raw,at+1),buffer.readu8(raw,at+2)
+		if g~=1 then r,gr,b=math.min(255,r*g),math.min(255,gr*g),math.min(255,b*g) end
+		col[i]=Color3.fromRGB(r,gr,b)
 		at+=3
 	end
 	for k=1,m*3 do
