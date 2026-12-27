@@ -334,6 +334,7 @@ TEST_RUNNERS.append(('lune','tests/PlayTexts.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/InfusionFX.spec.luau'))
 # (21/11, étape 3 ANIMATEUR) The poses, emotes and auras of the shop; the chakra colour.
 TEST_RUNNERS.append(('lune','tests/StyleFX.spec.luau'))
+READS_PLACES=('tests/Look.spec.luau',)
 def run_automated():
     tool={}
     import os
@@ -353,15 +354,36 @@ def run_automated():
     results={}
     if len(tool)<2:
         return {'status':'SKIPPED','reason':'luau/lune not available in this environment','suites':{}}
+    # (27/12) The suites read the sources, not the place being built: for one committed tree the four places had the same
+    # answer four times, three quarters of an hour. With NINJA_TESTS_KEEP (a folder), the release's answer is kept there, for
+    # that tree and those tools; a work place built next from the same tree, nothing changed in it, takes it. The release
+    # always runs them all itself; what fails is never kept; what reads the places runs each time.
+    kept=None
+    keep=os.environ.get('NINJA_TESTS_KEEP','')
+    tree=git('rev-parse','HEAD^{tree}') if keep else ''
+    if tree and not git('status','--porcelain'):
+        key=hashlib.sha256(json.dumps([tree]+[[k,os.path.getsize(shutil.which(v) or v),int(os.path.getmtime(shutil.which(v) or v))] for k,v in sorted(tool.items())]).encode()).hexdigest()[:24]
+        kept=Path(keep)/('suites-'+key+'.json')
+    old=json.loads(kept.read_text(encoding='utf-8')) if kept and PROFILE!='release' and kept.is_file() else None
+    if old and [r[1] for r in TEST_RUNNERS]!=list(old['suites']): old=None
     for engine,spec in TEST_RUNNERS:
+        if old and spec not in READS_PLACES:
+            results[spec]=old['suites'][spec]
+            continue
         command=[tool[engine],'run',spec] if engine=='lune' else [tool[engine],spec]
         proc=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,encoding='utf-8',errors='replace')
         tail=(proc.stdout or '').strip().splitlines()
         results[spec]={'exit':proc.returncode,'summary':tail[-1] if tail else ''}
     failed=[spec for spec,data in results.items() if data['exit']!=0]
-    return {'status':'PASS' if not failed else 'FAIL','failed':failed,'suites':results}
+    answer={'status':'PASS' if not failed else 'FAIL','failed':failed,'suites':results}
+    if old: answer['taken']={'from':'release','tree':tree,'commit':old['commit'],'at':old['at'],'run again':list(READS_PLACES)}
+    elif kept and PROFILE=='release' and not failed:
+        import datetime
+        kept.parent.mkdir(parents=True,exist_ok=True)
+        kept.write_text(json.dumps({'commit':HEAD_COMMIT,'tree':tree,'at':datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),'suites':results}),encoding='utf-8')
+    return answer
 automated=run_automated()
-print('Automated suites:',automated['status'])
+print('Automated suites:',automated['status'],'(run for the release of this same tree, '+automated['taken']['at']+')' if 'taken' in automated else '')
 for spec,data in automated['suites'].items():
     print('  ',spec,data['exit'],data['summary'])
 if automated['status']=='FAIL':

@@ -35,6 +35,9 @@ Ce paragraphe remplace, là où ils diffèrent, les § 1 (branches `work/…`), 
   « la dernière version ».
 - **Quatre places, un commit.** `build.py` fabrique les quatre variantes du même
   commit ; personne ne copie une place à la main.
+  (27/12) Pour aller deux fois plus vite : `export NINJA_TESTS_KEEP=~/.cache/ninja-duel-tests`,
+  puis JEU en premier. DEV, QA et FILM reprennent ses suites si l'arbre Git est
+  exactement le même et que rien n'y est modifié ; JEU les joue toujours toutes.
 - **Rien ne se corrige dans une place.** Une modification faite dans Studio
   (hot push, `multi_edit`) sert à essayer ; elle remonte dans `src/` avec un test,
   puis on reconstruit. Une place enregistrée à la main n'est plus le même jeu.
