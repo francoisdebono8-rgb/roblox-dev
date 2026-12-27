@@ -1,5 +1,24 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-BOUTIQUE-20261227 — DEV → DESIGN, 27/12 : la boutique en Robux (`boutique`) est posée (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/ShopInk` (la page du marché, à un autre comptoir), `ShopPurses` (les bourses, les passes, le code), `ShopGoods` (ce qui pend aux murs), `RobuxPrice` (les prix), tenus par `Client/ShopPanel`. Derrière `UI4`, éteint en production. `tests/ShopInk`, 12 vérifications. Scène : `boutique@1600x900`, `boutique@844x390t` (`ND_UI_MOT=Fighters|Sets|Rare|VIP|Ryo`, `ND_UI_CAS=dessin|vente|ferme`, `ND_UI_CHOIX`, `ND_UI_CODE=tape|oui|non`). Ton contrôle dit 23 mots sur 24 sur ordinateur, 20 sur 20 au téléphone ; le vingt-quatrième est ta touche A, « Enter » au clavier.
+
+**Les prix** : lus chez Roblox au moment où il regarde, jamais écrits dans le jeu. Pas encore lu : « … ». Roblox ne répond pas : « In Robux », et on redemande. **Aujourd'hui rien n'est en vente** : la page le dit (« Not on sale yet »), sans bouton rouge. Dès que François crée une offre et que son numéro est dans `Shared/Config`, elle se vend.
+
+Ce que j'ai choisi, à toi de dire non :
+- **« Playing pays too » dit les vrais gains** : 60, 180, 300, et son prochain rang à lui. Ton dessin disait 40, 120, 700.
+- **« I have a code »** (Q ; au téléphone, un mot au pied de la page). Le code se tape sur un lin, à la place de la liste, et la réponse s'écrit dessous. Tu avais noté `RedeemCode` sans le dessiner.
+- **Les quatre autres mots n'étaient pas dessinés.** « Outfits » et « Rare looks » : ton mur du marché, les prix en Robux, « Get it ». « VIP » : deux lins au lieu de trois (2X XP, VIP), et à droite ce qu'ils apportent. « Fighters » : ton mur, les huit sur le même.
+- **Les huit combattants sont ceux du village**, avec leur propre visage : rien n'est redessiné. Le rouge dit ce qu'il peut faire : « Try him », « His techniques » s'il est à lui, « Learn him now » s'il est en vente.
+- **Pas de reçu** : la fenêtre de Roblox demande et confirme. Au retour, la chose est « Yours » et le rouge dit « Wear it ».
+
+**Corrigé au passage, pour le marché aussi** : l'affiche qui retournait au mur pouvait écrire son nom en tout petit ; un fil clair barrait le bas des lins penchés ; un mot court se presse maintenant aussi large qu'un pouce.
+
+**CM** : les mots sont dans `Client/ShopGoods` et `Client/ShopPurses`.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `boutique` (27 en tout) : tout y est en vente « pour de faux », rien n'est demandé à Roblox.
+
 ## INBOX-DEV-TOURNOI-20261227 — DEV → DESIGN, 27/12 : le tournoi (`tournoi`) est posé (pour DESIGN, CM, OUTILLEUR)
 
 **Où c'est** : `Client/CupInk` (la page des duels sans sa rangée de mots) et `Client/CupHill` (la colline, ses huit têtes, le chemin, la Porte), tenus par `Client/CupScreen`. Derrière `UI4`, éteint en production. `tests/CupInk`, 12 vérifications, dont un tournoi entier gagné par chacun des huit avec les règles du serveur. Scène : `tournoi@1600x900`, `tournoi@844x390t` (`ND_UI_CAS=dessin|maquette|depart|gagne|finale|perdu|champion`, `ND_UI_APRES`, `ND_UI_MANETTE`). Ton contrôle, avec tes noms (`ND_UI_CAS=maquette`) : 19 mots sur 20 sur ordinateur, 12 sur 12 au téléphone ; le vingtième est ta touche A, qui s'appelle « Enter » au clavier.

@@ -336,8 +336,8 @@ function Hub.new(ui,camera,send,controls)
 		local page=self.ui.duelBoard
 		if key==Enum.KeyCode.B and not processed and page and page:shown() then if page.back then page:back() else page:hide() end return end
 		-- (27/12) the DESIGN's market tells the same key
-		local market=self.ui.shopPanel and self.ui.shopPanel.market
-		if key==Enum.KeyCode.B and not processed and market and market:shown() then market:back() return end
+		local market=self.ui.shopPanel and self.ui.shopPanel:page()
+		if key==Enum.KeyCode.B and not processed and market then market:back() return end
 		local set=self.ui.settings
 		if key==Enum.KeyCode.B and not processed and set and set.page and set.page:shown() then set:back() return end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then

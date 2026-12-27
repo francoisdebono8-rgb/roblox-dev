@@ -524,4 +524,18 @@ test("the board holds it: behind the switch, each of the two pages has its words
 	local old=Board.new(UI.kit,window(1600,900),function() end,ui);old:show(kits(1262),"ladder");assert(old.root.Visible and old.leaf==nil,"behind the switch, and there")
 	Config.UI4=true
 end)
+test("what is pressed for a word: as far as the middle of what separates two, a short one takes what its neighbours can spare",function()
+	local D=H.load("Client/DuelPage")
+	-- room for everyone: the middles, and twelve at each end
+	local c=D.shares({100,200,320},{60,70,50},44);assert(c[0]==88 and c[1]==180 and c[2]==295 and c[3]==382)
+	-- a short one in the middle takes of both, never their letters, and leaves them a thumb
+	c=D.shares({100,170,200},{60,20,60},44);assert(c[1]>=161 and c[2]<=199 and c[2]-c[1]>=37.9 and c[1]-c[0]>=44 and c[3]-c[2]>=44,c[1].." "..c[2])
+	-- the last one, short too, goes up to twice as far outside so that it can give
+	c=D.shares({265,324,376,448,481},{45,37,57,19,21},44);for i=1,5 do assert(c[i]-c[i-1]>=43.9,i..": "..c[i]-c[i-1]) end;assert(c[5]<=481+21+24 and c[3]>=434 and c[4]<=480)
+	-- the first the same way; one alone
+	c=D.shares({100,130,200},{14,60,60},44);assert(c[1]-c[0]>=43.9 and c[0]>=76 and c[1]<=129);c=D.shares({50},{10},44);assert(c[1]-c[0]>=43.9 and c[0]>=26 and c[1]<=84)
+	-- nothing to spare: nobody goes under what he had
+	c=D.shares({0,30,60},{20,20,20},44);for i=1,3 do assert(c[i]-c[i-1]>=20 and c[i-1]<=(i-1)*30 and c[i]>=(i-1)*30+20) end
+end)
+
 print("PASS "..passed.." checks of the duels' page")

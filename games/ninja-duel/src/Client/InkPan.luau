@@ -68,7 +68,8 @@ function P:lay(x:number,y:number,w:number,h:number,scale:number?)
 		local k=w/(P.RIGHT-P.LEFT)
 		local top,neck=y-P.TOP*k,y+(P.HEAD-P.TOP)*k
 		self.head.Position=UDim2.fromOffset(a[1],top);self.head.Size=UDim2.fromOffset(a[3],P.HEAD*k+1)
-		a={a[1],neck,a[3],math.max(0,b[2]-neck)+1}
+		-- (three pixels under the foot: it leans, and the edge of a picture that leans is half seen)
+		a={a[1],neck,a[3],math.max(0,b[2]-neck)+3}
 	end
 	self.body.Position=UDim2.fromOffset(a[1],a[2]);self.body.Size=UDim2.fromOffset(a[3],a[4])
 	self.torn.Position=UDim2.fromOffset(b[1],b[2]);self.torn.Size=UDim2.fromOffset(b[3],b[4])

@@ -36,7 +36,7 @@ P.TURNS={-18,22,-24,16,-14,20,-20}
 P.MOODS={"smug","focus","calm","joy","wink","look","joy"}
 -- what is looked at from near: {from, to (parts of his height, from his soles), how much of his side and from how high (degrees),
 -- under which part of the picture he is whole, over which part}
-P.NEAR={bottom={-.07,.66,-18,4,.2},feet={-.10,.36,-32,16,.24},arms={.28,.84,-14,2,.12,.86},headband={.55,1.21,-18,2,nil,.8},mask={.55,1.21,-22,0,nil,.8},hair={.55,1.27,-26,3,nil,.8},hairColor={.55,1.27,22,3,nil,.8}}
+P.NEAR={bottom={-.07,.66,-18,4,.2},feet={-.10,.36,-32,16,.24},arms={.28,.84,-14,2,.12,.86},headband={.55,1.21,-18,2,nil,.8},mask={.55,1.21,-22,0,nil,.8},hair={.55,1.27,-26,3,nil,.8},hairColor={.55,1.27,22,3,nil,.8},fighter={.40,1.27,-20,3,nil,.84}}
 P.HANDS="FistOn"
 P.BEHIND={cape=158,back=152} -- what is worn behind is seen from there
 P.HEADLESS={bottom=true,feet=true,arms=true} -- his head is not in the picture
@@ -163,20 +163,23 @@ function P:put(q)
 	-- its two lines, only while it is on the wall
 	local z=math.max(b.fs*F.EM,K.LEAST.read)
 	local room=w*.95
-	self.again=K.fit(self.name,self.words or "",z,room)
+	-- (it comes larger than the wall's: what its words measure is larger with it)
+	local k=q.scale
+	self.k=k
+	self.again=K.fit(self.name,self.words or "",z,room,k)
 	local ns=self.name.TextSize
-	self.name.Size=UDim2.fromOffset(0,ns);self.name.Position=UDim2.fromOffset(w/2-self.name.TextBounds.X/2,h-b.fs*2-ns*F.BASE/F.EM)
+	self.name.Size=UDim2.fromOffset(0,ns);self.name.Position=UDim2.fromOffset(w/2-self.name.TextBounds.X/k/2,h-b.fs*2-ns*F.BASE/F.EM)
 	local pz=math.max(b.fs*.96*F.EM,K.LEAST.read)
 	self.price.TextSize=pz;self.price.Size=UDim2.fromOffset(0,pz)
 	local coin=if self.coin.Visible then b.fs*.96*1.5 else 0
-	local x=w/2-(self.price.TextBounds.X+coin)/2
+	local x=w/2-(self.price.TextBounds.X/k+coin)/2
 	self.coin.Size=UDim2.fromOffset(b.fs*.96*1.22,b.fs*.96*1.22);self.coin.Position=UDim2.fromOffset(x,h-b.fs*.62-b.fs*.96*.98)
 	self.price.Position=UDim2.fromOffset(x+coin,h-b.fs*.62-pz*F.BASE/F.EM)
-	self.wide=self.name.TextBounds.X+self.price.TextBounds.X
+	self.wide=(self.name.TextBounds.X+self.price.TextBounds.X)/k
 	self:fade()
 end
 -- What a line measures is true a frame after it is written.
-function P:late():boolean return self.again==true or (self.wide~=nil and math.abs(self.wide-self.name.TextBounds.X-self.price.TextBounds.X)>.5) end
+function P:late():boolean return self.again==true or (self.wide~=nil and math.abs(self.wide-(self.name.TextBounds.X+self.price.TextBounds.X)/self.k)>.5) end
 
 -- ------------------------------------------------------------------ what is seen
 -- 0..1; `him`: how much of its picture (the live one takes its place), `far`: its two lines go as it comes to him.
@@ -232,11 +235,18 @@ function P:worn(now:number,closet)
 	local slot=item.slot
 	local Dressing=require(script.Parent.Dressing)
 	local flame=P.flame(item)
-	local key,ids,paint=P.wearing(item)
-	local model=Cast.look(key,ids,paint,closet)
-	if not model then return nil end
-	self.askedAt=self.askedAt or now
-	if now-self.askedAt<P.SIT then return nil end
+	local model
+	if item.fighter then
+		-- (one of the eight: as he stands in the village, his clothes already sit on him)
+		model=Cast.master(item.fighter)
+		if not model then return nil end
+	else
+		local key,ids,paint=P.wearing(item)
+		model=Cast.look(key,ids,paint,closet)
+		if not model then return nil end
+		self.askedAt=self.askedAt or now
+		if now-self.askedAt<P.SIT then return nil end
+	end
 	local gui=K.make("Frame",self.hold,{Name="Him",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=1})
 	local near,i=P.NEAR[slot],(self.rank-1)%#P.WAYS+1
 	local flare=nil
@@ -244,7 +254,7 @@ function P:worn(now:number,closet)
 	local shot=if item.clip then P.shot(model,item.clip) else {}
 	local ok,body=pcall(function()
 		return require(script.Parent.FightBody).new(gui,model,{clip=item.clip,at=shot.at,room=if near then nil else P.ROOM,moves={{if near then (if slot=="arms" then P.HANDS else Cast.pose("tilt")) elseif flame then "PowerOn" else P.WAYS[i],0}},
-			face=if P.HEADLESS[slot] then false else Dressing.mood(item,slot,i) or P.MOODS[i],z=3,around=P.AROUND,rise=near and near[5],foot=near and near[6],
+			face=if P.HEADLESS[slot] then false elseif item.fighter then nil else Dressing.mood(item,slot,i) or P.MOODS[i],z=3,around=P.AROUND,rise=near and near[5],foot=near and near[6],
 			lens=function(m)
 				local low,top=Cast.stature(m)
 				return if near then Cast.near(near,low,top-low) else Cast.whole(low,top,shot.turn or P.BEHIND[slot] or P.TURNS[i])

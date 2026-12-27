@@ -685,6 +685,53 @@ local function market()
 	page.step=function() end
 	return ui
 end
+-- (27/12) la boutique en Robux (Client/ShopInk) : ND_UI_MOT : Fighters, Sets, Rare, VIP, Ryo (par défaut, le dessin) ; ND_UI_CAS : « dessin » (en vente, le prix
+-- pas encore lu : « 000 »), « vente » (des prix), « ferme » (rien n'est encore en vente, comme aujourd'hui) ; ND_UI_CHOIX, ND_UI_CODE (« tape », « oui », « non »), ND_UI_MURS, ND_UI_APRES
+local function shop()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","InkAura","InkFlare","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightPoster","ShopInk","ShopGoods","ShopPurses","RobuxPrice","FightEnd","DuelPage","Dressing","CreatorInk","StylePreview"} do H.load("Client/"..n) end
+	local Config=H.load("Shared/Config");Config.UI4=true
+	local ui,UI=interface()
+	local Shop,Cast,Price=H.load("Shared/Shop"),H.load("Client/PageCast"),H.load("Client/RobuxPrice")
+	local rgb=roblox.Color3.fromRGB
+	wardrobe(Cast,Shop)
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me)
+	local worn=Gui.new("Model",me);worn.Name="NinjaOutfit";worn:SetAttribute("NinjaOutfit","TopTunicNavy,BottomPantsDark,FeetSandals,HeadbandBlue")
+	player.Character=me
+	-- (les huit : des silhouettes de travail, une couleur chacune)
+	local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=village
+	local find=env.workspace.FindFirstChild
+	env.workspace.FindFirstChild=function(o,n) if n=="NinjaDuelHub" then return village end return find(o,n) end
+	local skins={{rgb(238,206,168),rgb(214,170,70),rgb(214,120,50)},{rgb(236,214,190),rgb(70,50,44),rgb(222,214,200)},{rgb(240,214,190),rgb(48,44,66),rgb(66,84,140)},{rgb(236,206,178),rgb(150,60,50),rgb(120,60,50)}}
+	for i,id in H.load("Shared/Masters").Kits do local l=skins[(i-1)%4+1];local m=figure(l[1],l[2],l[3],l[3]);m.Name=id;m.Parent=masters;stand(m) end
+	local case=process.env.ND_UI_CAS or "dessin"
+	if case~="ferme" then
+		local n=100
+		local function sold(t,k) n+=1;t[k]=n;Price.known["product"..n]=if case=="vente" then ({80,240,560,120,95})[n%5+1] else 0;Price.known["pass"..n]=Price.known["product"..n] end
+		for k in Config.Shop.Products do sold(Config.Shop.Products,k) end;for _,p in Config.Shop.RyoPacks do sold(p,"product") end;sold(Config.Shop.Passes,"VIP");sold(Config.Progression,"MasteryPass")
+		if case=="vente" then for _,id in H.load("Shared/Masters").Kits do sold(Config.Progression.Products,id) end
+		else Price.words=function() return "000 Robux" end end
+	end
+	local k=table.clone(kits);k.ryo=1240;k.style={owned={SetLeafMedic=true},equipped={}}
+	k.owned={Lion=true};k.mastery={Lion=140};k.masters={Legion={ready=true,via="Lion"}};k.trees=k.trees or {}
+	local R=H.load("Shared/Ranked");local r=R.new();r.rating=1240;r.peak=1240;r.games=40;k.ranked=R.view(r)
+	local panel=H.load("Client/ShopPanel").new(UI.kit,ui.gui,function(a) print("(boutique) demande "..tostring(a)) end)
+	local tab=({Fighters="KITS",Sets="OUTFIT",Rare="HAIR",VIP="PASSES",Ryo="RYŌ"})[process.env.ND_UI_MOT or "Ryo"]
+	panel:show(k,tab,"shop")
+	local page=panel.shop
+	if not page then print("(boutique) pas de page") return ui end
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	page.t0,page.t1=from,from;page.part.came,page.part.since=from,from
+	local function run(q) local to=t+q;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(boutique) "..tostring(err));break end;advance(1/60) end end
+	local after=tonumber(process.env.ND_UI_APRES or "") or 3
+	run(after)
+	for _=1,tonumber(process.env.ND_UI_MURS or "0") do page.part:second();run(after) end
+	local pick=tonumber(process.env.ND_UI_CHOIX or "");if pick then page.part:take(pick);run(after) end
+	local code=process.env.ND_UI_CODE
+	if code then page.part:second();run(1);page.part.field.Text="KONOHA";if code~="tape" then page.part:go();run(.3);page.part:answered(if code=="oui" then {ok=true,text="CODE KONOHA: +200 RYŌ"} else {ok=false,text="CODE NOT FOUND"});run(1) end end
+	page.step=function() end
+	return ui
+end
 -- (27/12) les commandes (Client/ControlsInk) : ND_UI_KIT (Lion), ND_UI_MANETTE, ND_UI_SUITE (combien de fois « More strings »), ND_UI_MOT : « strings »
 -- (sous un doigt), ND_UI_CAS : « rue » (dans le village et non pendant un duel), ND_UI_APRES
 local function keysPage(fight,duel,plate)
@@ -834,6 +881,7 @@ local SCENES={
 	creation=making,
 	reglages=set,
 	marche=market,
+	boutique=shop,
 	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
 	enligne=people,
 	classement=tables,
@@ -1191,7 +1239,7 @@ local SCENES={
 		return ui end,
 	arbre=function() local ui=interface();ui.treePanel:show("Leaf",kits);local b=tonumber(process.env.ND_UI_BRANCHE or "");if b then ui.treePanel.branch=b;ui.treePanel.selected=nil;ui.treePanel:draw() end return ui end,
 	ninja=function() local ui=interface();ui.treePanel:show("Leaf",kits);ui.treePanel.tab="ninja";ui.treePanel.branch=nil;ui.treePanel.selected=nil;ui.treePanel:draw();return ui end,
-	boutique=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
+	boutique_avant=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
 	marche_avant=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
 	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
 	creation_avant=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,

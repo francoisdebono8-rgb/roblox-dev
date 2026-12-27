@@ -85,6 +85,29 @@ function D.stepsOf(x:number,wide:{number},drawn:(number,number)->number,finish:n
 	return out
 end
 
+-- What is pressed for each word: {[0]=from, .., [n]=to}, a word between two of them. As far as the middle of what separates two;
+-- one too short for a thumb takes more of it, what its neighbour can spare, never its letters.
+function D.shares(at:{number},wide:{number},least:number):{[number]:number}
+	local n=#wide
+	local cut={[0]=at[1]-12,[n]=at[n]+wide[n]+12}
+	for i=1,n-1 do cut[i]=(at[i]+wide[i]+at[i+1])/2 end
+	-- (nobody stands before the first, nor after the last: they go up to twice as far)
+	local function out(i:number,by:number)
+		if i==1 then cut[0]-=math.clamp(by,0,cut[0]-at[1]+24) elseif i==n then cut[n]+=math.clamp(by,0,at[n]+wide[n]+24-cut[n]) end
+	end
+	for _,i in {1,n} do out(i,least-(cut[i]-cut[i-1])) end
+	for i=1,n do for _,s in {-1,1} do
+		local j=i+s
+		if j<1 or j>n then continue end
+		local e=if s<0 then i-1 else i
+		local room=if s<0 then cut[e]-at[j]-wide[j]-1 else at[j]-1-cut[e]
+		local want=math.clamp(least-(cut[i]-cut[i-1]),0,math.max(0,room))
+		out(j,least+want-(cut[j]-cut[j-1]))
+		cut[e]+=s*math.clamp((cut[j]-cut[j-1])-least,0,want)
+	end end
+	return cut
+end
+
 -- ------------------------------------------------------------------ making
 function D.new(gui,glass,actions,spec,class)
 	spec=spec or D.SPEC
@@ -245,15 +268,14 @@ function D:lay()
 	-- (no room left for its name between Roblox's own buttons and what stands at the right: the words take its place)
 	self.unnamed=at[#at]+wide[#wide]>finish+1
 	if self.unnamed then at=D.steps(px(M.title[1])+push,wide,px(T[3]*.56),px(T[4]),finish,self.spec.tabs,px(self.spec.least or 0)) end
+	local cut=D.shares(at,wide,K.LEAST.touch)
 	for i,q in self.tabWords do
 		local on=q.id==self.tab
 		put(q.word,at[i],px(T[2]),ts);q.word.TextColor3=if on then C.ivory else D.DIM
-		-- (each is pressed as far as the middle of what separates it from the next)
 		local tall=math.max(px(44),K.LEAST.touch)
-		local from=if i>1 then (at[i-1]+wide[i-1]+at[i])/2 else at[i]-12
-		local to=if at[i+1] then (at[i]+wide[i]+at[i+1])/2 else at[i]+wide[i]+12
+		local from,to=cut[i-1],cut[i]
 		q.button.Position=UDim2.fromOffset(from,px(T[2])-ts*.4-tall/2);q.button.Size=UDim2.fromOffset(to-from,tall)
-		if on then self.under.Position=UDim2.fromOffset(at[i]-px(3),px(T[2]+T[6]));self.under.Size=UDim2.fromOffset(px(#self.spec.tabs[i].name*T[3]*.56+8),px(T[5])) end
+		if on then self.under.Position=UDim2.fromOffset(at[i]-px(3),px(T[2]+T[6]));self.under.Size=UDim2.fromOffset(px((utf8.len(self.spec.tabs[i].name) or 1)*T[3]*.56+8),px(T[5])) end
 	end
 	-- the ways out: a key and a word; under a finger, a disc
 	local finger=hand=="touch"

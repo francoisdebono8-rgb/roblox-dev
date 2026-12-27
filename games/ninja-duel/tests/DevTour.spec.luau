@@ -224,6 +224,14 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			press("Return");run(1.2);assert(w.scene=="ask","nothing is asked");press("Return");run(2);assert(w.scene=="done" and page.purse.word.Text=="1,800","nobody answers: "..w.scene.." "..page.purse.word.Text)
 			press("Return");run(1.5);assert(w.scene=="wall" and w.price.Text=="On you" and #sent==0,w.scene.." "..w.price.Text)
 			panel:hide();run(1);assert(page:shown() and page.purse.word.Text=="2,400" and w.price.Text=="600","it does not come back as it was")
+		elseif s.name=="boutique" then
+			-- (what he gets there is answered by the tour; nothing is asked of Roblox, nothing leaves; closed, it opens again as it was)
+			local panel=ui.shopPanel;local page=panel.shop;local w=page and page.part
+			assert(page and page:shown() and not panel.root.Visible and page.tab=="Ryo" and w.hung[2].price.Text=="000 Robux" and w.redWord.Text=="Get 3,000 Ryō","no shop")
+			press("Return");run(1.5);assert(page.purse.word.Text=="4,240",page.purse.word.Text);page:turnTo("VIP");run(.5);press("Return");run(1);assert(page.part.hung[2].price.Text=="Yours")
+			page:turnTo("Sets");run(1);local item=page.part.item;press("Return");run(1);assert(page.part.price.Text=="Yours");press("Return");run(1);assert(page.part.price.Text=="On you" and page.part.item==item)
+			page:turnTo("Fighters");run(1);page.part:take(3);run(1);assert(page.part.redWord.Text=="Learn him now");press("Return");run(1);assert(page.part.price.Text=="Yours");page:turnTo("Ryo");run(.5);press("Q");page.part.field.Text="X";press("Return");run(1);assert(page.part.told.Text=="No such code")
+			panel:hide();run(1);assert(page:shown() and page.purse.word.Text=="1,240" and page.part.item.red and #sent==0,"it does not come back as it was")
 		elseif s.name=="reglages" then
 			-- (what he sets is set; X, the keys, then the settings again; nothing leaves)
 			local panel=ui.settings;local page=panel.page
@@ -248,14 +256,14 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","inscription","tournoi","marche","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","inscription","tournoi","marche","boutique","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
 	assert(not ui.cupEntry:shown() and next(H.load("Client/CupEntry").last)==nil,"what he took in the tour is what he takes for real")
 	ui.cupEntry.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the entry is deaf after the tour")
-	assert(not ui.cupScreen:shown() and rawget(ui.cupScreen,"render")==nil);ui.cupScreen.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the tournament is deaf after the tour")
+	assert(not ui.cupScreen:shown() and rawget(ui.cupScreen,"render")==nil);ui.shopPanel.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the shop is deaf after the tour");local Config=H.load("Shared/Config");assert(Config.Shop.RyoPacks[1].product==0 and Config.Shop.Passes.VIP==0 and next(Config.Progression.Products)==nil and Config.Shop.Products.SetNaruto==0 and H.load("Client/RobuxPrice").words(0)~="000 Robux","something is still on sale");ui.cupScreen.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the tournament is deaf after the tour")
 	assert(screens:FindFirstChild("NinjaDuelCurtain")==nil and screens:FindFirstChild("NinjaDuelCurtainGlass")==nil and tour.cover.DisplayOrder==111,"the first screen stays")
 	assert(not hub.story:shown() and hub.story.done==nil and rawget(hub.story,"onHide")==nil,"the word at the gate is taken for heard")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())

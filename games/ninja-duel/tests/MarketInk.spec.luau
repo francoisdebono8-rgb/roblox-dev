@@ -877,8 +877,8 @@ test("behind the switch: the counter opens this page for the market and its own 
 	-- a pad's B: the receipt first, then the market
 	press("ButtonB");assert(page.part.scene=="wall" and panel:shown());run(.5);press("ButtonB");assert(not panel:shown() and not page.open)
 	panel:show(kits(),"AURAS","market");run(1);panel:turn(1);assert(page.tab=="Weapons");panel:turn(-1)
-	-- the Robux shop: its card, the market is shut
-	panel:show(kits(),nil,"shop");assert(panel.root.Visible and not page.open and panel:shown());panel:show(kits(),nil,"market");assert(not panel.root.Visible and page.open);panel:hide();assert(not panel:shown() and not page.open)
+	-- the Robux shop: another page (tests/ShopInk), the market is shut; never the two at once
+	panel:show(kits(),nil,"shop");assert(not panel.root.Visible and not page.open and panel.shop:shown() and panel:shown());panel:show(kits(),nil,"market");assert(not panel.root.Visible and page.open and not panel.shop:shown());panel:hide();assert(not panel:shown() and not page.open)
 	-- off: the card he knew
 	Config.UI4=false
 	-- (F3, where he compares: the same counter, its old card again)
@@ -888,7 +888,7 @@ test("behind the switch: the counter opens this page for the market and its own 
 	-- who asks for it: the merchant and « You can buy… » (which names the look)
 	local hub=fs.readFile("src/Client/HubClient.luau")
 	assert(string.find(hub,"self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot),news and news.id)",1,true) and string.find(hub,'self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market",look)',1,true))
-	assert(string.find(hub,"if key==Enum.KeyCode.B and not processed and market and market:shown() then market:back() return end",1,true))
+	assert(string.find(hub,"if key==Enum.KeyCode.B and not processed and market then market:back() return end",1,true))
 	local main=fs.readFile("src/Client/Main.client.luau");assert(string.find(main,"ui.shopPanel.market:first()",1,true),"a pad has nowhere to start")
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.MarketPage and Skin.OWN.MarketPageGround,"the old skin is laid over it")
 end)

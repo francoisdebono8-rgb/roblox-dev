@@ -338,9 +338,14 @@ function Panel.closeRect(viewport,kit)
 	local left,top=viewport.X/2-W*s/2,viewport.Y/2-H*s/2
 	return {x=left+Panel.CLOSE.X*s,y=top+Panel.CLOSE.Y*s,w=Panel.CLOSE.W*s,h=Panel.CLOSE.H*s,scale=s}
 end
-function Panel:shown() return self.root.Visible or (self.market~=nil and self.market~=false and self.market:shown()) end
+function Panel:shown() return self.root.Visible or self:page()~=nil end
+-- The one of his pages that is on, if there is one: the market, the shop.
+function Panel:page()
+	for _,p in {self.market or nil,self.shop or nil} do if p and p:shown() then return p end end
+	return nil
+end
 -- (27/12, DEV, the DESIGN's V8) With his screens on, the market is a page of its own (Client/MarketInk), held here: whoever opens,
--- closes, refreshes or turns this counter speaks to both. The Robux shop keeps this card until his is laid.
+-- closes, refreshes or turns this counter speaks to both. The shop is another one, the same way (Client/ShopInk).
 Panel.WORD={}
 for _,t in Shop.Tabs do Panel.WORD[t.name]=t.id end
 function Panel:marketOf()
@@ -356,8 +361,23 @@ function Panel:marketOf()
 	end
 	return if on and self.market then self.market else nil
 end
+function Panel:shopOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.shop==nil then
+		local ok,made=pcall(function()
+			local gui=self.root.Parent
+			return require(script.Parent.ShopInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() self:hide() end,send=function(action,payload) self.send(action,payload) end,tree=function(id) if self.onTree then self.onTree(id) end end})
+		end)
+		if not ok then warn("[ShopInk] "..tostring(made)) end
+		self.shop=ok and made or false
+	end
+	return if on and self.shop then self.shop else nil
+end
 -- What closes first closes: a question over the market, then the market.
-function Panel:back() if self.market and self.market:shown() then self.market:back() else self:hide() end end
+function Panel:back() local p=self:page();if p then p:back() else self:hide() end end
+-- The server has read a code (Client/UI, « codeNotice »).
+function Panel:heard() if self.shop then self.shop:answered(self.codeNotice) end end
 -- (14/11) A pad gets the focus on the open tab (no button of the shop could
 -- be reached with a pad before) and gives it back when the shop closes.
 function Panel.padFocus(target)
@@ -375,7 +395,8 @@ function Panel.dropFocus(root)
 end
 function Panel:hide()
 	self.root.Visible=false;Panel.dropFocus(self.root)
-	if self.market and self.market:shown() then self.market:hide() end
+	local p=self:page()
+	if p then p:hide() end
 end
 -- (14/11, François: « tout ce qu'il y a dans la boutique, c'est des Robux. Et
 -- on va créer une boutique propre au jeu avec des Ryō ») `counter`: "shop"
@@ -402,9 +423,14 @@ Panel.TAB_LABEL={PASSES="VIP & PASSES",["RYŌ"]="BUY RYŌ"}
 function Panel:show(kits,tab,counter,look)
 	self.kits=kits
 	self.counter=counter or "shop"
-	local page=if self.counter=="market" then self:marketOf() else nil
-	if page then self.root.Visible=false;page:show(kits,Panel.WORD[tab or ""],look) return end
-	if self.market and self.market:shown() then self.market:hide() end
+	local page=if self.counter=="market" then self:marketOf() else self:shopOf()
+	local open=self:page()
+	if open and open~=page then open:hide() end
+	if page then
+		self.root.Visible=false
+		page:show(kits,if self.counter=="market" then Panel.WORD[tab or ""] elseif tab then require(script.Parent.ShopInk).WORD[tab] or require(script.Parent.ShopInk).WORD[Panel.WORD[tab] or ""] or "Rare" else nil,look)
+		return
+	end
 	if tab then self.tab=tab end
 	self.visibleTabs=Panel.tabsFor(self.counter,kits and kits.style)
 	if not table.find(self.visibleTabs,self.tab) then self.tab=self.visibleTabs[1] end
@@ -414,7 +440,8 @@ function Panel:show(kits,tab,counter,look)
 end
 -- (24/12) The next tab, or the one before: a pad's R1 and L1 (Client/PadFocus).
 function Panel:turn(step)
-	if self.market and self.market:shown() then self.market:turn(step) return end
+	local p=self:page()
+	if p then p:turn(step) return end
 	local list=self.visibleTabs or {}
 	if #list==0 then return end
 	self.tab=list[((table.find(list,self.tab) or 1)-1+step)%#list+1]
@@ -423,7 +450,8 @@ function Panel:turn(step)
 end
 function Panel:refresh(kits)
 	self.kits=kits
-	if self.market and self.market:shown() then self.market:refresh(kits) return end
+	local p=self:page()
+	if p then p:refresh(kits) return end
 	if self.root.Visible then self:draw() end
 	-- (26/11) a look worn: the server dresses his body just after; the big
 	-- avatar is taken again then (StylePreview: what he wears is in its key)

@@ -134,6 +134,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Dépend de** : ANIMATEUR, les tenues en couches ; DEV, une seule vraie silhouette à la fois (les petites affiches sont des images). **Connu** : ne jamais mélanger Ryō et Robux sur une page.
 
 ### Boutique en Robux : `boutique`
+- **Statut** : **posée** par le DEV le 27/12 (`Client/ShopInk`, `ShopPurses`, `ShopGoods`), avec les quatre autres mots, qui n'étaient pas dessinés. Écarts dans la boîte INBOX-DEV-BOUTIQUE-20261227. Pas encore vue dans Studio.
 - **Remplace** : `ShopPanel`, onglets Robux. **Envoie** : `BuyKit`, `BuyPass`, `BuyRobux`, `RedeemCode`.
 - **Pourquoi** : trois bourses de plus en plus lourdes, et à côté ce que jouer rapporte.
 - **Il manque** : les prix. « 000 Robux » est volontaire : le prix se lit chez Roblox (`GetProductInfo`), jamais écrit en dur. **Dépend de** : François (les 26 offres), DEV. **Connu** : la fenêtre de paiement est celle de Roblox, on n'imite rien.

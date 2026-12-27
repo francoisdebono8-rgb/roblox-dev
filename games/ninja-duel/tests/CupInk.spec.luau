@@ -354,6 +354,10 @@ test("the same told twice is not drawn again; a packet lost is asked for again; 
 	assert(w.ways[1].at<clock-1 and #w.ways[1].fade.Transparency.Keypoints==2 and w.ways[4].at<clock-1 and w.ways[9].at>clock and w.ways[12].at>w.ways[9].at+.3 and not w.tops[1].head.box.Visible,"all of his way is painted again");run(1.6);assert(w.mids[1].head.of.me and w.mids[2].head.of.master=="Sand" and w.mids[2].head.box.Visible and w.tops[1].head.of.me and w.tops[1].head.box.Visible and w.tops[2].head.box.Visible)
 	-- (one he comes to on its way: the others' stretches are there, his own are painted)
 	screen=open(1600,900);p=tell(screen,table_("Legion",{1,4,5,8}));w=p.part;run(.1);assert(w.ways[4].at==-9 and w.ways[1].at>clock and w.ways[4].won.Visible and not w.ways[1].won.Visible)
+	assert(w.mids[2].born.x==1 and w.mids[2].head.of.master=="Sand" and w.mids[1].born.x==0,"the heads that were there grow again")
+	-- (another one, with the same fighter, its first packets lost: nothing of the one before is taken for seen)
+	run(1.5);tell(screen,table_("Legion",{1,3}));assert(w.ways[1].at>clock-.01 and w.ways[3].at>w.ways[1].at and w.mids[3].seat==nil)
+	run(1.5);tell(screen,table_("Legion",{1,4,5,8}));run(1.5)
 	-- (his head and the next one's are drawn live, the others' now and then)
 	for i,q in w.feet do assert(q.head.pace==(if i==1 or i==4 then nil else Q.PACE),"seat "..i) end;for _,q in w.mids do assert(q.head.pace==(if q.match==1 then nil else Q.PACE)) end
 end)

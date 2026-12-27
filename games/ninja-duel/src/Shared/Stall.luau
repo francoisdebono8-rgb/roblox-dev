@@ -19,6 +19,11 @@ S.WORDS={
 	{id="Weapons",name="Weapons",kinds={{name="Weapons",more="More weapons",slots={"kunai","shuriken","tanto","gourd"}}}},
 	{id="Frames",name="Frames",kinds={{name="Frames",more="More frames",slots={"frame"}}}},
 }
+-- (27/12) What the shop has for Robux: the same walls, at another counter (Client/ShopInk). Its fighters are Client/ShopGoods's.
+S.SHOP={
+	{id="Sets",name="Outfits",kinds={{name="Outfits",more="More outfits",slots={"set"}}}},
+	{id="Rare",name="Rare looks",kinds={{name="Rare looks",more="More rare looks",slots={"hairColor","chakra","frame","kunai","tanto"}}}},
+}
 -- whose first look is pasted too
 S.KEPT={kunai=true,shuriken=true,tanto=true,gourd=true}
 -- what is said of a thing whose colour is not what one asks first
@@ -76,9 +81,10 @@ function S.line(poster,at:number):string
 end
 
 function S.has(style,item):boolean return item.base==true or (style~=nil and style.owned~=nil and style.owned[item.id]==true) end
-function S.word(id:string?):any
-	for _,w in S.WORDS do if w.id==id then return w end end
-	return S.WORDS[1]
+function S.word(id:string?,words:any?):any
+	local list=words or S.WORDS
+	for _,w in list do if w.id==id then return w end end
+	return list[1]
 end
 -- The word a slot is under (nil: the market sells none of it).
 function S.wordOf(slot:string?):string?
@@ -86,15 +92,15 @@ function S.wordOf(slot:string?):string?
 	return nil
 end
 -- The posters of a word, kind by kind, in the catalogue's order; what he has already, all its colours, after what he can still
--- get. A poster: {key, slot, kind, name, items}.
-function S.posters(word,style):{any}
+-- get. A poster: {key, slot, kind, name, items}. `robux`: the shop's counter.
+function S.posters(word,style,robux:boolean?):{any}
 	local out={}
 	for k,kind in word.kinds do
 		local wanted,his={},{}
 		for _,slot in kind.slots do
 			local by={}
 			for _,item in Shop.inSlot(slot) do
-				if item.ryo or (S.KEPT[slot] and item.base and not item.none) then
+				if if robux then item.robux~=nil else item.ryo or (S.KEPT[slot] and item.base and not item.none) then
 					local name=S.naming(item.name)
 					local p=by[name]
 					if not p then p={key=slot..":"..name,slot=slot,kind=k,name=name,items={}};by[name]=p;table.insert(wanted,p) end

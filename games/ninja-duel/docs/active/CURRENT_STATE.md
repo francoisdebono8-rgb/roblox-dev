@@ -1,3 +1,6 @@
+**DEV, 27/12 : la boutique en Robux du DESIGN (`boutique`) est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifiée sans Studio avec le vrai code ; pas encore vue dans Studio, pas l'avis de François. Rien n'est en vente tant que les offres ne sont pas créées (26, chez François). Détail : boîte INBOX-DEV-BOUTIQUE-20261227.
+- `Client/ShopInk`, `ShopPurses`, `ShopGoods`, `RobuxPrice`, tenus par `Client/ShopPanel` ; `tests/ShopInk` (12). Le serveur n'a pas changé.
+
 **DEV, 27/12 : le tournoi du DESIGN (`tournoi`) est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-TOURNOI-20261227.
 - `Client/CupInk`, `CupHill`, tenus par `Client/CupScreen` ; `tests/CupInk` (12). `Server/Tournament` : il joue son match sans attendre ceux des autres, et une nouvelle demande, `CupOthers`, les règle une fois le sien gagné. L'ancienne page garde son ordre.
 

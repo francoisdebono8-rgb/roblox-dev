@@ -135,6 +135,8 @@ Tour.SCREENS={
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
 	-- (27/12) the market, for made-up Ryō: what he buys there is his until he leaves it
 	{name="marche",say="Le marché (flèches ; Q : un autre mur ; Entrée : acheter, pour de faux)",open=function(T) T:buys() end,shut=function(T) T:bought() end},
+	-- (27/12) the shop as if everything were on sale, without a price: Roblox is asked nothing, nothing is paid
+	{name="boutique",say="La boutique en Robux, comme si tout était en vente (flèches ; Q : un code)",open=function(T) T:trades() end,shut=function(T) T:traded() end},
 	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)
 		local was=table.clone(now);was.ryo-=40;was.mastery=math.max(0,was.mastery-22);was.level=now.level
 		g:showPurse({was=was,now=now})
@@ -498,6 +500,54 @@ function Tour:bought()
 	self.sells=nil
 	if panel and q then panel:hide();panel.send=q.send end
 end
+-- (pure) The server's answer to what he asks for at the tour's shop. `ids`: {[product]={"ryo",n} or {"item",id} or {"kit",id}}.
+function Tour.given(kits:any,action:string,q:any,ids:any):any
+	local out=table.clone(kits)
+	local what=if action=="BuyRobux" then ids[q.product] elseif action=="BuyKit" then {"kit",q.player} elseif action=="BuyPass" then {"pass",q.pass} else nil
+	if what and what[1]=="ryo" then out.ryo+=what[2]
+	elseif what and what[1]=="kit" then out.owned=table.clone(kits.owned);out.owned[what[2]]=true
+	elseif what and what[1]=="pass" then if what[2]=="VIP" then out.vip=true else out.boost=true end
+	elseif what or action=="EquipItem" then
+		out.style={owned=table.clone(kits.style.owned),equipped=table.clone(kits.style.equipped)}
+		if what then out.style.owned[what[2]]=true else out.style.equipped[require(Shared.Shop).item(q.item).slot]=q.item end
+	end
+	return out
+end
+function Tour:trades()
+	local panel=self.ui.shopPanel
+	if not panel then return end
+	local Config,Price,Masters=require(Shared.Config),require(script.Parent.RobuxPrice),require(Shared.Masters)
+	local S,G=Config.Shop,Config.Progression
+	self.trade={send=panel.send,tree=panel.onTree,words=Price.words,shop={Products=S.Products,RyoPacks=S.RyoPacks,Passes=S.Passes},kits=G.Products,pass=G.MasteryPass}
+	local ids,n={},0
+	local function put(what) n+=1;ids[n]=what;return n end
+	S.Products={};for k in self.trade.shop.Products do S.Products[k]=put({"item",k}) end
+	for _,item in require(Shared.Shop).Items do if item.robux and ids[S.Products[item.robux] or 0] then ids[S.Products[item.robux]]={"item",item.id} end end
+	S.RyoPacks={};for i,p in self.trade.shop.RyoPacks do S.RyoPacks[i]={amount=p.amount,product=put({"ryo",p.amount})} end
+	S.Passes={VIP=put({"pass","VIP"})};G.MasteryPass=put({"pass","MasteryPass"});G.Products={};for _,id in Masters.Kits do G.Products[id]=put({"kit",id}) end
+	Price.words=function() return "000 Robux" end
+	local function new() return {state="ready",ryo=1240,owned={[self.kit]=true},mastery={[self.kit]=560},masters={},trees={},style={owned={},equipped={}}} end
+	local kits=new()
+	panel.onTree=function() end
+	panel.send=function(action,q) task.delay(.5,function()
+		if not self.trade or not panel:shown() then return end
+		if action=="RedeemCode" then panel.codeNotice={text="CODE NOT FOUND",ok=false};panel:heard() return end
+		kits=Tour.given(kits,action,q,ids);panel:refresh(kits)
+	end) end
+	self.saying=function() if not panel:shown() then kits=new();panel:show(kits,"RYŌ","shop") end end
+	self.saying()
+end
+function Tour:traded()
+	self.saying=nil
+	local q,panel=self.trade,self.ui.shopPanel
+	self.trade=nil
+	if not (panel and q) then return end
+	local Config=require(Shared.Config)
+	panel:hide();panel.send,panel.onTree=q.send,q.tree
+	for k,v in q.shop do Config.Shop[k]=v end
+	Config.Progression.Products,Config.Progression.MasteryPass=q.kits,q.pass
+	require(script.Parent.RobuxPrice).words=q.words
+end
 Tour.ARTS=44 -- his ninja points there
 function Tour:trains()
 	local hub=self.hub()
@@ -731,12 +781,13 @@ function Tour.install(ctx,say)
 	b.Activated:Connect(function() self:press() end)
 	cover.Parent=Players.LocalPlayer:WaitForChild("PlayerGui")
 	self.cover=cover
-	UIS.InputBegan:Connect(function(key)
+	UIS.InputBegan:Connect(function(key,processed)
 		local shift=UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)
 		if key.KeyCode==Enum.KeyCode.F3 and shift then self:press()
 		-- (the same screen again, once the switch has turned: Client/DevPages)
 		elseif key.KeyCode==Enum.KeyCode.F3 and self.at then local i=self.at;task.delay(.1,function() if self.at==i then self:play(i) end end)
-		elseif key.KeyCode==Enum.KeyCode.Backspace and self.at then self:stop() end
+		-- (not while he writes: a code, a line to us)
+		elseif key.KeyCode==Enum.KeyCode.Backspace and self.at and not processed then self:stop() end
 	end)
 	game:GetService("RunService").RenderStepped:Connect(function() if self.at then local ok,err=pcall(self.step,self);if not ok then warn("[DevTour] "..tostring(err));self:stop() end end end)
 	return self

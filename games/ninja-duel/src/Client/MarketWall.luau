@@ -96,10 +96,17 @@ function W.tag(item,state):(string,boolean)
 	return require(script.Parent.MarketInk).amount(state.price),true
 end
 
+-- What hangs there, and what is said of it: the market's own. (`page.goods`: another counter's, Client/ShopGoods.)
+--   word(id), posters(word,style), state(kits,item), says(kits,item,state), tag(item,state), line(poster,colour);
+--   act(page,what,item): what the red does, but for buying in Ryō and wearing; places(word): a wall of its own, on a computer
+W.GOODS={word=function(id) return Stall.word(id) end,posters=function(word,style) return Stall.posters(word,style) end,
+	state=function(kits,item) return Shop.state(kits and kits.style,item,kits and kits.ryo or 0,nil) end,
+	says=function(kits,item,state) return W.says(item,state,kits and kits.ryo or 0) end,tag=W.tag,line=Stall.line}
+
 -- ------------------------------------------------------------------ making
 function W.new(page)
 	local root=K.make("Frame",page.root,{Name="MarketWall",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=2})
-	local self=setmetatable({page=page,root=root,name="Market",at={},spots={},dyes={},wall=1,hand=0,scene="wall",live={x=0,v=0}},W)
+	local self=setmetatable({page=page,root=root,name="Market",at={},spots={},dyes={},wall=1,hand=0,scene="wall",live={x=0,v=0},goods=page.goods or W.GOODS},W)
 	-- (his clothes sit on a copy of him that is drawn, however small: behind the poster before him)
 	self.closet=K.make("Frame",root,{Name="Closet",BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),AnchorPoint=Vector2.new(.5,.5),ZIndex=1})
 	self.cap=K.make("Frame",root,{Name="Cap",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=12});self.rows={}
@@ -150,22 +157,24 @@ end
 
 -- ------------------------------------------------------------------ what is told
 function W:style() return self.kits and self.kits.style,self.kits and self.kits.ryo or 0 end
-function W:state(item) local style,ryo=self:style();return Shop.state(style,item,ryo,nil) end
+function W:state(item) return self.goods.state(self.kits,item) end
+function W:tell(p) p:tell(self.goods.tag(p.item,self:state(p.item))) end
 function W:fill(kits)
 	self.kits=kits
 	local page=self.page
-	local M=if page.gui.AbsoluteSize.Y<560 and page.gui.AbsoluteSize.X>page.gui.AbsoluteSize.Y then W.PHONE else W.WIDE
+	local phone=page.gui.AbsoluteSize.Y<560 and page.gui.AbsoluteSize.X>page.gui.AbsoluteSize.Y
+	local M=if phone then W.PHONE else self.goods.places and self.goods.places(page.tab) or W.WIDE
 	-- (opened, another word, another window: its walls, from the first; what he buys keeps its place while he is here)
 	if not self.open or self.word~=page.tab or self.M~=M then
-		self.open=true;self.word=page.tab;self.M=M
-		self.kinds=Stall.word(page.tab)
-		self.posters=Stall.posters(self.kinds,(self:style()))
+		self.open=true;self.word=page.tab;self.M=M;self.phone=phone
+		self.kinds=self.goods.word(page.tab)
+		self.posters=self.goods.posters(self.kinds,(self:style()))
 		self.walls=Stall.walls(self.posters,W.count(M))
 		local wall,at,colour=Stall.find(self.walls,page.look)
 		page.look=nil
 		self:turn(wall or 1,at,colour,0)
 	else
-		for k,p in self.at do if p.poster then p:tell(W.tag(p.item,self:state(p.item))) end end
+		for _,p in self.at do if p.poster then self:tell(p) end end
 		self:say()
 	end
 	self.till:heard()
@@ -184,7 +193,7 @@ function W:turn(wall:number,first:number?,colour:number?,way:number)
 		local i=poster and table.find(self.posters,poster) or 1
 		local at=if poster then (if k==0 and colour then colour else Stall.opens(poster,style)) else 1
 		p:show(poster,at,i);p.colour=at
-		if poster then p:tell(W.tag(p.item,self:state(p.item))) end
+		if poster then self:tell(p) end
 		if k>0 and not self.spots[k] then self:spot(k) end
 	end
 	-- (a phone has fewer of them than a computer)
@@ -206,14 +215,15 @@ end
 function W:say()
 	local item=self.item
 	if not item then self.said=nil return end
-	local _,ryo=self:style()
-	self.said=W.says(item,self:state(item),ryo)
+	self.said=self.goods.says(self.kits,item,self:state(item))
 	self.rest=false
 end
 -- Who is shown on it: himself in it, in its gesture, in its flame; nil: the thing itself is enough.
 function W:look(item):any?
 	local slot=item.slot
 	if Stall.KEPT[slot] or slot=="frame" then return nil end
+	-- (one of the eight: himself, as he stands in the village, his own face on)
+	if item.fighter then return {key="fighter|"..item.fighter,master=item.fighter,moves={{Poster.WAYS[(table.find(self.posters,self.at[0].poster) or 1)%#Poster.WAYS+1],0}},turn=20,aside=W.ASIDE} end
 	local ok,out=pcall(function()
 		local Dressing=require(script.Parent.Dressing)
 		local gesture,shines=Dressing.GESTURE[slot],Dressing.SHINES[slot]
@@ -251,7 +261,7 @@ end
 function W:paint(i:number)
 	local p=self.at[0]
 	if self.scene~="wall" or not p or not p.poster or p.colour==i or not p.poster.items[i] then return end
-	p.colour=i;p:show(p.poster,i,table.find(self.posters,p.poster) or 1);p:tell(W.tag(p.item,self:state(p.item)))
+	p.colour=i;p:show(p.poster,i,table.find(self.posters,p.poster) or 1);self:tell(p)
 	K.sound("cloth")
 	self:pick()
 end
@@ -272,7 +282,8 @@ function W:go()
 	local said=self.said
 	if not said or not said.act then K.sound("wood") return end
 	if said.act=="buy" then K.sound("brush");self.till:open(self.item)
-	else K.sound("cloth");self:send("EquipItem",self.item) end
+	elseif said.act=="wear" then K.sound("cloth");self:send("EquipItem",self.item)
+	else K.sound("brush");self.goods.act(self.page,said.act,self.item) end
 end
 function W:send(action:string,item) if self.page.actions.send then self.page.actions.send(action,{item=item.id}) end end
 -- What a pad stands on.
@@ -352,7 +363,7 @@ local function lame(t:string):number
 end
 function W:lay(L)
 	-- (turned on its side, or a window made small: other places, another count of posters)
-	if (self.M==W.PHONE)~=L.phone then self:fill(self.kits) end
+	if self.phone~=L.phone then self:fill(self.kits) end
 	self.L=L
 	local M=self.M
 	local px,size,put=L.px,L.size,L.put
@@ -365,7 +376,7 @@ function W:lay(L)
 	-- its colours: what it is dyed with, the one it is shown in ringed
 	local items=if item then p0.poster.items else {}
 	local D=M.dye
-	local tinted=if item and Stall.tint(item) then #items else 0
+	local tinted=if item and not p0.poster.plain and Stall.tint(item) then #items else 0
 	for i=1,math.max(tinted,#self.dyes) do
 		local q=self.dyes[i] or self:dye(i)
 		local on=i<=tinted
@@ -398,7 +409,7 @@ function W:lay(L)
 	self.again=false
 	local function fit(t,words,z,wide) if K.fit(t,words,z,wide) then self.again=true end end
 	self.line.Visible=item~=nil and M.line~=nil
-	if self.line.Visible then fit(self.line,Stall.line(p0.poster,p0.colour),size(M.line[3]),px(A[6]));put(self.line,px(M.line[1]),mid(M.line[2]+down),self.line.TextSize) end
+	if self.line.Visible then fit(self.line,self.goods.line(p0.poster,p0.colour),size(M.line[3]),px(A[6]));put(self.line,px(M.line[1]),mid(M.line[2]+down),self.line.TextSize) end
 	-- what it costs, and what that is for him
 	local P,S,G=M.price,M.sub,M.go
 	self.price.Visible=said~=nil;self.sub.Visible=said~=nil
@@ -439,7 +450,10 @@ function W:lay(L)
 		local m=M.more
 		put(self.more,px(m[1]),mid(m[2]),size(m[3]),self.other)
 		self.moreLine.Position=UDim2.fromOffset(px(m[1])-2,mid(m[2])+px(3));self.moreLine.Size=UDim2.fromOffset(self.more.TextBounds.X+4,math.max(3,px(4)))
-		self.moreButton.Position=UDim2.fromOffset(px(m[1])-px(10),mid(m[2])-size(m[3])*.36-24);self.moreButton.Size=UDim2.fromOffset(math.max(self.more.TextBounds.X+px(24),48),48)
+		-- (as tall as a thumb: it begins where the red ends)
+		local top=mid(m[2])-size(m[3])*.36-24
+		if red then top=math.max(top,self.button.Position.Y.Offset+self.button.Size.Y.Offset) end
+		self.moreButton.Position=UDim2.fromOffset(px(m[1])-px(10),top);self.moreButton.Size=UDim2.fromOffset(math.max(self.more.TextBounds.X+px(24),48),math.clamp(L.view.Y-top,44,48))
 	end
 	local m=M.marks
 	for i=1,math.max(if m and n>1 then n else 0,#self.marks) do
@@ -490,7 +504,7 @@ function W:dressed(now:number)
 	local key=q and q.key or nil
 	if key~=self.wanted then self.wanted,self.wantedAt,self.askedAt=key,now,nil end
 	if not q or self.asked==key or now-(self.wantedAt or now)<W.PAUSE then return end
-	local model=Cast.look(q.dressed,q.ids,q.paint,self.closet)
+	local model=if q.master then Cast.master(q.master) else Cast.look(q.dressed,q.ids,q.paint,self.closet)
 	if not model or not model:FindFirstChild("HumanoidRootPart") then return end
 	self.askedAt=self.askedAt or now
 	if now-self.askedAt<W.SIT then return end

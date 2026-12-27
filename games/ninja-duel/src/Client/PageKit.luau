@@ -514,9 +514,10 @@ function K.split(name:string,n:number,wide:(string)->number):({string}?,number)
 end
 -- A word in its room (px): smaller when it must, down to what can be read, then cut. What a label measures is true a frame
 -- after it is written: written whole first, then fitted, then measured again as it is drawn (small letters are a little wider
--- than their share). True: ask again on the next frame.
+-- than their share). True: ask again on the next frame. `k`: the UIScale it stands in: what it measures is multiplied by it.
 local fitted:any=setmetatable({},{__mode="k"})
-function K.fit(t,words:string,z:number,room:number):boolean
+function K.fit(t,words:string,z:number,room:number,k:number?):boolean
+	local by=k or 1
 	local q=fitted[t]
 	local key=words.."|"..math.floor(z*100+.5)
 	if not q or q.key~=key then
@@ -524,7 +525,7 @@ function K.fit(t,words:string,z:number,room:number):boolean
 		t.Text=words;t.TextSize=z
 		return true
 	end
-	q.wide=q.wide or t.TextBounds.X
+	q.wide=q.wide or t.TextBounds.X/by
 	local again=false
 	if q.room~=room then
 		q.room,q.size,q.keep=room,z,nil
@@ -535,7 +536,7 @@ function K.fit(t,words:string,z:number,room:number):boolean
 			again=true
 		end
 	elseif (q.size~=z or q.keep) and q.sure~=room then
-		if t.TextBounds.X<=room+.5 then q.sure=room
+		if t.TextBounds.X/by<=room+.5 then q.sure=room
 		else
 			again=true
 			if q.keep then q.keep=math.max(1,q.keep-1) elseif q.size>K.LEAST.read then q.size=math.max(K.LEAST.read,q.size-1) else q.keep=(utf8.len(words) or #words)-2 end

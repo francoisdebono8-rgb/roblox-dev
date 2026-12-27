@@ -41,8 +41,9 @@ function M.rolled(from:number,to:number,t:number):number
 	return math.floor(from+(to-from)*k+.5)
 end
 
-function M.new(gui,glass,actions)
-	local self=Page.new(gui,glass,actions,M.SPEC,M)
+-- (`spec`, `class`: the same page at another counter, Client/ShopInk)
+function M.new(gui,glass,actions,spec,class)
+	local self=Page.new(gui,glass,actions,spec or M.SPEC,class or M)
 	self.purse={coin=I.sign(self.root,"shop",10,C.ivory,{Name="PurseCoin",ZIndex=30}),word=F.words(self.root,23,"strong",C.ivory,{Name="Purse",ZIndex=30})}
 	return self
 end
@@ -58,7 +59,8 @@ function M:dawn(t:number,_t1:number)
 	-- (`deep`: the question and the receipt are over a darker street)
 	local deep=self.deep or 0
 	self.ground.BackgroundTransparency=1-(M.VEIL+(.80-M.VEIL)*deep)*k
-	local s=.55*k*(1-deep)
+	-- (`walled`: a page of it that has no wall, Client/ShopInk)
+	local s=.55*k*(1-deep)*(self.walled or 1)
 	if self.shadowed~=s then
 		self.shadowed=s
 		self.edge.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.22,1-s),NumberSequenceKeypoint.new(1,1-s)})
@@ -82,7 +84,7 @@ function M:show(kits,word:string?,look:string?)
 		self.blur=self.blur or K.make("BlurEffect",game:GetService("Lighting"),{Name="NinjaMarketBlur",Size=0,Enabled=false})
 		self.blur.Enabled=true
 	end)
-	Page.show(self,kits,if M.SPEC.new[word or ""] then word else nil)
+	Page.show(self,kits,if self.spec.new[word or ""] then word else nil)
 end
 function M:hide()
 	if self.blur then self.blur.Enabled=false end
