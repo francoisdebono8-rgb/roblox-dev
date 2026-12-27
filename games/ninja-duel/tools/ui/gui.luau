@@ -381,86 +381,114 @@ local function measure(o,pw,ph,s)
 	return w,h,s*own
 end
 function Gui.onGlass(root):boolean return raw[root].class=="ScreenGui" and root.ScreenInsets==E.ScreenInsets.None end
--- The place of every object under `root` for a screen: {[object]={x,y,w,h,s}}.
-function Gui.layout(root)
-	local out={}
-	local function fill(o,x,y,w,h,s)
-		out[o]={x=x,y=y,w=w,h=h,s=s}
-		local cx,cy,cw,ch=x,y,w,h
-		local class=raw[o].class
-		if OBJECT[class] then local l,r,t,b=pads(o,s,w,h);cx+=l;cy+=t;cw-=l+r;ch-=t+b end
-		if class=="ScrollingFrame" then
-			local cs=o.CanvasSize
-			local fullW,fullH=cw,ch
-			cw=math.max(cw,fullW*cs.X.Scale+cs.X.Offset*s);ch=math.max(ch,fullH*cs.Y.Scale+cs.Y.Offset*s)
-			cx-=o.CanvasPosition.X;cy-=o.CanvasPosition.Y
-			out[o].canvas={w=cw,h=ch}
+-- What an object leaves to its children, once it is placed: x, y, w, h (its padding off, its canvas in).
+local function room(o,b)
+	local x,y,w,h,s=b.x,b.y,b.w,b.h,b.s
+	local class=raw[o].class
+	if OBJECT[class] then local l,r,t,d=pads(o,s,w,h);x+=l;y+=t;w-=l+r;h-=t+d end
+	if class=="ScrollingFrame" then
+		local cs=o.CanvasSize
+		local fullW,fullH=w,h
+		w=math.max(w,fullW*cs.X.Scale+cs.X.Offset*s);h=math.max(h,fullH*cs.Y.Scale+cs.Y.Offset*s)
+		x-=o.CanvasPosition.X;y-=o.CanvasPosition.Y
+		b.canvas={w=w,h=h}
+	end
+	return x,y,w,h
+end
+-- (27/12) The children of one object, once it is placed: all of them, when a list or a grid sets them out or `only` is nil; else that
+-- one alone. A page is asked for one place at a time, sixty times a second: it is no longer laid out whole for each.
+local function open(out,o,only)
+	local b=out[o]
+	if b.open then return end
+	local s=b.s
+	local list=o:FindFirstChildOfClass("UIListLayout")
+	local grid=if list then nil else o:FindFirstChildOfClass("UIGridLayout")
+	local cx,cy,cw,ch=room(o,b)
+	local function put(c,x,y,w,h,k) out[c]={x=x,y=y,w=w,h=h,s=k} end
+	if list then
+		b.open=true
+		local vertical=list.FillDirection==E.FillDirection.Vertical
+		local kids,total={},0
+		for _,e in ordered(raw[o].children,list.SortOrder) do
+			local kw,kh,ks=measure(e.c,cw,ch,s)
+			table.insert(kids,{c=e.c,w=kw,h=kh,s=ks});total+=if vertical then kh else kw
 		end
-		local list=o:FindFirstChildOfClass("UIListLayout")
-		local grid=o:FindFirstChildOfClass("UIGridLayout")
-		if list then
-			local vertical=list.FillDirection==E.FillDirection.Vertical
-			local kids,total={},0
-			for _,e in ordered(raw[o].children,list.SortOrder) do
-				local kw,kh,ks=measure(e.c,cw,ch,s)
-				table.insert(kids,{c=e.c,w=kw,h=kh,s=ks});total+=if vertical then kh else kw
-			end
-			local pad=list.Padding.Offset*s+list.Padding.Scale*(if vertical then ch else cw)
-			total+=math.max(0,#kids-1)*pad
-			do
-				local across=0
-				for _,k in kids do across=math.max(across,if vertical then k.w else k.h) end
-				out[list]={x=cx,y=cy,w=if vertical then across else total,h=if vertical then total else across,s=s}
-			end
-			local HA,VA=list.HorizontalAlignment,list.VerticalAlignment
-			local at=if vertical then (if VA==E.VerticalAlignment.Center then (ch-total)/2 elseif VA==E.VerticalAlignment.Bottom then ch-total else 0)
-				else (if HA==E.HorizontalAlignment.Center then (cw-total)/2 elseif HA==E.HorizontalAlignment.Right then cw-total else 0)
-			for _,k in kids do
-				local kx,ky
-				if vertical then kx=if HA==E.HorizontalAlignment.Center then (cw-k.w)/2 elseif HA==E.HorizontalAlignment.Right then cw-k.w else 0;ky=at;at+=k.h+pad
-				else ky=if VA==E.VerticalAlignment.Center then (ch-k.h)/2 elseif VA==E.VerticalAlignment.Bottom then ch-k.h else 0;kx=at;at+=k.w+pad end
-				fill(k.c,cx+kx,cy+ky,k.w,k.h,k.s)
-			end
-			for _,c in raw[o].children do if OBJECT[raw[c].class] and not out[c] then fill(c,cx,cy,0,0,s) end end
-			return
-		elseif grid then
-			local gw,gh=grid.CellSize.X.Scale*cw+grid.CellSize.X.Offset*s,grid.CellSize.Y.Scale*ch+grid.CellSize.Y.Offset*s
-			local px,py=grid.CellPadding.X.Scale*cw+grid.CellPadding.X.Offset*s,grid.CellPadding.Y.Scale*ch+grid.CellPadding.Y.Offset*s
-			local per=math.max(1,math.floor((cw+px)/(gw+px)+1e-4))
-			if grid.FillDirectionMaxCells>0 then per=math.min(per,grid.FillDirectionMaxCells) end
-			local kids=ordered(raw[o].children,grid.SortOrder)
-			local used=math.min(per,#kids)*(gw+px)-px
-			local x0=if grid.HorizontalAlignment==E.HorizontalAlignment.Center then (cw-used)/2 elseif grid.HorizontalAlignment==E.HorizontalAlignment.Right then cw-used else 0
-			for i,e in kids do fill(e.c,cx+x0+((i-1)%per)*(gw+px),cy+math.floor((i-1)/per)*(gh+py),gw,gh,s) end
-			out[grid]={x=cx,y=cy,w=math.max(0,used),h=math.max(0,math.ceil(#kids/per)*(gh+py)-py),s=s}
-			return
+		local pad=list.Padding.Offset*s+list.Padding.Scale*(if vertical then ch else cw)
+		total+=math.max(0,#kids-1)*pad
+		do
+			local across=0
+			for _,k in kids do across=math.max(across,if vertical then k.w else k.h) end
+			put(list,cx,cy,if vertical then across else total,if vertical then total else across,s)
 		end
-		for _,c in raw[o].children do
-			if OBJECT[raw[c].class] then
-				local kw,kh,ks=measure(c,cw,ch,s)
-				local p,a=c.Position,c.AnchorPoint
-				fill(c,cx+cw*p.X.Scale+p.X.Offset*s-a.X*kw,cy+ch*p.Y.Scale+p.Y.Offset*s-a.Y*kh,kw,kh,ks)
-			end
+		local HA,VA=list.HorizontalAlignment,list.VerticalAlignment
+		local at=if vertical then (if VA==E.VerticalAlignment.Center then (ch-total)/2 elseif VA==E.VerticalAlignment.Bottom then ch-total else 0)
+			else (if HA==E.HorizontalAlignment.Center then (cw-total)/2 elseif HA==E.HorizontalAlignment.Right then cw-total else 0)
+		for _,k in kids do
+			local kx,ky
+			if vertical then kx=if HA==E.HorizontalAlignment.Center then (cw-k.w)/2 elseif HA==E.HorizontalAlignment.Right then cw-k.w else 0;ky=at;at+=k.h+pad
+			else ky=if VA==E.VerticalAlignment.Center then (ch-k.h)/2 elseif VA==E.VerticalAlignment.Bottom then ch-k.h else 0;kx=at;at+=k.w+pad end
+			put(k.c,cx+kx,cy+ky,k.w,k.h,k.s)
+		end
+		for _,c in raw[o].children do if OBJECT[raw[c].class] and not out[c] then put(c,cx,cy,0,0,s) end end
+		return
+	elseif grid then
+		b.open=true
+		local gw,gh=grid.CellSize.X.Scale*cw+grid.CellSize.X.Offset*s,grid.CellSize.Y.Scale*ch+grid.CellSize.Y.Offset*s
+		local px,py=grid.CellPadding.X.Scale*cw+grid.CellPadding.X.Offset*s,grid.CellPadding.Y.Scale*ch+grid.CellPadding.Y.Offset*s
+		local per=math.max(1,math.floor((cw+px)/(gw+px)+1e-4))
+		if grid.FillDirectionMaxCells>0 then per=math.min(per,grid.FillDirectionMaxCells) end
+		local kids=ordered(raw[o].children,grid.SortOrder)
+		local used=math.min(per,#kids)*(gw+px)-px
+		local x0=if grid.HorizontalAlignment==E.HorizontalAlignment.Center then (cw-used)/2 elseif grid.HorizontalAlignment==E.HorizontalAlignment.Right then cw-used else 0
+		for i,e in kids do put(e.c,cx+x0+((i-1)%per)*(gw+px),cy+math.floor((i-1)/per)*(gh+py),gw,gh,s) end
+		put(grid,cx,cy,math.max(0,used),math.max(0,math.ceil(#kids/per)*(gh+py)-py),s)
+		return
+	end
+	for _,c in if only then {only} else raw[o].children do
+		if OBJECT[raw[c].class] and not out[c] then
+			local kw,kh,ks=measure(c,cw,ch,s)
+			local p,a=c.Position,c.AnchorPoint
+			put(c,cx+cw*p.X.Scale+p.X.Offset*s-a.X*kw,cy+ch*p.Y.Scale+p.Y.Offset*s-a.Y*kh,kw,kh,ks)
 		end
 	end
+	if not only then b.open=true end
+end
+local function ground(root)
 	local v=Gui.view
 	local side=if Gui.onGlass(root) then Gui.notch else 0
-	fill(root,-side,0,v.X+2*side,v.Y,(function() local u=root:FindFirstChildOfClass("UIScale");return if u then u.Scale else 1 end)())
+	local u=root:FindFirstChildOfClass("UIScale")
+	return {x=-side,y=0,w=v.X+2*side,h=v.Y,s=if u then u.Scale else 1}
+end
+-- The place of every object under `root` for a screen: {[object]={x,y,w,h,s}}.
+function Gui.layout(root)
+	local out={[root]=ground(root)}
+	local function all(o)
+		open(out,o,nil)
+		for _,c in raw[o].children do if out[c] and OBJECT[raw[c].class] then all(c) end end
+	end
+	all(root)
 	return out
 end
--- The place of one object (its screen laid out again: pages here are small).
+-- The place of one object: what it stands in is placed, down to it.
+local NOWHERE={x=0,y=0,w=0,h=0,s=1}
 function Gui.box(o)
+	local way,n={o},1
 	local top=o
-	while raw[top].parent and raw[raw[top].parent] and not LAYER[raw[top].class] do top=raw[top].parent end
-	if not LAYER[raw[top].class] then return {x=0,y=0,w=0,h=0,s=1} end
+	while raw[top].parent and raw[raw[top].parent] and not LAYER[raw[top].class] do top=raw[top].parent;n+=1;way[n]=top end
+	if not LAYER[raw[top].class] then return NOWHERE end
 	local k=kept[top]
-	if not k or k.version~=version or k.view~=Gui.view then
-		-- (a scaled text asks for its box while the page is laid out: the last one)
-		k={version=version,view=Gui.view,at=if k then k.at else {}};kept[top]=k
-		k.at=Gui.layout(top)
+	if not k or k.version~=version or k.view~=Gui.view or k.notch~=Gui.notch then k={version=version,view=Gui.view,notch=Gui.notch,at={[top]=ground(top)}};kept[top]=k end
+	local at=k.at
+	if at[o] then return at[o] end
+	for i=n,2,-1 do
+		local c=way[i-1]
+		if not at[c] then
+			-- (what is not a thing on the page, a list's own content, comes with its neighbours)
+			open(at,way[i],if OBJECT[raw[c].class] then c else nil)
+			if not at[c] then return NOWHERE end
+		end
 	end
-	local r=k.at[o]
-	return r or {x=0,y=0,w=0,h=0,s=1}
+	return at[o] or NOWHERE
 end
 
 -- A page that follows its own size (a column fitted to its lines): told its sizes,

@@ -196,7 +196,7 @@ test("the two mock-ups: the page's name and words, the rail, the five names, his
 		assert(w.stakes[1].Text==(if phone then "+22 or -9, 95 Ryō a win" else "+22 or -9"),w.stakes[1].Text)
 		-- the red
 		g=by["action : Challenge her/trait"];b=Gui.box(w.go_);near("the red",{x=b.x,y=b.y+b.h/2,w=b.w},{x=g.x,y=g.y+g.h/2,w=g.l},if phone then 7 else 12);assert(hex(w.go_.ImageColor3)==g.couleur)
-		assert(w.goWord.Text=="Challenge Sumi");q=words["action : Challenge her/Challenge her"];b=Gui.box(w.goWord)
+		assert(w.goWord.Text=="Challenge Sumi",w.goWord.Text.." "..w.goFull.TextBounds.X.." "..w.go_.Size.X.Offset.." "..tostring(phone));q=words["action : Challenge her/Challenge her"];b=Gui.box(w.goWord)
 		near("the red's word",{x=b.x+b.w/2,y=b.y+b.h/2},{x=q.x+q.l/2,y=q.y+q.h/2},2);assert(math.abs(w.goWord.TextSize-q.corps*1.21)<=1)
 		assert(w.goKey.cap.Visible==not phone)
 		if not phone then local c;for _,l in rows do if l.calque=="touche" then c=c or l end end;b=Gui.box(w.goKey.cap);assert(w.goKey.text.Text=="Enter" and math.abs(b.x+b.w-(c.x+c.l))<=2 and math.abs(b.y-c.y)<=1.5) end
@@ -231,7 +231,10 @@ test("everything it says is the game's own: the rank, the wall's rule at every p
 	for _,r in Rivals.LIST do
 		local a=W.about({next="nobody",why="climb"},{id=r.id,name=r.name,kit=r.kit,rating=r.rating,can=true,win=10,loss=-10})
 		assert(a.words==(Rivals.line(r.id,"dare",0,H.load("Shared/Banter"))) and a.words~="" and string.find(a.sub,", fights like the ",1,true),r.id..": "..a.sub)
-		assert(#D.rows(a.words,26)<=2,r.id.." says it in "..#D.rows(a.words,26).." rows")
+		-- (before the face: no row longer than the mock-up's own, two at most)
+		local said=K.even(a.words,W.SAY)
+		assert(#said<=2,r.id.." says it in "..#said.." rows")
+		for _,row in said do assert((utf8.len(row) or 99)<=24,r.id.." goes over the face: "..row) end
 		assert(#W.wrap(F.named(r.name),W.WRAP)<=3)
 		assert(Cast.FACE_OF[r.id] or table.find(Cast.FACE[r.temper],Cast.face(r.id)),r.id);assert(Cast.WAYS[Cast.stand(r.id)],r.id)
 	end
@@ -265,10 +268,12 @@ end)
 test("he looks at another: the name comes down, the rest of the page is about them, one body at a time",function()
 	local p,w=open(1600,900,kits(1262))
 	local first=w.pick;assert(first=="koi" and w.at[2].big.x==1 and w.at[1].big.x==0)
+	assert(w.goWord.Text=="Challenge Madam Koi" or w.goWord.Text=="Challenge");local redSize=w.go_.Size
 	table.clear(sounds)
 	w.at[4].button.Activated:Fire();assert(w.pick=="ito" and #sounds==1 and sounds[1]=="wood");run(.22)
 	assert(w.at[4].big.x>.9 and w.at[2].big.x<.1,w.at[4].big.x.." "..w.at[2].big.x);run(.9)
-	assert(w.goWord.Text=="Challenge Nine-finger Ito" and w.words[1].Text=="“Nine fingers." and w.words[2].Visible and w.words[2].Text=="Still enough for you.”",w.words[1].Text.." "..w.words[2].Text)
+	-- (« Nine-finger Ito » has no room in the red: it is said right above, in large)
+	assert(w.goWord.Text=="Challenge" and w.go_.Size==redSize and w.words[1].Text=="“Nine fingers." and w.words[2].Visible and w.words[2].Text=="Still enough for you.”",w.words[1].Text.." "..w.words[2].Text)
 	assert(#bodies==2 and bodies[2].model.Name=="ito" and bodies[2].holder.Visible and not bodies[1].holder.Visible and bodies[2].seen==1)
 	-- the same again: nothing; himself: nothing
 	w.at[4].button.Activated:Fire();w.at[3].button.Activated:Fire();assert(#sounds==1 and w.pick=="ito" and not w.at[3].button.Active and not w.at[3].button.Selectable)
@@ -372,9 +377,9 @@ test("what it sends: the one he looks at, or whoever is looking for a duel; noth
 	w.at[5].button.Activated:Fire();run(.3);w.button.Activated:Fire();assert(#got.sent==2 and got.sent[2][2].id=="tetsu")
 	press("Q");assert(got.sent[3][1]=="Queue" and got.sent[3][2].player=="Lion");p.otherButton.Activated:Fire();assert(#got.sent==4)
 	press("Escape");p.backButton.Activated:Fire();assert(got.back==2)
-	-- the words this page has not: the page before
-	for i,q in p.tabWords do q.button.Activated:Fire() end;assert(table.concat(got.before," ")=="rivals players cup ranks" and p.tab=="ladder",table.concat(got.before," "))
-	table.clear(got.before);p:turn(1);p:turn(-1);assert(table.concat(got.before," ")=="rivals ranks")
+	-- the words this page has not: the page before (« Players » and « Tables » are its own: tests/DuelPeople, tests/DuelTables)
+	for i,q in p.tabWords do if q.id~="players" and q.id~="ranks" then q.button.Activated:Fire() end end;assert(table.concat(got.before," ")=="rivals cup" and p.tab=="ladder",table.concat(got.before," "))
+	table.clear(got.before);p:turn(1);assert(table.concat(got.before," ")=="rivals" and p.tab=="ladder");p:turn(-1);assert(#got.before==1 and p.tab=="ranks" and p.part.name=="Tables");p:turnTo("ladder");run(.1)
 	-- too far
 	local k=kits(2300);p,w,got=open(1600,900,k);assert(w.rows[5].can==false);w:choose(w.rows[5].id);run(1)
 	press("Return");w.button.Activated:Fire();assert(#got.sent==0 and w.goWord.Text=="Climb closer first" and not w.button.Active and w.go_.ImageTransparency>.4 and not w.goKey.cap.Visible)

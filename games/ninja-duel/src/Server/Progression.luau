@@ -200,6 +200,9 @@ function P.load(player)
 	pcall(P.storyMark,player)
 	P.earnLooks(player)
 	P.badges(player)
+	-- (27/12) his wins and his best run, for whoever fought before those tables were kept
+	local L,r=boards(),h.data.ranked
+	if L and r and (r.wins or 0)>0 then L:submit("Wins",player,r.wins);L:best("Run",player,r.best or 0) end
 	local pass=P.config().MasteryPass or 0
 	if pass>0 then
 		pcall(function() P.boost[player]=game:GetService("MarketplaceService"):UserOwnsGamePassAsync(player.UserId,pass) end)
@@ -300,6 +303,9 @@ function P.view(player)
 	-- (24/11, the CM's series § 3.4) the board of the eight in Konoha: the
 	-- inspirations whose challenge he won, toward STUDENT OF THE EIGHT
 	out.challenges8=P.challenges8(h.data.solo)
+	-- (27/12) his best time over the roofs, in hundredths (0: none), for his own line of the table (Client/DuelTables)
+	local roofs=h.data.solo and h.data.solo.rooftops
+	out.race=roofs and roofs.best or 0
 	-- (26/11, passe 3; 24/12, DEC-070) where he stands in the week's tournament
 	out.story=P.storyOf(h.data,P.now())
 	-- (19/12) the one who robbed him, where he hides (Server/Thieves)
@@ -532,7 +538,7 @@ function P.earnLooks(player)
 	return names
 end
 -- (20/11, DEC-043) What everybody sees of him: NinjaRank (ACADEMY…KAGE),
--- NinjaRating, NinjaAura (merit tier, 0 none), on his Player.
+-- NinjaRating, NinjaRun, NinjaAura (merit tier, 0 none), on his Player.
 function P.badges(player)
 	local h=P.handles[player]
 	if not h then return end
@@ -541,6 +547,7 @@ function P.badges(player)
 	pcall(function()
 		player:SetAttribute("NinjaRank",ranked.rank.name)
 		player:SetAttribute("NinjaRating",ranked.rating)
+		player:SetAttribute("NinjaRun",ranked.run) -- (27/12) won in a row, now: the players online (Server/Lobby)
 		player:SetAttribute("NinjaAura",tier)
 		-- (21/11, DEC-045) his chakra nature, for the infusions' effects
 		-- (the ANIMATEUR's Infusion.<Nature>); nil: none chosen
@@ -604,10 +611,7 @@ function P.rankedDuel(winner,loser)
 				out[player]=result
 				P.badges(player)
 				local L=boards()
-				if L then
-					L:submit("Rating",player,result.after)
-					if won then L:add("WeekWins",player,1) end
-				end
+				if L then L:ranked(player,P.handles[player].data.ranked,won) end
 			end
 		end
 	end
@@ -635,10 +639,7 @@ function P.rivalDuel(player,id,won)
 	if not ok or type(result)~="table" then return nil end
 	P.badges(player)
 	local L=boards()
-	if L then
-		L:submit("Rating",player,result.after)
-		if won then L:add("WeekWins",player,1) end
-	end
+	if L then L:ranked(player,P.handles[player].data.ranked,won) end
 	local rows,place,record=P.ladder(player)
 	local nextRow,why=Rivals.next(rows,place,record)
 	result.rival={id=id,before=placeBefore,place=place,of=#rows,

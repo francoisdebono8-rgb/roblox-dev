@@ -455,7 +455,9 @@ function Board:leafOf()
 	if on and self.leaf==nil then
 		local ok,made=pcall(function()
 			return require(script.Parent.DuelPage).new(self.root.Parent,require(script.Parent.Glass).of(self.root.Parent),{
-				back=function() self:back() end,before=function(tab) self:goTo(tab) end,send=function(sent) self:press({send=sent}) end})
+				back=function() self:back() end,before=function(tab) self:goTo(tab) end,send=function(sent) self:press({send=sent}) end,
+				-- (27/12, « Players ») who is online, the page before for a friend's code (it is not drawn yet), a duel that begins
+				lobby=function() return self.ui and self.ui.lobbyPanel end,code=function() self:before("players") end,gone=function() self:hide() end})
 		end)
 		if not ok then warn("[DuelPage] "..tostring(made)) end
 		self.leaf=ok and made or false
@@ -473,6 +475,14 @@ function Board:goTo(tab)
 	if leaf and leaf:shown() then leaf:hide();self:show(self.kits,tab,self.from) return end
 	self.tab=tab
 	self:draw();self:focus()
+end
+-- The page before, for something the new one does not have.
+function Board:before(tab)
+	if self.leaf then self.leaf:hide() end
+	self.tab=tab
+	self:build();self.note.Text="";self.root.Visible=true
+	self:draw();self.page.Position=UDim2.fromScale(.5,.5);self.root.BackgroundTransparency=.45
+	self:focus()
 end
 -- Back: to his path when he came from it, else to the village.
 function Board:back()

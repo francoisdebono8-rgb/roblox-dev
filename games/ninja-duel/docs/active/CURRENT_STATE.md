@@ -1,3 +1,13 @@
+**DEV, 27/12 : les joueurs en ligne (`joueurs`) et les classements (`classement`) du DESIGN sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-JOUEURS-20261227.
+- `Client/DuelPeople`, `Client/DuelTables`, dans la page des duels ; `tests/DuelPeople` (13), `tests/DuelTables` (13). « The eight » et « Tournament » ouvrent encore l'ancienne page.
+- **Aussi dans le jeu public dès la prochaine mise à jour** (serveur) : les tableaux comptent les victoires et la meilleure série ; un duel gagné y est tout de suite ; un tableau qui ne répond pas ne se vide plus. La liste des joueurs dit leur rang et leur série.
+- Les tests des pages vont bien plus vite (`tools/ui/gui.luau`).
+
+**DEV, 27/12 : la page des techniques du DESIGN (`dojo-apprise`, `dojo-style`, `dojo-arts`, `dojo`) est dans le jeu, derrière `UI4`** — TECHNICAL. François a validé les maquettes (« Oui ça me va »), pas encore l'écran posé. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio. Détail : boîte INBOX-DEV-DOJO-20261227.
+- `Client/DojoInk`, `ScrollInk`, `DojoSheet`, `Shared/Scrolls` : sept parchemins par combattant, une feuille à côté, ses arts du ninja sur la page de derrière. Clavier, manette, téléphone. `tests/Scrolls` (13), `tests/DojoInk` (29). Le serveur n'a pas changé : la page demande, il décide.
+- Page des duels : la phrase du rival passe avant son visage, « Challenge » seul quand le nom n'a pas la place.
+- **Aussi dans le jeu public dès la prochaine mise à jour** : six phrases de l'arbre donnaient de faux chiffres (chakra du Mirage, vie de quatre combattants, garde de sable) ; elles disent ce que fait le combat, qui n'a pas changé.
+
 **DEV, 27/12, 4 h : le choix du premier modèle à la porte (`choix-maitre`) et le voleur qui barre la route (`choix`) ont les pages du DESIGN, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-CHOIX-20261227.
 - `Client/ModelInk` : les trois attendent dans la rue, il s'arrête devant l'un d'eux, la caméra vient, l'autre se présente ; puis son premier duel. `tests/ModelInk`, 15 vérifications.
 - `Client/RacketInk` ; `tests/RacketInk`, 11 vérifications. Les trois traits des deux pages : `Client/ChoiceInk`. Le serveur n'a pas changé.

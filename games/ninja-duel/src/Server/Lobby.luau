@@ -61,6 +61,8 @@ function Lobby.defaultServices()
 		if kit and view.owned and view.owned[kit] then return kit end
 		return nil
 	end
+	-- (27/12, the DESIGN's « joueurs ») his rating and how many he won in a row: what the tables already tell
+	svc.standing=function(player) return player:GetAttribute("NinjaRating"),player:GetAttribute("NinjaRun") end
 	svc.friends=function(userId)
 		local set={}
 		local ok,pages=pcall(function() return game:GetService("Players"):GetFriendsAsync(userId) end)
@@ -188,12 +190,21 @@ function Lobby:stateOf(p)
 end
 function Lobby.challengeable(state) return state=="free" or state=="training" or state=="queue" or state=="cup" end
 
+-- A number of his that may be told: whole, in its range; else nothing.
+local function told(v,most) return if type(v)=="number" and v==v and v>=0 and v<=most then math.floor(v) else nil end
+function Lobby:standingOf(p)
+	local ok,rating,run=pcall(function() return self.svc.standing(p.player) end)
+	if not ok then return nil,nil end
+	return told(rating,99999),told(run,99999)
+end
+
 -- ------------------------------------------------------------ presence
 function Lobby:publish(now)
 	if not self.presence then return end
 	local job=self.svc.jobId
 	for _,p in self.players do
-		local value={n=p.name,f=p.fighter,s=self:stateOf(p),d=p.dnd,j=job,t=now}
+		local rating,run=self:standingOf(p)
+		local value={n=p.name,f=p.fighter,s=self:stateOf(p),d=p.dnd,j=job,t=now,r=rating,w=run}
 		local key=tostring(p.id)
 		self.svc.spawn(function() pcall(function() self.presence:SetAsync(key,value,Protocol.Tune.Life) end) end)
 	end
@@ -209,7 +220,7 @@ function Lobby:read(now)
 			local v=item.value
 			if id and type(v)=="table" and type(v.n)=="string" and type(v.j)=="string" and type(v.t)=="number" and now-v.t<=Protocol.Tune.Life then
 				directory[id]={id=id,name=string.sub(v.n,1,24),fighter=if type(v.f)=="string" and table.find(BetaRoster,v.f) then v.f else nil,
-					state=if type(v.s)=="string" then v.s else "free",dnd=v.d==true,job=v.j}
+					state=if type(v.s)=="string" then v.s else "free",dnd=v.d==true,job=v.j,rating=told(v.r,99999),run=told(v.w,99999)}
 			end
 		end
 		self.directory=directory;self.readAt=now
@@ -225,12 +236,13 @@ function Lobby:entries(viewer)
 	for id,p in self.players do
 		seen[id]=true
 		if id~=viewer.id then
-			table.insert(out,{id=id,name=p.name,fighter=p.fighter,state=self:stateOf(p),dnd=p.dnd,here=true,friend=viewer.friends[id]==true})
+			local rating,run=self:standingOf(p)
+			table.insert(out,{id=id,name=p.name,fighter=p.fighter,state=self:stateOf(p),dnd=p.dnd,here=true,friend=viewer.friends[id]==true,rating=rating,run=run})
 		end
 	end
 	for id,e in self.directory do
 		if not seen[id] and id~=viewer.id and e.job~=job then
-			table.insert(out,{id=id,name=e.name,fighter=e.fighter,state=e.state,dnd=e.dnd,here=false,friend=viewer.friends[id]==true})
+			table.insert(out,{id=id,name=e.name,fighter=e.fighter,state=e.state,dnd=e.dnd,here=false,friend=viewer.friends[id]==true,rating=e.rating,run=e.run})
 		end
 	end
 	table.sort(out,function(a,b)

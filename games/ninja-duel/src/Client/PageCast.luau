@@ -3,8 +3,9 @@
 --   Cast.rival(id,holder)   one of the ladder's (Shared/Rivals), dressed as he is in the street: a body kept from one
 --                           opening to the next; nil while he puts his clothes on (`holder`: where he does, unseen)
 --   Cast.player(userId)     his body when he is in this village
+--   Cast.guest(userId)      the one he has on Roblox, for someone who is in another village; nil while it is made
 --   Cast.look(key,ids,paint,holder)   (27/12, Client/CreatorInk) himself in other clothes, another hair: a copy of his body
---   Cast.head(parent,z,o)   a disc and a live head in it: h:place(x,y,q)  h:who(q)  h:tint(c)  h:see(v)  h:step(now,dt)
+--   Cast.head(parent,z,o)   a disc and a live head in it: h:place(x,y,q)  h:who(q)  h:tint(c)  h:see(v)  h:step(now,dt)  h.mood: his face
 --                           `q`: {rival=id} | {user=userId} | {me=true} | {look=key,ids=,paint=,part=} | {master=id}; someone who is not
 --                           here: his picture from Roblox; `part`: that piece of clothing on him, from near, in place of his head
 -- Presentation only.
@@ -158,11 +159,37 @@ function Cast.master(id:string):any?
 end
 -- All their clothes are on.
 function Cast.ready(id:string):boolean local q=Cast.kept[id];return q~=nil and q.born~=nil and os.clock()-q.born>.5 end
-function Cast.player(userId:number?)
+-- (`actors`: {[userId]=a rival's id}, the tour of the screens: Client/DevTour, where nobody else is online)
+Cast.actors=nil
+function Cast.player(userId:number?,holder)
+	local actor=Cast.actors and Cast.actors[userId or 0]
+	if actor then return Cast.rival(actor,holder) end
 	local p=nil
 	pcall(function() p=Players:GetPlayerByUserId(userId) end)
 	local model=p and p.Character
 	return if model and model:FindFirstChild("Head") then model else nil
+end
+-- Asked once each, one at a time, the last few kept; `false`: Roblox gave none.
+Cast.guests={}
+Cast.GUESTS=8
+Cast.WAIT=8 -- s: past that, one that does not come holds nobody back
+function Cast.guest(userId:number):any?
+	local g=Cast.guests[userId]
+	if g then g.used=os.clock();return g.model or nil end
+	local now=os.clock()
+	for _,other in Cast.guests do if other.model==nil and now-other.asked<Cast.WAIT then return nil end end
+	g={used=now,asked=now};Cast.guests[userId]=g
+	task.spawn(function()
+		local ok,model=pcall(function()
+			return Players:CreateHumanoidModelFromDescription(Players:GetHumanoidDescriptionFromUserId(userId),Enum.HumanoidRigType.R15)
+		end)
+		g.model=ok and model or false
+		if not ok then warn("[PageCast] no body for "..userId..": "..tostring(model)) end
+	end)
+	local n,old=0,nil
+	for id,other in Cast.guests do n+=1;if id~=userId and (not old or other.used<Cast.guests[old].used) then old=id end end
+	if n>Cast.GUESTS and old then local m=Cast.guests[old].model;Cast.guests[old]=nil;if m then pcall(function() m:Destroy() end) end end
+	return nil
 end
 local photos={}
 -- His head as Roblox shows it, for someone who is somewhere else (asked once).
@@ -261,7 +288,7 @@ function H:body()
 	if q.master then return Cast.master(q.master) end
 	if q.look then return Cast.look(q.look,q.ids,q.paint,self.box) end
 	if q.me then local me=Players.LocalPlayer;return me and me.Character end
-	return Cast.player(q.user)
+	return Cast.player(q.user,self.box)
 end
 function H:step(now:number)
 	if now<self.at or not self.of then return end
@@ -293,6 +320,8 @@ function H:step(now:number)
 	-- (a master has his own face: no drawn one over it)
 	local mood=self.mood or (if self.of.rival then Cast.face(self.of.rival) elseif self.of.master then nil else "smug")
 	pcall(function() self.cam:watch(model,now);self.cam:express(mood,now);self.cam:step(now) end)
+	-- (one portrait is built in a frame, whoever asks first: he asks again in the next one, not in a fifteenth of a second)
+	if self.cam.model~=model then self.at=now end
 end
 function H:gone() if self.cam then pcall(function() self.cam:clear() end) end;self:close() end
 return Cast

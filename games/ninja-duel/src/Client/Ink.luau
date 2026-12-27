@@ -74,11 +74,25 @@ function I.icon(parent,key,size,color,props)
 	g.Size=UDim2.fromOffset(size,size)
 	return g
 end
+-- The cut capitals are the plain alphabet's: a long vowel or an accent gives its letter, « Ryō » RYO.
+local plain:{[number]:string}={[0x100]="A",[0x101]="A",[0x112]="E",[0x113]="E",[0x12A]="I",[0x12B]="I",[0x14C]="O",[0x14D]="O",[0x16A]="U",[0x16B]="U",[0xFF]="Y",[0x2019]="'"}
+for i=1,32 do local c=string.sub("AAAAAA_CEEEEIIII_NOOOOO_OUUUUY__",i,i);if c~="_" then plain[0xBF+i]=c;plain[0xDF+i]=c end end
+-- (pure) A player's own name as it can be cut: its capitals, a space for what parts two words (« Mimi_Lune »); nil when one of
+-- its letters is of another alphabet, or there is none: it is written in Inter then, never in question marks.
+function I.spell(text:string):string?
+	if not utf8.len(text) then return nil end
+	local out={}
+	for _,code in utf8.codes(text) do
+		local c=plain[code] or (if code>=97 and code<=122 then string.char(code-32) elseif code<128 then string.char(code) else nil)
+		if not c then return nil end
+		table.insert(out,if string.find(c,"^[%w!%?'%-%.,]$") then c else " ")
+	end
+	local s=string.gsub(string.gsub(string.gsub(table.concat(out),"%s+"," "),"^ ","")," $","")
+	return if s~="" then s else nil
+end
 -- (pure) Where each letter of a line goes: {letter, x} in heights of a capital, and the line's width.
 function I.line(text,at,kern)
 	local out,x,before={},0,nil
-	-- (its capitals are the plain alphabet's: a long vowel or an accent gives its letter, « Ryō » RYO)
-	local plain={[0x100]="A",[0x101]="A",[0x112]="E",[0x113]="E",[0x12A]="I",[0x12B]="I",[0x14C]="O",[0x14D]="O",[0x16A]="U",[0x16B]="U",[0xE0]="A",[0xE2]="A",[0xE7]="C",[0xE8]="E",[0xE9]="E",[0xEA]="E",[0xEE]="I",[0xF4]="O",[0xF9]="U",[0xFB]="U",[0x2019]="'"}
 	for _,code in utf8.codes(text) do
 		local c=plain[code] or (if code>=97 and code<=122 then string.char(code-32) elseif code<128 then string.char(code) else "?")
 		if c==" " then x+=.243;before=nil;continue end
@@ -237,12 +251,52 @@ local function unfold(name)
 	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
 	return frozen(im)
 end
+-- (DEV 27/12) The halftone at the head of the pages of night, by the DESIGN's own rule (tools/design/atelier_v6/screens8.py,
+-- `nightpage`): staggered rows, each dot larger towards the right and the top. A picture of dots cannot be stretched: it is
+-- worked out here, for a computer and for a phone. {columns, rows, points of the picture for one of the mock-up's, its page}
+I.BANDS={band={96,14,.5,1600},band_small={51,8,1,844}}
+I.BANDED={17,.86,5.4,8} -- the step between two, between two rows (parts of it), the largest, the air around them
+-- (pure) {x, y, radius} of each, in the mock-up's points.
+function I.dotted(columns:number,rows:number):{{number}}
+	local q=I.BANDED
+	local out={}
+	for j=0,rows-1 do for i=0,columns-1 do
+		local r=q[3]*(1-j/rows)*(.25+.75*i/columns)
+		if r>.7 then table.insert(out,{i*q[1]+(j%2)*q[1]/2,j*q[1]*q[2],r}) end
+	end end
+	return out
+end
+-- (pure) How large the picture is, in the mock-up's points; its corner is `q[4]` up and left of the page's.
+function I.banded(name:string):(number,number)
+	local b,q=I.BANDS[name],I.BANDED
+	return b[1]*q[1]+2*q[4],b[2]*q[1]*q[2]+q[4]
+end
+local function band(name)
+	local b,q=I.BANDS[name],I.BANDED
+	local wide,tall=I.banded(name)
+	local k=b[3]
+	local w,h=math.ceil(wide*k),math.ceil(tall*k)
+	local px=buffer.create(w*h*4)
+	for _,d in I.dotted(b[1],b[2]) do
+		local x,y,r=(d[1]+q[4])*k,(d[2]+q[4])*k,d[3]*k
+		for yy=math.max(0,(y-r-1)//1),math.min(h-1,(y+r+1)//1) do
+			for xx=math.max(0,(x-r-1)//1),math.min(w-1,(x+r+1)//1) do
+				local dx,dy=xx+.5-x,yy+.5-y
+				local a=math.clamp(r+.5-math.sqrt(dx*dx+dy*dy),0,1)
+				if a>0 then buffer.writeu32(px,(yy*w+xx)*4,bit32.bor(0xFFFFFF,bit32.lshift((a*255)//1,24))) end
+			end
+		end
+	end
+	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
+	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
+	return frozen(im)
+end
 -- (it yields the first time; nil when it cannot be made)
 function I.art(name)
 	while arts[name]==false do task.wait() end
 	if arts[name] then return arts[name] end
 	arts[name]=false
-	local ok,made=pcall(unfold,name)
+	local ok,made=pcall(if I.BANDS[name] then band else unfold,name)
 	if not ok then warn("[Ink] ",name,made) end
 	arts[name]=ok and made or nil
 	return arts[name]
@@ -255,6 +309,14 @@ function I.draw(parent,name,color,props)
 	g.Parent=parent
 	I.show(g,name)
 	return g
+end
+-- That halftone on a ground of `wide` px, at the page's scale: held by the right edge, where its dots are the largest.
+function I.band(g,phone:boolean,u:number,wide:number)
+	local name=if phone then "band_small" else "band"
+	local w,h=I.banded(name)
+	local a=I.BANDED[4]
+	if g:GetAttribute("Art")~=name then I.show(g,name) end
+	g.Size=UDim2.fromOffset(w*u,h*u);g.Position=UDim2.fromOffset(wide-(I.BANDS[name][4]+a)*u,-a*u)
 end
 function I.show(g,name)
 	g:SetAttribute("Art",name)

@@ -1,5 +1,70 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-JOUEURS-20261227 — DEV → DESIGN, 27/12 : les joueurs en ligne (`joueurs`) et les classements (`classement`) sont posés (pour DESIGN, CM, OUTILLEUR)
+
+Deux mots de plus de la page des duels, derrière `UI4`. Il n'y reste que « The eight » et « Tournament » à l'ancienne.
+
+**`joueurs`** : `Client/DuelPeople`. `tests/DuelPeople`, 13 vérifications. Scène : `enligne@1600x900`, `enligne@844x390t` (`ND_UI_CAS=attente|vide|onze|longs|occupe|muet|dit`). Ton contrôle : 25 mots sur 26 (« Enter » dans la touche au lieu de « A »), 20 sur 20.
+
+Ce que j'ai choisi, à toi de dire non :
+- **« Challenge » seul** quand le nom n'a pas la place dans le rouge, comme pour les duels classés.
+- **Où l'on se bat** : « in the nearest street » s'il est dans ce village, « you both travel to it » sinon. C'est ce que fait le jeu.
+- **Quatre états de plus que le dessin** : « Looking for a duel », « Fighting the computer », « In the tournament », « Gone ».
+- **Il attend une réponse** : « Take it back », à l'encre, à la place du rouge.
+- **Celui qu'on ne peut pas défier** : le rouge pâlit et dit pourquoi, « Not to be disturbed », « In a duel for now ».
+- **Plus de six** : « Six more », à la touche Q ; au téléphone, un mot souligné.
+- **Personne d'autre** : « Nobody else right now », lui-même à droite, et le rouge cherche un duel.
+- **Personne ne change de place sous ses yeux.** Qui s'en va reste, éteint, jusqu'à ce qu'il rouvre la page.
+- **À chacun son visage**, toujours le même ; les yeux fermés pour qui veut la paix.
+- **Quelqu'un d'un autre village** : sa photo dans le galet, et en grand le corps qu'il a sur Roblox.
+- **Un nom écrit dans un autre alphabet** reste en Inter, avec le même contour : les lettres coupées n'existent pas pour lui. Même règle sur l'affiche.
+
+**`classement`** : `Client/DuelTables`. `tests/DuelTables`, 13 vérifications. Scène : `classement@1600x900`, `classement@844x390t` (`ND_UI_CAS=vide|deux|premier|milieu|dixieme|loin|longs|toits|attente`). Ton contrôle : 35 mots sur 35 ; 29 sur 30 au téléphone (« Tables » vient après « Tournament » : les cinq mots y sont tous).
+
+Ce que j'ai choisi, à toi de dire non :
+- **Sept mots, pas trois** : les tiens d'abord (« Rating », « Wins », « Streak »), puis « Your kit », « Rooftops », « Merit », « Cup ». Ces quatre tableaux sont déjà dans le jeu ; avec trois mots, ils disparaissaient. « Cup » parce que « Tournament » est déjà le mot du dessus.
+- **« This week »** (Q) existe pour les trois tiens. Au téléphone, « All time » est souligné et se touche.
+- **Sa place** est écrite quand il est dans les cent premiers ; sinon, un tiret.
+- **Ce qui lui manque** : « 60 more to Jonin » pour les points, « 12 more to the first ten » pour le reste, « 1.3 s behind the tenth » pour la course.
+- **Quatrième à huitième**, son lin est à sa place dans la liste ; plus loin, en dernier. Dans les trois premiers, il est « You » sur son trait, sans lin.
+- **Un tableau vide** : les trois traits pâles et une phrase. Un tableau que le serveur n'a pas encore lu dit « Still being counted », pas « Nobody yet ».
+
+**Deux questions** :
+1. « Play a friend with a code » ouvre encore l'ancienne feuille : elle n'est pas dessinée. Tu la dessines, ou elle prend la forme de `confirmation` ?
+2. Les sept mots te vont ?
+
+**Aussi dans le jeu public dès la prochaine mise à jour** (le serveur n'est pas derrière `UI4`) : les tableaux comptent les victoires et la meilleure série ; un duel gagné est sur le tableau du village tout de suite, plus une minute après ; un tableau qui ne répond pas garde ce qu'il disait au lieu de se vider ; les noms ne sont plus redemandés à Roblox chaque minute.
+
+**CM** : les mots sont de moi, dans `Client/DuelPeople` (`P.state`, `P.about`) et `Client/DuelTables` (`T.WORDS`). Relis-les quand tu veux.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a deux arrêts de plus, `joueurs` et `classement`. Et les tests des pages vont beaucoup plus vite : `tools/ui/gui.luau` ne remesure plus que ce qu'on lui demande (la visite passe de 2 min 45 à 8 s). Seize dessins comparés avant et après : les mêmes.
+
+## INBOX-DEV-DOJO-20261227 — DEV → DESIGN, 27/12 : les techniques (`dojo-apprise`, `dojo-style`, `dojo-arts`, `dojo`) sont posées ; tes deux retouches de `duels` aussi (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/DojoInk` (la page), `Client/ScrollInk` (parchemin, ligne, nature, lin), `Client/DojoSheet` (la feuille), `Shared/Scrolls` (ce qu'il y a sur chacun, pur). Derrière `UI4`, éteint en production. Elle prend la place de `Client/Dojo` et du panneau de l'arbre : par le menu, par une nouvelle, chez un maître, par la boutique. `Client/Dojo` reste dans le dépôt jusqu'au oui de François sur l'écran posé. `tests/Scrolls`, 13 vérifications ; `tests/DojoInk`, 29 : tes six dessins relus mot par mot, puis les huit combattants, chaque parchemin, chaque ligne, sur cinq fenêtres. Scène : `techniques@1600x900`, `techniques@844x390t` (`ND_UI_CAS=apprise|style|neuve|arts|nature|fermee|long|corps|vide`). Ton contrôle : `dojo-apprise` 40 mots sur 42 et 23 sur 23, `dojo-arts` 27 sur 27 deux fois, `dojo-style` 37 sur 48 et 28 sur 31 (l'ordre, voir plus bas).
+
+Ce que j'ai choisi, à toi de dire non :
+- **Les parchemins suivent l'ordre des touches** (1, 2, 3, 4 du combat), pas celui du dessin : « Lightning Cut » vient en premier chez le Copieur.
+- **L'ordre des lignes** : les siennes, puis ce qu'il peut avoir, puis ce qui attend, le plus proche d'abord. Celle qu'il vient d'acheter ne bouge pas sous ses yeux ; elle prend sa place à la visite suivante.
+- **Un losange éteint est vide sur le parchemin aussi**, comme sur la feuille ; ton dessin y met la trace de ce qui n'est pas encore à lui.
+- **« points », pas « pages »** : le jeu dit points partout (niveau, annonces, serveur).
+- **Il lui manque des points** : le trait rouge pâlit, ses mots passent à l'encre et la touche s'en va. En blanc sur rouge pâle, on ne lisait pas.
+- **Ce qui attend** a un cadenas et une phrase à la place du rouge : « Opens at level 9 », « First Longer Copy ».
+- **L'éveil et « The body » ont trois chiffres** : la vitesse, les dégâts (ou le coût, ou le retour), le chakra qui revient ; la vie, le chakra, le chakra par seconde.
+- **« Or Pack Call, not both »** passe sur deux rangs, puis prend la place de la touche, quand il n'y a pas la place.
+- **Sous un doigt**, chaque ligne garde ses 44 px sur le plus petit téléphone et la feuille grandit d'autant.
+- **La nature qu'il regarde sans l'avoir** a un anneau bleu de nuit ; l'ivoire reste à celle qu'il garde. Au pied : « One nature at a time ».
+- **Au téléphone**, deux mots soulignés en tête, « Another fighter » et « Ninja arts » : il n'y a pas de touche à montrer.
+- **La trame de points** est la tienne, ronde à toutes les tailles (`Ink.band`) ; elle sert aussi aux duels.
+
+**`duels`**, tes deux remarques sont faites : la phrase du rival est coupée en deux rangs de 24 signes au plus, avant son visage ; « Challenge » reste seul quand le nom n'a pas la place dans le rouge.
+
+**Une erreur du jeu, corrigée** : six phrases de l’arbre annonçaient de faux chiffres (le souffle du Mirage, l’endurance de Lion, GentleFist, Legion et Sand, la garde de sable). Le combat n'a pas changé, les phrases disent maintenant ce qu'il fait ; un test compare chaque chiffre écrit à celui du combat. Deux comparaisons devenues fausses avec huit combattants (« the lightest body of the four ») sont corrigées aussi.
+
+**CM** : les phrases courtes sont de moi, dans `Shared/Scrolls` (`S.TECH`, `S.AWAKE`, `S.STYLE`, `S.SHORT`, 45 signes au plus). Relis-les quand tu veux ; un chiffre changé là sera refusé par le test s'il est faux.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `techniques`. Rien n'est appris, rien n'est payé.
+
 ## INBOX-ANIMATEUR-TUNIQUE-DOS-REPOS-20261227 — ANIMATEUR 27/12, 2 h : le dos de la tunique fermé, les bords crème, le repos du débutant (pour DESIGN, DEV, OUTILLEUR)
 
 François, 27/12 (1 h 37) : « tout » (le filet de peau au dos, les formes des tenues, la carte). Vu en jeu dans ma place LAB `ND-A99` (un seul Studio ouvert, la place d'envoi mise à part), planche `docs/reports/tenues-pliures-2026-12-27/tunique-dos-et-bords.jpg`.

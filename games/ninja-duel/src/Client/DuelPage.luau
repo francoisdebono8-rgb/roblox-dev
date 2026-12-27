@@ -2,6 +2,8 @@
 -- page, a word for each way to fight. The night, the page's name cut in one blow, five words, the way back; what a word shows
 -- is its own module:
 --   Client/DuelWall     Ranked: his ladder, the names of a dojo hung on its wall
+--   Client/DuelPeople   Players: who is online now, a head before a name
+--   Client/DuelTables   Tables: who is first, by what is counted
 --   (the eight and the tournament keep the page before, Client/DuelBoard, until theirs are laid)
 -- Client/DuelBoard holds this one: whoever asks the duels to open, close, refresh or turn speaks to it.
 --   page:show(kits,tab), :hide(), :shown(), :refresh(kits), :notice(text), :turnTo(tab), :turn(step)
@@ -21,11 +23,11 @@ local D={}
 D.__index=D
 
 -- ------------------------------------------------------------------ the mock-ups' places
-D.WIDE={w=1600,h=900,title={64,46,58},tabs={66,150,21,38,8,9},back={24,838,28,64,858,20},other={152.4,838,28,192.4,858,20},dots={1629.9,182.6,-6.1},ridges={468,432}}
-D.PHONE={w=844,h=390,title={76,12,26},tabs={214,32,15,24,6,6},disc={16,8,46},chevron={27,19,24},dots={864.6,95.3,-5.9},ridges={202.8,187.2}}
+D.WIDE={w=1600,h=900,title={64,46,58},tabs={66,150,21,38,8,9},back={24,838,28,64,858,20},other={152.4,838,28,192.4,858,20},ridges={468,432}}
+D.PHONE={w=844,h=390,title={76,12,26},tabs={214,32,15,24,6,6},disc={16,8,46},chevron={27,19,24},ridges={202.8,187.2}}
 D.CUT={gap=.5/14,shift=1.15/14}
 D.TABS={{id="ladder",name="Ranked"},{id="rivals",name="The eight"},{id="players",name="Players"},{id="cup",name="Tournament"},{id="ranks",name="Tables"}}
-D.NEW={ladder="DuelWall"}
+D.NEW={ladder="DuelWall",players="DuelPeople",ranks="DuelTables"}
 D.RIDGES,D.BRUSH,D.PALE,D.DIM,D.GREY=Color3.fromHex("#5E79C4"),Color3.fromHex("#4A66B8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF"),Color3.fromHex("#26315C")
 D.REST=.8 -- s
 
@@ -59,12 +61,16 @@ end
 -- Where each word starts: the drawing's own step (its letters', `letter` each, and `gap`), never closer than 8 to the one
 -- before; on a small screen the gaps give until the last word ends before `finish`.
 function D.steps(x:number,wide:{number},letter:number,gap:number,finish:number):{number}
+	return D.stepsOf(x,wide,function(i) return #D.TABS[i].name*letter+gap end,finish)
+end
+-- (the same for any row of words: `drawn`, the drawing's own step after the i-th)
+function D.stepsOf(x:number,wide:{number},drawn:(number)->number,finish:number):{number}
 	local function lay(step)
 		local out,at={},x
 		for i,w in wide do out[i]=at;at+=math.max(step(i,w),w+8) end
 		return out,out[#wide]+wide[#wide]-finish
 	end
-	local out,over=lay(function(i) return #D.TABS[i].name*letter+gap end)
+	local out,over=lay(drawn)
 	if over>0 then
 		local whole=0;for _,w in wide do whole+=w end
 		local even=math.max(8,(finish-x-whole)/(#wide-1))
@@ -78,7 +84,7 @@ function D.new(gui,glass,actions)
 	local self=setmetatable({gui=gui,actions=actions or {},open=false,parts={},tab=nil},D)
 	local ground=K.make("Frame",glass or gui,{Name="DuelPageGround",BackgroundColor3=C.night,BorderSizePixel=0,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=if glass then 50 else 59})
 	self.ground=ground
-	self.dots=I.draw(ground,"dots",C.ivory,{ImageTransparency=.92,ZIndex=1})
+	self.dots=I.draw(ground,"band",C.ivory,{ImageTransparency=.92,ZIndex=1})
 	self.ridges=I.draw(ground,"ridges",D.RIDGES,{ImageTransparency=.74,ZIndex=2})
 	self.brush=I.draw(ground,"sp_duels",D.BRUSH,{ImageTransparency=.1,ZIndex=3})
 	-- (every click stops here: none reaches the village behind)
@@ -209,7 +215,7 @@ function D:lay()
 	self.L=L
 	local px,size,put,low=L.px,L.size,L.put,L.low
 	-- the ground: its ridges at the foot, its dots at the head, its brush behind whoever is shown
-	local d=M.dots;self.dots.Size=UDim2.fromOffset(px(d[1]),px(d[2]));self.dots.Position=UDim2.fromOffset(glass.X-px(d[1]),px(d[3]))
+	I.band(self.dots,phone,u,glass.X)
 	local g=M.ridges;self.ridges.Size=UDim2.fromOffset(glass.X,px(g[2]));self.ridges.Position=UDim2.fromOffset(0,off.Y+low(g[1]))
 	local b=self.part.brush
 	local z=b[4]*M.h

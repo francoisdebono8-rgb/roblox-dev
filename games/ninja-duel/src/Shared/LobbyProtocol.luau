@@ -12,6 +12,8 @@
 --   {op="home"}                          from a duel server: back to the lobby
 -- Server -> client:
 --   {kind="list", players={...}, dnd=bool, duelServer=bool}
+--     a player: {id, name, fighter, state="free"|"training"|"queue"|"cup"|"duel", dnd, here, friend, pending,
+--     rating, run}: his rating and his wins in a row, nil while his server has not told them
 --   {kind="invite", id, from, fromId, fighter, remaining}
 --   {kind="sent", id, to, remaining} / {kind="closed", id, text?}
 --   {kind="status", text, tone="info"|"bad"} / {kind="dnd", on}

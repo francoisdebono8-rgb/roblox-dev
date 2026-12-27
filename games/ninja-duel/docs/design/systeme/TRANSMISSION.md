@@ -10,10 +10,10 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 |---|---|
 | **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces`, `chargement`, `dialogue`, `confirmation` (ordinateur) |
 | **Corrigé le 27/12, à revoir** | `affiche` (nom), `combat-impact` (« K.O. »), `progression` et `defi` (tête) : boîte INBOX-DEV-CORRECTIONS-20261227 |
-| **Posé** | `erreur`, `verrouille`, `creation`, `premier-combat`, `duels`, `choix`, `choix-maitre` |
-| **Prêt** | `joueurs`, `classement`, `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `reglages`, `commandes` |
-| **Sans dessin de maître** | `combattants` et `dojo` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
-| **Manque** | rien. Les feuilles du `dojo` demandées par DEV sont là : `dojo-apprise`, `dojo-style`, `dojo-arts` |
+| **Posé** | `erreur`, `verrouille`, `creation`, `premier-combat`, `duels`, `choix`, `choix-maitre`, `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts`, `joueurs`, `classement` |
+| **Prêt** | `tournoi`, `inscription`, `marche`, `boutique`, `achat`, `achat-fait`, `reglages`, `commandes` |
+| **Sans dessin de maître** | `combattants` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
+| **Manque** | rien |
 
 « Fini » ne veut pas dire jugé sur un vrai téléphone, à la manette, ni au bout d'un vrai duel : personne ne l'a encore fait.
 

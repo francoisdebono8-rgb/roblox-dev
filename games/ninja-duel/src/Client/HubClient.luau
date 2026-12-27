@@ -49,6 +49,8 @@ function Hub.new(ui,camera,send,controls)
 	-- (26/11, DEC-054) a new player's first steps in the forest, the creation at the gate
 	self.intro=require(script.Parent.ForestIntro).new(self)
 	ui.walkKit=function() return if self.active then Hub.treeKit(self.kits) else nil end
+	-- (27/12) a fighter's techniques from the shop: his scrolls, while the DESIGN's screens are on (Client/UI)
+	ui.techniques=function(id) if not self.active then return false end;self:closePanels();return self:openDojo(id) end
 	-- (26/11, the CM) an inspiration's dare: the avatar walks up, filmed from the front
 	self.encounter=require(script.Parent.Encounter).new(self)
 	-- (26/11, passe 3) the walk's lens: what stands in its way fades
@@ -205,7 +207,7 @@ function Hub.new(ui,camera,send,controls)
 				duels=function() self:toggleMenu(false);self:openBoard() end,
 				ranks=function() self:openRanks() end,
 				-- (no inspiration yet: the menu stays, its line says so)
-				tree=function() if Hub.treeKit(self.kits) then self:toggleMenu(false);self:openTree() end end,
+				tree=function() if Hub.treeKit(self.kits) then self:toggleMenu(false);self:openTree(nil,nil,true) end end,
 				cup=function() self:toggleMenu(false);self:openCup() end,
 				eight=function()
 					self:closePanels();self:hideCard()
@@ -241,8 +243,8 @@ function Hub.new(ui,camera,send,controls)
 				-- a time (Client/GainFX)
 				local okG,gains=pcall(function()
 					return require(script.Parent.GainFX).new(ink,{
-						tree=function() if self:openTree() then self.ui.treePanel:setTab("kit") end end,
-						ninja=function() if self:openTree() then self.ui.treePanel:setTab("ninja") end end,
+						tree=function() self:openTree(nil,"kit") end,
+						ninja=function() self:openTree(nil,"ninja") end,
 						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot)) end,
 						duels=function() self:openBoard() end,
 						-- (26/12) a level takes the screen: the map, the menu, the goal and his moves wait
@@ -490,30 +492,32 @@ function Hub.treeKit(kits)
 	for _,id in Masters.Kits do if kits.owned[id] then return id end end
 	return (next(kits.owned))
 end
-function Hub:openTree()
-	local id=Hub.treeKit(self.kits)
+-- `kit`: another than the one he plays; `face`: "kit" or "ninja", his own arts; `menu`: asked from the menu, he comes back to it.
+function Hub:openTree(kit:string?,face:string?,menu:boolean?)
+	local id=kit or Hub.treeKit(self.kits)
 	if not id or not self.ui.treePanel or Hub.inIntro() then return false end
 	self:closePanels()
 	self:hideCard()
-	-- (DESIGN 25/12, audit UI 21) the techniques in the dojo, behind the switch
-	local okK,PageKit=pcall(function() return require(script.Parent.PageKit) end)
-	if okK and PageKit.enabled() and self:openDojo(id) then return true end
+	if self:openDojo(id,face,menu) then return true end
 	self.ui.treePanel:show(id,self.kits)
+	if face then self.ui.treePanel:setTab(face) end
 	return true
 end
-function Hub:openDojo(id)
+-- (27/12, the DESIGN's V8) the techniques on their scrolls (Client/DojoInk), behind the switch. False: the tree's panel.
+function Hub:openDojo(id,face:string?,menu:boolean?)
+	local okK,PageKit=pcall(function() return require(script.Parent.PageKit) end)
+	if not okK or not PageKit.enabled() then return false end
 	local ui=self.ui
 	if not ui.dojo then
-		local ok,Dojo=pcall(function() return require(script.Parent.Dojo) end)
-		if not ok then warn("[Dojo] ",Dojo) return false end
-		local made,d=pcall(Dojo.new,ui.gui,self.send,{
-			ninja=function() ui.dojo.onHide=function() ui.treePanel:show(Hub.treeKit(self.kits),self.kits);ui.treePanel:setTab("ninja");self:apply() end;ui.dojo:close() end,
-		})
-		if not made then warn("[Dojo] ",d) return false end
+		local ok,Dojo=pcall(function() return require(script.Parent.DojoInk) end)
+		if not ok then warn("[DojoInk] ",Dojo) return false end
+		local made,d=pcall(Dojo.new,ui.gui,self.send,{})
+		if not made then warn("[DojoInk] ",d) return false end
 		ui.dojo=d
 	end
-	ui.dojo.onHide=function() self:apply();self:toggleMenu(true) end
+	ui.dojo.onHide=function() self:apply();if menu then self:toggleMenu(true) end end
 	ui.dojo:openAt(id,self.kits)
+	if face=="ninja" then ui.dojo:turn() end
 	self:apply()
 	return true
 end
@@ -547,6 +551,11 @@ function Hub:render(data)
 			if self.move and self.move.rest then pcall(self.move.rest,self.move) end
 			self.board=false;self:hideCard()
 			if self.ui.duelBoard then self.ui.duelBoard:hide() end
+			-- (27/12) nor a page of the DESIGN's over the fight that begins
+			for _,name in {"dojo","dressing"} do
+				local p=self.ui[name]
+				if p and p:shown() then p.onHide=nil;pcall(p.close or p.hide,p) end
+			end
 			-- (23/12, seen: back from a duel the menu stood open over the village)
 			self.menuOpen=false
 		end
@@ -563,6 +572,9 @@ end
 -- nothing. A line over the card's place, for a few seconds.
 Hub.SAY_FOR=3.5
 function Hub:say(text)
+	-- (27/12) said on the page he is reading, when it answers there
+	local page=self.ui and self.ui.dojo
+	if page and page.notice and page:shown() then page:notice(text) return end
 	-- (26/12, the DESIGN's V8) in the one form of the village, while his screens are on (Client/Say)
 	local okS,told=pcall(function() return require(script.Parent.Say).notice(text,{duels=function() self:openBoard() end}) end)
 	if okS and told then if self.said then self.said.Visible=false end;return end
@@ -1502,7 +1514,7 @@ function Hub:press(which)
 	if not item then return end
 	if item.board then self:openBoard() return end
 	if item.tree then
-		if self.ui.treePanel then self.ui.treePanel:show(item.tree,self.kits) end
+		if self:openDojo(item.tree) then self:hideCard() elseif self.ui.treePanel then self.ui.treePanel:show(item.tree,self.kits) end
 		return
 	end
 	if item.send then

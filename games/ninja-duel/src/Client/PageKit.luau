@@ -442,6 +442,88 @@ function K.bar():number
 	pcall(function() x=game:GetService("GuiService").TopbarInset.Min.X end)
 	return x
 end
+-- ------------------------------------------------------------------ rows
+-- (pure) A name in rows, as the DESIGN's `wrap` cuts it on a piece of linen; a word too long for it is cut at its dash
+-- (« Nine-Finger »).
+function K.wrap(t:string,n:number):{string}
+	local out={""}
+	for w in string.gmatch(t,"%S+") do
+		local last=out[#out]
+		local head,tail=string.match(w,"^(.-%-)(.+)$")
+		if head and (utf8.len(w) or #w)>n then
+			if last=="" then out[#out]=head else table.insert(out,head) end
+			table.insert(out,tail)
+		elseif last~="" and (utf8.len(last) or #last)+(utf8.len(w) or #w)>=n then table.insert(out,w)
+		else out[#out]=if last=="" then w else last.." "..w end
+	end
+	return out
+end
+-- (pure) A sentence in rows of at most `n` letters: the fewest rows; among those, all about as long, and rather cut where the
+-- sentence breathes (« Kick off the air itself: / a second jump before you land. »).
+K.BREATH=8 -- letters: what a row's end after a comma, a colon or a full stop is worth
+function K.even(t:string,n:number):{string}
+	local words={}
+	for w in string.gmatch(t,"%S+") do table.insert(words,w) end
+	if #words==0 then return {} end
+	local function len(s) return utf8.len(s) or #s end
+	-- the fewest rows
+	local rows,row=1,""
+	for _,w in words do local both=if row=="" then w else row.." "..w;if row~="" and len(both)>n then rows+=1;row=w else row=both end end
+	local best,cost=nil,math.huge
+	local function cut(from:number,left:number,out:{string},long:number,breaths:number)
+		if left==1 then
+			local last=table.concat(words," ",from)
+			local most=math.max(long,len(last))
+			local c=most-breaths*K.BREATH+(if most>n then 1000 else 0)
+			if c<cost then best=table.clone(out);table.insert(best,last);cost=c end
+			return
+		end
+		for i=from,#words-left+1 do
+			local piece=table.concat(words," ",from,i)
+			if i>from and len(piece)>n then break end
+			table.insert(out,piece)
+			cut(i+1,left-1,out,math.max(long,len(piece)),breaths+(if string.find(words[i],"[%.,:;!%?]$") then 1 else 0))
+			table.remove(out)
+		end
+	end
+	cut(1,math.min(rows,#words),{},0,0)
+	return best
+end
+-- A word in its room (px): smaller when it must, down to what can be read, then cut. What a label measures is true a frame
+-- after it is written: written whole first, then fitted, then measured again as it is drawn (small letters are a little wider
+-- than their share). True: ask again on the next frame.
+local fitted:any=setmetatable({},{__mode="k"})
+function K.fit(t,words:string,z:number,room:number):boolean
+	local q=fitted[t]
+	local key=words.."|"..math.floor(z*100+.5)
+	if not q or q.key~=key then
+		fitted[t]={key=key}
+		t.Text=words;t.TextSize=z
+		return true
+	end
+	q.wide=q.wide or t.TextBounds.X
+	local again=false
+	if q.room~=room then
+		q.room,q.size,q.keep=room,z,nil
+		if q.wide>room then
+			q.size=math.max(K.LEAST.read,math.floor(z*room/q.wide)) -- (a letter is drawn at a whole size)
+			local wide=q.wide*q.size/z
+			if wide>room+.5 then q.keep=math.max(1,math.floor((utf8.len(words) or #words)*room/wide)-2) end
+			again=true
+		end
+	elseif (q.size~=z or q.keep) and q.sure~=room then
+		if t.TextBounds.X<=room+.5 then q.sure=room
+		else
+			again=true
+			if q.keep then q.keep=math.max(1,q.keep-1) elseif q.size>K.LEAST.read then q.size=math.max(K.LEAST.read,q.size-1) else q.keep=(utf8.len(words) or #words)-2 end
+			if q.keep==1 then q.sure=room end
+		end
+	end
+	local said=if q.keep then string.sub(words,1,(utf8.offset(words,q.keep+1) or q.keep+1)-1).."…" else words
+	if t.TextSize~=q.size then t.TextSize=q.size end
+	if t.Text~=said then t.Text=said end
+	return again
+end
 -- ------------------------------------------------------------------ spring
 -- What moves by itself (V5, V6): critically damped, never past its goal, taken over from where it
 -- is. `s`: {x,v}; `time`: when 95 % of the way is done. False once it is there.

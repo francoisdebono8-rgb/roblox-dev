@@ -91,12 +91,12 @@ function R.record(r,theirs,won)
 end
 
 -- What the client shows: {rating, rank, next={name,need} or nil, games,
--- wins, peak, run (won in a row, now)}.
+-- wins, peak, run (won in a row, now), best (at best)}.
 function R.view(r)
 	r=r or R.new()
 	local rank=R.rank(r.rating)
 	local nextRank=R.Ranks[rank.index+1]
-	return {rating=r.rating,rank=rank,games=r.games,wins=r.wins,peak=r.peak,run=r.run or 0,
+	return {rating=r.rating,rank=rank,games=r.games,wins=r.wins,peak=r.peak,run=r.run or 0,best=r.best or 0,
 		next=if nextRank then {name=nextRank.name,need=nextRank.from-r.rating} else nil}
 end
 

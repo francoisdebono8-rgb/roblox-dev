@@ -33,13 +33,13 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
 | 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête entière depuis le 27/12, à revoir |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
-| 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV et sont **validées par François (27/12)** | |
+| 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | **posées** (DEV, 27/12), avec les signes, sans les dessins ; les trois dernières sont **validées par François (27/12)** sur maquette | conformes sans Studio, ordinateur et téléphone ; ordre des touches et des lignes : à juger ; Studio à faire |
 | 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` conforme sans Studio |
 | 8 | Arrivée | `creation` | **posée** (DEV, 27/12) | conforme sans Studio ; quatre onglets, tous acceptés par DESIGN (27/12) ; Studio à faire |
 | 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | **posés** (DEV, 27/12) | conformes sans Studio, ordinateur et téléphone ; la suite après le oui (premier duel) n'était pas dessinée : à juger ; Studio à faire |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête entière depuis le 27/12, à revoir |
 | 9 | Duels | `duels` | **posé** (DEV, 27/12) | conforme sans Studio, écarts dans la boîte ; Studio à faire |
-| 9 | Duels | `joueurs`, `classement` | à intégrer, **ensuite** | |
+| 9 | Duels | `joueurs`, `classement` | **posés** (DEV, 27/12) | conformes sans Studio, ordinateur et téléphone ; les quatre tableaux ajoutés : à juger ; la feuille du code d'un ami n'est pas dessinée ; Studio à faire |
 | 10 | Tournoi | `tournoi`, `inscription` | à intégrer | |
 | 11 | Achats | `marche`, `boutique`, `achat`, `achat-fait` | à intégrer | les prix Robux manquent |
 | 12 | Partout | `annonces` | **posées** (DEV, 26/12) | une à la fois, sur la ligne de l'objectif ; Studio à faire |

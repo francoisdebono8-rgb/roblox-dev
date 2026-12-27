@@ -117,7 +117,7 @@ function Panel.new(ui,remote,kit)
 			self:tickTimer()
 			-- (B1 lot 2) not on the first, simple roster (ALL MODES shows it).
 			self.button.Visible=self.phase=="Selection" and not ui.simple
-			if self.open then self:send({op="open"}) end
+			if self.open or self.listener then self:send({op="open"}) end
 		end
 	end)
 	return self
@@ -185,6 +185,14 @@ function Panel:key(input,processed)
 	elseif code==Enum.KeyCode.Backspace then self:answer(false) end
 end
 function Panel:send(payload) pcall(function() self.remote:FireServer(payload) end) end
+-- (27/12, the DESIGN's page: Client/DuelPeople) Who is online, told to it as it comes. `fn(kind,text)`: "list" (someone came, left
+-- or began something), "sent", "closed", "going" (the duel begins), "said" (what the server answers, as a phrase); nil: it closes.
+function Panel:listen(fn)
+	local was=self.listener
+	self.listener=fn
+	if (fn~=nil)~=(was~=nil) and not self.open then self:send({op=if fn then "open" else "close"}) end
+end
+function Panel:tell(kind:string,text:string?) if self.listener then local ok,err=pcall(self.listener,kind,text);if not ok then warn("[LobbyPanel] "..tostring(err)) end end end
 function Panel:shown() return self.overlay.Visible end
 function Panel:toggle(open)
 	self.open=open
@@ -251,10 +259,10 @@ function Panel:receive(data)
 	if data.kind=="list" then
 		self.players=data.players or {}
 		self.dnd=data.dnd==true
-		self:drawList()
+		self:drawList();self:tell("list")
 	elseif data.kind=="dnd" then
 		self.dnd=data.on==true
-		self:drawList()
+		self:drawList();self:tell("list")
 	elseif data.kind=="invite" then
 		if self.blocked[data.fromId] then self:send({op="answer",id=data.id,accept=false});return end
 		self.invitedBy=tostring(data.from)
@@ -268,15 +276,16 @@ function Panel:receive(data)
 			if not data.text then pcall(function() require(script.Parent.Say).clear("lobby") end) end
 		end
 		if data.text then self:status(data.text,"bad") end
+		self:tell("closed",data.text)
 	elseif data.kind=="sent" then
 		self.sentId=data.id;self.sentTo=tostring(data.to)
-		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true)
+		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true);self:tell("sent")
 	elseif data.kind=="status" then
 		if self.sentId and data.tone=="bad" then self.sentId=nil end
 		self:status(data.text,data.tone,false)
 		if string.find(tostring(data.text),"LEAVING FOR THE DUEL",1,true) or string.find(tostring(data.text),"ACCEPTED",1,true) then
-			self.sentId=nil;self:toggle(false)
-		end
+			self.sentId=nil;self:toggle(false);self:tell("going")
+		else local q=Panel.read(data.text,self:names());self:tell("said",q and q.phrase) end
 	end
 end
 function Panel:answer(accept)

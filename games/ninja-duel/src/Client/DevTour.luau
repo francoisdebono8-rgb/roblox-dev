@@ -124,6 +124,10 @@ Tour.SCREENS={
 		local record=Rivals.new();Rivals.record(record,1,above.id,true,above.win)
 		board:hide();board:show(Tour.onLadder(T,1240+above.win,record),"ladder")
 	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
+	-- (27/12, V8) who is online: some of the village's rivals stand for players; what he asks is answered here
+	{name="joueurs",say="Les joueurs en ligne (flèches ; Entrée : demander un duel, ou le reprendre ; Q : la suite)",open=function(T) T:meets() end,shut=function(T) T:met() end},
+	-- (27/12, V8) who is first: the village's rivals stand for the best of every player
+	{name="classement",say="Les classements (flèches : un autre tableau ; Q : cette semaine)",open=function(T) T:counts() end,shut=function(T) T:counted() end},
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
 	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)
 		local was=table.clone(now);was.ryo-=40;was.mastery=math.max(0,was.mastery-22);was.level=now.level
@@ -139,6 +143,8 @@ Tour.SCREENS={
 	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
 	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
+	-- (27/12, V8) his scrolls, with points to spend: what he learns there is answered there, and forgotten
+	{name="techniques",say="Tes techniques (flèches ; Entrée : apprendre ; Q : un autre ninja ; N : tes arts)",open=function(T) T:trains() end,shut=function(T) T:trained() end},
 	-- (26/12) his very first minutes
 	{name="chargement",say="Le chargement, quand il arrive",open=function(T) T:loading() end,shut=function(T) T:loaded() end},
 	-- (27/12, V8) who he is, at the gate: what he chooses here stays here
@@ -175,6 +181,72 @@ function Tour:announce()
 		Say.say(q[1],q[2],if q[3] then table.clone(q[3]) else nil)
 	end
 	self.saying()
+end
+-- Players online, with nobody else there: {who, what they do, in this village, a friend, rating, wins in a row}.
+Tour.ONLINE={{"mimi","free",true,true,1150,7},{"pogo","free",true,false,980,1},{"hana","queue",false,true,1320,2},{"goro","duel",true,false,1702,0},{"nao","free",true,false,1688,4},{"nobu","dnd",false,false,1010,0},{"jun","training",true,false,1180,3}}
+function Tour:meets()
+	local board,lobby=self.ui.duelBoard,self.ui.lobbyPanel
+	if not (board and lobby) then return end
+	local Rivals,Cast,Menu=require(Shared.Rivals),require(script.Parent.PageCast),require(script.Parent.PageMenu)
+	self.online=self.online or {players=lobby.players,dnd=lobby.dnd}
+	Cast.actors={}
+	local list={}
+	for i,q in Tour.ONLINE do
+		local r=Rivals.of(q[1])
+		Cast.actors[-i]=r.id
+		list[i]={id=-i,name=Menu.words(r.name),fighter=r.kit,state=if q[2]=="dnd" then "free" else q[2],dnd=q[2]=="dnd",here=q[3],friend=q[4],rating=q[5],run=q[6]}
+	end
+	-- (nothing is sent: he waits for an answer, then it is no)
+	lobby.players=list
+	lobby.send=function(_,q)
+		if q.op=="dnd" then lobby.dnd=q.on elseif q.op=="challenge" or q.op=="cancel" then
+			for _,e in list do e.pending=q.op=="challenge" and e.id==q.to end
+			lobby.sentId=if q.op=="challenge" then "tour" else nil
+			if lobby.sentId then
+				local who=q.to
+				task.delay(6,function()
+					for _,e in list do if e.id==who and e.pending and lobby.players==list then e.pending=false;lobby.sentId=nil;lobby:tell("said",e.name.." said no");lobby:tell("list") end end
+				end)
+			end
+		else return end
+		lobby:tell("list")
+	end
+	board:show(Tour.onLadder(self,nil),"players");lobby:tell("list")
+end
+function Tour:met()
+	local board,lobby=self.ui.duelBoard,self.ui.lobbyPanel
+	if board then board:hide() end
+	if lobby and self.online then lobby.players,lobby.dnd,lobby.sentId=self.online.players,self.online.dnd,nil;lobby.send=nil;self.online=nil end
+	pcall(function() require(script.Parent.PageCast).actors=nil end)
+end
+-- The ten first of every table, with nobody else there: {who, how many points}; what the other tables count follows from it.
+Tour.FIRST={{"sumi",2044},{"yuki",1912},{"riku",1870},{"jun",1801},{"mimi",1766},{"goro",1702},{"nao",1688},{"pogo",1650},{"hana",1612},{"nobu",1590}}
+Tour.COUNTS={Wins=.04,Run=.007,Merit=.3,Exam=1.7}
+function Tour:counts()
+	local board=self.ui.duelBoard
+	if not board then return end
+	local Rivals,Cast,Menu,Solo=require(Shared.Rivals),require(script.Parent.PageCast),require(script.Parent.PageMenu),require(Shared.Solo)
+	Cast.actors={}
+	for i,q in Tour.FIRST do Cast.actors[-20-i]=q[1] end
+	local me=0
+	pcall(function() me=Players.LocalPlayer.UserId end)
+	-- (made as they are asked for: a table by its name)
+	require(script.Parent.DuelTables).sample=setmetatable({},{__index=function(_,id)
+		local week=string.sub(id,1,4)=="Week"
+		local what=if week then string.sub(id,5) else id
+		local race=what=="Rooftops"
+		local rows={}
+		for i,q in Tour.FIRST do
+			local v=if race then 3900+i*61 elseif what=="Rating" then q[2] else math.floor(q[2]*(Tour.COUNTS[what] or 2.4)*(if week then .3 else 1))
+			rows[i]={rank=i,id=-20-i,name=Menu.words(Rivals.of(q[1]).name),value=v,text=if race then Solo.clock(v) else nil}
+		end
+		return {id=id,rows=rows,places=if what=="Rating" then {[tostring(me)]={13,1390}} else nil}
+	end})
+	board:show(Tour.onLadder(self,1390),"ranks")
+end
+function Tour:counted()
+	if self.ui.duelBoard then self.ui.duelBoard:hide() end
+	pcall(function() require(script.Parent.DuelTables).sample=nil;require(script.Parent.PageCast).actors=nil end)
 end
 -- Someone asks him for a duel, with his own head: nobody else is there.
 function Tour:dared()
@@ -255,6 +327,63 @@ end
 function Tour:admired()
 	self.saying=nil
 	if self.admire then self.admire:hide(true);self.admire.gui:Destroy();self.admire=nil end
+end
+-- (pure) What the game would answer to one of the techniques' page's asks: his fighters after it.
+function Tour.taught(kits:any,action:string,q:any):any
+	local out=table.clone(kits)
+	local function without(list,id) local i=table.find(list,id);if i then table.remove(list,i) end end
+	if action=="NinjaLearn" or action=="NinjaSet" then
+		local Ninja=require(Shared.NinjaTree)
+		local r={learned=table.clone(kits.arts.learned),active=table.clone(kits.arts.active)}
+		pcall(function() if action=="NinjaLearn" then Ninja.learn(r,q.node,Tour.ARTS) else Ninja.set(r,q.node,q.on) end end)
+		out.arts=r;out.ninja=Ninja.view(r,Tour.ARTS)
+		return out
+	end
+	local Trees=require(Shared.SkillTrees)
+	local tree=table.clone(kits.trees[q.player])
+	tree.unlocked,tree.active=table.clone(tree.unlocked),table.clone(tree.active)
+	local node=nil;for _,n in Trees[q.player].Nodes do if n.Id==q.node then node=n end end
+	if not node then return out end
+	if action=="LearnNode" and not table.find(tree.unlocked,node.Id) and tree.free>=node.Cost then table.insert(tree.unlocked,node.Id);tree.free-=node.Cost end
+	without(tree.active,node.Id)
+	if action=="LearnNode" or q.on then
+		for _,n in Trees[q.player].Nodes do if node.Exclusive and n.Exclusive==node.Exclusive then without(tree.active,n.Id) end end
+		table.insert(tree.active,node.Id)
+	end
+	out.trees=table.clone(kits.trees);out.trees[q.player]=tree
+	return out
+end
+Tour.ARTS=44 -- his ninja points there
+function Tour:trains()
+	local hub=self.hub()
+	if not hub then return end
+	local ui=self.ui
+	local Trees,Ninja=require(Shared.SkillTrees),require(Shared.NinjaTree)
+	if not ui.dojo then ui.dojo=require(script.Parent.DojoInk).new(ui.gui,hub.send,{}) end
+	local page=ui.dojo
+	local function new()
+		local kits={state="ready",owned={},trees={},mastery={},arts={learned={"NatureLightning","WallRunner"},active={"NatureLightning","WallRunner"}}}
+		-- (his, half way: his first techniques, one improvement in three)
+		for _,id in {self.kit,if self.kit=="Copycat" then "Legion" else "Copycat"} do
+			local mine={}
+			for i,n in Trees[id].Nodes do if (n.Item and (n.Tier or 1)<3) or (not n.Item and (n.Tier or 1)<2 and i%3==0) then table.insert(mine,n.Id) end end
+			kits.owned[id]=true;kits.trees[id]={points=60,free=24,mastery=820,unlocked=mine,active=table.clone(mine)}
+		end
+		kits.ninja=Ninja.view(kits.arts,Tour.ARTS)
+		return kits
+	end
+	local kits=new()
+	self.trainsWith={send=page.send,hide=page.onHide}
+	page.onHide=nil
+	page.send=function(action,q) task.delay(.35,function() kits=Tour.taught(kits,action,q);page:refresh(kits) end) end
+	self.saying=function() if not page:shown() and not page.leaving then kits=new();page:openAt(self.kit,kits) end end
+	self.saying()
+end
+function Tour:trained()
+	self.saying=nil
+	local q,page=self.trainsWith,self.ui.dojo
+	self.trainsWith=nil
+	if page and q then page.onHide=nil;page:close();page.send,page.onHide=q.send,q.hide end
 end
 -- The first screen as he comes in: the village built again in LOAD seconds, then it lifts; and once more.
 Tour.LOAD=7

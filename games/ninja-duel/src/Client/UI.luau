@@ -751,6 +751,7 @@ function UI.new(parent,send)
 		local okShop,ShopPanel=pcall(function() return require(script.Parent.ShopPanel) end)
 		if okShop and ShopPanel then
 			local made,panel=pcall(ShopPanel.new,UI.kit,self.gui,send,function(kitId)
+				if self.techniques and self.techniques(kitId) then return end
 				if self.treePanel then self.treePanel:show(kitId,self.kits) end
 			end)
 			if made then self.shopPanel=panel end

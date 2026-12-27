@@ -483,6 +483,109 @@ local function duels(tab)
 	else film(at,90) end
 	return ui
 end
+-- (27/12) les joueurs en ligne (Client/DuelPeople) : ND_UI_CAS : « dessin » (la maquette), « vide », « attente » (il a demandé), « occupe »,
+-- « muet » (ne pas déranger, allumé), « onze » (deux pages), « longs » (longs noms, un autre alphabet), « dit » (la réponse du serveur) ;
+-- ND_UI_CHOIX (le rang de celui qu'il regarde)
+local function people()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Ranked,Rivals=H.load("Shared/Ranked"),H.load("Shared/Rivals")
+	local case=process.env.ND_UI_CAS or "dessin"
+	local rgb=roblox.Color3.fromRGB
+	local k=table.clone(kits)
+	k.owned={Lion=true};k.selected="Lion"
+	local r=Ranked.new();r.rating=1262;r.peak=1262;r.games=40;r.wins=26;k.ranked=Ranked.view(r);k.ladder=Rivals.view("2026-12-25",Rivals.new(),r,"ForgeStudio")
+	local list={
+		{id=11,name="Mimi_Lune",fighter="GentleFist",state="free",friend=true,here=true,rating=1150,run=7},{id=12,name="xX_Pogo_Xx",fighter="Leaf",state="free",here=true,rating=980,run=1},
+		{id=13,name="HanaTheCat",fighter="Mirage",state="free",friend=true,here=false,rating=1320,run=2},{id=14,name="BigGoro77",fighter="Sand",state="duel",here=true,rating=1702,run=0},
+		{id=15,name="nao.exe",fighter="Legion",state="free",here=true,rating=1688,run=4},{id=16,name="sleepy_nobu",fighter="Copycat",state="free",dnd=true,here=false,rating=1010,run=0}}
+	if case=="attente" then list[1].pending=true end
+	if case=="onze" then for i=7,11 do list[i]={id=10+i,name="Ninja_"..i,fighter="Lion",state=({"queue","training","cup","free","duel"})[i-6],here=i%2==0,rating=1000+i,run=i} end end
+	if case=="longs" then list[1].name="xX_TheLegendaryNinja_Xx";list[2].name="さくらの忍者";list[3].name="Élodie_du_93";list[5].name="WWWWWWWWWWWWWWWWWWWW" end
+	if case=="vide" then list={} end
+	local Cast=H.load("Client/PageCast")
+	local bodies={}
+	local tones={{rgb(238,206,172),rgb(212,92,66),rgb(222,214,196),rgb(60,60,70)},{rgb(230,190,150),rgb(214,96,40),rgb(170,52,44),rgb(48,50,60)},{rgb(240,214,186),rgb(150,120,200),rgb(116,64,130),rgb(60,50,80)},{rgb(150,106,72),rgb(40,36,34),rgb(150,142,116),rgb(70,66,58)},{rgb(236,204,164),rgb(226,170,60),rgb(130,184,192),rgb(40,42,50)},{rgb(226,186,150),rgb(176,180,190),rgb(52,110,108),rgb(40,48,56)}}
+	local function body(id) local i=(id-11)%6+1;if not bodies[id] then local c=tones[i];bodies[id]=figure(c[1],c[2],c[3],c[4]);stand(bodies[id]) end;return bodies[id] end
+	Cast.player=body
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	local lobby={players=list,dnd=case=="muet",ui={player="Lion"},sentId="c1",send=function() end}
+	function lobby:listen(fn) self.fn=fn end
+	ui.lobbyPanel=lobby
+	local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
+	b.ui=ui
+	b:show(k,"players")
+	local page=b.leaf
+	if not page then print("(joueurs) pas de page") return ui end
+	if lobby.fn then lobby.fn("list") end
+	local pick=tonumber(process.env.ND_UI_CHOIX or "")
+	if case=="occupe" then pick=4 end
+	if pick and list[pick] then page.part:choose(list[pick].id) end
+	if case=="dit" then page.part:notice("MIMI_LUNE DOES NOT WANT TO BE DISTURBED") end
+	local at=tonumber(process.env.ND_UI_APRES or "") or 9
+	page.t0,page.t1=os.clock()-at,os.clock()-at;page.part.since=os.clock()-at;page.part.openedAt=os.clock()-at
+	for _,q in page.part.cells do q.at=os.clock()-at end
+	for _=1,90 do local ok,err=pcall(page.step,page,1/60);if not ok then print("(joueurs) "..tostring(err));break end;advance(1/60) end
+	return ui
+end
+-- (27/12) les classements (Client/DuelTables) : ND_UI_CAS : « dessin » (la maquette), « vide », « deux » (deux noms, pas lui), « premier », « milieu »
+-- (il est cinquième), « dixieme », « loin » (au-delà des cent), « longs » (longs noms, grands nombres), « toits » (les temps de la course), « attente » (le tableau n'est pas encore lu) ;
+-- ND_UI_COMPTE (le mot choisi, 1 à 7), ND_UI_SEMAINE, ND_UI_APRES
+local function tables()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Ranked,Rivals,Shop=H.load("Shared/Ranked"),H.load("Shared/Rivals"),H.load("Shared/Shop")
+	local case=process.env.ND_UI_CAS or "dessin"
+	local rgb=roblox.Color3.fromRGB
+	local k=table.clone(kits)
+	k.owned={Lion=true};k.selected="Lion"
+	local r=Ranked.new();r.rating=if case=="dessin" then 1390 else 1262;r.peak=r.rating;r.games=40;r.wins=26;r.run=2;r.best=5;k.ranked=Ranked.view(r)
+	if case=="vide" then k.ranked=Ranked.view(Ranked.new()) end
+	k.mastery={Lion=340};k.merit={points=61}
+	local MOI=999
+	player.UserId=MOI
+	-- (les noms de la maquette ; ceux du village ont leur tête)
+	local who={{21,"Sumi",2044,"sumi"},{22,"Paper Yuki",1912,"yuki"},{23,"Clumsy Riku",1870,"riku"},{24,"Jun the Echo",1801,"jun"},{11,"Mimi_Lune",1766},{14,"BigGoro77",1702},{15,"nao.exe",1688},{12,"xX_Pogo_Xx",1650},{13,"HanaTheCat",1612},{16,"sleepy_nobu",1590}}
+	local rows={}
+	local function put(list) for i,q in list do rows[i]={rank=i,id=q[1],name=q[2],value=q[3]} end end
+	if case=="longs" then who[1][2]="xX_TheLegendaryNinja_Xx";who[2][2]="さくらの忍者";who[3][2]="WWWWWWWWWWWWWWWWWWWW";who[4][2]="WWWWWWWWWWWWWWWWWWWW";who[1][3]=1234567;who[4][3]=987654 end
+	if case=="premier" then table.insert(who,1,{MOI,"ForgeStudio",2101});table.remove(who) elseif case=="milieu" then table.insert(who,5,{MOI,"ForgeStudio",1790});table.remove(who) elseif case=="dixieme" then who[10]={MOI,"ForgeStudio",1590} end
+	if case=="deux" then while #who>2 do table.remove(who) end end
+	if case=="toits" then for i,q in who do q[3]=4000+i*137 end end
+	if case~="vide" then put(who) end
+	if case=="toits" then for _,row in rows do row.text=H.load("Shared/Solo").clock(row.value) end end
+	local board={rows=rows,places=if case=="dessin" then {["999"]={13,1390}} else nil}
+	local T=H.load("Client/DuelTables")
+	T.read=function() return setmetatable({},{__index=function() return if case=="attente" then nil else board end}) end
+	T.raw=function() return "x" end
+	local Cast=H.load("Client/PageCast")
+	local bodies={}
+	local function tone(id,slot) local c;pcall(function() for _,v in Shop.item(id).colors do c=c or v end;c=Shop.item(id).colors[slot] or c end);return c and rgb(c[1],c[2],c[3]) or rgb(90,96,120) end
+	local tones={{rgb(238,206,172),rgb(212,92,66),rgb(222,214,196),rgb(60,60,70)},{rgb(230,190,150),rgb(214,96,40),rgb(170,52,44),rgb(48,50,60)},{rgb(240,214,186),rgb(150,120,200),rgb(116,64,130),rgb(60,50,80)},{rgb(150,106,72),rgb(40,36,34),rgb(150,142,116),rgb(70,66,58)},{rgb(236,204,164),rgb(226,170,60),rgb(130,184,192),rgb(40,42,50)},{rgb(226,186,150),rgb(176,180,190),rgb(52,110,108),rgb(40,48,56)}}
+	Cast.player=function(id)
+		if not bodies[id] then
+			local v=nil;for _,q in who do if q[1]==id then v=q[4] end end
+			local q=v and Rivals.of(v)
+			if q then bodies[id]=figure(rgb(table.unpack(Rivals.SKINS[q.skin])),tone(q.look.hairColor,"Hair"),tone(q.look.top),tone(q.look.bottom)) else local c=tones[(id-11)%6+1];bodies[id]=figure(c[1],c[2],c[3],c[4]) end
+			stand(bodies[id])
+		end
+		return bodies[id]
+	end
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
+	b:show(k,"ranks")
+	local page=b.leaf
+	if not page then print("(classement) pas de page") return ui end
+	local at=tonumber(process.env.ND_UI_COMPTE or "")
+	if at then page.part:turn(at) end
+	if process.env.ND_UI_SEMAINE then page.part:second() end
+	local after=tonumber(process.env.ND_UI_APRES or "") or 9
+	page.t0,page.t1=os.clock()-math.max(after,9),os.clock()-after;page.part.since=os.clock()-after
+	for _=1,90 do local ok,err=pcall(page.step,page,1/60);if not ok then print("(classement) "..tostring(err));break end;advance(1/60);if after<9 then page.t1=os.clock()-after;page.part.since=os.clock()-after end end
+	return ui
+end
 -- (27/12) la création à la porte (Client/CreatorInk) : ND_UI_ONGLET (outfit, hair, color, headband), ND_UI_CHOIX (l'objet choisi),
 -- ND_UI_SIX (les six suivants), ND_UI_APRES ; ND_UI_CAS : « dessin » (la maquette : la coupe au bol, sa phrase)
 local function making()
@@ -537,6 +640,8 @@ end
 local SCENES={
 	creation=making,
 	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
+	enligne=people,
+	classement=tables,
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
 	chemin=function()
 		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures"} do H.load("Client/"..n) end
@@ -745,6 +850,60 @@ local SCENES={
 		local v=Gui.new("ViewportFrame",g);v.Name="Him";v.Size=roblox.UDim2.fromScale(1,1);v.BackgroundTransparency=1;v.CurrentCamera=camera
 		for _,m in holder:GetChildren() do m.Parent=v end
 		if process.env.ND_UI_DIT then print("(la caméra)",Lens.at and Lens.at.his,Lens.at and Lens.at.far,camera.FieldOfView,camera.CFrame.Position) end
+		return ui
+	end,
+	-- (27/12) les techniques, dessinées par le DESIGN (Client/DojoInk). ND_UI_CAS : « apprise » (Rasengan, niveau 9), « style »
+	-- (le Copieur, onze lignes), « neuve » (le Piège de fil, pas encore appris), « arts », « nature », « fermee » (le niveau
+	-- manque), « long » (le nom le plus long), « corps », « vide » (rien à dépenser, niveau 1) ; ND_UI_KIT, ND_UI_CHOIX (le
+	-- parchemin, 1 à 7), ND_UI_LIGNE (son nom dans l'arbre, ou son rang) ; ND_UI_APRES (s depuis l'ouverture), ND_UI_GESTE (s du geste entre les deux pages)
+	techniques=function()
+		for _,n in {"PageKit","Glass","Ink","FightHud","FightEnd","InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPan","PageMenu","ScrollInk","DojoSheet"} do pcall(H.load,"Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local ui=interface()
+		local case=process.env.ND_UI_CAS or "apprise"
+		local Ninja=H.load("Shared/NinjaTree")
+		local function tree(level,free,on,off) local all=table.clone(on or {});for _,id in off or {} do table.insert(all,id) end;return {points=free,free=free,mastery=(level-1)*100,unlocked=all,active=on or {}} end
+		local told={
+			apprise={"Legion",tree(9,9,{"LearnCloneRasengan","LearnMassShadowClone","RasenganFocus","RasenganEconomy","CloneCraft","KunaiChain","KunaiFan","SwapRush","Stamina"},{"RasenganTempo"}),2,"RasenganThrow"},
+			style={"Copycat",tree(6,6,{"LearnWaterDragon","Tanto","TantoReach","FangCancel","SharperEyes","PackTempo","Stamina","Reserves"},{"CutCancel"}),6,"CutCancel"},
+			neuve={"Lion",tree(6,6,{"PhoenixTempo","WiredFlames","FireMastery"}),3,0},
+			fermee={"Lion",tree(6,6,{"PhoenixTempo","WiredFlames","FireMastery"}),2,0},
+			long={"Leaf",tree(4,3,{"WhirlwindTempo"}),1,2},
+			corps={"Legion",tree(9,9,{"Stamina","ChakraFlow"}),7,1},
+			vide={"Lion",tree(1,0),1,1},
+			arts={"Legion",tree(9,9),1,1},nature={"Legion",tree(9,9),1,1},
+		}
+		local q=told[case] or told.apprise
+		local kit=process.env.ND_UI_KIT or q[1]
+		local rec=Ninja.new()
+		if case~="vide" then rec={learned={"NatureLightning","InfusedKunai","WallRunner","QuickRise"},active={"NatureLightning","InfusedKunai","WallRunner"}} end
+		local mine={state="ready",owned={Legion=true,Lion=true,Copycat=true,Leaf=true},selected=kit,trees={},mastery={},ninja=Ninja.view(rec,if case=="vide" then 0 elseif case=="arts" then 36 else 28)}
+		mine.owned[kit]=true;mine.trees[kit]=q[2]
+		local page=H.load("Client/DojoInk").new(ui.gui,function() end,{})
+		page:openAt(kit,mine)
+		local pick=tonumber(process.env.ND_UI_CHOIX or "") or q[3]
+		page.pick=0;page:look(pick)
+		-- (une ligne : son nom dans l'arbre, ou son rang)
+		local line=process.env.ND_UI_LIGNE or q[4]
+		for i,l in page.wall.rolls[page.pick].lines do if l.id==line then line=i end end
+		line=tonumber(line) or 1
+		if line>0 then page.line=0;page:toLine(line) end
+		if case=="arts" then page:turn();page.art={0,0};page:toArt(2,1) elseif case=="nature" then page:turn();page.art={0,0};page:toArt(0,1) end
+		local at=tonumber(process.env.ND_UI_APRES or "") or 9
+		local gesture=tonumber(process.env.ND_UI_GESTE or "")
+		if gesture then page.turnS=gesture end
+		page.t0=os.clock()-at;page.told_=os.clock()-at;page.sheet.markAt=os.clock()-at
+		local from=os.clock()+20
+		local t=0
+		env.os=setmetatable({clock=function() return from+t end},{__index=os})
+		page.t0=from-at;page.told_=from-at;page.sheet.markAt=from-at
+		for i=1,(if gesture then 1 else 90) do
+			page.rested=nil
+			if gesture then page.face="arts";page.turnS=gesture-1/60 end
+			local ok,err=pcall(page.step,page,1/60);if not ok then print("(techniques) "..tostring(err));break end
+			advance(1/60)
+			if at>=1 then t+=1/60 end
+		end
 		return ui
 	end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,

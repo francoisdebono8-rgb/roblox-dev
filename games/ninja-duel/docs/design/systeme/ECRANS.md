@@ -76,13 +76,14 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Données** : rang, points, prochain palier (`Shared/Rivals`, `Progression`). **Dépend de** : DEV, déclenchement au retour au village.
 
 ### Techniques : `dojo`
-- **Statut** : **composition finie.** À poser avec le signe de chaque technique, en grand (`FightHud.SIGNS`), sans les dessins de la maquette.
+- **Statut** : **posée** par le DEV le 27/12 (`Client/DojoInk`, `ScrollInk`, `DojoSheet`, `Shared/Scrolls`), avec le signe de chaque technique, en grand (`FightHud.SIGNS`), sans les dessins de la maquette. Pas encore vue dans Studio.
 - **Pourquoi** : des parchemins qui montrent ce que fait la technique, pas une icône.
 - **Remplace** : `Client/Dojo` et `TreePanel`. **Ressources** : `Ink.draw` `tech_…` (cinq dessins du Vengeur).
 - **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : rien.
 
 ### Techniques, la suite : `dojo-apprise`, `dojo-style`, `dojo-arts` (27/12)
 - **Accord de François sur les trois maquettes, 27/12, 1 h 54** : « Oui ça me va ». L'écran posé dans le jeu reste à lui montrer.
+- **Statut** : **posées** par le DEV le 27/12. Écarts dans la boîte INBOX-DEV-DOJO-20261227. Pas encore vues dans Studio.
 - **Ce qui commande.** Ces trois maquettes répondent aux questions de DEV et **priment sur `dojo`** pour la composition : sept parchemins au lieu de cinq, le signe de la technique en grand, aucun dessin de maître. `dojo` garde la feuille d'une technique pas encore apprise (« Learn it » au pied, « Then » en une ligne).
 - **La rangée.** Les quatre techniques, l'éveil, « The style », « The body ». Les sept tiennent sur l'ordinateur (124 de large, un tous les 142) ; au téléphone, trois à la fois, on glisse. Au pied du parchemin : un losange par amélioration, « 3 of 9 » au-dessus de quatre, le prix si la technique est ouverte mais pas apprise, un cadenas si le niveau manque.
 - **La grande feuille d'une technique apprise** (`dojo-apprise`) : signe, nom, trois chiffres **avec ses améliorations allumées**, puis de 0 à 4 lignes. Chaque ligne : losange, nom, effet en quelques mots, et à droite son état.
@@ -104,11 +105,13 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Données** : `ladderRows`, `whyLine`, `stakes`, `reward`. **Téléphone** : trois plaques, on glisse. **Dépend de** : rien.
 
 ### Joueurs : `joueurs`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/DuelPeople`). Écarts dans la boîte INBOX-DEV-JOUEURS-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : on reconnaît une tête avant de lire un nom.
 - **Remplace** : `Client/LobbyPanel`. **Données** : `render(data)` (nom, état, ami). **Il manque** : la vraie tête de chaque joueur ; `FaceCam` sait la filmer, six au plus à l'écran.
 - **États** : libre, en duel, ne veut pas être dérangé (éteints, pas cachés). **Dépend de** : DEV, coût des têtes.
 
 ### Classements : `classement`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/DuelTables`), avec quatre tableaux de plus que le dessin. Écarts dans la boîte INBOX-DEV-JOUEURS-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : trois coups de pinceau de hauteurs différentes font le podium. Sa propre ligne est la seule sur du lin.
 - **Remplace** : `Client/Leaderboard`. **Données** : `rows(list,me,most)`. **Mouvement** : les trois traits montent (280 ms, 60 d'écart), les nombres roulent (0,4 s). **Dépend de** : rien.
 

@@ -205,10 +205,12 @@ test("what he says: a gesture its own line, a garment one of its kind's in turn,
 	assert(D.line({clip="Victory.Bow"},"victory",3)=="Good fight." and D.line({},"top",1)=="a" and D.line({},"top",4)=="b" and D.line({none=true},"top",1)==nil and D.line({},"frame",1)==nil)
 end)
 test("Lame: letters in a row, tightened where they lean on each other",function()
-	local I=pure("Ink",{"line"})({})
+	local I=pure("Ink",{"line"},{plain={[0x14D]="A"}})({})
 	local at={gA={0,0,1,1,0,0,.8},gT={0,0,1,1,0,0,.8},gV={0,0,1,1,0,0,.8}}
 	local l,w=I.line("ta v",at,{TA=-.1})
 	assert(#l==3 and l[1][1]=="gT" and math.abs(l[2][2]-.739)<1e-6 and l[3][2]>l[2][2]+1 and w>l[3][2])
+	-- (a long vowel is its letter: its table is the module's own)
+	local m=I.line("tō v",at,{TA=-.1});assert(m[2][1]=="gA" and math.abs(m[2][2]-.739)<1e-6)
 end)
 test("an outline: a hand raised aside reads better than a hand before the chest",function()
 	local D=pure("Dressing",{"reads"})({})

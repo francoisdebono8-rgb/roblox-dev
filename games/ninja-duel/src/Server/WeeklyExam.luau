@@ -106,6 +106,8 @@ function W:submit(player,a,passed)
 				pcall(function() store:UpdateAsync(id,function(old) return math.max(tonumber(old) or 0,score) end) end)
 			end)
 		end
+		-- (27/12) and on this village's table at once
+		pcall(function() local L=require(script.Parent.Leaderboards).current;if L then L:mark("Exam",player,score) end end)
 	end
 	self:retitle(player)
 	return {name=a.name,score=score,best=result.best,improved=result.improved,passed=result.passed,saved=true}

@@ -142,7 +142,12 @@ test("the server: an attempt only while open, its score kept as the week's best,
 	assert(a and a.key=="2026-11-20","no attempt while open")
 	W.match(a,true,1,.8,120);W.match(a,true,0,.5,90);W.match(a,true,1,1,150)
 	assert(a.matches==3 and a.lost==2 and a.hp==230 and a.seconds==360)
+	-- (27/12: and on this village's own table at once)
+	local L=H.load("Server/Leaderboards");local before=L.current
+	L.current=L.new({ordered=function() return nil end,now=svc.now,publish=function() end,encode=function(t) return t end,spawn=function(fn,...) fn(...) end})
 	local result=w:submit(player,a,true)
+	local top=L.current:standing("Exam").rows;L.current=before
+	assert(#top==1 and top[1].id==41 and top[1].value==result.score,"not on the village's table")
 	assert(result.passed and result.improved and result.best==Exam.score(a),"the champion's attempt")
 	assert(boards["2026-11-20"].data["41"]==result.score,"not on the leaderboard")
 	assert(player:GetAttribute("NinjaTitle")==Exam.PASSED,"no title")

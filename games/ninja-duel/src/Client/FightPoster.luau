@@ -116,6 +116,17 @@ local function named(parent,z)
 		if q.key==key then return q.cap end
 		q.key=key
 		hold:ClearAllChildren()
+		-- (a player's name is his own: « Mimi_Lune » is two words; one of another alphabet is written whole, with the same line)
+		local spelled=I.spell(text)
+		if not spelled then
+			local wide=room or cap*14
+			local t=I.text(hold,text,cap*1.5,"strong",C.ivory,{Name="Plain",AutomaticSize=Enum.AutomaticSize.None,TextScaled=true,Position=UDim2.fromOffset(0,-cap*.32),Size=UDim2.fromOffset(wide,cap*1.64),ZIndex=z+1})
+			K.make("UITextSizeConstraint",t,{MaxTextSize=math.max(13,math.floor(cap*1.5)),MinTextSize=13})
+			K.make("UIStroke",t,{Color=out,Thickness=edge,LineJoinMode=Enum.LineJoinMode.Round})
+			q.width,q.cap=wide,cap
+			return cap
+		end
+		text=spelled
 		local probe=I.word(hold,cap,C.ivory,{ZIndex=z+1},P.CUT);probe.set(text,true)
 		if room and probe.width>room then
 			cap*=room/probe.width

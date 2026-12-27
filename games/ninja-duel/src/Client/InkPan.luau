@@ -1,17 +1,20 @@
 -- (DEV 26/12, the DESIGN's own piece of linen: tools/design/atelier_v6/svg6.py, `pan`) A torn piece of linen of any size, from
 -- one picture (Client/InkArt, « linen »): its torn foot keeps its own proportions, only what is plain above it is stretched.
---   P.new(parent,color,z,long)   not placed yet; `long`: a strip across the screen (P.unrolled)
+--   P.new(parent,color,z,long)   not placed yet; `long`: a strip across the screen (P.unrolled); "tall": a scroll, a leaf, much
+--                                taller than the picture: its head keeps its own thickness too
 --   pan:lay(x,y,w,h,scale)  its edges (px), as the mock-up gives them; `scale`: a long one's own, of its picture
 --   pan:see(v)              0..1
+--   pan:tint(color)
 local I=require(script.Parent.Ink)
 local P={}
 P.__index=P
 -- the picture, and where the linen is in it: its sides, its head, the middle of its torn foot, where that foot begins
 P.W,P.H=640,132
 P.LEFT,P.RIGHT,P.TOP,P.FOOT,P.CUT=5,634.5,3.7,124.6,104
-function P.new(parent,color:Color3,z:number?,long:boolean?)
+P.HEAD=8 -- (under this row of the picture, the whole width is linen)
+function P.new(parent,color:Color3,z:number?,long:(boolean|string)?)
 	local self=setmetatable({},P)
-	if long then
+	if long==true then
 		self.pieces={}
 		for i=1,6 do self.pieces[i]=I.draw(parent,"linen",color,{Name=if i>3 then "LinenFoot" else "LinenBody",ZIndex=z or 1}) end
 		return self
@@ -20,6 +23,10 @@ function P.new(parent,color:Color3,z:number?,long:boolean?)
 	self.torn=I.draw(parent,"linen",color,{Name="LinenFoot",ZIndex=z or 1})
 	self.body.ImageRectOffset=Vector2.zero;self.body.ImageRectSize=Vector2.new(P.W,P.CUT)
 	self.torn.ImageRectOffset=Vector2.new(0,P.CUT);self.torn.ImageRectSize=Vector2.new(P.W,P.H-P.CUT)
+	if long=="tall" then
+		self.head=I.draw(parent,"linen",color,{Name="LinenHead",ZIndex=z or 1});self.head.ImageRectOffset=Vector2.zero;self.head.ImageRectSize=Vector2.new(P.W,P.HEAD)
+		self.body.ImageRectOffset=Vector2.new(0,P.HEAD);self.body.ImageRectSize=Vector2.new(P.W,P.CUT-P.HEAD)
+	end
 	return self
 end
 -- (pure) {x, y, w, h} of its two parts.
@@ -56,8 +63,16 @@ end
 function P:lay(x:number,y:number,w:number,h:number,scale:number?)
 	if self.pieces then self:unroll(x,y,w,h,scale or 1);return end
 	local a,b=P.parts(x,y,w,h)
+	if self.head then
+		-- (its head and its foot at their own thickness, what is between them stretched)
+		local k=w/(P.RIGHT-P.LEFT)
+		local top,neck=y-P.TOP*k,y+(P.HEAD-P.TOP)*k
+		self.head.Position=UDim2.fromOffset(a[1],top);self.head.Size=UDim2.fromOffset(a[3],P.HEAD*k+1)
+		a={a[1],neck,a[3],math.max(0,b[2]-neck)+1}
+	end
 	self.body.Position=UDim2.fromOffset(a[1],a[2]);self.body.Size=UDim2.fromOffset(a[3],a[4])
 	self.torn.Position=UDim2.fromOffset(b[1],b[2]);self.torn.Size=UDim2.fromOffset(b[3],b[4])
 end
-function P:see(v:number) for _,g in self.pieces or {self.body,self.torn} do g.ImageTransparency=1-v end end
+function P:see(v:number) for _,g in self.pieces or {self.body,self.torn,self.head} do g.ImageTransparency=1-v end end
+function P:tint(color:Color3) for _,g in self.pieces or {self.body,self.torn,self.head} do g.ImageColor3=color end end
 return P

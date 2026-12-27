@@ -93,7 +93,8 @@ local function server(world,job,extra)
 		now=function() return clock end,spawn=function(fn,...) fn(...) end,
 		guid=function() guid+=1;return string.format("challenge-%04d",guid) end,
 		teleportOptions=function(code) return {code=code} end,
-		friends=function(id) return extra and extra.friends and extra.friends[id] or {} end}
+		friends=function(id) return extra and extra.friends and extra.friends[id] or {} end,
+		standing=function(player) return player.rating,player.run end}
 	local lobby=Lobby.new(m,svc)
 	m.lobby=lobby
 	return {m=m,lobby=lobby,job=job}
@@ -142,6 +143,26 @@ test("presence: each server lists the players of every server, friends first, wi
 	assert(#list.players==1 and list.players[1].id==carol.UserId,"Bob and Dave never expired")
 end)
 
+-- (27/12, the DESIGN's « joueurs ») « Genin, 7 wins in a row »
+test("a player's rating and his wins in a row are told to every server; what is not one is not told",function()
+	local world=cloud()
+	local a=server(world,"A");local b=server(world,"B")
+	local alice=join(a,"Alice");local carol=join(a,"Carol");carol.rating=1262;carol.run=0
+	local bob=join(b,"Bob");bob.rating=1150.7;bob.run=7
+	local dave=join(b,"Dave");dave.rating="1e9";dave.run=0/0
+	local eve=join(b,"Eve")
+	settle(world,{a,b});op(a,alice,{op="open"})
+	local seen={};for _,e in lastOf(alice,"list").players do seen[e.name]=e end
+	assert(seen.Carol.rating==1262 and seen.Carol.run==0,"Carol, here: "..tostring(seen.Carol.rating))
+	assert(seen.Bob.rating==1150 and seen.Bob.run==7,"Bob, elsewhere: "..tostring(seen.Bob.rating))
+	assert(seen.Dave.rating==nil and seen.Dave.run==nil and seen.Eve.rating==nil,"a number that is not one is told")
+	-- a server that writes anything: what this one reads is checked again
+	world.maps[T.PresenceMap][tostring(bob.UserId)]={value={n="Bob",j="B",t=clock,r=-5,w=1e12},until_=clock+T.Life}
+	tick(world,{a},T.Read+1);op(a,alice,{op="open"})
+	for _,e in lastOf(alice,"list").players do if e.name=="Bob" then assert(e.rating==nil and e.run==nil,"it is taken as it comes") end end
+	-- a server whose progression fails says nothing of it, and nobody is lost
+	a.lobby.svc.standing=function() error("no profile") end;op(a,alice,{op="open"});assert(#lastOf(alice,"list").players==4)
+end)
 test("challenge across servers: invitation, acceptance, both sent to one reserved duel server",function()
 	local world=cloud()
 	local a=server(world,"A");local b=server(world,"B")

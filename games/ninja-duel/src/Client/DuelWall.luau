@@ -40,24 +40,14 @@ W.LINEN={160/156,400/392,-2/156,-2/392} -- the picture of the linen round a plat
 W.WOOD,W.CLOTH,W.LIT,W.SHADE=Color3.fromHex("#6E4028"),Color3.fromHex("#CFC6B2"),C.linen or Color3.fromHex("#EEE4CE"),Color3.fromHex("#0B0F1E")
 W.SOFT,W.PALE=C.soft or Color3.fromHex("#3A332D"),Color3.fromHex("#C9D3F0")
 W.WRAP=9            -- letters on a plate's row
+W.SAY=24            -- letters on a row of what they say: past the mock-up's own, guillemets and all, the words run over the face
+W.GO=.62            -- the share of the red a name may take: past it the brush runs dry under the last letters
 -- (s) a name comes down; two change places; back from a fight, when they do, then when the wall comes back around him
 W.TIME={down=.2,swap=.5,change=.55,centre=1.25}
 
 -- ------------------------------------------------------------------ pure
--- A name in rows, as the DESIGN's `wrap` cuts it; a word too long for the linen is cut at its dash (« Nine-Finger »).
-function W.wrap(t:string,n:number):{string}
-	local out={""}
-	for w in string.gmatch(t,"%S+") do
-		local last=out[#out]
-		local head,tail=string.match(w,"^(.-%-)(.+)$")
-		if head and (utf8.len(w) or #w)>n then
-			if last=="" then out[#out]=head else table.insert(out,head) end
-			table.insert(out,tail)
-		elseif last~="" and (utf8.len(last) or #last)+(utf8.len(w) or #w)>=n then table.insert(out,w)
-		else out[#out]=if last=="" then w else last.." "..w end
-	end
-	return out
-end
+-- (a name in rows: Client/PageKit)
+W.wrap=K.wrap
 local COUNT={"one","two","three","four","five","six"}
 -- Who he may fight, in words, among those who hang there (the ladder lets him go a little further than the wall shows).
 function W.rule(rows,phone:boolean?):string
@@ -142,6 +132,8 @@ function W.new(page)
 	self.stakes={F.words(root,20,"strong",C.ivory,{Name="Points",ZIndex=8}),F.words(root,20,"strong",C.ivory,{Name="Ryo",ZIndex=8})}
 	self.go_=I.shape(root,"trait",C.red,{Name="Go",ZIndex=9})
 	self.goWord=F.words(root,23,"strong",Color3.new(1,1,1),{AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,0),ZIndex=10})
+	-- (never seen: how long the red's words are with the whole name)
+	self.goFull=F.words(root,23,"strong",C.ivory,{Name="GoFull",TextTransparency=1,ZIndex=1})
 	self.goKey=F.key(root,C.ivory,C.ink)
 	self.button=page:press("Fight",function() self:go() end,root)
 	-- (a phone has no key to tell: the other way to a duel is a word to press, under his rank)
@@ -277,7 +269,7 @@ function W:lay(L)
 	if a then
 		local w=M.words
 		local z=size(w[7])
-		local rows=require(script.Parent.DuelPage).rows(a.words,26)
+		local rows=K.even(a.words,W.SAY)
 		local wide=0
 		local two=#rows>1
 		for i,t in self.words do
@@ -315,8 +307,12 @@ function W:lay(L)
 	local G=M.go
 	local gz=size(G[5])
 	self.can=self.kit~=nil and a~=nil and a.can
-	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif a then (if a.can then "Challenge "..a.name else "Climb closer first") else "";self.goWord.TextSize=gz
-	local w,x,mid=require(script.Parent.FightEnd).stroke(self.goWord.TextBounds.X,{right=right(G[1]+G[3]),w=px(G[3]),at=.455})
+	-- (a name the stroke has no room for is not said twice: it is right above, in large)
+	local E=require(script.Parent.FightEnd)
+	self.goFull.Text=if a then "Challenge "..a.name else "";self.goFull.TextSize=gz
+	local named=self.goFull.TextBounds.X<=px(G[3])*W.GO+1
+	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif a then (if not a.can then "Climb closer first" elseif named then self.goFull.Text else "Challenge") else "";self.goWord.TextSize=gz
+	local w,x,mid=E.stroke(self.goWord.TextBounds.X,{right=right(G[1]+G[3]),w=px(G[3]),at=.455})
 	self.go_.Position=UDim2.fromOffset(x,low(G[2]));self.go_.Size=UDim2.fromOffset(w,px(G[4]))
 	self.goWord.Size=UDim2.fromOffset(w,gz);self.goWord.Position=UDim2.fromOffset(mid,low(G[2]+G[4]*.63)-gz*F.BASE/F.EM)
 	local tall=math.max(px(G[4]),48)
@@ -340,7 +336,7 @@ function W:lay(L)
 end
 -- What is written takes its true width a frame late: laid again then.
 function W:seal():string
-	return table.concat({math.floor(self.goWord.TextBounds.X),math.floor(self.stakes[1].TextBounds.X),math.floor(self.words[1].TextBounds.X),math.floor(self.words[2].TextBounds.X),math.floor(self.look.TextBounds.X)},"|")
+	return table.concat({math.floor(self.goFull.TextBounds.X),math.floor(self.goWord.TextBounds.X),math.floor(self.stakes[1].TextBounds.X),math.floor(self.words[1].TextBounds.X),math.floor(self.words[2].TextBounds.X),math.floor(self.look.TextBounds.X)},"|")
 end
 -- One name on the wall: `g` its size (1, or W.BIG), `down` how much of it has come (0..1).
 function W:hang(p,g:number,down:number)
