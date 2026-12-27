@@ -1,6 +1,6 @@
 -- (27/12) A brand new player's first minutes with the DESIGN's screens on, the real client and the real server together
--- (tests/VillageStage), with his keys: his ninja at the foot of the gate, the host who speaks, the one he wants to be like,
--- his first duel. Each page alone has its own test; here, what goes from one to the next, and what a key of the village does
+-- (tests/VillageStage), with his keys: the forest and its bandit, his ninja at the foot of the gate, the host who speaks, the
+-- one he wants to be like, his first duel. Each page alone has its own test; here, what goes from one to the next, and what a key of the village does
 -- meanwhile.
 local S=require("./VillageStage")({new=true})
 local H,Gui=S.H,S.Gui
@@ -19,6 +19,22 @@ local function up()
 end
 local VILLAGE={"B","N","M","Escape","Backspace","ButtonB","DPadUp","DPadDown"}
 
+test("the forest: the path, the bandit who falls in front of him, the fight, the gate; no key opens a page of the village on the way, nor later by itself",function()
+	local HubMap,Forest,Village=H.load("Shared/HubMap"),H.load("Server/Forest"),H.load("Server/Hub")
+	local clock=H.envBase.os.clock
+	local function go(seconds,both) for _=1,math.ceil(seconds/.25) do S.play(.25,both);Forest.tick(clock()) end end
+	local function where() local st=Forest.state[who];return st and st.stage end
+	local function keys(at) for _,k in {"B","N","M","DPadUp","DPadDown","Return","N","M"} do press(k);go(.25);assert(up()=="" and not hub.menuOpen,k.." in "..at.." opens « "..up().." »"..(if hub.menuOpen then " and the menu" else "")) end;S.keys() end
+	Village.bodies[who]={character=player.Character};Forest.state[who]={stage="forest",at=0};who:SetAttribute("NinjaIntro","forest")
+	stand(HubMap.Origin+HubMap.Spawns.forest.at);server:selection(who);go(1);assert(where()=="forest" and up()=="");keys("the forest")
+	stand(HubMap.Origin+HubMap.Forest.bandit+V(0,0,6));go(.5);assert(where()=="ambush","he does not come: "..tostring(where()));go(3);assert(where()=="fight" and S.now().phase=="Duel" and up()=="","no fight: "..tostring(where()))
+	local s=server.sessions[who];assert(s.coach~=nil,"no lesson beside him")
+	for _=1,200 do go(.5,true);if S.now().phase~="Duel" then break end;if s.bot and s.phase=="Duel" and not s.finishing and s.bot.health>40 then s.bot.health=40 end end
+	assert(S.now().phase=="Result" and S.now().winner=="PlayerFighter");go(1);assert(string.find(ui.ending.extra[1].Text..ui.ending.extra[2].Text,"Forest Bandit: “",1,true),"his last word: "..ui.ending.extra[1].Text)
+	-- (nothing to press on that card: the path comes back by itself)
+	local n=#sent;press("Return");press("N");go(.25);assert(sends(n)=="","the card sends "..sends(n));go(6);assert(where()=="path" and S.now().phase=="Selection" and up()=="");Village.bodies[who]={character=player.Character};keys("the path")
+	stand(HubMap.Origin+HubMap.Forest.gate);go(1);assert(where()=="create" and up()=="creation","« "..up().." » "..tostring(where()));assert(#warned==0,warned[1])
+end)
 test("at the foot of the gate he makes his ninja: no key of the village goes through; Enter, and Konoha has him as he chose",function()
 	server:selection(who);run(1)
 	assert(up()=="creation" and S.now().kits.needStarter==true,"the page does not come by itself: « "..up().." »")
@@ -65,6 +81,6 @@ test("he fights it, the computer in his corner, the lesson beside him: won, its 
 	local n=#sent;press("N");S.play(2);assert(sends(n)=="Selection" and S.now().phase=="Selection" and up()=="","« "..up().." » "..sends(n))
 	assert(S.now().kits.starter=="Leaf" and not S.now().kits.needStarter);assert(#warned==0,warned[1])
 end)
-assert(passed==5)
+assert(passed==6)
 print("NinjaDuel his first steps: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

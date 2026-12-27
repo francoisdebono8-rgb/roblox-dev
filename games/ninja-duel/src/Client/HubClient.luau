@@ -781,6 +781,8 @@ function Hub:inked()
 end
 function Hub:toggleMenu(on)
 	if on==nil then on=not self.menuOpen end
+	-- (27/12, the way in played whole, tests/FirstSteps) N in the forest showed nothing, and the menu came up by itself later
+	if on and Hub.inIntro() then on=false end
 	self.menuOpen=on==true
 	-- (DESIGN 25/12) what the menu's pages show is cut while he reads it
 	if self.menuOpen and self.ink and self.ink.menu4 then pcall(function() require(script.Parent.Dressing).warm() end) end

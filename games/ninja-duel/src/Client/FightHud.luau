@@ -159,6 +159,8 @@ local function names()
 	proper["RYŌ"]="Ryō";proper["KONOHA"]="Konoha"
 	-- (27/12, his last word after the final: « The ōtsutsuki: »)
 	proper["THE ŌTSUTSUKI"]="The Ōtsutsuki";proper["ŌTSUTSUKI"]="Ōtsutsuki"
+	-- (as his plate says it in the fight)
+	proper["FOREST BANDIT"]="Forest Bandit";proper["ROGUE NINJA"]="Rogue Ninja"
 	return proper
 end
 local said,saidMany={},0
