@@ -105,7 +105,7 @@ function R:close(on:boolean?)
 	if on and self.again then self.again() end
 end
 function R:finish() if self.shown and os.clock()-self.t0<R.AT.over then self.t0=os.clock()-R.AT.over end end
--- A key of his (Client/FightEnd): to the end, then on.
+-- A key of his (UI:endKey): to the end, then on.
 function R:press() if os.clock()-self.t0<R.AT.over then self:finish() else self:close(true) end end
 -- His body, made while the card before it is read (it takes a moment to dress).
 function R:see(model)

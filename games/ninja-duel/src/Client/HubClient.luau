@@ -684,6 +684,13 @@ function Hub:leavePage():boolean
 	if market then market:back() return true end
 	if ui.settings and ui.settings.page and ui.settings.page:shown() then ui.settings:back() return true end
 	if self.map and self.map.root and self.map.root.Visible then self.map:closeBigMap() return true end
+	-- (27/12, the public game's own pages: a pad's B left them, a keyboard had only the cross)
+	for _,p in {ui.settings or false,ui.shopPanel or false,ui.treePanel or false,ui.leaderboard or false,ui.wardrobe or false,ui.outfitPanel or false,ui.cupEntry or false,self.eight or false} do
+		if p and p.root and p.root.Visible then
+			if type(p.back)=="function" then p:back() else p:hide() end
+			return true
+		end
+	end
 	return false
 end
 -- A page over the village (the walk waits behind it).

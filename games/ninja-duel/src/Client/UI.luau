@@ -1330,13 +1330,14 @@ function UI.new(parent,send)
 	-- In a tournament the card continues the bracket instead of a rematch.
 	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function() self:endAgain() end,MANGA.red)
 	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() self:endLeave() end,MANGA.ink)
-	-- what the two of them do, for a press and for his keys (Client/FightEnd)
+	-- what the two of them do, for a press and for his keys (UI:endKey)
 	self.endAgain=function()
 		if self.cupAgain then send("CupStart",{player=self.cupAgain})
 		elseif self.nextRival then send("Rival",{id=self.nextRival})
 		else send(if self.inCup then "CupBracket" else "Rematch") end
 	end
 	self.endLeave=function() send(if self.inCup then "CupLeave" else "Selection") end
+	game:GetService("UserInputService").InputBegan:Connect(function(input,taken) pcall(self.endKey,self,input,taken) end)
 	for _,bt in {self.rematchButton,self.rosterButton} do
 		bt.TextColor3=MANGA.cream;bt.TextScaled=true;bt.TextWrapped=true
 		create("UITextSizeConstraint",bt,{MaxTextSize=30})
@@ -2513,7 +2514,7 @@ function UI:render(data)
 		local walks=self.walks==true and workspace:FindFirstChild("NinjaDuelHub")~=nil
 		-- (the page where two players choose comes by itself)
 		if self.lastPhase~=nil and not chooses then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
-		if data.phase=="Result" then self:stampResult();self.simple=false end
+		if data.phase=="Result" then self.resultAt=os.clock();self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
 		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then (if UI.noRematch(data.progress) then self.rosterButton else self.rematchButton)
@@ -3083,6 +3084,25 @@ end
 -- beaten, till next week: « fight again » sent him home without a word (Matches:finalFight).
 function UI.noRematch(progress):boolean
 	return type(progress)=="table" and (progress.forest~=nil or (type(progress.final)=="table" and progress.final.won==true))
+end
+-- (27/12, whole duels played with his keys, tests/VillageDuels: Enter did nothing here, he had to take the mouse) The DESIGN's
+-- rule for every page (systeme/ECRANS.md, « Gestes »), on the end of a duel too, the card before his as well: Enter does the
+-- red, B or N goes back. Nothing more is drawn.
+local RED={Return=true,KeypadEnter=true}
+local BACK={B=true,N=true,ButtonB=true}
+UI.END_KEYS=.5 -- s before they are heard: he was fighting with them
+function UI:endKey(input,taken)
+	local code=input.KeyCode.Name
+	if taken or not (RED[code] or BACK[code]) or self.lastPhase~="Result" or not self.result.Visible then return end
+	-- (the settings, the controls: open over it, the key is theirs)
+	local K=require(script.Parent.PageKit)
+	if not K.free() or K.top()~=nil or self:overDuel() then return end
+	-- a rank gained by this fight: that page first
+	local pass=self.ending and self.ending.passage
+	if pass and pass.shown then K.turned();pass:press();return end
+	if os.clock()-(self.resultAt or 0)<UI.END_KEYS then return end
+	if BACK[code] or not self.rematchButton.Visible then if self.rosterButton.Visible then K.turned();self.endLeave() end
+	else K.turned();self.endAgain() end
 end
 -- The button the end of a duel holds out first.
 function UI:endButton() return if self.rematchButton.Visible then self.rematchButton else self.rosterButton end

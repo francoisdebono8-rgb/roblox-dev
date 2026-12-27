@@ -30,6 +30,10 @@ local later={}
 local function go(fn,...) local co=if type(fn)=="thread" then fn else coroutine.create(fn);local ok,err=coroutine.resume(co,...);if not ok then error(err) end;return co end
 env.task={spawn=go,wait=function(t) if coroutine.isyieldable() then table.insert(later,{clock+(t or 0)+1/60,go,{coroutine.running()}});coroutine.yield() end;return t or 0 end,
 	defer=function(fn,...) table.insert(later,{clock,go,{fn,...}}) end,delay=function(t,fn,...) table.insert(later,{clock+t,go,{fn,...}}) end,cancel=function(co) for i=#later,1,-1 do if later[i][3][1]==co then table.remove(later,i) end end end}
+do -- (a friend's code is drawn letter by letter)
+	local chance=env.Random
+	env.Random={new=function(...) local r=chance.new(...);if not r.NextInteger then local at=7;r.NextInteger=function(_,a,b) at=(at*1103515245+12345)%2147483648;return a+(at//65536)%(b-a+1) end end;return r end}
+end
 local before=env.game
 local screens=Gui.new("PlayerGui")
 local lighting=Gui.new("Frame")
