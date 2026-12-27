@@ -141,6 +141,17 @@ Tour.SCREENS={
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
 	-- (26/12) his very first minutes
 	{name="chargement",say="Le chargement, quand il arrive",open=function(T) T:loading() end,shut=function(T) T:loaded() end},
+	-- (27/12, V8) who he is, at the gate: what he chooses here stays here
+	{name="creation",say="Qui es-tu ? À la porte (flèches ; Q, E : un autre mot ; X : au hasard)",open=function(T)
+		local panel=T.ui.creator
+		if not panel then return end
+		T.sends=T.sends or panel.send
+		panel.send=function() end
+		panel:show()
+	end,shut=function(T)
+		local panel=T.ui.creator
+		if panel then panel:hide();panel.send=T.sends or panel.send;T.sends=nil end
+	end},
 	{name="dialogue",say="Quelqu'un te parle, dans la rue (E : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}

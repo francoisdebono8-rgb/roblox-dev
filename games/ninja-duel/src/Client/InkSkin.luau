@@ -110,18 +110,25 @@ function S.new()
 	end)
 	return self
 end
+-- (DESIGN 25/12) The screens after the audit keep their own colours (Client/PageKit), whatever hangs from them; so do the
+-- street's ink HUD, the round minimap (Client/MiniMap's own ink style), the page of duels (painted by its own module) and the
+-- jutsu's paper scrolls (black pictograms, their cost in blue).
+-- (27/12, seen at 2560 x 1080: on a page that was not in this list, an ivory key, over MIN there, turned to ink on the night)
+-- tests/InkSkin reads every page made with the DESIGN's kit and asks that it is here.
+S.OWN={}
+for _,n in {"InkHud","MiniMap","DuelBoard","PaperTag",
+	"PageMenu","Dressing4","DressingCover","Dojo4","DojoCover","FightHud","FightEnd","FightEndGround","FightPoster",
+	"FightPosterGround","RankUp","RankUpGround","RankPath","RankPathGround","GainLevelGround","NinjaDuelSay",
+	"NinjaDuelInvite","NinjaDuelAsk","NinjaDuelAskGlass","NinjaDuelCurtain","NinjaDuelCurtainGlass","NinjaDuelTalk",
+	"NinjaDuelTalkGlass","DuelPage","DuelPageGround","CreatorPage","CreatorGround"} do S.OWN[n]=true end
 function S:skipped(gui)
-	if gui:FindFirstAncestor("InkHud") or gui.Name=="InkHud" then return true end
-	-- (DESIGN 25/12) the screens after the audit keep their own colours (Client/PageKit)
-	for _,n in {"PageMenu","Dressing4","DressingCover","Dojo4","DojoCover","FightHud","FightEnd","FightEndGround","FightPoster","FightPosterGround","RankUp","RankUpGround","RankPath","RankPathGround","GainLevelGround","NinjaDuelSay","NinjaDuelInvite","NinjaDuelAsk","NinjaDuelAskGlass","NinjaDuelCurtain","NinjaDuelCurtainGlass","NinjaDuelTalk","NinjaDuelTalkGlass"} do if gui.Name==n or gui:FindFirstAncestor(n) then return true end end
-	-- (the round minimap: Client/MiniMap's own ink style)
-	if gui.Name=="MiniMap" or gui:FindFirstAncestor("MiniMap") then return true end
-	-- (the page of duels: painted in ink by its own module)
-	if gui.Name=="DuelBoard" or gui:FindFirstAncestor("DuelBoard") then return true end
+	local node=gui
+	while node do
+		if S.OWN[node.Name] then return true end
+		node=node.Parent
+	end
 	-- (a piece that keeps its own colours: the result's stamp, paper and red)
 	if gui.GetAttribute and gui:GetAttribute("OwnColors") then return true end
-	-- (the jutsu's paper scrolls: black pictograms, their cost in blue)
-	if gui.Name=="PaperTag" or gui:FindFirstAncestor("PaperTag") then return true end
 	-- (23/12, seen in the game: cream names on a cream map) the names written on
 	-- the drawn village stay in ink, their paper edge round them
 	if gui:IsA("TextLabel") and gui:FindFirstAncestor("Village") then return true end

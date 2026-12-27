@@ -6,10 +6,12 @@
 --                                             itself: joint -> its turn) and when he is in it;
 --                                             `face`: a drawn face; `turn`: degrees, how much of his side is seen;
 --                                             `bust`: the part of him that fills the picture, from the top of his head;
---                                             `foot`: where in the picture (0..1, from its top) he begins to go out
+--                                             `foot`: where in the picture (0..1, from its top) he begins to go out;
+--                                             `lens`: function(model) -> CFrame, the page's own way to look at him
 --   body:pose(t)        where he is `t` seconds after the page came (99: at rest in the last one)
 --   body:show(v)        0..1, how much of him is seen
 --   body:mood(face)     another of our faces
+--   body:look(cf)       the lens elsewhere (he is turned round by hand), taken with his next image
 --   body:gone()
 -- Presentation only.
 local K=require(script.Parent.PageKit)
@@ -63,7 +65,7 @@ function B.new(holder,model,o)
 	local cf,size=f.model:GetBoundingBox()
 	local mid=cf.Position
 	if o.bust then mid,size=B.bust(mid,size,o.bust) end
-	f.cam.CFrame=B.lens(mid,size,o.turn,o.near)
+	f.cam.CFrame=if o.lens then o.lens(f.model) else B.lens(mid,size,o.turn,o.near)
 	local ok,ink=pcall(Ink.new,f,{px=o.px,z=z})
 	if ok then self.ink=ink else warn("[FightBody] "..tostring(ink)) end
 	if o.foot then
@@ -90,6 +92,11 @@ function B:pose(t:number)
 		if not Ink.due(self.drawn or 0,now) then self:fade();return end
 		self.drawn=now
 	end
+	if self.sight then
+		f.cam.CFrame=self.sight
+		if self.ink then f.vp.LightDirection=self.sight:VectorToWorldSpace(Ink.FROM) end
+		self.sight=nil
+	end
 	local Poses=require(script.Parent.MenuPoses)
 	local Actor=require(script.Parent.PageActor)
 	local a,b,u=Actor.between(self.moves,t)
@@ -105,6 +112,7 @@ function B:pose(t:number)
 	if self.face then self.face.Visible=self.FaceCam.lay(self.face,f.model:FindFirstChild("Head"),f.cam.CFrame,B.FOV,f.vp.AbsoluteSize) end
 	self:fade()
 end
+function B:look(cf:CFrame) self.sight=cf end
 function B:show(v:number) self.seen=v;self:fade() end
 function B:fade()
 	local f=self.f

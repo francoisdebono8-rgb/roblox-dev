@@ -6,6 +6,11 @@
 
 **DESIGN, 27/12, 1 h : la direction artistique du monde, la forêt transformée à l'essai, les 24 lieux de duel mesurés, le choix du modèle dessiné** — NATIVE_STUDIO (essai dans une place à part, version `01ea1fe0`), pas l'avis de François. Aucun code du jeu modifié, aucune lumière changée. **Deux P0** : `HospitalRoof` est à l'intérieur du nouvel hôpital, `Plaza` a l'arbre du marché entre les combattants. Direction et mesures : `docs/design/systeme/MONDE.md` ; planches : `docs/reports/design-monde-2026-12-27/` ; modèles et places : `tools/design/monde/`. La fluidité de la forêt n'est pas mesurée de façon fiable. Réponse de François : ligne du dessus.
 
+**DEV, 27/12, 2 h : l'écran « Who are you? » du DESIGN, à la porte du village, est dans le jeu, derrière `UI4`** — TECHNICAL. Le premier menu qu'un nouveau joueur voit. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-CREATION-20261227.
+- `Client/CreatorInk` : lui en grand dans ce qu'il essaie, la rue derrière, et des têtes à choisir qui sont la sienne. `tests/CreatorInk`.
+- **Aussi dans le jeu public dès la prochaine mise à jour** : la création ne propose plus deux couleurs vendues en Robux que le serveur refusait en silence, ni « Your own hair » en double.
+- Les touches dessinées gardent leur couleur sur un grand écran (`Client/InkSkin`, liste `S.OWN`) ; un test refuse une page oubliée.
+
 **DEV, 27/12, 1 h : les défauts vus par DESIGN dans la vraie partie sont corrigés, et sa page des duels classés est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore revu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-CORRECTIONS-20261227.
 - **Aussi dans le jeu public dès la prochaine mise à jour** (ce n'est pas derrière `UI4`) : l'adversaire et le joueur restent à leur place pendant qu'on les présente ; la caméra ne passe plus derrière l'autre au début d'un duel serré ni au coup final (`Camera.past`) ; un coup, une esquive ou un saut pressés pendant l'annonce ou après le K.O. ne partent plus pour rien à l'écran (`Presentation.closed`) ; la première image d'un duel a le bon nom.
 - **Corrigé dans l'argent** : une victoire classée paie la prime de son rang (DEC-070) ; elle ne l'avait jamais payée (`Ranked.rank` ne la donnait pas).

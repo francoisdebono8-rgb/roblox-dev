@@ -47,18 +47,32 @@ test("the names written on the drawn village keep their ink, even when their pag
 	assert(word.TextColor3==S.CREAM,"a card's word stayed in ink on the ink")
 end)
 -- (26/12) each of the DESIGN's new screens keeps its own colours: its root is known here, by the name its module gives it
-test("the new screens are left as they are drawn",function()
+test("every page made with the DESIGN's kit keeps its colours, whatever its size: none is forgotten",function()
 	local fs=require("@lune/fs")
 	local skin=setmetatable({},{__index=S})
-	for file,names in {Say={"NinjaDuelSay"},InviteInk={"NinjaDuelInvite"},PageAsk={"NinjaDuelAsk","NinjaDuelAskGlass"},Curtain={"NinjaDuelCurtain","NinjaDuelCurtainGlass"},TalkInk={"NinjaDuelTalk","NinjaDuelTalkGlass"},GainInk={"GainLevelGround"},FightEnd={"FightEnd","FightEndGround"},RankUp={"RankUp","RankUpGround"},RankPath={"RankPath","RankPathGround"},FightPoster={"FightPoster","FightPosterGround"}} do
-		local src=fs.readFile("src/Client/"..file..".luau")
-		for _,name in names do
-			assert(string.find(src,'"'..name..'"',1,true),file.." has another name than "..name)
-			local child={Name="Words",IsA=function(_,c) return c=="TextLabel" end,FindFirstAncestor=function(_,n) return n==name or nil end,FindFirstAncestorWhichIsA=function() return nil end}
-			assert(skin:skipped(child)==true,name.." is painted over")
+	local function piece(class,parent) return {Name="Key",Parent=parent,IsA=function(_,c) return c==class end,FindFirstAncestor=function() return nil end,FindFirstAncestorWhichIsA=function() return nil end} end
+	local seen,files={},0
+	local function top(name,file) assert(S.OWN[name],file..": « "..name.." » is painted over (Client/InkSkin, S.OWN)");seen[name]=true;assert(skin:skipped(piece("Frame",{Name="Row",Parent={Name=name}}))==true and skin:skipped({Name=name})==true) end
+	for _,file in fs.readDir("src/Client") do
+		local src=if string.sub(file,-5)==".luau" then fs.readFile("src/Client/"..file) else ""
+		if not string.find(src,"require(script.Parent.Ink)",1,true) then continue end
+		files+=1
+		-- its own screen, else each frame it lays on the HUD or on the glass
+		local own=false
+		for name in string.gmatch(src,'%w+%.Name="(NinjaDuel%w+)"') do if name~="NinjaDuelDressingRoom" then own=true;top(name,file) end end
+		for class,parent,name in string.gmatch(src,'K%.make%("(%a+)",([%w%. ]+),{Name="(%w+)"') do
+			local last=string.match(parent,"(%a+)$")
+			-- (a sheet that hangs in the world is marked piece by piece: Client/TalkTag)
+			if not own and class~="BillboardGui" and (last=="gui" or last=="glass" or last=="layer") then top(name,file) end
 		end
 	end
-	assert(skin:skipped({Name="Words",IsA=function() return false end,FindFirstAncestor=function() return nil end,FindFirstAncestorWhichIsA=function() return nil end})~=true,"everything is left alone")
+	assert(files>=14,"only "..files.." files")
+	for _,name in {"DuelPage","DuelPageGround","CreatorPage","CreatorGround","RankPath","FightPoster","NinjaDuelSay","PageMenu","Dressing4"} do assert(seen[name],name.." was not looked at") end
+	-- (the ones whose sheets are made by Client/Glass)
+	for _,name in {"NinjaDuelAskGlass","NinjaDuelCurtain","NinjaDuelCurtainGlass","NinjaDuelTalkGlass"} do assert(S.OWN[name],name) end
+	assert(not skin:skipped(piece("Frame",{Name="Shop",Parent={Name="NinjaDuelHUD"}})),"everything is left alone")
+	-- what would happen to an ivory key on a large screen
+	assert(S.background(roblox.Color3.fromHex("#F3EAD8"),0,"frame",34,34,roblox.Color3.new())~=nil,"the trap is gone: this test with it")
 end)
 test("the gamepad's ring shows with a gamepad only, and waits meanwhile",function()
 	local F=H.load("Client/PadFocus")

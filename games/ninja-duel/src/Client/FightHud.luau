@@ -328,6 +328,8 @@ end
 -- A key, as it is written on the keyboard.
 function F.key(parent,ground,ink)
 	local cap=K.make("Frame",parent,{Name="Key",BackgroundColor3=ground,BorderSizePixel=0,ZIndex=6})
+	-- (wherever it hangs: over 30 px, Client/InkSkin takes an ivory square for a card of the pages before)
+	cap:SetAttribute("OwnColors",true)
 	local corner=K.corner(cap,4)
 	local t=line(cap,17,"strong",ink,{AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.fromScale(1,1),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=7})
 	return {cap=cap,text=t,corner=corner}

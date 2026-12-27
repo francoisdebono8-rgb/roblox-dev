@@ -483,7 +483,59 @@ local function duels(tab)
 	else film(at,90) end
 	return ui
 end
+-- (27/12) la création à la porte (Client/CreatorInk) : ND_UI_ONGLET (outfit, hair, color, headband), ND_UI_CHOIX (l'objet choisi),
+-- ND_UI_SIX (les six suivants), ND_UI_APRES ; ND_UI_CAS : « dessin » (la maquette : la coupe au bol, sa phrase)
+local function making()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd","DuelPage"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui,UI=interface()
+	local Shop,Cast,C=H.load("Shared/Shop"),H.load("Client/PageCast"),H.load("Client/CreatorPanel")
+	local rgb=roblox.Color3.fromRGB
+	local function tone(id,slot,other) local c;pcall(function() local all=Shop.item(id).colors;for _,v in all do c=c or v end;c=all[slot] or c end);return c and rgb(c[1],c[2],c[3]) or other end
+	-- (des blocs : chaque coiffure a sa hauteur et sa carrure, chaque pièce sa couleur)
+	local bodies={}
+	Cast.look=function(key,ids,paint)
+		if not bodies[key] then
+			local by,n={},0
+			for id in string.gmatch(ids,"[^,]+") do local it=Shop.item(id);if it then by[it.slot]=it end end
+			local hair=by.hair
+			if hair then for i=1,#hair.id do n+=string.byte(hair.id,i)*i end end
+			local env_=process.env.ND_UI_CHEVEUX;process.env.ND_UI_CHEVEUX=if hair then tostring(.6+(n%9)*.1) else "0.73"
+			local top,legs,feet=by.top and tone(by.top.id,"Cloth",rgb(44,56,110)) or rgb(236,200,160),by.bottom and tone(by.bottom.id,"Cloth",rgb(48,54,78)) or rgb(236,200,160),by.feet
+			local m=figure(rgb(236,200,160),paint or (hair and tone(hair.id,"Hair",rgb(92,62,46))) or rgb(92,62,46),top,legs)
+			process.env.ND_UI_CHEVEUX=env_
+			for _,p in m:GetChildren() do
+				if p.Name=="Headband" and (by.headband==nil or by.headband.none) then p.Transparency=1 end
+				if p.Name=="HairBack" and hair then p.Size=roblox.Vector3.new(1.2+(n%4)*.15,.7+(n%5)*.22,.34) end
+				if string.find(p.Name,"Foot",1,true) then p.Color=if feet and feet.none then rgb(236,200,160) else tone(feet and feet.id,"Sandal",rgb(30,34,60)) end
+			end
+			stand(m);bodies[key]=m
+		end
+		return bodies[key]
+	end
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	local panel=C.new(UI.kit,ui.gui,function() end)
+	local case=process.env.ND_UI_CAS
+	if case=="dessin" then panel.picks.hair="HairBowl" end
+	panel:show()
+	local page=panel.leaf
+	if not page then print("(creation) pas de page") return ui end
+	for i,step in C.STEPS do if step.id==process.env.ND_UI_ONGLET then page:turnTo(i,true) end end
+	if process.env.ND_UI_CHOIX then for _,row in page.rows_ do for _,q in row do if q.id==process.env.ND_UI_CHOIX then page:pick(q.slot,q.id) end end end end
+	for _=1,tonumber(process.env.ND_UI_SIX or "0") do page:leaf(1) end
+	if case=="dessin" then page.said_=C.WORDS.quips[2];page.saidAt=0;page.sayAt=nil end
+	local t=0
+	local from=os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	page.t0,page.came=from,from
+	if page.next then page.next.born=from end
+	local at=tonumber(process.env.ND_UI_APRES or "") or 4
+	while t<at do t+=1/30;local ok,err=pcall(page.step,page,1/30);if not ok then print("(creation) "..tostring(err));break end;advance(1/60) end
+	page.step=function() end
+	return ui
+end
 local SCENES={
+	creation=making,
 	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
 	-- (26/12) son chemin de rang en rang (Client/RankPath) : ND_UI_POINTS, ses points ; ND_UI_APRES, à quel instant
 	chemin=function()
@@ -711,7 +763,7 @@ local SCENES={
 	boutique=function() local ui=interface();ui.shopPanel:show(kits,"KITS","shop");return ui end,
 	marche=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");return ui end,
 	capes=function() local ui=interface();ui.shopPanel:show(kits,"OUTFIT","market");advance(.2);local b=ui.shopPanel.body;ui.shopPanel.hold.Size=ui.shopPanel.hold.Size;b.CanvasPosition=roblox.Vector2.new(0,tonumber(process.env.ND_UI_BAS or "2200"));return ui end,
-	creation=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
+	creation_avant=function() local ui,UI=interface();local C=H.load("Client/CreatorPanel");local c=C.new(UI.kit,ui.gui,function() end);c.step=tonumber(process.env.ND_UI_ETAPE or "1");c:show();return ui end,
 	inscription=function() local ui,UI=interface();local Cup=H.load("Client/CupEntry");local c=Cup.new(UI.kit,ui.gui,function() end);c:show("Leaf",{active=kits.trees.Leaf.active});return ui end,
 	rivaux=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,process.env.ND_UI_ONGLET or "rivals");return ui end,
 	classe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"ladder");return ui end,

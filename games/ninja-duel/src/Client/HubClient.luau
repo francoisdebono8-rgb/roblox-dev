@@ -637,7 +637,9 @@ end
 function Hub:menuHolds()
 	local m=self.ink and self.ink.menu4
 	-- (26/12, V8) whoever speaks in the street has it too (Client/TalkLens)
-	return (m~=nil and m.holds~=nil and m:holds()) or (self.story~=nil and self.story.holds~=nil and self.story:holds())
+	-- (27/12) and the page at the gate, which looks down the street (Client/CreatorInk)
+	local maker=self.ui and self.ui.creator
+	return (m~=nil and m.holds~=nil and m:holds()) or (self.story~=nil and self.story.holds~=nil and self.story:holds()) or (maker~=nil and maker.holds~=nil and maker:holds())
 end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()

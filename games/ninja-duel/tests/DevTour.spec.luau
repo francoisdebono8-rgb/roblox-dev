@@ -145,6 +145,9 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			assert(first and first:FindFirstChild("CurtainInk",true) and tour.cover.DisplayOrder>first.DisplayOrder,"no first screen")
 			local n=0;local was=first;for _=1,24 do run(.25);local g=screens:FindFirstChild("NinjaDuelCurtain");if g and g~=was then n+=1;was=g end end;assert(n>=1,"it is seen once and never again")
 			assert(first.Parent==nil,"two of them")
+		elseif s.name=="creation" then
+			local panel=ui.creator;local page=panel.leaf;assert(page and page:shown() and panel:shown() and page.tab==2 and page.name.Text=="My own hair" and not ui.result.Visible,"nobody asks who he is")
+			press("Right");run(.3);assert(panel.picks.hair~="" and page.name.Text~="My own hair","the arrows do nothing");press("Return");run(.5);assert(#sent==0 and not panel:shown(),"it is sent for good")
 		elseif s.name=="dialogue" then
 			-- (E goes on, to the end; then it is said again)
 			local Talk=H.load("Client/TalkInk");for _=1,40 do if Talk.on() then break end;run(.1) end
@@ -171,7 +174,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","dialogue"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

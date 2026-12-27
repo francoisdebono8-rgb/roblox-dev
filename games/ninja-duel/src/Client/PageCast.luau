@@ -3,8 +3,10 @@
 --   Cast.rival(id,holder)   one of the ladder's (Shared/Rivals), dressed as he is in the street: a body kept from one
 --                           opening to the next; nil while he puts his clothes on (`holder`: where he does, unseen)
 --   Cast.player(userId)     his body when he is in this village
+--   Cast.look(key,ids,paint,holder)   (27/12, Client/CreatorInk) himself in other clothes, another hair: a copy of his body
 --   Cast.head(parent,z,o)   a disc and a live head in it: h:place(x,y,q)  h:who(q)  h:tint(c)  h:see(v)  h:step(now,dt)
---                           `q`: {rival=id} | {user=userId} | {me=true}; someone who is not here: his picture from Roblox
+--                           `q`: {rival=id} | {user=userId} | {me=true} | {look=key,ids=,paint=,part=}; someone who is not
+--                           here: his picture from Roblox; `part`: that piece of clothing on him, from near, in place of his head
 -- Presentation only.
 local Players=game:GetService("Players")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
@@ -58,11 +60,22 @@ function Cast.moves(id:string?):{any} return {{Cast.pose(nil),0},{Cast.pose(Cast
 -- ------------------------------------------------------------------ bodies
 Cast.kept={}
 Cast.AGAIN=.4 -- s before the shelf of bodies is asked again
+Cast.SIT=1.2 -- s a layered cloth has to sit on a new body: it does once it is drawn
+-- A body puts its clothes on out of sight: drawn very small, under the disc of ink.
+local function dress(q,ids:string,body,paint,holder):any?
+	local frame=K.make("Frame",holder,{Name="Wardrobe",BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),ZIndex=1})
+	local ok,preview=pcall(function() return require(script.Parent.StylePreview).new(frame,UDim2.new(),UDim2.fromScale(1,1)) end)
+	if not ok then warn("[PageCast] "..tostring(preview));frame:Destroy();return nil end
+	pcall(function() preview.word.TextTransparency=1 end)
+	q.frame,q.preview,q.born=frame,preview,os.clock()
+	pcall(function() preview:show(ids,body,paint,true) end)
+	return preview.model
+end
 function Cast.rival(id:string,holder)
 	local q=Cast.kept[id]
 	if q and q.preview and q.preview.model then
 		-- (a layered cloth sits on a new body only once it is drawn: a breath more, then it is no longer drawn)
-		if q.frame and os.clock()-q.born>1.2 then q.frame.Visible=false end
+		if q.frame and os.clock()-q.born>Cast.SIT then q.frame.Visible=false end
 		return q.preview.model
 	end
 	if q and q.preview then return nil end
@@ -77,14 +90,56 @@ function Cast.rival(id:string,holder)
 	if not body or not holder then return nil end
 	local paint=nil
 	pcall(function() local c=Shop.item(r.look.hairColor).colors.Hair;paint=Color3.fromRGB(c[1],c[2],c[3]) end)
-	-- (drawn very small, under the disc of ink: he is dressed out of sight)
-	local frame=K.make("Frame",holder,{Name="Wardrobe",BackgroundTransparency=1,Size=UDim2.fromOffset(24,24),ZIndex=1})
-	local ok,preview=pcall(function() return require(script.Parent.StylePreview).new(frame,UDim2.new(),UDim2.fromScale(1,1)) end)
-	if not ok then warn("[PageCast] "..tostring(preview));q.preview=nil;return nil end
-	pcall(function() preview.word.TextTransparency=1 end)
-	q.frame,q.preview,q.born=frame,preview,os.clock()
-	pcall(function() preview:show(table.concat(Ladder.items(id),","),body,paint,true) end)
-	return preview.model
+	return dress(q,table.concat(Ladder.items(id),","),body,paint,holder)
+end
+-- Himself in the pieces `ids` (a comma list), his hair `paint`ed: made one at a time, nil while he puts them on; the ones he
+-- looked at last are kept.
+Cast.looks,Cast.lookedAt={},-1
+Cast.SHELF=18
+Cast.GAP=.05 -- s between two of them
+function Cast.look(key:string,ids:string,paint,holder):any?
+	local now=os.clock()
+	local q=Cast.looks[key]
+	if q then
+		q.used=now
+		if q.preview.model and q.frame.Visible and now-q.born>Cast.SIT then q.frame.Visible=false end
+		return q.preview.model
+	end
+	if now-Cast.lookedAt<Cast.GAP then return nil end
+	local me=Players.LocalPlayer
+	local body=me and me.Character
+	if not (holder and body and body:FindFirstChild("Head")) then return nil end
+	Cast.lookedAt=now
+	q={used=now}
+	local model=dress(q,ids,body,paint,holder)
+	if not q.preview then return nil end
+	Cast.looks[key]=q
+	-- (nobody looks at the oldest any more)
+	local n,old=0,nil
+	for k,other in Cast.looks do n+=1;if k~=key and now-other.used>.5 and (not old or other.used<Cast.looks[old].used) then old=k end end
+	if n>Cast.SHELF and old then Cast.looks[old].frame:Destroy();Cast.looks[old]=nil end
+	return model
+end
+function Cast.drop() for _,q in Cast.looks do q.frame:Destroy() end;table.clear(Cast.looks);Cast.lookedAt=-1 end
+-- (pure) His soles and the top of his skull, as he stands: what he wears on his head has no say in it.
+function Cast.stature(model):(number,number)
+	local head=model:FindFirstChild("Head")
+	local low=require(script.Parent.PageActor).sole(model)
+	local top=if head then head.CFrame.Position.Y+head.Size.Y/2 else low+5
+	return low,if top>low then top else low+5
+end
+-- What a disc shows of a piece of clothing: {from, to} (parts of his height), how much of his side and from how high (degrees).
+Cast.PARTS={top={.25,.82,-16,2},bottom={-.07,.48,-18,4},feet={-.13,.23,-36,22}}
+Cast.WINDOW=.93 -- the round window's side, of the disc's
+Cast.FOV=18
+-- (pure) The lens for it, on someone `tall` studs high whose soles are at `low`.
+function Cast.near(part:string,low:number,tall:number):CFrame
+	local P=Cast.PARTS[part] or Cast.PARTS.top
+	local span=(P[2]-P[1])*tall
+	local at=Vector3.new(0,low+(P[1]+P[2])/2*tall,0)
+	local turn,up=math.rad(P[3]),math.rad(P[4])
+	local d=span/2/math.tan(math.rad(Cast.FOV)/2)+1
+	return CFrame.lookAt(at+Vector3.new(-math.sin(turn)*math.cos(up),math.sin(up),-math.cos(turn)*math.cos(up))*d,at)
 end
 -- All their clothes are on.
 function Cast.ready(id:string):boolean local q=Cast.kept[id];return q~=nil and q.born~=nil and os.clock()-q.born>.5 end
@@ -130,8 +185,19 @@ function H:place(x:number,y:number,q:number)
 	local s=q*Cast.HEAD[1]
 	self.case.Size=UDim2.fromOffset(s,s);self.case.Position=UDim2.fromOffset(-s/2,-q*Cast.HEAD[2])
 	local p=q*.84;self.photo.Size=UDim2.fromOffset(p,p);self.photo.Position=UDim2.fromOffset(-p/2,-p/2)
+	self:frame()
+end
+function H:frame()
+	if not (self.window and self.q) then return end
+	local s=self.q*Cast.WINDOW;self.window.Size=UDim2.fromOffset(s,s);self.window.Position=UDim2.fromOffset(-s/2,-s/2)
 end
 function H:tint(c:Color3,ring:boolean?) self.disc.ImageColor3=c;self.ring.Visible=ring==true end
+-- 0..1: the ring of light round the one he has chosen, as it opens.
+function H:ringed(v:number)
+	self.ring.Visible=v>.02
+	local r=(self.q or 0)*(1+.14*v)
+	self.ring.Size=UDim2.fromOffset(r,r);self.ring.Position=UDim2.fromOffset(-r/2,-r/2);self.ring.ImageTransparency=1-math.min(1,v*1.6)
+end
 -- 0..1; `dim`: someone who cannot be asked now is dim, not gone.
 function H:see(v:number,dim:number?)
 	self.seen=v
@@ -140,19 +206,44 @@ function H:see(v:number,dim:number?)
 	self.photo.ImageTransparency=k
 	self.faint=k
 	if self.cam then self.cam.view.ImageTransparency=k;pcall(function() if self.cam.sketch then self.cam.sketch.ImageTransparency=k end end) end
+	if self.shot then self.shot.vp.ImageTransparency=math.max(k,self.fresh or 0) end
 end
 function H:who(q)
-	local key=if q then tostring(q.rival or q.user or "me") else nil
+	local key=if q then tostring(q.rival or q.user or q.look or "me")..(q.part or "") else nil
 	if key==self.key then return end
 	self.key,self.of=key,q
 	self.photo.Visible=false;self.photo.Image=""
 	if self.cam then pcall(function() self.cam:clear() end) end
+	self:close()
 	self.model=nil
+end
+function H:close() if self.shot then self.shot.vp:Destroy();self.shot=nil end end
+-- A piece of clothing on him, from near, in a round window.
+function H:film(model)
+	if not self.window then
+		self.window=K.make("CanvasGroup",self.box,{Name="Window",BackgroundTransparency=1,BorderSizePixel=0,ZIndex=self.z+2})
+		K.make("UICorner",self.window,{CornerRadius=UDim.new(.5,0)})
+		self:frame()
+	end
+	local Move=require(script.Parent.MovePreview)
+	local shot=Move.shot(self.window,model,true)
+	if not shot then return end
+	-- (his face is not in the window)
+	if shot.overlay then shot.overlay:Destroy();shot.overlay=nil end
+	shot.plates={}
+	shot.vp.Name="Piece";shot.vp.Size=UDim2.fromScale(1,1);shot.home=CFrame.identity;shot.cam.FieldOfView=Cast.FOV
+	Move.place(shot,Cast.pose(nil))
+	local low,top=Cast.stature(shot.model)
+	shot.cam.CFrame=Cast.near(self.of.part,low,top-low)
+	-- (its cloth sits on it while it is drawn, almost unseen: Client/FightBody)
+	self.shot,self.shotAt,self.fresh=shot,os.clock(),.985
+	shot.vp.ImageTransparency=self.fresh
 end
 function H:body()
 	local q=self.of
 	if not q then return nil end
 	if q.rival then return Cast.rival(q.rival,self.box) end
+	if q.look then return Cast.look(q.look,q.ids,q.paint,self.box) end
 	if q.me then local me=Players.LocalPlayer;return me and me.Character end
 	return Cast.player(q.user)
 end
@@ -170,6 +261,10 @@ function H:step(now:number)
 		return
 	end
 	self.photo.Visible=false
+	if self.of.part then
+		if not self.shot then self:film(model) elseif self.fresh and now-self.shotAt>.24 then self.fresh=nil;self:see(self.seen) end
+		return
+	end
 	if self.cam==false then return end
 	if not self.cam then
 		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.case,{turn=Cast.TURN,far=Cast.FAR,over=Cast.OVER,sketch=function(mood) return I.picture("face_"..mood) end}) end)
@@ -182,5 +277,5 @@ function H:step(now:number)
 	local mood=self.mood or (if self.of.rival then Cast.face(self.of.rival) else "smug")
 	pcall(function() self.cam:watch(model,now);self.cam:express(mood,now);self.cam:step(now) end)
 end
-function H:gone() if self.cam then pcall(function() self.cam:clear() end) end end
+function H:gone() if self.cam then pcall(function() self.cam:clear() end) end;self:close() end
 return Cast

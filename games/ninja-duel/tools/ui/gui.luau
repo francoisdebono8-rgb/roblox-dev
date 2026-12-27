@@ -518,7 +518,7 @@ function Gui.dump(root)
 			n.efface=o.ImageTransparency
 			-- (26/12) la tête filmée du combat (Client/FaceCam) : ses pièces et sa caméra, pour la voir où elle est vraiment
 			local lens=o.CurrentCamera
-			if (o.Name=="FaceCam" or o.Name=="Him") and lens then
+			if (o.Name=="FaceCam" or o.Name=="Him" or o.Name=="Piece") and lens then
 				n.world={cam={lens.CFrame:GetComponents()},fov=lens.FieldOfView,parts={}}
 				for _,d in o:GetDescendants() do
 					if d:IsA("BasePart") and d.Transparency<1 then table.insert(n.world.parts,{cf={d.CFrame:GetComponents()},s={d.Size.X,d.Size.Y,d.Size.Z},c=c3(d.Color)}) end

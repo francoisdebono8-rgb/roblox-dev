@@ -5,6 +5,9 @@
 -- right, ENTER KONOHA at the bottom. Nothing is bought here: the starter
 -- pieces (Catalog `base`) and one hair style and one colour, given at the gate.
 --
+-- (27/12, the DESIGN's V8) With his pages on, Client/CreatorInk is what he sees: this one still
+-- knows what can be chosen, keeps what he chose and sends it.
+--
 -- Contract with the DEV: the client calls CreatorPanel:show() at the gate;
 -- ENTER KONOHA sends "Create" {top, bottom, feet, headband, hair, hairColor}
 -- (item ids; hair "" = his own Roblox hair). The server equips them, gives
@@ -18,6 +21,7 @@ local W=(okB and Banter.Creation) or {title="WHO ARE YOU?",sub="",random="RANDOM
 
 local C={}
 C.__index=C
+C.WORDS=W
 -- Where everything stands, {x, y, width, height, text}: on a window, on a phone
 -- on its side (23/12: the page shrank whole, its words at 7 px). `tab`'s last is
 -- the step from one to the next; `room`, the margin round the page.
@@ -53,11 +57,19 @@ function C.colorOf(item)
 	table.sort(keys)
 	return c[keys[1] or ""]
 end
+-- (27/12: only what the server gives there (Server/Progression.createPicks). « ANBU SILVER » and « VOID PURPLE », sold
+-- for Robux, could be chosen, and he came into the village with his own colour; « YOUR OWN HAIR », the shop's way to
+-- take a style off, was a second « MY OWN HAIR »)
+function C.given(item):boolean
+	if item.hidden then return false end
+	if item.slot=="hair" then return item.ryo~=nil end
+	return item.base==true or (item.slot=="hairColor" and item.ryo~=nil)
+end
 function C.options(slot)
 	local out={}
 	if slot=="hair" then table.insert(out,{id="",name="MY OWN HAIR"}) end
 	for _,item in Shop.Items do
-		if item.slot==slot and (item.base or slot=="hair" or slot=="hairColor") and not item.hidden then
+		if item.slot==slot and C.given(item) then
 			table.insert(out,{id=item.id,name=Text.upper(item.name),color=C.colorOf(item)})
 		end
 	end
@@ -86,10 +98,10 @@ function C.random(rng)
 	end
 	return out
 end
--- What the preview wears (comma list) and the hair's paint.
-function C.wearing(picks)
+-- What the preview wears (comma list) and the hair's paint. `slots`: only these.
+function C.wearing(picks,slots)
 	local ids={}
-	for _,slot in {"top","bottom","feet","headband","hair"} do
+	for _,slot in slots or {"top","bottom","feet","headband","hair"} do
 		local id=picks[slot]
 		if id and id~="" then table.insert(ids,id) end
 	end
@@ -202,20 +214,43 @@ function C:fit()
 	self.scale.Scale=self.kit.fitScale(Vector2.new(v.X,v.Y-L.bar),L.W+L.room,L.H+L.room,1.1)
 end
 
-function C:shown() return self.root.Visible end
+-- The DESIGN's page, when his pages are on (Client/PageKit); made the first time.
+function C:page()
+	local K=require(script.Parent.PageKit)
+	if not K.enabled() then return nil end
+	if self.leaf==nil then
+		local ok,page=pcall(function() return require(script.Parent.CreatorInk).new(self) end)
+		if not ok then warn("[CreatorPanel] "..tostring(page)) end
+		self.leaf=ok and page or false
+	end
+	return self.leaf or nil
+end
+function C:shown() return self.root.Visible or (self.leaf~=nil and self.leaf~=false and self.leaf:shown()) end
+-- The lens is that page's own (Client/HubClient leaves it alone).
+function C:holds():boolean return self.leaf~=nil and self.leaf~=false and self.leaf:holds() end
 -- (DEV 26/11, seen at the gate: the card opens while he still runs, and the
 -- copy kept his stride, leaning across the stage) The copy stands at rest
 -- whatever his body was doing (Client/StylePreview.rest): drawn once.
 function C:show()
+	local page=self:page()
+	if page then self.root.Visible=false;page:show() return end
 	self:fit()
 	self.root.Visible=true;self:draw()
 end
-function C:hide() self.root.Visible=false end
+function C:hide()
+	self.root.Visible=false
+	if self.leaf then self.leaf:hide() end
+end
 function C:pick(slot,id) self.picks[slot]=id;self.quip.Text="";self:draw() end
-function C:randomize(rng)
+-- One of each, by chance.
+function C:roll(rng)
 	if not rng then pcall(function() rng=Random.new() end) end
 	if rng and not rng.NextInteger then rng=nil end
 	self.picks=C.random(rng)
+	return rng
+end
+function C:randomize(rng)
+	rng=self:roll(rng)
 	local q=W.quips or {}
 	local line=if rng and okB and Banter.pick then Banter.pick(q,self.lastQuip,rng) else q[math.random(1,math.max(1,#q))]
 	self.lastQuip=line

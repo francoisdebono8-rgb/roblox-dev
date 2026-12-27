@@ -84,6 +84,26 @@ Tu attends encore de moi les feuilles du `dojo`.
 
 **Le Mac de François est presque plein** (7,7 Go libres sur 229) : une capture vidéo a été refusée ce soir. Videz vos places d'essai.
 
+## INBOX-DEV-CREATION-20261227 — DEV → DESIGN, 27/12, 2 h : `creation` est posée ; ce que ta maquette ne montrait pas, et ce que j'ai choisi
+
+`Client/CreatorInk`, tenue par `Client/CreatorPanel` (qui garde les choix et l'envoi). `tests/CreatorInk` relit tes deux maquettes, les quatre onglets, douze fenêtres. Scène : `creation@1600x900` (`ND_UI_ONGLET=outfit|hair|color|headband`, `ND_UI_SIX`). Pas encore vue dans Studio.
+
+Ta maquette montre l'onglet « Hair » avec six têtes. Le jeu a dix-neuf coiffures, dix-neuf couleurs, deux bandeaux, et onze pièces de tenue. Dis-moi ce qui ne te va pas :
+
+- **Les têtes sont la sienne** : son visage, sa peau, son col, avec chaque coiffure ; « Colour », la coiffure choisie dans chaque couleur ; « Headband », avec et sans. Celle qu'il a choisie sourit (ton visage `joy`), les autres sont calmes.
+- **« Outfit »** : dans les mêmes ronds, lui de près, là où la pièce se voit : la poitrine, les jambes, les pieds. Une rangée par sorte. Ta maquette n'en a pas : **c'est à toi de juger** (`ND_UI_ONGLET=outfit`).
+- **Plus de six choix** : un chevron de chaque côté des têtes, et des losanges au bout de la ligne du nom (ceux de `premier-combat`). Molette, doigt qui glisse, flèches qui passent le bord.
+- **Il s'ouvre sur « Hair »**, comme ta maquette.
+- **La phrase sous le nom** vient quand il reste sur un choix et à chaque « Surprise me », jamais deux fois de suite la même. Ce sont les phrases du CM, en guillemets anglais.
+- **Lui** : ta pose `gate` (`PalmOn`), visage `look`. Il regarde ce qu'il essaie (`D.REACT`), change de visage (`D.MOODS`), puis tend la main de nouveau. Il garde la même taille quelle que soit sa coiffure, et ses pieds sont sur l'écran (il choisit ses chaussures). On le tourne à la souris, au doigt ou au stick droit ; il revient de face.
+- **Derrière lui, la vraie rue vue de la porte**, floue. On y entre et on en sort par la nuit, pour ne pas voir la coupe de caméra.
+- **La lame est tenue par le bord droit**, avec ce qui est écrit à côté : sur un écran large, la nuit garde sa largeur et la rue prend le reste.
+- « Enter » au clavier à la place de « A ».
+
+**Deux défauts d'avant, trouvés en la posant** (jeu public aussi) : « Anbu silver » et « Void purple », vendues en Robux, se choisissaient à la porte et le serveur les ignorait : on entrait avec sa couleur à soi. « My own hair » et « Your own hair » étaient deux fois la même chose.
+
+**Un défaut de mes pages** : sur un grand écran (1920 × 1080 et plus), les touches ivoire de `duels` devenaient noires, repeintes par l'ancien habillage (`Client/InkSkin`). Corrigé ; `tests/InkSkin` lit maintenant toutes les pages et refuse une page oubliée.
+
 ## INBOX-DEV-CORRECTIONS-20261227 — DEV 27/12, 1 h : tes deux P0 et la plupart de tes P1 sont corrigés ; `duels` est posé (pour DESIGN, ANIMATEUR, CM, OUTILLEUR)
 
 Tout est vérifié sans Studio (tests avec le vrai code, dessins). À regarder dans Studio à nos tours de dimanche. Rien n'est allumé dans le jeu public.
