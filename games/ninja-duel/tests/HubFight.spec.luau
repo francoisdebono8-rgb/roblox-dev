@@ -505,6 +505,30 @@ test("he leans on somebody for three seconds: never through him",function()
 	assert(#s.people==1,"the same man twice")
 end)
 
+-- (27/12) a master steps aside on each screen while his place is fought on (Server/Hub.stepOut): a blow there meets nobody
+test("a blow in the street meets the master who stands there, not one who has stepped aside",function()
+	local Server,Hub,Room=H.load("Server/HubFight"),H.load("Server/Hub"),H.load("Shared/Room")
+	local world={Name="Workspace",IsA=function(_,c) return c=="Model" or c=="WorldRoot" end}
+	local master={Name="Copycat",Parent=world,IsA=function(_,c) return c=="Model" end,GetAttribute=function(_,k) return if k=="NinjaMaster" then "Copycat" else nil end,FindFirstChildOfClass=function() return nil end}
+	local chest={Name="UpperTorso",Position=Vector3.new(0,4,-3),CanCollide=false,Transparency=0,Parent=master,FindFirstAncestorOfClass=function() return master end}
+	local root={Position=Vector3.new(0,3,0),CFrame=CFrame.new(0,3,0),AssemblyLinearVelocity=Vector3.new(0,0,0)}
+	local character={Parent=world,FindFirstChild=function(_,n) return if n=="HumanoidRootPart" then root else nil end}
+	local env=getfenv(Server.land)
+	local people=H.envBase.game:GetService("Players")
+	local was={box=Room.inBox,overlap=rawget(env,"OverlapParams"),who=people.GetPlayerFromCharacter,find=H.workspace.FindFirstChild}
+	Room.inBox=function() return {chest} end;env.OverlapParams={new=function() return {} end}
+	people.GetPlayerFromCharacter=function() return nil end
+	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaHubWorld" then {Name=n} else nil end
+	local ok,err=pcall(function()
+		local met=Server.land({UserId=1},character,"Light1",100);assert(met=="body" or met=="master","the master in front of him: "..tostring(met))
+		Hub.outside.Copycat=true;met=Server.land({UserId=1},character,"Light1",101);assert(met~="body" and met~="master","he strikes one who is not there: "..tostring(met))
+		Hub.outside.Copycat=nil;Hub.outside.Leaf=true;met=Server.land({UserId=1},character,"Light1",102);assert(met=="body" or met=="master","another one has stepped aside: "..tostring(met))
+	end)
+	Hub.outside.Copycat=nil;Hub.outside.Leaf=nil
+	Room.inBox=was.box;env.OverlapParams=was.overlap;people.GetPlayerFromCharacter=was.who;H.workspace.FindFirstChild=was.find
+	assert(ok,tostring(err))
+end)
+
 -- (25/12, François: « j'ai l'impression que les attaques 1, 2, 3, 4 ne marchent pas toutes »)
 -- two of the four are shut in a duel until he learns them; in the street all four went off.
 test("what a duel keeps shut on his kit, the street keeps shut too; learned, both open it",function()

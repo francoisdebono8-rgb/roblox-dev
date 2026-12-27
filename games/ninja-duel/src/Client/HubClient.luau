@@ -718,6 +718,9 @@ function Hub:apply()
 	if not walking then self.card.Visible=false end
 	if not walking and self.model then self.model:hide(true) end
 	if not walking and self.story and self.story.close then self.story:close() end
+	-- (27/12, two real players tried) a thief was asking for his Ryō when the other one said yes: his page stayed over the choice
+	-- of the fighters and the first seconds of the fight, and took 1, 2 and 3
+	if not self.active and self.racketPanel and self.racketPanel.shown and self.racketPanel:shown() then self.racketPanel:hide() end
 	self:showHud()
 	pcall(function()
 		-- (DESIGN 18/12) on a phone the ink menu sits where the thumbstick is:
@@ -1004,6 +1007,9 @@ function Hub.soloOn():boolean
 	return Players.LocalPlayer:GetAttribute("NinjaSolo")~=nil or SoloView.cardUp()
 end
 function Hub:step(dt)
+	-- (in his own duel too: it may be fought at a master's home)
+	self.asideClock=(self.asideClock or 0)+dt
+	if self.asideClock>.25 then self.asideClock=0;pcall(self.stepAside,self) end
 	if not self.active then return end
 	if self:anyPanel()~=self.panelOpen then self:apply() end
 	if self.gains then
@@ -1269,6 +1275,36 @@ function Hub.welcomeOver(want,talking,active,distance)
 	if want or talking then return false end
 	return not active or distance==nil or distance>Hub.WELCOME_LEAVE
 end
+-- (27/12) A master whose place is being fought on steps aside while it lasts (he was in the ring and beside it at once), on this
+-- screen only: moved out of sight, the pages still find his body. Not one who waits for a new player at the gate, nor the
+-- one who is speaking to him. (Server/Hub.stepOut: the server took him away from everybody.)
+Hub.ASIDE=Vector3.new(0,-220,0)
+function Hub:stepAside()
+	local folder=workspace:FindFirstChild("NinjaDuelHub")
+	local holder=folder and folder:FindFirstChild("Masters")
+	if not holder then return end
+	self.aside=self.aside or {}
+	local waited=self.kits~=nil and self.kits.needStarter==true
+	for id,spot in HubMap.Masters do
+		local model=holder:FindFirstChild(id)
+		if not model or model:GetAttribute("NinjaMaster")~=id then self.aside[id]=nil;continue end
+		local ring=spot.duel~=nil and folder:FindFirstChild("DuelRing_"..tostring(spot.duel.key or id))~=nil
+		local stays=(self.homes~=nil and self.homes[id]~=nil) or (waited and HubMap.Welcome[id]~=nil) or self.cardId==id
+		local was=self.aside[id]
+		-- (another body in his place: it came at home)
+		if was and was.model~=model then was=nil;self.aside[id]=nil end
+		if ring and not was and not stays then
+			self.aside[id]={model=model,pivot=model:GetPivot()}
+			model:PivotTo(model:GetPivot()+Hub.ASIDE)
+		elseif was and (not ring or stays) then self:bringBack(id) end
+	end
+end
+function Hub:bringBack(id)
+	local was=self.aside and self.aside[id]
+	if not was then return end
+	self.aside[id]=nil
+	if was.model.Parent then was.model:PivotTo(was.pivot) end
+end
 function Hub:welcome(holder)
 	local character=Players.LocalPlayer.Character
 	local mine=character and character:FindFirstChild("HumanoidRootPart")
@@ -1280,6 +1316,7 @@ function Hub:welcome(holder)
 		if model and root and model:GetAttribute("NinjaMaster")==id then
 			local entry=self.homes[id]
 			if want and not entry then
+				self:bringBack(id)
 				entry={pivot=model:GetPivot()}
 				self.homes[id]=entry
 				local at=HubMap.Origin+spot.at+Vector3.new(0,3,0)

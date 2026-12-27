@@ -1123,6 +1123,19 @@ test("the rogue ninjas: the toll or all he has, the fight's purse, never below n
 	Thugs.answer(c,"market","run",200);Thugs.tick(200+Thugs.RUN_TIME,{c},walking)
 	assert(fights[2]==c,"caught running: no fight")
 	assert(not Thugs.answer(c,"market","pay"),"an answer with nothing asked")
+	-- (27/12) two walkers stopped by the same one: he who fights takes him away from the other, whose page goes with him; so does
+	-- the page of a walker whom a duel against somebody else takes
+	local closed={};local close=Thugs.close
+	Thugs.close=function(p) if Thugs.pending[p] then table.insert(closed,p) end;return close(p) end
+	local d,e=walker(10),walker(11)
+	rogue("market");Thugs.racked={};Thugs.tick(300,{d,e},walking)
+	assert(Thugs.pending[d] and Thugs.pending[e],"two of them: not both stopped")
+	assert(Thugs.answer(d,"market","fight",300) and fights[3]==d and Thugs.pending[e]==nil and table.find(closed,e),"the other one still reads his offer")
+	rogue("market");Thugs.racked={};closed={};Thugs.tick(400,{d},walking)
+	assert(Thugs.pending[d],"not stopped again")
+	Thugs.tick(401,{d},function() return false end)
+	assert(Thugs.pending[d]==nil and closed[1]==d,"a duel took him, and the offer stays over it")
+	Thugs.close=close
 	Thugs.matches=saved;Thugs.live={}
 end)
 

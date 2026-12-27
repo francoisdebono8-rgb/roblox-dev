@@ -39,6 +39,14 @@ function HubPlayers.line(player)
 	return string.format("%s%s  •  LEVEL %d",prefix,nameOf(kit),require(game:GetService("ReplicatedStorage").NinjaDuel.Gains).level(if type(mastery)=="number" then mastery else 0)),false
 end
 
+-- (27/12) (pure) Whether he may be asked for a duel from the street, and may ask. Not while one of the two is only arriving (the
+-- forest, his ninja at the gate, nobody chosen yet: Server/Lobby refuses): among new players at the gate this prompt took the
+-- E of the three who wait there for them.
+function HubPlayers.mayAsk(me,other):boolean
+	for _,p in {me,other} do if p:GetAttribute("NinjaIntro")~=nil or type(p:GetAttribute("NinjaKit"))~="string" then return false end end
+	return not other:GetAttribute("NinjaDnd")
+end
+
 -- `kit`: UI.kit; `send(payload)`: the lobby remote (LobbyPanel:send);
 -- `active()`: whether this player walks the village now. `players` and
 -- `holder` are for the suites (Players, the PlayerGui).
@@ -116,11 +124,12 @@ function HubPlayers:refresh()
 			t=t or self:tag(other,character)
 			if t then
 				local text,dnd=HubPlayers.line(other)
+				local ask=me~=nil and HubPlayers.mayAsk(me,other)
 				t.line.Text=text
 				t.line.TextColor3=if dnd then self.kit.palette.muted else self.kit.palette.gold
 				local title=other:GetAttribute("NinjaTitle")
 				t.title.Text=if type(title)=="string" then Text.upper(title) else ""
-				t.prompt.Enabled=active and not dnd
+				t.prompt.Enabled=active and ask
 				t.gui.Enabled=active
 			end
 		end

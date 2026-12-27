@@ -196,6 +196,16 @@ test("the final: him, in the hall, his final's music, two rounds won, his blows 
 	m:selection(other)
 	local ok2,why2=m:finalFight(other)
 	assert(ok2==false and why2=="taken","the hall twice: "..tostring(why2))
+	-- (27/12) from the page of the tournament: he is told (how it reads on his screen: tests/Say)
+	local o=m.sessions[other]
+	local told=nil
+	local send=m.send
+	m.send=function(self,p,data) if p==other then told=data end;return send(self,p,data) end
+	local on=Matches.hubOn;Matches.hubOn=function() return true end
+	clock+=2;o.lastLifecycle=-10
+	m:request(other,{action="StoryFinal",epoch=o.epoch,page=true})
+	m.send=send;Matches.hubOn=on
+	assert(o.phase=="Selection" and told and told.notice==Matches.FINAL_REFUSED.taken,"back in the street without a word")
 	-- two rounds to the player
 	for _=1,2 do
 		s.finish(s.human,s.bot)

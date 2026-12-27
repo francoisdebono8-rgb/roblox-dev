@@ -130,7 +130,10 @@ test("bare: strikes, guard, dodge, jump and grab answer; no technique, tool, awa
 	Forest.matches=m
 	assert(m:forestFight(player),"no forest fight")
 	local s=m.sessions[player]
-	assert(s.phase=="Duel" and s.bare and s.techniquesDisabled and s.roundsToWin==1 and s.site and s.site.key=="Forest","the fight's frame")
+	assert(s.phase=="Duel" and s.bare and s.techniquesDisabled and s.roundsToWin==1 and s.site and s.site.forest and string.sub(s.site.key,1,7)=="Forest_","the fight's frame")
+	-- (27/12) another new player meets his bandit while he fights: each has a ring of his own
+	local two=fakePlayer(42);m:selection(two);assert(m:forestFight(two));local rings={};for _,r in m:activeSites() do rings[r.key]=true end
+	local n=0;for _ in rings do n+=1 end;assert(n==2,n.." ring(s) for two fights in the forest");m:selection(two)
 	assert(s.human.fighterId==Forest.KIT and s.bot.fighterId==Forest.BANDIT_KIT and Matches.aiLevel(s)=="first","the bodies, the novice")
 	-- (26/11) the CM's words: his name, his line in the dare's bubble, no VS card
 	local Banter=H.load("Shared/Banter")

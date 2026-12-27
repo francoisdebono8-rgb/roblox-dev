@@ -1400,20 +1400,13 @@ end
 -- (23/12) A master whose place is being fought on steps out, and is back once
 -- it is over: he was in the ring and beside it at once (as the Ōtsutsuki's
 -- final already did, Server/StoryPlay.step). `want`: the rings standing, by name.
-Hub.outside={} -- [master id] = his model
+-- (27/12) On each screen for itself (Client/HubClient:stepAside, by the rings it sees). Taken out of the world here, he was
+-- gone for everybody: a new player at the gate lost one of the three who wait for him there (HubMap.Welcome) as soon as
+-- somebody fought at that one's home, and got him back at home, never at the gate. Here: who is not there to be struck.
+Hub.outside={} -- [master id] = true
 function Hub.stepOut(want)
-	local holder=Hub.folder and Hub.folder:FindFirstChild("Masters")
-	if not holder then return end
 	for id,spot in HubMap.Masters do
-		local busy=spot.duel~=nil and want["DuelRing_"..tostring(spot.duel.key or id)]~=nil
-		local model=Hub.outside[id]
-		if busy and not model then
-			model=holder:FindFirstChild(id)
-			if model then Hub.outside[id]=model;model.Parent=nil end
-		elseif model and not busy then
-			Hub.outside[id]=nil
-			model.Parent=holder
-		end
+		Hub.outside[id]=if spot.duel~=nil and want["DuelRing_"..tostring(spot.duel.key or id)]~=nil then true else nil
 	end
 end
 -- The rings of the duels fought now: `active` = {{key, origin, radius}}.
@@ -1817,6 +1810,22 @@ function Hub.loadTurn(player,serial,load,wait)
 	Hub.loading[player]=nil
 	return ok
 end
+-- (27/12) (pure) Where he is set down at `at`, facing `face`, when somebody stands there already (`taken`: where the others
+-- are): beside him or a step behind, not inside him. New players come together, and all of them at the forest's first step.
+Hub.ELBOW=4
+Hub.BESIDE={{0,0},{1,0},{-1,0},{0,1},{1,1},{-1,1},{0,2},{1,2},{-1,2}}
+function Hub.beside(at,face,taken)
+	local flat=Vector3.new(face.X,0,face.Z)
+	flat=if flat.Magnitude>.05 then flat.Unit else Vector3.zAxis
+	local side=Vector3.new(-flat.Z,0,flat.X)
+	for _,k in Hub.BESIDE do
+		local p=at+side*(k[1]*Hub.ELBOW)-flat*(k[2]*Hub.ELBOW)
+		local free=true
+		for _,q in taken do if Vector3.new(q.X-p.X,0,q.Z-p.Z).Magnitude<Hub.ELBOW*.8 and math.abs(q.Y-p.Y)<9 then free=false;break end end
+		if free then return p end
+	end
+	return at
+end
 -- The player's own avatar in the village (the default character and controls).
 -- `where`: "gate" (arrival) or "hall" (back from a duel). Asynchronous; a duel
 -- that starts meanwhile wins (Hub.leave bumps the serial).
@@ -1859,14 +1868,23 @@ function Hub.enter(player,where,looks)
 		pcall(function() require(script.Parent.Outfit).wear(character,looks) end)
 		-- (14/11) back from a duel in the village: where it was fought
 		local spot=if type(where)=="table" then where else HubMap.Spawns[where] or HubMap.Spawns.gate
-		local at=O+spot.at+Vector3.new(0,3.5,0)
+		local taken={}
+		for other,body in Hub.bodies do
+			local root=other~=player and body.character and body.character:FindFirstChild("HumanoidRootPart")
+			if root then table.insert(taken,root.Position) end
+		end
+		local at=Hub.beside(O+spot.at,spot.face,taken)+Vector3.new(0,3.5,0)
 		pcall(function() character:PivotTo(CFrame.lookAt(at,at+spot.face)) end)
 		local hum=character:FindFirstChildOfClass("Humanoid")
 		if hum then
 			hum.Died:Connect(function()
 				task.wait(2)
 				local now=Hub.bodies[player]
-				if now and now.serial==serial and player.Parent then Hub.enter(player,"gate",looks) end
+				if now and now.serial==serial and player.Parent then
+					-- (27/12: « Reset character » in the forest, before his first fight: the forest again, not Konoha's own street)
+					local ok,stage=pcall(function() return require(script.Parent.Forest).of(player) end)
+					Hub.enter(player,if ok and (stage=="forest" or stage=="ambush") then "forest" else "gate",looks)
+				end
 			end)
 		end
 	end)

@@ -87,6 +87,12 @@ test("he asks, from the page of who is online: each answer is said once; out of 
 	page();press("Return");play(.6,true);S.home();play(.5,true);assert(said()=="Asked KibaPlays for a duel. Waiting","in the street: "..tostring(said()));answers(false);assert(said()=="KibaPlays said no",tostring(said()))
 	page();press("Return");play(.6,true);answers(true);assert(phase()=="Pick" and up()=="" and other.now().phase=="Pick","« "..up().." » "..phase());press("B");play(.8,true);quiet()
 end)
+test("a thief asks for his Ryō when the other one says yes: his page goes, 1, 2 and 3 are his again",function()
+	street();S.lobby:request(who,{op="challenge",to=other.who.UserId,fighter="Lion"});play(.6,true);local invite=other.told("invite");assert(invite,"the other is not asked")
+	S.hub:racket({id="Avenue",name="KAZU THE CROW",line="YOUR RYŌ OR A FIGHT",ask=30,purse=60,win=60,lose=40,ryo=500,seconds=8});play(.6,true);assert(S.hub:barred(),"no thief")
+	other.ask("answer",{id=invite.id,accept=true});play(.8,true)
+	assert(phase()=="Pick" and not S.hub:barred() and not string.find(string.upper(seen()),"KAZU",1,true),"the thief stays over the choice: "..seen());press("B");play(.8,true);quiet()
+end)
 test("whole duels between two: paid, again, and when the other goes Enter goes home; who runs from a fought duel loses it to the one who stays",function()
 	local function fight() street();play(9,true);ask();press("E");play(1.5,true);press("Return");play(.4,true);other.send("Confirm");play(1.5,true);assert(phase()=="Duel" and other.now().phase=="Duel",phase()) end
 	local function card() local pass=ui.ending.passage;if pass and pass.shown then press("Return");play(.4,true) end;return words(ui.ending.root) end
@@ -114,6 +120,6 @@ test("whole duels between two: paid, again, and when the other goes Enter goes h
 		if not late then other.comes() end
 	end
 end)
-assert(passed==6)
+assert(passed==7)
 print("NinjaDuel two real players in the village: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

@@ -297,7 +297,8 @@ function Thugs.tick(now,players,walking)
 		local root,entry=rootOf(player),pending.entry
 		local far=if root and entry.root then (root.Position-entry.root.Position).Magnitude else math.huge
 		if Thugs.live[entry.street.key]~=entry or not walking(player) then
-			Thugs.pending[player]=nil
+			-- (27/12: gone, or taken by a duel against somebody else: his page goes too)
+			Thugs.close(player)
 		elseif pending.run then
 			if Thugs.escaped(far) then Thugs.racked[player]=now;Thugs.close(player)
 			elseif now-pending.run>=Thugs.RUN_TIME then Thugs.fight(player,entry) end

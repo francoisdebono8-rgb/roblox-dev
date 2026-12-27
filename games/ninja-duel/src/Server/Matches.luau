@@ -227,6 +227,7 @@ end
 -- Open in chapter 4 and each week after (Progression.story: final.open).
 -- Returns whether it started, and why not. `rematch`: asked from his
 -- result screen (REMATCH after a final).
+Matches.FINAL_REFUSED={taken="THE ŌTSUTSUKI IS FIGHTING SOMEONE. TRY AGAIN SOON",["no kit"]="CHOOSE A FIGHTER FIRST"}
 function Matches:finalFight(player,rematch)
 	local s=self.sessions[player]
 	if not s or s.finishing then return false,"busy" end
@@ -302,7 +303,9 @@ function Matches:forestFight(player)
 	s.forest=true;s.bare=true;s.techniquesDisabled=true;s.firstFight=true;s.forestWon=nil
 	s.aiLevel=Forest.LEVEL
 	local c=HubMap.Forest.clearing
-	s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,forest=true,axis=c.axis,start=c.start}
+	-- (27/12: his own name for it: several new players meet their bandit there at once, each has his ring; one ring stood for
+	-- all of them, where the first had fought)
+	s.nextSite={key=c.key.."_"..tostring(player.UserId),origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,forest=true,axis=c.axis,start=c.start}
 	-- (18/12, DEC-056, JOUEUR-002) where they stand: the walker stays where the
 	-- bandit stopped him, the bandit in front of him on his side (no carry to
 	-- the clearing's middle)
@@ -504,6 +507,20 @@ end
 -- revealed a few pieces a frame (Stage.reveal). The first BEGIN finds it in
 -- place; a duel that starts sooner takes the rest at once (Matches:stageFor).
 Matches.STAGE_WAIT=20
+-- (27/12, several players on a server) Only where a stadium is the next thing he sees: the roster, the tournament's table
+-- (Server/Tournament.start). In the village the duels are fought in its streets, and the one made ready for each player who
+-- walks there, some two thousand pieces, was in the world of every screen of the server. The one he has fought in goes
+-- STAGE_KEEP seconds after he is back in the village.
+Matches.STAGE_KEEP=45
+function Matches:restStage(s)
+	if not Matches.hubOn() then self:prepareStage(s) return end
+	if not s.stage then return end
+	local serial=(s.stageRest or 0)+1
+	s.stageRest=serial
+	task.delay(Matches.STAGE_KEEP,function()
+		if s.stageRest==serial and self.sessions[s.owner]==s and s.phase=="Selection" and not s.cup then self:dropStage(s) end
+	end)
+end
 function Matches:prepareStage(s)
 	if s.stage and s.stage.Parent or s.stagePreparing then return end
 	s.stagePreparing=true
@@ -514,6 +531,8 @@ function Matches:prepareStage(s)
 		end
 		s.stagePreparing=nil
 		if self.sessions[s.owner]~=s or (s.stage and s.stage.Parent) then return end
+		-- (he has left the tournament's table meanwhile)
+		if Matches.hubOn() and not s.cup then return end
 		local holder=Instance.new("Folder")
 		local yard=World.arena(holder,Matches.laneOrigin(s.lane))
 		if not yard then holder:Destroy(); return end
@@ -602,7 +621,7 @@ function Matches:selection(player,notice)
 	end
 	-- (Lobby, 04/11) in a duel server the roster is the lobby: back home.
 	if self.lobby then self.lobby:onSelection(player) end
-	self:prepareStage(s)
+	self:restStage(s)
 end
 -- `options` (optional): {player=spec, bot=spec, bracket=id} skill builds (see
 -- Matches.resolveKit). An invalid or over-budget build refuses the start. No
@@ -745,7 +764,7 @@ function Matches:startUnseen(player,...)
 	return ok,why
 end
 -- (24/12, DEC-070) A ranked duel against a rival of the village, `id` (Shared/
--- Rivals): from the page DUELS, from the street where he stands (`opts.site`), or
+-- Rivals): from the page DUELS, from the street where he stands (`opts.street`), or
 -- straight from the last result (« NEXT RIVAL », REMATCH: at the same place). With
 -- the kit he chose, his own build; the rival with the build and the strength of
 -- his rating. Returns whether it started, or false and why.
@@ -768,9 +787,11 @@ function Matches:rivalFight(player,id,opts)
 	s.masterTrial=nil;s.firstStage=nil;s.challenge=nil;s.thug=nil;s.firstFight=nil;s.coach=nil;s.final=nil
 	s.rival={id=id,name=r.name,kit=r.kit,rating=rating}
 	s.aiLevel=Ladder.level(rating)
+	-- (27/12, several walkers) he leaves the street once the duel is sure: pressed or struck by someone too far from him on
+	-- the ladder, who was only told so, he was gone for the one he waited for
+	local c=if opts.street and not same and self.solo then self.solo:acceptRival(player,id) else nil
 	if same then s.nextSite=same;s.returnTo=nil
-	elseif opts.site then
-		local c=opts.site
+	elseif c then
 		s.nextSite={key=c.key,origin=HubMap.Origin+c.at,radius=c.radius,place=c.place,street=true,axis=c.axis,start=c.start}
 	else s.nextSite=self:talkSite(player,opts.here,s) end
 	s.opened=if opts.struck and opts.struck~="folk" then true else nil
@@ -1528,8 +1549,9 @@ function Matches:request(player,payload)
 		-- (24/12) from the page of the tournament: he does not have to walk to him
 		if payload.page==true then
 			if champion then self:selection(player) end
-			local ok=self:finalFight(player)
-			if not ok then self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player)}) end
+			local ok,why=self:finalFight(player)
+			-- (27/12, several players: one Ōtsutsuki a village, and the second champion was back in the street without a word)
+			if not ok then self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player),notice=Matches.FINAL_REFUSED[why]}) end
 			return
 		end
 		pcall(function() require(script.Parent.StoryPlay).face(player) end)
@@ -1566,8 +1588,7 @@ function Matches:request(player,payload)
 		if s.phase~="Selection" and s.phase~="Result" then return end
 		s.lastLifecycle=clock
 		-- (called out where he stands: his place is the duel's)
-		local site=if payload.street==true and s.phase=="Selection" and self.solo then self.solo:acceptRival(player,payload.id) else nil
-		local ok,why=self:rivalFight(player,payload.id,{here=payload.here,site=site})
+		local ok,why=self:rivalFight(player,payload.id,{here=payload.here,street=payload.street==true})
 		if not ok then
 			if s.phase=="Result" then self:selection(player,Matches.refusal(why))
 			else self:send(player,{phase="Selection",epoch=s.epoch,kits=Progression.view(player),notice=Matches.refusal(why)}) end

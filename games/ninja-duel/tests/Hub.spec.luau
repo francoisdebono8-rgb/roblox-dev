@@ -631,6 +631,12 @@ test("players met in Konoha: a tag with the kit and mastery, CHALLENGE sends the
 	bob.attrs.NinjaDnd=true;hp:refresh()
 	assert(t.line.Text=="DO NOT DISTURB" and not t.prompt.Enabled,"do not disturb")
 	bob.attrs.NinjaDnd=nil
+	-- (27/12) one of the two is only arriving: the forest, the gate, nobody chosen yet; the E there is for the three who wait
+	for _,who in {bob,me} do
+		for _,stage in {"forest","create"} do who.attrs.NinjaIntro=stage;hp:refresh();assert(not t.prompt.Enabled and t.gui.Enabled,"asked in the "..stage) end;who.attrs.NinjaIntro=nil
+		local kit=who.attrs.NinjaKit;who.attrs.NinjaKit=nil;hp:refresh();assert(not t.prompt.Enabled,"asked with nobody chosen");who.attrs.NinjaKit=kit
+	end
+	hp:refresh();assert(t.prompt.Enabled)
 	-- in a duel himself: no prompt
 	active=false;hp:refresh();assert(not t.prompt.Enabled,"a prompt while in a duel")
 	active=true;hp:refresh();assert(t.prompt.Enabled,"the prompt did not come back")
@@ -1223,6 +1229,92 @@ test("the three at the gate go home when nobody looks: not under his eyes, not w
 	assert(not Hub.welcomeOver(false,false,true,12),"beside him: he stays")
 	assert(Hub.welcomeOver(false,false,true,Hub.WELCOME_LEAVE+1),"far: gone home")
 	assert(Hub.welcomeOver(false,false,false,5) and Hub.welcomeOver(false,false,true,nil),"behind a duel's curtain, or nobody there")
+end)
+
+-- (27/12) new players come together, all at the forest's first step: they were set down inside one another
+test("who arrives where somebody stands is set down beside him; alone, where he always was",function()
+	local at,face=Vector3.new(10,0,20),Vector3.new(0,0,-1)
+	assert(Hub.beside(at,face,{})==at and Hub.beside(at,face,{Vector3.new(60,3,20),Vector3.new(10,60,20)})==at,"moved for somebody far, or on a roof")
+	local there={}
+	for i=1,9 do
+		local p=Hub.beside(at,face,there);assert((p-at).Magnitude<Hub.ELBOW*2.3 and p.Y==at.Y,"set down "..(p-at).Magnitude.." studs away")
+		for j,q in there do assert(((p-q)*Vector3.new(1,0,1)).Magnitude>=Hub.ELBOW*.8,"the "..i.."th inside the "..j.."th") end
+		assert(p.Z>=at.Z-1e-3,"set down past the others, on the way ahead");table.insert(there,p+Vector3.new(0,3,0))
+	end
+	-- (a tenth: they are gone by the time he comes)
+	assert(Hub.beside(at,face,there)==at and (Hub.beside(at,Vector3.new(0,1,0),{at})-at).Magnitude>1)
+end)
+
+-- (27/12) The server took a master out of the world while somebody fought at his home: for a new player at the gate, one of the
+-- three who wait for him was gone, and came back at home only.
+test("a master whose place is fought on steps aside on each screen for itself; not the three a new player finds at the gate",function()
+	local Hub,HubMap=H.load("Client/HubClient"),H.load("Shared/HubMap")
+	local Server=H.load("Server/Hub")
+	local V3,CF=H.roblox.Vector3,H.roblox.CFrame
+	local home,models,rings={},{},{}
+	local function master(id)
+		local at=CF.new(HubMap.Origin+HubMap.Masters[id].at+V3.new(0,3,0))
+		local m={Name=id,Parent=true,pivot=at,made={}}
+		m.PrimaryPart=H.roblox.Instance.new("Part");m.PrimaryPart.CFrame=at
+		function m:GetPivot() return self.pivot end
+		function m:PivotTo(cf) self.pivot=cf;self.PrimaryPart.CFrame=cf end
+		function m:GetAttribute(k) return if k=="NinjaMaster" then id else nil end
+		function m:FindFirstChild() return nil end
+		function m:GetDescendants() return {} end
+		function m:GetChildren() return {} end
+		home[id]=at;return m
+	end
+	for id in HubMap.Masters do models[id]=master(id) end
+	local holder={FindFirstChild=function(_,id) return models[id] end}
+	local folder={FindFirstChild=function(_,n) return if n=="Masters" then holder else rings[n] end}
+	local findWas=H.workspace.FindFirstChild
+	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then folder else nil end
+	local ok,err=pcall(function()
+		local function ringAt(id) return "DuelRing_"..tostring(HubMap.Masters[id].duel.key or id) end
+		local function away(id) return (models[id].pivot.Position-home[id].Position).Magnitude end
+		local fought={};for id,spot in HubMap.Masters do if spot.duel then table.insert(fought,id) end end
+		assert(#fought>=2 and table.find(fought,"Leaf"),"nobody fights at a master's home")
+		-- who has chosen long ago: he steps aside while it lasts, still in his folder, and comes back where he was
+		local him=setmetatable({kits={state="ready",needStarter=false},active=true},{__index=Hub})
+		him:stepAside();for id in models do assert(away(id)==0,id.." has moved for nothing") end
+		rings[ringAt("Leaf")]=true;him:stepAside();him:stepAside()
+		assert(away("Leaf")>150 and holder:FindFirstChild("Leaf")==models.Leaf,"in the ring and beside it at once: "..away("Leaf"))
+		for id in models do assert(id=="Leaf" or away(id)==0 or ringAt(id)==ringAt("Leaf"),id.." has stepped aside too") end
+		rings={};him:stepAside();assert(away("Leaf")<1e-3,"he does not come back home")
+		-- in his own duel too, fought at that master's home
+		him.active=false;rings[ringAt("Leaf")]=true;Hub.step(him,.3);assert(away("Leaf")>150,"beside his own duel");rings={};Hub.step(him,.3);assert(away("Leaf")<1e-3);him.active=true
+		-- he speaks to him: he hears him out first
+		him.cardId="Leaf";rings[ringAt("Leaf")]=true;him:stepAside();assert(away("Leaf")==0,"gone in the middle of a word");him.cardId=nil;him:stepAside();assert(away("Leaf")>150)
+		-- another body streamed in his place: at home, and it steps aside in its turn
+		models.Leaf=master("Leaf");him:stepAside();assert(away("Leaf")>150);rings={};him:stepAside();assert(away("Leaf")<1e-3)
+		-- a new player: the three wait at the gate, whoever fights at their homes, before he is known and after
+		local new=setmetatable({active=true},{__index=Hub})
+		for _,id in {"Leaf","Legion","Lion"} do if HubMap.Masters[id].duel then rings[ringAt(id)]=true end end
+		new:stepAside()
+		-- (who has just been read as new, before they come to the gate for him: not sent away in between)
+		do local fresh=setmetatable({active=true,kits={state="ready",needStarter=true}},{__index=Hub})
+			new:bringBack("Leaf");fresh:stepAside();assert(away("Leaf")==0,"sent away just before he comes to the gate");new:stepAside();assert(away("Leaf")>150) end
+		new.kits={state="ready",needStarter=true};new:welcome(holder)
+		local function atGate(id) return (models[id].pivot.Position-HubMap.Origin-HubMap.Welcome[id].at)*V3.new(1,0,1) end
+		for id in HubMap.Welcome do assert(atGate(id).Magnitude<.1,id.." is not at the gate") end
+		for _=1,3 do new:stepAside();new:welcome(holder) end
+		for id in HubMap.Welcome do assert(atGate(id).Magnitude<.1,id.." leaves the gate when somebody fights at his home") end
+		-- he has just chosen, still beside them: they are there until he goes
+		new.kits.needStarter=false;for _=1,3 do new:stepAside() end
+		for id in HubMap.Welcome do assert(atGate(id).Magnitude<.1,id.." vanishes from beside him once he has chosen") end
+		-- chosen, and far: home, then aside while it lasts, then home
+		new.kits.needStarter=false;new.active=false;new:welcome(holder);assert(away("Leaf")<1e-3,"not back home");new:stepAside();assert(away("Leaf")>150);rings={};new:stepAside()
+		for id in HubMap.Welcome do assert(away(id)<1e-3,id.." does not come home") end
+		-- the server keeps him in the world, and knows he is not there to be struck
+		Server.stepOut({[ringAt("Leaf")]=true});assert(Server.outside.Leaf==true and Server.outside.Copycat==nil);Server.stepOut({});assert(next(Server.outside)==nil)
+		-- (a circle two of them share has a name of its own: Shared/HubMap)
+		local duel=HubMap.Masters.Leaf.duel;local key=duel.key;duel.key="TheirCircle"
+		Server.stepOut({DuelRing_TheirCircle=true});local out=Server.outside.Leaf;Server.stepOut({DuelRing_Leaf=true});local other=Server.outside.Leaf;Server.stepOut({})
+		rings={DuelRing_TheirCircle=true};him:stepAside();local far=away("Leaf");rings={};him:stepAside();duel.key=key
+		assert(out==true and other==nil and far>150,"a shared circle: "..tostring(out).." "..tostring(other).." "..far)
+	end)
+	H.workspace.FindFirstChild=findWas
+	assert(ok,tostring(err))
 end)
 
 test("the second jump: a new press, not the first one held; a quick double tap kept",function()

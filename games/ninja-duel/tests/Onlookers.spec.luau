@@ -285,6 +285,44 @@ test("the duels he is not told: both of them on their feet, in their guard, and 
 	assert(ok,err)
 end)
 
+test("two new players meet their bandit at the same clearing: in his own ring he sees only his own, and the others again after it",function()
+	local Onlooker=H.load("Client/Onlooker")
+	local folders,rings={},{}
+	local function thing(class) return {ClassName=class,LocalTransparencyModifier=0,IsA=function(_,c) return c==class or (c=="BasePart" and class=="Part") end} end
+	local function fightAt(name,at)
+		local list={};local folder={Name=name,Parent=true,GetChildren=function() return list end}
+		for i=1,2 do
+			local parts={thing("Part"),thing("Part"),thing("Decal"),thing("Folder")}
+			local root={Position=at+V.new(i*6,3,0)}
+			table.insert(list,{Name="B"..i,Parent=folder,root=root,parts=parts,IsA=function(_,c) return c=="Model" end,GetAttribute=function(_,k) return if k=="NinjaFights" then "Leaf" else nil end,FindFirstChild=function(_,n) return if n=="HumanoidRootPart" then root else nil end,FindFirstChildOfClass=function() return nil end,GetDescendants=function() return parts end})
+		end
+		table.insert(folders,folder)
+		local lines={thing("Part"),thing("Part")};table.insert(rings,{lines=lines,GetAttribute=function(_,k) return if k=="Centre" then at elseif k=="Radius" then 24 else nil end,GetDescendants=function() return lines end})
+		return list,lines
+	end
+	local mine,myLine=fightAt("Duel_1",V.new(0,0,0));local theirs,theirLine=fightAt("Duel_2",V.new(14,0,0));local far,farLine=fightAt("Duel_3",V.new(200,0,0))
+	table.insert(rings,{GetAttribute=function() return nil end,GetDescendants=function() error("the whole village is gone through") end})
+	local findWas=H.workspace.FindFirstChild
+	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuels" then {GetChildren=function() return folders end} elseif n=="NinjaDuelHub" then {GetChildren=function() return rings end} else nil end
+	local was=H.localPlayer.Character;H.localPlayer.Character=mine[1]
+	local ok,err=pcall(function()
+		local function seen(list) for _,m in list do for _,p in m.parts or {m} do if p.ClassName~="Folder" and p.LocalTransparencyModifier~=0 then return false end end end return true end
+		-- (the whole of it: the face is a picture on the head)
+		local function gone(list) for _,m in list do for _,p in m.parts or {m} do if p.ClassName~="Folder" and p.LocalTransparencyModifier~=1 then return false end end end return true end
+		local look=Onlooker.new({fx={reset=function() end},bodies={reset=function() end}})
+		local d={phase="Duel",human={position=V.new(6,3,0)},bot={},origin=V.new(0,0,0),site={key="Forest_1",radius=24,forest=true}}
+		look:step(d,1/60);assert(not look.off,"it fails")
+		assert(seen(mine) and seen(myLine) and gone(theirs) and gone(theirLine),"four bodies in one ring")
+		assert(seen(far) and seen(farLine),"those of another street are gone too")
+		-- they move off; and his own fight is over
+		for _,m in theirs do m.root.Position+=V.new(90,0,0) end;for _=1,20 do look:step(d,1/60) end;assert(seen(theirs),"hidden for good")
+		for _,m in theirs do m.root.Position-=V.new(90,0,0) end;for _=1,20 do look:step(d,1/60) end;assert(gone(theirs))
+		look:step({phase="Selection"},1/60);assert(seen(theirs) and seen(theirLine) and next(look.hidden)==nil,"in the street again, they are still hidden")
+	end)
+	H.workspace.FindFirstChild=findWas;H.localPlayer.Character=was
+	assert(ok,err)
+end)
+
 test("what takes the whole screen is for the two who fight; nobody lends him his eyes",function()
 	local U=H.load("Client/UltimateFX")
 	-- (his screen, asked for or not: there is none here)
@@ -315,5 +353,5 @@ test("one that fails is said once, and his walk goes on",function()
 	look:hear(d,{phase="Selection"});assert(look.data==nil and look:step({phase="Selection"},1/60)==false and #warned==1,"it is tried again")
 	env.warn=warnWas;H.workspace.FindFirstChild=was
 end)
-assert(passed==7)
+assert(passed==8)
 print("NinjaDuel a duel in the street, for who walks by (27/12): "..passed.." PASS (headless; two clients in Studio still required)")

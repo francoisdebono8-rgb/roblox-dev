@@ -181,6 +181,7 @@ test("the server's shouts, in a sentence, with what can be done about them",func
 	assert(s("CODE KONOHA: +150 RYŌ")=="shop | Code KONOHA: 150 Ryō for you" and s("CODE NINJA2: XP ×2 FOR 30 MIN")=="techniques | Code NINJA2: XP counts twice for 30 min")
 	assert(s("CODE HELLO: RED FESTIVAL SCARF IS YOURS")=="dressing | Code HELLO: Red Festival Scarf is yours",s("CODE HELLO: RED FESTIVAL SCARF IS YOURS"))
 	assert(s("CLUMSY RIKU LEFT KONOHA WITH YOUR 40 RYŌ")=="shop | Clumsy Riku left Konoha with your 40 Ryō" and s("Needs Water Walking")=="padlock | You need Water Walking first")
+	assert(s("THE ŌTSUTSUKI IS FIGHTING SOMEONE. TRY AGAIN SOON")=="trophy | The Ōtsutsuki is fighting someone. Try again soon","the second champion")
 	assert(s("Tier II opens at 40 ninja points")=="padlock | This one opens at 40 ninja points" and s("Already learned")=="techniques | You know it already")
 	local other=s("ONLINE DUELS OPEN WHEN ANOTHER PLAYER IS HERE");assert(string.sub(other,1,7)=="talk | " and not string.find(other,"%u%u%u"),other)
 	screen(1600,900)

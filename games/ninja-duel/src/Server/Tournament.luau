@@ -209,6 +209,8 @@ function Tournament:start(player,fighter,nodes)
 	s.cup=cup
 	s.epoch+=1
 	self:send(player,s)
+	-- (27/12) his stadium, while he looks at the table
+	m:prepareStage(s)
 	return true
 end
 -- The next match: his own (a duel), or the AI's (watched). `match` (27/12): that one, if it can be played now.

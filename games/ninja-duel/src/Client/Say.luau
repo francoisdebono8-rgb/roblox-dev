@@ -61,6 +61,7 @@ S.SAID={
 	{"^CODE (.+): (.+) IS YOURS$","dressing","Code {1}: {n2} is yours"},
 	{"^(.+) LEFT KONOHA WITH YOUR (%d+) RYŌ$","shop","{n1} left Konoha with your {2} Ryō"},
 	{"^TOO FAR FROM THE","pin","Come closer first"},{"^TOO FAR FROM YOU ON THE LADDER","trophy","Too far from you on the ladder"},
+	{"^THE ŌTSUTSUKI IS FIGHTING","trophy","The Ōtsutsuki is fighting someone. Try again soon"},
 	{"^PROFILE NOT LOADED","close","Your profile is still loading"},{"^BUSY$","close","Wait a moment"},
 	{"^NO PRIVATE DUEL WITH THIS CODE","duels","No duel waits behind this code"},{"^NO FREE CODE","close","No code free just now. Try again"},
 }

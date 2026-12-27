@@ -215,4 +215,53 @@ test("a lane builds its stadium on the roster and keeps it through every duel",f
 	assert(folder.destroyed and s.stage==nil,"the lane outlived its player")
 end)
 
+-- (27/12, several players on a server) A stadium is some two thousand pieces, and each player had his in everybody's world
+-- while all of them walked in the village, where no duel is fought in one.
+test("in the village nobody has a stadium: it is made at the tournament's table, and goes once he is back in the street",function()
+	local Hub=H.load("Server/Hub");local Config=H.load("Shared/Config")
+	Config.Hub=Config.Hub or {};local was=Config.Hub.Enabled
+	Config.Hub.Enabled=true;Hub.built=true;Hub.enter=function() end;Hub.badge=function() end;Hub.leave=function() end;Hub.floorAt=nil
+	local late,starts,hold={},{},false
+	local tasks=table.clone(H.envBase.task)
+	H.envBase.task.delay=function(t,fn,...) table.insert(late,{t,fn}) end
+	H.envBase.task.spawn=function(fn,...) if hold then table.insert(starts,fn) else fn(...) end end
+	local function after(t) local due=late;late={};for _,q in due do if q[1]<=t then q[2]() else table.insert(late,q) end end end
+	ArenaMeshes.state="idle";builds=0
+	local m=Matches.new(remote)
+	local attrs={}
+	local player={UserId=78,Name="P78",DisplayName="P78",Parent=H.Players,GetAttribute=function(_,k) return attrs[k] end,SetAttribute=function(_,k,v) attrs[k]=v end}
+	m:selection(player)
+	local s=m.sessions[player]
+	assert(Matches.hubOn() and builds==0 and s.stage==nil,"a stadium for someone who walks in the street")
+	assert(m.tournament:start(player,"Lion"),"he cannot enter")
+	assert(s.phase=="Bracket" and builds==1 and s.stage and s.stage.Parent==s.folder and s.stageRecord,"no stadium at the table: "..builds)
+	-- back in the street: a moment later, not at once (he often goes again)
+	m:selection(player)
+	local yard=s.stage
+	after(Matches.STAGE_KEEP-1);assert(s.stage==yard and not yard.destroyed,"gone at once")
+	after(Matches.STAGE_KEEP);assert(s.stage==nil and s.folder==nil and yard.destroyed,"a stadium for one who walks")
+	-- he goes again before that: it stays while he is at the table
+	assert(m.tournament:start(player,"Lion") and builds==2);m:selection(player)
+	assert(m.tournament:start(player,"Lion") and builds==2,"made again for the next one")
+	after(999);assert(s.stage and not s.stage.destroyed,"taken away under the tournament's table")
+	-- a duel in the street meanwhile: its bodies are in the same folder, nothing of it goes; the stadium does, after it
+	m:selection(player)
+	s.nextSite={key="Plaza",origin=V.new(0,0,900),radius=44,street=true}
+	assert(m:start(player,"Lion","Sand"),"the street duel")
+	local folder=s.folder
+	after(999);assert(s.phase=="Duel" and not folder.destroyed and s.human and s.effects.Parent==folder,"the street duel lost its bodies")
+	m:selection(player);after(999);assert(s.stage==nil and builds==2)
+	-- the table left before the stadium is made (the first seconds of a server, its models still come): none is made for the street
+	hold=true
+	assert(m.tournament:start(player,"Lion") and builds==2);m:selection(player)
+	hold=false
+	for _,fn in starts do fn() end
+	assert(builds==2 and s.stage==nil,"made for one who has left the table")
+	-- and the next time, it is
+	assert(m.tournament:start(player,"Lion") and builds==3 and s.stage,"none at the table after that")
+	m:remove(player)
+	for k,f in tasks do H.envBase.task[k]=f end
+	Hub.built=false;Config.Hub.Enabled=was
+end)
+
 print(string.format("NinjaDuel stage (the lane's stadium, QA 12/11): %d PASS",passed))

@@ -173,13 +173,15 @@ function HubFight.land(player,character,move,now,dir,tech,far)
 	-- the nearest thing first: a body before the world
 	local best,bestD,bestModel=nil,math.huge,nil
 	local worldPart,worldD=nil,math.huge
+	local outside=require(script.Parent.Hub).outside
 	for _,part in parts do
 		local d=(part.Position-root.Position).Magnitude
 		local model=modelOf(part)
 		local person=model and model~=character and (Players:GetPlayerFromCharacter(model)~=nil or model:GetAttribute("NinjaChallenge")~=nil or model:GetAttribute("NinjaBoss")~=nil
 			or model:GetAttribute("NinjaForestBandit")~=nil or model:GetAttribute("NinjaThug")~=nil or model:GetAttribute("NinjaRival")~=nil or model:GetAttribute("NinjaMaster")~=nil or model:FindFirstChildOfClass("Humanoid")~=nil)
 		if person then
-			if d<bestD then best,bestD,bestModel=part,d,model end
+			-- (a master who has stepped aside: Hub.stepOut)
+			if d<bestD and not outside[model:GetAttribute("NinjaMaster") or ""] then best,bestD,bestModel=part,d,model end
 		elseif part.Name=="Dummy" or part.Name=="DummyArms" then
 			if d<bestD then best,bestD,bestModel=part,d,nil end
 		elseif part.CanCollide and part.Transparency<1 then
@@ -291,8 +293,7 @@ function HubFight.open(player,rival,master,kind,now)
 	if now-(HubFight.opened[player] or -10)<HubFight.OPEN_EVERY then return false end
 	HubFight.opened[player]=now
 	if type(rival)=="string" then
-		local site=m.solo and m.solo:acceptRival(player,rival)
-		local ok,done,why=pcall(m.rivalFight,m,player,rival,{site=site,struck=kind})
+		local ok,done,why=pcall(m.rivalFight,m,player,rival,{street=true,struck=kind})
 		if not ok then warn("[HubFight] a rival struck: "..tostring(done)) end
 		if not (ok and done) and type(why)=="string" then HubFight.word(player,why) end
 		return ok and done==true

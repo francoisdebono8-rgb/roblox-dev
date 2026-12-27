@@ -408,6 +408,61 @@ test("a blow in the street opens the duel: a short word, a step apart, the blow 
 	Config.Progression.Enabled=false
 end)
 
+-- (27/12) Several walkers in the village: whoever stands in the street came for one of them, everybody can press or strike him.
+test("a duelist in the street, several walkers: he leaves it only for a duel that is really fought, and it is fought where he stood",function()
+	Config.Progression.Enabled=true
+	Progression.repo=nil;Progression.init(Repo.memoryStore())
+	local HubFight=H.load("Server/HubFight")
+	local m=Matches.new(remote)
+	HubFight.matches=m
+	local street=nil
+	for _,x in HubMap.Streets do if not x.up and not x.far then street=x break end end
+	local stood=HubMap.Origin+street.at+V.new(0,3,4)
+	local bodies={}
+	m.solo=SoloPlay.new(m,{bodies=bodies})
+	local function comes(id,kit)
+		local p=fakePlayer(id)
+		assert(Progression.load(p),"the profile")
+		if kit then assert(Progression.chooseStarter(p,kit),"his kit") end
+		m:selection(p)
+		bodies[p]={character={FindFirstChild=function() return {Position=stood} end}}
+		return p,m.sessions[p]
+	end
+	local function ask(p,payload) clock+=2;local s=m.sessions[p];s.lastLifecycle=-10;payload.epoch=s.epoch;m:request(p,payload) end
+	local function stands(id) local taken=0;table.clear(m.solo.rivals);local c={id=id,site=street,at=clock,leaveAt=math.huge,model={Destroy=function() taken+=1 end}};table.insert(m.solo.rivals,c);return function() return m.solo.rivals[1]==c and taken==0 end end
+	local new,his=comes(81,nil)
+	local one,s=comes(82,"Leaf")
+	-- the top of the ladder waits for somebody who is near it: neither a newcomer nor a beginner takes him away
+	local there=stands("suzu")
+	inbox[one]={};inbox[new]={}
+	ask(new,{action="Rival",id="suzu",street=true})
+	assert(his.phase=="Selection" and there(),"gone for a newcomer who has no kit")
+	ask(one,{action="Rival",id="suzu",street=true})
+	assert(s.phase=="Selection" and there(),"gone for a beginner he will not fight")
+	local said=inbox[one][#inbox[one]].notice
+	assert(type(said)=="string" and string.find(string.upper(said),"TOO FAR"),"nothing tells him why: "..tostring(said))
+	clock+=5
+	assert(not HubFight.open(one,"suzu",nil,"Light",clock) and there(),"gone for a blow that opens nothing")
+	-- one he may fight: there, and he is no longer in the street
+	local rows,at=Progression.ladder(one)
+	local id=rows[at-1].id
+	there=stands(id)
+	ask(one,{action="Rival",id=id,street=true})
+	assert(s.phase=="Duel" and s.rival.id==id and not there() and #m.solo.rivals==0,"the duel, and he is still in the street")
+	assert(s.site and s.site.key==street.key,"not fought where he stood: "..tostring(s.site and s.site.key))
+	-- struck: the same
+	m:selection(one);clock+=5
+	there=stands(id)
+	assert(HubFight.open(one,id,nil,"Light",clock) and s.site and s.site.key==street.key and not there(),"struck, not where he stood")
+	-- asked from the page of duels: whoever stands somewhere is left there
+	m:selection(one);clock+=5
+	there=stands(id)
+	ask(one,{action="Rival",id=id})
+	assert(s.phase=="Duel" and there(),"taken from the street from a page")
+	HubFight.matches=nil
+	Config.Progression.Enabled=false
+end)
+
 test("the screens: the page's rows, what is at stake, the card's news, the tag over a head",function()
 	local Board=H.load("Client/DuelBoard")
 	local record=List.new()
