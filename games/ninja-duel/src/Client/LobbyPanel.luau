@@ -267,7 +267,7 @@ function Panel:receive(data)
 		if self.blocked[data.fromId] then self:send({op="answer",id=data.id,accept=false});return end
 		self.invitedBy=tostring(data.from)
 		self.invite={id=data.id,from=data.from,fromId=data.fromId,fighter=data.fighter,until_=os.clock()+(data.remaining or 20),length=data.remaining or 20}
-		self:drawInvite()
+		self:drawInvite();self:nears()
 	elseif data.kind=="closed" then
 		if self.invite and self.invite.id==data.id then self.invite=nil;self:drawInvite() end
 		if self.sentId==data.id then
@@ -279,7 +279,7 @@ function Panel:receive(data)
 		self:tell("closed",data.text)
 	elseif data.kind=="sent" then
 		self.sentId=data.id;self.sentTo=tostring(data.to)
-		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true);self:tell("sent")
+		self:status("CHALLENGE SENT TO "..Text.upper(tostring(data.to)).."  •  WAITING…","info",true);self:tell("sent");self:nears()
 	elseif data.kind=="status" then
 		if self.sentId and data.tone=="bad" then self.sentId=nil end
 		self:status(data.text,data.tone,false)
@@ -288,6 +288,8 @@ function Panel:receive(data)
 		else local q=Panel.read(data.text,self:names());self:tell("said",q and q.phrase) end
 	end
 end
+-- (27/12) A duel between two is near: the page where each says with whom is made meanwhile (Client/PickInk).
+function Panel:nears() task.delay(.4,function() pcall(function() self.ui:choicePage() end) end) end
 function Panel:answer(accept)
 	local invite=self.invite
 	if not invite then return end

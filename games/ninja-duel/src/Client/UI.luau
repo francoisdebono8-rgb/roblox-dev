@@ -1458,6 +1458,8 @@ function UI.new(parent,send)
 	return self
 end
 function UI:refreshSelection()
+	-- (27/12) two players choose on the DESIGN's page (Client/PickInk): the roster is not on the screen, nobody steps onto its stage
+	if self.picking and self.chooser and self.chooser:shown() then return end
 	-- During an online pick the right stage shows the opponent's live choice.
 	local other=if self.picking and Fighters[self.opponentPick or ""] then self.opponentPick else self.bot
 	if self.picking then self.side="player" end
@@ -1742,6 +1744,35 @@ function UI:choose(id)
 		return
 	end
 	self.player=id;self:refreshSelection();self.send("Pick",{player=id})
+end
+-- (27/12, the DESIGN's V8) Before a duel between two players each says with whom: on his page (Client/PickInk), behind his switch;
+-- off, or if it fails, the roster does. True while it is the page.
+function UI:chooses(data):boolean
+	local on=data.phase=="Pick" and data.online~=nil and self:choicePage()~=nil
+	local page=self.chooser
+	if not page then return false end
+	if not on then page:hide() return false end
+	local ok,err=pcall(page.tell,page,data.online,self.kits)
+	if not ok then warn("[PickInk] "..tostring(err));pcall(page.hide,page);self.chooser=false end
+	return ok
+end
+-- That page, made once; nil: his screens are off, or it could not be made. Asked for ahead too, when someone wants a duel or he
+-- waits for one (Client/LobbyPanel): he has fifteen seconds there, its pictures are ready when it opens.
+function UI:choicePage():any?
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if not on then return nil end
+	if self.chooser==nil then
+		local ok,made=pcall(function()
+			local Kit=require(script.Parent.PageKit)
+			return require(script.Parent.PickInk).new(self.gui,Kit.glassOf(self.gui),{pick=function(id) self:choose(id) end,leave=function() self.send("Cancel") end,
+				-- (OUTILLEUR 27/11) the Enter that accepted a challenge does not also say READY
+				confirm=function() if self.keyAnsweredAt and os.clock()-self.keyAnsweredAt<1.2 then return false end;self.send("Confirm");return true end})
+		end)
+		if not ok then warn("[PickInk] "..tostring(made)) end
+		self.chooser=ok and made or false
+	end
+	return self.chooser or nil
 end
 -- (Beta loop) the server's word on the player's kits (Progression.view, nil when
 -- the path is off). The first time they are known, the roster stands on the
@@ -2437,13 +2468,15 @@ function UI:render(data)
 	if self.treePanel and data.phase~="Selection" and self.treePanel:shown() then self.treePanel:hide() end
 	if self.shopPanel and data.phase~="Selection" and self.shopPanel:shown() then self.shopPanel:hide() end
 	-- (DEC-038) In Konoha the roster is the proctor's board: shown only open.
-	self.selection.Visible=(data.phase=="Selection" and not self.hubWalk) or data.phase=="Pick"; self.result.Visible=data.phase=="Result"
+	local chooses=self:chooses(data)
+	self.selection.Visible=(data.phase=="Selection" and not self.hubWalk) or (data.phase=="Pick" and not chooses); self.result.Visible=data.phase=="Result"
 	local bars=self:ultimateBars()
 	-- the K.O. ends the sequence: its white flash takes the bars away
 	if bars and data.ko and data.phase=="Duel" then pcall(function() bars:Destroy() end);bars=nil end
 	-- (26/12, Server/LastJutsu) the round of one jutsu is announced with his techniques in sight: he picks one of them
 	self.hud.Visible=UI.hudShown(data.phase,introActive and not data.lastJutsu,bars~=nil,data.ko)
 	self.queue.Visible=data.phase=="Queue"
+	if data.phase=="Queue" and self.chooser==nil then self:choicePage() end
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
 	local poster=if introActive or self.poster then self:openScreen() else nil
 	if poster then
@@ -2465,11 +2498,12 @@ function UI:render(data)
 		-- A change of screen passes under the ink stroke.
 		-- (a duel's own server has no Konoha to walk)
 		local walks=self.walks==true and workspace:FindFirstChild("NinjaDuelHub")~=nil
-		if self.lastPhase~=nil then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
+		-- (the page where two players choose comes by itself)
+		if self.lastPhase~=nil and not chooses then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
 		if data.phase=="Result" then self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
-		local target=if data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then self.rematchButton
+		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then self.rematchButton
 			elseif data.phase=="Queue" then self.cancelButton else nil
 		-- Only a button that is on screen can take the focus (the engine warns
 		-- "invalid GuiObject" otherwise): wait the frame the screen appears in.

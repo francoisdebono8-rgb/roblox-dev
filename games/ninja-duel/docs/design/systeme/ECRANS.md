@@ -50,7 +50,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 ## 2. Le premier parcours complet (à intégrer en premier)
 
 ### Choix du combattant : `combattants`
-- **Statut** : **composition finie.** Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. Ne pas se servir des têtes ni du corps de la maquette comme images : garder ce que le jeu montre déjà. La mise en page, le nom coupé, les barres et le bouton restent.
+- **Statut** : **posé** par le DEV le 27/12 (`Client/PickInk`), avec les maîtres du village tels quels. Écarts dans la boîte INBOX-DEV-COMBATTANTS-20261227. Pas encore vu dans Studio. Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. Ne pas se servir des têtes ni du corps de la maquette comme images : garder ce que le jeu montre déjà. La mise en page, le nom coupé, les barres et le bouton restent.
 - **Pourquoi cette image** : on choisit quelqu'un, pas une case. Il est grand, il pose, son nom est coupé.
 - **Remplace** : `UI.selection`, `Client/LobbyPanel` (la liste reste, § 3). **Ressources** : `PageActor`, `Ink.word`, `lavis-menu-A`.
 - **Mouvement** : changer de combattant fait passer un coup de pinceau (280 ms), le corps suit sans attendre. **Son** : `brush`.

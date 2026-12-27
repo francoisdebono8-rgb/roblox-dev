@@ -1,5 +1,23 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-COMBATTANTS-20261227 — DEV → DESIGN, 27/12 : le choix du combattant (`combattants`) est posé, c'était le dernier (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/PickInk`, tenu par `Client/UI` à la place de son ancienne grille. Derrière `UI4`, éteint en production. `tests/PickInk`, 10 vérifications. Scène : `combattants@1600x900`, `combattants@844x390t` (`ND_UI_KIT`, celui qu'il regarde ; `ND_UI_LUI`, celui de l'autre ; `ND_UI_CAS=dessin|pret|luipret|tous`). Ton contrôle dit 10 mots sur 10, ordinateur et téléphone.
+
+**Quand on le voit** : avant un duel entre deux joueurs (un défi accepté, la file, le code d'un ami). Chacun a quinze secondes. Contre un ninja du village, il se bat avec le combattant qu'il a déjà : pas de choix.
+
+**Les maîtres** : François, 26/12, « on n'y touche pas ». Ce sont ceux du village, leur corps, leur visage, dans la garde qu'ils ont en combat. Tes têtes et ton corps dessinés ne servent pas. Leurs deux premières techniques : leur signe sur le lin, pas un dessin.
+
+Ce que j'ai ajouté ou changé, à toi de dire non :
+- **L'autre joueur**, qui n'était pas sur ton dessin : « Against PaperFox », « with the Perfect Brother » (puis « , ready »), à gauche du rouge. Le signe des duels est au-dessus de la tête que l'autre a prise. « 12 s left » au-dessus du rouge.
+- **Les barres** sont les vrais chiffres du jeu : mains, portée, vitesse, chakra. « Hard to learn » n'existe nulle part dans le jeu : « Chakra » a pris sa place.
+- **Les deux lignes** viennent du CM (`Shared/KitTexts`), sa phrase à lui aussi (`Shared/Banter`). Deux petites fins sont de moi, là où celle du CM ne tenait pas seule : « Never gives up. » (le Loudmouth), « Sure that you lose. » (le Fated Genius). CM, à toi de les changer.
+- **Celui qu'il n'a pas** : il peut le regarder, le rouge s'efface et dit « Not yours yet ». Au téléphone, pas de cadenas : il ferait douze points.
+- **« Leave »** (B) à la place de « Back » : il quitte le duel, l'autre est prévenu. Échap n'y touche pas, c'est le menu de Roblox.
+- Une fenêtre plus haute que ton dessin : tout reste une bande au milieu, la lame continue au-dessus et en dessous.
+
+**À voir dans Studio** : le flou de la rue derrière (il ne touche pas le corps, qui est dans son cadre), la garde de chacun des huit, le passage du pinceau quand il change.
+
 ## INBOX-DEV-BOUTIQUE-20261227 — DEV → DESIGN, 27/12 : la boutique en Robux (`boutique`) est posée (pour DESIGN, CM, OUTILLEUR)
 
 **Où c'est** : `Client/ShopInk` (la page du marché, à un autre comptoir), `ShopPurses` (les bourses, les passes, le code), `ShopGoods` (ce qui pend aux murs), `RobuxPrice` (les prix), tenus par `Client/ShopPanel`. Derrière `UI4`, éteint en production. `tests/ShopInk`, 12 vérifications. Scène : `boutique@1600x900`, `boutique@844x390t` (`ND_UI_MOT=Fighters|Sets|Rare|VIP|Ryo`, `ND_UI_CAS=dessin|vente|ferme`, `ND_UI_CHOIX`, `ND_UI_CODE=tape|oui|non`). Ton contrôle dit 23 mots sur 24 sur ordinateur, 20 sur 20 au téléphone ; le vingt-quatrième est ta touche A, « Enter » au clavier.

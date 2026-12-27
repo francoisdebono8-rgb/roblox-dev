@@ -11,7 +11,7 @@
 --                                             `lens`: function(model) -> CFrame, the page's own way to look at him
 --                                             (27/12) `clip`: a gesture of the catalogue (« Victory.TooEasy ») in place of `moves`:
 --                                             played, held a breath, played again, `at`: where it is when it stands still (its
---                                             widest moment otherwise); `room`: how much of its picture's width he may take
+--                                             widest moment otherwise); `loop`: it goes round without a breath; `room`: how much of its picture's width he may take
 --                                             there, seen from further back otherwise; `rise`: from its top, where he is whole (he comes
 --                                             out of nothing above); `around`: how many copies make his line (Client/InkBody)
 --   body:pose(t)        where he is `t` seconds after the page came (99: at rest in the last one)
@@ -80,7 +80,7 @@ function B.new(holder,model,o)
 	if not f or not f.root then return nil end
 	local z=o.z or 4
 	local self=setmetatable({f=f,moves=o.moves,Move=Move,FaceCam=FaceCam,born=os.clock(),seen=1},B)
-	if o.clip and Move.Authored then self.clip,self.long,self.best=o.clip,math.max(Move.Authored.length(o.clip) or 0,.1),o.at or require(script.Parent.PageActor).peak(o.clip) end
+	if o.clip and Move.Authored then self.clip,self.long,self.best,self.hold=o.clip,math.max(Move.Authored.length(o.clip) or 0,.1),o.at or require(script.Parent.PageActor).peak(o.clip),if o.loop then 0 else B.AGAIN end
 	f.vp.Name="Him";f.vp.Size=UDim2.fromScale(1,1);f.vp.ZIndex=z
 	f.home=CFrame.identity
 	f.cam.FieldOfView=B.FOV
@@ -99,8 +99,8 @@ function B.new(holder,model,o)
 		self.face=K.make("ImageLabel",self.over,{Name="Sketch",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Visible=false,ZIndex=z+1})
 		self:mood(o.face)
 	end
-	-- (framed as he will end; in a gesture, as he stands before it)
-	local first=if self.clip and o.lens then o.lens(f.model) else nil
+	-- (framed as he will end; in a gesture, as he stands before it; in one that goes round, his guard, as he is in it)
+	local first=if self.clip and o.lens and not o.loop then o.lens(f.model) else nil
 	self:pose(99)
 	local cf,size=f.model:GetBoundingBox()
 	local mid=cf.Position
@@ -143,7 +143,7 @@ function B:pose(t:number)
 	end
 	if self.clip then
 		-- (`Move.pose` lays his face too, when it is his own)
-		self.Move.pose(f,self.clip,if t>=90 then self.best else math.min(t%(self.long+B.AGAIN),self.long))
+		self.Move.pose(f,self.clip,if t>=90 then self.best else math.min(t%(self.long+self.hold),self.long))
 		self:drawn_()
 		return
 	end

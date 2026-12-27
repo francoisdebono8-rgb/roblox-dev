@@ -720,6 +720,8 @@ function Camera:update(data,dt)
 		if self.hubWalk then return end
 		camera.FieldOfView=70
 		camera.CameraType=Enum.CameraType.Scriptable
+		-- (27/12) two players choose on the DESIGN's page (Client/PickInk): it stands over the street he is in, the lens keeps still
+		if self.stays and self.stays() then return end
 		-- The roster and the online pick film the fighters' set (Client/MenuStage).
 		if self.menuShot and data and (data.phase=="Selection" or data.phase=="Pick") then
 			local shot,fov=self.menuShot()

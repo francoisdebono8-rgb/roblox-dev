@@ -72,6 +72,8 @@ end
 -- The screens, in the order of a duel. `at(t,T)`: the state `t` seconds in (T: who he is, the epoch, the clock).
 -- `open`/`shut`: a page of the village instead.
 Tour.SCREENS={
+	-- (27/12, V8) two players have agreed on a duel, each says with whom: the other one is made up, and nobody fights
+	{name="combattants",say="Avec qui tu te bats, avant un duel entre deux joueurs (flèches ; Entrée : c'est lui)",at=function(t,T) return T:choosing(t) end,shut=function(T) T:chose() end},
 	{name="affiche",say="L'affiche, quand on te défie",at=function(_,T)
 		return Tour.duel(T.me(),T.other({whoSub="WANTS YOUR HEADBAND"}),{intro=2,wins={human=0,bot=0},site={place="The great bridge"},
 			dare={kit="Mirage",who="THE WANDERER",line="Give me that.",lineFor=.2,vsFor=600,at=T.began-.2}})
@@ -231,6 +233,35 @@ function Tour:met()
 	if board then board:hide() end
 	if lobby and self.online then lobby.players,lobby.dnd,lobby.sentId=self.online.players,self.online.dnd,nil;lobby.send=nil;self.online=nil end
 	pcall(function() require(script.Parent.PageCast).actors=nil end)
+end
+-- Two players choose. The other one looks at three of them, then he is ready; fifteen seconds, and it begins again. What he takes
+-- himself is answered here: the server is told nothing.
+Tour.OTHER={"Mirage","Copycat","Sand"}
+Tour.CHOICE=15 -- s (Shared/OnlineProtocol, PickTime)
+function Tour:choosing(t:number):any
+	local ui=self.ui
+	local m=self.mine
+	if not m then
+		-- (the first three are lent to him there, whatever he has)
+		local kits=table.clone(ui.kits or {})
+		kits.state="ready";kits.owned=table.clone(kits.owned or {})
+		for _,id in require(Shared.Masters).Starters do kits.owned[id]=true end
+		m={send=ui.send,player=ui.player,kits=ui.kits,lobby=ui.lastLobby,me=self.kit}
+		self.mine=m;ui.kits=kits
+		ui.send=function(action,q)
+			if action=="Pick" then m.me=q.player elseif action=="Confirm" then m.ready=true elseif action=="Cancel" then self.t0=os.clock();self.next=0;m.ready=nil end
+		end
+	end
+	local turn,s=t//Tour.CHOICE,t%Tour.CHOICE
+	if m.turn~=turn then m.turn=turn;m.ready=nil end
+	return {phase="Pick",online={mode="challenge",me=m.me,them=Tour.OTHER[if s<4 then 1 elseif s<7 then 2 else 3],opponent="PaperFox",ready=m.ready==true,theirReady=s>9,remaining=Tour.CHOICE-s}}
+end
+function Tour:chose()
+	local m,ui=self.mine,self.ui
+	self.mine=nil
+	-- (the village's own state is the last one the screens go back to: not this choice)
+	if m then ui.send=m.send;ui.player=m.player;ui.kits=m.kits;ui.lastLobby=m.lobby end
+	if ui.chooser then ui.chooser:hide() end
 end
 -- The ten first of every table, with nobody else there: {who, how many points}; what the other tables count follows from it.
 Tour.FIRST={{"sumi",2044},{"yuki",1912},{"riku",1870},{"jun",1801},{"mimi",1766},{"goro",1702},{"nao",1688},{"pogo",1650},{"hana",1612},{"nobu",1590}}

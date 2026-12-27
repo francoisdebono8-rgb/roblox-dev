@@ -10,9 +10,8 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 |---|---|
 | **Fini** | menu, vestiaire, village (objectif, cartes, étiquettes), `victoire`, `defaite`, `passage-de-rang`, `combat`, `nouvelle`, `niveau`, `annonces`, `chargement`, `dialogue`, `confirmation` (ordinateur) |
 | **Corrigé le 27/12, à revoir** | `affiche` (nom), `combat-impact` (« K.O. »), `progression` et `defi` (tête) : boîte INBOX-DEV-CORRECTIONS-20261227 |
-| **Posé** | `erreur`, `verrouille`, `creation`, `premier-combat`, `duels`, `choix`, `choix-maitre`, `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts`, `joueurs`, `classement`, `marche`, `achat`, `achat-fait`, `reglages`, `commandes`, `inscription`, `tournoi`, `boutique` |
+| **Posé** | `erreur`, `verrouille`, `creation`, `premier-combat`, `duels`, `choix`, `choix-maitre`, `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts`, `joueurs`, `classement`, `marche`, `achat`, `achat-fait`, `reglages`, `commandes`, `inscription`, `tournoi`, `boutique`, `combattants` |
 | **Prêt** | rien |
-| **Sans dessin de maître** | `combattants` : la composition se pose avec ce que le jeu montre déjà ; DESIGN ne dessine ni les maîtres, ni leurs techniques |
 | **Manque** | rien |
 
 « Fini » ne veut pas dire jugé sur un vrai téléphone, à la manette, ni au bout d'un vrai duel : personne ne l'a encore fait.
@@ -27,9 +26,9 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 | Vraies auras presque invisibles en plein jour | provisoire : c'est le dessin derrière qui les montre | ANIMATEUR |
 | Éclat d'encre au contact | manquant | ANIMATEUR |
 | Les huit maîtres | Décision de François (26/12, 22 h 54) : **on ne touche pas aux maîtres**. Ni redessin, ni remplacement. Le sujet est clos | |
-| Musique et rue séparées, écran calme | manquant | DEV |
-| Prix en Robux (`GetProductInfo`) | manquant ; la maquette écrit 000 exprès | DEV, François pour les offres |
-| Un seul module pour confirmer, dire une erreur, dire « pas encore » | manquant | DEV |
+| Musique et rue séparées, écran calme | **fait** le 27/12 (`Client/Mixer`, `Client/SettingsInk`) | DEV |
+| Prix en Robux (`GetProductInfo`) | **fait** le 27/12 (`Client/RobuxPrice`) : lus chez Roblox ; les offres restent à créer | François pour les offres |
+| Un seul module pour confirmer, dire une erreur, dire « pas encore » | **fait** le 26/12 (`Client/PageAsk`) | DEV |
 | Son du métal frappé (`passage-de-rang`) | manquant | DEV choisit, DESIGN écoute |
 | Maquettes V6 à V8 dans le fichier Figma | ne bloque rien (François) : les sources sont les `.svg`. Quota gratuit épuisé. Les `.svg` à calques nommés s'y glissent à la main | François, ou au retour du quota |
 

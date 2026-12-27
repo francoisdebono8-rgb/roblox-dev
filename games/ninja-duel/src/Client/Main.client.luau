@@ -147,6 +147,7 @@ pcall(function()
 	of(function() return ui.controlsSheet and ui.controlsSheet.page or nil end,function() local part=ui.controlsSheet.page.part;return part and part.button end,function(step) local part=ui.controlsSheet.page.part;if part and part.next then part:next(step) end end)
 	of(function() return cupScreen end,function() return if cupScreen.championCard.Visible then cupScreen.championAgain else cupScreen.primary end)
 	of(function() return cupScreen.page or nil end,function() local part=cupScreen.page.part;return part and part.button end)
+	of(function() return ui.chooser or nil end,function() local part=ui.chooser.part;return part and part.button end)
 	Focus.page(function() return if ui.lobbyPanel and ui.lobbyPanel:shown() then ui.lobbyPanel.overlay else nil end,function() return ui.lobbyPanel.closeButton end)
 	Focus.page(function() return if ui.result.Visible then ui.result else nil end,function() return ui.rematchButton end)
 	local UIS=game:GetService("UserInputService")
@@ -159,6 +160,8 @@ ui.onEffects=function(low) camera.calm=low end
 ui.lockWord=function() return camera:lockWord(os.clock()) end
 -- The roster's fighters stand in a 3D set the menu camera films (Client/MenuStage).
 if ui.menuStage then camera.menuShot=function() return ui.menuStage:shot() end end
+-- (27/12) the page where two players choose stands over the street, when there is one
+camera.stays=function() return ui.chooser~=nil and ui.chooser~=false and ui.chooser:shown() and workspace:FindFirstChild("NinjaDuelHub")~=nil end
 -- Debug/QA places only: the Studio dev panel (F6, DevClient). While it is open
 -- Input sees a non-Duel state, so no combat binding fires behind the panel.
 local dev

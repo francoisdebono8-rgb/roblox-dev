@@ -56,7 +56,7 @@ local I=H.load("Client/Ink");I.ready=function() return true end;I.art=function(n
 local UI=H.load("Client/UI")
 local Tour=H.load("Client/DevTour")
 -- (a file read inside a thread waits for the whole run to end: read before)
-for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass","TalkInk","TalkLens","InkPan","PageMenu","DuelPage","DuelWall","PageCast","FightPoster","FightEnd","FightBody","FaceCam","StylePreview"} do H.load("Client/"..name) end
+for _,name in {"Curtain","CurtainInk","FightHud","InkBar","Glass","TalkInk","TalkLens","InkPan","PageMenu","DuelPage","PickInk","InkBlade","DuelWall","PageCast","FightPoster","FightEnd","FightBody","FaceCam","StylePreview"} do H.load("Client/"..name) end
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
 Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
@@ -107,6 +107,7 @@ local lines={}
 local lobby={phase="Selection",epoch=3,kits=kits}
 ui:render(lobby)
 Tour.LOAD=2
+local him,sends,hiskits=ui.player,ui.send,ui.kits
 local tour=Tour.install({ui=ui,hub=function() return hub end,input={touch=false}},function(t) table.insert(lines,t) end)
 local function known(w) local n=0;for m=1,7 do if w.known[m] then n+=1 end end return n end
 local function run(seconds) for _=1,math.ceil(seconds*30) do
@@ -133,7 +134,15 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		assert(tour.at==i,s.name.." is not the one: "..table.concat(warned," | "))
 		if i>1 then run(5) end
 		local state=tour.data
-		if s.name=="affiche" then
+		if s.name=="combattants" then
+			-- (the other one looks about, then he is ready; what he takes himself is answered by the tour; fifteen seconds, then all over again)
+			local page=ui.chooser;local w=page and page.part
+			assert(page and page:shown() and not ui.selection.Visible and page.online.opponent=="PaperFox" and page.online.me==tour.kit and page.online.them=="Mirage" and w.redWord.Text=="Fight like him","nobody chooses")
+			local other=nil;for k,id in H.load("Shared/Masters").Kits do if id~=tour.kit and w:has(id) then other=k end end;assert(other and not w:has("Sand"),"he has one only");w:look(other);run(.6);assert(tour.mine.me==w.heads[other].id and page.online.me==w.heads[other].id,"nobody hears him")
+			press("Return");run(.4);assert(w.redWord.Text=="Ready" and page.online.ready,"it is not heard");run(8);assert(page.online.theirReady and page.online.them=="Sand" and w.redWord.Text=="Ready");run(5);assert(w.redWord.Text=="Fight like him" and not page.online.theirReady,"it does not begin again")
+			run(3);press("B");run(.2);assert(page:shown() and w:left()>=14 and #sent==0,"he leaves, or it is sent: "..w:left())
+		elseif s.name=="affiche" then
+			assert(not ui.chooser:shown(),"the choice stays under it")
 			assert(ui.poster and ui.poster.mode=="poster" and ui.poster.root.Visible and ui.poster.ground.Visible,"the poster is not up after two seconds");run(6)
 			assert(ui.poster.mode=="poster","it goes before he does")
 		elseif s.name=="combat" then assert(ui.fight.on and state.phase=="Duel" and state.intro==0 and state.bot.health<state.bot.maxHealth,"no blow lands");run(12);assert(tour.data.human.ultimateReady and tour.data.human.health>0 and tour.data.bot.health>0,"the fight ends by itself")
@@ -256,11 +265,12 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","inscription","tournoi","marche","boutique","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
+	for _,n in {"combattants","affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","inscription","tournoi","marche","boutique","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
 	assert(rawget(ui,"render")==nil and rawget(ui,"faceCams")==nil and rawget(hub,"anyPanel")==nil,"it keeps something of the client")
+	assert(not ui.chooser:shown() and ui.player==him and ui.send==sends and ui.kits==hiskits and ui.lastLobby.phase=="Selection","the one he took in the tour is his in the village")
 	assert(not ui.cupEntry:shown() and next(H.load("Client/CupEntry").last)==nil,"what he took in the tour is what he takes for real")
 	ui.cupEntry.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the entry is deaf after the tour")
 	assert(not ui.cupScreen:shown() and rawget(ui.cupScreen,"render")==nil);ui.shopPanel.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the shop is deaf after the tour");local Config=H.load("Shared/Config");assert(Config.Shop.RyoPacks[1].product==0 and Config.Shop.Passes.VIP==0 and next(Config.Progression.Products)==nil and Config.Shop.Products.SetNaruto==0 and H.load("Client/RobuxPrice").words(0)~="000 Robux","something is still on sale");ui.cupScreen.send("Probe");assert(#sent==1 and table.remove(sent)[1]=="Probe","the tournament is deaf after the tour")
@@ -276,8 +286,8 @@ test("the village comes back as it was, and nothing was sent",function()
 end)
 test("Backspace leaves it, what the server says meanwhile waits, a real duel ends it at once",function()
 	shift=true;press("F3");shift=false;run(.5);assert(tour.at==1)
-	local later={phase="Selection",epoch=4,kits=kits};ui:render(later);assert(ui.lastPhaseSeen=="Duel","the village shows through")
-	press("Backspace");assert(not tour:on() and ui.lastPhaseSeen=="Selection" and tour.missed==later)
+	local later={phase="Selection",epoch=4,kits=kits};ui:render(later);assert(ui.lastPhaseSeen=="Pick" and ui.chooser:shown(),"the village shows through")
+	press("Backspace");assert(not tour:on() and ui.lastPhaseSeen=="Selection" and tour.missed==later and not ui.chooser:shown() and tour.mine==nil)
 	shift=true;press("F3");press("F3");shift=false;run(.5);assert(tour.at==2)
 	local real=Tour.duel(Tour.plate("Lion",{id="PlayerFighter",who="FORGESTUDIO"}),Tour.plate("Leaf",{id="AIFighter",who="SUMI"}),{epoch=5})
 	ui:render(real);assert(not tour:on() and ui.lastPhaseSeen=="Duel" and rawget(ui,"render")==nil and not tour.cover.Enabled,"a real duel begins behind it")

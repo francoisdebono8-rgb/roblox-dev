@@ -877,8 +877,44 @@ local function hill()
 	if screen.page then screen.page.step=function() end end
 	return ui
 end
+-- (27/12) avec qui il se bat, avant un duel entre deux joueurs (Client/PickInk) : ND_UI_KIT, celui qu'il regarde (Lion) ; ND_UI_LUI, celui de l'autre (Mirage, « rien ») ;
+-- ND_UI_CAS : « dessin » (trois à lui, comme la maquette), « pret » (il l'est), « luipret », « tous » (les huit à lui) ; ND_UI_MANETTE ; ND_UI_APRES, à quel instant ; ND_UI_NOM, le nom de l'autre
+local function choosing()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","InkWidths","InkPan","InkBar","InkBlade","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightEnd","DuelPage","PageCast","PickInk"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui=interface()
+	local rgb=roblox.Color3.fromRGB
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	if process.env.ND_UI_MANETTE then H.load("Client/Say").hand=function() return "pad" end end
+	local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=village
+	local find=env.workspace.FindFirstChild
+	env.workspace.FindFirstChild=function(o,n) if n=="NinjaDuelHub" then return village end return find(o,n) end
+	-- (les huit : des silhouettes de travail, une couleur chacune ; dans le jeu, ceux du village)
+	local looks={Legion={rgb(238,206,168),rgb(222,190,90),rgb(214,120,50)},Lion={rgb(240,214,190),rgb(48,44,66),rgb(66,84,140)},Leaf={rgb(214,164,124),rgb(34,32,36),rgb(60,120,76)},GentleFist={rgb(236,214,190),rgb(70,50,44),rgb(222,214,200)},
+		Sand={rgb(236,206,178),rgb(150,60,50),rgb(120,60,50)},Mirage={rgb(232,206,186),rgb(30,30,40),rgb(52,50,66)},Copycat={rgb(236,210,186),rgb(190,194,206),rgb(80,104,90)},Flashstep={rgb(238,206,168),rgb(214,170,70),rgb(70,96,150)}}
+	for id,l in looks do local m=figure(l[1],l[2],l[3],l[3]);m.Name=id;m.Parent=masters;stand(m) end
+	local case=process.env.ND_UI_CAS or "dessin"
+	local owned={Legion=true,Lion=true,Leaf=true}
+	if case=="tous" then for id in looks do owned[id]=true end end
+	ui.kits={state="ready",owned=owned,selected="Lion",mastery={}}
+	local kit=process.env.ND_UI_KIT or "Lion"
+	local him=process.env.ND_UI_LUI or "Mirage"
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	local online={mode="challenge",me="Lion",them=if him=="rien" then nil else him,opponent=process.env.ND_UI_NOM or "PaperFox",ready=case=="pret",theirReady=case=="luipret",remaining=12}
+	if not ui:chooses({phase="Pick",online=online}) then print("(combattants) pas de page") return ui end
+	local page=ui.chooser
+	local function run(s) local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(combattants) "..tostring(err));break end;advance(1/60) end end
+	run(1.4)
+	if kit~="Lion" then online.ready=false;page.part:look(table.find(H.load("Shared/Masters").Kits,kit) or 1);run(tonumber(process.env.ND_UI_PUIS or "") or 1.2);online.ready=case=="pret" end
+	online.remaining=12;page:tell(online,ui.kits)
+	run(tonumber(process.env.ND_UI_APRES or "") or .8)
+	page.step=function() end
+	return ui
+end
 local SCENES={
 	creation=making,
+	combattants=choosing,
 	reglages=set,
 	marche=market,
 	boutique=shop,

@@ -204,6 +204,20 @@ test("Konoha's HUD: placed by the layout, the goal follows the player, touch and
 		-- his first kit taken: the goal points at the first duel
 		local mine={state="ready",owned={Leaf=true},mastery={Leaf=0},starter="Leaf",selected="Leaf",masters={},trees={Leaf={points=0,free=0}},ryo=0,style={owned={},equipped={}}}
 		hub:render({phase="Selection",kits=mine})
+		-- (27/12) a duel is agreed on while he reads a page: none stays over it, and none opens another
+		local kept,closed={},{}
+		for _,name in {"settings","leaderboard","shopPanel","treePanel","duelBoard","outfitPanel","cupEntry","wardrobe","dojo","dressing"} do
+			kept[name]={rawget(ui,name)};local p={on=true,onHide=if name=="dojo" or name=="dressing" then function() closed.opens=true end else nil}
+			function p:shown() return self.on end
+			function p:hide() closed[name]=(closed[name] or 0)+1;self.on=false;if self.onHide then self.onHide() end end
+			ui[name]=p
+		end
+		local eight=hub.eight;hub.eight={on=true,shown=function(s) return s.on end,hide=function(s) s.on=false end}
+		hub:render({phase="Pick",online={}})
+		for name in kept do assert(closed[name]==1 and not ui[name].on,name.." stays over the duel, or is closed twice: "..tostring(closed[name])) end
+		assert(not hub.eight.on and not closed.opens and not hub.active and not hub.menuOpen,"a page opens another over the duel")
+		for name,q in kept do ui[name]=q[1] end;hub.eight=eight
+		hub:render({phase="Selection",kits=mine});assert(hub.active);hub.menuButton.click();assert(hub.menuOpen)
 		-- (18/12, seen in Studio) his inspiration's card says INSPIRATION after
 		-- the choice as before it, never MASTER (DEC-041)
 		hub.kits=mine;hub.cardId="Leaf";hub:fillCard()

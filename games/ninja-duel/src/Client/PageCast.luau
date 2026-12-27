@@ -170,11 +170,16 @@ function Cast.near(part:any,low:number,tall:number):CFrame
 	local d=span/2/math.tan(math.rad(Cast.FOV)/2)+1
 	return CFrame.lookAt(at+Vector3.new(-math.sin(turn)*math.cos(up),math.sin(up),-math.cos(turn)*math.cos(up))*d,at)
 end
--- One of the village's masters, as he stands in his street: nothing of him is drawn or changed.
+-- One of the village's masters, as he stands in his street: nothing of him is drawn or changed. Where he does not stand (the server
+-- two players of two villages meet on has no village), the one the roster shows, once he has come whole (Server/Portraits).
 function Cast.master(id:string):any?
 	local hub=workspace:FindFirstChild("NinjaDuelHub")
 	local folder=hub and hub:FindFirstChild("Masters")
-	return folder and folder:FindFirstChild(id) or nil
+	local his=folder and folder:FindFirstChild(id)
+	if his then return his end
+	local all=game:GetService("ReplicatedStorage"):FindFirstChild("NinjaDuelPortraits")
+	local one=all and all:FindFirstChild(id)
+	return if one and #one:GetDescendants()>=(one:GetAttribute("Descendants") or 0) then one else nil
 end
 -- All their clothes are on.
 function Cast.ready(id:string):boolean local q=Cast.kept[id];return q~=nil and q.born~=nil and os.clock()-q.born>.5 end

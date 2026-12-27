@@ -555,9 +555,10 @@ function Hub:render(data)
 			-- (25/12) Roblox's own jump is his again (Client/HubMove)
 			if self.move and self.move.rest then pcall(self.move.rest,self.move) end
 			self.board=false;self:hideCard()
-			if self.ui.duelBoard then self.ui.duelBoard:hide() end
-			-- (27/12) nor a page of the DESIGN's over the fight that begins
-			for _,name in {"dojo","dressing"} do
+			-- (27/12) no page of the village over the fight that begins: he was in the settings, in the tables, when the other one
+			-- said yes, and they stayed over it
+			self:closePanels()
+			for _,name in {"dojo","dressing","cupEntry","wardrobe"} do
 				local p=self.ui[name]
 				if p and p:shown() then p.onHide=nil;pcall(p.close or p.hide,p) end
 			end

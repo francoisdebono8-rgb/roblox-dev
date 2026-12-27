@@ -27,7 +27,7 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | | Village | objectif, cartes, étiquettes | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | menu principal | **en jeu** | vu dans Studio, ordinateur et téléphone |
 | | Menu | vestiaire | **en jeu** | vu dans Studio, ordinateur et téléphone |
-| 1 | Choix du combattant | `combattants` | composition finie, à poser avec les maîtres du jeu tels quels | |
+| 1 | Choix du combattant | `combattants` | **posé** (DEV, 27/12), avec les maîtres du jeu tels quels | conforme sans Studio, ordinateur et téléphone ; ce qu'on dit de l'autre joueur et le temps qui reste : à juger ; Studio à faire |
 | 2 | VS | `affiche` | **posée** (DEV, 26/12) | vue dans Studio, ordinateur et téléphone ; nom corrigé le 27/12, à revoir en vrai duel |
 | 3 | Combat | `combat`, `combat-impact` | **posé** (DEV, 26/12) | vu dans un vrai duel ; « K.O. » refait le 27/12, à revoir |
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |

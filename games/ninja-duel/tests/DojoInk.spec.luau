@@ -835,7 +835,7 @@ test("the village opens it from its menu and comes back to it, from a news, a ma
 	Hub.inIntro=intro
 	-- a duel begins under it; the shop asks for it
 	local source=fs.readFile("src/Client/HubClient.luau")
-	for _,line in {'for _,name in {"dojo","dressing"} do',"if p and p:shown() then p.onHide=nil;pcall(p.close or p.hide,p) end","ui.techniques=function(id) if not self.active then return false end;self:closePanels();return self:openDojo(id) end"} do assert(string.find(source,line,1,true),"gone: "..line) end
+	for _,line in {'for _,name in {"dojo","dressing","cupEntry","wardrobe"} do',"if p and p:shown() then p.onHide=nil;pcall(p.close or p.hide,p) end","ui.techniques=function(id) if not self.active then return false end;self:closePanels();return self:openDojo(id) end"} do assert(string.find(source,line,1,true),"gone: "..line) end
 	assert(string.find(fs.readFile("src/Client/UI.luau"),"if self.techniques and self.techniques(kitId) then return end",1,true))
 end)
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

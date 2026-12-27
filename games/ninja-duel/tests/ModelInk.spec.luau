@@ -37,6 +37,7 @@ env.game={GetService=function(_,name)
 	if name=="Lighting" then return lighting end
 	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
 	if name=="EncodingService" or name=="TweenService" or name=="SoundService" or name=="ContentProvider" then return {} end
+	if name=="ReplicatedStorage" then return setmetatable({FindFirstChild=function() return nil end},{__index=before:GetService(name)}) end
 	return before:GetService(name)
 end}
 -- (the enums Lune does not know)
