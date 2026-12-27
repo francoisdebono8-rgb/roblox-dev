@@ -1,4 +1,4 @@
--- Client: the tour of the DESIGN's screens (Client/DevTour, Shift+F3) gone through by itself, each one measured (27/12): what it
+-- Client: the tour of the DESIGN's screens (Client/DevTour, Shift+U) gone through by itself, each one measured (27/12): what it
 -- costs, what it says that does not fit, that leaves the screen, that is written over something else, the pictures that have not
 -- come, what Roblox complains of meanwhile. A LocalScript named NdScreens put in StarterPlayerScripts of the open place, in Edit,
 -- before Play; the place is not saved. Once in the village, in the client's own VM:

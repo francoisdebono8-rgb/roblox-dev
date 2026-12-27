@@ -118,9 +118,12 @@ local function run(seconds) for _=1,math.ceil(seconds*30) do
 end end
 local function press(code) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
 
-test("it waits for Shift+F3, in the village only",function()
+test("it waits for Shift+U (or Shift+F3), in the village only, and not for a letter he writes",function()
 	run(.2);assert(not tour:on() and ui.render==UI.render)
-	press("F3");assert(not tour:on(),"F3 alone starts it")
+	press("F3");press("U");assert(not tour:on(),"the key alone starts it")
+	shift=true;for _,fn in keys do fn({KeyCode=Enum.KeyCode.U},true) end;assert(not tour:on(),"a U he writes starts it")
+	press("U");assert(tour:on() and tour.at==1);press("U");assert(tour.at==2,"Shift+U does not go on");shift=false
+	press("U");run(.3);assert(tour.at==2,"U alone goes on");press("Backspace");assert(not tour:on())
 	shift=true;hub.active=false;press("F3");assert(not tour:on() and string.find(lines[#lines],"village"),"in a duel it starts");hub.active=true
 	press("F3");shift=false;assert(tour:on() and tour.at==1 and tour.foe==wanderer and hub.panelOpen==true,"it does not start: "..table.concat(warned," | "))
 end)
@@ -133,6 +136,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 	for i,s in Tour.SCREENS do
 		assert(tour.at==i,s.name.." is not the one: "..table.concat(warned," | "))
 		if i>1 then run(5) end
+		local n=tour.cover.Number;assert(n.Visible and n.Text==i.." / "..#Tour.SCREENS and not n.Active and n.Position.Y.Offset+n.Size.Y.Offset<=40,"it does not say which one it is")
 		local state=tour.data
 		if s.name=="combattants" then
 			-- (the other one looks about, then he is ready; what he takes himself is answered by the tour; fifteen seconds, then all over again)

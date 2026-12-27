@@ -1,7 +1,8 @@
 -- (26/12, passe commune 6) THE TOUR of the DESIGN's screens, where he stands in the village and on his own body. A rank won, a
--- duel one is dared to, a defeat: they do not all come in the half hour he has to judge them. Shift+F3 (or F6's panel): the
--- first; a click, a touch, Shift+F3: the next; Backspace, or after the last: the village back. F3 alone shows the same one
--- as it was before.
+-- duel one is dared to, a defeat: they do not all come in the half hour he has to judge them. Shift+U (or F6's panel): the
+-- first; a click, a touch, Shift+U: the next; Backspace, or after the last: the village back. U alone shows the same one
+-- as it was before. (F3 for U: the same, Client/DevPages says why not on a Mac.) Its number stays beside Roblox's own
+-- buttons, on a computer: « the 12 is too full » is said from a phone, afterwards.
 -- Nothing is sent, nothing is kept. The screens are given a made-up fight, the one tools/ui draws them with (Tour.plate,
 -- Tour.duel); what the server says meanwhile waits, and a real duel ends the tour.
 -- Studio and the debug places only (build.py leaves every Dev* source out of the release).
@@ -739,6 +740,16 @@ function Tour:play(i:number)
 		self.UI.render(self.ui,Tour.duel(h,b,{epoch=self.epoch,round=3,wins={human=1,bot=1}}))
 	end
 	self.say(string.format("%d/%d   %s   ·   clic : la suite   ·   Retour arrière : le village",i,#Tour.SCREENS,s.say))
+	self:number()
+end
+-- Which one it is, as long as it is there: in the row of Roblox's own buttons, where the pages leave nothing.
+function Tour:number()
+	local n=self.cover:FindFirstChild("Number")
+	if not n then return end
+	local view=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+	n.Visible=view~=nil and view.Y>=560
+	n.Text=string.format("%d / %d",self.at,#Tour.SCREENS)
+	n.Position=UDim2.fromOffset(require(script.Parent.PageKit).bar()+12,14)
 end
 function Tour:shut()
 	local s=self.at and Tour.SCREENS[self.at]
@@ -810,6 +821,8 @@ function Tour.install(ctx,say)
 	cover:SetAttribute("CleanKeep",true)
 	local b=Instance.new("TextButton");b.Name="Next";b.Text="";b.BackgroundTransparency=1;b.AutoButtonColor=false;b.Modal=true;b.Size=UDim2.fromScale(1,1);b.Parent=cover
 	b.Activated:Connect(function() self:press() end)
+	local n=Instance.new("TextLabel");n.Name="Number";n.ZIndex=2;n.Size=UDim2.fromOffset(64,24);n.BackgroundColor3=Color3.fromRGB(20,24,30);n.BackgroundTransparency=.15;n.BorderSizePixel=0
+	n.TextColor3=Color3.new(1,1,1);n.TextSize=14;n.Font=Enum.Font.GothamBold;n.Parent=cover
 	cover.Parent=Players.LocalPlayer:WaitForChild("PlayerGui")
 	self.cover=cover
 	-- (Studio: tools/studio/probes/screens.luau goes through them by itself and measures each)
@@ -818,9 +831,10 @@ function Tour.install(ctx,say)
 	pcall(function() shared.NdTour=self end)
 	UIS.InputBegan:Connect(function(key,processed)
 		local shift=UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)
-		if key.KeyCode==Enum.KeyCode.F3 and shift then self:press()
+		local ours=key.KeyCode==Enum.KeyCode.F3 or (key.KeyCode==Enum.KeyCode.U and not processed)
+		if ours and shift then self:press()
 		-- (the same screen again, once the switch has turned: Client/DevPages)
-		elseif key.KeyCode==Enum.KeyCode.F3 and self.at then local i=self.at;task.delay(.1,function() if self.at==i then self:play(i) end end)
+		elseif ours and self.at then local i=self.at;task.delay(.1,function() if self.at==i then self:play(i) end end)
 		-- (not while he writes: a code, a line to us)
 		elseif key.KeyCode==Enum.KeyCode.Backspace and self.at and not processed then self:stop() end
 	end)

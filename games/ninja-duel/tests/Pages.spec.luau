@@ -68,13 +68,13 @@ test("the switch: off for the players, on or off in Studio as the place says; th
 	assert(string.find(build,"else: prefix+='workspace:SetAttribute(\"NinjaUI4\",true)",1,true),"the work places do not open on them")
 	-- the key: its module is a debug one, what it calls exists, each way
 	local Dev=fs.readFile("src/Client/DevPages.luau")
-	assert(string.find(Dev,"IsStudio() then return nil end",1,true) and string.find(Dev,"Enum.KeyCode.F3",1,true))
+	assert(string.find(Dev,"IsStudio() then return nil end",1,true) and string.find(Dev,"Enum.KeyCode.F3",1,true) and string.find(Dev,"Enum.KeyCode.U",1,true))
 	for file,call in {InkHud="function Ink:swap4(on)",TalkTag="function T.stop()",PageHud="function H.clear(self)",UI="function UI.pageHud(again)",FightHud="function F:turn(on:boolean)"} do
 		assert(string.find(fs.readFile("src/Client/"..file..".luau"),call,1,true),file.." no longer has "..call)
 	end
 	for _,file in {"InkHud","HubClient","UI","PageMenu","VillageHud"} do assert(not string.find(fs.readFile("src/Client/"..file..".luau"),"require(script.Parent.DevPages",1,true),file.." needs a debug module") end
 	local W=pure("DevPages",{"words"})({})
-	assert(string.find(W.words(true),"F3",1,true) and W.words(true)~=W.words(false))
+	assert(string.find(W.words(true),"U : ",1,true) and string.find(W.words(false),"U : ",1,true) and W.words(true)~=W.words(false))
 end)
 -- (26/12) the whole of the key's work, each way, on stand-ins: every step runs, in an order that shows what
 -- it says (the switch turned before anything is made, the signs gone before they are made again)

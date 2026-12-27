@@ -59,14 +59,14 @@ Rien à téléverser chez Roblox. Une seule dépendance extérieure : la police 
 
 **ANIMATEUR** : `PERSONNAGES.md` § 5. Le corps unique d'abord.
 
-**CM** : victoire, défaite et affiche se filment maintenant (Maj + F3 dans une place de travail). Montrer le jeu, jamais une maquette ni une image de `tools/ui`.
+**CM** : victoire, défaite et affiche se filment maintenant (Maj + U dans une place de travail). Montrer le jeu, jamais une maquette ni une image de `tools/ui`.
 
 **OUTILLEUR** : à passer dans ta partie complète, `UI4` allumé : un vrai duel jusqu'à la carte de fin sur chacun des quatre lieux ; le coût de l'affiche sur un vrai téléphone (deux corps, douze à seize copies).
 
 ## 5. Le contrôle, écran par écran
 
 1. Sans Studio : `python3 tools/design/controle/comparer.py <maquette> <scène>`, ordinateur puis `-telephone`. Il juge les mots et les places, **pas les personnages**.
-2. Dans Studio : Maj + F3, en 16:9, en écran large (2,25 pour 1) et en iPhone 14 simulé.
+2. Dans Studio : Maj + U (28 écrans, leur numéro reste affiché), en 16:9, en écran large (2,25 pour 1) et en iPhone 14 simulé.
 3. DESIGN pose la capture à côté de la maquette et écrit l'écart dans `CONTROLE.md`. Un écart accepté va dans `tools/design/controle/accords.json`.
 4. L'état change dans la table ci-dessus et dans `INDEX.md`.
 5. Refuser un écran : un deuxième rouge, un texte sous 13 px, une cible sous 44 px, un personnage sans contour, un cadre posé sur le jeu.
