@@ -149,7 +149,7 @@ pcall(function()
 	of(function() return cupScreen.page or nil end,function() local part=cupScreen.page.part;return part and part.button end)
 	of(function() return ui.chooser or nil end,function() local part=ui.chooser.part;return part and part.button end)
 	Focus.page(function() return if ui.lobbyPanel and ui.lobbyPanel:shown() then ui.lobbyPanel.overlay else nil end,function() return ui.lobbyPanel.closeButton end)
-	Focus.page(function() return if ui.result.Visible then ui.result else nil end,function() return ui.rematchButton end)
+	Focus.page(function() return if ui.result.Visible then ui.result else nil end,function() return ui:endButton() end)
 	local UIS=game:GetService("UserInputService")
 	local Controls=require(shared.Controls)
 	local function named() if UIS.GamepadEnabled then Controls.usePad(function(code) return UIS:GetStringForKeyCode(code) end) end end

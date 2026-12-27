@@ -369,6 +369,12 @@ function P.aheadOf(data,kit)
 	table.sort(out.inspirations,function(a,b) return a.kit<b.kit end)
 	return out
 end
+-- (27/12, a tournament played whole, tests/VillageDuels) His Ryō now, for the end of a duel: the screen's own count was the one
+-- of the street, so from the second duel in a row it told him he was further from a look than he was.
+function P.purse(player):number?
+	local h=P.handles[player]
+	return h and h.data and h.data.wallet and h.data.wallet.ryo or nil
+end
 function P.ahead(player,kit)
 	if not P.enabled() or not P.ready(player) then return nil end
 	return P.aheadOf(P.handles[player].data,kit)

@@ -24,7 +24,9 @@ Ce que j'ai ajouté ou changé, à toi de dire non :
 
 **DESIGN, une question** : par où entre-t-on dans la boutique en Robux ? « Shop » du menu ouvre le marché, et rien sur le marché ne mène à l'autre comptoir ; seul le vestiaire y va. Les codes et le VIP sont là-bas. Je propose : appuyer sur sa bourse, en haut à droite du marché, ouvre la boutique sur « Ryō ». Dis oui ou dessine autre chose ; rien n'est fait.
 
-**OUTILLEUR** : `tests/VillageFlow` monte le vrai client et le vrai serveur ensemble, sans Studio (33 s). Une page de plus : l'ouvrir dans `open`, dire ce que font ses touches dans `DOES`.
+**DESIGN, la fin d'un duel et le nouveau rang** suivent ta règle eux aussi : Entrée fait le rouge, B ou N rentre au village. Rien de plus n'est dessiné. Quand il a battu l'Ōtsutsuki, « Fight again » n'est plus là (il ne se bat qu'une fois par semaine) : il reste « Back to the village ».
+
+**OUTILLEUR** : le vrai client et le vrai serveur se montent ensemble, sans Studio, avec `tests/VillageStage` (`S.press("Q")`, `S.play(60,true)` : la partie avance, l'ordinateur se bat pour lui). Trois essais s'en servent : `VillageFlow` (chaque page, chaque touche ; une page de plus : `open` et `DOES`), `FirstSteps` (les premières minutes), `VillageDuels` (des duels entiers, un tournoi).
 
 **DESIGN** : une lettre dessinée sur une touche passe par `Controls.cap("Q")`. Sur le clavier français de François, ta touche Q est celle marquée A : la page disait « Q », et la touche Q ne faisait rien.
 

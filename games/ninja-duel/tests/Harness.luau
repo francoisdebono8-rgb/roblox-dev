@@ -378,10 +378,16 @@ local function buildRig(folder,def,cf,name)
 end
 Harness.buildRig=buildRig
 
+-- (27/12) Lune's fs.readFile hands over to Lune's own scheduler: a module asked for the first time inside a stand-in thread
+-- came back a minute of play later. Whoever runs threads of its own reads them all first.
+local sources={}
+function Harness.readAll()
+ for dir in names do for _,file in fs.readDir(SRC.."/"..dir) do local name=file:match("^(.*)%.luau$");if name then sources[dir.."/"..name]=sources[dir.."/"..name] or fs.readFile(SRC.."/"..dir.."/"..file) end end end
+end
 local loadModule
 loadModule=function(path)
  if cached[path] then return cached[path] end
- local fn=assert(loadstring(fs.readFile(SRC.."/"..path..".luau"),path))
+ local fn=assert(loadstring(sources[path] or fs.readFile(SRC.."/"..path..".luau"),path))
  local env=setmetatable({require=loadModule,script={Parent=names[path:match("^(%w+)/")] }},{__index=function(_,key) return envBase[key] or getfenv()[key] end})
  setfenv(fn,env);cached[path]=fn();return cached[path]
 end

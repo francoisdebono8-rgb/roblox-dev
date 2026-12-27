@@ -157,6 +157,8 @@ local function names()
 	end)
 	pcall(function() for _,list in require(Shared.Ranked).Ranks do local n=list.name;proper[n]=string.sub(n,1,1)..string.lower(string.sub(n,2)) end end)
 	proper["RYŌ"]="Ryō";proper["KONOHA"]="Konoha"
+	-- (27/12, his last word after the final: « The ōtsutsuki: »)
+	proper["THE ŌTSUTSUKI"]="The Ōtsutsuki";proper["ŌTSUTSUKI"]="Ōtsutsuki"
 	return proper
 end
 local said,saidMany={},0

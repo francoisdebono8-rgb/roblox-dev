@@ -274,6 +274,8 @@ TEST_RUNNERS.append(('lune','tests/RankPath.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/DevTour.spec.luau'))
 # (27/12) the village with the real client, the real server and his real keys, the DESIGN's screens on
 TEST_RUNNERS.append(('lune','tests/VillageFlow.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/FirstSteps.spec.luau'))
+TEST_RUNNERS.append(('lune','tests/VillageDuels.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/LastJutsu.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/LastLight.spec.luau'))
 TEST_RUNNERS.append(('lune','tests/GainInk.spec.luau'))

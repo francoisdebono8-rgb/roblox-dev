@@ -1328,12 +1328,15 @@ function UI.new(parent,send)
 	self.resultProgress=text(resultBox,"",UDim2.fromOffset(30,0),UDim2.fromOffset(10,10),15,MANGA.ink,STRONG_FONT)
 	self.resultProgress.Visible=false
 	-- In a tournament the card continues the bracket instead of a rematch.
-	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function()
+	self.rematchButton=button(resultBox,"REMATCH",UDim2.fromOffset(30,RH-112),UDim2.fromOffset(318,80),function() self:endAgain() end,MANGA.red)
+	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() self:endLeave() end,MANGA.ink)
+	-- what the two of them do, for a press and for his keys (Client/FightEnd)
+	self.endAgain=function()
 		if self.cupAgain then send("CupStart",{player=self.cupAgain})
 		elseif self.nextRival then send("Rival",{id=self.nextRival})
 		else send(if self.inCup then "CupBracket" else "Rematch") end
-	end,MANGA.red)
-	self.rosterButton=button(resultBox,"RETURN TO THE ROSTER",UDim2.fromOffset(RW-348,RH-112),UDim2.fromOffset(318,80),function() send(if self.inCup then "CupLeave" else "Selection") end,MANGA.ink)
+	end
+	self.endLeave=function() send(if self.inCup then "CupLeave" else "Selection") end
 	for _,bt in {self.rematchButton,self.rosterButton} do
 		bt.TextColor3=MANGA.cream;bt.TextScaled=true;bt.TextWrapped=true
 		create("UITextSizeConstraint",bt,{MaxTextSize=30})
@@ -2513,7 +2516,7 @@ function UI:render(data)
 		if data.phase=="Result" then self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
-		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then self.rematchButton
+		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then (if UI.noRematch(data.progress) then self.rosterButton else self.rematchButton)
 			elseif data.phase=="Queue" then self.cancelButton else nil
 		-- Only a button that is on screen can take the focus (the engine warns
 		-- "invalid GuiObject" otherwise): wait the frame the screen appears in.
@@ -2969,7 +2972,7 @@ function UI:render(data)
 	-- (DEV 26/11, seen in the game) the forest's bandit: no rematch, no roster,
 	-- the path comes back by itself (Server/Forest.RESULT)
 	local forest=type(data.progress)=="table" and data.progress.forest~=nil
-	self.rematchButton.Visible=not forest;self.rosterButton.Visible=not forest
+	self.rematchButton.Visible=not UI.noRematch(data.progress);self.rosterButton.Visible=not forest
 	-- (18/12, JOUEUR-002, seen in Studio: the bandit's VICTORY on a 630 px page
 	-- with two lines at its top) the page as tall as what it says
 	self.resultBox.Size=UDim2.fromOffset(self.resultBox.Size.X.Offset,UI.resultHeight(self.resultGains.Visible,self.resultRankRow.Visible,not forest))
@@ -3075,14 +3078,25 @@ function UI.wonLine(p)
 	if merit then table.insert(parts,merit) end
 	return if #parts>0 then table.concat(parts,"  ") else nil
 end
+-- (pure, 27/12) No second go at it: the forest's bandit (the path comes back by itself), and the tournament's host once he is
+-- beaten, till next week: « fight again » sent him home without a word (Matches:finalFight).
+function UI.noRematch(progress):boolean
+	return type(progress)=="table" and (progress.forest~=nil or (type(progress.final)=="table" and progress.final.won==true))
+end
+-- The button the end of a duel holds out first.
+function UI:endButton() return if self.rematchButton.Visible then self.rematchButton else self.rosterButton end
 -- (pure) The look he is closest to with what he has now: what is missing, or
--- that he can have it. `kits`: his view before this duel; `won`: its Ryō.
-function UI.wishLine(kits,won)
+-- that he can have it. `kits`: his view in the street, before this duel and those he fought in a row before it; `won`: its
+-- Ryō; `purse`: what he has now, the server's word (Matches: progress.purse).
+function UI.wishLine(kits,won,purse)
 	local ok,line=pcall(function()
 		local Gains=require(Shared.Gains)
 		if type(kits)~="table" or kits.state~="ready" then return nil end
-		local view=table.clone(kits);view.ryo=(kits.ryo or 0)+math.max(0,won or 0)
-		local d=Gains.compare(Gains.picture(kits),Gains.picture(view))
+		won=math.max(0,won or 0)
+		local had,view=table.clone(kits),table.clone(kits)
+		view.ryo=if type(purse)=="number" then purse else (kits.ryo or 0)+won
+		had.ryo=math.max(0,view.ryo-won)
+		local d=Gains.compare(Gains.picture(had),Gains.picture(view))
 		for _,n in d.news do if n.kind=="wear" then return string.format("YOU CAN BUY %s: %d RYŌ.",UI.loud(n.name),n.price) end end
 		for _,goal in Gains.nearest(Gains.picture(view)) do if goal.kind=="wear" and goal.share>=.5 then UI.loud(goal.name);return Gains.goalLine(goal).."." end end
 		return nil
@@ -3211,7 +3225,7 @@ function UI:resultEarned(progress,epoch)
 		table.insert(lines,string.format("%d XP for your next tree point.",toPoint))
 	end
 	-- (23/12) the look he is closest to, and by how much (Shared/Gains)
-	local wish=UI.wishLine(self.kits,ryo)
+	local wish=UI.wishLine(self.kits,ryo+(if thug and thug.won then thug.ryo or 0 else 0),p.purse)
 	if wish then table.insert(lines,if string.sub(wish,1,7)=="YOU CAN" then tone(chakra,wish) else wish) end
 	local leads={}
 	for _,master in MastersView.leadsTo(id) do

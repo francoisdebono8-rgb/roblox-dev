@@ -40,7 +40,7 @@ P.TIME={come=.34,go=.24,turn=.18,row=.30}
 P.SEEN,P.NEAR,P.SLOW,P.STAY,P.AGAIN,P.AWAY=82,8.5,4,.25,13,5 -- studs, studs/s, s: he is asked; he has walked up to one; he has walked off
 P.WAIT=3                            -- s: the server has said nothing: he can press again
 P.QUESTION={"Which one do you want to be like?","Walk up to him, he will tell you"}
-P.NUMBERS={E=1,Return=1,KeypadEnter=1,ButtonA=1,Two=2,KeypadTwo=2,ButtonX=2,Three=3,KeypadThree=3,ButtonB=3,Backspace=3,N=3}
+P.NUMBERS={E=1,Return=1,KeypadEnter=1,ButtonA=1,Two=2,KeypadTwo=2,ButtonX=2,Three=3,KeypadThree=3,ButtonB=3,Backspace=3,B=3,N=3}
 P.STEPS={A=-1,Left=-1,DPadLeft=-1,ButtonL1=-1,D=1,Right=1,DPadRight=1,ButtonR1=1}
 
 -- ------------------------------------------------------------------ pure
@@ -283,7 +283,8 @@ function P:walk(root:any)
 	for id in self.passed do if (dists[id] or math.huge)>P.AGAIN then self.passed[id]=nil end end
 	local wants,free=self.ctx.wants(),self.ctx.free()
 	if self:shown() then
-		if not free then self:hide() return end
+		-- (the controls, his menu: something else took the screen, he said nothing to this one; it comes back after)
+		if not free then self:hide();self.passed[self.first]=nil return end
 		-- (from where he stood when that one began to speak)
 		local d=dists[self.first] or math.huge
 		self.from=math.min(self.from or d,d)

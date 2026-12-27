@@ -983,6 +983,7 @@ function Matches:roundOver(s,winner,notify,advance)
 		-- (19/11, DEV 6) what this duel brought closer: the next node, the
 		-- next tier, the inspirations that will want to meet him
 		s.progress.ahead=Progression.ahead(s.owner,s.playerId)
+		s.progress.purse=Progression.purse(s.owner)
 	end
 	-- (DEC-040) Against another player: each present seat's kit earns its
 	-- mastery (Progression.versusEnded), shown on his own result screen.
@@ -1015,7 +1016,7 @@ function Matches:roundOver(s,winner,notify,advance)
 				seat.progress={mastery=gained and gained.mastery or Progression.masteryOf(seat.player,seat.fighter),gained=gained~=nil and gained.amount~=nil,amount=gained and gained.amount,fighter=seat.fighter,need=Masters.Need,
 					points=gained and gained.points,ryo=gained and gained.ryo,firstWin=gained and gained.firstWin,
 					ahead=Progression.ahead(seat.player,seat.fighter),earned=gained and gained.earned,
-					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap}
+					ranked=ranked[seat.player],merit=gained and gained.merit,lossCap=gained and gained.lossCap,purse=Progression.purse(seat.player)}
 			end
 		end
 	end

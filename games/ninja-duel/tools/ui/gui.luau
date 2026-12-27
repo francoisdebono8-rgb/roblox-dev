@@ -111,7 +111,8 @@ local function set(o,k,v)
 	if k=="FontFace" then r.props.Font=E.Font.Unknown end
 	if k=="TextWrapped" and v==false then r.props.TextScaled=false end
 	local s=r.changed[k];if s then s:Fire() end
-	if r.events.Changed then r.events.Changed:Fire(k) end
+	-- (a value's object says what it holds now, the others which of their properties moved)
+	if r.events.Changed then if string.sub(r.class,-5)=="Value" then if k=="Value" then r.events.Changed:Fire(v) end else r.events.Changed:Fire(k) end end
 end
 local function reparent(o,parent)
 	local r=raw[o]

@@ -9,6 +9,7 @@
 -- Presentation only.
 local RunService=game:GetService("RunService")
 local Lighting=game:GetService("Lighting")
+local UIS=game:GetService("UserInputService")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Text=require(Shared.Text)
 local K=require(script.Parent.PageKit)
@@ -37,6 +38,7 @@ E.POSES={won={{"Win",.30},{"WinOn",.62}},lost={{"Kneel",.34},{"KneelOn",.90}}}
 E.TURN=14 -- seen from the front, a little on his side
 E.NEAR={won=0,lost=.12} -- (DESIGN 26/12) on one knee he is seen from closer
 E.RANK=2.1 -- s this card is read, its figures done rolling, before the new rank he owes to it (Client/RankUp)
+E.KEYS=.5 -- s before his keys are heard: he was fighting with them
 E.INK={.70,.42} -- the share of the stroke that is thick enough to write on, and its middle: past it the brush runs dry
 
 -- ------------------------------------------------------------------ pure
@@ -165,7 +167,24 @@ function E.new(ui)
 	-- (the street comes back without a word from the duel: nothing of this page may stay)
 	ui.result:GetPropertyChangedSignal("Visible"):Connect(function() if not ui.result.Visible then self:close() end end)
 	self.conn=RunService.RenderStepped:Connect(function(dt) if self.on then pcall(self.step,self,math.min(dt,.05)) end end)
+	self.keys=UIS.InputBegan:Connect(function(input,taken) pcall(self.key,self,input,taken) end)
 	return self
+end
+-- (27/12, whole duels played with his keys, tests/VillageDuels: Enter did nothing here, he had to take the mouse) The DESIGN's
+-- rule for every page (systeme/ECRANS.md, « Gestes »): Enter does the red, B or N goes back. Nothing more is drawn.
+local RED={Return=true,KeypadEnter=true}
+local BACK={B=true,N=true,ButtonB=true}
+function E:key(input,taken)
+	local code=input.KeyCode.Name
+	if taken or not (RED[code] or BACK[code]) or not self.on or not self.shownAt or not self.ui.result.Visible then return end
+	-- (the settings, the controls: open over it, the key is theirs)
+	if not K.free() or K.top()~=nil then return end
+	-- a rank gained by this fight: that page first
+	if self.passage and self.passage.shown then K.turned();self.passage:press();return end
+	if os.clock()-self.shownAt<E.KEYS then return end
+	local ui=self.ui
+	local again,back=ui.rematchButton.Visible,ui.rosterButton.Visible
+	if BACK[code] or not again then if back then K.turned();ui.endLeave() end else K.turned();ui.endAgain() end
 end
 
 -- ------------------------------------------------------------------ on, off
@@ -208,7 +227,7 @@ function E:rise(ranked,epoch)
 		local ok,made=pcall(function()
 			return require(script.Parent.RankUp).new(self.ui,function()
 				self.root.Visible=self.on;self.ground.Visible=self.shownAt~=nil
-				pcall(function() local G=game:GetService("GuiService");if G.SelectedObject then G.SelectedObject=self.ui.rematchButton end end)
+				pcall(function() local G=game:GetService("GuiService");if G.SelectedObject then G.SelectedObject=self.ui:endButton() end end)
 			end)
 		end)
 		if not ok then warn("[FightEnd] "..tostring(made)) end
