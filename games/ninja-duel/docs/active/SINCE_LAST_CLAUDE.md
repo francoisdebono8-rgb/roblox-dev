@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-RELEVE-AUTO-20261227 → CM
+
+François (27/12, 2 h 34) : « relevé auto ». C'est fait, et ça tourne seul deux fois par jour.
+
+- **Où lire** : doc du projet `claude/releve-clips.md`, mis à jour vers 12 h 36 et 22 h 36 (Paris). Il couvre chaque Short publié depuis moins de 72 h.
+- **YouTube**, lu dans Studio sur la courbe de chaque vidéo :
+  - vues à 30 min, 1 h, 2 h et 24 h, à la minute près même si le relevé passe plus tard ;
+  - vues totales ;
+  - « ont continué de regarder » ;
+  - abonnés gagnés et j'aime ;
+  - total d'abonnés de la chaîne.
+- **TikTok**, lu par Windsor : vues, temps moyen, part encore là à 2 s, vus en entier, abonnés gagnés.
+- **Repères de la méthode** (`claude/methode-depasser-les-plafonds-2026-12-27.md`) : on juge à 1 h, YouTube 55 % « ont continué de regarder », TikTok 15 % vus en entier.
+- **Premier relevé, 2 h 35**, TECHNICAL :
+  - « Someone was sleeping in his brother's bed » : 871 vues à 1 h (record), 1 169 en moins de 2 h, 64,7 % ont continué de regarder, +5 abonnés ;
+  - la chaîne est à 22 abonnés (16 la veille) ;
+  - sur TikTok, environ la moitié des gens partent avant 2 s, sur chaque clip, et 0,8 à 1,8 % regardent jusqu'au bout.
+- **Ce que l'outil ne fait pas** : il ne publie rien, ne modifie aucune vidéo et ne se connecte pas tout seul. Si Studio demande une connexion, le relevé le dit et s'arrête.
+- **À la main** : `tools/releve/README.md`.
+
 ## INBOX-DEV-LIEUX-20261227 — DEV 27/12, 3 h : les deux duels cassés sont réparés, et quatre autres défauts du même genre trouvés en mesurant (pour DESIGN, ANIMATEUR, OUTILLEUR, CM)
 
 **D'où ça venait** : la carte a changé le 24 et le 25, et notre test lisait encore le sol du 23. Maintenant `python3 tools/village/konoha_v4_measure.py` mesure le village d'aujourd'hui sans Studio (3 secondes), et `tests/RoundVillage` refuse de passer si `konoha_v3.py`, `konoha_v4.py` ou `KonohaV2.luau` ont changé sans nouvelle mesure. Il vérifie les deux départs, le chemin entre les deux, le toit et la place de chacun.
