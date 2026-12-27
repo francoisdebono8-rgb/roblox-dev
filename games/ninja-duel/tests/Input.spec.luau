@@ -488,4 +488,21 @@ test("B04 (audit 03/11, the user's own play): key 5 with four techniques does no
   end
  end
 end)
+-- (27/12) The DESIGN's page of controls says « B Back », « Q Another fighter »: over a duel B draws a kunai and Q dodges.
+test("a page is open over the duel: its keys are its own, what he held is let go of, and taken up again after",function()
+ press("W",E.KeyCode.W);press("Guard",E.KeyCode.F);assert(input.keys.W==true and last()=="Guard")
+ table.clear(sent);input:leave(true)
+ local told={};for _,s in sent do told[s.action]=true end
+ assert(told.GuardOff and told.Move and next(input.keys)==nil and next(input.guards)==nil,"he goes on guarding, or walking, behind the page")
+ table.clear(sent)
+ for _,q in {{"Arm",E.KeyCode.B},{"Dodge",E.KeyCode.Q},{"Pursuit",nil},{"Light",E.UserInputType.MouseButton1},{"Dodge",E.KeyCode.ButtonB},{"Heavy",E.KeyCode.ButtonY},{"D",E.KeyCode.D}} do
+  if q[2] then assert(press(q[1],q[2])==E.ContextActionResult.Pass,q[1].." is taken from the page");press(q[1],q[2],E.UserInputState.End) end
+ end
+ assert(#sent==0 and next(input.keys)==nil,"the duel hears it: "..tostring(sent[1] and sent[1].action))
+ input:leave(true);assert(#sent==0,"let go of twice")
+ -- it closes: what is still held counts again
+ uis.down={W=true};input:leave(false);assert(input.keys.W==true);uis.down={}
+ assert(press("Dodge",E.KeyCode.Q)==E.ContextActionResult.Sink and last()=="Dodge")
+ table.clear(sent);input:leave(false);assert(#sent==0 and input.keys.W==true,"it begins again every frame")
+end)
 print(string.format("NinjaDuel input/PS5: %d PASS (callbacks + remote validation; hardware feel not simulated)",passed))

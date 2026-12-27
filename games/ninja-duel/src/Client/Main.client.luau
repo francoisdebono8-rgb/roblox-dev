@@ -138,8 +138,10 @@ pcall(function()
 	of(function() return ui.creator and ui.creator.leaf or nil end,function() return ui.creator.leaf.button end,function(step) ui.creator.leaf:turn(step) end)
 	of(function() return ui.leaderboard end,function() return ui.leaderboard.close end)
 	of(function() return ui.settings end)
+	of(function() return ui.settings and ui.settings.page or nil end,function() return ui.settings.page:first() end)
 	of(function() return ui.cupEntry end)
 	of(function() return ui.controlsSheet end,function() return ui.controlsSheet.close end)
+	of(function() return ui.controlsSheet and ui.controlsSheet.page or nil end,function() local part=ui.controlsSheet.page.part;return part and part.button end,function(step) local part=ui.controlsSheet.page.part;if part and part.next then part:next(step) end end)
 	of(function() return cupScreen end,function() return if cupScreen.championCard.Visible then cupScreen.championAgain else cupScreen.primary end)
 	Focus.page(function() return if ui.lobbyPanel and ui.lobbyPanel:shown() then ui.lobbyPanel.overlay else nil end,function() return ui.lobbyPanel.closeButton end)
 	Focus.page(function() return if ui.result.Visible then ui.result else nil end,function() return ui.rematchButton end)
@@ -170,6 +172,7 @@ controlModule:Disable()
 local hubClient=nil
 -- (26/11, passe 3, AMB-001) the music and the street's ambience
 local soundscape=nil
+pcall(function() require(script.Parent.Mixer).start() end)
 pcall(function() soundscape=require(script.Parent.Soundscape).new():start() end)
 -- (27/11, passe 4, the OUTILLEUR's robot: a 145 ms frame in a street duel,
 -- all of it in the sound engine, the first time a house broke) The sounds of
@@ -294,6 +297,7 @@ RunService:BindToRenderStep("NinjaDuelCamera",Enum.RenderPriority.Camera.Value,f
 	-- cursor held at the centre could not reach CLOSE) a sheet over the duel
 	-- (the controls, the settings) frees the cursor like the dev panel
 	camera.menuOpen=(dev~=nil and dev.panelOpen==true) or ui:overDuel()
+	input:leave(current.phase=="Duel" and ui:takesKeys())
 	mouse.TargetFilter=player.Character
 	camera:update(current,dt)
 	-- (HUD v3) the two heads filmed live in their cases (Client/FaceCam)

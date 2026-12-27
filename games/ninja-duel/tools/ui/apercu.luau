@@ -685,8 +685,61 @@ local function market()
 	page.step=function() end
 	return ui
 end
+-- (27/12) les commandes (Client/ControlsInk) : ND_UI_KIT (Lion), ND_UI_MANETTE, ND_UI_SUITE (combien de fois « More strings »), ND_UI_MOT : « strings »
+-- (sous un doigt), ND_UI_CAS : « rue » (dans le village et non pendant un duel), ND_UI_APRES
+local function keysPage(fight,duel,plate)
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","PageMenu","FightHud","FightTouch","DuelPage","ControlsSheet","ControlsInk","ControlsKeys","ControlsThumbs"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local kit=process.env.ND_UI_KIT or "Lion"
+	local ui=if process.env.ND_UI_CAS=="rue" then interface() else fight(duel(plate(kit),plate("Mirage")))
+	for _,g in playerGui:GetChildren() do if g.Name=="NinjaTouch" then g.Enabled=false end end
+	if process.env.ND_UI_MANETTE then H.load("Client/Say").hand=function() return "pad" end end
+	local sheet=ui.controlsSheet
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	sheet:show("keys",kit,H.load("Shared/Fighters")[kit],H.load("Shared/MoveGraphs")[kit])
+	local page=sheet.page
+	if not page then print("(commandes) pas de page") return ui end
+	local function run(s) local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(commandes) "..tostring(err));break end;advance(1/60) end end
+	run(1.2)
+	if process.env.ND_UI_MOT then page:turnTo(process.env.ND_UI_MOT);run(1.2) end
+	for _=1,tonumber(process.env.ND_UI_SUITE or "0") do page.part:next(1);run(1) end
+	for _=1,tonumber(process.env.ND_UI_AUTRE or "0") do page:second();run(1) end
+	run(tonumber(process.env.ND_UI_APRES or "") or .6)
+	page.step=function() end
+	return ui
+end
+-- (27/12) les réglages (Client/SettingsInk) : ND_UI_CAS : « dessin » (la maquette : 80, 50, 65, 45, ne pas déranger), « muet » (tout à zéro), « essai »
+-- (la place de test : écrire un problème), « ecrit » (il l'écrit), « seul » (pas de salon) ; ND_UI_LIGNE (1 à 6), ND_UI_MANETTE, ND_UI_APRES
+local function set()
+	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","PagePoses","MovePreview","FightBody","InkBody","FaceCam","FightEnd","DuelPage"} do H.load("Client/"..n) end
+	H.load("Shared/Config").UI4=true
+	local ui=interface()
+	local rgb=roblox.Color3.fromRGB
+	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
+	local case=process.env.ND_UI_CAS or "dessin"
+	local panel=ui.settings
+	local lobby={dnd=case=="dessin",send=function(self,q) self.dnd=q.on end}
+	panel.lobby=function() return if case~="seul" then lobby else nil end
+	panel.testing=function() return case=="essai" or case=="ecrit" or case=="dessin" end
+	for k,v in if case=="muet" then {volume=0,music=0,ambience=0,sensitivity=.4} else {volume=.8,music=.5,ambience=.65,sensitivity=.94} do panel:put(k,v) end
+	panel:show("KONOHA")
+	local page=panel.page
+	if not page then print("(reglages) pas de page") return ui end
+	local t,from=0,os.clock()+5
+	env.os=setmetatable({clock=function() return from+t end},{__index=os})
+	page.t0,page.since=from,from
+	local function run(s) local to=t+s;while t<to do t+=1/60;local ok,err=pcall(page.step,page,1/60);if not ok then print("(reglages) "..tostring(err));break end;advance(1/60) end end
+	run(1.5)
+	for _=2,tonumber(process.env.ND_UI_LIGNE or "1") do page:move(1) end
+	if case=="ecrit" then page:write(true);page.field.Text="The cat on the roof of the ramen shop follows me into the duel" end
+	run(tonumber(process.env.ND_UI_APRES or "") or 2)
+	page.step=function() end
+	return ui
+end
 local SCENES={
 	creation=making,
+	reglages=set,
 	marche=market,
 	duels=function() return duels(process.env.ND_UI_ONGLET or "ladder") end,
 	enligne=people,
@@ -727,7 +780,7 @@ local SCENES={
 	montee=function() return (result(true,{ryo=50,firstWin=false,amount=58,ranked={before=1124,after=1148,delta=24,rank={id="Genin",name="GENIN",from=1100}},rival={name="SUMI",won=true,place=20,from=22,of=33,passed={"SUMI","PAPER YUKI"},next={id="jun",name="JUN THE ECHO",rating=1180},say={who="SUMI",line="Good. You watched me this time."}}})) end,
 	rang=function() return (result(true,{ryo=50,firstWin=false,amount=58,ranked={before=1238,after=1262,delta=24,rankUp=true,purse=400,rank={id="Chunin",name="CHUNIN",from=1250}},rival={name="COPPER TETSU",won=true,place=15,from=17,of=33,passed={"COPPER TETSU"},next={id="ito",name="NINE-FINGER ITO",rating=1265},say={who="COPPER TETSU",line="Ow. That was great."}}})) end,
 	chute=function() return (result(false,{ryo=20,amount=30,ranked={before=1148,after=1133,delta=-15,rank={id="Genin",name="GENIN",from=1100}},rival={name="JUN THE ECHO",won=false,place=21,from=20,of=33,passed={},next={id="jun",name="JUN THE ECHO",rating=1195,why="revenge"},say={who="JUN THE ECHO",line="You fell really nicely."}}})) end,
-	reglages=function() local ui=interface();local p=ui.settings or ui.settingsPanel;if p then p:show("village") end;return ui end,
+	reglages_avant=function() local ui=interface();local p=ui.settings or ui.settingsPanel;if p then p:show("village") end;return ui end,
 	coupe=function() local ui,UI=interface();local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui);b:show(kits,"cup");return ui end,
 	huit=function() local ui,UI=interface();H.load("Client/EightBoard").new(UI.kit,ui.gui):show({beaten={Legion=true,Lion=true},count=2,need=8});return ui end,
 	tableau=function() local ui,UI=interface();local c=H.load("Client/CupScreen").new(ui,function() end,UI.kit);c:render({phase="Bracket",cup={seats={"Legion","GentleFist","Lion","Sand","Leaf","Flashstep","Mirage","Copycat"},me=5,winners={[1]=2,[2]=3},next={match=4,a=7,b=8,roundName="QUARTER-FINAL",lineA="You see the blow. You do not see the one behind it.",lineB="The outcome was decided before you stepped in."},build={spent=100,budget=100}}});return ui end,
@@ -992,6 +1045,7 @@ local SCENES={
 		for _,g in playerGui:GetChildren() do if g.Name=="NinjaTouch" then g.Enabled=false end end
 		if process.env.ND_UI_MANETTE then ui:buildControls("pad") end
 		return ui end,
+	commandes=function() return keysPage(fight,duel,plate) end,
 	attente=function() local ui=interface();ui:render({phase="Queue",queue={since=12,fighter="Leaf",code=process.env.ND_UI_CODE}});return ui end,
 	entrainement=function() return fight(duel(plate("Leaf"),plate("Mirage"),{tutorial={index=3,total=9,title="Break his guard",key="RMB",pad="△",touch="HEAVY",id="break"}})) end,
 	voyou=function() local ui,UI=interface();H.load("Client/RacketPanel").new(UI.kit,ui.gui,function() end):show({id=7,name="Ryoji",line="Your Ryō or we fight.",ask=120,win=200,lose=60,ryo=640},0);return ui end,

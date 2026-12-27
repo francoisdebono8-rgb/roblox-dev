@@ -33,6 +33,7 @@ D.NEW={ladder="DuelWall",players="DuelPeople",ranks="DuelTables"}
 D.SPEC={name="DuelPage",title="DUELS",tabs=D.TABS,new=D.NEW,first="ladder"}
 D.RIDGES,D.BRUSH,D.PALE,D.DIM,D.GREY=Color3.fromHex("#5E79C4"),Color3.fromHex("#4A66B8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF"),Color3.fromHex("#26315C")
 D.REST=.8 -- s
+D.KEY=18  -- px: the smallest key, its letter is then 13
 
 -- ------------------------------------------------------------------ pure
 function D.measures(x:number,y:number):(any,number)
@@ -266,7 +267,8 @@ function D:lay()
 	end
 	local function way(k,word,b,B,letter)
 		local keyed=k.cap.Visible
-		if keyed then k.z=px(B[3]);k.for_=nil;F.write(k,letter);k.cap.Position=UDim2.fromOffset(px(B[1]),low(B[2])) end
+		-- (never so small that its letter is not read)
+		if keyed then k.z=math.max(px(B[3]),D.KEY);k.for_=nil;F.write(k,letter);k.cap.Position=UDim2.fromOffset(px(B[1]),low(B[2]+B[3]/2)-k.z/2) end
 		local tx=if keyed then px(B[1])+k.cap.Size.X.Offset+px(B[4]-B[1]-B[3]) else px(B[4])
 		put(word,tx,low(B[5]),size(B[6]))
 		local tall=math.max(px(48),48)

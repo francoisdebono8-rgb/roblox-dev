@@ -133,6 +133,25 @@ end
 -- (pure) The lens for someone who stands, whole, in a square picture: his skull and his soles where a page counts on them,
 -- whatever stands on his head (it has the room above).
 Cast.SKULL,Cast.SOLE=.2,.933
+-- His own body leaves the street while a page shows him in front of it: not two of him. (MenuScene hides it the same way.)
+function Cast.unseen(on:boolean)
+	pcall(function()
+		local me=Players.LocalPlayer
+		local char=me and me.Character
+		if on and char then
+			local q={parts={},decals={}}
+			for _,d in char:GetDescendants() do
+				if d:IsA("BasePart") then d.LocalTransparencyModifier=1;table.insert(q.parts,d)
+				elseif d:IsA("Decal") and d.Transparency<1 then q.decals[d]=d.Transparency;d.Transparency=1 end
+			end
+			Cast.hidden=q
+		elseif not on and Cast.hidden then
+			for _,d in Cast.hidden.parts do if d.Parent then d.LocalTransparencyModifier=0 end end
+			for d,t in Cast.hidden.decals do if d.Parent then d.Transparency=t end end
+			Cast.hidden=nil
+		end
+	end)
+end
 function Cast.whole(low:number,top:number,turn:number):CFrame
 	local span=(top-low)/(Cast.SOLE-Cast.SKULL)
 	local mid=Vector3.new(0,top-span*(.5-Cast.SKULL),0)

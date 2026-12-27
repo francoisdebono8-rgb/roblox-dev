@@ -123,6 +123,7 @@ test("it waits for Shift+F3, in the village only",function()
 end)
 test("each screen comes in its turn, whole, and stays until he goes on",function()
 	local cover=tour.cover.Next
+	player:SetAttribute("NinjaVolume",.4)
 	assert(tour.cover.Enabled and cover.Size==roblox.UDim2.fromScale(1,1))
 	run(2)
 	local seen={}
@@ -204,6 +205,18 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			press("Return");run(1.2);assert(w.scene=="ask","nothing is asked");press("Return");run(2);assert(w.scene=="done" and page.purse.word.Text=="1,800","nobody answers: "..w.scene.." "..page.purse.word.Text)
 			press("Return");run(1.5);assert(w.scene=="wall" and w.price.Text=="On you" and #sent==0,w.scene.." "..w.price.Text)
 			panel:hide();run(1);assert(page:shown() and page.purse.word.Text=="2,400" and w.price.Text=="600","it does not come back as it was")
+		elseif s.name=="reglages" then
+			-- (what he sets is set; X, the keys, then the settings again; nothing leaves)
+			local panel=ui.settings;local page=panel.page
+			assert(page and page:shown() and not panel.root.Visible and page.rows[1].sum.Text=="40" and page:lines()==6,"no settings: "..tostring(page and page.rows[1].sum.Text))
+			press("Left");assert(player:GetAttribute("NinjaVolume")==.35);press("Down");press("Left");assert(player:GetAttribute("NinjaMusicVolume")==.95)
+			for _=1,3 do press("Down") end;press("Return");assert(panel:calmed()==true);press("Down");press("Return");run(.3);assert(page:is(2) and ui.lobbyPanel.dnd~=true)
+			press("X");run(1);assert(ui:controlsShown() and not page:shown(),"X does not show the keys");ui:toggleControls();run(1);assert(page:shown() and page:is(2),"the settings do not come back")
+			page:write(true);page.field.Text="a hole in the bridge";page:send();panel:hide();run(1);assert(page:shown() and #sent==0,"it does not come back, or it is sent")
+		elseif s.name=="commandes" then
+			-- (his fighter's strings, then another's; closed, it opens again)
+			local page=ui.controlsSheet.page;assert(page and page:shown() and not ui.controls.Visible and page.tab=="keys" and page.kit=="Lion" and not ui.settings:shown(),"no keys")
+			press("E");assert(page.part.at==2);press("Q");run(.3);assert(page.kit~="Lion" and page.part.at==1);press("B");run(.2);assert(page:shown() and page.kit=="Lion" and #sent==0,"it does not come back as it was")
 		elseif s.name=="chemin" then assert(ui.duelBoard.path and ui.duelBoard.path:shown() and not ui.result.Visible,"no way of ranks");assert(ui.duelBoard.path.rival,"nobody to fight on it")
 		else
 			assert(ui.result.Visible and ui.ending.on and ui.ending.shownAt~=nil,s.name..": no end page")
@@ -216,7 +229,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","marche","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","joueurs","classement","marche","nouvelle","niveau","annonces","defi","question","reglages","commandes","chargement","creation","dialogue","voyou","modele","techniques"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()
@@ -225,6 +238,7 @@ test("the village comes back as it was, and nothing was sent",function()
 	assert(not hub.story:shown() and hub.story.done==nil and rawget(hub.story,"onHide")==nil,"the word at the gate is taken for heard")
 	assert(hub.panelOpen==false and not tour.cover.Enabled and not ui.result.Visible and not ui.duelBoard:shown())
 	assert(ui.lastPhaseSeen=="Selection" and #sent==0,"it sent "..#sent.." things")
+	assert(player:GetAttribute("NinjaVolume")==.4 and player:GetAttribute("NinjaMusicVolume")==nil and ui.settings:calmed()==false and ui.settings.volume==.4 and not ui.settings:shown() and not ui:controlsShown() and ui.settings.lobby()==ui.lobbyPanel,"his settings are not as he had them")
 	assert(not gains.drawn.level and not gains.drawn.strip.Visible and not gains.drawn.purseBox.Visible and hub.gainLoud==false and gains.picture.ryo==300 and gains.busyUntil==0,"it keeps something of what he gains")
 	run(1);assert(not H.load("Client/Say").box.Visible and #H.load("Client/Say").list==0 and not H.load("Client/InviteInk").strip.Visible and H.load("Client/PageAsk").q==nil,"it goes on telling him things")
 	local blur=false;for _,d in lighting:GetDescendants() do if d.Enabled==true then blur=true end end

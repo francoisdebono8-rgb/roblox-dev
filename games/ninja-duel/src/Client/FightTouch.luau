@@ -59,6 +59,7 @@ local function action(parent,name,z:number,sign:string?,word:string)
 	s.word.Visible=s.always
 	return s
 end
+T.seal=action -- (Client/ControlsThumbs draws the same ones on his page of controls)
 
 function T.new(touch)
 	local self=setmetatable({touch=touch,on=false,seals={},jutsu={},clock=0,old={}},T)
@@ -99,8 +100,10 @@ function T.new(touch)
 end
 
 -- (TouchControls, when the window or the look changes) the small ones stand under his plate, wherever it ends
+function T.under(view):Vector2 return Vector2.new(12,math.max(100,math.ceil(F.foot(view.X,view.Y))+6)) end
 function T:place(view)
-	self.touch.extras.Position=UDim2.fromOffset(12,if self.on then math.max(100,math.ceil(F.foot(view.X,view.Y))+6) else 100)
+	local at=T.under(view)
+	self.touch.extras.Position=UDim2.fromOffset(at.X,if self.on then at.Y else 100)
 end
 
 -- ------------------------------------------------------------------ on, off

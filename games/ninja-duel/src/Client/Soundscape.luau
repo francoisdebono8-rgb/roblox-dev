@@ -99,24 +99,13 @@ function Soundscape.draw(list,last,roll)
 	return pool[math.clamp(math.floor((roll or 0)*#pool)+1,1,#pool)]
 end
 
--- A player setting (0 to 1), 1 when unset.
-local function setting(name)
-	local v=Players.LocalPlayer and Players.LocalPlayer:GetAttribute(name)
-	return if type(v)=="number" then math.clamp(v,0,1) else 1
-end
-
-local function group(name)
-	local g=SoundService:FindFirstChild(name)
-	if not (g and g:IsA("SoundGroup")) then
-		g=Instance.new("SoundGroup");g.Name=name;g.Parent=SoundService
-	end
-	return g
-end
+-- (the player's settings, and the groups: Client/Mixer)
+local Mixer=require(script.Parent.Mixer)
 
 function Soundscape.new()
 	local self=setmetatable({},Soundscape)
-	self.music=group("NinjaMusic")
-	self.ambience=group("NinjaAmbience")
+	self.music=Mixer.group("NinjaMusic")
+	self.ambience=Mixer.group("NinjaAmbience")
 	self.mood=nil
 	self.channels={}     -- the music playing or fading: {sound, track, gain, target}
 	self.last={}         -- per state, the track last played
@@ -174,8 +163,8 @@ end
 
 -- Every frame: the fades, the place's ambience, the settings.
 function Soundscape:step(dt)
-	self.music.Volume=setting("NinjaMusicVolume")
-	self.ambience.Volume=setting("NinjaAmbienceVolume")
+	self.music.Volume=Mixer.music()
+	self.ambience.Volume=Mixer.street()
 	for i=#self.channels,1,-1 do
 		local ch=self.channels[i]
 		ch.gain=Soundscape.ease(ch.gain,ch.target,dt,1/Soundscape.FADE)

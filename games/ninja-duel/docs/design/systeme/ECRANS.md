@@ -142,11 +142,13 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : `ShopPanel:confirm`. **Mouvement** : le montant descend en roulant (0,4 s) après la réponse du serveur ; `Win` une fois. **Son** : `tie`. **Rouge** : acheter, puis porter. **Dépend de** : rien.
 
 ### Réglages : `reglages`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/SettingsInk`). Écarts dans la boîte INBOX-DEV-REGLAGES-20261227. Pas encore vu dans Studio.
 - **Pourquoi** : chaque réglage est une corde de cloche, la perle est là où il la laisse. Il écoute.
 - **Remplace** : `Client/SettingsPanel`. **Données** : `NinjaVolume`, `NinjaCameraSensitivity`. **Il manque** (DEV) : musique et rue séparées, écran calme ; « ne pas déranger » existe dans `LobbyPanel`. Une ligne sans réglage derrière ne se montre pas.
 - **Gestes** : gauche et droite tirent la corde ; au doigt, la perle fait 44 px. **Son** : la cloche au volume choisi. **Connu** : « Tell us about a problem » n'existe que sur la place de test.
 
 ### Commandes : `commandes`
+- **Statut** : **posé** par le DEV le 27/12 (`Client/ControlsInk`, `ControlsKeys`, `ControlsThumbs`), avec une cinquième ligne par verbe et un mot « Strings » au téléphone. Écarts dans la boîte INBOX-DEV-COMMANDES-20261227. Pas encore vu dans Studio.
 - **Remplace** : `Client/ControlsSheet`. **Données** : `Sheet.groups(device)`, `Sheet.combos`. La page suit l'appareil en main. **Pourquoi** : quatre verbes en tête, une touche par ligne, rien d'autre. **Téléphone** : ses propres boutons, pas un clavier. **Dépend de** : rien.
 
 ### Chargement : `chargement`

@@ -40,7 +40,7 @@ function Input.new(send,getState,toggleLock,camera)
  local function bind(name,keys,callback)
   local list={};for _,code in keys do if code then table.insert(list,code) end end
   CAS:BindActionAtPriority("Ninja"..name,function(_,state,object)
-   if UIS:GetFocusedTextBox() or getState().phase~="Duel" or (name=="Skip" and not getState().tutorial and not getState().lesson) then
+   if self.away or UIS:GetFocusedTextBox() or getState().phase~="Duel" or (name=="Skip" and not getState().tutorial and not getState().lesson) then
     -- (Flight recorder, Debug) a press the client itself let go of.
     if Input.dropped and state==Enum.UserInputState.Begin and name~="MoveStick" and name~="LookStick" then
      table.insert(Input.dropped,{t=os.clock(),name=name,why=if UIS:GetFocusedTextBox() then "textbox" else "phase "..tostring(getState().phase)})
@@ -257,6 +257,7 @@ function Input.new(send,getState,toggleLock,camera)
   local jumping=next(self.jumps)~=nil
   self:reset();send("GuardOff");if jumping then send("JumpOff") end;send("Move",Vector3.zero)
  end
+ self.letGo=blur
  UIS.WindowFocusReleased:Connect(blur)
  -- (Freeze 02/11) Back in the window: the keys still held count again.
  UIS.WindowFocused:Connect(function() self:resync() end)
@@ -288,6 +289,13 @@ function Input:resync()
    if input.KeyCode==Enum.KeyCode.Thumbstick1 and input.Position.Magnitude>.15 then self.stick=Vector2.new(input.Position.X,input.Position.Y) end
   end
  end)
+end
+-- (27/12) The DESIGN's page of controls is open over his duel: what he presses is for the page (B closes it, Q turns to
+-- another fighter). What he held is let go of, as when he leaves the window, and taken up again when it closes.
+function Input:leave(on:boolean)
+ if on==(self.away==true) then return end
+ self.away=on
+ if on then self.letGo() else self:resync() end
 end
 -- The seal page held: keyboard C, pad L2 + R1 (05/11) — the HUD's slip.
 function Input:sealPage()

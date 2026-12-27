@@ -6,6 +6,8 @@
 -- WASD and CTRL, in words of 8 px, under its own buttons.
 -- Opened by TAB, START, or CONTROLS in the settings (UI:toggleControls). The pure part:
 -- Sheet.groups, Sheet.combos, Sheet.cap (tests/ControlsSheet.spec).
+-- (27/12, the DESIGN's V8) Behind the switch the same keys on his page of ink (Client/ControlsInk): this sheet holds it, whoever
+-- opens, closes or asks speaks to it (Sheet:show, hide, shown). Its pure part: Sheet.verbs, Sheet.strings, Sheet.caps.
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Controls=require(Shared.Controls)
 local Text=require(Shared.Text)
@@ -96,6 +98,72 @@ function Sheet.combos(graph,device:string)
 	if routes.airUp then add(1,jump,"Carry him on",true) end
 	return out
 end
+-- ---- for the page of ink (maquettes/a-integrer/commandes*): four verbs, a key to a line, in the DESIGN's words
+-- `keys`, `pad`: the device's own words, else `act`'s key; {key, words}: said otherwise for that one. The fifth line of each is
+-- ours: a duel needs it and the drawing has it not. {long, short}: the short one where there is no room.
+Sheet.PAGE={
+	{"Move",{
+		{"Walk",keys="WASD",pad="L stick"},
+		{"Run, held",keys="SHIFT",pad={"L3","Run, on or off"}},
+		{"Jump",act="Jump"},
+		{"Let go of a wall",act="WallDetach"},
+		{"Lock on him, one tap",keys="SHIFT",pad={"R3","Lock on him"}},
+	}},
+	{"Strike",{
+		{"Strike",act="Light"},
+		{"Heavy blow",act="Heavy"},
+		{{"Grab and throw, or break his","Grab and throw"},act="Grab",pad={"L1 + □","Grab, or break his"}},
+		{"Chase him",act="Pursuit"},
+		{"Kunai in hand",act="Arm"},
+	}},
+	{"Defend",{
+		{"Guard, held",act="Guard"},
+		{"Dodge",act="Dodge"},
+		{"Swap out, when hit",keys="X",pad="D-pad →"},
+		{"Fake a heavy blow",act="Feint"},
+		{"Awaken, when hurt",act="Awaken"},
+	}},
+	{"Powers",{
+		{"Your techniques",keys="1 2 3 4",pad="R1 + □ △ ○ ×"},
+		{"Your last strength",act="Ultimate"},
+		{"Chakra, held",act="Chakra"},
+		{"Throw a tool",act="Tool"},
+		{"Hand seals, held",keys="C + 1 2 3 4",pad={"L2 + R1","Hand seals, held"}},
+	}},
+}
+Sheet.CAPS={LMB="Click",RMB="R click",SHIFT="Shift",SPACE="Space"}
+-- What is written on a key of that page: « Click », « W A S D ». (`Controls.KeyLabel` and `PadLabel` are already this keyboard's
+-- and this pad's: only our own words are read again for them.)
+function Sheet.caps(key:string):string
+	return Sheet.CAPS[key] or (if #key==4 and string.match(key,"^%u+$") then string.sub((string.gsub(key,"."," %0")),2) else key)
+end
+function Sheet.capOf(act:string,device:string):string return Sheet.caps((if device=="pad" then Controls.PadLabel[act] else Controls.KeyLabel[act]) or "") end
+-- Its columns for a keyboard or a pad: {{title, rows={{say={long, short?}, key}}}}.
+function Sheet.verbs(device:string)
+	local out={}
+	for _,g in Sheet.PAGE do
+		local rows={}
+		for _,r in g[2] do
+			local own=r[device]
+			local key,say=if type(own)=="table" then own[1] else own,if type(own)=="table" then own[2] else r[1]
+			key=if key then Sheet.caps(if device=="pad" then Controls.padText(key) else Controls.localize(key)) else Sheet.capOf(r.act,device)
+			table.insert(rows,{say=if type(say)=="table" then say else {say},key=key})
+		end
+		table.insert(out,{title=g[1],rows=rows})
+	end
+	return out
+end
+-- A fighter's strings for that page, press after press: {{say, acts={"Light","Light","Heavy"}}}. The three of the drawing first,
+-- then the others on the ground, then the air's.
+function Sheet.strings(graph)
+	local routes=(graph or {}).routes or {}
+	local out={}
+	local function add(has,hits,last,say) if has then local acts=table.create(hits,"Light");table.insert(acts,last);table.insert(out,{acts=acts,say=say}) end end
+	add(true,2,"Heavy","Launch him");add(routes.side,2,"Dodge","Get behind him");add(routes.down,3,"Heavy","Sweep his legs")
+	add((graph or {}).heavyAfterOne,1,"Heavy","Hit hard, early");add(routes.up,2,"Jump","Go up with him");add((graph or {}).disengage,2,"Tool","Step back, throw")
+	add(routes.airDown,1,"Heavy","In the air: smash him down");add(routes.airSide,1,"Dodge","In the air: change sides");add(routes.airUp,1,"Jump","In the air: carry him on")
+	return out
+end
 -- A cap's width for its word, in the page's units.
 function Sheet.cap(word:string,size:number):number
 	local n=utf8.len(word) or #word
@@ -183,6 +251,29 @@ function Sheet:putWords(word,x,y,w,h,size,color,font)
 	t.ZIndex=77;t.TextScaled=true;kit.create("UITextSizeConstraint",t,{MaxTextSize=size,MinTextSize=9})
 	table.insert(self.drawn,t)
 	return t
+end
+-- ---- open, closed
+-- (27/12) the DESIGN's page, made the first time it is asked for
+function Sheet:pageOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.page==nil then
+		local ok,made=pcall(function() return require(script.Parent.ControlsInk).open(self) end)
+		if not ok then warn("[ControlsInk] "..tostring(made)) end
+		self.page=ok and made or false
+	end
+	return if on and self.page then self.page else nil
+end
+function Sheet:shown():boolean return self.root.Visible or (self.page~=nil and self.page~=false and self.page:shown()) end
+function Sheet:show(device,id,def,graph)
+	local page=self:pageOf()
+	if page then self.root.Visible=false;page:show(id) return end
+	self:draw(device,id,def,graph)
+	self.root.Visible=true
+end
+function Sheet:hide()
+	self.root.Visible=false
+	if self.page and self.page:shown() then self.page:hide() end
 end
 -- `device`: "keys", "pad" or "touch"; `id` his kit; `def` it (Shared/Fighters); `graph`.
 function Sheet:draw(device,id,def,graph)

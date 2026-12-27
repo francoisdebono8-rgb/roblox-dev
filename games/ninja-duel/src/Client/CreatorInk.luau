@@ -17,6 +17,7 @@ local F=require(script.Parent.FightHud)
 local Menu=require(script.Parent.PageMenu)
 local Page=require(script.Parent.DuelPage)
 local Cast=require(script.Parent.PageCast)
+local Blade=require(script.Parent.InkBlade)
 local C=I.C
 local Q={}
 Q.__index=Q
@@ -35,7 +36,6 @@ Q.PHONE={w=844,h=390,blade={.56,.42,6.3},him={228,432,-21},stroke={-6,40,268,50}
 	disc={476,92,82,104,92,6},under={.2,1.02,.6,6},name={468,302,17},line={468,321,13.5},turn={437,806,179,22},marks={816,298,17,7},
 	chance={468,358,15},go={640,330,192,50,727.4,361.5,16},ridges={.42,.56,.60,.46},brush={563.2,-46.8,288.6}}
 Q.CUT={gap=.5/14,shift=1.15/14}
-Q.SLICES=14 -- the ridges stop at the blade: cut in as many
 Q.TURN=20   -- how much of his side is seen (degrees)
 Q.HANGS=1   -- the disc under which he puts his clothes on: always one that is on the screen
 Q.TIME={open=.34,close=.24,lift=.22,change=.18}
@@ -48,7 +48,7 @@ Q.WHEEL=.16 -- s between two turns of a wheel
 Q.VEIL=.12
 Q.BLUR=9
 Q.EYE=Vector3.new(0,7.2,-8) -- the lens, from where one comes in (the street is ahead of it)
-Q.PALE,Q.DIM,Q.RIDGES,Q.BRUSH=Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF"),Color3.fromHex("#5E79C4"),Color3.fromHex("#4A66B8")
+Q.PALE,Q.DIM=Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF")
 -- what a disc shows of a slot: a piece of clothing from near, else his head
 Q.PIECE={top=true,bottom=true,feet=true}
 -- what is on him in a disc: only what is seen there
@@ -60,10 +60,6 @@ function Q.measures(x:number,y:number):(any,number)
 	local M=if y<560 and x>y then Q.PHONE else Q.WIDE
 	return M,math.min(x/M.w,y/M.h)
 end
--- The blade is held by the right edge with what is written there, and goes on at its own slant in a taller window: where it is
--- at a height of the screen (px), and its slant (radians).
-function Q.edge(M,w:number,u:number,y:number):number return w-M.w*u*(1-M.blade[1])-M.w*(M.blade[1]-M.blade[2])*y/M.h end
-function Q.lean(M):number return math.atan(M.w*(M.blade[1]-M.blade[2])/M.h) end
 -- What a word shows, three by three: a kind of clothing starts its own row.
 function Q.rows(step,options):{{any}}
 	local out={}
@@ -123,12 +119,8 @@ function Q.new(panel)
 	self.ground=ground
 	self.veil=K.make("Frame",ground,{Name="Veil",BackgroundColor3=C.night,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.fromScale(1,1),ZIndex=1})
 	-- the night, held by the blade: they come together
-	local hold=K.make("Frame",ground,{Name="Hold",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=2})
-	self.hold=hold
-	self.night=K.make("Frame",hold,{Name="Night",BackgroundColor3=C.night,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=2})
-	self.ridges={};for i=1,Q.SLICES do self.ridges[i]=I.draw(hold,"ridges",Q.RIDGES,{ImageTransparency=.74,ZIndex=3}) end
-	self.brush=I.draw(hold,"sp_dressing",Q.BRUSH,{ImageTransparency=.45,ZIndex=4})
-	self.blade=K.make("Frame",hold,{Name="Blade",BackgroundColor3=C.ivory,BorderSizePixel=0,AnchorPoint=Vector2.new(.5,.5),ZIndex=5})
+	local b=Blade.new(ground,{brush="sp_dressing",ink=.45})
+	self.cut=b;self.hold,self.night,self.ridges,self.brush,self.blade=b.hold,b.night,b.ridges,b.brush,b.blade
 	-- (every click stops here: none reaches the gate behind)
 	local root=K.make("TextButton",gui,{Name="CreatorPage",Text="",AutoButtonColor=false,Selectable=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,Active=true,ZIndex=78})
 	self.root=root
@@ -423,34 +415,10 @@ function Q:lay()
 	local function size(v) return math.max(v*F.EM*u,K.LEAST.read) end
 	local function put(t,x,baseline,z) t.TextSize=z;t.Size=UDim2.fromOffset(if t.AutomaticSize==Enum.AutomaticSize.None then t.Size.X.Offset else 0,z);t.Position=UDim2.fromOffset(x,baseline-z*F.BASE/F.EM) end
 	-- the blade, the night at its right
-	local lean=Q.lean(M)
-	local nx,ny=math.cos(lean),math.sin(lean)
-	local function edge(y) return Q.edge(M,W,u,y) end
-	local thick=math.max(2,px(M.blade[3])*math.cos(lean))
-	self.edgeAt=edge
-	local long=math.sqrt(glass.X^2+glass.Y^2)*1.3
-	local at=Vector2.new(edge(H/2),H/2)+off
-	local wide=glass.X*1.2
-	self.night.Size=UDim2.fromOffset(wide,long);self.night.Rotation=math.deg(lean)
-	local c=at+Vector2.new(nx,ny)*(wide/2);self.night.Position=UDim2.fromOffset(c.X,c.Y)
-	self.blade.Size=UDim2.fromOffset(thick,long);self.blade.Rotation=math.deg(lean)
-	c=at-Vector2.new(nx,ny)*(thick/2);self.blade.Position=UDim2.fromOffset(c.X,c.Y)
-	self.away=glass.X-math.min(edge(0),edge(H))-off.X+px(40)
-	-- the ridges stop at the blade, which hides their steps
-	local g=M.ridges
-	local x0,y0,w,h=glass.X-(1-g[1])*M.w*u,off.Y+low(g[2]*M.h),g[3]*M.w*u,g[4]*M.h*u
-	-- (they go on as far as the blade's foot on a wide window)
-	local reach=glass.X-(off.X+edge(H))
-	if reach>(1-g[1])*M.w*u then local k=reach/((1-g[1])*M.w*u);x0=glass.X-reach;w*=k end
-	for i,s in self.ridges do
-		local a,b=math.floor(h*(i-1)/Q.SLICES),math.floor(h*i/Q.SLICES)
-		local from=math.max(0,off.X+edge(y0-off.Y+(a+b)/2)-thick*.5-x0)
-		s.Position=UDim2.fromOffset(x0+from,y0+a);s.Size=UDim2.fromOffset(math.max(0,w-from),b-a)
-		s.ImageRectOffset=Vector2.new(800*from/w,320*a/h);s.ImageRectSize=Vector2.new(math.max(1,800*(1-from/w)),320*(b-a)/h)
-	end
-	local b=M.brush;self.brush.Size=UDim2.fromOffset(px(b[3]),px(b[3]));self.brush.Position=UDim2.fromOffset(off.X+right(b[1]),off.Y+px(b[2]))
+	self.cut:lay(M,view,u,off,glass)
+	self.edgeAt=self.cut.edge
 	-- him
-	b=M.him;self.stage.Size=UDim2.fromOffset(px(b[2]),px(b[2]));self.stageAt=Vector2.new(px(b[1]-b[2]/2),low(b[3]));self.stage.Position=UDim2.fromOffset(self.stageAt.X,self.stageAt.Y)
+	local b=M.him;self.stage.Size=UDim2.fromOffset(px(b[2]),px(b[2]));self.stageAt=Vector2.new(px(b[1]-b[2]/2),low(b[3]));self.stage.Position=UDim2.fromOffset(self.stageAt.X,self.stageAt.Y)
 	-- the guard's word, under Roblox's own buttons
 	local z=size(M.say[3])
 	local down=if K.bar()>0 then math.max(0,60-(px(M.say[2])-z*.8)) else 0
@@ -659,7 +627,7 @@ function Q:step(dt:number)
 	self.rested=if t>Q.LATE and out==0 then self.laid else nil
 	-- (it comes out of the night, and goes back into it)
 	self.veil.BackgroundTransparency=(1-Q.VEIL)*ease(t,.02,.3)*(1-out)
-	self.hold.Position=UDim2.fromOffset((1-come+out*out)*self.away,0)
+	self.cut:come(come-out*out)
 	local function see(from,long) return 1-ease(t,from,long)*stay end
 	local g=see(.22,.2);self.stroke.ImageTransparency=.06+.94*g;self.guard.TextTransparency=g
 	self.title.gui.Visible=t>.16 and out<.3

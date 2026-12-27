@@ -780,7 +780,9 @@ function UI.new(parent,send)
 			local made,panel=pcall(SettingsPanel.new,UI.kit,self.gui,send)
 			if made then
 				self.settings=panel
-				panel.onControls=function() if not self.controls.Visible then self:toggleControls() end end
+				panel.onControls=function() if not self:controlsShown() then self:toggleControls() end end
+				panel.onCalm=function(low) self:calm(low) end
+				panel.lobby=function() return self.lobbyPanel end
 			end
 		end
 		-- (DESIGN 23/11, step 4) the tournament's entry: his build of 100 points
@@ -1344,13 +1346,12 @@ function UI.new(parent,send)
 	-- (23/12: Client/ControlsSheet, for the device in hand; a phone opens it from
 	-- the settings)
 	self.controlsSheet=require(script.Parent.ControlsSheet).new(UI.kit,self.gui,{
-		close=function() if self.controls.Visible then self:toggleControls() end end,
+		close=function() if self:controlsShown() then self:toggleControls() end end,
 		-- (B1 lot 3, B0 defect 8) EFFECTS FULL / LOW: fewer particles, no screen
 		-- tint, a calmer lens (lighter phones; a duel judged with and without).
 		effects=function()
 			local low=not (FXKit and FXKit.calm)
-			if FXKit then FXKit.setLow(low) end
-			if self.onEffects then self.onEffects(low) end
+			self:calm(low)
 			return if low then "EFFECTS: LOW" else "EFFECTS: FULL"
 		end})
 	self.controls=self.controlsSheet.root
@@ -1537,6 +1538,11 @@ function UI:refreshSelection()
 	end
 	self.routeNote.Text=if p.Routes then KitTexts.name(self.player).." STRINGS  "..Controls.localize(p.Routes) else ""
 end
+-- The calm screen (the controls' sheet, the settings): fewer sparks, no tint, a lens that keeps still.
+function UI:calm(low:boolean)
+	if FXKit then FXKit.setLow(low) end
+	if self.onEffects then self.onEffects(low) end
+end
 -- The controls sheet (Client/ControlsSheet): opened over any screen, built for the
 -- device in hand ("keys", "pad", "touch") and the fighter being played.
 function UI:buildControls(device)
@@ -1549,8 +1555,11 @@ function UI:buildControls(device)
 	-- WORKER) in the village: the kit he walks with (Client/HubClient)
 	local walks=if not own and not self.selection.Visible and self.walkKit then self.walkKit() else nil
 	local id=walks or (if self.selection.Visible or not own then self.player else h.fighterId)
-	self.controlsSheet:draw(device,id,Fighters[id or ""],MoveGraphs[id or ""] or {})
+	self.controlsSheet:show(device,id,Fighters[id or ""],MoveGraphs[id or ""] or {})
 end
+function UI:controlsShown():boolean return self.controlsSheet~=nil and self.controlsSheet:shown() end
+-- (27/12) A page of the DESIGN's takes his keys, over a duel too (Client/Input:leave).
+function UI:takesKeys():boolean local page=self.controlsSheet and self.controlsSheet.page;return page~=nil and page~=false and page:shown() end
 -- (DEC-032) The seal slip. (04/11, user: « une 2e page de jutsu ») The seal
 -- jutsu are a second page of the four jutsu keys: keyboard C held + 1-5, pad
 -- L2 + R1 held + □ △ ○ × (D-pad ↑ for a fifth; 05/11: it was R1 + L1, which
@@ -1602,7 +1611,7 @@ end
 -- (27/11) A sheet open over the duel that needs the cursor: the controls,
 -- the settings.
 function UI:overDuel()
-	if self.controls and self.controls.Visible then return true end
+	if self:controlsShown() then return true end
 	local ok,shown=pcall(function() return self.settings and self.settings:shown() end)
 	return ok and shown==true
 end
@@ -1615,7 +1624,7 @@ function UI:controlsAllowed()
 	return true
 end
 function UI:toggleControls()
-	local open=not self.controls.Visible
+	local open=not self:controlsShown()
 	if open and not self:controlsAllowed() then return end
 	if open then
 		local device="keys"
@@ -1624,8 +1633,9 @@ function UI:toggleControls()
 			if Controls.isGamepad(last) then device="pad" elseif last==Enum.UserInputType.Touch or UIS.TouchEnabled and not UIS.KeyboardEnabled then device="touch" end
 		end)
 		self:buildControls(device)
-	end
-	self.controls.Visible=open
+	else self.controlsSheet:hide() end
+	-- (the DESIGN's page finds its own place for a pad)
+	if self.controlsSheet.page and self.controlsSheet.page:shown() then return end
 	local close=self.controlsSheet.close
 	if open then pcall(function() GuiService.SelectedObject=close end)
 	elseif GuiService.SelectedObject==close then pcall(function() GuiService.SelectedObject=nil end) end
@@ -2458,7 +2468,7 @@ function UI:render(data)
 		if self.lastPhase~=nil then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
 		if data.phase=="Result" then self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
-		if self.controls.Visible then self:toggleControls() end
+		if self:controlsShown() then self:toggleControls() end
 		local target=if data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then self.rematchButton
 			elseif data.phase=="Queue" then self.cancelButton else nil
 		-- Only a button that is on screen can take the focus (the engine warns

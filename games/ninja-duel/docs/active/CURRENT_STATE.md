@@ -1,3 +1,10 @@
+**DEV, 27/12 : les commandes du DESIGN (`commandes`) sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-COMMANDES-20261227.
+- `Client/ControlsInk`, `ControlsKeys`, `ControlsThumbs`, tenus par `Client/ControlsSheet` ; `tests/ControlsInk` (9). La page suit ce qu'il a en main. Pendant un duel elle prend ses touches (`Input:leave`, `tests/Input`) ; l'ancienne feuille, elle, n'a pas changé.
+
+**DEV, 27/12 : les réglages du DESIGN (`reglages`) sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-REGLAGES-20261227.
+- `Client/SettingsInk`, tenu par `Client/SettingsPanel` ; `Client/InkBlade` (la lame, commune avec « Qui es-tu ? ») ; `tests/SettingsInk` (11). Les réglages durent la partie, comme avant : rien n'est gardé d'une fois sur l'autre.
+- **Aussi dans le jeu public dès la prochaine mise à jour** : le réglage « SOUND » ne changeait presque rien ; il agit maintenant sur tous les sons (`Client/Mixer`, `tests/Soundscape`).
+
 **DEV, 27/12 : le marché en Ryō du DESIGN (`marche`), sa question et son reçu (`achat`, `achat-fait`) sont dans le jeu, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-MARCHE-20261227.
 - `Client/MarketInk`, `MarketWall`, `MarketPoster`, `MarketTill`, `Shared/Stall`, tenus par `Client/ShopPanel` ; `tests/Stall` (7), `tests/MarketInk` (22). Le serveur n'a pas changé : la page demande, il vend. La boutique en Robux garde son ancienne carte.
 - **Aussi dans le jeu public dès la prochaine mise à jour** : les cadres autour du visage, vendus de 900 à 1 500 Ryō, ne se voyaient nulle part depuis le 21/11 ; ils sont autour du portrait pendant le combat, chez les deux adversaires.

@@ -338,6 +338,8 @@ function Hub.new(ui,camera,send,controls)
 		-- (27/12) the DESIGN's market tells the same key
 		local market=self.ui.shopPanel and self.ui.shopPanel.market
 		if key==Enum.KeyCode.B and not processed and market and market:shown() then market:back() return end
+		local set=self.ui.settings
+		if key==Enum.KeyCode.B and not processed and set and set.page and set.page:shown() then set:back() return end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
@@ -666,7 +668,7 @@ function Hub:anyPanel()
 		-- (23/12, seen in Studio: PLAYERS ONLINE over the goal, the map and the scroll)
 		or (ui.lobbyPanel and ui.lobbyPanel:shown()) or (ui.wardrobe and ui.wardrobe:shown()) or (ui.cupEntry and ui.cupEntry:shown())
 		or (ui.dressing and ui.dressing:shown()) or (ui.dojo and ui.dojo:shown())
-		or (ui.controls and ui.controls.Visible) or false
+		or (ui.controlsSheet and ui.controlsSheet:shown()) or false
 end
 -- Controls and lens: the village walk, or the board (the roster) over it.
 function Hub:apply()

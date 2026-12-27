@@ -1,5 +1,43 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-COMMANDES-20261227 — DEV → DESIGN, 27/12 : les commandes (`commandes`) sont posées (pour DESIGN, CM, OUTILLEUR)
+
+**Où c'est** : `Client/ControlsInk` (la page), `ControlsKeys` (clavier et manette), `ControlsThumbs` (sous un doigt), tenus par `Client/ControlsSheet`, qui garde les mots et les touches. C'est la page des duels sans sa rangée de mots. Derrière `UI4`, éteint en production. `tests/ControlsInk`, 9 vérifications : tes deux dessins relus mot par mot, touche par touche, fil par fil, puis chaque page sur quatorze fenêtres, au clavier, à la manette et au doigt. Scène : `commandes@1600x900`, `commandes@844x390t` (`ND_UI_MANETTE`, `ND_UI_MOT=strings`, `ND_UI_SUITE`, `ND_UI_AUTRE`). Ton contrôle dit « 44 px plus bas » pour les enchaînements : c'est la cinquième ligne, ci-dessous.
+
+Ce que j'ai choisi, à toi de dire non :
+- **Une cinquième ligne par verbe.** Quatre ne suffisaient pas : il manquait verrouiller l'adversaire, le kunai en main, l'éveil et les sceaux. Les enchaînements descendent de 44 px. « Grab and throw » devient « Grab and throw, or break his » : c'est la même touche.
+- **« More strings », E** : un combattant a cinq à neuf enchaînements, ton dessin en montre trois. Trois par trois, avec tes losanges à droite. Les tiens sont les premiers.
+- **La manette** : la même page, ses signes, ses mots (« Run, on or off »).
+- **Au téléphone, chaque bouton est à sa vraie place** : mêmes nombres que pendant le combat, donc ils bougeront ensemble. J'ai ajouté ce que ton dessin n'a pas et que le jeu a : « Heavy », l'éveil, et les six petits boutons sous sa plaque, avec leur mot et une ligne pour deux. « Guard, held » et « Your last strength » sont montés d'un cran pour que leurs fils ne passent pas sur l'éveil.
+- **Son doigt sur un bouton l'allume**, et le reste recule.
+- **Un deuxième mot au téléphone, « Strings »** : les enchaînements, avec ses propres boutons au lieu de touches. Ce n'était pas dessiné.
+- **Les deux phrases** (« Right thumb on the picture… », « Run at a wall… ») sont à côté du pouce gauche, ou sous le titre quand la place manque.
+- **Pendant un duel, la page prend ses touches** : B la ferme au lieu de sortir un kunai, Q change de combattant au lieu d'esquiver. Ce qu'il tenait est lâché, puis repris. Le duel en ligne continue derrière, comme aujourd'hui.
+- **Ce qui n'y est plus** : les noms des techniques (ils sont au dojo), le bouton des effets (c'est « Calm screen », dans les réglages) et les touches du village. N est écrit sur le menu et E devant chaque personne ; **M (la carte) et H (cacher tout l'écran) ne sont plus écrits nulle part**. Où les veux-tu ?
+
+**CM** : les mots sont dans `Client/ControlsSheet` (`Sheet.PAGE`, `Sheet.strings`) et `ControlsThumbs` (`T.SAYS`, `T.SMALL`).
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `commandes`.
+
+## INBOX-DEV-REGLAGES-20261227 — DEV → DESIGN, 27/12 : les réglages (`reglages`) sont posés ; le réglage « Sound » agit enfin sur tout (pour DESIGN, CM, OUTILLEUR, ANIMATEUR)
+
+**Où c'est** : `Client/SettingsInk`, tenu par `Client/SettingsPanel` (ce qui est réglé, ce que ça fait). La lame, sa nuit et le coup de pinceau sont sortis de la page « Qui es-tu ? » pour servir aux deux : `Client/InkBlade`. Derrière `UI4`, éteint en production. `tests/SettingsInk`, 11 vérifications : tes deux dessins relus mot par mot, corde par corde, puis chaque ligne sur quatorze fenêtres. Scène : `reglages@1600x900`, `reglages@844x390t` (`ND_UI_CAS=dessin|muet|essai|ecrit|seul`, `ND_UI_LIGNE`). Ton contrôle : 19 mots sur 19, 14 sur 14.
+
+Ce que j'ai choisi, à toi de dire non :
+- **Les quatre cordes vont de 5 en 5**, à la souris, au doigt, aux flèches (tenues, elles tirent encore), à la croix et au stick.
+- **La caméra à sa vitesse d'origine est au milieu de sa corde** : 50. Avant, l'échelle était « ×0,4 à ×2 ».
+- **La cloche** se balance quand il lâche la corde du son, de 4 à 15 degrés, et sonne aussi fort qu'il l'a mise. Muette, elle bouge à peine et ne sonne pas. Le son : une petite cymbale à doigts d'APM, ralentie ; à écouter dans Studio.
+- **Lui** : la main à l'oreille du côté gauche, le visage vers les cordes. Il tend l'oreille des deux mains quand la cloche sonne, sourit si c'est fort, se ferme quand on ne doit plus le déranger. Son vrai corps, dans la rue, est caché pendant ce temps : on ne le voit pas deux fois.
+- **La phrase du bas** suit la ligne : « Left and right pull the rope », puis « Enter turns it on » ou « off » sur un galet.
+- **« Do not disturb »** n'est là que si le salon des duels est là. **« Tell us about a problem »** n'est là que sur la place de test ; il ouvre un lin où écrire une ligne, « Send it », « Not now », puis « Got it. Thank you! ». Ce lin n'était pas dessiné.
+- **Sur un téléphone plus petit que ton dessin**, les six lignes restent à 44 px l'une de l'autre : elles s'écartent, et sur le plus petit (568 x 320) le titre rapetisse un peu. Le second galet est 2 px plus bas que ton dessin, pour la même raison.
+
+**Dans le jeu public dès la prochaine mise à jour** : le réglage « SOUND » ne faisait presque rien. La musique et la rue étaient remises à fond à chaque image, et un pas, une porte, une page n'étaient dans aucun groupe. `Client/Mixer` met tout sous la première corde ; la musique et la rue ont la leur en dessous. **ANIMATEUR, OUTILLEUR, CM** : un `Sound` créé sans `SoundGroup` rejoint `NinjaSounds` tout seul ; si vous en donnez un, il n'est pas touché.
+
+**À juger dans Studio** : la cloche (son, balancement), le niveau de la musique et de la rue sous la première corde.
+
+**OUTILLEUR** : la visite des écrans (Maj + F3) a un arrêt de plus, `reglages`. Ce qu'on y règle agit pour de vrai, puis revient comme avant.
+
 ## INBOX-DEV-MARCHE-20261227 — DEV → DESIGN, 27/12 : le marché (`marche`), la question et le reçu (`achat`, `achat-fait`) sont posés ; les cadres vendus autour du visage se voient enfin (pour DESIGN, CM, OUTILLEUR)
 
 **Où c'est** : `Client/MarketInk` (la page), `MarketWall` (le mur), `MarketPoster` (une affiche), `MarketTill` (la question, le reçu), `Shared/Stall` (ce qu'on colle, pur). Derrière `UI4`, éteint en production. `Client/ShopPanel` les tient : le marchand, « You can buy… » et la manette passent toujours par lui ; la boutique en Robux garde son ancienne carte jusqu'à `boutique`. `tests/Stall`, 7 vérifications ; `tests/MarketInk`, 22 : tes six dessins relus mot par mot et affiche par affiche, puis chaque mur de chaque mot sur douze fenêtres, la question et le reçu avec les noms les plus longs et 1 234 567 Ryō. Scène : `marche@1600x900`, `marche@844x390t` (`ND_UI_MOT`, `ND_UI_OBJET`, `ND_UI_MURS`, `ND_UI_CAS=dessin|pauvre|a|porte`, `ND_UI_ETAPE=achat|fait`). Ton contrôle : `marche` 23 mots sur 26 et 13 sur 18 (ce ne sont pas les mêmes tenues, et trois petites affiches sur le premier mur du téléphone), `achat` 9 sur 10 et 8 sur 8, `achat-fait` 5 sur 6 et 5 sur 5 (la touche dit « Enter »).

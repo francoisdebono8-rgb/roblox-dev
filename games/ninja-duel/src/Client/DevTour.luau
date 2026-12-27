@@ -145,6 +145,11 @@ Tour.SCREENS={
 	{name="annonces",say="Ce que le village te dit",open=function(T) T:announce() end,shut=function(T) T:hushed() end},
 	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
+	-- (27/12, V8) what he sets there is heard there, and put back as it was when he goes on
+	{name="reglages",say="Les réglages (flèches ; Entrée ; X : les touches, Tab pour revenir)",open=function(T) T:tunes() end,shut=function(T) T:tuned() end},
+	-- (27/12, V8) what each key does, for what he has in hand
+	{name="commandes",say="Les touches (Q : un autre ninja ; E : d'autres enchaînements)",open=function(T) T.saying=function() if not T.ui:controlsShown() then T.ui:toggleControls() end end;T.saying() end,
+		shut=function(T) T.saying=nil;if T.ui:controlsShown() then T.ui:toggleControls() end end},
 	-- (27/12, V8) his scrolls, with points to spend: what he learns there is answered there, and forgotten
 	{name="techniques",say="Tes techniques (flèches ; Entrée : apprendre ; Q : un autre ninja ; N : tes arts)",open=function(T) T:trains() end,shut=function(T) T:trained() end},
 	-- (26/12) his very first minutes
@@ -276,6 +281,36 @@ function Tour:asked()
 		Ask.show({word="GIVE UP?",lines={"You leave the tournament and lose your place","You can enter again whenever you like"},yes="Stay",no="Leave",brush="duels",him=true},{})
 	end
 	self.saying()
+end
+-- The settings: his own, moved for real while he is there. Nobody is told that he wants to be left alone, no line leaves.
+function Tour:tunes()
+	local panel=self.ui.settings
+	if not panel then return end
+	local me=Players.LocalPlayer
+	local was={send=panel.send,lobby=panel.lobby,calm=panel:calmed(),values={}}
+	for kind,name in require(script.Parent.SettingsPanel).ATTRIBUTE do was.values[kind]={me:GetAttribute(name)} end
+	self.tuning=was
+	local alone={dnd=false}
+	function alone:send(q) if q.op=="dnd" then self.dnd=q.on end end
+	panel.send=function() end
+	panel.lobby=function() return alone end
+	self.saying=function() if not panel:shown() and not self.ui:controlsShown() then panel:show("KONOHA") end end
+	self.saying()
+end
+function Tour:tuned()
+	self.saying=nil
+	local panel,was=self.ui.settings,self.tuning
+	self.tuning=nil
+	if not (panel and was) then return end
+	if self.ui:controlsShown() then self.ui:toggleControls() end
+	if panel:shown() then panel:hide() end
+	panel.send,panel.lobby=was.send,was.lobby
+	if panel:calmed()~=was.calm then panel:calm(was.calm) end
+	local me=Players.LocalPlayer
+	for kind,name in require(script.Parent.SettingsPanel).ATTRIBUTE do
+		local v=was.values[kind][1]
+		if me:GetAttribute(name)~=v then panel:put(kind,v or 1);me:SetAttribute(name,v) end
+	end
 end
 -- A thief before him: one of those of the streets, with an offer of his own. Answered, or once his stroke is burnt, he comes back.
 Tour.THIEF={name="SLY TANUKI",ask=80,win=60,lose=120,ryo=1240,seconds=8}

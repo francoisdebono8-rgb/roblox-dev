@@ -1,10 +1,11 @@
 -- SETTINGS (DESIGN, step 5, DEC-049): the sound, the camera's sensitivity, the way
 -- to the controls (Client/ControlsSheet), and on the test place REPORT A PROBLEM. A
--- page of the manga.
+-- page of the manga. (27/12) With the DESIGN's screens on, the page is Client/SettingsInk, held here: what is set,
+-- and what it does, stay this module's.
 --
 -- What it sets, for the DEV to read (attributes on the LocalPlayer, kept for
--- the session): NinjaVolume (0..1, also applied to SoundService's groups and
--- loose sounds here) and NinjaCameraSensitivity (0.4..2). REPORT sends
+-- the session): NinjaVolume, NinjaMusicVolume, NinjaAmbienceVolume (0..1, Client/Mixer
+-- makes them heard) and NinjaCameraSensitivity (0.4..2). REPORT sends
 -- "Report" {text, where} — the DEV records it (the test place's button).
 local S={}
 S.__index=S
@@ -13,11 +14,22 @@ S.W,S.H,S.REPORT_H=860,416,76
 S.STEPS={volume=.1,sensitivity=.2,music=.1,ambience=.1}
 S.LIMITS={volume={0,1},sensitivity={.4,2},music={0,1},ambience={0,1}}
 S.MAX_REPORT=300
+S.ATTRIBUTE={volume="NinjaVolume",music="NinjaMusicVolume",ambience="NinjaAmbienceVolume",sensitivity="NinjaCameraSensitivity"}
 -- ------------------------------------------------------------------ pure
 function S.step(value,kind,dir)
 	local lo,hi=S.LIMITS[kind][1],S.LIMITS[kind][2]
 	local v=math.clamp((value or 1)+dir*S.STEPS[kind],lo,hi)
 	return math.floor(v*100+.5)/100
+end
+-- (27/12) Where a value is on its rope, 0 to 1, and back: the camera's own speed (×1) is in the middle of its rope.
+function S.place(kind:string,value:number):number
+	if kind~="sensitivity" then return value end
+	return if value<=1 then (value-.4)/1.2 else .5+(value-1)/2
+end
+function S.placed(kind:string,at:number):number
+	at=math.clamp(at,0,1)
+	if kind~="sensitivity" then return at end
+	return if at<=.5 then .4+at*1.2 else 1+(at-.5)*2
 end
 function S.percent(v) return string.format("%d%%",math.floor((v or 0)*100+.5)) end
 -- A report as sent: trimmed, capped, and where it was made.
@@ -26,11 +38,12 @@ function S.report(text,where)
 	if #text==0 then return nil end
 	return {text=text:sub(1,S.MAX_REPORT),where=tostring(where or "")}
 end
--- Is this the test place? (the DEV's attribute on workspace)
+-- Is this the test place? (the DEV's attribute on workspace; `S.testing`: read by the page too)
 function S.testPlace()
 	local ok,on=pcall(function() return workspace:GetAttribute("NinjaTestPlace") end)
 	return ok and on==true
 end
+S.testing=S.testPlace
 
 -- ------------------------------------------------------------------ page
 function S.new(kit,gui,send)
@@ -117,9 +130,36 @@ function S.new(kit,gui,send)
 	return self
 end
 
-function S:shown() return self.root.Visible end
-function S:show(where) self.where=where;self.root.Visible=true;self.reportBox.Visible=false;self.thanks.Text="";self:draw() end
-function S:hide() self.root.Visible=false;if self.onHide then self.onHide() end end
+function S:shown() return self.root.Visible or (self.page~=nil and self.page~=false and self.page:shown()) end
+-- (27/12) the DESIGN's page, made the first time it is asked for
+function S:pageOf()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if on and self.page==nil then
+		local ok,made=pcall(function() return require(script.Parent.SettingsInk).new(self) end)
+		if not ok then warn("[SettingsInk] "..tostring(made)) end
+		self.page=ok and made or false
+	end
+	return if on and self.page then self.page else nil
+end
+function S:show(where)
+	self.where=where
+	-- (what they are now, whoever set them)
+	pcall(function()
+		local me=game:GetService("Players").LocalPlayer
+		for kind,name in S.ATTRIBUTE do local v=me:GetAttribute(name);if type(v)=="number" then self[kind]=v end end
+	end)
+	local page=self:pageOf()
+	if page then self.root.Visible=false;page:show() return end
+	self.root.Visible=true;self.reportBox.Visible=false;self.thanks.Text="";self:draw()
+end
+function S:hide()
+	self.root.Visible=false
+	if self.page and self.page:shown() then self.page:hide() end
+	if self.onHide then self.onHide() end
+end
+-- What closes first closes: a line being written, then the page.
+function S:back() if self.page and self.page:shown() then self.page:back() else self:hide() end end
 function S:draw()
 	self.volumeText.Text=S.percent(self.volume)
 	self.musicText.Text=S.percent(self.music)
@@ -128,23 +168,39 @@ function S:draw()
 	self.reportButton.Visible=S.testPlace() or self.forceReport==true
 	self.fit()
 end
-function S:set(kind,dir)
-	self[kind]=S.step(self[kind],kind,dir)
+function S:set(kind,dir) self:put(kind,S.step(self[kind],kind,dir)) end
+function S:put(kind,value)
+	self[kind]=math.floor(math.clamp(value,S.LIMITS[kind][1],S.LIMITS[kind][2])*100+.5)/100
 	pcall(function()
-		local player=game:GetService("Players").LocalPlayer
-		if kind=="music" then player:SetAttribute("NinjaMusicVolume",self.music)
-		elseif kind=="ambience" then player:SetAttribute("NinjaAmbienceVolume",self.ambience)
-		elseif kind=="volume" then
-			player:SetAttribute("NinjaVolume",self.volume)
-			for _,g in game:GetService("SoundService"):GetDescendants() do
-				if g:IsA("SoundGroup") then g.Volume=self.volume end
-			end
-		else
-			player:SetAttribute("NinjaCameraSensitivity",self.sensitivity)
-			UserSettings():GetService("UserGameSettings").MouseSensitivity=self.sensitivity
-		end
+		game:GetService("Players").LocalPlayer:SetAttribute(S.ATTRIBUTE[kind],self[kind])
+		if kind=="sensitivity" then UserSettings():GetService("UserGameSettings").MouseSensitivity=self.sensitivity end
 	end)
 	self:draw()
+end
+-- (27/12) The calm screen: fewer sparks, no shake, a lens that keeps still (Client/VfxKit, Client/Camera: `onCalm`, given by
+-- Client/UI, as the controls' sheet has it).
+function S:calmed():boolean
+	local on=false
+	pcall(function() on=require(script.Parent.VfxKit).calm==true end)
+	return on
+end
+function S:calm(on:boolean) if self.onCalm then self.onCalm(on) end end
+-- Nobody asks him for a duel (Client/LobbyPanel, `lobby`): nil, there is nobody to ask it of. What he has just asked for is said at
+-- once; the village has S.ANSWER seconds to say the same, then it is what the village says.
+S.ANSWER=1.5
+function S:quiet():boolean?
+	local lobby=self.lobby and self.lobby()
+	if not lobby then return nil end
+	local q=self.asked
+	if q then
+		if (lobby.dnd==true)~=q.on and os.clock()-q.at<S.ANSWER then return q.on end
+		self.asked=nil
+	end
+	return lobby.dnd==true
+end
+function S:hush(on:boolean)
+	local lobby=self.lobby and self.lobby()
+	if lobby then self.asked={on=on,at=os.clock()};lobby:send({op="dnd",on=on}) end
 end
 function S:openReport() self.field.Text="";self.reportBox.Visible=true end
 function S:sendReport()

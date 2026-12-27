@@ -395,6 +395,7 @@ end
 --   brush  another entry of the menu         open, close  the blade parts the picture, and shuts it
 --   paper  another kind, another page        wood         the rail slides
 --   cloth  a sleeve pulled straight          tie          the game confirmed
+--   bell   the settings: how loud it is now
 -- `from` where it starts in the file (s), `long` how long it is heard, `speed` its pitch.
 K.SOUND={
 	tie={id="rbxassetid://9119079222",volume=.35,long=1.2},
@@ -404,6 +405,8 @@ K.SOUND={
 	wood={id="rbxassetid://9119200720",volume=.16,long=.35,speed=1.15},
 	open={id="rbxassetid://9126284094",volume=.16,long=.5,speed=.82},
 	close={id="rbxassetid://9126284094",volume=.09,long=.4,speed=1.12},
+	-- (27/12) the settings' bell: the finger cymbal of the news (Shared/SoundBank, APM), slower
+	bell={id="rbxassetid://1842361193",volume=.60,long=1.9,speed=.62},
 }
 local lastSound
 function K.sound(kind)
@@ -414,6 +417,7 @@ function K.sound(kind)
 		if lastSound and lastSound.Parent then lastSound:Destroy() end
 		local s=Instance.new("Sound")
 		s.Name="Cloth";s.SoundId=q.id;s.Volume=q.volume;s.PlaybackSpeed=(q.speed or 1)*(.96+math.random()*.08);s.TimePosition=q.from or 0
+		s.SoundGroup=require(script.Parent.Mixer).group("NinjaSounds")
 		s.Parent=game:GetService("SoundService")
 		lastSound=s
 		s:Play()
