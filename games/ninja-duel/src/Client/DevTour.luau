@@ -812,6 +812,10 @@ function Tour.install(ctx,say)
 	b.Activated:Connect(function() self:press() end)
 	cover.Parent=Players.LocalPlayer:WaitForChild("PlayerGui")
 	self.cover=cover
+	-- (Studio: tools/studio/probes/screens.luau goes through them by itself and measures each)
+	self.count=#Tour.SCREENS
+	self.name_=function(i) return Tour.SCREENS[i] and Tour.SCREENS[i].name end
+	pcall(function() shared.NdTour=self end)
 	UIS.InputBegan:Connect(function(key,processed)
 		local shift=UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)
 		if key.KeyCode==Enum.KeyCode.F3 and shift then self:press()
