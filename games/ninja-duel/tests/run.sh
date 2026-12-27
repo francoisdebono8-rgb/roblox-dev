@@ -134,6 +134,7 @@ run CoachInk "$LUNE" run tests/CoachInk.spec.luau
 run DuelPage "$LUNE" run tests/DuelPage.spec.luau
 run CreatorInk "$LUNE" run tests/CreatorInk.spec.luau
 run RacketInk "$LUNE" run tests/RacketInk.spec.luau
+run ModelInk "$LUNE" run tests/ModelInk.spec.luau
 run InkStreet "$LUNE" run tests/InkStreet.spec.luau
 run KonohaLayout "$LUNE" run tests/KonohaLayout.spec.luau
 # (21/12) the village of François's plan: its own switch, read when the modules load

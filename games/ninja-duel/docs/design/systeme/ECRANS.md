@@ -157,6 +157,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Remplace** : `Client/StoryScene`, `SayBubble` pour les scènes. **Envoie** : `StorySeen`. **Mouvement** : la caméra va à son visage (620 ms), les mots s'écrivent en 25 ms par lettre, un appui les finit, tenir passe tout. **Données** : `S.lines`, `S.speaker`. **Dépend de** : DEV, caméra ; ANIMATEUR, un geste par interlocuteur.
 
 ### Choix du modèle, à la porte : `choix-maitre-arrivee`, puis `choix-maitre`
+- **Statut** : **posés** par le DEV (`Client/ModelInk`). Écarts et suite (premier duel) dans la boîte INBOX-DEV-CHOIX-20261227. Pas encore vus dans Studio.
 - **Pourquoi** : les trois l'attendent dans la rue. Il marche vers celui qu'il aime ; la caméra vient près de lui, il se présente. Pas de carte, pas de portrait encadré. `choix-maitre-leaf` et `choix-maitre-lion` montrent les deux autres.
 - **Remplace** : la carte d'un premier modèle dans `Client/HubClient` (`a.kind=="choose"`) et « Choose your inspiration ». **Envoie** : ce que la carte envoie déjà (`a.primary`, `a.second`, `a.third`). **Données** : `Shared/Inspirations` (`title`, `line` coupée à sa première phrase, `with`), `Masters.Starters`.
 - **Personnages** : les maîtres du jeu tels quels, dans la rue. Rien à dessiner, rien à changer. Les médaillons sont une vue de leur vraie tête.
@@ -165,6 +166,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Les cinq autres** : cinq cadenas dans la rangée du haut, sans nom. **Dépend de** : rien. L'image de fond est la proposition de décor de DESIGN : la rue du jeu suffit.
 
 ### Choix pressé, le racket : `choix`
+- **Statut** : **posé** par le DEV (`Client/RacketInk`). Écarts dans la même boîte. Pas encore vu dans Studio.
 - **Pourquoi** : trois traits de pinceau penchés, un trait de feu qui se consume. On lit en une seconde.
 - **Remplace** : `Client/RacketPanel`. **Envoie** : `Racket`. **Gestes** : 1, 2, 3 ; carré, rond, triangle. **Mouvement** : le trait se consume vraiment au temps du serveur. **Dépend de** : rien.
 

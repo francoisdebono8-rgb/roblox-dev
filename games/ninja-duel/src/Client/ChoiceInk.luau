@@ -3,7 +3,8 @@
 -- others of night. On each its key, a sign, what it does, what it costs or brings. Read in a second, pressed in one.
 -- Two pages hold them: the thief who bars his way (Client/RacketInk), the ninja he wants to be like (Client/ModelInk).
 --   Choice.new(root,picked,z)       picked(i): what a press on the i-th does
---   c:fill(list)                    {{sign,title,sub,shut}}: `shut`: seen, not pressed
+--   c:fill(list)                    {{sign,title,sub,shut}}: `shut`: seen, not pressed; `icon`: one of the small icons (Client/Ink)
+--                                   in place of a sign
 --   c:keys({"1","2","3"} or nil)    what is written on their keys (none under a finger)
 --   c:place(M,u,x,y)                the page's own measures (Choice.WIDE's fields; `edge`: its small lines always have their
 --                                   dark edge), a mock-up's pixel, the first one's corner (px of the screen)
@@ -19,6 +20,9 @@ Q.__index=Q
 -- stroke of fire, those of night, the key, the sign, the two lines
 Q.WIDE={step={-18,138},red={-30,-7,560,124},night={-30,-8,590,116},key={-14,38,30},sign={26,24,52},title={104,48,28},sub={104,78,18}}
 Q.PHONE={step={-7,76},red={-30,-3.6,346,67},night={-30,-5,366,64},sign={14,12,30},title={58,26,17},sub={58,45,13.5}}
+-- the same beside someone who speaks (longer strokes, nearer to each other on a phone; the street is not darkened behind them)
+Q.LONG={step={-18,138},red={-30,-7,640,124},night={-30,-8,700,116},key={-14,38,30},sign={26,24,52},title={104,48,28},sub={104,78,18},edge=true,plain=true}
+Q.LONG_PHONE={step={-7,62},red={-30,-3.6,392,61},night={-30,-5,410,58},sign={14,10,28},title={56,23,16.5},sub={56,41,13.2},edge=true,plain=true}
 Q.TIME={come=.18,gap=.06,press=.09,hot=.16}
 Q.SHUT=.5       -- how much is left of one that cannot be done; why it cannot is read as well as the rest
 Q.TAIL=.74      -- the part of a stroke that is full, before its bristles: its title ends there
@@ -69,7 +73,13 @@ function Q:fill(list:{any})
 		local q=list[i]
 		row.q=q;row.box.Visible=q~=nil
 		if q then
-			F.resign(row.sign,q.sign)
+			if q.icon and row.iconOf~=q.icon then
+				if row.icon then row.icon:Destroy() end
+				row.icon=I.icon(row.box,q.icon,10,row.sign.ImageColor3,{Name="Icon",ZIndex=row.sign.ZIndex});row.iconOf=q.icon
+			end
+			if row.icon then row.icon.Visible=q.icon~=nil end
+			row.sign.Visible=q.icon==nil
+			if q.sign then F.resign(row.sign,q.sign) end
 			row.title.Text=q.title;row.sub.Text=q.sub or ""
 			row.button.Selectable=not q.shut
 			row.pressed=nil
@@ -107,6 +117,9 @@ function Q:lay()
 		row.halo.Enabled=M.edge==true or (row.q~=nil and row.q.shut==true) or (px(M.sub[1]-s[1])+row.sub.TextBounds.X)/px(at.w)>Q.THIN[if i==1 then 1 else 2]
 		local g=math.max(px(M.sign[3]),K.LEAST.sign)
 		row.sign.Size=UDim2.fromOffset(g,g);row.sign.Position=UDim2.fromOffset(px(M.sign[1]+M.sign[3]/2)-g/2,px(M.sign[2]+M.sign[3]/2)-g/2)
+		if row.icon then row.icon.Size,row.icon.Position=row.sign.Size,row.sign.Position end
+		-- (on the open street its small lines are as light as its titles)
+		if i>1 then row.sub.TextColor3=if M.plain then C.ivory else C.haze end
 		local name=self.names and self.names[i]
 		row.key.cap.Visible=name~=nil and M.key~=nil
 		if row.key.cap.Visible then
@@ -143,8 +156,17 @@ function Q:step(dt:number,t:number,v:number)
 		row.stroke.ImageTransparency=1-seen*(if i==1 then 1 else .94)
 		local why=(if still then 1 else ease(t,.14+(i-1)*Q.TIME.gap,Q.TIME.come))*v
 		local words=why*(if row.q.shut then Q.SHUT else 1)
+		if row.icon then row.icon.ImageTransparency=1-words end
 		row.sign.ImageTransparency=1-words;row.title.TextTransparency=1-words;row.sub.TextTransparency=1-why;row.halo.Transparency=1-why
 		row.key.cap.BackgroundTransparency=1-words;row.key.text.TextTransparency=1-words
 	end
+end
+-- One of them only `k` (0..1) as much as it was: the others, once he has chosen.
+function Q:fade(i:number,k:number)
+	local row=self.rows[i]
+	local function dim(o,p) o[p]=1-(1-o[p])*k end
+	dim(row.stroke,"ImageTransparency");dim(row.sign,"ImageTransparency");if row.icon then dim(row.icon,"ImageTransparency") end
+	for _,t in {row.title,row.sub,row.key.text} do dim(t,"TextTransparency") end
+	dim(row.halo,"Transparency");dim(row.key.cap,"BackgroundTransparency")
 end
 return Q

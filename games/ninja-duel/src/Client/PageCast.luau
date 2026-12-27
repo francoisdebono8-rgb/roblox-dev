@@ -5,7 +5,7 @@
 --   Cast.player(userId)     his body when he is in this village
 --   Cast.look(key,ids,paint,holder)   (27/12, Client/CreatorInk) himself in other clothes, another hair: a copy of his body
 --   Cast.head(parent,z,o)   a disc and a live head in it: h:place(x,y,q)  h:who(q)  h:tint(c)  h:see(v)  h:step(now,dt)
---                           `q`: {rival=id} | {user=userId} | {me=true} | {look=key,ids=,paint=,part=}; someone who is not
+--                           `q`: {rival=id} | {user=userId} | {me=true} | {look=key,ids=,paint=,part=} | {master=id}; someone who is not
 --                           here: his picture from Roblox; `part`: that piece of clothing on him, from near, in place of his head
 -- Presentation only.
 local Players=game:GetService("Players")
@@ -150,6 +150,12 @@ function Cast.near(part:string,low:number,tall:number):CFrame
 	local d=span/2/math.tan(math.rad(Cast.FOV)/2)+1
 	return CFrame.lookAt(at+Vector3.new(-math.sin(turn)*math.cos(up),math.sin(up),-math.cos(turn)*math.cos(up))*d,at)
 end
+-- One of the village's masters, as he stands in his street: nothing of him is drawn or changed.
+function Cast.master(id:string):any?
+	local hub=workspace:FindFirstChild("NinjaDuelHub")
+	local folder=hub and hub:FindFirstChild("Masters")
+	return folder and folder:FindFirstChild(id) or nil
+end
 -- All their clothes are on.
 function Cast.ready(id:string):boolean local q=Cast.kept[id];return q~=nil and q.born~=nil and os.clock()-q.born>.5 end
 function Cast.player(userId:number?)
@@ -218,7 +224,7 @@ function H:see(v:number,dim:number?)
 	if self.shot then self.shot.vp.ImageTransparency=math.max(k,self.fresh or 0) end
 end
 function H:who(q)
-	local key=if q then tostring(q.rival or q.user or q.look or "me")..(q.part or "") else nil
+	local key=if q then tostring(q.rival or q.user or q.look or q.master or "me")..(q.part or "") else nil
 	if key==self.key then return end
 	self.key,self.of=key,q
 	self.photo.Visible=false;self.photo.Image=""
@@ -252,6 +258,7 @@ function H:body()
 	local q=self.of
 	if not q then return nil end
 	if q.rival then return Cast.rival(q.rival,self.box) end
+	if q.master then return Cast.master(q.master) end
 	if q.look then return Cast.look(q.look,q.ids,q.paint,self.box) end
 	if q.me then local me=Players.LocalPlayer;return me and me.Character end
 	return Cast.player(q.user)
@@ -276,14 +283,15 @@ function H:step(now:number)
 	end
 	if self.cam==false then return end
 	if not self.cam then
-		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.case,{turn=Cast.TURN,far=Cast.FAR,over=Cast.OVER,sketch=function(mood) return I.picture("face_"..mood) end}) end)
+		local ok,cam=pcall(function() return require(script.Parent.FaceCam).new(self.case,{turn=Cast.TURN,far=Cast.FAR,over=Cast.OVER,sketch=if self.of.master then nil else function(mood) return I.picture("face_"..mood) end}) end)
 		self.cam=ok and cam or false
 		if not self.cam then return end
 		self.cam.view.ZIndex=self.z+3;self.cam.overlay.ZIndex=self.z+4
 		K.make("UIGradient",self.cam.view,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(Cast.FOOT[1],0),NumberSequenceKeypoint.new(Cast.FOOT[2],1)})})
 		if self.faint then self.cam.view.ImageTransparency=self.faint end
 	end
-	local mood=self.mood or (if self.of.rival then Cast.face(self.of.rival) else "smug")
+	-- (a master has his own face: no drawn one over it)
+	local mood=self.mood or (if self.of.rival then Cast.face(self.of.rival) elseif self.of.master then nil else "smug")
 	pcall(function() self.cam:watch(model,now);self.cam:express(mood,now);self.cam:step(now) end)
 end
 function H:gone() if self.cam then pcall(function() self.cam:clear() end) end;self:close() end

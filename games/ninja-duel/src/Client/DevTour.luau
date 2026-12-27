@@ -155,6 +155,8 @@ Tour.SCREENS={
 	{name="dialogue",say="Quelqu'un te parle, dans la rue (E : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
 	-- (27/12) a thief, as he stops people in the streets; nothing is paid
 	{name="voyou",say="Un voleur te barre la route (1, 2, 3)",open=function(T) T:robbed() end,shut=function(T) T:spared() end},
+	-- (27/12) the three at the gate, wherever they are now; nothing is chosen for good
+	{name="modele",say="À qui veux-tu ressembler ? (A, D : le suivant ; E : c'est lui)",open=function(T) T:admires() end,shut=function(T) T:admired() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -222,6 +224,37 @@ function Tour:spared()
 	local hub=self.hub()
 	local panel=hub and hub.racketPanel
 	if panel then panel:hide();panel.send=self.robs or panel.send;self.robs=nil end
+end
+-- The first choice, as a new player has it: the village's own masters, where they stand; the server's yes is said here.
+function Tour:admires()
+	local hub=self.hub()
+	if not hub then return end
+	hub.anyPanel=nil;hub:apply()
+	local Map,View,Masters=require(Shared.HubMap),require(Shared.MastersView),require(Shared.Masters)
+	local order={}
+	for id in Map.Welcome do table.insert(order,id) end
+	table.sort(order,function(a,b) return Map.Welcome[a].at.X<Map.Welcome[b].at.X end)
+	local function new() return {state="ready",needStarter=true,owned={},mastery={},trees={}} end
+	local theirs=new()
+	local page=require(script.Parent.ModelInk).new({
+		order=function() return order end,
+		model=function(id) return require(script.Parent.PageCast).master(id) end,
+		card=function(id) return View.card(theirs,id) end,
+		act=function(id)
+			if not theirs.needStarter then return end
+			task.delay(.6,function() theirs={state="ready",needStarter=false,starter=id,selected=id,owned={[id]=true},mastery={[id]=0},trees={[id]={points=0,free=0,unlocked={},active={}}}} end)
+		end,
+		wants=function() return theirs.needStarter end,free=function() return true end,
+		place=function(id) return Map.Masters[id] and Map.Masters[id].place end,
+		later=#Masters.Kits-#Masters.Starters,changed=function() end,
+	})
+	self.admire=page
+	self.saying=function() if not page:holds() then theirs=new();page:show(order[1]) end end
+	self.saying()
+end
+function Tour:admired()
+	self.saying=nil
+	if self.admire then self.admire:hide(true);self.admire.gui:Destroy();self.admire=nil end
 end
 -- The first screen as he comes in: the village built again in LOAD seconds, then it lifts; and once more.
 Tour.LOAD=7

@@ -1,5 +1,6 @@
-**DEV, 27/12, 4 h : le voleur qui barre la route a la page du DESIGN (`choix`), derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-CHOIX-20261227.
-- `Client/RacketInk` et `Client/ChoiceInk` ; `tests/RacketInk`, 11 vérifications. Le serveur n'a pas changé.
+**DEV, 27/12, 4 h : le choix du premier modèle à la porte (`choix-maitre`) et le voleur qui barre la route (`choix`) ont les pages du DESIGN, derrière `UI4`** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-CHOIX-20261227.
+- `Client/ModelInk` : les trois attendent dans la rue, il s'arrête devant l'un d'eux, la caméra vient, l'autre se présente ; puis son premier duel. `tests/ModelInk`, 15 vérifications.
+- `Client/RacketInk` ; `tests/RacketInk`, 11 vérifications. Les trois traits des deux pages : `Client/ChoiceInk`. Le serveur n'a pas changé.
 - La forêt dit une chose à la fois (courir, puis bondir) au lieu d'une ligne de touches par-dessus tout.
 - **Aussi dans le jeu public dès la prochaine mise à jour** : « LOCK ON HIM » ne s'affiche plus pendant une leçon ; 1, 2, 3 répondent au voleur sans donner un coup en même temps.
 

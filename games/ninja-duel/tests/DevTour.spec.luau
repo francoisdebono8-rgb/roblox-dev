@@ -34,17 +34,19 @@ env.workspace.GetServerTimeNow=function() return 1000+clock end
 env.workspace.WaitForChild=function() return nil end
 local flags={}
 env.workspace.GetAttribute=function(_,k) return flags[k] end
+local bound={} -- (the lens of whoever speaks: Client/TalkLens)
 env.game={GetService=function(_,name)
 	if name=="Players" then return {LocalPlayer=player,GetPlayerFromCharacter=function(_,m) return if m==player.Character then player else nil end} end
 	if name=="Lighting" then return lighting end
 	if name=="ReplicatedStorage" then return store end
-	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function() return {Disconnect=function() end} end}} end
+	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function() return {Disconnect=function() end} end},BindToRenderStep=function(_,n,_,fn) bound[n]=fn end,UnbindFromRenderStep=function(_,n) bound[n]=nil end} end
 	if name=="UserInputService" then return {GamepadEnabled=false,TouchEnabled=false,InputBegan={Connect=function(_,fn) table.insert(keys,fn) end},InputChanged=Gui.signal(),InputEnded=Gui.signal(),LastInputTypeChanged=Gui.signal(),GetLastInputType=function() return {Name="Keyboard"} end,IsKeyDown=function() return shift end} end
 	if name=="GuiService" then return {TopbarInset=roblox.Rect.new(0,0,1600,58)} end
 	if name=="AssetService" then return {CreateEditableImage=function(_,o) return {Size=o.Size,WritePixelsBuffer=function() end,Destroy=function() end} end} end
 	if name=="TweenService" then return {Create=function(_,o,_,goal) return {Play=function() for k,v in goal do pcall(function() o[k]=v end) end end,Cancel=function() end,Completed=Gui.signal()} end} end
 	if name=="TextService" then return {GetTextSize=function(_,t,size) return roblox.Vector2.new(#t*size*.5,size) end,GetTextBoundsAsync=function(_,q) return roblox.Vector2.new(#q.Text*q.Size*.5,q.Size) end} end
 	if name=="ContentProvider" then return {PreloadAsync=function() end} end
+	if name=="CollectionService" then return {GetTags=function() return {} end,RemoveTag=function() end} end
 	if name=="EncodingService" or name=="SoundService" then return {} end
 	return before:GetService(name)
 end}
@@ -90,8 +92,10 @@ local gains=H.load("Client/GainFX").new(ink,{loud=function(on) hub.gainLoud=on e
 gains:place(H.load("Client/HubLayout").compute({X=1600,Y=900},58,false),892,nil)
 gains:feed({state="ready",owned={Lion=true},selected="Lion",mastery={Lion=120},ryo=300,trees={},style={owned={}}})
 hub.gains=gains
--- (the word at the gate; nobody of the village is there to be seen)
-env.workspace.FindFirstChild=function() return nil end
+-- (the word at the gate; of the village, only its three first masters are there to be seen)
+local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=village
+for _,id in {"Legion","Leaf","Lion"} do local m=body(id);m.Parent=masters end
+env.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then village else nil end
 hub.story=H.load("Client/StoryScene").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
 hub.racketPanel=H.load("Client/RacketPanel").new(UI.kit,ui.gui,function(...) table.insert(sent,{...}) end)
 table.insert(frames,function() gains:step(not hub:anyPanel()) end)
@@ -104,6 +108,7 @@ local function run(seconds) for _=1,math.ceil(seconds*30) do
 	clock+=1/30
 	for i=#later,1,-1 do if later[i][1]<=clock then local q=table.remove(later,i);q[2](table.unpack(q[3])) end end
 	for _,fn in frames do pcall(fn,1/30) end
+	for _,fn in table.clone(bound) do pcall(fn,1/30) end
 end end
 local function press(code) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
 
@@ -160,6 +165,11 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 			assert(page and page:shown() and not panel.root.Visible and page.three.rows[2].sub.Text=="80 of your 1,240 Ryō","nobody bars his way")
 			local n,was=0,true;for k=1,60 do if k==12 then press("Two") end;run(.25);local on=page:shown();if on and not was then n+=1 end;was=on end
 			assert(n>=2 and #sent==0,"he is seen once and never again, or he is paid: "..n)
+		elseif s.name=="modele" then
+			-- (the server's yes comes from the tour; then his first duel; then all over again)
+			local page=tour.admire;assert(page and page:shown() and page.page.Visible and page.three.rows[1].title.Text=="He's my inspiration" and #page.locks==5,"nobody waits at the gate")
+			page.three.rows[1].button.Activated:Fire();run(2);assert(page:shown() and page.three.rows[1].title.Text=="Your first duel","he is never his")
+			page.three.rows[3].button.Activated:Fire();run(2);assert(page:shown() and page.three.rows[1].title.Text=="He's my inspiration" and #sent==0,"it does not come back")
 		elseif s.name=="annonces" then
 			local Say=H.load("Client/Say");local told={}
 			for _=1,60 do run(.25);if Say.box and Say.box.Visible then told[Say.text.Text]=true end end
@@ -181,7 +191,7 @@ test("each screen comes in its turn, whole, and stays until he goes on",function
 		cover.Activated:Fire()
 	end
 	assert(not tour:on(),"it goes round for ever")
-	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou"} do assert(seen[n],n.." is missing") end
+	for _,n in {"affiche","combat","premier-combat","victoire","rang","defaite","chemin","duels","nouvelle","niveau","annonces","defi","question","chargement","creation","dialogue","voyou","modele"} do assert(seen[n],n.." is missing") end
 	assert(#warned==0,table.concat(warned," | "))
 end)
 test("the village comes back as it was, and nothing was sent",function()

@@ -699,6 +699,54 @@ local SCENES={
 		page.step=function() end
 		return ui
 	end,
+	-- (27/12) à qui il veut ressembler (Client/ModelInk) : trois corps en boîtes à la place des trois de la porte ; ND_UI_CAS :
+	-- « arrivee » (la question, dans la rue), « deux », « trois » (les suivants), « choisi » (le serveur a dit oui) ; ND_UI_APRES
+	modele=function()
+		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPan","InkBar","Glass","MovePreview","MenuPoses","PagePoses","PageActor","MenuScene","StylePreview","FaceCam","PageCast","TalkLens","ChoiceInk"} do pcall(H.load,"Client/"..n) end
+		H.load("Shared/Config").UI4=true
+		local ui=interface()
+		local case=process.env.ND_UI_CAS
+		local rgb,CF,V3=roblox.Color3.fromRGB,H.C,roblox.Vector3.new
+		local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));player.Character=me
+		local hub,holder=Gui.new("Folder"),Gui.new("Folder");hub.Name="NinjaDuelHub";holder.Name="Masters";holder.Parent=hub
+		local find=world.FindFirstChild
+		world.FindFirstChild=function(o,n) if n=="NinjaDuelHub" then return hub end return find(o,n) end
+		-- (où ils attendent dans le village d'aujourd'hui)
+		local Map=setmetatable({Welcome=H.load("Shared/RoundVillage").Welcome},{__index=H.load("Shared/HubMap")})
+		local Masters,View=H.load("Shared/Masters"),H.load("Shared/MastersView")
+		local ids,far={},0
+		for id in Map.Welcome do table.insert(ids,id) end
+		table.sort(ids,function(x,y) return Map.Welcome[x].at.X<Map.Welcome[y].at.X end)
+		local looks={{rgb(238,206,168),rgb(196,150,70),rgb(190,110,60),rgb(150,90,54)},{rgb(214,164,124),rgb(40,36,40),rgb(70,120,84),rgb(60,96,72)},{rgb(240,214,190),rgb(48,44,66),rgb(66,84,140),rgb(196,196,206)}}
+		for i,id in ids do
+			local w=Map.Welcome[id]
+			local m=figure(table.unpack(looks[i]));m.Name=id;m.Parent=holder
+			m.HumanoidRootPart.CFrame=CF.lookAt(V3(w.at.X,2.85,w.at.Z),V3(w.at.X+w.face.X,2.85,w.at.Z+w.face.Z));stand(m)
+			m.GetPivot=function() return m.HumanoidRootPart.CFrame end
+			far=if far==0 then w.at.Z else math.max(far,w.at.Z)
+		end
+		local mid=Map.Welcome[ids[2]].at
+		me.HumanoidRootPart.CFrame=CF.new(mid.X,2.85,far+15);stand(me)
+		world.Raycast=function(_,from,dir) if dir.Y<0 and from.Y+dir.Y<=0 then return {Position=V3(from.X,0,from.Z),Distance=from.Y,Instance=me} end end
+		camera.CFrame=CF.lookAt(V3(mid.X,8,far+27),V3(mid.X,3.5,far-8));camera.FieldOfView=70
+		local theirs={state="ready",needStarter=case~="choisi",owned={},mastery={},trees={},starter=nil}
+		if case=="choisi" then theirs.owned[ids[1]]=true;theirs.starter=ids[1];theirs.selected=ids[1];theirs.mastery[ids[1]]=0;theirs.trees[ids[1]]={points=0,free=0,unlocked={},active={}} end
+		local page=H.load("Client/ModelInk").new({order=function() return ids end,model=function(id) return holder:FindFirstChild(id) end,card=function(id) return View.card(theirs,id) end,act=function() end,
+			wants=function() return theirs.needStarter end,free=function() return true end,place=function(id) return Map.Masters[id] and Map.Masters[id].place end,later=#Masters.Kits-#Masters.Starters,changed=function() end})
+		local Lens=H.load("Client/TalkLens")
+		if case=="arrivee" then page:walk(me.HumanoidRootPart);if not page:asks() then print("(modele) il ne lui demande rien") end
+		else page:show(ids[if case=="deux" then 2 elseif case=="trois" then 3 else 1]) end
+		local at=tonumber(process.env.ND_UI_APRES or "") or 9
+		for _=1,900 do local all=true;for _,h in page.heads do if h.of and not h.cam then all=false end end;if all and page.open then break end;if not page.open then break end;page.t0=os.clock()-9;pcall(page.step,page,1/60);advance(1/60) end
+		local t0=os.clock();while os.clock()-t0<.5 do pcall(Lens.step,1/60) end
+		for _=1,40 do page.t0=os.clock()-at;page.turned=os.clock()-at;if page.open then for _,h in page.heads do h.at=0 end end;local ok,err=pcall(page.step,page,1/60);if not ok then print("(modele) "..tostring(err));break end;if _%8==0 then advance(1/60) end end
+		page.step=function() end
+		local g=Gui.new("ScreenGui");g.Name="Rue";g.IgnoreGuiInset=true;g.DisplayOrder=1;g.Parent=playerGui
+		local v=Gui.new("ViewportFrame",g);v.Name="Him";v.Size=roblox.UDim2.fromScale(1,1);v.BackgroundTransparency=1;v.CurrentCamera=camera
+		for _,m in holder:GetChildren() do m.Parent=v end
+		if process.env.ND_UI_DIT then print("(la caméra)",Lens.at and Lens.at.his,Lens.at and Lens.at.far,camera.FieldOfView,camera.CFrame.Position) end
+		return ui
+	end,
 	-- (26/12) les gains, dessinés par le DESIGN (Client/GainInk), aux valeurs de ses maquettes ; ND_UI_CAS : « tenue »,
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,

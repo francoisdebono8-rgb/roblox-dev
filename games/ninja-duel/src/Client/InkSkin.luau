@@ -120,7 +120,7 @@ for _,n in {"InkHud","MiniMap","DuelBoard","PaperTag",
 	"PageMenu","Dressing4","DressingCover","Dojo4","DojoCover","FightHud","FightEnd","FightEndGround","FightPoster",
 	"FightPosterGround","RankUp","RankUpGround","RankPath","RankPathGround","GainLevelGround","NinjaDuelSay",
 	"NinjaDuelInvite","NinjaDuelAsk","NinjaDuelAskGlass","NinjaDuelCurtain","NinjaDuelCurtainGlass","NinjaDuelTalk",
-	"NinjaDuelTalkGlass","DuelPage","DuelPageGround","CreatorPage","CreatorGround","NinjaDuelRacket","NinjaDuelRacketGlass"} do S.OWN[n]=true end
+	"NinjaDuelTalkGlass","DuelPage","DuelPageGround","CreatorPage","CreatorGround","NinjaDuelRacket","NinjaDuelRacketGlass","NinjaDuelModel"} do S.OWN[n]=true end
 function S:skipped(gui)
 	local node=gui
 	while node do

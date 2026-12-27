@@ -36,7 +36,7 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV et sont **validées par François (27/12)** | |
 | 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` conforme sans Studio |
 | 8 | Arrivée | `creation` | **posée** (DEV, 27/12) | conforme sans Studio ; quatre onglets, tous acceptés par DESIGN (27/12) ; Studio à faire |
-| 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | à intégrer, **en premier** | |
+| 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | **posés** (DEV, 27/12) | conformes sans Studio, ordinateur et téléphone ; la suite après le oui (premier duel) n'était pas dessinée : à juger ; Studio à faire |
 | 9 | Duels | `defi` | **posée** (DEV, 26/12) | vu dans Studio, ordinateur et téléphone ; tête entière depuis le 27/12, à revoir |
 | 9 | Duels | `duels` | **posé** (DEV, 27/12) | conforme sans Studio, écarts dans la boîte ; Studio à faire |
 | 9 | Duels | `joueurs`, `classement` | à intégrer, **ensuite** | |

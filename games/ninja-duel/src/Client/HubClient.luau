@@ -603,7 +603,7 @@ function Hub:screenName()
 	if on(ui.leaderboard) then return "Ranks" end
 	if on(self.map) then return "Map" end
 	if on(self.eight) then return "TheEight" end
-	if self.card and self.card.Visible then return "Card" end
+	if (self.card and self.card.Visible) or (self.model and self.model:shown()) then return "Card" end
 	-- (23/12) the board of duels is a screen too (a thief robbed who was
 	-- reading it, Server/Thieves)
 	if self.board then return "Duels" end
@@ -627,7 +627,7 @@ function Hub:invitation()
 	-- (passe commune 4: the walk shows the thin bar, the goal only for a moment)
 	local scene=player:GetAttribute("NinjaStoryScene")
 	if scene and scene~="" and self.story and not self.story:shown() and self.story.done~=scene
-		and (self.goal.Visible or self.bar.Visible or (self.ink~=nil and self.ink.root.Visible)) and not self:anyPanel() then
+		and (self.goal.Visible or self.bar.Visible or (self.ink~=nil and self.ink.root.Visible)) and not self:anyPanel() and not self:barred() then
 		self.story.onHide=function() self:apply() end
 		self.story:play(scene)
 	end
@@ -640,6 +640,7 @@ function Hub:menuHolds()
 	-- (27/12) and the page at the gate, which looks down the street (Client/CreatorInk)
 	local maker=self.ui and self.ui.creator
 	return (m~=nil and m.holds~=nil and m:holds()) or (self.story~=nil and self.story.holds~=nil and self.story:holds()) or (maker~=nil and maker.holds~=nil and maker:holds())
+		or (self.model and (self.model:holds() or require(script.Parent.TalkLens).holds())) or false
 end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()
@@ -661,6 +662,7 @@ function Hub:apply()
 	self.ui.hubWalk=walking
 	self.camera.hubWalk=walking
 	if not walking then self.card.Visible=false end
+	if not walking and self.model then self.model:hide(true) end
 	if not walking and self.story and self.story.close then self.story:close() end
 	self:showHud()
 	pcall(function()
@@ -674,7 +676,7 @@ function Hub:apply()
 	-- (19/11, OUTILLEUR's two-player test: a TALK bubble over a street duel)
 	-- the village's prompts (TALK, the dummy, the market, CHALLENGE) only
 	-- while he walks it, nothing over a duel, the board or a panel
-	pcall(function() PPS.Enabled=walking and not panel and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
+	pcall(function() PPS.Enabled=walking and not panel and not (self.model and self.model:holds()) and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
 	if walking and not self:menuHolds() then
 		local camera=workspace.CurrentCamera
 		local character=Players.LocalPlayer.Character
@@ -748,7 +750,8 @@ end
 function Hub:showHud()
 	local walking=self.active and not self.board
 	local thief=self.racketPanel and self.racketPanel.leaf
-	local panel=self.panelOpen or (thief and thief.holds and thief:holds()) or false
+	local model=self.model
+	local panel=self.panelOpen or (thief and thief.holds and thief:holds()) or (model and model:holds()) or false
 	local touch=self.lay~=nil and self.lay.touch
 	-- (a phone's card takes the top row: the place box and the shop step aside)
 	local talking=self.card.Visible and self.lay~=nil and self.lay.card.overTop==true
@@ -775,7 +778,7 @@ function Hub:showHud()
 		-- (23/12, drawn, tools/ui: the scroll and its dot through his words) a master who
 		-- talks has the screen: the map, the scroll and the goal wait
 		local heard=talking or (self.card.Visible and inked) or self.gainLoud==true
-		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
+		pcall(self.ink.show,self.ink,{village=village and inked,talking=heard,panel=panel,menu=menu,busy=Hub.soloOn(),goal=if model and model:asks() then "" else self.goalHead.Text,map=self.mapRoom~=false and self.map~=nil})
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
 	pcall(function() local Say=require(script.Parent.Say);Say.loud=self.gainLoud==true;Say.stage(Hub.stage(self.active,self.board or panel or menu)) end)
@@ -789,14 +792,62 @@ end
 -- see Client/RacketPanel's contract); nil closes it.
 function Hub:racket(r)
 	if not self.racketPanel then return end
-	if r then self:hideCard();self.racketPanel:show(r) else self.racketPanel:hide() end
+	if r then self:hideCard();if self.model then self.model:hide() end;self.racketPanel:show(r) else self.racketPanel:hide() end
 	self:showHud()
 end
--- (27/12) A thief bars his way: 1, 2, 3 (□, ○, △) are the answers, not blows; the map, the goal and the scroll wait behind
--- the DESIGN's page (Client/RacketInk). He can still walk off.
+-- (27/12) A thief bars his way, or one of the three at the gate speaks to him: 1, 2, 3 (□, ○, △) are the answers, not blows;
+-- the map, the goal and the scroll wait behind the DESIGN's pages (Client/RacketInk, Client/ModelInk). He can still walk off.
 function Hub:barred():boolean
-	local p=self.racketPanel
-	return p~=nil and p.shown~=nil and p:shown()==true
+	local p,m=self.racketPanel,self.model
+	return (p~=nil and p.shown~=nil and p:shown()==true) or (m and m:shown()==true) or false
+end
+-- (27/12, the DESIGN's « choix-maitre ») Which one he wants to be like: the page that takes the place of a first master's card
+-- while his screens are on (Client/PageKit). Made when he has to choose, or when his first duel is asked.
+function Hub:modelPage()
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if not on then return nil end
+	if self.model==nil then
+		local function where(id)
+			local village=workspace:FindFirstChild("NinjaDuelHub")
+			local holder=village and village:FindFirstChild("Masters")
+			return holder and holder:FindFirstChild(id) or nil
+		end
+		local ok,page=pcall(function() return require(script.Parent.ModelInk).new({
+			order=function()
+				local ids={}
+				for id in HubMap.Welcome do table.insert(ids,id) end
+				table.sort(ids,function(a,b) return HubMap.Welcome[a].at.X<HubMap.Welcome[b].at.X end)
+				return ids
+			end,
+			model=where,
+			card=function(id) return self:cardActions(id) end,
+			act=function(id,which) self.cardId=id;self.actions=self:cardActions(id);self:press(which);self.cardId=nil;self.actions=nil end,
+			wants=function() return self.kits~=nil and self.kits.state=="ready" and self.kits.needStarter==true end,
+			free=function() return self:quiet() end,
+			place=function(id) local spot=HubMap.Masters[id];return spot and spot.place or nil end,
+			later=#Masters.Kits-#Masters.Starters,
+			changed=function() self:modelChanged() end,
+		}) end)
+		if not ok then warn("[NinjaDuel] ModelInk: "..tostring(page)) end
+		self.model=ok and page or false
+	end
+	return self.model or nil
+end
+-- Nothing of the village is open, nobody speaks: one of the three may.
+function Hub:quiet():boolean
+	if not self.active or self.board or self.menuOpen==true or self.gainLoud==true or Hub.inIntro() then return false end
+	if self:anyPanel() or self.card.Visible then return false end
+	local thief=self.racketPanel
+	if thief and thief.shown and thief:shown() then return false end
+	local said=false
+	pcall(function() said=require(script.Parent.TalkInk).on() end)
+	return not said
+end
+function Hub:modelChanged()
+	self:showHud()
+	pcall(self.refreshMarkers,self)
+	pcall(function() PPS.Enabled=self.active==true and not self.board and not self:anyPanel() and not (self.model and self.model:holds()) end)
 end
 -- The week's tournament: its tab of the page DUELS.
 function Hub:openCup()
@@ -925,6 +976,8 @@ function Hub:step(dt)
 	pcall(self.stepTalk,self,dt,hum,root)
 	pcall(self.encounter.step,self.encounter,dt,hum,root)
 	pcall(self.sight.step,self.sight,dt,character,character:FindFirstChild("Head"))
+	local model=if self.model then self.model elseif self.model==nil and self.kits and self.kits.needStarter then self:modelPage() else nil
+	if model then pcall(model.walk,model,root) end
 	-- The card closes when he walks away from the master.
 	if self.cardId and self.cardAt and (root.Position-self.cardAt).Magnitude>26 then self:hideCard() end
 	-- (DEC-041) the first three inspirations in their moods, when he is near
@@ -1044,7 +1097,7 @@ function Hub:fillInk(goal,kitLine,input,position)
 	-- a new goal: the band, five seconds
 	-- (not behind a page: the arrival's goal waits for the creation to close)
 	-- (23/12) nor over a level or a rank he has just gained: after it
-	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() and not (self.gains and self.gains:loud()) then
+	if goal.head~="" and goal.head~=self.inkGoal and not Hub.inIntro() and not self:anyPanel() and not (self.gains and self.gains:loud()) and not (self.model and (self.model:asks() or self.model:holds())) then
 		self.inkGoal=goal.head
 		ink:announce(nil,goal.head,sub,5)
 	end
@@ -1123,6 +1176,27 @@ function Hub:marker(model,id,title,place)
 	end
 	return {gui=gui,model=model,id=id,name=name,tag=tag,distance=distance,place=place,ink=ink}
 end
+-- (27/12, the DESIGN's « choix-maitre-arrivee ») The three at the gate: their name alone, on a stroke of night. `small`: a phone.
+Hub.GATE={{letter=14.2,more=70,h=50,size=20,base=33},{letter=9.8,more=40,h=30,size=13.5,base=20}}
+function Hub.gateName(marker,on,small)
+	local as=if not on then "street" elseif small then "small" else "wide"
+	if (marker.as or "street")==as then return end
+	marker.as=as
+	local I=require(script.Parent.Ink)
+	if not marker.stroke then marker.stroke=I.draw(marker.gui,"stroke",I.C.night,{Name="Stroke",ImageTransparency=.05,ZIndex=0}) end
+	marker.stroke.Visible=on;marker.tag.Visible=not on;marker.distance.Visible=not on
+	local line=marker.name:FindFirstChildOfClass("UIStroke");if line then line.Enabled=not on end
+	if on then
+		local q=Hub.GATE[if small then 2 else 1]
+		local w=(utf8.len(marker.name.Text) or #marker.name.Text)*q.letter+q.more
+		local z=q.size*1.21
+		marker.gui.Size=UDim2.fromOffset(w,q.h);marker.stroke.Size=UDim2.fromOffset(w,q.h)
+		marker.name.TextSize=z;marker.name.Size=UDim2.fromOffset(w*.86,z);marker.name.Position=UDim2.fromOffset(0,q.base-z*.8)
+	else
+		marker.gui.Size=UDim2.fromOffset(220,74)
+		marker.name.TextSize=20;marker.name.Size=UDim2.fromOffset(220,30);marker.name.Position=UDim2.fromOffset(0,0)
+	end
+end
 -- (DEC-041, user 14/11: « tu vas vraiment les rencontrer avec ton personnage
 -- […] ensemble près de la porte ») A new player meets the three first
 -- inspirations together just inside the gate (HubMap.Welcome); once he has
@@ -1164,7 +1238,7 @@ function Hub:welcome(holder)
 				prompt:SetAttribute("NinjaMaster",id)
 				prompt.Parent=root
 				entry.prompt=prompt
-			elseif entry and Hub.welcomeOver(want,self.cardId==id,self.active,mine and (mine.Position-root.Position).Magnitude) then
+			elseif entry and Hub.welcomeOver(want,self.cardId==id or (self.model and self.model:holds() and self.model.id==id) or false,self.active,mine and (mine.Position-root.Position).Magnitude) then
 				if entry.prompt then entry.prompt:Destroy() end
 				local server=model:FindFirstChild("Talk",true)
 				if server then server.Enabled=true end
@@ -1208,7 +1282,7 @@ function Hub:refreshMarkers()
 	end
 	for key,marker in self.markers do
 		if marker then
-			marker.gui.Enabled=self.active and not self.board and not self.ui.cleanHidden and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) and not (self.tag~=nil and self.tag.speaks(marker.gui.Adornee))
+			marker.gui.Enabled=self.active and not self.board and not self.ui.cleanHidden and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) and not (self.tag~=nil and self.tag.speaks(marker.gui.Adornee)) and not (self.model and self.model:holds())
 			if marker.id then
 				local status=self:status(marker.id)
 				local tag=TAG[status] or TAG.locked
@@ -1240,6 +1314,7 @@ function Hub:refreshMarkers()
 				marker.gui.AlwaysOnTop=not busy;marker.gui.MaxDistance=if busy then 140 else 2000
 			end
 			if marker.ink then
+				if marker.id then Hub.gateName(marker,self.homes~=nil and self.homes[marker.id]~=nil and self.kits~=nil and self.kits.needStarter==true,self.lay~=nil and self.lay.touch==true) end
 				local Menu=require(script.Parent.PageMenu)
 				marker.tag.Text=Menu.words(Menu.commas(marker.tag.Text))
 				marker.tag.TextColor3=require(script.Parent.Ink).C.haze
@@ -1313,6 +1388,12 @@ function Hub:stepTalk(dt,hum,root)
 	end
 end
 function Hub:showCard(id)
+	-- (27/12) the first choice and the first duel have the DESIGN's page
+	local a=self.kits and HubMap.Welcome[id] and self:cardActions(id)
+	if a and (a.kind=="choose" or MastersView.firstDuel(self.kits)==id) then
+		local page=self:modelPage()
+		if page and page:show(id) then return end
+	end
 	self.cardId=id
 	local character=Players.LocalPlayer.Character
 	local root=character and character:FindFirstChild("HumanoidRootPart")

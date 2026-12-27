@@ -248,12 +248,12 @@ test("the village behind it: its blows wait (1, 2, 3 are the answers), its map a
 	local source=fs.readFile("src/Client/HubClient.luau")
 	assert(string.find(source,"self.move.fightBlocked=function() return self.panelOpen==true or self:barred()",1,true),"1 answers him and strikes")
 	local anyPanel=string.match(source,"function Hub:anyPanel%(%)(.-)\nend");assert(anyPanel and not string.find(anyPanel,"racket"),"a page of the village: he cannot walk off")
-	assert(string.find(source,"local panel=self.panelOpen or (thief and thief.holds and thief:holds()) or false",1,true),"the map stays over it")
+	assert(string.find(source,"local panel=self.panelOpen or (thief and thief.holds and thief:holds()) or ",1,true),"the map stays over it")
 	-- its own colours are its own (Client/InkSkin paints the pages before)
 	local p,panel=open(1600,900);assert(Skin.OWN[p.gui.Name] and Skin.OWN[p.veil.Parent.Name],"the page's keys would be painted over: "..p.gui.Name..", "..p.veil.Parent.Name)
 	-- while he is there; not before him, nor once he is answered
 	local Hub={};for line in string.gmatch(source,"[^\n]+") do if string.find(line,"^function Hub:barred") then Hub.at=true end;if Hub.at then Hub.code=(Hub.code or "")..line.."\n";if line=="end" then break end end end
-	local barred=(loadstring_ or function(code) return require("@lune/luau").load("local Hub={};"..code.."return Hub.barred")() end)(Hub.code)
+	local barred=require("@lune/luau").load("local Hub={};"..Hub.code.."return Hub.barred")()
 	assert(barred({})==false and barred({racketPanel=panel})==true,"the blows do not wait");press("Three");assert(barred({racketPanel=panel})==false,"the blows still wait")
 	for _,key in {"B","N"} do assert(string.find(source,"key==Enum.KeyCode."..key.." and not processed[^\n]-and not self.panelOpen and not self:barred%(%)"),key.." opens a page over him") end
 end)
