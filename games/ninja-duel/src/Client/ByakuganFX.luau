@@ -245,7 +245,8 @@ local function step(fx,data,dt,folder)
 	local target=duel and data.bot or nil
 	local viewer=duel and data.human or nil
 	local model=target and folder and folder:FindFirstChild(target.id or "")
-	local open=model~=nil and (mode=="byakugan" or (mode==nil and Sight.viewChakraSight(viewer)))
+	-- (27/12: these are his eyes; who walks by has his own, Client/Onlooker)
+	local open=model~=nil and not fx.onlooker and (mode=="byakugan" or (mode==nil and Sight.viewChakraSight(viewer)))
 	if not open then release();return end
 	if S and (S.model~=model or S.fx~=fx or not S.net or not S.net.holder.Parent) then release() end
 	if not S then

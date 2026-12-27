@@ -295,7 +295,8 @@ local function step(fx,data,dt,folder)
 		return
 	end
 	local viewer=data.human
-	local reads=if mode=="sharingan" then true elseif mode=="normal" then false else Sight.viewReads(viewer)
+	-- (27/12: who walks by their duel has nobody's eyes but his own, Client/Onlooker)
+	local reads=if mode=="sharingan" then true elseif mode=="normal" or fx.onlooker then false else Sight.viewReads(viewer)
 	if not S.episode or S.reads~=reads then
 		S.episode=true;S.reads=reads
 		-- The moment the eyes meet the speed: a glint in the reader's eyes,

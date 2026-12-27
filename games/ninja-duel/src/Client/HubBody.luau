@@ -490,7 +490,8 @@ function Body:step(character,hum,f)
 	local mastery=f.mastery
 	if mastery==nil and f.kit==nil and Players.LocalPlayer then mastery=Players.LocalPlayer:GetAttribute("NinjaMastery") end
 	local stage=Body.stage(kit,mastery)
-	local rest=type(kit)=="string"
+	-- (27/12: in a duel he stands in his guard, not the way he waits in the street)
+	local rest=type(kit)=="string" and not f.fights
 	if not (type(kit)=="string" and Body.clipName(self.Authored,kit,"Sprint")) then kit="Lion" end
 	if kit~=self.kit or stage~=self.walkStage then self.kit=kit;self.walkStage=stage;self.strides=nil end
 	self.rest=rest
@@ -534,6 +535,17 @@ end
 -- NinjaPoseSeq (Server/Hub.pose, sent by his own HubMove).
 Body.CROWD_RANGE=160
 Body.crowd=setmetatable({},{__mode="k"})
+-- (27/12) The bodies something else draws on this screen: the two of the duel he looks at (Client/Onlooker).
+Body.drawn={}
+-- Those who fight in the street, both of them (Server/Onlookers names their way of fighting on them: NinjaFights).
+function Body.fighters()
+	local out={}
+	local duels=workspace:FindFirstChild("NinjaDuels")
+	for _,folder in duels and duels:GetChildren() or {} do
+		for _,m in folder:GetChildren() do if m:IsA("Model") and m:GetAttribute("NinjaFights")~=nil then table.insert(out,m) end end
+	end
+	return out
+end
 -- (pure) a walker's frame from what this screen sees of him; `w` keeps what
 -- the previous frames saw (the pose's sequence and when each move began).
 function Body.crowdFacts(w,now,dt,velocity,grounded,pose,seq,kit,emote,mastery,act,actSeq,charging,figure,flight)
@@ -589,13 +601,45 @@ function Body.look()
 	if LeapFX==nil then local ok,m=pcall(function() return require(script.Parent.LeapFX) end);LeapFX=if ok then m else false end
 	return LeapFX or nil
 end
+-- (27/12) The duels he is not told (another one is nearer, or it is too far): the two of them on their feet, in their guard. The
+-- one who is nobody's (a master, a rogue) had no pose at all: he slid about, straight as a board. `mine`: the folder of his own.
+local function poseFighters(Authored,dt,here,seen,mine)
+	local now=os.clock()
+	for _,model in Body.fighters() do
+		if Body.drawn[model] or (mine~=nil and model.Parent==mine) then continue end
+		local hum=model:FindFirstChildOfClass("Humanoid")
+		local root=model:FindFirstChild("HumanoidRootPart")
+		if not (hum and root and hum.Health>0) or (here and (root.Position-here).Magnitude>Body.CROWD_RANGE) then continue end
+		seen[model]=true
+		local w=Body.crowd[model]
+		if not w then w={body=Body.new(Authored)};Body.crowd[model]=w end
+		local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={model}
+		local grounded=workspace:Raycast(root.Position,Vector3.new(0,-(hum.HipHeight+root.Size.Y/2+.6),0),params)~=nil
+		local f=Body.crowdFacts(w,now,dt,root.AssemblyLinearVelocity,grounded,nil,nil,model:GetAttribute("NinjaFights"),nil,Body.OWN)
+		f.fights=true
+		pcall(w.body.step,w.body,model,hum,f)
+	end
+end
+local function tidy(seen)
+	for character,w in Body.crowd do
+		if not seen[character] then w.body:stop();Body.crowd[character]=nil end
+	end
+end
+-- He fights himself: the other duels he can see from his ring.
+function Body.poseNear(Authored,dt,here,mine)
+	local seen={}
+	poseFighters(Authored,dt,here,seen,mine)
+	tidy(seen)
+end
 function Body.poseOthers(Authored,dt,here)
 	local me=Players.LocalPlayer
 	local now=os.clock()
 	local seen={}
+	poseFighters(Authored,dt,here,seen,nil)
 	for _,player in Players:GetPlayers() do
 		if player==me then continue end
 		local character=player.Character
+		if character and (seen[character] or Body.drawn[character]) then continue end
 		local hum=character and character:FindFirstChildOfClass("Humanoid")
 		local root=character and character:FindFirstChild("HumanoidRootPart")
 		if not (hum and root and hum.Health>0) or (here and (root.Position-here).Magnitude>Body.CROWD_RANGE) then continue end
@@ -623,9 +667,7 @@ function Body.poseOthers(Authored,dt,here)
 			w.aloft=not grounded
 		end
 	end
-	for character,w in Body.crowd do
-		if not seen[character] then w.body:stop();Body.crowd[character]=nil end
-	end
+	tidy(seen)
 end
 
 return Body

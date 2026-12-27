@@ -663,6 +663,9 @@ function Matches:start(player,playerId,botId,training,options)
 	local site=Matches.grounded(s.nextSite);s.nextSite=nil
 	s.site=site;s.radius=site and site.radius or nil
 	if site then
+		-- (27/12) somewhere to stand: only the stadium being made ahead gave his lane its folder (prepareStage, up to twenty
+		-- seconds after he joins, as long as its meshes load): a duel in the street before that had its bodies nowhere
+		self:laneFolder(s)
 		s.origin=site.origin
 		local axis=site.axis or Vector3.zAxis
 		-- (23/12) `back`: a place with no way out (the stadium's sand) sends him back to its door

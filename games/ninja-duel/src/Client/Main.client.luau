@@ -267,14 +267,25 @@ require(shared:WaitForChild("Wire")).on(remote,function(data)
 	if touch then touch.hudOff=(ui.hud~=nil and ui.hud.Visible==false) or ui:overDuel() or (data.ko~=nil and data.ko~=false);touch:render(data) end
 	if data.phase=="Duel" and data.serverNow then presentation:noteSnapshot(workspace:GetServerTimeNow()-data.serverNow) end
 end)
+-- (27/12) a duel in the street, while he only walks by it (Server/Onlookers)
+local onlooker=nil
+task.spawn(function()
+	local seen=shared:WaitForChild("Seen",60)
+	if not seen then return end
+	local made=require(script.Parent.Onlooker).new(presentation)
+	require(shared:WaitForChild("Wire")).on(seen,function(data) made:hear(data,current) end)
+	onlooker=made
+end)
 local nextMove=0
 local lastDir,lastSprint,lastLook=nil,nil,nil
 local lastSentAt=0
 RunService:BindToRenderStep("NinjaDuelCamera",Enum.RenderPriority.Camera.Value,function(dt)
 	-- Last moment before the frame is drawn: the replicated roots have their
 	-- final positions for this frame, so the smoothed bodies and the camera agree.
-	presentation:smoothStep(current,dt)
-	presentation:update(current,dt)
+	if not (onlooker and onlooker:step(current,dt)) then
+		presentation:smoothStep(current,dt)
+		presentation:update(current,dt)
+	end
 	-- (27/11, the OUTILLEUR's human robot: CONTROLS open in a duel, the
 	-- cursor held at the centre could not reach CLOSE) a sheet over the duel
 	-- (the controls, the settings) frees the cursor like the dev panel

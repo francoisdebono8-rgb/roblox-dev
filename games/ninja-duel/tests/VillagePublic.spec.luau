@@ -18,15 +18,24 @@ test("each page of the public game goes with B or N as with a pad's B; one press
 		home();S.last(order);S.wait(1);q[1]();run(.3);assert(up()==q[2],p.." opens « "..up().." »")
 		press(k);run(.3);assert(street(),p..", "..k.." leads to « "..up().." »"..(if hub.menuOpen then " and the menu" else ""))
 	end end end
+	-- (the sheet of the controls: TAB opens it over anything; it only went with TAB)
+	for _,order in {false,true} do for _,k in {"B","N","ButtonB"} do
+		home();S.last(order);S.wait(1);press("Tab");run(.3);assert(ui:controlsShown());press(k);run(.3);assert(not ui:controlsShown() and street(),"controls, "..k..": « "..up().." »"..(if hub.menuOpen then " and the menu" else ""))
+	end end
 	S.last(false);S.keys()
 	press("N");run(.3);assert(hub.menuOpen);press("N");run(.3);assert(street());hub:showCard("Leaf");run(.2);press("B");run(.2);assert(street(),"a master's card stays");quiet()
 end)
 test("a duel and its card, the one before the DESIGN's: Enter for another, N for the street; not while he fights",function()
 	home();S.wait(3);server:start(who,"Lion","Leaf",nil,{level="easy"});run(.1);play(1,true)
 	local n=#sent;for _,k in {"Return","B","N"} do press(k);run(.1) end;assert(sends(n)=="" and S.now().phase=="Duel","in the fight: "..sends(n))
+	press("Tab");run(.2);for _,k in {"B","N"} do press(k);run(.1) end;assert(ui:controlsShown() and sends(n)=="","his fingers' keys close the controls in the fight");press("Tab");run(.2);assert(not ui:controlsShown())
 	local function weak(d) local s=server.sessions[who];if s.phase=="Duel" and s.bot and not s.finishing and s.bot.health>40 then s.bot.health=40 end;return d.phase~="Duel" end
 	assert(play(300,true,weak)<300);play(3,true);assert(ui.resultBox.Visible and ui.result.Visible,"no card");press("Return");play(.5,true);assert(sends(n)=="Rematch" and S.now().phase=="Duel",sends(n))
-	assert(play(300,true,weak)<300);play(3,true);n=#sent;press("Tab");run(.3);press("N");run(.3);assert(sends(n)=="" and S.now().phase=="Result","a key of the controls: "..sends(n));if ui:controlsShown() then press("Tab");run(.3) end
+	assert(play(300,true,weak)<300);play(3,true);n=#sent;
+	for _,order in {true,false} do
+		S.last(order);press("Tab");run(.3);assert(ui:controlsShown());press("Return");run(.2);assert(ui:controlsShown() and sends(n)=="");press("N");run(.3)
+		assert(sends(n)=="" and S.now().phase=="Result" and not ui:controlsShown(),"the controls over the card: "..sends(n))
+	end
 	press("N");play(1);assert(sends(n)=="Selection" and street(),sends(n).." « "..up().." »");quiet()
 end)
 test("he waits for another player: nothing opens under that page, B, N or a pad's B stops it",function()

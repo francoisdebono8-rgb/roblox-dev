@@ -1377,7 +1377,15 @@ function UI.new(parent,send)
 	pcall(function()
 		UIS.InputBegan:Connect(function(input,processed)
 			if processed then return end
-			if input.KeyCode==Enum.KeyCode.Tab or input.KeyCode==Enum.KeyCode.ButtonStart then self:toggleControls() end
+			local code=input.KeyCode
+			if code==Enum.KeyCode.Tab or code==Enum.KeyCode.ButtonStart then self:toggleControls()
+			-- (27/12) B or N closes it as it closes the others, but in a fight, where they are his fingers'. Over the card of a
+			-- duel's end it held those keys and did nothing with them: he could not go back to the street. (The DESIGN's page
+			-- hears its own.)
+			elseif (code==Enum.KeyCode.B or code==Enum.KeyCode.N or code==Enum.KeyCode.ButtonB) and self.lastPhase~="Duel" and self:controlsShown() and not self:takesKeys() then
+				local K=require(script.Parent.PageKit)
+				if K.free() then K.turned();self:toggleControls() end
+			end
 			-- (DESIGN 27/11, passe commune 4) H: a clean screen, for everyone
 			if input.KeyCode==Enum.KeyCode.H then self:toggleClean() end
 		end)

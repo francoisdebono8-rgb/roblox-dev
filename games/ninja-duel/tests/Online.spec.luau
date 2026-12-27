@@ -762,7 +762,11 @@ test("two real players fight as themselves: their own body and clothes, their na
 		built[b]=true
 		Progression.kitSpec=function(player,id) return if player==a then {gated=true,unlocked={}} else nil end
 		local resolve=Matches.resolveKit
-		Matches.resolveKit=function(id,spec) return true,{def={Techniques={{Id="RemoveWeights",Locked=spec==nil}}}} end
+		local locked=true
+		Matches.resolveKit=function(id,spec) return true,{def={Techniques={{Id="Lotus"},{Id="RemoveWeights",Locked=spec==nil or locked}}}} end
+		m.online:fight(d);m.online:broadcast(d)
+		assert(last(b).bot.kitObjects==false,"Alpha wears weights that are locked on his tree")
+		locked=false
 		m.online:fight(d);m.online:broadcast(d)
 		Matches.resolveKit=resolve
 		assert(actorOf(m,b).model.whose==b and last(a).bot.who=="BRAVO","Bravo's body, built meanwhile, is not used")

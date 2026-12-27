@@ -56,6 +56,14 @@ matches.lobby=lobby
 start("HubFight",function() require(script.Parent.HubFight).start(matches) end)
 -- (26/11, passe 3, STORY-001) the Ōtsutsuki waiting in the exam hall
 start("StoryPlay",function() require(script.Parent.StoryPlay).start(matches) end)
+-- (27/12) a duel fought in the street, told to those who walk by it (Server/Onlookers, Client/Onlooker)
+local onlookers=nil
+start("Onlookers",function()
+	local seen=Instance.new("RemoteEvent");seen.Name="Seen";seen.Parent=Shared
+	local line=require(Shared:WaitForChild("Wire")).server(seen)
+	seen.OnServerEvent:Connect(function(player,payload) line:request(player,payload,os.clock()) end)
+	onlookers=require(script.Parent.Onlookers).new(matches,line)
+end)
 remote.OnServerEvent:Connect(function(player,payload)
 	if wire:request(player,payload,os.clock()) then return end
 	matches:request(player,payload)
@@ -66,6 +74,11 @@ for _,player in Players:GetPlayers() do matches:selection(player);lobby:track(pl
 local nextLobby=0
 RunService.Heartbeat:Connect(function(dt)
 	matches:update(dt,workspace:GetServerTimeNow())
+	-- (one that fails says so once and is not asked again: the duels themselves go on)
+	if onlookers then
+		local ok,err=pcall(onlookers.update,onlookers,workspace:GetServerTimeNow())
+		if not ok then onlookers=nil;warn("[NinjaDuel] the duels are no longer told to those who walk by: "..tostring(err)) end
+	end
 	local t=os.clock()
 	if t>=nextLobby then nextLobby=t+.25;lobby:update() end
 end)

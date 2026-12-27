@@ -68,7 +68,9 @@ local function screenHeight()
 	local ok,h=pcall(function() return camera.ViewportSize.Y end)
 	return if ok and h and h>100 then h else 720
 end
+-- (27/12) What follows takes the whole screen: for the two who fight, not for who walks by their duel (Client/Onlooker).
 function UltimateFX.banner(fx,name,color,time,subtitle)
+	if fx.onlooker then return nil end
 	local gui=playerGui()
 	if not gui then return nil end
 	local old=gui:FindFirstChild("NinjaUltimate")
@@ -105,6 +107,7 @@ function UltimateFX.closeBanner(fx,screen)
 end
 -- The world's grade for the sequence (one at a time).
 function UltimateFX.grade(fx,look,time)
+	if fx.onlooker then return end
 	if fx.ultimateGrade and fx.ultimateGrade.Parent then fx.ultimateGrade:Destroy() end
 	local ok,cc=pcall(function()
 		local Lighting=game:GetService("Lighting") -- (asked late: a headless scene has none)
@@ -212,6 +215,7 @@ end
 -- and settles, then goes. One at a time: the next takes its place. `size`:
 -- "word" (default) or "big" (UltimateFX.words).
 function UltimateFX.textPop(fx,text,color,size,hold)
+	if fx.onlooker then return nil end
 	local s=screen(fx)
 	if not s then return nil end
 	local sizes=UltimateFX.words(screenHeight())
@@ -228,6 +232,7 @@ end
 -- The impact frame: two frames of the world in black and white, hard
 -- contrast, a white flash on top (the anime's "frame" on a decisive blow).
 function UltimateFX.impactFrame(fx)
+	if fx.onlooker then return end
 	pcall(function()
 		local Lighting=game:GetService("Lighting")
 		local cc=K.new("ColorCorrectionEffect",{Name="NinjaImpactFrame",Saturation=-1,Contrast=2.4,Brightness=.08},Lighting)
@@ -672,6 +677,7 @@ CUE.palmRain=function(ctx)
 end
 CUE.silence=function(ctx)
 	-- a breath: the colour drains, the sound stops
+	if ctx.fx.onlooker then return end
 	pcall(function()
 		local Lighting=game:GetService("Lighting")
 		local cc=K.new("ColorCorrectionEffect",{Name="NinjaSilence",Saturation=-.9,Contrast=.3},Lighting)
@@ -802,12 +808,12 @@ end
 CUE.timeStop=function(ctx)
 	-- time stops: the world grey; every place he appears leaves its yellow
 	-- streak hanging in the air until time starts again
-	pcall(function()
+	if not ctx.fx.onlooker then pcall(function()
 		local Lighting=game:GetService("Lighting")
 		local cc=K.new("ColorCorrectionEffect",{Name="NinjaTimeStop",Saturation=-1,Contrast=.35,TintColor=rgb(230,236,255)},Lighting)
 		ctx.timeStop=cc
 		task.delay(math.max(0,2.95-ctx.t()),function() if cc.Parent then cc:Destroy() end end)
-	end)
+	end) end
 	K.shockRing(ctx.fx.folder,ctx.vpos(),ctx.look.edge,1,30,.4)
 	local streaks={}
 	ctx.streaks=streaks

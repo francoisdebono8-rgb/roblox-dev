@@ -119,6 +119,8 @@ function Presentation:frozen(key,now)
 	local f=self.freeze[key]
 	return f~=nil and now<f.untilT,f
 end
+-- (27/12) The body of `human` in that duel: his own; in a duel he only walks by (Client/Onlooker), the first one's.
+local function mineOf(data) return data and data.seenBody or game:GetService("Players").LocalPlayer.Character end
 -- The opponent's body in the viewer's duel folder: the server names it by the
 -- id it sends as data.bot.id ("AIFighter" against the AI, a duelist online).
 function Presentation.opponent(data,folder)
@@ -1024,7 +1026,7 @@ function Presentation.snapshotRoot(data,actor,fallback,at)
 				pcall(function()
 					local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
 					local exclude={}
-					local character=game:GetService("Players").LocalPlayer.Character
+					local character=mineOf(data)
 					if character then table.insert(exclude,character) end
 					local folder=character and character.Parent
 					local bot=Presentation.opponent(data,folder);if bot then table.insert(exclude,bot) end
@@ -1143,7 +1145,7 @@ end
 function Presentation:smoothStep(data,dt)
 	if not data or data.phase~="Duel" then return end
 	self.announced=(data.intro or 0)>(Config.IntroBegin or .75)
-	local character=game:GetService("Players").LocalPlayer.Character
+	local character=mineOf(data)
 	local folder=character and character.Parent
 	-- (the one who is held is drawn after the one who holds him)
 	local bodies={human=character,bot=Presentation.opponent(data,folder)}
@@ -1293,6 +1295,7 @@ end
 -- happened, so sound and VFX never lead or lag the animation.
 function Presentation:impacts(data,camera)
  self.camera=camera or self.camera
+ self.fx.onlooker=data.seenBody~=nil
  -- (QA 14/11, D4: a new fight began among the last one's flying rocks, gone
  -- only 0.8 s in) The first packet of a new epoch (the roster, a new duel, the
  -- next round of a cup), whatever its phase, empties the effects
@@ -1315,7 +1318,7 @@ function Presentation:impacts(data,camera)
  if self.impactEpoch~=data.epoch then self.impactEpoch=data.epoch;self.impactSerial=0 end
  local serial=data.impactSerial or 0
  if serial<=self.impactSerial then return end
- local character=game:GetService("Players").LocalPlayer.Character
+ local character=mineOf(data)
  local folder=character and character.Parent
  for _,impact in data.impacts do
   if impact.serial==nil or impact.serial>self.impactSerial then
@@ -1393,6 +1396,8 @@ end
 -- under it), "caster" (the opponent is under mine) or nil.
 function Presentation.illusionView(data)
  if not data or data.phase~="Duel" then return nil end
+ -- (27/12) nobody deceives who only walks by (Client/Onlooker)
+ if data.seenBody then return nil end
  if data.human and (data.human.illusion or 0)>0 and data.human.decoy then return "deceived",data.human.decoy end
  if data.bot and (data.bot.illusion or 0)>0 and data.bot.decoy then return "caster",data.bot.decoy end
  return nil
@@ -1509,7 +1514,8 @@ function Presentation:update(data,dt)
  dt=math.max(dt or 1/60,.001)
  -- One presentation tick per rendered frame; every pose below reads this clock.
  Motion.tick(dt)
- local players=game:GetService("Players")
+ -- (what takes the whole screen is for the two who fight: Client/UltimateFX)
+ self.fx.onlooker=data.seenBody~=nil
  if not data.human then
   self:clearEcho()
   self.fx:update(data,dt,nil)
@@ -1523,11 +1529,12 @@ function Presentation:update(data,dt)
   table.clear(self.clocks);table.clear(self.last);table.clear(self.smooth);table.clear(self.landings)
   self.lead=nil;self.prediction=nil;self.guessed=nil;self.movePrediction=nil;self.strikeGuess=nil;self.localHit=nil;self.takenGuess=nil;table.clear(self.freeze)
   self.smears={}
-  if players.LocalPlayer.Character then Motion.reset(players.LocalPlayer.Character) end
+  local mine=mineOf(data)
+  if mine then Motion.reset(mine) end
   if self.botModel then Motion.reset(self.botModel) end
  end
  local now=os.clock()
- local character=players.LocalPlayer.Character
+ local character=mineOf(data)
  self:illusion(data,character)
  local folder=character and character.Parent
  local bot=Presentation.opponent(data,folder)
