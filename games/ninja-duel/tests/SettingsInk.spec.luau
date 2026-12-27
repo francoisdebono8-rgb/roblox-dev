@@ -328,7 +328,7 @@ test("behind the switch: the card he knew, the same values; the village hears B,
 	Config.UI4=true;assert(ok,err)
 	panel:show();run(1);assert(sums(p)=="90 100 100 60",sums(p));panel:hide()
 	local hub=fs.readFile("src/Client/HubClient.luau");assert(string.find(hub,"if ui.settings and ui.settings.page and ui.settings.page:shown() then ui.settings:back() return true end",1,true))
-	assert(string.find(fs.readFile("src/Client/Main.client.luau"),"ui.settings.page:first()",1,true))
+	assert(string.find((fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau")),"ui.settings.page:first()",1,true))
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.SettingsPage and Skin.OWN.SettingsGround)
 	-- the two that turn the calm screen are the same (Client/UI)
 	local ui=fs.readFile("src/Client/UI.luau");assert(string.find(ui,"panel.onCalm=function(low) self:calm(low) end",1,true) and string.find(ui,"self:calm(low)\n\t\t\treturn if low",1,true))

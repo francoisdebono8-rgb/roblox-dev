@@ -478,7 +478,7 @@ test("behind the switch: the grid he knew; who opens it asks the same thing; not
 	local ok,err=pcall(function() entry:show("Lion",{active={"Stamina"}});assert(entry.root.Visible and not p:shown() and entry:shown() and entry.chips.Stamina);entry:hide();assert(not entry:shown() and not entry.root.Visible) end)
 	Config.UI4=true;assert(ok,err)
 	entry.root.Visible=true;entry:show("Lion",{active={}});assert(not entry.root.Visible and p:shown(),"both at once");entry:hide();assert(#sent==0)
-	local hub,main,skin=fs.readFile("src/Client/HubClient.luau"),fs.readFile("src/Client/Main.client.luau"),fs.readFile("src/Client/InkSkin.luau")
+	local hub,main,skin=fs.readFile("src/Client/HubClient.luau"),(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau")),fs.readFile("src/Client/InkSkin.luau")
 	assert(string.find(hub,"(ui.cupEntry and ui.cupEntry:shown())",1,true) and string.find(main,"ui.cupEntry.page.part",1,true) and string.find(main,"ui.cupEntry.page:turn(step)",1,true) and string.find(skin,'"EntryPage","EntryPageGround"',1,true))
 end)
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

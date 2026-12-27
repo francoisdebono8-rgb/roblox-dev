@@ -38,7 +38,9 @@ local DEFAULT={
 	ScrollingFrame={CanvasSize=UDim2.fromScale(0,2),CanvasPosition=Vector2.new(),ScrollBarThickness=12,AutomaticCanvasSize=E.AutomaticSize.None,ScrollBarImageColor3=Color3.new(),ScrollBarImageTransparency=0,ScrollingEnabled=true,ScrollingDirection=E.ScrollingDirection.XY,ClipsDescendants=true},
 	ViewportFrame={Ambient=Color3.fromRGB(200,200,200),LightColor=Color3.fromRGB(140,140,140),ImageColor3=Color3.new(1,1,1),ImageTransparency=0,ClipsDescendants=true},
 	CanvasGroup={GroupTransparency=0,GroupColor3=Color3.new(1,1,1),ClipsDescendants=true},
-	TextBox={PlaceholderText="",PlaceholderColor3=Color3.fromRGB(178,178,178),ClearTextOnFocus=true},
+	-- (27/12: a button takes the press and a pad stands on it unless it is told not to)
+	TextButton={Active=true,Selectable=true,AutoButtonColor=true},ImageButton={Active=true,Selectable=true,AutoButtonColor=true},
+	TextBox={PlaceholderText="",PlaceholderColor3=Color3.fromRGB(178,178,178),ClearTextOnFocus=true,Active=true,Selectable=true},
 	UICorner={CornerRadius=UDim.new(0,8)},UIScale={Scale=1},
 	UIStroke={Color=Color3.new(),Thickness=1,Transparency=0,Enabled=true,ApplyStrokeMode=E.ApplyStrokeMode.Contextual,LineJoinMode=E.LineJoinMode.Round},
 	UIPadding={PaddingLeft=UDim.new(),PaddingRight=UDim.new(),PaddingTop=UDim.new(),PaddingBottom=UDim.new()},

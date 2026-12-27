@@ -307,7 +307,7 @@ test("behind the switch: on, the page is there and the roster is not; off, or if
 	local Lobby=H.load("Client/LobbyPanel");local n,delay=0,env.task.delay;env.task.delay=function(_,fn) fn() end
 	local panel=setmetatable({ui={choicePage=function() n+=1 end},blocked={},drawInvite=function() end,status=function() end,tell=function() end},Lobby);if getmetatable(panel).__index==nil then setmetatable(panel,{__index=Lobby}) end
 	panel:receive({kind="invite",id="1",from="A",fromId=5});panel:receive({kind="sent",id="2",to="B"});env.task.delay=delay;assert(n==2,"the page is made when it opens: "..n)
-	local main,inside=fs.readFile("src/Client/Main.client.luau"),fs.readFile("src/Client/UI.luau")
+	local main,inside=(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau")),fs.readFile("src/Client/UI.luau")
 	assert(string.find(main,"camera.stays=",1,true) and string.find(main,"ui.chooser.part",1,true) and string.find(inside,'(data.phase=="Pick" and not chooses)',1,true) and string.find(fs.readFile("src/Client/InkSkin.luau"),'"PickPage","PickPageGround"',1,true))
 end)
 test("on the server two players of two villages meet on there is no village: the eight of the roster stand there, once they have come whole",function()

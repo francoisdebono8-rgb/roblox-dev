@@ -3,6 +3,7 @@
 -- answered as in the game. tests/VillageFlow (a player who has fought already), tests/FirstSteps (his very first minutes).
 --   local S=require("./VillageStage")({new=true})   new: nothing done yet, at the foot of the gate; else a life before today
 --   S.tap(button)  S.buttons()  phone=true: a phone, his finger
+--   pad=true: a pad, and what Roblox does with it: what is chosen takes A, the arrows go from one to another; S.beside(o,"Left")
 --   new=true: S.stand(where)  S.at("Leaf"): where the one who waits at the gate is
 --   S.press("Q")  S.run(.3)  S.play(60,true,till)  S.up()  S.sends(n)  S.menu("shop")  S.home()  S.now().phase  S.last(true)  S.wait(3)
 local H=require("./Harness")
@@ -45,7 +46,12 @@ local PPS={Enabled=true,PromptTriggered=prompts}
 local phone=opts.phone==true
 local wide,tall=if phone then 844 else 1600,if phone then 390 else 900
 local hand=if phone then Enum.UserInputType.Touch else Enum.UserInputType.Keyboard
-local guiService={TopbarInset=roblox.Rect.new(if phone then 140 else 124,0,wide,58),GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.zero end}
+local guiService
+do -- (what is chosen under a pad: told when it changes, as Roblox does)
+	local chosen,changed=nil,Gui.signal()
+	local fixed={TopbarInset=roblox.Rect.new(if phone then 140 else 124,0,wide,58),GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.zero end,GetPropertyChangedSignal=function(_,k) return if k=="SelectedObject" then changed else Gui.signal() end}
+	guiService=setmetatable({},{__index=function(_,k) if k=="SelectedObject" then return chosen end;return fixed[k] end,__newindex=function(_,k,v) if k~="SelectedObject" then fixed[k]=v return end;if chosen~=v then local was=chosen;chosen=v;if was then was.SelectionLost:Fire() end;if v then v.SelectionGained:Fire() end;changed:Fire() end end})
+end
 local UIS={GamepadEnabled=false,TouchEnabled=phone,KeyboardEnabled=not phone,InputBegan={Connect=function(_,fn) table.insert(keys,fn);return {Connected=true,Disconnect=function() local i=table.find(keys,fn);if i then table.remove(keys,i) end end} end},InputChanged=Gui.signal(),InputEnded=Gui.signal(),JumpRequest=Gui.signal(),LastInputTypeChanged=Gui.signal(),
 	GetLastInputType=function() return hand end,IsKeyDown=function() return shift end,GetFocusedTextBox=function() return nil end}
 -- (a key goes first to whoever took it, the last by its rank; what he keeps, the others hear as already taken)
@@ -90,7 +96,7 @@ pcall(function() env.workspace.CurrentCamera.GetPropertyChangedSignal=function()
 local function body(name)
 	local m=Gui.new("Model");m.Name=name
 	for _,p in {"HumanoidRootPart","Head","UpperTorso"} do local q=Gui.new("Part",m);q.Name=p;q.CFrame=roblox.CFrame.new();q.Position=roblox.Vector3.zero;q.Size=roblox.Vector3.one end
-	Gui.new("Humanoid",m).Name="Humanoid"
+	local hum=Gui.new("Humanoid",m);hum.Name="Humanoid";hum.GetState=function() return Enum.HumanoidStateType.Running end;hum.ChangeState=function() end
 	return m
 end
 player.Character=body("ForgeStudio")
@@ -143,12 +149,21 @@ local function run(seconds) for _=1,math.ceil(seconds*10) do -- (ten images a se
 	for _,fn in table.clone(bound) do local ok,err=pcall(fn,1/10);if not ok then table.insert(warned,"bound: "..tostring(err)) end end
 end end
 local last=false -- (the last listener first)
+local function UISelected(o) while o and o:IsA("GuiObject") do if not o.Visible then return false end;o=o.Parent end;return o~=nil and o.ClassName=="ScreenGui" and o.Enabled end
+local function takes(type_) if hand~=type_ then hand=type_;UIS.LastInputTypeChanged:Fire(type_) end end
 local function press(code)
-	hand=if string.find(code,"^Button") or string.find(code,"^DPad") then Enum.UserInputType.Gamepad1 else Enum.UserInputType.Keyboard
+	takes(if string.find(code,"^Button") or string.find(code,"^DPad") then Enum.UserInputType.Gamepad1 else Enum.UserInputType.Keyboard)
 	local input={KeyCode=Enum.KeyCode[code],UserInputType=hand,Position=roblox.Vector3.zero}
 	local first={};for name,q in taken do if table.find(q.keys,input.KeyCode) then table.insert(first,{name,q}) end end
 	table.sort(first,function(x,y) return x[2].rank>y[2].rank end)
 	local kept=false
+	-- (a pad: what is chosen takes A, and the arrows go from one to another: nobody else has them)
+	local on=guiService.SelectedObject
+	if opts.pad and on and UISelected(on) and (code=="ButtonA" or string.find(code,"^DPad")) then
+		if code=="ButtonA" then on.MouseButton1Click:Fire();on.Activated:Fire(input,1) else local to=S.beside(on,string.sub(code,5));if to then guiService.SelectedObject=to end end
+		for _,fn in table.clone(keys) do fn(input,true) end
+		return
+	end
 	for _,q in first do if q[2].fn(q[1],Enum.UserInputState.Begin,input)~=Enum.ContextActionResult.Pass then kept=true;break end end
 	-- (Roblox does not say in which order: the first to have asked, or the last)
 	local all=table.clone(keys);if last then local r={};for i=#all,1,-1 do table.insert(r,all[i]) end;all=r end
@@ -156,6 +171,11 @@ local function press(code)
 	for _,q in first do if taken[q[1]] then q[2].fn(q[1],Enum.UserInputState.End,input) end end
 end
 hub.move.step=function() local c=player.Character;return if opts.new then c and c:FindFirstChild("HumanoidRootPart") else nil end -- (his walk is tests/Hub's: he stands where he is put)
+if opts.pad then -- (as Client/Main does)
+	UIS.GamepadEnabled=true
+	H.load("Client/PadFocus").start()
+	local Pads=H.load("Client/PadPages");Pads.screens(ui,ui.cupScreen);Pads.village(hub)
+end
 if not opts.new then
 	-- a life before today: his first duel done, a few rungs climbed
 	for _=1,6 do assert(Progression.run(who,"gainMastery",{fighter="Lion",amount=80})) end
@@ -225,7 +245,7 @@ local function tap(o)
 	local b=Gui.box(o);local x,y=math.clamp(b.x+b.w/2,1,wide-1),math.clamp(b.y+b.h/2,1,tall-1)
 	local target=under(x,y)
 	local input={KeyCode=Enum.KeyCode.Unknown,UserInputType=if phone then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1,UserInputState=Enum.UserInputState.Begin,Position=roblox.Vector3.new(x,y,0)}
-	hand=if phone then Enum.UserInputType.Touch else Enum.UserInputType.MouseMovement
+	takes(if phone then Enum.UserInputType.Touch else Enum.UserInputType.MouseMovement)
 	for _,fn in table.clone(keys) do fn(input,target~=nil) end
 	if target then target.InputBegan:Fire(input);if BUTTON[target.ClassName] then target.MouseButton1Down:Fire(x,y);target.InputEnded:Fire(input);target.MouseButton1Up:Fire(x,y);target.MouseButton1Click:Fire();target.Activated:Fire(input,1) else target.InputEnded:Fire(input) end end
 	return target
@@ -265,12 +285,25 @@ if opts.new then
 	local Forest=H.load("Server/Forest")
 	Forest.matches=server;Forest.state[who]={stage="create",at=0};who:SetAttribute("NinjaIntro","create")
 end
+-- the one the stick goes to from `o`: the nearest that way, inside the page that holds it (Roblox's own rule is not published: this
+-- is close to it, the far ones aside)
+function S.beside(o,way)
+	local group=nil;local p=o.Parent;while p and p:IsA("GuiObject") do if p.SelectionGroup==true then group=p end;p=p.Parent end
+	local from=Gui.box(o);local x,y=from.x+from.w/2,from.y+from.h/2
+	local dx,dy=if way=="Left" then -1 elseif way=="Right" then 1 else 0,if way=="Up" then -1 elseif way=="Down" then 1 else 0
+	local best,far=nil,math.huge
+	for _,b in buttons() do if b~=o and b.Selectable and (group==nil or b:IsDescendantOf(group)) then
+		local q=Gui.box(b);local ax,ay=q.x+q.w/2-x,q.y+q.h/2-y;local along=ax*dx+ay*dy;local aside=math.abs(ax*dy)+math.abs(ay*dx)
+		if along>2 and aside<=along*2 then local d=along+aside*2;if d<far then best,far=b,d end end
+	end end
+	return best
+end
 S.under,S.buttons,S.tap=under,buttons,tap
 S.press,S.run,S.up,S.sends,S.village,S.home,S.menu,S.send,S.body,S.PPS,S.prompts,S.play=press,run,up,sends,village,home,menu,send,body,PPS,prompts,play
 function S.now() return current end
 function S.last(on) last=on end
-function S.keys() hand=Enum.UserInputType.Keyboard end
-function S.pad() hand=Enum.UserInputType.Gamepad1 end
+function S.keys() takes(Enum.UserInputType.Keyboard) end
+function S.pad() takes(Enum.UserInputType.Gamepad1) end
 function S.wait(t) clock+=t end
 return S
 end

@@ -102,7 +102,12 @@ end
 Focus.last=nil -- {root, x, y}: where he was on the open page
 function Focus.step(GS)
 	local top=Focus.current()
-	if not top then Focus.last=nil;return end
+	if not top then
+		Focus.last=nil
+		-- (27/12) nothing open: what is no longer on screen is let go, or his next A is for it
+		if GS.SelectedObject and not Focus.alive(GS.SelectedObject) then GS.SelectedObject=nil end
+		return
+	end
 	Focus.keep(top.root)
 	local now=GS.SelectedObject
 	if now and now:IsDescendantOf(top.root) and Focus.alive(now) then

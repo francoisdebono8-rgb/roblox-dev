@@ -324,7 +324,7 @@ test("behind the switch: the sheet he knew; who opens it asks it; a duel hears n
 	Config.UI4=true;assert(ok,err)
 	-- (turned on while the sheet before it is open: the new one alone)
 	sheet.root.Visible=true;sheet:show("keys","Lion");assert(not sheet.root.Visible and p:shown());sheet:hide()
-	local ui,hub,main=fs.readFile("src/Client/UI.luau"),fs.readFile("src/Client/HubClient.luau"),fs.readFile("src/Client/Main.client.luau")
+	local ui,hub,main=fs.readFile("src/Client/UI.luau"),fs.readFile("src/Client/HubClient.luau"),(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau"))
 	assert(not string.find(ui..hub,"controls.Visible",1,true),"someone looks at the sheet before it");assert(string.find(hub,"(ui.controlsSheet and ui.controlsSheet:shown())",1,true))
 	assert(string.find(main,'input:leave(current.phase=="Duel" and ui:takesKeys())',1,true) and string.find(main,"ui.controlsSheet.page.part",1,true))
 	local fake={controlsSheet=sheet};assert(not UI.takesKeys(fake) and not UI.controlsShown(fake));sheet:show("keys","Lion");assert(UI.takesKeys(fake) and UI.controlsShown(fake));sheet:hide()

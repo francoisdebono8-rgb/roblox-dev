@@ -2539,7 +2539,8 @@ function UI:render(data)
 				if not target then break end
 				task.wait(.1)
 			end
-			pcall(function() GuiService.SelectedObject=nil end)
+			-- (27/12, with a pad: home from a duel he opened the menu within two seconds, and this let go of the word he stood on)
+			pcall(function() local on=GuiService.SelectedObject;if on and (not target or not require(script.Parent.PadFocus).alive(on)) then GuiService.SelectedObject=nil end end)
 		end)
 		self.lastPhase=data.phase
 	end

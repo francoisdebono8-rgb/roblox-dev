@@ -468,7 +468,7 @@ test("held by the tournament's screen: the page before it when the switch is off
 	-- (never seen with the switch off: nothing of it is made)
 	Config.UI4=false;local other=open(1600,900);tell(other,cup);assert(other.page==nil and other.root.Visible);Config.UI4=true
 	-- its place: a pad starts on the red, its sheets are of the game's own, the tour shows it
-	local main,skin=fs.readFile("src/Client/Main.client.luau"),fs.readFile("src/Client/InkSkin.luau")
+	local main,skin=(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau")),fs.readFile("src/Client/InkSkin.luau")
 	assert(string.find(main,"cupScreen.page.part",1,true) and string.find(main,"ui.cupScreen=cupScreen",1,true) and string.find(skin,'"CupPage","CupPageGround"',1,true) and p.part.button==p.part.button and p.root.Name=="CupPage" and p.ground.Name=="CupPageGround",p.root.Name)
 	assert(P.tag(server:view(cup))~=P.tag(server:view(cup),true) and P.tag(server:view(cup))==P.tag(server:view(table_("Leaf",{1,4,5,8}))) and P.tag(server:view(cup))~=P.tag(server:view(table_("Lion",{1,4,5,8}))) and P.tag(server:view(cup))~=P.tag(server:view(table_("Leaf",{1,4,5,7}))))
 end)

@@ -433,7 +433,7 @@ test("held by the counter's panel: the words of the card before it, the market s
 	Config.UI4=false
 	local ok,err=pcall(function() panel:show(kits(),"KITS","shop");assert(panel.root.Visible and not p:shown(),"both at once");panel:hide();local old=Panel.new(UI.kit,window(1600,900),function() end);old:show(kits(),"RYŌ","shop");assert(old.root.Visible and not old.shop);old:back();assert(not old:shown()) end)
 	Config.UI4=true;assert(ok,err)
-	local hub,main,ui=fs.readFile("src/Client/HubClient.luau"),fs.readFile("src/Client/Main.client.luau"),fs.readFile("src/Client/UI.luau")
+	local hub,main,ui=fs.readFile("src/Client/HubClient.luau"),(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau")),fs.readFile("src/Client/UI.luau")
 	assert(string.find(hub,"ui.shopPanel:page()",1,true) and string.find(main,"ui.shopPanel.shop:first()",1,true) and string.find(ui,"self.shopPanel:heard()",1,true));local Skin=H.load("Client/InkSkin");assert(Skin.OWN.ShopPage and Skin.OWN.ShopPageGround and p.root.Name=="ShopPage")
 end)
 

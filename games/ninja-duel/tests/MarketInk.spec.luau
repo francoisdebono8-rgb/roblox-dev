@@ -889,7 +889,7 @@ test("behind the switch: the counter opens this page for the market and its own 
 	local hub=fs.readFile("src/Client/HubClient.luau")
 	assert(string.find(hub,"self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot),news and news.id)",1,true) and string.find(hub,'self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market",look)',1,true))
 	assert(string.find(hub,"if market then market:back() return true end",1,true))
-	local main=fs.readFile("src/Client/Main.client.luau");assert(string.find(main,"ui.shopPanel.market:first()",1,true),"a pad has nowhere to start")
+	local main=(fs.readFile("src/Client/Main.client.luau")..fs.readFile("src/Client/PadPages.luau"));assert(string.find(main,"ui.shopPanel.market:first()",1,true),"a pad has nowhere to start")
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.MarketPage and Skin.OWN.MarketPageGround,"the old skin is laid over it")
 end)
 assert(next(Gui.refused)==nil,"a property Roblox does not have was written")
