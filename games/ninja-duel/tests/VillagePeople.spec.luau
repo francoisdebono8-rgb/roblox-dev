@@ -2,7 +2,8 @@
 -- (tests/VillageStage, two=true), the other's answers sent as his own screen would. What was wrong the first time: with someone
 -- waiting for his answer, Enter in the menu, E to the one who was speaking to him, « fight again » on the card of a duel's end
 -- took the duel as well; what is said at the foot of a page was written over its « Back »; the red said « They left » and did
--- nothing; the one who stayed won nothing when the other ran; someone still in the forest could be asked.
+-- nothing; the one who stayed won nothing when the other ran; someone still in the forest could be asked; and the two of them
+-- fought as two masters of the village, each with a master's name over his life.
 local S=require("./VillageStage")({two=true})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned,P,other,lobby=S.hub,S.ui,S.server,S.who,S.sent,S.warned,S.Progression,S.other,S.lobby
@@ -41,6 +42,8 @@ test("he is asked in the street: E or Enter takes it, X or Backspace does not; t
 		local n=#sent;press(q[1]);play(1.4,true);assert(sends(n)=="answer" and (phase()=="Pick")==q[2],q[1]..": "..sends(n).." "..phase())
 		if q[2] then assert(other.now().phase=="Pick");n=#sent;press("B");play(.8,true);assert(sends(n)=="Cancel" and S.village() and other.now().notice=="OPPONENT LEFT","he leaves the choice: "..sends(n)) else assert(string.find((other.told("status") or {}).text or "","DECLINED",1,true)) end
 	end
+	-- he has not answered, and they meet another way: nothing is asked over their duel
+	street();ask();S.send("Queue",{player="Lion"});other.send("Queue",{player="Leaf"});play(.6,true);assert(phase()=="Pick" and ui.lobbyPanel.invite==nil and not Invite.strip.Visible,"he is still asked: "..phase());S.send("Cancel");play(.8,true)
 	quiet()
 end)
 test("with someone waiting for his answer, each page keeps its keys; what is said there is over no word and no button of it",function()
@@ -87,10 +90,16 @@ end)
 test("whole duels between two: paid, again, and when the other goes Enter goes home; who runs from a fought duel loses it to the one who stays",function()
 	local function fight() street();play(9,true);ask();press("E");play(1.5,true);press("Return");play(.4,true);other.send("Confirm");play(1.5,true);assert(phase()=="Duel" and other.now().phase=="Duel",phase()) end
 	local function card() local pass=ui.ending.passage;if pass and pass.shown then press("Return");play(.4,true) end;return words(ui.ending.root) end
-	fight();local had=P.view(who).ryo;local mine=seatOf(false);assert(play(420,true,weak(mine))<420);play(4.5,true)
+	local function people(where,text) assert(string.find(text,"KibaPlays",1,true) and not string.find(text,"The Hard Worker",1,true) and not string.find(text,"THE HARD WORKER",1,true),where..": "..text) end
+	fight();local had=P.view(who).ryo;local mine=seatOf(false)
+	-- (the poster's names are cut in Lame, a letter a piece: what it was given to write)
+	assert(string.find(ui.poster.saidFor,"|FORGESTUDIO|KIBAPLAYS|THE AVENGER|THE HARD WORKER",1,true),"the duel opens on "..tostring(ui.poster.saidFor))
+	play(4,true);people("the fight's screen",seen())
+	assert(string.find(seen(),"ForgeStudio",1,true) and other.now().human.who=="KIBAPLAYS" and other.now().bot.who=="FORGESTUDIO",seen())
+	assert(play(420,true,weak(mine))<420);play(4.5,true)
 	assert(S.now().winner=="PlayerFighter" and other.now().winner=="AIFighter" and P.view(who).ryo>had and P.view(other.who).ryo>5000,"a duel between two pays nobody")
 	local n=#sent;press("Return");play(.5,true);if sends(n)=="" then press("Return");play(.5,true) end;assert(sends(n)=="Rematch" and string.find(card(),"Waiting for them",1,true),sends(n).." "..card())
-	other.send("Rematch");play(1.5,true);assert(phase()=="Duel");assert(play(420,true,weak(mine))<420);play(4.5,true);card();press("Return");play(.4,true)
+	other.send("Rematch");play(1.5,true);assert(phase()=="Duel");assert(play(420,true,weak(3-mine))<420);play(4.5,true);people("the card of a lost duel",card());assert(S.now().winner=="AIFighter");play(.4,true)
 	-- the other goes back to the village: said, no red under it, and no key that does nothing
 	other.send("Selection");play(1,true);assert(string.find(card(),"They left",1,true) and not ui.ending.go.Visible and ui:endButton()==ui.rosterButton,card())
 	n=#sent;ui.rematchButton.MouseButton1Click:Fire();ui.rematchButton.Activated:Fire();play(.3,true);assert(sends(n)=="","a press on what is only said: "..sends(n))

@@ -372,7 +372,7 @@ function E:draw(data,h,b)
 	elseif data.master or (data.online and data.online.forfeit) or data.cup then sentence=note
 	else
 		-- (« he »: the eight and the bandit; a rival of the village, another player, by their name)
-		local who=if type(progress.rival)=="table" or data.online then words(ui.fullName(b)) else nil
+		local who=if type(progress.rival)=="table" or data.online then F.written(b,data) or words(ui.fullName(b)) else nil
 		sentence=E.sentence(won,data.wins,data.roundsToWin,s.seconds,s.left,who,self.M==E.PHONE)
 	end
 	set(self.say,"Text",sentence)

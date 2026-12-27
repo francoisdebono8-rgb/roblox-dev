@@ -115,6 +115,10 @@ function Online:pair(first,second,mode,code)
 	end
 	d.epoch+=1
 	self.duels[d]=true
+	-- (27/12) what he was at alone in the village ends without a word (Matches:start): a race on the roofs went on under the
+	-- choice, he who cannot move, and « race lost » came over the duel's first picture
+	local solo=self.matches.solo
+	if solo then for _,entry in {first,second} do pcall(solo.leave,solo,entry.player) end end
 	local lobby=self.matches.lobby
 	if lobby and lobby.paired then lobby:paired(first.player,second.player);lobby:paired(second.player,first.player) end
 	self:broadcast(d)
@@ -160,6 +164,34 @@ function Online:pick(d,seat,action,payload)
 		if d.seats[1].ready and d.seats[2].ready then self:fight(d) else self:broadcast(d) end
 	end
 end
+-- (27/12, two real players on the stage) His own body, as in every other duel of his (DEC-036: « c'est avec mon perso Roblox
+-- personnel »): the clothes he chose and bought, his name over his life. This duel dates from before: two people who met fought as
+-- two of the village's masters, and neither saw the other. nil: his avatar is not built yet, the master's body then.
+function Online:own(d,seat,cf,id):(any,any,any,any)
+	if not (seat.session and seat.session.avatarBody) then return nil end
+	local ok,model,hum,root,joints=pcall(function()
+		return require(script.Parent.AvatarBody).rig(seat.player,d.folder,seat.fighter,Fighters[seat.fighter],cf,id,require(script.Parent.Progression).looks(seat.player))
+	end)
+	if not ok then warn("[NinjaDuel] a player's own body: "..tostring(model));return nil end
+	return model,hum,root,joints
+end
+-- What is his on that fighter: his name, the way he fights under it, the looks of what he throws, his run (Matches:start).
+function Online:dress(seat,his:boolean)
+	local a=seat.actor
+	local Text,KitTexts=require(Shared.Text),require(Shared.KitTexts)
+	a.displayName=Text.upper(seat.name);a.displaySub=Text.upper(KitTexts.name(seat.fighter) or seat.fighter)
+	local P=require(script.Parent.Progression)
+	pcall(function() a.looks=P.looks(seat.player) end)
+	pcall(function() a.model:SetAttribute("NinjaRun",self.matches.runOf(seat.fighter,P.masteryOf(seat.player,seat.fighter) or 0)) end)
+	if not his then return end
+	-- (his kit's objects only once earned on his tree, Lee's weights: François, 19/12 and 21/12)
+	a.kitObjects=false
+	pcall(function()
+		local spec=P.kitSpec(seat.player,seat.fighter)
+		local good,kit=self.matches.resolveKit(seat.fighter,spec)
+		for _,t in good and kit and kit.def and kit.def.Techniques or {} do if t.Id=="RemoveWeights" and not t.Locked then a.kitObjects=nil end end
+	end)
+end
 -- The fight: a fresh stage in the duel's lane, one actor per player and the
 -- local duel's tournament rounds. A rematch rebuilds it the same way.
 function Online:fight(d)
@@ -187,8 +219,12 @@ function Online:fight(d)
 		local off=m.startOffset(d)*side
 		local from=d.origin+Vector3.new(0,3,0)+off
 		local id="Duelist"..index
-		local model,hum,root,joints=World.rig(d.folder,Fighters[seat.fighter],CFrame.lookAt(from,d.origin+Vector3.new(0,3,0)-off),id)
+		local cf=CFrame.lookAt(from,d.origin+Vector3.new(0,3,0)-off)
+		local model,hum,root,joints=self:own(d,seat,cf,id)
+		local his=model~=nil
+		if not model then model,hum,root,joints=World.rig(d.folder,Fighters[seat.fighter],cf,id) end
 		seat.actor=c:add(id,model,hum,root,joints,seat.fighter)
+		self:dress(seat,his)
 		-- Two players: both start locked on, as the local duel's fighters do.
 		seat.actor.locked=true
 		seat.ready=false;seat.rematch=false;seat.sentImpact=nil;seat.impactEpoch=nil

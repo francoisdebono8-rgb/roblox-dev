@@ -313,7 +313,7 @@ function P:follow(data,h,b,now:number)
 	local phase,since=nil,nil
 	if data.dare then phase,since=ui.darePhase(data.dare,now) end
 	local mode,t=P.moment(data,self.total,phase,since)
-	if mode=="round" and data.lastJutsu then self:shout(P.last(h,data.touch,data.gamepad)) elseif mode=="round" then self:shout(P.round(data.round or 1,data.wins,data.roundsToWin,F.named(ui.fullName(b)))) elseif mode=="begin" then self:shout("BEGIN","") end
+	if mode=="round" and data.lastJutsu then self:shout(P.last(h,data.touch,data.gamepad)) elseif mode=="round" then self:shout(P.round(data.round or 1,data.wins,data.roundsToWin,F.written(b,data) or F.named(ui.fullName(b)))) elseif mode=="begin" then self:shout("BEGIN","") end
 	if self.mode~=mode then self.mode=mode;self.t0=os.clock()-(if mode=="begin" then 0 else t);self.still=K.reduced();if mode=="poster" then K.sound("brush") end end
 	self:step()
 end

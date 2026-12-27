@@ -176,6 +176,8 @@ test("where each of them is, who can be asked, what is said of the one he looks 
 	assert(s({state="free",here=false})=="In another village" and s({state="training",here=true})=="Fighting the computer" and s({state="queue",friend=true})=="Friend, looking for a duel" and s({state="cup"})=="In the tournament")
 	for _,o in {{state="training"},{state="queue"},{state="cup"}} do assert(select(2,s(o))==true,"the server takes a challenge to them") end
 	t,can=s({state="duel",here=true});assert(t=="In a duel" and not can);t,can=s({state="free",dnd=true,friend=true});assert(t=="Friend, do not disturb" and not can);t,can=s({state="free",gone=true,friend=true});assert(t=="Gone" and not can)
+	-- (27/12) someone on his way in: nobody asks him yet (Server/Lobby refuses it too)
+	t,can=s({state="arriving",here=true});assert(t=="Just arriving" and not can,t);local new=P.about({id=1,name="A",state="arriving",here=true});assert(not new.can and new.why=="Just arriving" and new.rule=="Ask them once they are in the village")
 	local a=P.about({id=1,name="A",fighter="GentleFist",state="free",here=true,rating=1150,run=7})
 	assert(a.sub=="Genin, 7 wins in a row" and a.rule=="First to two rounds, in the nearest street" and a.can and not a.why,a.sub)
 	assert(P.about({id=1,name="A",fighter="GentleFist",state="free",rating=1150,run=1}).sub=="Genin, fights like the Fated Genius",P.about({id=1,name="A",fighter="GentleFist",state="free",rating=1150,run=1}).sub)

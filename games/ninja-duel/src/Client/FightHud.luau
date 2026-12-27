@@ -137,6 +137,14 @@ function F.line(t:string?):string
 end
 -- The screens before these shout; what is a name keeps its capitals. (« THE FATED GENIUS », « RYŌ », « FASTER LOTUS »)
 function F.named(t:string?):string return require(script.Parent.PageMenu).words(t) end
+-- (27/12) (pure) A real player's name as he writes it himself (the bars' are in capitals): his own (`me`), or the one he
+-- fights; nil: one of the village's.
+function F.written(actor,data,me:string?):string?
+	local who=actor and actor.who
+	if type(who)~="string" then return nil end
+	for _,name in {me or false,data and data.online and data.online.opponent or false} do if type(name)=="string" and Text.upper(name)==who then return name end end
+	return nil
+end
 local words=F.named
 local proper
 local function names()
@@ -515,10 +523,10 @@ end
 local function set(g,p,v) if g[p]~=v then g[p]=v end end
 local function person(ui,a,data,mine)
 	-- (the mock-up names people: him, as he writes his own name; the other)
-	if mine and not data.spectate then
+	if not data.spectate then
 		local me=Players.LocalPlayer
-		local name=me and me.DisplayName
-		if name and a.who and Text.upper(name)==a.who then return name end
+		local name=F.written(a,data,if mine then me and me.DisplayName else nil)
+		if name then return name end
 	end
 	local Menu=require(script.Parent.PageMenu)
 	return Menu.words(ui.fullName(a))

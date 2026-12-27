@@ -296,6 +296,11 @@ test("asking someone who has asked is a yes; a duel that begins ends all that ea
 	local erin=join(a,"Erin");settle(world,{a,b});op(a,erin,{op="challenge",to=dan.UserId});world.pump();op(b,dan,{op="challenge",to=erin.UserId});world.pump();world.pump()
 	assert(#world.teleports==2 and world.teleports[1].code==world.teleports[2].code,"they do not leave together: "..#world.teleports);assert(pending(a)==0 and pending(b)==0)
 	assert(not string.find(told(erin),"CANCELLED",1,true) and not string.find(told(erin),"NO ANSWER",1,true),told(erin))
+	-- their questions cross on the way: each has asked, each is asked; one yes is enough, and the other question is not spoken of
+	local ivy,jon=join(a,"Ivy"),join(b,"Jon");settle(world,{a,b});op(a,ivy,{op="challenge",to=jon.UserId});op(b,jon,{op="challenge",to=ivy.UserId});world.pump()
+	assert(lastOf(ivy,"invite") and lastOf(jon,"invite") and pending(a)==2 and pending(b)==2);op(b,jon,{op="answer",id=lastOf(jon,"invite").id,accept=true});world.pump();world.pump()
+	assert(#world.teleports==4 and pending(a)==0 and pending(b)==0,"a question stays: "..pending(a).." "..pending(b));tick(world,{a,b},T.ChallengeLife+5)
+	for _,q in {ivy,jon} do local t=told(q);assert(not string.find(t,"NO ANSWER",1,true) and not string.find(t,"CANCELLED",1,true) and not string.find(t,"BUSY",1,true),q.Name..": "..t) end
 	-- the queue puts two together: what one of them had asked is over too
 	local fay,gus,hal=join(a,"Fay"),join(a,"Gus"),join(a,"Hal");freeGap(a,fay);op(a,fay,{op="challenge",to=hal.UserId});assert(pending(a)==2)
 	for _,q in {fay,gus} do a.m.sessions[q].lastLifecycle=-math.huge;a.m:request(q,{action="Queue",epoch=a.m.sessions[q].epoch,player="Lion"}) end

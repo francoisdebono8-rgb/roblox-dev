@@ -138,6 +138,20 @@ test("casual queue pairs the first two players, keeps the next waiting and rejec
 	assert(m.sessions[c].phase=="Selection" and #m.online.queue==0 and not m.sessions[c].online)
 end)
 
+test("put together with someone while he races on the roofs: the race ends there, and nothing is said of it over the duel",function()
+	local m=fresh()
+	local a,b=join(m,"Alpha","Bravo")
+	local told={}
+	function a:SetAttribute(name,value) told[name]=value end
+	function a:GetAttribute(name) return told[name] end
+	m.solo.runs[a]={kind="race",at=clock};a:SetAttribute("NinjaSolo","race")
+	lifecycle(m,a,"Queue",{player="Flashstep"})
+	assert(m.solo.runs[a] and told.NinjaSolo=="race","waiting for someone has ended his race")
+	lifecycle(m,b,"Queue",{player="Mirage"})
+	assert(duelOf(m,a) and m.solo.runs[a]==nil and told.NinjaSolo==nil,"he races under the choice of the fighters")
+	m.solo:sample(clock+1);assert(told.NinjaSoloEnd==nil and told.NinjaSoloSerial==nil,"said over the duel: "..tostring(told.NinjaSoloEnd))
+end)
+
 test("private code: hosted, refused when wrong, case-insensitive, single use",function()
 	local m=fresh()
 	local a,b,c=join(m,"Host","Friend","Late")
@@ -634,14 +648,16 @@ test("the client UI renders the real roster, queue, pick, duel and result packet
 	send(m,b,"Confirm")
 	local d=duelOf(m,a)
 	ui:render(last(a))
-	assert(ui.intro.Visible and ui.introLeftName.Text:find("THE FATED GENIUS",1,true) and ui.introRightName.Text:find("THE PERFECT BROTHER",1,true))
+	-- (27/12) two people: their own names, the way each fights under it, as in every other duel of theirs (26/11, passe 2)
+	assert(ui.intro.Visible and ui.introLeftName.Text=="ALPHA" and ui.introRightName.Text=="BRAVO","the duel opens on "..ui.introLeftName.Text.." and "..ui.introRightName.Text)
+	assert(ui.introLeftTitle.Text:find("THE FATED GENIUS",1,true) and ui.introRightTitle.Text:find("THE PERFECT BROTHER",1,true),"nobody says how they fight")
 	d.introUntil=nil;step(m,.1);ui:render(last(a))
-	assert(ui.hud.Visible and not ui.intro.Visible and ui.enemy.title.Text:find("BRAVO",1,true) and ui.hp.title.Text:find("YOU",1,true))
-	assert(ui.hp.name.Text:find("THE FATED GENIUS",1,true) and ui.enemy.name.Text:find("THE PERFECT BROTHER",1,true))
+	assert(ui.hud.Visible and not ui.intro.Visible and ui.hp.title.Text:find("YOU",1,true))
+	assert(ui.hp.name.Text=="ALPHA" and ui.enemy.name.Text=="BRAVO","over the lives: "..ui.hp.name.Text.." and "..ui.enemy.name.Text)
 	-- (HUD v3, DESIGN validated 14/11) no kit subtitle nor tournament name in
-	-- the fight, only the opponent player's name; cream for you, red for him;
+	-- the fight, only the opponent player's name (27/12: over his life, said once); cream for you, red for him;
 	-- the jutsu are paper scrolls on a rope, their words in ink
-	assert(not ui.hp.title.Visible and ui.enemy.title.Visible and not ui.roundSub.Visible,"HUD v3: the subtitles")
+	assert(not ui.hp.title.Visible and not ui.enemy.title.Visible and not ui.roundSub.Visible,"HUD v3: the subtitles")
 	assert(ui.hp.fill.BackgroundColor3==ui.hp.base and ui.enemy.base~=ui.hp.base,"HUD v3: one colour per side")
 	assert(ui.jutsuRope.Visible and ui.techniqueButtons[1].box.BackgroundColor3~=nil and ui.techniqueButtons[1].title.TextColor3~=H.roblox.Color3.fromRGB(240,232,212),"HUD v3: the scrolls")
 	-- the ultimate's red scroll at the head of the rope: filling, then READY with its key
@@ -707,6 +723,55 @@ end)
 -- challenge each other fight in the nearest free place of the village, not in
 -- a stadium; the banner names it; each walks on from his side; a place holds
 -- one fight; far from every place, the stadium.
+test("two real players fight as themselves: their own body and clothes, their name, their looks; the master's body only while theirs is not built",function()
+	local AvatarBody,Progression=H.load("Server/AvatarBody"),H.load("Server/Progression")
+	local rigWas,looksWas,masteryWas,specWas=AvatarBody.rig,Progression.looks,Progression.masteryOf,Progression.kitSpec
+	local built,asked={},{}
+	AvatarBody.rig=function(player,parent,kitId,def,cf,name,looks)
+		table.insert(asked,{player=player,kit=kitId,looks=looks,name=name})
+		if not built[player] then return nil end
+		local model,hum,root,joints=H.buildRig(parent,def,cf,name)
+		model.whose=player
+		return model,hum,root,joints
+	end
+	Progression.looks=function(player) return {outfit="outfit of "..player.Name} end
+	Progression.masteryOf=function(player) return if player.Name=="Alpha" then Matches.OWN_RUN else 0 end
+	local ok,err=pcall(function()
+		local m=fresh()
+		local a,b=join(m,"Alpha","Bravo")
+		m.sessions[a].avatarBody=true;m.sessions[b].avatarBody=true
+		built[a]=true
+		local d=fight(m,a,b,"Leaf","Mirage")
+		local mine,theirs=actorOf(m,a),actorOf(m,b)
+		assert(#asked==2 and asked[1].player==a and asked[1].kit=="Leaf" and asked[1].looks.outfit=="outfit of Alpha" and asked[2].player==b,"nobody asked for the two bodies")
+		assert(mine.model.whose==a and a.Character==mine.model,"Alpha does not fight in his own body")
+		assert(theirs.model.whose==nil and b.Character==theirs.model and theirs.health>0,"Bravo, whose avatar is not built, has no body")
+		-- each of the two screens: the same two people
+		for _,eye in {{a,"human","bot"},{b,"bot","human"}} do
+			local seen=last(eye[1])
+			local alpha,bravo=seen[eye[2]],seen[eye[3]]
+			assert(alpha.who=="ALPHA" and alpha.whoSub=="THE HARD WORKER" and bravo.who=="BRAVO" and bravo.whoSub=="THE PERFECT BROTHER",
+				string.format("%s reads %s (%s) and %s (%s)",eye[1].Name,tostring(alpha.who),tostring(alpha.whoSub),tostring(bravo.who),tostring(bravo.whoSub)))
+			assert(alpha.looks and alpha.looks.outfit=="outfit of Alpha","the looks of what Alpha throws are not told to "..eye[1].Name)
+			-- (François, 19/12: « il doit pas les avoir pk il les aurait ») Lee's weights: only on a body that earned them
+			assert(alpha.kitObjects==false,"Alpha wears Lee's weights without having learnt them")
+			assert(bravo.kitObjects==nil,"a master's body has lost what is his")
+		end
+		assert(mine.model:GetAttribute("NinjaRun")==nil and theirs.model:GetAttribute("NinjaRun")==Matches.NINJA_RUN,"they do not run as each has earned: "..tostring(mine.model:GetAttribute("NinjaRun")).." and "..tostring(theirs.model:GetAttribute("NinjaRun")))
+		-- a rematch: built meanwhile, Bravo is himself too; Alpha has learnt the weights
+		built[b]=true
+		Progression.kitSpec=function(player,id) return if player==a then {gated=true,unlocked={}} else nil end
+		local resolve=Matches.resolveKit
+		Matches.resolveKit=function(id,spec) return true,{def={Techniques={{Id="RemoveWeights",Locked=spec==nil}}}} end
+		m.online:fight(d);m.online:broadcast(d)
+		Matches.resolveKit=resolve
+		assert(actorOf(m,b).model.whose==b and last(a).bot.who=="BRAVO","Bravo's body, built meanwhile, is not used")
+		assert(last(b).bot.kitObjects==nil and last(b).bot.who=="ALPHA","Alpha learnt the weights and does not wear them")
+	end)
+	AvatarBody.rig,Progression.looks,Progression.masteryOf,Progression.kitSpec=rigWas,looksWas,masteryWas,specWas
+	assert(ok,err)
+end)
+
 test("a 1v1 between two walkers is fought in Konoha's street, one fight per place",function()
 	local Hub=H.load("Server/Hub")
 	local HubMap=H.load("Shared/HubMap")

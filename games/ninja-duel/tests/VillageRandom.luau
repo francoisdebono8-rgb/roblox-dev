@@ -2,13 +2,15 @@
 -- computer in his corner in the duels. Looked at after each press: an error or a warning, two pages one over the other, a page
 -- over a duel, a pad that holds what is gone. Not one of the suite's: before an update, or after a new page.
 --   lune run tests/VillageRandom.luau 12 keys 2000     a draw, his hands (keys, pad, phone; new-keys, new-pad, new-phone: a new
---   player, from the foot of the gate; old-keys, old-new-keys…: the public game's screens), how many presses
+--   player, from the foot of the gate; old-keys, old-new-keys…: the public game's screens; two-keys, two-phone, old-two-keys…:
+--   another player in the village, who asks, answers, fights, leaves and comes back as he likes), how many presses
 -- What is wrong is said once, with the fourteen presses before it; the same draw gives the same game again.
 local process=require("@lune/process");local args=process.args;if args[1]=="--" then args=table.move(args,2,#args,1,{}) end
 local seed=tonumber(args[1] or "1");local mode=args[2] or "keys"
 local old=string.sub(mode,1,4)=="old-";if old then mode=string.sub(mode,5) end
 local new=string.sub(mode,1,4)=="new-";if new then mode=string.sub(mode,5) end
-local S=require("./VillageStage")({phone=mode=="phone",pad=mode=="pad",new=if new then true else nil,old=old})
+local two=string.sub(mode,1,4)=="two-";if two then mode=string.sub(mode,5) end
+local S=require("./VillageStage")({phone=mode=="phone",pad=mode=="pad",new=if new then true else nil,old=old,two=two})
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned,GS=S.hub,S.ui,S.server,S.who,S.sent,S.warned,S.guiService
 local press,run,up,sends,play,tap,buttons=S.press,S.run,S.up,S.sends,S.play,S.tap,S.buttons
@@ -29,9 +31,46 @@ if mode=="pad" then S.pad() end
 local V=require("@lune/roblox").Vector3.new
 if new then server:selection(who);run(1) end
 local steps=tonumber(args[3] or "900")
+-- the other player: what he does next, of what he can where he is
+local other,lobby=S.other,S.lobby
+local done={}
+local function his():string?
+	local d=other.now()
+	local function say(t) done[t]=(done[t] or 0)+1;table.insert(log,"    he "..t);return t end
+	if other.gone then if rand(12)==1 then other.comes();return say("comes back") end return nil end
+	if rand(150)==1 then other.leaves();return say("leaves the game") end
+	if d.phase=="Pick" then local n=rand(6);if n<=3 then other.send("Confirm");return say("is ready") elseif n==4 then other.send("Pick",{player=({"Leaf","Lion","Sand"})[rand(3)]});return say("looks at another") elseif n==5 then other.send("Cancel");return say("leaves the choice") end return nil end
+	if d.phase=="Result" then local n=rand(6);if n<=2 then other.send("Rematch");return say("wants another") elseif n==3 then other.send("Selection");return say("goes back to the village") end return nil end
+	if d.phase=="Queue" then if rand(6)==1 then other.send("Cancel");return say("waits no more") end return nil end
+	if d.phase~="Selection" then return nil end
+	for id,rec in lobby.incoming do if rec.to==other.who.UserId and rand(3)==1 then local yes=rand(3)>1;other.ask("answer",{id=id,accept=yes});return say(if yes then "says yes" else "says no") end end
+	for id,rec in lobby.outgoing do if rec.from==other.who.UserId and rand(12)==1 then other.ask("cancel",{id=id});return say("takes it back") end end
+	local n=rand(20)
+	if n<=5 then other.ask("challenge",{to=who.UserId});return say("asks") elseif n==6 then other.send("Queue",{player="Leaf"});return say("waits for anyone") elseif n==7 then local on=rand(4)==1;other.ask("dnd",{on=on});return say(if on then "wants peace" else "is there for all") end
+	return nil
+end
+-- what must hold between them, whatever they do
+local function amiss():string?
+	local mine,theirs=server.sessions[who],server.sessions[other.who]
+	local n=0;for _ in server.online.duels do n+=1 end
+	local together=0;for _,s in {mine or false,theirs or false} do if s and s.online and s.online.kind=="duel" then together+=1;if s.online.duel.phase~=s.phase then return "a session is not where its duel is: "..s.phase.." "..s.online.duel.phase end end end
+	if (n>0)~=(together>0) then return n.." duels, "..together.." in one" end
+	local now=lobby.svc.now()
+	for _,list in {lobby.outgoing,lobby.incoming} do for _,rec in list do
+		if now>rec.expires+3 then return "a question that never ends" end
+		if other.gone and (rec.from==other.who.UserId or rec.to==other.who.UserId) then return "a question of someone who has left" end
+	end end
+	for _,s in {mine or false,theirs or false} do if s and s.online and s.online.kind=="duel" then for _,rec in lobby.incoming do if rec.to==(if s==mine then who else other.who).UserId then return "he is asked in the middle of a duel between two" end end end end
+	local panel=ui.lobbyPanel
+	if panel.invite and mine and mine.online and mine.online.kind=="duel" then return "« wants to fight you » over their duel" end
+	return nil
+end
 for i=1,steps do
 	local what
 	local d=S.now()
+	if two and rand(3)==1 then his() end
+	-- (his keys seldom find the page of who is online: he asks from there now and then all the same)
+	if two and not other.gone and d.phase=="Selection" and rand(20)==1 then ui.lobbyPanel:send({op="challenge",to=other.who.UserId,fighter=ui.player});table.insert(log,"asks him") end
 	-- (a new player walks: from one who waits at the gate to another, or away)
 	if new and d.phase=="Selection" and rand(6)==1 then local to=({"Leaf","Lion","Legion"})[rand(3)];local ok=pcall(function() S.stand(S.at(to)+V(0,0,({5,60,90})[rand(3)])) end);if ok then table.insert(log,"walks to "..to) end end
 	if d.phase=="Duel" then
@@ -47,6 +86,7 @@ for i=1,steps do
 	local wrong=nil
 	if #warned>w then wrong="warned: "..warned[w+1]:sub(1,300);w=#warned end
 	if over() then wrong="two pages: "..up() end
+	if two then wrong=amiss() or wrong end
 	if S.now().phase=="Duel" and up()~="" and up()~="controls" then wrong="over a duel: "..up() end
 	local chosen=GS.SelectedObject
 	if mode=="pad" and chosen and not H.load("Client/PadFocus").alive(chosen) then S.play(.4,true);chosen=GS.SelectedObject;if chosen and not H.load("Client/PadFocus").alive(chosen) then wrong="the pad holds what is gone: "..name(chosen) end end
@@ -63,6 +103,12 @@ if mode~="phone" then
 		else press(if ui.creator and ui.creator:shown() then (if mode=="pad" then "ButtonA" else "Return") else back);play(1.2,true) end
 	end
 	if (S.now().phase~="Selection" and S.now().phase~="Queue") or up()~="" then bad+=1;print("he does not get back to the street: "..S.now().phase.." « "..up().." »");for _,l in log do print("      ",l) end end
+end
+if two then
+	local t={};for k,n in done do table.insert(t,k.." "..n) end;table.sort(t);print("the other: "..table.concat(t,", "))
+	if not other.gone then other.send("Selection");other.send("Cancel");play(1,true) end;S.wait(30);play(2,true)
+	local n=0;for _ in lobby.outgoing do n+=1 end;for _ in lobby.incoming do n+=1 end;for _ in server.online.duels do n+=1 end
+	if n>0 or #server.online.queue>0 then bad+=1;print("something is left between them: "..n.." "..#server.online.queue) end
 end
 print("draw",seed,args[2] or "keys","done; asked",#sent,"warned",#warned,"wrong",bad)
 if bad>0 then process.exit(1) end

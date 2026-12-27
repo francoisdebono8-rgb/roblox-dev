@@ -2588,7 +2588,7 @@ function UI:render(data)
 	self.hp.name.Text=UI.plateName(fullName(h),phone);self.hp.title.Text=if data.spectate then "AI  •  "..subtitle(h) else subtitle(h).."  •  YOU"
 	self.enemy.name.Text=UI.plateName(fullName(b),phone);self.enemy.title.Text=(if data.online then Text.upper(data.online.opponent or "OPPONENT") else "AI").."  •  "..subtitle(b)
 	-- (HUD v3) the only subtitle left: the player you are fighting
-	self.enemy.title.Visible=data.online~=nil
+	self.enemy.title.Visible=data.online~=nil and b.who==nil -- (27/12: his name is already the one over his life)
 	for _,pair in {{self.hp,h},{self.enemy,b}} do
 		local widget,actor=pair[1],pair[2]
 		widget.actor=actor

@@ -1289,7 +1289,7 @@ function Matches:view(s,cursor,mine,theirs)
 			if ok and type(name)=="string" and name~="" then who=Text.upper(name);d.whoSub=Text.upper(KitTexts.name(a.fighterId)) end
 		end
 		d.who=who;d.whoSub=d.whoSub or a.displaySub
-		if a==s.human and s.avatarBody and not s.kitGated then d.kitObjects=false end
+		if (a==s.human and s.avatarBody and not s.kitGated) or a.kitObjects==false then d.kitObjects=false end
 		-- (18/12, JOUEUR-002: « THE HARD WORKER » under the traveller's name) no
 		-- inspiration's title before his own choice
 		if s.bare and a==s.human then d.whoSub=Config.Bare.Sub end
