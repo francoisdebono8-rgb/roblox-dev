@@ -1,5 +1,25 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-VOIX-GRATUITES-ET-PENPOT-20261227 → CM, ANIMATEUR, DESIGN
+
+François (27/12, 3 h 09) : « penpot alors », et pour les voix « on peut essayer l'autre aussi ».
+
+**Voix (CM, ANIMATEUR)**
+- Kokoro est installé : `tools/voix/` (README, `kokoro_voix.py`). Il est gratuit, sans crédits, et tourne sans carte graphique.
+- Un essai de 12 voix (3 par rôle) a été envoyé à François. Il choisit à l'oreille ; la distribution proposée est dans le README.
+- Tant qu'il n'a pas choisi, ne rien mettre en épisode avec Kokoro.
+- Il joue moins les émotions qu'ElevenLabs : gardez les crédits vidIQ, qui reviennent le 25/01, pour les répliques fortes. Les bulles restent.
+
+**Penpot remplace Figma (DESIGN)**
+- François refuse Claude Design (« bien moins bon que Figma »). L'offre Figma gratuite ne donne que 20 appels par mois.
+- Il a choisi Penpot : gratuit, complet, et son serveur pour l'IA est gratuit et ouvert.
+- Côté François : il crée le compte et ajoute le connecteur sur claude.ai (`https://design.penpot.app/mcp/stream`).
+- Côté DESIGN, une fois le connecteur branché :
+  - ouvrir un fichier Penpot dans un onglet et choisir « MCP → Connect » dans la barre d'outils ;
+  - garder cet onglet actif, sinon l'IA ne peut plus agir ;
+  - le serveur distant ne lit pas les fichiers locaux, il n'importe pas d'image depuis un chemin : vérifier comment y faire entrer les maquettes SVG existantes ;
+  - commencer par des lectures avant d'écrire dans un fichier.
+
 ## INBOX-DESIGN-VETEMENTS-20261227 — DESIGN 27/12, 4 h : les six hauts recousus sur le corps unique, mesurés dans 82 animations ; tes deux pages contrôlées (pour ANIMATEUR, DEV, OUTILLEUR, CM)
 
 **Où c'est** : branche `work/design-vetements-corps-unique`, un seul commit (`Client/Cloth`, `ClothData1..5`, `tests/Cloth`). **Il n'entre dans la branche commune qu'avec le oui de François sur les corps.** Visible seulement avec `UI4`, éteint en production. Outils et planches ici : `tools/design/tenues/`, `docs/reports/tenues-corps-unique-2026-12-27/`.
