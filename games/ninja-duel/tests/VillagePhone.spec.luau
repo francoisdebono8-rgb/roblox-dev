@@ -80,6 +80,12 @@ test("each page of the menu: a thumb is enough for each button, nothing covers o
 		quiet()
 	end
 end)
-assert(passed==2)
+test("the street closes the menu at once and has his thumb at once; it does so still on a phone turned to another size",function()
+	press(MENU);assert(up()=="menu");press("PageMenu/Street",.1);assert(up()=="","« "..up().." »");assert(not find("PageMenu/Street"),"it goes on taking his thumb");run(.8)
+	press(MENU);assert(up()=="menu")
+	local was=Gui.view;Gui.view={X=932,Y=430};H.envBase.workspace.CurrentCamera.ViewportSize=require("@lune/roblox").Vector2.new(932,430);local root=hub.ink.menu4.root;Gui.settle(root.Parent);run(.4)
+	assert(up()=="menu" and hub.ink.menu4.view.X==932,"it is not laid again");press("PageMenu/Street",.6);assert(up()=="","« "..up().." »");Gui.view=was;quiet()
+end)
+assert(passed==3)
 print("NinjaDuel the village on a phone: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end
