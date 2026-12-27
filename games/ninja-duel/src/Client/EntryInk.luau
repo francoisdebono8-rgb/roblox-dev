@@ -107,7 +107,7 @@ function P:lay()
 			local x=math.max(over+px(G[1]),from)
 			local at=over+px(G[4])
 			if k.cap.Visible then
-				k.z=math.max(px(G[3]),Page.KEY);k.for_=nil;F.write(k,if L.hand=="pad" then Controls.face(q[5]) else q[5])
+				k.z=math.max(px(G[3]),Page.KEY);k.for_=nil;F.write(k,if L.hand=="pad" then Controls.face(q[5]) else Controls.cap(q[5]))
 				k.cap.Position=UDim2.fromOffset(x,low(G[2]+G[3]/2)-k.z/2)
 				at=x+k.cap.Size.X.Offset+px(G[4]-G[1]-G[3])
 			else at=math.max(at,from);x=at end

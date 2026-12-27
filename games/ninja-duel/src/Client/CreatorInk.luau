@@ -492,7 +492,7 @@ function Q:lay()
 	end
 	local A=M.chance
 	local ax=right(A[1])
-	cap(self.chanceKey,keyed,if hand=="pad" then Controls.face("X") else "X",{right(A[4] or 0),low(A[5] or 0),A[6] or 0})
+	cap(self.chanceKey,keyed,if hand=="pad" then Controls.face("X") else Controls.cap("X"),{right(A[4] or 0),low(A[5] or 0),A[6] or 0})
 	if keyed then ax=math.max(ax,self.chanceKey.cap.Position.X.Offset+self.chanceKey.cap.Size.X.Offset+px(12)) elseif not phone then ax=right(A[4]) end
 	put(self.chance,ax,low(A[2]),size(A[3]))
 	local from=if keyed then self.chanceKey.cap.Position.X.Offset else ax

@@ -432,7 +432,7 @@ test("B01 (audit 03/11, a French Mac): on AZERTY every text names the key printe
  local C=H.load("Shared/Controls")
  local saved={K=table.clone(C.KeyLabel),Help=C.Help,Grammar=C.Grammar,layout=C.layout}
  -- What Roblox answers on an AZERTY Mac (measured in Studio 03/11).
- local azerty={W="Z",A="Q",Q="A",Z="W"}
+ local azerty={W="Z",A="Q",Q="A",Z="W",M=",",Semicolon="M",Comma=";"}
  local changed=C.useLayout(function(code) return azerty[code.Name] or code.Name end)
  assert(changed,"an AZERTY layout was not noticed")
  assert(C.KeyLabel.Dodge=="A","the dodge reads "..C.KeyLabel.Dodge.." (the key labelled A is KeyCode.Q)")
@@ -447,10 +447,15 @@ test("B01 (audit 03/11, a French Mac): on AZERTY every text names the key printe
  -- (Audit 04/11) the notes name the actions, not keys (they read on the pad too).
  assert(string.find(C.localize(routes),"chakra + tool: the kunai turns into a clone",1,true),"Naruto's notes: "..C.localize(routes))
  assert(not string.find(routes,"[↑↓←→]"),"Naruto's notes still use the stick grammar: "..routes)
+ -- (27/12) a page writes on a key the letter that is on it; the map opens with the key marked M, right of his L
+ local Key=H.envBase.Enum.KeyCode
+ assert(C.cap("Q")=="A" and C.cap("A")=="Q" and C.cap("E")=="E" and C.cap("B")=="B" and C.cap("N")=="N","on a key: "..C.cap("Q"))
+ assert(C.isMap(Key.Semicolon) and C.isMap(Key.M) and not C.isMap(Key.Comma) and not C.isMap(nil),"M does not open the map")
  -- QWERTY: nothing changes.
  C.KeyLabel=saved.K;C.Help=saved.Help;C.Grammar=saved.Grammar;C.layout=saved.layout
  assert(not C.useLayout(function(code) return code.Name end),"a QWERTY layout was rewritten")
- assert(C.KeyLabel.Dodge=="Q")
+ assert(C.KeyLabel.Dodge=="Q" and C.cap("Q")=="Q" and C.isMap(Key.M) and not C.isMap(Key.Semicolon))
+ assert(string.find(require("@lune/fs").readFile("src/Client/MiniMap.luau"),"isMap(input.KeyCode)",1,true),"the map listens to a place, not to its letter")
 end)
 test("DEC-031: free (not locked on), the body faces where the player looks; the look is validated like the stick",function()
  local c,a,b=H.duel("Lion","Mirage")

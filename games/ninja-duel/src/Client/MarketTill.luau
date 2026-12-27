@@ -226,7 +226,7 @@ function T:lay(L)
 	cap(self.yesKey,keyed,if hand=="pad" then Controls.face("A") else "Enter",across((M.key or {0})[1]+28),mid((M.key or {0,0})[2]),28)
 	local N=M.no
 	local x=across(N[1])
-	cap(self.noKey,keyed,if hand=="pad" then Controls.face("B") else "B",across((M.noKey or {0})[1]+28),mid((M.noKey or {0,0})[2]),28)
+	cap(self.noKey,keyed,if hand=="pad" then Controls.face("B") else Controls.cap("B"),across((M.noKey or {0})[1]+28),mid((M.noKey or {0,0})[2]),28)
 	if not L.phone and not keyed then x=across(M.noKey[1]) end
 	-- (a red that had to grow pushes it)
 	if L.phone then x=math.max(x,across(G[1])+w+px(14)) end

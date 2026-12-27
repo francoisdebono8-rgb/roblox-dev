@@ -151,10 +151,22 @@ function Controls.localize(text,map)
 	-- the left key by itself, only inside WASD.
 	return (text:gsub("%f[%w](%u)%f[%W]",function(c) return if c=="A" then c else map[c] or c end))
 end
+-- (27/12) What a page writes on a key it draws: the letter printed on the one the game calls `letter` (« Q », the next
+-- wall, is his A).
+function Controls.cap(letter) return Controls.layout and Controls.layout[letter] or letter end
+-- (27/12) A move's key is found by its place, the map's by its letter. On a French keyboard the M is right of the L, where
+-- Roblox says Semicolon, and its KeyCode.M is the comma: he pressed M and no map came.
+local ELSEWHERE={"Semicolon","Comma","Period","Slash","Quote","LeftBracket","RightBracket","BackSlash","Minus","Equals"}
+function Controls.isMap(code) return code~=nil and (code==Enum.KeyCode.M or code==Controls.mapKey) end
 -- stringFor(KeyCode) -> the label on this keyboard. Returns true when the
 -- layout differs from the one the texts are written for (QWERTY).
 function Controls.useLayout(stringFor)
 	local map,changed={},false
+	Controls.mapKey=nil
+	local function printed(k) local ok,label=pcall(stringFor,Enum.KeyCode[k]);return if ok and type(label)=="string" then string.upper(label) else nil end
+	if printed("M")~="M" then
+		for _,k in ELSEWHERE do if printed(k)=="M" then Controls.mapKey=Enum.KeyCode[k];break end end
+	end
 	for _,k in LETTERS do
 		local ok,label=pcall(stringFor,Enum.KeyCode[k])
 		if ok and type(label)=="string" and #label==1 then

@@ -1,6 +1,7 @@
 **DEV, 27/12 : le choix du combattant du DESIGN (`combattants`) est dans le jeu, derrière `UI4`. Tous ses écrans prêts sont posés** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-COMBATTANTS-20261227.
 - `Client/PickInk`, tenu par `Client/UI` (`UI:chooses`) avant un duel entre deux joueurs ; `tests/PickInk` (10). Le serveur n'a pas changé : quinze secondes, et il ne prend qu'un combattant qu'on a. Maj + U : 28 écrans, celui-ci d'abord, leur numéro affiché.
 - **Aussi dans le jeu public dès la prochaine mise à jour** : une page ouverte (réglages, classements, carte, tournoi) se ferme quand un duel commence ; elle restait par-dessus (`Client/HubClient`, `tests/HubLayout`).
+- **Clavier français** (celui de François) : la carte s'ouvre avec la touche marquée M ; elle attendait la virgule (`Controls.isMap`, dans le jeu public aussi). Les écrans du DESIGN écrivent la lettre imprimée sur la touche : « Q » y désignait la touche A (`Controls.cap` ; `tests/Input`, `tests/DevTour`).
 
 **DEV, 27/12 : la boutique en Robux du DESIGN (`boutique`) est dans le jeu, derrière `UI4`** — TECHNICAL. Vérifiée sans Studio avec le vrai code ; pas encore vue dans Studio, pas l'avis de François. Rien n'est en vente tant que les offres ne sont pas créées (26, chez François). Détail : boîte INBOX-DEV-BOUTIQUE-20261227.
 - `Client/ShopInk`, `ShopPurses`, `ShopGoods`, `RobuxPrice`, tenus par `Client/ShopPanel` ; `tests/ShopInk` (12). Le serveur n'a pas changé.

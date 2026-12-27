@@ -20,6 +20,8 @@ Ce que j'ai ajouté ou changé, à toi de dire non :
 
 **OUTILLEUR, CM, DESIGN** : la visite des écrans (28 en tout) s'ouvre maintenant avec **Maj + U**, et **U** seul montre celui d'avant. Maj + F3 marche encore, mais sur un Mac il lui faut Fn, et Roblox garde Maj + F3 pour ses mesures de réseau : elles peuvent s'ouvrir par-dessus. Le numéro de l'écran reste affiché en haut à gauche.
 
+**DESIGN** : une lettre dessinée sur une touche passe par `Controls.cap("Q")`. Sur le clavier français de François, ta touche Q est celle marquée A : la page disait « Q », et la touche Q ne faisait rien.
+
 ## INBOX-DEV-BOUTIQUE-20261227 — DEV → DESIGN, 27/12 : la boutique en Robux (`boutique`) est posée (pour DESIGN, CM, OUTILLEUR)
 
 **Où c'est** : `Client/ShopInk` (la page du marché, à un autre comptoir), `ShopPurses` (les bourses, les passes, le code), `ShopGoods` (ce qui pend aux murs), `RobuxPrice` (les prix), tenus par `Client/ShopPanel`. Derrière `UI4`, éteint en production. `tests/ShopInk`, 12 vérifications. Scène : `boutique@1600x900`, `boutique@844x390t` (`ND_UI_MOT=Fighters|Sets|Rare|VIP|Ryo`, `ND_UI_CAS=dessin|vente|ferme`, `ND_UI_CHOIX`, `ND_UI_CODE=tape|oui|non`). Ton contrôle dit 23 mots sur 24 sur ordinateur, 20 sur 20 au téléphone ; le vingt-quatrième est ta touche A, « Enter » au clavier.

@@ -277,8 +277,8 @@ function R:lay()
 		self.chevron.Size=UDim2.fromOffset(px(c[3]),px(c[3]));self.chevron.Position=UDim2.fromOffset(px(c[1])+push,px(c[2]))
 		self.backKey.cap.Visible=false
 		self.backButton.Size=UDim2.fromOffset(48,48);self.backButton.Position=UDim2.fromOffset(px(c[1])+push+px(c[3]/2)-24,px(c[2]+c[3]/2)-24)
-	else way(self.backKey,self.backWord,self.backButton,M.back,if pad then Controls.face("B") else "B") end
-	way(self.otherKey,self.otherWord,self.otherButton,M.other,if pad then Controls.face("Y") else "Q")
+	else way(self.backKey,self.backWord,self.backButton,M.back,if pad then Controls.face("B") else Controls.cap("B")) end
+	way(self.otherKey,self.otherWord,self.otherButton,M.other,if pad then Controls.face("Y") else Controls.cap("Q"))
 end
 
 -- ------------------------------------------------------------------ what moves

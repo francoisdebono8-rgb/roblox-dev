@@ -310,7 +310,7 @@ function Map.new(kit,gui)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
 			if processed then return end
-			if input.KeyCode==Enum.KeyCode.M then
+			if require(Shared.Controls).isMap(input.KeyCode) then
 				if self.root.Visible then self:closeBigMap() elseif self.mini.Visible then self:openBig() end
 			elseif self.root.Visible and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then
 				self:closeBigMap()

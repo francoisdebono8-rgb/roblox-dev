@@ -429,7 +429,7 @@ function S:lay()
 	end
 	-- the ways out
 	local keyed=not phone and hand~="touch"
-	local letters={self.keys,if hand=="pad" then Controls.face("X") else "X",self.tell,if hand=="pad" then Controls.face("Y") else "Y",self.home,if hand=="pad" then Controls.face("B") else "B"}
+	local letters={self.keys,if hand=="pad" then Controls.face("X") else Controls.cap("X"),self.tell,if hand=="pad" then Controls.face("Y") else Controls.cap("Y"),self.home,if hand=="pad" then Controls.face("B") else Controls.cap("B")}
 	self.keys.word.Text=if hand=="keys" then "What each key does" else "What each button does"
 	self.tell.on=self.panel.testing()
 	for n=1,3 do

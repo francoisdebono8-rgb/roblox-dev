@@ -449,7 +449,7 @@ function D:lay()
 				local B=M.ways[slot]
 				local kx=if x and slot>2 then math.max(x+px(M.apart),px(B[1])*0) else px(B[1])
 				if x and slot==2 then kx=math.max(kx,x+px(40)) end
-				if not finger then w.key.z=math.max(px(B[3]),18);w.key.for_=nil;F.write(w.key,if hand=="pad" then Controls.face(({"B","Y","X"})[i]) else ({"B","Q","N"})[i]);w.key.cap.Position=UDim2.fromOffset(kx,low(B[2])) end
+				if not finger then w.key.z=math.max(px(B[3]),18);w.key.for_=nil;F.write(w.key,if hand=="pad" then Controls.face(({"B","Y","X"})[i]) else Controls.cap(({"B","Q","N"})[i]));w.key.cap.Position=UDim2.fromOffset(kx,low(B[2])) end
 				local tx=if finger then kx else kx+w.key.cap.Size.X.Offset+px(B[4]-B[1]-B[3])
 				put(w.word,tx,low(B[5]),size(B[6],u),if i==1 then "Back" elseif i==2 then "Another fighter" elseif arts then "Techniques" else "Ninja arts")
 				x=tx+w.word.TextBounds.X

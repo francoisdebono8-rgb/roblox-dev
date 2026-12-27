@@ -299,13 +299,13 @@ function D:lay()
 		return tx+word.TextBounds.X
 	end
 	local at=0
-	if not phone then at=way(self.backKey,self.backWord,self.backButton,M.back,if hand=="pad" then Controls.face("B") else "B") end
+	if not phone then at=way(self.backKey,self.backWord,self.backButton,M.back,if hand=="pad" then Controls.face("B") else Controls.cap("B")) end
 	local says=self.part.other
 	self.otherWord.Text=says or ""
 	self.otherWord.Visible=says~=nil and not phone;self.otherButton.Visible=self.otherWord.Visible;self.otherKey.cap.Visible=self.otherWord.Visible and not finger
 	if self.otherWord.Visible and not phone then
 		-- (after the first, never on it: a small window's words are larger than its drawing's)
-		way(self.otherKey,self.otherWord,self.otherButton,M.other,if hand=="pad" then Controls.face("Y") else self.spec.second or "Q",if M.other[1]>M.back[1] then at+math.max(px(24),20) else nil)
+		way(self.otherKey,self.otherWord,self.otherButton,M.other,if hand=="pad" then Controls.face("Y") else Controls.cap(self.spec.second or "Q"),if M.other[1]>M.back[1] then at+math.max(px(24),20) else nil)
 	end
 	self.part:lay(L)
 	self.laid=self:seal()

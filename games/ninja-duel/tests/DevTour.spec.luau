@@ -297,6 +297,38 @@ test("Backspace leaves it, what the server says meanwhile waits, a real duel end
 	ui:render(real);assert(not tour:on() and ui.lastPhaseSeen=="Duel" and rawget(ui,"render")==nil and not tour.cover.Enabled,"a real duel begins behind it")
 	ui:render(lobby)
 end)
+-- (27/12, his French Mac: « Q » on the duels' page was the key marked A, and the one marked Q did nothing)
+test("on a French keyboard each key of the screens has the letter printed on it",function()
+	local C=H.load("Shared/Controls")
+	local kept,help,grammar=table.clone(C.KeyLabel),C.Help,C.Grammar
+	local function written() -- the single letters on the screen, by what holds them
+		local out={}
+		for _,o in screens:GetDescendants() do
+			if o.ClassName=="TextLabel" and string.match(o.Text,"^%u$") then
+				local g=o;while g and g~=screens and (if g.ClassName=="ScreenGui" then g.Enabled~=false else g.Visible~=false) do g=g.Parent end
+				if g==screens then out[o.Text]=(out[o.Text] or 0)+1 end
+			end
+		end
+		return out
+	end
+	local function through() local out={};shift=true;press("U");shift=false;for i,s in Tour.SCREENS do run(2.5);assert(tour.at==i);out[s.name]={written(),lines[#lines]};tour.cover.Next.Activated:Fire() end;assert(not tour:on());return out end
+	local here=through()
+	local french={W="Z",A="Q",Q="A",Z="W",M=",",Semicolon="M"};assert(C.useLayout(function(c) return french[c.Name] or c.Name end))
+	local there=through()
+	C.layout=nil;C.mapKey=nil;for k,v in kept do C.KeyLabel[k]=v end;C.Help,C.Grammar=help,grammar
+	local n=0
+	for name,q in here do
+		local a,b=q[1],there[name][1]
+		-- (the arrows' letters, and the whole keyboard drawn: there Q is the way left)
+		if name~="modele" and name~="commandes" then
+			if a.Q then n+=1;assert(b.A==(a.A or 0)+a.Q,name..": Q was on "..a.Q.." keys, A is on "..tostring(b.A)) end
+			assert(not b.Q,name.." says Q for a key marked A")
+		end
+		assert(not string.find(there[name][2],"[{}]") and not string.find(q[2],"[{}]"),q[2])
+		if string.find(q[2],"Q : ",1,true) then assert(string.find(there[name][2],"A : ",1,true) and not string.find(there[name][2],"Q : ",1,true),there[name][2]) end
+	end
+	assert(n>=6,"only "..n.." screens have that key")
+end)
 test("in the game he publishes there is nothing of it",function()
 	local build=fs.readFile("build.py")
 	assert(string.find(build,"p.name.startswith('Dev')",1,true),"the release takes the Dev* sources")

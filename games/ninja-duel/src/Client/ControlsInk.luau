@@ -108,7 +108,7 @@ function P:lay()
 	local on=m~=nil and says~=nil
 	self.moreWord.Visible=on;self.moreButton.Visible=on;self.moreKey.cap.Visible=on
 	if on then
-		local letter=if L.hand=="pad" then Controls.face("X") else "E"
+		local letter=if L.hand=="pad" then Controls.face("X") else Controls.cap("E")
 		local kx=L.px(m[1])
 		self.moreKey.z=math.max(L.px(m[3]),Page.KEY);self.moreKey.for_=nil;F.write(self.moreKey,letter);self.moreKey.cap.Position=UDim2.fromOffset(kx,L.low(m[2]+m[3]/2)-self.moreKey.z/2)
 		local x=kx+self.moreKey.cap.Size.X.Offset+L.px(12)

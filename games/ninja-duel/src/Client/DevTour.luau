@@ -128,18 +128,18 @@ Tour.SCREENS={
 		board:hide();board:show(Tour.onLadder(T,1240+above.win,record),"ladder")
 	end,shut=function(T) if T.ui.duelBoard then T.ui.duelBoard:hide() end end},
 	-- (27/12, V8) who is online: some of the village's rivals stand for players; what he asks is answered here
-	{name="joueurs",say="Les joueurs en ligne (flèches ; Entrée : demander un duel, ou le reprendre ; Q : la suite)",open=function(T) T:meets() end,shut=function(T) T:met() end},
+	{name="joueurs",say="Les joueurs en ligne (flèches ; Entrée : demander un duel, ou le reprendre ; {Q} : la suite)",open=function(T) T:meets() end,shut=function(T) T:met() end},
 	-- (27/12, V8) who is first: the village's rivals stand for the best of every player
-	{name="classement",say="Les classements (flèches : un autre tableau ; Q : cette semaine)",open=function(T) T:counts() end,shut=function(T) T:counted() end},
+	{name="classement",say="Les classements (flèches : un autre tableau ; {Q} : cette semaine)",open=function(T) T:counts() end,shut=function(T) T:counted() end},
 	-- (27/12, V8) what he takes into the tournament: nothing begins when he enters here
-	{name="inscription",say="Ton entrée au tournoi (flèches ; Espace : prendre, laisser, entrer ; E : la suite ; X, Y)",open=function(T) T:enters() end,shut=function(T) T:entered() end},
+	{name="inscription",say="Ton entrée au tournoi (flèches ; Espace : prendre, laisser, entrer ; {E} : la suite ; {X}, {Y})",open=function(T) T:enters() end,shut=function(T) T:entered() end},
 	-- (27/12, V8) between two of its duels: he comes back from his first win; what he plays there is won, for nothing
-	{name="tournoi",say="Le tournoi, entre deux combats (Entrée : le suivant, gagné d'avance ; B : partir)",open=function(T) T:climbs() end,shut=function(T) T:climbed() end},
+	{name="tournoi",say="Le tournoi, entre deux combats (Entrée : le suivant, gagné d'avance ; {B} : partir)",open=function(T) T:climbs() end,shut=function(T) T:climbed() end},
 	-- (26/12, V8) what the village tells him as he walks: his purse and a piece of news, then a level
 	-- (27/12) the market, for made-up Ryō: what he buys there is his until he leaves it
-	{name="marche",say="Le marché (flèches ; Q : un autre mur ; Entrée : acheter, pour de faux)",open=function(T) T:buys() end,shut=function(T) T:bought() end},
+	{name="marche",say="Le marché (flèches ; {Q} : un autre mur ; Entrée : acheter, pour de faux)",open=function(T) T:buys() end,shut=function(T) T:bought() end},
 	-- (27/12) the shop as if everything were on sale, without a price: Roblox is asked nothing, nothing is paid
-	{name="boutique",say="La boutique en Robux, comme si tout était en vente (flèches ; Q : un code)",open=function(T) T:trades() end,shut=function(T) T:traded() end},
+	{name="boutique",say="La boutique en Robux, comme si tout était en vente (flèches ; {Q} : un code)",open=function(T) T:trades() end,shut=function(T) T:traded() end},
 	{name="nouvelle",say="Ce que tu gagnes, et ce que ça t'ouvre",open=function(T) T:tell(function(g,now)
 		local was=table.clone(now);was.ryo-=40;was.mastery=math.max(0,was.mastery-22);was.level=now.level
 		g:showPurse({was=was,now=now})
@@ -155,16 +155,16 @@ Tour.SCREENS={
 	{name="defi",say="Quelqu'un te défie dans la rue",open=function(T) T:dared() end,shut=function(T) T:hushed() end},
 	{name="question",say="Quand on te demande si tu es sûr",open=function(T) T:asked() end,shut=function(T) T:hushed() end},
 	-- (27/12, V8) what he sets there is heard there, and put back as it was when he goes on
-	{name="reglages",say="Les réglages (flèches ; Entrée ; X : les touches, Tab pour revenir)",open=function(T) T:tunes() end,shut=function(T) T:tuned() end},
+	{name="reglages",say="Les réglages (flèches ; Entrée ; {X} : les touches, Tab pour revenir)",open=function(T) T:tunes() end,shut=function(T) T:tuned() end},
 	-- (27/12, V8) what each key does, for what he has in hand
-	{name="commandes",say="Les touches (Q : un autre ninja ; E : d'autres enchaînements)",open=function(T) T.saying=function() if not T.ui:controlsShown() then T.ui:toggleControls() end end;T.saying() end,
+	{name="commandes",say="Les touches ({Q} : un autre ninja ; {E} : d'autres enchaînements)",open=function(T) T.saying=function() if not T.ui:controlsShown() then T.ui:toggleControls() end end;T.saying() end,
 		shut=function(T) T.saying=nil;if T.ui:controlsShown() then T.ui:toggleControls() end end},
 	-- (27/12, V8) his scrolls, with points to spend: what he learns there is answered there, and forgotten
-	{name="techniques",say="Tes techniques (flèches ; Entrée : apprendre ; Q : un autre ninja ; N : tes arts)",open=function(T) T:trains() end,shut=function(T) T:trained() end},
+	{name="techniques",say="Tes techniques (flèches ; Entrée : apprendre ; {Q} : un autre ninja ; {N} : tes arts)",open=function(T) T:trains() end,shut=function(T) T:trained() end},
 	-- (26/12) his very first minutes
 	{name="chargement",say="Le chargement, quand il arrive",open=function(T) T:loading() end,shut=function(T) T:loaded() end},
 	-- (27/12, V8) who he is, at the gate: what he chooses here stays here
-	{name="creation",say="Qui es-tu ? À la porte (flèches ; Q, E : un autre mot ; X : au hasard)",open=function(T)
+	{name="creation",say="Qui es-tu ? À la porte (flèches ; {Q}, {E} : un autre mot ; {X} : au hasard)",open=function(T)
 		local panel=T.ui.creator
 		if not panel then return end
 		T.sends=T.sends or panel.send
@@ -174,11 +174,11 @@ Tour.SCREENS={
 		local panel=T.ui.creator
 		if panel then panel:hide();panel.send=T.sends or panel.send;T.sends=nil end
 	end},
-	{name="dialogue",say="Quelqu'un te parle, dans la rue (E : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
+	{name="dialogue",say="Quelqu'un te parle, dans la rue ({E} : la suite)",open=function(T) T:talks() end,shut=function(T) T:talked() end},
 	-- (27/12) a thief, as he stops people in the streets; nothing is paid
 	{name="voyou",say="Un voleur te barre la route (1, 2, 3)",open=function(T) T:robbed() end,shut=function(T) T:spared() end},
 	-- (27/12) the three at the gate, wherever they are now; nothing is chosen for good
-	{name="modele",say="À qui veux-tu ressembler ? (A, D : le suivant ; E : c'est lui)",open=function(T) T:admires() end,shut=function(T) T:admired() end},
+	{name="modele",say="À qui veux-tu ressembler ? ({A}, {D} : le suivant ; {E} : c'est lui)",open=function(T) T:admires() end,shut=function(T) T:admired() end},
 }
 Tour.LINES={{"strike","Clumsy Riku hit you. Hit back to fight",{long=5}},{"players","Sumi said no"},{"shop","Not enough Ryō",{words="See what pays",act=function() end}},{"close","Nothing is being saved right now. You can play"}}
 function Tour:announce()
@@ -739,9 +739,11 @@ function Tour:play(i:number)
 		local h,b=self.me(),self.other({});b.health=b.maxHealth*.1
 		self.UI.render(self.ui,Tour.duel(h,b,{epoch=self.epoch,round=3,wins={human=1,bot=1}}))
 	end
-	self.say(string.format("%d/%d   %s   ·   clic : la suite   ·   Retour arrière : le village",i,#Tour.SCREENS,s.say))
+	self.say(string.format("%d/%d   %s   ·   clic : la suite   ·   Retour arrière : le village",i,#Tour.SCREENS,Tour.keyed(s.say)))
 	self:number()
 end
+-- (pure) « {Q} »: the key the game calls Q, by the letter his keyboard prints on it (an A, on a French one).
+function Tour.keyed(text:string):string return (string.gsub(text,"{(%u)}",require(Shared.Controls).cap)) end
 -- Which one it is, as long as it is there: in the row of Roblox's own buttons, where the pages leave nothing.
 function Tour:number()
 	local n=self.cover:FindFirstChild("Number")

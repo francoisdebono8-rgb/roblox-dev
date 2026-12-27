@@ -408,7 +408,7 @@ function Q:lay(L)
 		local x=finish-self.more.TextBounds.X
 		put(self.more,x,foot,size(M.more[3]))
 		if self.moreKey.cap.Visible then
-			self.moreKey.z=math.max(px(28),self.page.KEY);self.moreKey.for_=nil;F.write(self.moreKey,if L.hand=="pad" then Controls.PadLabel.Modifier else "E")
+			self.moreKey.z=math.max(px(28),self.page.KEY);self.moreKey.for_=nil;F.write(self.moreKey,if L.hand=="pad" then Controls.PadLabel.Modifier else Controls.cap("E"))
 			self.moreKey.cap.Position=UDim2.fromOffset(x-px(10)-self.moreKey.cap.Size.X.Offset,foot-size(M.more[3])*.36-self.moreKey.z/2)
 			x=self.moreKey.cap.Position.X.Offset
 		end
