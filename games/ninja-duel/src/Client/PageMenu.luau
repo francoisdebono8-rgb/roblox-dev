@@ -159,6 +159,17 @@ function Menu:build()
 	local function B(y) return H-(L.h-y)*u end
 	local function px(n) return math.floor(n*u+.5) end
 	local function fs(n) return K.read(n*u) end -- (words)
+	-- (27/12, the whole village gone through with a finger, tests/VillagePhone) a finger had no way out of here, only keys: the
+	-- street, this side of the blade, is the way back to it. Two pieces, for the blade leans; what is read there keeps its press
+	self.streets={}
+	for i=1,2 do
+		local s=K.make("TextButton",root,{Name="Street",Visible=self.open,AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=false,Position=UDim2.fromOffset(0,(i-1)*H/2),Size=UDim2.fromOffset(math.max(0,Menu.edge(W,H,i*H/2)-px(10)),H/2),ZIndex=1})
+		s.InputBegan:Connect(function(input)
+			local U=Enum.UserInputType
+			if (input.UserInputType==U.Touch or input.UserInputType==U.MouseButton1) and self.open and K.free(self) and self.actions.toggle then self.actions.toggle() end
+		end)
+		self.streets[i]=s
+	end
 	-- the night: a sheet turned as the blade, its light edge before it
 	local lean,nx,ny=Menu.lean(W,H)
 	local long=math.sqrt(W*W+H*H)*1.3
@@ -461,6 +472,7 @@ function Menu:show(on)
 	if on==self.open then return end
 	self.open=on;K.turned(self,on)
 	if not on then self.held=nil;K.sound("close") else K.sound("open") end
+	for _,s in self.streets or {} do s.Visible=on end -- (it goes, and the street under it has his thumb at once)
 	if on then
 		self.openedAt=os.clock()
 		self.root.Visible=true

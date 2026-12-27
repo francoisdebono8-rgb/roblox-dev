@@ -9,15 +9,8 @@ local press,run,sends=S.press,S.run,S.sends
 local roblox=require("@lune/roblox")
 local passed=0
 local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
--- the three who wait at the gate, where the village has them
-local HubMap=H.load("Shared/HubMap")
 local V=roblox.Vector3.new
-local function at(id) return HubMap.Origin+HubMap.Welcome[id].at end
-local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=village
-for id in HubMap.Welcome do local m=S.body(id);m.Parent=masters;for _,p in m:GetChildren() do if p.ClassName=="Part" then p.Position=at(id);p.CFrame=roblox.CFrame.new(at(id)) end end end
-H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then village else nil end
-local root=player.Character:FindFirstChild("HumanoidRootPart");root.AssemblyLinearVelocity=roblox.Vector3.zero
-local function stand(p) root.Position=p;root.CFrame=roblox.CFrame.new(p);run(1) end
+local at,stand=S.at,S.stand
 local Talk=H.load("Client/TalkInk")
 local function up()
 	local on={};local function add(name,is) if is then table.insert(on,name) end end
@@ -25,8 +18,6 @@ local function up()
 	return table.concat(on," + ")
 end
 local VILLAGE={"B","N","M","Escape","Backspace","ButtonB","DPadUp","DPadDown"}
-local Forest=H.load("Server/Forest")
-Forest.matches=server;Forest.state[who]={stage="create",at=0};who:SetAttribute("NinjaIntro","create")
 
 test("at the foot of the gate he makes his ninja: no key of the village goes through; Enter, and Konoha has him as he chose",function()
 	server:selection(who);run(1)

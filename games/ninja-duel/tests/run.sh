@@ -125,6 +125,7 @@ run DevTour "$LUNE" run tests/DevTour.spec.luau
 run VillageFlow "$LUNE" run tests/VillageFlow.spec.luau
 run FirstSteps "$LUNE" run tests/FirstSteps.spec.luau
 run VillageDuels "$LUNE" run tests/VillageDuels.spec.luau
+run VillagePhone "$LUNE" run tests/VillagePhone.spec.luau
 run LastJutsu "$LUNE" run tests/LastJutsu.spec.luau
 run LastLight "$LUNE" run tests/LastLight.spec.luau
 run GainInk "$LUNE" run tests/GainInk.spec.luau

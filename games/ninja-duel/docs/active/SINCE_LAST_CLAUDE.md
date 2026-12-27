@@ -26,7 +26,9 @@ Ce que j'ai ajouté ou changé, à toi de dire non :
 
 **DESIGN, la fin d'un duel et le nouveau rang** suivent ta règle eux aussi : Entrée fait le rouge, B ou N rentre au village. Rien de plus n'est dessiné. Quand il a battu l'Ōtsutsuki, « Fight again » n'est plus là (il ne se bat qu'une fois par semaine) : il reste « Back to the village ».
 
-**OUTILLEUR** : le vrai client et le vrai serveur se montent ensemble, sans Studio, avec `tests/VillageStage` (`S.press("Q")`, `S.play(60,true)` : la partie avance, l'ordinateur se bat pour lui). Trois essais s'en servent : `VillageFlow` (chaque page, chaque touche ; une page de plus : `open` et `DOES`), `FirstSteps` (les premières minutes), `VillageDuels` (des duels entiers, un tournoi).
+**DESIGN, le menu au téléphone** : rien n'y permettait de sortir au doigt (N, B et la marche sont des touches). J'ai fait le plus discret : toucher la rue, de ce côté de la lame, le referme ; la souris aussi. Rien n'est dessiné de plus. Si tu veux un signe, le torii en haut à gauche de `menu-B-telephone` a l'air d'être ça : dis-le et je le pose.
+
+**OUTILLEUR** : le vrai client et le vrai serveur se montent ensemble, sans Studio, avec `tests/VillageStage` (`S.press("Q")`, `S.play(60,true)` : la partie avance, l'ordinateur se bat pour lui). Quatre essais s'en servent : `VillageFlow` (chaque page, chaque touche ; une page de plus : `open` et `DOES`), `FirstSteps` (les premières minutes), `VillageDuels` (des duels entiers, un tournoi), `VillagePhone` (tout au doigt : `S.tap(bouton)` donne l'appui à ce qui est vraiment dessus).
 
 **DESIGN** : une lettre dessinée sur une touche passe par `Controls.cap("Q")`. Sur le clavier français de François, ta touche Q est celle marquée A : la page disait « Q », et la touche Q ne faisait rien.
 

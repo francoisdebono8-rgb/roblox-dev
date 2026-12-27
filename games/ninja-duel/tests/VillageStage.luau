@@ -2,6 +2,8 @@
 -- stand-in objects (tools/ui/gui), the server's rules on a profile kept in memory, and his real keys. What a page asks is
 -- answered as in the game. tests/VillageFlow (a player who has fought already), tests/FirstSteps (his very first minutes).
 --   local S=require("./VillageStage")({new=true})   new: nothing done yet, at the foot of the gate; else a life before today
+--   S.tap(button)  S.buttons()  phone=true: a phone, his finger
+--   new=true: S.stand(where)  S.at("Leaf"): where the one who waits at the gate is
 --   S.press("Q")  S.run(.3)  S.play(60,true,till)  S.up()  S.sends(n)  S.menu("shop")  S.home()  S.now().phase  S.last(true)  S.wait(3)
 local H=require("./Harness")
 local Gui=require("../tools/ui/gui")
@@ -40,9 +42,11 @@ env.workspace.GetAttribute=function(_,k) return flags[k] end
 local bound={}
 local prompts=Gui.signal()
 local PPS={Enabled=true,PromptTriggered=prompts}
-local hand=Enum.UserInputType.Keyboard
-local guiService={TopbarInset=roblox.Rect.new(124,0,1600,58),GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.zero end}
-local UIS={GamepadEnabled=false,TouchEnabled=false,KeyboardEnabled=true,InputBegan={Connect=function(_,fn) table.insert(keys,fn);return {Disconnect=function() end} end},InputChanged=Gui.signal(),InputEnded=Gui.signal(),JumpRequest=Gui.signal(),LastInputTypeChanged=Gui.signal(),
+local phone=opts.phone==true
+local wide,tall=if phone then 844 else 1600,if phone then 390 else 900
+local hand=if phone then Enum.UserInputType.Touch else Enum.UserInputType.Keyboard
+local guiService={TopbarInset=roblox.Rect.new(if phone then 140 else 124,0,wide,58),GetGuiInset=function() return roblox.Vector2.new(0,58),roblox.Vector2.zero end}
+local UIS={GamepadEnabled=false,TouchEnabled=phone,KeyboardEnabled=not phone,InputBegan={Connect=function(_,fn) table.insert(keys,fn);return {Connected=true,Disconnect=function() local i=table.find(keys,fn);if i then table.remove(keys,i) end end} end},InputChanged=Gui.signal(),InputEnded=Gui.signal(),JumpRequest=Gui.signal(),LastInputTypeChanged=Gui.signal(),
 	GetLastInputType=function() return hand end,IsKeyDown=function() return shift end,GetFocusedTextBox=function() return nil end}
 -- (a key goes first to whoever took it, the last by its rank; what he keeps, the others hear as already taken)
 local taken={}
@@ -52,7 +56,7 @@ env.game={GetService=function(_,name)
 	if name=="Players" then return players end
 	if name=="Lighting" then return lighting end
 	if name=="ReplicatedStorage" then return store end
-	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},Heartbeat={Connect=function(_,fn) table.insert(frames,fn);return {Disconnect=function() end} end},BindToRenderStep=function(_,n,_,fn) bound[n]=fn end,UnbindFromRenderStep=function(_,n) bound[n]=nil end} end
+	if name=="RunService" then return {IsStudio=function() return true end,RenderStepped={Connect=function(_,fn) table.insert(frames,fn);return {Connected=true,Disconnect=function() local i=table.find(frames,fn);if i then table.remove(frames,i) end end} end},Heartbeat={Connect=function(_,fn) table.insert(frames,fn);return {Connected=true,Disconnect=function() local i=table.find(frames,fn);if i then table.remove(frames,i) end end} end},BindToRenderStep=function(_,n,_,fn) bound[n]=fn end,UnbindFromRenderStep=function(_,n) bound[n]=nil end} end
 	if name=="UserInputService" then return UIS end
 	if name=="GuiService" then return guiService end
 	if name=="ProximityPromptService" then return PPS end
@@ -81,7 +85,7 @@ local UI=H.load("Client/UI")
 local Hub=H.load("Client/HubClient")
 local Ranked=H.load("Shared/Ranked")
 local Rivals=H.load("Shared/Rivals")
-Gui.view={X=1600,Y=900};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(1600,900)
+Gui.view={X=wide,Y=tall};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(wide,tall)
 pcall(function() env.workspace.CurrentCamera.GetPropertyChangedSignal=function() return {Connect=function() end} end end)
 local function body(name)
 	local m=Gui.new("Model");m.Name=name
@@ -135,7 +139,7 @@ assert(made,"the village's screen is not made: "..tostring(hub))
 local function run(seconds) for _=1,math.ceil(seconds*10) do -- (ten images a second: each page lives by its clock)
 	clock+=1/10
 	for i=#later,1,-1 do if later[i][1]<=clock then local q=table.remove(later,i);q[2](table.unpack(q[3])) end end
-	for _,fn in frames do local ok,err=pcall(fn,1/10);if not ok then table.insert(warned,"frame: "..tostring(err)) end end
+	for _,fn in table.clone(frames) do local ok,err=pcall(fn,1/10);if not ok then table.insert(warned,"frame: "..tostring(err)) end end
 	for _,fn in table.clone(bound) do local ok,err=pcall(fn,1/10);if not ok then table.insert(warned,"bound: "..tostring(err)) end end
 end end
 local last=false -- (the last listener first)
@@ -188,6 +192,44 @@ local function home()
 	end
 	assert(village(),"he cannot be brought back to the street from « "..up().." »")
 end
+-- his finger, or his mouse. What is at a place: the last drawn there that takes a press (a button, or what holds the hand:
+-- Active); each page's own turn is not counted.
+local BUTTON={TextButton=true,ImageButton=true}
+local function under(x,y)
+	local found=nil
+	local function go(o)
+		local kids={};for i,c in o:GetChildren() do if c:IsA("GuiObject") and c.Visible then table.insert(kids,{c,c.ZIndex,i}) end end
+		table.sort(kids,function(a,b) if a[2]~=b[2] then return a[2]<b[2] end return a[3]<b[3] end)
+		for _,k in kids do
+			local c=k[1];local b=Gui.box(c);local inside=x>=b.x and x<=b.x+b.w and y>=b.y and y<=b.y+b.h
+			if inside and (BUTTON[c.ClassName] or c.Active==true) then found=c end
+			if inside or not c.ClipsDescendants then go(c) end
+		end
+	end
+	local layers={};for i,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled then table.insert(layers,{g,g.DisplayOrder,i}) end end
+	table.sort(layers,function(a,b) if a[2]~=b[2] then return a[2]<b[2] end return a[3]<b[3] end)
+	for _,l in layers do go(l[1]) end
+	return found
+end
+local function shown(o) while o and o:IsA("GuiObject") do if not o.Visible then return false end;o=o.Parent end;return o~=nil and o.ClassName=="ScreenGui" and o.Enabled end
+-- every button he can see, from the top
+local function buttons()
+	local out={}
+	for _,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled then for _,o in g:GetDescendants() do if BUTTON[o.ClassName] and shown(o) then
+		local b=Gui.box(o);if b.w>1 and b.h>1 and b.x<wide and b.y<tall and b.x+b.w>0 and b.y+b.h>0 then table.insert(out,o) end end end end end
+	table.sort(out,function(a,b) local p,q=Gui.box(a),Gui.box(b);if math.abs(p.y-q.y)>4 then return p.y<q.y end return p.x<q.x end)
+	return out
+end
+-- a press where that button is: whoever is on top of it there has it, and is given back
+local function tap(o)
+	local b=Gui.box(o);local x,y=math.clamp(b.x+b.w/2,1,wide-1),math.clamp(b.y+b.h/2,1,tall-1)
+	local target=under(x,y)
+	local input={KeyCode=Enum.KeyCode.Unknown,UserInputType=if phone then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1,UserInputState=Enum.UserInputState.Begin,Position=roblox.Vector3.new(x,y,0)}
+	hand=if phone then Enum.UserInputType.Touch else Enum.UserInputType.MouseMovement
+	for _,fn in table.clone(keys) do fn(input,target~=nil) end
+	if target then target.InputBegan:Fire(input);if BUTTON[target.ClassName] then target.MouseButton1Down:Fire(x,y);target.InputEnded:Fire(input);target.MouseButton1Up:Fire(x,y);target.MouseButton1Click:Fire();target.Activated:Fire(input,1) else target.InputEnded:Fire(input) end end
+	return target
+end
 -- the game goes on: the server's rules thirty times a second, the screen ten. both: the computer leads his fighter too (as
 -- the work places do, Server/DevHooks); till: stops when it says so. Gives how long it was.
 local AI=H.load("Server/AI")
@@ -211,6 +253,19 @@ local function play(limit,both,till)
 end
 local function menu(name) press("N");run(.3);assert(up()=="menu","no menu: « "..up().." »");hub.ink.menu4:select(name,true);press("Return");run(.4) end
 S.hub,S.ui,S.server,S.who,S.player,S.sent,S.warned,S.Progression,S.guiService,S.lighting=hub,ui,server,who,player,sent,warned,Progression,guiService,lighting
+-- a brand new player: the foot of the gate, the three who wait there where the village has them, and where he stands
+if opts.new then
+	local HubMap=H.load("Shared/HubMap")
+	local folder,masters=Gui.new("Folder"),Gui.new("Folder");folder.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=folder
+	function S.at(id) return HubMap.Origin+HubMap.Welcome[id].at end
+	for id in HubMap.Welcome do local m=body(id);m.Parent=masters;for _,p in m:GetChildren() do if p.ClassName=="Part" then p.Position=S.at(id);p.CFrame=roblox.CFrame.new(S.at(id)) end end end
+	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then folder else nil end
+	local root=player.Character:FindFirstChild("HumanoidRootPart");root.AssemblyLinearVelocity=roblox.Vector3.zero
+	function S.stand(p) root.Position=p;root.CFrame=roblox.CFrame.new(p);run(1) end
+	local Forest=H.load("Server/Forest")
+	Forest.matches=server;Forest.state[who]={stage="create",at=0};who:SetAttribute("NinjaIntro","create")
+end
+S.under,S.buttons,S.tap=under,buttons,tap
 S.press,S.run,S.up,S.sends,S.village,S.home,S.menu,S.send,S.body,S.PPS,S.prompts,S.play=press,run,up,sends,village,home,menu,send,body,PPS,prompts,play
 function S.now() return current end
 function S.last(on) last=on end
