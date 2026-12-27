@@ -644,6 +644,8 @@ function Hub:screenName()
 	-- (23/12) the board of duels is a screen too (a thief robbed who was
 	-- reading it, Server/Thieves)
 	if self.board then return "Duels" end
+	-- (27/12) nor under the DESIGN's menu, which holds the walk
+	if self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil then return "Menu" end
 	return ""
 end
 -- Sends "Screen" {name} when it changes (checked 4 times a second).

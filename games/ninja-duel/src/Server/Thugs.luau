@@ -292,7 +292,8 @@ local function rootOf(player)
 	local c=player.Character
 	return c and c:FindFirstChild("HumanoidRootPart")
 end
-function Thugs.tick(now,players,walking)
+-- `reading(player)`: a page of his is open.
+function Thugs.tick(now,players,walking,reading)
 	for player,pending in Thugs.pending do
 		local root,entry=rootOf(player),pending.entry
 		local far=if root and entry.root then (root.Position-entry.root.Position).Magnitude else math.huge
@@ -314,6 +315,9 @@ function Thugs.tick(now,players,walking)
 		if Thugs.pending[player] or not Thugs.ready(Thugs.racked[player],now) or not walking(player) then continue end
 		-- (19/12) a walker after the one who robbed him is left alone
 		if okT and Thieves.hunting(player) then continue end
+		-- (27/12) one comes back to a place of the street every 45 s, beside whoever stands there: his page came over the shop,
+		-- and eight seconds later the fight began by itself. He waits until the walker is done (as the thieves do)
+		if reading and reading(player) then continue end
 		local root=rootOf(player)
 		if not root then continue end
 		for _,entry in Thugs.live do
@@ -381,10 +385,15 @@ function Thugs.start(hubFolder,portraits,matches)
 		local okView,view=pcall(Progression.view,player)
 		return not (okView and Thugs.spares(view))
 	end
+	-- (his client names it: Client/HubClient.screenName, Server/TestLog.clientScreen)
+	local function reading(player)
+		local s=matches and matches.sessions and matches.sessions[player]
+		return s~=nil and s.clientScreen~=nil
+	end
 	task.spawn(function()
 		while holder.Parent do
 			task.wait(.25)
-			pcall(Thugs.tick,os.clock(),Players:GetPlayers(),walking)
+			pcall(Thugs.tick,os.clock(),Players:GetPlayers(),walking,reading)
 		end
 	end)
 end

@@ -29,7 +29,8 @@
   - **chaque joueur avait son stade, deux mille pièces, dans le monde de tous les autres**, alors qu'on ne se bat plus dans un stade quand on se promène : à dix joueurs, le village pesait trois fois son poids sur chaque téléphone. Il n'est fait qu'à la table du tournoi, et s'en va 45 s après le retour dans la rue (`Matches:restStage`) ;
   - un voleur l'arrête, puis l'autre joueur accepte son défi : la page du voleur restait par-dessus le choix des combattants et prenait 1, 2 et 3 ;
   - un duelliste de la rue disparaissait pour tout le monde dès que quelqu'un de trop loin au classement, ou sans kit, appuyait sur lui ou le frappait. Il ne quitte la rue que pour un duel qui a vraiment lieu (`Matches:rivalFight`) ;
-  - le deuxième champion, quand l'Ōtsutsuki se bat déjà, revenait dans la rue sans un mot. C'est dit.
+  - le deuxième champion, quand l'Ōtsutsuki se bat déjà, revenait dans la rue sans un mot. C'est dit ;
+  - seul aussi : un racketteur qui revenait dans la rue à côté de quelqu'un en train de lire une page (la boutique, le vestiaire) ouvrait la sienne par-dessus, et huit secondes après le combat partait tout seul. Il attend qu'on ait fini, le menu compris (`Server/Thugs`, `HubClient:screenName`).
 - **Trouvé en chemin, jeu public aussi** : un duel dans la rue lancé juste après l'arrivée, avant que le stade de sa ligne soit prêt (vingt secondes au plus), mettait les deux corps nulle part (`Matches:start`) ; l'ancienne feuille des commandes, ouverte sur la carte de fin, gardait B et N : on ne rentrait plus qu'avec Tab ou la souris.
 - **Clavier français** (celui de François) : la carte s'ouvre avec la touche marquée M ; elle attendait la virgule (`Controls.isMap`, dans le jeu public aussi). Les écrans du DESIGN écrivent la lettre imprimée sur la touche : « Q » y désignait la touche A (`Controls.cap` ; `tests/Input`, `tests/DevTour`).
 

@@ -1136,6 +1136,35 @@ test("the rogue ninjas: the toll or all he has, the fight's purse, never below n
 	Thugs.tick(401,{d},function() return false end)
 	assert(Thugs.pending[d]==nil and closed[1]==d,"a duel took him, and the offer stays over it")
 	Thugs.close=close
+	-- (27/12) he comes back beside somebody who reads a page: he waits for him; once he is stopped, the page he reads is the thief's
+	local f,busy=walker(10),true
+	rogue("market");Thugs.racked={}
+	Thugs.tick(500,{f},walking,function() return busy end);assert(Thugs.pending[f]==nil,"his page came over the shop")
+	busy=false;Thugs.tick(501,{f},walking,function() return busy end);assert(Thugs.pending[f],"he never comes")
+	busy=true;Thugs.tick(502,{f},walking,function() return busy end);assert(Thugs.pending[f],"let go because he reads the offer")
+	Thugs.pending={};Thugs.racked={}
+	-- (the game's own loop: what his client says he reads)
+	do
+		local tasks,players=H.envBase.task,H.envBase.game:GetService("Players")
+		local loop,getWas=nil,players.GetPlayers
+		H.envBase.task={spawn=function(fn) loop=coroutine.create(fn) end,wait=function() coroutine.yield() end,delay=function() end,defer=function() end}
+		players.GetPlayers=function() return {f} end
+		local Config=H.load("Shared/Config");Config.Hub=Config.Hub or {};local on=Config.Hub.Enabled;Config.Hub.Enabled=true
+		local game=H.envBase.game;local service=game.GetService
+		local shared=setmetatable({FindFirstChild=function(_,n) return if n=="Racket" then {FireClient=function() end} else nil end},{__index=game:GetService("ReplicatedStorage").NinjaDuel})
+		game.GetService=function(self,n) return if n=="ReplicatedStorage" then {NinjaDuel=shared,WaitForChild=function() return shared end} elseif n=="Players" then players else service(self,n) end
+		local session={phase="Selection",clientScreen="Market"}
+		local ok,err=pcall(function()
+			Thugs.start(H.envBase.Instance.new("Folder"),nil,{sessions={[f]=session},thugFight=function() return true end})
+			assert(loop,"no loop");rogue("market")
+			local function turn() local good,why=coroutine.resume(loop);assert(good,tostring(why)) end
+			turn();turn();assert(Thugs.pending[f]==nil,"over his page, in the game's own loop")
+			session.clientScreen=nil;turn();assert(Thugs.pending[f],"never, in the game's own loop")
+		end)
+		H.envBase.task,players.GetPlayers,Config.Hub.Enabled=tasks,getWas,on;game.GetService=service
+		Thugs.pending={};Thugs.holder=nil
+		assert(ok,tostring(err))
+	end
 	Thugs.matches=saved;Thugs.live={}
 end)
 

@@ -42,6 +42,14 @@ test("the six words of his menu open their pages; B, N or Escape goes back to it
 	menu("dressing");assert(up()=="menu" or up()=="dressing",up());home()
 	assert(#warned==0,warned[1])
 end)
+-- (27/12) a rogue or a thief (Server/Thugs, Server/Thieves) lets alone who reads a page: his screen names it, the menu too
+test("the server knows he is reading, the menu included, and that he walks again",function()
+	local function read() run(.6);return server.sessions[who].clientScreen end
+	home();assert(read()==nil,"in the street he reads "..tostring(read()))
+	press("N");assert(read()=="Menu","in his menu: "..tostring(read()));press("N");assert(read()==nil,"the menu is closed: "..tostring(read()))
+	for word,name in {duels="Duels",techniques="Dojo",map="Map",shop="Market",settings="Settings",dressing="Dressing"} do menu(word);assert(read()==name or (word=="dressing" and read()=="Menu"),word..": "..tostring(read()));home() end
+	assert(read()==nil,"back in the street: "..tostring(read()));assert(#warned==0,warned[1])
+end)
 -- What a key does on a page: the page it leads to, « ! » and what it asks of the game; not said: nothing at all.
 local DOES={
 	street={B="path",N="menu",M="map",Tab="controls",DPadUp="path",DPadDown="menu"},
@@ -125,6 +133,6 @@ test("a duel that begins closes whatever is open; back in the street, nothing co
 	end
 	assert(#warned==0,warned[1])
 end)
-assert(passed==6)
+assert(passed==7)
 print("NinjaDuel the village, its pages and his keys: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end
