@@ -48,7 +48,7 @@ function P:key(key,processed:boolean?)
 	if key==E.ButtonX then self:best();return end
 	if key==E.ButtonY then self:second();return end
 	if processed then return end
-	if key==E.B then self:back() elseif key==E.X then self:best() elseif key==E.Y then self:second() elseif key==E.E then self.part:turn(1)
+	if key==E.B or key==E.N then self:back() elseif key==E.X then self:best() elseif key==E.Y then self:second() elseif key==E.E then self.part:turn(1)
 	elseif key==E.Return or key==E.KeypadEnter or key==E.Space then self.part:go()
 	else
 		local x=if key==E.Left or key==E.A then -1 elseif key==E.Right or key==E.D then 1 else 0

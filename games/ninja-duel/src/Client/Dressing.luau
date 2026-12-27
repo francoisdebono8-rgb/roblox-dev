@@ -519,6 +519,7 @@ function D.new(gui,send,actions)
 	end)
 	UIS.InputBegan:Connect(function(input,processed)
 		local kc=input.KeyCode
+		if not K.free(self.open and self or nil) then return end
 		if self.coming and (kc==Enum.KeyCode.Escape or kc==Enum.KeyCode.ButtonB) then self:cancel();return end
 		if not self.open then return end
 		if kc==Enum.KeyCode.ButtonB then self:close();return
@@ -1838,7 +1839,7 @@ end
 -- The cut: one frame, from the village to the terrace.
 function D:enter()
 	if self.actions.enter then pcall(self.actions.enter) end
-	self.open=true
+	self.open=true;K.turned(self,true)
 	self:day(true)
 	self:park(false)
 	self.arrive={x=.085,v=0}
@@ -1869,7 +1870,7 @@ function D:openAt(kits) self:open_(kits) end
 function D:close()
 	if self.coming then self:cancel();return end
 	if not self.open then return end
-	self.open=false
+	self.open=false;K.turned(self,false)
 	self.ask+=1
 	self.pending=nil;self.trials={};self.next=nil
 	-- (the picture he leaves stays while the curtain is drawn)

@@ -57,7 +57,7 @@ function P:key(key,processed:boolean?)
 	-- (while it asks whether he is sure, nothing under it hears: Client/PageAsk)
 	if require(script.Parent.PageAsk).q then return end
 	local E=Enum.KeyCode
-	if key==E.ButtonB or (key==E.B and not processed) then self:back();return end
+	if key==E.ButtonB or ((key==E.B or key==E.N) and not processed) then self:back();return end
 	Page.key(self,key,processed)
 end
 function P:lay()

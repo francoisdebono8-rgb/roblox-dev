@@ -157,7 +157,7 @@ function Q.new(panel)
 	self.button=self:press("Me",function() self:go() end)
 	-- he is turned round by hand
 	self:slides(root)
-	UIS.InputBegan:Connect(function(input,processed) if self.open then self:key(input.KeyCode,processed) end end)
+	UIS.InputBegan:Connect(function(input,processed) if self.open and K.free(self) then self:key(input.KeyCode,processed) end end)
 	pcall(function()
 		UIS.InputChanged:Connect(function(input) if self.open then self:moved(input) end end)
 		UIS.InputEnded:Connect(function(input) if self.open then self:let(input) end end)
@@ -180,7 +180,7 @@ function Q:shown():boolean return self.open end
 function Q:holds():boolean return self.open or self.leaving~=nil end
 function Q:show()
 	if self.open then return end
-	self.open=true;self.leaving,self.lifting=nil,nil
+	self.open=true;self.leaving,self.lifting=nil,nil;K.turned(self,true)
 	self.t0=os.clock();self.still=K.reduced()
 	self.seen=nil;self.want=0;self.turned.x,self.turned.v=0,0
 	self.wanted,self.asked=nil,nil
@@ -196,7 +196,7 @@ function Q:show()
 end
 function Q:hide()
 	if not self.open then return end
-	self.open=false
+	self.open=false;K.turned(self,false)
 	self.leaving=os.clock()
 	self.held,self.drag=nil,nil
 	K.sound("close")

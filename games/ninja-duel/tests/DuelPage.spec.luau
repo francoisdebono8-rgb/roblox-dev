@@ -83,7 +83,7 @@ local function kits(points,record,more)
 	return k
 end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function open(w,h,k,what)
 	table.clear(frames);table.clear(keys);table.clear(bodies);table.clear(cams);hand(what or (if h<560 then "touch" else "keys"))
@@ -496,6 +496,8 @@ end)
 test("the board holds it: behind the switch, each of the two pages has its words, back goes where he came from",function()
 	Config.UI4=true
 	table.clear(frames);table.clear(keys);hand("keys")
+	-- (the pages of the tests before this one are still up, and over it)
+	local Kit=H.load("Client/PageKit");while Kit.top() do Kit.top().open=false end
 	local sent={}
 	local gui=window(1600,900)
 	local ui=setmetatable({gui=gui},{__index=UI})

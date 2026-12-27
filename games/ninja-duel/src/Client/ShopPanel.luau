@@ -236,7 +236,7 @@ function Panel.new(kit,gui,send,onTree)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input)
-			if input.KeyCode==Enum.KeyCode.ButtonB and self:shown() then self:back() end
+			if input.KeyCode==Enum.KeyCode.ButtonB and self:shown() and (not self.kit.free or self.kit.free(self:page())) then self:back() end
 		end)
 	end)
 	return self

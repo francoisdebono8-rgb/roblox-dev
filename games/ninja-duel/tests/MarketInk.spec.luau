@@ -111,7 +111,7 @@ Ask.show=function(q,acts) Ask.q=q;table.insert(asked,{q=q,acts=acts});return tru
 
 local function window(w,h) Gui.view={X=w,Y=h};lens.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard,Position=V3(0,0,0)},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard,Position=V3(0,0,0)},typed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function kits(ryo,owned,on) local s={owned={},equipped=on or {}};for _,id in owned or {} do s.owned[id]=true end;return {ryo=ryo or 1240,style=s,owned={Lion=true},selected="Lion"} end
 local function clear() for _,l in {frames,keys,moves,ends,bodies,cams,dressed,sounds,asked} do table.clear(l) end;Ask.q=nil;looks=0 end
@@ -888,7 +888,7 @@ test("behind the switch: the counter opens this page for the market and its own 
 	-- who asks for it: the merchant and « You can buy… » (which names the look)
 	local hub=fs.readFile("src/Client/HubClient.luau")
 	assert(string.find(hub,"self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot),news and news.id)",1,true) and string.find(hub,'self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market",look)',1,true))
-	assert(string.find(hub,"if key==Enum.KeyCode.B and not processed and market then market:back() return end",1,true))
+	assert(string.find(hub,"if market then market:back() return true end",1,true))
 	local main=fs.readFile("src/Client/Main.client.luau");assert(string.find(main,"ui.shopPanel.market:first()",1,true),"a pad has nowhere to start")
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.MarketPage and Skin.OWN.MarketPageGround,"the old skin is laid over it")
 end)

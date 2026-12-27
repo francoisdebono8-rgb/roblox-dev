@@ -137,7 +137,7 @@ function S.new(panel)
 	self.redWord=F.words(note,22,"strong",Color3.new(1,1,1),{Name="SendWord",Text="Send it",AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,0),ZIndex=14})
 	self.sendButton=self:press("Send_",function() self:send() end,note)
 	self.no=F.words(note,20,"half",C.ivory,{Name="No",Text="Not now",ZIndex=13});self.noButton=self:press("No_",function() self:write(false) end,note)
-	UIS.InputBegan:Connect(function(input,processed) if self.open then self:key(input.KeyCode,processed) end end)
+	UIS.InputBegan:Connect(function(input,processed) if self.open and K.free(self) then self:key(input.KeyCode,processed) end end)
 	pcall(function()
 		UIS.InputChanged:Connect(function(input) if self.open then self:moved(input) end end)
 		UIS.InputEnded:Connect(function(input) if self.open then self:let(input) end end)
@@ -159,7 +159,7 @@ end
 function S:shown():boolean return self.open end
 function S:show()
 	if self.open then return end
-	self.open=true;self.leaving=nil
+	self.open=true;self.leaving=nil;K.turned(self,true)
 	self.t0=os.clock();self.still=K.reduced()
 	self.at=1;self.held,self.pushed=nil,nil;self.thanked=nil
 	self.ground.Visible=true;self.root.Visible=true
@@ -174,7 +174,7 @@ function S:show()
 end
 function S:hide()
 	if not self.open then return end
-	self.open=false
+	self.open=false;K.turned(self,false)
 	self.leaving=os.clock()
 	self.held,self.pushed=nil,nil
 	if self.writing then self:write(false) end
@@ -278,6 +278,8 @@ function S:key(key,processed:boolean?)
 	if x==0 and y==0 and not processed then
 		if key==E.Return or key==E.KeypadEnter then self:act();return end
 		if key==E.X then self:controls();return end
+		-- (over a duel nobody else hears it: Client/HubClient)
+		if key==E.B or key==E.N then self:back();return end
 		if key==E.Y then if self.tell.on then self:write(true) end return end
 		x=if key==E.Left or key==E.A then -1 elseif key==E.Right or key==E.D then 1 else 0
 		y=if key==E.Up or key==E.W then -1 elseif key==E.Down or key==E.S then 1 else 0

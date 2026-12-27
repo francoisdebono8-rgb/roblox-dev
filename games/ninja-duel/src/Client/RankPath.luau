@@ -130,26 +130,29 @@ function R.new(gui,glass,actions)
 	self.go=I.shape(root,"trait",C.red,{ZIndex=9})
 	self.goWord=F.words(root,22,"strong",Color3.new(1,1,1),{AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,AnchorPoint=Vector2.new(.5,0),ZIndex=10})
 	self.stake=F.words(root,17,"half",R.PALE,{Name="Stake",ZIndex=6})
-	self.button=button("Fight",function() if self.rival and self.actions.fight then self.actions.fight(self.rival.id) end end)
+	self.button=button("Fight",function() self:challenge() end)
 	self.backKey=F.key(root,C.ivory,C.ink);self.backWord=F.words(root,20,"half",C.ivory,{Text="Back",ZIndex=6});self.chevron=I.icon(root,"chevron",10,C.ivory,{ZIndex=6})
 	self.backButton=button("Back",function() if self.actions.close then self.actions.close() end end)
 	self.otherKey=F.key(root,C.ivory,C.ink);self.otherWord=F.words(root,20,"half",R.PALE,{Text="Other duels",ZIndex=6})
 	self.otherButton=button("Other",function() self:others() end)
 	UIS.InputBegan:Connect(function(input,processed)
-		if not self.open then return end
+		if not self.open or not K.free(self) then return end
 		local key=input.KeyCode
 		if key==Enum.KeyCode.ButtonY or (key==Enum.KeyCode.Q and not processed) then self:others()
-		elseif key==Enum.KeyCode.Escape and self.actions.close then self.actions.close() end
+		elseif key==Enum.KeyCode.Escape and self.actions.close then self.actions.close()
+		-- (the DESIGN's rule for every page: Enter does what is on the red)
+		elseif (key==Enum.KeyCode.Return or key==Enum.KeyCode.KeypadEnter) and not processed then self:challenge() end
 	end)
 	self.conn=RunService.RenderStepped:Connect(function() if self.open then pcall(self.step,self) end end)
 	return self
 end
 function R:others() if self.actions.others then self.actions.others() end end
+function R:challenge() if self.rival and self.actions.fight then self.actions.fight(self.rival.id) end end
 
 -- ------------------------------------------------------------------ on, off
 function R:shown():boolean return self.open end
 function R:show(kits)
-	self.open=true;self.t0=os.clock();self.still=K.reduced()
+	self.open=true;self.t0=os.clock();self.still=K.reduced();K.turned(self,true)
 	self.ground.Visible=true;self.root.Visible=true
 	self.said_=nil
 	self:refresh(kits)
@@ -158,7 +161,7 @@ function R:show(kits)
 end
 function R:hide()
 	if not self.open then return end
-	self.open=false
+	self.open=false;K.turned(self,false)
 	self.ground.Visible=false;self.root.Visible=false
 	if self.cam then pcall(function() self.cam:clear() end) end
 end

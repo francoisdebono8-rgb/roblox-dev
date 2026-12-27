@@ -86,7 +86,7 @@ function P:key(key,processed:boolean?)
 	if key==Enum.KeyCode.ButtonB then self:back();return end
 	if key==Enum.KeyCode.ButtonX then self:more();return end
 	if not processed then
-		if key==Enum.KeyCode.B then self:back();return end
+		if key==Enum.KeyCode.B or key==Enum.KeyCode.N then self:back();return end
 		if key==Enum.KeyCode.E then self:more();return end
 	end
 	local x=if key==Enum.KeyCode.DPadLeft then -1 elseif key==Enum.KeyCode.DPadRight then 1 else 0

@@ -86,7 +86,7 @@ local function ask(from,more)
 	p:receive(d);run(1/30)
 	return d
 end
-local function press(code,processed) local input={KeyCode=env.Enum.KeyCode[code]};keys:Fire(input,processed==true);p:key(input,processed==true) end
+local function press(code,processed) H.frame();local input={KeyCode=env.Enum.KeyCode[code]};keys:Fire(input,processed==true);p:key(input,processed==true) end
 local function clean() p.invite=nil;p:drawInvite();run(.4);Say.clear();run(.3) end
 -- a point of the linen as it is on the screen, before its lean (the linen's own corner is 0,0)
 local function from(g) local b,s=Gui.box(g),Gui.box(V.strip);return {x=b.x-s.x,y=b.y-s.y,w=b.w,h=b.h} end

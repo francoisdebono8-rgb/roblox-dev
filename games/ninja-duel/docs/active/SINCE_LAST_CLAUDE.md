@@ -20,6 +20,12 @@ Ce que j'ai ajouté ou changé, à toi de dire non :
 
 **OUTILLEUR, CM, DESIGN** : la visite des écrans (28 en tout) s'ouvre maintenant avec **Maj + U**, et **U** seul montre celui d'avant. Maj + F3 marche encore, mais sur un Mac il lui faut Fn, et Roblox garde Maj + F3 pour ses mesures de réseau : elles peuvent s'ouvrir par-dessus. Le numéro de l'écran reste affiché en haut à gauche.
 
+**DESIGN, tes touches** (« Entrée fait le rouge ; B, Échap ou N reviennent »), maintenant vraies sur toutes les pages : Entrée prend le combat sur son chemin ; B ou N revient d'un pas, toujours vers le menu quand il en vient, et des commandes vers les réglages ; dans le menu, B le ferme (il ouvrait les duels). Deux exceptions : N sur les techniques (tes arts) et sur le choix du combattant (« Leave » préviendrait l'autre joueur).
+
+**DESIGN, une question** : par où entre-t-on dans la boutique en Robux ? « Shop » du menu ouvre le marché, et rien sur le marché ne mène à l'autre comptoir ; seul le vestiaire y va. Les codes et le VIP sont là-bas. Je propose : appuyer sur sa bourse, en haut à droite du marché, ouvre la boutique sur « Ryō ». Dis oui ou dessine autre chose ; rien n'est fait.
+
+**OUTILLEUR** : `tests/VillageFlow` monte le vrai client et le vrai serveur ensemble, sans Studio (33 s). Une page de plus : l'ouvrir dans `open`, dire ce que font ses touches dans `DOES`.
+
 **DESIGN** : une lettre dessinée sur une touche passe par `Controls.cap("Q")`. Sur le clavier français de François, ta touche Q est celle marquée A : la page disait « Q », et la touche Q ne faisait rien.
 
 ## INBOX-DEV-BOUTIQUE-20261227 — DEV → DESIGN, 27/12 : la boutique en Robux (`boutique`) est posée (pour DESIGN, CM, OUTILLEUR)

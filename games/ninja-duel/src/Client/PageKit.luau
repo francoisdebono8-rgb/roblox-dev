@@ -62,6 +62,37 @@ function K.enabled(part:string?):boolean
 	return on and K.draws()
 end
 
+-- ------------------------------------------------------------------ one press, one page
+-- (27/12, tests/VillageFlow: every key on every page) Roblox calls all the listeners of a press, in an order it does not
+-- say: a page heard the press that had just opened it. From the menu, Enter opened the market, which asked at once whether
+-- he buys; Q on his path opened the duels, which put him in the queue. The same when one goes: B left the tournament, and
+-- the village under it opened the duels. And the controls (Tab) come over any page: Q was heard by both. So a page that comes
+-- or goes says `turned`, and answers a key only while it is `free`: nothing came or went in this frame, nobody is over it.
+K.frame,K.turnedAt=0,-1
+pcall(function() RunService.RenderStepped:Connect(function() K.frame+=1 end) end)
+local there:{any}={} -- the pages that are up, the last one over the others
+local function up(page:any):boolean
+	if page.shown then return page:shown()==true end
+	return page.on~=nil and page.on()==true
+end
+-- `on`: it comes; false: it goes. Nothing said of a page: something of the village moved, no more.
+function K.turned(page:any?,on:boolean?)
+	K.turnedAt=K.frame
+	if page==nil then return end
+	local i=table.find(there,page);if i then table.remove(there,i) end
+	if on then table.insert(there,page) end
+end
+-- The one over the others, if there is one.
+function K.top():any?
+	while #there>0 and not up(there[#there]) do table.remove(there) end
+	return there[#there]
+end
+function K.free(page:any?):boolean
+	if K.turnedAt==K.frame then return false end
+	local top=if page then K.top() else nil
+	return top==nil or top==page
+end
+
 -- ------------------------------------------------------------------ tokens
 K.C={
 	ink=Color3.fromHex("#192932"),

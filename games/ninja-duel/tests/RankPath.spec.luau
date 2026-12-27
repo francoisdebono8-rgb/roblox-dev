@@ -55,7 +55,7 @@ local function kits(points,peak)
 	return {owned={Lion=true},selected="Lion",ranked=Ranked.view(r),ladder=Rivals.view(1,nil,r,"ForgeStudio"),story={},ninja={}}
 end
 local function wait(seconds) for _=1,4 do clock+=seconds/4;for _,fn in frames do fn(1/60) end end end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
 local function open(w,h,points)
 	table.clear(frames);table.clear(keys)
 	local fought,closed,others={},0,0

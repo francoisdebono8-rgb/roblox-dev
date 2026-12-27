@@ -111,7 +111,7 @@ function Menu.new(gui,actions)
 	-- (seen in Studio: the camera's new size is told before the page has it) the page's own size is followed
 	pcall(function() root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() task.defer(function() self:build();if self.open then self:select(self.selected,true) end end) end) end)
 	UIS.InputBegan:Connect(function(input,processed)
-		if not self.open or processed then return end
+		if not self.open or processed or not K.free(self) then return end
 		local kc=input.KeyCode
 		if kc==Enum.KeyCode.Down then self:go(0,1) elseif kc==Enum.KeyCode.Up then self:go(0,-1)
 		elseif kc==Enum.KeyCode.Left then self:go(-1,0) elseif kc==Enum.KeyCode.Right then self:go(1,0)
@@ -459,7 +459,7 @@ function Menu:rest() if self.conn then self.conn:Disconnect();self.conn=nil end 
 function Menu:show(on)
 	on=on==true
 	if on==self.open then return end
-	self.open=on
+	self.open=on;K.turned(self,on)
 	if not on then self.held=nil;K.sound("close") else K.sound("open") end
 	if on then
 		self.openedAt=os.clock()

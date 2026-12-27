@@ -122,6 +122,7 @@ run FightPoster "$LUNE" run tests/FightPoster.spec.luau
 run RankUp "$LUNE" run tests/RankUp.spec.luau
 run RankPath "$LUNE" run tests/RankPath.spec.luau
 run DevTour "$LUNE" run tests/DevTour.spec.luau
+run VillageFlow "$LUNE" run tests/VillageFlow.spec.luau
 run LastJutsu "$LUNE" run tests/LastJutsu.spec.luau
 run LastLight "$LUNE" run tests/LastLight.spec.luau
 run GainInk "$LUNE" run tests/GainInk.spec.luau

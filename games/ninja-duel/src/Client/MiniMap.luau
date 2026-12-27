@@ -268,6 +268,8 @@ local function arrow(kit,parent,size)
 	return holder
 end
 
+-- Is this press for the map: nobody over it, nothing that came or went with it.
+local function free(self) local is=true;pcall(function() local P=require(script.Parent.PageKit);is=if self.root.Visible then P.free(self) else P.free() end);return is end
 function Map.new(kit,gui)
 	local self=setmetatable({kit=kit},Map)
 	local M=kit.MANGA
@@ -309,9 +311,10 @@ function Map.new(kit,gui)
 	if not self.bigCard then self:buildBig(false) end
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
-			if processed then return end
+			if processed or not free(self) then return end
 			if require(Shared.Controls).isMap(input.KeyCode) then
-				if self.root.Visible then self:closeBigMap() elseif self.mini.Visible then self:openBig() end
+				-- (from the menu too: `asked`, Client/HubClient)
+				if self.root.Visible then self:closeBigMap() elseif self.mini.Visible or (self.asked and self.asked()) then self:openBig() end
 			elseif self.root.Visible and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then
 				self:closeBigMap()
 			end
@@ -460,8 +463,10 @@ function Map:inkBig(card,frame,list)
 end
 
 function Map:shown() return self.root.Visible end
-function Map:openBig() self.root.Visible=true;if self.onChange then self.onChange() end end
-function Map:closeBigMap() self.root.Visible=false;if self.onChange then self.onChange() end end
+-- (what comes or goes keeps the press that did it: Client/PageKit)
+local function turned(self,on) pcall(function() require(script.Parent.PageKit).turned(self,on) end) end
+function Map:openBig() self.root.Visible=true;turned(self,true);if self.onChange then self.onChange() end end
+function Map:closeBigMap() self.root.Visible=false;turned(self,false);if self.onChange then self.onChange() end end
 -- (DESIGN 26/12, V6) The village painted (Client/InkArt « village », tools/design/atelier_v6/mapill.py:
 -- its own plan, roof by roof, in wash and ink) in place of the plan of shapes, on the round map and on
 -- the big one. The marks, the faces and the names stay over it.

@@ -274,7 +274,9 @@ function Board.new(kit,gui,send,ui)
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:build();if self:shown() then self:draw() end end) end)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input)
-			if self:shown() and input.KeyCode==Enum.KeyCode.ButtonB then self:back() end
+			if input.KeyCode~=Enum.KeyCode.ButtonB or not self:shown() then return end
+			local page=if self.path and self.path:shown() then self.path elseif self.leaf and self.leaf:shown() then self.leaf else nil
+			if not kit.free or kit.free(page) then self:back() end
 		end)
 		game:GetService("RunService").RenderStepped:Connect(function(dt) if self:shown() then self:step(dt) end end)
 	end)

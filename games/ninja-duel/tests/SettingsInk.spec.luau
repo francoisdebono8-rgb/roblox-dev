@@ -85,7 +85,7 @@ end
 local function window(w,h) Gui.view={X=w,Y=h};lens.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
 local function input(code) return {KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard,Position=V3(0,0,0)} end
-local function down(code,typed) for _,fn in keys do fn(input(code),typed==true) end end
+local function down(code,typed) H.frame();for _,fn in keys do fn(input(code),typed==true) end end
 local function up(code) for _,fn in ends do fn(input(code)) end end
 local function press(code,typed) down(code,typed);up(code) end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
@@ -209,7 +209,7 @@ test("keys: a line, a rope pulled a step at a time, on when it is held; Enter tu
 	local v0=attributes.NinjaVolume;press("Right",true);press("Down",true);press("Return",true);assert(attributes.NinjaVolume==v0 and p.at==1,"typed in the chat")
 	-- the controls; the way out
 	press("X");assert(got.controls==1 and not panel:shown() and got.hidden==1);panel:show();run(1);press("Y");run(.2);assert(not p.writing,"a problem can be told outside the test place");press("Escape");assert(not panel:shown() and got.hidden==2)
-	panel:show();run(1);press("B");assert(panel:shown(),"B is the village's to hear: Client/HubClient");panel:back();assert(not panel:shown())
+	for _,k in {"B","N"} do panel:show();run(1);press(k,true);assert(panel:shown(),"typed in the chat, "..k.." closes it");press(k);assert(not panel:shown(),k.." does not go back: over a duel nobody else hears it") end
 end)
 test("a mouse, a finger: the bead is where it is pressed and follows; let go, the bell; a pad: the stick, A, X, B",function()
 	local p,panel,got=open(1600,900,{dnd=false})
@@ -327,7 +327,7 @@ test("behind the switch: the card he knew, the same values; the village hears B,
 	local ok,err=pcall(function() panel:show("KONOHA");assert(panel.root.Visible and not p:shown() and panel:shown());panel:set("volume",-1);assert(attributes.NinjaVolume==.9 and panel.volumeText.Text=="90%");panel:set("sensitivity",1);assert(attributes.NinjaCameraSensitivity==1.2);panel:back();assert(not panel:shown()) end)
 	Config.UI4=true;assert(ok,err)
 	panel:show();run(1);assert(sums(p)=="90 100 100 60",sums(p));panel:hide()
-	local hub=fs.readFile("src/Client/HubClient.luau");assert(string.find(hub,"if key==Enum.KeyCode.B and not processed and set and set.page and set.page:shown() then set:back() return end",1,true))
+	local hub=fs.readFile("src/Client/HubClient.luau");assert(string.find(hub,"if ui.settings and ui.settings.page and ui.settings.page:shown() then ui.settings:back() return true end",1,true))
 	assert(string.find(fs.readFile("src/Client/Main.client.luau"),"ui.settings.page:first()",1,true))
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.SettingsPage and Skin.OWN.SettingsGround)
 	-- the two that turn the calm screen are the same (Client/UI)

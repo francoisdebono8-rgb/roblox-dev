@@ -124,7 +124,7 @@ Ask.show=function(q,acts) Ask.q=q;table.insert(asked,{q=q,acts=acts});return tru
 
 local function window(w,h) Gui.view={X=w,Y=h};lens.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard,Position=V3(0,0,0)},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard,Position=V3(0,0,0)},typed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function kits(ryo,owned,on) local s={owned={},equipped=on or {}};for _,id in owned or {} do s.owned[id]=true end;return {ryo=ryo or 1240,style=s,owned={Lion=true},selected="Lion"} end
 local function clear() for _,l in {frames,keys,moves,ends,bodies,cams,dressed,sounds,asked} do table.clear(l) end;Ask.q=nil;looks=0 end
@@ -434,7 +434,7 @@ test("held by the counter's panel: the words of the card before it, the market s
 	local ok,err=pcall(function() panel:show(kits(),"KITS","shop");assert(panel.root.Visible and not p:shown(),"both at once");panel:hide();local old=Panel.new(UI.kit,window(1600,900),function() end);old:show(kits(),"RYŌ","shop");assert(old.root.Visible and not old.shop);old:back();assert(not old:shown()) end)
 	Config.UI4=true;assert(ok,err)
 	local hub,main,ui=fs.readFile("src/Client/HubClient.luau"),fs.readFile("src/Client/Main.client.luau"),fs.readFile("src/Client/UI.luau")
-	assert(string.find(hub,"self.ui.shopPanel:page()",1,true) and string.find(main,"ui.shopPanel.shop:first()",1,true) and string.find(ui,"self.shopPanel:heard()",1,true));local Skin=H.load("Client/InkSkin");assert(Skin.OWN.ShopPage and Skin.OWN.ShopPageGround and p.root.Name=="ShopPage")
+	assert(string.find(hub,"ui.shopPanel:page()",1,true) and string.find(main,"ui.shopPanel.shop:first()",1,true) and string.find(ui,"self.shopPanel:heard()",1,true));local Skin=H.load("Client/InkSkin");assert(Skin.OWN.ShopPage and Skin.OWN.ShopPageGround and p.root.Name=="ShopPage")
 end)
 
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

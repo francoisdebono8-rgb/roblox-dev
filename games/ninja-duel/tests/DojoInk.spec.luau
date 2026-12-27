@@ -576,7 +576,7 @@ test("left and right the scroll beside, up and down the line, Enter what the red
 	-- the keys go back to him when it closes
 	tap("B");assert(not page:shown() and hides==1 and held.NinjaDojo==nil and page.root.Visible,"it goes at once")
 	run(.3);assert(not page.root.Visible and not page.ground.Visible)
-	page:openAt("Legion",kits);run(.3);for _,fn in heard.InputBegan do fn({KeyCode=Enum.KeyCode.Escape,UserInputType={Name="Keyboard"}},true) end;assert(not page:shown(),"Escape closes it")
+	page:openAt("Legion",kits);run(.3);H.frame();for _,fn in heard.InputBegan do fn({KeyCode=Enum.KeyCode.Escape,UserInputType={Name="Keyboard"}},true) end;assert(not page:shown(),"Escape closes it")
 end)
 test("a pad: the stick steps, goes on when it is held; A does it, X the other page, Y another of his fighters",function()
 	fresh();tree("Legion",9,9);tree("Lion",1,0);open(1600,900,"pad","Legion")

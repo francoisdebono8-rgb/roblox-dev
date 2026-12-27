@@ -564,4 +564,6 @@ function Harness.stubScene()
   envBase.Instance=saved.Instance;envBase.task=saved.task;workspace.GetServerTimeNow=saved.now
  end
 end
+-- (27/12) A key is pressed at the beginning of a frame: a page that came or went in the one before hears it (Client/PageKit).
+function Harness.frame() local K=Harness.cached["Client/PageKit"];if type(K)=="table" and K.frame then K.frame+=1 end end
 return Harness

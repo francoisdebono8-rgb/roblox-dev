@@ -52,7 +52,7 @@ function T.play(pages:{any},done:((boolean)->())?):boolean
 	if T.pages then T.take() end
 	if not T.wake() then return false end
 	T.pages,T.done=pages,done
-	T.at=0;T.t0=os.clock();T.leaving=nil;T.laid=nil;T.down=nil
+	T.at=0;T.t0=os.clock();T.leaving=nil;T.laid=nil;T.down=nil;K.turned(T,true)
 	T.still=K.reduced()
 	local Lens=require(script.Parent.TalkLens)
 	local seen=false
@@ -89,7 +89,7 @@ end
 function T.pass() if T.on() then T.over(true) end end
 function T.over(passed:boolean)
 	if not T.on() then return end
-	T.leaving=os.clock();T.down=nil
+	T.leaving=os.clock();T.down=nil;K.turned(T,false)
 	if T.lens then pcall(T.lens.finish) end
 	pcall(function() game:GetService("GuiService").SelectedObject=T.kept end);T.kept=nil
 	local done=T.done
@@ -132,7 +132,7 @@ function T.wake():boolean
 	T.passButton.Activated:Connect(function() T.pass() end)
 	local goes={E=true,Space=true,Return=true,KeypadEnter=true,ButtonA=true}
 	UIS.InputBegan:Connect(function(input)
-		if not T.on() then return end
+		if not T.on() or not K.free(T) then return end
 		-- (he is writing in the chat)
 		local writes=false;pcall(function() writes=UIS:GetFocusedTextBox()~=nil end)
 		if writes then return end

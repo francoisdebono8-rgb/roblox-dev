@@ -84,7 +84,7 @@ local function rows(list) local out={};for i,q in list or WHO do out[i]={rank=i,
 local function write(id,list,places) folder[id]=serde.encode("json",{id=id,title=id,rows=rows(list),at=clock,places=places}) end
 local function kits(o) local r=Ranked.new();r.rating=1390;r.peak=1390;r.games=40;r.wins=26;r.run=2;r.best=5;local k={owned={Lion=true},selected="Lion",ranked=Ranked.view(r),story={},ninja={},mastery={Lion=340},merit=Merit.view({points=61,wins=20,pvpWins=3}),exam={best=0},race=0};for a,b in o or {} do k[a]=b end;return k end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function window(w,h) Gui.view={X=w,Y=h};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function open(w,h,what,k,after)

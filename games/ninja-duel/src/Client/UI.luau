@@ -481,6 +481,9 @@ end
 UI.pageFit=pageFit
 UI.kit={palette=palette,create=create,clearBar=clearBar,underBar=underBar,pageFit=pageFit,isPhone=isPhone,frame=frame,text=text,corner=corner,shadow=shadow,inkCard=inkCard,inkTitle=inkTitle,button=button,
 	TITLE_FONT=TITLE_FONT,BODY_FONT=BODY_FONT,STRONG_FONT=STRONG_FONT,VOICE_FONT=VOICE_FONT,NOTE_FONT=NOTE_FONT,MANGA=MANGA,CARD=CARD,fitScale=fitScale,cornerClose=cornerClose,SMALL=SMALL,rankBadge=rankBadge,Ranked=Ranked}
+-- (27/12) Whether a press is still to be answered: a page that came or went in this frame has had it (Client/PageKit).
+-- `page`: the DESIGN's page an older panel holds, else the panel itself; the controls over it, it does not answer.
+UI.kit.free=function(page) local is=true;pcall(function() is=require(script.Parent.PageKit).free(page or UI.kit) end);return is end
 local function accentOf(def) return Color3.fromRGB(table.unpack(def.Color)) end
 -- (15/11, audit: a duel at a master's home still said « PRODIGY TOURNAMENT »)
 -- What the duel's banner calls the place of the fight: the village's place
@@ -780,7 +783,7 @@ function UI.new(parent,send)
 			local made,panel=pcall(SettingsPanel.new,UI.kit,self.gui,send)
 			if made then
 				self.settings=panel
-				panel.onControls=function() if not self:controlsShown() then self:toggleControls() end end
+				panel.onControls=function() if not self:controlsShown() then self:toggleControls();self.fromSettings=self:controlsShown() end end
 				panel.onCalm=function(low) self:calm(low) end
 				panel.lobby=function() return self.lobbyPanel end
 			end
@@ -1346,7 +1349,13 @@ function UI.new(parent,send)
 	-- (23/12: Client/ControlsSheet, for the device in hand; a phone opens it from
 	-- the settings)
 	self.controlsSheet=require(script.Parent.ControlsSheet).new(UI.kit,self.gui,{
-		close=function() if self:controlsShown() then self:toggleControls() end end,
+		-- (27/12) « Back » is one step back: the settings, when he came from there; Tab goes out at once
+		close=function()
+			if not self:controlsShown() then return end
+			local from=self.fromSettings
+			self:toggleControls()
+			if from and self.settings then self.settings:show(self.settings.where) end
+		end,
 		-- (B1 lot 3, B0 defect 8) EFFECTS FULL / LOW: fewer particles, no screen
 		-- tint, a calmer lens (lighter phones; a duel judged with and without).
 		effects=function()
@@ -1628,6 +1637,7 @@ end
 function UI:toggleControls()
 	local open=not self:controlsShown()
 	if open and not self:controlsAllowed() then return end
+	self.fromSettings=nil
 	if open then
 		local device="keys"
 		pcall(function()

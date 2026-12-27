@@ -105,7 +105,7 @@ function D.new(gui,send,actions)
 	self.disc=I.draw(root,"disc",D.GREY,{Name="BackDisc",ZIndex=6});self.chevron=I.icon(root,"chevron",10,C.ivory,{ZIndex=7})
 	UIS.InputBegan:Connect(function(input)
 		if not self.open then return end
-		if input.KeyCode==Enum.KeyCode.Escape then self:close() end
+		if input.KeyCode==Enum.KeyCode.Escape and K.free(self) then self:close() end
 		if input.UserInputType==Enum.UserInputType.Touch then self:finger(input) end
 	end)
 	UIS.InputChanged:Connect(function(input) if self.open and self.held and input==self.held.input then self:drag(input.Position.X) end end)
@@ -129,7 +129,7 @@ function D:openAt(kit:string,kits:any)
 	if self.open then return end
 	self.kit=kit;self.kits=kits
 	self.wall=nil
-	self.open=true;self.leaving=nil;self.face="scrolls";self.turnS=0;self.asked=nil;self.said=nil;self.swap=nil
+	self.open=true;K.turned(self,true);self.leaving=nil;self.face="scrolls";self.turnS=0;self.asked=nil;self.said=nil;self.swap=nil
 	self.t0=os.clock();self.still=K.reduced()
 	self:read()
 	self.pick=Scrolls.opens(self.wall);self.line=Scrolls.line(self.wall.rolls[self.pick])
@@ -144,7 +144,7 @@ function D:openAt(kit:string,kits:any)
 end
 function D:close()
 	if not self.open then return end
-	self.open=false;self.held=nil;self.asked=nil
+	self.open=false;self.held=nil;self.asked=nil;K.turned(self,false)
 	self:bind(false)
 	K.sound("close")
 	self.leaving=os.clock()
@@ -313,7 +313,8 @@ function D:bind(on:boolean)
 end
 -- true: it was for the page (all of them are, while it is there: he does not walk behind it).
 function D:key(input:any,state:any):boolean
-	if not self.open then return false end
+	-- (the controls are over it: the keys are theirs)
+	if not self.open or (K.top()~=nil and K.top()~=self) then return false end
 	local name=input.KeyCode.Name
 	if name=="Thumbstick1" then self:stick(input.Position.X,input.Position.Y) return true end
 	if state.Name~="Begin" then self.downs[name]=nil;return true end

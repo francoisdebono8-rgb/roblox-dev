@@ -69,7 +69,7 @@ function A.show(q:any,acts:any?):boolean
 	if A.q then A.close();A.take() end
 	if not A.wake() then return false end
 	A.q,A.acts=q,acts or {}
-	A.t0=os.clock();A.leaving=nil;A.laid=nil;A.pressed=nil
+	A.t0=os.clock();A.leaving=nil;A.laid=nil;A.pressed=nil;K.turned(A,true)
 	A.still=K.reduced()
 	A.calm=false;pcall(function() A.calm=require(script.Parent.VfxKit).calm==true end)
 	A.gui.Enabled=true;A.ground.Visible=true
@@ -87,11 +87,11 @@ end
 function A.answer(yes:boolean)
 	if not A.on() then return end
 	local act=if yes then A.acts.yes else A.acts.no
-	A.leaving=os.clock()
+	A.leaving=os.clock();K.turned(A,false)
 	pcall(function() game:GetService("GuiService").SelectedObject=A.kept end);A.kept=nil
 	if act then act() end
 end
-function A.close() if A.on() then A.leaving=os.clock();pcall(function() game:GetService("GuiService").SelectedObject=A.kept end);A.kept=nil end end
+function A.close() if A.on() then A.leaving=os.clock();K.turned(A,false);pcall(function() game:GetService("GuiService").SelectedObject=A.kept end);A.kept=nil end end
 -- It is gone: nothing of it stays.
 function A.take()
 	A.q,A.acts,A.leaving=nil,nil,nil
@@ -143,7 +143,7 @@ function A.wake():boolean
 	A.yesButton=press("Accept",true);A.noButton=press("Leave",false)
 	A.blur=K.make("BlurEffect",game:GetService("Lighting"),{Name="NinjaAskBlur",Size=0,Enabled=false})
 	UIS.InputBegan:Connect(function(input)
-		if not A.on() then return end
+		if not A.on() or not K.free(A) then return end
 		local kc=input.KeyCode
 		if kc==Enum.KeyCode.Return or kc==Enum.KeyCode.KeypadEnter then A.answer(true)
 		elseif kc==Enum.KeyCode.Backspace or kc==Enum.KeyCode.ButtonB then A.answer(false) end

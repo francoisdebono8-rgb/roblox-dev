@@ -282,7 +282,7 @@ function E.new(kit,gui,send)
 	pcall(function() workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:build();self:fit() end) end)
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
-			if not self.root.Visible then return end
+			if not self.root.Visible or (kit.free and not kit.free()) then return end
 			if input.KeyCode==Enum.KeyCode.ButtonB or (input.KeyCode==Enum.KeyCode.Escape and not processed) then self:hide() end
 		end)
 	end)

@@ -116,7 +116,7 @@ local function run(seconds) for _=1,math.ceil(seconds*30) do
 	for _,fn in frames do pcall(fn,1/30) end
 	for _,fn in table.clone(bound) do pcall(fn,1/30) end
 end end
-local function press(code) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
+local function press(code) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},false) end end
 
 test("it waits for Shift+U (or Shift+F3), in the village only, and not for a letter he writes",function()
 	run(.2);assert(not tour:on() and ui.render==UI.render)

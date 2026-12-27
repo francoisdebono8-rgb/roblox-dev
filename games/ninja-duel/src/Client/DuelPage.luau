@@ -130,7 +130,7 @@ function D.new(gui,glass,actions,spec,class)
 	self.backButton=self:press("Back",function() self:back() end)
 	self.otherKey=F.key(root,C.ivory,C.ink);self.otherWord=F.words(root,20,"half",D.PALE,{Name="Other",Text="",ZIndex=6})
 	self.otherButton=self:press("Second",function() self:second() end)
-	UIS.InputBegan:Connect(function(input,processed) if self.open then self:key(input.KeyCode,processed) end end)
+	UIS.InputBegan:Connect(function(input,processed) if self.open and K.free(self) then self:key(input.KeyCode,processed) end end)
 	self.conn=RunService.RenderStepped:Connect(function(dt)
 		if not self.open then return end
 		local ok,err=pcall(self.step,self,math.min(dt,.05))
@@ -177,7 +177,7 @@ end
 function D:shown():boolean return self.open end
 function D:show(kits,tab:string?)
 	self.kits=kits or self.kits
-	self.open=true
+	self.open=true;K.turned(self,true)
 	self.t0=os.clock();self.still=K.reduced()
 	self.ground.Visible=true;self.root.Visible=true
 	self:turnTo(tab or self.tab or self.spec.first,true)
@@ -185,7 +185,7 @@ function D:show(kits,tab:string?)
 end
 function D:hide()
 	if not self.open then return end
-	self.open=false
+	self.open=false;K.turned(self,false)
 	self.ground.Visible=false;self.root.Visible=false
 	if self.part then self.part:leave() end
 	pcall(function() local GS=game:GetService("GuiService");if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(self.root) then GS.SelectedObject=nil end end)

@@ -260,6 +260,7 @@ local hubOk,hubWhy=pcall(function()
 	end
 end)
 if not hubOk then warn("[NinjaDuel] the village did not start on this client: "..tostring(hubWhy)) end
+local hubTold=nil
 -- (26/12, NET-002: Shared/Wire) whole snapshots, out of what the server says has changed
 require(shared:WaitForChild("Wire")).on(remote,function(data)
 	heard=true
@@ -277,7 +278,11 @@ require(shared:WaitForChild("Wire")).on(remote,function(data)
 	-- what it infuses (UI, Shared/ChakraMoves).
 	data.chakraPage=if input.pad then input.chakraPad==true and not input.modifier else input.chakra==true and not input.sealKey
 	current=data; presentation.receivedAt=os.clock(); presentation:impacts(data,camera)
-	if hubClient then pcall(hubClient.render,hubClient,data) end
+	if hubClient then
+		-- (27/12) an error there was swallowed, at each packet: it is said, once
+		local ok,why=pcall(hubClient.render,hubClient,data)
+		if not ok and why~=hubTold then hubTold=why;warn("[NinjaDuel] the village's screen: "..tostring(why)) end
+	end
 	if soundscape then pcall(soundscape.render,soundscape,data) end
 	-- (26/12, Server/LastJutsu) the round of one jutsu is fought at the end of the day
 	pcall(function() require(script.Parent.LastLight).render(data) end)

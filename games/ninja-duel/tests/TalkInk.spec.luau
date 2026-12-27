@@ -82,7 +82,7 @@ local function words() return if Say.box and Say.box.Visible then Say.text.Text 
 local pages={{who="The Gatekeeper",line="New face. Good. You look like you can fall down stairs.",sub="Three ninja are waiting past the gate. Pick the one you want to be like."},{who="The Gatekeeper",line="Go."}}
 local said={}
 local function play(w,h,touch,list) if T.pages then T.take() end;if Lens.holding then Lens.leave() end;screen(w,h,touch);table.clear(said);local ok=T.play(list or pages,function(passed) table.insert(said,passed) end);return ok end
-local function press(code) keys:Fire({KeyCode=env.Enum.KeyCode[code]},false) end
+local function press(code) H.frame();keys:Fire({KeyCode=env.Enum.KeyCode[code]},false) end
 local function lift(code) released:Fire({KeyCode=env.Enum.KeyCode[code]},false) end
 -- the box a leaning rectangle fills
 local function lean(b,a) local r=math.rad(math.abs(a));local w,h=b.w*math.cos(r)+b.h*math.sin(r),b.w*math.sin(r)+b.h*math.cos(r);return {x=b.x+b.w/2-w/2,y=b.y+b.h/2-h/2,w=w,h=h} end

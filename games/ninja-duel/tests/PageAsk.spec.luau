@@ -126,9 +126,9 @@ test("it comes in a third of a second, nothing waits for it, and nothing under i
 	A.show(CASES.confirmation[1],{yes=function() table.insert(got,"stay") end,no=function() table.insert(got,"leave") end})
 	assert(sounds[#sounds]=="wood" and A.on() and A.wall.Modal and A.wall.Size==roblox.UDim2.fromScale(1,1) and A.sheets[1].g.Position.X.Offset<A.sheets[1].x-1500);run(.36);assert(math.abs(A.sheets[1].g.Position.X.Offset-A.sheets[1].x)<=1)
 	A.wall.Activated:Fire();assert(#got==0 and A.on())
-	keys:Fire({KeyCode=env.Enum.KeyCode.Return});assert(got[1]=="stay" and not A.on());keys:Fire({KeyCode=env.Enum.KeyCode.Return});keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(#got==1,"twice for one press");run(.3);assert(not A.gui.Enabled and not A.blur.Enabled)
+	H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Return});assert(got[1]=="stay" and not A.on());H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Return});H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(#got==1,"twice for one press");run(.3);assert(not A.gui.Enabled and not A.blur.Enabled)
 	-- from the first frame
-	A.show(CASES.confirmation[1],{no=function() table.insert(got,"leave") end});keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(got[2]=="leave");run(.3)
+	A.show(CASES.confirmation[1],{no=function() table.insert(got,"leave") end});H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(got[2]=="leave");run(.3)
 	A.show(CASES.erreur[1],{yes=function() table.insert(got,"again") end});run(.1);A.yesButton.Activated:Fire();A.yesButton.Activated:Fire();A.noButton.Activated:Fire();assert(got[3]=="again" and #got==3,"twice for one touch");run(.3);A.show(CASES.erreur[1],{no=function() table.insert(got,"back") end});run(.1);A.noButton.Activated:Fire();assert(got[4]=="back");run(.3)
 	-- one over the other: the first goes without an answer
 	A.show(CASES.erreur[1],{yes=function() error("the first one answers") end});run(.2);A.show(CASES.verrouille[1],{yes=function() table.insert(got,"duel") end});run(.2);assert(A.q==CASES.verrouille[1] and A.bar.back.Visible);A.yesButton.Activated:Fire();assert(got[5]=="duel");run(.3)
@@ -142,7 +142,7 @@ test("keys, a pad, a finger: each sees its own, a pad starts on what costs nothi
 	local held={};guiService.SelectedObject=held;last={Name="Gamepad1"};ask(CASES.confirmation[1]);assert(A.yesKey.text.Text=="×" and A.noKey.text.Text=="○" and guiService.SelectedObject==A.yesButton,"a pad: "..A.yesKey.text.Text)
 	-- (asked again meanwhile: it still gives back what it held)
 	A.show(CASES.erreur[1],{});run(.2)
-	local left=0;A.acts.no=function() left+=1 end;keys:Fire({KeyCode=env.Enum.KeyCode.ButtonB});assert(left==1 and guiService.SelectedObject==held);run(.4);guiService.SelectedObject=nil;last={Name="Keyboard"}
+	local left=0;A.acts.no=function() left+=1 end;H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.ButtonB});assert(left==1 and guiService.SelectedObject==held);run(.4);guiService.SelectedObject=nil;last={Name="Keyboard"}
 	screen(844,390,true);ask(CASES.confirmation[1]);assert(not A.yesKey.cap.Visible and not A.noKey.cap.Visible);local a,b=Gui.box(A.yesButton),Gui.box(A.noButton);assert(a.h>=44 and b.h>=44 and b.w>=80 and a.x+a.w<=b.x+1,a.x+a.w.." "..b.x);A.close();run(.4)
 end)
 test("ten windows, a word and lines twice as long: nothing over the picture, nothing off the band or the screen",function()
@@ -168,8 +168,8 @@ end)
 test("the tournament's way out asks on it; off, twice on its own button as before",function()
 	screen(1600,900);local Cup=H.load("Client/CupScreen");local sent={}
 	local cup={seats={"Lion"},me=1};local c=setmetatable({cup=cup,root={Visible=true},leave={Text="LEAVE"},send=function(what) table.insert(sent,what) end},Cup)
-	c:press("leave");run(.5);assert(A.on() and A.q.word=="GIVE UP?" and #sent==0 and c.leave.Text=="LEAVE");keys:Fire({KeyCode=env.Enum.KeyCode.Return});run(.4);assert(#sent==0,"staying leaves")
-	c:press("leave");run(.5);keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(#sent==1 and sent[1]=="CupLeave");run(.4)
+	c:press("leave");run(.5);assert(A.on() and A.q.word=="GIVE UP?" and #sent==0 and c.leave.Text=="LEAVE");H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Return});run(.4);assert(#sent==0,"staying leaves")
+	c:press("leave");run(.5);H.frame();keys:Fire({KeyCode=env.Enum.KeyCode.Backspace});assert(#sent==1 and sent[1]=="CupLeave");run(.4)
 	c:press("leave");run(.5);c.cup={};run(.4);assert(not A.gui.Enabled and #sent==1,"it stays over the next page");c.cup=cup
 	on=false;c:press("leave");assert(not A.on() and c.leave.Text=="LEAVE?  AGAIN" and #sent==1);c:press("leave");assert(#sent==2);on=true
 	for _,w in warned do assert(string.sub(w,1,5)=="[Ink]" or string.find(w,"PageAsk",1,true)==nil,w) end

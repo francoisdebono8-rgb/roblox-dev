@@ -67,7 +67,7 @@ P.model=function(id) return if id=="Avenue" then thief else nil end
 local offer={id="Avenue",name="SLY TANUKI",line="YOUR RYŌ OR A FIGHT",ask=80,win=120,lose=60,ryo=1240,seconds=8}
 local function with(more) local r=table.clone(offer);for k,v in more or {} do r[k]=v end;return r end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;local now=later;later={};for _,fn in now do fn() end;for _,fn in frames do fn(1/60) end;for _,fn in beats do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,processed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard},processed==true) end end
+local function press(code,processed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code],UserInputType=Enum.UserInputType.Keyboard},processed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function open(w,h,what,r,wait)
 	table.clear(frames);table.clear(beats);table.clear(keys);table.clear(bodies);table.clear(sounds);table.clear(later);hand(what or (if h<560 then "touch" else "keys"))

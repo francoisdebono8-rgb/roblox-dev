@@ -91,7 +91,7 @@ end
 local function more(n) local l=six();for i=7,n do l[i]={id=10+i,name="Ninja_"..i,fighter="Lion",state="free",here=i%2==0,rating=1000+i,run=i} end return l end
 local function kits(o) local r=Ranked.new();local k={owned={Lion=true},selected="Lion",ranked=Ranked.view(r),story={},ninja={}};for a,b in o or {} do k[a]=b end;return k end
 local function run(seconds) for _=1,math.ceil(seconds*60-1e-6) do clock+=1/60;for _,fn in frames do fn(1/60) end end;assert(#warned==0,table.concat(warned," / ")) end
-local function press(code,typed) for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
+local function press(code,typed) H.frame();for _,fn in keys do fn({KeyCode=Enum.KeyCode[code]},typed==true) end end
 local function hand(what) last=if what=="touch" then Enum.UserInputType.Touch else {Name=if what=="pad" then "Gamepad1" else "Keyboard"} end
 local function window(w,h) Gui.view={X=w,Y=h};env.workspace.CurrentCamera.ViewportSize=roblox.Vector2.new(w,h);return Gui.new("ScreenGui",screens) end
 local function open(w,h,list,what,k)

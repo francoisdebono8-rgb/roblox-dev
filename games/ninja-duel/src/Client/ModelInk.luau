@@ -154,7 +154,7 @@ function P:show(id:string):boolean
 	local i=table.find(self.order,id)
 	if not i or not self.ctx.model(id) then return false end
 	if self:shown() then if self.id~=id then self:look(i) end return true end
-	self.open=true;self.leaving=nil;self.t0=os.clock();self.asked=nil;self.near=nil
+	self.open=true;self.leaving=nil;self.t0=os.clock();self.asked=nil;self.near=nil;K.turned(self,true)
 	self.still=K.reduced()
 	self.chosen=self.ctx.card(id).kind~="choose"
 	self.first=id
@@ -170,7 +170,7 @@ end
 -- `atOnce`: the street is taken away (a duel): the lens is given back in the same frame.
 function P:hide(atOnce:boolean?)
 	if self:shown() then
-		self.leaving=os.clock();self.three.open=false
+		self.leaving=os.clock();self.three.open=false;K.turned(self,false)
 		-- (he has heard this one: not again before he has walked off)
 		self.passed[self.first]=true
 		self:bind(false)
@@ -243,7 +243,8 @@ function P:bind(on:boolean)
 end
 -- true: it was for the page.
 function P:key(input:any,state:any):boolean
-	if not self:shown() then return false end
+	-- (the controls are over it: the keys are theirs)
+	if not self:shown() or (K.top()~=nil and K.top()~=self) then return false end
 	local name=input.KeyCode.Name
 	if name=="Thumbstick1" then return self:stick(input.Position.X,input.Position.Y) end
 	if state.Name~="Begin" then local mine=self.downs[name]==true;self.downs[name]=nil;return mine end

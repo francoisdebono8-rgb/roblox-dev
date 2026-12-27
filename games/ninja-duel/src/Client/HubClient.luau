@@ -192,7 +192,10 @@ function Hub.new(ui,camera,send,controls)
 		local ok,MiniMap=pcall(function() return require(script.Parent.MiniMap) end)
 		if ok and MiniMap then
 			local made,map=pcall(MiniMap.new,ui.kit or K,ui.gui)
-			if made then self.map=map;map.onChange=function() self:apply() end end
+			if made then
+				self.map=map;map.onChange=function() self:apply() end
+				map.asked=function() return self.active and self.menuOpen and not self.panelOpen and not self.card.Visible end
+			end
 		end
 	end
 	-- (DESIGN 18/12, version 2, François: « je veux qu'on mette ça en place »)
@@ -204,7 +207,8 @@ function Hub.new(ui,camera,send,controls)
 		if ok and InkHud then
 			local made,ink=pcall(InkHud.new,ui.gui,{
 				toggle=function() self:toggleMenu() end,
-				duels=function() self:toggleMenu(false);self:openBoard() end,
+				-- (27/12) on the DESIGN's menu one goes back to it from the duels too, as from its five other words
+				duels=function() if not (self.ink and self.ink.menu4) then self:toggleMenu(false) end;self:openBoard() end,
 				ranks=function() self:openRanks() end,
 				-- (no inspiration yet: the menu stays, its line says so)
 				tree=function() if Hub.treeKit(self.kits) then self:toggleMenu(false);self:openTree(nil,nil,true) end end,
@@ -332,14 +336,17 @@ function Hub.new(ui,camera,send,controls)
 	-- he types in the chat), down the menu, where the shop is.
 	UIS.InputBegan:Connect(function(input,processed)
 		if not self.active or self.board then return end
+		-- (27/12) a page came or went with this same press: it was for that page; the controls are over the others
+		local free=true;pcall(function() free=require(script.Parent.PageKit).free() end)
+		if not free or (self.ui.controlsShown and self.ui:controlsShown()) then return end
 		local key=input.KeyCode
-		local page=self.ui.duelBoard
-		if key==Enum.KeyCode.B and not processed and page and page:shown() then if page.back then page:back() else page:hide() end return end
-		-- (27/12) the DESIGN's market tells the same key
-		local market=self.ui.shopPanel and self.ui.shopPanel:page()
-		if key==Enum.KeyCode.B and not processed and market then market:back() return end
-		local set=self.ui.settings
-		if key==Enum.KeyCode.B and not processed and set and set.page and set.page:shown() then set:back() return end
+		-- (the DESIGN's rule for every page: B or N goes back; on his menu too, where B opened the duels)
+		if (key==Enum.KeyCode.B or key==Enum.KeyCode.N) and not processed then
+			if self:leavePage() then return end
+			local menu=self.ink and self.ink.menu4
+			if menu and menu.open and self.menuOpen then self:toggleMenu(false) return end
+			if key==Enum.KeyCode.B and self.card.Visible and not self.panelOpen then self:hideCard() return end
+		end
 		if ((key==Enum.KeyCode.DPadUp and not (self.menuOpen and self.ink)) or (key==Enum.KeyCode.B and not processed)) and not self.panelOpen and not self:barred() and not self.card.Visible then
 			self:openBoard()
 		elseif key==Enum.KeyCode.ButtonB and self.menuOpen and not self.panelOpen and not self.card.Visible and self.ink then
@@ -547,6 +554,10 @@ function Hub:render(data)
 		end
 	end
 	local walk=Hub.enabled() and (data.phase=="Selection" or data.phase=="Queue")
+	-- (27/12) he looks for a player from the duels of his menu: he walks while he waits, the menu does not come back over it
+	local waits=data.phase=="Queue"
+	if waits and not self.waits then self.menuOpen=false end
+	self.waits=waits
 	if walk~=self.active then
 		self.active=walk
 		-- (the walk ends: what its lens faded comes back)
@@ -560,7 +571,8 @@ function Hub:render(data)
 			self:closePanels()
 			for _,name in {"dojo","dressing","cupEntry","wardrobe"} do
 				local p=self.ui[name]
-				if p and p:shown() then p.onHide=nil;pcall(p.close or p.hide,p) end
+				-- (`close` is the button of some of them)
+				if p and p:shown() then p.onHide=nil;pcall(if type(p.close)=="function" then p.close else p.hide,p) end
 			end
 			-- (23/12, seen: back from a duel the menu stood open over the village)
 			self.menuOpen=false
@@ -659,6 +671,16 @@ function Hub:menuHolds()
 	local maker=self.ui and self.ui.creator
 	return (m~=nil and m.holds~=nil and m:holds()) or (self.story~=nil and self.story.holds~=nil and self.story:holds()) or (maker~=nil and maker.holds~=nil and maker:holds())
 		or (self.model and (self.model:holds() or require(script.Parent.TalkLens).holds())) or false
+end
+-- The page over the village goes, as its own « Back » does it. False: there is none that goes with a key of the village.
+function Hub:leavePage():boolean
+	local ui=self.ui
+	if ui.duelBoard and ui.duelBoard:shown() then if ui.duelBoard.back then ui.duelBoard:back() else ui.duelBoard:hide() end return true end
+	local market=ui.shopPanel and ui.shopPanel.page and ui.shopPanel:page()
+	if market then market:back() return true end
+	if ui.settings and ui.settings.page and ui.settings.page:shown() then ui.settings:back() return true end
+	if self.map and self.map.root and self.map.root.Visible then self.map:closeBigMap() return true end
+	return false
 end
 -- A page over the village (the walk waits behind it).
 function Hub:anyPanel()

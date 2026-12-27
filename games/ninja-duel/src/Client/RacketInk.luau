@@ -83,7 +83,7 @@ function P.new(panel:any):any
 	self.halo=F.halo(self.after,2.5)
 	self.blur=K.make("BlurEffect",game:GetService("Lighting"),{Name="NinjaRacketBlur",Size=0,Enabled=false})
 	UIS.InputBegan:Connect(function(input,processed)
-		if processed or not self:shown() then return end
+		if processed or not self:shown() or not K.free(self) then return end
 		local name=input.KeyCode.Name
 		for i=1,3 do if P.PADS[i]==name or table.find(P.NUMBERS[i],name) then self.three:press(i) end end
 	end)
@@ -111,7 +111,7 @@ function P:holds():boolean return self.open==true end
 function P:show()
 	local r=self.panel.r
 	if not r then return end
-	self.open=true;self.leaving=nil;self.t0=os.clock();self.laid=nil;self.burnt=nil
+	self.open=true;self.leaving=nil;self.t0=os.clock();self.laid=nil;self.burnt=nil;K.turned(self,true)
 	self.still=K.reduced()
 	self.calm=false;pcall(function() self.calm=require(script.Parent.VfxKit).calm==true end)
 	self.say.Text=P.line(r.name)
@@ -129,7 +129,7 @@ function P:show()
 end
 function P:hide()
 	if not self:shown() then return end
-	self.leaving=os.clock();self.three.open=false
+	self.leaving=os.clock();self.three.open=false;K.turned(self,false)
 end
 function P:take()
 	self.open=false;self.leaving=nil

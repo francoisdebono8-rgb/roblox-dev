@@ -126,7 +126,7 @@ function V.wake()
 	local function press(name,yes) local b=K.make("TextButton",n,{Name=name,Text="",BackgroundTransparency=1,AutoButtonColor=false,Selectable=false,ZIndex=8});b.Activated:Connect(function() V.answer(yes) end);return b end
 	V.yesButton=press("Accept",true);V.noButton=press("Refuse",false)
 	UIS.InputBegan:Connect(function(input,processed)
-		if processed or Say.claim~="invite" or not V.q or V.leaving then return end
+		if processed or Say.claim~="invite" or not V.q or V.leaving or not K.free() then return end
 		local _,_,yes,no=V.keys()
 		if yes and input.KeyCode==yes then V.answer(true) elseif no and input.KeyCode==no then V.answer(false) end
 	end)

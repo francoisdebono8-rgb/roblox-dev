@@ -213,7 +213,7 @@ function Panel.new(kit,gui,send)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit);fit()
 	pcall(function()
 		game:GetService("UserInputService").InputBegan:Connect(function(input)
-			if input.KeyCode==Enum.KeyCode.ButtonB and self.root.Visible then self:hide() end
+			if input.KeyCode==Enum.KeyCode.ButtonB and self.root.Visible and (not self.kit.free or self.kit.free()) then self:hide() end
 		end)
 	end)
 	-- the loop runs only while the page is open and a move is shown
