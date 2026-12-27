@@ -216,8 +216,9 @@ end
 
 -- The DESIGN's page, when his pages are on (Client/PageKit); made the first time.
 function C:page()
-	local K=require(script.Parent.PageKit)
-	if not K.enabled() then return nil end
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	if not on then return nil end
 	if self.leaf==nil then
 		local ok,page=pcall(function() return require(script.Parent.CreatorInk).new(self) end)
 		if not ok then warn("[CreatorPanel] "..tostring(page)) end

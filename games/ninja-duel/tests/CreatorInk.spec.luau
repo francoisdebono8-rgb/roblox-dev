@@ -184,7 +184,7 @@ test("the two mock-ups: the blade and its night, him, the guard's word, the titl
 			near("the ridges",{y=top,h=low-top},{y=g.y,h=g.h},2)
 			-- him: his skull and his soles where the drawing has them (its shoes stand a little lower: his are to be seen)
 			g=by["/lui, a la porte"];local b=Gui.box(p.stage)
-			local skull,sole=b.y+b.h*Q.HEAD,b.y+b.h*Q.SOLE
+			local skull,sole=b.y+b.h*Cast.SKULL,b.y+b.h*Cast.SOLE
 			assert(skull>=g.y and skull<=g.y+g.h*.07 and sole<=s[3]-4 and sole>=s[3]*.96,"he goes from "..skull.." to "..sole)
 			assert(b.x+b.w/2>g.x+g.l*.45 and b.x+b.w/2<g.x+g.l*.65,"he stands at "..b.x+b.w/2)
 			-- the guard
@@ -353,14 +353,14 @@ test("he is there at once as he is; then in what he tries, once he has stopped c
 	assert(#Q.moves(nil)==1)
 end)
 test("he is as tall whatever stands on his head; turned by hand, he comes back",function()
-	local near_=Q.lens(-3,2.2,20)
+	local near_=Cast.whole(-3,2.2,20)
 	local size=roblox.Vector2.new(1000,1000)
 	for _,turn in {0,20,90,-60} do
-		local cf=Q.lens(-3,2.2,turn)
-		local _,top=Face.project(cf,Q.FOV,size,V3(0,2.2,0));local _,low=Face.project(cf,Q.FOV,size,V3(0,-3,0))
-		assert(math.abs(top/1000-Q.HEAD)<=.012 and math.abs(low/1000-Q.SOLE)<=.012,turn.." degrees: "..top.." "..low)
+		local cf=Cast.whole(-3,2.2,turn)
+		local _,top=Face.project(cf,Cast.FOV,size,V3(0,2.2,0));local _,low=Face.project(cf,Cast.FOV,size,V3(0,-3,0))
+		assert(math.abs(top/1000-Cast.SKULL)<=.012 and math.abs(low/1000-Cast.SOLE)<=.012,turn.." degrees: "..top.." "..low)
 	end
-	local x=Face.project(near_,Q.FOV,size,V3(0,0,0));assert(math.abs(x-500)<1 and near_.Position.X<0 and near_.Position.Z<0,"he is seen from the other side")
+	local x=Face.project(near_,Cast.FOV,size,V3(0,0,0));assert(math.abs(x-500)<1 and near_.Position.X<0 and near_.Position.Z<0,"he is seen from the other side")
 	-- (tall hair is no part of the measure)
 	local tall=person();local h=Gui.new("Part",tall);h.Name="Hair";h.Size=V3(1.3,3,1.3);h.CFrame=CF.new(0,3.4,0)
 	local a,b=Cast.stature(tall);local c,d=Cast.stature(me);assert(a==c and b==d)
@@ -515,7 +515,7 @@ test("at every window: all inside, apart, readable, under a thumb; nothing of th
 					for _,q in {p.button,p.chanceButton,p.words[1].button,p.words[4].button} do assert(q.AbsoluteSize.X>=44 and q.AbsoluteSize.Y>=44,at..": "..q.Name.." is "..tostring(q.AbsoluteSize)) end
 					for _,q in p.turns do if q.button.Visible then b=Gui.box(q.button);assert(b.w>=44 and b.h>=44 and b.x+b.w<=s[1]+6,at.." "..q.button.Name) end end
 					-- (his picture stays his: his feet on the screen, and none of what is read is behind him)
-					b=Gui.box(p.stage);assert(b.y+b.h*Q.SOLE<=s[2] and b.y+b.h*Q.HEAD>=s[2]*.1,at..": he stands at "..b.y+b.h*Q.SOLE)
+					b=Gui.box(p.stage);assert(b.y+b.h*Cast.SOLE<=s[2] and b.y+b.h*Cast.SKULL>=s[2]*.1,at..": he stands at "..b.y+b.h*Cast.SOLE)
 				end
 			end
 		end

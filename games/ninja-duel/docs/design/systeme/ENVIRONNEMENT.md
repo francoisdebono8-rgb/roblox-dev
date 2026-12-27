@@ -16,8 +16,8 @@ Demande de François du 26/12, 22 h 53 : le monde, le mouvement, l'intégration.
 | 1 | **L'affiche porte un autre nom que l'adversaire** : « The Loudmouth » pour Onigiri Ken, « The Fated Genius » pour Hiccup Hana | deux affiches sur deux | `FightPoster` écrit `ui.fullName(b)`, qui prend le nom du maître tant que `b.who` n'est pas arrivé ; la barre de vie, une seconde après, a le bon ; `data.dare.who` aussi. Cause déduite du code, pas prouvée | DEV |
 | 2 | **« Talk to the Loudmouth, , , the Ramen Stand »** ; pareil sur les étiquettes | à chaque fois | `[•▪]` dans un motif Luau vaut des octets, pas des signes : un point donne trois virgules. `VillageHud` 98, `HubClient` 1225, `PageMenu` 249. Deux `gsub`, un par signe | DEV |
 
-| 2 bis | **Le toit de l'hôpital est à l'intérieur du bâtiment** depuis l'hôpital du 24/12 : duel dans un vide blanc, maître `Flashstep` enfermé dans les murs | vu et mesuré, 27/12 | terrasse libre à y 81, cercle de 21 autour de (-108, -3428) : `RoundVillage`, `Masters`. Détail : `MONDE.md` § 6 | DEV |
-| 2 ter | **Le grand carrefour a l'arbre du marché entre les deux combattants** (depuis le 25/12) | vu et mesuré, 27/12 | **François : on déplace le combat.** Centre (0, -2800), libre sur 42, plat : `MONDE.md` § 6 | DEV |
+| 2 bis | **Le toit de l'hôpital est à l'intérieur du bâtiment** depuis l'hôpital du 24/12 : duel dans un vide blanc, maître `Flashstep` enfermé dans les murs | vu et mesuré, 27/12 | **corrigé, 27/12** : terrasse à y 81,5, cercle de 21 autour de (-108, -3429,5), le maître près de la rambarde (-62, -3418). À revoir dans Studio | DEV |
+| 2 ter | **Le grand carrefour a l'arbre du marché entre les deux combattants** (depuis le 25/12) | vu et mesuré, 27/12 | **corrigé, 27/12** : centre (0, -2800), le long de l'avenue : le joueur part au sud et regarde l'arbre, les échoppes et la falaise. À revoir dans Studio | DEV |
 
 ## P1 : ce qui fait baisser la qualité
 

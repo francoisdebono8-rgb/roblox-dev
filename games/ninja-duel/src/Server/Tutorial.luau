@@ -218,8 +218,11 @@ function Tutorial.firstPlan(a)
 	return steps
 end
 -- The nearest wall to run on round a fight's place (Server/Motor's NinjaWall),
--- inside its ring: {dir (from the centre), distance}, or nil.
+-- inside its ring: {dir (from the centre), distance}, or nil. (27/12) A wall, not
+-- a trunk: as near four studs to its left and four to its right (WALL_WIDE); the
+-- clearing of the training grounds has eleven trees nearer than its house.
 Tutorial.WALL_NEAR=20
+Tutorial.WALL_WIDE=4
 function Tutorial.wallNear(s)
 	local best=nil
 	pcall(function()
@@ -233,7 +236,13 @@ function Tutorial.wallNear(s)
 				and math.abs(hit.Normal:Dot(dir))>.8 and (not best or hit.Distance<best.distance) then
 				-- high enough to run up
 				local high=workspace:Raycast(s.origin+Vector3.new(0,16,0),dir*(reach+4),params)
-				if high and high.Instance:GetAttribute("NinjaWall") then best={dir=dir,distance=hit.Distance} end
+				local wide=high~=nil and high.Instance:GetAttribute("NinjaWall")==true
+				local side=Vector3.new(-dir.Z,0,dir.X)*Tutorial.WALL_WIDE
+				for _,at in {side,-side} do
+					local beside=wide and workspace:Raycast(s.origin+at+Vector3.new(0,4,0),dir*(reach+4),params)
+					wide=beside and beside.Instance:GetAttribute("NinjaWall")==true and math.abs(beside.Distance-hit.Distance)<=Tutorial.WALL_WIDE
+				end
+				if wide then best={dir=dir,distance=hit.Distance} end
 			end
 		end
 	end)

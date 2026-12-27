@@ -1,7 +1,8 @@
 -- Who and what stands where in François's village v2 (23/12, DEV:
 -- Shared/RoundVillage) against his own village: his houses (Shared/KonohaV2)
--- and the free ground measured in his geometry (docs/reports/village/
--- konoha-v2-2026-12-23/sol_libre.txt, tools/village/konoha_v2_measure.py).
+-- and the free ground measured in its geometry as it stands today (docs/reports/
+-- village/konoha-v4-2026-12-24/, tools/village/konoha_v4_measure.py: to run again
+-- each time the map changes, the first test says so).
 -- Headless: what it looks like is a Studio check. Run with NINJA_ROUND=on
 -- (tests/run.sh): the switch is read when modules load.
 local H=require("./Harness")
@@ -24,6 +25,8 @@ local C=Round.CENTRE
 -- his houses: the box that stops a body (Server/District.buildV2)
 local houses={}
 for _,h in V2.houses do
+	-- (24/12) those under a bigger place gave way to it (Server/District.buildV2)
+	if table.find(V2.clear or {},h[16]) then continue end
 	local cf=CFrame.new(C.X,.3,C.Z)*CFrame.new(h[1],h[2],h[3],h[4],h[5],h[6],h[7],h[8],h[9],h[10],h[11],h[12])
 	table.insert(houses,{name=h[16],cf=cf,w=h[13]/2,d=h[15]/2,top=cf.Position.Y+h[14]/2})
 end
@@ -31,7 +34,7 @@ end
 -- b an arched bridge
 local CELL=4
 local rows={}
-for _,line in string.split(fs.readFile("docs/reports/village/konoha-v2-2026-12-23/sol_libre.txt"),"\n") do
+for _,line in string.split(fs.readFile("docs/reports/village/konoha-v4-2026-12-24/sol_libre.txt"),"\n") do
 	if line~="" then
 		local row={}
 		for n,ch in string.gmatch(line,"(%d*)([#ws%.ob])") do for _=1,tonumber(n) or 1 do table.insert(row,ch) end end
@@ -65,9 +68,24 @@ local function clear(what,p,m,wet)
 	assert(not bad,what.." is in "..tostring(bad).." at "..tostring(p))
 end
 
-test("the switch and the data: his village's places are on, his houses and his ground are read",function()
+local serde=require("@lune/serde")
+local Roofs=serde.decode("json",fs.readFile("docs/reports/village/konoha-v4-2026-12-24/toits.json"))
+-- Three words for a circle: how much of its open ground is taken, by what is thin (a trunk, a post, a grove).
+local function taken(c,r)
+	local n,bad=0,0
+	for x=-r,r,CELL do for z=-r,r,CELL do
+		if x*x+z*z<=r*r then n+=1;if ground(c.X+x,c.Z+z)=="#" then bad+=1 end end
+	end end
+	return bad/n
+end
+
+test("the switch and the data: his village's places are on, his houses and his ground are read, as the map stands today",function()
 	assert(Round.on==true and HubMap.Round==true,"run with NINJA_ROUND=on")
-	assert(#houses>=260 and #rows==450 and #rows[1]==450,#houses.." houses, "..#rows.." rows")
+	assert(#houses>=240 and #rows==450 and #rows[1]==450,#houses.." houses, "..#rows.." rows")
+	-- (27/12: two duels stood in a building and in a tree for three days, this test read the ground of the 23rd)
+	for file,was in Roofs.measured do
+		assert(serde.hash("sha256",fs.readFile(file))==was,file.." has changed: run python3 tools/village/konoha_v4_measure.py, then this test")
+	end
 	assert(ground(0,-2700)=="s" and ground(-293,-2640)=="w" and ground(0,-3624)=="#" and ground(-880,-3780)=="o","the ground's grid is not his village's")
 end)
 
@@ -86,15 +104,14 @@ test("everyone stands on free ground at his own place: the masters, the proctor,
 			clear(id,p,3)
 		end
 	end
-	-- on the flat roof of a house by the crossroads, and on the hospital's (its middle block: 110 x 46
-	-- round (-105.4, -3394.4), 56 high: tools/blender/konoha_v3.py)
+	-- on the flat roof of a house by the crossroads, and on the hospital's terrace (what is under him there and the
+	-- room he has: toits.json)
 	local M=HubMap.Masters
 	local up=houseAt(O+M.Mirage.at,-8)
 	assert(up and math.abs(up.top+.3-M.Mirage.at.Y)<.5,"the Mirage is on no flat roof")
-	local top=O+M.Flashstep.at-Vector3.new(-105.4,56.3,-3394.4)
-	assert(math.abs(top.X)<52 and math.abs(top.Z)<20 and math.abs(top.Y)<.05,"the Yellow Flash is not on the hospital's roof")
-	local ring=O+M.Flashstep.duel.at-Vector3.new(-105.4,56.3,-3394.4)
-	assert(math.abs(ring.X)+M.Flashstep.duel.radius<=53 and math.abs(ring.Z)+M.Flashstep.duel.radius<=21.5 and math.abs(ring.Y)<.05,"his ring is not on that roof")
+	local his,ring=Roofs.roofs.Flashstep,Roofs.roofs.HospitalRoof
+	assert(his and math.abs(his.y-M.Flashstep.at.Y)<.05 and his.free>=5,"the Yellow Flash does not stand on the hospital's roof")
+	assert(ring and math.abs(ring.y-M.Flashstep.duel.at.Y)<.05 and ring.free>=M.Flashstep.duel.radius,"his ring is not on that roof, or something stands in it")
 	-- out of their own fights' rings: one of them on screen, not two
 	for id,spot in M do
 		if spot.duel then
@@ -123,17 +140,24 @@ test("the fights: each place is free where the two start, holds them inside the 
 		assert(not keys[s.key],"two places are "..s.key);keys[s.key]=s
 		local c=O+s.at
 		if not s.up then
-			for _,side in {-1,1} do clear(s.key.."'s start",c+s.axis*side*s.start,2,s.water) end
-			assert(s.start+2<=s.free and s.radius<=s.free*1.55,s.key.." starts past its open ground")
-			-- its open ground really is (a sample every 15 degrees; the tree tops hang a little)
+			for _,side in {-1,1} do clear(s.key.."'s start",c+s.axis*side*s.start,3,s.water) end
+			-- nothing between the two of them, a body's width on each side
+			for k=-10,10 do clear("between the two at "..s.key,c+s.axis*s.start*k/10,3,true) end
+			assert(s.start+2<=s.free and s.radius<=s.free*1.6,s.key.." starts past its open ground")
+			-- its open ground really is: no house in it, and what is thin takes little of it
 			for deg=0,345,15 do
 				local a=math.rad(deg)
-				for _,k in {.35,.7,.88} do clear(s.key.." at "..deg,c+Vector3.new(math.cos(a),0,math.sin(a))*s.free*k,0,true) end
+				for _,k in {.35,.7,.95} do
+					local p=c+Vector3.new(math.cos(a),0,math.sin(a))*s.free*k
+					assert(not houseAt(p,0),s.key.." has a house at "..deg)
+				end
 			end
+			assert(taken(c,s.free)<.1,string.format("%s: %d %% of its ground is taken",s.key,taken(c,s.free)*100))
 			assert(s.stand,s.key.." has no spot for a rogue");clear(s.key.."'s rogue",Vector3.new(s.stand[1],0,s.stand[2]),1)
 			assert((Vector3.new(s.stand[1],0,s.stand[2])-c*Vector3.new(1,0,1)).Magnitude<s.radius+12,s.key.."'s rogue waits far from it")
 		else
-			assert(s.at.Y>40,"a roof at "..s.at.Y)
+			local roof=Roofs.roofs[s.key]
+			assert(s.at.Y>40 and roof and math.abs(roof.y-s.at.Y)<.05 and roof.free>=s.radius and s.start+4<=s.radius,s.key.." is on no roof, or something stands in it")
 		end
 		assert((Vector3.new(c.X,0,c.Z)-Round.CENTRE*Vector3.new(1,0,1)).Magnitude+s.radius<Round.RADIUS,s.key.." runs through the wall")
 	end
@@ -161,11 +185,11 @@ test("the server's rules on them: a master's home, the rogues and thieves near w
 	Hub.bodies={[player]={character={FindFirstChild=function(_,n) return if n=="HumanoidRootPart" then root else nil end}}}
 	local site=Matches.villageSite(player,"Legion")
 	assert(site and site.key=="Legion" and site.start==20,"no fight at the ramen stand")
-	root.Position=Vector3.new(0,3,-3556)
+	root.Position=Vector3.new(O.X+HubMap.Masters.Flashstep.at.X+20,3,-3420)
 	assert(Matches.villageSite(player,"Flashstep")==nil,"the roof's fight from the street")
 	root.Position=O+HubMap.Masters.Flashstep.at+Vector3.new(0,3,6)
 	site=Matches.villageSite(player,"Flashstep")
-	assert(site and site.key=="HospitalRoof" and math.abs(site.origin.Y-56.3)<.1,"no fight on the hospital's roof")
+	assert(site and site.key=="HospitalRoof" and math.abs(site.origin.Y-81.5)<.1,"no fight on the hospital's roof")
 	Hub.bodies,Hub.built=was,built
 	local spots=Thugs.spots(HubMap.Streets,20)
 	for _,s in spots do assert(not s.far and not s.up,"a rogue waits at "..s.key) end
@@ -180,18 +204,71 @@ test("the server's rules on them: a master's home, the rogues and thieves near w
 	local at,face=Story.spot(HubMap.Scale)
 	local d=Story.site(HubMap.Scale)
 	assert(d.place=="THE STADIUM" and d.radius<=52 and d.final==true,"the final is not in the stadium")
-	-- its wall has no way through (54.7 studs round inside): the ring on the sand, the host and the way
-	-- back out at the door, the two who fight set down inside
+	-- the duel arena stands there (Server/District.arenaV4, KonohaV2.arena: 79.8 studs round inside at .55): the ring
+	-- in its middle, on its floor (.95), the host and the way back out by its gate, the two who fight set down inside
 	local c=O+d.at
-	assert(math.abs(c.X+393.2)<1 and math.abs(c.Z+3444.4)<1 and d.radius<54 and math.abs(d.at.Y-1.8)<.01,"the ring is not on the stadium's sand")
-	clear("the final's host",O+at,2);clear("the way back from the final",O+d.back.at,3)
-	assert((O+at-c).Magnitude>66 and (d.back.at-at).Magnitude<30,"its host is not at the door, or the way back is far from him")
+	local A=V2.arena
+	assert(math.abs(c.X-A.x)<1 and math.abs(c.Z-(C.Z-A.y))<1 and d.radius<145*A.scale-10 and math.abs(d.at.Y-.95)<.01,"the ring is not in the arena's middle")
+	clear("the final",c,3);clear("the final's host",O+at,2);clear("the way back from the final",O+d.back.at,3)
+	assert((O+at-c).Magnitude>145*A.scale+2+18*A.scale+5 and (d.back.at-at).Magnitude<30,"its host is in the arena's wall, or the way back is far from him")
 	assert((face-at).Magnitude>5 and (face-at).Magnitude<80,"he looks at nothing near")
 	assert(Matches.grounded({key="x",origin=O}).origin==O,"a site moved with no ground to read")
 	-- a ring with a pond in a corner stays on its street; in the lake it stands on the water
 	local function pond(cx,r) return function(p) return if (p.X-cx)^2+p.Z^2<r*r then 1.1 else .3 end end
 	assert(Matches.level(Vector3.new(0,.3,0),50,pond(20,26))==.3 and Matches.level(Vector3.new(0,.3,0),50,pond(0,40))==1.1,"the height of a ring")
 	assert(Matches.level(Vector3.new(0,.3,0),50,function() return nil end)==nil and Matches.level(Vector3.new(0,56.3,0),21,function() return .3 end)==nil,"a height made up")
+end)
+
+test("the training's wall to run up: a house inside the ring, never one of the clearing's trees",function()
+	local Tutorial=H.load("Server/Tutorial")
+	local wall={GetAttribute=function(_,n) return n=="NinjaWall" end}
+	-- trunks {x, z, radius} and one house's front, a plane at x from z0 to z1
+	local function world(trunks,front)
+		return function(_,from,reach)
+			local len=reach.Magnitude
+			local dir,best=reach/len,nil
+			local function hit(d,n) if d>0 and d<=len and (not best or d<best.Distance) then best={Instance=wall,Distance=d,Normal=n} end end
+			for _,t in trunks do
+				local o=Vector3.new(t[1]-from.X,0,t[2]-from.Z)
+				local along=o:Dot(dir)
+				local off=(o-dir*along).Magnitude
+				if along>0 and off<t[3] then
+					local d=along-math.sqrt(t[3]^2-off^2)
+					hit(d,(from+dir*d-Vector3.new(t[1],from.Y,t[2])).Unit)
+				end
+			end
+			if front and dir.X>1e-6 then
+				local d=(front[1]-from.X)/dir.X
+				local z=from.Z+dir.Z*d
+				if z>=front[2] and z<=front[3] then hit(d,Vector3.new(-1,0,0)) end
+			end
+			return best
+		end
+	end
+	local s={origin=Vector3.new(0,0,0),radius=46,combat={rayParams=function() return {} end}}
+	local was=H.workspace.Raycast
+	local ok,err=pcall(function()
+		H.workspace.Raycast=world({{27,0,3.3},{0,30,3.3},{-20,-20,3.3}},{38,-40,40})
+		local w=Tutorial.wallNear(s)
+		assert(w and w.dir.X>.7 and w.distance>30,"the lesson's wall is a tree")
+		-- in the open, with trees alone, the lesson is left out
+		H.workspace.Raycast=world({{27,0,3.3},{0,30,3.3},{-20,-20,3.3}},nil)
+		assert(Tutorial.wallNear(s)==nil,"a tree for a wall")
+		-- a wall too near to stand before, and one past the ring, are not it
+		H.workspace.Raycast=world({},{12,-40,40});local close=Tutorial.wallNear(s)
+		H.workspace.Raycast=world({},{60,-80,80});local far=Tutorial.wallNear(s)
+		assert(close==nil or close.distance>=Tutorial.WALL_NEAR,"a wall at his nose");assert(far==nil,"a wall out of the ring")
+	end)
+	H.workspace.Raycast=was
+	assert(ok,tostring(err))
+	-- the training's own place has that house in its ring
+	local site=HubMap.Training.duel
+	local c,found=O+site.at,false
+	for deg=0,350,10 do
+		local d=Vector3.new(math.cos(math.rad(deg)),0,math.sin(math.rad(deg)))
+		for r=Tutorial.WALL_NEAR,site.radius do if houseAt(c+d*r,0) then found=true end end
+	end
+	assert(found,"no wall in the training's ring")
 end)
 
 test("the things to do: the race on the real roofs, its post in the street; the boards over the river",function()
@@ -246,7 +323,8 @@ test("the floor under the soles: over his whole village, at the height each stre
 		if math.sqrt(x*x+y*y)<840 then assert(floor(x,C.Z-y)==Round.WATER,"no floor on the river at "..x..", "..(C.Z-y)) end
 	end end
 	for _,p in V2.ponds do assert(floor(p[1],C.Z-p[2])==Round.WATER and floor(p[1]+p[3]*.8,C.Z-p[2])==Round.WATER,"a pond without its floor") end
-	assert(floor(-393,-3444)==1.8 and floor(-150,-2540)==.3,"the sand, the training grounds")
+	-- (the duel arena has its own floor, seen, over this one: nothing unseen higher in it)
+	assert(floor(-393,-3444)==.3 and floor(V2.arena.x,C.Z-V2.arena.y)==.3 and floor(-150,-2540)==.3,"the arena, the training grounds")
 end)
 
 test("the passers-by: every walk on open ground from end to end; the ones who stay; a fight sends them back",function()

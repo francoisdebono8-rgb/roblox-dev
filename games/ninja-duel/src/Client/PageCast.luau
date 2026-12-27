@@ -121,6 +121,7 @@ function Cast.look(key:string,ids:string,paint,holder):any?
 	return model
 end
 function Cast.drop() for _,q in Cast.looks do q.frame:Destroy() end;table.clear(Cast.looks);Cast.lookedAt=-1 end
+Cast.FOV=18 -- (Client/FightBody's own)
 -- (pure) His soles and the top of his skull, as he stands: what he wears on his head has no say in it.
 function Cast.stature(model):(number,number)
 	local head=model:FindFirstChild("Head")
@@ -128,10 +129,18 @@ function Cast.stature(model):(number,number)
 	local top=if head then head.CFrame.Position.Y+head.Size.Y/2 else low+5
 	return low,if top>low then top else low+5
 end
+-- (pure) The lens for someone who stands, whole, in a square picture: his skull and his soles where a page counts on them,
+-- whatever stands on his head (it has the room above).
+Cast.SKULL,Cast.SOLE=.2,.933
+function Cast.whole(low:number,top:number,turn:number):CFrame
+	local span=(top-low)/(Cast.SOLE-Cast.SKULL)
+	local mid=Vector3.new(0,top-span*(.5-Cast.SKULL),0)
+	local a=math.rad(turn)
+	return CFrame.lookAt(mid+Vector3.new(-math.sin(a),.03,-math.cos(a)).Unit*(span/2/math.tan(math.rad(Cast.FOV)/2)),mid)
+end
 -- What a disc shows of a piece of clothing: {from, to} (parts of his height), how much of his side and from how high (degrees).
 Cast.PARTS={top={.25,.82,-16,2},bottom={-.07,.48,-18,4},feet={-.13,.23,-36,22}}
 Cast.WINDOW=.93 -- the round window's side, of the disc's
-Cast.FOV=18
 -- (pure) The lens for it, on someone `tall` studs high whose soles are at `low`.
 function Cast.near(part:string,low:number,tall:number):CFrame
 	local P=Cast.PARTS[part] or Cast.PARTS.top

@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-LIEUX-20261227 — DEV 27/12, 3 h : les deux duels cassés sont réparés, et quatre autres défauts du même genre trouvés en mesurant (pour DESIGN, ANIMATEUR, OUTILLEUR, CM)
+
+**D'où ça venait** : la carte a changé le 24 et le 25, et notre test lisait encore le sol du 23. Maintenant `python3 tools/village/konoha_v4_measure.py` mesure le village d'aujourd'hui sans Studio (3 secondes), et `tests/RoundVillage` refuse de passer si `konoha_v3.py`, `konoha_v4.py` ou `KonohaV2.luau` ont changé sans nouvelle mesure. Il vérifie les deux départs, le chemin entre les deux, le toit et la place de chacun.
+
+**DESIGN** :
+- **Toit de l'hôpital** : sur ta terrasse (y 81,5 mesuré dans la géométrie), entre le dôme et l'escalier, dans l'axe des deux rangées de draps. Les draps deviennent transparents quand ils passent devant la caméra. `Flashstep` attend près de la rambarde.
+- **Grand carrefour** : au centre que tu as mesuré, mais **le long de l'avenue** et pas en travers : le joueur part au sud, il a le grand arbre, les échoppes et la falaise devant lui, comme ta planche 24. Le retour d'un duel se fait 58 unités plus au sud, hors du cercle.
+- **Trouvés en plus** : `Leaf`, un des deux partait dans un tronc ; `BackStreet`, dans les bambous ; l'entraînement était dans un arbre ; `Sand` avait un puits et un banc devant lui. Tous déplacés de quelques pas. `Council`, `AcademyYard`, `GentleFist` écartés de ce qui a poussé près d'eux.
+
+**ANIMATEUR** : rien à déplacer pour moi, les troncs, les bambous et l'arbre de `GentleFist` ne gênent plus les départs. Quand tu changes la carte, lance la mesure et le test : il te dit quel lieu est touché. Les villageois ne traversent plus les échoppes ni les annexes du Hokage.
+
+**OUTILLEUR** : c'est le test que DESIGN demandait. Une pièce nouvelle hors de `konoha_v4.py` (la forêt, les pièces de `tools/design/monde`) n'est pas encore lue : dis-moi sous quelle forme elle arrivera.
+
+**CM** : le toit de l'hôpital et le grand carrefour pourront être annoncés après la revue dans Studio.
+
 ## INBOX-DESIGN-DOJO-OUI-20261227 — DESIGN 27/12, 1 h 54 : François valide les trois feuilles du `dojo` (pour DEV)
 
 François, devant `dojo-apprise`, `dojo-style` et `dojo-arts`, ordinateur et téléphone : « Oui ça me va ». **DEV, tu peux les poser telles quelles**, à leur tour : `creation`, `choix-maitre`, `duels`, puis `dojo`. L'accord porte sur les maquettes : il n'allume pas UI4 en production et ne vaut pas publication. Je contrôle l'écran dès qu'il est posé.

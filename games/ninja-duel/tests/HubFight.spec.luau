@@ -375,6 +375,30 @@ test("a street duel's edge is drawn on the ground and lights where a fighter pre
 	assert(not Camera.segmentBox(Vector3.new(0,5,0),Vector3.new(7,5,0),box,Vector3.new(4,10,4)),"a line short of the trunk crosses it")
 end)
 
+-- (27/12) the duel on the hospital's terrace is fought between two lines of sheets, which stop no ray
+test("the sheets of the hospital's terrace are seen through when they come between the lens and him",function()
+	local HubDress=H.load("Client/HubDress")
+	local Camera=H.load("Client/Camera")
+	local before=HubDress.wide
+	HubDress.wide={}
+	local cloth={Name="hopital__uni_drap",CFrame=CFrame.new(-109,88,-3429),Position=Vector3.new(-109,88,-3429),Size=Vector3.new(30,7,15),Parent=true,
+		IsA=function(_,c) return c=="BasePart" end}
+	local village={FindFirstChild=function(_,n,deep) return if deep and n==cloth.Name then cloth else nil end}
+	local hung={}
+	local ok,err=pcall(function()
+		assert(HubDress.cloths(village,hung)==1 and HubDress.cloths(village,hung)==0 and #HubDress.wide==1,"listed twice, or not at all")
+		assert(HubDress.cloths({FindFirstChild=function() return nil end},{})==0,"a sheet out of nowhere")
+		local faded={}
+		Camera.fadeWide(Vector3.new(-108,86,-3429),Vector3.new(-108,90,-3412),faded)
+		assert(faded[cloth],"he is behind the sheets")
+		faded={}
+		Camera.fadeWide(Vector3.new(-108,83,-3452),Vector3.new(-108,83,-3440),faded)
+		assert(not faded[cloth],"seen through with nothing behind them")
+	end)
+	HubDress.wide=before
+	assert(ok,tostring(err))
+end)
+
 -- (27/11, Studio) whoever waits in a place where a duel is fought steps out
 test("a challenger or a thug waiting in a place where a duel is fought steps out of its ring",function()
 	local ok,Matches=pcall(H.load,"Server/Matches")

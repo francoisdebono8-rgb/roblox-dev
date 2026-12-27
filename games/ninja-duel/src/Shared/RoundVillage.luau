@@ -8,8 +8,9 @@
 -- use.
 --
 -- Every position was measured in his own geometry (tools/village/
--- konoha_v2_measure.py: docs/reports/village/konoha-v2-2026-12-23/
--- sol_libre.txt, the free ground cell by cell), then looked at in Studio
+-- konoha_v4_measure.py: docs/reports/village/konoha-v4-2026-12-24/
+-- sol_libre.txt, the free ground cell by cell; to run again each time the map
+-- changes, tests/RoundVillage reads it), then looked at in Studio
 -- (tools/studio/probes/round_places.luau: each place on the floor, free round
 -- it). In WORLD studs here; HubMap and the readers of the layout get them
 -- turned. (Until 23/12 this file held the ANIMATEUR's KK1 village's places.)
@@ -50,8 +51,7 @@ R.Floors={
 	{-453,-2898,796.4,46.4,0,.52},{453,-2898,796.4,46.4,0,.52},
 	-- (earth in the middle of both: between the two heights)
 	{0,-2898,167.6,167.6,0,.38,round=true},{0,-3623,264,264,0,.4,round=true},
-	-- the stadium's sand
-	{-393.2,-3444.4,109,109,0,1.8,round=true},
+	-- (27/12: his stadium's sand is gone, the duel arena stands there on its own floor, District.arenaV4)
 }
 -- (23/12, the village v3) His eight bridges are arches a body walks over
 -- (tools/blender/konoha_v3.py, solid as drawn: Server/District.exact) and his
@@ -73,43 +73,50 @@ do
 end
 
 -- ------------------------------------------------------------------ the fights
--- `free`: studs from the centre to the nearest house, wall or trunk (the two
--- start inside it). `radius` holds the fighters: past `free` there are walls
+-- `free`: studs from the centre to the nearest house or wall (the two start
+-- inside it); a trunk, a post, a lamp may stand nearer, never on a start nor
+-- between the two. `radius` holds the fighters: past `free` there are walls
 -- to run on. `stand`: where a rogue of the street waits, {x,z}. `up`: a roof,
 -- only from up there. `far`: no rogue nor challenger (beyond the walks of the
 -- first hours). `water`: some of it is on the water (a ninja stands on it).
 R.Streets={
-	{key="Plaza",at=at(0,-2893),radius=56,free=92,place="THE GREAT CROSSROADS",axis=X,start=22,stand={44,-2936}},
-	{key="Avenue",at=at(4,-2284),radius=46,free=35,place="MAIN STREET",axis=X,start=20,stand={24,-2300}},
-	{key="SouthCrossing",at=at(14,-2487),radius=50,free=48,place="THE SOUTH CROSSING",axis=X,start=20,stand={-14,-2470}},
+	-- (27/12, François: the fight moves, the great tree of the market stays: it had been planted between the two.
+	-- South of the square, along the avenue: he looks at the tree, the stalls and the cliff)
+	{key="Plaza",at=at(0,-2800),radius=44,free=42,place="THE GREAT CROSSROADS",axis=Z,start=20,stand={22,-2818}},
+	{key="Avenue",at=at(4,-2284),radius=46,free=32,place="MAIN STREET",axis=X,start=20,stand={24,-2300}},
+	{key="SouthCrossing",at=at(14,-2487),radius=50,free=45,place="THE SOUTH CROSSING",axis=X,start=20,stand={-14,-2470}},
 	-- (at the foot of the arched bridge, in the avenue)
 	{key="Bridge",at=at(2,-2580),radius=44,free=33,place="THE SOUTH BRIDGE",axis=X,start=20,stand={-14,-2566}},
-	{key="Dumplings",at=at(0,-3102),radius=46,free=38,place="DUMPLING CORNER",axis=Z,start=20,stand={-20,-3090}},
-	{key="NorthAvenue",at=at(6,-3338),radius=46,free=37,place="THE NORTH AVENUE",axis=X,start=20,stand={22,-3324}},
+	{key="Dumplings",at=at(0,-3102),radius=46,free=35,place="DUMPLING CORNER",axis=Z,start=20,stand={-20,-3090}},
+	{key="NorthAvenue",at=at(6,-3338),radius=46,free=36,place="THE NORTH AVENUE",axis=X,start=20,stand={22,-3324}},
 	-- (the street between the hospital's end and the shops: two walls to run on)
 	{key="Hospital",at=at(10,-3434),radius=40,free=28,place="THE HOSPITAL CORNER",axis=X,start=18,stand={0,-3452}},
-	{key="Council",at=at(80,-3542),radius=54,free=48,place="THE COUNCIL SQUARE",axis=X,start=21,stand={60,-3524}},
-	-- (by the swing tree)
-	{key="AcademyYard",at=at(-142,-3516),radius=44,free=32,place="THE ACADEMY YARD",axis=X,start=20,stand={-130,-3500}},
+	-- (27/12: the hall has grown, 12 studs further from it)
+	{key="Council",at=at(80,-3530),radius=54,free=41,place="THE COUNCIL SQUARE",axis=X,start=21,stand={62,-3512}},
+	-- (between the academy and the hospital's back; 27/12: 16 studs west, off the bamboos)
+	{key="AcademyYard",at=at(-158,-3504),radius=44,free=32,place="THE ACADEMY YARD",axis=X,start=20,stand={-130,-3500}},
 	{key="WestCrossing",at=at(-475,-3191),radius=48,free=43,place="THE WEST CROSSING",axis=X,start=20,stand={-450,-3178}},
-	{key="BackStreet",at=at(231,-2957),radius=46,free=39,place="THE BACK STREET",axis=X,start=20,stand={252,-2948}},
+	-- (27/12: a grove of bamboos grew on one of its starts; beside it)
+	{key="BackStreet",at=at(247,-2963),radius=46,free=39,place="THE BACK STREET",axis=Z,start=20,stand={263,-2958}},
 	{key="PondGarden",at=at(287,-2423),radius=48,free=44,place="THE POND GARDEN",axis=X,start=20,stand={296,-2450},water=true},
 	{key="SouthYard",at=at(219,-2311),radius=48,free=46,place="THE SOUTH YARD",axis=X,start=20,stand={240,-2300}},
 	{key="WestRoad",at=at(-545,-2645),radius=46,free=42,place="THE WEST ROAD",axis=X,start=20,stand={-560,-2630},far=true},
 	{key="EastBank",at=at(396,-2870),radius=54,free=47,place="THE EAST BANK",axis=X,start=21,stand={400,-2890},far=true,water=true},
-	{key="EastCrossing",at=at(579,-3131),radius=54,free=51,place="THE EAST CROSSING",axis=X,start=21,stand={556,-3110},far=true},
+	{key="EastCrossing",at=at(579,-3131),radius=54,free=48,place="THE EAST CROSSING",axis=X,start=21,stand={556,-3110},far=true},
 	{key="EastMeadow",at=at(666,-2464),radius=50,free=43,place="THE EAST MEADOW",axis=X,start=21,stand={690,-2440},far=true},
 	-- by a master's home
 	{key="Legion",at=at(0,-3186),radius=50,free=45,place="THE RAMEN STAND",axis=X,start=20,stand={24,-3170}},
-	-- (a wall to run on within the ring, for the training: Server/Tutorial)
-	{key="Leaf",at=at(-108,-2525),radius=50,free=33,place="THE TRAINING GROUNDS",axis=X,start=20,stand={-120,-2505}},
-	{key="Lake",at=at(-293,-2635),radius=58,free=70,place="THE LAKE",axis=X,start=22,stand={-300,-2704},water=true},
+	-- (a wall to run on within the ring, for the training: Server/Tutorial; 27/12: the clearing's great trees
+	-- stood on a start and between the two: along the posts, the trees round them)
+	{key="Leaf",at=at(-107,-2536),radius=46,free=36,place="THE TRAINING GROUNDS",axis=Z,start=16,stand={-122,-2524}},
+	{key="Lake",at=at(-293,-2635),radius=58,free=63,place="THE LAKE",axis=X,start=22,stand={-300,-2704},water=true},
 	-- (inside his walls: the ring is the yard)
-	{key="GentleFist",at=at(449,-3499),radius=38,free=29,place="THE WALLED ESTATE",axis=X,start=16,stand={466,-3510},far=true},
+	{key="GentleFist",at=at(445,-3493),radius=38,free=24,place="THE WALLED ESTATE",axis=X,start=16,stand={466,-3510},far=true},
 	{key="Copycat",at=at(152,-2596),radius=46,free=34,place="THE RIVER BANK",axis=X,start=20,stand={160,-2576},water=true},
 	{key="Sand",at=at(-305,-3323),radius=54,free=52,place="THE STADIUM YARD",axis=X,start=21,stand={-280,-3310}},
-	-- (the flat roof of the hospital's middle block, between its water tanks)
-	{key="HospitalRoof",at=at(-98,-3394.4,56.3),radius=21,free=21,place="THE HOSPITAL ROOF",axis=X,start=11,up=true},
+	-- (27/12, the DESIGN found it INSIDE the hospital rebuilt on 24/12) the terrace of its tall back block, behind the
+	-- rail: between the blue dome and the stairs, along the two lines of sheets
+	{key="HospitalRoof",at=at(-108,-3429.5,81.5),radius=21,free=21,place="THE HOSPITAL ROOF",axis=X,start=11,up=true},
 }
 local function fight(key)
 	for _,s in R.Streets do if s.key==key then return {key=key,at=s.at,radius=s.radius,start=s.start,axis=s.axis,up=s.up} end end
@@ -125,26 +132,28 @@ R.Masters={
 	Lion={place="THE LAKE",at=at(-274,-2716),face=Vector3.new(.98,0,.2),duel=fight("Lake")},
 	GentleFist={place="THE WALLED ESTATE",at=at(481,-3527),face=Vector3.new(.6,0,-.8),duel=fight("GentleFist")},
 	Copycat={place="THE RIVER BANK",at=at(78,-2620),face=Vector3.new(-1,0,-.1),duel=fight("Copycat")},
-	Sand={place="THE STADIUM YARD",at=at(-330,-3390),face=Vector3.new(.35,0,.94),duel=fight("Sand")},
+	-- (27/12: a well and its bench came before his feet, he stands beside them)
+	Sand={place="THE STADIUM YARD",at=at(-344,-3376),face=Vector3.new(.59,0,.81),duel=fight("Sand")},
 	-- on the flat roof by the great crossroads
 	Mirage={place="THE ROOFS OVER THE CROSSROADS",at=at(-148,-2854,27.1),face=Vector3.new(.97,0,-.25),roof=true},
-	-- over the avenue, the whole south of the village at his feet
-	Flashstep={place="THE HOSPITAL ROOF",at=at(-138,-3380,56.3),face=Vector3.new(0,0,1),roof=true,duel=fight("HospitalRoof")},
+	-- by the rail over the avenue, the whole south of the village behind him
+	Flashstep={place="THE HOSPITAL ROOF",at=at(-62,-3418,81.5),face=Vector3.new(-.8,0,.6),roof=true,duel=fight("HospitalRoof")},
 }
 R.Proctor={at=at(-424,-3366),face=Vector3.new(-.34,0,.94),place="THE STADIUM",line="Duels, the tournament, players from everywhere: it all starts at this door."}
-R.Training={at=at(-98,-2580),place="THE TRAINING GROUNDS",duel=R.Masters.Leaf.duel}
+-- (27/12: at the three posts of the clearing; it stood in a tree of 24/12)
+R.Training={at=at(-139.6,-2545),place="THE TRAINING GROUNDS",duel=R.Masters.Leaf.duel}
 R.Market={at=at(-19,-3031),place="THE OUTFIT SHOP",face=Vector3.new(1,0,0)}
 R.Welcome={
 	Legion={at=at(-8,-2084),face=Vector3.new(.25,0,1)},
 	Leaf={at=at(7,-2100),face=Vector3.new(0,0,1)},
 	Lion={at=at(20,-2080),face=Vector3.new(-.6,0,.8)},
 }
--- The tournament's final (Shared/Story): on the stadium's sand. Its wall has a
--- door and no way through: the host waits at the door, the two are set down
--- inside, and the player comes out where he went in (`back`). `face`: the point
+-- The tournament's final (Shared/Story): in the middle of the duel arena that
+-- stands for his stadium since 24/12. The host waits by its gate, the two are
+-- set down inside, and the player comes out where he went in (`back`). `face`: the point
 -- he looks at (Server/StoryPlay).
 R.Final={at=at(-399,-3361),face=at(-408,-3330),
-	duel={key="Final",at=at(-393.2,-3444.4,1.8),radius=50,place="THE STADIUM",axis=X,start=22,final=true,
+	duel={key="Final",at=at(-423.2,-3464.4,.95),radius=52,place="THE STADIUM",axis=X,start=22,final=true,
 		back={at=at(-408,-3344),face=Vector3.new(.2,0,-.98)}}}
 
 -- ------------------------------------------------------------------ the places
@@ -163,7 +172,7 @@ R.Places={
 	{id="Ichiraku",name="THE RAMEN STAND",at=at(-58,-3198),radius=60},
 	{id="Police",name="THE NORTH AVENUE",at=at(0,-3340),radius=72},
 	{id="Hospital",name="THE HOSPITAL",at=at(-105,-3394),radius=92},
-	{id="Rooftops",name="THE HOSPITAL ROOF",at=at(-105,-3394,56.3),radius=94,up=true},
+	{id="Rooftops",name="THE HOSPITAL ROOF",at=at(-105,-3434,81.5),radius=94,up=true},
 	{id="Council",name="THE COUNCIL HALL",at=at(0,-3606),radius=130},
 	{id="Academy",name="THE ACADEMY",at=at(-220,-3540),radius=104},
 	{id="Hall",name="THE STADIUM",at=at(-393,-3424),radius=112},
@@ -201,13 +210,13 @@ R.Targets={mark={-46,R.GROUND,-2698},place="THE SOUTH BRIDGE",boards={
 -- clear of every post above. {x0,z0,x1,z1}.
 R.Lanes={
 	{16,-2150,16,-2262},{-10,-2170,-8,-2290},{18,-2300,18,-2420},{-8,-2330,-8,-2440},{20,-2500,20,-2610},
-	{-8,-2520,-8,-2612},{16,-2702,16,-2806},{-14,-2700,-14,-2805},{-60,-2850,60,-2850},{-64,-2940,66,-2940},
-	{-50,-2880,-50,-2940},{52,-2930,52,-2860},{16,-2970,16,-3070},{-6,-2980,-6,-3088},{14,-3090,14,-3180},
+	{-8,-2520,-8,-2612},{16,-2702,16,-2806},{-14,-2700,-14,-2805},{-60,-2838,60,-2838},{-64,-2958,66,-2958},
+	{-58,-2880,-58,-2940},{58,-2930,58,-2860},{16,-2970,16,-3070},{-6,-2980,-6,-3088},{14,-3090,14,-3180},
 	{-12,-3110,-12,-3180},{18,-3210,18,-3310},{-6,-3215,-6,-3330},{14,-3345,14,-3440},{-12,-3370,-12,-3470},
-	{-16,-3500,40,-3500},{60,-3560,100,-3600},{-60,-3560,-100,-3590},{-90,-2905,-200,-2905},{-110,-2890,-230,-2890},
+	{-16,-3500,40,-3500},{42,-3514,134,-3560},{-44,-3514,-134,-3556},{-90,-2905,-200,-2905},{-110,-2890,-230,-2890},
 	{90,-2905,200,-2905},{110,-2890,230,-2890},{-240,-2906,-330,-2906},{300,-2890,400,-2890},{-30,-2466,-140,-2470},
-	{40,-2464,150,-2474},{-53,-3201,-102,-3249},{-120,-3240,-210,-3278},{40,-3205,130,-3243},{-250,-3300,-320,-3360},
-	{-290,-3300,-370,-3340},{148,-2619,188,-2559},{-40,-3130,-95,-3078},{38,-3144,101,-3081},{-430,-2735,-370,-2820},
+	{40,-2464,150,-2474},{-48,-3199,-102,-3249},{-120,-3240,-210,-3278},{40,-3205,130,-3243},{-250,-3300,-320,-3360},
+	{-290,-3300,-370,-3340},{148,-2619,184,-2565},{-40,-3130,-95,-3078},{38,-3144,101,-3081},{-430,-2735,-370,-2820},
 }
 
 -- Those who stay where they are: the outfit shop's keeper at his door, two at
@@ -236,9 +245,9 @@ function R.map(M)
 	for _,p in M.Places do if p.id=="Forest" then forest=p end end
 	M.Places=table.clone(R.Places)
 	if forest then table.insert(M.Places,forest) end
-	-- back from a duel: before the great crossroads, the council hall and the
-	-- cliff ahead of him
-	M.Spawns.hall={at=at(0,-2822),face=Vector3.new(0,0,-1)}
+	-- back from a duel: before the great crossroads, the tree of the market, the
+	-- council hall and the cliff ahead of him; out of the crossroads' own fight
+	M.Spawns.hall={at=at(0,-2742),face=Vector3.new(0,0,-1)}
 	for key,value in R.Proctor do M.Proctor[key]=value end
 	for id,spot in R.Masters do
 		local old=M.Masters[id]
@@ -262,7 +271,7 @@ end
 R.Pois={
 	{id="Gate",name="THE GREAT GATE",at={7,-2030},icon="gate",tier=1,place="Gate"},
 	{id="Lee",name="THE TRAINING GROUNDS",at={-164,-2534},icon="master",tier=2,master="Leaf",left=true},
-	{id="Training",name="THE DUMMY",at={-98,-2580},icon="training",tier=1,place="Training"},
+	{id="Training",name="THE DUMMY",at={-139.6,-2545},icon="training",tier=1,place="Training"},
 	{id="Targets",name="THE TARGET BOARDS",at={-60,-2698},icon="training",tier=2},
 	{id="Uchiha",name="THE LAKE",at={-274,-2716},icon="master",tier=2,master="Lion"},
 	{id="Memorial",name="THE RIVER BANK",at={78,-2620},icon="master",tier=2,master="Copycat"},
@@ -271,9 +280,9 @@ R.Pois={
 	{id="Market",name="THE OUTFIT SHOP",at={-24,-3031},icon="shop",tier=1,place="Market"},
 	{id="Dumplings",name="DUMPLING CORNER",at={-56,-3084},icon="food",tier=2},
 	{id="Ichiraku",name="THE RAMEN STAND",at={-81,-3214},icon="food",tier=1,place="Ichiraku",master="Legion"},
-	{id="Hospital",name="THE HOSPITAL ROOF",at={-138,-3380},icon="master",tier=1,master="Flashstep",place="Hospital"},
+	{id="Hospital",name="THE HOSPITAL ROOF",at={-62,-3418},icon="master",tier=1,master="Flashstep",place="Hospital"},
 	{id="Hall",name="THE STADIUM",at={-424,-3366},icon="duel",tier=1,place="Hall",left=true},
-	{id="Yard",name="STADIUM YARD",at={-330,-3390},icon="master",tier=2,master="Sand"},
+	{id="Yard",name="STADIUM YARD",at={-344,-3376},icon="master",tier=2,master="Sand"},
 	{id="Hyuga",name="THE WALLED ESTATE",at={481,-3527},icon="master",tier=2,master="GentleFist"},
 	{id="Academy",name="THE ACADEMY",at={-231,-3577},icon="landmark",tier=2},
 	{id="Council",name="THE COUNCIL HALL",at={0,-3556},icon="landmark",tier=2},

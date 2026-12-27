@@ -57,6 +57,20 @@ HubDress.WIDE={Trunk=true,Leaves=true}
 -- fades by itself when a lens's line crosses it, the head behind stays.
 HubDress.THIN={Scaffold=true,Rope=true,Tools=true}
 HubDress.wide={}
+-- (27/12) The sheets drying over the hospital's terrace (François's village, Server/District): two lines of them, one on
+-- each side of the duel fought there. No ray stops on them; they are seen through when a lens's line crosses them.
+HubDress.CLOTHS={"hopital__uni_drap"}
+function HubDress.cloths(root,done)
+	local n=0
+	for _,name in HubDress.CLOTHS do
+		local cloth=root:FindFirstChild(name,true)
+		if cloth and cloth:IsA("BasePart") and not done[cloth] then
+			done[cloth]=true;n+=1
+			table.insert(HubDress.wide,{copy=cloth,thin=true})
+		end
+	end
+	return n
+end
 
 -- The units under `root` (a unit inside a unit too).
 function HubDress.units(root)
@@ -337,6 +351,8 @@ function HubDress.start()
 			if bare>0 then warn("[NinjaDuel] the village: "..bare.." buildings and props without their meshes") end
 		end
 		HubDress.dressed=true
+		local hung={}
+		HubDress.cloths(root,hung)
 		-- what came into the village after (still on its way when it was read)
 		if MeshKit.onDemand then
 			for _,pause in {4,12,40} do
@@ -344,6 +360,7 @@ function HubDress.start()
 				if not root.Parent then return end
 				MeshKit.late(HubDress.asked(root,MeshKit))
 				HubDress.apply(root,MeshKit,holder,done,watch)
+				HubDress.cloths(root,hung)
 			end
 		end
 	end)

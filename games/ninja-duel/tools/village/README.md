@@ -145,3 +145,13 @@ python3 tools/village/render_village.py work/map/konoha.json work/village --ring
 - `Race` : la course des toits. C'est une boucle qui part des terrasses de THE ROOFTOPS, avec 10 anneaux sur des toits.
   - Les médailles sont calculées à partir de sa longueur, au rythme où le robot de l'OUTILLEUR a couru la première course. Il faut les mesurer à nouveau avec `tools/villagebot`.
   - `Shared/Solo` prend ces anneaux et ces médailles à la place des siens.
+
+## Le village d'aujourd'hui, mesuré (DEV, 27/12)
+
+Tout ce qui précède parle d'un village d'avant. Le village du jeu est celui de François (`Shared/KonohaV2`), avec les lieux de `tools/blender/konoha_v4.py`.
+
+`python3 tools/village/konoha_v4_measure.py` reconstruit ces lieux en mémoire (il faut `bpy`), y ajoute les maisons, les arbres et l'arène, et écrit ce qu'un corps rencontre entre ses genoux et sa tête :
+- `docs/reports/village/konoha-v4-2026-12-24/sol_libre.txt` : le sol, 4 studs par case ;
+- `toits.json` : la hauteur et la place libre sous ceux qui sont sur un toit, et l'empreinte de ce qui a été mesuré.
+
+Il affiche aussi, pour chaque lieu de duel, la distance du premier obstacle au centre, aux deux départs et au chemin entre eux. **À relancer après chaque changement de carte**, puis `tests/RoundVillage` : le test refuse une carte changée sans mesure.

@@ -25,7 +25,7 @@ Q.__index=Q
 -- (he is held by the left edge, what is chosen by the right one, the title and its words by the top, the actions by the foot;
 -- the heads and what is said of them stay in the middle)
 --   blade  where it is at the head and at the foot of the screen (parts of its width), its own width
---   him    where his body stands (its middle), the side of his picture, its top
+--   him    where his body stands (its middle), the side of his picture, its top (Client/PageCast, Cast.whole)
 --   disc   the first one's corner, its side, the steps to the next one and to the next row, how much a row goes left
 --   turn   the two chevrons: their middles, their side; marks: where the last one is, their middle, their step, their side
 Q.WIDE={w=1600,h=900,blade={.62,.44,12.8},him={534,996,-49},stroke={46,72,520,96},say={96,126,25},title={980,58,58},tabs={944,170,21,38,8,9},
@@ -38,8 +38,6 @@ Q.CUT={gap=.5/14,shift=1.15/14}
 Q.SLICES=14 -- the ridges stop at the blade: cut in as many
 Q.TURN=20   -- how much of his side is seen (degrees)
 Q.HANGS=1   -- the disc under which he puts his clothes on: always one that is on the screen
-Q.HEAD,Q.SOLE=.2,.933 -- in his picture, from its top: his skull, his soles. What stands on his head has the rest
-Q.FOV=18
 Q.TIME={open=.34,close=.24,lift=.22,change=.18}
 Q.PAUSE=.16 -- he has stopped choosing: the clothes are put on him (s)
 Q.SIT=.2    -- they sit on the copy before it is copied again
@@ -110,13 +108,6 @@ function Q.moves(react):{any}
 	for _,m in react or {} do table.insert(out,{if m[1]=="B" then Q.REST else m[1],m[2]}) end
 	if out[#out][1]~=Q.REST then table.insert(out,{Q.REST,out[#out][2]+.4}) end
 	return out
-end
--- The lens for his picture: his soles and his skull where the page wants them, whatever stands on his head.
-function Q.lens(low:number,top:number,turn:number):CFrame
-	local span=(top-low)/(Q.SOLE-Q.HEAD)
-	local mid=Vector3.new(0,top-span*(.5-Q.HEAD),0)
-	local a=math.rad(turn)
-	return CFrame.lookAt(mid+Vector3.new(-math.sin(a),.03,-math.cos(a)).Unit*(span/2/math.tan(math.rad(Q.FOV)/2)),mid)
 end
 -- The first sentence of a line.
 function Q.sentence(line:string?):string return if line then (string.match(line,"^[^%.!%?]+[%.!%?]") or line) else "" end
@@ -564,7 +555,7 @@ function Q:body(model,moves)
 		return require(script.Parent.FightBody).new(holder,model,{moves=moves,face="look",z=3,lens=function(m)
 			local low,top=Cast.stature(m)
 			stature={low,top}
-			return Q.lens(low,top,Q.TURN+self.turned.x)
+			return Cast.whole(low,top,Q.TURN+self.turned.x)
 		end})
 	end)
 	if not ok or not body then if not ok then warn("[CreatorInk] "..tostring(body)) end;holder:Destroy() return end
@@ -611,7 +602,7 @@ function Q:play(now:number,dt:number,seen:number)
 	if self.feltTill and now>self.feltTill then self.feltTill=nil;b.body:mood("look") end
 	if K.spring(self.turned,self.want,if self.drag then .12 else .34,dt) or b.turn~=self.turned.x then
 		b.turn=self.turned.x
-		if b.stature then b.body:look(Q.lens(b.stature[1],b.stature[2],Q.TURN+self.turned.x)) end
+		if b.stature then b.body:look(Cast.whole(b.stature[1],b.stature[2],Q.TURN+self.turned.x)) end
 	end
 	if b.seen~=seen then b.seen=seen;b.body:show(seen) end
 	b.body:pose(if self.still then 99 else now-b.since)

@@ -1,0 +1,17 @@
+{
+ "measured": {
+  "src/Shared/KonohaV2.luau": "dbc65fd79cc16d6ba00ac70c07a7a0a4a0092f23f8b869a28a0bbe7b8a522e21",
+  "tools/blender/konoha_v3.py": "d7515f59c1bc629f771f53b12133bfc72089f4511834d865a9dd1c92ca98865f",
+  "tools/blender/konoha_v4.py": "32f7344111ac55b7d985273f0ba39e7b4716016bd2bff8e64fee7285ffa47c02"
+ },
+ "roofs": {
+  "Flashstep": {
+   "free": 10.0,
+   "y": 81.5
+  },
+  "HospitalRoof": {
+   "free": 22.0,
+   "y": 81.5
+  }
+ }
+}

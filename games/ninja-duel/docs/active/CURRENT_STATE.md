@@ -1,3 +1,7 @@
+**DEV, 27/12, 3 h : les lieux de duel suivent de nouveau la carte** — TECHNICAL (mesuré dans la géométrie, sans Studio), pas l'avis de François. Dans le jeu public dès la prochaine mise à jour, pas derrière `UI4`.
+- `HospitalRoof` et son maître sont sur la vraie terrasse, `Plaza` au sud du grand arbre (choix de François), `Leaf`, `BackStreet`, `Council`, `AcademyYard`, `GentleFist` dégagés ; l'entraînement, `Sand`, le retour d'un duel et cinq trajets de villageois déplacés ; la leçon du mur ne prend plus un arbre pour un mur.
+- `tools/village/konoha_v4_measure.py` mesure, `tests/RoundVillage` (13 vérifications) refuse une carte changée sans mesure. Reste à voir dans Studio : le combat entre les draps, la caméra au carrefour.
+
 **DESIGN, 27/12, 1 h 54 : les trois maquettes du `dojo` sont validées par François** (« Oui ça me va ») — HUMAN_VISUAL_FEEL sur les maquettes seulement ; rien n'est posé dans le jeu. À DEV, après `creation`, `choix-maitre` et `duels`.
 
 **DESIGN, 27/12, 1 h 10 : le `dojo` est complet (technique apprise, style, arts du ninja, geste), et les six derniers écrans de DEV sont conformes** — TECHNICAL (vrai code dessiné sans Studio), pas l'avis de François sur les trois nouvelles maquettes. `docs/design/systeme/ECRANS.md`, `CONTROLE.md` § 6 bis. Reste à DESIGN : recoudre les vêtements de `Client/Cloth` sur le corps unique.
