@@ -197,6 +197,7 @@ function Hub.new(ui,camera,send,controls)
 			if made then
 				self.map=map;map.onChange=function() self:apply() end
 				map.asked=function() return self.active and self.menuOpen and not self.panelOpen and not self.card.Visible end
+				map.may=function() return not self:barred() end
 			end
 		end
 	end
@@ -206,8 +207,11 @@ function Hub.new(ui,camera,send,controls)
 	-- ink; the boxes above stay for the way in (the forest) only.
 	do
 		local ok,InkHud=pcall(function() return require(script.Parent.InkHud) end)
+		-- (27/12) nothing of the street opens a page while a thief bars his way or one of the three speaks to him (Hub:barred): his
+		-- keys knew it, his finger did not
+		local function doors(list) local out={};for k,fn in list do out[k]=function(...) if not self:barred() then return fn(...) end end end return out end
 		if ok and InkHud then
-			local made,ink=pcall(InkHud.new,ui.gui,{
+			local made,ink=pcall(InkHud.new,ui.gui,doors({
 				toggle=function() self:toggleMenu() end,
 				-- (27/12) on the DESIGN's menu one goes back to it from the duels too, as from its five other words
 				duels=function() if not (self.ink and self.ink.menu4) then self:toggleMenu(false) end;self:openBoard() end,
@@ -226,7 +230,7 @@ function Hub.new(ui,camera,send,controls)
 				dressing=function() self:openDressing() end,
 				map=function() if self.map then self.map:openBig() end end,
 				settings=function() self.openSettings() end,
-			})
+			}))
 			if made then
 				self.ink=ink;self.Ink=InkHud
 				ink.root.ZIndex=21
@@ -248,14 +252,15 @@ function Hub.new(ui,camera,send,controls)
 				-- (23/12, François) what he gains and what it opens, one moment at
 				-- a time (Client/GainFX)
 				local okG,gains=pcall(function()
-					return require(script.Parent.GainFX).new(ink,{
+					local opens=doors({
 						tree=function() self:openTree(nil,"kit") end,
 						ninja=function() self:openTree(nil,"ninja") end,
 						market=function(news) self:openMarket(news and news.slot and require(Shared.Shop).tabOf(news.slot),news and news.id) end,
 						duels=function() self:openBoard() end,
-						-- (26/12) a level takes the screen: the map, the menu, the goal and his moves wait
-						loud=function(on) self.gainLoud=on or nil;self:showHud() end,
 					})
+					-- (26/12) a level takes the screen: the map, the menu, the goal and his moves wait
+					opens.loud=function(on) self.gainLoud=on or nil;self:showHud() end
+					return require(script.Parent.GainFX).new(ink,opens)
 				end)
 				if okG then self.gains=gains else warn("[NinjaDuel] GainFX: "..tostring(gains)) end
 			else
@@ -575,12 +580,7 @@ function Hub:render(data)
 			self.board=false;self:hideCard()
 			-- (27/12) no page of the village over the fight that begins: he was in the settings, in the tables, when the other one
 			-- said yes, and they stayed over it
-			self:closePanels()
-			for _,name in {"dojo","dressing","cupEntry","wardrobe"} do
-				local p=self.ui[name]
-				-- (`close` is the button of some of them)
-				if p and p:shown() then p.onHide=nil;pcall(if type(p.close)=="function" then p.close else p.hide,p) end
-			end
+			self:closeAll()
 			-- (23/12, seen: back from a duel the menu stood open over the village)
 			self.menuOpen=false
 		end
@@ -644,8 +644,11 @@ function Hub:screenName()
 	-- (23/12) the board of duels is a screen too (a thief robbed who was
 	-- reading it, Server/Thieves)
 	if self.board then return "Duels" end
-	-- (27/12) nor under the DESIGN's menu, which holds the walk
+	-- (27/12) nor under the DESIGN's menu, which holds the walk, nor any other page
 	if self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil then return "Menu" end
+	if on(ui.controlsSheet) then return "Controls" end
+	if on(ui.wardrobe) then return "Wardrobe" end
+	if on(ui.lobbyPanel) then return "Players" end
 	return ""
 end
 -- Sends "Screen" {name} when it changes (checked 4 times a second).
@@ -853,7 +856,12 @@ end
 -- see Client/RacketPanel's contract); nil closes it.
 function Hub:racket(r)
 	if not self.racketPanel then return end
-	if r then self:hideCard();if self.model then self.model:hide() end;self.racketPanel:show(r) else self.racketPanel:hide() end
+	if r then
+		-- (27/12) a page opened in the half second before the server knew of it goes: he bars his way
+		self:hideCard();self:closeAll();if self.menuOpen then self:toggleMenu(false) end
+		if self.model then self.model:hide() end
+		self.racketPanel:show(r)
+	else self.racketPanel:hide() end
 	self:showHud()
 end
 -- (27/12) A thief bars his way, or one of the three at the gate speaks to him: 1, 2, 3 (□, ○, △) are the answers, not blows;
@@ -949,6 +957,15 @@ function Hub:closePanels()
 	end
 	if self.map then pcall(function() if self.map:shown() then self.map:closeBigMap() end end) end
 	if self.board then self.board=false end
+end
+-- Those, and the pages that are not of the menus.
+function Hub:closeAll()
+	self:closePanels()
+	for _,name in {"dojo","dressing","cupEntry","wardrobe"} do
+		local p=self.ui[name]
+		-- (`close` is the button of some of them)
+		if p and p:shown() then p.onHide=nil;pcall(if type(p.close)=="function" then p.close else p.hide,p) end
+	end
 end
 function Hub:openBoard(tab)
 	if Hub.inIntro() then return end

@@ -65,9 +65,33 @@ local function amiss():string?
 	if panel.invite and mine and mine.online and mine.online.kind=="duel" then return "« wants to fight you » over their duel" end
 	return nil
 end
+-- a rogue of the street (Server/Thugs, his page: Client/RacketPanel): he comes now and then, stops him, and has his answer or not
+local Thugs=H.load("Server/Thugs")
+local shared=setmetatable({FindFirstChild=function(_,n) return if n=="Racket" then {FireClient=function(_,to,r) if to==who then hub:racket(if type(r)=="table" then r else nil) end end} else nil end},{__index=H.envBase.game:GetService("ReplicatedStorage").NinjaDuel})
+do
+	-- (its own remote, without the rest of the village)
+	local service,spawn=H.envBase.game.GetService,H.envBase.task.spawn
+	H.envBase.game.GetService=function(self,n) return if n=="ReplicatedStorage" then {NinjaDuel=shared,WaitForChild=function() return shared end} else service(self,n) end
+	H.envBase.task.spawn=function() end
+	Thugs.start(Gui.new("Folder"),nil,server)
+	H.envBase.game.GetService,H.envBase.task.spawn=service,spawn
+	Thugs.fill=function() end
+end
+local met=0
+local function rogue()
+	local s=server.sessions[who]
+	if s and s.phase=="Selection" and next(Thugs.live)==nil and rand(25)==1 then
+		who.Character={FindFirstChild=function(_,n) return if n=="HumanoidRootPart" then {Position=V(0,0,0)} else nil end}
+		Thugs.live.Avenue={root={Position=V(0,0,0)},street={key="Avenue"},kit="Leaf",name="KAZU THE CROW"};Thugs.racked[who]=nil;met+=1
+		table.insert(log,"    a rogue comes back beside him")
+	end
+	local ok,err=pcall(Thugs.tick,H.envBase.os.clock(),{who},function(p) local q=server.sessions[p];return q~=nil and q.phase=="Selection" and not q.finishing end,function(p) local q=server.sessions[p];return q~=nil and q.clientScreen~=nil end)
+	if not ok then table.insert(warned,"rogue: "..tostring(err)) end
+end
 for i=1,steps do
 	local what
 	local d=S.now()
+	if not new then rogue() end
 	if two and rand(3)==1 then his() end
 	-- (his keys seldom find the page of who is online: he asks from there now and then all the same)
 	if two and not other.gone and d.phase=="Selection" and rand(20)==1 then ui.lobbyPanel:send({op="challenge",to=other.who.UserId,fighter=ui.player});table.insert(log,"asks him") end
@@ -88,6 +112,9 @@ for i=1,steps do
 	if over() then wrong="two pages: "..up() end
 	if two then wrong=amiss() or wrong end
 	if S.now().phase=="Duel" and up()~="" and up()~="controls" then wrong="over a duel: "..up() end
+	local thief=hub.racketPanel~=nil and hub.racketPanel:shown()
+	if thief and S.now().phase~="Selection" then wrong="the rogue's page over "..S.now().phase end
+	if thief and up()~="" and up()~="controls" then wrong="the rogue's page and « "..up().." »" end
 	local chosen=GS.SelectedObject
 	if mode=="pad" and chosen and not H.load("Client/PadFocus").alive(chosen) then S.play(.4,true);chosen=GS.SelectedObject;if chosen and not H.load("Client/PadFocus").alive(chosen) then wrong="the pad holds what is gone: "..name(chosen) end end
 	if wrong and not last[wrong:sub(1,60)] then last[wrong:sub(1,60)]=true;bad+=1;print(string.format("#%d seed %d %s",i,seed,wrong));for _,l in log do print("      ",l) end;if bad>4 then break end end
@@ -106,9 +133,11 @@ if mode~="phone" then
 end
 if two then
 	local t={};for k,n in done do table.insert(t,k.." "..n) end;table.sort(t);print("the other: "..table.concat(t,", "))
-	if not other.gone then other.send("Selection");other.send("Cancel");play(1,true) end;S.wait(30);play(2,true)
+	-- (they still fight: he goes, and it is over)
+	if S.now().phase=="Duel" and not other.gone then other.leaves();play(1,true) end
+	if not other.gone then other.send("Selection");other.send("Cancel");play(1,true) end;if S.now().phase~="Selection" then S.send("Selection");S.send("Cancel");play(1,true) end;S.wait(30);play(2,true)
 	local n=0;for _ in lobby.outgoing do n+=1 end;for _ in lobby.incoming do n+=1 end;for _ in server.online.duels do n+=1 end
 	if n>0 or #server.online.queue>0 then bad+=1;print("something is left between them: "..n.." "..#server.online.queue) end
 end
-print("draw",seed,args[2] or "keys","done; asked",#sent,"warned",#warned,"wrong",bad)
+print("draw",seed,args[2] or "keys","done; asked",#sent,"rogues",met,"warned",#warned,"wrong",bad)
 if bad>0 then process.exit(1) end

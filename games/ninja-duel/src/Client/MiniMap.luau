@@ -465,7 +465,8 @@ end
 function Map:shown() return self.root.Visible end
 -- (what comes or goes keeps the press that did it: Client/PageKit)
 local function turned(self,on) pcall(function() require(script.Parent.PageKit).turned(self,on) end) end
-function Map:openBig() self.root.Visible=true;turned(self,true);if self.onChange then self.onChange() end end
+-- `self.may()`: (27/12) not while a thief bars his way (Client/HubClient)
+function Map:openBig() if self.may and not self.may() then return end;self.root.Visible=true;turned(self,true);if self.onChange then self.onChange() end end
 function Map:closeBigMap() self.root.Visible=false;turned(self,false);if self.onChange then self.onChange() end end
 -- (DESIGN 26/12, V6) The village painted (Client/InkArt « village », tools/design/atelier_v6/mapill.py:
 -- its own plan, roof by roof, in wash and ink) in place of the plan of shapes, on the round map and on

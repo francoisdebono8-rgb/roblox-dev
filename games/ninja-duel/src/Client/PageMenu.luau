@@ -215,7 +215,8 @@ function Menu:build()
 		b.MouseLeave:Connect(function() self:down(r.key,false) end)
 		b.MouseEnter:Connect(function() self:select(r.key) end)
 		b.SelectionGained:Connect(function() self:select(r.key) end)
-		b.Activated:Connect(function() self:select(r.key);self:activate(r.key) end)
+		-- (27/12, a finger: it goes out, and its words with it; one pressed then opened its page all the same)
+		b.Activated:Connect(function() if not self.open then return end;self:select(r.key);self:activate(r.key) end)
 	end
 	-- the name over the cut
 	local over=K.make("Frame",root,{Name="Name",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=48})
@@ -240,7 +241,7 @@ function Menu:build()
 	strip.MouseButton1Down:Connect(function() self:down("way",true) end)
 	strip.MouseButton1Up:Connect(function() self:down("way",false) end)
 	strip.MouseLeave:Connect(function() self:down("way",false) end)
-	strip.Activated:Connect(function() self:select("way");self:activate("way") end)
+	strip.Activated:Connect(function() if not self.open then return end;self:select("way");self:activate("way") end)
 	-- La Porte, and who he is
 	local p=L.porte
 	local who=K.make("TextButton",root,{Name="Rank",AutoButtonColor=false,Text="",BackgroundTransparency=1,Position=UDim2.fromOffset(notch+math.max(px(p[1])-px(6),K.bar()+px(if phone then 8 else 12)),px(p[2])),Size=UDim2.fromOffset(px(if phone then 170 else 320),px(p[3]+4)),ZIndex=48})

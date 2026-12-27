@@ -48,6 +48,7 @@ test("the server knows he is reading, the menu included, and that he walks again
 	home();assert(read()==nil,"in the street he reads "..tostring(read()))
 	press("N");assert(read()=="Menu","in his menu: "..tostring(read()));press("N");assert(read()==nil,"the menu is closed: "..tostring(read()))
 	for word,name in {duels="Duels",techniques="Dojo",map="Map",shop="Market",settings="Settings",dressing="Dressing"} do menu(word);assert(read()==name or (word=="dressing" and read()=="Menu"),word..": "..tostring(read()));home() end
+	press("Tab");assert(read()=="Controls","the keys: "..tostring(read()));press("Tab")
 	assert(read()==nil,"back in the street: "..tostring(read()));assert(#warned==0,warned[1])
 end)
 -- What a key does on a page: the page it leads to, « ! » and what it asks of the game; not said: nothing at all.
@@ -133,6 +134,24 @@ test("a duel that begins closes whatever is open; back in the street, nothing co
 	end
 	assert(#warned==0,warned[1])
 end)
-assert(passed==7)
+-- (27/12, a player who presses anything, a rogue about: tests/VillageRandom)
+test("a thief bars his way: what he had just opened goes, nothing of the street opens a page, by a key or a finger; his answer gives it back",function()
+	local offer={id="Avenue",name="KAZU THE CROW",line="YOUR RYŌ OR A FIGHT",ask=30,purse=60,win=60,lose=40,ryo=500,seconds=8}
+	local function alone() return hub.racketPanel:shown() and up()=="" and not hub.card.Visible and not hub.menuOpen end
+	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","card"} do
+		open[page]();hub:racket(offer);run(.3);assert(alone(),"« "..page.." » stays with him: « "..up().." »")
+		hub:racket(nil);run(.6);assert(not hub:barred());home()
+	end
+	hub:racket(offer);run(.4)
+	for _,k in {"N","B","M","DPadUp","DPadDown"} do press(k);run(.1);assert(alone(),k.." opens « "..up().." »") end;S.keys()
+	for name,door in hub.ink.actions do door();run(.1);assert(alone(),"« "..name.." » opens « "..up().." »") end
+	for _,name in {"tree","ninja","market","duels"} do hub.gains.actions[name]({});run(.1);assert(alone(),"what he gained opens « "..up().." » ("..name..")") end
+	hub.map:openBig();run(.1);assert(alone(),"the map opens")
+	local n=#sent;press("One");run(.8);assert(sends(n)=="Racket" and not hub:barred(),"his answer: "..sends(n))
+	press("N");run(.3);assert(up()=="menu","the street is not his again: « "..up().." »");home()
+	for _,door in {"map","settings"} do hub.ink.actions[door]();run(.2);assert(up()==door,"« "..door.." » is shut for good: "..up());home() end
+	assert(#warned==0,warned[1])
+end)
+assert(passed==8)
 print("NinjaDuel the village, its pages and his keys: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

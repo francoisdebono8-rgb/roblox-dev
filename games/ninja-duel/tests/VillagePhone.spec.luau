@@ -82,6 +82,8 @@ test("each page of the menu: a thumb is enough for each button, nothing covers o
 end)
 test("the street closes the menu at once and has his thumb at once; it does so still on a phone turned to another size",function()
 	press(MENU);assert(up()=="menu");press("PageMenu/Street",.1);assert(up()=="","« "..up().." »");assert(not find("PageMenu/Street"),"it goes on taking his thumb");run(.8)
+	-- (it takes a moment to go out: a word of it pressed meanwhile opens nothing, nor the name of his way at its foot)
+	for _,n in {"PageMenu/Hold/shop","PageMenu/way"} do press(MENU);press("PageMenu/Street",.1);local o=find(n);if o then tap(o);run(.6) end;assert(o and up()=="",(o and "" or "no ").."« "..n.." » while it goes: « "..up().." »");run(.6) end
 	press(MENU);assert(up()=="menu")
 	local was=Gui.view;Gui.view={X=932,Y=430};H.envBase.workspace.CurrentCamera.ViewportSize=require("@lune/roblox").Vector2.new(932,430);local root=hub.ink.menu4.root;Gui.settle(root.Parent);run(.4)
 	assert(up()=="menu" and hub.ink.menu4.view.X==932,"it is not laid again");press("PageMenu/Street",.6);assert(up()=="","« "..up().." »");Gui.view=was;quiet()
