@@ -21,7 +21,8 @@ La direction est validée par François : plus de refonte générale. DESIGN gar
 
 | Quoi | Nature | Qui |
 |---|---|---|
-| Vêtements : trous à l'épaule, manches ouvertes | provisoire jusqu'au corps unique | ANIMATEUR, après lundi 28 |
+| Les six hauts du DESIGN sur le corps unique | **cousus et mesurés**, sur la branche `work/design-vetements-corps-unique` ; ils entrent quand François a validé les corps | DESIGN |
+| L'épaule des manches longues quand le bras se lève | un réglage : `OutfitDress.SKIN_UP` à 0 | ANIMATEUR |
 | Une seule pose de victoire, une seule de défaite | provisoire | ANIMATEUR |
 | Vraies auras presque invisibles en plein jour | provisoire : c'est le dessin derrière qui les montre | ANIMATEUR |
 | Éclat d'encre au contact | manquant | ANIMATEUR |

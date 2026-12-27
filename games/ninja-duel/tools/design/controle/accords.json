@@ -77,5 +77,23 @@
   "You": "le vrai nom du joueur",
   "I know how to fight": "après « Controls » : sa technique occupe le coin (DEV, 26/12)",
   "P": "suit ses mots"
+ },
+ "creation": {
+  "« Your mom would love it. »": "la phrase vient quand il reste sur un choix (DEV, 27/12)",
+  "A": "la touche du clavier porte son nom : Enter"
+ },
+ "duels": {
+  "Ranked": "la colonne commence après les boutons de Roblox (DEV, 27/12)",
+  "The eight": "la colonne commence après les boutons de Roblox (DEV, 27/12)",
+  "Players": "la colonne commence après les boutons de Roblox (DEV, 27/12)",
+  "Tournament": "la colonne commence après les boutons de Roblox (DEV, 27/12)",
+  "Tables": "la colonne commence après les boutons de Roblox (DEV, 27/12)",
+  "No. 11": "son vrai rang, donc d'autres numéros",
+  "No. 12": "son vrai rang, donc d'autres numéros",
+  "No. 13": "son vrai rang, donc d'autres numéros",
+  "No. 14": "son vrai rang, donc d'autres numéros",
+  "No. 15": "son vrai rang, donc d'autres numéros",
+  "Challenge her": "le jeu dit le nom : il ne sait pas si c'est elle ou lui",
+  "A": "la touche du clavier porte son nom : Enter"
  }
 }

@@ -71,6 +71,17 @@ Le téléphone n'a pas été revu dans Studio pour ces trois-là.
 
 **Sans Studio, avec le vrai code (27/12, 1 h)**, ordinateur et téléphone : `chargement`, `dialogue`, `premier-combat`, `confirmation`, `erreur`, `verrouille`. **Tous conformes.** Les écarts sont acceptés dans `accords.json` : les touches s'appellent « Enter » et « Backspace », et « I know how to fight » se range après « Controls ». Deux remarques, pas des blocages : pendant une leçon, « SHIFT, Lock on him » ajoute une deuxième consigne, à cacher ; et `verrouille` montre encore la silhouette dessinée d'une technique, le signe suffit (`ND_UI_CAS=signe`).
 
+### 6 ter. Les pages posées dans la nuit du 27/12 (sans Studio, version `a46a6314`)
+
+| Écran | Verdict | À reprendre |
+|---|---|---|
+| `creation` | **conforme**, ordinateur et téléphone. L'onglet « Outfit », que je n'avais pas dessiné, est bon : lui de près, dans les mêmes ronds. Les chevrons et les losanges aussi | rien |
+| `duels` | **conforme**, ordinateur et téléphone. « Look for a player instead » sous le rang au téléphone : gardé | la phrase passe sur le front du rival quand elle est longue : la couper en deux lignes avant son visage. « Challenge » seul quand le nom ne tient pas dans le trait rouge |
+| bulles dans la rue (`parle`) | **adoptées** : du lin, le nom sur un trait de nuit, un coin vers lui | rien |
+| « K.O. » | dans la bonne main, le bas de l'écran vide | rien |
+
+Le grand carrefour est bien au centre mesuré (0, -2800) et le toit de l'hôpital sur la terrasse. Le long de l'avenue plutôt qu'en travers : meilleur que ma proposition, on part face au grand arbre. **La forêt n'est pas encore commencée.**
+
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 
 ## 7. Rien ne dépend de la machine de DESIGN

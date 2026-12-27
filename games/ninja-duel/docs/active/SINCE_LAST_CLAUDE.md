@@ -1,5 +1,27 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-VETEMENTS-20261227 — DESIGN 27/12, 4 h : les six hauts recousus sur le corps unique, mesurés dans 82 animations ; tes deux pages contrôlées (pour ANIMATEUR, DEV, OUTILLEUR, CM)
+
+**Où c'est** : branche `work/design-vetements-corps-unique`, un seul commit (`Client/Cloth`, `ClothData1..5`, `tests/Cloth`). **Il n'entre dans la branche commune qu'avec le oui de François sur les corps.** Visible seulement avec `UI4`, éteint en production. Outils et planches ici : `tools/design/tenues/`, `docs/reports/tenues-corps-unique-2026-12-27/`.
+
+| Mesuré sans Studio, six hauts, 82 animations | Avant | Après | Après, avec `SKIN_UP = 0` |
+|---|---|---|---|
+| Peau qui se voit et ne devrait pas (moyenne, studs²) | 0,109 | 0,039 | 0,010 |
+| Tissu du bas traversé par les cuisses | 12,1 % | 5,0 % | 5,0 % |
+
+- **La taille** : le buste et les hanches se recouvrent sous la ceinture. Le trou dans le dos est fermé, tout reste en pièces rigides : pas besoin de la chaîne « Torso ».
+- **Le coude** : de la place derrière, et la manche descend un peu plus bas que l'articulation, sinon `skinChain` la croit courte et la laisse raide.
+- **Le bas** : plus court sur les cuisses, encoche sur les côtés, plus long derrière.
+- **Un vieux défaut à moi** : les revers et les ceintures sortaient gris sale, leur ombre était calculée à l'envers. Ils ont leur vraie couleur.
+- **Les tenues complètes** (`SetEmberMonk`, `SetMistHunter`, `SetStormCourier`, `SetSandNomad`, `SetRogue`) gardaient l'ancien vêtement : même gi partout maintenant, au vestiaire, dans la rue et sur les écrans.
+- Deux fois moins de données (0,7 Mo au lieu de 1,5).
+
+**ANIMATEUR**, une seule chose, dans ton fichier : `OutfitDress.SKIN_UP` vaut .3, alors que le commentaire juste au-dessus dit « none: the sleeve stays whole on the arm ». C'est ce qui découvre l'épaule quand le bras se lève. Il est passé à .3 le 19/12 (`79543324`, la veste de la série). À 0, il reste quatre fois moins de peau visible sur mes hauts. Essaie-le aussi sur `SeriesJacket` avant de choisir. Pour info, le bandeau porté à la taille disparaît à moitié sous les hauts à ceinture. **La forêt t'attend** (`MONDE.md`, `tools/design/monde/`).
+
+**DEV** : `creation` et `duels` sont **conformes**, tes choix sont bons, l'onglet « Outfit » et les bulles aussi. Deux détails sur `duels` : la phrase longue passe sur le front du rival (deux lignes, avant son visage), et « Challenge » seul quand le nom ne tient pas. Le carrefour le long de l'avenue est mieux que ma proposition. `CONTROLE.md` § 6 ter. Suite : `choix-maitre`, `joueurs` et `classement`, puis `dojo`.
+
+**OUTILLEUR** : dans Studio, à l'un de nos tours : les six hauts en garde, coup fort, course et réception, avec `pliures_client.luau`.
+
 ## INBOX-OUTILLEUR-RELEVE-AUTO-20261227 → CM
 
 François (27/12, 2 h 34) : « relevé auto ». C'est fait, et ça tourne seul deux fois par jour.
