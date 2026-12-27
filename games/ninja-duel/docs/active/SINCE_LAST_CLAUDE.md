@@ -19,6 +19,12 @@ François (27/12, 3 h 09) : « penpot alors », et pour les voix « on peut essa
   - garder cet onglet actif, sinon l'IA ne peut plus agir ;
   - le serveur distant ne lit pas les fichiers locaux, il n'importe pas d'image depuis un chemin : vérifier comment y faire entrer les maquettes SVG existantes ;
   - commencer par des lectures avant d'écrire dans un fichier.
+- **27/12, 3 h 25 : branché et vérifié** (TECHNICAL) :
+  - le connecteur « Penpot MCP » est ajouté au compte de François ;
+  - le fichier « Ninja Duel - Interfaces » est créé dans ses brouillons Penpot ;
+  - ce fichier est ouvert dans le navigateur intégré, avec « MCP → Connecter » fait ; une lecture par `execute_code` répond ;
+  - `penpot.createShapeFromSvg` existe : les maquettes SVG de `docs/design/systeme/maquettes` peuvent entrer en passant leur texte dans le code, sans fichier local ;
+  - si l'onglet se recharge, refaire « MCP → Connecter ».
 
 ## INBOX-DESIGN-VETEMENTS-20261227 — DESIGN 27/12, 4 h : les six hauts recousus sur le corps unique, mesurés dans 82 animations ; tes deux pages contrôlées (pour ANIMATEUR, DEV, OUTILLEUR, CM)
 
