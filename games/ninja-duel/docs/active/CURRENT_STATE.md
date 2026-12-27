@@ -1,3 +1,5 @@
+**DESIGN, 27/12, 1 h 54 : les trois maquettes du `dojo` sont validées par François** (« Oui ça me va ») — HUMAN_VISUAL_FEEL sur les maquettes seulement ; rien n'est posé dans le jeu. À DEV, après `creation`, `choix-maitre` et `duels`.
+
 **DESIGN, 27/12, 1 h 10 : le `dojo` est complet (technique apprise, style, arts du ninja, geste), et les six derniers écrans de DEV sont conformes** — TECHNICAL (vrai code dessiné sans Studio), pas l'avis de François sur les trois nouvelles maquettes. `docs/design/systeme/ECRANS.md`, `CONTROLE.md` § 6 bis. Reste à DESIGN : recoudre les vêtements de `Client/Cloth` sur le corps unique.
 
 **DESIGN, 27/12, 0 h 50 : François valide la direction du monde (« très bien »), avec moins de lianes, des verts moins clairs et moins d'objets superficiels** — corrections faites et revues, NATIVE_STUDIO, place à part, rien dans le jeu. Le combat du grand carrefour se déplace en (0, -2800), à faire par DEV. La forêt passe à l'ANIMATEUR. Détail : `docs/design/systeme/MONDE.md`.

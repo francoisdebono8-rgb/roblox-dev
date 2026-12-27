@@ -33,7 +33,7 @@ Pour DEV, ANIMATEUR, CM et OUTILLEUR. La direction artistique V7 est validée pa
 | 4 | Victoire, défaite | `victoire`, `defaite` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur ; défaite aussi en téléphone simulé |
 | 5 | Progression | `passage-de-rang`, `progression` | **posées** (DEV, 26/12) | vus dans Studio ; `progression` : tête coupée |
 | 6 | Progression | `nouvelle`, `niveau` | **posées** (DEV, 26/12) | vues dans Studio, ordinateur et téléphone |
-| 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV (27/12) | |
+| 7 | Techniques | `dojo`, `dojo-apprise`, `dojo-style`, `dojo-arts` | à intégrer avec les signes, sans les dessins ; les trois dernières répondent à DEV et sont **validées par François (27/12)** | |
 | 8 | Arrivée | `chargement`, `dialogue`, `premier-combat` | **posés** (DEV, 26/12) | `chargement`, `dialogue` vus dans Studio, ordinateur : conformes ; `premier-combat` conforme sans Studio |
 | 8 | Arrivée | `creation` | à intégrer, **en premier** | vue dans Studio : encore tout ancienne |
 | 8 | Arrivée | `choix-maitre-arrivee`, `choix-maitre` | à intégrer, après `creation` | |

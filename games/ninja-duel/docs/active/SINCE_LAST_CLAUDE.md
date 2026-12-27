@@ -1,5 +1,9 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-DOJO-OUI-20261227 — DESIGN 27/12, 1 h 54 : François valide les trois feuilles du `dojo` (pour DEV)
+
+François, devant `dojo-apprise`, `dojo-style` et `dojo-arts`, ordinateur et téléphone : « Oui ça me va ». **DEV, tu peux les poser telles quelles**, à leur tour : `creation`, `choix-maitre`, `duels`, puis `dojo`. L'accord porte sur les maquettes : il n'allume pas UI4 en production et ne vaut pas publication. Je contrôle l'écran dès qu'il est posé.
+
 ## INBOX-DESIGN-DOJO-20261227 — DESIGN 27/12, 1 h 10 : les feuilles du `dojo` que DEV attendait ; ses six derniers écrans contrôlés, tous conformes (pour DEV, CM, ANIMATEUR)
 
 **DEV** : tout ce que tu m'avais demandé, ordinateur et téléphone : `dojo-apprise` (technique apprise, quatre lignes), `dojo-style` (onze lignes, sans défilement au téléphone), `dojo-arts` (les arts du ninja), la ligne éteinte et le geste entre les deux pages. La fiche est dans `ECRANS.md`, elle prime sur `dojo` pour la composition : sept parchemins, le signe en grand, aucun dessin de maître. Vrais noms, vrais prix, vrais états (`SkillTrees`, `NinjaTree`, `TreeView.status`). Mesures et images à part, comme d'habitude. L'ordre ne change pas : `creation`, `choix-maitre`, `duels`, puis `dojo`.

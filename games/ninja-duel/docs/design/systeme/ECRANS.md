@@ -82,6 +82,7 @@ Chaque maquette existe en ordinateur (1600 × 900) et en téléphone (844 × 390
 - **Envoie** : `LearnNode`, `SetNode`, `NinjaLearn`, `NinjaSet`. **Dépend de** : rien.
 
 ### Techniques, la suite : `dojo-apprise`, `dojo-style`, `dojo-arts` (27/12)
+- **Accord de François sur les trois maquettes, 27/12, 1 h 54** : « Oui ça me va ». L'écran posé dans le jeu reste à lui montrer.
 - **Ce qui commande.** Ces trois maquettes répondent aux questions de DEV et **priment sur `dojo`** pour la composition : sept parchemins au lieu de cinq, le signe de la technique en grand, aucun dessin de maître. `dojo` garde la feuille d'une technique pas encore apprise (« Learn it » au pied, « Then » en une ligne).
 - **La rangée.** Les quatre techniques, l'éveil, « The style », « The body ». Les sept tiennent sur l'ordinateur (124 de large, un tous les 142) ; au téléphone, trois à la fois, on glisse. Au pied du parchemin : un losange par amélioration, « 3 of 9 » au-dessus de quatre, le prix si la technique est ouverte mais pas apprise, un cadenas si le niveau manque.
 - **La grande feuille d'une technique apprise** (`dojo-apprise`) : signe, nom, trois chiffres **avec ses améliorations allumées**, puis de 0 à 4 lignes. Chaque ligne : losange, nom, effet en quelques mots, et à droite son état.
