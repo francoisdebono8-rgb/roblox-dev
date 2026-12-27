@@ -83,6 +83,7 @@ run Story    "$LUNE" run tests/Story.spec.luau
 run Leftovers "$LUNE" run tests/Leftovers.spec.luau
 run Appearance "$LUNE" run tests/Appearance.spec.luau
 run Avatar "$LUNE" run tests/Avatar.spec.luau
+run Cloth "$LUNE" run tests/Cloth.spec.luau
 run SyphoRig  "$LUNE" run tools/syphodev/rig_dump.luau --check tools/syphodev/rig.json
 run SyphoLint python3 tools/syphodev/lint_src.py
 # (25/12) a name nobody declared stops the script that reads it, in the game only
