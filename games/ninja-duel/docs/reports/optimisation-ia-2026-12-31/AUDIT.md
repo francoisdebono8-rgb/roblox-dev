@@ -25,7 +25,8 @@ Ce que je n'ai pas pu mesurer : les tokens réels. L'application ne les donne pa
 | SINCE_LAST_CLAUDE | 690 300 | 150 600 |
 | CURRENT_STATE | 301 100 | 74 000 |
 | La suite entière | 18 à 23 min, puis rejouée en partie par la place publiée | 9 min 25, deux essais à la fois |
-| Après un changement qui ne touche pas au jeu | la même suite entière | voir § 5 |
+| Le contrôle complet d'un changement qui ne touche pas au jeu, quatre places comprises | la même suite entière, une dizaine d'appels à attendre | 58 s, un appel (6 essais joués, 197 repris) |
+| Mémoire du projet, lue au début de chaque tâche | 61 200 | 9 400 pour le DEV, 13 100 pour le CM |
 
 Rien n'est perdu : chaque ligne sortie est dans une archive ou une section, contrôlé ligne par ligne.
 
@@ -66,7 +67,7 @@ Relevé en suivant chaque fichier que chaque essai ouvre (`strace`), pas deviné
 
 L'OUTILLEUR a trouvé le même gaspillage le même jour dans le contrôle de GitHub : il était coupé au bout de 20 minutes depuis le 26/12, parce que les quatre places rejouaient chacune tous les essais. Corrigé dans `dc5003a5`.
 
-**Trouvé en route** : `VillageDuels` échouait du 28/12 au 3/1. Les rivaux bougent de quelques points chaque semaine, et l'essai comptait sur un point précis. C'était l'essai, pas le jeu ; il tient maintenant chaque semaine. `dev.py valide --jour` rejoue la suite à une autre date, à faire avant chaque publication.
+**Trouvé en route** : `VillageDuels` échouait du 28/12 au 3/1. Les rivaux bougent de quelques points chaque semaine, et l'essai comptait sur un point précis. C'était l'essai, pas le jeu ; il tient maintenant chaque semaine. `dev.py valide --jour` rejoue la suite à une autre date, à faire avant chaque publication. Comme le samedi 2 janvier, tournoi ouvert : 203 sur 203.
 
 ## 6. La suite, par rentabilité
 

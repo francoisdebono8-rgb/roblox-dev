@@ -13,7 +13,9 @@ Depuis `games/ninja-duel` :
 python3 tools/dev.py etat --metier DEV      # ou CM, ANIMATEUR, DESIGN, OUTILLEUR
 ```
 
-Elle donne le HEAD, l'état en une page, ce qui a changé depuis ton passage et les transmissions pour toi (4 000 caractères environ). Ensuite, seulement ce que la tâche demande :
+Espace neuf : `bash tests/install_tools.sh` d'abord (luau, lune) ; le premier contrôle complet y prend dix minutes, les suivants reprennent ses preuves.
+
+`etat` donne le HEAD, l'état en une page, ce qui a changé depuis ton passage et les transmissions pour toi (4 000 caractères environ). Ensuite, seulement ce que la tâche demande :
 
 | Tu cherches | Commande |
 |---|---|
