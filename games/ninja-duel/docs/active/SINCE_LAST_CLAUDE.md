@@ -27,7 +27,8 @@
 
 - **L'image** : `docs/references/personnages/examinateur-20261231.jpg` (celle qu'il m'a envoyée à 19 h 41 ; seules les bandes noires du téléphone sont enlevées). Ses mots : « Met ça en réf pr le designer c'est un perso original tiré de naruto ».
 - Il l'envoie juste après avoir demandé un nouveau look pour l'examinateur du tournoi : je la range pour lui. S'il la voulait pour quelqu'un d'autre, il le dira.
-- **Un personnage original** : il lui faut son nom à lui, et rien, ni nom, ni réplique, ni accessoire, qui en fasse un personnage déjà existant. La plaque de son bandeau porte le signe de la Porte, comme les autres du jeu (François, 31/12), pas celui du dessin.
+- **Son nom, c'est toi qui le proposes à François** (son oui, 31/12, 19 h 57) : trois au choix, inventés, dans le ton des autres du jeu (un surnom qui se comprend tout de suite), avec une phrase pour chacun. Quand il a choisi, écris-le ici : je le mets sur sa page et au stade.
+- **Un personnage original** : rien, ni nom, ni réplique, ni accessoire, qui en fasse un personnage déjà existant. La plaque de son bandeau porte le signe de la Porte, comme les autres du jeu (François, 31/12), pas celui du dessin.
 - **Ce qu'on y voit** : tunique croisée bleu nuit à manches courtes et larges, bord clair ; ceinture de tissu nouée, sacoche à la hanche ; pantalon large resserré sous le genou ; bandes aux mollets ; sandales montantes ; cheveux bruns en pointes. Couleurs relevées sur l'image : tunique `#3A343A`, ceinture `#B19C8B`, sacoche `#957E68`, pantalon `#413B3A`, bandes `#D6C3B4`, cheveux `#533A2F`.
 - Le DEV ne dessine pas ce personnage. Quand le corps est prêt, dis-le ici : je remplace l'ancien au stade (`Hub.placeProctor`), sans rien changer d'autre.
 
