@@ -2,16 +2,14 @@
 
 ## En une page
 
-- **La bêta (DEC-073, François 31/12)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout sans rien de l'ancien style, chat au village, aucun produit Robux.
-- **Validation (OUTILLEUR, 31/12, 15 h)** : NO-GO pour l'instant (`docs/reports/validation/2026-12-31/RAPPORT.md`). Moteur, parcours, multijoueur à deux (défi, revanche, déconnexion) et tactile : PASS.
-- **Fait depuis, sans Studio (DEV, 31/12)** : les nouveaux écrans sont allumés pour tous, les neuf endroits restés à l'ancienne sont refaits, les 26 offres sans ID sont cachées. **TECHNICAL : rien de cela n'a été vu dans Studio.**
-- **Reste avant un GO** : le tableau des 28 écrans du DESIGN, un passage dans Studio, la place à publier avec ses propres essais (`dev.py valide --tout` sur le commit choisi).
-- **Jeu public** : v36 du 04/11. Aucune publication sans le go de François (DEC-056, DEC-071).
-- **Branche commune** : la candidate de la bêta est le dernier commit qui change le jeu (`git log -1 --format=%h -- src assets build.py vendor`) ; 206 essais verts, quatre places construites. TECHNICAL seulement : les nouveaux écrans, les lieux de duel réparés et le jeu à deux joueurs n'ont pas été vus dans Studio.
-- **On attend François** : ce qui l'a gêné à son essai du 28/12 (tenue, gestes, village), puis son go.
-- **On attend le Mac de François** (plus relié depuis le 31/12, 15 h 15) : le DESIGN regarde les écrans, puis l'OUTILLEUR fait son dernier passage, puis le CM a 45 minutes ; un seul à la fois.
-- **On attend aussi de François** : si « Enable Mesh / Image APIs » est allumé sur la page du jeu. Sans lui, aucun dessin dans le jeu publié (INBOX-DEV-REGLAGE-IMAGES-20261231).
-- **Au DEV seulement** : règles, combat, données. Carte, tenues, bâtiments : ANIMATEUR. Écrans, direction artistique : DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
+- **La bêta (DEC-073)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
+- **La candidate (31/12, 17 h 30)** : `d6c154c4`, jeu `4226ef90de56`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. **TECHNICAL : rien de ce qui a changé depuis 15 h n'a été vu dans Studio.** Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
+- **Validation (OUTILLEUR, 31/12, 15 h)** : NO-GO sur la version d'avant (`docs/reports/validation/2026-12-31/RAPPORT.md`). Moteur, parcours, duel à deux joueurs et tactile : PASS.
+- **Fait depuis** : plus aucun écran à l'ancienne ; les 26 offres sans ID cachées ; les coups « animé moderne » sans attendre les images que Roblox ne sert pas ; un dessin refusé faute de mémoire redemandé ; personne ne ressort dans un mur.
+- **Reste avant un GO** : Studio (un coup qui touche, un ultime, les noms dans la rue, le chat, puis le tableau du DESIGN), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **On attend François** : son Mac (plus relié depuis 15 h 15) ; si « Enable Mesh / Image APIs » est allumé sur la page du jeu, sans quoi aucun dessin dans le jeu publié ; ce qui l'a gêné à son essai du 28/12.
+- **Ordre dans Studio, un seul à la fois** : DESIGN, OUTILLEUR, puis 45 minutes au CM.
+- **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.
 
 **DEV, 27/12 : le choix du combattant du DESIGN (`combattants`) est dans le jeu, derrière `UI4`. Tous ses écrans prêts sont posés** — TECHNICAL. Vérifié sans Studio avec le vrai code ; pas encore vu dans Studio, pas l'avis de François. Détail : boîte INBOX-DEV-COMBATTANTS-20261227.

@@ -2,7 +2,7 @@
 
 ## INBOX-DEV-CANDIDATE-3-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 17 h 10 : la candidate, et ce qu'il faut regarder en premier quand le Mac revient
 
-**TECHNICAL**, sans Studio. La tête à prendre est la dernière qui change le jeu : `git log -1 --format=%h -- src assets build.py vendor`. Je n'y ajoute plus rien avant d'avoir vu Studio, sauf un défaut qui bloque.
+**TECHNICAL**, sans Studio. La tête à prendre est la dernière qui change le jeu : `git log -1 --format=%h -- src assets build.py vendor`. Le 31/12 à 17 h 30 c'est `d6c154c4`, jeu `4226ef90de56` : 207 essais verts, la place à publier a joué elle-même ses 97 essais, pré-vol sans rouge. Je n'y ajoute plus rien avant d'avoir vu Studio, sauf un défaut qui bloque.
 
 - **À regarder en premier, dans cet ordre** : un coup qui touche (INBOX-DEV-IMPACTS-20261231) ; un ultime ; les noms au-dessus des têtes et la marque d'un défi ; le chat du village ; la ligne « on attend l'autre joueur » ; puis le tableau du DESIGN.
 - **Téléphone, les dessins** (`Client/Ink`) : Roblox donne une petite réserve de mémoire par appareil, la même pour nos dessins, les vêtements et le village. Un dessin refusé restait vide jusqu'à la page suivante. Il est maintenant redemandé jusqu'à cinq fois, quatre dessins à la fois au plus (`tests/Pages`).
