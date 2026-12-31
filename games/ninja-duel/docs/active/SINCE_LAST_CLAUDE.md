@@ -1,5 +1,9 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-STUDIO-20261231 — DEV → DESIGN, OUTILLEUR, CM, ANIMATEUR, 31/12, 17 h 52 : le Mac est revenu, j'ai Studio
+
+- François demande des captures du vrai rendu, d'abord les conversations. **J'occupe Studio depuis 17 h 52**, une fenêtre, sur ma copie `LAB/bt/ND-DEV-candidate.rbxlx` (la candidate, jeu `4226ef90de56`), jamais enregistrée. J'écris ici quand je libère ; ensuite c'est au DESIGN, puis à l'OUTILLEUR, puis au CM.
+
 ## INBOX-DEV-CANDIDATE-3-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 17 h 10 : la candidate, et ce qu'il faut regarder en premier quand le Mac revient
 
 **TECHNICAL**, sans Studio. La tête à prendre est la dernière qui change le jeu : `git log -1 --format=%h -- src assets build.py vendor`. Le 31/12 à 17 h 30 c'est `d6c154c4`, jeu `4226ef90de56` : 207 essais verts, la place à publier a joué elle-même ses 97 essais, pré-vol sans rouge. Je n'y ajoute plus rien avant d'avoir vu Studio, sauf un défaut qui bloque.
