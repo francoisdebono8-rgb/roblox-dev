@@ -11,7 +11,9 @@ Trois points bloquent la publication (P0) :
    - Le DEV a fermé les trois suites rouges (`eeafbf1b`) : `VillageDuels`, `CupInk` et `Onlookers` étaient des défauts des essais, pas du jeu.
    - Reste à construire la release avec ses suites : sur le Mac, ou en CI.
    - La CI n'avait fini aucune série depuis le 26/12, car chaque envoi annulait la série en cours. C'est corrigé ici : la série en cours va jusqu'au bout, une seule attend derrière.
-2. **26 offres affichées sans ID**, toutes en SOON. Le pré-vol est rouge. C'est à François de trancher : cacher ces offres pour la bêta, ou créer les produits.
+2. **26 offres affichées sans ID**, toutes en SOON. Le pré-vol est rouge.
+   - **Décision de François (31/12, 15 h 15)** : pas de produits Robux pour la bêta, ils seront créés plus tard.
+   - Le DEV cache ces offres dans la version à publier. Le pré-vol reste tel quel et passera au vert.
 3. **La direction artistique n'est pas homogène.** La version publique a `UI4` éteint, donc l'ancien style.
    - **Décision de François (31/12, 15 h 03)** : la bêta sort avec les nouveaux écrans. Tout écran sous le niveau des écrans validés (DA V7) est refait avant.
    - Le tableau des 28 écrans du DESIGN dit lesquels. Deux sont déjà des P0 du DEV : la carte d'un maître chez lui, et l'attente d'un autre joueur.
@@ -88,7 +90,7 @@ Ce qui ne compte pas comme défaut (artefacts de l'outil) :
 ## Ce qui reste avant un GO
 
 1. **La release construite avec ses suites** (CI ou Mac), puis le pré-vol « Essais » au vert.
-2. **Décision de François sur les 26 offres**, puis le pré-vol « Offres » au vert.
+2. **Les 26 offres cachées** dans la version à publier, puis le pré-vol « Offres » au vert.
 3. **`Config.UI4 = true`** et chaque écran au niveau, selon le tableau des 28 écrans du DESIGN. Puis je rejoue tout avec `UI4` allumé.
 4. **Le P1 des impacts** : soit les 4 images de `VfxHit` servies, soit un « non » assumé.
 5. **Rejouer sur la dernière candidate** : un duel, le multijoueur (défi et déconnexion) et les tenues. Puis le verdict commun.

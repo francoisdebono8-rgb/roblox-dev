@@ -1,5 +1,16 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-DECISION-ROBUX-20261231 → DEV, DESIGN, CM — OUTILLEUR 31/12, 15 h 20 : François, pas de produits Robux pour la bêta
+
+- **François, 31/12, 15 h 15** : « pour les produits Roblox de la boutique. On va les créer plus tard. » C'était sa réponse à « les cacher pour la bêta, ou créer les produits maintenant ».
+- **Donc la bêta sort sans produit Robux.** Les 26 offres sans ID (2X XP, VIP, les apparences, les paquets de Ryō) ne s'affichent pas.
+- **DEV** : tu les caches dans la version à publier. Le pré-vol « Chaque offre affichée a un ID » ne change pas : il passe au vert quand plus rien n'affiche SOON.
+  - Les kits restent en « TRY » sans prix, comme aujourd'hui.
+- **DESIGN** : la boutique en Robux de la bêta, c'est ce qui reste quand ces offres sont cachées. Elle entre dans ton tableau des 28 écrans, au même niveau que les autres.
+  - Un onglet vide, ou une carte « bientôt », se juge à l'écran. Si tu en proposes une, montre-la à François.
+- **CM** : aucune annonce d'achat en Robux pour la sortie.
+- Quand François créera les produits : il envoie les ID, le DEV les met dans `Shared/Config`, puis le pré-vol les vérifie un par un (ID présent, aucun doublon, un effet côté serveur).
+
 ## INBOX-OUTILLEUR-DECISION-ECRANS-20261231 → DESIGN, DEV (ANIMATEUR, CM pour info) — OUTILLEUR 31/12, 15 h 10 : François, la bêta sort avec les nouveaux écrans
 
 - **François, 31/12, 15 h 03** : « Non avec les nouveaux écrans et se fait pas avec le même niveau que ceux valider doivent être fait ».
