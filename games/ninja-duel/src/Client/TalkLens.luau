@@ -104,10 +104,7 @@ function L.near(model:any,at:any):boolean
 	if not b or b.seal~=seal then
 		local params=RaycastParams.new()
 		params.FilterType=Enum.RaycastFilterType.Exclude
-		local hub=workspace:FindFirstChild("NinjaDuelHub")
-		local out={char,model}
-		for _,folder in {hub and hub:FindFirstChild("Masters") or false,workspace:FindFirstChild("KonohaFolk") or false,workspace:FindFirstChild("KonohaLife") or false} do if folder then table.insert(out,folder) end end
-		params.FilterDescendantsInstances=out
+		params.FilterDescendantsInstances=require(script.Parent.MenuScene).crowd({char,model})
 		local down=workspace:Raycast(him.Position,Vector3.new(0,-8,0),params)
 		local was=b
 		local FAR=L.REAL.far
@@ -146,7 +143,8 @@ function L.begin():boolean
 	if not root or not cam then return false end
 	local folder=Instance.new("Folder");folder.Name="NinjaDuelTalk"
 	local params=RaycastParams.new()
-	params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={char,folder}
+	-- (31/12) nobody is a wall: with a few new players round him at the gate, there was no room left, and nobody on the picture
+	params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances=require(script.Parent.MenuScene).crowd({char,folder})
 	local function ray(from,to) return workspace:Raycast(from,to,params) end
 	local down=ray(root.Position,Vector3.new(0,-14,0))
 	local floor=if down then down.Position else root.Position-Vector3.new(0,3,0)
@@ -281,12 +279,9 @@ function L.clear(eye:Vector3?,u:number?)
 			local ahead=(L.root.Position-eye):Dot(flat(way).Unit)
 			if ahead<L.at.far+1.5 and L.sees(eye,way,cam.FieldOfView,cam.ViewportSize.X/math.max(cam.ViewportSize.Y,1),L.root.Position,L.ARM) then seen[L.char]=true end
 		end
-		local hub=workspace:FindFirstChild("NinjaDuelHub")
-		for _,folder in {workspace:FindFirstChild("KonohaFolk") or false,workspace:FindFirstChild("KonohaLife") or false,hub and hub:FindFirstChild("Masters") or false} do
-			for _,m in if folder then folder:GetChildren() else {} do
-				local root=m:IsA("Model") and (m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart)
-				if root and m~=real and ((root.Position-eye).Magnitude<L.ROOM+1.5 or Menu.beside({root.Position.X,root.Position.Z},a,b)<L.ROOM-.6) then seen[m]=true end
-			end
+		for _,m in Menu.people() do
+			local root=m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+			if root and m~=real and ((root.Position-eye).Magnitude<L.ROOM+1.5 or Menu.beside({root.Position.X,root.Position.Z},a,b)<L.ROOM-.6) then seen[m]=true end
 		end
 	end
 	for m in seen do if not L.gone[m] then L.gone[m]=true;Menu.fade(m,1) end end

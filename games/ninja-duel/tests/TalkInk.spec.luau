@@ -30,11 +30,12 @@ local screens,lighting=Gui.new("PlayerGui"),Gui.new("Frame")
 local shown,hidden,keys=signal(),signal(),signal()
 local last={Name="Keyboard"}
 local released,writing,tagged,bound=signal(),nil,{},{}
+local others={} -- (the other players of the village)
 local guiService={TopbarInset=roblox.Rect.new(0,0,1600,58)}
 local player={DisplayName="ForgeStudio",UserId=1,WaitForChild=function() return screens end,GetAttribute=function() return nil end}
 env.workspace.CurrentCamera=Gui.new("Camera")
 env.game={GetService=function(_,name)
-	if name=="Players" then return {LocalPlayer=player} end
+	if name=="Players" then return {LocalPlayer=player,GetPlayers=function() local all={player};for _,p in others do table.insert(all,p) end;return all end} end
 	if name=="Lighting" then return lighting end
 	if name=="UserInputService" then return {InputBegan=keys,InputEnded=released,GetFocusedTextBox=function() return writing end,GetLastInputType=function() return last end,TouchEnabled=false} end
 	if name=="ProximityPromptService" then return {PromptShown=shown,PromptHidden=hidden} end
@@ -228,6 +229,50 @@ test("the first scene waits for the walker's body and for the page at the gate t
 	player.Character=me;held=true;Hub.invitation(hub);assert(not story:shown(),"told while the page at the gate still has the lens")
 	held=false;Hub.invitation(hub);assert(story:shown() and T.on() and Lens.holds(),"never told");run(1.2);assert(Lens.at and Lens.stood==1,"the host is not seen")
 	T.close();run(1);S.speaker,player.GetAttribute=was,attr
+end)
+test("a crowd of new players at the gate: none of them is a wall for the lens, whoever stands before it is not drawn, all are given back",function()
+	if T.pages then T.take() end;if Lens.holding then Lens.leave() end;screen(1600,900);local me=street()
+	local Menu=H.load("Client/MenuScene")
+	table.clear(others)
+	for i=0,15 do local a=math.rad(i*22.5);table.insert(others,{Character=body("New"..i,V3(math.sin(a)*5,3,math.cos(a)*5))}) end
+	table.insert(others,{}) -- (one who has no body yet)
+	assert(#Menu.players()==16 and #Menu.people()==16 and not table.find(Menu.people(),me),"he is one of the others")
+	-- every kind of people of the village is one of them, the rogues too
+	local find=env.workspace.FindFirstChild
+	local function folder(name,...) local f=Gui.new("Folder");f.Name=name;for _,m in {...} do m.Parent=f end;return f end
+	local hub=folder("NinjaDuelHub",folder("Masters",body("Leaf")),folder("Thugs",body("Jiro")))
+	local all={KonohaFolk=folder("KonohaFolk",body("V01"),body("V02")),KonohaRogues=folder("KonohaRogues",body("R1")),NinjaDuelHub=hub}
+	env.workspace.FindFirstChild=function(_,n) return all[n] end
+	assert(#Menu.people()==16+5 and #Menu.crowd({me})==1+4+16,#Menu.people().." people, "..#Menu.crowd({me}).." for a ray");env.workspace.FindFirstChild=find
+	-- a ray stops at whoever it was not told to go through
+	local was=env.workspace.Raycast
+	env.workspace.Raycast=function(w,from,dir,params)
+		if dir.Y>=0 then
+			local d=V3(dir.X,0,dir.Z).Unit
+			for _,p in others do
+				local c=p.Character
+				if c and not table.find(params.FilterDescendantsInstances,c) then
+					local to=c.HumanoidRootPart.Position-from;local flat=V3(to.X,0,to.Z)
+					if flat.Magnitude>.1 and d:Dot(flat.Unit)>.98 and dir.Magnitude>=flat.Magnitude then return {Position=from+d*flat.Magnitude,Distance=flat.Magnitude} end
+				end
+			end
+		end
+		return was(w,from,dir,params)
+	end
+	local host=body("Otsutsuki",V3(400,3,90))
+	T.play({{who="The Ōtsutsuki",line="Hm.",model=host}});assert(Lens.holds() and T.lens,"no room among them: the host is not seen")
+	run(1.2);local at=Lens.at;assert(at and at.far>=Lens.NEAR,"the lens is against somebody")
+	local eye=camera.CFrame.Position;local before=0
+	for _,p in others do
+		local c=p.Character
+		if c then
+			local r=c.HumanoidRootPart.Position
+			if Menu.beside({r.X,r.Z},{eye.X,eye.Z},{at.floor.X,at.floor.Z})<2 then before+=1;assert(Lens.gone[c],c.Name.." stands before the host") end
+		end
+	end
+	assert(before>=1,"nobody stood before him: the test says nothing")
+	T.close();run(1);for _,p in others do assert(not (p.Character and Lens.gone[p.Character]),"he is not given back") end
+	table.clear(others);env.workspace.Raycast=was
 end)
 test("someone who is there answers him to his face: the same page, the lens before the real one, nothing is told to have been seen",function()
 	assert(#S.said("A","Win my tournament first. Three duels.")==2 and S.said("A","Win my tournament first. Three duels.")[2].line=="Three duels." and #S.said("A","Choose your kit first.")==1 and #S.said("A","")==0)

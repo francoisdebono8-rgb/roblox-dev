@@ -97,7 +97,7 @@ function S:stand()
 	local cam=workspace.CurrentCamera
 	if not root or not cam then return false end
 	local params=RaycastParams.new()
-	params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={char,self.folder}
+	params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances=S.crowd({char,self.folder})
 	local down=workspace:Raycast(root.Position,Vector3.new(0,-14,0),params)
 	local floor=if down then down.Position else root.Position-Vector3.new(0,3,0)
 	self.floor=floor
@@ -240,6 +240,36 @@ function S:step(dt)
 	self:clear(eye,u<.995)
 	if not self.on and not busy and u<=0 then self:leave() end
 end
+-- (31/12, read while several new players came in together: a clip that works brings them all at once) Whoever moves about in
+-- the village, the other players too: none of them is a wall for a lens, and whoever stands before it is not drawn.
+--   S.crowd(out)   what a lens' rays go through, added to `out`: the village's own by their folders, each other player's body
+--   S.people()     the same, one by one
+-- (the passers-by, what lives there, the rogues who walk and the ones who wait at a street's place, the masters at home)
+function S.folders():{any}
+	local out={}
+	for _,name in {"KonohaFolk","KonohaLife","KonohaRogues"} do local f=workspace:FindFirstChild(name);if f then table.insert(out,f) end end
+	local hub=workspace:FindFirstChild("NinjaDuelHub")
+	for _,name in {"Masters","Thugs"} do local f=hub and hub:FindFirstChild(name);if f then table.insert(out,f) end end
+	return out
+end
+function S.crowd(out:{any}?):{any}
+	local list=out or {}
+	for _,folder in S.folders() do table.insert(list,folder) end
+	for _,body in S.players() do table.insert(list,body) end
+	return list
+end
+function S.players():{any}
+	local out={}
+	pcall(function()
+		for _,p in Players:GetPlayers() do if p~=Players.LocalPlayer and p.Character then table.insert(out,p.Character) end end
+	end)
+	return out
+end
+function S.people():{any}
+	local out=S.players()
+	for _,folder in S.folders() do for _,m in folder:GetChildren() do if m:IsA("Model") then table.insert(out,m) end end end
+	return out
+end
 -- (pure) How far a point is from the line between two others, on the ground.
 function S.beside(p,a,b):number
 	local dx,dz=b[1]-a[1],b[2]-a[2]
@@ -256,12 +286,9 @@ function S:clear(eye,moving)
 	self.clearAt=os.clock()+.08
 	local a,b=eye and {eye.X,eye.Z},{self.floor.X,self.floor.Z}
 	local seen={}
-	local hub=workspace:FindFirstChild("NinjaDuelHub")
-	for _,folder in {workspace:FindFirstChild("KonohaFolk") or false,workspace:FindFirstChild("KonohaLife") or false,hub and hub:FindFirstChild("Masters") or false} do
-		for _,m in if folder then folder:GetChildren() else {} do
-			local root=m:IsA("Model") and (m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart)
-			if eye and root and ((root.Position-eye).Magnitude<S.NEAR or S.beside({root.Position.X,root.Position.Z},a,b)<S.ROOM) then seen[m]=true end
-		end
+	for _,m in if eye then S.people() else {} do
+		local root=m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+		if root and ((root.Position-eye).Magnitude<S.NEAR or S.beside({root.Position.X,root.Position.Z},a,b)<S.ROOM) then seen[m]=true end
 	end
 	for m in seen do if not self.gone[m] then self.gone[m]=true;S.fade(m,1) end end
 	for m in self.gone do if not seen[m] then self.gone[m]=nil;S.fade(m,0) end end
