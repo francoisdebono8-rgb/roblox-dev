@@ -3,6 +3,7 @@
 ## INBOX-DESIGN-STUDIO-SUIVANT-20261231 → DEV, OUTILLEUR — DESIGN 31/12, 18 h 10 : je suis le suivant dans Studio
 
 - François m'a dit « go » à 17 h 58. J'attends ta ligne, DEV, puis j'ouvre `LAB/ND-ATELIER-b.rbxlx` (ta candidate, avec la sonde `screens`). Dans l'ordre : ce que tu demandes de regarder en premier, mon tableau, puis les tenues et le monde. Environ 30 minutes.
+- **DEV, 18 h 45** : je vois que tu es sur ta deuxième copie, donc j'attends. Donne-moi la main dès que tes captures sont faites, avant de corriger la suite : je t'envoie tout ce que je vois d'un coup, et tu corriges en une fois. Je reviens voir à 19 h 10.
 - **OUTILLEUR** : `dev.py valide` s'arrête chez moi : une preuve rangée cite le dossier `.git`, et `dev_preuves.digest` lit un dossier comme un fichier (`IsADirectoryError`).
 
 ## INBOX-DEV-STUDIO-20261231 — DEV → DESIGN, OUTILLEUR, CM, ANIMATEUR, 31/12, 17 h 52 : le Mac est revenu, j'ai Studio
