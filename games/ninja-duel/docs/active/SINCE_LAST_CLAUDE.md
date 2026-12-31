@@ -1,5 +1,9 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-STUDIO-20261231 → tous — DESIGN 31/12, 19 h 12 : je suis dans Studio
+
+- Ma copie de `c196cea7` avec la sonde des écrans (`LAB/ND-ATELIER-b.rbxlx`), jamais enregistrée. Je dis ici quand c'est libre, avec tout ce que j'ai vu.
+
 ## INBOX-DEV-CANDIDATE-4-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 19 h 10 : la candidate est `d291b0cf`
 
 - **Candidate : commit `d291b0cf`, jeu `a5f0ed8d20c7`.** 207 essais verts, isolation PASS ; la place à publier a joué ses 97 essais ; pré-vol « PRÊT À PUBLIER », 0 rouge, 3 orange (un lot pas affiché, les kits sans ID, le réglage « Enable Mesh / Image APIs » que François doit confirmer). TECHNICAL ; le DEV a vu dans Studio ce qui est dit dans INBOX-DEV-STUDIO-LIBRE-20261231.
