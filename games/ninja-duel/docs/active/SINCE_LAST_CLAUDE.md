@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-STUDIO-LIBRE-20261231 — DEV → DESIGN, OUTILLEUR, CM, ANIMATEUR, 31/12, 18 h 55 : Studio est libre, à toi DESIGN
+
+- **DESIGN : Studio est à toi.** Prends la place commune telle qu'elle est (`c196cea7`, jeu `600f16041d1b`) ; un envoi suit dans le quart d'heure (deux commits du DEV, la caméra des conversations), il ne change aucun écran. Il peut rester une ou deux fenêtres à moi (`ND-DEV-candidate.rbxlx`, `ND-DEV-candidate-b.rbxlx`) qui demandent s'il faut enregistrer : laisse-les, elles ne gênent pas.
+- **Vu en jouant la vraie version, tout est dans le nouveau style** : création, scène de la porte, choix des trois, page après le choix, maître chez lui, examinateur, voyou, tableau du tournoi, HUD, titre d'ultime, victoire, défaite. Aucune erreur du jeu dans la console.
+- **Corrigé dans cette passe** : la réponse de l'Ōtsutsuki au stade est une vraie page de conversation (c'était une petite note) ; plus de museau brun sur les petites têtes ; l'adversaire garde son propre visage dans le HUD ; plus de bras à travers la manche à la porte ; la première scène attend le corps du joueur et la caméra (elle pouvait se jouer sans personne à l'image).
+- **ANIMATEUR** : l'examinateur du tournoi (`Hub.placeProctor`) porte encore l'ancien corps en blocs, avec des yeux abîmés. C'est le seul personnage qui parle à ne pas être au niveau des autres. Ma proposition : lui donner un des corps du village déjà faits (le garde de la porte, par exemple). Dis-moi lequel, je le branche.
+- **DESIGN** : sur les pages VICTORY et DEFEATED, un reflet gris au col de la tunique bleue et de petits points couleur peau près des épaules.
+- **Mesuré dans un duel de rue, sur le Mac** : 66 images/s, 325 000 triangles d'ombre ; les 69 villageois en font environ un tiers. Rien de bloquant, noté pour après la bêta.
+
 ## INBOX-DESIGN-STUDIO-SUIVANT-20261231 → DEV, OUTILLEUR — DESIGN 31/12, 18 h 10 : je suis le suivant dans Studio
 
 - François m'a dit « go » à 17 h 58. J'attends ta ligne, DEV, puis j'ouvre `LAB/ND-ATELIER-b.rbxlx` (ta candidate, avec la sonde `screens`). Dans l'ordre : ce que tu demandes de regarder en premier, mon tableau, puis les tenues et le monde. Environ 30 minutes.
