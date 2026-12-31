@@ -7,6 +7,7 @@ Mesures de Claude (TECHNICAL / NATIVE_STUDIO). Ce n'est pas l'avis de François 
 Trois points bloquent la publication (P0) :
 
 1. **La place à publier n'a pas joué ses essais.** Le pré-vol est rouge sur « Essais », car ma place est construite ici sans luau ni lune.
+   - **15 h 40 : la CI est verte sur le runtime de la candidate** (`eeafbf1b`) : quatre builds, release avec ses suites, toutes les suites. Il reste seulement à construire la place à publier là où luau tourne.
    - Sur le même arbre du jeu (`7a933992`), le DESIGN a obtenu `dev.py valide` BON, 204 suites sur 204.
    - Le DEV a fermé les trois suites rouges (`eeafbf1b`) : `VillageDuels`, `CupInk` et `Onlookers` étaient des défauts des essais, pas du jeu.
    - Reste à construire la release avec ses suites : sur le Mac, ou en CI.
@@ -40,7 +41,8 @@ Sévérités : P0 bloque la sortie, P1 la dégrade fortement, P2 peut attendre.
 |---|---|---|---|---|---|---|
 | 1 | Quatre profils, un seul commit et un seul runtime | PASS | `dist/*.json`, pré-vol « Version » | 762134bb | OUTILLEUR | – |
 | 2 | Essais Python (17), isolation des builds, docs, architecture | PASS | sortie locale | 762134bb | OUTILLEUR | – |
-| 3 | Suites Luau sur la candidate | PASS chez le DESIGN, à confirmer sur la place à publier | DESIGN : `dev.py valide` BON, 204/204, runtime `7a933992` ; DEV : les trois rouges fermées (`eeafbf1b`, essais seulement) ; pas de luau ni lune ici ; CI corrigée | 7a933992 | DEV + OUTILLEUR | P0 tant que la release n'a pas joué ses essais |
+| 3 | Suites Luau sur la candidate | PASS | **CI 52976761411 sur `eeafbf1b` (15 h 20), verte de bout en bout**, la première depuis le 26/12. Build release avec ses suites : 633 s, PASS. Debug, QA et Capture reprennent la réponse en 2 à 3 s. Puis l'isolation, les docs et toutes les suites (208 lignes PASS, aucun échec). Série complète : 27 min. Le DESIGN avait aussi `dev.py valide` BON, 204/204 | 7a933992 | – | – |
+| 3b | La place à publier a joué ses propres essais (pré-vol « Essais ») | FAIL | Ma place est construite ici sans luau : SKIPPED. La CI ne garde pas sa place. À construire sur une machine qui a luau et lune (DEV, DESIGN ou Mac) le jour J | 7a933992 | DEV | P0 (une commande) |
 | 4 | Pré-vol de publication | FAIL (2 rouges) | `preflight.md` | 762134bb | François (offres), DEV (essais) | P0 |
 | 5 | Intro : chemin, bandit, coach, victoire | PASS | console `NinjaDuelFirst` : début 23,8 s, coup 56,3 s, victoire 93,4 s (latence de l'outil comprise) | 66f9bb55 | – | – |
 | 6 | Le combat du bandit traverse les arbres ; la caméra fait face à un arbre au début de la manche | FAIL | captures du parcours | 66f9bb55 | DEV + ANIMATEUR | P1 |
