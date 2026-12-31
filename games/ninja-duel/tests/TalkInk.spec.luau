@@ -211,6 +211,22 @@ test("another one answers at his side, and it goes over to him; nobody to see: i
 	-- nobody at all: the words over the street, the lens untouched
 	T.play({{who="THE EIGHT",line="Ha."}});assert(T.on() and T.lens==nil and not Lens.holding and camera.CameraType==env.Enum.CameraType.Custom);T.close();run(.5)
 end)
+test("the first scene waits for the walker's body and for the page at the gate to give the lens back: never told over an empty street",function()
+	if T.pages then T.take() end;if Lens.holding then Lens.leave() end;screen(1600,900);local me=street();camera.CameraType=env.Enum.CameraType.Custom
+	local Hub=H.load("Client/HubClient")
+	local host,was,attr=body("Otsutsuki",V3(400,3,90)),S.speaker,player.GetAttribute
+	S.speaker=function(who) return if who=="THE ŌTSUTSUKI" then host else nil end
+	player.GetAttribute=function(_,n) return if n=="NinjaStoryScene" then "invitation" else nil end
+	local held=true
+	local story=setmetatable({send=function() end,root={Visible=false},case={Visible=false}},S)
+	local hub={goal={Visible=true},bar={Visible=false},story=story,ui={},anyPanel=function() return false end,barred=function() return false end,apply=function() end,menuHolds=function() return held end}
+	-- (his body is taken away and made again between the page at the gate and the village)
+	player.Character=nil;Hub.invitation(hub);assert(not story:shown(),"told to nobody")
+	local empty=Gui.new("Model");player.Character=empty;held=false;Hub.invitation(hub);assert(not story:shown(),"told before he has a body")
+	player.Character=me;held=true;Hub.invitation(hub);assert(not story:shown(),"told while the page at the gate still has the lens")
+	held=false;Hub.invitation(hub);assert(story:shown() and T.on() and Lens.holds(),"never told");run(1.2);assert(Lens.at and Lens.stood==1,"the host is not seen")
+	T.close();run(1);S.speaker,player.GetAttribute=was,attr
+end)
 test("someone who is there answers him to his face: the same page, the lens before the real one, nothing is told to have been seen",function()
 	assert(#S.said("A","Win my tournament first. Three duels.")==2 and S.said("A","Win my tournament first. Three duels.")[2].line=="Three duels." and #S.said("A","Choose your kit first.")==1 and #S.said("A","")==0)
 	local Play=H.load("Server/StoryPlay")

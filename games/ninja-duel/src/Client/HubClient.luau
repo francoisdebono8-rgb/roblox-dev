@@ -710,6 +710,10 @@ function Hub:invitation()
 	-- never in a fight: only while he walks, nothing open
 	-- (passe commune 4: the walk shows the thin bar, the goal only for a moment)
 	local scene=player:GetAttribute("NinjaStoryScene")
+	-- (31/12, seen in Studio: the first scene of the game told over an empty street) His body is made again as he comes in, and
+	-- the page at the gate has the lens a moment more: the host waits for both.
+	local body=player.Character
+	if not (body and body:FindFirstChild("HumanoidRootPart")) or self:menuHolds() then return end
 	if scene and scene~="" and self.story and not self.story:shown() and self.story.done~=scene
 		and (self.goal.Visible or self.bar.Visible or (self.ink~=nil and self.ink.root.Visible)) and not self:anyPanel() and not self:barred() then
 		self.story.onHide=function() self:apply() end
