@@ -289,4 +289,21 @@ test("the unseen floors: each at its height, a disc lies flat, nothing seen",fun
 	local r=list[3].CFrame.RightVector
 	assert(math.abs(r.X-math.cos(math.rad(30)))<1e-3 and math.abs(r.Z+.5)<1e-3,"turned the other way")
 end)
+test("(31/12) what throws no shadow one would see is not paid for: the panes, the ground; what has body keeps its own",function()
+	local V=H.load("Shared/KonohaV2")
+	local function shadow(name,group)
+		local p=Instance.new("MeshPart");p.Name=name;p.CastShadow=true
+		District.dressV2(p,group,V,nil)
+		return p.CastShadow
+	end
+	for _,q in {{"maison_12__uni_vitre","maisons_1"},{"hopital_0__uni_vitre","v3"},{"sol_village__terre_battue","sol"},{"rue_avenue_est__uni_rue_terre","sol"},{"cable__uni_fer","rues"},{"tour__encre","v3"}} do
+		assert(not shadow(q[1],q[2]),q[1].." is drawn again for its shadow")
+	end
+	for _,q in {{"maison_12__bois_sombre","maisons_1"},{"maison_12__enduit_creme","maisons_1"},{"maison_12__tuile_ocre","maisons_1"},{"hopital_0__enduit_creme","v3"},{"T_arbre_0__feuillage","templates"},{"mur_0__dallage","mur"},{"falaise__roche_falaise","lieux"}} do
+		assert(shadow(q[1],q[2]),q[1].." lost its shadow")
+	end
+	local known=0
+	for mat in V.materials do if mat=="uni_vitre" then known+=1 end end
+	assert(known==1,"the panes' material has another name now")
+end)
 print(("District: %d PASS"):format(passed))

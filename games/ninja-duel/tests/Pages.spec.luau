@@ -306,6 +306,45 @@ test("the drawings of V6 are whole: every piece there, none over the engine's 10
 	assert(n>=28,n)
 end)
 -- (DESIGN 26/12, V7) nothing over its neighbour on the rail, a word that is true under it, his goal on the map
+-- (31/12) Roblox gives pictures a small room, by device, and answers nil when it is spent. The whole of Client/Ink on stand-ins,
+-- its threads on a clock of ours.
+test("a picture refused for want of room is asked for again, a few at a time; one that cannot be made at all says so at once",function()
+	local now,asleep,live,most,free,cannot,said=0,{},0,0,0,false,{}
+	local function go(t) local ok,w=coroutine.resume(t);assert(ok,tostring(w));if coroutine.status(t)~="dead" then table.insert(asleep,{t=t,at=now+(w or 0)}) end end
+	local function run(seconds) for _=1,seconds*20 do now+=.05;local list=asleep;asleep={};for _,s in list do if s.at<=now then go(s.t) else table.insert(asleep,s) end end end end
+	local any;any=setmetatable({},{__index=function() return any end,__call=function() return any end})
+	local art=H.load("Client/InkArt")
+	local I=require("@lune/luau").load(fs.readFile("src/Client/Ink.luau"),{debugName="Ink",environment=setmetatable({
+		script={Parent=setmetatable({},{__index=function(_,k) return k end})},require=function(k) return if k=="InkArt" then art elseif k=="InkData" then {size={64,64},d="",at={},kern={}} else any end,
+		Color3={fromHex=function() return any end,new=function() return any end},Font={new=function() return any end},Enum={CreateContentResult={Success=1},CompressionAlgorithm=any,FontWeight=any},
+		Vector2={new=function(x,y) return {X=x,Y=y} end,zero={X=0,Y=0}},Content={fromObject=function(o) return {of=o} end},warn=function(...) table.insert(said,table.concat({...}," ")) end,
+		task={wait=function(t) coroutine.yield(t or 0) end,spawn=function(f) go(coroutine.create(f)) end},
+		game={GetService=function(_,name) return if name=="EncodingService" then {Base64Decode=function(_,b) return b end,DecompressBuffer=function() return buffer.create(1024*1024) end} else {
+			CreateEditableImage=function(_,o)
+				if cannot then error("EditableImage is not enabled for this experience") end
+				if now<free then return nil end
+				live+=1;most=math.max(most,live)
+				return {Size=o.Size,WritePixelsBuffer=function(_,_,size,px) assert(buffer.len(px)==size.X*size.Y*4) end,Destroy=function() live-=1 end}
+			end,
+			CreateDataModelContentAsync=function() coroutine.yield(.2);return 1,{kept=true} end} end}},{__index=getfenv()})})()
+	local names={}
+	for name,q in art.at do if q[1]=="m" then table.insert(names,name) end end
+	table.sort(names);assert(#names>=12)
+	local got={}
+	local function ask(from,to) for i=from,to do go(coroutine.create(function() got[i]=I.art(names[i]) or false end)) end end
+	ask(1,8);run(3)
+	for i=1,8 do assert(got[i],names[i].." never came") end
+	assert(most<=I.SLOTS and live==0,"at the same moment: "..most..", never given back: "..live)
+	-- (the village's meshes hold the room for two seconds)
+	free=now+2;ask(9,10);run(1);assert(got[9]==nil and got[10]==nil);run(4)
+	assert(got[9] and got[10] and I.refused>=2 and #said==0,"given up: "..tostring(got[9])..", said "..#said)
+	-- (none for as long as he is there: it is said, nobody waits for ever, and the page's next opening asks again)
+	free=now+1e6;ask(11,11);run(8);assert(got[11]==false and #said==1,"still waiting")
+	free=0;ask(11,11);run(1);assert(got[11],"never asked for again")
+	-- (the setting of the game's page turned off: no use waiting)
+	cannot=true;local at=now;ask(12,12);assert(got[12]==false and now==at and #said==2,"it waits for what cannot come")
+	assert(live==0)
+end)
 test("the rail: a cut is turned, then made smaller, and never wider than its place",function()
 	local D=pure("Dressing",{"fit","tag"})({amount=function(n) return tostring(n) end})
 	local function wide(w,d,a,k) local q=math.rad(a);return k*(w*math.cos(q)+d*math.sin(q)) end

@@ -50,6 +50,34 @@ local function frozen(im)
 	I.live=(I.live or 0)+1
 	return Content.fromObject(im)
 end
+-- (31/12) Roblox gives these a small room of their own, by device (« nil when the device-specific budget is spent »), and the
+-- village's meshes and the clothes ask for it at the same moment: on a phone, a page opened then kept a hole where its picture
+-- or its words were. A refusal passes (Client/MeshKit): a few pictures at a time, a refused one asked for again. Only a refusal
+-- for want of room waits: where pictures cannot be made at all, it says so at once (Client/PageKit.draws).
+I.SLOTS=4
+I.RETRY={.3,.8,1.6,3}
+local busy=0
+local function printed(w:number,h:number,px:buffer)
+	while busy>=I.SLOTS do task.wait() end
+	busy+=1
+	local ok,made=pcall(function()
+		local im
+		for i=0,#I.RETRY do
+			local good,got=pcall(function() return AssetService:CreateEditableImage({Size=Vector2.new(w,h)}) end)
+			if good and got then im=got;break end
+			local why=string.lower(tostring(got))
+			if not good and not string.find(why,"budget",1,true) and not string.find(why,"memory",1,true) then error(got,0) end
+			I.refused=(I.refused or 0)+1
+			if I.RETRY[i+1] then task.wait(I.RETRY[i+1]) end
+		end
+		if not im then error("no room for a picture of "..w.." x "..h,0) end
+		im:WritePixelsBuffer(Vector2.zero,im.Size,px)
+		return frozen(im)
+	end)
+	busy-=1
+	if not ok then error(made,0) end
+	return made
+end
 local sheet,building
 function I.ready()
 	if sheet then return true end
@@ -65,9 +93,7 @@ function I.ready()
 			for x=at,at+w-1 do buffer.writeu8(px,x*4+3,buffer.readu8(a,x)) end
 			if y%256==255 then task.wait() end
 		end
-		local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
-		im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-		sheet=frozen(im)
+		sheet=printed(w,h,px)
 	end)
 	if not ok then warn("[Ink] ",err) end
 	building=nil
@@ -194,9 +220,7 @@ local function room(name)
 		end
 		if y%128==127 then task.wait() end
 	end
-	local im=AssetService:CreateEditableImage({Size=Vector2.new(n,n)})
-	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-	return frozen(im)
+	return printed(n,n,px)
 end
 function I.picture(name)
 	while pictures[name]==false do task.wait() end
@@ -219,9 +243,7 @@ function I.picture(name)
 			local a,b=buffer.readu8(s,i),buffer.readu8(s,n+i)
 			buffer.writeu32(px,i*4,bit32.bor(bit32.band(a,15)*17,bit32.lshift(bit32.rshift(a,4)*17,8),bit32.lshift(bit32.band(b,15)*17,16),bit32.lshift(bit32.rshift(b,4)*17,24)))
 		end
-		local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
-		im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-		pictures[name]=frozen(im)
+		pictures[name]=printed(w,h,px)
 	end)
 	if not ok then warn("[Ink] ",name,err) end
 	if pictures[name]==false then pictures[name]=nil end
@@ -262,9 +284,7 @@ local function unfold(name)
 			if i%200000==199999 then task.wait() end
 		end
 	end
-	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
-	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-	return frozen(im)
+	return printed(w,h,px)
 end
 -- (DEV 27/12) The halftone at the head of the pages of night, by the DESIGN's own rule (tools/design/atelier_v6/screens8.py,
 -- `nightpage`): staggered rows, each dot larger towards the right and the top. A picture of dots cannot be stretched: it is
@@ -302,9 +322,7 @@ local function band(name)
 			end
 		end
 	end
-	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
-	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-	return frozen(im)
+	return printed(w,h,px)
 end
 -- (DEV 27/12) A stroke along a way, worked out here too: the way is the page's own, no picture is stretched along it. The DESIGN's
 -- flat brush (tools/design/v4/lang.py, `stroke`): heavy where it goes up, lighter where it goes level.
@@ -358,9 +376,7 @@ local function stroke(name)
 	end
 	local px=buffer.create(w*h*4)
 	for i=0,w*h-1 do buffer.writeu32(px,i*4,bit32.bor(0xFFFFFF,bit32.lshift(buffer.readu8(seen,i),24))) end
-	local im=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})
-	im:WritePixelsBuffer(Vector2.zero,im.Size,px)
-	return frozen(im)
+	return printed(w,h,px)
 end
 -- (it yields the first time; nil when it cannot be made)
 function I.art(name)

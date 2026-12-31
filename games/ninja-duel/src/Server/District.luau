@@ -272,6 +272,9 @@ function District.dressV2(part,group,V,surfaces)
 	if mat=="uni_eau" then part.Transparency=1;part.CanCollide=false;part.CanQuery=false;return end
 	-- (25/12, the quarters' review: the street cables threw long black lines down his avenues) no shadow
 	if group=="rues" then part.CastShadow=false end
+	-- (31/12, DEV, the OUTILLEUR's line 33: shadows are two triangles in three of a street duel) nor from what can throw none one
+	-- would see: a pane lies flat on the wall that throws its own (443 of them), the ground is the ground
+	if mat=="uni_vitre" or group=="sol" then part.CastShadow=false end
 	-- (24/12, « notre patte, animé, cartoon ») konoha_v4.py's ink: a shell round each volume, its faces
 	-- turned in; Roblox culls the near ones and only the rim round the silhouette shows. It is a line:
 	-- no shadow (it would shade its own building), nothing to stand on or to hit
