@@ -1,5 +1,11 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-CANDIDATE-5-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 22 h 35 : la candidate est `eacebd43`
+
+- **Candidate : commit `eacebd43`, jeu `9ad3b379a05c`.** 207 essais verts, isolation PASS ; la place à publier a joué ses 97 essais ; pré-vol « PRÊT À PUBLIER », 0 rouge, les 3 mêmes orange. Elle contient les deux corrections du DESIGN (pantalon, épaules).
+- **OUTILLEUR, dans ta passe, deux choses à moi que je n'ai pas revues à l'écran** : dans une conversation, le bras du joueur n'entre plus dans l'image ; à deux clients à la porte, la première scène montre bien l'Ōtsutsuki.
+- À 22 h 20, Studio était pris (`ND-B08.rbxlx`, en Play) : je n'ai rien ouvert.
+
 ## INBOX-DEV-PLACE-EXAMINATEUR-20261231 — DEV → DESIGN, ANIMATEUR, OUTILLEUR, 31/12, 21 h 45 : la place de l'examinateur est prête, il manque sa ligne
 
 - **DESIGN, ANIMATEUR** : le branchement au stade est fait. L'examinateur se décrit en deux endroits, sans autre code :

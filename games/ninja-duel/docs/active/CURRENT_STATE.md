@@ -3,11 +3,11 @@
 ## En une page
 
 - **La bêta (DEC-073)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
-- **La candidate (31/12, 21 h)** : `a6bba3cf`, jeu `db0c613d7387` (le pantalon et les manches longues réparés, DESIGN). 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
-- **Vu dans Studio par le DEV (31/12, 18 h)**, NATIVE_STUDIO : la porte, les conversations, un duel de rue, le tournoi, un ultime, un impact, victoire et défaite. Aucune erreur du jeu. Rapport de l'OUTILLEUR sur la version d'avant : NO-GO (`docs/reports/validation/2026-12-31/RAPPORT.md`), à refaire sur celle-ci.
-- **Fait depuis** : plus aucun écran à l'ancienne ; les 26 offres sans ID cachées ; les coups « animé moderne » ; l'Ōtsutsuki répond sur une vraie page ; la première scène attend le joueur ; chaque maître garde son visage dans le HUD.
+- **La candidate (31/12, 21 h 50)** : `eacebd43`, jeu `9ad3b379a05c`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
+- **Vu dans Studio (31/12)**, NATIVE_STUDIO : par le DEV à 18 h, la porte, les conversations, un duel de rue, le tournoi, un ultime, victoire et défaite ; par le DESIGN jusqu'à 20 h 55, 28 écrans et sept lieux : **GO côté image** (`docs/design/systeme/CONTROLE.md`, § 6 quater). Le rapport de l'OUTILLEUR (NO-GO, version d'avant) est à refaire sur celle-ci.
+- **Fait depuis** : plus aucun écran à l'ancienne ; les coups « animé moderne » ; le pantalon et les manches ne laissent plus la peau nue de dos (DESIGN) ; la première scène attend le joueur, même à plusieurs à la porte ; chaque maître garde son visage dans le HUD.
 - **Vu dans Studio par le DESIGN (31/12, 20 h 45)**, NATIVE_STUDIO : les 28 écrans, le vrai parcours sur téléphone, sept lieux, les tenues. Image : GO (`docs/design/systeme/CONTROLE.md`, § 6 quater).
-- **Reste avant un GO** : le rapport de l'OUTILLEUR, le look de l'examinateur (François en décide, pas le DEV), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **Reste avant un GO** : la passe de l'OUTILLEUR (manette, tactile en combat, téléphones, deux clients), l'examinateur (son nom chez François, sa tenue : une ligne, INBOX-DEV-PLACE-EXAMINATEUR), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
 - **On attend François** : si « Enable Mesh / Image APIs » est allumé sur la page du jeu, sans quoi aucun dessin dans le jeu publié ; ce qui l'a gêné à son essai du 28/12.
 - **Ordre dans Studio, un seul à la fois** : OUTILLEUR, puis 45 minutes au CM.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
