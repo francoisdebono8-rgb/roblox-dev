@@ -5,6 +5,9 @@ local H=require("./Harness")
 local V=H.V
 local clock=1000
 H.workspace.GetServerTimeNow=function() return clock end
+-- (31/12) one clock for all that is loaded here: the drawing glides by os.clock, the fight by the frames played, and on a machine twice
+-- as fast as real time the body was drawn forty studs from where it stands (found by the DESIGN).
+H.envBase.os=setmetatable({clock=function() return clock end},{__index=os})
 local timers={}
 H.envBase.task={delay=function(t,fn,...) table.insert(timers,{at=clock+t,fn=fn,args=table.pack(...)}) end,spawn=function() end,defer=function() end,wait=function() return 0 end}
 local function runTimers()
@@ -59,7 +62,7 @@ local function village()
 			clock+=1/60
 			for _,s in m.sessions do if s.pilot and s.phase=="Duel" and s.human then
 				if s.pilot.actor~=s.human then s.pilot=AI.new(s.combat,s.human,77) end
-				s.pilot:update(s.combat.now);s.human.lastMove=os.clock()
+				s.pilot:update(s.combat.now);s.human.lastMove=clock
 			end end
 			m:update(1/60,clock);v.watch:update(clock);runTimers()
 			if each then each() end
@@ -237,7 +240,7 @@ test("on his screen the two of them strike, take the blows and fall; his own bod
 		look:hear({duel=folder.Name,human={id=s.human.id},bot={id=s.bot.id}},current);assert(look.data==nil,"heard in his own duel")
 		-- back in the street, the line cut: a second and a half, then nothing
 		current={phase="Selection",epoch=6};v.step(.3,frame);assert(look.data~=nil,"he walks again and sees nothing")
-		v.watch.update=none;local clockWas=os.clock();while os.clock()-clockWas<Onlooker.STALE+.05 do end;assert(look:step(current,1/60)==false and look.data==nil,"a picture that does not move any more stays")
+		v.watch.update=none;clock+=Onlooker.STALE+.05;assert(look:step(current,1/60)==false and look.data==nil,"a picture that does not move any more stays")
 	end)
 	Feedback.impact,Feedback.burst=impactWas,burstWas;Smear.step,Smear.limbs=smearWas[1],smearWas[2];H.localPlayer.Character=was;H.workspace.FindFirstChild=findWas
 	assert(ok,err)

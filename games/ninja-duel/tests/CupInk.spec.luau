@@ -213,7 +213,9 @@ test("what is read of a tournament: who meets whom, who is out and where, each s
 end)
 test("its words: names under a head and in a line, the day and the hour by his own clock, what it brings, names in two rows only where they would touch",function()
 	assert(Q.name("Sand")=="The Untouchable" and Q.name("Sand","line")=="the Untouchable" and Q.name("Sand","short")=="Untouchable");for _,id in Cup.Seats do assert(Q.name(id,"short")~="" and not string.find(Q.name(id,"short"),"^The "),id) end
-	local function at(y,mo,d,h,mi) return os.time({year=y,month=mo,day=d,hour=h,min=mi}) end
+	-- (31/12) os.time reads a table as London does, the page writes the hour of who reads it: his own offset is taken off, or this
+	-- test is red in Paris (found by the DESIGN).
+	local function at(y,mo,d,h,mi) local t=os.time({year=y,month=mo,day=d,hour=h,min=mi});local l=os.date("*t",t);return 2*t-os.time({year=l.year,month=l.month,day=l.day,hour=l.hour,min=l.min}) end
 	local now=at(2026,12,27,8,0)
 	assert(Q.when(now,13*3600)=="Sunday at 9 pm" and Q.when(now,13*3600-61)=="Sunday at 9 pm" and Q.when(now,4*3600)=="Sunday at 12 pm" and Q.when(now,16*3600)=="Monday at 12 am" and Q.when(now,25*3600+1500)=="Monday at 9:25 am",Q.when(now,13*3600-61))
 	local w=Q.week({enabled=true,open=true,["in"]=13*3600},now);assert(w[1]=="It closes on Sunday at 9 pm" and w[2]=="closes Sunday at 9 pm" and w[3]=="Closes Sunday at 9 pm")

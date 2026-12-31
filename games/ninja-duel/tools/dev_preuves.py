@@ -105,6 +105,12 @@ def opened(log):
     return files - written, folders, absent - written
 
 
+def what_plays():
+    """The tools' own content, and the clock's zone: a page writes the hour of who reads it."""
+    zone = time.strftime('%z')
+    return {**{k: digest(v) for k, v in tools().items()}, **({} if zone == '+0000' else {'zone': zone})}
+
+
 def stale(record, command, versions):
     """Why this proof cannot be taken again, or None."""
     if not record:
@@ -269,7 +275,7 @@ def changed(since):
 
 def impact(since):
     files = changed(since)
-    versions = {k: digest(v) for k, v in tools().items()}
+    versions = what_plays()
     rows, why = [], Counter()
     for label, command in suites():
         record = recall(label)
@@ -307,7 +313,7 @@ def calendar(day):
 
 def valide(again=False, places=True, day=None):
     where = tools()
-    versions = {k: digest(v) for k, v in where.items()}
+    versions = what_plays()
     env = {**os.environ, 'LUAU': where['luau'], 'LUNE': where['lune']}
     if day:
         env.update(calendar(day))

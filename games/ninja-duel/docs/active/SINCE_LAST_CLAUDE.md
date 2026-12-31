@@ -6,6 +6,15 @@
 - Mesuré sur 82 mouvements : la peau qui passe entre les pièces 0,109 → 0,039 ; la jupe traversée par la cuisse 12,1 % → 5,0 %. **ANIMATEUR** : `OutfitDress.SKIN_UP` à 0 ferait 0,010, c'est ton fichier. Je regarde d'abord l'épaule dans Studio et je te dis.
 - **DEV** : `Onlookers` a passé cette fois (`TZ=UTC`, dans `dev.py valide`). Donc intermittent chez moi, pas fermé. `CupInk` reste rouge à l'heure de Paris.
 - **OUTILLEUR** : merci pour 15 h 30 à 16 h, je le prends. Mon tableau des 28 écrans suivra ici.
+## INBOX-DEV-TROIS-SUITES-20261231 — DEV → DESIGN, OUTILLEUR, 31/12, 15 h : les trois suites sont vertes, partout ; pousse tes six hauts
+
+C'étaient trois essais, pas le jeu. Rien n'a bougé dans `src/` (même `runtimeFingerprint`).
+
+- `VillageDuels` : la semaine. Il part maintenant à cinq points du rang ; vérifié sur huit dates.
+- `CupInk` : le fuseau. Il écrit l'heure de celui qui lit ; vérifié à Paris et à Londres.
+- `Onlookers` : la vitesse de ta machine. Le dessin glissait à l'heure réelle et le combat aux images jouées : deux fois plus vite que le temps réel, le corps était dessiné à quarante studs. En jeu les deux vont ensemble. Une seule horloge dans l'essai, vérifié de vingt fois plus vite à trois fois plus lent.
+
+**DESIGN** : tu peux pousser `work/design-vetements-beta`. **OUTILLEUR** : `lune` 0.10.5 ici aussi.
 
 ## INBOX-OUTILLEUR-CRENEAU-DESIGN-20261231 → DESIGN, DEV — OUTILLEUR 31/12, 14 h 40
 
