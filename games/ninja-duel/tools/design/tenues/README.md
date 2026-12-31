@@ -7,6 +7,7 @@ Les six hauts de `Client/Cloth` (tunique, col haut, veste, haori, gi, col roulé
 | 1 | `poses.luau` (`lune run`, depuis `games/ninja-duel`) | lit les vraies animations du jeu et la garde-robe, dans `/tmp/cz` |
 | 2 | `coudre.py` | simule le tissu sur le corps unique (Blender, 90 s) |
 | 3 | `alleger.py` | le rend léger ; `--poser` écrit `src/Client/ClothData1..n` |
+| 3 bis | `coins.py --poser` | (31/12) aux épaules, la pointe du corps en blocs sortait du tissu : un point de peau. À relancer après `alleger.py --poser` |
 | 4 | `mesurer.py avant` puis `apres` | 82 animations, 8 instants, 4 côtés : la peau qui dépasse, les cuisses qui traversent |
 | 5 | `planche.py` | les deux planches avant / après |
 
