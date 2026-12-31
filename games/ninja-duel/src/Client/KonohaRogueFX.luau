@@ -158,7 +158,11 @@ function Rogue.start()
 				local tag=root:FindFirstChild("ThugTag")
 				for _,l in (tag and tag:GetChildren() or {}) do if l:IsA("TextLabel") and l.Text=="WANTED" then l.Text="HAS YOUR RYŌ" end end
 			end
+			-- (31/12) with the DESIGN's screens, what is written over him is in the street's letters
+			local function tagged(tag) pcall(function() require(script.Parent.StreetInk).tag(tag) end) end
+			tagged(root:FindFirstChild("ThugTag"))
 			model.DescendantAdded:Connect(function(d)
+				if d.Name=="ThugTag" then task.defer(tagged,d) end
 				if d:IsA("BasePart") then d.LocalTransparencyModifier=1 end
 				if d:IsA("SurfaceGui") then d.Enabled=false end
 			end)

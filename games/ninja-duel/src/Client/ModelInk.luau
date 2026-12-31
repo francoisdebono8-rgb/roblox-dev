@@ -86,6 +86,8 @@ end
 -- What can be done with him, from the card's own buttons (Shared/MastersView.card, .proctor): the first, the one that matters most
 -- of the others, then « Later ». `slot`: which of the card's buttons a stroke presses.
 P.DOES={
+	-- (31/12, the DESIGN: one of the three, met at his own home by somebody who has none yet: « One moment », for ever)
+	["HE'S MY INSPIRATION"]={icon="check",title="He's my inspiration",sub="His techniques become yours to learn"},
 	["DUEL HIM"]={sign="duels",title="Duel him",sub="Win, and his kit is yours"},
 	["TRY HIS KIT"]={sign="duels",title="Try his kit",sub="In training, nothing at stake"},
 	["YOUR FIRST DUEL"]={sign="duels",title="Your first duel",sub="Show him what you can do"},

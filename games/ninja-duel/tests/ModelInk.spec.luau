@@ -273,6 +273,34 @@ test("what each says: his line in two, what fighting like him brings; nothing in
 	assert(P.plain("Show me on THE FATED GENIUS first.")=="Show me on the Fated Genius first." and P.plain("I run.")=="I run.")
 end)
 
+-- (31/12) « One moment » is for the kits that are on their way, for nothing else
+test("whoever he goes to see at home, with whatever he has: the page knows every button of his card, and says what each does",function()
+	local n=0
+	local function look(kits_,what)
+		for id in Map.Masters do
+			local card=View.card(kits_,id)
+			for _,slot in {"primary","second","third"} do
+				local b=card[slot]
+				if b and b.label~="LOADING YOUR KITS…" then local q=P.does(b);n+=1;assert(q.title~="One moment",what..", "..id..": « "..b.label.." » is not known") end
+			end
+			local rows=P.alone(card,Map.Masters[id].place)
+			assert(#rows>=2 and rows[#rows].later and not (kits_ and rows[1].shut),what..", "..id..": "..rows[1].title)
+			for _,r in rows do assert(r.sub~="" and not string.find(r.title..r.sub,"%u%u"),r.title.." / "..r.sub) end
+		end
+	end
+	local three=Masters.Starters or {"Legion","Lion","Leaf"}
+	look({state="ready",owned={},mastery={},masters={},needStarter=true,trees={},ryo=0,style={owned={},equipped={}}},"no inspiration yet")
+	for _,first in three do
+		for _,xp in {0,40,4000} do
+			local k={state="ready",starter=first,selected=first,owned={[first]=true},mastery={[first]=xp},masters={},trees={[first]={free=if xp>0 then 2 else 0,unlocked={},active={}}},ryo=0,style={owned={},equipped={}}}
+			look(k,first.." at "..xp)
+			for id in Map.Masters do k.masters[id]={ready=true,via=first} end;look(k,first..", all of them ready for him")
+			for id in Map.Masters do k.owned[id]=true;k.mastery[id]=k.mastery[id] or 0 end;look(k,first..", all of them his")
+		end
+	end
+	local wait=View.card({state="loading"},"Leaf");assert(wait.primary.label=="LOADING YOUR KITS…" and P.does(wait.primary).title=="One moment" and P.alone(wait,"x")[1].shut);assert(n>200,n)
+end)
+
 -- ------------------------------------------------------------------ the lens
 test("the lens stands before his face, he at the place the mock-ups give him; it glides to the next, and is given back",function()
 	for _,s in {{1600,900,.27,.74,.77},{844,390,.27,.88,.885},{1024,768},{2560,1080}} do

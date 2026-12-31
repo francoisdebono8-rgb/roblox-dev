@@ -256,7 +256,7 @@ test("a friend's code: typed on the shop's linen, in the place of whoever he loo
 		local p,w,got=open(q[1],q[2],nil,q[3]);local body=bodies[1]
 		assert(not w.note.Visible and not w.asks.Visible and not w.typing)
 		w.code.button.Activated:Fire();run(1.2)
-		assert(w.typing and w.note.Visible and w.asks.Visible and w.asks.Text=="A friend's code?" and w.goWord.Text=="Join him" and w.go_.Visible and not w.ink.Visible,what)
+		assert(w.typing and w.note.Visible and w.asks.Visible and w.asks.Text=="A friend's code?" and w.goWord.Text=="Join" and w.go_.Visible and not w.ink.Visible,what)
 		assert(not w.cap.gui.Visible and not w.sub.Visible and not w.rule.Visible and not w.stage.Visible and body~=nil,what..": who he looked at is still there")
 		-- it is where the shop has its own, a finger's height at least, in the glass, clear of the red
 		local n=Gui.box(w.note);local v=p.gui.AbsoluteSize;assert(n.h>=44 and n.x+n.w<v.X and n.y>0 and n.y+n.h<Gui.box(w.button).y,what)
@@ -271,10 +271,10 @@ test("a friend's code: typed on the shop's linen, in the place of whoever he loo
 		-- those who are online go on coming; the arrows are the field's
 		local pick=w.pick;press("Right");lobby.fn("list");run(1.2);assert(w.pick==pick and w.typing and w.note.Visible)
 		-- his own code, to send
-		assert(w.other=="Get a code for him");if phone then assert(w.more.Visible and w.more.Text=="Get a code" and w.more.AbsolutePosition.X+w.more.TextBounds.X<Gui.box(w.button).x,what..": on the red");w.moreButton.Activated:Fire() else press(if q[3]=="pad" then "ButtonY" else "Q") end
+		assert(w.other=="Get a code to share");if phone then assert(w.more.Visible and w.more.Text=="Get a code" and w.more.AbsolutePosition.X+w.more.TextBounds.X<Gui.box(w.button).x,what..": on the red");w.moreButton.Activated:Fire() else press(if q[3]=="pad" then "ButtonY" else "Q") end
 		assert(#got.sent==2 and got.sent[2][1]=="Host" and got.sent[2][2].player=="Lion",what)
 		-- back: to them, not out of the page
-		p:back();run(1.2);assert(got.back==0 and not w.typing and not w.note.Visible and not w.asks.Visible and not w.told.Visible and w.cap.gui.Visible and w.stage.Visible and w.goWord.Text~="Join him",what);p:back();assert(got.back==1)
+		p:back();run(1.2);assert(got.back==0 and not w.typing and not w.note.Visible and not w.asks.Visible and not w.told.Visible and w.cap.gui.Visible and w.stage.Visible and w.goWord.Text~="Join",what);p:back();assert(got.back==1)
 		-- one of the six pressed: he looks at that one
 		w.code.button.Activated:Fire();run(.3);w.cells[2].button.Activated:Fire();run(.6);assert(not w.typing and w.pick==w.cells[2].id and w.cap.gui.Visible,what)
 		-- the page goes with it open: found as it was before

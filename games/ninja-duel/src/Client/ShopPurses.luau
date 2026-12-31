@@ -24,9 +24,9 @@ P.__index=P
 --   title  x, baseline, size; rows: x, the first one's top, the step, a sign, where the words stand from it (x, y), size, the
 --          number's right end, its size; says: x, baseline, size; go: x, y, w, h, size; key: right end, y, side
 --   code   the linen he types on: x, y, w, h, size; its line: x, baseline, size; ask: on a phone, « I have a code », after what is said
-P.WIDE={Ryo={{96,236,286,420,-1.4},{426,214,286,462,.8},{756,192,286,506,-1}},VIP={{261,214,286,462,-1.2},{591,192,286,506,1}},Mine={{426,214,286,462,-1}},sum={142,38},price={40,21},
+P.WIDE={Ryo={{96,236,286,420,-1.4},{426,214,286,462,.8},{756,192,286,506,-1}},VIP={{261,214,286,462,-1.2},{591,192,286,506,1}},Mine={{756,192,286,506,-1}},sum={142,38},price={40,21},
 	title={1112,262,27},rows={1112,306,62,32,48,24,20,1536,21},says={{436,776,18},{436,804,18}},go={1240,790,318,66,23},key={1230,810,28},code={1112,300,424,66,24,1114,404,19}}
-P.PHONE={Ryo={{28,98,166,206,-1.4},{212,88,166,226,.8},{396,78,166,246,-1}},VIP={{96,88,166,226,-1.2},{304,78,166,246,1}},Mine={{212,88,166,226,-1}},sum={72,20},price={20,14.5},
+P.PHONE={Ryo={{28,98,166,206,-1.4},{212,88,166,226,.8},{396,78,166,246,-1}},VIP={{96,88,166,226,-1.2},{304,78,166,246,1}},Mine={{396,78,166,246,-1}},sum={72,20},price={20,14.5},
 	title={590,108,17},rows={590,124,42,21,30,16,14,828,15},says={{28,350,13.5}},go={634,322,198,50,16},code={590,130,238,46,16,592,200,14},ask={300,350,14.5}}
 P.HEAVY={.62,.80,1}      -- how large the coins are on each
 P.DARK,P.WASH,P.PALE,P.SHADE=Color3.fromHex("#D9CFBB"),Color3.fromHex("#A9BBE8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#0B0F1E")

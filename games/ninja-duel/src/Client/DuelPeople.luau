@@ -162,7 +162,7 @@ function P:read()
 		local _,i=self:entry(self.pick)
 		if i then self.from=(i-1)//P.N*P.N end
 	end
-	self.other=if self.typing then (if self.kit then "Get a code for him" else nil) elseif n>P.N then "Six more" else nil
+	self.other=if self.typing then (if self.kit then "Get a code to share" else nil) elseif n>P.N then "Six more" else nil
 	local moved=false
 	for i,q in self.cells do
 		local e=self.list[self.from+i]
@@ -343,7 +343,7 @@ function P:lay(L)
 	self.goFull.Text=if a then "Challenge "..a.name else "";self.goFull.TextSize=gz
 	local named=self.goFull.TextBounds.X<=px(G[3])*P.GO+1
 	local shown=typing or a~=nil or self.alone
-	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif typing then "Join him" elseif not a then "Look for a duel" elseif pending then "Take it back" elseif not a.can then a.why or "Not now" elseif named then self.goFull.Text else "Challenge";self.goWord.TextSize=gz
+	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif typing then "Join" elseif not a then "Look for a duel" elseif pending then "Take it back" elseif not a.can then a.why or "Not now" elseif named then self.goFull.Text else "Challenge";self.goWord.TextSize=gz
 	local w,x,mid=E.stroke(self.goWord.TextBounds.X,{right=right(G[1]+G[3]),w=px(G[3]),at=.455})
 	self.go_.Visible=shown and not pending;self.ink.Visible=pending
 	self.go_.Position=UDim2.fromOffset(x,low(G[2]));self.go_.Size=UDim2.fromOffset(w,px(G[4]))

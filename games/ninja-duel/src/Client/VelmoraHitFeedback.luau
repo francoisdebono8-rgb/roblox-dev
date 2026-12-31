@@ -72,6 +72,8 @@ function Feedback.burst(position,color,damage,blocked)
 	if damage and damage>0 then
 		local bill=Instance.new("BillboardGui");bill.Size=UDim2.fromOffset(80,40);bill.StudsOffset=Vector3.new(0,2.5,0);bill.AlwaysOnTop=true;bill.Parent=anchor
 		local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.Text=string.format("-%d",math.floor(damage+.5));label.TextColor3=color;label.TextStrokeTransparency=.15;label.Font=Enum.Font.GothamBlack;label.TextScaled=true;label.Parent=bill
+		-- (31/12) with the DESIGN's screens, his numbers
+		pcall(function() if require(script.Parent.StreetInk).on() then label.FontFace=require(script.Parent.Ink).FONT.strong end end)
 		TweenService:Create(bill,TweenInfo.new(.45),{StudsOffset=Vector3.new(0,4.5,0)}):Play();TweenService:Create(label,TweenInfo.new(.45),{TextTransparency=1,TextStrokeTransparency=1}):Play()
 	end
 	Debris:AddItem(anchor,.55)

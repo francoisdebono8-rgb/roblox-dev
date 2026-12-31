@@ -5,6 +5,7 @@
 --   Street.word(label,{z,"strong"|"half",color,edge})   `edge`: the night round it (px; false: none)
 --   Street.night(frame,over)    a brush of night behind what a frame holds, in place of its box
 --   Street.linen(frame)         -> lay(w,h): a piece of linen in place of its card
+--   Street.tag(gui)             the server's own tag over a rogue, a thief, the bandit (Server/Thugs.label): once
 -- Presentation only.
 local S={}
 function S.on():boolean
@@ -27,6 +28,22 @@ function S.word(t,o:any)
 	if not line then line=Instance.new("UIStroke");line.ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual;line.Parent=t end
 	line.Color=I.C.night;line.Thickness=o[4] or 2;line.LineJoinMode=Enum.LineJoinMode.Round
 	return t
+end
+function S.tag(gui)
+	if not gui or gui:GetAttribute("Inked") or not S.on() then return end
+	gui:SetAttribute("Inked",true)
+	local C=require(script.Parent.Ink).C
+	local n=0
+	for _,t in gui:GetChildren() do
+		if t:IsA("TextLabel") then
+			n+=1
+			local name=n==1
+			S.word(t,if n==1 then {19,"strong",C.ivory} else {15,"half",C.haze})
+			-- (the server writes it again when it changes: « WANTED »)
+			local function say() local q=if name then require(script.Parent.PageMenu).words(t.Text) else S.say(t.Text);if q~=t.Text then t.Text=q end end
+			say();t:GetPropertyChangedSignal("Text"):Connect(say)
+		end
+	end
 end
 local function bare(frame)
 	frame.BackgroundTransparency=1;frame:SetAttribute("OwnColors",true)

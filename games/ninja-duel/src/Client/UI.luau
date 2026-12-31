@@ -391,7 +391,16 @@ function UI:toggleClean()
 		toast.Parent=pg
 	end
 	local line=toast:FindFirstChild("Line")
-	if line then line.Text=if self.cleanHidden then "CLEAN SCREEN  •  H: SCREEN BACK" else "SCREEN BACK" end
+	-- (31/12) with the DESIGN's screens: his night, his letters
+	local Street=require(script.Parent.StreetInk)
+	if line and Street.on() then
+		if not line:GetAttribute("Inked") then
+			line:SetAttribute("Inked",true)
+			local corner=line:FindFirstChildOfClass("UICorner");if corner then corner:Destroy() end
+			Street.night(line,46).ZIndex=0;Street.word(line,{17,"half",require(script.Parent.Ink).C.ivory,false})
+		end
+		line.Text=if self.cleanHidden then "Nothing on the screen. H brings it back" else "Everything is back"
+	elseif line then line.Text=if self.cleanHidden then "CLEAN SCREEN  •  H: SCREEN BACK" else "SCREEN BACK" end
 	toast.Enabled=true
 	local stamp=os.clock();self.cleanStamp=stamp
 	task.delay(2,function() if self.cleanStamp==stamp and toast.Parent then toast.Enabled=false end end)

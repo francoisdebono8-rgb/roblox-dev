@@ -1283,7 +1283,8 @@ local SCENES={
 		local FaceCam={new=function() return {watch=function() end,step=function() end,update=function() end} end}
 		ui:dare(duel(plate("Leaf"),plate("Mirage"),{dare={kit="Mirage",line="Show me.",lineFor=.4,vsFor=1.5,at=999.4}}),nil,nil,FaceCam,0)
 		return ui end,
-	ultime=function() local ui=interface()
+	-- (31/12 : dans les lettres du DESIGN, par-dessus son combat ; ND_UI_AVANT : celui d'avant)
+	ultime=function() local ui=if process.env.ND_UI_AVANT then interface() else new({})
 		pcall(H.load,"Client/Effects") -- (it hands UltimateFX its tools)
 		local FX=H.load("Client/UltimateFX");local fx={}
 		FX.banner(fx,process.env.ND_UI_ULTIME or "128 PALMS",roblox.Color3.fromRGB(196,200,255),30)

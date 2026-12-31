@@ -68,6 +68,29 @@ local function screenHeight()
 	local ok,h=pcall(function() return camera.ViewportSize.Y end)
 	return if ok and h and h>100 then h else 720
 end
+-- (31/12, François: « je veux pas de mix entre l'ancien style de menu et le nouveau ») While the DESIGN's fight is on, an ultimate's
+-- name and the words of its blows are cut in his letters (Client/Ink.word), on the night of his pages. nil: as before.
+local function inks()
+	local ok,I=pcall(function()
+		local Config=require(game:GetService("ReplicatedStorage").NinjaDuel.Config)
+		if Config.UI4Fight==false or not require(script.Parent.PageKit).enabled() then return nil end
+		local I=require(script.Parent.Ink)
+		return if I.ready() then I else nil
+	end)
+	return if ok then I else nil
+end
+-- (pure) A name in the letters that exist: no colon among them (« CHIDORI: RAIKIRI »).
+function UltimateFX.cutName(name) return (string.gsub(require(game:GetService("ReplicatedStorage").NinjaDuel.Text).upper(tostring(name or "")),"%s*:%s*",", ")) end
+-- A cut word in the middle of `parent`, `cap` px high, less when `room` is narrower than it.
+local function cutWord(I,parent,text,cap,color,room,props)
+	local w=I.word(parent,cap,color,props);w.set(text)
+	if w.width>room then w.gui:Destroy();w=I.word(parent,cap*room/w.width,color,props);w.set(text) end
+	return w
+end
+UltimateFX.inks,UltimateFX.cutWord=inks,cutWord
+local function cutGone(gui,time)
+	for _,d in gui:GetDescendants() do if d:IsA("ImageLabel") then K.tween(d,time,{ImageTransparency=1}) elseif d:IsA("TextLabel") then K.tween(d,time,{TextTransparency=1}) end end
+end
 -- (27/12) What follows takes the whole screen: for the two who fight, not for who walks by their duel (Client/Onlooker).
 function UltimateFX.banner(fx,name,color,time,subtitle)
 	if fx.onlooker then return nil end
@@ -81,6 +104,19 @@ function UltimateFX.banner(fx,name,color,time,subtitle)
 	local top=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),Position=UDim2.fromScale(0,0)},screen)
 	local bottom=K.new("Frame",{BackgroundColor3=Color3.new(),BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1)},screen)
 	K.tween(top,.22,{Size=UDim2.new(1,0,UltimateFX.BAR,0)});K.tween(bottom,.22,{Size=UDim2.new(1,0,UltimateFX.BAR,0)})
+	local I=inks()
+	if I then
+		-- (in the bands themselves: they close on them)
+		local h=screenHeight()
+		for _,band in {top,bottom} do band.BackgroundColor3=I.C.night;band.ClipsDescendants=true end
+		local wide=h*16/9
+		pcall(function() wide=workspace.CurrentCamera.ViewportSize.X end)
+		local w=cutWord(I,bottom,UltimateFX.cutName(name),math.clamp(h*UltimateFX.BAR*.52,20,80),color,wide*.8,{Name="Title",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,h*UltimateFX.BAR*.5),ZIndex=2})
+		if subtitle then I.text(top,subtitle,math.clamp(h*.026,14,26),"half",I.C.ivory,{Name="Count",AutomaticSize=Enum.AutomaticSize.None,Size=UDim2.new(1,0,0,h*UltimateFX.BAR),TextXAlignment=Enum.TextXAlignment.Center,ZIndex=2}) end
+		fx.ultimateScreen={screen=screen,top=top,bottom=bottom,cut=w.gui,said=name or "",ends=UltimateFX.clock()+(time or 3.4)}
+		task.delay(time or 3.4,function() UltimateFX.closeBanner(fx,screen) end)
+		return screen
+	end
 	local title=K.new("TextLabel",{BackgroundTransparency=1,Size=UDim2.fromScale(1,UltimateFX.BAR),AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,.995),
 		Font=Enum.Font.Bangers,Text=name or "",TextColor3=color,TextSize=UltimateFX.words(screenHeight()).title,TextTransparency=1,TextStrokeTransparency=.2,TextStrokeColor3=Color3.new()},screen)
 	K.tween(title,.2,{TextTransparency=0})
@@ -89,7 +125,7 @@ function UltimateFX.banner(fx,name,color,time,subtitle)
 		sub=K.new("TextLabel",{Name="Count",BackgroundTransparency=1,Size=UDim2.new(1,0,0,30),AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,22),
 			Font=Enum.Font.BuilderSansBold,Text=subtitle,TextColor3=Color3.new(1,1,1),TextSize=26,TextStrokeTransparency=.3},screen)
 	end
-	fx.ultimateScreen={screen=screen,top=top,bottom=bottom,title=title,sub=sub,ends=UltimateFX.clock()+(time or 3.4)}
+	fx.ultimateScreen={screen=screen,top=top,bottom=bottom,title=title,said=name or "",sub=sub,ends=UltimateFX.clock()+(time or 3.4)}
 	task.delay(time or 3.4,function() UltimateFX.closeBanner(fx,screen) end)
 	return screen
 end
@@ -99,9 +135,10 @@ function UltimateFX.closeBanner(fx,screen)
 	fx.ultimateScreen=nil
 	if open.screen.Parent then
 		K.tween(open.top,.2,{Size=UDim2.new(1,0,0,0)});K.tween(open.bottom,.2,{Size=UDim2.new(1,0,0,0)})
-		K.tween(open.title,.2,{TextTransparency=1})
+		if open.title then K.tween(open.title,.2,{TextTransparency=1}) end
 		-- its last word goes with it: the fight's own page comes back under it
-		if fx.ultimateWord and fx.ultimateWord.Parent then K.tween(fx.ultimateWord,.15,{TextTransparency=1,TextStrokeTransparency=1}) end
+		local last=fx.ultimateWord
+		if last and last.Parent then if last:IsA("TextLabel") then K.tween(last,.15,{TextTransparency=1,TextStrokeTransparency=1}) else cutGone(last,.15) end end
 		Debris:AddItem(open.screen,.3)
 	end
 end
@@ -221,6 +258,24 @@ function UltimateFX.textPop(fx,text,color,size,hold)
 	local sizes=UltimateFX.words(screenHeight())
 	local px=sizes[size or "word"] or sizes.word
 	if fx.ultimateWord and fx.ultimateWord.Parent then fx.ultimateWord:Destroy() end
+	local I=inks()
+	if I then
+		local wide=1280
+		pcall(function() wide=workspace.CurrentCamera.ViewportSize.X end)
+		local cap=px*.72
+		local box=K.new("Frame",{Name="Word",BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,UltimateFX.WORD_FOOT-.022),Size=UDim2.fromOffset(10,cap)},s)
+		-- (his night behind each letter: it is read on a sky as on a wall)
+		local said=UltimateFX.cutName(text)
+		local back=cutWord(I,box,said,cap,I.C.night,wide*.86,{Position=UDim2.fromOffset(math.max(2,cap*.055),math.max(2,cap*.07)),ZIndex=2})
+		local w=cutWord(I,box,said,cap,color,wide*.86,{ZIndex=3})
+		box.Size=UDim2.fromOffset(w.width,cap);back.gui.Name="Night"
+		local scale=K.new("UIScale",{Scale=1.6},box)
+		fx.ultimateWord=box
+		K.tween(scale,.12,{Scale=1})
+		task.delay(hold or .5,function() if box.Parent then cutGone(box,.2) end end)
+		Debris:AddItem(box,(hold or .5)+.3)
+		return box
+	end
 	local label=K.new("TextLabel",{Name="Word",BackgroundTransparency=1,Size=UDim2.new(1,0,0,px*1.1),AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,UltimateFX.WORD_FOOT),
 		Font=Enum.Font.Bangers,Text=text,TextColor3=color,TextSize=px*1.6,TextStrokeTransparency=0,TextStrokeColor3=Color3.new(),TextTransparency=0},s)
 	fx.ultimateWord=label
@@ -1068,7 +1123,7 @@ local function impact(fx,impact,folder)
 		K.sound(K.anchorPart(fx.folder,p),SND[impact.kind or ""] or K.SOUND.hit,if impact.heavy then .7 else .4,1+((impact.index or 0)%4)*.06,.6)
 		if impact.heavy then K.sound(K.anchorPart(fx.folder,p),K.SOUND.heavy,.55,.9) end
 		local band=fx.ultimateScreen
-		if impact.text and impact.kind~="pyramid" and not (band and UltimateFX.saidBy(band.title.Text,impact.text)) then
+		if impact.text and impact.kind~="pyramid" and not (band and UltimateFX.saidBy(band.said,impact.text)) then
 			local big=impact.kind=="clones" and #impact.text<=2
 			UltimateFX.textPop(fx,impact.text..(if big then "!" else ""),if impact.kind=="tsukuyomi" then rgb(255,60,60) else look.edge,if big then "big" else "word",if big then .32 else .55)
 		end

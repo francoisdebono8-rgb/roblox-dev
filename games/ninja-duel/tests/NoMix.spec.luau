@@ -54,6 +54,48 @@ test("he waits for a player; a duel, its end won and lost; training; the tournam
 	for _,want in {"Duel","Result","watched"} do assert(seen[want],"never seen: "..want) end
 	for _=1,10 do run(.5);clean("the tournament's end") end;S.wait(3);server:selection(who);run(.6);home();quiet()
 end)
+test("the server's tags over a rogue, a thief, the bandit; the screen hidden and back: his letters, no capitals",function()
+	local Street=H.load("Client/StreetInk")
+	local Thugs=H.load("Server/Thugs")
+	local was=H.envBase.Instance;H.envBase.Instance={new=Gui.new}
+	local root=Gui.new("Part");local ok,err=pcall(function()
+		for _,q in {{"KAZU THE CROW",nil,"Kazu the Crow","Your Ryō or a fight"},{"JIN THE QUICK","WANTED","Jin the Quick","Wanted"}} do
+			local tag=Thugs.label(root,q[1],q[2]);Street.tag(tag);Street.tag(tag)
+			local said={};for _,t in tag:GetChildren() do if t.ClassName=="TextLabel" then table.insert(said,t);assert(string.find(tostring(t.FontFace.Family),"12187365364",1,true),"old letters: "..t.Text) end end
+			assert(said[1].Text==q[3] and said[2].Text==q[4],"« "..said[1].Text.." », « "..said[2].Text.." »")
+			said[2].Text="HAS YOUR RYŌ";assert(said[2].Text=="HAS YOUR RYŌ" or said[2].Text=="Has your Ryō",said[2].Text)
+		end
+	end)
+	H.envBase.Instance=was;assert(ok,err)
+	home();press("H");run(.3);local toast=S.player:FindFirstChildOfClass("PlayerGui"):FindFirstChild("NinjaCleanToast");assert(toast and toast.Enabled and toast.Line.Text=="Nothing on the screen. H brings it back",toast and toast.Line.Text)
+	clean("the screen hidden");press("H");run(.3);assert(toast.Line.Text=="Everything is back");clean("the screen back");run(3);quiet()
+end)
+test("an ultimate: its name in its band, the words of its blows over it, in his cut letters, whole at every size; the one before with the switch off",function()
+	local U=H.load("Client/UltimateFX")
+	local kit=setmetatable({new=function(class,props,parent) local o=Gui.new(class);for k,v in props do o[k]=v end;o.Parent=parent;return o end,tween=function(o,_,props) for k,v in props do o[k]=v end end},{__index=function() return function() end end})
+	U.install({layers={}},kit)
+	local pg=S.player:FindFirstChildOfClass("PlayerGui")
+	local names={};for name in string.gmatch(require("@lune/fs").readFile("src/Server/Ultimates.luau"),'Name="([^"]+)",Reach') do table.insert(names,name) end;assert(#names==8,#names)
+	local lens=H.envBase.workspace.CurrentCamera;local was={Gui.view,lens.ViewportSize}
+	local ok,err=pcall(function()
+		for _,at in {{1600,900},{844,390},{568,320},{1024,768}} do
+			Gui.view={X=at[1],Y=at[2]};lens.ViewportSize=require("@lune/roblox").Vector2.new(at[1],at[2])
+			for _,name in names do
+				local fx={};local screen=U.banner(fx,name,H.envBase.Color3.fromRGB(200,210,255),3,"3 of 4");for _,w in {"64 PALMS","U!","FRONT LOTUS"} do
+					local box=U.textPop(fx,w,H.envBase.Color3.fromRGB(230,234,255),if w=="U!" then "big" else nil,.5)
+					Gui.settle(pg);assert(next(S.old(pg))==nil,"old letters in an ultimate: "..tostring(next(S.old(pg))))
+					local b=Gui.box(box);assert(b.x>=0 and b.x+b.w<=at[1] and b.y>0 and b.y+b.h<=at[2]*(1-U.BAR)+1,w.." at "..at[1].."x"..at[2]);assert(#box:GetDescendants()>4,"nothing is cut: "..w)
+				end
+				local t=Gui.box(fx.ultimateScreen.cut);local band=Gui.box(fx.ultimateScreen.bottom)
+				assert(t.x>=at[1]*.05 and t.x+t.w<=at[1]*.95 and t.y>=band.y and t.y+t.h<=at[2] and t.h>=14,string.format("« %s » at %dx%d: %.0f..%.0f, %.0f high",name,at[1],at[2],t.x,t.x+t.w,t.h))
+				assert(U.saidBy(fx.ultimateScreen.said,"RAIKIRI")==(string.find(name,"RAIKIRI",1,true)~=nil));screen:Destroy();local words=pg:FindFirstChild("NinjaUltimateFX");if words then words:Destroy() end
+			end
+		end
+		assert(U.cutName("CHIDORI: RAIKIRI")=="CHIDORI, RAIKIRI")
+		local Config=H.load("Shared/Config");Config.UI4Fight=false;local fx={};local screen=U.banner(fx,names[1],H.envBase.Color3.fromRGB(1,1,1),3);Config.UI4Fight=true;assert(fx.ultimateScreen.title and fx.ultimateScreen.title.Text==names[1]);screen:Destroy()
+	end)
+	Gui.view=was[1];lens.ViewportSize=was[2];assert(ok,err);quiet()
+end)
 -- (François, the same day: the players' chat, yes in the village, off in a fight; the DESIGN: never over a page)
 test("the players' chat: in the street only, never over his menu, a page, somebody who speaks to him, a duel",function()
 	local Chat=H.load("Client/VillageChat")
@@ -107,6 +149,6 @@ test("whatever he presses, with keys, a pad and a finger",function()
 	end
 	S.keys();home();quiet()
 end)
-assert(passed==6)
+assert(passed==8)
 print("NinjaDuel no old screen beside the new ones: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

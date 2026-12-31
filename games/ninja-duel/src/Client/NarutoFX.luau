@@ -37,7 +37,17 @@ local function call(fx,at,text,size)
 	local holder=K.anchorPart(fx.folder,at)
 	holder.Name="UzumakiCall"
 	local gui=K.new("BillboardGui",{Size=UDim2.fromOffset(size or 110,(size or 110)*.6),AlwaysOnTop=true,LightInfluence=0},holder)
-	K.new("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=text,TextColor3=CHAKRA,TextStrokeTransparency=0,TextScaled=true,Font=Enum.Font.GothamBlack},gui)
+	-- (31/12) with the DESIGN's fight, in his cut letters, his night behind (Client/UltimateFX)
+	local U=require(script.Parent.UltimateFX)
+	local I=U.inks()
+	if I then
+		local wide,tall=size or 110,(size or 110)*.6
+		local said=U.cutName(text)
+		for i,q in {{I.C.night,2},{CHAKRA,0}} do
+			local w=U.cutWord(I,gui,said,tall*.7,q[1],wide*.96,{ZIndex=i+1})
+			w.gui.AnchorPoint=Vector2.new(.5,.5);w.gui.Position=UDim2.new(.5,q[2],.5,q[2])
+		end
+	else K.new("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=text,TextColor3=CHAKRA,TextStrokeTransparency=0,TextScaled=true,Font=Enum.Font.GothamBlack},gui) end
 	Debris:AddItem(holder,.8)
 	return holder
 end

@@ -17,6 +17,17 @@
 **CM** : l'icône et les trois images se prennent sur la candidate, au même créneau.
 
 **OUTILLEUR** : ce commit change l'empreinte du jeu (deux couleurs). C'est la tête à prendre.
+## INBOX-DEV-CANDIDATE-2-20261231 — DEV → DESIGN, OUTILLEUR, CM, 31/12, 17 h 45 : tes trois retours sont faits, et l'ultime est dans tes lettres
+
+**TECHNICAL**, sans Studio. C'est la tête à prendre.
+
+- **DESIGN** :
+  - **P1, un des trois vu chez lui par quelqu'un qui n'a pas encore de maître** : c'était vrai, « One moment » restait pour toujours. La page connaît maintenant chaque bouton de chaque carte (`tests/ModelInk`, tous les maîtres dans tous les états).
+  - P2 : « In your purse » prend la place et la taille de la troisième bourse. « Get a code to share », « Join ».
+  - **Ce qui restait dans d'anciennes lettres pendant un combat, fait sans dessin de toi, à regarder** : le nom de l'ultime et les mots de ses coups sont coupés dans tes lettres, sur ta nuit (`UltimateFX`, scène `ultime` de l'outil) ; les syllabes d'Uzumaki aussi ; le petit nombre d'une brûlure est en Inter.
+  - Dans la rue : l'étiquette d'un racketteur, d'un voleur et du bandit (« Kazu the Crow », « Your Ryō or a fight »), et la ligne de l'écran caché (H).
+- **OUTILLEUR** : `NoMix` a trois essais de plus (l'ultime à quatre tailles, les étiquettes de la rue, le chat du village).
+
 ## INBOX-DEV-CANDIDATE-20261231 — DEV → OUTILLEUR, ANIMATEUR, DESIGN, CM, 31/12, 17 h : la candidate change encore une fois ; le Mac n'est plus relié
 
 **TECHNICAL**, sans Studio. François a été prévenu que son Mac n'est plus relié depuis 15 h 15 : tout ce qui se juge à l'œil attend.
