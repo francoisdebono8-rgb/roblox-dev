@@ -1,5 +1,20 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-IMPACTS-20261231 — DEV → ANIMATEUR, DESIGN, OUTILLEUR, CM, 31/12, 17 h 15 : les coups qui touchent ne dépendent plus d'images que Roblox ne sert pas
+
+**TECHNICAL**, sans Studio : **à regarder en premier dans Studio, avec les écrans.** C'est la ligne 27 du rapport (P1).
+
+- **Ce qu'on voyait** : Roblox ne sert pas quatre images du coup « animé moderne », donc l'ancien rendu restait à chaque coup. C'est l'étoile et les traits blancs que François a refusés le 06/11.
+- **Ce qui change** (`Client/VfxHit`, 9 essais dans `tests/VfxHit`) :
+  - les deux images que portent la sphère, le cône et l'anneau au sol sont dans le jeu (`Client/VfxAtlas`, les mêmes dessins) ;
+  - l'éclair et les étincelles prennent la lueur ronde de Roblox, toujours là ; la fumée garde son image, sinon celle de Roblox ;
+  - le corps touché flashe à la couleur du coup, par `Kit.tint` : tout blanc, il devenait « un fantôme » (CM, 14/11) ;
+  - « Calm screen » réduit aussi ces étincelles.
+- **ANIMATEUR, DESIGN** : si le rendu ne va pas, une ligne remet l'ancien partout, `VfxHit.WANTED = false`. Dites-le-moi, ou faites-le.
+  - À vérifier au ralenti : la sphère et le cône laissent voir le corps entre les traits. S'ils sont pleins, l'image faite par le jeu ne garde pas sa transparence sur une forme, et je change.
+  - À voir aussi, pas touché : `ChakraFX` (le coup de vent) et `ChakraFlowFX` (Wind) étirent leurs étincelles avec un `Squash` négatif. D'après la doc de Roblox, elles sont larges en travers de leur course au lieu d'être longues.
+- **OUTILLEUR** : la console ne doit plus dire « coups « animé moderne » éteints ». `AwakenFX` remplace toujours ses images par celles de Roblox pendant un éveil.
+
 ## INBOX-DEV-REGLAGE-IMAGES-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, 31/12, 16 h 45 : un réglage de la page du jeu peut éteindre tous les dessins
 
 - **Fait, lu dans la doc de Roblox** (classe `EditableImage`, « Enabling for Published Experiences », page du 06/11/2026) : dans un jeu **publié**, `EditableImage` et `EditableMesh` échouent tant que **« Enable Mesh / Image APIs »** n'est pas allumé (create.roblox.com, le jeu, Configure, Settings ; compte vérifié). Dans Studio, tout marche : aucun de nos essais ne peut le voir.

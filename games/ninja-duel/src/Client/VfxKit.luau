@@ -27,6 +27,8 @@ Kit.IDS={
 	ring="",      -- nd_ring.png        shock ring (white)
 	streak="",    -- nd_streak.png      spark streak (white)
 	lightning="", -- nd_lightning_flip.png 2x2 flipbook (white)
+	windband="",  -- tx_streak_band.png  wind strokes round an impact's sphere and cone (Client/VfxHit)
+	groundband="",-- tx_ring_band.png    the dust ring on the floor (Client/VfxHit)
 }
 local BUILTIN={
 	glow="rbxasset://textures/particles/forcefield_glow_main.dds",

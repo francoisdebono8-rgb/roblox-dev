@@ -1089,7 +1089,8 @@ function FX:impact(impact,folder)
 		local victim=modelFor(folder,impact.victim)
 		local dir=impact.direction
 		if not dir or dir.Magnitude<.05 then dir=Vector3.xAxis end
-		animeHit=pcall(VfxHit.hit,VfxHit.STYLE[style],position,{dir=dir,victim=victim,ignore={folder,self.folder}})
+		-- (31/12) not twice on a body the client already flashed when it guessed the blow
+		animeHit=pcall(VfxHit.hit,VfxHit.STYLE[style],position,{dir=dir,victim=if impact.tinted then nil else victim,ignore={folder,self.folder}})
 	end
 	-- (Reference quality) the struck body flashes: red on a blow, gold on a
 	-- guard, longer and stronger the harder it was.

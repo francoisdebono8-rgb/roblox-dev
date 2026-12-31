@@ -45,6 +45,7 @@ run Locomotion "$LUNE" run tests/Locomotion.spec.luau
 run BodyRange  "$LUNE" run tests/BodyRange.spec.luau
 run Film10Feet "$LUNE" run tests/Film10Feet.spec.luau
 run AwakenFX "$LUNE" run tests/AwakenFX.spec.luau
+run VfxHit "$LUNE" run tests/VfxHit.spec.luau
 run LightBudget "$LUNE" run tests/LightBudget.spec.luau
 run Lightning "$LUNE" run tests/Lightning.spec.luau
 run Sharingan "$LUNE" run tests/Sharingan.spec.luau

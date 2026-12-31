@@ -3,7 +3,7 @@
 --
 -- Choix de François (14 h 05) : le modèle est l'animé moderne de Roblox
 -- (Jujutsu Shenanigans, The Strongest Battlegrounds). Un impact se lit en
--- mouvement : la cible flashe en blanc, un éclair rond, une sphère de traits
+-- mouvement : la cible flashe, un éclair rond, une sphère de traits
 -- de vent qui tourne, un cône de souffle qui traverse la cible dans le sens
 -- du coup, des étincelles projetées vers l'arrière, et au sol un anneau de
 -- poussière et un cratère de dalles. Pas d'étoile, pas de Neon uni.
@@ -14,17 +14,29 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local VfxMesh = require(script.Parent.VfxMesh)
+local Kit = require(script.Parent.VfxKit)
 local K = VfxMesh._k
 
 local VfxHit = {}
 
+-- (31/12, DEV) Le coup ne dépend plus d'un envoi. Dans Studio (23/12, 31/12)
+-- Roblox ne servait pas quatre de ces images, et l'ancien rendu restait :
+-- l'étoile et les traits blancs que François a refusés le 06/11.
+--  - les deux bandes que portent les formes sont dans le jeu (Client/VfxAtlas,
+--    les mêmes images) ; l'image envoyée ne sert que si Roblox refuse les nôtres ;
+--  - l'éclair et les étincelles prennent la lueur ronde de Roblox, toujours là
+--    (étirée le long de sa course, une lueur est un trait effilé) ;
+--  - la fumée garde son image, sinon celle de Roblox.
+local GLOW = "rbxasset://textures/particles/forcefield_glow_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local TEX = {
 	streak = "rbxassetid://114052840081545",
-	glow = "rbxassetid://106966465851735",
+	glow = GLOW,
 	ringband = "rbxassetid://103142974880636",
-	spark = "rbxassetid://79205682571618",
+	spark = GLOW,
 	smoke = "rbxassetid://74803998450943",
 }
+local BAND: { [string]: string } = { streak = "windband", ringband = "groundband" }
 local WHITE = Color3.new(1, 1, 1)
 -- Coup sans chakra : blanc chaud ; avec chakra, la couleur de la nature.
 VfxHit.NeutralTint = Color3.fromRGB(255, 200, 130)
@@ -52,7 +64,8 @@ end
 local function fireAt(pe: ParticleEmitter, cf: CFrame, count: number)
 	local att = pe.Parent :: Attachment
 	att.WorldCFrame = cf
-	do local ndCount=count;pe:Emit(ndCount);pcall(pe.SetAttribute,pe,"NDEmitCount",ndCount);pcall(pe.SetAttribute,pe,"NDEmit",os.clock()) end
+	-- (31/12) « Calm screen » : moins de particules, comme les autres effets
+	do local ndCount=math.max(1,math.floor(count*(Kit.amount or 1)+.5));pe:Emit(ndCount);pcall(pe.SetAttribute,pe,"NDEmitCount",ndCount);pcall(pe.SetAttribute,pe,"NDEmit",os.clock()) end
 end
 
 -- Repère dont l'axe +Y suit la direction du coup (les émetteurs tirent vers « Top »).
@@ -66,7 +79,7 @@ local function glow(at: Vector3, tint: Color3, s: number)
 		e.Texture = TEX.glow
 		e.Lifetime = NumberRange.new(0.09)
 		e.Speed = NumberRange.new(0)
-		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 5 * s), NumberSequenceKeypoint.new(0.4, 6.5 * s), NumberSequenceKeypoint.new(1, 7 * s) })
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4.2 * s), NumberSequenceKeypoint.new(0.4, 5.6 * s), NumberSequenceKeypoint.new(1, 6 * s) })
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.15), NumberSequenceKeypoint.new(1, 1) })
 		e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(1, tint) })
 		e.LightEmission = 1
@@ -84,7 +97,8 @@ local function sparks(at: Vector3, dir: Vector3, tint: Color3, s: number, count:
 		e.Drag = 9
 		e.SpreadAngle = Vector2.new(32, 32)
 		e.Orientation = Enum.ParticleOrientation.VelocityParallel
-		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.8 * s), NumberSequenceKeypoint.new(0.5, 2.2 * s), NumberSequenceKeypoint.new(1, 0) })
+		e.Squash = NumberSequence.new(1.6)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2 * s), NumberSequenceKeypoint.new(0.5, 0.95 * s), NumberSequenceKeypoint.new(1, 0) })
 		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0), NumberSequenceKeypoint.new(1, 1) })
 		e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(1, tint) })
 		e.LightEmission = 1
@@ -97,9 +111,13 @@ local function dust(ground: Vector3, dir: Vector3, groundColor: Color3, s: numbe
 	local c = groundColor:Lerp(WHITE, 0.3)
 	local key = string.format("dust|%.2f|%s", s, tostring(c))
 	local pe = emitter(key, function(e)
-		e.Texture = TEX.smoke
-		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
-		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		if VfxHit.missing and VfxHit.missing[TEX.smoke] then
+			e.Texture = SMOKE
+		else
+			e.Texture = TEX.smoke
+			e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+			e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		end
 		e.Lifetime = NumberRange.new(0.5, 0.75)
 		e.Speed = NumberRange.new(9 * s, 15 * s)
 		e.Drag = 4
@@ -118,13 +136,28 @@ local function dust(ground: Vector3, dir: Vector3, groundColor: Color3, s: numbe
 end
 
 -- -------------------------------------------------------------- formes
+-- L'image d'une forme : la nôtre, sinon celle envoyée si Roblox la sert. Sans
+-- aucune des deux, la forme serait une boule unie : elle ne se montre pas.
+local function dress(p: MeshPart, name: string): boolean
+	if Kit.has(BAND[name]) then
+		p.TextureContent = Kit.content(BAND[name])
+		return true
+	end
+	local id = (TEX :: { [string]: string })[name]
+	if VfxHit.missing and VfxHit.missing[id] then
+		p:Destroy()
+		return false
+	end
+	p.TextureID = id
+	return true
+end
+
 local function shockSphere(at: Vector3, dir: Vector3, tint: Color3, s: number, life: number)
 	local p = K.spawn("ND_ShockSphere")
-	if not p then
+	if not p or not dress(p, "streak") then
 		return
 	end
 	p.Material = Enum.Material.Neon
-	p.TextureID = TEX.streak
 	p.Color = WHITE:Lerp(tint, 0.25)
 	p.Transparency = 0.02
 	local cf = along(at, dir)
@@ -137,11 +170,10 @@ end
 
 local function windCone(at: Vector3, dir: Vector3, tint: Color3, s: number, life: number)
 	local p = K.spawn("ND_WindCone")
-	if not p then
+	if not p or not dress(p, "streak") then
 		return
 	end
 	p.Material = Enum.Material.Neon
-	p.TextureID = TEX.streak
 	p.Color = WHITE:Lerp(tint, 0.15)
 	p.Transparency = 0.02
 	local cf = along(at - dir * 0.4, dir)
@@ -159,15 +191,11 @@ end
 
 local function groundRing(ground: Vector3, groundColor: Color3, s: number, life: number)
 	-- (23/11) sans sa texture l'anneau serait une bague unie : la poussière suffit
-	if VfxHit.missing and VfxHit.missing[TEX.ringband] then
-		return
-	end
 	local p = K.spawn("ND_RingFlat")
-	if not p then
+	if not p or not dress(p, "ringband") then
 		return
 	end
 	p.Material = Enum.Material.Neon
-	p.TextureID = TEX.ringband
 	p.Color = groundColor:Lerp(WHITE, 0.55)
 	p.Transparency = 0.15
 	local cf = CFrame.new(ground + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, math.random() * 6.28, 0)
@@ -178,26 +206,10 @@ local function groundRing(ground: Vector3, groundColor: Color3, s: number, life:
 	K.expire(p, life + 0.05)
 end
 
--- La cible flashe en blanc (contour à la couleur du coup), puis s'efface.
-function VfxHit.flash(model: Instance?, tint: Color3, hold: number, fade: number)
-	if not model then
-		return
-	end
-	local h = Instance.new("Highlight")
-	h.FillColor = WHITE
-	h.OutlineColor = tint
-	h.FillTransparency = 0
-	h.OutlineTransparency = 0.2
-	h.DepthMode = Enum.HighlightDepthMode.Occluded
-	h.Adornee = model
-	h.Parent = model
-	task.delay(hold, function()
-		local tw = TweenService:Create(h, TweenInfo.new(fade, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FillTransparency = 1, OutlineTransparency = 1 })
-		tw:Play()
-		tw.Completed:Once(function()
-			h:Destroy()
-		end)
-	end)
+-- La cible flashe à la couleur du coup. (31/12) Par le même geste que les autres
+-- coups (Kit.tint) : tout blanc, « le perso touché devient un fantôme » (CM, 14/11).
+function VfxHit.flash(model: Instance?, tint: Color3)
+	Kit.tint(model, tint, 0.1, 0.3)
 end
 
 -- Lumière d'impact : éclaire les deux corps une fraction de seconde.
@@ -219,28 +231,34 @@ end
 
 export type HitOpts = { dir: Vector3?, tint: Color3?, victim: Instance?, ignore: { Instance }? }
 
-local WEIGHT: { [string]: { s: number, sparks: number, cone: boolean, ground: boolean, crater: boolean, hold: number } } = {
-	light = { s = 0.55, sparks = 4, cone = false, ground = false, crater = false, hold = 0.03 },
-	medium = { s = 0.78, sparks = 7, cone = true, ground = false, crater = false, hold = 0.04 },
-	heavy = { s = 1, sparks = 10, cone = true, ground = true, crater = false, hold = 0.05 },
-	slam = { s = 1.1, sparks = 12, cone = true, ground = true, crater = true, hold = 0.06 },
-	ko = { s = 1.35, sparks = 14, cone = true, ground = true, crater = true, hold = 0.07 },
+local WEIGHT: { [string]: { s: number, sparks: number, cone: boolean, ground: boolean, crater: boolean } } = {
+	light = { s = 0.55, sparks = 4, cone = false, ground = false, crater = false },
+	medium = { s = 0.78, sparks = 7, cone = true, ground = false, crater = false },
+	heavy = { s = 1, sparks = 10, cone = true, ground = true, crater = false },
+	slam = { s = 1.1, sparks = 12, cone = true, ground = true, crater = true },
+	ko = { s = 1.35, sparks = 14, cone = true, ground = true, crater = true },
 }
 
--- Interrupteur général (repli sur les anciens effets si false).
--- (23/11, DEV, à l'intégration) Éteint jusqu'à ce que Roblox serve ses
--- images et ses formes (VfxHit.check) : dans Studio le 23/11, des images du
--- 06/11 n'étaient pas servies (AwakenFX) ; un coup sans elles serait une
--- boule unie, l'ancien rendu reste alors.
+-- Interrupteur général : false garde l'ancien rendu partout (une ligne à
+-- changer si l'image n'en veut pas).
+VfxHit.WANTED = true
+-- (23/11, DEV, à l'intégration) Éteint jusqu'à ce que ses formes et ses images
+-- soient là (VfxHit.check, au démarrage) : un coup sans elles serait une boule unie.
 VfxHit.enabled = false
 VfxHit.TEX = TEX
 VfxHit.checked = nil :: string?
 VfxHit.missing = nil :: { [string]: boolean }?
+-- Le coup lui-même : sans ces deux formes, pas de rendu « animé moderne ». Les
+-- autres (anneau, dalles, éclats) se sautent une à une.
+VfxHit.CORE = { "ND_ShockSphere", "ND_WindCone" }
 function VfxHit.check(provider: ContentProvider?)
 	local cp = provider or game:GetService("ContentProvider")
-	local list = {}
-	for _, id in TEX do
-		table.insert(list, id)
+	-- ce qui vient encore de Roblox : la fumée, et les bandes si les nôtres sont refusées
+	local list = { TEX.smoke }
+	for name, band in BAND do
+		if not Kit.has(band) then
+			table.insert(list, (TEX :: { [string]: string })[name])
+		end
 	end
 	table.sort(list)
 	local failed: { string } = {}
@@ -251,7 +269,9 @@ function VfxHit.check(provider: ContentProvider?)
 			end
 		end)
 	end)
-	if ok and #failed > 0 then
+	if not ok then
+		failed = list
+	elseif #failed > 0 then
 		-- une seconde fois pour celles que Roblox est encore en train de générer
 		task.wait(3)
 		local still: { string } = {}
@@ -264,13 +284,24 @@ function VfxHit.check(provider: ContentProvider?)
 		end)
 		failed = still
 	end
+	VfxHit.missing = {}
+	for _, id in failed do
+		VfxHit.missing[id] = true
+	end
 	-- les formes (VfxMesh) : chargées au démarrage, attendues 8 s au plus
-	local want = 0
+	local function shaped(): boolean
+		for _, name in VfxHit.CORE do
+			if not VfxMesh.built[name] then
+				return false
+			end
+		end
+		return true
+	end
+	local want, have = 0, 0
 	for _ in VfxMesh.MESH do
 		want += 1
 	end
 	local t0 = os.clock()
-	local have = 0
 	repeat
 		have = 0
 		for _ in VfxMesh.built do
@@ -281,21 +312,12 @@ function VfxHit.check(provider: ContentProvider?)
 		end
 		task.wait(0.25)
 	until os.clock() - t0 > 8
-	-- l'anneau au sol (ringband) peut manquer : il est sauté ; les autres sont
-	-- le coup lui-même (la sphère, le cône, l'éclair, les étincelles, la fumée)
-	VfxHit.missing = {}
-	local core = 0
-	for _, id in failed do
-		VfxHit.missing[id] = true
-		if id ~= TEX.ringband then
-			core += 1
-		end
-	end
-	VfxHit.enabled = ok and core == 0 and have >= want
+	local worn = Kit.has(BAND.streak) or not VfxHit.missing[TEX.streak]
+	VfxHit.enabled = VfxHit.WANTED and worn and shaped()
 	VfxHit.checked = if VfxHit.enabled
 		then "ok"
 		else string.format("off: %d images not served (%s), %d/%d shapes", #failed, table.concat(failed, " "), have, want)
-	if not VfxHit.enabled then
+	if VfxHit.WANTED and not VfxHit.enabled then
 		warn("[VfxHit] coups « animé moderne » éteints, l'ancien rendu reste : " .. VfxHit.checked)
 	end
 	return VfxHit.enabled
@@ -314,7 +336,7 @@ function VfxHit.hit(weight: string, at: Vector3, opts: HitOpts?)
 	local dir = o.dir or Vector3.new(1, 0, 0)
 	dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.new(1, 0, 0)
 	local s = w.s
-	VfxHit.flash(o.victim, tint, w.hold, 0.14 + 0.06 * s)
+	VfxHit.flash(o.victim, tint)
 	glow(at, tint, s)
 	light(at, tint, s)
 	sparks(at, dir, tint, s, w.sparks)

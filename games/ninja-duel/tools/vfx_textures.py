@@ -317,6 +317,9 @@ PACK = [  # name, file, size (w, h), palette colours
     ("ring", "nd_ring", (128, 128), 16),
     ("streak", "nd_streak", (32, 128), 16),
     ("lightning", "nd_lightning_flip", (256, 256), 16),
+    # (31/12, DEV) what the shapes of an impact wear (Client/VfxHit): Roblox did not serve them
+    ("windband", "../vfx3/tx_streak_band", (256, 128), 16),
+    ("groundband", "../vfx3/tx_ring_band", (256, 64), 16),
 ]
 B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 

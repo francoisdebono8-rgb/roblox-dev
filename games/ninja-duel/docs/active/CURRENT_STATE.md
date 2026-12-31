@@ -7,9 +7,10 @@
 - **Fait depuis, sans Studio (DEV, 31/12)** : les nouveaux écrans sont allumés pour tous, les neuf endroits restés à l'ancienne sont refaits, les 26 offres sans ID sont cachées. **TECHNICAL : rien de cela n'a été vu dans Studio.**
 - **Reste avant un GO** : le tableau des 28 écrans du DESIGN, un passage dans Studio, la place à publier avec ses propres essais (`dev.py valide --tout` sur le commit choisi).
 - **Jeu public** : v36 du 04/11. Aucune publication sans le go de François (DEC-056, DEC-071).
-- **Branche commune** : passe commune 6. Dernier commit qui change le jeu : `25da0d4f` (27/12), 202 essais verts, quatre places construites. TECHNICAL seulement : les écrans du DESIGN, les lieux de duel réparés et le jeu à deux joueurs n'ont pas été vus dans Studio.
+- **Branche commune** : la candidate de la bêta est le dernier commit qui change le jeu (`git log -1 --format=%h -- src assets build.py vendor`) ; 206 essais verts, quatre places construites. TECHNICAL seulement : les nouveaux écrans, les lieux de duel réparés et le jeu à deux joueurs n'ont pas été vus dans Studio.
 - **On attend François** : ce qui l'a gêné à son essai du 28/12 (tenue, gestes, village), puis son go.
-- **On attend Studio** : le DEV passe en premier, puis l'ANIMATEUR, puis le DESIGN, un seul à la fois.
+- **On attend le Mac de François** (plus relié depuis le 31/12, 15 h 15) : le DESIGN regarde les écrans, puis l'OUTILLEUR fait son dernier passage, puis le CM a 45 minutes ; un seul à la fois.
+- **On attend aussi de François** : si « Enable Mesh / Image APIs » est allumé sur la page du jeu. Sans lui, aucun dessin dans le jeu publié (INBOX-DEV-REGLAGE-IMAGES-20261231).
 - **Au DEV seulement** : règles, combat, données. Carte, tenues, bâtiments : ANIMATEUR. Écrans, direction artistique : DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.
 
