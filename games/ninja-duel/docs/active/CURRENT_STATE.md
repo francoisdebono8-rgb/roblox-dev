@@ -2,6 +2,7 @@
 
 ## En une page
 
+- **Validation bêta (OUTILLEUR, 31/12, 15 h)** : NO-GO pour l'instant (`docs/reports/validation/2026-12-31/RAPPORT.md`). Moteur, parcours, multijoueur à deux (défi, revanche, déconnexion) et tactile : PASS. Bloquent : la release sans ses essais, les 26 offres sans ID (François), `UI4` (François).
 - **Jeu public** : v36 du 04/11. Aucune publication sans le go de François (DEC-056, DEC-071).
 - **Branche commune** : passe commune 6. Dernier commit qui change le jeu : `25da0d4f` (27/12), 202 essais verts, quatre places construites. TECHNICAL seulement : les écrans du DESIGN, les lieux de duel réparés et le jeu à deux joueurs n'ont pas été vus dans Studio.
 - **Les nouveaux écrans** sont derrière `UI4` (`Shared/Config`) : allumés dans la place du Mac, éteints dans la version publique.

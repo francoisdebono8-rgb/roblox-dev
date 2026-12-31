@@ -1,0 +1,94 @@
+# Validation de la bêta — rapport unique (OUTILLEUR, 31/12/2026, 15 h)
+
+Mesures de Claude (TECHNICAL / NATIVE_STUDIO). Ce n'est pas l'avis de François : son essai humain reste à part.
+
+## Verdict : NO-GO pour l'instant
+
+Trois points bloquent la publication (P0) :
+
+1. **La place à publier n'a pas joué ses essais.** Le pré-vol est rouge sur « Essais », car ma place est construite ici sans luau ni lune.
+   - Sur le même arbre du jeu (`7a933992`), le DESIGN a obtenu `dev.py valide` BON, 204 suites sur 204.
+   - Le DEV a fermé les trois suites rouges (`eeafbf1b`) : `VillageDuels`, `CupInk` et `Onlookers` étaient des défauts des essais, pas du jeu.
+   - Reste à construire la release avec ses suites : sur le Mac, ou en CI.
+   - La CI n'avait fini aucune série depuis le 26/12, car chaque envoi annulait la série en cours. C'est corrigé ici : la série en cours va jusqu'au bout, une seule attend derrière.
+2. **26 offres affichées sans ID**, toutes en SOON. Le pré-vol est rouge. C'est à François de trancher : cacher ces offres pour la bêta, ou créer les produits.
+3. **La direction artistique n'est pas homogène.** La version publique a `UI4` éteint, donc l'ancien style.
+   - Avec `UI4` allumé, quatre écrans restent dans l'ancien style (DESIGN).
+   - Deux d'entre eux sont des P0 du DEV : la carte d'un maître chez lui, et l'attente d'un autre joueur.
+   - C'est à François de trancher : `UI4` allumé ou éteint pour la bêta.
+
+Le moteur, le parcours et le multijoueur tiennent. Ce qui empêche le GO, ce sont la preuve par les essais, la boutique et l'image.
+
+## Version
+
+- **Candidate : runtime `7a93399230c3`**, construite à `762134bb`. `eeafbf1b` (le DEV, 15 h) ne change que des essais : même runtime.
+  - Les quatre profils (release, debug, qa, capture) ont le même runtime, et `sourceDirty=false`.
+  - Le pré-vol confirme la ligne de version.
+- **Le parcours, le multijoueur et les appareils ont été mesurés sur le runtime précédent**, `66f9bb55eb3c` (places `dc5003a5`, puis `41f0d105`).
+  - Entre `66f9bb55` et `7a933992`, seuls les vêtements du client changent (`Client/Cloth*.luau`, les six hauts du DESIGN). Seules les tenues ont été rejouées sur `762134bb`.
+- Studio : une seule fenêtre à moi à la fois.
+  - Le 31/12 vers 14 h 55, une fenêtre du CM (`CM_GETUP_tournage.rbxlx`) s'est ouverte pendant mon créneau.
+  - La copie de travail `LAB/robots/NinjaDuel-partie.rbxlx` est reconstruite depuis `dist/` à chaque candidate, jamais enregistrée par Studio.
+
+## Tableau des essais
+
+Sévérités : P0 bloque la sortie, P1 la dégrade fortement, P2 peut attendre.
+
+| # | Essai | Résultat | Preuve | Version | Propriétaire | Sév. |
+|---|---|---|---|---|---|---|
+| 1 | Quatre profils, un seul commit et un seul runtime | PASS | `dist/*.json`, pré-vol « Version » | 762134bb | OUTILLEUR | – |
+| 2 | Essais Python (17), isolation des builds, docs, architecture | PASS | sortie locale | 762134bb | OUTILLEUR | – |
+| 3 | Suites Luau sur la candidate | PASS chez le DESIGN, à confirmer sur la place à publier | DESIGN : `dev.py valide` BON, 204/204, runtime `7a933992` ; DEV : les trois rouges fermées (`eeafbf1b`, essais seulement) ; pas de luau ni lune ici ; CI corrigée | 7a933992 | DEV + OUTILLEUR | P0 tant que la release n'a pas joué ses essais |
+| 4 | Pré-vol de publication | FAIL (2 rouges) | `preflight.md` | 762134bb | François (offres), DEV (essais) | P0 |
+| 5 | Intro : chemin, bandit, coach, victoire | PASS | console `NinjaDuelFirst` : début 23,8 s, coup 56,3 s, victoire 93,4 s (latence de l'outil comprise) | 66f9bb55 | – | – |
+| 6 | Le combat du bandit traverse les arbres ; la caméra fait face à un arbre au début de la manche | FAIL | captures du parcours | 66f9bb55 | DEV + ANIMATEUR | P1 |
+| 7 | Création, porte, inspiration, premier duel | PASS | +180 Ryō, ACADEMY GRADUATE | 66f9bb55 | – | – |
+| 8 | Premier duel : Minato entre dans le mur d'une maison, des villageois marchent dans l'anneau | FAIL | captures | 66f9bb55 | DEV + ANIMATEUR | P1 |
+| 9 | Revanche, défaite 0-2, retour à Konoha, menu | PASS | +20 Ryō, conseil affiché | 66f9bb55 | – | – |
+| 10 | Arbre de compétences (maîtrise) | PASS (ancien style) | « Cheaper Dynamic Entry » appris | 66f9bb55 | DESIGN (style) | P1 avec #3 du verdict |
+| 11 | Achat en Ryō (masque 250) et équipement | PASS | confirmation, 10 Ryō restants, OWNED | 66f9bb55 | – | – |
+| 12 | Défi de rue (E), The 8 → 1/8 BEATEN | PASS | robot `joueur`, 2-0, +60 Ryō | 66f9bb55 | – | – |
+| 13 | Portraits de The 8 mal cadrés (Hard Worker, Fated Genius) | FAIL | capture | 66f9bb55 | DESIGN | P2 |
+| 14 | Tournoi : inscription, tableau, quart gagné, demi perdue | PASS (partiel) | « You're through! », puis « Out this time… » | 66f9bb55 | – | – |
+| 15 | Finale du tournoi et Ōtsutsuki | NON TESTÉ | pas atteints | – | OUTILLEUR | – |
+| 16 | Classé : FIGHT, +25 → 1025, niveau 4 | PASS | — | 66f9bb55 | – | – |
+| 17 | Marqueurs périmés : « YOUR FIRST DUEL 1 m » après le duel ; « ONIGIRI KEN NEXT • 1013 » | FAIL | captures | 66f9bb55 | DEV | P2 |
+| 18 | Entraînement (TRY HIS KIT) | NON TESTÉ | manque de temps | – | OUTILLEUR | P2 |
+| 19 | Sauvegarde et reconnexion du même joueur | NON TESTÉ | Studio n'a pas de DataStore (« profiles kept in memory ») et ne peut pas reconnecter le même compte | – | DEV (suites), test en direct | P1 |
+| 20 | Multijoueur : défi par le coup → acceptation → duel sur place | PASS | journal serveur : défi, acceptation 1,7 s après, duel 0,05 s après, place « Avenue » | 41f0d105 | – | – |
+| 21 | Multijoueur : duel complet à deux clients, résultats identiques des deux côtés | PASS | P1 gagne 2-0 (22 s, 15,8 s) ; P2 voit « DEFEAT 0–2 » ; classement +24 / −24 | 41f0d105 | – | – |
+| 22 | Multijoueur : revanche à deux | PASS | « REMATCH • OPPONENT IS READY », nouvelle partie | 41f0d105 | – | – |
+| 23 | Multijoueur : déconnexion en plein duel | PASS | P2 quitte à 1-0 pour lui ; P1 voit « VICTORY • FORFEIT, They ran. You win. », +21, bouton « OPPONENT LEFT » ; retour à Konoha ; aucune erreur serveur | 41f0d105 | – | – |
+| 24 | Multijoueur : arrivée d'un troisième joueur en cours de partie | PASS | Player3 arrive dans la forêt, profil neuf ; P1 garde 1045 | 41f0d105 | – | – |
+| 25 | Les 8 combattants × 7 familles de coups de rue (3 légers, lourd, air, esquive, garde) | PASS | `banc_clips.json` : 56 clips, tous du bon kit, aucun emprunté | 41f0d105 | – | – |
+| 26 | Techniques (jutsus) des 8 combattants en duel | NON TESTÉ | seul le kit du parcours a été joué | – | OUTILLEUR | P2 |
+| 27 | Impacts « animé moderne » | FAIL | `[VfxHit]` : 4 images non servies (rbxassetid 103142974880636, 79205682571618, 106966465851735, 114052840081545), l'ancien rendu reste ; `[AwakenFX]` : 9 images remplacées | 66f9bb55 | ANIMATEUR + DEV | P1 |
+| 28 | Image introuvable `rbxassetid://81504106` (×3 au chargement) | FAIL | console | 762134bb aussi | ANIMATEUR / DEV | P2 |
+| 29 | Tenues sur la candidate (aperçu de création) | FAIL (à vérifier) | Genin Forest : une bande couleur peau à mi-torse, devant et derrière ; Genin Navy : un carré gris au col. Voir `tenue_*.jpg`. Le DESIGN mesure encore 0,039 de peau entre les pièces, et l'ANIMATEUR peut le réduire (`OutfitDress.SKIN_UP`) | 762134bb | DESIGN + ANIMATEUR | P2 (P1 si c'est la peau) |
+| 30 | Les 28 écrans de la DA, ordinateur et téléphone | NON TESTÉ par moi | tableau du DESIGN attendu (créneau 15 h 30) | – | DESIGN | P1 |
+| 31 | Commandes tactiles : Galaxy A06, iPhone 14, iPad, iPhone 7, en combat | PASS | LOCK, GRAB, GUARD, JUMP, STRIKE, HEAVY, DASH lisibles, rien ne se chevauche ; consigne du coach lisible. Voir `appareil_*.jpg` | 66f9bb55 | – | – |
+| 32 | Manette et console | NON TESTÉ | – | – | OUTILLEUR | P2 |
+| 33 | Performance avec les vrais effets (duel de rue) | FAIL (risque) | 632 appels de dessin, 415k triangles, dont les ombres 349 / 292k : environ 4 fois la référence du 23/11. FPS non mesurable dans Studio | 66f9bb55 | DEV + ANIMATEUR | P1 (téléphone) |
+
+Ce qui ne compte pas comme défaut (artefacts de l'outil) :
+- Mes clics trop lents ou mal placés : une ancienne règle de décalage de 58 px, depuis corrigée.
+- Le passage clavier ↔ tactile dans le simulateur.
+- Les avertissements `AvatarBody … invalid userId` : en multijoueur, Studio donne aux joueurs des numéros négatifs.
+- La carte de création restée ouverte après que je suis passé par le serveur (raccourci d'essai, sans valeur).
+
+## Comment c'est mesuré
+
+- **Parcours** : place release, profil neuf, vraies touches et vrais clics. Le robot `NDDuelBot` (`debutant`, puis `joueur`) joue les duels ; c'est dit à chaque fois.
+- **Multijoueur** : `multiplayer_playtest`, deux clients. Le journal serveur `NDStreetLog`, le robot de rue `NDStreetBot` et `NDDuelBot` tournent sur chaque client.
+  - L'intro des deux clients a été passée par le serveur (`Forest.atGate` puis `Forest.create`). C'est un raccourci d'essai : l'intro elle-même est le n° 5.
+  - Les captures sont impossibles à plusieurs clients sur le Mac. Les preuves sont l'état des clients, leurs textes à l'écran et le journal serveur.
+- **Banc des kits** : `NDKitBench.clips()` (`HubBody.clipName` sur chaque kit et chaque coup), dans un Play solo.
+- **Appareils** : simulateur de Studio réglé avant le Play, avec `capture_device_matrix`.
+
+## Ce qui reste avant un GO
+
+1. **La release construite avec ses suites** (CI ou Mac), puis le pré-vol « Essais » au vert.
+2. **Décision de François sur les 26 offres**, puis le pré-vol « Offres » au vert.
+3. **Décision de François sur `UI4`**, puis les 28 écrans du DESIGN.
+4. **Le P1 des impacts** : soit les 4 images de `VfxHit` servies, soit un « non » assumé.
+5. **Rejouer sur la dernière candidate** : un duel, le multijoueur (défi et déconnexion) et les tenues. Puis le verdict commun.

@@ -7,9 +7,12 @@ on:
     branches: [claude/ninja-duel-2026-10-14]
     paths: ["games/ninja-duel/**", ".github/workflows/ninja-duel-suite.yml"]
   workflow_dispatch:
+# (31/12, OUTILLEUR) cancel-in-progress was true: with a push every few minutes during the common pass, no run
+# ever reached the suites (26/12 to 31/12, every run cancelled). Now the running run finishes; only the latest
+# push waits behind it (GitHub drops the older waiting ones).
 concurrency:
   group: ninja-duel-suite-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   suite:
     runs-on: ubuntu-latest
