@@ -254,4 +254,6 @@ run Capture  python3 tools/capture/test_capture.py
 # (18/12, CM) the video kit from the DESIGN's identity and the Short renderer
 run VideoKit python3 tools/marketing/video/test_kit.py
 run NativeTake python3 tools/capture/test_native_take.py
+# (31/12, DEC-072) what a discussion reads, what a proof is worth: nothing lost, nothing taken that could have changed
+run DevOutils python3 tools/test_dev_outils.py
 exit $status

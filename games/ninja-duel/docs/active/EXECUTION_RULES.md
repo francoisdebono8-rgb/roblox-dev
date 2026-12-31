@@ -2,9 +2,24 @@
 
 ## Reprise et autorité
 
-Lire START puis les six sources par rôle, enfin ENGINEERING_REVIEW. Vérifier `git status --short`, `git branch --show-current`, `git rev-parse HEAD`, `git log` et les changements depuis le dernier checkpoint du journal. Ni main ni une ancienne branche Codex n’est autoritaire par défaut. Comparer historique/diffs/décisions avant de trancher une divergence ; une date récente seule ne suffit pas. Ne pas réinitialiser ni écraser le travail de Claude.
+Arriver par `python3 tools/dev.py etat --metier …` (START), puis lire par `dev.py doc` la seule section utile. `etat` compare HEAD, la branche commune et ton dernier passage. Ni main ni une ancienne branche Codex n’est autoritaire par défaut. Comparer historique, diffs et décisions avant de trancher une divergence ; une date récente seule ne suffit pas. Ne pas réinitialiser ni écraser le travail d’un autre.
 
 Les responsabilités et autorisations sont définies dans DECISIONS. Dans le périmètre déjà approuvé, Claude continue sans redemander une permission par bloc. Nouvelle décision uniquement pour un vrai conflit de scope/design ou une permission manquante. Codex audite le HEAD réel et ses preuves, tient la revue et les sources actives ; pas de travail gameplay parallèle implicite. Une revue ne remplace pas une autorisation produit et ne commande pas une réécriture du moteur.
+
+## Ce qui coûte (DEC-072, 31/12)
+
+Chaque appel d’outil renvoie toute la conversation. Le coût d’un travail, c’est le nombre d’appels multiplié par ce que la discussion porte déjà, bien plus que la longueur d’une réponse.
+
+1. **Une discussion par chantier.** Chantier poussé : la suite s’ouvre dans une nouvelle discussion ; `etat` suffit à reprendre. Ne pas prolonger la même pendant des semaines.
+2. **Grouper.** Plusieurs lectures ou commandes dans le même appel ; un script plutôt que dix essais à la main ; dans Studio, une seule série d’actions par appel.
+3. **Ne pas attendre en boucle.** Un travail long se lance en arrière-plan, ou dans un seul appel de dix minutes. Jamais un appel toutes les deux minutes.
+4. **Sorties courtes.** `| tail`, `| cut -c1-200` ; le détail reste dans un fichier (`dist/`, `/tmp`), on lit la ligne qui compte.
+5. **Un skill seulement s’il sert à cette demande**, un à la fois, jamais rechargé dans la même discussion : après chaque résumé, tous ceux qu’on a chargés reviennent.
+6. **Des chiffres avant des images, une planche avant dix captures.** Une vidéo seulement pour un défaut de mouvement, et sur les secondes concernées. Une image déjà vue ne se rouvre pas.
+7. **Pas de sous-agent** sauf demande de François : chacun recharge tout son contexte.
+8. **Ne pas refaire ce qui n’a pas changé** : un essai, un rendu, un export se reprend si tout ce qu’il a lu est identique, et seulement dans ce cas.
+
+Rien ici n’enlève un contrôle : la suite complète, le parcours joueur et l’observation en mouvement du build final restent dus.
 
 ## Propriétaire unique de chaque information
 
@@ -33,7 +48,7 @@ Backlog : OPEN/PARTIAL/IN_PROGRESS/DONE/BLOCKED/DEFERRED/REJECTED. DONE clôt so
 1. Capturer la demande produit datée et sa provenance (commit/source ; copie intégrale si nécessaire dans archive/requests). Ne pas inventer une approbation.
 2. Chercher une intention équivalente parmi tous les IDs, y compris DONE/DEFERRED/REJECTED. Enrichir l’existant ; scinder avec lien parent seulement si nécessaire. Ne pas dupliquer un ticket pour une nouvelle formulation.
 3. Mettre la décision durable dans DECISIONS, le travail dans MASTER_BACKLOG ; modifier CURRENT_STATE uniquement sur fait prouvé. Mettre à jour les exigences ouvertes issues d’une archive avant son déplacement.
-4. SINCE_LAST_CLAUDE est une **boîte de réception temporaire**, pas un second journal/backlog. ChatGPT/Codex y ajoute une ligne stable (date, ID, liens vers décision/ticket propriétaire, portée, urgence, accusé PENDING). Claude la vérifie **avant chaque nouveau gros bloc** ; le bloc en cours continue sauf blocker explicite. À prise en compte, Claude note ACK + commit/checkpoint, absorbe toute information encore non classée dans son propriétaire, puis retire les entrées ACK à la prochaine rotation (historique Git/archives). Ne jamais écraser les entrées PENDING concurrentes. Une nouvelle idée non arbitrée reste candidate, pas décision ni changement de plan implicite.
+4. SINCE_LAST_CLAUDE est une **boîte de réception temporaire**, pas un second journal/backlog. ChatGPT/Codex y ajoute une ligne stable (date, ID, liens vers décision/ticket propriétaire, portée, urgence, accusé PENDING). Claude la vérifie **avant chaque nouveau gros bloc** (`dev.py etat`) ; le bloc en cours continue sauf blocker explicite. À prise en compte, Claude note ACK + commit/checkpoint, absorbe toute information encore non classée dans son propriétaire, puis `dev.py rotation --ecrire` range ce qui a plus de cinq jours dans `docs/archive/transmissions` et `docs/archive/etat`, sans rien perdre ; une entrée PENDING reste. Ne jamais écraser les entrées PENDING concurrentes. Une nouvelle idée non arbitrée reste candidate, pas décision ni changement de plan implicite.
 5. Après audit Codex : **remplacer** ENGINEERING_REVIEW, ses six rubriques uniquement. Distinguer blocage de gate, bug reproduit, risque de lecture et simple absence de preuve. Référencer IDs/état sans réécrire le backlog. Ne pas retirer une alerte sur la seule promesse d’une correction.
 6. Avant livraison : vérifier HEAD distant à nouveau. Si Claude a avancé, comparer ses changements et réappliquer uniquement les deltas documentaires pertinents ; ne jamais forcer le push, ne jamais écraser son journal. Exécuter contrôle docs/liens, frontières et checks des consommateurs concernés. Aucun rangement non prouvé ni suppression de contenu utile.
 
@@ -45,22 +60,22 @@ Le backlog définit les gates des fighters. La grille de conception couvre : ide
 
 ## Outils et disponibilité
 
-Depuis la racine ; Python 3, Luau/Lune à vérifier dans chaque environnement. `tests/run.sh` cherche LUAU/LUNE, NINJA_DUEL_TOOLS puis PATH. SKIPPED n’est pas PASS. Ne figer aucun nombre de suites dans un guide : lire les sorties/manifests du build courant.
+Depuis `games/ninja-duel` ; Python 3, luau et lune (`tests/install_tools.sh`). SKIPPED n’est pas PASS. Ne figer aucun nombre de suites dans un guide.
 
 ```sh
-bash games/ninja-duel/tests/run.sh
-python3 games/ninja-duel/build.py
-python3 games/ninja-duel/build.py --debug
-python3 games/ninja-duel/build.py --qa
-python3 -m unittest discover -s games/ninja-duel/tests -p test_build_isolation.py
-python3 tools/check_architecture.py
-python3 games/ninja-duel/tools/check_project_docs.py
-python3 games/ninja-duel/tools/check_project_docs.py --self-test
-python3 games/ninja-duel/motion-lab/build.py
+python3 tools/dev.py impact                 # ce que le changement a pu casser
+python3 tools/dev.py valide --sans-places   # pendant le travail
+python3 tools/dev.py valide                 # avant de pousser : essais, documents, frontières, lint, quatre places, isolation
+python3 tools/dev.py valide --tout          # avant une publication : rien de repris
+bash tests/run.sh                           # la même liste d’essais, sans reprise
+python3 build.py [--debug|--qa|--capture]
+python3 motion-lab/build.py
 ```
+
+`valide` reprend une preuve seulement si chaque fichier que l’essai a ouvert, chaque dossier listé et ses outils sont identiques (relevé pendant l’essai, `tools/dev_preuves.py`). Il lance aussi `tools/check_project_docs.py` et `tools/check_architecture.py`.
 
 Le normal exclut DevHooks/CombatInspector/CombatDebug/NativeQA. F8 diagnostic lecture seule et F6 outils de mise en situation appartiennent aux builds Debug/QA. Commandes détaillées : [DEVTOOLS](../tools/DEVTOOLS.md), [Studio MCP](../../tools/studio/README.md), [Lab](../../motion-lab/README.md), [formats de progression](../systems/PROGRESSION.md). Générateur `tools/combat_inventory.luau` conserve `docs/current` pour ses sorties ; snapshots à dater, pas état du produit. [Anciens contrats](../current/COMBAT_CONTRACTS.md) et mappings sont des aides de lecture à confronter au code.
 
 Windows : `core.longpaths=true`, `core.autocrlf=false`, variables NINJA_DUEL_TOOLS/LUAU/LUNE/LUAU_COMPILE vers les exécutables ; `python` si nécessaire. Studio MCP requiert le réglage et l’accès authentifié de la session. Présence d’un binaire/UI ≠ disponibilité prouvée. Publication : utiliser les permissions réelles et les gates REL-001 ; ne pas inventer PlaceID, accès API ni besoin d’action utilisateur à partir d’un vieux guide.
 
-Skills du projet (14/11, François : « à chaque demande tu les utilises ») : chaque discussion charge au début de chaque demande les skills de `.claude/skills/` qui s’y appliquent (`ninja-player-experience`, `ninja-interface-design`, `ninja-animation-direction`, `ninja-clips-and-image`, `ninja-player-relations`) et dit lesquels elle suit. Les charger ne lance aucun travail, aucune publication ni aucun contact de joueurs.
+Skills du projet : ceux de `.claude/skills/` se chargent quand la demande les concerne (DEC-072, 31/12 ; remplace « à chaque demande », 14/11). Dire lequel on suit. Les charger ne lance aucun travail, aucune publication ni aucun contact de joueurs.

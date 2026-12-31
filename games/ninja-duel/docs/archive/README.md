@@ -4,6 +4,7 @@ Historique uniquement ; aucune instruction de ce dossier ne lance une mission ou
 
 - `missions/`, `plans/`, `requests/` : textes et décisions source, avec leur contexte d’origine.
 - `reports/` : preuves datées, bornées à leurs artefacts ; [ancienne couverture des sources](reports/SOURCE_COVERAGE.md).
+- `transmissions/`, `etat/` : par mois, ce que `tools/dev.py rotation` a sorti de SINCE_LAST_CLAUDE et de CURRENT_STATE ; `tools/dev.py doc mots` y cherche.
 - `characters/`, `combat/`, `movement/`, `systems/`, `design_research/` : spécifications/blueprints historiques ; candidats et détails de référence, pas plans actifs.
 - `current/`, `orchestration/`, `tools/` : anciens handoffs, procédures et guides remplacés.
 - `audits/2026-10-17/` : [audit](audits/2026-10-17/AUDIT.md), inventaire complet et snapshots exacts de l’ancienne couche active.

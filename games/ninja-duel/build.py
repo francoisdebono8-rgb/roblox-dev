@@ -368,6 +368,12 @@ def run_automated():
         key=hashlib.sha256(json.dumps([tree]+[[k,os.path.getsize(shutil.which(v) or v),int(os.path.getmtime(shutil.which(v) or v))] for k,v in sorted(tool.items())]).encode()).hexdigest()[:24]
         kept=Path(keep)/('suites-'+key+'.json')
     old=json.loads(kept.read_text(encoding='utf-8')) if kept and PROFILE!='release' and kept.is_file() else None
+    # (31/12, METH-002) tools/dev.py valide has just played these suites, or taken those whose files are all the same: its answer
+    # serves the four places of that tree. A place to publish is built without it (tools/preflight: « Essais »).
+    proof=os.environ.get('NINJA_TESTS_PROOF','')
+    if proof and Path(proof).is_file() and not git('status','--porcelain'):
+        given=json.loads(Path(proof).read_text(encoding='utf-8'))
+        if given['tree']==git('rev-parse','HEAD^{tree}'): old={**given,'from':'dev.py valide'}
     if old and [r[1] for r in TEST_RUNNERS]!=list(old['suites']): old=None
     for engine,spec in TEST_RUNNERS:
         if old and spec not in READS_PLACES:
@@ -379,14 +385,14 @@ def run_automated():
         results[spec]={'exit':proc.returncode,'summary':tail[-1] if tail else ''}
     failed=[spec for spec,data in results.items() if data['exit']!=0]
     answer={'status':'PASS' if not failed else 'FAIL','failed':failed,'suites':results}
-    if old: answer['taken']={'from':'release','tree':tree,'commit':old['commit'],'at':old['at'],'run again':list(READS_PLACES)}
+    if old: answer['taken']={'from':old.get('from','release'),'tree':tree,'commit':old['commit'],'at':old['at'],'run again':list(READS_PLACES)}
     elif kept and PROFILE=='release' and not failed:
         import datetime
         kept.parent.mkdir(parents=True,exist_ok=True)
         kept.write_text(json.dumps({'commit':HEAD_COMMIT,'tree':tree,'at':datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),'suites':results}),encoding='utf-8')
     return answer
 automated=run_automated()
-print('Automated suites:',automated['status'],'(run for the release of this same tree, '+automated['taken']['at']+')' if 'taken' in automated else '')
+print('Automated suites:',automated['status'],'(from '+automated['taken']['from']+', same tree, '+automated['taken']['at']+')' if 'taken' in automated else '')
 for spec,data in automated['suites'].items():
     print('  ',spec,data['exit'],data['summary'])
 if automated['status']=='FAIL':

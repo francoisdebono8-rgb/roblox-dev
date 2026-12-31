@@ -1,14 +1,6 @@
 ---
 name: roblox-playtest
-description: >
-  Blind first-time-player playtest of a Roblox game through the Roblox Studio MCP: start Play, walk
-  through the game like a brand-new player who knows nothing, then deliver a short feedback report
-  for the developer plus a full evidence-backed report an agent can plan fixes from. Use this
-  whenever the user asks you to playtest, play through, "be a new player", "go through it blind /
-  as a wiped session", try out their game in Studio, or asks for player-perspective feedback on a
-  Roblox game, even if they don't say "playtest". In French: « joue comme un joueur », « fais des
-  parties », « audite le jeu en jouant ». Not for writing or fixing game code (that's ordinary
-  development work); this skill observes and reports.
+description: "Jouer un jeu Roblox dans Studio comme un nouveau joueur qui ne sait rien, puis rendre un rapport court et ses preuves. « Joue comme un joueur », « audite le jeu en jouant ». Ne corrige rien."
 user-invocable: true
 ---
 

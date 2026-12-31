@@ -1,28 +1,37 @@
 # Ninja Duel — commencer ici
 
-> **Claude DEV — demande directe de François du 18 décembre.** Dès son prochain message, après vérification de la branche et du HEAD partagé, traiter [INBOX-DEV-JOUEUR-20261218](docs/active/SINCE_LAST_CLAUDE.md) si PENDING. Même une simple relance suffit. Lire DEC-056 et [JOUEUR-001 à 008](docs/active/MASTER_BACKLOG.md#joueur-001) avec leurs preuves, puis commencer la partie témoin, les corrections et le rejeu. Ne pas s’arrêter à un plan. Respecter toute nouvelle instruction explicite de François. Après ACK, poursuivre via le backlog et retirer ce rappel à la rotation.
-
 Do not depend on prior chat history. The repository is the source of truth.
 
 Verify the current HEAD and authoritative Ninja Duel branch before working.
 Do not assume main or any historical branch is current.
 
-Lire d’abord les sources actives dans cet ordre :
+## Arriver : une commande
 
-1. [VISION](docs/active/VISION.md) — finalité.
-2. [DECISIONS](docs/active/DECISIONS.md) — périmètre autorisé et responsabilités.
-3. [CURRENT_STATE](docs/active/CURRENT_STATE.md) — état, checkpoint et limites des preuves.
-4. [MASTER_BACKLOG](docs/active/MASTER_BACKLOG.md) — tâches et critères.
-5. [SINCE_LAST_CLAUDE](docs/active/SINCE_LAST_CLAUDE.md) — deltas depuis le checkpoint.
-6. [EXECUTION_RULES](docs/active/EXECUTION_RULES.md) — méthode, outils et maintenance.
-7. Puis le dernier [ENGINEERING_REVIEW](docs/active/ENGINEERING_REVIEW.md) — diagnostic Codex à confronter au HEAD réel.
+Depuis `games/ninja-duel` :
 
-Comparer Git et checkpoint avant action. Claude reste l’implémenteur principal ; la revue fournit des constats et priorités, sans remplacer les décisions produit ni le travail courant. Continuer le périmètre déjà approuvé selon les règles actives.
+```sh
+python3 tools/dev.py etat --metier DEV      # ou CM, ANIMATEUR, DESIGN, OUTILLEUR
+```
 
-Les [archives](docs/archive/README.md) sont des références historiques uniquement. Les guides techniques/recherches aident à localiser un contrat ou une source ; ils ne définissent pas une huitième vérité opérationnelle. Lire seulement ce qui est utile aux IDs traités. Mettre à jour les propriétaires concernés après chaque bloc, sans créer de nouvelle mission/handoff autonome.
+Elle donne le HEAD, l'état en une page, ce qui a changé depuis ton passage et les transmissions pour toi (4 000 caractères environ). Ensuite, seulement ce que la tâche demande :
 
-Places Studio (GAME, DEV, QA, FILM : quatre profils du même commit), Mac du propriétaire (`~/Documents/NinjaDuel`) et passage du travail entre les quatre discussions : [RUNBOOK](docs/tools/RUNBOOK_4_DISCUSSIONS.md).
+| Tu cherches | Commande |
+|---|---|
+| une décision, un ticket, une transmission | `python3 tools/dev.py doc DEC-071` |
+| où une chose est écrite, archives comprises | `python3 tools/dev.py doc mots`, puis `-n 1` pour lire |
+| le travail ouvert | `python3 tools/dev.py tickets P0` |
+| qui charge un module, quels essais l'ouvrent | `python3 tools/dev.py qui Client/HubClient` |
+| ce que ton changement a pu casser | `python3 tools/dev.py impact` |
+| le contrôle complet d'un commit | `python3 tools/dev.py valide` |
 
-Avant chaque nouveau gros bloc, vérifier la boîte de réception SINCE_LAST_CLAUDE et accuser les entrées intégrées selon EXECUTION_RULES. Ne jamais traiter « le dernier fichier ajouté » comme la mission globale.
+**Ne pas lire en entier** SINCE_LAST_CLAUDE, CURRENT_STATE, MASTER_BACKLOG ni DECISIONS : ensemble, ils dépassent ce qu'une discussion peut tenir. `doc` en sort la section voulue.
 
-Pour un lot de personnages, lire DEC-026 puis uniquement les Combat Bibles V1 concernées via [ROSTER_20](docs/characters/ROSTER_20.md). Le roster cible17+3 diffère du runtime courant ; les premières fiches de61eb585 sont remplacées. Les bibles fixent la chorégraphie cible et réservent les systèmes futurs ; elles ne prouvent pas une migration faite ni un PASS Studio et n’interrompent pas le bloc en cours.
+## Qui possède quoi
+
+[VISION](docs/active/VISION.md) la finalité · [DECISIONS](docs/active/DECISIONS.md) ce qui est autorisé · [CURRENT_STATE](docs/active/CURRENT_STATE.md) les faits et leurs preuves · [MASTER_BACKLOG](docs/active/MASTER_BACKLOG.md) le travail · [SINCE_LAST_CLAUDE](docs/active/SINCE_LAST_CLAUDE.md) les transmissions · [EXECUTION_RULES](docs/active/EXECUTION_RULES.md) la méthode, dont « Ce qui coûte » · [ENGINEERING_REVIEW](docs/active/ENGINEERING_REVIEW.md) le diagnostic Codex. Les [archives](docs/archive/README.md) sont de l'histoire, jamais un ordre.
+
+## À lire une fois, selon le travail
+
+- Tous : [RUNBOOK](docs/tools/RUNBOOK_4_DISCUSSIONS.md) (qui touche quoi, la place, Studio) ; EXECUTION_RULES avant de pousser.
+- Un personnage : DEC-026, puis sa bible par [ROSTER_20](docs/characters/ROSTER_20.md).
+- Les écrans : `docs/design/systeme/ECRANS.md`. Un clip : `tools/capture/README.md`. Un geste : `tools/syphodev/README.md`. Une tenue : `tools/tenues/README.md`.

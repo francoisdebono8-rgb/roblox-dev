@@ -1,1 +1,3 @@
 *.rbxl.lock
+# (31/12, METH-002) made on demand by `graphify update .` in games/ninja-duel, a little over a minute: never up to date in Git
+games/ninja-duel/graphify-out/

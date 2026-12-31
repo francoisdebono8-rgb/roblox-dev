@@ -1763,6 +1763,20 @@ Sortie commune : trois Lights/Heavy physiques distincts, branche seulement aprè
 - remaining: (jeu actuel) ANIMATEUR : mains dans la tête en garde, Lion.Sweep et Lion.VaultKick sous le sol, sauts sur plusieurs images, VFX à l'arrêt sur image par phase, triangles des maisons ; DESIGN : cibles tactiles et contours du HUD de Konoha ; DEV et ANIMATEUR : un ou deux squelettes (World.RIG ou Looks.form) ; test des jambes sur une garde ou un idle ; étapes de François (§ 13 du guide : permissions MCP pour Open Cloud, comptes Hugging Face et Cloudflare, packs VFX) ; premier lancement VFX sur le Mac ; usage par l'ANIMATEUR et le DESIGN.
 - outcome: PENDING
 
+## METH-002 — Moins de tokens par demande, sans perdre en qualité
+
+- status: IN_PROGRESS
+- priority: P1
+- dependencies: NONE
+- subsystem: outillage
+- character: ALL
+- summary: (François, 31/12, DEC-072) Réduire nettement ce que consomme chaque discussion et le temps des contrôles, en améliorant ce qui existe. Fait par le DEV le 31/12 : l'arrivée en une commande, la rotation des documents, les instructions allégées, les règles « Ce qui coûte », la reprise des preuves, les liens entre modules et le chemin d'un geste à la demande. Reste à chaque métier **une** amélioration, à faire quand il touche à son domaine, jamais avant la bêta (liste dans `remaining`).
+- sources: [brief de François](../archive/requests/2026-12-31-optimisation-consommation-ia.md) ; [audit et mesures](../reports/optimisation-ia-2026-12-31/AUDIT.md)
+- validation: (1) arriver coûte moins de 15 000 caractères et `check_project_docs` échoue si un document déborde ; (2) aucune ligne perdue dans une rotation ; (3) un essai repris n'a rien lu de changé (`tools/test_dev_outils.py`) ; (4) sur trois tâches réelles après le 31/12, le nombre d'appels et la part d'utilisation notés dans le rapport, contre celles d'avant.
+- evidence: TECHNICAL, 31/12 : mesures dans le rapport ; le jeu construit est identique (`runtimeFingerprint` inchangé).
+- remaining: ANIMATEUR : `audit_clips.py` sur les seuls gestes changés, puis les rendus gardés par empreinte (export, squelette, vue). OUTILLEUR : OutfitCheck sur le corps unique (les maillages au lieu des boîtes), et ses poses choisies par la tenue changée. DESIGN et DEV : `tools/ui/dessine.py` sur les seules pages touchées. CM : un index des prises (scène, version, instant fort) tiré des journaux de tournage. DEV : trier les 108 tickets ouverts après la bêta, beaucoup datent d'octobre.
+- outcome: PENDING
+
 ## STORY-001 — Le tournoi de l'Ōtsutsuki : une petite histoire en chapitres de combat
 
 - status: REJECTED

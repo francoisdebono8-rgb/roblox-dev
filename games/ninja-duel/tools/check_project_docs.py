@@ -19,6 +19,11 @@ BRANCH_POLICY = (
     'Verify the current HEAD and authoritative Ninja Duel branch before working.',
     'Do not assume main or any historical branch is current.',
 )
+# (31/12, DEC-072) What a discussion is sent or told to read stays small: beyond this, sort it (tools/dev.py rotation) or shorten it.
+BUDGET = {'CLAUDE_START_HERE.md': 3500, 'docs/active/EXECUTION_RULES.md': 12000, 'docs/tools/RUNBOOK_4_DISCUSSIONS.md': 7500,
+          'docs/active/SINCE_LAST_CLAUDE.md': 260000, 'docs/active/CURRENT_STATE.md': 160000}
+PAGE = 2200
+SKILL = 15000
 PLACEHOLDERS = {'', 'none', 'pending', 'tbd', 'todo', 'not_started'}
 
 
@@ -48,6 +53,18 @@ def check(game=GAME):
         errors.append('Missing START or source-of-truth rule')
     if start.is_file():
         errors.extend(check_start_policy(start.read_text(encoding='utf-8')))
+    for name, limit in BUDGET.items():
+        size = len((game / name).read_text(encoding='utf-8')) if (game / name).is_file() else 0
+        if size > limit:
+            errors.append(f'{name}: {size} characters, {limit} at most (old entries: python3 tools/dev.py rotation --ecrire)')
+    state = active / 'CURRENT_STATE.md'
+    page = re.search(r'^## En une page\n(.*?)(?=^## |^\*\*|\Z)', state.read_text(encoding='utf-8') if state.is_file() else '', re.M | re.S)
+    if not page or len(page.group(1)) > PAGE:
+        errors.append(f'CURRENT_STATE opens with « ## En une page », {PAGE} characters at most')
+    for skill in sorted((game.parents[1] / '.claude/skills').glob('*/SKILL.md')) if len(game.parents) > 1 else []:
+        size = len(skill.read_text(encoding='utf-8'))
+        if size > SKILL:
+            errors.append(f'{skill.parent.name}/SKILL.md: {size} characters, {SKILL} at most (long parts go to sections/)')
     backlog = active / 'MASTER_BACKLOG.md'
     text = backlog.read_text(encoding='utf-8') if backlog.is_file() else ''
     records = {}

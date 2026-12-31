@@ -32,6 +32,9 @@ test("a duel from the street: nothing over it; the card, Enter for another, N fo
 	assert(play(420,true,over)<420);play(4.5,true);n=#sent;press("N");play(1);assert(sends(n)=="Selection" and S.village(),"N: "..sends(n).." « "..up().." »");assert(purse()>had);quiet()
 end)
 test("a rival of the path: the rank he gains has its page first; Enter goes on, Enter again is the next rival; over the card, the controls keep their keys",function()
+	-- (31/12) the rivals' ratings move a little every week (Rivals.drift): in the last week of the year a win gave a point too few for
+	-- his new rank. Five points from it, any win gives it.
+	P.handles[who].data.ranked.rating=1095
 	S.home();S.wait(3);menu("duels");local n=#sent;press("Return");play(1,true);assert(sends(n)=="Rival");fight()
 	local pass=ui.ending.passage;assert(pass and pass.shown and not ui.ending.root.Visible,"his new rank has no page")
 	n=#sent;press("Return");run(.1);assert(not pass.shown and ui.ending.root.Visible and sends(n)=="","Enter on the new rank: "..sends(n))

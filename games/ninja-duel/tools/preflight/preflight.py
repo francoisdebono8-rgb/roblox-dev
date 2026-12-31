@@ -365,6 +365,16 @@ def check_place(r, rbxlx, manifest_path, manifests):
               f"même moteur que {', '.join(others) or 'les autres profils'}.")
 
 
+def check_suites(r, manifest):
+    """(31/12) A work place may take the answer of dev.py valide; the one to publish played every suite itself."""
+    qa = manifest.get("automatedQA") or {}
+    if qa.get("status") == "PASS" and "taken" not in qa:
+        r.add("Essais", "La place à publier a joué tous ses essais", GREEN, f"{len(qa.get('suites') or {})} essais joués pour cette place même.")
+    else:
+        why = f"repris de {qa['taken'].get('from')}" if "taken" in qa else f"statut {qa.get('status', 'inconnu')}"
+        r.add("Essais", "La place à publier a joué tous ses essais", RED, f"Essais : {why}.", "python3 tools/dev.py valide --tout, sur le commit à publier.")
+
+
 def datastore_names():
     """The DataStores the server opens, read from the sources: {name: where}."""
     server = server_sources()
@@ -548,6 +558,7 @@ def run(today=None):
         if p.exists():
             manifests[name[:-5]] = json.loads(p.read_text())
     check_place(r, DIST / "NinjaDuel.rbxlx", DIST / "NinjaDuel.json", manifests)
+    check_suites(r, manifests.get("NinjaDuel") or (json.loads((DIST / "NinjaDuel.json").read_text()) if (DIST / "NinjaDuel.json").exists() else {}))
     names = check_datastores(r, cfg)
     check_codes(r, today or datetime.date.today().isoformat())
     return r, names

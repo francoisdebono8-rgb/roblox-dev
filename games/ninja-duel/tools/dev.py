@@ -12,6 +12,16 @@ commits or pushes, and never downloads anything. From games/ninja-duel:
   python tools/dev.py catalogue [--archetype A] [--family F]
   python tools/dev.py report --log FILE [--manifest dist/NinjaDuel-Debug.json] [--out FILE]
 
+What a discussion needs (31/12, METH-002; dev_docs.py, dev_preuves.py):
+  python tools/dev.py etat [--metier CM]     HEAD, what changed since its last visit, what waits for it
+  python tools/dev.py doc DEC-071 | words    the text of a decision, a ticket, a transmission; where words are written
+  python tools/dev.py tickets P0             the backlog in lines
+  python tools/dev.py qui Client/HubClient   who loads it, what it loads, the suites that open it
+  python tools/dev.py clip Lion.Sweep        a gesture: the file that wins, its export, its Blender script, who plays it
+  python tools/dev.py impact                 the suites a change can have broken
+  python tools/dev.py valide [--touches]     suites, documents, builds: what cannot have changed is not played again
+  python tools/dev.py rotation --ecrire      old transmissions and state blocks go to docs/archive, nothing lost
+
 Tools: LUAU / LUNE / LUAU_COMPILE, then NINJA_DUEL_TOOLS, the usual shared
 folders (/private/tmp/ninja-duel-tools, %LOCALAPPDATA%/ninja-duel-tools), PATH.
 """
@@ -25,6 +35,10 @@ import re
 import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dev_docs  # noqa: E402
+import dev_preuves  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # Gameplay and presentation sources a tooling pass must leave byte-identical.
@@ -237,7 +251,13 @@ def main():
     r.add_argument('--log', type=Path, required=True, help='Studio log or saved Output containing [NinjaDuelPerf] rows')
     r.add_argument('--manifest', type=Path, default=ROOT / 'dist/NinjaDuel-Debug.json')
     r.add_argument('--out', type=Path)
+    dev_docs.arguments(sub)
+    dev_preuves.arguments(sub)
     args = parser.parse_args()
+    if args.command in dev_docs.COMMANDS:
+        sys.exit(dev_docs.run(args))
+    if args.command in dev_preuves.COMMANDS:
+        sys.exit(dev_preuves.run(args))
     if args.command == 'verify':
         verify()
     elif args.command == 'release':

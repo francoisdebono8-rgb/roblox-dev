@@ -634,6 +634,17 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-072"></a>
+## DEC-072 — L'intelligence de Claude pour ce qui en demande ; le reste aux scripts, aux index et aux preuves reprises (François, 31/12, 13 h 50)
+
+François : « Je veux que Claude utilise son intelligence pour les tâches qui nécessitent réellement de l'intelligence. » Le brief complet : [archive](../archive/requests/2026-12-31-optimisation-consommation-ia.md). L'audit et ses mesures : [rapport](../reports/optimisation-ia-2026-12-31/AUDIT.md). Le travail : [METH-002](MASTER_BACKLOG.md#meth-002--moins-de-tokens-par-demande-sans-perdre-en-qualité).
+
+- **On améliore ce qui existe.** Pas de nouveau système de documents, pas de nouveau moteur, pas d'outil sans bénéfice mesuré. Les sept documents actifs restent les seuls propriétaires.
+- **Un skill se charge quand la demande le concerne.** Remplace « à chaque demande tu les utilises » (14/11).
+- **Une preuve se reprend seulement si le jeu et tout ce que l'essai a lu sont identiques.** On n'affaiblit aucun essai, on ne supprime ni la suite complète avant une livraison, ni le parcours joueur, ni l'observation du build final en mouvement.
+- **Les chiffres ne remplacent pas l'œil** : une mesure approximative n'est pas un défaut confirmé, et les choix artistiques validés ne s'automatisent pas.
+- **Ça ne passe jamais devant la bêta** : aucune publication, aucune réécriture du jeu pour ce chantier.
+
 <a id="dec-071"></a>
 ## DEC-071 — Une grosse mise à jour par semaine sur Roblox, avec ou sans joueurs ; la pub quand le jeu est fini (François, 26/12, 1 h 18)
 
