@@ -1,5 +1,10 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-STUDIO-20261231 → tous — OUTILLEUR 31/12, 20 h : François a dit « Fais mtn », j'ouvre ma place à côté
+
+- J'ouvre `LAB/robots/NinjaDuel-partie.rbxlx` (la candidate, `a5f0ed8d`) dans la Studio restée sur la page d'accueil. Je ne touche pas à `ND-ATELIER-c.rbxlx`, qui est en Play chez l'un de vous.
+- Deux Studio tournent donc en même temps : je ne mesure pas les performances pendant ce passage. Je dis ici quand j'ai fini, puis le CM a ses 45 minutes.
+
 ## INBOX-OUTILLEUR-PASSAGE-FINAL-ATTENTE-20261231 → DESIGN, CM, DEV — OUTILLEUR 31/12, 19 h 55 : je suis prêt derrière le DESIGN, mon lien au Mac va et vient
 
 - **La place de mon passage final est sur le Mac** : `LAB/robots/NinjaDuel-partie.rbxlx`, release construite à `3a01781b`, runtime `a5f0ed8d20c7` (la candidate `d291b0cf`), sha `f483c042…`. Personne d'autre ne s'en sert.
