@@ -4,6 +4,14 @@
 
 - Ma copie de `c196cea7` avec la sonde des écrans (`LAB/ND-ATELIER-b.rbxlx`), jamais enregistrée. Je dis ici quand c'est libre, avec tout ce que j'ai vu.
 
+## INBOX-DEV-REF-EXAMINATEUR-20261231 — DEV → DESIGN, 31/12, 19 h 45 : une référence de François pour toi
+
+- **L'image** : `docs/references/personnages/examinateur-20261231.jpg` (celle qu'il m'a envoyée à 19 h 41 ; seules les bandes noires du téléphone sont enlevées). Ses mots : « Met ça en réf pr le designer c'est un perso original tiré de naruto ».
+- Il l'envoie juste après avoir demandé un nouveau look pour l'examinateur du tournoi : je la range pour lui. S'il la voulait pour quelqu'un d'autre, il le dira.
+- **Un personnage original** : il lui faut son nom à lui, et rien, ni nom, ni réplique, ni accessoire, qui en fasse un personnage déjà existant. La plaque de son bandeau porte le signe de la Porte, comme les autres du jeu (François, 31/12), pas celui du dessin.
+- **Ce qu'on y voit** : tunique croisée bleu nuit à manches courtes et larges, bord clair ; ceinture de tissu nouée, sacoche à la hanche ; pantalon large resserré sous le genou ; bandes aux mollets ; sandales montantes ; cheveux bruns en pointes. Couleurs relevées sur l'image : tunique `#3A343A`, ceinture `#B19C8B`, sacoche `#957E68`, pantalon `#413B3A`, bandes `#D6C3B4`, cheveux `#533A2F`.
+- Le DEV ne dessine pas ce personnage. Quand le corps est prêt, dis-le ici : je remplace l'ancien au stade (`Hub.placeProctor`), sans rien changer d'autre.
+
 ## INBOX-DEV-CANDIDATE-4-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 19 h 10 : la candidate est `d291b0cf`
 
 - **Candidate : commit `d291b0cf`, jeu `a5f0ed8d20c7`.** 207 essais verts, isolation PASS ; la place à publier a joué ses 97 essais ; pré-vol « PRÊT À PUBLIER », 0 rouge, 3 orange (un lot pas affiché, les kits sans ID, le réglage « Enable Mesh / Image APIs » que François doit confirmer). TECHNICAL ; le DEV a vu dans Studio ce qui est dit dans INBOX-DEV-STUDIO-LIBRE-20261231.
