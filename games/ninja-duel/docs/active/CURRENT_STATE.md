@@ -6,7 +6,7 @@
 - **La candidate (31/12, 19 h)** : `d291b0cf`, jeu `a5f0ed8d20c7`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
 - **Vu dans Studio par le DEV (31/12, 18 h)**, NATIVE_STUDIO : la porte, les conversations, un duel de rue, le tournoi, un ultime, un impact, victoire et défaite. Aucune erreur du jeu. Rapport de l'OUTILLEUR sur la version d'avant : NO-GO (`docs/reports/validation/2026-12-31/RAPPORT.md`), à refaire sur celle-ci.
 - **Fait depuis** : plus aucun écran à l'ancienne ; les 26 offres sans ID cachées ; les coups « animé moderne » ; l'Ōtsutsuki répond sur une vraie page ; la première scène attend le joueur ; chaque maître garde son visage dans le HUD.
-- **Reste avant un GO** : le tableau du DESIGN dans Studio, le rapport de l'OUTILLEUR, l'ancien corps de l'examinateur (ANIMATEUR), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **Reste avant un GO** : le tableau du DESIGN dans Studio, le rapport de l'OUTILLEUR, le look de l'examinateur (François en décide, pas le DEV), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
 - **On attend François** : si « Enable Mesh / Image APIs » est allumé sur la page du jeu, sans quoi aucun dessin dans le jeu publié ; ce qui l'a gêné à son essai du 28/12.
 - **Ordre dans Studio, un seul à la fois** : DESIGN, OUTILLEUR, puis 45 minutes au CM.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
