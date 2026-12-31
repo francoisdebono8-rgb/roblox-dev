@@ -96,6 +96,45 @@ end
 -- the waist joint: the halves met edge to edge and the back opened as soon as he leaned. Such a
 -- half is drawn on over the seam: the chest's down, the hips' up (studs), the other end in place.
 Dress.SEAM={UpperTorso=-.24,LowerTorso=.2}
+-- (DESIGN 31/12, seen in Studio from the player's own camera, village, forest and duel) The trousers and
+-- the long sleeves « skinned in one piece » (Dress.CHAINS) were drawn off the limb, down and forward, as the
+-- torso had been (ND-A95): bare thighs from behind, a jacket's sleeves under the shoulders. The limbs keep
+-- their rigid pieces, one a part. So that a bent knee (elbow) does not open between the two, each is drawn on
+-- over the joint (studs: the upper's down, the lower's up), the other end in place: only what is sewn of two
+-- pieces that meet there. The eight masters' clothes are not touched: they stay as they were.
+Dress.LAP={UpperLeg=-.22,LowerLeg=.22,UpperArm=-.2,LowerArm=.2}
+Dress.LAP_NEAR=.07   -- the piece's edge is this near the joint (on the body it was modelled on)
+Dress.LAP_MIN=.2     -- shorter, it is a band, a cuff
+Dress.MASTERS={Naruto=true,Sasuke=true,Kakashi=true,Lee=true,Neji=true,Gaara=true,Minato=true,Itachi=true}
+local function lapOf(entry)
+	local limb=entry.on:gsub("^Left",""):gsub("^Right","")
+	local lap=Dress.LAP[limb]
+	local ref=lap and Dress.refOf(entry.on,entry.spec)
+	if not ref then return nil end
+	local h=entry.part.Size.Y
+	if h<Dress.LAP_MIN then return nil end
+	local edge=if lap<0 then entry.o.Y-h/2+ref.Y/2 else entry.o.Y+h/2-ref.Y/2
+	if math.abs(edge)>=Dress.LAP_NEAR then return nil end
+	return lap,limb
+end
+-- The pieces of a garment to draw on over a joint: {[entry]=studs}.
+function Dress.laps(model,entries)
+	local laps,at={},{}
+	if Dress.MASTERS[model] then return laps end
+	for _,e in entries do
+		local lap,limb=lapOf(e)
+		if lap then laps[e]=lap;at[limb]=true end
+	end
+	for e in laps do
+		local other=if e.on:find("Upper") then e.on:gsub("^Left",""):gsub("^Right",""):gsub("Upper","Lower") else e.on:gsub("^Left",""):gsub("^Right",""):gsub("Lower","Upper")
+		if not at[other] then laps[e]=nil end
+	end
+	return laps
+end
+function Dress.lap(body,lap,s,cf)
+	local rel=body.CFrame:ToObjectSpace(cf)
+	return s+Vector3.new(0,math.abs(lap),0),body.CFrame*CFrame.new(rel.X,rel.Y+lap/2,rel.Z)
+end
 local placeBox
 function Dress.place(body,on,size,o,character,spec)
 	local s,cf=placeBox(body,on,size,o,character,spec)
@@ -301,12 +340,15 @@ function Dress.wear(holder)
 		local t=model and Dress.template(model)
 		if t and holder.Parent==body then
 			modelled[id]=true
+			if Dress.MASTERS[model] then folder:SetAttribute("Master",true) end
+			local laps=Dress.laps(model,t)
 			for _,entry in t do
 				local part=body:FindFirstChild(entry.on)
 				if part and part:IsA("BasePart") then
 					local p=Dress.fitted(entry,part,true)
 					local size,cf
 					if not p then size,cf=Dress.place(part,entry.on,entry.part.Size,entry.o,body,entry.spec) end
+					if size and laps[entry] then size,cf=Dress.lap(part,laps[entry],size,cf) end
 					if p or size then
 						if not p then
 							p=entry.part:Clone();p.Size=size;p.CFrame=cf
@@ -611,6 +653,8 @@ end
 function Dress.skin(folder,body)
 	if not Dress.skinEnabled or not folder.Parent then return 0 end
 	local n=0
+	-- (DESIGN 31/12) only a master's clothes still bend in one piece (Dress.LAP, above)
+	if not folder:GetAttribute("Master") then folder:SetAttribute("Skinned",0) return 0 end
 	for _,chain in Dress.CHAINS do
 		-- (25/12) an arm, a leg a frame
 		if not folder.Parent then break end
