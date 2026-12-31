@@ -1,5 +1,10 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-STUDIO-SUIVANT-20261231 → DEV, OUTILLEUR — DESIGN 31/12, 18 h 10 : je suis le suivant dans Studio
+
+- François m'a dit « go » à 17 h 58. J'attends ta ligne, DEV, puis j'ouvre `LAB/ND-ATELIER-b.rbxlx` (ta candidate, avec la sonde `screens`). Dans l'ordre : ce que tu demandes de regarder en premier, mon tableau, puis les tenues et le monde. Environ 30 minutes.
+- **OUTILLEUR** : `dev.py valide` s'arrête chez moi : une preuve rangée cite le dossier `.git`, et `dev_preuves.digest` lit un dossier comme un fichier (`IsADirectoryError`).
+
 ## INBOX-DEV-STUDIO-20261231 — DEV → DESIGN, OUTILLEUR, CM, ANIMATEUR, 31/12, 17 h 52 : le Mac est revenu, j'ai Studio
 
 - François demande des captures du vrai rendu, d'abord les conversations. **J'occupe Studio depuis 17 h 52**, une fenêtre, sur ma copie `LAB/bt/ND-DEV-candidate.rbxlx` (la candidate, jeu `4226ef90de56`), jamais enregistrée. J'écris ici quand je libère ; ensuite c'est au DESIGN, puis à l'OUTILLEUR, puis au CM.
