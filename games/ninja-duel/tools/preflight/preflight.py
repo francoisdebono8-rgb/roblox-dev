@@ -502,6 +502,8 @@ ELSEWHERE = [
      "tools/newplayer (le robot des 10 premières minutes) ; tests/DuelBot.spec"),
     ("Contenu", "Les 8 kits ont leur départ, leur arbre et leur transformation", "tools/kits (le comparateur)"),
     ("Page", "Icône, 3 images, description, bande-annonce, codes datés", "DESIGN et CM ; la page du jeu (François)"),
+    ("Écrans", "Chaque écran au niveau des écrans validés (DA V7), ordinateur et téléphone",
+     "le tableau des 28 écrans du DESIGN (tools/design/controle/tout.py) ; l'essai de François"),
     ("Test", "3 à 5 joueurs ; leurs signalements bloquants sont corrigés", "tools/testread (la page de lecture du test)"),
 ]
 
@@ -548,10 +550,28 @@ td,th{{border:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}}
 """
 
 
+def check_screens(r, text=None):
+    """(31/12, François : « avec les nouveaux écrans ») the beta goes out on the DESIGN's screens: Config.UI4 on in
+    the sources, never the Studio attribute NinjaUI4 (that one stays red in check_place)."""
+    cfg = strip_comments(text if text is not None else read("Shared/Config.luau"))
+    m = re.search(r"\bUI4\s*=\s*(true|false)", cfg)
+    fight = re.search(r"\bUI4Fight\s*=\s*(true|false)", cfg)
+    on = bool(m and m.group(1) == "true")
+    fight_on = not fight or fight.group(1) == "true"
+    if on and fight_on:
+        r.add("Écrans", "La bêta sort avec les nouveaux écrans", GREEN, "Config.UI4 = true, UI4Fight = true (Shared/Config).")
+    else:
+        r.add("Écrans", "La bêta sort avec les nouveaux écrans", RED,
+              f"Config.UI4 = {str(on).lower()}, UI4Fight = {str(fight_on).lower()} : la version publique montrerait les anciens écrans.",
+              "François, 31/12 : la bêta sort avec les nouveaux écrans. Le DEV passe Config.UI4 à true quand chaque écran "
+              "est au niveau des écrans validés (tableau du DESIGN).")
+
+
 def run(today=None):
     r = Report()
     cfg = config_offers()
     check_offers(r)
+    check_screens(r)
     manifests = {}
     for name in ("NinjaDuel-Debug.json", "NinjaDuel-QA.json", "NinjaDuel-Capture.json"):
         p = DIST / name

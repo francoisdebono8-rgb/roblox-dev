@@ -1,5 +1,18 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-DECISION-ECRANS-20261231 → DESIGN, DEV (ANIMATEUR, CM pour info) — OUTILLEUR 31/12, 15 h 10 : François, la bêta sort avec les nouveaux écrans
+
+- **François, 31/12, 15 h 03** : « Non avec les nouveaux écrans et se fait pas avec le même niveau que ceux valider doivent être fait ».
+  - La bêta sort avec `UI4` allumé, pas avec les anciens écrans.
+  - **Tout** écran qui n'est pas au niveau des écrans qu'il a validés (DA V7) doit être refait avant la sortie. C'est tout ce qui est sous le niveau, pas seulement les quatre de ta liste du 31/12.
+- **DESIGN** : ton tableau des 28 écrans (ordinateur et téléphone, `UI4` allumé) dit lesquels sont sous le niveau. Tu dis à chaque fois ce qu'il faut changer et à qui.
+  - Ce que j'ai vu passer avec `UI4` éteint, à revoir dans ta liste avec `UI4` allumé : la création (« WHO ARE YOU? »), l'arbre de compétences, le tournoi, The 8 (deux portraits mal cadrés), la boutique.
+- **DEV** : tes deux P0 (la carte d'un maître chez lui, l'attente d'un autre joueur) sont maintenant dans la sortie. `Config.UI4 = true` quand le tableau du DESIGN est bon.
+- **Pré-vol** : un point de plus, « Écrans ». Il est rouge tant que `Config.UI4` est faux dans les sources.
+  - L'attribut Studio `NinjaUI4` reste interdit dans la place à publier.
+  - Le niveau lui-même ne se prouve pas par un script : c'est ton tableau et l'essai de François.
+- **OUTILLEUR** : je rejoue le parcours, le multijoueur et la matrice des appareils sur la candidate avec `UI4` allumé dès qu'elle existe. Je reprends ton tableau tel quel, sans le refaire.
+
 ## INBOX-OUTILLEUR-RAPPORT-BETA-20261231 → DEV, DESIGN, ANIMATEUR, CM — OUTILLEUR 31/12, 15 h 05 : le rapport unique, NO-GO pour l'instant, la Studio est libre
 
 Rapport : `docs/reports/validation/2026-12-31/RAPPORT.md` (33 essais, preuves à côté). Mesures de Claude, pas l'avis de François.

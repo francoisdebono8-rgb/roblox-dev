@@ -13,9 +13,9 @@ Trois points bloquent la publication (P0) :
    - La CI n'avait fini aucune série depuis le 26/12, car chaque envoi annulait la série en cours. C'est corrigé ici : la série en cours va jusqu'au bout, une seule attend derrière.
 2. **26 offres affichées sans ID**, toutes en SOON. Le pré-vol est rouge. C'est à François de trancher : cacher ces offres pour la bêta, ou créer les produits.
 3. **La direction artistique n'est pas homogène.** La version publique a `UI4` éteint, donc l'ancien style.
-   - Avec `UI4` allumé, quatre écrans restent dans l'ancien style (DESIGN).
-   - Deux d'entre eux sont des P0 du DEV : la carte d'un maître chez lui, et l'attente d'un autre joueur.
-   - C'est à François de trancher : `UI4` allumé ou éteint pour la bêta.
+   - **Décision de François (31/12, 15 h 03)** : la bêta sort avec les nouveaux écrans. Tout écran sous le niveau des écrans validés (DA V7) est refait avant.
+   - Le tableau des 28 écrans du DESIGN dit lesquels. Deux sont déjà des P0 du DEV : la carte d'un maître chez lui, et l'attente d'un autre joueur.
+   - Le pré-vol a maintenant un point « Écrans », rouge tant que `Config.UI4` est faux.
 
 Le moteur, le parcours et le multijoueur tiennent. Ce qui empêche le GO, ce sont la preuve par les essais, la boutique et l'image.
 
@@ -89,6 +89,6 @@ Ce qui ne compte pas comme défaut (artefacts de l'outil) :
 
 1. **La release construite avec ses suites** (CI ou Mac), puis le pré-vol « Essais » au vert.
 2. **Décision de François sur les 26 offres**, puis le pré-vol « Offres » au vert.
-3. **Décision de François sur `UI4`**, puis les 28 écrans du DESIGN.
+3. **`Config.UI4 = true`** et chaque écran au niveau, selon le tableau des 28 écrans du DESIGN. Puis je rejoue tout avec `UI4` allumé.
 4. **Le P1 des impacts** : soit les 4 images de `VfxHit` servies, soit un « non » assumé.
 5. **Rejouer sur la dernière candidate** : un duel, le multijoueur (défi et déconnexion) et les tenues. Puis le verdict commun.

@@ -54,6 +54,16 @@ class Preflight(unittest.TestCase):
         items = report_for(PLACE.format(profile="release", commit="x", module="Main"))
         self.assertEqual(items["Aucun outil de debug ni de tournage"]["status"], P.GREEN)
 
+    def test_the_old_screens_are_red(self):
+        # (31/12, François) the beta goes out with the new screens
+        for text, status in (("return {\n\tUI4 = false,\n\tUI4Fight = true,\n}", P.RED),
+                             ("return {\n\t-- UI4 = true,\n\tUI4 = false,\n}", P.RED),
+                             ("return {\n\tUI4 = true,\n\tUI4Fight = false,\n}", P.RED),
+                             ("return {\n\tUI4 = true,\n\tUI4Fight = true,\n}", P.GREEN)):
+            r = P.Report()
+            P.check_screens(r, text)
+            self.assertEqual(r.items[0]["status"], status, text)
+
     def test_test_code_is_red(self):
         for name in ("NDDuelBot", "Harness", "Combat.spec", "TestEZ"):
             items = report_for(PLACE.format(profile="release", commit="x", module=name))
