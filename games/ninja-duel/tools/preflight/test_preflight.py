@@ -75,6 +75,15 @@ class Preflight(unittest.TestCase):
             P.check_screens(r, text)
             self.assertEqual(r.items[0]["status"], status, text)
 
+    def test_the_setting_of_the_page_is_what_somebody_saw(self):
+        # (31/12) nothing here can read it: orange until it is said, red when it is off
+        for said, status in (({}, P.ORANGE), ({"mesh_image_apis": {"on": None}}, P.ORANGE),
+                             ({"mesh_image_apis": {"on": False, "by": "x", "date": "y"}}, P.RED),
+                             ({"mesh_image_apis": {"on": True, "by": "x", "date": "y"}}, P.GREEN)):
+            r = P.Report()
+            P.check_settings(r, said)
+            self.assertEqual(r.items[0]["status"], status, said)
+
     def test_test_code_is_red(self):
         for name in ("NDDuelBot", "Harness", "Combat.spec", "TestEZ"):
             items = report_for(PLACE.format(profile="release", commit="x", module=name))

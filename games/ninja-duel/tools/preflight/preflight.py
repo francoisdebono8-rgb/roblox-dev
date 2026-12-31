@@ -43,6 +43,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 HERE = Path(__file__).resolve().parent
 REFERENCE = HERE / "datastores.json"
+SETTINGS = HERE / "reglages.json"
 
 GREEN, RED, ORANGE = "VERT", "ROUGE", "ORANGE"
 
@@ -573,6 +574,24 @@ td,th{{border:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}}
 """
 
 
+def check_settings(r, said=None):
+    """(31/12, DEV) What only the game's page on Roblox knows, and nothing here can read: who said it, and when, is kept in
+    reglages.json. The new screens' drawings and the village's pieces are made in memory: EditableImage and EditableMesh fail in
+    a published game until this is on (create.roblox.com/docs, class EditableImage, « Enabling for Published Experiences »)."""
+    if said is None:
+        said = json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.is_file() else {}
+    point = "« Enable Mesh / Image APIs » est allumé sur la page du jeu"
+    m = said.get("mesh_image_apis") or {}
+    if m.get("on") is True:
+        r.add("Réglages", point, GREEN, f"Vu par {m.get('by', '?')} le {m.get('date', '?')}.")
+    elif m.get("on") is False:
+        r.add("Réglages", point, RED, f"Éteint le {m.get('date', '?')} ({m.get('by', '?')}) : dans le jeu publié, les anciens écrans remplaceraient les nouveaux, et le village perdrait des pièces.",
+              "François : create.roblox.com, le jeu, Configure, Settings, « Enable Mesh / Image APIs ».")
+    else:
+        r.add("Réglages", point, ORANGE, "Illisible d'ici : personne ne l'a encore confirmé (tools/preflight/reglages.json).",
+              "François : create.roblox.com, le jeu, Configure, Settings, « Enable Mesh / Image APIs ».")
+
+
 def check_screens(r, text=None):
     """(31/12, François : « avec les nouveaux écrans ») the beta goes out on the DESIGN's screens: Config.UI4 on in
     the sources, never the Studio attribute NinjaUI4 (that one stays red in check_place)."""
@@ -595,6 +614,7 @@ def run(today=None):
     cfg = config_offers()
     check_offers(r)
     check_screens(r)
+    check_settings(r)
     manifests = {}
     for name in ("NinjaDuel-Debug.json", "NinjaDuel-QA.json", "NinjaDuel-Capture.json"):
         p = DIST / name

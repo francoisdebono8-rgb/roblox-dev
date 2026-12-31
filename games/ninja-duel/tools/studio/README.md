@@ -28,6 +28,7 @@ Keep **one** bridge alive: spawning `StudioMCP.exe` per call makes Studio drop a
 | Probe | Datamodel | Measures |
 |---|---|---|
 | `measure_movement.luau` | Server | standing/running/sprint jump apex, air time, horizontal speed before/after landing; run/sprint top speed and 90 % rise time |
+| `shadows.luau` | Client | what each kind of piece of the village costs in shadows (triangles, draws), one kind at a time, put back; then the houses' trims all together |
 | `smoothness_probe.luau` | Server | Codex's client probe (head/root acceleration spikes) while walking, sprinting and in an AI-vs-AI fight |
 | `ai_fight.luau` | Server | (re)starts a duel, waits for the intro, places both fighters, AI drives both sides |
 | `scenario.luau` | Server | scripted scenario started in the background (`rush`, `atk`, `jump`; edit `SCEN`) |
