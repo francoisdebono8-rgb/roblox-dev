@@ -178,16 +178,17 @@ class BuildIsolation(unittest.TestCase):
                 self.assertTrue((name, p.read_text(encoding='utf-8')) in carried, f'{profile}: {p.relative_to(ROOT)} is not in the place as written')
         self.assertLess((ROOT / 'dist/NinjaDuel.rbxlx').stat().st_size, 42e6, 'the place grew again: what of it does the game read?')
 
-    # (26/12, passe commune 6) the DESIGN's new screens (Client/PageKit): on where François plays, off in the
-    # release until he says yes, and in the native battery, which plays what the public game has
-    def test_the_new_screens_are_on_in_the_work_places_only(self):
+    # (31/12, DEC-073: François said yes) the DESIGN's new screens (Client/PageKit) are on for everyone, by Config.UI4, in every
+    # place; the Studio attribute that turned them on before that is never in the release nor in the native battery
+    def test_the_new_screens_are_on_in_every_place(self):
         said = {p: any('workspace:SetAttribute("NinjaUI4",true)' in s for s in scripts(p.replace('.json', '.rbxlx')).values()) for p in PROFILES}
         self.assertEqual(said, {'NinjaDuel.json': False, 'NinjaDuel-Debug.json': True, 'NinjaDuel-QA.json': False, 'NinjaDuel-Capture.json': True})
         code = scripts('NinjaDuel.rbxlx')
         self.assertNotIn('DevPages', code)
         self.assertNotIn('DevTour', code)
         self.assertIn('DevTour', scripts('NinjaDuel-Debug.rbxlx'))
-        self.assertRegex(code['Config'], r'\n\tUI4 = false,')
+        for p in PROFILES:
+            self.assertRegex(scripts(p.replace('.json', '.rbxlx'))['Config'], r'\n\tUI4 = true,', p)
 
     # (26/12, the OUTILLEUR's N6) another account's animations, refused by Roblox at every start
     def test_no_place_carries_an_animation_that_is_not_ours(self):
