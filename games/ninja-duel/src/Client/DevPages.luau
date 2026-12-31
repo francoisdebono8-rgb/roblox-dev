@@ -1,5 +1,5 @@
 -- (26/12, passe commune 6) The work places open on the DESIGN's new screens: build.py sets the workspace's
--- NinjaUI4 there, the release keeps the screens before them until François says yes (Config.UI4). U goes
+-- NinjaUI4 there, on for everyone since 31/12 (Config.UI4, DEC-073). U goes
 -- from the ones to the others, on the spot, so that he compares them where he plays: the menu, what is
 -- written over the village, the words over the people, the techniques, the dressing room, the whole screen
 -- of a duel. What is made once stays new until the next Play: the painted map and the big map's page,

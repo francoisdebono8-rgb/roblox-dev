@@ -486,4 +486,49 @@ test("walked up to a wall's top: over it onto the roof behind; a lone wall, a ju
 	assert(off,"never left the lone wall")
 end)
 
+-- (31/12, the OUTILLEUR in Studio: « Minato entre dans le mur d'une maison » in the first duel, in the street) Whoever vanishes
+-- comes back on this side of the wall his opponent has his back to: the dodge of each, each jutsu that takes him there.
+test("the opponent's back to a wall: a flash behind him comes out beside him, never in the wall; far from any wall nothing changes",function()
+	local Flow=H.load("Server/ChakraFlow")
+	local n=0
+	for _,far in {false,true} do
+		for name,who in {AfterImage="Leaf",FlyingThunder="Flashstep",Headhunter="Copycat",CrowScatter="Mirage"} do
+			for _,gap in {1.2,2,3} do
+				H.clearWalls();if not far then H.addWall(10) end
+				local c,a,b=H.duel(who,"Lion")
+				local o=c.match.origin
+				c:relocate(b,V.new(10-gap,3,0)+V.new(0,0,0));c:relocate(a,V.new(10-gap-6,3,0))
+				local went=Flow.OnDash[name](c,a,b,6)
+				assert(went,name.." does not go");n+=1
+				local at=a.root.Position
+				if name=="CrowScatter" then assert(math.abs((at-V.new(4-gap,3,0)).Magnitude-6)<.01 or not far,name) end
+				if far then
+					if name~="CrowScatter" then assert(near(at,V.new(12.6-gap,3,0),.02),name.." far from any wall: "..tostring(at)) end
+				else
+					assert(at.X<10,string.format("%s, %.1f from the wall: in it (%.1f)",name,gap,at.X))
+					if name~="CrowScatter" then
+						local d=(at-b.root.Position).Magnitude
+						assert(d>1.5 and d<2.7 and at.X>=b.root.Position.X-1.2,string.format("%s, %.1f from the wall: %.1f from him, at %.1f",name,gap,d,at.X))
+						assert(a.root.CFrame.LookVector:Dot((b.root.Position-at).Unit)>.99,name.." does not face him")
+					end
+				end
+			end
+		end
+	end
+	-- his jutsu too: each of his four techniques, his opponent held 1.4 from the wall
+	for _,who in {"Flashstep","Copycat","Leaf"} do
+		H.clearWalls();H.addWall(10)
+		local c,a,b=H.duel(who,"Lion")
+		local worst,gone=-math.huge,0
+		for i=1,4 do
+			c:relocate(b,V.new(8.6,3,0));c:relocate(a,V.new(-3,3,0));H.step(c,.05);a.chakra=200;table.clear(a.cooldowns);a.teleportAt=nil
+			c:request(a,"Technique"..i)
+			for _=1,60 do H.step(c,.02);a.chakra=200;b.health=b.def.Health;worst=math.max(worst,a.root.Position.X) end
+			if a.teleportAt then gone+=1 end
+		end
+		assert(worst<10,who..": in the wall ("..worst..")")
+		if who~="Leaf" then assert(gone>0,who.." never vanished: the test says nothing") end
+	end
+	assert(n==24)
+end)
 print(("WallCombat: %d passed"):format(passed))

@@ -223,6 +223,8 @@ Techniques.Flashstep = {
 					side=if side.Magnitude<.1 then -victim.root.CFrame.LookVector else side.Unit
 				end
 				target=c:clamp(Vector3.new(victim.root.Position.X,math.max(victim.root.Position.Y,c.match.origin.Y+3),victim.root.Position.Z)+side*3.4)
+				-- (31/12) his back to a wall: round him, on this side of it
+				target=c:beside(victim,target) or target
 				beside=true
 			end
 		end

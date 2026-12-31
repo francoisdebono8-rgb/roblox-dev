@@ -285,7 +285,8 @@ local function behind(c,a,b,label,kind)
 	local dir=line(a,b)
 	local from=a.root.Position
 	local to=b.root.Position+dir*2.6
-	to=Vector3.new(to.X,from.Y,to.Z)
+	-- (31/12) his back to a wall: beside him, never in it
+	to=c:beside(b,Vector3.new(to.X,from.Y,to.Z)) or from
 	c:relocate(a,to)
 	a.root.CFrame=CFrame.lookAt(a.root.Position,Vector3.new(b.root.Position.X,a.root.Position.Y,b.root.Position.Z))
 	a.invulnerableUntil=math.max(a.invulnerableUntil or 0,c.now+.25)
@@ -314,7 +315,7 @@ ChakraFlow.OnDash={
 		local dir=line(a,b)
 		local side=dir:Cross(Vector3.yAxis)*(if (a.dodgeSide or 1)>0 then 1 else -1)
 		local from=a.root.Position
-		local to=from+side*6
+		local to=c:beside(a,from+side*6) or from
 		c:relocate(a,to)
 		a.invulnerableUntil=math.max(a.invulnerableUntil or 0,c.now+.3)
 		a.teleportAt=c.now

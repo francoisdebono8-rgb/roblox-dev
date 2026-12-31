@@ -327,7 +327,11 @@ function Families.relocate(c,a,b,spec)
 	for _,entry in a.anchors or {} do
 		if entry.expires>c.now and not entry.actor and (not latest or (entry.plantedAt or 0)>=(latest.plantedAt or 0)) then latest=entry end
 	end
-	if latest then goal=latest.position+Vector3.new(0,3.2,0);where="seal" end
+	if latest then
+		-- (31/12: a blade stuck in a wall: he comes out before it, not half in it)
+		local at=Families.placeWithin(c,a,latest.position,flat(latest.position-a.root.Position).Magnitude)
+		goal=Vector3.new(at.X,latest.position.Y+3.2,at.Z);where="seal"
+	end
 	if not goal then goal=b.root.Position+Vector3.new(0,12,0) end
 	local from=b.root.Position
 	c:relocate(b,goal)
@@ -803,6 +807,9 @@ F.Teleport={
 			destination=from+unitOr(off,line)*math.min(math.max(0,off.Magnitude-(spec.Short or 0)),d)
 		end
 		destination=Vector3.new(destination.X,from.Y,destination.Z)
+		-- (31/12) never into a wall: round him when it is by him, short of it when it is by where he stood
+		if to=="Back" or to=="Aim" then destination=Families.placeWithin(c,a,destination,flat(destination-from).Magnitude)
+		else destination=c:beside(b,destination) or from end
 		c:relocate(a,destination)
 		local face=flat(b.root.Position-a.root.Position)
 		if face.Magnitude>.1 then a.root.CFrame=CFrame.lookAt(a.root.Position,a.root.Position+face) end
@@ -892,7 +899,7 @@ function Families.beforeHit(c,attacker,victim,readEligible)
 	if spec.Swap then
 		local line=unitOr(flat(attacker.root.Position-victim.root.Position),flat(victim.root.CFrame.LookVector).Unit)
 		local from=victim.root.Position
-		c:relocate(victim,attacker.root.Position+line*3)
+		c:relocate(victim,c:beside(attacker,attacker.root.Position+line*3) or from)
 		victim.root.CFrame=CFrame.lookAt(victim.root.Position,Vector3.new(attacker.root.Position.X,victim.root.Position.Y,attacker.root.Position.Z))
 		c:pushImpact(victim.root.Position,"teleport",false,{owner=victim.id,from=from,to=victim.root.Position,kind=spec.Kind})
 	end

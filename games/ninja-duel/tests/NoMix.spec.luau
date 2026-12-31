@@ -54,6 +54,16 @@ test("he waits for a player; a duel, its end won and lost; training; the tournam
 	for _,want in {"Duel","Result","watched"} do assert(seen[want],"never seen: "..want) end
 	for _=1,10 do run(.5);clean("the tournament's end") end;S.wait(3);server:selection(who);run(.6);home();quiet()
 end)
+-- (François, the same day: the players' chat, yes in the village, off in a fight; the DESIGN: never over a page)
+test("the players' chat: in the street only, never over his menu, a page, somebody who speaks to him, a duel",function()
+	local Chat=H.load("Client/VillageChat")
+	-- (what he has just gained is said first: a few seconds of quiet)
+	local function is(on,where) run(.5);local t=0;while on and not Chat.on and t<4 do run(.5);t+=.5 end;assert((Chat.on==true)==on,(if on then "no chat " else "the chat is there ")..where) end
+	home();is(true,"in the street");press("N");is(false,"over his menu");home();is(true,"in the street, his menu closed")
+	for _,word in {"duels","techniques","map","shop","settings"} do menu(word);is(false,"over « "..word.." »");home();is(true,"after « "..word.." »") end
+	hub:showCard("Leaf");is(false,"over who speaks to him");press("B");is(true,"once he has spoken")
+	S.wait(3);server:start(who,"Lion","Leaf",false);is(false,"over a duel");S.wait(3);server:selection(who);run(.6);home();is(true,"back from the duel");quiet()
+end)
 test("over the heads and on the posts: another player, a rival of the ladder, who has just been dared, the race and the targets",function()
 	local K=ui.kit or H.load("Client/UI").kit
 	local function none(root,what) local t={};for k,v in S.old(root) do table.insert(t,k.." ["..v.."]") end;assert(#t==0,what..", still as before:\n  "..table.concat(t,"\n  ")) end
@@ -97,6 +107,6 @@ test("whatever he presses, with keys, a pad and a finger",function()
 	end
 	S.keys();home();quiet()
 end)
-assert(passed==5)
+assert(passed==6)
 print("NinjaDuel no old screen beside the new ones: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

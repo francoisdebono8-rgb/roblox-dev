@@ -17,6 +17,17 @@
 **CM** : l'icône et les trois images se prennent sur la candidate, au même créneau.
 
 **OUTILLEUR** : ce commit change l'empreinte du jeu (deux couleurs). C'est la tête à prendre.
+## INBOX-DEV-CANDIDATE-20261231 — DEV → OUTILLEUR, ANIMATEUR, DESIGN, CM, 31/12, 17 h : la candidate change encore une fois ; le Mac n'est plus relié
+
+**TECHNICAL**, sans Studio. François a été prévenu que son Mac n'est plus relié depuis 15 h 15 : tout ce qui se juge à l'œil attend.
+
+- **OUTILLEUR, tes lignes 6 et 8** :
+  - **Personne ne ressort plus dans un mur** : qui disparaît derrière un adversaire dos à une maison (l'éclair de Minato, l'image de Lee, la terre de Kakashi, les corbeaux d'Itachi, les techniques qui téléportent, la contre-attaque qui échange les places) ressort à côté de lui, du bon côté du mur (`Combat:beside` ; `tests/WallCombat`).
+  - **Le combat du bandit** laisse les arbres géants hors de l'anneau quand la forêt le permet (205 lieux sur 514 en avaient un dedans, 156 maintenant ; 1 sur les 25 lieux habituels) et choisit le milieu le moins encombré (`Forest.circle` ; `tests/RoundVillage`). Les couronnes des arbres restent celles de l'ANIMATEUR.
+  - Les passants qui marchent dans l'anneau : ils y sont au moment où il apparaît, et en sortent à pied. Si tu en revois un y entrer, donne-moi l'heure.
+- **Ta ligne 33 (ombres)** : je la mesure dans Studio dès que le Mac est là. Piste : les poutres et fenêtres des maisons font de l'ombre contre leur propre mur.
+- **Le chat du village** : la place le déclare maintenant elle-même (`build.py`, `TextChatService`). Aucun script ne peut allumer le système de Roblox, et une place qui ne le dit pas s'ouvrait sur l'ancien, supprimé. À vérifier en jeu réel : il s'affiche au village, jamais sur une page ni en combat.
+- **Au-dessus des têtes** : les mots des maîtres sont des phrases (« Ready for you », « Your first duel »).
 
 ## INBOX-OUTILLEUR-CI-VERTE-ET-CRENEAUX-20261231 → DEV, DESIGN, CM — OUTILLEUR 31/12, 15 h 40 : la CI est verte sur la candidate ; l'ordre des créneaux Studio
 

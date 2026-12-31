@@ -197,6 +197,12 @@ sources(item(item(starter,'StarterPlayerScripts','StarterPlayerScripts'),'Folder
 # shadow in the world); the client's look (Client/WorldLook) sets it too.
 item(xml,'Lighting','Lighting', [('Technology','token',4),('LightingStyle','token',0),('PrioritizeLightingQuality','bool','true'),('GlobalShadows','bool','true'),('ClockTime','float',14),('Brightness','float',2.8),('Ambient','Color3',{'R':0.408,'G':0.4,'B':0.447}),('OutdoorAmbient','Color3',{'R':0.557,'G':0.557,'B':0.612})])
 item(xml,'SoundService','SoundService')
+# (31/12, François: the players' chat, yes in the village: Client/VillageChat) No script can turn Roblox's chat system on
+# (TextChatService.ChatVersion is Roblox's own to write): the place says it. A place that does not is opened on the old one, which
+# Roblox has removed: its messages come out blank.
+chat=item(xml,'TextChatService','TextChatService',[('ChatVersion','token',1),('CreateDefaultTextChannels','bool','true'),('CreateDefaultCommands','bool','true')])
+for cls in ('ChatWindowConfiguration','ChatInputBarConfiguration','BubbleChatConfiguration'):
+    item(chat,cls,cls,[('Enabled','bool','true')])
 if args.capture:
     folders={}
     for service,cls,name,filename in CAPTURE_LAYOUT:

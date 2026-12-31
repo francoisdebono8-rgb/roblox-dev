@@ -483,7 +483,7 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	for _,s in all do if s.giant then table.insert(giants,s) end end
 	assert(#giants==#Hub.GIANTS*9,"the giants' trunks and roots: "..#giants)
 	local Matches=H.load("Server/Matches")
-	local met,before_,roots,moved,on,often,onOften=0,0,0,0,0,0,0
+	local met,before_,roots,moved,on,often,onOften,held,heldOften=0,0,0,0,0,0,0,0,0
 	-- (what is drawn of a tree at the floor is wider than what stops a body: its roots)
 	local drawn=0;for _,s in all do if s.seen then drawn+=1;assert(s.seen.X>s.size.X and s.seen.X<18 and not s.giant,"a tree drawn "..s.seen.X.." wide") end end
 	assert(drawn>=80,"the trees' roots: "..drawn)
@@ -530,10 +530,17 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 		local usual=math.abs(x)<=26 and at.Z>=bandit.Z-32
 		if usual then often+=1 end
 		if crossed then on+=1;if usual then onOften+=1 end end
+		-- (31/12: « le combat du bandit traverse les arbres ») a giant in the middle of the fight: only where they leave no way
+		local round_=false
+		for _,s in giants do local g=s.cf.Position;if Vector3.new(g.X-set.origin.X,0,g.Z-set.origin.Z).Magnitude<set.radius then round_=true break end end
+		if round_ then held+=1;if usual then heldOften+=1 end end
 	end end
 	print(("     %d places: %d had him in a trunk or behind one, %d more in a tree's roots, now none; the ring under a giant at %d (%d of the %d usual ones); turned more than 45 degrees at %d"):format(met,before_,roots,on,onOften,often,moved))
 	assert(met>250 and before_>20,"the test does not see what the check saw: "..met..", "..before_)
 	assert(on<=met*.1 and often>=20 and onOften<=often*.06,"the ring still runs through the giants")
+	-- (205 of them had one before 31/12)
+	print(("     a giant stands in the ring at %d (%d of the usual ones)"):format(held,heldOften))
+	assert(held<=met*.32 and heldOften<=1,"the fight goes round a giant: "..held..", "..heldOften)
 	-- who comes down from a giant's ledge (he stood over its trunk): beside it, free
 	local g=Hub.GIANTS[5]
 	local over=O+Vector3.new(g[1],22,g[2])*HubMap.Scale

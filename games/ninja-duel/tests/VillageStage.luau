@@ -115,7 +115,8 @@ player.Character=body("ForgeStudio")
 if not opts.new and not opts.duel then
 	local HubMap=H.load("Shared/HubMap")
 	local folder,masters=Gui.new("Folder"),Gui.new("Folder");folder.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=folder
-	local function home(id,at) local m=body(id);m.Parent=masters;for _,p in m:GetChildren() do if p.ClassName=="Part" then p.CFrame=roblox.CFrame.new(HubMap.Origin+at);p.Position=HubMap.Origin+at end end end
+	-- (31/12: named as the server names them, so his name stands over his head as in the game)
+	local function home(id,at) local m=body(id);m.Parent=masters;m:SetAttribute(if id=="Proctor" then "NinjaBoard" else "NinjaMaster",if id=="Proctor" then true else id);for _,p in m:GetChildren() do if p.ClassName=="Part" then p.CFrame=roblox.CFrame.new(HubMap.Origin+at);p.Position=HubMap.Origin+at end end end
 	for id,spot in HubMap.Masters do home(id,spot.at) end
 	home("Proctor",HubMap.Proctor.at)
 	local before=env.workspace.FindFirstChild
@@ -367,7 +368,7 @@ if opts.new then
 	local HubMap=H.load("Shared/HubMap")
 	local folder,masters=Gui.new("Folder"),Gui.new("Folder");folder.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=folder
 	function S.at(id) return HubMap.Origin+HubMap.Welcome[id].at end
-	for id in HubMap.Welcome do local m=body(id);m.Parent=masters;for _,p in m:GetChildren() do if p.ClassName=="Part" then p.Position=S.at(id);p.CFrame=roblox.CFrame.new(S.at(id)) end end end
+	for id in HubMap.Welcome do local m=body(id);m.Parent=masters;m:SetAttribute("NinjaMaster",id);for _,p in m:GetChildren() do if p.ClassName=="Part" then p.Position=S.at(id);p.CFrame=roblox.CFrame.new(S.at(id)) end end end
 	H.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then folder else nil end
 	local root=player.Character:FindFirstChild("HumanoidRootPart");root.AssemblyLinearVelocity=roblox.Vector3.zero
 	function S.stand(p) root.Position=p;root.CFrame=roblox.CFrame.new(p);run(1) end

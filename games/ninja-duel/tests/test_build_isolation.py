@@ -190,6 +190,15 @@ class BuildIsolation(unittest.TestCase):
         for p in PROFILES:
             self.assertRegex(scripts(p.replace('.json', '.rbxlx'))['Config'], r'\n\tUI4 = true,', p)
 
+    # (31/12) the players' chat of the village (Client/VillageChat): only the place itself can say which chat system it has
+    def test_every_place_says_its_chat(self):
+        for profile in PROFILES:
+            root = ET.parse(ROOT / 'dist' / profile.replace('.json', '.rbxlx')).getroot()
+            chat = [i for i in root.iter('Item') if i.get('class') == 'TextChatService']
+            self.assertEqual(len(chat), 1, profile)
+            self.assertEqual(chat[0].findtext("Properties/token[@name='ChatVersion']"), '1', profile)
+            self.assertEqual({i.get('class') for i in chat[0].findall('Item')}, {'ChatWindowConfiguration', 'ChatInputBarConfiguration', 'BubbleChatConfiguration'}, profile)
+
     # (26/12, the OUTILLEUR's N6) another account's animations, refused by Roblox at every start
     def test_no_place_carries_an_animation_that_is_not_ours(self):
         self.assertIn('DonorAnimations = false', (ROOT / 'src/Shared/Config.luau').read_text(encoding='utf-8'))

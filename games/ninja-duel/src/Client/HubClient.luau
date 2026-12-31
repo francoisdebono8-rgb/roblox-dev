@@ -1481,8 +1481,8 @@ function Hub:refreshMarkers()
 			end
 			if marker.ink then
 				if marker.id then Hub.gateName(marker,self.homes~=nil and self.homes[marker.id]~=nil and self.kits~=nil and self.kits.needStarter==true,self.lay~=nil and self.lay.touch==true) end
-				local Menu=require(script.Parent.PageMenu)
-				marker.tag.Text=Menu.words(Menu.commas(marker.tag.Text))
+				-- (31/12: a phrase, not a title: « Ready for you », « Your first duel »)
+				marker.tag.Text=require(script.Parent.StreetInk).say(marker.tag.Text)
 				marker.tag.TextColor3=require(script.Parent.Ink).C.haze
 			end
 		end

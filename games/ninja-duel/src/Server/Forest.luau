@@ -371,21 +371,55 @@ function Forest.ring(x,z,most,outlines)
 	end
 	return nil
 end
+-- (pure, 31/12, the OUTILLEUR: « le combat du bandit traverse les arbres ») The widest ring round (x, z) that leaves every giant
+-- outside it, from RING to `most`; nil: one of them is too near.
+function Forest.bare(x,z,most,outlines)
+	local r=most
+	for _,line in outlines do
+		for i=1,#line,2 do r=math.min(r,math.sqrt((line[i]-x)^2+(line[i+1]-z)^2)-1.5) end
+	end
+	return if r>=Forest.RING then r else nil
+end
+-- (pure) What the smaller trees cost a ring: the nearer its middle, the more. `trees`: {x, z, half their width, …}.
+Forest.IN_THE_WAY=12  -- (studs of radius: a tree in the very middle)
+Forest.ROUND_A_GIANT=30 -- (the same, for a ring with a giant in it)
+function Forest.crowd(x,z,r,trees)
+	local cost=0
+	for i=1,#trees,3 do
+		local d=math.sqrt((trees[i]-x)^2+(trees[i+1]-z)^2)
+		if d-trees[i+2]<r then cost+=Forest.IN_THE_WAY*math.clamp(1-(d-trees[i+2])/r,0,1) end
+	end
+	return cost
+end
 -- (pure) The ring of a fight between two ground points: as wide as can be, its centre as near their middle
--- as can be, both well inside it, no giant on its line. Returns centre, radius (none is clear: the middle
--- and `most`, its line goes under a trunk).
+-- as can be, both well inside it, no giant on its line, none in it when it can be, the fewest trees in its
+-- middle. Returns centre, radius (none is clear: the middle and `most`, its line goes under a trunk).
 function Forest.circle(me,him,most,solids)
 	local mid=me:Lerp(him,.5)
 	local lines=Forest.outlines(solids)
+	local trees={}
+	for _,s in solids do
+		if not s.giant then
+			local size=s.seen or s.size
+			local c=s.cf.Position
+			table.insert(trees,c.X);table.insert(trees,c.Z);table.insert(trees,math.max(size.X,size.Z)/2)
+		end
+	end
 	local best,wide,score=mid,most,-math.huge
 	for away=0,32,8 do for k=0,if away==0 then 0 else 15 do
 		local a=k/16*math.pi*2
 		local x,z=mid.X+math.cos(a)*away,mid.Z+math.sin(a)*away
 		if most-away*.5>score then
-			local r=Forest.ring(x,z,most,lines)
-			if r and r-away*.5>score then
-				local c=Vector3.new(x,mid.Y,z)
-				if math.max((me-c).Magnitude,(him-c).Magnitude)<=r-Forest.EDGE then best,wide,score=c,r,r-away*.5 end
+			local c=Vector3.new(x,mid.Y,z)
+			local far=math.max((me-c).Magnitude,(him-c).Magnitude)
+			local bare=Forest.bare(x,z,most,lines)
+			local open=if bare==most then nil else Forest.ring(x,z,most,lines)
+			for _,try in {{bare,0},{open,if open and bare and open<=bare then 0 else Forest.ROUND_A_GIANT}} do
+				local r=try[1]
+				if r and far<=r-Forest.EDGE and r-away*.5-try[2]>score then
+					local worth=r-away*.5-try[2]-Forest.crowd(x,z,r,trees)
+					if worth>score then best,wide,score=c,r,worth end
+				end
 			end
 		end
 	end end

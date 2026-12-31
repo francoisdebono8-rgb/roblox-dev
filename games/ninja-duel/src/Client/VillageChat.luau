@@ -25,9 +25,11 @@ function V.dress(touch:boolean)
 	if V.dressed then return end
 	V.dressed=true
 	local I=require(script.Parent.Ink)
-	set(window,{BackgroundColor3=V.NIGHT,BackgroundTransparency=.34,FontFace=I.FONT.half,TextColor3=V.IVORY,TextStrokeColor3=V.NIGHT,TextStrokeTransparency=.4,HeightScale=.8})
-	set(bar,{BackgroundColor3=V.NIGHT,BackgroundTransparency=.2,FontFace=I.FONT.half,TextColor3=V.IVORY,PlaceholderColor3=V.HAZE,TextStrokeTransparency=1})
-	set(service:FindFirstChildOfClass("BubbleChatConfiguration"),{BackgroundColor3=V.IVORY,TextColor3=V.NIGHT,FontFace=I.FONT.half})
+	set(window,{BackgroundColor3=V.NIGHT,BackgroundTransparency=.34,FontFace=I.FONT.half,TextColor3=V.IVORY,TextStrokeColor3=V.NIGHT,TextStrokeTransparency=.4,HeightScale=.8,WidthScale=1,TextSize=15})
+	set(bar,{BackgroundColor3=V.NIGHT,BackgroundTransparency=.2,FontFace=I.FONT.half,TextColor3=V.IVORY,PlaceholderColor3=V.HAZE,TextStrokeTransparency=1,TextSize=15,KeyboardKeyCode=Enum.KeyCode.Slash,AutocompleteEnabled=true})
+	set(service:FindFirstChildOfClass("BubbleChatConfiguration"),{BackgroundColor3=V.IVORY,TextColor3=V.NIGHT,FontFace=I.FONT.half,
+		-- (said whole: the place is written by build.py, which only names them)
+		TextSize=16,BubbleDuration=12,MaxBubbles=3,MaxDistance=90,MinimizeDistance=45,BubblesSpacing=6,TailVisible=true})
 end
 function V.show(on:boolean)
 	if V.on==on then return end

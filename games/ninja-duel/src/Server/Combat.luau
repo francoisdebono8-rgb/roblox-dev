@@ -950,6 +950,27 @@ function Combat:openSpot(attacker,spot)
 	end
 	return workspace:Raycast(attacker.root.Position,spot-attacker.root.Position,self:rayParams(true))==nil
 end
+-- (31/12, seen in Studio: in a street, his back to a house, Minato's flash behind him went into its wall) Where a body that
+-- vanishes comes back beside `who`: the spot it wanted when nothing solid is there and nothing stands between `who` and it;
+-- else as near him, turned round him a little more each time, then nearer; nil: nowhere (it stays where it is).
+Combat.ROUND={0,25,-25,50,-50,80,-80,110,-110,145,-145,180}
+function Combat:beside(who,spot)
+	if self:openSpot(who,spot) then return spot end
+	local at=who.root.Position
+	local off=Vector3.new(spot.X-at.X,0,spot.Z-at.Z)
+	if off.Magnitude<.1 then return nil end
+	for _,part in {1,.75} do
+		for _,turn in Combat.ROUND do
+			if part~=1 or turn~=0 then
+				local r=math.rad(turn)
+				local x,z=off.X*math.cos(r)-off.Z*math.sin(r),off.X*math.sin(r)+off.Z*math.cos(r)
+				local p=self:clamp(Vector3.new(at.X+x*part,spot.Y,at.Z+z*part))
+				if self:openSpot(who,p) then return p end
+			end
+		end
+	end
+	return nil
+end
 -- Wall tech: pinned against a wall, a well-timed dodge kicks off it. Too early
 -- (before the impact settles) or too late and the pin holds.
 -- Re-engage (CORE_COMBAT_CONVERGENCE_2 §3): ONE contextual action — keyboard
