@@ -13,7 +13,9 @@ concurrency:
 jobs:
   suite:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # (31/12, OUTILLEUR) every run since 26/12 was cancelled at 20 min in « four builds »: each build ran all the
+    # suites again (about 11 min each). The release now keeps its answer for the three work places of the same tree.
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: games/ninja-duel
@@ -29,7 +31,8 @@ jobs:
       - name: four builds
         run: |
           export PYTHONDONTWRITEBYTECODE=1
-          for f in "" --debug --qa --capture; do python3 build.py $f > /dev/null; done
+          export NINJA_TESTS_KEEP=$RUNNER_TEMP/nd-suites
+          for f in "" --debug --qa --capture; do start=$(date +%s); python3 build.py $f | grep -E "^Automated suites|failed" ; echo "build ${f:-release}: $(( $(date +%s) - start )) s"; done
       - name: build isolation and docs
         run: |
           python3 -m unittest tests/test_build_isolation.py
