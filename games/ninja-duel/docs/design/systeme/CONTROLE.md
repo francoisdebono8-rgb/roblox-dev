@@ -105,6 +105,21 @@ Dessin validé contre vrai code (`tools/design/controle/tout.py`), puis regardé
 | l'attente d'un autre joueur, « Stop » | essais du DEV | essais du DEV | à voir : pas de dessin |
 | les noms dans la rue, la marque d'un défi, le chat | essais du DEV | essais du DEV | **à regarder en premier** : pas de dessin |
 
+#### Vu dans Studio le 31/12 au soir (NATIVE_STUDIO, `c196cea7` + les tenues corrigées, `UI4` allumé)
+
+La colonne Studio ci-dessus date du matin ; ceci la remplace.
+
+| Quoi | Vu | Verdict |
+|---|---|---|
+| Les 28 écrans, ordinateur | 26 au tour, 27 et 28 au téléphone | PASS, tous au nouveau style, aucun à l'ancienne |
+| Les 28 écrans, téléphone 844 × 390 | 24 ; pas vus : victoire, rang gagné, joueurs, tableaux | PASS pour les 24 |
+| Conversation de la porte, choix de l'inspiration, essai d'un kit : **vrai parcours**, téléphone | oui | PASS |
+| Village à hauteur de joueur : carrefour, lac, toit de l'hôpital, domaine muré, rivière, cour du stade, porte | oui | PASS, mêmes couleurs que les écrans |
+| Tenues : tunique, veste, gi, col roulé, haori ; cinq bas ; face, dos, droit et plié | oui | PASS après correction (`OutfitDress.LAP`) |
+| Manette, attente d'un autre joueur, chat, boutique réelle de la bêta, commandes tactiles en combat | non | à voir par l'OUTILLEUR |
+
+Points laissés (P2, aucun ne bloque) : dix secondes de tenue d'attente en arrivant dans la forêt ; la consigne d'entraînement passe devant les jambes sur téléphone ; un peu de peau aux genoux et aux coudes très pliés ; bord net entre l'herbe et le chemin.
+
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 
 ## 7. Rien ne dépend de la machine de DESIGN

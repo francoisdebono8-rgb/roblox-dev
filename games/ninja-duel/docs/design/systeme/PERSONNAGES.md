@@ -53,3 +53,22 @@ Pour en mettre une dans le jeu : la passer dans la forme de `InkPictures` (comme
 2. Trois variantes de victoire et deux de défaite, au format de `MenuPoses` (articulation vers rotation), pour ne pas toujours revoir la même.
 3. Un geste d'entrée de 0,6 s avant la pose de victoire : aujourd'hui il glisse de 70 px vers le haut en apparaissant.
 4. Au-dessus de 90°, une épaule suit déjà le bras (`InkBody.shrug`, 0,24 stud dehors, 0,26 en haut) : ne pas la corriger deux fois.
+
+## 6. L'examinateur du tournoi (référence de François, 31/12)
+
+Image : `docs/references/personnages/examinateur-20261231.jpg`. Un personnage à nous, jeune et sûr de lui ; il remplace l'ancien corps en blocs posé par `Hub.placeProctor`. Son nom : trois proposés à François, il choisit.
+
+| Pièce | Ce qu'on reprend | Couleur |
+|---|---|---|
+| Corps | le corps unique, taille d'un joueur, peau claire | 240, 194, 160 |
+| Haut | la tunique croisée (`Tunic`), **manches courtes ouvertes à ajouter**, galon clair au col et au bord, maille sous le col | tissu 40, 42, 66 ; galon 214, 204, 196 |
+| Ceinture | étoffe nouée, le nœud à sa gauche, deux pans | 177, 158, 141 |
+| Sacoche | une poche à rabat, à sa droite | 149, 127, 104 |
+| Bas | le pantalon bouffant arrêté sous le genou (`WrapPants`) | tissu 75, 68, 68 ; bandes 216, 197, 184 |
+| Pieds | sandales hautes ouvertes au bout (`OpenBoots`) | 48, 46, 66 |
+| Tête | cheveux en pointes (`HairSpiky`), bandeau large de la Feuille, plaque un peu de travers | cheveux 83, 59, 47 ; bandeau comme la tunique |
+| Visage | sourcils décidés, sourire d'un seul côté, un trait fin sur chaque joue | yeux 52, 40, 38 |
+
+- **Pose** : bien droit, poings fermés le long du corps, le poids sur une jambe.
+- **Le minimum pour la bêta** : ces pièces existent toutes, sauf les manches et la sacoche. Sans elles il est déjà juste ; elles peuvent suivre.
+- Il doit se reconnaître à trente studs : tunique sombre, ceinture claire, bandes blanches aux mollets.
