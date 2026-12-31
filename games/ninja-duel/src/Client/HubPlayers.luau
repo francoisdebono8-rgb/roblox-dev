@@ -97,13 +97,21 @@ function HubPlayers:tag(other,character)
 	K.create("UIStroke",name,{Color=P.ink,Thickness=2.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	local line=K.text(gui,"",UDim2.fromOffset(0,52),UDim2.fromOffset(260,22),15,P.gold,K.BODY_FONT,Enum.TextXAlignment.Center)
 	K.create("UIStroke",line,{Color=P.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+	-- (31/12) with the DESIGN's screens, in the street's own letters (Client/StreetInk): his name as he writes it
+	local Street=require(script.Parent.StreetInk)
+	local ink=Street.on()
+	if ink then
+		local C=require(script.Parent.Ink).C
+		Street.word(title,{15,"half",C.haze});Street.word(name,{20,"strong",C.ivory,2.5});Street.word(line,{15,"half",C.haze})
+		name.Text=other.DisplayName or other.Name
+	end
 	gui.Parent=self.holder
 	local prompt=Instance.new("ProximityPrompt")
 	prompt.Name="NinjaChallenge";prompt.ActionText="CHALLENGE";prompt.ObjectText=Text.upper(other.DisplayName or other.Name)
 	prompt.HoldDuration=.4;prompt.MaxActivationDistance=HubPlayers.REACH;prompt.RequiresLineOfSight=false
 	prompt:SetAttribute("NinjaChallenge",other.UserId)
 	prompt.Parent=root
-	local t={character=character,gui=gui,prompt=prompt,line=line,title=title}
+	local t={character=character,gui=gui,prompt=prompt,line=line,title=title,say=if ink then Street.say else nil}
 	self.tags[other]=t
 	return t
 end
@@ -125,10 +133,10 @@ function HubPlayers:refresh()
 			if t then
 				local text,dnd=HubPlayers.line(other)
 				local ask=me~=nil and HubPlayers.mayAsk(me,other)
-				t.line.Text=text
-				t.line.TextColor3=if dnd then self.kit.palette.muted else self.kit.palette.gold
+				t.line.Text=if t.say then t.say(text) else text
+				if not t.say then t.line.TextColor3=if dnd then self.kit.palette.muted else self.kit.palette.gold end
 				local title=other:GetAttribute("NinjaTitle")
-				t.title.Text=if type(title)=="string" then Text.upper(title) else ""
+				t.title.Text=if type(title)~="string" then "" elseif t.say then t.say(title) else Text.upper(title)
 				t.prompt.Enabled=active and ask
 				t.gui.Enabled=active
 			end

@@ -113,8 +113,34 @@ function View.new(kit,gui,send,walking)
 	kit.create("UIStroke",self.cross,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	self.throwButton=kit.button(gui,"THROW",UDim2.new(1,-190,1,-250),UDim2.fromOffset(150,72),function() self:throw(nil) end,M.red)
 	self.throwButton.Visible=false;self.throwButton.ZIndex=40;self.throwButton.TextColor3=M.paper
+	if require(script.Parent.StreetInk).on() then
+		local ok,err=pcall(self.ink,self,brush,stroke)
+		if not ok then warn("[SoloView] "..tostring(err)) end
+	end
 	return self
 end
+-- (31/12, François: no old menu style beside the new one) The same things at the same places while the DESIGN's screens are on: the
+-- clock on a brush of night, the end on a piece of linen, the street's own letters (Client/StreetInk).
+function View:ink(brush,stroke)
+	local Street=require(script.Parent.StreetInk)
+	local I=require(script.Parent.Ink)
+	local C=I.C
+	self.said=Street.say
+	Street.night(self.case,58);brush.Visible=false
+	Street.word(self.what,{16,"half",C.haze,false});Street.word(self.clock,{34,"strong",C.ivory,false});Street.word(self.count,{16,"half",C.ivory,false})
+	Street.word(self.go,{84,"strong",C.ivory,5});Street.word(self.how,{20,"half",C.ivory,3});Street.word(self.cross,{36,"half",C.ivory,2.5})
+	self.cloth=Street.linen(self.stamp);stroke.Visible=false
+	Street.word(self.stampTitle,{34,"strong",C.ink,false});Street.word(self.stampLine,{44,"strong",C.ink,false});Street.word(self.stampSub,{19,"half",C.soft or C.ink,false})
+	self.underTitle=I.shape(self.stamp,"trait",C.red,{Name="Under",AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,56),Size=UDim2.fromOffset(150,12),ZIndex=45})
+	-- his thumb's: the red of every page
+	local b=self.throwButton
+	b.BackgroundTransparency=1;b:SetAttribute("OwnColors",true);b.Text=""
+	for _,d in b:GetChildren() do if d:IsA("UIStroke") or d:IsA("UICorner") then d:Destroy() end end
+	I.shape(b,"trait",C.red,{Name="Red",Size=UDim2.fromScale(1,1),ZIndex=40})
+	Street.word(self.kit.text(b,"Throw",UDim2.fromScale(0,0),UDim2.fromScale(.92,1),23,C.ivory,self.kit.TITLE_FONT,Enum.TextXAlignment.Center),{23,"strong",Color3.new(1,1,1),false}).ZIndex=41
+end
+-- What is said, as this screen writes it.
+function View:words(t:string):string return if self.said then self.said(t) else t end
 
 -- ------------------------------------------------------------------ the world
 local function neon(parent,name,size,cf,color,transparency)
@@ -152,6 +178,7 @@ function View:buildRing(i,dim)
 	local label=self.kit.text(bill,tostring(i),UDim2.fromScale(0,0),UDim2.fromScale(1,1),if dim then 34 else 56,self.M.paper,self.kit.TITLE_FONT,Enum.TextXAlignment.Center)
 	label.TextTransparency=if dim then .4 else 0
 	self.kit.create("UIStroke",label,{Color=self.M.ink,Thickness=4,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+	if self.said then local C=require(script.Parent.Ink).C;require(script.Parent.StreetInk).word(label,{if dim then 30 else 48,"strong",C.ivory,4}) end
 	return {model=m,strokes=strokes,at=at,radius=radius}
 end
 function View:showRings(next)
@@ -237,7 +264,7 @@ function View.stampFit(height,timed)
 	return math.clamp(height/720,.7,1.2),if timed then 170 else 112,if timed then 118 else 64,if timed then 4.5 else 2.6
 end
 function View:stampShow(lines)
-	self.stampTitle.Text=lines.title;self.stampLine.Text=lines.line;self.stampSub.Text=lines.sub
+	self.stampTitle.Text=self:words(lines.title);self.stampLine.Text=lines.line;self.stampSub.Text=self:words(lines.sub)
 	local timed=lines.line~=""
 	self.stampLine.Visible=timed
 	local ok,h=pcall(function() return workspace.CurrentCamera.ViewportSize.Y end)
@@ -248,7 +275,10 @@ function View:stampShow(lines)
 	-- (the red it was built with, once the ink's skin has passed over it)
 	self.stampRed=self.stampRed or self.stampTitle.TextColor3
 	local tone=View.TONES[lines.tone or ""]
-	self.stampTitle.TextColor3=tone or self.stampRed
+	-- (on the linen the title is ink: the stroke under it has the medal's colour)
+	if self.cloth then
+		self.cloth(460,tall);self.underTitle.ImageColor3=if lines.tone=="done" then require(script.Parent.Ink).C.night else tone or require(script.Parent.Ink).C.red
+	else self.stampTitle.TextColor3=tone or self.stampRed end
 	if self.stampStroke then self.stampStroke.BackgroundColor3=tone or self.M.red end
 	self.stamp.Visible=true
 	self.stampUntil=os.clock()+stay
@@ -292,23 +322,23 @@ function View:frame(dt)
 	if self.board then self.board.Enabled=kind==nil end
 	local left=at-serverNow
 	self.go.Visible=kind~=nil and walking and left>-.6
-	if self.go.Visible then self.go.Text=if left>0 then tostring(math.ceil(left)) else "GO!" end
+	if self.go.Visible then self.go.Text=if left>0 then tostring(math.ceil(left)) else self:words("GO!") end
 	if kind then
 		self.clock.Text=Solo.clock(math.max(0,serverNow-at)*100)
 		if kind=="race" then
 			local next=me:GetAttribute("NinjaSoloNext") or 1
-			self.what.Text="ROOFTOP RACE"
+			self.what.Text=self:words("ROOFTOP RACE")
 			-- the medal still in reach, under the clock
 			local inReach=Solo.medal(math.max(0,serverNow-at))
-			self.count.Text=string.format("RING %d / %d",math.min(next,#Solo.Race.rings),#Solo.Race.rings)
-				..(if inReach then string.format("   •   %s %s",inReach.name,Solo.clock(inReach.time*100)) else "")
+			self.count.Text=self:words(string.format("RING %d / %d",math.min(next,#Solo.Race.rings),#Solo.Race.rings)
+				..(if inReach then string.format("   •   %s %s",inReach.name,Solo.clock(inReach.time*100)) else ""))
 			self:showRings(next)
 		else
 			local up=me:GetAttribute("NinjaSoloUp") or ""
 			local _,hit=string.gsub(up,"0","")
 			local misses=me:GetAttribute("NinjaSoloMisses") or 0
-			self.what.Text="KUNAI TARGETS"
-			self.count.Text=string.format("HIT %d / %d",hit,#Solo.Targets.boards)..(if misses>0 then string.format("   •   MISSED %d (+%d s)",misses,misses*Solo.Targets.miss) else "")
+			self.what.Text=self:words("KUNAI TARGETS")
+			self.count.Text=self:words(string.format("HIT %d / %d",hit,#Solo.Targets.boards)..(if misses>0 then string.format("   •   MISSED %d (+%d s)",misses,misses*Solo.Targets.miss) else ""))
 			self:showRings(nil)
 		end
 	else
@@ -320,7 +350,7 @@ function View:frame(dt)
 		how=View.howTo(kind,behind,if UIS.TouchEnabled and not UIS.KeyboardEnabled then "touch" elseif UIS:GetLastInputType()==Enum.UserInputType.Gamepad1 then "pad" else "keys")
 	end
 	self.how.Visible=how~=nil
-	if how then self.how.Text=how end
+	if how then self.how.Text=self:words(how) end
 	if kind~="race" then self:boards(if kind=="targets" then me:GetAttribute("NinjaSoloUp") else nil) end
 	local throwing=kind=="targets" and walking
 	self.cross.Visible=throwing and (UIS.MouseBehavior==Enum.MouseBehavior.LockCenter or UIS.TouchEnabled or UIS.GamepadEnabled)
@@ -367,6 +397,13 @@ function View:extras(dt)
 				label.TextScaled=true
 				self.kit.create("UITextSizeConstraint",label,{MaxTextSize=most,MinTextSize=6})
 			end
+			if self.said then
+				local Street,C=require(script.Parent.StreetInk),require(script.Parent.Ink).C
+				page.BackgroundColor3=C.linen;page:SetAttribute("OwnColors",true)
+				for _,d in page:GetChildren() do if d:IsA("UIStroke") then d.Color=C.night end end
+				title.Text=self.said(title.Text)
+				Street.word(title,{nil,"strong",C.ink,false});Street.word(self.boardRows,{nil,"half",C.ink,false});Street.word(self.boardMine,{nil,"strong",C.ink,false})
+			end
 			self.board=bill
 		end
 		if self.boardRows then
@@ -380,7 +417,7 @@ function View:extras(dt)
 			end
 			self.boardRows.Text=if #lines>0 then table.concat(lines,"\n") else "No time yet: be the first!"
 			local best=Players.LocalPlayer:GetAttribute("NinjaSoloBest")
-			self.boardMine.Text=if best and Players.LocalPlayer:GetAttribute("NinjaSoloEnd")=="finish" then "YOUR BEST  "..Solo.clock(best) else "E AT THE POST: GO!"
+			self.boardMine.Text=if best and Players.LocalPlayer:GetAttribute("NinjaSoloEnd")=="finish" then self:words("YOUR BEST  "..Solo.clock(best)) else self:words("E AT THE POST: GO!")
 		end
 	end)
 	-- the challenger's line over his head: (DESIGN 23/11, passe 1: « la bulle

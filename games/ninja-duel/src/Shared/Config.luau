@@ -1,10 +1,10 @@
 -- Tunable V0 values; no client-supplied balance values are accepted.
 return {
 	Version = "0.13.0-arena-combo",
-	-- (DESIGN 25/12, audit UI) the screens after the audit (Client/PageKit, PageMenu,
-	-- Dressing): off until François validates them; the lab turns them on with
-	-- the workspace attribute NinjaUI4 (Studio only).
-	UI4 = false,
+	-- (DESIGN 25/12, audit UI) the screens after the audit (Client/PageKit, PageMenu, Dressing…). (31/12, François: « oui », and
+	-- « je veux pas de mix entre l'ancien style de menu et le nouveau ») on for everyone; nothing of the ones before is seen with
+	-- them (tests/NoMix). In Studio the workspace attribute NinjaUI4 at false shows the ones before.
+	UI4 = true,
 	-- (31/12, François) Roblox's chat between players, in the village only (Client/VillageChat).
 	VillageChat = true,
 	-- (26/12) the duel's screen goes out with them (Client/FightHud); false: the menu and the village without it.

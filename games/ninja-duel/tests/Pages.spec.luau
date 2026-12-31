@@ -25,9 +25,10 @@ local function pure(file,names,env)
 	local f=luau.load(code,{debugName=file,environment=setmetatable(env or {},{__index=H.envBase})})
 	return f
 end
-test("the pages are behind the switch, and it is off",function()
+-- (31/12) François has said yes: on in the release too (his word: docs/active/DECISIONS.md, DEC-073)
+test("the pages are behind the switch, and it is on",function()
 	local config=fs.readFile("src/Shared/Config.luau")
-	assert(string.find(config,"UI4%s*=%s*false"),"the new pages are on in the game")
+	assert(string.find(config,"UI4%s*=%s*true"),"the new pages are off in the game")
 	for _,file in {"InkHud","HubClient"} do assert(string.find(fs.readFile("src/Client/"..file..".luau"),"PageKit.enabled()",1,true),file.." opens them without the switch") end
 	assert(string.find(fs.readFile("src/Client/UI.luau"),"PageKit).enabled()",1,true))
 end)

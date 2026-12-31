@@ -408,8 +408,15 @@ function S.over(box,skip):string?
 end
 -- (31/12, François : « je veux pas de mix entre l'ancien style de menu et le nouveau ») What is read on the screen in other letters
 -- than the DESIGN's (Inter, Client/Ink): {["Page/Part « words »"]=the letters}.
-function S.old():{[string]:string}
+-- `root`: something else than his screen (what is written in the street); and the frames of the screens before, which may show with
+-- no word in them.
+local BEFORE={treePanel="root",outfitPanel="root",wardrobe="root",leaderboard="root",duelBoard="root",shopPanel="root",settings="root",cupEntry="root",selection="",queue="",lobbyPanel="overlay"}
+function S.old(root:any?):{[string]:string}
 	local out={}
+	if not root then
+		for name,part in BEFORE do local p=ui[name];local o=if p and part~="" then p[part] else p;if o and o.Visible and shown(o) then out["the "..name.." of before"]="frame" end end
+		for name,o in {card=hub.card,eight=hub.eight and hub.eight.root,racket=hub.racketPanel and hub.racketPanel.root,hud=hub.hud,goal=hub.goal,bar=hub.bar,shopBox=hub.shopBox} do if o and o.Visible and shown(o) then out["the village's "..name.." of before"]="frame" end end
+	end
 	local function go(o,path)
 		for _,c in o:GetChildren() do if c:IsA("GuiObject") and c.Visible then
 			local at=path.."/"..c.Name
@@ -420,7 +427,12 @@ function S.old():{[string]:string}
 			go(c,at)
 		end end
 	end
-	for _,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled then go(g,g.Name) end end
+	if root then go({GetChildren=function() return {root} end},"")
+		for _,g in root:GetDescendants() do if (g.ClassName=="BillboardGui" or g.ClassName=="SurfaceGui") and g.Enabled~=false then go(g,g.Name) end end
+		if root.ClassName=="BillboardGui" then go(root,root.Name) end
+		return out
+	end
+	for _,g in screens:GetChildren() do if (g.ClassName=="ScreenGui" or g.ClassName=="BillboardGui") and g.Enabled then go(g,g.Name) end end
 	return out
 end
 S.under,S.buttons,S.tap=under,buttons,tap

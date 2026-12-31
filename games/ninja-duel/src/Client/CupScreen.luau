@@ -370,6 +370,19 @@ function Cup:render(data)
 		local a,b=nameOf(data.human and data.human.fighterId),nameOf(data.bot and data.bot.fighterId)
 		self.bannerText.Text=string.format("SPECTATING  •  %s\n%s  VS  %s",n and n.roundName or "",a,b)
 	end
+	-- (31/12) with the DESIGN's screens, one line of the village's own says it, « Skip » in it (Client/Say)
+	local Say=require(script.Parent.Say)
+	if self.banner.Visible and Say.on() then
+		self.banner.Visible=false
+		local n=data.cup.next
+		local named=require(script.Parent.ModelInk).named
+		local round=string.lower(n and n.roundName or "the tournament")
+		local phrase=string.upper(string.sub(round,1,1))..string.sub(round,2)..", "..named(nameOf(data.human and data.human.fighterId)).." against "..named(nameOf(data.bot and data.bot.fighterId))
+		if self.watched~=phrase then
+			self.watched=phrase
+			Say.say("eye",phrase,{key="watch",hold=true,words="Skip",act=function() self.watched=nil;self.send("CupSkip") end})
+		end
+	elseif self.watched then self.watched=nil;Say.clear("watch") end
 	self.lastPhase=phase
 end
 return Cup

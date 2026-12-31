@@ -126,6 +126,7 @@ run DevTour "$LUNE" run tests/DevTour.spec.luau
 run VillageFlow "$LUNE" run tests/VillageFlow.spec.luau
 run FirstSteps "$LUNE" run tests/FirstSteps.spec.luau
 run VillageDuels "$LUNE" run tests/VillageDuels.spec.luau
+run NoMix "$LUNE" run tests/NoMix.spec.luau
 run VillagePhone "$LUNE" run tests/VillagePhone.spec.luau
 run VillagePad "$LUNE" run tests/VillagePad.spec.luau
 run VillagePublic "$LUNE" run tests/VillagePublic.spec.luau

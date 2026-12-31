@@ -36,6 +36,15 @@ local function stamp(character)
 	t.Text="CHALLENGE!";t.Font=Enum.Font.Bangers;t.TextScaled=true;t.TextColor3=Color3.fromRGB(255,248,236)
 	local s=Instance.new("UIStroke");s.Color=Color3.fromRGB(20,16,17);s.Thickness=3;s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;s.Parent=t
 	t.Parent=bill
+	-- (31/12) with the DESIGN's screens: his red, laid with the brush, and the reading letters (Client/StreetInk)
+	pcall(function()
+		local Street=require(script.Parent.StreetInk)
+		if not Street.on() then return end
+		local I=require(script.Parent.Ink)
+		t.BackgroundTransparency=1;t.Text="Challenge!";t.Size=UDim2.fromScale(.62,.5);t.Position=UDim2.fromScale(.17,.24);t.ZIndex=2
+		Street.word(t,{nil,"strong",Color3.new(1,1,1),false})
+		I.shape(bill,"trait",I.C.red,{Name="Red",Size=UDim2.fromScale(1,1),Rotation=-6,ZIndex=1})
+	end)
 	bill.Parent=head
 	return bill
 end

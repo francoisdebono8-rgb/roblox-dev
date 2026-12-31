@@ -1202,7 +1202,8 @@ local SCENES={
 	-- « rang », « but » (la nouvelle avec l'objectif au-dessus de la bourse) ; pour le niveau « dix », « aura »
 	nouvelle=function() return gain("nouvelle") end,
 	niveau=function() return gain("niveau") end,
-	cibles=function() local ui,UI=interface();local v=H.load("Client/SoloView").new(UI.kit,ui.gui,function() end);local kind=process.env.ND_UI_SOLO or "targets"
+	-- (31/12) dans l'identité du DESIGN ; ND_UI_AVANT=1 : le jeu public
+	cibles=function() if not process.env.ND_UI_AVANT then for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","PageMenu","FightHud"} do H.load("Client/"..n) end;H.load("Shared/Config").UI4=true end;local ui,UI=interface();local v=H.load("Client/SoloView").new(UI.kit,ui.gui,function() end);local kind=process.env.ND_UI_SOLO or "targets"
 		player:SetAttribute("NinjaSolo",kind);player:SetAttribute("NinjaSoloAt",988.4);player:SetAttribute("NinjaSoloUp",if process.env.ND_UI_DEBUT then "11111111" else "11001101");player:SetAttribute("NinjaSoloMisses",1);player:SetAttribute("NinjaSoloNext",if process.env.ND_UI_DEBUT then 1 else 4)
 		local ok,err=pcall(v.frame,v,.02);if not ok then print("(cibles) "..tostring(err)) end
 		-- ND_UI_FIN: the end's card. "or", "argent", "bronze", "fini", "rate", "gagne", "perdu"

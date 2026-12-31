@@ -3,6 +3,8 @@
 -- one he wants to be like, his first duel. Each page alone has its own test; here, what goes from one to the next, and what a key of the village does
 -- meanwhile.
 local S=require("./VillageStage")({new=true,two=true})
+-- (31/12, tests/NoMix) nothing of the screens before the DESIGN's, at any moment of his way in
+for _,how in {"run","play"} do local go=S[how];S[how]=function(...) local r=go(...);local k,v=next(S.old());assert(k==nil,"still as before: "..tostring(k).." ["..tostring(v).."]");return r end end
 local H,Gui=S.H,S.Gui
 local hub,ui,server,who,sent,warned,player=S.hub,S.ui,S.server,S.who,S.sent,S.warned,S.player
 local press,run,sends=S.press,S.run,S.sends

@@ -77,13 +77,20 @@ function Tags:build(model,facts)
 	local gui=Instance.new("BillboardGui")
 	gui.Name="RivalTag";gui.Adornee=head;gui.Size=UDim2.fromOffset(200,66);gui.StudsOffset=Vector3.new(0,1.4,0);gui.SizeOffset=Vector2.new(0,.5)
 	gui.MaxDistance=Tags.SEEN;gui.LightInfluence=0;gui.AlwaysOnTop=false;gui.ResetOnSpawn=false
-	K.rankBadge(gui,facts.rank,34,UDim2.fromOffset(83,0))
+	-- (31/12) with the DESIGN's screens: his rank's plate, the street's own letters (Client/StreetInk)
+	local Street=require(script.Parent.StreetInk)
+	local ink=Street.on()
+	if ink then require(script.Parent.RankPlate).new(gui,facts.rank,30,{Position=UDim2.fromOffset(100,17)}) else K.rankBadge(gui,facts.rank,34,UDim2.fromOffset(83,0)) end
 	local name=K.text(gui,facts.name,UDim2.fromOffset(0,34),UDim2.fromOffset(200,18),16,P.paper,K.TITLE_FONT,Enum.TextXAlignment.Center)
 	K.create("UIStroke",name,{Color=P.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
 	local line=K.text(gui,"",UDim2.fromOffset(0,51),UDim2.fromOffset(200,15),13,P.gold,K.STRONG_FONT or K.BODY_FONT,Enum.TextXAlignment.Center)
 	K.create("UIStroke",line,{Color=P.ink,Thickness=2,ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual})
+	if ink then
+		local C=require(script.Parent.Ink).C
+		Street.word(name,{16,"strong",C.ivory});Street.word(line,{13,"half",C.haze})
+	end
 	gui.Parent=self.holder
-	return gui,name,line
+	return gui,name,line,ink
 end
 function Tags:drop(model)
 	local e=self.live[model]
@@ -106,16 +113,17 @@ function Tags:refresh(root,eye)
 		if not facts then continue end
 		local e=self.live[model]
 		if not e then
-			local gui,name,line=self:build(model,facts)
+			local gui,name,line,ink=self:build(model,facts)
 			local body=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
-			e={gui=gui,name=name,line=line,id=id,body=body,kit=nil,j=nil}
+			e={gui=gui,name=name,line=line,id=id,body=body,kit=nil,j=nil,ink=ink}
 			self.live[model]=e
 		end
 		e.next=facts.next
-		if e.name then e.name.TextColor3=if facts.next then self.colour() else self.kit.palette.paper end
+		local C=if e.ink then require(script.Parent.Ink).C else nil
+		if e.name then e.name.TextColor3=if facts.next then self.colour() elseif C then C.ivory else self.kit.palette.paper end
 		if e.line then
-			e.line.Text=(if facts.next then "NEXT  •  " else "")..tostring(facts.rating)
-			e.line.TextColor3=if facts.next then self.colour() else self.kit.palette.gold
+			e.line.Text=(if not facts.next then "" elseif C then "Next, " else "NEXT  •  ")..tostring(facts.rating)
+			e.line.TextColor3=if facts.next then self.colour() elseif C then C.haze else self.kit.palette.gold
 		end
 		if e.gui then
 			e.far=if eye and e.body then (e.body.Position-eye).Magnitude else 0
