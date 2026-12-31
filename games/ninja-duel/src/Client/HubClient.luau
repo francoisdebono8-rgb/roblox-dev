@@ -181,7 +181,12 @@ function Hub.new(ui,camera,send,controls)
 		local ok,StoryScene=pcall(function() return require(script.Parent.StoryScene) end)
 		if ok and StoryScene then
 			local made,sc=pcall(StoryScene.new,ui.kit or K,ui.gui,send)
-			if made then self.story=sc end
+			if made then
+				self.story=sc
+				-- (31/12) someone answers him where he stands: when nothing of the village is open
+				sc.may=function() return self:quiet() end
+				sc.onHide=function() self:apply() end
+			end
 		end
 	end
 	-- (DESIGN 23/11, passe 1) the racket: PAY, RUN or FIGHT (Hub:racket(r))

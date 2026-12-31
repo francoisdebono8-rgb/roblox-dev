@@ -299,4 +299,49 @@ test("someone masked keeps the face he has",function()
 	local mask=part("MaskLower",Vector3.new(0,4.3,-.5),model);assert(FaceCam.masked(model),"a mask is not seen")
 	mask.Transparency=1;assert(not FaceCam.masked(model),"a mask nobody sees")
 end)
+-- (31/12, seen in Studio: a brown snout on the small round heads, the walker's own eyes on every master in a duel)
+test("a small head has thin lines: a lip never wider than its mouth, a mood's own shape stays",function()
+	local U=roblox.UDim2
+	local plate=part("FaceMouth",Vector3.new(0,4.3,-.6));plate.Size=Vector3.new(.7,.42,.02);plate.CFrame=CFrame.new(0,4.3,-.6)
+	local drawing=Instance.new("SurfaceGui");drawing.Name="Drawing";drawing.PixelsPerStud=320;drawing.Parent=plate
+	local grit=Instance.new("Frame");grit.Name="Grit";grit.Size=U.fromScale(.34,.2);grit.Parent=drawing
+	local lip=Instance.new("UIStroke");lip.Thickness=5;lip.Parent=grit
+	local gap=Instance.new("Frame");gap.Name="Gap";gap.Size=U.new(1,-4,0,3);gap.Parent=grit
+	assert(FaceCam.per(drawing)==320 and FaceCam.per({})==FaceCam.PER)
+	local model=Instance.new("Model");local head=part("Head",Vector3.new(0,4.5,0),model);head.CFrame=CFrame.new(0,4.5,0);part("UpperTorso",Vector3.new(0,3,0),model);plate.Parent=model
+	local page=Instance.new("Frame");local overlay=Instance.new("Frame");overlay.Parent=page
+	local function cam(side)
+		local c=setmetatable({model=model,copies={},plates={{part=plate,drawing=drawing}},view={AbsoluteSize=Vector2.new(side,side)},lens={},overlay=overlay,mirrorAt=0},FaceCam)
+		c:draw(c.plates[1]);assert(c:step(1));return c,c.plates[1].holder
+	end
+	local thick={}
+	for _,side in {60,120,480} do
+		local c,h=cam(side)
+		local g=h:FindFirstChild("Grit");local line=g:FindFirstChildOfClass("UIStroke")
+		local mouth=h.Size.Y.Scale*side*g.Size.Y.Scale
+		assert(line.Thickness<mouth*.45,string.format("%d px: a lip of %.2f px round a mouth of %.2f",side,line.Thickness,mouth))
+		assert(g:FindFirstChild("Gap").Size.Y.Offset>=1 and g:FindFirstChild("Gap").Size.X.Offset<=-1,"the line between his teeth is gone")
+		table.insert(thick,line.Thickness)
+		-- the lid that moves is copied, and the lines stay thin
+		c:step(1.5);assert(math.abs(line.Thickness-thick[#thick])<.01,"copied again, it is thick again")
+		-- a mood changes the mouth's shape: its size is the mood's
+		c.mood="hit";g.Size=U.fromScale(.5,.6);c.view.AbsoluteSize=Vector2.new(side*2,side*2);c:step(2)
+		assert(math.abs(g.Size.X.Scale-.5)<1e-4 and math.abs(line.Thickness/thick[#thick]-2)<.02,"twice as large: "..line.Thickness)
+	end
+	assert(math.abs(thick[2]/thick[1]-2)<.02 and thick[3]>thick[2],table.concat(thick," "))
+	-- a page scaled down scales its lines too: they are not thinned twice
+	local s=Instance.new("UIScale");s.Scale=.5;s.Parent=page;local _,h=cam(60)
+	assert(math.abs(FaceCam.unit(overlay)-.5)<1e-4 and math.abs(h:FindFirstChild("Grit"):FindFirstChildOfClass("UIStroke").Thickness-thick[1]*2)<.02)
+end)
+test("who has a face of his own keeps it, even drawn on him after his head was filmed; the others have the DESIGN's",function()
+	local model=Instance.new("Model");part("Head",Vector3.new(0,4.5,0),model)
+	assert(not FaceCam.keeps(model),"a bare head has none")
+	local eye=part("FaceEye",Vector3.new(.2,4.6,-.6),model);assert(not FaceCam.faced(model),"a plate without a drawing")
+	local drawing=Instance.new("SurfaceGui");drawing.Name="Drawing";drawing.Parent=eye;assert(FaceCam.faced(model) and FaceCam.keeps(model))
+	local again=0
+	local c=setmetatable({model=model,copies={{part=model:FindFirstChild("Head")}},plates={},added=true,sketchOf=function() end,sketched=true,clear=function() again+=1 end,watch=function() end},{__index=FaceCam})
+	model.Parent=Instance.new("Folder")
+	assert(c:recheck(5)==true and again==1,"his own face came late: the other one stays on it")
+	c.model,c.added,c.sketched,c.recheckAt=model,true,false,0;assert(c:recheck(9)==false and again==1,"filmed again for nothing")
+end)
 print("NinjaDuel face-cam (V7): PASS")

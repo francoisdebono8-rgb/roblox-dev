@@ -204,10 +204,32 @@ test("another one answers at his side, and it goes over to him; nobody to see: i
 	local host,loud=body("Otsutsuki",V3(400,3,90)),body("Legion",V3(80,3,0))
 	T.play({{who="A",line="Hm.",model=host},{who="B",line="HIM?",model=loud},{who="THE EIGHT",line="Ha."},{who="A",line="Hm.",model=host}})
 	run(1.5);local first=Lens.at;local eye=camera.CFrame.Position;T.press();T.press();run(.1);assert(Lens.at~=first and (camera.CFrame.Position-eye).Magnitude<2.2 and (camera.CFrame.Position-eye).Magnitude>.05,"it jumps");run(1)
-	local x=seen(Lens.at.floor);local x1=seen(first.floor);assert(math.abs(x-.79)<.02 and x1>.3 and x1<.6,"the first one is at "..x1);assert(math.abs((Lens.at.floor-first.floor).Magnitude-Lens.BESIDE)<.01)
-	local at=Lens.at;T.press();T.press();run(.5);assert(Lens.at==at);T.press();T.press();run(1);assert(Lens.at==first and Lens.stood==2,"a second copy of the first");T.close();run(1);assert(not Lens.holds())
+	local x=seen(Lens.at.floor);local x1=seen(first.floor);assert(math.abs(x-.79)<.02 and x1>.22 and x1<.4,"the first one is at "..x1)
+	-- (31/12, seen in Studio) an arm held out does not reach him: two arms' length between them; and he is whole in the picture
+	assert(Lens.BESIDE>=4.6 and select(1,seen(first.floor-V3(1.8,0,0)))>.02,"he is cut by the picture's edge");assert(math.abs((Lens.at.floor-first.floor).Magnitude-Lens.BESIDE)<.01)
+	local at=Lens.at;T.press();T.press();run(.5);assert(Lens.at==at);T.press();T.press();run(1);assert(Lens.at==first and Lens.stood==2,"a second copy of the first");assert(select(1,seen(at.floor-V3(1.6,0,0)))>.98,"the other one stays in his picture");T.close();run(1);assert(not Lens.holds())
 	-- nobody at all: the words over the street, the lens untouched
 	T.play({{who="THE EIGHT",line="Ha."}});assert(T.on() and T.lens==nil and not Lens.holding and camera.CameraType==env.Enum.CameraType.Custom);T.close();run(.5)
+end)
+test("someone who is there answers him to his face: the same page, the lens before the real one, nothing is told to have been seen",function()
+	assert(#S.said("A","Win my tournament first. Three duels.")==2 and S.said("A","Win my tournament first. Three duels.")[2].line=="Three duels." and #S.said("A","Choose your kit first.")==1 and #S.said("A","")==0)
+	local Play=H.load("Server/StoryPlay")
+	for why,text in Play.Words do local q=S.pages(S.said("A",text));assert(#q==1 and #q[1].line>0,why..": "..#q.." pages for one answer") end
+	if T.pages then T.take() end;if Lens.holding then Lens.leave() end;screen(1600,900);local me=street()
+	local host=body("Otsutsuki",V3(0,3,-14))
+	local was=S.speaker;S.speaker=function(who) return if who=="THE ŌTSUTSUKI" then host else nil end
+	local sent,hid,may=0,0,true
+	local story=setmetatable({send=function() sent+=1 end,root={Visible=false},onHide=function() hid+=1 end,may=function() return may end},S)
+	assert(story:answer("TRAINING POST","Drill done!")==false and not T.on(),"a post speaks")
+	may=false;assert(story:answer("THE ŌTSUTSUKI",Play.Words.cup)==false,"over a page of the village");may=true
+	assert(story:answer("THE ŌTSUTSUKI",Play.Words.cup)==true and story:shown() and story:holds());run(1.2)
+	assert(T.name.Text=="The Ōtsutsuki" and T.line.Text=="Win my tournament first." and T.sub.Text=="Three duels.",T.name.Text.." "..T.line.Text.." "..T.sub.Text)
+	assert(Lens.at and Lens.at.real==host and Lens.folder==nil and #Lens.bodies==0,"a copy of him beside him");local x=seen(host.HumanoidRootPart.Position);assert(math.abs(x-.79)<.03,"he is at "..x)
+	assert(story:answer("THE ŌTSUTSUKI",Play.Words.free)==false,"two answers at once")
+	T.press();T.press();assert(not T.on() and hid==1 and sent==0 and not story:shown());run(1);assert(not Lens.holds() and camera.CameraType==env.Enum.CameraType.Custom)
+	-- asked again, he answers again; from the other end of the hall he does not
+	assert(story:answer("THE ŌTSUTSUKI",Play.Words.taken)==true and T.sub.Text=="Wait your turn.");story:close();run(1);assert(hid==1 and not Lens.holds())
+	me.HumanoidRootPart.CFrame+=V3(0,0,60);assert(story:answer("THE ŌTSUTSUKI",Play.Words.cup)==false);S.speaker=was
 end)
 test("where he stands: never in a wall, the deepest street, the least turn; no room anywhere: no lens",function()
 	local function side(turn,room,deep) return {turn=turn,room=room,deep=deep} end

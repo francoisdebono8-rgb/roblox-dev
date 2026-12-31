@@ -2,7 +2,8 @@
 -- is there in the street (Client/TalkLens) and his words pass under him on a strip of torn linen, his name on a stroke of
 -- night. They are written letter by letter (25 ms); a press finishes them, the next one goes on; held, all of it is passed.
 --   T.play(pages,done)   false while the DESIGN's screens are off: the caller says it its own way
---      pages             {{who, line, sub, model, moves}…}: his name, what he says, what it comes to; who is seen, how he stands
+--      pages             {{who, line, sub, model, moves, here}…}: his name, what he says, what it comes to; who is seen, how he stands
+--                        (`here`: he is really there, before the walker: the lens comes to him, no copy of him is stood)
 --      done(passed)      once the last one is read, or all of it passed
 --   T.on()   T.press()   T.pass()   T.close() (without a word: the street was taken away)
 -- Presentation only: what the end of it means is the caller's.
@@ -57,7 +58,8 @@ function T.play(pages:{any},done:((boolean)->())?):boolean
 	local Lens=require(script.Parent.TalkLens)
 	local seen=false
 	for _,p in pages do if p.model then seen=true end end
-	local ok,there=pcall(function() return seen and Lens.begin() end)
+	local first=pages[1]
+	local ok,there=pcall(function() return seen and (if first.here then T.near(Lens,first.model) else Lens.begin()) end)
 	if not ok then warn("[TalkInk] "..tostring(there)) end
 	T.lens=if ok and there then Lens else nil
 	T.gui.Enabled=true;T.ground.Visible=true
@@ -80,7 +82,12 @@ function T.turn()
 	T.band.Visible=T.name.Text~=""
 	T.laid=nil
 	if T.at>1 then K.sound("brush") end
-	if T.lens then local ok,err=pcall(T.lens.speak,p.model,p.moves);if not ok then warn("[TalkInk] "..tostring(err)) end end
+	if T.lens then local ok,err=pcall(function() if p.here then T.near(T.lens,p.model) else T.lens.speak(p.model,p.moves) end end);if not ok then warn("[TalkInk] "..tostring(err)) end end
+end
+-- Before someone who is there, at the place the mock-up has him.
+function T.near(Lens,model):boolean
+	local view=T.gui.AbsoluteSize
+	return Lens.near(model,Lens.place(if K.isPhone(view) then Lens.PHONE else Lens.DESK,view.X/math.max(view.Y,1)))
 end
 function T.press()
 	if not T.on() then return end

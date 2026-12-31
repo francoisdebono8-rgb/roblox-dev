@@ -77,6 +77,34 @@ function S.cast(pages)
 	end
 	return pages
 end
+-- (31/12, seen in Studio: the host's answer at his stadium was a small note at the foot of the screen) Someone of the village
+-- answers him to his face: the same page as at the gate, before the one who is really there. His two sentences are said together.
+-- False: he is not there, or not now (a page, a duel): the caller says it its own way.
+S.EARSHOT=40
+function S.said(who,text)
+	local out={}
+	for part in string.gmatch(text or "","[^%.!%?]+[%.!%?]*") do
+		part=string.gsub(string.gsub(part,"^%s+",""),"%s+$","")
+		if part~="" then table.insert(out,{who=who,line=part}) end
+	end
+	return out
+end
+function S:answer(who,text)
+	local model=S.speaker(who)
+	local pages=S.pages(S.said(who,text))
+	if not model or #pages==0 or self:shown() or (self.may and not self.may()) then return false end
+	local me=game:GetService("Players").LocalPlayer
+	local a,b=me and me.Character and me.Character:FindFirstChild("HumanoidRootPart"),model:FindFirstChild("HumanoidRootPart")
+	if not a or not b or (a.Position-b.Position).Magnitude>S.EARSHOT then return false end
+	local ok,Talk=pcall(function() return require(script.Parent.TalkInk) end)
+	if not ok then return false end
+	for _,p in S.cast(pages) do p.here=true end
+	local told,said=pcall(function() return Talk.play(pages,function() if self.onHide then self.onHide() end end) end)
+	if not told then warn("[StoryScene] "..tostring(said)) end
+	if not (told and said) then return false end
+	self.ink=Talk
+	return true
+end
 function S:holds()
 	local ok,h=pcall(function() return self.ink~=nil and require(script.Parent.TalkLens).holds() end)
 	return ok and h==true
@@ -86,6 +114,7 @@ function S:close() if self.ink and self.ink.on() then self.ink.close();self.id=n
 
 function S.new(kit,gui,send)
 	local self=setmetatable({kit=kit,send=send},S)
+	S.current=self
 	local M=kit.MANGA
 	self.M=M
 	local STRONG=kit.STRONG_FONT or kit.BODY_FONT

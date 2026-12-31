@@ -281,16 +281,61 @@ local function drawn(source,parent,inBox,pairs)
 	return pairs
 end
 FaceCam.drawn=drawn
+-- (31/12, seen in Studio: a brown snout on the small round heads) A drawing's lines are in pixels of its own plate, 320 to a
+-- stud (Shared/Face): kept as they are on a head of fifty pixels, the lip was wider than the mouth. `k`: how many pixels of the
+-- copy one of them is.
+local function px(v:number,k:number):number return if v==0 then 0 else math.sign(v)*math.max(1,math.round(math.abs(v)*k)) end
+function FaceCam.sized(prop:string,value:any,k:number):any
+	if prop=="Thickness" then return value*k end
+	if (prop=="Size" or prop=="Position") and (value.X.Offset~=0 or value.Y.Offset~=0) then
+		return UDim2.new(value.X.Scale,px(value.X.Offset,k),value.Y.Scale,px(value.Y.Offset,k))
+	end
+	return value
+end
+-- The lines of a copy as thin as it is small (what a mood has changed on it stays).
+function FaceCam.thin(pairs,k:number)
+	for _,p in pairs do
+		local from,to=p[1],p[2]
+		if from.ClassName=="UIStroke" then to.Thickness=FaceCam.sized("Thickness",from.Thickness,k)
+		else
+			for _,prop in PROPS[from.ClassName] or {} do
+				local v=if prop=="Size" or prop=="Position" then from[prop] else nil
+				if v and (v.X.Offset~=0 or v.Y.Offset~=0) then
+					local small,now=FaceCam.sized(prop,v,k),to[prop]
+					to[prop]=UDim2.new(now.X.Scale,small.X.Offset,now.Y.Scale,small.Y.Offset)
+				end
+			end
+		end
+	end
+end
+-- How much the page it stands in is scaled (UIScale, on it and over it): a line's pixels are scaled with it.
+function FaceCam.unit(gui:any):number
+	local k=1
+	while gui do
+		local s=gui:FindFirstChildOfClass("UIScale")
+		if s then k*=math.max(s.Scale,.01) end
+		gui=gui.Parent
+		if gui and not gui:IsA("GuiObject") then break end
+	end
+	return k
+end
+FaceCam.PER=320 -- (a plate's pixels to a stud, when it does not say)
+function FaceCam.per(drawing:any):number
+	local ok,n=pcall(function() return drawing.PixelsPerStud end)
+	return if ok and type(n)=="number" and n>0 then n else FaceCam.PER
+end
 -- Copies the drawing `source` onto its copy, piece by piece (`pairs`: {{of the source, its copy}, ...}, from FaceCam.drawn).
 -- Returns false when the drawing has changed since (a Sharingan drawn on it, a piece taken out): copy it again.
-function FaceCam.mirror(source,pairs)
+function FaceCam.mirror(source,pairs,k:number?)
 	if #source:GetDescendants()~=#pairs then return false end
 	for _,p in pairs do
 		local from,to=p[1],p[2]
 		if from.Parent==nil or to.Parent==nil then return false end
 		for _,prop in PROPS[from.ClassName] or {} do
 			local value=(from::any)[prop]
-			if (to::any)[prop]~=value then (to::any)[prop]=value end
+			if k then value=FaceCam.sized(prop,value,k) end
+			local now=(to::any)[prop]
+			if now~=value and not (k and prop=="Thickness" and math.abs(now-value)<.001) then (to::any)[prop]=value end
 		end
 	end
 	return true
@@ -301,7 +346,7 @@ end
 --   turn     where the lens stands round him (FaceCam.lens): each of the two looks to the middle of the screen
 --   sketch   function(mood) -> one of the DESIGN's drawn faces (Client/Ink.picture; it may yield), laid on the
 --            front of his head in place of his own; `express` then takes its names (calm, focus, hurt…). Someone
---            masked keeps the face he has: `sketched` says which.
+--            masked, or who has a face of his own drawn on him (Shared/Face), keeps it: `sketched` says which.
 --   alone    his head by itself, without the shoulders under it (Client/RankPath)
 --   over     how far his hair may stand over the case (a share of its height: FaceCam.room); none: it is cut there
 FaceCam.SKETCH=.93 -- its side, of the head's width (Client/PageActor.PLATE)
@@ -309,6 +354,12 @@ function FaceCam.masked(model)
 	for _,d in model:GetDescendants() do if d:IsA("BasePart") and string.sub(d.Name,1,4)=="Mask" and d.Transparency<1 then return true end end
 	return false
 end
+-- (31/12, seen in Studio: in a duel the masters all had the walker's own round eyes) A face of his own is drawn on him.
+function FaceCam.faced(model)
+	for _,p in model:GetChildren() do if FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing") then return true end end
+	return false
+end
+function FaceCam.keeps(model):boolean return FaceCam.masked(model) or FaceCam.faced(model) end
 function FaceCam.new(parent,options)
 	local self=setmetatable({},FaceCam)
 	self.turn=options and options.turn or nil
@@ -431,6 +482,8 @@ function FaceCam:recheck(now)
 	local list=FaceCam.collect(model,self.alone)
 	local same=#list==#self.copies
 	for _,p in list do if not have[p] then same=false end end
+	-- (his own face comes after his head)
+	if self.sketchOf and self.sketched==FaceCam.keeps(model) then same=false end
 	if same then return false end
 	self:clear();self:watch(model)
 	return true
@@ -480,7 +533,7 @@ function FaceCam:watch(model,now)
 		self.addedConn=model.DescendantAdded:Connect(function(d) if d:IsA("BasePart") or d:IsA("WeldConstraint") then self.added=true end end)
 	end)
 	local bare=FaceCam.needsCartoon(model:FindFirstChild("Head"))
-	self.sketched=self.sketchOf~=nil and not FaceCam.masked(model)
+	self.sketched=self.sketchOf~=nil and not FaceCam.keeps(model)
 	local list=FaceCam.collect(model,self.alone)
 	if self.over then self:fit(model,list) end
 	for _,part in list do
@@ -529,6 +582,7 @@ function FaceCam:draw(plate)
 	pcall(drawn,plate.drawing,holder,nil,plate.pairs)
 	holder.Parent=self.overlay
 	plate.holder=holder
+	plate.k=nil -- (its lines are thinned where it is laid: FaceCam:step)
 end
 
 -- (v2) The face-cam's copy of the drawn face, as a Shared/Face face.
@@ -623,6 +677,7 @@ function FaceCam:step(now)
 	if self.sketch then self.sketch.Visible=self.sketched==true and FaceCam.lay(self.sketch,head,lens,fov,size) end
 	local mirror=now>=self.mirrorAt
 	if mirror then self.mirrorAt=now+FaceCam.MIRROR end
+	if #self.plates>0 and (self.scaledFor==nil or self.scaledFor~=size) then self.scaledFor=size;self.pageScale=FaceCam.unit(self.overlay) end
 	for _,plate in self.plates do
 		local part=plate.part
 		local x,y,perStud,front=FaceCam.project(lens,fov,size,part.CFrame.Position)
@@ -632,10 +687,12 @@ function FaceCam:step(now)
 			plate.holder.Position=UDim2.fromScale(x/w,y/h)
 			plate.holder.Size=UDim2.fromScale(part.Size.X*perStud/w,part.Size.Y*perStud/h)
 			plate.holder.Rotation=FaceCam.roll(part,lens)
+			local k=perStud/FaceCam.per(plate.drawing)/(self.pageScale or 1)
 			if mirror and not self.mood then
-				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.pairs)
+				local ok,same=pcall(FaceCam.mirror,plate.drawing,plate.pairs,plate.k)
 				if ok and not same then self:draw(plate) end
 			end
+			if not plate.k or math.abs(plate.k-k)>k*.04 then plate.k=k;FaceCam.thin(plate.pairs or {},k) end
 		end
 	end
 	return true

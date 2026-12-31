@@ -469,6 +469,12 @@ function Fight.impact(payload)
 	-- (STORY-001) a word to him alone (the Ōtsutsuki not open yet, his place
 	-- taken): no flash, no sound
 	if kind=="say" then
+		-- (31/12) from someone who is there: his own page (Client/StoryScene)
+		local okT,Story=pcall(function() return require(script.Parent.StoryScene) end)
+		if okT and Story.current and type(payload.text)=="string" then
+			local told,said=pcall(Story.current.answer,Story.current,tostring(payload.title or ""),payload.text)
+			if told and said then return end
+		end
 		-- (DESIGN 19/12, passe 5) the street's words (a training post's count)
 		-- over his seals (Client/InkStreet), not a notification
 		local okS,InkStreet=pcall(function() return require(script.Parent.InkStreet) end)

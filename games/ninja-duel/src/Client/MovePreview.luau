@@ -235,8 +235,9 @@ function Preview.face(f)
 		local drawing=FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing")
 		if drawing then
 			local h=holder("Plate")
-			pcall(FaceCam.drawn,drawing,h)
-			table.insert(f.plates,{part=p,holder=h,size=p.Size})
+			local pairs={}
+			pcall(FaceCam.drawn,drawing,h,nil,pairs)
+			table.insert(f.plates,{part=p,holder=h,size=p.Size,pairs=pairs,per=FaceCam.per(drawing)})
 		end
 	end
 	local head=f.model:FindFirstChild("Head")
@@ -266,6 +267,9 @@ function Preview.faceAt(f)
 			p.holder.Position=UDim2.fromScale(x/size.X,y/size.Y)
 			p.holder.Size=UDim2.fromScale(p.size.X*perStud/size.X,p.size.Y*perStud/size.Y)
 			p.holder.Rotation=f.FaceCam.roll(p.part,lens)
+			-- (31/12) its lines are as thin as it is small (Client/FaceCam)
+			local k=if p.pairs then perStud/p.per/f.FaceCam.unit(f.vp) else nil
+			if k and (not p.k or math.abs(p.k-k)>k*.04) then p.k=k;f.FaceCam.thin(p.pairs,k) end
 		end
 	end
 end

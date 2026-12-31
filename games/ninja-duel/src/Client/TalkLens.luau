@@ -20,7 +20,7 @@ L.DESK={x=.79,tall=1,foot=1.10}
 L.PHONE={x=.755,tall=1,foot=1.10}
 L.FAR,L.NEAR=9,5.5   -- from the lens to him (studs)
 L.AWAY=7.2           -- from the walker to him
-L.BESIDE=3.1         -- from him to the next one
+L.BESIDE=5           -- from him to the next one (31/12, seen in Studio: at 3.1 his pointing arm went through the other's sleeve, and he stayed half in the other's picture)
 L.SIDE=12            -- how much of his side is seen (degrees)
 L.FRESH=.24          -- a copy's clothes take that long to sit on it: it is hidden until then
 L.STEP=1.2           -- how much higher or lower than the walker he may stand
