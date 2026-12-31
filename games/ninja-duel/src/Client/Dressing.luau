@@ -96,7 +96,9 @@ function D.sort(slot,style,ryo,products)
 	local out={yours={},get={},later={}}
 	for _,item in Shop.inSlot(slot) do
 		local state=Shop.state(style,item,ryo,products)
-		table.insert(out[D.group(state)],{item=item,state=state})
+		-- (31/12) what comes with a pass nobody can buy yet is not promised
+		local passless=item.earned=="vip" and state.kind=="earn" and not Shop.shown(((Config.Shop or {}).Passes or {}).VIP)
+		table.insert(out[if passless then "later" else D.group(state)],{item=item,state=state})
 	end
 	return out
 end

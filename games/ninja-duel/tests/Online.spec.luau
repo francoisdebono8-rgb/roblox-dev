@@ -4,6 +4,8 @@
 -- Harness rigs and a scripted clock: it proves server authority and lifecycle,
 -- NOT replication, real latency or a two-client Studio session.
 local H=require("./Harness")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+H.load("Shared/Config").UI4=false
 local V=H.V
 local clock=1000
 H.workspace.GetServerTimeNow=function() return clock end

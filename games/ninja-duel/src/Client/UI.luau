@@ -1824,7 +1824,7 @@ end
 -- (Client/HubClient.sayWait); on a duel's own server there is no village to walk: the night, and that line.
 UI.NIGHT=Color3.fromHex("#141A30")
 function UI:showQueue(on:boolean)
-	local inked=require(script.Parent.PageKit).enabled()
+	local inked=require(script.Parent.StreetInk).on()
 	self.queue.Visible=on and not inked
 	local night=on and inked and workspace:FindFirstChild("NinjaDuelHub")==nil
 	if night and not self.waitNight then

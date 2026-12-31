@@ -12,7 +12,7 @@ local passed=0
 local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
 local function up()
 	local on={};local function add(name,is) if is then table.insert(on,name) end end
-	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("model",hub.model and hub.model:shown());add("talk",Talk.on())
+	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("talk",Talk.on())
 	return table.concat(on," + ")
 end
 -- a button by its name and those it stands in: « DuelPage/Back »; one of the old pages by what it says: « ~X »
@@ -61,8 +61,8 @@ local PAGES={
 	{"duels",{MENU,"PageMenu/Rank"},{{"DuelPage/Back","menu"}}},
 	{"duels",{MENU,"PageMenu/Rank","DuelPage/Go_ladder"},{{"DuelPage/Back","menu"}}},
 	{"duels",{MENU,"PageMenu/Rank","DuelPage/Go_players"},{{"DuelPage/Back","menu"}}},
-	{"old duels",{MENU,"PageMenu/Rank","DuelPage/Go_rivals"},{{"~X","menu"}}},
-	{"entry",{MENU,"PageMenu/Rank","DuelPage/Go_cup","~CHOOSE YOUR TECHNIQUES FIRST"},{{"EntryPage/Back","menu"}}},
+	{"duels",{MENU,"PageMenu/Rank","DuelPage/Go_rivals"},{{"DuelPage/Back","menu"}}},
+	{"entry",{MENU,"PageMenu/Rank","DuelPage/Go_cup"},{{"EntryPage/Back","menu"}}},
 	{"techniques",{MENU,"PageMenu/Hold/techniques"},{{"DojoInk/Back_","menu"}}},
 	{"market",{MENU,"PageMenu/Hold/shop"},{{"MarketPage/Back","menu"}}},
 	{"settings",{MENU,"PageMenu/Hold/settings"},{{"SettingsPage/Home_","menu"}}},
@@ -74,7 +74,7 @@ test("each page of the menu: a thumb is enough for each button, nothing covers o
 		assert(up()=="","before « "..q[1].." »: « "..up().." »")
 		for _,n in q[2] do press(n,.8) end
 		assert(up()==q[1],table.concat(q[2]," > ").." opens « "..up().." »")
-		if not string.find(q[1],"old",1,true) then thumb() end -- (the old page's levels are its own: the DESIGN's pages replace it)
+		thumb()
 		for _,b in q[3] do press(b[1],.8);assert(up()==b[2],"« "..b[1].." » leads to « "..up().." »") end
 		if up()=="menu" then press("PageMenu/Street",.8) end
 		quiet()

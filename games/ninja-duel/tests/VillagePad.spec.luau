@@ -50,7 +50,9 @@ local PAGES={
 	{"duels","duels",{"ButtonY"},{"path","menu",""}},
 	{"duels","duels",{"ButtonY","ButtonR1","ButtonR1"},{"path","menu",""}},
 	{"duels","duels",{"ButtonY","ButtonL1"},{"path","menu",""}},
-	{"old duels","duels",{"ButtonY","ButtonR1"},{"path","menu",""}},
+	{"duels","duels",{"ButtonY","ButtonR1"},{"path","menu",""}},
+	-- (31/12) « Tournament » leads to its own page: up to the words, along them, A
+	{"entry","duels",{"ButtonY","DPadUp","DPadUp","DPadLeft","ButtonA"},{"menu",""}},
 	{"techniques","techniques",{},{"menu",""}},
 	{"map","map",{},{"menu",""}},
 	{"market","shop",{},{"menu",""}},

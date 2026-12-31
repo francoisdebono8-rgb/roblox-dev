@@ -29,7 +29,15 @@ function G.posters(word,style):{any}
 		end
 		return out
 	end
-	local out=Stall.posters(word,style,true)
+	local all=Stall.posters(word,style,true)
+	-- (31/12) what cannot be bought yet, and is not his, is not hung
+	local cfg=Config.Shop or {}
+	local out={}
+	for _,p in all do
+		local items={}
+		for _,item in p.items do if Shop.shown((cfg.Products or {})[item.robux],style and style.owned and style.owned[item.id]==true,cfg.Unsold) then table.insert(items,item) end end
+		if #items>0 then p.items=items;table.insert(out,p) end
+	end
 	-- (« THE AVENGER'S HIGH COLLAR »: whose it is stands on the line under it)
 	for _,p in out do p.name=Stall.naming(require(script.Parent.ShopPanel).shortName(p.items[1])) end
 	return out

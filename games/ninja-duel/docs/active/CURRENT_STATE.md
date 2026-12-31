@@ -2,13 +2,13 @@
 
 ## En une page
 
-- **Validation bêta (OUTILLEUR, 31/12, 15 h)** : NO-GO pour l'instant (`docs/reports/validation/2026-12-31/RAPPORT.md`). Moteur, parcours, multijoueur à deux (défi, revanche, déconnexion) et tactile : PASS. Bloquent : la release sans ses essais, les 26 offres sans ID affichées, les écrans.
-- **François, 31/12, 15 h 15** : pas de produits Robux pour la bêta, ils seront créés plus tard. Les 26 offres sans ID sont cachées dans la version à publier (DEV ; pré-vol « Offres »).
-- **François, 31/12, 15 h** : la bêta sort avec les nouveaux écrans (`Config.UI4 = true`). Tout écran sous le niveau des écrans validés (DA V7) est refait avant (tableau des 28 écrans du DESIGN ; pré-vol « Écrans »).
+- **La bêta (DEC-073, François 31/12)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout sans rien de l'ancien style, chat au village, aucun produit Robux.
+- **Validation (OUTILLEUR, 31/12, 15 h)** : NO-GO pour l'instant (`docs/reports/validation/2026-12-31/RAPPORT.md`). Moteur, parcours, multijoueur à deux (défi, revanche, déconnexion) et tactile : PASS.
+- **Fait depuis, sans Studio (DEV, 31/12)** : les nouveaux écrans sont allumés pour tous, les neuf endroits restés à l'ancienne sont refaits, les 26 offres sans ID sont cachées. **TECHNICAL : rien de cela n'a été vu dans Studio.**
+- **Reste avant un GO** : le tableau des 28 écrans du DESIGN, un passage dans Studio, la place à publier avec ses propres essais (`dev.py valide --tout` sur le commit choisi).
 - **Jeu public** : v36 du 04/11. Aucune publication sans le go de François (DEC-056, DEC-071).
 - **Branche commune** : passe commune 6. Dernier commit qui change le jeu : `25da0d4f` (27/12), 202 essais verts, quatre places construites. TECHNICAL seulement : les écrans du DESIGN, les lieux de duel réparés et le jeu à deux joueurs n'ont pas été vus dans Studio.
-- **Les nouveaux écrans** sont derrière `UI4` (`Shared/Config`) : allumés dans la place du Mac, éteints dans la version publique.
-- **On attend François** : son avis après son essai du 28/12 (écrans, tenue, gestes), les 26 offres en Robux, la manche ONE JUTSU LEFT, le chat au village, puis son go.
+- **On attend François** : ce qui l'a gêné à son essai du 28/12 (tenue, gestes, village), puis son go.
 - **On attend Studio** : le DEV passe en premier, puis l'ANIMATEUR, puis le DESIGN, un seul à la fois.
 - **Au DEV seulement** : règles, combat, données. Carte, tenues, bâtiments : ANIMATEUR. Écrans, direction artistique : DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.

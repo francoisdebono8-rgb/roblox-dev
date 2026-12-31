@@ -24,9 +24,9 @@ P.__index=P
 --   title  x, baseline, size; rows: x, the first one's top, the step, a sign, where the words stand from it (x, y), size, the
 --          number's right end, its size; says: x, baseline, size; go: x, y, w, h, size; key: right end, y, side
 --   code   the linen he types on: x, y, w, h, size; its line: x, baseline, size; ask: on a phone, « I have a code », after what is said
-P.WIDE={Ryo={{96,236,286,420,-1.4},{426,214,286,462,.8},{756,192,286,506,-1}},VIP={{261,214,286,462,-1.2},{591,192,286,506,1}},sum={142,38},price={40,21},
+P.WIDE={Ryo={{96,236,286,420,-1.4},{426,214,286,462,.8},{756,192,286,506,-1}},VIP={{261,214,286,462,-1.2},{591,192,286,506,1}},Mine={{426,214,286,462,-1}},sum={142,38},price={40,21},
 	title={1112,262,27},rows={1112,306,62,32,48,24,20,1536,21},says={{436,776,18},{436,804,18}},go={1240,790,318,66,23},key={1230,810,28},code={1112,300,424,66,24,1114,404,19}}
-P.PHONE={Ryo={{28,98,166,206,-1.4},{212,88,166,226,.8},{396,78,166,246,-1}},VIP={{96,88,166,226,-1.2},{304,78,166,246,1}},sum={72,20},price={20,14.5},
+P.PHONE={Ryo={{28,98,166,206,-1.4},{212,88,166,226,.8},{396,78,166,246,-1}},VIP={{96,88,166,226,-1.2},{304,78,166,246,1}},Mine={{212,88,166,226,-1}},sum={72,20},price={20,14.5},
 	title={590,108,17},rows={590,124,42,21,30,16,14,828,15},says={{28,350,13.5}},go={634,322,198,50,16},code={590,130,238,46,16,592,200,14},ask={300,350,14.5}}
 P.HEAVY={.62,.80,1}      -- how large the coins are on each
 P.DARK,P.WASH,P.PALE,P.SHADE=Color3.fromHex("#D9CFBB"),Color3.fromHex("#A9BBE8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#0B0F1E")
@@ -37,6 +37,7 @@ P.REST=1.1
 -- What hangs under this word: {id, sum (cut), picture, wash, words (its price), red, act, title, rows={{sign, words, number}}, says}.
 local ASKS={"The price is the one of the game's Roblox page","Roblox asks you to confirm. Nothing is paid before that",small="Roblox asks you to confirm"}
 local NOT={"Nothing is sold here yet. Win duels: that is how Ryō are made","",small="Win duels to earn Ryō"}
+local MINE={"Win duels: that is how Ryō are made. They pay for your looks,","your weapons and your auras at the market",small="Win duels to earn Ryō"}
 P.EARN="Playing pays too"
 function P.earned(kits):{any}
 	local out={{"strike","A duel won",Shop.duelRyo({won=true})},{"here","The first win of the day",Shop.duelRyo({won=true,firstWinToday=true})},{"trophy","The tournament",Shop.Ryo.Champion}}
@@ -50,13 +51,17 @@ end
 function P.hung(tab:string,kits):{any}
 	local amount=require(script.Parent.MarketInk).amount
 	local out={}
+	local unsold=Config.Shop and Config.Shop.Unsold
 	if tab=="Ryo" then
 		for i,pack in Config.Shop and Config.Shop.RyoPacks or {} do
+			if not Shop.shown(pack.product,false,unsold) then continue end
 			local on=(pack.product or 0)>0
 			local n=amount(pack.amount)
-			out[i]={id="Ryo"..i,sum=n,picture="shop",wash="sp_shop",heavy=P.HEAVY[i] or 1,words=if on then Price.words(pack.product) else "Not on sale yet",red=if on then "Get "..n.." Ryō" else nil,act={"BuyRobux",{product=pack.product}},
+			out[#out+1]={id="Ryo"..i,sum=n,picture="shop",wash="sp_shop",heavy=P.HEAVY[i] or 1,words=if on then Price.words(pack.product) else "Not on sale yet",red=if on then "Get "..n.." Ryō" else nil,act={"BuyRobux",{product=pack.product}},
 				title=P.EARN,rows=P.earned(kits),says=if on then ASKS else NOT}
 		end
+		-- (31/12: nothing is sold for Robux yet) his own purse, and what fills it
+		if #out==0 then out[1]={id="Mine",sum=amount(kits and kits.ryo or 0),picture="shop",wash="sp_shop",heavy=.80,words="In your purse",title=P.EARN,rows=P.earned(kits),says=MINE} end
 		return out
 	end
 	for _,q in {{"MasteryPass","2X XP","techniques","Get twice the XP",kits and kits.boost,{{"way","Levels come twice as fast"},{"talk","The next master too"},{"techniques","Twice the points for your techniques"}},"For good, in every duel"},
@@ -64,6 +69,7 @@ function P.hung(tab:string,kits):{any}
 		local id=if q[1]=="MasteryPass" then (Config.Progression and Config.Progression.MasteryPass) else (Config.Shop and Config.Shop.Passes or {})[q[1]]
 		local on=type(id)=="number" and id>0
 		local has=q[5]==true
+		if not Shop.shown(id,has,unsold) then continue end
 		table.insert(out,{id=q[1],sum=q[2],picture=q[3],wash="sp_"..q[3],heavy=.86,words=if has then "Yours" elseif on then Price.words(id,true) else "Not on sale yet",red=if on and not has then q[4] else nil,act={"BuyPass",{pass=q[1]}},
 			title=q[7],rows=q[6],says=if has then {"Yours for good. It never wins a duel for you","",small="Yours for good"} elseif on then ASKS else {"Not sold yet. It will never win a duel for you","",small="Not sold yet"}})
 	end
@@ -199,7 +205,7 @@ function P:lay(L)
 	-- (a wider window: the purses in the middle of what is left to them, what stands beside at the right)
 	local spare=math.max(0,L.view.X-px(L.M.w))
 	local function mid(y) return L.view.Y/2+px(y-L.M.h/2) end
-	local places=M[self.page.tab] or M.Ryo
+	local places=if self.list[1] and self.list[1].id=="Mine" then M.Mine else M[self.page.tab] or M.Ryo
 	self.homes={}
 	for i,q in self.hung do
 		local on=self.list[i]~=nil and places[i]~=nil

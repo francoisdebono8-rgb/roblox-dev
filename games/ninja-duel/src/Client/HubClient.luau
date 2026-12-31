@@ -618,11 +618,11 @@ function Hub.waitWords(online:any):(string,boolean)
 	return "Looking for a player",true
 end
 function Hub:sayWait(data)
-	local Say=require(script.Parent.Say)
 	if data.phase~="Queue" or not self:waiting() then
-		if self.waitSaid then self.waitSaid=nil;Say.clear("wait") end
+		if self.waitSaid then self.waitSaid=nil;require(script.Parent.Say).clear("wait") end
 		return
 	end
+	local Say=require(script.Parent.Say)
 	local phrase,stops=Hub.waitWords(data.online)
 	if phrase==self.waitSaid then return end
 	self.waitSaid=phrase

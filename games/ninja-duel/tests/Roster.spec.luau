@@ -21,6 +21,8 @@ local MoveGraphs=H.load("Shared/MoveGraphs")
 local Looks=H.load("Shared/Looks")
 local Techniques=H.load("Server/Techniques")
 local Config=H.load("Shared/Config")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+Config.UI4=false
 local passed=0
 local function test(name,fn)
  H.clearWalls()

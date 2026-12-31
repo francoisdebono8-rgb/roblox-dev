@@ -523,8 +523,8 @@ test("the board holds it: behind the switch, every word is his, none of the page
 	b:show(kits(1262),"ladder");run(1);press("Return");assert(#sent==1 and sent[1][1]=="Rival" and not b:shown())
 	-- the news and the refusals reach whichever is open
 	b:show(kits(1262),"ladder");b:refresh(kits(1390));run(.2);assert(b.leaf.part.line.Text=="Chunin, 60 more to Jonin");b:notice("FINISH YOUR DUEL FIRST");run(.1);assert(b.leaf.part.under.Text=="Finish your duel first",b.leaf.part.under.Text);b:hide()
-	-- the first duel, and no kit: the page he knows
-	local k=kits(1000,nil,{owned={}});b:show(k);assert(b.root.Visible and not b.leaf:shown());b:hide()
+	-- the first duel, and no kit (31/12: no card of before any more): the eight, where he chooses
+	local k=kits(1000,nil,{owned={}});b:show(k);assert(b.leaf:shown() and b.leaf.tab=="rivals" and not b.root.Visible,b.leaf.tab);b:hide()
 	Config.UI4=nil
 	local old=Board.new(UI.kit,window(1600,900),function() end,ui);old:show(kits(1262),"ladder");assert(old.root.Visible and old.leaf==nil,"behind the switch, and there")
 	Config.UI4=true

@@ -5,6 +5,8 @@
 -- Headless: it proves rules, state and the snapshot/impact contract the client
 -- draws from. Readability, poses and VFX need native Studio.
 local H=require("./Harness")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+H.load("Shared/Config").UI4=false
 local V=H.V
 local Techniques=H.load("Server/Techniques")
 local Brawler=H.load("Server/Brawler")

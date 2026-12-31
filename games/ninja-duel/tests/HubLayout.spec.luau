@@ -4,6 +4,8 @@
 -- window and clear of them; with touch, a RUN button beside Roblox's jump
 -- button and the card clear of both; text kept at a readable scale.
 local H=require("./Harness")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+H.load("Shared/Config").UI4=false
 local passed=0
 local function test(name,fn)
 	local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name)

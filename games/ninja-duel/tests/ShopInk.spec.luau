@@ -156,6 +156,9 @@ local village,masters=Gui.new("Folder"),Gui.new("Folder");village.Name="NinjaDue
 for i,id in Masters.Kits do local m=person();m.Name=id;m.Parent=masters end
 env.workspace.FindFirstChild=function(_,n) return if n=="NinjaDuelHub" then village else nil end
 -- What is on sale: every offer, a product each (`sell(true)`), or nothing, as today.
+-- (31/12) With nothing on sale the walls hang everything all the same, « Not on sale yet », only when Config.Shop.Unsold says so; the
+-- game as it is shows nothing that has no product: its own test, further down.
+Config.Shop.Unsold=true
 local EVERY={}
 local function sell(on)
 	local n=1000
@@ -270,6 +273,33 @@ test("the passes: what each brings, his or not; bought, it is his",function()
 	-- (from the purses to the passes and back: two hang, then three)
 	assert(drawn[w.hung[1].coins]=="techniques" and drawn[w.hung[2].coins]=="dressing" and drawn[w.hung[2].wash]=="sp_dressing")
 	p:turnTo("Ryo");run(1);assert(drawn[w.hung[1].coins]=="shop" and drawn[w.hung[2].coins]=="shop" and drawn[w.hung[2].wash]=="sp_shop","the pictures of the passes stay on the purses");assert(w.hung[3].box.Visible and w.hung[3].button.Visible and w.at==2);p:turnTo("VIP");run(1);assert(not w.hung[3].box.Visible and not w.hung[3].button.Visible)
+end)
+
+-- (31/12, François: « pour les produits Roblox de la boutique. On va les créer plus tard »)
+test("nothing on sale: no word, no wall, no purse of what has no product; the fighters, his own purse and the code are there; one product made, it comes by itself",function()
+	Config.Shop.Unsold=false
+	local ok,err=pcall(function()
+		sell(false)
+		local function words(p) local out={};for i,q in p.spec.tabs do out[i]=q.name end;return table.concat(out,", ") end
+		for _,at in {{1600,900},{844,390},{568,320}} do
+			local p,w,got=open(at[1],at[2])
+			assert(words(p)=="Fighters, Ryō",words(p));assert(p.tab=="Ryo" and #w.list==1 and w.list[1].id=="Mine")
+			assert(w.list[1].sum=="1,240" and w.hung[1].box.Visible and w.hung[1].price.Text=="In your purse" and w.hung[2]==nil,"the purses nobody sells")
+			assert(not w.red.Visible and not w.button.Visible and w.rows[1].word.Visible and string.find(w.says[1].Text,"Win duels",1,true))
+			press("Return");press("Left");press("Right");assert(#got.sent==0 and w.at==1)
+			for _,t in {"Fighters","Ryo"} do p:turnTo(t);run(1);for _=1,3 do for _,o in said(p) do local x=string.lower(o.Text);assert(not string.find(x,"on sale",1,true) and not string.find(x,"robux",1,true) and not string.find(x,"soon",1,true) and not string.find(x,"vip",1,true),t..": "..o.Text) end;if p.part.second then p.part:second() end;run(1) end end
+			p:turn(1);p:turn(1);assert(p.tab=="Fighters" or p.tab=="Ryo")
+		end
+		-- the looks nobody can buy are asked for from elsewhere: he comes to the first word, and nothing breaks
+		local p=open(1600,900,{word="Sets",look="SetNaruto"});assert(p.tab=="Fighters",p.tab)
+		-- a code of ours is still typed there
+		local w,got;p,w,got=open(1600,900);press("Q");run(1);assert(w.typing);w.field.Text="NINJADUEL";press("Return");run(.3);assert(got.sent[1] and got.sent[1][1]=="RedeemCode" and got.sent[1][2].code=="NINJADUEL",got.sent[1] and got.sent[1][1])
+		-- one of each is made: its word comes, with that one alone
+		Config.Shop.Products.SetLee=77;Config.Shop.RyoPacks[2].product=78;Config.Shop.Passes.VIP=79;market.prices[77]=300;market.prices[78]=200;market.prices[79]=400
+		p,w=open(1600,900);assert(words(p)=="Fighters, Outfits, VIP, Ryō",words(p));assert(#w.list==1 and w.list[1].id=="Ryo2" and w.redWord.Text=="Get 3,000 Ryō",w.redWord.Text)
+		p:turnTo("VIP");run(1);w=p.part;assert(#w.list==1 and w.list[1].id=="VIP" and w.redWord.Visible);p:turnTo("Sets");run(1);w=p.part;assert(w.item.id=="SetLee" and w.n==0,w.item.id.." "..tostring(w.n))
+	end)
+	Config.Shop.Unsold=true;sell(false);assert(ok,err)
 end)
 
 -- ------------------------------------------------------------------ the walls

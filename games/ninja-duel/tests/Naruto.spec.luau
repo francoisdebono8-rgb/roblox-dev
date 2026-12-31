@@ -11,6 +11,8 @@
 local H=require("./Harness")
 local V=H.V
 local Config=H.load("Shared/Config")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+Config.UI4=false
 local MoveGraphs=H.load("Shared/MoveGraphs")
 local Bodies=H.load("Server/Bodies")
 local Brawler=H.load("Server/Brawler")

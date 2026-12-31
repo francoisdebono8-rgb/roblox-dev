@@ -6,6 +6,8 @@
 -- same-server pairing, the guards (gap, do not disturb, busy, expiry). It
 -- proves the server logic, NOT Roblox's own services or a live teleport.
 local H=require("./Harness")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+H.load("Shared/Config").UI4=false
 local clock=5000
 H.workspace.GetServerTimeNow=function() return clock end
 H.envBase.task={delay=function() end,spawn=function(fn,...) fn(...) end,defer=function() end,wait=function() return 0 end}

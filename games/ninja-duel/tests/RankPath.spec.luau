@@ -267,16 +267,17 @@ test("the duels open on it with the switch on, and one page speaks for both",fun
 	assert(not b.path:shown() and not b.root.Visible and b.leaf and b.leaf:shown() and b.leaf.tab=="ladder" and b:shown(),table.concat(warned," "))
 	press("ButtonB");assert(b.path:shown() and not b.leaf:shown() and b:shown(),"back from the other duels")
 	b:hide();assert(not b:shown() and not b.path:shown())
-	-- a tab asked for by name opens that page at once
-	b:show(kits(1390),"cup");assert(b.root.Visible and not b.path:shown() and b.tab=="cup");b:hide()
+	-- a tab asked for by name opens that page at once (31/12: the tournament's is the entry's own, nothing of the board before)
+	b:show(kits(1390),"players");assert(b.leaf:shown() and not b.path:shown() and not b.root.Visible and b.leaf.tab=="players");b:hide()
+	local entered;ui.cupEntry={show=function(_,kit) entered=kit end};b:show(kits(1390),"cup");assert(entered~=nil and not b.root.Visible and not b.path:shown() and not b.leaf:shown(),tostring(entered));b:hide();ui.cupEntry=nil
 	-- what the server sends while it is open, and the way out by the pad
 	b:show(kits(1390));b:refresh(kits(1410));wait(.1);assert(b.path.said.need=="40 more to Jonin",b.path.said.need)
 	press("ButtonB");assert(not b:shown() and not b.path.root.Visible and not b.path.ground.Visible)
 	-- the fight: what the old page's button sends, once, and the page goes
 	b:show(kits(1390));wait(2);b.path.button.Activated:Fire()
 	assert(#sent==1 and sent[1][1]=="Rival" and sent[1][2].id==kits(1390).ladder.next and not b:shown(),"sent "..#sent)
-	-- before his first ninja, or his first duel, the page he knows
-	local k=kits(1000);k.owned={};k.selected=nil;b:show(k);assert(b.root.Visible and not b.path:shown());b:hide()
+	-- before his first ninja, or his first duel (31/12: no board of before any more): the eight, where he chooses
+	local k=kits(1000);k.owned={};k.selected=nil;b:show(k);assert(not b.root.Visible and not b.path:shown() and b.leaf:shown() and b.leaf.tab=="rivals");b:hide()
 	Config.UI4=nil
 	local old=Board.new(UI.kit,window(1600,900),function() end,ui);old:show(kits(1390));assert(old.root.Visible and old.path==nil,"behind the switch, and there")
 	Config.UI4=true

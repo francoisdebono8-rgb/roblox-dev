@@ -10,14 +10,13 @@ local passed=0
 local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
 local Kit=H.load("Client/PageKit")
 -- ------------------------------------------------------------------ the pages, as the game opens them
-local function cupWords() for _,o in ui.duelBoard.root:GetDescendants() do if o.ClassName=="TextButton" and o.Text=="CHOOSE YOUR TECHNIQUES FIRST" then o.Activated:Fire();o.MouseButton1Click:Fire();return end end;error("nothing leads to the entry") end
 local open={
 	street=function() end,
 	menu=function() press("N");run(.2);hub.ink.menu4:select("duels",true) end,
 	path=function() menu("duels") end,
 	ranked=function() menu("duels");press("Q");run(.2) end,
 	eight=function() menu("duels");press("Q");run(.2);ui.duelBoard:goTo("rivals");run(.1) end,
-	entry=function() menu("duels");press("Q");run(.2);ui.duelBoard:goTo("cup");run(.1);cupWords();run(.2) end,
+	entry=function() menu("duels");press("Q");run(.2);ui.duelBoard.leaf:turnTo("cup");run(.3) end,
 	techniques=function() menu("techniques") end,
 	map=function() menu("map") end,
 	market=function() menu("shop") end,
@@ -28,7 +27,7 @@ local open={
 	master=function() hub:showCard("Leaf");run(.5) end,
 	proctor=function() hub:showCard("Proctor");run(.5) end,
 }
-local NAME={street="",ranked="duels",eight="old duels",master="model",proctor="model"}
+local NAME={street="",ranked="duels",eight="duels",master="model",proctor="model"}
 local function is(p) return NAME[p] or p end
 
 test("the six words of his menu open their pages; B, N or Escape goes back to it, on the word he had",function()
@@ -59,7 +58,7 @@ local DOES={
 	menu={B="",N="",M="map",Return="path",Tab="controls",ButtonB=""},
 	path={Q="duels",ButtonY="duels",B="menu",N="menu",Escape="menu",ButtonB="menu",Return="! Rival",Tab="path + controls"},
 	ranked={Q="! Queue",ButtonY="! Queue",B="path",N="path",Escape="path",ButtonB="path",Return="! Rival",Tab="duels + controls"},
-	eight={B="path",N="path",ButtonB="path",Tab="old duels + controls"},
+	eight={Q="! Tutorial",ButtonY="! Tutorial",Return="map",B="path",N="path",Escape="path",ButtonB="path",Tab="duels + controls"},
 	entry={B="menu",N="menu",Escape="menu",ButtonB="menu",Return="! CupStart",Tab="controls + entry"},
 	techniques={B="menu",Escape="menu",ButtonB="menu",Return="techniques ! LearnNode",Tab="techniques + controls"},
 	map={B="menu",N="menu",M="menu",Escape="menu",ButtonB="menu",Tab="controls + map"},

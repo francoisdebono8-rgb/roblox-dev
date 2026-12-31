@@ -455,7 +455,13 @@ test("held by the tournament's screen: the page before it when the switch is off
 	local screen,sent=open(1600,900);local cup=table_("Leaf",{1,4,5,8})
 	local p=tell(screen,cup);run(1);assert(screen:shown() and not screen.root.Visible and p:shown() and p.gui==ui.gui)
 	-- a match he watches
-	screen:render({phase="Duel",spectate=true,cup=server:view(cup),human={fighterId="Legion"},bot={fighterId="Sand"}});assert(not screen:shown() and screen.banner.Visible and string.find(screen.bannerText.Text,"SPECTATING",1,true))
+	-- (31/12: the street's own line says it, « Skip » in it; the banner before it with the switch off only)
+	local Say=H.load("Client/Say");local function said() for _,q in Say.list do if q.key=="watch" then return q end end return nil end
+	local match={phase="Duel",spectate=true,cup=server:view(cup),human={fighterId="Legion"},bot={fighterId="Sand"}}
+	screen:render(match);local line=said();assert(not screen:shown() and not screen.banner.Visible and line and line.words=="Skip" and string.find(line.phrase,"^%u%l[^%u]*, .+ against .+$") and not string.find(line.phrase,"%u%u"),line and line.phrase)
+	screen:render(match);assert(said()==line,"it is said again at every packet");line.act();assert(sent[#sent][1]=="CupSkip")
+	screen:render(match);assert(said());screen:render({phase="Result"});assert(said()==nil,"it stays over what comes next")
+	Config.UI4=false;screen:render(match);assert(screen.banner.Visible and said()==nil and string.find(screen.bannerText.Text,"SPECTATING",1,true));Config.UI4=true
 	for _,phase in {"Selection","Result","Duel"} do tell(screen,cup);run(.3);assert(p:shown());screen:render({phase=phase});assert(not screen:shown() and not p.root.Visible,phase) end
 	-- the switch turned while it is there (F3, in the work places)
 	tell(screen,cup);run(.3);Config.UI4=false

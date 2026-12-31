@@ -634,6 +634,19 @@ François (26/11) : passer à la suite et « se rapprocher de la fin » du jeu ;
 - **Les 8 kits et leurs ultimes** se montrent au niveau de la référence (la vidéo TikTok d'Itachi). Chaque ultime est une cinématique courte, de 2 à 3 s.
 - **La méthode reste DEC-052** : un seul jeu, on teste dans le jeu, avec des captures avant/après, sans l'écran de François.
 
+<a id="dec-073"></a>
+## DEC-073 — La bêta : huit combattants, les nouveaux écrans partout et rien de l'ancien style, pas de produits Robux (François, 31/12, 14 h 51 à 15 h 15)
+
+François, 14 h 53, à mes six questions : « Oui, oui il faut que ts les écrans aient le même niveau de finition, y compris pr les conversations etc, oui, c quoi manche one juteux legt, et pr la boutique on refera une passe uniquement comme ça mais je veux pas de mix antre l'ancien style de menu et le nouveau ». À l'OUTILLEUR, 15 h 03 : « avec les nouveaux écrans ». À l'OUTILLEUR, 15 h 15 : « pour les produits Roblox de la boutique. On va les créer plus tard. »
+
+Le cadre est son message de 14 h 51 (« NINJA DUEL — CONVERGENCE FINALE BÊTA — 1er/2 janvier 2027 ») : une seule version candidate, un seul commit identifié, un seul verdict collectif. **Aucune publication sans son GO explicite.**
+
+- **Huit combattants** à la sortie. Les douze autres viennent après.
+- **Les nouveaux écrans sont allumés pour tous** (`Config.UI4 = true`), conversations comprises, au même niveau de finition. **Aucun ancien écran, aucune ancienne lettre à côté.** `tests/NoMix` le vérifie. Les anciens restent dans le code tant que la bêta n'est pas sortie (retour possible par `Config.UI4`).
+- **Le chat de Roblox** est ouvert au village et fermé en combat (`Config.VillageChat`).
+- **Aucun produit Robux dans la bêta.** Ce qui n'a pas de produit ne s'affiche pas (`Config.Shop.Unsold = false`) ; un numéro donné dans `Shared/Config` le fait revenir. La boutique en Robux aura sa propre passe, dans le nouveau style.
+- **La manche ONE JUTSU LEFT** reste éteinte : il a demandé ce que c'est, il ne l'a pas demandée pour cette sortie.
+
 <a id="dec-072"></a>
 ## DEC-072 — L'intelligence de Claude pour ce qui en demande ; le reste aux scripts, aux index et aux preuves reprises (François, 31/12, 13 h 50)
 

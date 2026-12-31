@@ -175,6 +175,11 @@ function Shop.duelRyo(r)
 	return n
 end
 
+-- (pure, 31/12) Whether the shop shows something sold for Robux: once it can be bought, or when it is his already. `product`: its
+-- number on Roblox (0 or nil: not made yet); `unsold`: Config.Shop.Unsold.
+function Shop.shown(product:number?,his:boolean?,unsold:boolean?):boolean
+	return his==true or unsold==true or (type(product)=="number" and product>0)
+end
 -- What the shop shows for one look: owned · equipped · ryo price · robux
 -- (on sale or soon) · base. `style` = the profile's {owned, equipped}.
 function Shop.state(style,item,ryo,products)

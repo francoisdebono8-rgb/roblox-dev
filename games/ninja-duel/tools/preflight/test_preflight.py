@@ -46,6 +46,17 @@ class Preflight(unittest.TestCase):
             self.assertIn(look["key"], cfg["products"], f"{look['id']} sold with a key Config.Shop.Products lacks")
         self.assertEqual(len(P.roster()), 8)
 
+    def test_an_offer_without_a_product_is_hidden_by_the_new_shop_only(self):
+        # (31/12, François : « On va les créer plus tard »)
+        offers = [("passe", "VIP", "VIP", 0), ("Ryō", "RyoPack1", "1000 RYŌ", 12)]
+        self.assertEqual(P.on_screen(offers, {"unsold": False, "ui4": True}), [offers[1]])
+        for cfg, obeyed in (({"unsold": True, "ui4": True}, True), ({"unsold": False, "ui4": False}, True),
+                            ({"unsold": None, "ui4": True}, True), ({"unsold": False, "ui4": True}, False)):
+            self.assertEqual(P.on_screen(offers, cfg, obeyed), offers, (cfg, obeyed))
+        cfg = P.config_offers()
+        self.assertIn(cfg["unsold"], (True, False), "Config.Shop.Unsold is not read any more")
+        self.assertIn(cfg["ui4"], (True, False))
+
     def test_a_debug_module_or_another_profile_is_red(self):
         items = report_for(PLACE.format(profile="release", commit="x", module="DevTools"))
         self.assertEqual(items["Aucun outil de debug ni de tournage"]["status"], P.RED)

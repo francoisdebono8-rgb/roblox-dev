@@ -15,6 +15,8 @@ local harnessInstance=H.envBase.Instance -- (the headband suite swaps in real in
 local S=H.load("Server/ProfileSchema")
 local Repo=H.load("Server/ProfileRepository")
 local Config=H.load("Shared/Config")
+-- (31/12) the screens before the DESIGN's: they stay in the code, behind the switch, until the beta is out; the new ones have their own suites
+Config.UI4=false
 local MastersView=H.load("Shared/MastersView")
 
 test("the catalogue: every look has a slot, a price or is a base one, and every slot a base look",function()

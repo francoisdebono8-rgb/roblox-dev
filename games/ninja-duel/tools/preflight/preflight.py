@@ -131,8 +131,25 @@ def config_offers():
     # (23/11) the bundles (Config.Shop.Bundles: the 8 outfits), each a product
     bundles_body = block("Shop = {" + shop + "}", r"\bBundles\s*=\s*\{") if shop else ""
     bundles = [{"id": i, "product": int(n)} for i, n in re.findall(r'id\s*=\s*"(\w+)"\s*,\s*product\s*=\s*(\d+)', bundles_body or "")]
+    # (31/12, François : « On va les créer plus tard ») what has no product is not shown: Config.Shop.Unsold = false,
+    # obeyed by the new shop alone (Shared/Shop.shown); the one before it writes SOON
+    unsold = re.search(r"\bUnsold\s*=\s*(true|false)", shop or "")
+    ui4 = re.search(r"\bUI4\s*=\s*(true|false)", cfg)
     return {"products": products, "passes": passes, "packs": packs, "kits": kit_products, "bundles": bundles,
-            "mastery": int(mastery.group(1)) if mastery else 0, "live": (live.group(1) == "true") if live else None}
+            "mastery": int(mastery.group(1)) if mastery else 0, "live": (live.group(1) == "true") if live else None,
+            "unsold": (unsold.group(1) == "true") if unsold else None, "ui4": (ui4.group(1) == "true") if ui4 else None}
+
+
+# the shop's own files: each of them asks Shared/Shop.shown before it shows something sold for Robux
+SHOWN_BY = ("Client/ShopInk.luau", "Client/ShopGoods.luau", "Client/ShopPurses.luau")
+
+
+def on_screen(offers, cfg, obeyed=True):
+    """The offers (kind, id, label, number) the player can see: all of them, or, with the new screens and
+    Config.Shop.Unsold = false, those that have a product."""
+    if cfg.get("unsold") is False and cfg.get("ui4") is True and obeyed:
+        return [o for o in offers if o[3]]
+    return list(offers)
 
 
 def shop_passes():
@@ -234,6 +251,10 @@ def check_offers(r):
               "pas encore affiché(s) dans la boutique.",
               "Quand la boutique les montre, ils comptent dans « chaque offre affichée a un ID ».")
 
+    every = shown
+    obeyed = all("Shop.shown(" in strip_comments(read(f)) for f in SHOWN_BY)
+    shown = on_screen(every, cfg, obeyed)
+    hidden = len(every) - len(shown)
     missing = [s for s in shown if not s[3]]
     if missing:
         names = ", ".join(f"{label} ({kind})" for kind, _, label, _ in missing)
@@ -242,7 +263,9 @@ def check_offers(r):
               "François crée les offres sur la page du jeu et envoie les ID ; le DEV les met dans Shared/Config. "
               "Ou bien l'offre n'est plus affichée.")
     else:
-        r.add("Offres", "Chaque offre affichée a un ID", GREEN, f"Les {len(shown)} offres affichées ont un ID.")
+        r.add("Offres", "Chaque offre affichée a un ID", GREEN,
+              (f"Les {len(shown)} offres affichées ont un ID." if shown else "Aucune offre en Robux n'est affichée.")
+              + (f" {hidden} offres sans ID sont cachées (Config.Shop.Unsold = false ; tests/ShopInk « nothing on sale »)." if hidden else ""))
 
     unsold_kits = [k for k in kits if not cfg["kits"].get(k)]
     if unsold_kits:

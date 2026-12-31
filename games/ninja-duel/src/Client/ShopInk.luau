@@ -12,8 +12,23 @@ S.SPEC={name="ShopPage",title="SHOP",first="Fighters",tabs={{id="Fighters",name=
 	new={Fighters="MarketWall",Sets="MarketWall",Rare="MarketWall",VIP="ShopPurses",Ryo="ShopPurses"}}
 -- the words of the card before it (Client/ShopPanel)
 S.WORD={KITS="Fighters",PASSES="VIP",["RYŌ"]="Ryo",Outfit="Sets"}
+-- (pure but for the config, 31/12) Its words, without those that have nothing to show: the outfits, the rare looks and the passes come
+-- with their first product (Shared/Shop.shown). The fighters are always there, and his purse, where a code of ours is typed.
+function S.words():any
+	local Shared=game:GetService("ReplicatedStorage").NinjaDuel
+	local Goods,Stall,Shop,Config=require(script.Parent.ShopGoods),require(Shared.Stall),require(Shared.Shop),require(Shared.Config)
+	local cfg=Config.Shop or {}
+	-- (no price is asked for here)
+	local passes=Shop.shown((cfg.Passes or {}).VIP,nil,cfg.Unsold) or Shop.shown((Config.Progression or {}).MasteryPass,nil,cfg.Unsold)
+	local spec=table.clone(S.SPEC);spec.tabs,spec.new={},{}
+	for _,q in S.SPEC.tabs do
+		local full=if q.id=="VIP" then passes elseif q.id=="Sets" or q.id=="Rare" then #Goods.posters(Stall.word(q.id,Stall.SHOP),nil)>0 else true
+		if full then table.insert(spec.tabs,q);spec.new[q.id]=S.SPEC.new[q.id] end
+	end
+	return spec
+end
 function S.new(gui,glass,actions)
-	local self=Market.new(gui,glass,actions,S.SPEC,S)
+	local self=Market.new(gui,glass,actions,S.words(),S)
 	self.goods=require(script.Parent.ShopGoods)
 	self.priced=Price.count
 	self.wallS={x=1,v=0}

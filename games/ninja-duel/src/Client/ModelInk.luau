@@ -201,7 +201,7 @@ end
 function P:shown():boolean return self.open==true and self.leaving==nil end
 function P:holds():boolean return self.open==true end
 -- (whoever speaks alone: a master at home, the proctor)
-function P:single():string? return if self:shown() and self.alone then self.id else nil end
+function P:single():string? return if self:shown() and self.lone then self.id else nil end
 -- (the one line is there: the goal of the village says the same, it waits)
 function P:asks():boolean return self.asking==true end
 function P:show(id:string,alone:boolean?):boolean
@@ -210,13 +210,13 @@ function P:show(id:string,alone:boolean?):boolean
 	if not i or not (alone or self.ctx.model(id)) then return false end
 	if self:shown() then
 		if self.id==id then return true end
-		if not alone and not self.alone then self:look(i) return true end
+		if not alone and not self.lone then self:look(i) return true end
 		self:hide()
 	end
-	self.alone=alone==true
+	self.lone=alone==true
 	self.open=true;self.leaving=nil;self.t0=os.clock();self.asked=nil;self.near=nil;K.turned(self,true)
 	self.still=K.reduced()
-	self.chosen=self.alone or self.ctx.card(id).kind~="choose"
+	self.chosen=self.lone or self.ctx.card(id).kind~="choose"
 	self.rowAt=nil
 	self.first=id
 	self:face(i,id)
@@ -255,7 +255,7 @@ function P:face(i:number,who:string?)
 	local id=self.order[i] or who
 	self.i,self.id=i,id
 	local w=require(script.Parent.PageMenu).words
-	self.name.Text=if self.alone then w(self.ctx.says(id).name) else w((require(Shared.Inspirations).of(id) or {}).title or require(Shared.KitTexts).name(id))
+	self.name.Text=if self.lone then w(self.ctx.says(id).name) else w((require(Shared.Inspirations).of(id) or {}).title or require(Shared.KitTexts).name(id))
 	self:read()
 	self.laid=nil
 	local view=self.gui.AbsoluteSize
@@ -268,13 +268,13 @@ end
 function P:read()
 	local card=self.ctx.card(self.id)
 	self.card=card
-	if self.alone then
+	if self.lone then
 		for k,line in P.said(self.ctx.says(self.id)) do self.lines[k].Text=line end
-		self.rows=P.alone(card,self.ctx.place(self.id))
-		self.three:fill(self.rows)
+		self.ways=P.alone(card,self.ctx.place(self.id))
+		self.three:fill(self.ways)
 		return
 	end
-	self.rows=nil
+	self.ways=nil
 	for k,line in P.words(self.id,card) do self.lines[k].Text=line end
 	local rival=require(Shared.FirstMinute).rival(self.id)
 	self.three:fill(P.rows(card,rival and require(Shared.KitTexts).name(rival) or nil,self.ctx.place(self.id)))
@@ -288,8 +288,8 @@ function P:look(i:number)
 end
 function P:pick(i:number)
 	if not self:shown() or self.asked then return end
-	if self.alone then
-		local row=self.rows and self.rows[i]
+	if self.lone then
+		local row=self.ways and self.ways[i]
 		if not row or row.shut then return end
 		K.sound("brush")
 		local id=self.id
@@ -329,7 +329,7 @@ function P:key(input:any,state:any):boolean
 	if not i and not step then return false end
 	self.downs[name]=true
 	-- (whoever has only one thing to offer: « Later » is his second stroke, B and N still say it)
-	if i==3 and self.alone and self.rows then i=#self.rows end
+	if i==3 and self.lone and self.ways then i=#self.ways end
 	if i then self.three:press(i) else self:turn(step) end
 	return true
 end
@@ -352,7 +352,7 @@ function P:walk(root:any)
 	local now=os.clock()
 	local near,far,dists=nil,math.huge,{}
 	local order=self.order
-	if self.open and self.alone and not table.find(order,self.first) then order=table.clone(order);table.insert(order,self.first) end
+	if self.open and self.lone and not table.find(order,self.first) then order=table.clone(order);table.insert(order,self.first) end
 	for _,id in order do
 		local m=self.ctx.model(id)
 		if m then

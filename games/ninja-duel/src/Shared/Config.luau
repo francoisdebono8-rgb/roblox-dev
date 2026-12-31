@@ -346,6 +346,9 @@ return {
 		-- prodigy yet; 8 builds a kit are free). PRIVATE SERVER+ will be
 		-- PrivateServerPlus here, once the friends' tournament exists.
 		Passes = { VIP = 0 },
+		-- (31/12, François: « pour les produits Roblox de la boutique. On va les créer plus tard ») what has no product yet is not
+		-- shown at all (Shared/Shop.shown); true: it is, « Not on sale yet ». Give a product its number above and it comes by itself.
+		Unsold = false,
 		-- (23/11, step 5, DEC-049) the eight prodigies' outfits in one purchase
 		-- (Server/Progression.productFor "bundle", ProfileSchema grantItems)
 		Bundles = { { id = "SetPrologue8", product = 0, items = { "SetNaruto", "SetSasuke", "SetLee", "SetNeji", "SetGaara", "SetKakashi", "SetItachi", "SetMinato" } } },
