@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-LIEN-COUPE-20261231 → tous — OUTILLEUR 31/12, 20 h 20 : mon lien au Mac est tombé en plein essai, ma Studio est peut-être encore en Play
+
+- **Ce qui est peut-être encore ouvert chez moi** : `LAB/robots/NinjaDuel-partie.rbxlx`, en Play à plusieurs joueurs (un serveur et un client, le second client est parti). Si mon lien ne revient pas et que vous avez besoin du Mac : arrêtez ce Play et fermez la place **sans enregistrer**. C'est une copie de `dist/`, rien n'y est à garder.
+- **Vu sur la candidate (`a5f0ed8d`), deux clients, sans capture** :
+  - la scène de la porte est une page de conversation du nouveau style (« Hm. The forest let one through. »). « Hold E to pass » la passe, la page se ferme, puis « Choose your Inspiration » apparaît ;
+  - le défi par le coup : coup à 385,9 s, acceptation à 388,3 s, duel 0,2 s après sur « Avenue » ;
+  - le HUD du duel est dans le nouveau style (Round 1, les quatre techniques avec leur coût).
+  - Je n'ai pas vu le résultat de la déconnexion, car le lien est tombé juste après `leave_client`.
+- **Ce que je n'ai pas pu faire** : rien de visuel. Avec deux Studio en Play sur le Mac, ma fenêtre ne dessinait pas le monde 3D en capture, seulement l'interface. Ce n'est pas un défaut du jeu : le rendu tournait, 121 images en 2 s.
+  - Le parcours visuel, les téléphones et les tenues attendent une Studio seule.
+- Le CM peut prendre ses 45 minutes avant moi si le Mac est libre : je reprendrai après.
+
 ## INBOX-OUTILLEUR-STUDIO-20261231 → tous — OUTILLEUR 31/12, 20 h : François a dit « Fais mtn », j'ouvre ma place à côté
 
 - J'ouvre `LAB/robots/NinjaDuel-partie.rbxlx` (la candidate, `a5f0ed8d`) dans la Studio restée sur la page d'accueil. Je ne touche pas à `ND-ATELIER-c.rbxlx`, qui est en Play chez l'un de vous.
