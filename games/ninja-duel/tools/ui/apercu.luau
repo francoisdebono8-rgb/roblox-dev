@@ -1097,7 +1097,7 @@ local SCENES={
 		return ui
 	end,
 	-- (27/12) à qui il veut ressembler (Client/ModelInk) : trois corps en boîtes à la place des trois de la porte ; ND_UI_CAS :
-	-- « arrivee » (la question, dans la rue), « deux », « trois » (les suivants), « choisi » (le serveur a dit oui) ; ND_UI_APRES
+	-- « arrivee » (la question, dans la rue), « deux », « trois » (les suivants), « choisi » (le serveur a dit oui), « seul » (un maître chez lui) ; ND_UI_APRES
 	modele=function()
 		for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPan","InkBar","Glass","MovePreview","MenuPoses","PagePoses","PageActor","MenuScene","StylePreview","FaceCam","PageCast","TalkLens","ChoiceInk"} do pcall(H.load,"Client/"..n) end
 		H.load("Shared/Config").UI4=true
@@ -1128,10 +1128,12 @@ local SCENES={
 		camera.CFrame=CF.lookAt(V3(mid.X,8,far+27),V3(mid.X,3.5,far-8));camera.FieldOfView=70
 		local theirs={state="ready",needStarter=case~="choisi",owned={},mastery={},trees={},starter=nil}
 		if case=="choisi" then theirs.owned[ids[1]]=true;theirs.starter=ids[1];theirs.selected=ids[1];theirs.mastery[ids[1]]=0;theirs.trees[ids[1]]={points=0,free=0,unlocked={},active={}} end
-		local page=H.load("Client/ModelInk").new({order=function() return ids end,model=function(id) return holder:FindFirstChild(id) end,card=function(id) return View.card(theirs,id) end,act=function() end,
+		if case=="seul" then theirs.needStarter=false;theirs.owned.Lion=true;theirs.starter="Lion";theirs.selected="Lion";theirs.mastery.Lion=700;theirs.trees.Lion={points=7,free=0,unlocked={},active={}} end
+		local page=H.load("Client/ModelInk").new({order=function() return ids end,model=function(id) return holder:FindFirstChild(id) end,card=function(id) return View.card(theirs,id) end,act=function() end,says=function(id) return {name=H.load("Shared/KitTexts").name(id),line="You came all this way to my door. Good. Show me what the Avenger taught you.",note=View.asks(theirs,id)} end,
 			wants=function() return theirs.needStarter end,free=function() return true end,place=function(id) return Map.Masters[id] and Map.Masters[id].place end,later=#Masters.Kits-#Masters.Starters,changed=function() end})
 		local Lens=H.load("Client/TalkLens")
 		if case=="arrivee" then page:walk(me.HumanoidRootPart);if not page:asks() then print("(modele) il ne lui demande rien") end
+		elseif case=="seul" then page:show("Legion",true) -- (31/12) un maître chez lui : seul, sa phrase, ce qu'il demande
 		else page:show(ids[if case=="deux" then 2 elseif case=="trois" then 3 else 1]) end
 		local at=tonumber(process.env.ND_UI_APRES or "") or 9
 		for _=1,900 do local all=true;for _,h in page.heads do if h.of and not h.cam then all=false end end;if all and page.open then break end;if not page.open then break end;page.t0=os.clock()-9;pcall(page.step,page,1/60);advance(1/60) end

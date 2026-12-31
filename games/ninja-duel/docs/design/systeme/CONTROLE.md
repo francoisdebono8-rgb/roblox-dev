@@ -82,7 +82,7 @@ Le téléphone n'a pas été revu dans Studio pour ces trois-là.
 
 Le grand carrefour est bien au centre mesuré (0, -2800) et le toit de l'hôpital sur la terrasse. Le long de l'avenue plutôt qu'en travers : meilleur que ma proposition, on part face au grand arbre. **La forêt n'est pas encore commencée.**
 
-### 6 quater. Le tableau de la bêta (31/12, version `3d085610`)
+### 6 quater. Le tableau de la bêta (31/12, version `53564bec`)
 
 Dessin validé contre vrai code (`tools/design/controle/tout.py`), puis regardé. **TECHNICAL** : la colonne Studio se remplit au créneau du DESIGN, `UI4` allumé.
 
@@ -97,12 +97,13 @@ Dessin validé contre vrai code (`tools/design/controle/tout.py`), puis regardé
 | techniques (trois planches validées le 27/12) | PASS | PASS | à voir |
 | tournoi, inscription | PASS | PASS | à voir |
 | réglages, commandes | PASS | PASS | à voir |
-| boutique en Robux | PASS | PASS | **hors de la bêta** (aucun produit) |
-| **un maître chez lui, le surveillant** | **FAIL** | **FAIL** | ancienne carte ; page `choix-maitre`, DEV, P0 |
-| **l'attente d'un autre joueur** | **FAIL** | **FAIL** | ancienne carte ; ligne `annonces` tenue, DEV, P0 |
-| **« The eight »** | **FAIL** | **FAIL** | ancienne page, deux portraits mal cadrés ; mur de lin, DEV |
-| **« Tournament » dans les duels** | **FAIL** | **FAIL** | ancienne page ; ouvrir `inscription` ou `tournoi`, DEV |
-| **le code (« I have a code »)** | **FAIL** | **FAIL** | hors d'atteinte sans la boutique en Robux ; au marché, DEV, P0 |
+| boutique de la bêta : « Fighters », « Ryō », le code | PASS | PASS | à voir ; Outfits, Rare looks et VIP reviennent avec leurs produits |
+| un maître chez lui, le surveillant | PASS | PASS | à voir |
+| « The eight » (deux rails de quatre) | PASS | PASS | à voir, avec les vraies têtes |
+| le code d'un ami, personne en ligne | PASS | PASS | à voir |
+| la course sur les toits, les cibles | PASS | PASS | à voir |
+| l'attente d'un autre joueur, « Stop » | essais du DEV | essais du DEV | à voir : pas de dessin |
+| les noms dans la rue, la marque d'un défi, le chat | essais du DEV | essais du DEV | **à regarder en premier** : pas de dessin |
 
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 
