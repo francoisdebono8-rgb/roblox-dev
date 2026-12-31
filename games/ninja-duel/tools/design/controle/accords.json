@@ -95,5 +95,50 @@
   "No. 15": "son vrai rang, donc d'autres numéros",
   "Challenge her": "le jeu dit le nom : il ne sait pas si c'est elle ou lui",
   "A": "la touche du clavier porte son nom : Enter"
+ },
+ "commandes": {
+  "The Avenger's strings": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "Launch him": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "Get behind him": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "Sweep his legs": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "Click": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "R click": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)",
+  "Q": "une cinquième ligne par verbe pousse les enchaînements de 44 px (DEV, 27/12)"
+ },
+ "commandes-telephone": {
+  "Your last strength": "un cran plus haut : l'éveil a pris sa place",
+  "Guard, held": "un cran plus haut : l'éveil a pris sa place",
+  "Right thumb on the picture: look around": "à côté du pouce gauche, où il y a de la place",
+  "Run at a wall: run up it": "à côté du pouce gauche, où il y a de la place",
+  "Your thumbs, where they already are": "à côté du pouce gauche, où il y a de la place"
+ },
+ "tournoi-telephone": {
+  "Semi-finals, closes Sunday at 9 pm": "sous le titre, quand le pinceau n'a plus la place"
+ },
+ "choix-maitre-arrivee": {
+  "The Loudmouth": "l'étiquette du village, au-dessus de lui : pas dans la scène de tools/ui",
+  "The Hard Worker": "l'étiquette du village, au-dessus de lui : pas dans la scène de tools/ui",
+  "The Avenger": "l'étiquette du village, au-dessus de lui : pas dans la scène de tools/ui"
+ },
+ "dojo-style": {
+  "Lightning": "l'ordre de l'arbre du jeu",
+  "Cut": "l'ordre de l'arbre du jeu",
+  "Tracking": "l'ordre de l'arbre du jeu",
+  "Fang": "l'ordre de l'arbre du jeu",
+  "Water": "l'ordre de l'arbre du jeu",
+  "Dragon": "l'ordre de l'arbre du jeu",
+  "Blade": "l'ordre de l'arbre du jeu",
+  "Wall Read": "l'ordre de l'arbre du jeu",
+  "Read and Step": "l'ordre de l'arbre du jeu",
+  "Copy Twice": "l'ordre de l'arbre du jeu",
+  "The Perfect Copy, level 6": "« The Copycat » : le nom du jeu"
+ },
+ "dojo-apprise": {
+  "Nine-Tails": "un nom de trois mots tient sur trois lignes",
+  "Chakra": "un nom de trois mots tient sur trois lignes"
+ },
+ "marche": {
+  "Teal Turtleneck": "les pièces du jeu, d'autres murs",
+  "Training Gi": "les pièces du jeu, d'autres murs"
  }
 }

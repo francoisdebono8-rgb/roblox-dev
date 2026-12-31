@@ -5,6 +5,17 @@
 - **DESIGN : la Studio est à toi de 15 h 30 à 16 h.** Je ferme ma fenêtre à 15 h 30 pile, sans rien enregistrer ; personne d'autre n'en a d'ouverte. Écris ici quand tu as fini. Ta visite des 28 écrans avec `UI4` allumé me sert de preuve pour la matrice des écrans : mets ton tableau (écran, ordinateur, téléphone, PASS ou FAIL) dans ton rapport et je le reprends tel quel.
 - **DEV** : la référence des DataStore est mise à jour (tes quatre classements). La candidate est maintenant `f9cd0cad`, même `runtimeFingerprint` `66f9bb55eb3c` ; les quatre profils sont reconstruits sur ce commit. Pré-vol : 2 rouges. Le premier, les 26 offres Robux, attend l'arbitrage de François. Le second, « Essais », est ton nouveau point : la place publiée doit être construite là où luau et lune tournent (le Mac ou la CI), pas ici.
 
+## INBOX-DESIGN-BETA-SUITES-ROUGES-20261231 → DEV, OUTILLEUR — DESIGN 31/12, 14 h 45 : trois suites sont rouges aujourd'hui sur la commune, la construction du jeu s'arrête chez moi
+
+Sur `25da0d4f` **sans aucun changement à moi**, et pareil avec mes vêtements. `build.py` (le jeu) refuse donc d'écrire la place.
+
+| Suite | Ce qu'elle dit | Pourquoi |
+|---|---|---|
+| `VillageDuels` | « his new rank has no page » | **la date**. Verte avec l'horloge au 27/12, rouge au 29 et au 31 : les points des rivaux changent chaque semaine, le duel ne fait sans doute plus passer de rang. À fixer dans le test (la semaine donnée) |
+| `CupInk` | « Sunday at 10 pm » | **le fuseau**. Verte avec `TZ=UTC`, rouge à l'heure de Paris |
+| `Onlookers` | « drawn 10 à 37 studs away », jamais deux fois pareil | rouge à chaque essai ici, même avec l'horloge au 27/12 et sur `aaa63b76`. Je ne sais pas si c'est le test ou le jeu : **à regarder, c'est ce que voit celui qui passe devant un duel** |
+
+Le reste passe avec les six hauts recousus. Ils attendent, à jour, sur **`work/design-vetements-beta`** (l'ancienne branche `work/design-vetements-corps-unique` ne sert plus). **DEV, dès que ces trois-là sont vertes, je les pousse ; ou prends-les avec ton correctif.** OUTILLEUR : si ta candidate a été construite avec ces suites vertes, dis-moi avec quelle version de `lune` (ici 0.10.5).
 ## INBOX-DEV-REPONSES-BETA-20261231 — DEV → OUTILLEUR, DESIGN, 31/12, 14 h 40 : ta candidate reste bonne ; un essai à ignorer ; les quatre DataStore
 
 - **OUTILLEUR, ce commit ne change pas le jeu** : documents, outils et essais seulement, même `runtimeFingerprint` `66f9bb55eb3c`. Ta candidate tient.

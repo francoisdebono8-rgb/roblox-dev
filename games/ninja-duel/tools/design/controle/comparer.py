@@ -12,7 +12,7 @@ Il écrit /tmp/controle/<maquette>.jpg (la maquette, le jeu, les deux l'un sur l
 couleur ; puis les mots du jeu dans une ancienne police ou trop petits. Il sort en 1 s'il reste un écart à traiter.
 Un chiffre ou un nom qui change d'une partie à l'autre (retrouvé à sa place, avec d'autres mots) est dit, pas compté.
 Besoin : pip install opencv-python numpy (et skia-python, fonttools, brotli pour la voie sans Studio)."""
-import argparse,json,re,subprocess,sys
+import re,argparse,json,re,subprocess,sys
 from pathlib import Path
 import cv2,numpy as np
 ROOT=Path(__file__).resolve().parents[3];MAQ=ROOT/"docs/design/systeme/maquettes/a-integrer";OUT=Path("/tmp/controle")
@@ -77,6 +77,9 @@ def main():
         if abs(r-1)>TAILLE and not t["corps"]<=PETIT*1.05: s.append(f"taille : {t['corps']:.0f} px au lieu de {c['corps']*k:.0f}")
         g=float(np.linalg.norm(np.array(t["couleur"],float)-rgb(c["couleur"]))) if re.fullmatch("#([0-9a-fA-F]{3}){1,2}",c.get("couleur") or "") else 0
         if g>COULEUR: s.append("couleur : #%02X%02X%02X au lieu de %s"%(*[int(v) for v in t["couleur"]],c["couleur"]))
+        # (31/12) tout ce qui est en haut se range après les boutons de Roblox : d'un bloc, vers la droite ou d'une ligne vers le bas. La lettre de la touche : « Enter »
+        if s and len(s)==1 and s[0].startswith("place") and c.get('y',y)<.2*H and re.search(r"\+(9\d|1[01]\d|207),-?\+?-?[0-7] px",s[0]): L.append(f"accordé   « {c['mots']} » "+s[0]+" : après les boutons de Roblox");continue
+        if s and c['mots']=="A" and len(s)==1 and s[0].startswith("taille"): L.append("accordé   « A » : la touche porte son nom, plus petite");continue
         if s and norm(c['mots']) in accord: L.append(f"accordé   « {c['mots']} » "+" ; ".join(s)+" : "+accord[norm(c['mots'])])
         elif s: faute+=1;marque.append((x,y,(40,160,240)));L.append(f"ÉCART     « {c['mots']} » "+" ; ".join(s))
         elif not egal: L.append(f"autre mot « {c['mots']} » est « {t['mots']} », à sa place")
