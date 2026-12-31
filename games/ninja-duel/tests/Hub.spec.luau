@@ -116,6 +116,33 @@ test("each master and the proctor stand on solid ground, out of every wall",func
 	end
 end)
 
+-- (31/12) the stadium keeps a place for an examiner of our own; whatever happens, somebody keeps the board
+test("the examiner: who Shared/Rivals.PROCTOR says, dressed, with the board's prompt; none, or no body for him: the one before",function()
+	local List,Bodies=H.load("Shared/Rivals"),H.load("Server/Rivals")
+	local was,plain,person,state=List.PROCTOR,Hub.plainProctor,Bodies.person,Bodies.state
+	local before=0;Hub.plainProctor=function() before+=1 end
+	-- (what is done in the background is done at once here)
+	local later=H.envBase.task;H.envBase.task={spawn=function(fn,...) fn(...) end,wait=function() return 0 end,delay=function() end,defer=function() end}
+	local home=Instance.new("Folder");local holder=Instance.new("Folder");holder.Name="Masters";holder.Parent=home
+	List.PROCTOR=false;Hub.placeProctor(holder);assert(before==1,"nobody at the board")
+	-- somebody of ours
+	local asked
+	List.PROCTOR={skin=1,look={top="TopTurtleneckTeal",bottom="BottomShorts",feet="FeetSandals"}};Bodies.state="ready"
+	Bodies.person=function(who,parent,cf,name,kit)
+		asked={who=who,name=name,kit=kit}
+		local model=Instance.new("Model");model.Name=name
+		local root=Instance.new("Part");root.Name="HumanoidRootPart";root.Size=Vector3.new(2,2,1);root.Anchored=true;root.CFrame=cf;root.Parent=model
+		model.PrimaryPart=root;model.Parent=parent;return model,root
+	end
+	Hub.placeProctor(holder)
+	local him=holder:FindFirstChild("Proctor");assert(him and before==1 and asked.who==List.PROCTOR and asked.kit==HubMap.Proctor.kit,"he is not there")
+	local prompt=him:FindFirstChild("Talk",true);assert(him:GetAttribute("NinjaBoard")==true and prompt and prompt:GetAttribute("NinjaBoard")==true and prompt.ActionText=="DUELS","the board does not open from him")
+	local feet=him.PrimaryPart.CFrame.Position-Vector3.new(0,3,0);local d=feet-(HubMap.Origin+HubMap.Proctor.at);assert(math.sqrt(d.X^2+d.Z^2)<.05,"not on his spot")
+	-- asked twice: one of him; no body: the one before him
+	Hub.placeProctor(holder);local n=0;for _,m in holder:GetChildren() do if m.Name=="Proctor" then n+=1 end end;assert(n==1,n.." examiners")
+	him.Parent=nil;Bodies.person=function() return nil end;Hub.placeProctor(holder);assert(before==2,"nobody at the board when he has no body")
+	List.PROCTOR,Hub.plainProctor,Bodies.person,Bodies.state=was,plain,person,state;H.envBase.task=later
+end)
 test("the masters take their portraits, each with the prompt the client answers",function()
 	local source=Instance.new("Folder")
 	for _,id in BetaRoster do

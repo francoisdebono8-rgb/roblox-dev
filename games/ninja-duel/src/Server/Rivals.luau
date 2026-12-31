@@ -102,6 +102,15 @@ end
 -- How the computer plays him (Server/AI.new's `level`), his kit counted.
 function Rivals.tune(rating,kit) return require(script.Parent.AI).between(List.strength(rating,kit)) end
 
+-- A dressed body held still in the village: anchored, nobody bumps into it, no Humanoid.
+local function still(model,hum,root)
+	root.Anchored=true
+	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.CanCollide=false;p.CanTouch=false end end
+	model:SetAttribute("Avatar",nil)
+	if hum then pcall(function() hum:Destroy() end) end
+	pcall(Face.onSkin,model)
+	return model,root
+end
 -- He stands in the village: his body at `cf` (his root's frame), held still, with
 -- no Humanoid (the client moves his joints), his number read by the client.
 function Rivals.figure(id,holder,cf,row)
@@ -110,14 +119,21 @@ function Rivals.figure(id,holder,cf,row)
 	local def=require(Shared.Fighters)[r.kit]
 	local model,hum,root=Rivals.rig(id,holder,r.kit,def,cf,"Rival_"..id)
 	if not model then return nil end
-	root.Anchored=true
-	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.CanCollide=false;p.CanTouch=false end end
-	model:SetAttribute("Avatar",nil)
+	still(model,hum,root)
 	model:SetAttribute("NinjaRival",id)
 	model:SetAttribute("NinjaRivalRating",row and row.rating or r.rating)
-	if hum then pcall(function() hum:Destroy() end) end
-	pcall(Face.onSkin,model)
 	return model,root
+end
+-- (31/12) Someone of the village who is no rival, in the same body and from the same wardrobe: `who` {skin, look} (the
+-- tournament's examiner: Shared/Rivals.PROCTOR). nil until the bodies are made.
+function Rivals.person(who,holder,cf,name,kit)
+	local template=Rivals.template(who)
+	local def=require(Shared.Fighters)[kit]
+	if not template or not def then return nil end
+	local model,hum,root=AvatarBody.body(template,holder,kit,def,cf,name,Rivals.looks(who),0)
+	if not model then return nil end
+	if not model.PrimaryPart then model.PrimaryPart=root end
+	return still(model,hum,root)
 end
 
 return Rivals

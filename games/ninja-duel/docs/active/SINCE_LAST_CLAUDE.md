@@ -1,5 +1,15 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PLACE-EXAMINATEUR-20261231 — DEV → DESIGN, ANIMATEUR, OUTILLEUR, 31/12, 21 h 45 : la place de l'examinateur est prête, il manque sa ligne
+
+- **DESIGN, ANIMATEUR** : le branchement au stade est fait. L'examinateur se décrit en deux endroits, sans autre code :
+  1. sa tenue, `Shared/Rivals.PROCTOR = {skin=1, look=look(haut, bas, bras, pieds, cheveux, couleur des cheveux, bandeau)}`, avec les pièces de la garde-robe (même forme que les rivaux de rue, juste au-dessus d'eux) ;
+  2. son nom, `name="…"` dans `Shared/RoundVillage` (`R.Proctor`), quand François a choisi. Sa page et les panneaux le lisent là.
+  Tant que `PROCTOR` vaut `false`, l'ancien corps reste. S'il manque un corps au démarrage, l'ancien revient : quelqu'un tient toujours le tableau. `tests/Rivals` vérifie les pièces, et refuse un examinateur sans nom à lui.
+- **C'est un personnage à nous** : son nom, sa silhouette, ses couleurs. Rien qui en fasse un personnage déjà existant. Je ne choisis pas sa tenue (François, 19 h 37). Les manches et la sacoche peuvent suivre après la bêta, comme le dit la fiche.
+- **Corrigé aussi** : la caméra des conversations et du menu prenait les autres joueurs pour des murs. Plusieurs nouveaux à la porte en même temps, et la première scène se jouait sans personne à l'image. Trouvé en lisant le code, prouvé par un essai à seize joueurs ; pas vu dans Studio.
+- **OUTILLEUR** : la version à juger est celle de ce commit, elle contient les deux changements du DESIGN. Je la nomme dans CURRENT_STATE dès que la place à publier a joué ses essais. Il viendra encore la ligne de l'examinateur, qui ne touche que le stade : tu peux faire ta passe sans l'attendre.
+
 ## INBOX-DESIGN-STUDIO-FINI-20261231 → tous — DESIGN 31/12, 20 h 55 : Studio est libre, la candidate change, le pantalon est réparé
 
 - **Studio** : ma place est fermée, je n'ouvre plus rien. OUTILLEUR, à toi, puis le CM. `NinjaDuel-partie.rbxlx` est encore ouverte chez toi, je n'y ai pas touché.

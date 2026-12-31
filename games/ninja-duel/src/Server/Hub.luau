@@ -1748,8 +1748,34 @@ function Hub.placeMarket(holder)
 	local prompt=promptOn(model,"Market","BUY WITH RYŌ",spot.place,false)
 	if prompt then prompt:SetAttribute("NinjaMarket",true);prompt.MaxActivationDistance=14 end
 end
--- The proctor on the hall's floor (the Professor's rig): the board of duels.
+-- The proctor on the hall's floor: the board of duels. (31/12) Someone of our own, dressed from the wardrobe, as soon as
+-- Shared/Rivals.PROCTOR says who; the bodies of the wardrobe are made in the background, he comes with them. None, or no body
+-- after PROCTOR_WAIT: the one before him (the Professor's rig), so that somebody always keeps the board.
+Hub.PROCTOR_WAIT=40
+local function atTheBoard(model)
+	local spot=HubMap.Proctor
+	model:SetAttribute("NinjaBoard",true)
+	stand(model,spot.at,spot.face)
+	local prompt=promptOn(model,"Proctor","DUELS",spot.place,false)
+	if prompt then prompt:SetAttribute("NinjaBoard",true) end
+end
 function Hub.placeProctor(holder)
+	local who=require(Shared.Rivals).PROCTOR
+	if type(who)~="table" then return Hub.plainProctor(holder) end
+	task.spawn(function()
+		local Bodies=require(script.Parent.Rivals)
+		local t0=os.clock()
+		while Bodies.state~="ready" and os.clock()-t0<Hub.PROCTOR_WAIT do task.wait(.25) end
+		-- (the village was built again meanwhile: it has its own)
+		if not holder.Parent or holder:FindFirstChild("Proctor") then return end
+		local spot=HubMap.Proctor
+		local ok,model=pcall(Bodies.person,who,holder,CFrame.new(O+spot.at+Vector3.new(0,3,0)),"Proctor",spot.kit)
+		if not ok or not model then warn("[NinjaDuel] the examiner: "..tostring(model));return Hub.plainProctor(holder) end
+		atTheBoard(model)
+		pcall(function() local F=require(Shared.Footing);F.settle(model,F.params(F.bodies({holder}))) end)
+	end)
+end
+function Hub.plainProctor(holder)
 	local ok,err=pcall(function()
 		local World=require(script.Parent.World)
 		local Portraits=require(script.Parent.Portraits)
@@ -1764,10 +1790,7 @@ function Hub.placeProctor(holder)
 			if joint and joint:IsA("Motor6D") then joint.C0=joint.C0*angles end
 		end
 		Portraits.strip(model)
-		model:SetAttribute("NinjaBoard",true)
-		stand(model,spot.at,spot.face)
-		local prompt=promptOn(model,"Proctor","DUELS",spot.place,false)
-		if prompt then prompt:SetAttribute("NinjaBoard",true) end
+		atTheBoard(model)
 	end)
 	if not ok then warn("[NinjaDuel] hub proctor: "..tostring(err)) end
 end

@@ -25,6 +25,10 @@ local function look(top,bottom,arms,feet,hair,hairColor,headband,more)
 	for k,v in more or {} do out[k]=v end
 	return out
 end
+-- (31/12) The tournament's examiner at the stadium (Server/Hub: placeProctor): a character of our own, with his own name, shape
+-- and colours, dressed from the wardrobe as the rivals are: {skin=a number of SKINS, look=look(...)}; his name and his words are
+-- HubMap.Proctor's (Shared/RoundVillage). None yet (false): the body before him stays. What he wears is not the DEV's to choose.
+R.PROCTOR=false
 -- id, name, kit (the master he learned from), rating, temper, skin, what he
 -- wears (ids of the wardrobe), what he says before the fight.
 R.LIST={

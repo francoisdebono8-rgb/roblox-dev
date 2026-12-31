@@ -60,6 +60,17 @@ local function fakePlayer(id)
 		SetAttribute=function(_,k,v) attrs[k]=v end,GetAttribute=function(_,k) return attrs[k] end}
 end
 
+-- (31/12) the examiner of the stadium, once he is written: a skin of the list, real clothes, a name of his own
+test("the tournament's examiner wears what the wardrobe has, and bears nobody else's name",function()
+	local who=List.PROCTOR
+	if not who then return end -- (none yet: the body before him stays)
+	assert(List.SKINS[who.skin],"his skin");assert(type(who.look)=="table","what he wears")
+	for slot,id in who.look do local item=Shop.item(id);assert(item and item.slot==slot,"he wears "..tostring(id).." as his "..slot) end
+	for _,slot in {"top","bottom","feet"} do assert(who.look[slot] and not string.find(who.look[slot],"None"),"he has no "..slot) end
+	local name=H.load("Shared/HubMap").Proctor.name
+	assert(type(name)=="string" and name~="","he has no name of his own")
+	for _,r in List.LIST do assert(string.upper(r.name)~=string.upper(name),name.." is a rival's") end
+end)
 test("thirty-two of them, four from each master, their names and clothes real",function()
 	assert(#List.LIST==32,"how many: "..#List.LIST)
 	local from,names={},{}
