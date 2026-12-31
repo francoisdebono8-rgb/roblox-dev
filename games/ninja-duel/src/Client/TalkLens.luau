@@ -54,13 +54,15 @@ function L.best(sides:{any},from:number):any?
 	end
 	return best
 end
--- Whether someone who stands at `o` is in the picture of a lens at `eye` that looks along `way` (on the ground, his arms too).
-function L.sees(eye:Vector3,way:Vector3,fov:number,aspect:number,o:Vector3):boolean
+-- Whether someone who stands at `o` is in the picture of a lens at `eye` that looks along `way` (on the ground, his arms too:
+-- `arm`, how far from him they go).
+L.ARM=3.4 -- (the walker's own, held out as he stands about)
+function L.sees(eye:Vector3,way:Vector3,fov:number,aspect:number,o:Vector3,arm:number?):boolean
 	local w,d=Vector3.new(way.X,0,way.Z).Unit,Vector3.new(o.X-eye.X,0,o.Z-eye.Z)
 	local ahead=d:Dot(w)
 	if ahead<=0 then return false end
 	local aside=math.abs(d.X*w.Z-d.Z*w.X)
-	return aside-2<ahead*math.tan(math.rad(fov/2))*aspect
+	return aside-(arm or 2)<ahead*math.tan(math.rad(fov/2))*aspect
 end
 -- In a window less wide than 16:9 he comes in as much as his arms ask.
 function L.place(at:any,aspect:number):any return if aspect<16/9 then {x=math.max(.5,1-(1-at.x)*16/9/aspect),tall=at.tall,foot=at.foot} else at end
@@ -272,11 +274,12 @@ function L.clear(eye:Vector3?,u:number?)
 		local real=L.at and L.at.real or nil
 		if (flat(L.root.Position)-flat(eye)).Magnitude<L.ROOM and math.abs(eye.Y-L.root.Position.Y)<4 then seen[L.char]=true end
 		-- (he walks about while someone who is really there is looked at: his back is never in that picture)
+		-- (31/12, seen in Studio: a patch of skin over the host's legs) nor his elbow, before a copy: he stands just ahead of the lens
 		local cam=workspace.CurrentCamera
-		if real and (u or 0)>.5 and cam then
+		if L.at and (u or 0)>.5 and cam then
 			local way=cam.CFrame.LookVector
 			local ahead=(L.root.Position-eye):Dot(flat(way).Unit)
-			if ahead<L.at.far+1.5 and L.sees(eye,way,cam.FieldOfView,cam.ViewportSize.X/math.max(cam.ViewportSize.Y,1),L.root.Position) then seen[L.char]=true end
+			if ahead<L.at.far+1.5 and L.sees(eye,way,cam.FieldOfView,cam.ViewportSize.X/math.max(cam.ViewportSize.Y,1),L.root.Position,L.ARM) then seen[L.char]=true end
 		end
 		local hub=workspace:FindFirstChild("NinjaDuelHub")
 		for _,folder in {workspace:FindFirstChild("KonohaFolk") or false,workspace:FindFirstChild("KonohaLife") or false,hub and hub:FindFirstChild("Masters") or false} do

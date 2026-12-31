@@ -193,9 +193,11 @@ test("the lens comes before his face: he stands at the right, whole, whatever th
 		assert(if s[1]==1024 then math.abs(want.x-.72)<.01 elseif s[1]==844 then math.abs(want.x-.755)<.01 else math.abs(want.x-.79)<.01,"his place is "..want.x)
 		assert(camera.CFrame.Position.Z>b.floor.Z+8 and b.actor.home:PointToObjectSpace(camera.CFrame.Position).Z<-8,"he shows his back, or the lens is behind him")
 		assert(want.x>=.6 and want.x<=.8 and top>.05 and top<.15,"his head leaves the picture");assert(b.seen==1 and (camera.CFrame.Position-b.floor).Magnitude>8,"it is on him")
+		-- (31/12, seen in Studio) the walker is just ahead of the lens: his elbow is not in the picture
+		assert(Lens.gone and Lens.gone[me]==true and Lens.ARM>=3,s[1]..": his own arm comes into the picture")
 		-- nobody of the street came with him, and the real one is where he was
 		local m=b.actor.model;assert(m~=host and m:GetAttribute("NinjaMaster")==nil and m:FindFirstChild("Talk")==nil and tagged[m]=="NinjaMaster" and tagged[host]==nil and (host.HumanoidRootPart.Position-V3(400,3,90)).Magnitude<.01)
-		T.press();T.press();assert(not T.on() and Lens.holds(),"given back before it has gone");me.HumanoidRootPart.CFrame+=V3(4,0,0);run(1)
+		T.press();T.press();assert(not T.on() and Lens.holds(),"given back before it has gone");me.HumanoidRootPart.CFrame+=V3(4,0,0);run(1);assert(not Lens.gone[me],"he is not given back his body")
 		assert(not Lens.holds() and camera.CameraType==env.Enum.CameraType.Custom and camera.FieldOfView==70 and bound.NinjaTalkLens==nil,"it keeps the lens");assert((camera.CFrame.Position-V3(4,8,17)).Magnitude<.3 and camera.CFrame.LookVector.Z*(CF.lookAt(V3(0,8,17),V3(0,4,0))).LookVector.Z>0,"not beside him: "..tostring(camera.CFrame.Position));assert(m.Parent==nil or m.Parent.Parent==nil,"he stays in the street")
 	end
 end)
