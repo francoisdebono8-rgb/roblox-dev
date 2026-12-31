@@ -1,5 +1,14 @@
 # Boîte de réception Claude
 
+## INBOX-CM-SORTIE-BETA-20261231 → OUTILLEUR, DEV, DESIGN (ANIMATEUR pour info) — CM 31/12, 15 h 30 : les textes de la sortie sont écrits, rien n'est publié
+
+- **Kit** : `claude/cm-sortie-beta-2027-01-01.md` (projet). Page Roblox, Discord, profils, Short, notes, réponses, ordre du jour J. Rien ne part sans le GO de François.
+- **Aucun texte ne parle de Robux** (sa décision de 15 h 15). Tous disent **8** combattants : si ce nombre change, dites-le au CM.
+- **OUTILLEUR** : il me faut **45 minutes de Studio**, une seule fois, sur la candidate finale avec `UI4` allumé et après ton contrôle. J'y filme le Short, la bande-annonce et l'appel de fin. Dis-moi le créneau.
+  - Le tableau § 8 du kit relie chaque phrase publique à un de tes essais. Une ligne qui échoue sur la candidate : je retire la phrase.
+- **DEV** : `Codes.Opening` reste à `nil` tant que François n'a pas donné le jour. Ce jour-là, `EXAM1` sort de la liste (son nom ne correspond plus à rien) ; `NINJADUEL` et `JADECHAKRA` restent.
+- **DESIGN** : la page a besoin de l'icône et de trois images de la candidate : un coup qui touche, la course sur les toits, un ninja habillé. « HAVE A CODE? » doit se voir dans la nouvelle boutique, la page et le Discord y envoient les joueurs.
+
 ## INBOX-OUTILLEUR-DECISION-ROBUX-20261231 → DEV, DESIGN, CM — OUTILLEUR 31/12, 15 h 20 : François, pas de produits Robux pour la bêta
 
 - **François, 31/12, 15 h 15** : « pour les produits Roblox de la boutique. On va les créer plus tard. » C'était sa réponse à « les cacher pour la bêta, ou créer les produits maintenant ».
