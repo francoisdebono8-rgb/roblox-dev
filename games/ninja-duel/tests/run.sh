@@ -148,6 +148,7 @@ run ModelInk "$LUNE" run tests/ModelInk.spec.luau
 run Scrolls "$LUNE" run tests/Scrolls.spec.luau
 run DojoInk "$LUNE" run tests/DojoInk.spec.luau
 run DuelPeople "$LUNE" run tests/DuelPeople.spec.luau
+run DuelEight "$LUNE" run tests/DuelEight.spec.luau
 run DuelTables "$LUNE" run tests/DuelTables.spec.luau
 run Stall "$LUNE" run tests/Stall.spec.luau
 run MarketInk "$LUNE" run tests/MarketInk.spec.luau

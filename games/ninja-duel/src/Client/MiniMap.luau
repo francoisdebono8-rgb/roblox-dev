@@ -382,6 +382,8 @@ function Map:buildBig(phone)
 	kit.create("UIStroke",frame,{Color=M.ink,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 	local village,seals,_,names=drawVillage(kit,frame,Map.BIG,3,true)
 	self.bigVillage,self.bigSeals=village,seals
+	self.seekRing=nil
+	if self.soughtId then self:seek(self.soughtId) end
 	if self.wantPaint then self.painted=nil;task.defer(function() self:paint() end) end
 	self.you=arrow(kit,self.bigVillage,if phone then 40 else 26)
 	do
@@ -689,6 +691,29 @@ function Map.goalSpot(kits)
 	if goalKind and (kind~="cup" or ((kits.ranked and kits.ranked.games or 0)<MastersView.CUP_AFTER)) then return nil end
 	return "Hall"
 end
+-- (pure) Where one of the eight lives (a Pois id), or the gate.
+function Map.homeOf(master:string):string?
+	if master=="Gate" then return "Gate" end
+	for _,p in Layout.Pois do if p.master==master then return p.id end end
+	return nil
+end
+-- (31/12, « Show me where he is ») The place he looks for, ringed on the big map while it is open (nil: none).
+function Map:seek(poiId:string?)
+	self.soughtId=poiId
+	local seal=poiId and self.bigSeals and self.bigSeals[poiId]
+	if not seal then if self.seekRing then self.seekRing.Visible=false end return end
+	if self.seekRing and self.seekRing.Parent~=seal.Parent then self.seekRing:Destroy();self.seekRing=nil end
+	if not self.seekRing then
+		local r=Instance.new("Frame");r.Name="SeekRing";r.BackgroundTransparency=1;r.AnchorPoint=Vector2.new(.5,.5);r.ZIndex=23
+		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(.5,0);c.Parent=r
+		local st=Instance.new("UIStroke");st.Thickness=4;st.Parent=r
+		r.Parent=seal.Parent
+		self.seekRing=r
+	end
+	local r=self.seekRing
+	r.Position=seal.Position;r.Visible=true;seal.Visible=true
+	r:FindFirstChildOfClass("UIStroke").Color=self.inkChakra or Color3.new(1,1,1)
+end
 -- His goal's place ringed with his chakra on the round map (nil: none).
 function Map:setGoal(poiId)
 	self.goalId=poiId
@@ -752,6 +777,12 @@ function Map:breathe(now)
 		local k=(now*1.4)%1
 		local size=Map.NEXT_PX+4+k*16
 		n.Size=UDim2.fromOffset(size,size);n:FindFirstChildOfClass("UIStroke").Transparency=.1+.85*k
+	end
+	local s=self.seekRing
+	if s and s.Visible and self.root.Visible then
+		local k=(now*1.1)%1
+		local size=(if self.phone then 54 else 48)+k*30
+		s.Size=UDim2.fromOffset(size,size);s:FindFirstChildOfClass("UIStroke").Transparency=.05+.85*k
 	end
 	local r=self.goalRing
 	if not r or not r.Visible then return end

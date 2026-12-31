@@ -354,7 +354,9 @@ function Panel:marketOf()
 	if on and self.market==nil then
 		local ok,made=pcall(function()
 			local gui=self.root.Parent
-			return require(script.Parent.MarketInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() self:hide() end,send=function(action,payload) self.send(action,payload) end})
+			return require(script.Parent.MarketInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() self:hide() end,
+				-- (31/12) his purse: the shop, on its Ryō; from there, back is the market again
+				purse=function() self:show(self.kits,"RYŌ","shop");self.fromMarket=true end,send=function(action,payload) self.send(action,payload) end})
 		end)
 		if not ok then warn("[MarketInk] "..tostring(made)) end
 		self.market=ok and made or false
@@ -367,7 +369,7 @@ function Panel:shopOf()
 	if on and self.shop==nil then
 		local ok,made=pcall(function()
 			local gui=self.root.Parent
-			return require(script.Parent.ShopInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() self:hide() end,send=function(action,payload) self.send(action,payload) end,tree=function(id) if self.onTree then self.onTree(id) end end})
+			return require(script.Parent.ShopInk).new(gui,require(script.Parent.Glass).of(gui),{back=function() if self.fromMarket then self:show(self.kits,nil,"market") else self:hide() end end,send=function(action,payload) self.send(action,payload) end,tree=function(id) if self.onTree then self.onTree(id) end end})
 		end)
 		if not ok then warn("[ShopInk] "..tostring(made)) end
 		self.shop=ok and made or false
@@ -395,6 +397,7 @@ function Panel.dropFocus(root)
 end
 function Panel:hide()
 	self.root.Visible=false;Panel.dropFocus(self.root)
+	self.fromMarket=nil
 	local p=self:page()
 	if p then p:hide() end
 end
@@ -423,6 +426,7 @@ Panel.TAB_LABEL={PASSES="VIP & PASSES",["RYŌ"]="BUY RYŌ"}
 function Panel:show(kits,tab,counter,look)
 	self.kits=kits
 	self.counter=counter or "shop"
+	self.fromMarket=nil
 	local page=if self.counter=="market" then self:marketOf() else self:shopOf()
 	local open=self:page()
 	if open and open~=page then open:hide() end

@@ -3,11 +3,14 @@
 -- likes, the lens comes before that one's face (Client/TalkLens), who he is passes on the strip of linen, and what can be done
 -- stands beside him on three strokes (Client/ChoiceInk). No card, no portrait in a frame: the village's own masters, as they are.
 -- Once the server has said yes, the same page offers his first duel.
+-- (31/12, the DESIGN: « la page choix-maitre telle quelle », and François: no old card beside the new screens) The same page for
+-- whoever he talks to in the village: a master at home, the exam's proctor. Alone: no row of heads, no next one; what he says on
+-- the linen, what he asks under it, and three strokes at most, « Later » among them.
 --   Model.new(ctx)   ctx: {order() -> {id…}, from left to right; model(id) -> him in the street; card(id) -> what his three
 --                    buttons do (Shared/MastersView.card); act(id,which); wants() -> he still has to choose; free() -> nothing
 --                    else is open; place(id) -> where he lives; later -> how many come later; changed() -> the village's own screen
 --                    looks again at what it may show}
---   page:show(id)  page:hide(atOnce)  page:shown()  page:holds()  page:asks()  page:walk(root) (each frame of his walk)
+--   page:show(id)  page:show(id,true): that one alone (ctx.says(id) -> {name, line, note})  page:hide(atOnce)  page:shown()  page:holds()  page:asks()  page:walk(root) (each frame of his walk)
 -- Presentation only: the server gives him his inspiration.
 local Players=game:GetService("Players")
 local RunService=game:GetService("RunService")
@@ -70,6 +73,55 @@ end
 -- (a name in capitals reads as a name: « Show me on the Fated Genius first. »)
 function P.named(name:string):string return (string.gsub(require(script.Parent.PageMenu).words(name),"^The ","the ")) end
 function P.plain(line:string):string return (string.gsub(line,"%f[%w]%u%u+[%u%s]*%u%f[%W]",P.named)) end
+-- Someone alone: his sentence on two rows, cut where one ends, else near its middle; then what he asks.
+function P.said(q:any):{string}
+	local a,b=P.halves(q.line)
+	if b=="" and #a>48 then
+		local best=nil
+		for at in string.gmatch(a,"() ") do if not best or math.abs((at::any)-#a/2)<math.abs(best-#a/2) then best=at end end
+		if best then a,b=string.sub(a,1,best-1),string.sub(a,best+1) end
+	end
+	return {a,b,P.plain(q.note or "")}
+end
+-- What can be done with him, from the card's own buttons (Shared/MastersView.card, .proctor): the first, the one that matters most
+-- of the others, then « Later ». `slot`: which of the card's buttons a stroke presses.
+P.DOES={
+	["DUEL HIM"]={sign="duels",title="Duel him",sub="Win, and his kit is yours"},
+	["TRY HIS KIT"]={sign="duels",title="Try his kit",sub="In training, nothing at stake"},
+	["YOUR FIRST DUEL"]={sign="duels",title="Your first duel",sub="Show him what you can do"},
+	["MAKE IT MY KIT"]={icon="check",title="Make it my kit",sub="You fight with it from now on"},
+	["BUY HIS KIT"]={sign="shop",title="His kit now",sub="In the shop"},
+	["ENTER THE TOURNAMENT"]={sign="trophy",title="Enter the tournament",sub="Three duels in a row"},
+	["FACE THE ŌTSUTSUKI"]={sign="trophy",title="Face him",sub="He waits in the arena"},
+	["OTHER DUELS"]={sign="duels",title="Other duels",sub="Your rank, the players, the tables"},
+}
+P.MATTERS={"MAKE IT MY KIT","TRY HIS KIT","BUY HIS KIT","OTHER DUELS"}
+function P.does(item:any):any
+	local label=item.label or ""
+	local q=P.DOES[label]
+	if q then return table.clone(q) end
+	if string.sub(label,1,10)=="SPAR WITH " then return {sign="duels",title="Spar with him",sub="A friendly duel, on his ground"} end
+	if string.sub(label,1,10)=="SKILL TREE" then
+		local n=tonumber(string.match(label,"(%d+)"))
+		return {sign="techniques",title="His techniques",sub=if n then (if n==1 then "One point to spend" else n.." points to spend") else "What you know, what is left"}
+	end
+	return {sign="run",title="One moment",sub="Your kits are on their way",shut=true}
+end
+function P.alone(card:any,place:string?):{any}
+	local rows={}
+	if card.primary then local q=P.does(card.primary);q.slot="primary";if not (card.primary.send or card.primary.board or card.primary.tree) then q.shut=true end;table.insert(rows,q) end
+	local best,rank=nil,math.huge
+	for _,slot in {"second","third"} do
+		local item=card[slot]
+		if item then
+			local r=table.find(P.MATTERS,item.label) or 9
+			if r<rank then best,rank=slot,r end
+		end
+	end
+	if best then local q=P.does(card[best]);q.slot=best;table.insert(rows,q) end
+	table.insert(rows,{sign="run",title="Later",sub=if place and place~="" then "He stays at "..P.named(place) else "He is not going anywhere",later=true})
+	return rows
+end
 -- What can be done, as it is read. `card`: Shared/MastersView's; `place`: where he lives.
 function P.rows(card:any,rival:string?,place:string?):{any}
 	if card.kind=="choose" then
@@ -148,17 +200,26 @@ end
 -- ------------------------------------------------------------------ on, off
 function P:shown():boolean return self.open==true and self.leaving==nil end
 function P:holds():boolean return self.open==true end
+-- (whoever speaks alone: a master at home, the proctor)
+function P:single():string? return if self:shown() and self.alone then self.id else nil end
 -- (the one line is there: the goal of the village says the same, it waits)
 function P:asks():boolean return self.asking==true end
-function P:show(id:string):boolean
-	local i=table.find(self.order,id)
-	if not i or not self.ctx.model(id) then return false end
-	if self:shown() then if self.id~=id then self:look(i) end return true end
+function P:show(id:string,alone:boolean?):boolean
+	local i=if alone then 0 else table.find(self.order,id)
+	-- (someone alone who is not in his street yet: his words all the same, the lens stays where it is)
+	if not i or not (alone or self.ctx.model(id)) then return false end
+	if self:shown() then
+		if self.id==id then return true end
+		if not alone and not self.alone then self:look(i) return true end
+		self:hide()
+	end
+	self.alone=alone==true
 	self.open=true;self.leaving=nil;self.t0=os.clock();self.asked=nil;self.near=nil;K.turned(self,true)
 	self.still=K.reduced()
-	self.chosen=self.ctx.card(id).kind~="choose"
+	self.chosen=self.alone or self.ctx.card(id).kind~="choose"
+	self.rowAt=nil
 	self.first=id
-	self:face(i)
+	self:face(i,id)
 	self.turned=self.t0-9
 	self.page.Visible=true;self.gui.Enabled=true;self.three.open=true
 	self:bind(true)
@@ -190,11 +251,11 @@ function P:take()
 	self.ctx.changed()
 end
 -- The i-th of them: his name, his words, what can be done with him; the lens goes to him.
-function P:face(i:number)
-	local id=self.order[i]
+function P:face(i:number,who:string?)
+	local id=self.order[i] or who
 	self.i,self.id=i,id
 	local w=require(script.Parent.PageMenu).words
-	self.name.Text=w((require(Shared.Inspirations).of(id) or {}).title or require(Shared.KitTexts).name(id))
+	self.name.Text=if self.alone then w(self.ctx.says(id).name) else w((require(Shared.Inspirations).of(id) or {}).title or require(Shared.KitTexts).name(id))
 	self:read()
 	self.laid=nil
 	local view=self.gui.AbsoluteSize
@@ -207,6 +268,13 @@ end
 function P:read()
 	local card=self.ctx.card(self.id)
 	self.card=card
+	if self.alone then
+		for k,line in P.said(self.ctx.says(self.id)) do self.lines[k].Text=line end
+		self.rows=P.alone(card,self.ctx.place(self.id))
+		self.three:fill(self.rows)
+		return
+	end
+	self.rows=nil
 	for k,line in P.words(self.id,card) do self.lines[k].Text=line end
 	local rival=require(Shared.FirstMinute).rival(self.id)
 	self.three:fill(P.rows(card,rival and require(Shared.KitTexts).name(rival) or nil,self.ctx.place(self.id)))
@@ -220,6 +288,15 @@ function P:look(i:number)
 end
 function P:pick(i:number)
 	if not self:shown() or self.asked then return end
+	if self.alone then
+		local row=self.rows and self.rows[i]
+		if not row or row.shut then return end
+		K.sound("brush")
+		local id=self.id
+		self:hide()
+		if row.slot then self.ctx.act(id,row.slot) end
+		return
+	end
 	if i==3 then K.sound("brush");self:hide() return end
 	local which=if i==1 then "primary" else "second"
 	local card=self.card
@@ -251,6 +328,8 @@ function P:key(input:any,state:any):boolean
 	local i,step=P.NUMBERS[name],P.STEPS[name]
 	if not i and not step then return false end
 	self.downs[name]=true
+	-- (whoever has only one thing to offer: « Later » is his second stroke, B and N still say it)
+	if i==3 and self.alone and self.rows then i=#self.rows end
 	if i then self.three:press(i) else self:turn(step) end
 	return true
 end
@@ -272,12 +351,14 @@ end
 function P:walk(root:any)
 	local now=os.clock()
 	local near,far,dists=nil,math.huge,{}
-	for _,id in self.order do
+	local order=self.order
+	if self.open and self.alone and not table.find(order,self.first) then order=table.clone(order);table.insert(order,self.first) end
+	for _,id in order do
 		local m=self.ctx.model(id)
 		if m then
 			local body=m:FindFirstChild("HumanoidRootPart")
 			local d=(((if body then body.Position else m:GetPivot().Position)-root.Position)*Vector3.new(1,0,1)).Magnitude
-			dists[id]=d;if d<far then near,far=id,d end
+			dists[id]=d;if d<far and table.find(self.order,id) then near,far=id,d end
 		end
 	end
 	for id in self.passed do if (dists[id] or math.huge)>P.AGAIN then self.passed[id]=nil end end

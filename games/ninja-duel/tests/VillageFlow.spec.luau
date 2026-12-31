@@ -24,9 +24,11 @@ local open={
 	shop=function() hub:openShop();run(.2) end,
 	settings=function() menu("settings") end,
 	controls=function() menu("settings");press("X");run(.2) end,
-	card=function() hub:showCard("Leaf");run(.1) end,
+	-- (31/12) a master at home, the proctor: the page of the first choice, alone on it
+	master=function() hub:showCard("Leaf");run(.5) end,
+	proctor=function() hub:showCard("Proctor");run(.5) end,
 }
-local NAME={street="",ranked="duels",eight="old duels",card=""}
+local NAME={street="",ranked="duels",eight="old duels",master="model",proctor="model"}
 local function is(p) return NAME[p] or p end
 
 test("the six words of his menu open their pages; B, N or Escape goes back to it, on the word he had",function()
@@ -65,7 +67,9 @@ local DOES={
 	shop={B="",N="",Escape="",ButtonB="",Return="! Tutorial",Tab="shop + controls"},
 	settings={B="menu",N="menu",Escape="menu",ButtonB="menu",X="controls",ButtonX="controls",Tab="settings + controls"},
 	controls={B="settings",N="settings",Escape="settings",ButtonB="settings",Tab="menu"},
-	card={Tab="controls"},
+	-- (the controls over it: he stops speaking as soon as he is looked at again, Client/ModelInk.walk; on this stage he does not walk)
+	master={B="",N="",ButtonB="",Return="! Tutorial",ButtonX="",Tab="controls + model"},
+	proctor={B="",N="",ButtonB="",Return="! CupStart",ButtonX="path",Tab="controls + model"},
 }
 local function after(page,k,order)
 	if string.find(k,"^Button") or string.find(k,"^DPad") then S.pad() else S.keys() end
@@ -87,7 +91,6 @@ test("one press, one page: whoever hears it first, a key does one thing, and wha
 			for _,order in if does[k] or k=="Q" or k=="Return" then {false,true} else {false} do
 				local got=after(page,k,order)
 				if got~=want then table.insert(wrong,string.format("%s, %s (%s first): « %s », not « %s »",page,k,if order then "the last" else "the first",got,want)) end
-				if page=="card" and k=="B" and hub.card.Visible then table.insert(wrong,"B leaves the card") end
 				home()
 			end
 		end
@@ -116,17 +119,25 @@ test("what he asks on a page the game grants, and the page says it",function()
 	assert(S.now().kits.ryo<ryo and m.part.scene=="done" and m.part.item and S.now().kits.style.owned[m.part.item.id],"nothing bought in twelve posters: "..tostring(m.part.scene));home()
 	assert(#warned==0,warned[1])
 end)
-test("he looks for a player: the wait holds the screen, nothing opens under it, B or N stops it, and he is in the street",function()
+test("he looks for a player: he walks meanwhile, one line says it, nothing opens, B or N stops it, and he is in the street",function()
+	local Say=H.load("Client/Say")
+	local function told() return if Say.box and Say.box.Visible and Say.now then Say.text.Text..(if Say.now.act then " + "..Say.now.words else "") else nil end
 	for _,order in {false,true} do for _,k in {"B","N","ButtonB"} do
-		home();S.wait(3);open.ranked();press("Q");run(.2);assert(S.now().phase=="Queue" and ui.queue.Visible and up()=="" and not hub.menuOpen,"« "..up().." » while he waits")
+		home();S.wait(3);open.ranked();press("Q");run(.2);assert(S.now().phase=="Queue" and not ui.queue.Visible and up()=="" and not hub.menuOpen,"« "..up().." » while he waits");run(.6)
+		assert(told()=="Looking for a player + Stop" and hub.active and not S.PPS.Enabled and not hub:quiet() and next(S.old())==nil,"he waits: « "..tostring(told()).." » "..tostring(next(S.old())))
 		S.last(order);S.wait(1);local n=#sent
 		for _,other in {"Return","DPadDown","DPadUp","ButtonY"} do press(other);run(.1);hub:render(S.now());run(.1);assert(up()=="" and sends(n)=="" and not hub.menuOpen,other.." while he waits: « "..up().." » "..sends(n)) end
-		press(k);run(.2);assert(sends(n)=="Cancel" and village() and not ui.queue.Visible,k..": "..sends(n)..", "..S.now().phase.." « "..up().." »")
+		press(k);run(.2);assert(sends(n)=="Cancel" and village(),k..": "..sends(n)..", "..S.now().phase.." « "..up().." »")
 	end end
+	-- the word itself; a code for a friend; someone of the street, his menu, a page asked from elsewhere: not while he waits
+	S.keys();home();S.wait(3);open.ranked();press("Q");run(.8);local n=#sent;S.wait(1);Say.press();run(.5);assert(sends(n)=="Cancel" and village() and S.PPS.Enabled and told()~="Looking for a player + Stop","« Stop »: "..sends(n));n=#sent
+	S.wait(3);S.send("Host",{player="Lion"});run(.8);local code=S.now().online.code;assert(told()=="Private duel, code "..code..". Waiting for your friend + Stop",tostring(told()))
+	for _,go in {function() hub:openBoard() end,function() hub:openMarket() end,function() hub:openShop() end,function() hub:openTree() end,function() hub:toggleMenu(true) end} do go();run(.2);assert(up()=="" and not hub.menuOpen,"« "..up().." » while he waits") end
+	press("B");run(.4);assert(village() and told()==nil,tostring(told()))
 	S.last(false);S.keys();assert(#warned==0,warned[1])
 end)
 test("a duel that begins closes whatever is open; back in the street, nothing comes by itself",function()
-	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","controls","card"} do
+	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","controls","master","proctor"} do
 		open[page]();server:start(who,"Lion","Leaf",true);run(.2)
 		assert(S.now().phase=="Duel","no duel from « "..page.." »")
 		assert(up()=="" and not hub.card.Visible and not hub.menuOpen and Kit.top()==nil,"« "..page.." » stays over the duel: « "..up().." »")
@@ -152,7 +163,7 @@ end)
 test("a thief bars his way: what he had just opened goes, nothing of the street opens a page, by a key or a finger; his answer gives it back",function()
 	local offer={id="Avenue",name="KAZU THE CROW",line="YOUR RYŌ OR A FIGHT",ask=30,purse=60,win=60,lose=40,ryo=500,seconds=8}
 	local function alone() return hub.racketPanel:shown() and up()=="" and not hub.card.Visible and not hub.menuOpen end
-	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","card"} do
+	for _,page in {"menu","path","ranked","eight","entry","techniques","map","market","shop","settings","master","proctor"} do
 		open[page]();hub:racket(offer);run(.3);assert(alone(),"« "..page.." » stays with him: « "..up().." »")
 		hub:racket(nil);run(.6);assert(not hub:barred());home()
 	end

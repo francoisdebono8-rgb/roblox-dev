@@ -115,9 +115,10 @@ end
 function W.key(row):string return if row.me then "me" else tostring(row.id) end
 
 -- ------------------------------------------------------------------ making
-function W.new(page)
+-- (`class`: the same wall with other names on it, Client/DuelEight)
+function W.new(page,class)
 	local root=K.make("Frame",page.root,{Name="DuelWall",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=2})
-	local self=setmetatable({page=page,root=root,name="Ranked",brush={"sp_duels",.60,.02,.98,-.06},plates={},bodies={},pick=nil,other=nil},W)
+	local self=setmetatable({page=page,root=root,name="Ranked",brush={"sp_duels",.60,.02,.98,-.06},plates={},bodies={},pick=nil,other=nil},class or W)
 	-- (behind what is written, over the page's night: the glass may be larger than the HUD)
 	self.rail=K.make("Frame",root,{Name="Rail",BackgroundColor3=W.WOOD,BorderSizePixel=0,ZIndex=2});K.make("UICorner",self.rail,{CornerRadius=UDim.new(.5,0)})
 	self.crest=Plate.new(root,"Academy",10,{ZIndex=6})
@@ -235,27 +236,40 @@ function W:second() if self.kit and self.page.actions.send then self.page.action
 function W:notice(text:string) self.said=F.plain(text);self.page.laid=nil end
 
 -- ------------------------------------------------------------------ places
+function W:measures(L):any return if L.phone then W.PHONE else W.WIDE end
+-- The two lines under the wall; what the red says, and whether it does something; what is told beside his signs.
+function W:footed(L):(string,string)
+	local ladder=self.ladder
+	return (if ladder then W.rank(self.kits) else "The ladder is coming…"),self.said or (if ladder then (L.phone and self.about_ and self.about_.why or W.rule(self.rows,L.phone)) else "")
+end
+function W:reds(a:any?):(string,boolean)
+	-- (a name the stroke has no room for is not said twice: it is right above, in large)
+	local named=self.goFull.TextBounds.X<=self.L.px(self.M.go[3])*W.GO+1
+	return (if not self.kit then "Choose your inspiration first" elseif a then (if not a.can then "Climb closer first" elseif named then self.goFull.Text else "Challenge") else ""),self.kit~=nil and a~=nil and a.can
+end
+function W:stakes_(a:any,_L):{string} return {a.points,a.ryo.." Ryō a win"} end
 function W:lay(L)
-	local M=if L.phone then W.PHONE else W.WIDE
+	local M=self:measures(L)
 	local px,size,put=L.px,L.size,L.put
 	self.L,self.M=L,M
 	local u=L.u
 	local right,low=L.right,L.low
 	-- the wall keeps its height; on a wider window the names stand further apart, never past what is told of the one he looks at
+	local n=self.N
 	local gap=0
-	if not L.phone then gap=math.clamp((right(M.words[1])-px(M.words[1]))/W.N,0,px(M.step)*.22) end
+	if not L.phone then gap=math.clamp((right(M.words[1])-px(M.words[1]))/n,0,px(M.step)*.22) end
 	self.step_=px(M.step)+gap
 	self.left=px(M.first)
 	local r=M.rail
-	self.rail.Position=UDim2.fromOffset(self.left+px(r[1]),px(r[2]));self.rail.Size=UDim2.fromOffset(self.step_*W.N+px(r[3])-gap,math.max(3,px(r[4])))
+	self.rail.Position=UDim2.fromOffset(self.left+px(r[1]),px(r[2]));self.rail.Size=UDim2.fromOffset(self.step_*n+px(r[3])-gap,math.max(3,px(r[4])))
 	self.railWide=self.rail.Size.X.Offset
 	-- his rank, and who he may fight
 	if M.crest then self.crest.gui.Position=UDim2.fromOffset(px(M.crest[1]),low(M.crest[2]));self.crest.size(px(M.crest[3])) end
-	self.crest.gui.Visible=M.crest~=nil
-	local ladder=self.ladder
-	self.crest.rank(Board.rank(self.kits).id)
-	put(self.line,px(M.rank[1]),low(M.rank[2]),size(M.rank[3]),if ladder then W.rank(self.kits) else "The ladder is coming…")
-	put(self.under,px(M.rule[1]),low(M.rule[2]),size(M.rule[3]),self.said or (if ladder then (L.phone and self.about_ and self.about_.why or W.rule(self.rows,L.phone)) else ""))
+	self.crest.gui.Visible=M.crest and true or false
+	if M.crest then self.crest.rank(Board.rank(self.kits).id) end
+	local line,under=self:footed(L)
+	put(self.line,px(M.rank[1]),low(M.rank[2]),size(M.rank[3]),line)
+	put(self.under,px(M.rule[1]),low(M.rule[2]),size(M.rule[3]),under)
 	-- the one he looks at: his body, his words, his name, what the fight moves
 	-- (on a tall window all of it comes down with the foot: they stand on their name)
 	-- (and there is air on both sides of the drawing's: arms held away from the body are not cut)
@@ -291,27 +305,27 @@ function W:lay(L)
 		self.sub.Visible=M.sub~=nil
 		if M.sub then put(self.sub,right(M.sub[1]),low(M.sub[2]),size(M.sub[3]),a.sub) end
 		local s=M.stake
+		local told=self:stakes_(a,L)
 		self.signs[1].Visible=s[1]~=nil;self.signs[2].Visible=s[3]~=nil;self.stakes[2].Visible=s[4]~=nil
 		if s[1] then
 			self.signs[1].Position=UDim2.fromOffset(right(s[1][1]),low(s[1][2]));self.signs[1].Size=UDim2.fromOffset(px(s[1][3]),px(s[1][3]))
-			put(self.stakes[1],right(s[2][1]),low(s[2][2]),size(s[2][3]),a.points)
+			put(self.stakes[1],right(s[2][1]),low(s[2][2]),size(s[2][3]),told[1])
 			-- (« +22 or -9 » may be longer than the drawing's: the purse stands past it)
-			local x=math.max(right(s[3][1]),right(s[2][1])+self.stakes[1].TextBounds.X+px(24))
-			self.signs[2].Position=UDim2.fromOffset(x,low(s[3][2]));self.signs[2].Size=UDim2.fromOffset(px(s[3][3]),px(s[3][3]))
-			put(self.stakes[2],x+px(s[4][1]-s[3][1]),low(s[4][2]),size(s[4][3]),a.ryo.." Ryō a win")
+			if s[3] then
+				local x=math.max(right(s[3][1]),right(s[2][1])+self.stakes[1].TextBounds.X+px(24))
+				self.signs[2].Position=UDim2.fromOffset(x,low(s[3][2]));self.signs[2].Size=UDim2.fromOffset(px(s[3][3]),px(s[3][3]))
+				put(self.stakes[2],x+px(s[4][1]-s[3][1]),low(s[4][2]),size(s[4][3]),told[2])
+			end
 		else
-			put(self.stakes[1],right(s[2][1]),low(s[2][2]),size(s[2][3]),a.points..", "..a.ryo.." Ryō a win")
+			put(self.stakes[1],right(s[2][1]),low(s[2][2]),size(s[2][3]),table.concat(told,", "))
 		end
 	end
 	-- the one red: what a press does (the stroke grows to the left with the name: Client/FightEnd's own rule)
 	local G=M.go
 	local gz=size(G[5])
-	self.can=self.kit~=nil and a~=nil and a.can
-	-- (a name the stroke has no room for is not said twice: it is right above, in large)
 	local E=require(script.Parent.FightEnd)
 	self.goFull.Text=if a then "Challenge "..a.name else "";self.goFull.TextSize=gz
-	local named=self.goFull.TextBounds.X<=px(G[3])*W.GO+1
-	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif a then (if not a.can then "Climb closer first" elseif named then self.goFull.Text else "Challenge") else "";self.goWord.TextSize=gz
+	self.goWord.Text,self.can=self:reds(a);self.goWord.TextSize=gz
 	local w,x,mid=E.stroke(self.goWord.TextBounds.X,{right=right(G[1]+G[3]),w=px(G[3]),at=.455})
 	self.go_.Position=UDim2.fromOffset(x,low(G[2]));self.go_.Size=UDim2.fromOffset(w,px(G[4]))
 	self.goWord.Size=UDim2.fromOffset(w,gz);self.goWord.Position=UDim2.fromOffset(mid,low(G[2]+G[4]*.63)-gz*F.BASE/F.EM)
@@ -358,7 +372,7 @@ function W:hang(p,g:number,down:number)
 	local q=w*.86
 	p.head:place(0,q*M.disc[1],q*M.disc[2])
 	local n=M.name
-	local rows=W.wrap(p.told and p.told.name or "",W.WRAP)
+	local rows=W.wrap(p.told and p.told.name or "",self.WRAP)
 	local z=size(n[1])
 	local room=w*.92
 	local function line(t,words,baseline,v)
@@ -443,6 +457,13 @@ function W:step(t:number,dt:number)
 	-- his rank
 	local come=ease(t,.16,.22)
 	self.crest.see(come);self.line.TextTransparency=1-come;self.under.TextTransparency=1-ease(t,.22,.22)
+	self:tell(t,s,now)
+	self.rest=not moving and act==3 and t>W.REST and s>W.REST and not (self.actAt and now-self.actAt<.4)
+end
+W.REST=.9 -- s after which nothing comes any more
+-- What is told of the one he looks at, `s` seconds after he did, and the page's red.
+function W:tell(t:number,s:number,now:number)
+	local L,M,ease=self.L,self.M,self.page.ease
 	-- the one he looks at
 	local a=self.about_
 	if a then
@@ -459,25 +480,21 @@ function W:step(t:number,dt:number)
 	self.go_.ImageTransparency=1-go*(if self.can then 1 else .5);self.goWord.TextTransparency=1-go
 	self.goKey.cap.BackgroundTransparency=1-go;self.goKey.text.TextTransparency=1-go
 	self.look.TextTransparency=1-ease(t,.3,.2);self.lookLine.ImageTransparency=1-.6*ease(t,.3,.2)
-	self.rest=not moving and act==3 and t>W.REST and s>W.REST and not (self.actAt and now-self.actAt<.4)
 end
-W.REST=.9 -- s after which nothing comes any more
 -- His body, beside the wall: made the first time he looks at them, kept while the page is open.
 function W:play(id:string,s:number,now:number)
 	for k,q in self.bodies do if k~=id and q.holder.Visible then q.holder.Visible=false end end
 	local q=self.bodies[id]
 	if not q then
-		local model=Cast.rival(id,self.stage)
+		local model=self:cast(id)
 		if not model then return end
 		q={holder=K.make("Frame",self.stage,{Name="Rival_"..id,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=1}),since=now,dressed=now+(if Cast.ready(id) then .1 else .5)}
 		self.bodies[id]=q
 	end
 	-- (their clothes go on over a few frames: copied once they are all on; whoever already hangs on the wall is dressed)
 	if not q.body and now>=q.dressed and q.body~=false then
-		local model=Cast.rival(id,self.stage)
-		local ok,body=pcall(function()
-			return require(script.Parent.FightBody).new(q.holder,model,{moves=Cast.moves(id),face=Cast.face(id),turn=W.TURN,z=2,bust=W.PART,foot=W.FOOT})
-		end)
+		local model=self:cast(id)
+		local ok,body=pcall(function() return require(script.Parent.FightBody).new(q.holder,model,self:stands(id)) end)
 		if not ok then warn("[DuelWall] "..tostring(body)) end
 		q.body=ok and body or false;q.since=now
 	end
@@ -491,6 +508,8 @@ function W:play(id:string,s:number,now:number)
 		q.body:pose(now-q.since)
 	end
 end
+function W:cast(id:string) return Cast.rival(id,self.stage) end
+function W:stands(id:string):any return {moves=Cast.moves(id),face=Cast.face(id),turn=W.TURN,z=2,bust=W.PART,foot=W.FOOT} end
 W.PART=.72 -- of his height, from the top of his head
 W.AIR=.18
 W.FOOT=.86 -- they go out at the foot of the picture, behind their name

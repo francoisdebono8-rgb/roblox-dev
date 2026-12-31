@@ -25,6 +25,7 @@ local function over() -- pages one over another, the controls apart
 	local at=up();local n=0;for part in string.gmatch(at,"[^+]+") do local p=string.match(part,"^%s*(.-)%s*$");if p~="" and p~="controls" and p~="lobby" then n+=1 end end;return n>1 and not string.find(at,"path + duels",1,true) and at~="outfits + wardrobe" -- (the wardrobe is the outfits' own page)
 end
 local bad=0
+local oldSeen={} -- (ND_LOOK=1: what is still in the letters of before)
 local last={}
 S.last(seed%2==0)
 if mode=="pad" then S.pad() end
@@ -115,6 +116,7 @@ for i=1,steps do
 		local l=buttons();if #l>0 then local o=l[rand(#l)];what="tap "..name(o);tap(o) end;play(rand(8)/10,true)
 	else what=(if mode=="pad" then PAD else KEYS)[rand(if mode=="pad" then #PAD else #KEYS)];press(what);play(rand(8)/10,true) end
 	table.insert(log,(what or "-").." -> "..S.now().phase.." « "..up().." »");if #log>14 then table.remove(log,1) end
+	if process.env.ND_LOOK then for k,v in S.old() do if not oldSeen[k] then oldSeen[k]=true;print("OLD "..S.now().phase.." « "..up().." » "..k.." ["..v.."]") end end end
 	local wrong=nil
 	if #warned>w then wrong="warned: "..warned[w+1]:sub(1,300);w=#warned end
 	if over() then wrong="two pages: "..up() end

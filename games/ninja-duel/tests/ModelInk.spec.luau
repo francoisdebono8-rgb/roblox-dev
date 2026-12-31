@@ -106,8 +106,10 @@ local function make(w,h,what)
 	Gui.view={X=w,Y=h};lens.ViewportSize=roblox.Vector2.new(w,h)
 	lens.CFrame=CF.lookAt(V(0,9,40),V(0,4,0));lens.FieldOfView=70;lens.CameraType=Enum.CameraType.Custom
 	fresh()
-	page=P.new({order=function() return ORDER end,model=function(id) return holder:FindFirstChild(id) end,card=function(id) return View.card(kits,id) end,act=function(id,which) table.insert(sent,{id,which,View.card(kits,id)[which]}) end,
-		wants=function() return kits.needStarter end,free=function() return free end,place=function(id) return Map.Masters[id].place end,later=#Masters.Kits-#Masters.Starters,changed=function() changed+=1 end})
+	local function card(id) return H.load("Client/HubClient").cardActions({kits=kits},id) end
+	page=P.new({order=function() return ORDER end,model=function(id) return holder:FindFirstChild(id) end,card=card,act=function(id,which) table.insert(sent,{id,which,card(id)[which]}) end,
+		wants=function() return kits.needStarter end,free=function() return free end,place=function(id) return (if id=="Proctor" then Map.Proctor else Map.Masters[id]).place end,
+		says=function(id) return H.load("Client/HubClient").words(setmetatable({kits=kits},H.load("Client/HubClient")),id) end,later=#Masters.Kits-#Masters.Starters,changed=function() changed+=1 end})
 	stand(ORDER[2],40)
 	return page
 end
@@ -376,6 +378,84 @@ test("quiet for who asked for it: all there at once, gone at once; the linen sta
 	page:turn(1);run(1/60);assert(page.lines[1].TextTransparency<.01);page:hide();run(1/60);assert(not page:holds());K.reduced=was
 end)
 
+-- ------------------------------------------------------------------ whoever else he talks to
+-- (31/12, the DESIGN: « la page choix-maitre telle quelle … rouge = l'action, les traits de nuit = les autres, jamais plus de
+-- trois, « Later » compris … sans la rangée des têtes »)
+local HOME={"Sand","GentleFist","Copycat","Mirage","Flashstep"}
+do local x=120;for _,id in {"Sand","GentleFist","Copycat","Mirage","Flashstep","Proctor"} do local m=body(V(x,2.85,-60),V(0,0,1));m.Name=id;m.Parent=holder;x+=40 end end
+local function home(id) local at=(holder:FindFirstChild(id)::any).HumanoidRootPart.Position;mine.CFrame=CF.new(at.X,2.85,at.Z+7);mine.Position=V(at.X,2.85,at.Z+7) end
+local function known(more) chooses("Lion");kits.mastery.Lion=500;kits.masters={};kits.story={next={kind="cup"}};for k,v in more or {} do kits[k]=v end end
+local function rows() local t={};for i,row in page.three.rows do if row.q then t[i]=row.title.Text..(if row.q.shut then " (shut)" else "") end end;return table.concat(t," | ") end
+local function said() return page.lines[1].Text.." / "..page.lines[2].Text.." / "..page.lines[3].Text end
+test("a master at home, the proctor: the same page, alone; what he says, what he asks, the red one, one other, later",function()
+	local cases={
+		{"GentleFist",{masters={GentleFist={ready=true,via="Lion"}}},"Duel him | Try his kit | Later","Beat him with the Avenger and his kit is yours.",{"MasterTrial","Tutorial"}},
+		{"Copycat",{masters={Copycat={ready=false,best=0}}},"Try his kit | Later","First, level 4 with the ",{"Tutorial"}},
+		{"Lion",{},"Spar with him | His techniques | Later","You are level ",{"Start"}},
+		{"Leaf",{owned={Lion=true,Leaf=true},mastery={Lion=500,Leaf=0},trees={Leaf={points=1,free=1}}},"Spar with him | Make it my kit | Later","You are level 1 with his kit.",{"Start","SelectKit"}},
+		{"Proctor",{},"Enter the tournament | Other duels | Later","Win it, and the Ōtsutsuki comes down to face you.",{"CupStart"}},
+	}
+	for _,q in cases do
+		local id=q[1]
+		for i=1,#q[5]+1 do
+			make(1600,900,"keys");known(q[2]);home(id);assert(page:show(id,true)==true,id);run(1.2)
+			assert(rows()==q[3],id..": « "..rows().." »");assert(string.find(page.lines[3].Text,q[4],1,true),id..": « "..page.lines[3].Text.." »")
+			assert(page:holds() and page:single()==id and not page:asks())
+			for _,l in page.lines do assert(not string.find(l.Text,"%u%u%u"),id.." shouts: « "..l.Text.." »") end;assert(not string.find(page.name.Text,"%u%u"),page.name.Text)
+			assert(#page.lines[1].Text>0 and #page.lines[2].Text>0,id..": « "..said().." »")
+			assert(not page.row.Visible,"the heads are there");for _,h in page.heads do assert(not h.button.Visible and not h.box.Visible) end;for _,l in page.locks do assert(not l.disc.Visible) end
+			for _,c in page.caps do assert(c.text.TextTransparency>.99 and c.cap.BackgroundTransparency>.99,"how to look at the next one") end
+			-- the lens is before him, not before one of the three
+			assert(Lens.at.real==holder:FindFirstChild(id),"the lens looks at somebody else")
+			press("D");run(.3);assert(page:single()==id,"another one")
+			if i<=#q[5] then
+				press(({"E","Two"})[i]);run(1);assert(#sent==1 and sent[1][1]==id and sent[1][3].send[1]==q[5][i],id..", "..i..": "..tostring(sent[1] and sent[1][3].label));assert(not page:holds(),id..", "..i..": he stays");assert(not Lens.holds(),id..", "..i..": the lens is not given back")
+			else
+				press("B");run(.6);assert(#sent==0 and not page:holds(),"« Later » asks something")
+			end
+		end
+	end
+	-- what is offered only by the second stroke: his techniques, the board of the duels
+	make(1600,900,"pad");known();home("Lion");page:show("Lion",true);run(1);press("ButtonX");run(.5);assert(#sent==1 and sent[1][3].tree=="Lion")
+	make(1600,900,"keys");known();home("Proctor");page:show("Proctor",true);run(1);press("Two");run(.5);assert(#sent==1 and sent[1][3].board==true)
+	-- only one thing to offer: the second stroke is « Later », and so are three, B and N
+	for _,k in {"Two","Three","B","N"} do make(1600,900,"keys");known();home("Copycat");page:show("Copycat",true);run(1);press(k);run(.5);assert(#sent==0 and not page:holds(),k) end
+end)
+test("his kits on their way: he says so and nothing is pressed; they come: the same page, what it offers",function()
+	make(1600,900,"keys");kits={state="loading"};home("GentleFist");page:show("GentleFist",true);run(1);assert(rows()=="One moment (shut) | Later",rows());press("E");run(.3);assert(#sent==0 and page:holds())
+	known({masters={GentleFist={ready=true,via="Lion"}}});page:read();run(.3);assert(rows()=="Duel him | Try his kit | Later",rows());press("E");run(.5);assert(#sent==1 and sent[1][2]=="primary")
+	-- a first player who goes to the others before he has chosen
+	make(1600,900,"keys");home("Sand");page:show("Sand",true);run(1);assert(rows()=="Try his kit | Later" and string.find(page.lines[3].Text,"choose one of the three",1,true),rows().." "..said())
+	-- the proctor, once this week's is won: his board (the page is open while it changes)
+	make(1600,900,"keys");known();home("Proctor");page:show("Proctor",true);run(1);kits.story.next.kind="free";page:read();run(.2);assert(rows()=="Other duels | Later",rows());press("E");run(.4);assert(sent[1][3].board==true)
+end)
+test("he walks off from someone who is not at the gate; he is not in this player's street: his words all the same",function()
+	make(1600,900,"keys");known();home("Mirage");page:show("Mirage",true);run(1,page);assert(page:holds(),"he goes by himself")
+	mine.Position=V(mine.Position.X,2.85,mine.Position.Z+3);run(.5,page);assert(page:holds(),"three studs and he is gone");mine.Position=V(mine.Position.X,2.85,mine.Position.Z+12);run(1.2,page);assert(not page:holds(),"he speaks to someone far away");assert(not Lens.holds(),"the lens stays before someone far away")
+	home("Mirage");run(1,page);assert(not page:holds(),"he speaks first, he who is at home")
+	local him=holder:FindFirstChild("Mirage");him.Parent=nil;assert(page:show("Mirage",true)==true);run(1,page);assert(page:holds() and not Lens.holds() and #page.name.Text>0);press("B");run(.5);assert(not page:holds());him.Parent=holder
+	-- one of the three at the gate, then somebody else: each his own page
+	make(1600,900,"keys");stand(ORDER[1],7);page:show(ORDER[1]);run(1);home("Proctor");assert(page:show("Proctor",true)==true);run(1.2);assert(page:single()=="Proctor" and page:holds())
+	press("B");run(.5);stand(ORDER[2],7);page:show(ORDER[2]);run(1);assert(page:single()==nil and page.row.Visible and page.id==ORDER[2] and #rows()>0,"the three heads do not come back")
+end)
+test("alone, in every window: his words are on the linen, whole, and nothing is on something else",function()
+	for _,s in {{1600,900},{1920,1080},{1024,768},{2560,1080},{1280,720},{844,390},{667,375},{932,430},{568,320}} do
+		local w,h=s[1],s[2]
+		for _,id in {"Lion","Leaf","Legion","Sand","GentleFist","Copycat","Mirage","Flashstep","Proctor"} do for _,ready in {false,true} do
+			make(w,h);known({masters={[id]={ready=ready,via="Lion",best=0}}});page:show(id,true);run(1)
+			local what=w.." x "..h..", "..id
+			local strip=page.strip
+			for k,l in page.lines do local q=text(l);assert(l.TextSize>=13 and q.x+q.w<strip.AbsolutePosition.X+strip.AbsoluteSize.X-6 and q.y>strip.AbsolutePosition.Y-2 and q.y+q.h<math.min(h,strip.AbsolutePosition.Y+strip.AbsoluteSize.Y)+2,what..": line "..k.." runs out of the linen: "..q.x+q.w.." « "..l.Text.." »") end
+			local n=text(page.name);assert(n.y>0 and n.y+n.h<text(page.lines[1]).y+2,what)
+			for _,row in page.three.rows do if row.q then
+				local t,u=text(row.title),text(row.sub);assert(u.x+u.w<w-4 and t.x+t.w<w-4 and row.sub.TextSize>=13 and u.y+u.h<=strip.AbsolutePosition.Y+6,what..": « "..row.title.Text.." »")
+				local b=Gui.box(row.button);assert(b.h>=43.5 or h<340,what)
+			end end
+			page:hide(true)
+		end end
+	end
+end)
+
 -- ------------------------------------------------------------------ the village behind it (last: it takes the whole village in)
 test("the village: a first master's card is the page, the others keep theirs; blows, map, goal and names wait behind it; it is his to walk off",function()
 	local Hub=H.load("Client/HubClient")
@@ -383,14 +463,15 @@ test("the village: a first master's card is the page, the others keep theirs; bl
 	open(1600,900);assert(Skin.OWN[page.gui.Name],"its keys and its linen would be painted over: "..page.gui.Name)
 	local shown,cards={},{}
 	local fake=setmetatable({active=true,kits=kits,card={Visible=false},ui={},showHud=function() end,fillCard=function() end,input=function() return "keys" end,refreshMarkers=function() end,anyPanel=function() return false end},Hub)
-	local stand_in={shown=function() return shown.on==true end,holds=function() return shown.on==true end,asks=function() return false end,show=function(_,id) shown.on=true;shown.id=id;return true end,hide=function() shown.on=false end}
+	local stand_in={shown=function() return shown.on==true end,holds=function() return shown.on==true end,asks=function() return false end,show=function(_,id,alone) shown.on=true;shown.id=id;shown.alone=alone;return true end,hide=function() shown.on=false end}
 	fake.model=stand_in
 	fake:showCard("Lion");assert(shown.id=="Lion" and fake.cardId==nil and not fake.card.Visible,"the old card comes up")
 	assert(fake:barred()==true and fake:menuHolds()==true and fake:screenName()=="Card" and fake:quiet()==true,"the village goes on under him");shown.on=false;assert(fake:barred()==false)
-	-- his first duel: the page too; a master who has nothing to do with the gate: his own card
+	-- his first duel: the page too; a master who has nothing to do with the gate, or no more: the page, alone on it (31/12)
 	kits={state="ready",needStarter=false,starter="Lion",selected="Lion",owned={Lion=true},mastery={Lion=0},trees={}};fake.kits=kits;shown.id=nil;fake:showCard("Lion");assert(shown.id=="Lion");shown.on=false
-	kits.mastery.Lion=40;shown.id=nil;fake:showCard("Lion");assert(shown.id==nil and fake.cardId=="Lion","the page for a duel he has already fought");fake.cardId=nil;fake.card.Visible=false
-	fake:showCard("GentleFist");assert(shown.id==nil and fake.cardId=="GentleFist");fake.cardId=nil;fake.card.Visible=false
+	assert(shown.alone==nil);kits.mastery.Lion=40;shown.id=nil;fake:showCard("Lion");assert(shown.id=="Lion" and shown.alone==true and fake.cardId==nil,"a duel he has already fought is asked again");shown.on=false
+	for _,id in {"GentleFist","Proctor"} do shown.id=nil;fake:showCard(id);assert(shown.id==id and shown.alone==true and fake.cardId==nil and not fake.card.Visible,"the old card of "..id);shown.on=false end
+	fake.kits=nil;shown.id=nil;fake:showCard("Sand");assert(shown.id=="Sand" and shown.alone==true and fake.cardId==nil,"the old card while his kits are on their way");shown.on=false;fake.kits=kits
 	-- off: the card as it was
 	Config.UI4=false;fresh();fake.kits=kits;fake.model=nil;fake:showCard("Lion");assert(fake.cardId=="Lion" and fake.model==nil,"the page while his screens are off");Config.UI4=true
 	-- made for real by the village: its order, its people, its words
@@ -401,7 +482,7 @@ test("the village: a first master's card is the page, the others keep theirs; bl
 	local asked={};fake.request=function(_,what,payload) table.insert(asked,{what,payload}) end;made.ctx.act("Lion","primary");assert(#asked==1 and asked[1][1]=="ChooseStarter" and asked[1][2].player=="Lion" and fake.cardId==nil);made.ctx.act("Lion","second");assert(asked[2][1]=="Tutorial" and asked[2][2].here=="Lion","he tries the kit far from him")
 	-- the source: what waits, what goes at once
 	local source=fs.readFile("src/Client/HubClient.luau")
-	for _,line in {"if not walking and self.model then self.model:hide(true) end","or (model and model:holds()) or false",'goal=if model and model:asks() then "" else self.goalHead.Text',"if model then pcall(model.walk,model,root) end","not (self.model and self.model:holds())\n			if marker.id then","PPS.Enabled=walking and not panel and not self:barred() and not (self.model and self.model:holds())"} do assert(string.find(source,line,1,true),line) end
+	for _,line in {"if not walking and self.model then self.model:hide(true) end","or (model and model:holds()) or false",'goal=if model and model:asks() then "" else self.goalHead.Text',"if model then pcall(model.walk,model,root) end","not (self.model and self.model:holds())\n			if marker.id then","PPS.Enabled=walking and not panel and not self:waiting() and not self:barred() and not (self.model and self.model:holds())"} do assert(string.find(source,line,1,true),line) end
 	-- the names at the gate: alone, on a stroke, as large as the mock-ups'; as they were once he has chosen
 	for _,q in {{"choix-maitre-arrivee",false},{"choix-maitre-arrivee-telephone",true}} do
 		local gui=Gui.new("BillboardGui",screens);local name,tag,far=Gui.new("TextLabel",gui),Gui.new("TextLabel",gui),Gui.new("TextLabel",gui);Gui.new("UIStroke",name)

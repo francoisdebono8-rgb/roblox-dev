@@ -21,7 +21,7 @@ local function weak(d) local s=server.sessions[who];local q=s and s.online and s
 
 test("he is there first: he waits; B or N sends him home; the other never comes: he is told, and goes home",function()
 	for _,k in {"B","N"} do
-		S.arrives();play(.6,true);assert(phase()=="Queue" and ui.queue.Visible and string.find(words(ui.queue),"Waiting for your opponent",1,true),phase())
+		Say.clear();S.arrives();play(.6,true);assert(phase()=="Queue" and not ui.queue.Visible and ui.waitNight.Visible and said()=="Waiting for your opponent" and next(S.old())==nil,phase().." « "..tostring(said()).." » "..tostring(next(S.old())))
 		table.clear(S.sentTo);S.wait(1);local n=#sent;press(k);play(.4,true);assert(sends(n)=="Cancel" and S.left(who)=="home",k..": "..sends(n).." "..tostring(S.left(who)));assert(said()=="Back to the village",tostring(said()))
 	end
 	S.arrives();table.clear(S.sentTo);play(.5,true);S.wait(46);play(1,true);assert(S.left(who)=="home" and string.find(tostring(said()),"never came",1,true),tostring(S.left(who)).." "..tostring(said()));quiet()

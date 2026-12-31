@@ -99,9 +99,9 @@ local function open(w,h,list,what,k)
 	lobby={players=list or six(),dnd=false,blocked={},sent={},ui={player="Lion"},listens=0}
 	function lobby:send(q) table.insert(self.sent,q) end
 	function lobby:listen(fn) self.fn=fn;self.listens+=1 end
-	local got={sent={},back=0,before={},code=0,gone=0}
+	local got={sent={},back=0,before={},gone=0}
 	local p=D.new(window(w,h),nil,{send=function(s) table.insert(got.sent,s) end,back=function() got.back+=1 end,before=function(tab) table.insert(got.before,tab) end,
-		lobby=function() return lobby end,code=function() got.code+=1 end,gone=function() got.gone+=1 end})
+		lobby=function() return lobby end,gone=function() got.gone+=1 end})
 	p:show(k or kits(),"players");lobby.fn("list");run(1.6)
 	return p,p.part,got
 end
@@ -241,7 +241,6 @@ test("Enter asks them for a duel, takes it back while they have not answered; Do
 	lobby.sentId=nil;news(six());w.cells[4].button.Activated:Fire();run(1);press("Return");w.button.Activated:Fire();assert(#lobby.sent==2 and w.pick==14 and sounds[#sounds]=="wood")
 	-- what he says of himself: the server's word, not his press
 	w.quiet.button.Activated:Fire();assert(lobby.sent[3].op=="dnd" and lobby.sent[3].on==true and w.quiet.on.Text=="off");lobby.dnd=true;lobby.fn("list");run(.1);assert(w.quiet.on.Text=="on" and w.quiet.disc.ImageColor3==C.ivory);w.quiet.button.Activated:Fire();assert(lobby.sent[4].on==false)
-	w.code.button.Activated:Fire();assert(got.code==1)
 	press("Escape");assert(got.back==1)
 	-- nobody's kit yet
 	p,w,got=open(1600,900,nil,nil,kits({owned={},needStarter=true}));press("Return");assert(#lobby.sent==0 and w.goWord.Text=="Choose your inspiration first" and not w.button.Active)
@@ -249,6 +248,40 @@ test("Enter asks them for a duel, takes it back while they have not answered; Do
 	p,w,got=open(1600,900);lobby.fn("going");assert(got.gone==1)
 	-- another word of the page: it listens no more, and again when he comes back
 	p:turnTo("ladder");assert(lobby.fn==nil and not w.root.Visible);p:turnTo("players");assert(lobby.fn~=nil and w.root.Visible)
+end)
+-- (31/12, the DESIGN: « le lin où se tape le code de la boutique, le même »)
+test("a friend's code: typed on the shop's linen, in the place of whoever he looks at; joined, or his own asked for; back goes back to them",function()
+	for _,q in {{1600,900,"keys"},{1600,900,"pad"},{844,390,"touch"},{667,375,"touch"},{1024,768,"keys"}} do
+		local phone=q[2]<560;local what=q[1].."x"..q[2].." "..q[3]
+		local p,w,got=open(q[1],q[2],nil,q[3]);local body=bodies[1]
+		assert(not w.note.Visible and not w.asks.Visible and not w.typing)
+		w.code.button.Activated:Fire();run(1.2)
+		assert(w.typing and w.note.Visible and w.asks.Visible and w.asks.Text=="A friend's code?" and w.goWord.Text=="Join him" and w.go_.Visible and not w.ink.Visible,what)
+		assert(not w.cap.gui.Visible and not w.sub.Visible and not w.rule.Visible and not w.stage.Visible and body~=nil,what..": who he looked at is still there")
+		-- it is where the shop has its own, a finger's height at least, in the glass, clear of the red
+		local n=Gui.box(w.note);local v=p.gui.AbsoluteSize;assert(n.h>=44 and n.x+n.w<v.X and n.y>0 and n.y+n.h<Gui.box(w.button).y,what)
+		local N=H.load("Client/ShopPurses")[if phone then "PHONE" else "WIDE"];local M=P[if phone then "PHONE" else "WIDE"].friend
+		for i=1,5 do assert(M.pad[i]==N.code[i],"not the shop's own linen") end;for i=1,3 do assert(M.title[i]==N.title[i] and M.told[i]==N.code[5+i]) end
+		-- nothing typed: nothing asked; then his friend's, spaces out
+		press("Return");assert(#got.sent==0 and sounds[#sounds]=="wood",what)
+		w.field.Text=" 48 21 ";w.button.Activated:Fire();assert(#got.sent==1 and got.sent[1][1]=="Join" and got.sent[1][2].code=="4821" and got.sent[1][2].player=="Lion",what)
+		w.button.Activated:Fire();assert(#got.sent==1,"asked twice in the same breath")
+		-- the server's no, under the linen; the page is still there
+		p:notice("NO PRIVATE DUEL WITH THIS CODE");run(.2);assert(w.told.Visible and w.told.Text=="No private duel with this code" and w.told.AbsolutePosition.Y>=n.y+n.h-2 and w.told.TextSize>=13,what..": « "..w.told.Text.." »")
+		-- those who are online go on coming; the arrows are the field's
+		local pick=w.pick;press("Right");lobby.fn("list");run(1.2);assert(w.pick==pick and w.typing and w.note.Visible)
+		-- his own code, to send
+		assert(w.other=="Get a code for him");if phone then assert(w.more.Visible and w.more.Text=="Get a code" and w.more.AbsolutePosition.X+w.more.TextBounds.X<Gui.box(w.button).x,what..": on the red");w.moreButton.Activated:Fire() else press(if q[3]=="pad" then "ButtonY" else "Q") end
+		assert(#got.sent==2 and got.sent[2][1]=="Host" and got.sent[2][2].player=="Lion",what)
+		-- back: to them, not out of the page
+		p:back();run(1.2);assert(got.back==0 and not w.typing and not w.note.Visible and not w.asks.Visible and not w.told.Visible and w.cap.gui.Visible and w.stage.Visible and w.goWord.Text~="Join him",what);p:back();assert(got.back==1)
+		-- one of the six pressed: he looks at that one
+		w.code.button.Activated:Fire();run(.3);w.cells[2].button.Activated:Fire();run(.6);assert(not w.typing and w.pick==w.cells[2].id and w.cap.gui.Visible,what)
+		-- the page goes with it open: found as it was before
+		w.code.button.Activated:Fire();run(.2);p:hide();p:show(kits(),"players");lobby.fn("list");run(1.2);assert(not w.typing and not w.note.Visible and w.cap.gui.Visible,what)
+	end
+	-- no kit yet: nothing to join with
+	local p,w,got=open(1600,900,nil,nil,kits({owned={},needStarter=true}));w.code.button.Activated:Fire();run(.3);w.field.Text="4821";press("Return");assert(#got.sent==0 and w.goWord.Text=="Choose your inspiration first" and w.other==nil);press("Q");assert(#got.sent==0)
 end)
 test("nobody else: it says so once the lobby has answered, and the red looks for a duel; himself beside it",function()
 	local p,w,got=open(1600,900,{})

@@ -14,7 +14,7 @@ local Page=require(script.Parent.DuelPage)
 local P=setmetatable({},{__index=Page})
 P.__index=P
 -- the mock-ups' places: the duels' own; `more`: the third way out (its key, its word), as the others follow one another
-P.WIDE=table.clone(Page.WIDE);P.WIDE.more={397.4,838,28,437.4,858,20};P.WIDE.tabs={524,98,21,38,8,9}
+P.WIDE=table.clone(Page.WIDE);P.WIDE.more={397.4,838,28,437.4,858,20};P.WIDE.also={700,838,28,12,858,20,44};P.WIDE.tabs={524,98,21,38,8,9}
 P.PHONE=table.clone(Page.PHONE);P.PHONE.title={76,12,24};P.PHONE.tabs={272,32,15,24,6,6}
 P.SPEC={name="ControlsPage",title="CONTROLS",first="keys",tabs={{id="thumbs",name="Your buttons"},{id="strings",name="Strings"}},
 	new={keys="ControlsKeys",thumbs="ControlsThumbs",strings="ControlsThumbs"}}
@@ -41,6 +41,9 @@ function P.open(sheet)
 	self.sheet=sheet
 	self.moreKey=F.key(self.root,I.C.ivory,I.C.ink);self.moreWord=F.words(self.root,20,"half",Page.PALE,{Name="More",Text="",ZIndex=6})
 	self.moreButton=self:press("Third",function() self:more() end)
+	-- (31/12, the DESIGN) two keys of the village, after the ways out: said, not pressed
+	self.also={}
+	for i,q in {{"M","The map"},{"H","Hide the screen"}} do self.also[i]={key=F.key(self.root,I.C.ivory,I.C.ink),letter=q[1],word=F.words(self.root,20,"half",I.C.ivory,{Name="Also"..i,Text=q[2],ZIndex=6})} end
 	return self
 end
 -- Its ground: the night, its dots, its ridges; under his buttons, only a veil.
@@ -116,11 +119,20 @@ function P:lay()
 		local tall=math.max(L.px(48),48)
 		self.moreButton.Size=UDim2.fromOffset(math.max(self.moreWord.TextBounds.X+x-kx+L.px(20),48),tall);self.moreButton.Position=UDim2.fromOffset(kx-L.px(8),L.low(m[2]+m[3]/2)-tall/2)
 	end
+	local a=if L.phone or L.hand~="keys" or self.tab~="keys" then nil else P.WIDE.also
+	local x=a and math.max(L.px(a[1]),if on then self.moreButton.Position.X.Offset+self.moreButton.Size.X.Offset+L.px(20) else 0) or 0
+	for _,q in self.also do
+		q.key.cap.Visible=a~=nil;q.word.Visible=a~=nil
+		if a then
+			q.key.z=math.max(L.px(a[3]),Page.KEY);q.key.for_=nil;F.write(q.key,if q.letter=="M" then "M" else Controls.cap(q.letter));q.key.cap.Position=UDim2.fromOffset(x,L.low(a[2]+a[3]/2)-q.key.z/2)
+			x+=q.key.cap.Size.X.Offset+L.px(a[4]);L.put(q.word,x,L.low(a[5]),L.size(a[6]));x+=q.word.TextBounds.X+L.px(a[7])
+		end
+	end
 	self.laid=self:seal()
 end
 function P:seal():string
 	local part=self.part
-	return table.concat({Page.seal(self),tostring(self.kit),tostring(part and part.more),math.floor(self.moreWord.TextBounds.X),part and part.measured and part:measured() or 0},"|")
+	return table.concat({Page.seal(self),tostring(self.kit),tostring(part and part.more),math.floor(self.moreWord.TextBounds.X),math.floor(self.also[1].word.TextBounds.X),part and part.measured and part:measured() or 0},"|")
 end
 function P:step(dt:number)
 	-- another thing in his hands: its own page
@@ -131,5 +143,6 @@ function P:step(dt:number)
 	Page.step(self,dt)
 	local way=self.backWord.TextTransparency
 	if not self.L.phone and self.moreWord.TextTransparency~=way then self.moreWord.TextTransparency=way;self.moreKey.cap.BackgroundTransparency=way;self.moreKey.text.TextTransparency=way end
+	if not self.L.phone and self.also[1].word.TextTransparency~=way then for _,q in self.also do q.word.TextTransparency=way;q.key.cap.BackgroundTransparency=way;q.key.text.TextTransparency=way end end
 end
 return P

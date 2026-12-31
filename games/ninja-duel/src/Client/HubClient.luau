@@ -44,6 +44,9 @@ function Hub.new(ui,camera,send,controls)
 	local self=setmetatable({ui=ui,camera=camera,send=send,controls=controls,active=false,board=false,markers={},kits=nil,move=HubMove.new()},Hub)
 	ui.walks=Hub.enabled() -- (between two duels he walks Konoha: UI.comesBack)
 	-- (27/12) whether a page, the menu or someone's card is over the street, or over his duel: Enter is theirs (Client/LobbyPanel)
+	-- (31/12) from a page of the duels: where one of the eight stands; the tournament's host, the week he has won it
+	ui.showWhere=function(id) self:showWhere(id) end
+	ui.talkTo=function(id) self:showCard(id) end
 	ui.pageOver=function() return self:anyPanel() or self.menuOpen==true or self.card.Visible==true or (self.model~=nil and self.model:holds()==true) or require(script.Parent.PageKit).top()~=nil end
 	-- (24/12) no blow behind a page; nor, with a pad, behind the menu or a card (its ○
 	-- closes them, its stick goes from button to button)
@@ -349,7 +352,8 @@ function Hub.new(ui,camera,send,controls)
 		local key=input.KeyCode
 		-- (the DESIGN's rule for every page: B or N goes back; on his menu too, where B opened the duels)
 		-- (27/12) he waits for another player: that page holds the screen. Only the mouse left it, and N opened the menu under it
-		local waits=self.ui.queue~=nil and self.ui.queue.Visible
+		-- (31/12) with the DESIGN's screens he walks meanwhile, one line says it; everything else waits with him
+		local waits=self:waiting() or (self.ui.queue~=nil and self.ui.queue.Visible)
 		if (key==Enum.KeyCode.B or key==Enum.KeyCode.N) and not processed then
 			if self:leavePage() then return end
 			if waits then self.send("Cancel") return end
@@ -489,7 +493,7 @@ function Hub:openDressing()
 	ui.dressing:openAt(self.kits)
 end
 function Hub:openShop()
-	if not self.ui.shopPanel or Hub.inIntro() then return end
+	if not self.ui.shopPanel or Hub.inIntro() or self:waiting() then return end
 	self:closePanels()
 	self:hideCard()
 	self.ui.shopPanel:show(self.kits)
@@ -498,7 +502,7 @@ end
 -- The looks sold for Ryō: at the merchant's, or from the card that says he can
 -- afford one (Client/GainFX).
 function Hub:openMarket(tab,look)
-	if not self.ui.shopPanel or Hub.inIntro() then return end
+	if not self.ui.shopPanel or Hub.inIntro() or self:waiting() then return end
 	self:closePanels()
 	self:hideCard()
 	self.ui.shopPanel:show(self.kits,tab or "OUTFIT","market",look)
@@ -518,7 +522,7 @@ end
 -- `kit`: another than the one he plays; `face`: "kit" or "ninja", his own arts; `menu`: asked from the menu, he comes back to it.
 function Hub:openTree(kit:string?,face:string?,menu:boolean?)
 	local id=kit or Hub.treeKit(self.kits)
-	if not id or not self.ui.treePanel or Hub.inIntro() then return false end
+	if not id or not self.ui.treePanel or Hub.inIntro() or self:waiting() then return false end
 	self:closePanels()
 	self:hideCard()
 	if self:openDojo(id,face,menu) then return true end
@@ -589,9 +593,40 @@ function Hub:render(data)
 	end
 	self:apply()
 	if self.cardId then self:fillCard() end
+	-- (31/12) what the server says of him now, while he talks to one of them
+	if data.kits~=nil and self.model and self.model:single() then self.model:read() end
+	self:sayWait(data)
 	if walk and type(data.notice)=="string" and data.notice~="" then self:say(data.notice) end
 	self:refreshMarkers()
 	self:refreshHud()
+end
+-- (31/12, the DESIGN: « pas de page : la ligne des annonces, tenue ») He waits for another player: he walks the village
+-- meanwhile, one line says what he waits for and how to stop. What the server would not take from him then (it answers a player
+-- who stands in the village only) is not offered: nobody speaks to him, no page opens.
+function Hub:waiting():boolean
+	if self.waits~=true then return false end
+	local on=false
+	pcall(function() on=require(script.Parent.PageKit).enabled() end)
+	return on
+end
+-- (pure) What is said of it: the phrase, and whether he can stop it.
+function Hub.waitWords(online:any):(string,boolean)
+	local mode=online and online.mode
+	if mode=="private" then return "Private duel, code "..tostring(online.code or "")..". Waiting for your friend",true end
+	if mode=="travel" then return "Your duel begins",false end
+	if mode=="challenge" then return "Waiting for your opponent",true end
+	return "Looking for a player",true
+end
+function Hub:sayWait(data)
+	local Say=require(script.Parent.Say)
+	if data.phase~="Queue" or not self:waiting() then
+		if self.waitSaid then self.waitSaid=nil;Say.clear("wait") end
+		return
+	end
+	local phrase,stops=Hub.waitWords(data.online)
+	if phrase==self.waitSaid then return end
+	self.waitSaid=phrase
+	Say.say("duels",phrase,{key="wait",hold=true,words=if stops then "Stop" else nil,act=if stops then function() self.waitSaid=nil;self.send("Cancel") end else nil})
 end
 -- (21/12, François: « bug sur les kits ») What the server answers when it
 -- refuses (« KIT NOT LEARNED YET… », « NOT ENOUGH POINTS »): it was written on
@@ -741,7 +776,7 @@ function Hub:apply()
 	-- the village's prompts (TALK, the dummy, the market, CHALLENGE) only
 	-- while he walks it, nothing over a duel, the board or a panel
 	-- (27/12) nor while a thief bars his way: E beside a master or the market opened over his page
-	pcall(function() PPS.Enabled=walking and not panel and not self:barred() and not (self.model and self.model:holds()) and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
+	pcall(function() PPS.Enabled=walking and not panel and not self:waiting() and not self:barred() and not (self.model and self.model:holds()) and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) end)
 	if walking and not self:menuHolds() then
 		local camera=workspace.CurrentCamera
 		local character=Players.LocalPlayer.Character
@@ -796,7 +831,7 @@ end
 function Hub:toggleMenu(on)
 	if on==nil then on=not self.menuOpen end
 	-- (27/12, the way in played whole, tests/FirstSteps) N in the forest showed nothing, and the menu came up by itself later
-	if on and Hub.inIntro() then on=false end
+	if on and (Hub.inIntro() or self:waiting()) then on=false end
 	self.menuOpen=on==true
 	-- (DESIGN 25/12) what the menu's pages show is cut while he reads it
 	if self.menuOpen and self.ink and self.ink.menu4 then pcall(function() require(script.Parent.Dressing).warm() end) end
@@ -849,6 +884,12 @@ function Hub:showHud()
 		if self.street then self.street:setWalking(village and inked and not heard and not panel and not menu) end
 	end
 	pcall(function() local Say=require(script.Parent.Say);Say.loud=self.gainLoud==true;Say.stage(Hub.stage(self.active,self.board or panel or menu),self.phase=="Duel") end)
+	-- (31/12) the players' chat, while he walks and nothing else has the screen (Client/VillageChat)
+	pcall(function()
+		local night=self.ui.waitNight
+		require(script.Parent.VillageChat).follow({walking=walking,panel=panel,menu=menu,intro=intro,busy=self.gainLoud==true or self.card.Visible or Hub.soloOn(),clean=self.ui.cleanHidden~=nil and self.ui.cleanHidden~=false,
+			night=night~=nil and night.Visible==true,touch=touch==true})
+	end)
 	self.runButton.Visible=walking and touch and not panel and not self.gainLoud and not (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil)
 	self.shopBox.Visible=village and not talking and menu and self.kits~=nil and self.ui.shopPanel~=nil and not inked
 	if self.map then self.map:setVisible(village and not talking and not self.gainLoud and not (inked and self.card.Visible) and not panel and self.mapRoom~=false and not (menu and self.ink~=nil and self.ink.menu4~=nil)) end
@@ -895,10 +936,11 @@ function Hub:modelPage()
 			end,
 			model=where,
 			card=function(id) return self:cardActions(id) end,
+			says=function(id) return self:words(id) end,
 			act=function(id,which) self.cardId=id;self.actions=self:cardActions(id);self:press(which);self.cardId=nil;self.actions=nil end,
 			wants=function() return self.kits~=nil and self.kits.state=="ready" and self.kits.needStarter==true end,
 			free=function() return self:quiet() end,
-			place=function(id) local spot=HubMap.Masters[id];return spot and spot.place or nil end,
+			place=function(id) local spot=if id=="Proctor" then HubMap.Proctor else HubMap.Masters[id];return spot and spot.place or nil end,
 			later=#Masters.Kits-#Masters.Starters,
 			changed=function() self:modelChanged() end,
 		}) end)
@@ -909,7 +951,7 @@ function Hub:modelPage()
 end
 -- Nothing of the village is open, nobody speaks: one of the three may.
 function Hub:quiet():boolean
-	if not self.active or self.board or self.menuOpen==true or self.gainLoud==true or Hub.inIntro() then return false end
+	if self:waiting() or not self.active or self.board or self.menuOpen==true or self.gainLoud==true or Hub.inIntro() then return false end
 	if self:anyPanel() or self.card.Visible then return false end
 	local thief=self.racketPanel
 	if thief and thief.shown and thief:shown() then return false end
@@ -920,7 +962,7 @@ end
 function Hub:modelChanged()
 	self:showHud()
 	pcall(self.refreshMarkers,self)
-	pcall(function() PPS.Enabled=self.active==true and not self.board and not self:anyPanel() and not self:barred() and not (self.model and self.model:holds()) end)
+	pcall(function() PPS.Enabled=self.active==true and not self:waiting() and not self.board and not self:anyPanel() and not self:barred() and not (self.model and self.model:holds()) end)
 end
 -- The week's tournament: its tab of the page DUELS.
 function Hub:openCup()
@@ -972,7 +1014,7 @@ function Hub:closeAll()
 	end
 end
 function Hub:openBoard(tab)
-	if Hub.inIntro() then return end
+	if Hub.inIntro() or self:waiting() then return end
 	-- (23/12, F83–F88) the page of duels over the village; the old roster only
 	-- where the page could not be built
 	local page=self.ui.duelBoard
@@ -1101,6 +1143,12 @@ function Hub:status(id)
 end
 function Hub:refreshHud(position)
 	local K,P=self.K,self.K.palette
+	-- (31/12) he was looking for one of them, and here he is
+	if self.sought and position then
+		local id=self.sought.id
+		local spot=self.kits and self.kits.needStarter and HubMap.Welcome[id] or HubMap.Masters[id]
+		if spot and ((HubMap.Origin+spot.at-position)*Vector3.new(1,0,1)).Magnitude<Hub.HERE_AT then self:found() end
+	end
 	if position then
 		local place=HubMap.placeAt(position)
 		self.placeLabel.Text="KONOHA  •  "..(place and place.name or "")
@@ -1141,7 +1189,7 @@ function Hub:refreshHud(position)
 	if self.ink then pcall(self.fillInk,self,goal,kitLine,input,position) end
 	-- (DESIGN 19/12, passe 5) the round map rings the place the goal points at
 	if self.ink and self.map and self.map.setGoal then
-		pcall(function() self.map:setGoal(require(script.Parent.MiniMap).goalSpot(kits)) end)
+		pcall(function() self.map:setGoal(self.sought and self.sought.spot or require(script.Parent.MiniMap).goalSpot(kits)) end)
 	end
 	self.closeCard.Text=if input=="pad" then "LATER  ("..Controls.face("B")..")" else "LATER"
 end
@@ -1506,11 +1554,13 @@ function Hub:stepTalk(dt,hum,root)
 	end
 end
 function Hub:showCard(id)
-	-- (27/12) the first choice and the first duel have the DESIGN's page
-	local a=self.kits and HubMap.Welcome[id] and self:cardActions(id)
-	if a and (a.kind=="choose" or MastersView.firstDuel(self.kits)==id) then
-		local page=self:modelPage()
-		if page and page:show(id) then return end
+	-- (27/12) the first choice and the first duel have the DESIGN's page; (31/12) so has whoever else he talks to, alone on it
+	local page=self:modelPage()
+	if self.sought and self.sought.id==id then self:found() end
+	if page then
+		local a=self.kits and HubMap.Welcome[id] and self:cardActions(id)
+		local among=a and (a.kind=="choose" or MastersView.firstDuel(self.kits)==id)
+		if among and page:show(id) or page:show(id,true) then return end
 	end
 	self.cardId=id
 	local character=Players.LocalPlayer.Character
@@ -1536,7 +1586,30 @@ function Hub:hideCard()
 	self:showHud()
 end
 -- What the three buttons do for this master (Shared/MastersView.card).
-function Hub:cardActions(id) return MastersView.card(self.kits,id) end
+function Hub:cardActions(id)
+	if id=="Host" then return MastersView.host(self.kits) or {kind="host"} end
+	if id=="Proctor" then return MastersView.proctor(self.kits) or {kind="proctor",primary={label="OTHER DUELS",board=true}} end
+	return MastersView.card(self.kits,id)
+end
+-- Who he is, what he says, what he asks (Client/ModelInk, someone alone).
+function Hub:words(id)
+	local card=self:cardActions(id)
+	if id=="Host" then return {name="The Ōtsutsuki",line=card.line or "",note=card.note or ""} end
+	local spot=if id=="Proctor" then HubMap.Proctor else HubMap.Masters[id]
+	return {name=if id=="Proctor" then HubMap.Proctor.name or "THE PROCTOR" else nameOf(id),line=card.line or (spot and spot.line) or "",note=MastersView.asks(self.kits,id)}
+end
+-- (31/12) « Show me where he is » (Client/DuelEight): the big map, his place ringed on it; the round one rings it too until he is
+-- there. One of the three who wait at the gate for a new player: the gate.
+function Hub:showWhere(id)
+	if not self.map or Hub.inIntro() or self:waiting() then return end
+	local spot=require(script.Parent.MiniMap).homeOf(if self.kits and self.kits.needStarter and HubMap.Welcome[id] then "Gate" else id)
+	self.sought=spot and {id=id,spot=spot} or nil
+	self.map:seek(spot)
+	self.map:openBig()
+	self:refreshHud()
+end
+Hub.HERE_AT=24 -- studs
+function Hub:found() if self.sought then self.sought=nil;if self.map then self.map:seek(nil) end end end
 Hub.CARD_TAG="INSPIRATION"
 function Hub:fillCard()
 	self:fillWords()

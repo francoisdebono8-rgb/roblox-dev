@@ -41,10 +41,14 @@ function M.rolled(from:number,to:number,t:number):number
 	return math.floor(from+(to-from)*k+.5)
 end
 
+-- (over it, a question of another page: what is pressed is for that one)
+local function asked():boolean local ok,on=pcall(function() return require(script.Parent.PageAsk).q~=nil end);return ok and on end
 -- (`spec`, `class`: the same page at another counter, Client/ShopInk)
 function M.new(gui,glass,actions,spec,class)
 	local self=Page.new(gui,glass,actions,spec or M.SPEC,class or M)
 	self.purse={coin=I.sign(self.root,"shop",10,C.ivory,{Name="PurseCoin",ZIndex=30}),word=F.words(self.root,23,"strong",C.ivory,{Name="Purse",ZIndex=30})}
+	-- (31/12, the DESIGN) it opens the shop on what fills it
+	self.purse.button=self:press("Purse_",function() if not asked() and not self.hushed and self.actions.purse then K.sound("cloth");self.actions.purse() end end)
 	return self
 end
 -- Its ground: the street under the night, darker where the wall is.
@@ -69,12 +73,11 @@ function M:dawn(t:number,_t1:number)
 end
 function M:finish(L):number
 	local p=L.M.purse
-	return L.right(p[1])-self.purse.word.TextBounds.X-L.px(p[7])-L.px(if L.phone then 10 else 60)
+	-- (on a phone the last word and his purse are two things to press, side by side)
+	return L.right(p[1])-self.purse.word.TextBounds.X-L.px(p[7])-(if not L.phone then L.px(60) elseif self.actions.purse then math.max(L.px(24),20) else L.px(10))
 end
 
 -- ------------------------------------------------------------------ on, off
--- (over it, a question of another page: what is pressed is for that one)
-local function asked():boolean local ok,on=pcall(function() return require(script.Parent.PageAsk).q~=nil end);return ok and on end
 function M:show(kits,word:string?,look:string?)
 	self.look=look
 	local now=(kits and kits.ryo) or 0
@@ -127,6 +130,11 @@ function M:lay()
 	L.put(q.word,L.right(p[1])-q.word.TextBounds.X,L.px(p[2]),z,M.amount(M.rolled(self.count.from,self.count.to,if self.still then 99 else os.clock()-self.count.at)))
 	q.word.Position=UDim2.fromOffset(L.right(p[1])-q.word.TextBounds.X,q.word.Position.Y.Offset)
 	q.coin.Size=UDim2.fromOffset(L.px(p[5]),L.px(p[5]));q.coin.Position=UDim2.fromOffset(L.right(p[1])-q.word.TextBounds.X-L.px(p[7]),L.px(p[4]))
+	local b,tall=q.button,math.max(L.px(44),K.LEAST.touch)
+	local right=math.min(L.view.X,L.right(p[1])+L.px(12))
+	local left=math.min(q.coin.Position.X.Offset-L.px(4),right-K.LEAST.touch)
+	b.Size=UDim2.fromOffset(right-left,tall);b.Position=UDim2.fromOffset(left,math.max(0,L.px(p[4]+p[5]/2)-tall/2))
+	b.Visible=not self.hushed and self.actions.purse~=nil
 	if self.hushed then self.backButton.Visible=false;self.otherButton.Visible=false else self.backButton.Visible=true end
 	self.laid=self:seal()
 end

@@ -4,7 +4,8 @@
 --   Client/DuelWall     Ranked: his ladder, the names of a dojo hung on its wall
 --   Client/DuelPeople   Players: who is online now, a head before a name
 --   Client/DuelTables   Tables: who is first, by what is counted
---   (the eight and the tournament keep the page before, Client/DuelBoard, until theirs are laid)
+--   Client/DuelEight    The eight: the same wall, where each of them stands (31/12)
+--   (Tournament leads to its own page, Client/EntryInk: Client/DuelBoard opens it)
 -- Client/DuelBoard holds this one: whoever asks the duels to open, close, refresh or turn speaks to it.
 --   page:show(kits,tab), :hide(), :shown(), :refresh(kits), :notice(text), :turnTo(tab), :turn(step)
 --   D.NEW                the words this page answers
@@ -29,7 +30,7 @@ D.WIDE={w=1600,h=900,title={64,46,58},tabs={66,150,21,38,8,9},back={24,838,28,64
 D.PHONE={w=844,h=390,title={76,12,26},tabs={214,32,15,24,6,6},disc={16,8,46},chevron={27,19,24},ridges={202.8,187.2}}
 D.CUT={gap=.5/14,shift=1.15/14}
 D.TABS={{id="ladder",name="Ranked"},{id="rivals",name="The eight"},{id="players",name="Players"},{id="cup",name="Tournament"},{id="ranks",name="Tables"}}
-D.NEW={ladder="DuelWall",players="DuelPeople",ranks="DuelTables"}
+D.NEW={ladder="DuelWall",rivals="DuelEight",players="DuelPeople",ranks="DuelTables"}
 D.SPEC={name="DuelPage",title="DUELS",tabs=D.TABS,new=D.NEW,first="ladder"}
 D.RIDGES,D.BRUSH,D.PALE,D.DIM,D.GREY=Color3.fromHex("#5E79C4"),Color3.fromHex("#4A66B8"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF"),Color3.fromHex("#26315C")
 D.REST=.8 -- s
@@ -164,7 +165,11 @@ function D:key(key,processed:boolean?)
 		if x~=0 or y~=0 then part:move(x,y) end
 	end
 end
-function D:back() if self.actions.back then self.actions.back() end end
+-- (what a part shows over its own page goes first: a friend's code, Client/DuelPeople)
+function D:back()
+	if self.part and self.part.back and self.part:back() then return end
+	if self.actions.back then self.actions.back() end
+end
 function D:second() if self.part and self.part.other and self.part.second then self.part:second() end end
 -- What is in his hand: a finger has no key to be told.
 function D.hand():string
@@ -210,11 +215,12 @@ function D:turnTo(tab:string,fresh:boolean?)
 	self:lay()
 	self:focus()
 end
--- The next word, or the one before (a pad's R1 and L1).
+-- The next word, or the one before (a pad's R1 and L1); one that leads to another page is passed over.
 function D:turn(step:number)
 	local at,tabs=1,self.spec.tabs
 	for i,q in tabs do if q.id==self.tab then at=i end end
-	self:turnTo(tabs[(at-1+step)%#tabs+1].id)
+	for _=1,#tabs do at=(at-1+step)%#tabs+1;if self.spec.new[tabs[at].id] then break end end
+	self:turnTo(tabs[at].id)
 end
 function D:refresh(kits)
 	self.kits=kits or self.kits

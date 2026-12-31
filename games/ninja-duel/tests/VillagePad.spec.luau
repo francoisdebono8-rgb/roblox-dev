@@ -12,7 +12,7 @@ local passed=0
 local function test(name,fn) local ok,err=pcall(fn);assert(ok,name..": "..tostring(err));passed+=1;print("PASS "..name) end
 local function up()
 	local on={};local function add(name,is) if is then table.insert(on,name) end end
-	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("model",hub.model and hub.model:shown());add("talk",Talk.on());add("card",hub.card.Visible)
+	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("talk",Talk.on());add("card",hub.card.Visible)
 	return table.concat(on," + ")
 end
 local function name(o) if o==nil then return "nothing" end;local t={};local p=o;for _=1,3 do if p and p:IsA("GuiObject") then table.insert(t,1,p.Name);p=p.Parent end end;return table.concat(t,"/") end
@@ -71,7 +71,7 @@ test("each page: the pad stands on something of it, the stick reaches every butt
 		for i,to in q[4] do press("ButtonB");run(.8);assert(up()==to,"B, "..i..", from « "..q[1].." » leads to « "..up().." »");if to=="" then street() else held() end end
 		quiet()
 	end
-	hub:showCard("Leaf");run(.5);if up()=="card" then held();press("ButtonB");run(.5) end;street();quiet()
+	for _,id in {"Leaf","Proctor"} do hub:showCard(id);run(.6);assert(up()=="model",id..": « "..up().." »");held();press("ButtonB");run(.6);street() end;quiet()
 end)
 assert(passed==2)
 print("NinjaDuel the village with a pad: "..passed.." PASS (the real client and the real server, headless)")

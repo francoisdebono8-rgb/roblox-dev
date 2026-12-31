@@ -23,10 +23,12 @@ P.__index=P
 -- (the six from the left and from the top; the one he looks at, what he does from the right and from the foot)
 P.WIDE={first={64,214},cell={500,168},disc=132,text={24,.48,28},name=23,state=17,wash={-18,8,510,124},
 	bust={1014.8,86,606.5,560},cap={1096,598,52,7},sub={1100,690,20},rule={1100,720,18},go={1240,790,318,66,23},key={1230,810,28},
-	quiet={sign={64,744,32},word={110,768,20},disc={334,740,40},on={386,768,19}},code={sign={470,744,32},word={516,768,20}}}
+	quiet={sign={64,744,32},word={110,768,20},disc={334,740,40},on={386,768,19}},code={sign={470,744,32},word={516,768,20}},
+	friend={title={1112,262,27},pad={1112,300,424,66,24},told={1114,404,19}}} -- (the shop's own linen, Client/ShopPurses)
 P.PHONE={first={20,74},cell={268,80},disc=66,text={12,.48,19},name=15.5,state=13,wash={-8,4,273.4,62},
 	bust={596.1,44,231.8,214},cap={598,238,28,4},sub={600,290,13.5},go={634,322,200,50,16},
-	quiet={word={26,352,14.5}},code={word={330,352,14.5}},more={500,352,14.5}}
+	quiet={word={26,352,14.5}},code={word={330,352,14.5}},more={500,352,14.5},
+	friend={title={590,108,17},pad={590,130,238,46,16},told={592,200,14}}}
 P.N=6
 P.WASH,P.GREY,P.PALE,P.DIM=Color3.fromHex("#4A66B8"),Color3.fromHex("#26315C"),Color3.fromHex("#C9D3F0"),Color3.fromHex("#9AA6CF")
 P.OUT=.55     -- how much of someone who cannot be asked is seen
@@ -118,7 +120,10 @@ function P.new(page)
 	-- what he says of himself, and a friend
 	self.quiet={sign=I.sign(root,"lock",10,C.ivory,{ZIndex=6}),word=F.words(root,20,"half",C.ivory,{Name="Quiet",ZIndex=6}),disc=I.draw(root,"disc",P.GREY,{Name="QuietDisc",ZIndex=6}),on=F.words(root,19,"half",P.PALE,{Name="QuietOn",ZIndex=6}),
 		button=page:press("Quiet_",function() self:hush() end,root)}
-	self.code={sign=I.sign(root,"players",10,C.ivory,{ZIndex=6}),word=F.words(root,20,"half",C.ivory,{Name="Code",ZIndex=6}),button=page:press("Code_",function() if self.page.actions.code then self.page.actions.code() end end,root)}
+	self.code={sign=I.sign(root,"players",10,C.ivory,{ZIndex=6}),word=F.words(root,20,"half",C.ivory,{Name="Code",ZIndex=6}),button=page:press("Code_",function() K.sound("cloth");self:type_(not self.typing) end,root)}
+	-- (31/12, the DESIGN: « le lin où se tape le code de la boutique, le même ») a friend's code, in the place of whoever he looks at
+	self.note,self.shade,self.linen,self.field=require(script.Parent.ShopPurses).typed(root,function() if self.typing then self:go() end end)
+	self.asks=F.words(root,27,"strong",C.ivory,{Name="Asks",Text="A friend's code?",Visible=false,ZIndex=6});self.told=F.words(root,19,"half",P.PALE,{Name="Told",Visible=false,ZIndex=6})
 	self.more=F.words(root,14.5,"half",C.ivory,{Name="More",Text="Six more",ZIndex=6});self.moreLine=I.shape(root,"ligne",P.PALE,{Name="MoreLine",ZIndex=6});self.moreButton=page:press("More_",function() self:second() end,root)
 	return self
 end
@@ -157,7 +162,7 @@ function P:read()
 		local _,i=self:entry(self.pick)
 		if i then self.from=(i-1)//P.N*P.N end
 	end
-	self.other=if n>P.N then "Six more" else nil
+	self.other=if self.typing then (if self.kit then "Get a code for him" else nil) elseif n>P.N then "Six more" else nil
 	local moved=false
 	for i,q in self.cells do
 		local e=self.list[self.from+i]
@@ -185,12 +190,14 @@ function P:entry(id:number?):(any?,number?)
 	return nil,nil
 end
 function P:choose(id:number)
+	if self.typing and self:entry(id) then self:type_(false) end
 	if id==self.pick or not self:entry(id) then return end
 	self.pick=id;self.since=os.clock();self.said=nil
 	K.sound("wood")
 	self:read()
 end
 function P:move(x:number,y:number)
+	if self.typing then return end
 	local _,i=self:entry(self.pick)
 	if not i then return end
 	local to=P.step_(i,x,y,#self.list)
@@ -198,8 +205,27 @@ function P:move(x:number,y:number)
 	self.from=(to-1)//P.N*P.N
 	self:choose(self.list[to].id)
 end
+-- A friend's code: the linen comes where the one he looked at stood, and goes. His own code, for him to send, is the other way.
+function P:type_(on:boolean)
+	if (self.typing==true)==on then return end
+	self.typing=on
+	self.said=nil
+	if on then
+		self.field.Text="";self.asked=nil
+		if self.page.hand()~="pad" then pcall(function() self.field:CaptureFocus() end) end
+	else pcall(function() self.field:ReleaseFocus(false) end) end
+	if self.page.open and self.page.hand()=="pad" then pcall(function() game:GetService("GuiService").SelectedObject=if on then self.field else self.button end) end
+	self.since=os.clock();self.rest=false
+	if self.open then self:read() end
+end
+function P:back():boolean
+	if not self.typing then return false end
+	K.sound("paper");self:type_(false)
+	return true
+end
 -- Six more: the next ones, then the first again.
 function P:second()
+	if self.typing then if self.kit and self.page.actions.send then K.sound("brush");self.page.actions.send({"Host",{player=self.kit}}) end return end
 	local n=#self.list
 	if n<=P.N then return end
 	self.from=if self.from+P.N>=n then 0 else self.from+P.N
@@ -209,6 +235,15 @@ function P:second()
 end
 -- The red: asks for a duel; asks for whoever looks for one, when there is nobody; takes back what waits for an answer.
 function P:go()
+	if self.typing then
+		local text=(string.gsub(self.field.Text,"%s+",""))
+		if text=="" or not self.kit then K.sound("wood") return end
+		if self.asked and os.clock()-self.asked<1 then return end -- (the server hears one a second)
+		self.asked=os.clock();self.said=nil
+		K.sound("brush")
+		if self.page.actions.send then self.page.actions.send({"Join",{player=self.kit,code=text}}) end
+		return
+	end
 	local a,lobby=self.about_,self:lobby()
 	if not a then
 		if self.alone and self.kit and self.page.actions.send then self.page.actions.send({"Queue",{player=self.kit}}) end
@@ -232,6 +267,7 @@ function P:leave()
 	self.root.Visible=false
 	if not self.open then return end
 	self.open=false
+	self:type_(false)
 	local lobby=self:lobby()
 	if lobby and lobby.listen then lobby:listen(nil) end
 	for _,q in self.cells do q.head:who(nil);q.id=nil end
@@ -275,8 +311,17 @@ function P:lay(L)
 	local b=M.bust
 	local air=b[3]*P.AIR
 	self.stageAt=Vector2.new(right(b[1]-air),low(b[2]));self.stage.Position=UDim2.fromOffset(self.stageAt.X,self.stageAt.Y);self.stage.Size=UDim2.fromOffset(px(b[3]+2*air),px(b[4]))
-	self.cap.gui.Visible=a~=nil;self.sub.Visible=a~=nil;self.rule.Visible=a~=nil and M.rule~=nil
-	if a then
+	local typing=self.typing==true
+	self.cap.gui.Visible=a~=nil and not typing;self.sub.Visible=a~=nil and not typing;self.rule.Visible=a~=nil and M.rule~=nil and not typing
+	self.stage.Visible=not typing
+	self.note.Visible=typing;self.asks.Visible=typing;self.told.Visible=typing and self.said~=nil
+	if typing then
+		local N=M.friend
+		local function mid(y) return L.view.Y/2+px(y-L.M.h/2) end
+		put(self.asks,right(N.title[1]),mid(N.title[2]),size(N.title[3]))
+		local wide,tall=require(script.Parent.ShopPurses).layTyped(self.note,self.shade,self.linen,self.field,L,{right(N.pad[1]),mid(N.pad[2])},N.pad)
+		if self.said then fit(self.told,self.said,size(N.told[3]),wide);put(self.told,right(N.told[1]),mid(N.pad[2])+tall+px(N.told[2]-N.pad[2]-N.pad[4]),self.told.TextSize) end
+	elseif a then
 		local c=M.cap
 		self.cap.set(a.name,px(c[3]),px(c[4]),C.night,L.view.X-right(c[1])-px(if L.phone then 12 else 44))
 		local got=self.cap.cap or px(c[3])
@@ -293,12 +338,12 @@ function P:lay(L)
 	local E=require(script.Parent.FightEnd)
 	local G=M.go
 	local gz=size(G[5])
-	local pending=a~=nil and a.pending
-	self.can=self.kit~=nil and (if a then a.can or pending else self.alone)
+	local pending=a~=nil and a.pending and not typing
+	self.can=self.kit~=nil and (if typing then true elseif a then a.can or pending else self.alone)
 	self.goFull.Text=if a then "Challenge "..a.name else "";self.goFull.TextSize=gz
 	local named=self.goFull.TextBounds.X<=px(G[3])*P.GO+1
-	local shown=a~=nil or self.alone
-	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif not a then "Look for a duel" elseif pending then "Take it back" elseif not a.can then a.why or "Not now" elseif named then self.goFull.Text else "Challenge";self.goWord.TextSize=gz
+	local shown=typing or a~=nil or self.alone
+	self.goWord.Text=if not self.kit then "Choose your inspiration first" elseif typing then "Join him" elseif not a then "Look for a duel" elseif pending then "Take it back" elseif not a.can then a.why or "Not now" elseif named then self.goFull.Text else "Challenge";self.goWord.TextSize=gz
 	local w,x,mid=E.stroke(self.goWord.TextBounds.X,{right=right(G[1]+G[3]),w=px(G[3]),at=.455})
 	self.go_.Visible=shown and not pending;self.ink.Visible=pending
 	self.go_.Position=UDim2.fromOffset(x,low(G[2]));self.go_.Size=UDim2.fromOffset(w,px(G[4]))
@@ -337,7 +382,7 @@ function P:lay(L)
 	self.more.Visible=more;self.moreLine.Visible=more;self.moreButton.Visible=more
 	if more then
 		local m=M.more
-		put(self.more,px(m[1]),low(m[2]),size(m[3]))
+		put(self.more,px(m[1]),low(m[2]),size(m[3]),if typing then "Get a code" else "Six more")
 		self.moreLine.Position=UDim2.fromOffset(px(m[1])-2,low(m[2])+px(3));self.moreLine.Size=UDim2.fromOffset(self.more.TextBounds.X+4,math.max(3,px(4)))
 		self.moreButton.Position=UDim2.fromOffset(px(m[1])-px(14),low(m[2])-size(m[3])*.36-24);self.moreButton.Size=UDim2.fromOffset(self.more.TextBounds.X+px(28),48)
 	end
@@ -390,7 +435,7 @@ function P:step(t:number,dt:number)
 	end
 	local come=ease(t,.12,.22)
 	for _,w in self.none do w.TextTransparency=1-come end
-	local a=self.about_
+	local a=if self.typing then nil else self.about_
 	if a then
 		self.cap.gui.Position=UDim2.fromOffset(self.capAt.X+(1-ease(s,0,.16))*24*u,self.capAt.Y);self.cap.gui.Visible=s>.02
 		local late=1-ease(s,.12,.18)
@@ -404,13 +449,13 @@ function P:step(t:number,dt:number)
 	for _,q in {self.quiet,self.code} do q.word.TextTransparency=1-foot;q.sign.ImageTransparency=1-foot end
 	self.quiet.disc.ImageTransparency=1-foot;self.quiet.on.TextTransparency=1-foot
 	self.more.TextTransparency=1-foot;self.moreLine.ImageTransparency=1-.6*foot
-	self.rest=not moving and t>P.REST and s>P.REST and (a~=nil or self.alone)
+	self.rest=not moving and t>P.REST and s>P.REST and (a~=nil or self.alone or self.typing==true)
 end
 -- Their body, beside the six: the one they walk in when they are here, the one they have on Roblox when they are not; his own
 -- when there is nobody. Made the first time he looks at them, kept while the page is open.
 function P:play(s:number,now:number)
 	local a=self.about_
-	local key=if a then a.id elseif self.alone then "me" else nil
+	local key=if self.typing then nil elseif a then a.id elseif self.alone then "me" else nil
 	for k,q in self.bodies do if k~=key and q.holder.Visible then q.holder.Visible=false end end
 	if not key then return end
 	local q=self.bodies[key]

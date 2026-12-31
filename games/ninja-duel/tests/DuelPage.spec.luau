@@ -377,9 +377,10 @@ test("what it sends: the one he looks at, or whoever is looking for a duel; noth
 	w.at[5].button.Activated:Fire();run(.3);w.button.Activated:Fire();assert(#got.sent==2 and got.sent[2][2].id=="tetsu")
 	press("Q");assert(got.sent[3][1]=="Queue" and got.sent[3][2].player=="Lion");p.otherButton.Activated:Fire();assert(#got.sent==4)
 	press("Escape");p.backButton.Activated:Fire();assert(got.back==2)
-	-- the words this page has not: the page before (« Players » and « Tables » are its own: tests/DuelPeople, tests/DuelTables)
-	for i,q in p.tabWords do if q.id~="players" and q.id~="ranks" then q.button.Activated:Fire() end end;assert(table.concat(got.before," ")=="rivals cup" and p.tab=="ladder",table.concat(got.before," "))
-	table.clear(got.before);p:turn(1);assert(table.concat(got.before," ")=="rivals" and p.tab=="ladder");p:turn(-1);assert(#got.before==1 and p.tab=="ranks" and p.part.name=="Tables");p:turnTo("ladder");run(.1)
+	-- the word that leads elsewhere, « Tournament » (the others are its own: tests/DuelEight, tests/DuelPeople, tests/DuelTables);
+	-- (31/12) a pad's shoulders pass over it
+	for i,q in p.tabWords do if q.id~="players" and q.id~="ranks" and q.id~="rivals" then q.button.Activated:Fire() end end;assert(table.concat(got.before," ")=="cup" and p.tab=="ladder",table.concat(got.before," "))
+	table.clear(got.before);local round={};for _=1,4 do p:turn(1);table.insert(round,p.tab) end;assert(table.concat(round," ")=="rivals players ranks ladder" and #got.before==0,table.concat(round," "));p:turn(-1);assert(p.tab=="ranks" and p.part.name=="Tables");p:turnTo("ladder");run(.1)
 	-- too far
 	local k=kits(2300);p,w,got=open(1600,900,k);assert(w.rows[5].can==false);w:choose(w.rows[5].id);run(1)
 	press("Return");w.button.Activated:Fire();assert(#got.sent==0 and w.goWord.Text=="Climb closer first" and not w.button.Active and w.go_.ImageTransparency>.4 and not w.goKey.cap.Visible)
@@ -493,7 +494,7 @@ test("still, a frame writes nothing but the living; opened again and again it ma
 end)
 
 -- ------------------------------------------------------------------ who holds it
-test("the board holds it: behind the switch, each of the two pages has its words, back goes where he came from",function()
+test("the board holds it: behind the switch, every word is his, none of the page before; back goes where he came from",function()
 	Config.UI4=true
 	table.clear(frames);table.clear(keys);hand("keys")
 	-- (the pages of the tests before this one are still up, and over it)
@@ -504,18 +505,20 @@ test("the board holds it: behind the switch, each of the two pages has its words
 	local b=Board.new(UI.kit,gui,function(a,d) table.insert(sent,{a,d}) end,ui)
 	b:show(kits(1262),"ladder");run(1)
 	assert(b.leaf and b.leaf:shown() and b:shown() and not b.root.Visible and b.path==nil)
-	-- the eight: the page before, and its tab comes back here
-	b.leaf.tabWords[2].button.Activated:Fire();assert(b.root.Visible and b.tab=="rivals" and not b.leaf:shown() and b:shown())
-	b.tabs.ladder.button.Activated:Fire();run(.5);assert(b.leaf:shown() and not b.root.Visible)
-	b:turn(1);assert(b.root.Visible and b.tab=="rivals");b:turn(-1);assert(b.leaf:shown() and not b.root.Visible)
+	-- (31/12, François: « je veux pas de mix entre l'ancien style de menu et le nouveau ») no word of it leads to the page before:
+	-- the tournament has its own (Client/CupEntry; the village's: tests/DuelEight)
+	for _,id in {"rivals","players","ranks","ladder"} do for _,q in b.leaf.tabWords do if q.id==id then q.button.Activated:Fire() end end;run(.2);assert(b.leaf:shown() and b.leaf.tab==id and not b.root.Visible,id) end
+	b:turn(1);assert(b.leaf.tab=="rivals" and not b.root.Visible);b:turn(-1);assert(b.leaf.tab=="ladder" and b.leaf:shown() and not b.root.Visible)
+	local entered=nil;ui.cupEntry={show=function(_,kit) entered=kit end,shown=function() return false end}
+	b:goTo("cup");assert(entered=="Lion" and not b:shown() and not b.root.Visible,"« Tournament » opens the page before");entered=nil;b:show(kits(1262),"cup");assert(entered=="Lion" and not b.root.Visible);b:show(kits(1262),"ladder");run(.3)
 	-- a pad's B, once; the village, since he came from there
 	press("ButtonB");assert(not b:shown() and not b.leaf:shown() and not b.root.Visible)
 	-- from his path: back to it, then to the village
 	b:show(kits(1262));assert(b.path and b.path:shown());b.path.otherButton.Activated:Fire();run(.5);assert(b.leaf:shown() and not b.path:shown())
 	b.leaf.backButton.Activated:Fire();assert(b.path:shown() and not b.leaf:shown());press("ButtonB");assert(not b:shown())
-	-- the page before, opened from his path: a pad's B goes back to it too
-	b:show(kits(1262));b.path.otherButton.Activated:Fire();run(.3);b.leaf.tabWords[2].button.Activated:Fire();assert(b.root.Visible and b.tab=="rivals")
-	press("ButtonB");assert(b.path:shown() and not b.root.Visible,"B leaves his path behind");press("ButtonB");assert(not b:shown())
+	-- another word, opened from his path: a pad's B goes back to it too
+	b:show(kits(1262));b.path.otherButton.Activated:Fire();run(.3);b.leaf.tabWords[2].button.Activated:Fire();assert(b.leaf.tab=="rivals")
+	press("ButtonB");assert(b.path:shown() and not b.leaf:shown() and not b.root.Visible,"B leaves his path behind");press("ButtonB");assert(not b:shown())
 	-- his fight goes, the page goes
 	b:show(kits(1262),"ladder");run(1);press("Return");assert(#sent==1 and sent[1][1]=="Rival" and not b:shown())
 	-- the news and the refusals reach whichever is open

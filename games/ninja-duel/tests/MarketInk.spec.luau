@@ -699,6 +699,21 @@ test("a name longer than its poster is written smaller; a price and its coin are
 	end)
 	item.name=was;assert(ok,err)
 end)
+test("his purse opens the shop on its Ryō, from any window; not while a question is asked",function()
+	for _,s in {{1600,900},{1920,1080},{1024,768},{1280,720},{844,390},{932,430},{667,375},{568,320}} do for _,sum in {0,1240,98765432} do
+		clear();hand(if s[2]<560 then "touch" else "keys");local opened=0
+		local k=kits();k.ryo=sum
+		local p=M.new(window(s[1],s[2]),nil,{purse=function() opened+=1 end});p:show(k);run(1.2)
+		local b=Gui.box(p.purse.button);local at=s[1].."x"..s[2]..", "..sum
+		assert(b.w>=44 and b.h>=43.5 and b.y>=0 and b.x+b.w<=s[1]+1,at..": "..b.x.." "..b.y.." "..b.w.." "..b.h)
+		local w=p.purse.word;assert(b.x<=p.purse.coin.AbsolutePosition.X and b.x+b.w>=w.AbsolutePosition.X+w.TextBounds.X-1,at..": it does not cover what is written")
+		for _,q in p.tabWords do local a=Gui.box(q.button);assert(a.x+a.w<=b.x+2.5 or a.y+a.h<=b.y+2.5,at..": « "..q.word.Text.." » is under his purse") end
+		w=p.purse.button;w.Activated:Fire();assert(opened==1,at)
+		p:hush(true);run(.1);assert(not w.Visible);w.Activated:Fire();assert(opened==1,"over a question");p:hush(false);p:hide()
+	end end
+	-- (the shop has it on its own page: no purse to press there)
+	clear();hand("keys");local p=M.new(window(1600,900),nil,{});p:show(kits());run(.6);assert(not p.purse.button.Visible);p:hide()
+end)
 test("at every window, the question and the receipt, with the longest of names and the largest of sums: inside, apart, readable",function()
 	-- the ones whose words are the longest
 	local long={TopHaori=true}

@@ -111,6 +111,16 @@ local function body(name)
 	return m
 end
 player.Character=body("ForgeStudio")
+-- (31/12) the village's own: the eight at home and the proctor, as the server puts them there. None on a duel's own server.
+if not opts.new and not opts.duel then
+	local HubMap=H.load("Shared/HubMap")
+	local folder,masters=Gui.new("Folder"),Gui.new("Folder");folder.Name="NinjaDuelHub";masters.Name="Masters";masters.Parent=folder
+	local function home(id,at) local m=body(id);m.Parent=masters;for _,p in m:GetChildren() do if p.ClassName=="Part" then p.CFrame=roblox.CFrame.new(HubMap.Origin+at);p.Position=HubMap.Origin+at end end end
+	for id,spot in HubMap.Masters do home(id,spot.at) end
+	home("Proctor",HubMap.Proctor.at)
+	local before=env.workspace.FindFirstChild
+	env.workspace.FindFirstChild=function(o,n,...) if n=="NinjaDuelHub" then return folder end;return if before then before(o,n,...) else nil end
+end
 if guest then guest.Character=body("KibaPlays") end
 -- the real server, on a profile kept in memory: what a page asks is answered as in the game
 local Progression=H.load("Server/Progression")
@@ -263,7 +273,7 @@ local function up() -- the pages that are there
 	at("market",ui.shopPanel.market);at("shop",ui.shopPanel.shop);at("old shop",ui.shopPanel,ui.shopPanel.root.Visible)
 	at("settings",ui.settings.page);at("old settings",ui.settings,ui.settings.root.Visible)
 	at("controls",ui.controlsSheet and ui.controlsSheet.page);at("entry",ui.cupEntry and ui.cupEntry.page);at("old entry",ui.cupEntry,ui.cupEntry~=nil and ui.cupEntry.root.Visible)
-	at("bracket",ui.cupScreen.page);at("lobby",ui.lobbyPanel);at("tables",ui.leaderboard);at("eight",hub.eight)
+	at("model",hub.model);at("bracket",ui.cupScreen.page);at("lobby",ui.lobbyPanel);at("tables",ui.leaderboard);at("eight",hub.eight)
 	at("map",hub.map,hub.map.root.Visible);at("outfits",ui.outfitPanel);at("wardrobe",ui.wardrobe);at("menu",hub.ink.menu4,hub.ink.menu4~=nil and hub.ink.menu4.open)
 	return table.concat(on," + ")
 end
@@ -273,7 +283,7 @@ local function village() return up()=="" and not hub.card.Visible and not hub.me
 local function home()
 	last=false
 	if current.phase~="Selection" then clock+=3;server:selection(who);run(.3) end
-	hub:hideCard()
+	hub:hideCard();if hub.model and hub.model:holds() then hub.model:hide(true);run(.1) end
 	for _=1,8 do
 		if village() then return end
 		if ui.dressing and ui.dressing:shown() then ui.dressing:close();run(1.5) end;if ui.dojo and ui.dojo:shown() then ui.dojo:close() end
@@ -394,6 +404,23 @@ function S.over(box,skip):string?
 		end end
 	end
 	for _,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled and not skip[g.Name] then go(g) end end
+	return out
+end
+-- (31/12, François : « je veux pas de mix entre l'ancien style de menu et le nouveau ») What is read on the screen in other letters
+-- than the DESIGN's (Inter, Client/Ink): {["Page/Part « words »"]=the letters}.
+function S.old():{[string]:string}
+	local out={}
+	local function go(o,path)
+		for _,c in o:GetChildren() do if c:IsA("GuiObject") and c.Visible then
+			local at=path.."/"..c.Name
+			if (c.ClassName=="TextLabel" or c.ClassName=="TextButton" or c.ClassName=="TextBox") and c.Text~="" and c.TextTransparency<.9 then
+				local face=c.FontFace;local family=if face then tostring(face.Family) else nil
+				if not (family and string.find(family,"12187365364",1,true)) then out[(string.gsub(at,"%d+","#")).." « "..string.gsub(string.sub(c.Text,1,40),"%d+","#").." »"]=family or c.Font.Name end
+			end
+			go(c,at)
+		end end
+	end
+	for _,g in screens:GetChildren() do if g.ClassName=="ScreenGui" and g.Enabled then go(g,g.Name) end end
 	return out
 end
 S.under,S.buttons,S.tap=under,buttons,tap

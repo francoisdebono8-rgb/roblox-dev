@@ -458,16 +458,37 @@ function Board:leafOf()
 		local ok,made=pcall(function()
 			return require(script.Parent.DuelPage).new(self.root.Parent,require(script.Parent.Glass).of(self.root.Parent),{
 				back=function() self:back() end,before=function(tab) self:goTo(tab) end,send=function(sent) self:press({send=sent}) end,
-				-- (27/12, « Players ») who is online, the page before for a friend's code (it is not drawn yet), a duel that begins
-				lobby=function() return self.ui and self.ui.lobbyPanel end,code=function() self:before("players") end,gone=function() self:hide() end})
+				-- (27/12, « Players ») who is online, a duel that begins
+				-- (31/12, « The eight ») where one of them stands: the village's map says it
+				where=function(id) self:hide();if self.ui and self.ui.showWhere then self.ui.showWhere(id) end end,
+				lobby=function() return self.ui and self.ui.lobbyPanel end,gone=function() self:hide() end})
 		end)
 		if not ok then warn("[DuelPage] "..tostring(made)) end
 		self.leaf=ok and made or false
 	end
 	return if on and self.leaf then self.leaf else nil
 end
+-- (31/12, the DESIGN: « Tournament ouvre inscription ») With his screens on, the tournament has its own page: what he takes into it
+-- (Client/CupEntry); the week he has won it, its host waits for him (Client/ModelInk); with no kit yet, the three who wait at the
+-- gate. true: it is one of those.
+function Board:enter():boolean
+	local leaf=self:leafOf()
+	if not leaf then return false end
+	local kits=self.kits
+	local kit=Board.kitOf(kits)
+	if not kit then
+		if leaf:shown() then leaf:turnTo("rivals") else leaf:show(kits,"rivals") end
+		leaf:notice("Choose your inspiration first, at the gate")
+		return true
+	end
+	self:hide()
+	if MastersView.week(kits)=="final" and self.ui and self.ui.talkTo then self.ui.talkTo("Host") return true end
+	if self.ui and self.ui.cupEntry then self.ui.cupEntry:show(kit,kits.trees and kits.trees[kit]) end
+	return true
+end
 -- One word of the page to another, whichever of the two pages has it.
 function Board:goTo(tab)
+	if tab=="cup" and self:enter() then return end
 	local leaf=self:leafOf()
 	if leaf and leaf.NEW[tab] then
 		if self.root.Visible then self.root.Visible=false;self:clearBodies() end
@@ -478,16 +499,11 @@ function Board:goTo(tab)
 	self.tab=tab
 	self:draw();self:focus()
 end
--- The page before, for something the new one does not have.
-function Board:before(tab)
-	if self.leaf then self.leaf:hide() end
-	self.tab=tab
-	self:build();self.note.Text="";self.root.Visible=true
-	self:draw();self.page.Position=UDim2.fromScale(.5,.5);self.root.BackgroundTransparency=.45
-	self:focus()
-end
 -- Back: to his path when he came from it, else to the village.
 function Board:back()
+	-- (a friend's code he was typing: that first)
+	local part=self.leaf and self.leaf:shown() and self.leaf.part
+	if part and part.back and part:back() then return end
 	local path=self.from=="path" and self.path
 	local there=path and not path:shown()
 	self:hide()
@@ -496,6 +512,7 @@ end
 function Board:show(kits,tab,from)
 	self.kits=kits or self.kits
 	self.from=from
+	if tab=="cup" and self:enter() then return end
 	if tab==nil and not MastersView.firstDuel(self.kits) and Board.kitOf(self.kits) then
 		local path=self:pathOf()
 		if path then path:show(self.kits) return end
@@ -549,8 +566,10 @@ end
 function Board:press(item)
 	if not item or not item.send then return end
 	self.send(item.send[1],item.send[2])
-	if item.send[1]~="SelectKit" then self:hide() end
+	if not Board.STAYS[item.send[1]] then self:hide() end
 end
+-- (what is answered on the page itself; a code that is right begins a duel, and that closes everything: Client/HubClient)
+Board.STAYS={SelectKit=true,Join=true}
 Board.SUB={ladder="Ninja of the village, played by the computer. Beat them and climb.",rivals="Pick one of the eight. Your rank does not move here.",players="Real players, in this village or another. Your rank moves too.",cup="Eight ninja, one winner.",ranks="Where you stand among the players."}
 function Board:draw()
 	local L=self.L

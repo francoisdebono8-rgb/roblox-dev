@@ -90,6 +90,49 @@ function V.action(kits,id)
 		note=string.format("%s OPENS UP TO WHOEVER IS LEVEL %d WITH %s (YOU: LEVEL %d).",who,Masters.levelFor(Masters.Need),from,Masters.level(m.best or 0))}
 end
 
+-- (31/12, the DESIGN: the page « choix-maitre » for a master at home) What stands between him and this kit, or where he is with it:
+-- one sentence, read under what the master says. Names in capitals: the page writes them as names (Client/ModelInk.plain).
+function V.asks(kits,id)
+	if id=="Proctor" then return "Win it, and the Ōtsutsuki comes down to face you." end
+	local status=V.status(kits,id)
+	if status=="loading" then return "One moment, your kits are on their way." end
+	if status=="starter" then return "Your first kit. The others come from their own masters." end
+	if status=="starterLocked" then return "He comes later. First, choose one of the three at the gate." end
+	if status=="owned" then
+		local level=Masters.level(kits.mastery and kits.mastery[id] or 0)
+		local need=Masters.levelFor(Masters.Need)
+		local here="You are level "..level.." with his kit."
+		local left={}
+		for _,other in V.leadsTo(id) do if not kits.owned[other] then table.insert(left,other) end end
+		if #left==0 then return here end
+		local who=if #left==1 then name(left[1]) else ({"","two","three","four","five","six","seven"})[#left].." more masters"
+		return here..(if level<need then " At level "..need..", "..who.." will duel you." else " You can duel "..who.." now.")
+	end
+	local m=kits and kits.masters and kits.masters[id] or {}
+	if status=="master" then return "Beat him with "..name(m.via).." and his kit is yours." end
+	if status=="open" then return "" end
+	local rule=Masters.Map[id]
+	return string.format("First, level %d with %s. You are level %d.",Masters.levelFor(Masters.Need),if rule then string.gsub(names(rule.from)," OR "," or ") else "his inspiration",Masters.level(m.best or 0))
+end
+
+-- (31/12, Client/DuelEight) The same in a few words, for a line beside his name: one other name at most.
+function V.short(kits,id)
+	local status=V.status(kits,id)
+	if status=="loading" or status=="open" then return "" end
+	if status=="starter" then return "He waits for you at the gate" end
+	if status=="starterLocked" then return "First, one of the three at the gate" end
+	if status=="owned" then return "His kit is yours, level "..Masters.level(kits.mastery and kits.mastery[id] or 0) end
+	local m=kits.masters and kits.masters[id] or {}
+	if status=="master" then return "Beat him with "..name(m.via).." for his kit" end
+	-- (the one of his kits that is the furthest on the way there, else the first of the rule)
+	local best,far=nil,-1
+	for _,from in Masters.Map[id] and Masters.Map[id].from or {} do
+		local v=kits.owned and kits.owned[from] and (kits.mastery and kits.mastery[from] or 0) or -1
+		if best==nil or v>far then best,far=from,v end
+	end
+	return "Level "..Masters.levelFor(Masters.Need).." with "..(if best then name(best) else "his inspiration").." first"
+end
+
 -- (14/11, new player's walk) The first kit taken, its first duel not fought
 -- yet: that kit's id, else nil. The master's card offers YOUR FIRST DUEL and
 -- Konoha's goal and marker point at him until the duel is fought.
@@ -229,6 +272,15 @@ function V.proctor(kits)
 		note="WIN IT, AND THE ŌTSUTSUKI COMES DOWN TO FACE YOU",
 		primary={label="ENTER THE TOURNAMENT",send={"CupStart",{player=kits.selected}}},
 		second={label="OTHER DUELS",board=true},
+	}
+end
+
+-- (31/12) The tournament's host, the week he has won it: what he says, one thing to do. nil otherwise.
+function V.host(kits)
+	if V.week(kits)~="final" then return nil end
+	return {
+		line="You went through all of them. So it is my turn.",note="Two rounds, and he fights as nobody here does.",
+		primary={label="FACE THE ŌTSUTSUKI",send={"StoryFinal",{page=true}}},
 	}
 end
 

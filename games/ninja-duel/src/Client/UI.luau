@@ -1820,6 +1820,19 @@ function UI:setKits(kits)
 	end
 	self.kitsSeeded=true
 end
+-- (31/12, the DESIGN) He waits for another player. His screens on, no box: he walks the village meanwhile and one line says it
+-- (Client/HubClient.sayWait); on a duel's own server there is no village to walk: the night, and that line.
+UI.NIGHT=Color3.fromHex("#141A30")
+function UI:showQueue(on:boolean)
+	local inked=require(script.Parent.PageKit).enabled()
+	self.queue.Visible=on and not inked
+	local night=on and inked and workspace:FindFirstChild("NinjaDuelHub")==nil
+	if night and not self.waitNight then
+		local sheet=Glass.sheet(self.gui,"NinjaDuelWaitNight",-1)
+		self.waitNight=frame(sheet or self.gui,UDim2.fromScale(0,0),UDim2.fromScale(1,1),UI.NIGHT,0)
+	end
+	if self.waitNight then self.waitNight.Visible=night end
+end
 -- Roster, online waiting screen and online pick (the roster in versus mode).
 function UI:lobby(data)
 	local online=data.online
@@ -2498,7 +2511,7 @@ function UI:render(data)
 	if bars and data.ko and data.phase=="Duel" then pcall(function() bars:Destroy() end);bars=nil end
 	-- (26/12, Server/LastJutsu) the round of one jutsu is announced with his techniques in sight: he picks one of them
 	self.hud.Visible=UI.hudShown(data.phase,introActive and not data.lastJutsu,bars~=nil,data.ko)
-	self.queue.Visible=data.phase=="Queue"
+	self:showQueue(data.phase=="Queue")
 	if data.phase=="Queue" and self.chooser==nil then self:choicePage() end
 	if self.screenFx then self.screenFx.Visible=data.phase=="Duel" and not introActive and not (FXKit and FXKit.calm) end
 	local poster=if introActive or self.poster then self:openScreen() else nil
@@ -2527,7 +2540,7 @@ function UI:render(data)
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
 		local target=if chooses then nil elseif data.phase=="Selection" or data.phase=="Pick" then self.startButton elseif data.phase=="Result" then (if UI.noAgain(data) then self.rosterButton else self.rematchButton)
-			elseif data.phase=="Queue" then self.cancelButton else nil
+			elseif self.queue.Visible then self.cancelButton else nil
 		-- Only a button that is on screen can take the focus (the engine warns
 		-- "invalid GuiObject" otherwise): wait the frame the screen appears in.
 		local phase=data.phase

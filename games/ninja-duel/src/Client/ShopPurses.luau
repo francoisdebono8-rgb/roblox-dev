@@ -83,12 +83,26 @@ function P.new(page)
 	-- (on a phone the second way is a word at the foot, after what is said)
 	self.ask=F.words(root,14.5,"half",P.PALE,{Name="Ask",Text="I have a code",ZIndex=6});self.askButton=page:press("Ask",function() self:second() end,root)
 	-- what he types on
-	self.note=K.make("Frame",root,{Name="Note",BackgroundTransparency=1,Size=UDim2.fromOffset(10,10),Visible=false,ZIndex=6})
-	self.shade,self.linen=Pan.new(self.note,P.SHADE,6),Pan.new(self.note,C.linen,7)
-	self.field=K.make("TextBox",self.note,{Name="Field",BackgroundTransparency=1,Text="",PlaceholderText="Type it here",PlaceholderColor3=C.soft,TextColor3=C.ink,FontFace=I.FONT.strong,TextSize=24,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=9})
+	self.note,self.shade,self.linen,self.field=P.typed(root,function() if self.typing then self:go() end end)
 	self.told=F.words(root,19,"half",C.ivory,{Name="Told",ZIndex=6})
-	pcall(function() self.field.FocusLost:Connect(function(enter) if enter and self.typing then self:go() end end) end)
 	return self
+end
+-- The linen he types on, and its field (a friend's code is typed on the same one: Client/DuelPeople). `enter`: he has pressed it.
+function P.typed(root,enter)
+	local note=K.make("Frame",root,{Name="Note",BackgroundTransparency=1,Size=UDim2.fromOffset(10,10),Visible=false,ZIndex=6})
+	local shade,linen=Pan.new(note,P.SHADE,6),Pan.new(note,C.linen,7)
+	local field=K.make("TextBox",note,{Name="Field",BackgroundTransparency=1,Text="",PlaceholderText="Type it here",PlaceholderColor3=C.soft,TextColor3=C.ink,FontFace=I.FONT.strong,TextSize=24,ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=9})
+	pcall(function() field.FocusLost:Connect(function(entered) if entered then enter() end end) end)
+	return note,shade,linen,field
+end
+-- `at`: {x, y} px; N: {…, w, h, size} (a mock-up's).
+function P.layTyped(note,shade,linen,field,L,at:{number},N:any)
+	local px=L.px
+	local w,h=px(N[3]),math.max(px(N[4]),44)
+	note.Position=UDim2.fromOffset(at[1],at[2]);note.Size=UDim2.fromOffset(w,h)
+	shade:lay(px(4),px(6),w,h);linen:lay(0,0,w,h)
+	field.TextSize=L.size(N[5]);field.Position=UDim2.fromOffset(px(18),0);field.Size=UDim2.fromOffset(w-px(36),h-px(6))
+	return w,h
 end
 function P:linenOf(i:number)
 	local q=self.hung[i]
@@ -232,10 +246,7 @@ function P:lay(L)
 	local N=M.code
 	self.note.Visible=typing;self.told.Visible=typing and self.heard~=nil
 	if typing then
-		local w,h=px(N[3]),math.max(px(N[4]),44)
-		self.note.Position=UDim2.fromOffset(right(N[1]),mid(N[2]));self.note.Size=UDim2.fromOffset(w,h)
-		self.shade:lay(px(4),px(6),w,h);self.linen:lay(0,0,w,h)
-		self.field.TextSize=size(N[5]);self.field.Position=UDim2.fromOffset(px(18),0);self.field.Size=UDim2.fromOffset(w-px(36),h-px(6))
+		local w,h=P.layTyped(self.note,self.shade,self.linen,self.field,L,{right(N[1]),mid(N[2])},N)
 		if self.heard then
 			if K.fit(self.told,self.heard.words,size(N[8]),w) then self.again=true end
 			put(self.told,right(N[6]),mid(N[2])+h+px(N[7]-N[2]-N[4]),self.told.TextSize);self.told.TextColor3=if self.heard.ok then C.ivory else P.PALE

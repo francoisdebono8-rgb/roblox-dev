@@ -252,6 +252,12 @@ function Menu:build()
 	edged(I.text(who,(Players.LocalPlayer and Players.LocalPlayer.DisplayName) or "",fs(if phone then 15 else 22),"strong",C.ivory,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*.12)),ZIndex=49}))
 	self.rank=edged(I.text(who,"",fs(if phone then 13 else 16),"half",C.haze,{Position=UDim2.fromOffset(px(p[3]*1.24),px(p[3]*(if phone then .58 else .54))),ZIndex=49}))
 	who.Activated:Connect(function() if self.actions.ranks then self.actions.ranks() end end)
+	-- (31/12, the DESIGN: « le torii en haut à gauche ») a finger's way out: the gate, back to the street
+	if phone then
+		local g=math.max(px(p[3]*1.18),K.LEAST.touch)
+		local gate=K.make("TextButton",who,{Name="Gate",AutoButtonColor=false,Text="",BackgroundTransparency=1,Selectable=false,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(px(p[3]/2),px(p[3]/2)),Size=UDim2.fromOffset(g,g),ZIndex=51})
+		gate.Activated:Connect(function() if self.open and self.actions.toggle then self.actions.toggle() end end)
+	end
 	-- his purse
 	self.purse=I.text(hold,"",fs(if phone then 16 else 23),"strong",C.ivory,{AnchorPoint=Vector2.new(1,0),TextXAlignment=Enum.TextXAlignment.Right,Position=UDim2.fromOffset(W-px(L.purse),px(if phone then 17 else 41)),ZIndex=46})
 	self.coin=I.sign(hold,"shop",px(if phone then 21 else 28),C.ivory,{AnchorPoint=Vector2.new(1,0),ZIndex=46})

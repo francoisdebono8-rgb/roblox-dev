@@ -14,7 +14,7 @@ local at,stand=S.at,S.stand
 local Talk=H.load("Client/TalkInk")
 local function up()
 	local on={};local function add(name,is) if is then table.insert(on,name) end end
-	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("model",hub.model and hub.model:shown());add("card",hub.card.Visible);add("talk",Talk.on())
+	add(S.up(),S.up()~="");add("creation",ui.creator:shown());add("card",hub.card.Visible);add("talk",Talk.on())
 	return table.concat(on," + ")
 end
 local VILLAGE={"B","N","M","Escape","Backspace","ButtonB","DPadUp","DPadDown"}

@@ -5,6 +5,8 @@ return {
 	-- Dressing): off until François validates them; the lab turns them on with
 	-- the workspace attribute NinjaUI4 (Studio only).
 	UI4 = false,
+	-- (31/12, François) Roblox's chat between players, in the village only (Client/VillageChat).
+	VillageChat = true,
 	-- (26/12) the duel's screen goes out with them (Client/FightHud); false: the menu and the village without it.
 	UI4Fight = true,
 	-- (26/12) one round each: in the one that decides, each has one jutsu, once (Server/LastJutsu). Off until it has

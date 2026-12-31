@@ -457,6 +457,17 @@ local function duels(tab)
 		if not bodies[id] then local q=Rivals.of(id);bodies[id]=figure(rgb(table.unpack(Rivals.SKINS[q.skin])),tone(q.look.hairColor,"Hair"),tone(q.look.top),tone(q.look.bottom));stand(bodies[id]) end
 		return bodies[id]
 	end
+	-- (31/12, « The eight » : ND_UI_ONGLET=rivals) les huit, chez eux ; il en a battu trois et en possède deux
+	local Fighters=H.load("Shared/Fighters")
+	Cast.master=function(id)
+		if not bodies[id] then local c=Fighters[id] and Fighters[id].Color or {90,96,120};bodies[id]=figure(rgb(236,200,160),rgb(60,46,40),rgb(c[1],c[2],c[3]),rgb(48,54,78));stand(bodies[id]) end
+		return bodies[id]
+	end
+	if tab=="rivals" and case~="sans" then
+		k.owned={Lion=true,Leaf=true};k.mastery={Lion=310,Leaf=40};k.masters={}
+		for i,id in H.load("Shared/BetaRoster") do k.masters[id]={ready=i%3==2,via="Lion",best=if i%2==0 then 310 else 40} end
+		k.challenges8={beaten={Lion=true,Leaf=true,Sand=true},count=3,need=8,order=H.load("Shared/BetaRoster")}
+	end
 	local me=figure(rgb(236,200,160),rgb(92,62,46),rgb(44,56,110),rgb(48,54,78));stand(me);player.Character=me
 	local b=ui.duelBoard or H.load("Client/DuelBoard").new(UI.kit,ui.gui,function() end,ui)
 	b:show(k,tab)
@@ -484,8 +495,8 @@ local function duels(tab)
 	return ui
 end
 -- (27/12) les joueurs en ligne (Client/DuelPeople) : ND_UI_CAS : « dessin » (la maquette), « vide », « attente » (il a demandé), « occupe »,
--- « muet » (ne pas déranger, allumé), « onze » (deux pages), « longs » (longs noms, un autre alphabet), « dit » (la réponse du serveur) ;
--- ND_UI_CHOIX (le rang de celui qu'il regarde)
+-- « muet » (ne pas déranger, allumé), « onze » (deux pages), « longs » (longs noms, un autre alphabet), « dit » (la réponse du serveur),
+-- « code », « refus » (le code d'un ami) ; ND_UI_CHOIX (le rang de celui qu'il regarde)
 local function people()
 	for _,n in {"InkData","InkArt","InkArt1","InkArt2","InkArt3","InkArt4","InkArt5","InkDuel","InkPictures","MenuPoses","PageActor","MovePreview","FightBody","InkBody","FaceCam","FightPoster","FightEnd"} do H.load("Client/"..n) end
 	H.load("Shared/Config").UI4=true
@@ -523,6 +534,8 @@ local function people()
 	if case=="occupe" then pick=4 end
 	if pick and list[pick] then page.part:choose(list[pick].id) end
 	if case=="dit" then page.part:notice("MIMI_LUNE DOES NOT WANT TO BE DISTURBED") end
+	-- (31/12) « code » : il tape le code d'un ami ; « refus » : le serveur n'en connaît pas
+	if case=="code" or case=="refus" then page.part:type_(true);page.part.field.Text=if case=="refus" then "4821" else "";if case=="refus" then page.part:notice("NO PRIVATE DUEL WITH THIS CODE") end end
 	local at=tonumber(process.env.ND_UI_APRES or "") or 9
 	page.t0,page.t1=os.clock()-at,os.clock()-at;page.part.since=os.clock()-at;page.part.openedAt=os.clock()-at
 	for _,q in page.part.cells do q.at=os.clock()-at end
