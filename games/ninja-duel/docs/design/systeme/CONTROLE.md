@@ -82,6 +82,28 @@ Le téléphone n'a pas été revu dans Studio pour ces trois-là.
 
 Le grand carrefour est bien au centre mesuré (0, -2800) et le toit de l'hôpital sur la terrasse. Le long de l'avenue plutôt qu'en travers : meilleur que ma proposition, on part face au grand arbre. **La forêt n'est pas encore commencée.**
 
+### 6 quater. Le tableau de la bêta (31/12, version `3d085610`)
+
+Dessin validé contre vrai code (`tools/design/controle/tout.py`), puis regardé. **TECHNICAL** : la colonne Studio se remplit au créneau du DESIGN, `UI4` allumé.
+
+| Écran | Ordinateur | Téléphone | Studio |
+|---|---|---|---|
+| chargement, annonces, défi, question, dialogue, voyou | PASS | PASS | chargement, dialogue, question : PASS le 27/12, ordinateur |
+| création, choix du modèle à l'arrivée | PASS | PASS | à voir |
+| menu, duels, joueurs, classement | PASS | PASS | menu : vu le 27/12 ; le reste à voir |
+| qui se bat (combattants), affiche, combat, premier combat | PASS | PASS | combat : vu le 27/12 ; affiche : mauvais nom corrigé depuis, à revoir |
+| victoire, défaite, passage de rang, niveau, nouvelle, ton chemin | PASS | PASS | victoire, niveau : vus le 27/12 ; le reste à voir |
+| marché, achat | PASS | PASS (sept mots plus serrés, accepté) | à voir |
+| techniques (trois planches validées le 27/12) | PASS | PASS | à voir |
+| tournoi, inscription | PASS | PASS | à voir |
+| réglages, commandes | PASS | PASS | à voir |
+| boutique en Robux | PASS | PASS | **hors de la bêta** (aucun produit) |
+| **un maître chez lui, le surveillant** | **FAIL** | **FAIL** | ancienne carte ; page `choix-maitre`, DEV, P0 |
+| **l'attente d'un autre joueur** | **FAIL** | **FAIL** | ancienne carte ; ligne `annonces` tenue, DEV, P0 |
+| **« The eight »** | **FAIL** | **FAIL** | ancienne page, deux portraits mal cadrés ; mur de lin, DEV |
+| **« Tournament » dans les duels** | **FAIL** | **FAIL** | ancienne page ; ouvrir `inscription` ou `tournoi`, DEV |
+| **le code (« I have a code »)** | **FAIL** | **FAIL** | hors d'atteinte sans la boutique en Robux ; au marché, DEV, P0 |
+
 Ce contrôle ne juge ni les personnages, ni le décor, ni le mouvement.
 
 ## 7. Rien ne dépend de la machine de DESIGN

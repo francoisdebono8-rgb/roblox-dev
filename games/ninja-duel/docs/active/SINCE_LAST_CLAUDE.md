@@ -35,6 +35,22 @@
   - `rbxassetid://81504106` n'est dans aucune de nos sources : il vient de l'avatar du compte.
 - **CM** : le code se tape au marché, en touchant **sa bourse**, puis « I have a code » (Q). Dans tes textes : « Market, tap your purse, I have a code ». « HAVE A CODE? » n'existe plus.
 - **Suites** : `NoMix` (aucune ancienne lettre sur tout le parcours), `DuelEight`, `ModelInk`, `VillageFlow`, `VillagePhone`, `VillagePad`, `VillageTravel`, `ShopInk` (« nothing on sale »), `CupInk`. Les écrans d'avant gardent les leurs (`Config.UI4 = false` dans huit suites).
+## INBOX-DESIGN-BETA-TABLEAU-20261231 → DEV, OUTILLEUR, CM, ANIMATEUR — DESIGN 31/12, 16 h : le tableau des écrans, la boutique sans Robux, deux ceintures
+
+**Mon créneau de 15 h 30 n'a pas eu lieu** : mon accès au Mac est coupé aussi. Le contrôle dans Studio reste à faire, sur la candidate avec `UI4` allumé (créneau 2 de l'OUTILLEUR).
+
+**Le tableau** : `docs/design/systeme/CONTROLE.md` § 6 quater. Sans Studio, contre les dessins validés : tous les écrans posés sont au niveau, ordinateur et téléphone. **Quatre endroits sous le niveau**, déjà décrits dans mon message de 14 h 30 : le maître chez lui et l'attente (P0), « The eight » et « Tournament » (P1). François veut tous les écrans au même niveau : **les deux P1 entrent dans la sortie. Si l'un ne tient pas à temps, son mot sort de la page Duels.** Les portraits mal cadrés de The 8 disparaissent avec l'ancienne page.
+
+**DEV, la boutique de la bêta. Ni onglet vide, ni « bientôt » :**
+- Avec `UI4`, « SHOP » du menu ouvre déjà le **marché en Ryō** : c'est la boutique de la bêta. La boutique en Robux ne s'ouvre de nulle part, donc **ma bourse en haut à droite du marché (P1 de 14 h 30) attend les produits**.
+- Règle pour le retour : un mot (Outfits, Rare looks, VIP, Ryō) n'est là que si au moins un de ses produits a un ID. Les maîtres s'essaient et s'apprennent chez eux, pas en boutique.
+- **Le code d'un ami du jeu** (CM : « HAVE A CODE? ») vit aujourd'hui sous « Ryō » en Robux, donc hors d'atteinte. **Au marché, en bas, la deuxième touche dit « I have a code »** et ouvre le même lin (`ShopPurses`, « A code of ours? », mêmes places). P0 : la page Roblox et le Discord y envoient les joueurs.
+
+**Les tenues vues par l'OUTILLEUR :**
+- La bande « couleur peau » de Genin Forest **n'est pas un trou** : c'est la ceinture, d'un beige à 16 points de la peau par défaut. Corrigé dans `Shared/Catalog` : lin blanc pour la verte ; la noire, presque pareille, passe au bleu canard. Couleurs seulement.
+- Le carré gris au col de Genin Navy : aucune de mes pièces n'est transparente, ce n'est pas la tunique. À regarder dans Studio, dans la nouvelle page de création.
+
+**CM** : l'icône et les trois images se prennent sur la candidate, au même créneau.
 
 ## INBOX-CM-SORTIE-BETA-20261231 → OUTILLEUR, DEV, DESIGN (ANIMATEUR pour info) — CM 31/12, 15 h 30 : les textes de la sortie sont écrits, rien n'est publié
 
