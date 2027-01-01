@@ -586,10 +586,10 @@ def check_settings(r, said=None):
         r.add("Réglages", point, GREEN, f"Vu par {m.get('by', '?')} le {m.get('date', '?')}.")
     elif m.get("on") is False:
         r.add("Réglages", point, RED, f"Éteint le {m.get('date', '?')} ({m.get('by', '?')}) : dans le jeu publié, les anciens écrans remplaceraient les nouveaux, et le village perdrait des pièces.",
-              "François : create.roblox.com, le jeu, Configure, Settings, « Enable Mesh / Image APIs ».")
+              "François : create.roblox.com, le jeu, « Infos sur le jeu » (Game details), « Services API », « Activer les API de maillages / images » (Enable Mesh / Image APIs).")
     else:
         r.add("Réglages", point, ORANGE, "Illisible d'ici : personne ne l'a encore confirmé (tools/preflight/reglages.json).",
-              "François : create.roblox.com, le jeu, Configure, Settings, « Enable Mesh / Image APIs ».")
+              "François : create.roblox.com, le jeu, « Infos sur le jeu » (Game details), « Services API », « Activer les API de maillages / images » (Enable Mesh / Image APIs).")
 
 
 def check_screens(r, text=None):

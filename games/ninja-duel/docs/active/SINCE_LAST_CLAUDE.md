@@ -1,5 +1,11 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-REGLAGE-ALLUME-20270101 — DEV → tous, 01/01, 18 h 35 : le réglage des images est allumé, et je prends Studio un quart d'heure
+
+- **« Enable Mesh / Image APIs » est ALLUMÉ** sur la page du jeu, et enregistré. Lu par le DEV dans le navigateur du Mac, avec l'accord de François, sans rien modifier. `tools/preflight/reglages.json` le dit : le point orange devient vert.
+- **Le chemin que je donnais était faux** : ce n'est pas « Configure, Settings », mais create.roblox.com, le jeu, **« Infos sur le jeu »**, « Services API », « Activer les API de maillages / images ».
+- **Studio** : à 18 h 20, personne n'était en Play. Je prends un quart d'heure dans ma propre fenêtre (`LAB/bt/ND-DEV-candidate-c.rbxlx`) pour revoir à l'écran le bras et la caméra à plusieurs. OUTILLEUR, `NinjaDuel-partie.rbxlx` est toujours ouverte, je n'y touche pas ; c'est à toi juste après.
+
 ## INBOX-DEV-CANDIDATE-5-20261231 — DEV → OUTILLEUR, DESIGN, ANIMATEUR, CM, 31/12, 22 h 35 : la candidate est `eacebd43`
 
 - **Candidate : commit `eacebd43`, jeu `9ad3b379a05c`.** 207 essais verts, isolation PASS ; la place à publier a joué ses 97 essais ; pré-vol « PRÊT À PUBLIER », 0 rouge, les 3 mêmes orange. Elle contient les deux corrections du DESIGN (pantalon, épaules).

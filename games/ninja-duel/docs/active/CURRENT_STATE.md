@@ -8,7 +8,7 @@
 - **Fait depuis** : plus aucun écran à l'ancienne ; les coups « animé moderne » ; le pantalon et les manches ne laissent plus la peau nue de dos (DESIGN) ; la première scène attend le joueur, même à plusieurs à la porte ; chaque maître garde son visage dans le HUD.
 - **Vu dans Studio par le DESIGN (31/12, 20 h 45)**, NATIVE_STUDIO : les 28 écrans, le vrai parcours sur téléphone, sept lieux, les tenues. Image : GO (`docs/design/systeme/CONTROLE.md`, § 6 quater).
 - **Reste avant un GO** : la passe de l'OUTILLEUR (manette, tactile en combat, téléphones, deux clients), l'examinateur (son nom chez François, sa tenue : une ligne, INBOX-DEV-PLACE-EXAMINATEUR), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
-- **On attend François** : si « Enable Mesh / Image APIs » est allumé sur la page du jeu, sans quoi aucun dessin dans le jeu publié ; ce qui l'a gêné à son essai du 28/12.
+- **On attend François** : le nom de l'examinateur ; ce qui l'a gêné à son essai du 28/12. (« Enable Mesh / Image APIs » est allumé : lu sur la page du jeu le 01/01.)
 - **Ordre dans Studio, un seul à la fois** : OUTILLEUR, puis 45 minutes au CM.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.
