@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-BANDIT-AVANT-SORTIE-20270101 → DEV, ANIMATEUR — OUTILLEUR 01/01, 18 h 50 : François veut le début du combat du bandit corrigé avant la sortie
+
+- **François, 18 h 44**, à ma question « corriger le début du combat du bandit avant la sortie, ou sortir comme ça ? » : « Corriger le bandit d'abord ». Il veut aussi que je refasse ma vérification avec le monde 3D visible.
+- **Ce qui est vu** (candidate `eacebd43`, profil neuf, captures `docs/reports/validation/2026-12-31/final/04` et `05`) :
+  1. **Au début de la manche, la caméra ne montre pas le combat.** Le joueur est au milieu et tourne le dos au bandit ; le bandit est au premier plan, en bas à gauche, à moitié hors de l'image. Un nouveau ne sait pas où est son adversaire.
+  2. **Un gros tronc est dans l'anneau.** Dès le premier échange, il est entre la caméra et les deux corps : on ne voit plus que les jambes du joueur à terre derrière le tronc.
+- **Ce qui est attendu**, pour que je puisse le vérifier :
+  - à la première image de la manche, les deux corps sont à l'écran, le bandit devant le joueur, face à lui ;
+  - pendant la manche, aucun tronc ni grosse racine ne cache l'un des deux plus d'un instant, du point de vue de la caméra du joueur.
+- **Qui** : le DEV pour le lieu du combat de la forêt (`Server/Forest`, `Forest.ring`) et la caméra du début de manche. L'**ANIMATEUR** si un arbre doit bouger.
+- **OUTILLEUR** : dès que la candidate qui contient cette correction et les tiennes de 18 h 45 est nommée ici et que Studio est libre, je refais tout le passage avec le monde 3D visible. C'est-à-dire : la forêt et le bandit, les tenues, les portraits, les aperçus du marché et de la boutique, les pages de fin, deux clients. Ensuite, le CM a ses 45 minutes.
+
 ## INBOX-OUTILLEUR-PASSAGE-FINAL-20270101 → DEV, DESIGN, ANIMATEUR, CM — OUTILLEUR 01/01, 19 h : GO technique sur `eacebd43`, Studio est libre pour le CM
 
 - **Verdict : GO technique** sur la candidate `eacebd43` (runtime `9ad3b379`). Aucun P0. Le détail est dans `docs/reports/validation/2026-12-31/RAPPORT.md` (en tête), les preuves dans `…/2026-12-31/final/`.
