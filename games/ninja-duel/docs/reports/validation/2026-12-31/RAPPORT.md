@@ -1,5 +1,32 @@
 # Validation de la bêta — rapport unique (OUTILLEUR)
 
+## Passage refait, 01/01/2027, 22 h 20 à 23 h, monde 3D visible : GO technique sur `1e0ed742`
+
+Tête de la branche commune : **`1e0ed742`, runtime `9c69c6983216`**. C'est la correction du bandit et des corps par le DEV.
+- La console dit `release @ 1e0ed742`. La CI est verte sur ce commit.
+- Le DEV ne l'avait pas encore vue à l'écran. **Ce passage est cette vue.** Au DEV de la nommer candidate.
+- Une seule Studio en Play, la mienne, donc le monde 3D était visible tout du long. Preuves : `final2/`.
+
+| # | Essai | Résultat | Preuve |
+|---|---|---|---|
+| G1 | Le joueur est habillé dès la première image de la forêt | PASS | `final2/01` |
+| G2 | **Début du combat du bandit** : le bandit est face au joueur, les deux à l'écran, à la première image de la manche | PASS (corrige F10) | `final2/02` |
+| G3 | Pendant la manche, aucun tronc dans l'anneau ne cache un des deux ; l'impact et le K.O. se voient | PASS (corrige F10) | `final2/03`, `04`, `05` |
+| G4 | Création en 3D : le perso, les coiffures et les tenues en vignettes | PASS | `final2/06` |
+| G5 | Genin Forest : ceinture blanche, plus de bande couleur peau | PASS (corrige le n° 29) | `final2/07` |
+| G6 | Porte : l'Ōtsutsuki dans l'image, page de conversation, pas de bras du joueur dans le cadre | PASS | `final2/08` |
+| G7 | Choix du maître en 3D, premier duel, victoire avec le portrait du joueur habillé | PASS | `final2/09`, `11` ; robot `joueur`, 38,5 s |
+| G8 | Marché : les six aperçus portés par le joueur | PASS | `final2/12` : à l'ouverture, les cartes restent vides 1 à 2 s (P2, DEV) |
+| G9 | « No such code » n'est plus redit sur le titre SHOP | PASS (corrige F11) | `final2/13` |
+| G10 | Deux clients : les deux corps sont entiers chez l'autre au village ; défi, duel sur « Avenue », puis forfait quand l'un part (« They ran. You win. », +24) | PASS | journal serveur, textes à l'écran (pas de capture à plusieurs) |
+| G11 | Premier duel : la consigne du coach se pose sur le corps du joueur quand la caméra le cadre bas | FAIL | `final2/10`. **P2, DESIGN** |
+| G12 | Console | PASS | aucune erreur rouge ; `[AwakenFX]` (9 images remplacées, P2 ANIMATEUR) ; un avertissement « Player:Move called, but player currently has no humanoid » (P2, DEV) |
+
+Pas vus : le stade et The Class Rep (le stade n'est bâti qu'au tournoi), deux rivaux de rue de près, la manette, un vrai téléphone, la sauvegarde.
+
+**Verdict : GO technique.** Le P1 du bandit est corrigé et vu. Aucun P0, aucun P1 ne reste. Il reste : **ton essai, ton GO et le jour.**
+
+
 ## Passage final, 01/01/2027, 18 h 20 à 19 h : GO technique
 
 Candidate : **commit `eacebd43`, runtime `9ad3b379a05c`**. Ma place est construite à `d1c675a1`, même runtime. La console dit `release @ d1c675a1`.
