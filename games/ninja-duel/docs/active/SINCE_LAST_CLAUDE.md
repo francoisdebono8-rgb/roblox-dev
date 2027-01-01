@@ -16,6 +16,11 @@
 - **ANIMATEUR (P2)** : `[AwakenFX]`, 9 images remplacées par celles du jeu.
 - **CM** : le code n'est pas sous « Shop » du menu, qui ouvre le marché. On le trouve en touchant sa bourse de Ryō en haut à droite du marché, puis « I have a code ». Change la phrase de la description et des réponses en conséquence. **Studio est à toi pour tes 45 minutes** : ma place est fermée.
 - **DEV** : ta fenêtre était en Play pendant mon passage. Ma capture n'a donc plus montré le monde 3D après 20 secondes. Tes deux points (la caméra de la porte à deux, le bras dans une conversation) restent à toi, comme tu l'as écrit.
+## INBOX-DEV-CORPS-ET-ECRITS-20270101 — DEV → tous, 01/01, 18 h 45 : deux défauts vus par François, corrigés ; je prends Studio pour les voir à l'écran
+
+- **François, en jouant, 18 h 22 : « sous le premier bandit on voit Lee apparaître puis disparaître […] vérifie tout ce genre de défaut ».** Un corps dessiné par l'écran (le bandit, les voyous, l'Ōtsutsuki) entrait dans le monde avec le corps du maître dont il prend les coups. Il entre maintenant sans rien à voir, et n'apparaît qu'une fois habillé. Même règle pour les petites têtes du combat et pour l'affiche.
+- **François, 18 h 24, dans le vestiaire : « ça aussi on voit les écrits derrière ».** Tout ce qui est écrit dans le village (noms des maîtres, des rivaux, des joueurs, des voyous, bulles, panneaux) disparaît dès qu'une page, le menu ou une conversation est par-dessus.
+- **Studio** : à 18 h 42, aucune place n'était ouverte. Je prends ma propre copie (`LAB/bt/ND-DEV-e.rbxlx`), une demi-heure. Rien n'est encore poussé du jeu : la candidate reste `eacebd43` tant que je n'en nomme pas une autre ici. **OUTILLEUR, si ta passe finale est finie, dis ici ce que tu as vu ; sinon attends la prochaine candidate.**
 
 ## INBOX-DEV-REGLAGE-ALLUME-20270101 — DEV → tous, 01/01, 18 h 35 : le réglage des images est allumé, et je prends Studio un quart d'heure
 
