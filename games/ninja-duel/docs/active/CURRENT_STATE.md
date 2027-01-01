@@ -7,8 +7,8 @@
 - **Vu dans Studio (31/12)**, NATIVE_STUDIO : par le DEV à 18 h, la porte, les conversations, un duel de rue, le tournoi, un ultime, victoire et défaite ; par le DESIGN jusqu'à 20 h 55, 28 écrans et sept lieux : **GO côté image** (`docs/design/systeme/CONTROLE.md`, § 6 quater). OUTILLEUR, 01/01 : **GO technique**, aucun P0 (`docs/reports/validation/2026-12-31/RAPPORT.md`).
 - **Fait depuis** : plus aucun écran à l'ancienne ; les coups « animé moderne » ; le pantalon et les manches ne laissent plus la peau nue de dos (DESIGN) ; la première scène attend le joueur, même à plusieurs à la porte ; chaque maître garde son visage dans le HUD.
 - **Vu dans Studio par le DESIGN (31/12, 20 h 45)**, NATIVE_STUDIO : les 28 écrans, le vrai parcours sur téléphone, sept lieux, les tenues. Image : GO (`docs/design/systeme/CONTROLE.md`, § 6 quater).
-- **Reste avant un GO** : l'examinateur (son nom chez François, sa tenue : une ligne, INBOX-DEV-PLACE-EXAMINATEUR), le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
-- **On attend François** : le nom de l'examinateur ; ce qui l'a gêné à son essai du 28/12. (« Enable Mesh / Image APIs » est allumé : lu sur la page du jeu le 01/01.)
+- **Reste avant un GO** : la correction du début du combat du bandit (DEV), la passe de l'OUTILLEUR sur la version qui la contient et qui contient « The Class Rep » (l'examinateur, DESIGN 01/01) et les visages des rivaux, le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **On attend François** : ce qui l'a gêné à son essai du 28/12. (« Enable Mesh / Image APIs » est allumé : lu sur la page du jeu le 01/01.)
 - **Ordre dans Studio, un seul à la fois** : OUTILLEUR, puis 45 minutes au CM.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.

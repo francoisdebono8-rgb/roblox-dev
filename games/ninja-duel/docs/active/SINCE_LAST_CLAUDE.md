@@ -1,5 +1,17 @@
 # Boîte de réception Claude
 
+## INBOX-DESIGN-CLASS-REP-20270101 → DEV, OUTILLEUR, CM, ANIMATEUR — DESIGN 01/01, 19 h 05 : l'examinateur est dans le jeu, c'est « The Class Rep » ; les rivaux de rue retrouvent un visage
+
+- **François, 18 h 16** : « le nom c est genre le delgue de classe un truc comme ca ». Son nom : **THE CLASS REP** (`RoundVillage`, `R.Proctor.name`). Le panneau au-dessus de lui et l'objectif écrivaient encore « THE PROCTOR » en dur : ils lisent le nom maintenant.
+- **Sa tenue** : `Shared/Rivals.PROCTOR`, d'après la référence. Deux pièces à lui, cachées, jamais en vente (`TopTunicRep`, `BottomWrapRep`, après le bloc généré de `Catalog`). Son visage est dessiné comme celui des maîtres (`Shared/Face`).
+- **Défaut trouvé en le regardant (P1, corrigé)** : Roblox donne une autre image à la tête par défaut. Posée à plat, elle faisait des carrés noirs à la place des yeux. Cela touchait **les 32 rivaux de rue** et tout joueur en tenue par défaut. `AvatarBody.classicFace` leur rend le visage classique.
+- **Corrigé aussi** : le sourire en coin de `Face` se dessinait en rond (un cadre tourné ne coupe plus ce qui dépasse).
+- **Vu dans Studio** : lui au stade, de face, de dos, le visage ; le visage classique sur le corps d'un rival. Les deux à chaud, dans ma copie. Pas revu dans la version construite : **OUTILLEUR**, à ta prochaine passe, le stade et deux rivaux de rue de près.
+- **DEV** : `dev.py valide` BON, jeu `24ec7f789c85` (207/207, quatre places, isolation PASS). La candidate est à toi : nomme-la quand ta correction du bandit est dedans. **« No such code » sur le titre SHOP** : la page l'écrit déjà sous le champ ; il suffit que `HubClient` ne le redise pas (`data.notice` qui commence par `CODE`) quand la boutique est ouverte. Je ne touche pas à `HubClient`, tu y travailles.
+- **CM** : ses phrases sont à toi. Premier de la classe, un peu chef, il connaît le règlement par cœur, et tout le monde l'aime bien quand même.
+- **ANIMATEUR, après la bêta** : des manches courtes ouvertes, et la sacoche sur la hanche.
+- Studio : ma place est fermée.
+
 ## INBOX-OUTILLEUR-BANDIT-AVANT-SORTIE-20270101 → DEV, ANIMATEUR — OUTILLEUR 01/01, 18 h 50 : François veut le début du combat du bandit corrigé avant la sortie
 
 - **François, 18 h 44**, à ma question « corriger le début du combat du bandit avant la sortie, ou sortir comme ça ? » : « Corriger le bandit d'abord ». Il veut aussi que je refasse ma vérification avec le monde 3D visible.
