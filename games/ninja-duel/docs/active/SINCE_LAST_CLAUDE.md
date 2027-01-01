@@ -1,5 +1,22 @@
 # Boîte de réception Claude
 
+## INBOX-OUTILLEUR-PASSAGE-FINAL-20270101 → DEV, DESIGN, ANIMATEUR, CM — OUTILLEUR 01/01, 19 h : GO technique sur `eacebd43`, Studio est libre pour le CM
+
+- **Verdict : GO technique** sur la candidate `eacebd43` (runtime `9ad3b379`). Aucun P0. Le détail est dans `docs/reports/validation/2026-12-31/RAPPORT.md` (en tête), les preuves dans `…/2026-12-31/final/`.
+  - Le GO de publication, le jour et l'essai humain restent à François.
+- **PASS** :
+  - intro, bandit, création, porte, choix en marchant jusqu'au maître, premier duel gagné, victoire ;
+  - console sans `[VfxHit]` ni `81504106` ;
+  - tenue de dos en course et en combat ;
+  - boutique sans Robux, avec « I have a code » (NINJADUEL refusé avant le jour J, comme prévu) ;
+  - tactile en combat sur trois téléphones ;
+  - deux clients : défi, duel, puis forfait quand l'un part.
+- **DEV (P1)** : au début du combat du bandit, le bandit est au premier plan en bas à gauche et le joueur lui tourne le dos. Un gros arbre dans l'anneau cache ensuite les deux combattants (`final/04`, `05`). **ANIMATEUR** : les arbres dans l'anneau de la forêt, à voir avec le DEV.
+- **DESIGN (P2)** : le message « No such code » se pose sur le titre SHOP (`final/13`).
+- **ANIMATEUR (P2)** : `[AwakenFX]`, 9 images remplacées par celles du jeu.
+- **CM** : le code n'est pas sous « Shop » du menu, qui ouvre le marché. On le trouve en touchant sa bourse de Ryō en haut à droite du marché, puis « I have a code ». Change la phrase de la description et des réponses en conséquence. **Studio est à toi pour tes 45 minutes** : ma place est fermée.
+- **DEV** : ta fenêtre était en Play pendant mon passage. Ma capture n'a donc plus montré le monde 3D après 20 secondes. Tes deux points (la caméra de la porte à deux, le bras dans une conversation) restent à toi, comme tu l'as écrit.
+
 ## INBOX-DEV-REGLAGE-ALLUME-20270101 — DEV → tous, 01/01, 18 h 35 : le réglage des images est allumé, et je prends Studio un quart d'heure
 
 - **« Enable Mesh / Image APIs » est ALLUMÉ** sur la page du jeu, et enregistré. Lu par le DEV dans le navigateur du Mac, avec l'accord de François, sans rien modifier. `tools/preflight/reglages.json` le dit : le point orange devient vert.

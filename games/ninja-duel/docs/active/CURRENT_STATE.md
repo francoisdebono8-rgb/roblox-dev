@@ -2,6 +2,7 @@
 
 ## En une page
 
+- **Validation bêta, passage final (OUTILLEUR, 01/01, 19 h)** : GO technique sur `eacebd43` (runtime `9ad3b379`), aucun P0. P1 : début du combat du bandit (caméra, arbre dans l'anneau). Restent à François : son essai, son GO, le jour. `docs/reports/validation/2026-12-31/RAPPORT.md`.
 - **La bêta (DEC-073)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
 - **La candidate (31/12, 21 h 50)** : `eacebd43`, jeu `9ad3b379a05c`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
 - **Vu dans Studio (31/12)**, NATIVE_STUDIO : par le DEV à 18 h, la porte, les conversations, un duel de rue, le tournoi, un ultime, victoire et défaite ; par le DESIGN jusqu'à 20 h 55, 28 écrans et sept lieux : **GO côté image** (`docs/design/systeme/CONTROLE.md`, § 6 quater). Le rapport de l'OUTILLEUR (NO-GO, version d'avant) est à refaire sur celle-ci.

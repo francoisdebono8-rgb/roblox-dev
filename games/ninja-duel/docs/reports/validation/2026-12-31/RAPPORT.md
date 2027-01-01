@@ -1,4 +1,54 @@
-# Validation de la bêta — rapport unique (OUTILLEUR, 31/12/2026, 15 h)
+# Validation de la bêta — rapport unique (OUTILLEUR)
+
+## Passage final, 01/01/2027, 18 h 20 à 19 h : GO technique
+
+Candidate : **commit `eacebd43`, runtime `9ad3b379a05c`**. Ma place est construite à `d1c675a1`, même runtime. La console dit `release @ d1c675a1`.
+
+Mesures de Claude (TECHNICAL / NATIVE_STUDIO), pas l'avis de François. **Son essai humain et son GO de publication restent à lui.**
+
+**Les trois blocages de 15 h sont levés :**
+
+1. **Essais.**
+   - La place à publier du DEV a joué ses 97 essais.
+   - CI verte sur `d1c675a1` (même runtime) : les quatre builds et toutes les suites.
+   - Le rouge « Essais » du pré-vol d'ici vient seulement de ma construction sans luau.
+2. **Offres.** Aucune offre en Robux n'est affichée. Les 26 sont cachées (pré-vol VERT).
+   - La boutique de la bêta ne montre que « Fighters » et « Ryō ».
+   - « I have a code » répond : NINJADUEL est refusé (« No such code ») tant que le jour J n'est pas donné, comme prévu.
+3. **Écrans.** Les nouveaux écrans sont allumés (pré-vol VERT), et le DESIGN donne GO côté image (tableau des 28 écrans).
+   - J'ai vu dans le nouveau style : chargement, objectif, coach, HUD de combat, création, page de la porte, HUD du village, victoire, menu, marché, boutique, code, commandes tactiles.
+   - **Réglage « Enable Mesh / Image APIs »** : ALLUMÉ, lu par le DEV sur la page du jeu avec l'accord de François (pré-vol VERT).
+
+| # | Essai (candidate `9ad3b379`) | Résultat | Preuve |
+|---|---|---|---|
+| F1 | Intro : forêt, « Follow the path », « Hold Shift to run », bandit | PASS | `final/02`, `03`, `04` ; combat du bandit joué par le robot `joueur`, gagné en 6,7 s |
+| F2 | Création, page de la porte (« Hold E to pass »), choix de l'inspiration en marchant jusqu'au maître | PASS | `final/06`, `07`, `08` ; choix du Loudmouth (Legion) |
+| F3 | Premier duel contre le Fated Genius, puis la victoire | PASS | robot `joueur`, 53,6 s ; +180, +60 XP, « Academy Graduate » ; `final/09` |
+| F4 | Console | PASS | plus aucun « [VfxHit] … images not served » ; plus de `81504106` ; aucune erreur rouge |
+| F5 | Tenue de dos, en course et en combat | PASS | pantalon et tunique sans peau entre les pièces ; `final/03` |
+| F6 | Boutique et code | PASS | `final/12`, `13` |
+| F7 | Tactile en combat : Galaxy A06, iPhone 14, iPhone 7 | PASS | Lock, Grab, Heavy, Guard, Dash, Strike, Jump lisibles et sans chevauchement ; sur iPhone 7, des icônes sans texte ; `final/14` à `16` |
+| F8 | Deux clients : défi par le coup, acceptation 1,6 s plus tard, duel sur « Avenue » | PASS | journal serveur |
+| F9 | Deux clients : un joueur quitte en plein duel | PASS | l'autre voit « They ran. You win. », +24, « OPPONENT LEFT / BACK TO KONOHA » |
+| F10 | Début du combat du bandit | FAIL | le bandit est au premier plan en bas à gauche, le joueur lui tourne le dos ; un gros arbre dans l'anneau cache les deux combattants ; `final/04`, `05`. **P1, DEV (caméra, anneau) et ANIMATEUR (arbres)** |
+| F11 | Le message « No such code » | FAIL | il se pose sur le titre SHOP, en haut à gauche ; `final/13`. **P2, DESIGN** |
+| F12 | Le chemin du code | à dire | menu → Shop ouvre le **marché** ; le code est dans la SHOP, qu'on ouvre en touchant sa bourse de Ryō en haut à droite. **CM** : « SHOP, HAVE A CODE? » devient « Shop → touche tes Ryō → I have a code ». P2 |
+| F13 | `[AwakenFX]` : 9 images remplacées par celles du jeu | FAIL | console. **P2, ANIMATEUR** |
+
+**Pas vu par moi sur cette candidate :**
+- **Le rendu 3D après les 20 premières secondes.** La fenêtre du DEV était en Play en même temps que la mienne, et ma capture n'a plus montré que l'interface. Les portraits, les aperçus du marché et les tenues de la boutique n'étaient donc pas visibles pour moi ; ils le sont dans le tableau du DESIGN.
+- Les deux points que le DEV m'avait confiés : la caméra de la porte à deux joueurs et le bras dans une conversation. Le DEV les revoit lui-même à l'écran depuis 18 h 35.
+- Manette et console, vrai téléphone, sauvegarde et reconnexion du même compte (il faut le jeu en ligne), tournoi, classé et entraînement sur ce runtime. Les trois derniers sont PASS sur le runtime du 31/12 (ci-dessous).
+
+**Verdict : GO technique pour la bêta.** Aucun P0 ne reste. Le P1 du début du combat du bandit dégrade la première minute sans la bloquer : le combat se joue et le coach parle. À François de dire s'il le veut corrigé avant.
+- Restent, avant la publication : **ton essai à toi**, **ton GO** et **le jour**.
+- Le jour J : entrer dans le jeu publié avec un vrai compte, en sortir, puis revenir, pour la sauvegarde.
+
+Note : pour fermer Studio sans laisser de fenêtre « enregistrer ? » sur l'écran de François, j'ai enregistré mes deux copies d'essai (`LAB/robots/NinjaDuel-partie.rbxlx` et `NinjaDuel-final.rbxlx`). Ce ne sont que des copies de `dist/`, aucune place du jeu.
+
+---
+
+## Rapport du 31/12/2026, 15 h (candidates précédentes)
 
 Mesures de Claude (TECHNICAL / NATIVE_STUDIO). Ce n'est pas l'avis de François : son essai humain reste à part.
 
