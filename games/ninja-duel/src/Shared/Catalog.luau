@@ -263,6 +263,12 @@ Catalog.Items={
 	{id="SetSeriesHero",slot="set",kit="Lion",name="SERIES HERO",earned="series",how="the CM series avatar",hidden=true,colors={SeriesJacketCloth={38,132,146},SeriesJacketTrim={236,228,210},SeriesJacketBelt={34,36,44},WrapPantsCloth={40,44,54},WrapPantsWrap={236,228,210},TabiCloth={34,36,44},TabiSole={24,24,28}},
 		pieces={{on="UpperTorso",c="SeriesJacketCloth"},{on="LowerTorso",c="SeriesJacketCloth",h=.6},{on="UpperArm",c="SeriesJacketCloth",h=.55},{on="UpperLeg",c="WrapPantsCloth"},{on="LowerLeg",c="WrapPantsCloth"}}},
 	-- END wardrobe
+	-- (01/01, DESIGN) The Class Rep's own clothes (the tournament's examiner, Shared/Rivals.PROCTOR;
+	-- docs/design/systeme/PERSONNAGES.md, 6): the genin tunic and the wrapped trousers in his colours. Worn by him alone: hidden, never sold.
+	{id="TopTunicRep",slot="top",name="CLASS REP TUNIC",earned="examiner",how="the tournament's examiner",hidden=true,colors={Cloth={40,42,66},Trim={226,216,206},Belt={205,190,170}},
+		pieces={{on="UpperTorso",c="Cloth"},{on="LowerTorso",c="Cloth",h=.6},{on="UpperArm",c="Cloth",h=.55}}},
+	{id="BottomWrapRep",slot="bottom",name="CLASS REP TROUSERS",earned="examiner",how="the tournament's examiner",hidden=true,colors={Cloth={75,68,68},Wrap={226,216,206}},
+		pieces={{on="LowerTorso",c="Cloth",y0=.4,h=.6},{on="UpperLeg",c="Cloth"},{on="LowerLeg",c="Cloth"}}},
 }
 
 return Catalog

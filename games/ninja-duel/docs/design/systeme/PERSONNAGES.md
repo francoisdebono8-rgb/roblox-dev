@@ -54,9 +54,9 @@ Pour en mettre une dans le jeu : la passer dans la forme de `InkPictures` (comme
 3. Un geste d'entrée de 0,6 s avant la pose de victoire : aujourd'hui il glisse de 70 px vers le haut en apparaissant.
 4. Au-dessus de 90°, une épaule suit déjà le bras (`InkBody.shrug`, 0,24 stud dehors, 0,26 en haut) : ne pas la corriger deux fois.
 
-## 6. L'examinateur du tournoi (référence de François, 31/12)
+## 6. L'examinateur du tournoi : The Class Rep (référence de François, 31/12)
 
-Image : `docs/references/personnages/examinateur-20261231.jpg`. Un personnage à nous, jeune et sûr de lui ; il remplace l'ancien corps en blocs posé par `Hub.placeProctor`. Son nom : trois proposés à François, il choisit.
+Image : `docs/references/personnages/examinateur-20261231.jpg`. Un personnage à nous, jeune et sûr de lui ; il remplace l'ancien corps en blocs posé par `Hub.placeProctor`. Son nom, choisi par François le 1er janvier (« genre le délégué de classe ») : **The Class Rep**.
 
 | Pièce | Ce qu'on reprend | Couleur |
 |---|---|---|
@@ -65,10 +65,12 @@ Image : `docs/references/personnages/examinateur-20261231.jpg`. Un personnage à
 | Ceinture | étoffe nouée, le nœud à sa gauche, deux pans | 177, 158, 141 |
 | Sacoche | une poche à rabat, à sa droite | 149, 127, 104 |
 | Bas | le pantalon bouffant arrêté sous le genou (`WrapPants`) | tissu 75, 68, 68 ; bandes 216, 197, 184 |
-| Pieds | sandales hautes ouvertes au bout (`OpenBoots`) | 48, 46, 66 |
+| Pieds | les sandales (`Sandals`) : les bottes hautes cachaient les bandes | bleu nuit |
 | Tête | cheveux en pointes (`HairSpiky`), bandeau large de la Feuille, plaque un peu de travers | cheveux 83, 59, 47 ; bandeau comme la tunique |
 | Visage | sourcils décidés, sourire d'un seul côté, un trait fin sur chaque joue | yeux 52, 40, 38 |
 
 - **Pose** : bien droit, poings fermés le long du corps, le poids sur une jambe.
 - **Le minimum pour la bêta** : ces pièces existent toutes, sauf les manches et la sacoche. Sans elles il est déjà juste ; elles peuvent suivre.
 - Il doit se reconnaître à trente studs : tunique sombre, ceinture claire, bandes blanches aux mollets.
+- **Dans le jeu** (01/01) : `Shared/Rivals.PROCTOR`, avec deux pièces à ses couleurs que personne ne peut acheter (`TopTunicRep`, `BottomWrapRep`). Restent pour l'ANIMATEUR, après la bêta : les manches courtes, et la sacoche sur la hanche (elle est dans le dos, `BackPouch`). Son visage est dessiné comme celui des maîtres (`Shared/Face`) : un trait à chaque joue, le sourire en coin.
+- **Son caractère** : premier de la classe, un peu chef, il connaît le règlement par cœur et tout le monde l'aime bien quand même. Ses phrases sont au CM.

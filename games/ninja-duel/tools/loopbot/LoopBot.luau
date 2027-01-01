@@ -153,6 +153,8 @@ function Bot.collection()
 		-- waiting, the same list as tests/OutfitMeshes.spec (6 at most); its
 		-- icon comes with its model (no icon of a bare dummy)
 		if Shop.Slots[item.slot] and Shop.Slots[item.slot].accessory and not Meshes.forItem(item.id) then table.insert(out.waiting,item.id);continue end
+		-- (01/01, DESIGN) a look made for someone of the village alone is on no screen (Shop.list leaves the hidden ones out): no icon
+		if item.hidden and item.earned=="examiner" then continue end
 		if not fs.isFile(Bot.Icons.."/"..item.id..".png") then table.insert(out.noIcon,item.id) end
 		if not (Bot.BuiltByGame[item.slot] or Meshes.forItem(item.id)) then table.insert(out.noModel,item.id) end
 	end

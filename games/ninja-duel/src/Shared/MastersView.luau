@@ -150,7 +150,7 @@ function V.goal(kits)
 	local HubMap=require(script.Parent.HubMap)
 	local function place(id) local spot=HubMap.Masters[id] return spot and spot.place or "" end
 	local function goal(head,items) return {head=head,items=items,sub=table.concat(items,"      ")} end
-	local proctor=goal("DUELS AND THE TOURNAMENT",{"THE PROCTOR  •  "..HubMap.Proctor.place})
+	local proctor=goal("DUELS AND THE TOURNAMENT",{(HubMap.Proctor.name or "THE PROCTOR").."  •  "..HubMap.Proctor.place})
 	local words=type(Banter.Goal)=="table" and Banter.Goal or {}
 	-- (pcall: a word of the CM's with one %s too many says the stand-in)
 	local function say(text,stand,...)

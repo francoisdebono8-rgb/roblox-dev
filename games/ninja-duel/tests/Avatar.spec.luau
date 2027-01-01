@@ -368,7 +368,7 @@ test("the default look has Roblox's classic face: asked of Roblox, drawn on a he
 	-- (18/12, Studio) the default look's own head is dynamic and has no face on its mesh
 	assert(AvatarBody.ensureFace(other,true)==true and h2:FindFirstChild("face")~=nil,"the default look's dynamic head stays faceless")
 	local fs=require("@lune/fs")
-	assert(string.find(fs.readFile("src/Server/AvatarBody.luau"),'look=="default" then pcall(AvatarBody.ensureFace,model,true)',1,true),"the default look's head is not given its face")
+	assert(string.find(fs.readFile("src/Server/AvatarBody.luau"),'look=="default" then pcall(AvatarBody.classicFace,model)',1,true),"the default look's head is not given its face")
 	-- (24/12, Studio: a rival with two mouths) a head whose mesh has its picture has its
 	-- face; on a page, its skin's colour with that picture laid on it
 	local third=roblox.Instance.new("Model")

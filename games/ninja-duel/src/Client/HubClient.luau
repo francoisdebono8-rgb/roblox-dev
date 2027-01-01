@@ -1449,7 +1449,7 @@ function Hub:refreshMarkers()
 		local key=id or (model:GetAttribute("NinjaBoard") and "Proctor") or (model:GetAttribute("NinjaTrain") and "Training") or (model:GetAttribute("NinjaMarket") and "Market")
 		if key and (not self.markers[key] or self.markers[key].model~=model) then
 			if self.markers[key] then self.markers[key].gui:Destroy() end
-			local title=if id then nameOf(id) elseif key=="Training" then "TRAINING" elseif key=="Market" then "THE MARKET" else "THE PROCTOR"
+			local title=if id then nameOf(id) elseif key=="Training" then "TRAINING" elseif key=="Market" then "THE MARKET" else HubMap.Proctor.name or "THE PROCTOR"
 			local place=if id then HubMap.Masters[id] and HubMap.Masters[id].place elseif key=="Training" then HubMap.Training.place elseif key=="Market" then HubMap.Market.place else HubMap.Proctor.place
 			self.markers[key]=self:marker(model,id,title,place)
 			if self.markers[key] then self.markers[key].key=key end

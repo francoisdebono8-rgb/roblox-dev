@@ -139,6 +139,14 @@ function AvatarBody.ensureFace(model,always)
 	decal.Parent=head
 	return true
 end
+-- (01/01, DESIGN, seen in Studio) The default look's head came out of Roblox with another picture, made for the whole
+-- mesh: laid flat on the front it was black squares for eyes, kept on the mesh a white head. The default look takes the
+-- classic face, whatever picture its mesh comes with. Returns whether it drew one.
+function AvatarBody.classicFace(model)
+	local head=model and model:FindFirstChild("Head")
+	if head and Face.pictured(head) then head.TextureID="" end
+	return AvatarBody.ensureFace(model,true)
+end
 AvatarBody.looks=setmetatable({},{__mode="k"})
 AvatarBody.wearing=setmetatable({},{__mode="k"})
 
@@ -158,7 +166,7 @@ local function build(player,entry,look)
 		if ok and model then pcall(function() require(script.Parent.BodySkin).apply(model) end) end
 		if ok and model then pcall(AvatarBody.motorize,model) end
 		-- (P6) the default look never comes out faceless
-		if ok and model and look=="default" then pcall(AvatarBody.ensureFace,model,true) end
+		if ok and model and look=="default" then pcall(AvatarBody.classicFace,model) end
 		-- (19/11) the prodigies' height, as in the village (Hub.enter)
 		if ok and model then entry.growth=AvatarBody.grow(model) end
 		if ok and model then

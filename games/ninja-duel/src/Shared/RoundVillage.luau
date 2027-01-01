@@ -139,7 +139,8 @@ R.Masters={
 	-- by the rail over the avenue, the whole south of the village behind him
 	Flashstep={place="THE HOSPITAL ROOF",at=at(-62,-3418,81.5),face=Vector3.new(-.8,0,.6),roof=true,duel=fight("HospitalRoof")},
 }
-R.Proctor={at=at(-424,-3366),face=Vector3.new(-.34,0,.94),place="THE STADIUM",line="Duels, the tournament, players from everywhere: it all starts at this door."}
+-- (01/01, François: « genre le délégué de classe ») his name
+R.Proctor={name="THE CLASS REP",at=at(-424,-3366),face=Vector3.new(-.34,0,.94),place="THE STADIUM",line="Duels, the tournament, players from everywhere: it all starts at this door."}
 -- (27/12: at the three posts of the clearing; it stood in a tree of 24/12)
 R.Training={at=at(-139.6,-2545),place="THE TRAINING GROUNDS",duel=R.Masters.Leaf.duel}
 R.Market={at=at(-19,-3031),place="THE OUTFIT SHOP",face=Vector3.new(1,0,0)}

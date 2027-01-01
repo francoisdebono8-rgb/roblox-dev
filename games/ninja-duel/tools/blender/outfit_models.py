@@ -916,6 +916,7 @@ WARDROBE_ITEMS["CapeTravel"] = "CapeShort"
 WARDROBE_ITEMS.update({k: k for k in wardrobe_models.SETS if k not in ("SetRogue",) and not k.startswith("Pnj")})
 # (the icon tool, tools/icons, reads ITEMS: every look with a model is there)
 ITEMS.update(WARDROBE_ITEMS)
+ITEMS.update({"TopTunicRep": "Tunic", "BottomWrapRep": "WrapPants"})  # (01/01, DESIGN) the examiner's own colours (Shared/Catalog, after the generated block)
 
 
 def _set_builder(set_id):

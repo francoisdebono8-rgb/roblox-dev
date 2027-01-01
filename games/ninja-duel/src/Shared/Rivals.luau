@@ -27,8 +27,10 @@ local function look(top,bottom,arms,feet,hair,hairColor,headband,more)
 end
 -- (31/12) The tournament's examiner at the stadium (Server/Hub: placeProctor): a character of our own, with his own name, shape
 -- and colours, dressed from the wardrobe as the rivals are: {skin=a number of SKINS, look=look(...)}; his name and his words are
--- HubMap.Proctor's (Shared/RoundVillage). None yet (false): the body before him stays. What he wears is not the DEV's to choose.
-R.PROCTOR=false
+-- HubMap.Proctor's (Shared/RoundVillage). false: the body before him stays.
+-- (01/01, DESIGN, from François's own picture, docs/references/personnages/examinateur-20261231.jpg) The Class Rep.
+R.PROCTOR={skin=2,face={iris={92,70,58},irisDark={44,34,32},brow={83,59,47},lash={30,22,20},cheeks="line",mood="smug"},
+	look=look("TopTunicRep","BottomWrapRep","ArmsNone","FeetSandals","HairSpiky","HairChestnut","HeadbandBlue",{back="BackPouch"})}
 -- id, name, kit (the master he learned from), rating, temper, skin, what he
 -- wears (ids of the wardrobe), what he says before the fight.
 R.LIST={

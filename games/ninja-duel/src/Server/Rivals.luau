@@ -33,7 +33,7 @@ function Rivals.build(skin)
 	local ok,model=pcall(function() return Players:CreateHumanoidModelFromDescription(desc,Enum.HumanoidRigType.R15) end)
 	if not ok or not model then return nil,tostring(model) end
 	pcall(AvatarBody.motorize,model)
-	pcall(AvatarBody.ensureFace,model,true)
+	pcall(AvatarBody.classicFace,model)
 	pcall(AvatarBody.grow,model)
 	return model
 end
@@ -133,6 +133,14 @@ function Rivals.person(who,holder,cf,name,kit)
 	local model,hum,root=AvatarBody.body(template,holder,kit,def,cf,name,Rivals.looks(who),0)
 	if not model then return nil end
 	if not model.PrimaryPart then model.PrimaryPart=root end
+	-- (01/01, DESIGN) his own face, drawn like the masters' (Shared/Face), in place of the classic one
+	if who.face then
+		local head=model:FindFirstChild("Head")
+		for _,c in head:GetChildren() do if c:IsA("Decal") then c:Destroy() end end
+		local spec=table.clone(who.face);spec.skin=head.Color
+		for _,key in {"iris","irisDark","brow","lash"} do local c=spec[key];if type(c)=="table" then spec[key]=Color3.fromRGB(c[1],c[2],c[3]) end end
+		Face.build(model,spec)
+	end
 	return still(model,hum,root)
 end
 

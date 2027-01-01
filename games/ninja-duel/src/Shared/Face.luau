@@ -204,7 +204,7 @@ end
 -- spec fields (all optional): iris, irisDark, pupil (false = none), style
 -- ("normal" | "round" | "pale" | "ringed"), sclera (Vector2 studs), eyeX,
 -- eyeY, brow (Color3, false = none), browThick, lash, skin, mood (the idle
--- expression), mouth (false = hidden), cheeks ("whiskers"), lids (0-1 resting
+-- expression), mouth (false = hidden), cheeks ("whiskers", "line"), lids (0-1 resting
 -- droop).
 function Face.build(model,spec)
 	spec=spec or {}
@@ -290,6 +290,12 @@ function Face.build(model,spec)
 				round(w,.5)
 			end
 		end
+		-- (01/01, DESIGN) one thin stroke on each cheek (the tournament's examiner)
+		if spec.cheeks=="line" then
+			local w=new("Frame",{Name="CheekLine",AnchorPoint=Vector2.new(.5,.5),Position=at(EW,EH,s*.05,.27),Size=sz(EW,EH,.15,.018),
+				Rotation=s*-38,BackgroundColor3=Color3.fromRGB(120,82,66),BorderSizePixel=0},gui)
+			round(w,.5)
+		end
 		table.insert(face.eyes,e)
 	end
 	if spec.mouth~=false then
@@ -334,6 +340,7 @@ Face.Moods={
 	cheer={eye="open",brow="up",mouth="grin"},
 	gentle={eye="open",brow="calm",mouth="smile"},
 	smirk={eye="narrow",brow="flat",mouth="smirk"},
+	smug={eye="open",brow="angry",mouth="smirk"},
 	stare={eye="narrow",brow="flat",mouth="line"},
 	fierce={eye="open",brow="angry",mouth="grit"},
 	fight={eye="narrow",brow="angry",mouth="grit"},
@@ -478,11 +485,12 @@ end
 
 local function mouthShape(m,mouth)
 	if not m or not m.line then return end
-	m.line.Visible=mouth=="line" or mouth=="frown"
-	m.line.Rotation=0
-	m.curveBox.Visible=mouth=="smile" or mouth=="smirk"
-	m.curve.Rotation=0
-	if mouth=="smirk" then m.curveBox.Rotation=-10;m.curveBox.Size=sz(MW,MH,.22,.1) else m.curveBox.Rotation=0;m.curveBox.Size=sz(MW,MH,.3,.12) end
+	-- (01/01, DESIGN, Studio) the smirk: the line, longer, up on one side. A turned frame does not clip: its arc was a whole ring.
+	m.curveBox.Visible=mouth=="smile"
+	local smirk=mouth=="smirk"
+	m.line.Visible=mouth=="line" or mouth=="frown" or smirk
+	m.line.Rotation=if smirk then -12 else 0
+	m.line.Size=if smirk then sz(MW,MH,.24,.028) else sz(MW,MH,.16,.028)
 	local open=mouth=="open" or mouth=="shout" or mouth=="o" or mouth=="grin"
 	m.open.Visible=open
 	if mouth=="shout" then m.open.Size=sz(MW,MH,.26,.22)
