@@ -319,6 +319,24 @@ function HubDress.apply(root,kit,holder,done,watch)
 	return count
 end
 
+-- (01/01/2027) What he sees as he comes, before the weapons and behind the curtain (MeshKit.first): what the village asks for, and what
+-- it is known to be made of (Shared/RoundVillage.Models) while it is still on its way; `place` puts it there, again until the village stands.
+function HubDress.early(root,kit)
+	local list=HubDress.asked(root,kit)
+	local ok,Round=pcall(function() return require(game:GetService("ReplicatedStorage").NinjaDuel.RoundVillage) end)
+	for name in ok and Round.Models or {} do if not kit.has(name) and kit.Data[name] and not table.find(list,name) then table.insert(list,name) end end
+	return list
+end
+HubDress.around=nil -- false until it is there (the curtain waits for it, Client/Curtain)
+function HubDress.arrive(root,kit,place,wait)
+	kit.first(HubDress.early(root,kit))
+	while root.Parent do
+		place();HubDress.around=true
+		if root:GetAttribute("NinjaStands")==true or kit.state=="ready" or kit.state=="failed" then return end
+		wait(.5)
+	end
+end
+
 -- In the game: waits for the village, then dresses it as the meshes come
 -- (MeshKit builds them in the background after the weapons).
 function HubDress.start()
@@ -327,6 +345,7 @@ function HubDress.start()
 	for name in HubDress.NAMES do if MeshKit.Data[name] then hasAny=true;break end end
 	-- (the plan's village forced on before its meshes are published still shows)
 	if not hasAny and not HubDress.NAMES.V1_Council then HubDress.dressed=true return end
+	if MeshKit.onDemand then HubDress.around=false end
 	task.spawn(function()
 		local root=workspace:WaitForChild("NinjaDuelHub",120)
 		if not root then HubDress.dressed=true return end
@@ -339,6 +358,7 @@ function HubDress.start()
 			watched[unit]=true
 			unit:GetAttributeChangedSignal("DressOff"):Connect(function() HubDress.sync(unit,MeshKit,holder,done) end)
 		end
+		if MeshKit.onDemand then HubDress.arrive(root,MeshKit,function() HubDress.apply(root,MeshKit,holder,done,watch) end,task.wait) end
 		-- (14/11, François: « les textures n'apparaissent pas au même moment »)
 		-- The village is dressed in one go once every model is built: it was
 		-- dressed once a second as they came, in waves for 12 s.

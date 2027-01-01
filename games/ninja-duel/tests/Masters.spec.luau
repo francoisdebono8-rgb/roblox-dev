@@ -249,6 +249,9 @@ test("(DEC-038) a learned kit fights with its tree: objects earned, nodes on; a 
 	assert(not LeeFX.carriesWeights({techniques={seenWeights()}}),"a newcomer on Lee's kit wears the weights")
 	assert(LeeFX.carriesWeights({techniques={{id="RemoveWeights",locked=false}}}),"Lee himself lost his weights")
 	assert(not LeeFX.carriesWeights({kitObjects=false,techniques={{id="RemoveWeights",locked=false}}}),"his avatar on a kit he only tries wears Lee's weights")
+	local worn={{id="RemoveWeights",locked=false}}
+	assert(LeeFX.weightsOn({health=0,techniques=worn}),"knocked out, his weights leave him")
+	assert(not LeeFX.weightsOn({health=60,techniques=worn,family={buff="RemoveWeights"}}),"he took them off, he still has them")
 	-- his avatar, before the kit is his: the whole kit to try, no weights drawn on him
 	s.avatarBody=true;s.kitGated=false
 	assert(m:view(s,s,s.human,s.bot).human.kitObjects==false,"a kit he only tries draws its objects on his avatar")

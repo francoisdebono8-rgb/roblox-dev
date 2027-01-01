@@ -288,8 +288,11 @@ local function carriesWeights(actor)
 	for _,t in actor.techniques or {} do if t.id=="RemoveWeights" and not t.locked then return true end end
 	return false
 end
+-- (pure) Round his ankles, now. (01/01/2027, seen in Studio: knocked out, they left him under the lens that closes in on him, and were
+-- back at the next round) He keeps them on the ground too.
+function LeeFX.weightsOn(actor):boolean return carriesWeights(actor) and not (actor.family~=nil and actor.family.buff=="RemoveWeights") end
 local function wearWeights(fx,model,actor,st)
-	local on=carriesWeights(actor) and not (actor.family and actor.family.buff=="RemoveWeights") and (actor.health or 1)>0
+	local on=LeeFX.weightsOn(actor)
 	-- the dropped pair lies on the floor a moment before he can wear them again
 	if on and st.dropped and os.clock()-st.dropped<1.2 then on=false end
 	if not on then

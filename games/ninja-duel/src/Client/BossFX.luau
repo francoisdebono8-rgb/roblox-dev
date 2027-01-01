@@ -60,6 +60,12 @@ end
 -- body part at its rest offset; every part of the stand-in is hidden but its drawn eyes.
 Boss.LOOK_DATA="Look_Otsutsuki"
 local templates=nil
+-- (01/01/2027, timed in Studio: he came a hundred seconds after the walker he welcomes at the gate, behind the weapons and the villagers)
+-- The first who speaks to whoever comes: his pieces go before theirs, once the walker himself and the trees round him are there.
+function Boss.turn():boolean
+	local ok,now=pcall(function() return require(script.Parent.HubDress).around==true and Dressed.all(game:GetService("Players").LocalPlayer.Character) end)
+	return ok and now==true
+end
 local function build(MeshKit)
 	if templates then
 		while templates==false do task.wait() end
@@ -69,7 +75,7 @@ local function build(MeshKit)
 	local made={}
 	local okData,Data=pcall(require,script.Parent.BossMeshData)
 	for _,spec in (okData and Data[Boss.LOOK_DATA]) or {} do
-		local ok,part=pcall(MeshKit.build,spec)
+		local ok,part=(if Boss.turn() then MeshKit.hurry else pcall)(MeshKit.build,spec)
 		if ok and part then table.insert(made,{part=part,on=spec.on,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3])}) end
 	end
 	templates=made

@@ -322,4 +322,86 @@ test("what he wears is built first: while it waits for a place, nobody else take
 	MeshKit.busy=0
 	assert(MeshKit.urgent==0,"somebody waits for ever")
 end)
+test("a villager had begun the same tunic, a piece after the other: for him the rest of it goes before everything, and it is one tunic",function()
+	local Dress=H.load("Client/OutfitDress")
+	local OM=H.load("Shared/OutfitMeshes")
+	local cut={};for i=1,6 do cut[i]={name="Sleeve"..i,on="UpperTorso",slot="Cloth",o={0,0,0}} end
+	OM.Models.TestTunic=cut
+	local was,order=MeshKit.build,{}
+	local function rest(t) H.envBase.task.wait(t) end
+	local function frames(n,till) for _=1,n do if till and till() then return end;due();now+=1/60 end end
+	MeshKit.busy=0
+	MeshKit.build=function(spec)
+		MeshKit.slot(rest);rest(.05);MeshKit.busy-=1;table.insert(order,spec.name)
+		local p=new("MeshPart");p.Name=spec.name;return p
+	end
+	for _=1,60 do H.envBase.task.spawn(MeshKit.build,{name="Lantern"}) end -- the village
+	local his,villagers
+	H.envBase.task.spawn(function() villagers=Dress.template("TestTunic") end)
+	frames(12);assert(not villagers,"not behind the village")
+	local before=#order
+	H.envBase.task.spawn(function() his=Dress.template("TestTunic",true) end)
+	frames(300,function() return his end)
+	local lanterns=0;for i=before+1,#order do if order[i]=="Lantern" then lanterns+=1 end end
+	assert(his and #his==6 and lanterns<=MeshKit.SLOTS,"behind "..lanterns.." lanterns: "..table.concat(order," ",before+1))
+	for i,e in his do assert(e.index==i and e.part.Name=="Sleeve"..i,"a piece at another's place") end
+	frames(900);assert(villagers==his,"two tunics for one");assert(MeshKit.busy==0 and MeshKit.urgent==0)
+	-- who goes first: him, and what a page shows him while the street is being built; a passer-by never does
+	local people=H.envBase.game:GetService("Players")
+	local mine,other,holder=body(),body(),new("Model")
+	people.LocalPlayer={Name="ForgeStudio",Character=mine}
+	assert(Dress.first(holder,mine)==true and Dress.first(holder,other)==false)
+	holder:SetAttribute("NinjaPreview",true);assert(Dress.first(holder,other)==false,"a dozen pieces at once on a page, and nobody waits")
+	MeshKit.busy=MeshKit.SLOTS;assert(Dress.first(holder,other)==true,"what he chooses waits for the villagers");MeshKit.busy=0
+	MeshKit.build=was;OM.Models.TestTunic=nil;Dress.templates.TestTunic=nil
+end)
+test("the trees he comes among are built before the weapons, and put in place while the village is still on its way",function()
+	local was,order=MeshKit.make,{}
+	local function rest(t) H.envBase.task.wait(t) end
+	local function frames(n,till) for _=1,n do if till() then return end;due();now+=1/60 end end
+	MeshKit.busy=0
+	MeshKit.make=function(name) MeshKit.slot(rest);rest(.05);MeshKit.busy-=1;table.insert(order,name);return {name} end
+	for _=1,40 do H.envBase.task.spawn(MeshKit.make,"a weapon") end
+	MeshKit.Data.TestTreeA,MeshKit.Data.TestTreeB,MeshKit.Data.TestTreeC={},{},{}
+	local n
+	H.envBase.task.spawn(function() n=MeshKit.first({"TestTreeA","TestTreeB","no such tree"}) end)
+	frames(200,function() return n end)
+	assert(n==2 and MeshKit.has("TestTreeA") and MeshKit.has("TestTreeB") and #order<=MeshKit.SLOTS+3,"behind the weapons: "..table.concat(order,", "))
+	-- one that cannot be built is left to the pass that builds the village
+	MeshKit.make=function() error("no memory for it") end;n=nil
+	H.envBase.task.spawn(function() n=MeshKit.first({"TestTreeC"}) end);frames(20,function() return n end)
+	assert(n==0 and not MeshKit.has("TestTreeC"))
+	frames(900,function() return MeshKit.busy==0 and #order>=42 end)
+	MeshKit.make=was;for _,k in {"TestTreeA","TestTreeB","TestTreeC"} do MeshKit.Data[k],MeshKit.ready[k]=nil,nil end
+	-- the village on its way: what it is known to be made of is asked all the same, and put in place until it stands
+	local HubDress=H.load("Client/HubDress")
+	local hub=new("Folder");hub.Name="NinjaDuelHub";hub.Parent=world
+	local asked,placed=nil,0
+	local kit={state="loading",Data={TreeA={},TreeB={},TreeC={}},has=function(k) return k=="TreeC" end}
+	kit.first=function(names) table.sort(names);asked=table.concat(names," ") end
+	HubDress.around=false
+	HubDress.arrive(hub,kit,function() placed+=1 end,function() assert(HubDress.around==true,"the curtain waits for the whole village");if placed==3 then hub:SetAttribute("NinjaStands",true) end end)
+	assert(asked=="TreeA TreeB" and placed==4,tostring(asked).." "..placed)
+	hub.Parent=nil
+	local src=require("@lune/fs").readFile("src/Client/HubDress.luau")
+	local arrive,wait=string.find(src,"HubDress.arrive(root,MeshKit",1,true),string.find(src,'MeshKit.state~="ready" and MeshKit.state~="failed" do task.wait(.1)',1,true)
+	assert(arrive and wait and arrive<wait,"after the weapons")
+end)
+-- ---- himself, as the game opens
+test("the game's curtain waits for his clothes themselves, not for the three seconds of a picture",function()
+	local Curtain=H.load("Client/Curtain")
+	local people=H.envBase.game:GetService("Players")
+	local m=body();m.Parent=world
+	local cloth=new("Model");cloth.Name="NinjaOutfit";cloth.Parent=m
+	people.LocalPlayer={Character=m}
+	Dressed.ready(m,now);now+=Dressed.PATIENCE+1
+	assert(Dressed.ready(m,now)==true and Curtain.himself()==false,"it rises on him in the plain boxes")
+	-- (he who welcomes him at the gate is built next: after him and the trees round him, before the weapons and the villagers)
+	local Boss,HubDress=H.load("Client/BossFX"),H.load("Client/HubDress")
+	HubDress.around=true;assert(Boss.turn()==false,"before his own clothes")
+	Dressed.done(cloth);assert(Curtain.himself()==true,"he is dressed, it stays")
+	assert(Boss.turn()==true,"behind the weapons");HubDress.around=false;assert(Boss.turn()==false,"before the trees");HubDress.around=nil
+	people.LocalPlayer.Character=nil;assert(Curtain.himself()==false,"it rises on nobody")
+	m.Parent=nil
+end)
 print("Dressed: "..passed.." passed")

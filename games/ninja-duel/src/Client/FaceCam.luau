@@ -504,6 +504,7 @@ function FaceCam:clear()
 	for _,c in self.copies do if c.copy then c.copy:Destroy() end end
 	for _,p in self.plates do if p.holder then p.holder:Destroy() end end
 	if self.cartoon then self.cartoon:Destroy();self.cartoon=nil end
+	if self.sketch then self.sketch.Visible=false end -- (a drawn face with no head under it)
 	self.copies={};self.plates={};self.model=nil
 end
 

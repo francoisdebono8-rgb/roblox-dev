@@ -325,12 +325,24 @@ end
 -- the world leaves the clothes behind. `dress()` puts them on and returns how many. `bare`:
 -- his own parts are in cloth colours (Folk.rig), he may come out without them when they are
 -- late or missing; a body of skin alone never does.
+-- (01/01/2027, seen in Studio: for a minute and a half after he had come the forest's trees were plain balls, then they all changed in
+-- front of him) `kit` (Client/MeshKit): what the street and the forest are made of is built first (AFTER s at most), then the clothes of
+-- those who walk there, a few of them at a time: twenty-four looks of twenty pieces were all built together with the trees, and the
+-- first villager came out with the last.
 Folk.PATIENCE=8
+Folk.AFTER=30
+Folk.line={n=0,most=3}
 Folk.WINGS=Vector3.new(0,-60,0)   -- (the world ends at -100: build.py, FallenPartsDestroyHeight)
-function Folk.comeOut(walker,dress,bare)
+function Folk.comeOut(walker,dress,bare,kit)
 	task.spawn(function()
+		if kit then
+			local till=os.clock()+Folk.AFTER
+			while (kit.state~="ready" and kit.state~="failed" and os.clock()<till) or Folk.line.n>=Folk.line.most do task.wait(.1) end
+			Folk.line.n+=1
+		end
 		if bare then task.delay(Folk.PATIENCE,function() walker.out=true end) end
 		local ok,n=pcall(dress)
+		if kit then Folk.line.n-=1 end
 		if not bare and not (ok and (n or 0)>0) then return end
 		pcall(function() game:GetService("ContentProvider"):PreloadAsync({walker.model}) end)
 		walker.out=true
@@ -464,6 +476,8 @@ function Folk.start()
 		local okD,Dress=pcall(require,script.Parent.OutfitDress)
 		local okA,Authored=pcall(require,script.Parent.AuthoredMotion)
 		if not (okD and okA) then return end
+		local okK,kit=pcall(require,script.Parent.MeshKit)
+		if not okK then kit=nil end
 		local folder=Instance.new("Folder");folder.Name="KonohaFolk";folder.Parent=workspace
 		local okF,FolkLooks=pcall(require,shared:WaitForChild("FolkLooks",10))
 		local okM,OutfitMeshes=pcall(require,shared:WaitForChild("OutfitMeshes",10))
@@ -533,7 +547,7 @@ function Folk.start()
 				walk=if Authored.has(walk) then walk else nil,idle=if Authored.has(idle) then idle else nil,phase=r()*3,lift=lift,
 				reel=if Authored.has(route.kit..".Hit.Body") then route.kit..".Hit.Body" else nil,flee=if Authored.has("Lion.Sprint") then "Lion.Sprint" else nil}
 			table.insert(walkers,walker)
-			Folk.comeOut(walker,function() return Folk.dress(model,Dress,list,colors) end,bare)
+			Folk.comeOut(walker,function() return Folk.dress(model,Dress,list,colors) end,bare,kit)
 		end
 		local rings,ringsAt={},0
 		-- the ground under each walker (Shared/Footing), read a few times a second

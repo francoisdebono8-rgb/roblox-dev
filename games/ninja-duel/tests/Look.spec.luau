@@ -128,6 +128,10 @@ test("the curtain lifts once the first screens are fetched and the models built 
  rising.himself=false
  assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"it rises on him half dressed, or never")
  rising.himself=true;assert(not Curtain.holds(rising,1),"he is there, still down")
+ -- and the trees he comes among: never plain balls that all change a moment later
+ rising.around=false
+ assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"it rises on a forest of plain balls, or never")
+ rising.around=true;assert(not Curtain.holds(rising,1),"the forest is there, still down")
  assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
  -- (27/12) sent here for a duel: the village he will not see is not waited for
  assert(not Curtain.away(nil) and not Curtain.away("Selection") and Curtain.away("Queue") and Curtain.away("Pick") and Curtain.away("Duel"),"the village is waited for")

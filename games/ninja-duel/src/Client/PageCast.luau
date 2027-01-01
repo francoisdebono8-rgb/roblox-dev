@@ -193,6 +193,35 @@ function Cast.player(userId:number?,holder)
 	local model=p and p.Character
 	return if model and model:FindFirstChild("Head") then model else nil
 end
+-- (01/01/2027, seen in Studio: on the tournament's table, after a match, « You » was a drawn face with no head) Himself: his own body
+-- while he has one. Between two matches he has none, and in one he watches the body is a master's: then the last of his own, a copy
+-- made once of each, kept out of the world.
+Cast.double,Cast.doubleOf,Cast.away=nil,nil,nil
+function Cast.own(body):boolean
+	return body~=nil and body:FindFirstChild("Head")~=nil and (body.Name~="PlayerFighter" or body:GetAttribute("Avatar")~=nil)
+end
+function Cast.mine():any?
+	local me=Players.LocalPlayer
+	local body=me and me.Character
+	if not Cast.own(body) then return Cast.double end
+	if Cast.doubleOf~=body and require(script.Parent.Dressed).ready(body) then
+		Cast.doubleOf=body
+		pcall(function()
+			local was=body.Archivable
+			body.Archivable=true
+			local copy=body:Clone()
+			body.Archivable=was
+			if not copy then return end
+			-- (a page may be hiding him in the street while it shows him: Cast.unseen)
+			for _,d in copy:GetDescendants() do if d:IsA("BasePart") or d:IsA("Decal") then d.LocalTransparencyModifier=0 end end
+			Cast.away=Cast.away or Instance.new("Folder")
+			copy.Parent=Cast.away
+			if Cast.double then Cast.double:Destroy() end
+			Cast.double=copy
+		end)
+	end
+	return body
+end
 -- Asked once each, one at a time, the last few kept; `false`: Roblox gave none.
 Cast.guests={}
 Cast.GUESTS=8
@@ -311,7 +340,7 @@ function H:body()
 	if q.rival then return Cast.rival(q.rival,self.box) end
 	if q.master then return Cast.master(q.master) end
 	if q.look then return Cast.look(q.look,q.ids,q.paint,self.box) end
-	if q.me then local me=Players.LocalPlayer;return me and me.Character end
+	if q.me then return Cast.mine() end
 	return Cast.player(q.user,self.box)
 end
 function H:step(now:number)

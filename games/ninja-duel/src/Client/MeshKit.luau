@@ -424,6 +424,28 @@ function MeshKit.queue(pass,names,data,late,ready,onDemand)
 	table.sort(queue)
 	return queue
 end
+-- One model's pieces, built (yields, or an error).
+function MeshKit.make(name)
+	local made={}
+	for _,spec in MeshKit.Data[name] do table.insert(made,{part=build(spec),o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name,noShadow=spec.noShadow}) end
+	return made
+end
+-- (01/01/2027, seen in Studio: the forest he comes into was plain balls on sticks for a minute and a half, then every tree changed in
+-- front of him: a dozen pieces, built last, after every weapon) What stands round him is asked first, all of it at once, whatever is
+-- being built. Yields; returns how many of them came. One that fails is left to MeshKit.late.
+function MeshKit.first(names)
+	local left,n=0,0
+	for _,name in names do
+		if MeshKit.ready[name] or not MeshKit.Data[name] then continue end
+		left+=1
+		task.spawn(function()
+			if MeshKit.hurry(function() MeshKit.ready[name]=MeshKit.make(name) end) then n+=1 end
+			left-=1
+		end)
+	end
+	while left>0 do task.wait() end
+	return n
+end
 -- Builds these village models (yields); the ones built or unknown are skipped.
 function MeshKit.late(names)
 	local queue=MeshKit.queue(2,names,MeshKit.Data,MeshKit.Late,MeshKit.ready,MeshKit.onDemand)
@@ -447,12 +469,9 @@ function MeshKit.prepare(names)
 		local failed=nil
 		local running=0
 		local function one(name)
-			local pieces=MeshKit.Data[name]
-			local made={}
-			local ok,err=pcall(function()
-				for _,spec in pieces do table.insert(made,{part=build(spec),o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),name=spec.name,noShadow=spec.noShadow}) end
-			end)
+			local ok,made=pcall(MeshKit.make,name)
 			if not ok then
+				local err=made
 				-- a village mesh that fails leaves its parts (Client/HubDress);
 				-- the weapons stop here as before
 				if MeshKit.Late[name] then

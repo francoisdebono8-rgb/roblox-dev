@@ -908,4 +908,27 @@ test("behind the switch: the counter opens this page for the market and its own 
 	local Skin=H.load("Client/InkSkin");assert(Skin.OWN.MarketPage and Skin.OWN.MarketPageGround,"the old skin is laid over it")
 end)
 assert(next(Gui.refused)==nil,"a property Roblox does not have was written")
+-- (01/01/2027, seen in Studio: « You » on the tournament's table, after a match, was a drawn face with no head)
+test("himself on a page: his body; where he has none, or a master's in a match he watches, the last of his own",function()
+	local was=player.Character
+	local function his(name,avatar)
+		local head={Name="Head",LocalTransparencyModifier=1,IsA=function(_,q) return q=="BasePart" end}
+		local m={Name=name,Archivable=false,FindFirstChild=function(_,k) return if k=="Head" then head else nil end,
+			GetAttribute=function(_,k) return if k=="Avatar" then avatar else nil end,GetDescendants=function() return {head} end,Destroy=function(s) s.gone=true end}
+		m.Clone=function(s) assert(s.Archivable,"Roblox copies nothing of him");local c=his("a copy of "..name,avatar);c.head=c:GetDescendants()[1];return c end
+		return m
+	end
+	Cast.double,Cast.doubleOf=nil,nil
+	player.Character=nil;assert(Cast.mine()==nil,"somebody, and he has never been seen")
+	local street=his("ForgeStudio");player.Character=street
+	assert(Cast.mine()==street and street.Archivable==false,"his own body, and not that one")
+	local copy=Cast.double
+	assert(copy and copy.Name=="a copy of ForgeStudio" and copy.head.LocalTransparencyModifier==0 and Cast.mine()==street and Cast.double==copy,"a copy at every look, or one that cannot be seen")
+	player.Character=nil;assert(Cast.mine()==copy,"nobody between two matches")
+	player.Character={Name="PlayerFighter",FindFirstChild=function() return nil end};assert(Cast.mine()==copy,"a body that is gone: a face without a head")
+	player.Character=his("PlayerFighter");assert(Cast.mine()==copy,"the master of a match he watches, for himself")
+	local fighter=his("PlayerFighter",1);player.Character=fighter
+	assert(Cast.mine()==fighter and Cast.double~=copy and copy.gone,"his own, in his duel")
+	player.Character=was;Cast.double,Cast.doubleOf=nil,nil
+end)
 print("PASS "..passed.." checks of the market in the street")

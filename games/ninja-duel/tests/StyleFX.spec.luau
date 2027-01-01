@@ -183,6 +183,32 @@ test("the villagers: walk a street of the plan and back, wait at its ends, the d
 	assert(Folk.dress(model,fake,{"Tunic","HairBowl"},{Cloth=Color3.new(1,0,0)})==2)
 end)
 
+-- (01/01/2027, seen in Studio: the forest's trees plain balls for a minute and a half, then all changed in front of him)
+test("the street is built before the clothes of those who walk there, and they are dressed a few at a time",function()
+	local Folk=H.load("Client/KonohaFolkFX")
+	local saved,now,sleep=H.envBase.task,0,{}
+	local real=H.envBase.os
+	H.envBase.os=setmetatable({clock=function() return now end},{__index=real or os})
+	H.envBase.task={spawn=function(fn,...) local ok,why=coroutine.resume(coroutine.create(fn),...);assert(ok,why) end,delay=function() end,
+		wait=function(t) table.insert(sleep,{at=now+(t or 0),co=coroutine.running()});return coroutine.yield() end}
+	local function run(s) for _=1,s*20 do now+=.05;local list=sleep;sleep={};for _,q in list do if q.at<=now then assert(coroutine.resume(q.co)) else table.insert(sleep,q) end end end end
+	local ok,err=pcall(function()
+		local kit={state="loading"}
+		local at,most,out=0,0,{}
+		for i=1,8 do out[i]={};Folk.comeOut(out[i],function() at+=1;most=math.max(most,at);H.envBase.task.wait(1);at-=1;return 4 end,false,kit) end
+		run(5);assert(most==0,"somebody is being dressed while the trees are plain balls")
+		kit.state="ready";run(1.4)
+		local first=0;for _,w in out do if w.out then first+=1 end end
+		assert(most==Folk.line.most and first==Folk.line.most,"at a time: "..most..", out with the first: "..first)
+		run(4);for i,w in out do assert(w.out,"the "..i.."th stays in") end
+		assert(Folk.line.n==0,"the line is never free")
+		-- models that never come: they come out all the same
+		local late={};Folk.comeOut(late,function() return 1 end,false,{state="loading"})
+		run(Folk.AFTER-1);assert(not late.out);run(2);assert(late.out,"no trees, nobody in the street")
+	end)
+	H.envBase.task,H.envBase.os=saved,real
+	assert(ok,tostring(err))
+end)
 -- (23/12, seen in Studio: a street just loaded, cream bodies with nothing on walking about)
 test("a passer-by comes out once he is dressed, never a body of bare skin",function()
 	local Folk=H.load("Client/KonohaFolkFX")

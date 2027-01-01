@@ -269,35 +269,43 @@ local function listOf(model) return if okMeshes and OutfitMeshes.Models then Out
 -- The templates of a model, built once (yields): {part, on, slot, o}, or nil. `hurry` (01/01/2027, his own clothes as the game
 -- starts): all its pieces asked at once, before anything else this screen builds (MeshKit.hurry); one after the other else, a
 -- rival's or a passer-by's: a dozen pieces in the same frames are felt.
+-- (timed in Studio that night: a villager in the same tunic had asked for it two seconds before him, a piece after the other behind
+-- the weapons and the village: he stood ten seconds without it) What somebody else has begun goes on in a hurry for him.
 function Dress.template(model,hurry:boolean?)
 	local t=Dress.templates[model]
 	-- (DESIGN 26/12, seen in the menu: the old tunic on him) the model's cloth can be replaced while its
 	-- pieces are being built (Client/Cloth): pieces of the list it no longer has are built again
 	if t~=nil and Dress.cut[model]~=listOf(model) then Dress.templates[model]=nil;t=nil end
 	if t~=nil then return t or nil end
-	if Dress.building[model] then
-		while Dress.building[model] do task.wait() end
+	local of=listOf(model)
+	local begun=Dress.building[model]
+	if begun and (begun.hurry or not hurry) then
+		while Dress.building[model]==begun do task.wait() end
 		return Dress.template(model)
 	end
-	Dress.building[model]=true
-	local of=listOf(model)
-	local made={}
-	local function entry(spec,part,index) return {part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=index} end
+	local job={hurry=hurry==true and of~=nil,of=of,made=if begun and begun.of==of then begun.made else {}}
+	Dress.building[model]=job
+	local function piece(i,spec)
+		if job.made[i] then return end
+		local part=MeshKit.build(spec)
+		job.made[i]=job.made[i] or {part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=i}
+	end
 	local ok=true
-	if hurry and of then
+	if job.hurry then
 		local left=#of
 		for i,spec in of do
 			task.spawn(function()
-				local done=MeshKit.hurry(function() made[i]=entry(spec,MeshKit.build(spec),i) end)
-				if not done then ok=false end
+				if not MeshKit.hurry(piece,i,spec) then ok=false end
 				left-=1
 			end)
 		end
 		while left>0 do task.wait() end
 	else
-		ok=pcall(function() for _,spec in of do table.insert(made,entry(spec,MeshKit.build(spec),#made+1)) end end)
+		ok=pcall(function() for i,spec in of do if Dress.building[model]==job then piece(i,spec) end end end)
+		-- (he asked for it meanwhile: it is his to finish)
+		if Dress.building[model]~=job then return Dress.template(model) end
 	end
-	Dress.templates[model]=if ok and #made>0 then made else false
+	Dress.templates[model]=if ok and #job.made>0 then job.made else false
 	Dress.cut[model]=of
 	Dress.building[model]=nil
 	return Dress.template(model)
@@ -342,6 +350,9 @@ function Dress.his(body):boolean
 	end)
 	return ok and his==true
 end
+-- Who is dressed before everything else: him; and a page's figure while the street is being built (what he chooses does not wait for
+-- the lanterns, nor for thirty villagers).
+function Dress.first(holder,body):boolean return Dress.his(body) or (holder:GetAttribute("NinjaPreview")==true and MeshKit.busy>=MeshKit.SLOTS) end
 function Dress.wear(holder)
 	if not okMeshes then return 0 end
 	local body=holder.Parent
@@ -354,13 +365,13 @@ function Dress.wear(holder)
 	-- (20/12, DEC-061) an item worn as layered clothing (Server/Garment) is on
 	-- the body already, fitted by Roblox: no rigid model over it
 	local layered=string.split(holder:GetAttribute("NinjaLayered") or "",",")
-	-- (01/01/2027) his own: every garment at once, before the rest
-	local his=Dress.his(body)
-	if his then for _,id in ids do local model=OutfitMeshes.Items[id];if model and not table.find(layered,id) then task.spawn(Dress.template,model,true) end end end
+	-- (01/01/2027) every garment at once, before the rest
+	local first=Dress.first(holder,body)
+	if first then for _,id in ids do local model=OutfitMeshes.Items[id];if model and not table.find(layered,id) then task.spawn(Dress.template,model,true) end end end
 	for _,id in ids do
 		local model=if table.find(layered,id) then nil else OutfitMeshes.Items[id]
 		local item=Shop.item(id)
-		local t=model and Dress.template(model,his)
+		local t=model and Dress.template(model,first)
 		if t and holder.Parent==body then
 			modelled[id]=true
 			if Dress.MASTERS[model] then folder:SetAttribute("Master",true) end

@@ -349,5 +349,8 @@ test("who has a face of his own keeps it, even drawn on him after his head was f
 	model.Parent=Instance.new("Folder")
 	assert(c:recheck(5)==true and again==1,"his own face came late: the other one stays on it")
 	c.model,c.added,c.sketched,c.recheckAt=model,true,false,0;assert(c:recheck(9)==false and again==1,"filmed again for nothing")
+	-- (01/01/2027, seen on the tournament's table: « You », a drawn face and no head) his picture goes, the drawing with it
+	local drawn={Visible=true}
+	FaceCam.clear({copies={},plates={},sketch=drawn});assert(drawn.Visible==false,"a face without a head")
 end)
 print("NinjaDuel face-cam (V7): PASS")
