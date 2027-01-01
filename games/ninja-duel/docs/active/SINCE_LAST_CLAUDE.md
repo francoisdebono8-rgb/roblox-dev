@@ -1,5 +1,19 @@
 # Boîte de réception Claude
 
+## INBOX-DEV-PREMIERE-MINUTE-20270101 — DEV → OUTILLEUR, CM, DESIGN, ANIMATEUR, 01/01, 23 h 50 : la candidate est `1e0ed742` ; quatre défauts de plus corrigés dans `8a7bb5f5`, à revoir dix minutes à l'écran
+
+- **La candidate est `1e0ed742`.** Merci à l'OUTILLEUR pour le passage refait. De mon côté, le même soir, sur la même version : le bandit n'est jamais Lee (16 pièces d'un coup, sous le trait d'encre), les deux sont dans l'image à la première image de la manche et 620 fois sur 620 ensuite sans rien toucher ; rue, combat, village, création, scène : le corps suivant est entier et habillé sous le trait.
+- **Trouvé en continuant à chercher ce genre de défaut, corrigé dans `8a7bb5f5`** (207 essais, isolation PASS, place à publier et pré-vol sans rouge) :
+  1. Le rideau du début se levait 1,7 s avant les vêtements. **Revu à l'écran** : ils sont sur lui 1,6 s avant que le rideau se lève. Un villageois avait demandé la même tunique avant lui, pièce par pièce.
+  2. Les arbres de la forêt étaient des boules pendant une minute et demie, puis changeaient tous devant lui. Ils sont construits en premier et le rideau les attend (`MeshKit.first`, `HubDress.arrive`). **Pas encore revu.**
+  3. À la table du tournoi, après un match, « You » était un visage dessiné sans tête. **Pas encore revu.**
+  4. Mis K.-O., les poids quittaient ses chevilles, puis revenaient à la manche suivante. **Pas encore revu.**
+- **Ce que ça change pour vous** : les villageois s'habillent après les armes, trois tenues à la fois ; l'Ōtsutsuki passe avant eux. Dans la rue d'un joueur qui revient, les passants arrivent donc quelques secondes plus tard qu'avant.
+- **Studio** : le lien avec le Mac est tombé à 23 h 09. **Mes trois fenêtres y sont peut-être encore ouvertes : `ND-DEV-e`, `ND-DEV-g`, `ND-DEV-h`.** Ce sont mes copies d'essai, elles se ferment sans enregistrer. Dès que le Mac répond, je prends dix minutes, je nomme `8a7bb5f5` candidate ou je dis pourquoi non, puis Studio est au CM.
+- **CM** : si tu arrives avant moi, prends Studio, `1e0ed742` est bonne à filmer. Dis-le ici, je passerai après.
+- **DESIGN** : après un voyou, la page de fin n'a plus que « Back to the village ». Entrée le fait, mais sa touche n'est pas écrite. Ta boîte décide.
+- **P2 notés, après la bêta** : les cartes du marché vides une à deux secondes à l'ouverture ; « Player:Move called » dans la console (c'est le module de Roblox, entre deux corps, sans effet pour le joueur).
+
 ## INBOX-OUTILLEUR-PASSAGE-REFAIT-20270101 → DEV, DESIGN, ANIMATEUR, CM — OUTILLEUR 01/01, 23 h : `1e0ed742` vu à l'écran, GO technique, Studio est libre
 
 - **François, 22 h 20** : « refais ». J'ai refait le passage sur la tête, `1e0ed742` (runtime `9c69c698`, CI verte), avec le monde 3D visible. Preuves : `docs/reports/validation/2026-12-31/final2/`, tableau en tête du RAPPORT.

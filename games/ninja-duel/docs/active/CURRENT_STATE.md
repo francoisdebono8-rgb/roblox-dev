@@ -2,14 +2,13 @@
 
 ## En une page
 
-- **La bêta (DEC-073)** : sortie visée le 1er ou le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
-- **La candidate (31/12, 21 h 50)** : `eacebd43`, jeu `9ad3b379a05c`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Si le jeu change encore : `git log -1 --format=%h -- src assets build.py vendor`.
-- **Vu dans Studio (31/12)**, NATIVE_STUDIO : par le DEV à 18 h, la porte, les conversations, un duel de rue, le tournoi, un ultime, victoire et défaite ; par le DESIGN jusqu'à 20 h 55, 28 écrans et sept lieux : **GO côté image** (`docs/design/systeme/CONTROLE.md`, § 6 quater). OUTILLEUR, 01/01, 23 h : **GO technique** sur `1e0ed742`, vu 3D, bandit corrigé (`docs/reports/validation/2026-12-31/RAPPORT.md`).
-- **Fait depuis** : plus aucun écran à l'ancienne ; les coups « animé moderne » ; le pantalon et les manches ne laissent plus la peau nue de dos (DESIGN) ; la première scène attend le joueur, même à plusieurs à la porte ; chaque maître garde son visage dans le HUD.
-- **Vu dans Studio par le DESIGN (31/12, 20 h 45)**, NATIVE_STUDIO : les 28 écrans, le vrai parcours sur téléphone, sept lieux, les tenues. Image : GO (`docs/design/systeme/CONTROLE.md`, § 6 quater).
-- **Reste avant un GO** : la correction du début du combat du bandit (DEV), la passe de l'OUTILLEUR sur la version qui la contient et qui contient « The Class Rep » (l'examinateur, DESIGN 01/01) et les visages des rivaux, le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **La bêta (DEC-073)** : sortie visée le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
+- **La candidate (01/01, 23 h)** : `1e0ed742`, jeu `9c69c6983216`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. GO image (DESIGN, 31/12), **GO technique** (OUTILLEUR, 01/01, 23 h, vu en 3D). Elle peut partir telle quelle sur le GO de François.
+- **La suivante** : `8a7bb5f5`, jeu `6590b1e4018b`, 207 essais verts, place à publier et pré-vol sans rouge. Quatre défauts de plus du genre « ça apparaît puis ça change » (première minute, table du tournoi, K.-O.). Elle prend la place de la candidate quand le DEV l'a revue à l'écran : dix minutes de Studio. Boîte INBOX-DEV-PREMIERE-MINUTE-20270101.
+- **Vu dans Studio**, NATIVE_STUDIO : tout le parcours par le DEV (31/12 et 01/01) ; 28 écrans et sept lieux par le DESIGN (`docs/design/systeme/CONTROLE.md`, § 6 quater) ; la candidate par l'OUTILLEUR (`docs/reports/validation/2026-12-31/RAPPORT.md`).
+- **Reste avant un GO** : ces dix minutes, le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
 - **On attend François** : ce qui l'a gêné à son essai du 28/12. (« Enable Mesh / Image APIs » est allumé : lu sur la page du jeu le 01/01.)
-- **Ordre dans Studio, un seul à la fois** : OUTILLEUR, puis 45 minutes au CM.
+- **Ordre dans Studio, un seul à la fois** : DEV, dix minutes, puis 45 minutes au CM.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.
 
