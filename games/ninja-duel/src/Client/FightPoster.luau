@@ -15,6 +15,7 @@ local K=require(script.Parent.PageKit)
 local I=require(script.Parent.Ink)
 local F=require(script.Parent.FightHud)
 local Body=require(script.Parent.FightBody)
+local Dressed=require(script.Parent.Dressed)
 local C=I.C
 local P={}
 P.__index=P
@@ -322,7 +323,7 @@ function P:see(data,mine,theirs)
 	if not self.on or not self.mode or not data.dare or (data.dare.vsFor or 1)<=0 or self.mode=="begin" then return end
 	for i,model in {mine or false,theirs or false} do
 		-- (one still being dressed: at the next frame)
-		if model and self.bodies[i]==nil and model:FindFirstChild("HumanoidRootPart") and model:FindFirstChild("Head") then
+		if model and self.bodies[i]==nil and model:FindFirstChild("HumanoidRootPart") and model:FindFirstChild("Head") and Dressed.ready(model) then
 			local ok,made=pcall(Body.new,self.holds[i],model,{moves={{"Guard",0}},face=P.FACE[i],turn=P.TURN[i],z=2})
 			if not ok then warn("[FightPoster] "..tostring(made)) end
 			self.bodies[i]=ok and made or false

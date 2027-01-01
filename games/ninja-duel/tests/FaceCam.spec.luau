@@ -282,12 +282,18 @@ test("his tunic is filmed with his shoulders, not what this screen hides, nor wh
 	local sleeve=part("Sleeve",Vector3.new(-1.5,3,0),holder);weld(arm,sleeve)
 	local ghost=part("Cloth",Vector3.new(0,3,0),holder);ghost.Transparency=1;weld(torso,ghost)
 	-- (what this screen alone hides, Client/OutfitDress: read there, no such property here)
-	assert(string.find(require("@lune/fs").readFile("src/Client/FaceCam.luau"),"other.Transparency<1 and not unseen(other) and other:FindFirstAncestor(\"NinjaOutfit\")",1,true),"a piece hidden on this screen shows in the picture")
+	assert(string.find(require("@lune/fs").readFile("src/Client/FaceCam.luau"),"other.Transparency<1 and not unseen(other)\n",1,true),"a piece hidden on this screen shows in the picture")
 	local pack=part("Pack",Vector3.new(0,3,1),model);weld(torso,pack)
 	local tail=part("Tail",Vector3.new(0,-1,0),holder);weld(torso,tail)
 	local got={}
 	for _,p in FaceCam.collect(model) do got[p.Name]=true end
 	assert(got.Head and got.UpperTorso and got.Tunic,"his tunic is not there")
+	-- (01/01/2027, his bust in the duel: shoulders bare) the pieces this screen models for it (Client/OutfitDress) stand apart
+	local folder=Instance.new("Folder");folder.Name="NinjaOutfitMesh";folder.Parent=model
+	local modelled=part("Top_Main",Vector3.new(0,3,0),folder);weld(torso,modelled)
+	local cuff=part("Top_Sleeve",Vector3.new(-1.5,3,0),folder);weld(arm,cuff)
+	local now={};for _,p in FaceCam.collect(model) do now[p.Name]=true end
+	assert(now.Top_Main and not now.Top_Sleeve,"the tunic modelled on this screen is not filmed")
 	assert(not got.Sleeve and not got.Cloth and not got.Pack and not got.LeftUpperArm and not got.Tail,"too much of him")
 	local alone={}
 	for _,p in FaceCam.collect(model,true) do alone[p.Name]=true end

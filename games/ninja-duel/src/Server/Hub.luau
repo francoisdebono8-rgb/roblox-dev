@@ -1898,6 +1898,8 @@ function Hub.enter(player,where,looks)
 		end
 		local at=Hub.beside(O+spot.at,spot.face,taken)+Vector3.new(0,3.5,0)
 		pcall(function() character:PivotTo(CFrame.lookAt(at,at+spot.face)) end)
+		-- (01/01/2027) he is at his place, and has all he wears: each screen shows him now (Client/Arrive)
+		character:SetAttribute("NinjaWears",character:FindFirstChild("NinjaOutfit")~=nil)
 		local hum=character:FindFirstChildOfClass("Humanoid")
 		if hum then
 			hum.Died:Connect(function()

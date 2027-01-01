@@ -96,6 +96,20 @@ test("one press, one page: whoever hears it first, a key does one thing, and wha
 	end
 	assert(#wrong==0,"\n  "..table.concat(wrong,"\n  "));assert(#warned==0,warned[1])
 end)
+-- (01/01/2027, seen in Studio: a keyboard's B and N did nothing there. Its workshop is not built on this stage: who stands for it says
+-- only whether it is open)
+test("the Dressing Room is left as every page is: B or N, once, and the village hears nothing of it",function()
+	home();local was=ui.dressing;local on,left=false,0
+	ui.dressing={shown=function() return on end,close=function() left+=1;on=false end,hide=function() on=false end,refresh=function() end,coming=nil}
+	for _,k in {"B","N"} do
+		on=true;left=0;run(.1);local n=#sent;press(k);run(.1)
+		assert(left==1 and not on and not hub.menuOpen and sends(n)=="" and up()=="",k..": left "..left..", « "..up().." »")
+		home()
+	end
+	-- it is still being laid out behind the menu: N is the menu's
+	ui.dressing.coming=true;press("N");run(.2);assert(up()=="menu" and left<=1,"the menu: « "..up().." »");press("N");run(.2)
+	ui.dressing=was;home();assert(#warned==0,warned[1])
+end)
 test("the controls over a page: the keys are theirs, the page under them hears nothing and is found again",function()
 	for _,page in {"path","ranked","eight","techniques","map","market","shop","settings"} do
 		for _,k in {"Q","Return","X","B","Tab","ButtonB","ButtonY"} do
@@ -178,6 +192,6 @@ test("a thief bars his way: what he had just opened goes, nothing of the street 
 	for _,door in {"map","settings"} do hub.ink.actions[door]();run(.2);assert(up()==door,"« "..door.." » is shut for good: "..up());home() end
 	assert(#warned==0,warned[1])
 end)
-assert(passed==8)
+assert(passed==9)
 print("NinjaDuel the village, its pages and his keys: "..passed.." PASS (the real client and the real server, headless)")
 for line in Gui.refused do assert(not string.find(line,"no such property",1,true),"Roblox would refuse "..line) end

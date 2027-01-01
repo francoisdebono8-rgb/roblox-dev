@@ -484,6 +484,7 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	assert(#giants==#Hub.GIANTS*9,"the giants' trunks and roots: "..#giants)
 	local Matches=H.load("Server/Matches")
 	local met,before_,roots,moved,on,often,onOften,held,heldOften=0,0,0,0,0,0,0,0,0
+	local roomy,small,least=0,0,math.huge
 	-- (what is drawn of a tree at the floor is wider than what stops a body: its roots)
 	local drawn=0;for _,s in all do if s.seen then drawn+=1;assert(s.seen.X>s.size.X and s.seen.X<18 and not s.giant,"a tree drawn "..s.seen.X.." wide") end end
 	assert(drawn>=80,"the trees' roots: "..drawn)
@@ -515,6 +516,17 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 		local turn=math.deg(math.acos(math.clamp((set.him-set.me).Unit:Dot(Vector3.new(spot.X-at.X,0,spot.Z-at.Z).Unit),-1,1)))
 		if turn>45 then moved+=1 end
 		assert(set.radius>=Forest.RING and set.radius<=F.clearing.radius+.01,"a ring of "..set.radius)
+		-- (01/01/2027: fought among a giant's roots, past the line) as far as a body may go, no trunk nor root
+		local edge=math.huge
+		for _,line in Forest.outlines(giants) do for i=1,#line,2 do edge=math.min(edge,math.sqrt((line[i]-set.origin.X)^2+(line[i+1]-set.origin.Z)^2)) end end
+		assert(set.over>=0 and set.over<=H.load("Shared/Config").World.StreetOverflow,"past the line: "..tostring(set.over))
+		local usualPlace=math.abs(x)<=26 and at.Z>=bandit.Z-32
+		if edge>set.radius then
+			assert(set.radius+set.over<=math.max(set.radius,edge-Forest.CLEAR)+.01,"a body reaches a giant at "..tostring(at))
+			if usualPlace then roomy+=1;least=math.min(least,edge-set.radius-set.over);if set.radius<=Forest.WIDE+.01 then small+=1 end end
+			-- where a walker on the path is stopped (TRIGGER before the bandit): room behind the line for the lens too
+			if math.abs(x)<=12 and at.Z>=bandit.Z then assert(set.radius>=Forest.WIDE-.01 and edge-set.radius>=10,"on the path: a ring of "..set.radius..", a giant "..edge-set.radius.." past it") end
+		end
 		-- the line of the ring and the giants
 		local crossed=false
 		for k=0,71 do
@@ -539,8 +551,9 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	assert(met>250 and before_>20,"the test does not see what the check saw: "..met..", "..before_)
 	assert(on<=met*.1 and often>=20 and onOften<=often*.06,"the ring still runs through the giants")
 	-- (205 of them had one before 31/12)
-	print(("     a giant stands in the ring at %d (%d of the usual ones)"):format(held,heldOften))
+	print(("     a giant stands in the ring at %d (%d of the usual ones); past the line, at the usual ones, a giant is %.1f studs further than a body goes, at least"):format(held,heldOften,least))
 	assert(held<=met*.32 and heldOften<=1,"the fight goes round a giant: "..held..", "..heldOften)
+	assert(roomy>=often-1 and small>=often-1,"at "..(often-roomy).." usual places a body reaches a giant; a wide ring at "..(often-small))
 	-- who comes down from a giant's ledge (he stood over its trunk): beside it, free
 	local g=Hub.GIANTS[5]
 	local over=O+Vector3.new(g[1],22,g[2])*HubMap.Scale
@@ -550,7 +563,7 @@ test("the first fight: wherever he meets the bandit, neither stands in a trunk, 
 	-- and on the path itself, by the clearing, nothing changes: he lands in front, on the path
 	local at=O+F.bandit+Vector3.new(0,3,Forest.TRIGGER-2)
 	set=Forest.setting(at,Forest.landingFor(at,bandit,bandit,O.Y+3),bandit,O.Y,F.clearing,Forest.around(forest,at,90))
-	assert(math.abs(set.him.X-bandit.X)<.5 and set.him.Z<at.Z and math.abs(set.radius-F.clearing.radius)<.01,"moved for nothing")
+	assert(math.abs(set.him.X-bandit.X)<.5 and set.him.Z<at.Z and math.abs(set.radius-Forest.WIDE)<.01,"moved for nothing")
 	Hub.folder=nil;Hub.built=false
 end)
 print("NinjaDuel round village: "..passed.." PASS")

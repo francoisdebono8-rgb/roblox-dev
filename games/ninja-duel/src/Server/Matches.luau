@@ -211,12 +211,12 @@ function Matches:thugFight(player,kit,key,level,opts)
 	if ok==false then s.thug=nil;s.bare=nil;s.techniquesDisabled=nil;return false end
 	-- (19/12) without a kit, he fights as the beginner he is (Novice.*)
 	if own==nil and s.human then s.human.clips=Matches.CLIPS.novice end
-	-- (26/11, passe 2) a rogue, not the prodigy whose moves he stole
 	if s.bot then
 		s.bot.displayName=s.thug.name or "ROGUE NINJA";s.bot.displaySub=if s.thug.hunt then "HE HAS YOUR RYŌ" else Text.upper(KitTexts.name(kit)).."'S MOVES";s.bot.rogue=true
 		-- (19/12) his own stance, blows, hurt and win (the ANIMATEUR's Rogue.*)
 		s.bot.clips=Matches.CLIPS.rogue
-		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
+		-- (01/01/2027) the moves only: nothing he would have earned, Lee's weights round his shins (Client/LeeFX)
+		s.bot.kitObjects=false
 	end
 	self:snapshot(player,s)
 	return true
@@ -251,8 +251,6 @@ function Matches:finalFight(player,rematch)
 	if s.bot then
 		s.bot.displayName=B.name;s.bot.displaySub=B.sub
 		s.bot.outScale=(s.bot.outScale or 1)*story.final.level
-		-- (the ANIMATEUR's model dresses the body this marks, as the rogues')
-		pcall(function() s.bot.model:SetAttribute("NinjaBoss","Otsutsuki") end)
 	end
 	local D=Matches.Dare
 	local before=Matches.lastWord("finalBefore",nil,false)
@@ -322,6 +320,7 @@ function Matches:forestFight(player)
 		local set=Forest.setting(root.Position,landed,toward,O.Y,F.clearing,Forest.around(Forest.folder(),root.Position,90))
 		local site=s.nextSite
 		site.origin,site.radius,site.axis,site.start=set.origin,set.radius,set.axis,set.start
+		site.over=set.over -- (Combat.reach: the fight stops before the giants)
 		site.spots={set.me-set.origin,set.him-set.origin}
 		-- after it, he is back where he stood, on his way to the gate
 		local way=Vector3.new(gate.X-set.me.X,0,gate.Z-set.me.Z)
@@ -341,7 +340,7 @@ function Matches:forestFight(player)
 		-- (19/12, François: « le premier bandit n'a pas d'identité propre »)
 		-- the bandit's own stance, blows, hurt and win (the ANIMATEUR's Rogue.*)
 		s.bot.clips=Matches.CLIPS.rogue
-		pcall(function() s.bot.model:SetAttribute("NinjaRogueLook",true) end)
+		s.bot.kitObjects=false
 	end
 	-- (26/11, the CM's Banter.Bandit) his line in the dare's bubble, under his
 	-- name, no VS card (vsFor 0), within the usual intro
@@ -646,6 +645,14 @@ function Matches.runOf(kit,mastery)
 	return Matches.NINJA_RUN
 end
 
+-- (26/11, passe 2) Who the other is, when he is not the prodigy whose moves he uses: a rogue (the racket's, the thief, the forest's
+-- bandit), the Ōtsutsuki. Each screen draws him (Client/KonohaRogueFX, Client/BossFX). (01/01/2027) Known before he is in the world:
+-- marked once he was there, he was Lee, or Itachi, until the screens had dressed him.
+function Matches.marks(s)
+	if s.final then return {NinjaBoss="Otsutsuki"} end
+	if s.thug or (s.forest==true and s.bare==true) then return {NinjaRogueLook=true} end
+	return nil
+end
 function Matches:start(player,playerId,botId,training,options)
 	local s=self:session(player)
 	if not Fighters[playerId] or not Fighters[botId] then return false end
@@ -706,7 +713,7 @@ function Matches:start(player,playerId,botId,training,options)
 		if id=="PlayerFighter" and s.avatarBody and not s.spectate then model,hum,root,joints=AvatarBody.rig(player,s.folder,def,Fighters[def],cf,id,Progression.looks(player)) end
 		-- (24/12, DEC-070) a rival of the village: his own body (Server/Rivals)
 		if id=="AIFighter" and s.rival then model,hum,root,joints=Rivals.rig(s.rival.id,s.folder,def,Fighters[def],cf,id) end
-		if not model then model,hum,root,joints=World.rig(s.folder,Fighters[def],cf,id) end
+		if not model then model,hum,root,joints=World.rig(s.folder,Fighters[def],cf,id,nil,if id=="AIFighter" then Matches.marks(s) else nil) end
 		return s.combat:add(id,model,hum,root,joints,def,kit)
 	end
 	local off,other=Matches.startOffset(s)
@@ -1620,6 +1627,10 @@ function Matches:request(player,payload)
 			-- (24/12) the same rival again, ranked as the first time
 			s.lastLifecycle=clock
 			if not self:rivalFight(player,s.lastRival) then self:selection(player) end
+		elseif action=="Rematch" and (s.phase=="Result" or s.finishing) and type(s.progress)=="table" and s.progress.thug then
+			-- (01/01/2027) the rogue has left the street: the village again, never the master whose moves he used
+			s.lastLifecycle=clock
+			self:selection(player)
 		elseif action=="Rematch" and (s.phase=="Result" or s.finishing) then
 			s.lastLifecycle=clock;s.firstStage=nil
 			-- (14/11) a rematch at a master's home stays there

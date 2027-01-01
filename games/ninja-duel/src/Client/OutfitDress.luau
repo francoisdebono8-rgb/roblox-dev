@@ -12,6 +12,7 @@ local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local Shop=require(Shared.Shop)
 local okMeshes,OutfitMeshes=pcall(require,Shared.OutfitMeshes)
 local MeshKit=require(script.Parent.MeshKit)
+local Dressed=require(script.Parent.Dressed)
 local Dress={templates={},cut={},building={},dressed=setmetatable({},{__mode="k"}),geo=setmetatable({},{__mode="k"})}
 
 local function rgb(c) return Color3.fromRGB(c[1],c[2],c[3]) end
@@ -265,8 +266,10 @@ function Dress.refit(folder,body,later)
 end
 
 local function listOf(model) return if okMeshes and OutfitMeshes.Models then OutfitMeshes.Models[model] else nil end
--- The templates of a model, built once (yields): {part, on, slot, o}, or nil.
-function Dress.template(model)
+-- The templates of a model, built once (yields): {part, on, slot, o}, or nil. `hurry` (01/01/2027, his own clothes as the game
+-- starts): all its pieces asked at once, before anything else this screen builds (MeshKit.hurry); one after the other else, a
+-- rival's or a passer-by's: a dozen pieces in the same frames are felt.
+function Dress.template(model,hurry:boolean?)
 	local t=Dress.templates[model]
 	-- (DESIGN 26/12, seen in the menu: the old tunic on him) the model's cloth can be replaced while its
 	-- pieces are being built (Client/Cloth): pieces of the list it no longer has are built again
@@ -279,12 +282,21 @@ function Dress.template(model)
 	Dress.building[model]=true
 	local of=listOf(model)
 	local made={}
-	local ok=pcall(function()
-		for _,spec in of do
-			local part=MeshKit.build(spec)
-			table.insert(made,{part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=#made+1})
+	local function entry(spec,part,index) return {part=part,on=spec.on,slot=spec.slot,o=Vector3.new(spec.o[1],spec.o[2],spec.o[3]),spec=spec,model=model,index=index} end
+	local ok=true
+	if hurry and of then
+		local left=#of
+		for i,spec in of do
+			task.spawn(function()
+				local done=MeshKit.hurry(function() made[i]=entry(spec,MeshKit.build(spec),i) end)
+				if not done then ok=false end
+				left-=1
+			end)
 		end
-	end)
+		while left>0 do task.wait() end
+	else
+		ok=pcall(function() for _,spec in of do table.insert(made,entry(spec,MeshKit.build(spec),#made+1)) end end)
+	end
 	Dress.templates[model]=if ok and #made>0 then made else false
 	Dress.cut[model]=of
 	Dress.building[model]=nil
@@ -322,6 +334,14 @@ function Dress.bends(holder,body)
 	-- (DESIGN 26/12) unless the page keeps his joints alive (Client/PageActor, `jointed`)
 	return holder:GetAttribute("NinjaAlive")==true or not (holder:GetAttribute("NinjaPreview")==true or body:GetAttribute("NinjaRival")~=nil)
 end
+-- Whether this body is the player's own, on his screen.
+function Dress.his(body):boolean
+	local ok,his=pcall(function()
+		local me=game:GetService("Players").LocalPlayer
+		return me~=nil and (me.Character==body or (body.Parent==workspace and body.Name==me.Name))
+	end)
+	return ok and his==true
+end
 function Dress.wear(holder)
 	if not okMeshes then return 0 end
 	local body=holder.Parent
@@ -334,10 +354,13 @@ function Dress.wear(holder)
 	-- (20/12, DEC-061) an item worn as layered clothing (Server/Garment) is on
 	-- the body already, fitted by Roblox: no rigid model over it
 	local layered=string.split(holder:GetAttribute("NinjaLayered") or "",",")
+	-- (01/01/2027) his own: every garment at once, before the rest
+	local his=Dress.his(body)
+	if his then for _,id in ids do local model=OutfitMeshes.Items[id];if model and not table.find(layered,id) then task.spawn(Dress.template,model,true) end end end
 	for _,id in ids do
 		local model=if table.find(layered,id) then nil else OutfitMeshes.Items[id]
 		local item=Shop.item(id)
-		local t=model and Dress.template(model)
+		local t=model and Dress.template(model,his)
 		if t and holder.Parent==body then
 			modelled[id]=true
 			if Dress.MASTERS[model] then folder:SetAttribute("Master",true) end
@@ -675,7 +698,8 @@ function Dress.start()
 	local function seen(d)
 		if d.Name=="NinjaOutfit" and d:IsA("Model") and d:GetAttribute("NinjaOutfit") and not Dress.dressed[d] then
 			Dress.dressed[d]=true
-			task.spawn(function() pcall(Dress.wear,d) end)
+			-- (said when it is done, for the pages that take his picture: Client/Dressed)
+			task.spawn(function() pcall(Dress.wear,d);Dressed.done(d) end)
 		end
 	end
 	workspace.DescendantAdded:Connect(seen)

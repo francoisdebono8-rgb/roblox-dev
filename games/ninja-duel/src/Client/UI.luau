@@ -1684,6 +1684,7 @@ function UI:sweep(wait)
 		local w=self.wipe
 		local mine=(self.sweeping or 0)+1
 		self.sweeping=mine
+		self.sweepHeld=if wait then mine else nil
 		w.Visible=true
 		w.Position=UDim2.fromScale(-.9,.5)
 		local function off(time,way)
@@ -1698,6 +1699,7 @@ function UI:sweep(wait)
 			task.wait(.2)
 			while self.sweeping==mine and os.clock()-t0<UI.HOLD and wait() do task.wait() end
 			if self.sweeping~=mine then return end
+			self.sweepHeld=nil
 			task.wait(.1) -- (set on his place, the frame after)
 			off(.34,Enum.EasingDirection.In)
 		end)
@@ -1705,13 +1707,43 @@ function UI:sweep(wait)
 end
 -- (pure) Whether the screen waits for his body: he walks Konoha again, a duel behind him.
 function UI.comesBack(last,phase,walks) return walks==true and phase=="Selection" and (last=="Duel" or last=="Result") end
--- His own body in Konoha (Server/Hub.enter), not come yet.
+-- His own body in Konoha (Server/Hub.enter), not come yet: not there, or not whole and dressed (Client/Arrive).
 function UI.bodyless()
 	local ok,there=pcall(function()
 		local c=game:GetService("Players").LocalPlayer.Character
-		return c~=nil and c.Parent~=nil and c:GetAttribute("NinjaHubBody")==true and c:FindFirstChild("HumanoidRootPart")~=nil
+		return c~=nil and c.Parent~=nil and c:GetAttribute("NinjaHubBody")==true and c:FindFirstChild("HumanoidRootPart")~=nil and not require(script.Parent.Arrive).holds(c)
 	end)
 	return not (ok and there)
+end
+-- (01/01/2027, read on every frame in Studio: between the street and a fight he was gone a fifth of a second before the stroke came, then
+-- the two bodies stood there in pieces under its first half) He changes bodies: the one he had is gone, the one he gets is not
+-- there, or not whole, or not the one of the screen he is on (`duel`: the fight's, and the other one's too).
+function UI.between(duel:boolean):boolean
+	local ok,there=pcall(function()
+		local c=game:GetService("Players").LocalPlayer.Character
+		if c==nil or c.Parent==nil or c:FindFirstChild("HumanoidRootPart")==nil then return false end
+		local Arrive=require(script.Parent.Arrive)
+		if Arrive.holds(c) then return false end
+		local duels=workspace:FindFirstChild("NinjaDuels")
+		local fights=duels~=nil and c.Parent.Parent==duels
+		if fights~=duel then return false end
+		if fights then for _,other in c.Parent:GetChildren() do if Arrive.holds(other) then return false end end end
+		return true
+	end)
+	return not (ok and there)
+end
+-- Whether the screen he is on now waits for a body of his: a duel's, or the village's. (A tournament's table, two players who
+-- choose, a duel's own server after the fight: he has none there.)
+function UI:bodyWaits():boolean
+	local phase=self.lastPhase
+	if phase=="Duel" or phase=="Result" then return UI.between(true) end
+	if (phase=="Selection" or phase=="Queue") and self.walks==true and workspace:FindFirstChild("NinjaDuelHub")~=nil then return UI.between(false) end
+	return false
+end
+-- His body has just been taken from the world (Client/Main): the stroke starts with it, over whatever he sees, until the next one.
+function UI:bodyGone()
+	if self.sweepHeld then return end
+	self:sweep(function() return self:bodyWaits() end)
 end
 -- The result card drops in and the judges' seal is stamped on it.
 function UI:stampResult()
@@ -2544,7 +2576,10 @@ function UI:render(data)
 		-- (a duel's own server has no Konoha to walk)
 		local walks=self.walks==true and workspace:FindFirstChild("NinjaDuelHub")~=nil
 		-- (the page where two players choose comes by itself)
-		if self.lastPhase~=nil and not chooses then self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil) end
+		-- (a stroke already over the screen stays, until his next body is whole: UI:bodyGone)
+		if self.lastPhase~=nil and not chooses and not self.sweepHeld then
+			self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless elseif data.phase=="Duel" and walks then function() return UI.between(true) end else nil)
+		end
 		if data.phase=="Result" then self.resultAt=os.clock();self:stampResult();self.simple=false end
 		-- (UI review 04/11) a new screen closes the controls sheet.
 		if self:controlsShown() then self:toggleControls() end
@@ -3120,8 +3155,10 @@ function UI.wonLine(p)
 end
 -- (pure, 27/12) No second go at it: the forest's bandit (the path comes back by itself), and the tournament's host once he is
 -- beaten, till next week: « fight again » sent him home without a word (Matches:finalFight).
+-- (01/01/2027, seen in Studio: « Fight again » after a rogue, and the master whose moves he used stood there instead) a rogue
+-- is gone once he is fought (Server/Thugs.leave), the thief with his purse too.
 function UI.noRematch(progress):boolean
-	return type(progress)=="table" and (progress.forest~=nil or (type(progress.final)=="table" and progress.final.won==true))
+	return type(progress)=="table" and (progress.forest~=nil or progress.thug~=nil or (type(progress.final)=="table" and progress.final.won==true))
 end
 -- (pure) Nobody to fight again: that, or the other player has left.
 function UI.noAgain(data):boolean return UI.noRematch(data.progress) or (type(data.online)=="table" and data.online.opponentLeft==true) end

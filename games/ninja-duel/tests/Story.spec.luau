@@ -26,7 +26,8 @@ end}
 H.load("Shared/Config").DamageScale=H.GameDamageScale
 local World=H.load("Server/World")
 World.arena=function() end
-World.rig=function(parent,def,cf,name) return H.buildRig(parent,def,cf,name) end
+local marked={}
+World.rig=function(parent,def,cf,name,_,marks) marked[name]=marks or false;return H.buildRig(parent,def,cf,name) end
 local Story=H.load("Shared/Story")
 local S=H.load("Server/ProfileSchema")
 local KitTexts=H.load("Shared/KitTexts")
@@ -187,6 +188,8 @@ test("the final: him, in the hall, his final's music, two rounds won, his blows 
 	local site=Story.site(HubMap.Scale)
 	assert((s.origin-(HubMap.Origin+site.at)).Magnitude<.01,"the hall's floor")
 	assert(s.roundsToWin==2,"two rounds")
+	-- (01/01/2027: Itachi until the screens had dressed him)
+	assert(type(marked.AIFighter)=="table" and marked.AIFighter.NinjaBoss=="Otsutsuki" and marked.PlayerFighter==false,"he comes into the world as somebody else")
 	assert(s.bot.displayName==Story.BOSS.name and math.abs((s.bot.outScale or 1)-Story.strength(2))<1e-6,"his name and strength")
 	assert(s.dare and s.dare.who==Story.BOSS.name and s.dare.line~="","his word before")
 	local snap=m:view(s,s,s.human,s.bot)

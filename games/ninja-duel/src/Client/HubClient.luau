@@ -29,6 +29,7 @@ local Inspirations=require(Shared.Inspirations)
 -- is Client/HubMove (DEV); this module is the village's screen (DESIGN).
 local HubMove=require(script.Parent.HubMove)
 local SoloView=require(script.Parent.SoloView)
+local WorldWords=require(script.Parent.WorldWords)
 local Controls=require(Shared.Controls)
 local Hub={}
 Hub.__index=Hub
@@ -343,6 +344,7 @@ function Hub.new(ui,camera,send,controls)
 	end)
 	-- The run and the second jump (Client/HubMove).
 	UIS.JumpRequest:Connect(function() self:jumpRequest() end)
+	pcall(function() WorldWords.start({Players.LocalPlayer:WaitForChild("PlayerGui"),workspace}) end)
 	RunService.RenderStepped:Connect(function(dt) self:step(dt) end)
 	-- (14/11) The pad: L3 latches the run (held, it was a strain on the thumb
 	-- for every street), B closes a master's card. (24/12, DEC-070: one button, one
@@ -601,7 +603,7 @@ function Hub:render(data)
 	-- (31/12) what the server says of him now, while he talks to one of them
 	if data.kits~=nil and self.model and self.model:single() then self.model:read() end
 	self:sayWait(data)
-	if walk and type(data.notice)=="string" and data.notice~="" then self:say(data.notice) end
+	if walk and type(data.notice)=="string" and data.notice~="" and not self:toldByShop(data) then self:say(data.notice) end
 	self:refreshMarkers()
 	self:refreshHud()
 end
@@ -638,6 +640,12 @@ end
 -- the roster only, hidden while he walks, so a button did nothing and said
 -- nothing. A line over the card's place, for a few seconds.
 Hub.SAY_FOR=3.5
+-- (01/01/2027, the OUTILLEUR: « No such code » laid on the title SHOP) What a code gave, or why not (Matches, RedeemCode: `codeOk`),
+-- is written under its field on the shop's page: not said twice.
+function Hub:toldByShop(data):boolean
+	local shop=self.ui and self.ui.shopPanel
+	return data.codeOk~=nil and shop~=nil and shop:shown()==true
+end
 function Hub:say(text)
 	-- (27/12) said on the page he is reading, when it answers there
 	local page=self.ui and self.ui.dojo
@@ -738,6 +746,9 @@ function Hub:leavePage():boolean
 	if market then market:back() return true end
 	if ui.settings and ui.settings.page and ui.settings.page:shown() then ui.settings:back() return true end
 	if self.map and self.map.root and self.map.root.Visible then self.map:closeBigMap() return true end
+	-- (01/01/2027, seen in Studio: a keyboard's B and N did nothing in the Dressing Room) as on every page. (The techniques'
+	-- page, Client/DojoInk, hears its own B: its N is another key.)
+	if ui.dressing and ui.dressing:shown() then ui.dressing:close() return true end
 	-- (27/12, the public game's own pages: a pad's B left them, a keyboard had only the cross)
 	for _,p in {ui.settings or false,ui.shopPanel or false,ui.treePanel or false,ui.leaderboard or false,ui.wardrobe or false,ui.outfitPanel or false,ui.cupEntry or false,self.eight or false} do
 		if p and p.root and p.root.Visible then
@@ -757,6 +768,12 @@ function Hub:anyPanel()
 		or (ui.lobbyPanel and ui.lobbyPanel:shown()) or (ui.wardrobe and ui.wardrobe:shown()) or (ui.cupEntry and ui.cupEntry:shown())
 		or (ui.dressing and ui.dressing:shown()) or (ui.dojo and ui.dojo:shown())
 		or (ui.controlsSheet and ui.controlsSheet:shown()) or false
+end
+-- (01/01/2027, François, in the wardrobe: « ça aussi on voit les écrits derrière ») Something is over the village: a page, the menu, someone who
+-- speaks to him, the end of a duel. What is written in the streets is not seen then (Client/WorldWords).
+function Hub:covered():boolean
+	if not self.active then return self.phase~="Duel" end
+	return (self.board==true or (self.menuOpen==true and self.ink~=nil and self.ink.menu4~=nil) or self:anyPanel() or self:barred() or self:menuHolds()) and true or false
 end
 -- Controls and lens: the village walk, or the board (the roster) over it.
 function Hub:apply()
@@ -1084,6 +1101,7 @@ function Hub:step(dt)
 	-- (in his own duel too: it may be fought at a master's home)
 	self.asideClock=(self.asideClock or 0)+dt
 	if self.asideClock>.25 then self.asideClock=0;pcall(self.stepAside,self) end
+	WorldWords.cover(self:covered())
 	if not self.active then return end
 	-- (his page comes, and goes, by itself: the signs of the street with it)
 	local barred=self:barred()

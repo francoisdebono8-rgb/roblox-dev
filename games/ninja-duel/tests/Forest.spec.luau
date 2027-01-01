@@ -34,7 +34,8 @@ end}
 H.load("Shared/Config").DamageScale=H.GameDamageScale
 local World=H.load("Server/World")
 World.arena=function() end
-World.rig=function(parent,def,cf,name) return H.buildRig(parent,def,cf,name) end
+local marked={} -- what the last body of that name came into the world with
+World.rig=function(parent,def,cf,name,_,marks) marked[name]=marks or false;return H.buildRig(parent,def,cf,name) end
 local Matches=H.load("Server/Matches")
 local SoloPlay=H.load("Server/SoloPlay")
 local Progression=H.load("Server/Progression")
@@ -247,6 +248,57 @@ test("a rogue's fight without a kit: bare hands, no lesson, no technique",functi
 	assert(snap.bare==true and #snap.human.techniques==0,"techniques shown in the bare fight")
 	m:selection(player)
 	assert(s.bare==nil,"bare hands kept after the fight")
+end)
+
+-- (01/01/2027, seen in Studio: « Fight again » after a rogue, and the master whose moves he used stood there instead)
+test("a rogue who was fought has left the street: no second go at him, on the page nor from the server",function()
+	local UI=H.load("Client/UI")
+	assert(UI.noRematch({thug={kit="Leaf",won=true}}) and UI.noRematch({thug={kit="Leaf",won=false,hunt=true}}),"« Fight again » is offered")
+	assert(not UI.noRematch({challenge={kit="Leaf"}}) and not UI.noRematch({}) and not UI.noRematch(nil),"and refused to the others")
+	local m=Matches.new(remote)
+	local player=fakePlayer(48)
+	m:selection(player)
+	local s=m.sessions[player]
+	local function again(progress)
+		assert(m:thugFight(player,"Leaf","Residences","novice"),"no rogue fight")
+		s.phase="Result";s.progress=progress;s.thug=nil
+		s.bucket.tokens=100;s.lastLifecycle=-10
+		m:request(player,{action="Rematch",epoch=s.epoch})
+		local at=s.phase;if at~="Selection" then m:selection(player) end
+		return at
+	end
+	assert(again({thug={kit="Leaf",won=true}})=="Selection","asked for all the same, a duel with the kit's master begins")
+	assert(again({})=="Duel","an ordinary duel is fought again")
+end)
+
+-- (01/01/2027, François: « sous le premier bandit on voit Lee apparaître puis disparaître ») marked once he was there, he was the
+-- kit whose moves he uses until the screens had dressed him
+test("a rogue is one before he is in the world, and wears nothing of the kit whose moves he uses; who fights him, and the masters, are seen",function()
+	local Lee=H.load("Client/LeeFX")
+	local m=Matches.new(remote)
+	local player=fakePlayer(47)
+	m:selection(player)
+	local function check(what)
+		assert(type(marked.AIFighter)=="table" and marked.AIFighter.NinjaRogueLook==true,what..": a body without his mark")
+		assert(marked.PlayerFighter==false,what..": the walker's own body unseen")
+		local s=m.sessions[player]
+		assert(Lee.carriesWeights(m:view(s,s,s.human,s.bot).bot)==false,what..": Lee's weights round his shins")
+		marked={}
+	end
+	assert(m:thugFight(player,"Leaf","Residences","novice"),"no rogue fight");check("the rogue")
+	m:selection(player)
+	-- (with a kit, the rogue has all of his: the weights' technique too)
+	local view,owns,spec=Progression.view,Progression.owns,Progression.kitSpec
+	Progression.view=function() return {selected="Lion",owned={Lion=true}} end;Progression.owns=function() return true end;Progression.kitSpec=function() return nil end
+	local ok=m:thugFight(player,"Leaf","Residences","novice")
+	Progression.view,Progression.owns,Progression.kitSpec=view,owns,spec
+	assert(ok,"no rogue fight with a kit");check("the rogue of a walker who has a kit")
+	m:selection(player)
+	assert(m:forestFight(player)~=false,"no forest fight");check("the bandit")
+	m:selection(player)
+	assert(m:start(player,"Lion","Leaf",false),"no duel")
+	assert(marked.AIFighter==false and marked.PlayerFighter==false,"a master unseen in his own duel")
+	m:selection(player)
 end)
 
 test("the way in: the walk, the bandit there and then, a very short fight, the path, the gate's foot, Konoha",function()
@@ -504,12 +556,14 @@ test("the bandit in his own body (22/12): a mesh a bone, all published as modell
 	H.envBase.Instance=lib.Instance;H.envBase.CFrame=lib.CFrame
 	local New=lib.Instance.new
 	Bandit.build=function(spec) local p=New("Part");p.Name=spec.name;return p end
+	local spawn=H.envBase.task.spawn
+	H.envBase.task.spawn=function(fn,...) fn(...) end
 	local holder=New("Folder")
 	local body=New("Model");body.Parent=holder
 	for _,b in BONES do local q=New("Part");q.Name=b;q.Parent=body end
 	local hair=New("Part");hair.Name="Hair";hair.Parent=body
 	local worn=Bandit.wear(body)
-	Bandit.list=nil
+	Bandit.list=nil;H.envBase.task.spawn=spawn
 	assert(worn==16 and body.Head.Transparency==1 and hair.Transparency==1,"worn: "..tostring(worn))
 	assert(body.BanditHead.Transparency==0 and body.BanditFace.Transparency==0,"his own head is hidden too")
 end)

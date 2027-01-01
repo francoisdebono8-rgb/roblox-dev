@@ -583,7 +583,20 @@ for _,side in {-1,1} do
 end
 -- `worn` (optional, a Shared/Appearance body): what the fighter looks like;
 -- the kit `def` decides everything else. Without one, the prodigy's own body.
-function World.rig(parent, def, cf, name, worn)
+-- (01/01/2027, François, playing: « sous le premier bandit on voit Lee apparaître puis disparaître ») Someone each screen draws
+-- itself (a rogue: Client/KonohaRogueFX; the Ōtsutsuki: Client/BossFX) is made on the body of a kit: nothing of that kit is to be
+-- seen on him, not for a frame. What was seen is kept (NinjaWas), for a screen that cannot draw him (Client/Dressed.plain).
+function World.unseen(model)
+	for _,d in model:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			if d.Transparency<1 then d:SetAttribute("NinjaWas",d.Transparency);d.Transparency=1 end
+		elseif d:IsA("SurfaceGui") and d.Enabled then d:SetAttribute("NinjaWas",0);d.Enabled=false end
+	end
+	return model
+end
+-- `marks`: who he is for the screens that draw him ({NinjaRogueLook=true}, {NinjaBoss="Otsutsuki"}): he comes into the world with
+-- them, and unseen.
+function World.rig(parent, def, cf, name, worn, marks)
 	fighterGroup()
 	-- (13/11, #72, gel au BEGIN) Built away from the world and put in it once,
 	-- at the end: measured in Studio, a body built inside the arena spent
@@ -650,6 +663,7 @@ function World.rig(parent, def, cf, name, worn)
 	model.PrimaryPart=root
 	-- Fighters pass through each other physically; Combat keeps them apart.
 	for _,p in model:GetDescendants() do if p:IsA("BasePart") then p.CollisionGroup="NinjaFighters" end end
+	if marks then World.unseen(model);for key,value in marks do model:SetAttribute(key,value) end end
 	model.Parent=parent
 	-- (the network owner is set once the body is in the world: Roblox refuses it before)
 	World.keepServerOwned(model,root)

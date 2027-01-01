@@ -705,6 +705,12 @@ function Camera.winnerShot(at,forward,aspect)
 	end
 	return eye,aim
 end
+-- (01/01/2027, François: « corriger le bandit d'abord »; the OUTILLEUR, a new profile: « le joueur tourne le dos au bandit […] un nouveau ne sait
+-- pas où est son adversaire ») His first fight, in the forest: nobody told him yet that a mouse turns the lens, nor that a key
+-- locks it. Free, the lens brings the other back into the frame by itself, as it does for a pad, and sooner. (pure)
+function Camera.guides(data):boolean
+	return type(data)=="table" and type(data.site)=="table" and data.site.forest==true and data.spectate~=true
+end
 function Camera:steers(data)
 	if not data or data.phase~="Duel" or data.spectate or data.ko or (data.intro or 0)>0 then return false end
 	if self.cinematic and os.clock()<self.cinematic.untilT then return false end
@@ -832,7 +838,8 @@ function Camera:update(data,dt)
 	self.lockT=if fresh or self.lockT==nil then lockGoal else self.lockT+(lockGoal-self.lockT)*(1-math.exp(-dt*5))
 	local lockT=self.lockT
 	-- A pad or a phone: the right thumb also strikes (Camera:update below).
-	local auto=data.gamepad==true or data.touch==true
+	local guided=Camera.guides(data)
+	local auto=data.gamepad==true or data.touch==true or guided
 	-- Look-stick / unlocked mouse orbit.
 	self.yaw+=(self.look.X or 0)*dt*2.4;self.pitch=math.clamp(self.pitch-(self.look.Y or 0)*dt,.04,.9)
 	if (self.look.Magnitude or 0)>.05 then self.lastLookInput=clock end
@@ -856,7 +863,9 @@ function Camera:update(data,dt)
 	elseif lost and self.locked then
 		desiredAngle=self.fogYaw or self.boomAngle or 0
 	else
-		if self.faceOpponent then self.yaw=math.atan2(behind.X,behind.Z);self.boomAngle=nil;self.faceOpponent=nil end
+		-- (01/01/2027) while the two are presented the mouse turned the lens unseen: the round began with the other out of the
+		-- picture. It faces him until « BEGIN ».
+		if self.faceOpponent or (data.intro or 0)>0 then self.yaw=math.atan2(behind.X,behind.Z);self.pitch=.22;self.boomAngle=nil;self.faceOpponent=nil end
 		-- (B1, B0 defect 4 and Studio 04/11 v37: free, the opponent was often off
 		-- screen, at the wall above all) The free lens brings the opponent back
 		-- toward the frame.
@@ -873,7 +882,8 @@ function Camera:update(data,dt)
 		local idle=clock-(self.lastLookInput or -math.huge)
 		if not lost and not data.ko and separation>3.2 then
 			local weight,edge,rate
-			if auto then weight=math.clamp((idle-.6)/.6,0,1);edge=math.rad(22);rate=3.2
+			if guided then weight=math.clamp((idle-.25)/.35,0,1);edge=math.rad(18);rate=4.5
+			elseif auto then weight=math.clamp((idle-.6)/.6,0,1);edge=math.rad(22);rate=3.2
 			else
 				local still=presentation==nil or presentation.inputDir==nil or presentation.inputDir.Magnitude<.1
 				weight=if still then math.clamp((idle-.9)/.6,0,1) else 0;edge=math.rad(32);rate=2.4

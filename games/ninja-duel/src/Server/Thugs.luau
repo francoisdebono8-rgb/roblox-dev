@@ -118,11 +118,6 @@ function Thugs.on()
 	return Config.Hub~=nil and Config.Hub.Enabled==true and c~=false
 end
 
-local function darken(model)
-	for _,d in model:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency<1 then d.Color=d.Color:Lerp(Color3.fromRGB(24,22,30),.62) end
-	end
-end
 local function label(root,who,line)
 	local gui=Instance.new("BillboardGui")
 	-- (23/12, seen in Studio: « YOUR RYŌ OR A FIGHT » with his head in the middle of
@@ -160,13 +155,14 @@ function Thugs.figure(holder,kit,portraits,cf,modelName,who,line)
 	model.Name=modelName
 	model:SetAttribute("NinjaThug",kit)
 	model:SetAttribute("NinjaThugName",who)
-	darken(model)
 	local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if not root then model:Destroy() return nil end
 	local delta=cf*root.CFrame:Inverse()
 	for _,piece in model:GetDescendants() do
 		if piece:IsA("BasePart") then piece.CFrame=delta*piece.CFrame;piece.Anchored=true end
 	end
+	-- (01/01/2027) each screen draws him (Client/KonohaRogueFX): the portrait he is made from is never seen
+	require(script.Parent.World).unseen(model)
 	model.Parent=holder
 	label(root,who,line)
 	return {model=model,root=root,kit=kit,name=who}

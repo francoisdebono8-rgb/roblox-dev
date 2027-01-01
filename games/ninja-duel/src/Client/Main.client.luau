@@ -35,6 +35,8 @@ pcall(function()
 	local UIS=game:GetService("UserInputService")
 	require(shared:WaitForChild("Controls")).useLayout(function(code) return UIS:GetStringForKeyCode(code) end)
 end)
+-- (01/01/2027) a body that comes is seen once it is whole and dressed
+pcall(function() require(script.Parent.Arrive).start() end)
 local UI=require(script.Parent.UI)
 task.wait()
 local Input=require(script.Parent.Input)
@@ -107,6 +109,8 @@ local function send(action,extra)
 	if current.phase=="Duel" and not current.spectate and (action=="Dodge" or action=="Jump" or action=="PadJump") then presentation:predictMove(action,current) end
 end
 ui=UI.new(player:WaitForChild("PlayerGui"),send)
+-- (01/01/2027) the stroke of ink starts as his body leaves, not a moment after
+pcall(function() player.CharacterRemoving:Connect(function() pcall(ui.bodyGone,ui) end) end)
 task.wait()
 -- (23/12) no roster before the server says so: with the village on, he never picks from it on arrival
 if hubOn then ui.selection.Visible=false end

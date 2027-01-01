@@ -23,6 +23,7 @@
 -- real face again.
 local okF,Face=pcall(function() return require((game:GetService("ReplicatedStorage")::any).NinjaDuel.Face) end)
 if not okF then Face=nil end
+local Dressed=require(script.Parent.Dressed)
 local FaceCam={}
 FaceCam.__index=FaceCam
 
@@ -106,7 +107,9 @@ function FaceCam.collect(model,alone)
 	-- (Server/Outfit, Client/OutfitDress, which hides on this screen those it has a model for): it is filmed with it
 	if torso and not alone then
 		for _,other in links[torso] or {} do
-			if not seen[other] and other:IsA("BasePart") and other.Transparency<1 and not unseen(other) and other:FindFirstAncestor("NinjaOutfit")
+			if not seen[other] and other:IsA("BasePart") and other.Transparency<1 and not unseen(other)
+				-- (01/01/2027, his bust in the duel: shoulders bare) the pieces this screen models for it too
+				and (other:FindFirstAncestor("NinjaOutfit") or other:FindFirstAncestor("NinjaOutfitMesh"))
 				and (other.CFrame.Position-head.CFrame.Position).Magnitude<=FaceCam.REACH then
 				seen[other]=true;table.insert(list,other)
 			end
@@ -354,9 +357,16 @@ function FaceCam.masked(model)
 	for _,d in model:GetDescendants() do if d:IsA("BasePart") and string.sub(d.Name,1,4)=="Mask" and d.Transparency<1 then return true end end
 	return false
 end
--- (31/12, seen in Studio: in a duel the masters all had the walker's own round eyes) A face of his own is drawn on him.
+-- The drawing a face plate shows, or nil: switched off, it is not his (the kit's under a rogue: Server/World.unseen).
+function FaceCam.drawing(p)
+	local drawing=FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing")
+	return if drawing and drawing.Enabled~=false then drawing else nil
+end
+-- (31/12, seen in Studio: in a duel the masters all had the walker's own round eyes) A face of his own is drawn on him, or modelled
+-- (Client/BanditBody).
 function FaceCam.faced(model)
-	for _,p in model:GetChildren() do if FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing") then return true end end
+	if model:GetAttribute("NinjaOwnFace")==true then return true end
+	for _,p in model:GetChildren() do if FaceCam.drawing(p) then return true end end
 	return false
 end
 function FaceCam.keeps(model):boolean return FaceCam.masked(model) or FaceCam.faced(model) end
@@ -522,6 +532,11 @@ FaceCam.builtAt=nil
 function FaceCam:watch(model,now)
 	if model==self.model and model~=nil and model.Parent then return end
 	if (model==nil or model:FindFirstChild("Head")==nil) and self:holding() then return end
+	-- (01/01/2027: Lee's head over the bandit's life for a second) not before he is as he is to be seen; the last one's picture goes
+	if model~=nil and not Dressed.ready(model,now) then
+		if self.model~=nil and not self:holding(now) then self:clear() end
+		return
+	end
 	if now~=nil and model~=nil then
 		if FaceCam.builtAt==now then return end
 		FaceCam.builtAt=now
@@ -547,10 +562,8 @@ function FaceCam:watch(model,now)
 	end
 	if self.sketched then return end -- (his face is the drawing, FaceCam:step lays it)
 	for _,p in model:GetChildren() do
-		if FaceCam.PLATES[p.Name] and p:IsA("BasePart") then
-			local drawing=p:FindFirstChild("Drawing")
-			if drawing then table.insert(self.plates,{part=p,drawing=drawing}) end
-		end
+		local drawing=FaceCam.drawing(p)
+		if drawing then table.insert(self.plates,{part=p,drawing=drawing}) end
 	end
 	for _,plate in self.plates do self:draw(plate) end
 	-- (26/11) no plates and a face Roblox won't draw: the manga face

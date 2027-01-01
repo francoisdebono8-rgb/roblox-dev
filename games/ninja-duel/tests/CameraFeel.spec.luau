@@ -322,6 +322,41 @@ test("mouse, free: no help while the player moves; eased in when he stands",func
 	cam.presentation=nil
 end)
 
+-- (01/01/2027, François: « corriger le bandit d'abord »: the round began with the other behind him, and a beginner had no way to know)
+test("his first fight: the mouse free, the other who runs behind him comes back into the picture, even while he moves",function()
+	local _,a,b,cam=setup(10)
+	local forest={site={forest=true,street=true,radius=34},spectate=false}
+	assert(Camera.guides(forest) and not Camera.guides({site={street=true},spectate=false}) and not Camera.guides({}) and not Camera.guides({site={forest=true},spectate=true}),"who is guided")
+	run(cam,a,b,30,forest)
+	cam.yaw+=math.rad(150);cam.lastLookInput=clock-5
+	cam.presentation=presentation(V.new(1,0,0))
+	run(cam,a,b,75,forest)
+	assert(offYaw(cam,a,b)<32,("still %.0f degrees off after 1.25 s"):format(offYaw(cam,a,b)))
+	-- the mouse is still his: turned, it is not taken back at once
+	cam.yaw+=math.rad(70);cam.lastLookInput=clock
+	run(cam,a,b,12,forest)
+	assert(offYaw(cam,a,b)>45,("snatched back in a fifth of a second (%.0f)"):format(offYaw(cam,a,b)))
+	run(cam,a,b,90,forest)
+	assert(offYaw(cam,a,b)<32,("it did not come back (%.0f)"):format(offYaw(cam,a,b)))
+	cam.presentation=nil
+end)
+
+test("the mouse moved while the two are presented: the round begins with the other before him, every duel",function()
+	local _,a,b,cam=setup(18)
+	for _,extra in {{},{site={forest=true,street=true,radius=34}}} do
+		cam.lastEpoch=-1
+		for f=1,60 do
+			cam.yaw+=.05;cam.pitch=.8 -- (UserInputService, InputChanged)
+			extra.intro=1-f/60+1e-3
+			run(cam,a,b,1,extra)
+		end
+		extra.intro=0
+		run(cam,a,b,1,extra)
+		assert(offYaw(cam,a,b)<20,("the other is %.0f degrees off as the round begins"):format(offYaw(cam,a,b)))
+		assert(math.abs(cam.pitch-.22)<1e-6,"the lens looks down on them")
+	end
+end)
+
 test("the lock toggle and back slide, they do not cut between two cameras",function()
 	local _,a,b,cam=setup(9)
 	run(cam,a,b,40,{gamepad=true})

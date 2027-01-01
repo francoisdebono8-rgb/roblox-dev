@@ -1,9 +1,8 @@
 -- The rogue ninjas of Konoha, as this screen sees them (24/11, passe commune 1, DEC-051;
 -- the DEV's Server/Thugs: a few rogues stand by the street-duel places and rack the walkers).
--- The server's rogue is a statue (a kit's portrait, darkened, tagged NinjaThug); here it is
--- hidden and drawn as the duel's rig (KonohaFolkFX.rig) in the rogue's own look (SetRogue,
--- Shared/OutfitMeshes: a dark coat on a blood-red robe, the cloth mask, the struck-through headband),
--- playing the ANIMATEUR's clips (tools/blender/p1_clips.py, AuthoredJutsu20):
+-- The server's rogue is a statue nobody sees (a kit's portrait, tagged NinjaThug); here it is
+-- drawn as the duel's rig (KonohaFolkFX.rig) in his own body (Client/BanditBody; SetRogue of
+-- Shared/OutfitMeshes until it is published), playing the ANIMATEUR's clips (tools/blender/p1_clips.py, AuthoredJutsu20):
 --   Rogue.Idle     by the duel place, arms crossed, looking about
 --   Rogue.Racket   while he racks THIS walker (the remote NinjaDuel.Racket names him): he turns
 --                  to him, leans in, one hand out for the Ryō
@@ -12,6 +11,7 @@
 -- Presentation only, on this client; never solid, never queried. Nothing reaches the server.
 local RunService=game:GetService("RunService")
 local Players=game:GetService("Players")
+local Dressed=require(script.Parent.Dressed)
 
 local Rogue={}
 Rogue.NEAR=300          -- studs from the camera within which they move
@@ -21,6 +21,7 @@ Rogue.COLORS={HaoriCloth={34,34,40},HaoriUnder={110,30,32},HaoriTrim={150,146,14
 	WrapPantsWrap={128,122,112},ArmWarmersCloth={52,50,56},WrappedFeetWrap={128,122,112},MaskClothCloth={26,26,30},
 	HeadbandScratchedBand={26,26,30},HeadbandScratchedPlate={170,172,178}}
 Rogue.SKIN=Color3.fromRGB(214,170,134)
+Rogue.ARRIVES=3         -- s a duel's body has to arrive whole on this screen
 Rogue.live={}           -- server model -> entry
 
 local function hide(model)
@@ -128,6 +129,9 @@ function Rogue.start()
 			end
 		end
 		local function fade(entry,alpha)
+			-- (01/01/2027) not before he is in his own body: bare, he is a dark mannequin
+			entry.alpha=alpha
+			if not entry.dressed then alpha=1 end
 			for _,d in entry.rig:GetDescendants() do
 				if d:IsA("BasePart") and d.Name~="HumanoidRootPart" then d.LocalTransparencyModifier=alpha end
 				-- (26/11, passe 3, seen on the forest's path: the beaten bandit
@@ -143,15 +147,23 @@ function Rogue.start()
 			local dark=Color3.fromRGB(34,34,40)
 			local rig=Folk.rig(Rogue.SKIN,dark,dark)
 			rig.Name="Rogue_"..model.Name
+			local entry={server=model,rig=rig,root=rig.PrimaryPart,j=joints(rig),key=Rogue.keyOf(model.Name),
+				at=root.CFrame,state="idle",since=math.random()*3}
+			Rogue.live[model]=entry
+			fade(entry,0)
 			rig.Parent=folder
+			local function dressed()
+				if entry.dressed then return end
+				entry.dressed=true
+				fade(entry,entry.alpha or 0)
+			end
 			task.spawn(function()
 				-- (22/12) his own body; the old look only until it is published
 				local ok,n=pcall(function() return if okB then Bandit.wear(rig) else 0 end)
 				if not (ok and n>0) and rig.Parent then pcall(Folk.dress,rig,Dress,{Rogue.LOOK},colors) end
+				dressed()
 			end)
-			local entry={server=model,rig=rig,root=rig.PrimaryPart,j=joints(rig),key=Rogue.keyOf(model.Name),
-				at=root.CFrame,state="idle",since=math.random()*3}
-			Rogue.live[model]=entry
+			task.delay(Folk.PATIENCE,dressed)
 			hide(model)
 			-- (19/12, Server/Thieves) the one who robbed THIS walker, where he hides
 			if model:GetAttribute("NinjaWanted")==(Players.LocalPlayer and Players.LocalPlayer.UserId) then
@@ -195,31 +207,21 @@ function Rogue.start()
 		-- gave them back. Here the R15 parts are shown and the sculpted pieces
 		-- hidden, both by their own Transparency on this screen, held there.
 		local dressedDuel=setmetatable({},{__mode="k"})
+		local held=setmetatable({},{__mode="k"})
 		local function hold(part,value)
+			local watched=held[part]~=nil
+			held[part]=value
 			if part.Transparency~=value then part.Transparency=value end
+			if watched then return end
 			pcall(function()
 				part:GetPropertyChangedSignal("Transparency"):Connect(function()
-					if part.Transparency~=value then part.Transparency=value end
+					if part.Transparency~=held[part] then part.Transparency=held[part] end
 				end)
 			end)
 		end
 		Rogue.hold=hold
-		local function dressDuel(model)
-			if dressedDuel[model] then return end
-			dressedDuel[model]=true
-			if okB and Bandit.on() then
-				-- (22/12) in his own body: hidden at once, on as soon as it is loaded
-				for _,d in model:GetDescendants() do
-					if d:IsA("BasePart") and d.Name~="HumanoidRootPart" then hold(d,1)
-					elseif d:IsA("SurfaceGui") then d.Enabled=false
-					elseif d:IsA("Decal") then d.Transparency=1 end
-				end
-				task.spawn(function()
-					local ok,n=pcall(Bandit.wear,model)
-					if not (ok and n>0) and model.Parent then dressedDuel[model]=nil;Bandit.list=nil end
-				end)
-				return
-			end
+		-- the rogue's old look, pieces of the wardrobe on a dark body (until his own is published)
+		local function dressOld(model)
 			local dark=Color3.fromRGB(34,34,40)
 			for _,d in model:GetDescendants() do
 				if d:IsA("BasePart") then
@@ -232,8 +234,33 @@ function Rogue.start()
 				elseif d:IsA("SurfaceGui") then d.Enabled=false
 				elseif d:IsA("Decal") then d.Transparency=1 end
 			end
-			task.spawn(function() pcall(Folk.dress,model,Dress,{Rogue.LOOK},colors) end)
+			task.spawn(function() pcall(Folk.dress,model,Dress,{Rogue.LOOK},colors);Dressed.done(model) end)
 		end
+		-- (22/12) in his own body: nothing of the kit's seen, his own pieces on as soon as they are loaded
+		local function dressDuel(model)
+			if dressedDuel[model] then return end
+			dressedDuel[model]=true
+			if not (okB and Bandit.on()) then dressOld(model) return end
+			local function mask()
+				for _,d in model:GetDescendants() do
+					if d:IsA("BasePart") and d.Name~="HumanoidRootPart" then hold(d,1)
+					elseif d:IsA("SurfaceGui") then d.Enabled=false
+					elseif d:IsA("Decal") then d.Transparency=1 end
+				end
+			end
+			mask()
+			task.spawn(function()
+				-- (01/01/2027) he is dressed as he arrives: the last of his bones may still be on their way
+				local t0=os.clock()
+				while model.Parent and not Bandit.whole(model) and os.clock()-t0<Rogue.ARRIVES do task.wait() end
+				if not model.Parent then return end
+				mask()
+				local ok,n=pcall(Bandit.wear,model)
+				if ok and n>0 then Dressed.done(model) elseif model.Parent then dressOld(model) end
+			end)
+		end
+		-- His pieces made ahead: the first rogue met does not wait for them.
+		if okB then task.spawn(function() pcall(Bandit.prepare) end) end
 		task.spawn(function()
 			while true do
 				task.wait(.4)
@@ -253,7 +280,10 @@ function Rogue.start()
 		local function scan(node) for _,d in node:GetDescendants() do if d:IsA("Model") and d:GetAttribute("NinjaThug") then add(d) end end end
 		scan(workspace)
 		workspace.DescendantAdded:Connect(function(d)
-			if d:IsA("Model") then task.defer(function() if d.Parent and d:GetAttribute("NinjaThug") then add(d) end end) end
+			if d:IsA("Model") then task.defer(function()
+				if not d.Parent then return end
+				if d:GetAttribute("NinjaThug") then add(d) elseif d:GetAttribute("NinjaRogueLook") then dressDuel(d) end
+			end) end
 		end)
 
 		-- the racket: the server names the rogue who stops this walker

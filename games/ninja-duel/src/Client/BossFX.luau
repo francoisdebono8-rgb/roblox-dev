@@ -2,10 +2,12 @@
 -- jeu avec le corps d'Itachi »; François: « fais entièrement Otsutsuki comme un vrai perso »,
 -- his four reference images). The server's bodies are the stand-in kit's rig (Story.BOSS.kit)
 -- marked NinjaBoss="Otsutsuki": the one waiting in the exam hall's court (Server/StoryPlay)
--- and his duel's body (Server/Matches). Here each is drawn as himself: his whole body modelled
--- like the eight's (tools/blender/look_otsutsuki.py -> Client/BossMeshData), the stand-in
--- hidden, his drawn eyes both Rinnegan. Presentation only, on this client.
+-- and his duel's body (Server/Matches), nothing of the stand-in to be seen on it (Server/World.unseen).
+-- Here each is drawn as himself: his whole body modelled like the eight's (tools/blender/look_otsutsuki.py
+-- -> Client/BossMeshData), his drawn eyes both Rinnegan. Presentation only, on this client.
+local Dressed=require(script.Parent.Dressed)
 local Boss={}
+Boss.ARRIVES=3 -- s a duel's body has to arrive whole on this screen
 Boss.SKIN=Color3.fromRGB(246,238,238)
 -- the eyes: both Rinnegan, pale lilac, the rings a darker lilac (his reference)
 Boss.RINNE=Color3.fromRGB(226,220,240)
@@ -29,7 +31,7 @@ function Boss.eyes(model)
 			local gui=p:FindFirstChildOfClass("SurfaceGui");if gui then gui.Enabled=false end
 		elseif p:IsA("BasePart") and p.Name=="FaceEye" and not p:GetAttribute("BossEye") then
 			p:SetAttribute("BossEye",true)
-			local gui=p:FindFirstChildOfClass("SurfaceGui")
+			local gui=p:FindFirstChildOfClass("SurfaceGui");if gui then gui.Enabled=true end
 			local white=gui and gui:FindFirstChild("White")
 			local iris=white and white:FindFirstChild("Iris")
 			local brow=gui and gui:FindFirstChild("Brow");if brow then brow.BackgroundColor3=Boss.BROW end
@@ -75,12 +77,21 @@ local function build(MeshKit)
 end
 Boss.build=build
 
+-- Every part his pieces go on is there.
+function Boss.whole(model,list):boolean
+	for _,entry in list do if not model:FindFirstChild(entry.on) then return false end end
+	return true
+end
 local dressed=setmetatable({},{__mode="k"})
 function Boss.dress(model,MeshKit)
 	if dressed[model] then return false end
 	dressed[model]=true
 	local list=build(MeshKit)
-	if #list==0 then dressed[model]=nil return false end
+	-- (his pieces refused, a screen short of memory: the stand-in, rather than nobody)
+	if #list==0 then Dressed.plain(model) return false end
+	-- (01/01/2027) he is dressed as he arrives: the last of his parts may still be on their way
+	local t0=os.clock()
+	while model.Parent and not Boss.whole(model,list) and os.clock()-t0<Boss.ARRIVES do task.wait() end
 	local folder=Instance.new("Folder");folder.Name="BossLook"
 	for _,entry in list do
 		local on=model:FindFirstChild(entry.on)
@@ -111,6 +122,7 @@ function Boss.dress(model,MeshKit)
 	model.DescendantAdded:Connect(function(d) task.defer(function() if d.Parent then hide(d) end end) end)
 	folder.Parent=model
 	pcall(Boss.eyes,model)
+	Dressed.done(model)
 	return true
 end
 
@@ -127,7 +139,7 @@ function Boss.start()
 		workspace.DescendantAdded:Connect(function(d)
 			if d:IsA("Model") then task.defer(function() if d.Parent then seen(d) end end) end
 		end)
-		-- the attribute may come after the model (the duel's body is marked once built)
+		-- the attribute may come after the model (a scene of the CM's marks a body by hand)
 		while true do
 			task.wait(.5)
 			local duels=workspace:FindFirstChild("NinjaDuels")

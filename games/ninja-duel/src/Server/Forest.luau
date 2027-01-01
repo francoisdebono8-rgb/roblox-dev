@@ -23,6 +23,7 @@
 local Players=game:GetService("Players")
 local Shared=game:GetService("ReplicatedStorage").NinjaDuel
 local HubMap=require(Shared.HubMap)
+local Config=require(Shared.Config)
 
 local Forest={}
 -- The bodies' moves: a kit's taijutsu only (its techniques, tools, awakening,
@@ -69,6 +70,10 @@ Forest.TREE_FOOT=3.4 -- a tree is drawn that wide at the floor (Client/HubMeshDa
 Forest.CLOSE=9       -- nearer than this, two bodies are on each other: he steps back
 Forest.RING=20       -- the smallest ring (the hospital's roof has 21)
 Forest.EDGE=8        -- nobody starts nearer to its line than this
+-- (01/01/2027, François: « corriger le bandit d'abord »; seen by the OUTILLEUR: the fight among a giant's roots, both of them hidden) The
+-- ring went up to the first giant, and a street's fight goes StreetOverflow past its line: half of it was fought against the trunks.
+Forest.WIDE=34       -- the widest ring of this first fight (the clearing is wider)
+Forest.CLEAR=4       -- a body stops this far before the nearest giant
 -- (26/11) The CM's words (Shared/Banter.Bandit): his name, the toll on his tag,
 -- his line in a bubble before the fight (Matches:forestFight, the duel's dare).
 local okBanter,Banter=pcall(require,Shared.Banter)
@@ -372,11 +377,11 @@ function Forest.ring(x,z,most,outlines)
 	return nil
 end
 -- (pure, 31/12, the OUTILLEUR: « le combat du bandit traverse les arbres ») The widest ring round (x, z) that leaves every giant
--- outside it, from RING to `most`; nil: one of them is too near.
-function Forest.bare(x,z,most,outlines)
+-- outside it, `gap` studs past its line at least, from RING to `most`; nil: one of them is too near.
+function Forest.bare(x,z,most,outlines,gap)
 	local r=most
 	for _,line in outlines do
-		for i=1,#line,2 do r=math.min(r,math.sqrt((line[i]-x)^2+(line[i+1]-z)^2)-1.5) end
+		for i=1,#line,2 do r=math.min(r,math.sqrt((line[i]-x)^2+(line[i+1]-z)^2)-(gap or 1.5)) end
 	end
 	return if r>=Forest.RING then r else nil
 end
@@ -393,8 +398,9 @@ function Forest.crowd(x,z,r,trees)
 end
 -- (pure) The ring of a fight between two ground points: as wide as can be, its centre as near their middle
 -- as can be, both well inside it, no giant on its line, none in it when it can be, the fewest trees in its
--- middle. Returns centre, radius (none is clear: the middle and `most`, its line goes under a trunk).
-function Forest.circle(me,him,most,solids)
+-- middle. Returns centre, radius (none is clear: the middle and `most`, its line goes under a trunk), and
+-- whether every giant is outside it.
+function Forest.circle(me,him,most,solids,gap)
 	local mid=me:Lerp(him,.5)
 	local lines=Forest.outlines(solids)
 	local trees={}
@@ -405,28 +411,36 @@ function Forest.circle(me,him,most,solids)
 			table.insert(trees,c.X);table.insert(trees,c.Z);table.insert(trees,math.max(size.X,size.Z)/2)
 		end
 	end
-	local best,wide,score=mid,most,-math.huge
+	local best,wide,score,alone=mid,most,-math.huge,false
 	for away=0,32,8 do for k=0,if away==0 then 0 else 15 do
 		local a=k/16*math.pi*2
 		local x,z=mid.X+math.cos(a)*away,mid.Z+math.sin(a)*away
 		if most-away*.5>score then
 			local c=Vector3.new(x,mid.Y,z)
 			local far=math.max((me-c).Magnitude,(him-c).Magnitude)
-			local bare=Forest.bare(x,z,most,lines)
+			local bare=Forest.bare(x,z,most,lines,gap)
 			local open=if bare==most then nil else Forest.ring(x,z,most,lines)
-			for _,try in {{bare,0},{open,if open and bare and open<=bare then 0 else Forest.ROUND_A_GIANT}} do
+			for k2,try in {{bare,0},{open,if open and bare and open<=bare then 0 else Forest.ROUND_A_GIANT}} do
 				local r=try[1]
 				if r and far<=r-Forest.EDGE and r-away*.5-try[2]>score then
 					local worth=r-away*.5-try[2]-Forest.crowd(x,z,r,trees)
-					if worth>score then best,wide,score=c,r,worth end
+					if worth>score then best,wide,score,alone=c,r,worth,k2==1 or try[2]==0 end
 				end
 			end
 		end
 	end end
-	return best,wide
+	return best,wide,alone
+end
+-- (pure) How far past a ring's line a body may go: as in a street, but never to a giant.
+function Forest.over(origin,radius,outlines)
+	local near=math.huge
+	for _,line in outlines do
+		for i=1,#line,2 do near=math.min(near,math.sqrt((line[i]-origin.X)^2+(line[i+1]-origin.Z)^2)) end
+	end
+	return math.clamp(near-radius-Forest.CLEAR,0,Config.World.StreetOverflow)
 end
 -- (pure) The fight of a walker at `at`, the bandit landed at `landed` (or not), `toward` where he comes from:
--- {me, him, origin, radius, axis, start} on the floor `y`. The walker stays where he is; the ring's centre
+-- {me, him, origin, radius, over, axis, start} on the floor `y`. The walker stays where he is; the ring's centre
 -- is not always their middle.
 function Forest.setting(at,landed,toward,y,clearing,solids)
 	local me=Forest.footOf(Vector3.new(at.X,y,at.Z),solids)
@@ -442,8 +456,13 @@ function Forest.setting(at,landed,toward,y,clearing,solids)
 		end
 	end
 	local flat=me-him
-	local origin,radius=Forest.circle(me,him,clearing.radius,solids)
-	return {me=me,him=him,origin=origin,radius=radius,axis=flat.Unit,start=flat.Magnitude/2}
+	-- (between giants, where no small ring is free of them: its line by their roots, then as wide as it takes)
+	local origin,radius,alone
+	for _,try in {{math.min(clearing.radius,Forest.WIDE),Forest.CLEAR},{math.min(clearing.radius,Forest.WIDE)},{clearing.radius}} do
+		origin,radius,alone=Forest.circle(me,him,try[1],solids,try[2])
+		if alone then break end
+	end
+	return {me=me,him=him,origin=origin,radius=radius,over=Forest.over(origin,radius,Forest.outlines(solids)),axis=flat.Unit,start=flat.Magnitude/2}
 end
 function Forest.folder()
 	local Hub=require(script.Parent.Hub)

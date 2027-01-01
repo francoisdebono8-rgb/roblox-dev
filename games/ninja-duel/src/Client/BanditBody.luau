@@ -30,11 +30,16 @@ function Bandit.prepare()
 	while building do task.wait(.1) end
 	if built then return built end
 	building=true
-	local out,n={},0
+	local out,n,left={},0,#Bandit.list
+	-- (01/01/2027) all at once: one after the other, his sixteen pieces were as many waits
 	for _,spec in Bandit.list do
-		local ok,part=pcall(Bandit.build,spec)
-		if ok and part then out[spec.name]=part;n+=1 end
+		task.spawn(function()
+			local ok,part=pcall(Bandit.build,spec)
+			if ok and part then out[spec.name]=part;n+=1 end
+			left-=1
+		end)
 	end
+	while left>0 do task.wait() end
 	building=false
 	if n==#Bandit.list then built=out end
 	return built
@@ -49,15 +54,23 @@ function Bandit.hide(part)
 		end)
 	end)
 end
+-- Every bone his pieces go on is there (a duel's body may still be on its way to this screen).
+function Bandit.whole(model):boolean
+	for _,spec in Bandit.list or {} do
+		local on=model:FindFirstChild(Bandit.Look.On[spec.name] or spec.name)
+		if not (on and on:IsA("BasePart")) then return false end
+	end
+	return Bandit.list~=nil
+end
 -- Puts him on a body (R15 parts named as the duel's): each piece on its bone,
 -- all of them or none. Returns how many.
 function Bandit.wear(model)
 	local t=Bandit.prepare()
 	if not t or not model.Parent then return 0 end
+	if not Bandit.whole(model) then return 0 end
 	local worn={}
 	for _,spec in Bandit.list do
 		local on=model:FindFirstChild(Bandit.Look.On[spec.name] or spec.name)
-		if not (on and on:IsA("BasePart")) then for _,p in worn do p:Destroy() end return 0 end
 		local p=t[spec.name]:Clone()
 		p.Name="Bandit"..spec.name
 		p.CFrame=on.CFrame*CFrame.new(spec.o[1],spec.o[2],spec.o[3])
@@ -72,6 +85,8 @@ function Bandit.wear(model)
 		elseif d:IsA("Decal") then d.Transparency=1 end
 	end
 	for _,p in worn do p.Parent=model end
+	-- (his face is his own: no page lays another on it, Client/FaceCam.keeps)
+	model:SetAttribute("NinjaOwnFace",true)
 	return #worn
 end
 

@@ -77,7 +77,7 @@ test("back in Konoha the ink stroke stays over the screen until his body has com
  local src=require("@lune/fs").readFile("src/Client/UI.luau")
  local _,_,sweep=string.find(src,"\n(function UI:sweep%(wait%).-\nend)\n")
  local _,_,comes=string.find(src,"\n(function UI%.comesBack[^\n]* end)\n")
- assert(sweep and comes and string.find(src,"self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless else nil)",1,true),"the screen does not ask")
+ assert(sweep and comes and string.find(src,"self:sweep(if UI.comesBack(self.lastPhase,data.phase,walks) then UI.bodyless elseif data.phase==\"Duel\" and walks then function() return UI.between(true) end else nil)",1,true),"the screen does not ask")
  local now,plays=0,{}
  local body=false
  local env={os={clock=function() return now end},
@@ -92,6 +92,7 @@ test("back in Konoha the ink stroke stays over the screen until his body has com
  local ui=setmetatable({wipe={}},UI)
  ui:sweep(function() return not body end)
  assert(#plays==1 and plays[1].at>.9 and plays[1].at<1.2 and ui.wipe.Visible==true,"it left before his body came, or long after: "..tostring(plays[1] and plays[1].at))
+ assert(ui.sweepHeld==nil,"it is gone, and said to be there: the next change of screen has no stroke")
  plays[1].done();assert(ui.wipe.Visible==false,"it stays")
  -- he never comes
  plays={};now=0;ui:sweep(function() return true end)
@@ -123,6 +124,10 @@ test("the curtain lifts once the first screens are fetched and the models built 
  local rising={fetched=true,meshes="ready",hub=true,dressed=true,heard=true,stands=false}
  assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"the village rises in front of him, or a dark screen for ever")
  rising.stands=true;assert(not Curtain.holds(rising,1),"the village stands, still down")
+ -- (01/01/2027) and himself: whole, in his own clothes, never the plain boxes they stand on
+ rising.himself=false
+ assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"it rises on him half dressed, or never")
+ rising.himself=true;assert(not Curtain.holds(rising,1),"he is there, still down")
  assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
  -- (27/12) sent here for a duel: the village he will not see is not waited for
  assert(not Curtain.away(nil) and not Curtain.away("Selection") and Curtain.away("Queue") and Curtain.away("Pick") and Curtain.away("Duel"),"the village is waited for")

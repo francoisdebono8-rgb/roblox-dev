@@ -8,6 +8,7 @@
 local Motion=require(script.Parent.VelmoraMotionEngine)
 -- (06/11) Kakashi's ninken are dogs, not copies of him (Client/HoundFX).
 local HoundFX=require(script.Parent.HoundFX)
+local Dressed=require(script.Parent.Dressed)
 local BodyViews={};BodyViews.__index=BodyViews
 BodyViews.clock=os.clock -- (headless tests drive time)
 -- A body never lags its server position by more than this before it snaps.
@@ -254,7 +255,8 @@ function BodyViews:update(data,dt,folder)
 	for _,actor in if clock>=(self.nextCopy or 0) then {data.human,data.bot} else {} do
 		local want=actor and crowdSize(actor.fighterId) or 0
 		local owner=want>0 and folder and folder:FindFirstChild(actor.id or "")
-		if owner then
+		-- (01/01/2027) not before he is whole and dressed: his doubles stood without what came after them
+		if owner and Dressed.ready(owner) then
 			local pool=self.pools[owner] or {}
 			self.pools[owner]=pool
 			local live=0

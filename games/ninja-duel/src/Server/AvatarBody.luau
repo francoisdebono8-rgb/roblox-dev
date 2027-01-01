@@ -501,6 +501,8 @@ function AvatarBody.body(template,parent,kitId,def,cf,name,looks,owner)
 	pcall(function() require(script.Parent.Headband).fromLooks(model,looks) end)
 	pcall(function() require(script.Parent.Outfit).wear(model,looks) end)
 	model:SetAttribute("Avatar",owner)
+	-- (01/01/2027) what each screen waits for before he is seen (Client/Arrive)
+	model:SetAttribute("NinjaWears",model:FindFirstChild("NinjaOutfit")~=nil)
 	model.PrimaryPart=root
 	model.Parent=parent
 	-- (19/12, INBOX-CM-LOOKUP2) the server's body, even once dressed again later

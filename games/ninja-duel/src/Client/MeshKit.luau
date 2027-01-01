@@ -200,11 +200,26 @@ function MeshKit.editable(create,pause)
 	end
 	return nil
 end
+-- (01/01/2027, read in Studio: his own clothes came thirteen seconds after the game's start, behind the weapons, the village and the whole
+-- wardrobe) What is asked from inside MeshKit.hurry goes first: while it waits for a place, nobody else takes one.
+MeshKit.urgent=0
+local first=setmetatable({},{__mode="k"})
+function MeshKit.hurry(fn,...)
+	local me=coroutine.running()
+	first[me]=true
+	local ok,err=pcall(fn,...)
+	first[me]=nil
+	return ok,err
+end
 local function slot(pause)
 	pause=pause or task.wait
-	while MeshKit.busy>=MeshKit.SLOTS do pause() end
+	local mine=first[coroutine.running()]==true
+	if mine then MeshKit.urgent+=1 end
+	while MeshKit.busy>=MeshKit.SLOTS or (not mine and MeshKit.urgent>0) do pause() end
+	if mine then MeshKit.urgent-=1 end
 	MeshKit.busy+=1
 end
+MeshKit.slot=slot
 -- A MeshPart template as every caller wants it (the authored size kept: the
 -- mesh's bounds are the packed half extents).
 local function finish(part,spec)

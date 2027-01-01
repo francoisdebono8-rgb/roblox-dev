@@ -83,7 +83,8 @@ end
 function Combat:reach()
 	local r=self.match.radius or Config.ArenaRadius
 	local site=self.match.site
-	if self.match.radius and site and site.street then r+=Config.World.StreetOverflow end
+	-- (01/01/2027) `over`: a place where less than that is free round the ring (Server/Forest: giants' trunks)
+	if self.match.radius and site and site.street then r+=site.over or Config.World.StreetOverflow end
 	return r
 end
 function Combat:clamp(p)

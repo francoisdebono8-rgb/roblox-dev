@@ -232,7 +232,7 @@ function Preview.face(f)
 		return h
 	end
 	for _,p in f.model:GetChildren() do
-		local drawing=FaceCam.PLATES[p.Name] and p:IsA("BasePart") and p:FindFirstChild("Drawing")
+		local drawing=FaceCam.drawing(p)
 		if drawing then
 			local h=holder("Plate")
 			local pairs={}
