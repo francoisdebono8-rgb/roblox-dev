@@ -7,7 +7,7 @@
 - **Même cause, réparé aussi** : chaque arbre était posé cinq fois au même endroit (945 pièces pour 189) ; un mur abîmé dans un duel de rue pouvait ne jamais être remis (trois maisons cassées exprès, trois remises).
 - **Les trois points qui attendaient** (arbres, « You » à la table du tournoi, poids au K.-O.) : bons.
 - **Trouvé et corrigé pendant la revue** :
-  1. le rideau attend la route, les murs et la porte : à la première visite du jour ils arrivaient en une minute et demie, sur un champ brun ;
+  1. le rideau attend la route, les murs et la porte : à la première visite du jour ils arrivaient en une minute et demie, sur un champ brun (**pas revu sur un Mac au cache vide** : il avait déjà tout téléchargé ; quinze secondes d'attente au plus) ;
   2. il attend aussi les images de ce qu'il porte : ses cheveux étaient gris deux secondes, de face, puis bruns ;
   3. la route de la forêt a un sol : ses sandales étaient dessous ;
   4. un rival ou un défieur arrive entier, plus en morceaux ;
