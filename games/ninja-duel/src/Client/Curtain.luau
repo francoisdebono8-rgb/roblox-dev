@@ -89,6 +89,20 @@ function Curtain.himself():boolean
 	return ok and there==true
 end
 
+-- (02/01/2027, seen in Studio, in the place the players get: it rose on grey hair, that turned brown under his eyes) Whether the pictures
+-- of what he wears are here too: asked once for each body he takes, once it is whole. `fetch(body)` comes back when they are.
+local asking,painted
+function Curtain.painted(body,fetch):boolean
+	if asking~=body then
+		asking,painted=body,nil
+		task.spawn(function()
+			pcall(fetch,body)
+			if asking==body then painted=body end
+		end)
+	end
+	return painted==body
+end
+
 function Curtain.start(playerGui,options)
 	options=options or {}
 	local gui=Instance.new("ScreenGui")
@@ -158,7 +172,7 @@ function Curtain.start(playerGui,options)
 			if state.hub then
 				local hub=workspace:FindFirstChild("NinjaDuelHub")
 				state.stands=hub~=nil and hub:GetAttribute("NinjaStands")==true
-				state.himself=Curtain.himself()
+				state.himself=Curtain.himself() and Curtain.painted(Players.LocalPlayer.Character,function(body) CP:PreloadAsync({body});task.wait(.1) end)
 				state.around=options.hubDress and options.hubDress.around
 				local at=Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 				if state.ground==nil then state.ground=false

@@ -410,6 +410,13 @@ test("the game's curtain waits for his clothes themselves, not for the three sec
 	HubDress.around=true;assert(Boss.turn()==false,"before his own clothes")
 	Dressed.done(cloth);assert(Curtain.himself()==true,"he is dressed, it stays")
 	assert(Boss.turn()==true,"behind the weapons");HubDress.around=false;assert(Boss.turn()==false,"before the trees");HubDress.around=nil
+	-- (02/01/2027) and for the pictures of what he wears: his hair was grey, then brown
+	local asked,waits=0,nil
+	local function fetch() asked+=1;waits=coroutine.running();coroutine.yield() end
+	assert(Curtain.painted(m,fetch)==false and Curtain.painted(m,fetch)==false and asked==1,"asked "..asked.." times")
+	coroutine.resume(waits);assert(Curtain.painted(m,fetch)==true and asked==1,"his pictures are here, still down")
+	local other=body();assert(Curtain.painted(other,fetch)==false and asked==2,"another body, the pictures of the one before")
+	assert(Curtain.painted(body(),function() error("no such picture") end)==true,"a picture Roblox does not have holds it")
 	people.LocalPlayer.Character=nil;assert(Curtain.himself()==false,"it rises on nobody")
 	m.Parent=nil
 end)
