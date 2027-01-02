@@ -1467,11 +1467,11 @@ function Hub.duelRings(active)
 end
 
 -- ------------------------------------------------------------------ the masters
-local function promptOn(model,id,text,place,elevated)
+local function promptOn(model,id,text,who,elevated)
 	local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChildWhichIsA("BasePart",true)
 	if not root then return nil end
 	local prompt=Instance.new("ProximityPrompt")
-	prompt.Name="Talk";prompt.ActionText=text;prompt.ObjectText=place
+	prompt.Name="Talk";prompt.ActionText=text;prompt.ObjectText=who
 	prompt.HoldDuration=0;prompt.MaxActivationDistance=if elevated then 22 else 12;prompt.RequiresLineOfSight=false
 	prompt.KeyboardKeyCode=Enum.KeyCode.E;prompt.GamepadKeyCode=Enum.KeyCode.ButtonX
 	prompt.Style=Enum.ProximityPromptStyle.Default
@@ -1538,7 +1538,8 @@ function Hub.placeMasters(source)
 			model.Name=id;model:SetAttribute("NinjaMaster",id)
 			model.Parent=holder
 			stand(model,spot.at,spot.face)
-			local prompt=promptOn(model,id,"TALK",spot.place,spot.at.Y>4)
+			-- (02/01/2027, seen in Studio: « Talk to the Hard Worker », and over him « The Training Grounds ») his name, as the street has it
+			local prompt=promptOn(model,id,"TALK",require(Shared.KitTexts).name(id),spot.at.Y>4)
 			if prompt then prompt:SetAttribute("NinjaMaster",id) end
 		end
 	end
@@ -1756,7 +1757,7 @@ local function atTheBoard(model)
 	local spot=HubMap.Proctor
 	model:SetAttribute("NinjaBoard",true)
 	stand(model,spot.at,spot.face)
-	local prompt=promptOn(model,"Proctor","DUELS",spot.place,false)
+	local prompt=promptOn(model,"Proctor","DUELS",spot.name or spot.place,false)
 	if prompt then prompt:SetAttribute("NinjaBoard",true) end
 end
 function Hub.placeProctor(holder)

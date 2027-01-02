@@ -13,6 +13,7 @@ local Vector3=roblox.Vector3
 local CFrame=roblox.CFrame
 local HubMap=H.load("Shared/HubMap")
 local BetaRoster=H.load("Shared/BetaRoster")
+local KitTexts=H.load("Shared/KitTexts")
 local passed=0
 local function test(name,fn)
 	local ok,err=pcall(fn)
@@ -136,7 +137,7 @@ test("the examiner: who Shared/Rivals.PROCTOR says, dressed, with the board's pr
 	end
 	Hub.placeProctor(holder)
 	local him=holder:FindFirstChild("Proctor");assert(him and before==1 and asked.who==List.PROCTOR and asked.kit==HubMap.Proctor.kit,"he is not there")
-	local prompt=him:FindFirstChild("Talk",true);assert(him:GetAttribute("NinjaBoard")==true and prompt and prompt:GetAttribute("NinjaBoard")==true and prompt.ActionText=="DUELS","the board does not open from him")
+	local prompt=him:FindFirstChild("Talk",true);assert(him:GetAttribute("NinjaBoard")==true and prompt and prompt:GetAttribute("NinjaBoard")==true and prompt.ActionText=="DUELS" and prompt.ObjectText==HubMap.Proctor.name,"the board does not open from him")
 	local feet=him.PrimaryPart.CFrame.Position-Vector3.new(0,3,0);local d=feet-(HubMap.Origin+HubMap.Proctor.at);assert(math.sqrt(d.X^2+d.Z^2)<.05,"not on his spot")
 	-- asked twice: one of him; no body: the one before him
 	Hub.placeProctor(holder);local n=0;for _,m in holder:GetChildren() do if m.Name=="Proctor" then n+=1 end end;assert(n==1,n.." examiners")
@@ -160,6 +161,8 @@ test("the masters take their portraits, each with the prompt the client answers"
 		assert(model and model:GetAttribute("NinjaMaster")==id,id.." is not home")
 		local prompt=model:FindFirstChild("Talk",true)
 		assert(prompt and prompt:IsA("ProximityPrompt") and prompt:GetAttribute("NinjaMaster")==id,id.."'s prompt")
+		-- (02/01/2027) over him, his name: the plate said the place
+		assert(prompt.ObjectText==KitTexts.name(id),id.." is called "..tostring(prompt.ObjectText))
 		local spot=HubMap.Masters[id]
 		local feet=model.PrimaryPart.CFrame.Position-Vector3.new(0,3,0)
 		assert((feet-(HubMap.Origin+spot.at)).Magnitude<.05,id.." is not on his spot: "..tostring(feet))

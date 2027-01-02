@@ -73,6 +73,24 @@ function Menu.commas(t:string?):string
 	for _,dot in Menu.DOTS do out=(string.gsub(out,"%s*"..dot.."%s*",", ")) end
 	return out
 end
+-- (pure) A sentence with names in it: « WAITS FOR YOU  •  THE SOUTH CROSSING » -> « Waits for you, the South Crossing ». What the
+-- village's goal says in plain words is small, a new sentence or a new item (a wide gap) opens on a capital, the rest is a name.
+-- (02/01/2027, seen in Studio: « 13 Points Above you », « Waits for You, the South Crossing »)
+local PLAIN={points=true,above=true,behind=true,right=true,waits=true,he=true,three=true,duels=true,["then"]=true,lost=true,last=true,time=true,take=true,it=true,back=true,by=true,hides=true}
+function Menu.phrase(t:string?):string
+	local first=true
+	return (string.gsub(low(Menu.commas(t)),"(%s*)([^%s]+)",function(gap,w)
+		if #gap>3 then first=true end
+		local bare=string.match(w,"^(.-)[,%.!?]*$") or w
+		local keep=(SMALL[bare] or PLAIN[bare]) and not first
+		first=string.find(w,"[%.!?]$")~=nil
+		return gap..(if keep then w else up(w))
+	end))
+end
+-- (pure) « As THE HARD WORKER, level 1 » -> « As the Hard Worker, level 1 » (02/01/2027, seen in Studio, in the menu).
+function Menu.asHim(t:string):string
+	return (string.gsub(t,"^As (.-), level",function(name) return "As "..(string.gsub(Menu.words(name),"^The ","the "))..", level" end))
+end
 -- (pure) A line in sentence case, whatever its capitals.
 function Menu.line(t:string?):string
 	if type(t)~="string" or t=="" then return "" end
@@ -273,7 +291,7 @@ end
 function Menu:said()
 	local d=self.d or {}
 	self.head.Text=if (d.head or "")~="" then Menu.words(d.head) else "Walk the village"
-	local sub=(string.gsub(Menu.words(Menu.commas(d.sub)),"%s+"," "))
+	local sub=(string.gsub(Menu.phrase(d.sub),"%s+"," "))
 	self.next.Text=if sub~="" then sub else "Show me the way"
 	-- (V8: "the Hard…", seen on both screens) too long for its linen, it stops at a whole name
 	task.defer(function()
@@ -290,7 +308,7 @@ function Menu:said()
 	self.purse.Text=n
 	task.defer(function() if self.purse.Parent then self.coin.Position=UDim2.fromOffset(self.view.X-math.floor(self.L.purse*self.u+.5)-self.purse.TextBounds.X-math.floor(self.u*(if self.phone then 5 else 9)),self.purse.Position.Y.Offset-math.floor(self.u*(if self.phone then 0 else 1))) end end)
 	self.lines={
-		duels=if d.duelsLine=="NO KIT YET" then "Choose an inspiration first" elseif (d.duelsLine or "")~="" then Menu.line(string.gsub(d.duelsLine,"^As ","as ")) else "Challenge a master or a player",
+		duels=if d.duelsLine=="NO KIT YET" then "Choose an inspiration first" elseif (d.duelsLine or "")~="" then Menu.line(Menu.asHim(d.duelsLine)) else "Challenge a master or a player",
 		techniques=if (d.treeLine or "")~="" then Menu.line(d.treeLine) else "What you know, what comes next",
 		dressing="Try on what you own",map=d.place or "Konoha",shop="Outfits, weapons, Ryō",settings="Sound, keys, comfort",
 	}

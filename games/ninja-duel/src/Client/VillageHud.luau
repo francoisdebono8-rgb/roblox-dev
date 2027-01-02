@@ -98,7 +98,7 @@ function H:words()
 	local px=self.px
 	if not px or not self.d then return end
 	local head=if (self.d.head or "")~="" then self.d.head else ""
-	local sub=Menu.words(Menu.commas(self.d.sub))
+	local sub=Menu.phrase(self.d.sub)
 	local key=head.."|"..sub.."|"..self.k.."|"..tostring(self.room)
 	if key==self.wordFor then return end
 	self.wordFor=key

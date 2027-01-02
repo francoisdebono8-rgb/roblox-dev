@@ -216,6 +216,23 @@ test("no sentence runs under the map: every one of them, with a player's longest
 		local t=Gui.box(Say.text);assert(t.x+t.w<=lay.ink.map.x,"under the map at "..s[1]..": "..t.x+t.w.." "..lay.ink.map.x);Say.clear();run(.3)
 	end
 end)
+-- (02/01/2027, seen in Studio: « 13 Points Above you », « Waits for You, the South Crossing »)
+test("the goal's second line is a sentence, and its names keep their capitals",function()
+	local M=H.load("Client/PageMenu")
+	local Banter=H.load("Shared/Banter").Goal
+	for said,want in {
+		[string.format(Banter.rival.above,13)]="13 points above you",[Banter.rival.under]="Right behind you",[Banter.rival.revenge]="You lost last time. Take it back",
+		["WAITS FOR YOU  •  THE SOUTH CROSSING"]="Waits for you, the South Crossing",[string.format(Banter.final.sub,"THE EXAM HALL")]="He waits in the Exam Hall",
+		[Banter.cup.sub]="Three duels, then the Ōtsutsuki",["TALK TO THE HARD WORKER  •  THE TRAINING GROUNDS"]="Talk to the Hard Worker, the Training Grounds",
+		["THE LOUDMOUTH, THE AVENGER, THE HARD WORKER • RIGHT BY THE GATE"]="The Loudmouth, the Avenger, the Hard Worker, right by the Gate",
+		["THE CLASS REP  •  THE STADIUM"]="The Class Rep, the Stadium",["THE LAKE"]="The Lake",
+		["STICKY SAM HIDES  •  THE LAKE      THEN  •  BEAT POGO"]="Sticky Sam hides, the Lake      Then, beat Pogo",[""]="",
+	} do assert(M.phrase(said)==want,said.." reads « "..M.phrase(said).." »") end
+	assert(M.phrase(nil)=="")
+	-- the menu's line on his kit
+	for said,want in {["As THE HARD WORKER, level 1"]="As the Hard Worker, level 1",["As THE PERFECT BROTHER, level 12"]="As the Perfect Brother, level 12",["NO KIT YET"]="No kit yet"} do assert(M.line(M.asHim(said))==want,M.line(M.asHim(said))) end
+	for _,file in {"PageMenu","VillageHud"} do assert(not string.find(fs.readFile("src/Client/"..file..".luau"),"words(Menu.commas",1,true),file) end
+end)
 test("the village's own HUD: its goal waits while one is said, for each who asks it to, and comes back",function()
 	local V=H.load("Client/VillageHud")
 	local all=Gui.new("Frame",{Size=roblox.UDim2.fromScale(1,1),Parent=screens})
