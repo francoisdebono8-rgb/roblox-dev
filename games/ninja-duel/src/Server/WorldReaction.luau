@@ -88,7 +88,7 @@ WorldReaction.Projectiles={
 local function state(c)
 	local w=c.world
 	if not w then
-		w={parts=setmetatable({},{__mode="k"}),scars={},rubble={},embeds={},breaches={},
+		w={parts={},scars={},rubble={},embeds={},breaches={},
 			stats={impacts=0,scars=0,merged=0,breaks=0,smash=0,embeds=0}}
 		c.world=w
 	end

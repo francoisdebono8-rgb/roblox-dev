@@ -45,7 +45,9 @@ end
 HubDress.SEGMENT=10
 -- (15/11) a hidden part -> the mesh copies standing for it: the duel camera
 -- fades what it really sees (Client/Camera.fadeHit).
-HubDress.copiesOf=setmetatable({},{__mode="k"})
+-- (02/01/2027, counted in Studio: every tree laid five times at its place, once a pass) No weak keys here nor for `done` below: Luau drops
+-- an instance nobody else names, though it is still in the world, and what was done is done again.
+HubDress.copiesOf={}
 -- The drawn pieces much wider than their box (a tree's trunk and crown):
 -- {copy, box}, for the lenses (Camera.fadeWide).
 HubDress.WIDE={Trunk=true,Leaves=true}
@@ -350,8 +352,8 @@ function HubDress.start()
 		local root=workspace:WaitForChild("NinjaDuelHub",120)
 		if not root then HubDress.dressed=true return end
 		local holder=Instance.new("Folder");holder.Name="NinjaDuelHubDress";holder.Parent=workspace
-		local done=setmetatable({},{__mode="k"})
-		local watched=setmetatable({},{__mode="k"})
+		local done={}
+		local watched={}
 		-- the cliff's places change while the game runs (a new champion)
 		local function watch(unit)
 			if watched[unit] or unit:GetAttribute("HeadSlot")==nil then return end

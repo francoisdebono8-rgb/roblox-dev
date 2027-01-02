@@ -47,8 +47,9 @@ function LightBudgetFX.choose(lights,max)
 	return keep
 end
 
-local tracked=setmetatable({},{__mode="k"}) -- every effect light seen
-local off=setmetatable({},{__mode="k"})     -- the ones this layer switched off
+-- (02/01/2027: no weak keys, or a light switched off is forgotten and never lit again; `step` takes out those that are gone)
+local tracked={} -- every effect light seen
+local off={}     -- the ones this layer switched off
 LightBudgetFX.tracked=tracked
 LightBudgetFX.off=off
 

@@ -316,6 +316,12 @@ test("the floor under the soles: over his whole village, at the height each stre
 		if x*x+z*z<850*850 then assert(floor(x,C.Z+z),"no floor at "..x..", "..(C.Z+z)) end
 	end end
 	for _,p in {{0,-2200},{6,-2450},{0,-2700},{0,-3200},{-400,-2898},{300,-2898}} do assert(floor(p[1],p[2])==.52,"the avenue at "..p[1]..", "..p[2]..": "..tostring(floor(p[1],p[2]))) end
+	-- (02/01/2027) the road through the forest, from the gate to past where a new player comes; not the grass on both sides of it
+	for z=-2060,-1190,30 do
+		local mid=6.9+(z+2066.7)/883*7.4
+		for _,x in {-21,0,21} do local y=floor(mid+x,z);assert(y and y>=.37 and y<=.52,"his feet under the road at "..(mid+x)..", "..z..": "..tostring(y)) end
+		if z>-2000 then assert(floor(mid+26,z)==nil and floor(mid-26,z)==nil,"in the air over the grass at "..z) end
+	end
 	-- the river and the ponds: on the water, all along
 	local P=V2.river.points
 	for i=1,#P-1 do for k=0,4 do

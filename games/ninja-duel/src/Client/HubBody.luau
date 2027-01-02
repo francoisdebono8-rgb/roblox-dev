@@ -534,7 +534,7 @@ end
 -- wall, the bound, the kick and the hop by his character's NinjaPose /
 -- NinjaPoseSeq (Server/Hub.pose, sent by his own HubMove).
 Body.CROWD_RANGE=160
-Body.crowd=setmetatable({},{__mode="k"})
+Body.crowd={} -- (emptied by `tidy`; weak, it forgot a walker's stride between two frames)
 -- (27/12) The bodies something else draws on this screen: the two of the duel he looks at (Client/Onlooker).
 Body.drawn={}
 -- Those who fight in the street, both of them (Server/Onlookers names their way of fighting on them: NinjaFights).

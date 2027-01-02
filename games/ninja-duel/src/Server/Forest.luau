@@ -495,7 +495,10 @@ function Forest.ambush(player,walker)
 	local landing=Forest.landingFor(walker,spot,root and root.Position or spot,y+3)
 	local solids=Forest.around(Forest.folder(),walker,60)
 	local set=Forest.setting(walker,landing,spot,y,F.clearing,solids)
-	landing=set.him+Vector3.new(0,3,0)
+	-- (on the road as it is drawn, Shared/RoundVillage.Floors: a third of a stud over the grass; his fight is laid there too, Matches.grounded)
+	local floorAt=require(script.Parent.Hub).floorAt
+	local ok,ground=pcall(function() return floorAt and floorAt(set.him) end)
+	landing=set.him+Vector3.new(0,3+(if ok and type(ground)=="number" then math.clamp(ground-y,0,2) else 0),0)
 	Forest.landing[player]=landing
 	if root and entry.model.Parent and not Forest.dropping then
 		Forest.dropping=player

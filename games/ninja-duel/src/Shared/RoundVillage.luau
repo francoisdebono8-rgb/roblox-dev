@@ -52,6 +52,9 @@ R.Floors={
 	-- (earth in the middle of both: between the two heights)
 	{0,-2898,167.6,167.6,0,.38,round=true},{0,-3623,264,264,0,.4,round=true},
 	-- (27/12: his stadium's sand is gone, the duel arena stands there on its own floor, District.arenaV4)
+	-- (02/01/2027, seen in Studio: the first steps of every new player, his sandals under the road up to the ankle) his road out of the
+	-- south gate, through the forest: drawn .37 over the grass, a little askew
+	{10.6,-1625.1,46.4,883,-.48,.37},
 }
 -- (23/12, the village v3) His eight bridges are arches a body walks over
 -- (tools/blender/konoha_v3.py, solid as drawn: Server/District.exact) and his

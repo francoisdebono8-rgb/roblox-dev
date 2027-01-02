@@ -27,7 +27,9 @@ Curtain.WAIT=30
 Curtain.STAND=15
 -- (01/01/2027, read in Studio: it rose on him in the plain boxes his clothes stand on, for some seconds) and for himself, whole and dressed
 -- (`himself`, Client/Dressed: really on him, not the three seconds a page's picture waits), as long. And for the trees he comes among
--- (`around`, Client/HubDress.arrive): it rose on plain balls that all changed a minute and a half later.
+-- (`around`, Client/HubDress.arrive): it rose on plain balls that all changed a minute and a half later. And for what he stands on and
+-- what is in front of him (`ground`, Curtain.round): (02/01/2027, seen in Studio on the day's first visit) it rose on a brown field, the
+-- road, the walls and the gate came one after the other over the next minute, behind six thousand pieces of village.
 Curtain.LOAD=120 -- (a client that broke on the way shows what it has)
 -- What the first screens show (each optional; the menu's set is made of the
 -- portraits' copies). Not waited for one after the other: a missing one held
@@ -45,20 +47,38 @@ function Curtain.later(fx,shared)
 	return list
 end
 
+-- (pure) The village's pieces to have before it rises, the nearest for their size first: all that is NEAR him, and what is BIG (a wall, the
+-- road, the gate) up to FAR; MOST of them.
+Curtain.NEAR,Curtain.FAR,Curtain.BIG,Curtain.MOST=320,800,90,140
+function Curtain.round(root,here)
+	local list={}
+	for _,d in root:GetDescendants() do
+		if d:IsA("MeshPart") then
+			local size=d.Size.Magnitude
+			local off=(d.Position-here).Magnitude-size/2
+			if off<Curtain.NEAR or (off<Curtain.FAR and size>Curtain.BIG) then table.insert(list,{part=d,far=off/math.max(size,4)}) end
+		end
+	end
+	table.sort(list,function(a,b) return a.far<b.far end)
+	local out={}
+	for i=1,math.min(#list,Curtain.MOST) do out[i]=list[i].part end
+	return out
+end
+
 -- (27/12) (pure) He was sent to a duel's own server, or his duel has begun: the village is not what he will see, it is not waited for.
 function Curtain.away(phase:string?):boolean return phase~=nil and phase~="Selection" end
 -- True once nothing is left to wait for (pure: the suite reads it).
 function Curtain.ready(state)
 	local meshes=state.meshes==nil or state.meshes=="ready" or state.meshes=="failed"
 	local dressed=not state.hub or state.dressed==true
-	return state.fetched==true and meshes and dressed and state.heard~=false and state.loading~=true and state.stands~=false and state.himself~=false and state.around~=false
+	return state.fetched==true and meshes and dressed and state.heard~=false and state.loading~=true and state.stands~=false and state.himself~=false and state.around~=false and state.ground~=false
 end
 -- Whether it still holds after `t` s (pure). While the client's data loads
 -- (Client/Preload: `loading`) it holds, whatever the time: nothing is under it.
 function Curtain.holds(state,t)
 	if state.loading==true then return t<Curtain.LOAD end
 	if t>=Curtain.WAIT or Curtain.ready(state) then return false end
-	return t<Curtain.MAX or state.heard==false or ((state.stands==false or state.himself==false or state.around==false) and t<Curtain.STAND)
+	return t<Curtain.MAX or state.heard==false or ((state.stands==false or state.himself==false or state.around==false or state.ground==false) and t<Curtain.STAND)
 end
 -- His own body in the village, as he is to be seen.
 function Curtain.himself():boolean
@@ -128,17 +148,28 @@ function Curtain.start(playerGui,options)
 	task.spawn(function()
 		local t0=os.clock()
 		local shown,drawn=0,0
+		local asked=false
 		while true do
 			local MeshKit=options.meshKit
 			state.meshes=MeshKit and MeshKit.state or nil
 			state.dressed=options.hubDress and options.hubDress.dressed
 			if options.heard then state.heard=options.heard()==true end
-			if state.hub and Curtain.away(options.phase and options.phase()) then state.hub=false;state.stands=nil;state.himself=nil;state.around=nil end
+			if state.hub and Curtain.away(options.phase and options.phase()) then state.hub=false;state.stands=nil;state.himself=nil;state.around=nil;state.ground=nil end
 			if state.hub then
 				local hub=workspace:FindFirstChild("NinjaDuelHub")
 				state.stands=hub~=nil and hub:GetAttribute("NinjaStands")==true
 				state.himself=Curtain.himself()
 				state.around=options.hubDress and options.hubDress.around
+				local at=Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+				if state.ground==nil then state.ground=false
+				elseif state.stands and at and not asked then
+					asked=true
+					local here=at.Position
+					task.spawn(function()
+						pcall(function() CP:PreloadAsync(Curtain.round(hub,here)) end)
+						if state.hub then state.ground=true end
+					end)
+				end
 			end
 			-- (its time counts from the end of the loading)
 			if state.loading and options.loading~=true then state.loading=false;t0=os.clock() end

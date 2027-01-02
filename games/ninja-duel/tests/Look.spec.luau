@@ -132,6 +132,15 @@ test("the curtain lifts once the first screens are fetched and the models built 
  rising.around=false
  assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"it rises on a forest of plain balls, or never")
  rising.around=true;assert(not Curtain.holds(rising,1),"the forest is there, still down")
+ -- and what he stands on: the road, the walls in front of him, before the rest of the village
+ rising.ground=false
+ assert(not Curtain.ready(rising) and Curtain.holds(rising,Curtain.MAX+1) and not Curtain.holds(rising,Curtain.STAND),"it rises on a brown field, or never")
+ rising.ground=true;assert(not Curtain.holds(rising,1),"the road is there, still down")
+ local function piece(name,x,size,class) return {Name=name,Position=H.V.new(x,0,0),Size=H.V.new(size,0,0),IsA=function(_,q) return q==(class or "MeshPart") end} end
+ local village={piece("a pot at the other end",900,3),piece("a house far off",760,60),piece("the wall",900,600),piece("the road",0,900),piece("a stall",200,12),piece("a box",5,5,"Part")}
+ local round=Curtain.round({GetDescendants=function() return village end},H.V.new(0,0,0))
+ local names={};for _,p in round do table.insert(names,p.Name) end
+ assert(table.concat(names,", ")=="the road, the wall, a stall",table.concat(names,", "))
  assert(not Curtain.holds({fetched=false,heard=true},Curtain.MAX) and not Curtain.holds({fetched=false,heard=false},Curtain.WAIT),"it never ends")
  -- (27/12) sent here for a duel: the village he will not see is not waited for
  assert(not Curtain.away(nil) and not Curtain.away("Selection") and Curtain.away("Queue") and Curtain.away("Pick") and Curtain.away("Duel"),"the village is waited for")

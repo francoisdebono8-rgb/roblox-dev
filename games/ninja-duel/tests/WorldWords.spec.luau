@@ -19,7 +19,11 @@ end
 local W=H.load("Client/WorldWords")
 local screen,world=new("PlayerGui","PlayerGui"),new("Workspace","Workspace")
 local heard={}
-for _,root in {screen,world} do rawset(root,"DescendantAdded",{Connect=function(_,fn) heard[root]=fn end}) end
+local left={}
+for _,root in {screen,world} do
+	rawset(root,"DescendantAdded",{Connect=function(_,fn) heard[root]=fn end})
+	rawset(root,"DescendantRemoving",{Connect=function(_,fn) left[root]=fn end})
+end
 local function away(gui) return gui.StudsOffsetWorldSpace.Y<-9e4 end
 
 test("under a page no word of the village, those there and those to come; each back where it was",function()
@@ -41,6 +45,25 @@ test("under a page no word of the village, those there and those to come; each b
 	assert(not away(name) and not away(tag) and not away(late),"still gone after the page")
 	assert(name.Enabled==false and tag.Enabled==true,"its own rule was changed")
 	assert(math.abs(talk.StudsOffsetWorldSpace.Y-3.1)<1e-6,"not back over his head")
+	-- (02/01/2027) none is forgotten while it is there: neither list lets go of a label nobody else names
+	assert(getmetatable(W.list)==nil and getmetatable(W.was)==nil,"its memory lets go of them")
+	-- one that leaves, for good or to hang elsewhere: back where it was, and no more in the lists
+	W.cover(true);left[screen](talk)
+	assert(W.list[talk]==nil and W.was[talk]==nil and math.abs(talk.StudsOffsetWorldSpace.Y-3.1)<1e-6,"kept after it has gone")
+	heard[world](talk);assert(away(talk),"hung elsewhere under the page, and seen")
+	W.cover(false);assert(math.abs(talk.StudsOffsetWorldSpace.Y-3.1)<1e-6)
+end)
+-- (02/01/2027, counted in Studio: every tree of the forest laid five times at its place; four labels of sixteen forgotten) Luau drops from a
+-- weak table an instance no script names any more, though it is still in the world. What must not be done twice, or must be put back, is held.
+test("what a screen or the server must remember of a thing in the world is not in a weak table",function()
+	for file,names in {["Client/HubDress"]={"copiesOf=","local done=","local watched="},["Client/WorldWords"]={"W.list=","was="},["Client/LightBudgetFX"]={"local tracked=","local off="},
+		["Client/HubBody"]={"Body.crowd="},["Server/WorldReaction"]={"parts="}} do
+		local src=fs.readFile("src/"..file..".luau")
+		for _,name in names do
+			local at=string.find(src,name.."{",1,true)
+			assert(at,file..": "..name.." is not held")
+		end
+	end
 end)
 
 test("what is written in a fight is the fight's, an effect an effect, and what a page writes over its ninja the page's",function()

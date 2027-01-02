@@ -17,7 +17,7 @@ local A={}
 A.LIMBS={"Head","UpperTorso","LowerTorso","LeftUpperArm","LeftLowerArm","LeftHand","RightUpperArm","RightLowerArm","RightHand",
 	"LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"}
 A.STILL=2        -- frames in a row without anything new on him: all of him is here
-A.PATIENCE={walk=3,duel=1.2} -- s, and he is seen as he is
+A.PATIENCE={walk=3,duel=1.2,street=1.2} -- s, and he is seen as he is
 -- Not 1: another part of the client hides a body with 1, and that must be told from this.
 A.HID=.999
 A.coming={}      -- [model]={at, n, still, kind, was={[part]=what it was}, off={[gui]=true}}
@@ -60,13 +60,15 @@ function A.step(now:number)
 		else A.hide(model,e) end
 	end
 end
--- (pure) What a model that comes is to this: "walk", a player's own body; "duel", a fighter; nil, nothing.
+-- (pure) What a model that comes is to this: "walk", a player's own body; "duel", a fighter; "street", a rival or a challenger who takes his
+-- place in the street (02/01/2027, seen in Studio: in front of him, 75 studs away, in four pieces over six frames); nil, nothing.
 function A.kind(model,world,duels):string?
 	local up=model.Parent
 	if up==nil then return nil end
 	if up==world then return if Players:FindFirstChild(model.Name) then "walk" else nil end
 	-- (Server/Matches, and Server/Online for two players)
 	local name=model.Name
+	if up.Name=="Masters" and (name=="Challenger" or string.find(name,"^Rival_")~=nil) then return "street" end
 	return if duels and up.Parent==duels and (name=="PlayerFighter" or name=="AIFighter" or string.find(name,"^Duelist%d")~=nil) then "duel" else nil
 end
 function A.seen(d)

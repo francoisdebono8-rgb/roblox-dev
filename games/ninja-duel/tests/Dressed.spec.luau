@@ -155,6 +155,7 @@ end)
 
 test("the Ōtsutsuki: never Itachi, on no frame; his pieces refused, the stand-in rather than nobody",function()
 	local Boss=H.load("Client/BossFX")
+	H.load("Client/HubDress") -- (Boss.turn asks it: read from the disk in the middle of his arrival, the frames went by without him)
 	local data={}
 	for _,on in {"Head","UpperTorso","LowerTorso"} do table.insert(data,{name="Boss"..on,on=on,o={0,0,0}}) end
 	H.load("Client/BossMeshData").Look_Otsutsuki=data
@@ -386,6 +387,14 @@ test("the trees he comes among are built before the weapons, and put in place wh
 	local src=require("@lune/fs").readFile("src/Client/HubDress.luau")
 	local arrive,wait=string.find(src,"HubDress.arrive(root,MeshKit",1,true),string.find(src,'MeshKit.state~="ready" and MeshKit.state~="failed" do task.wait(.1)',1,true)
 	assert(arrive and wait and arrive<wait,"after the weapons")
+end)
+test("a rival or a challenger who takes his place in the street in front of him comes whole too; the masters who stand there are not touched",function()
+	local Arrive=H.load("Client/Arrive")
+	local masters=new("Folder");masters.Name="Masters";masters.Parent=world
+	local function kind(name) local m=body();m.Name=name;m.Parent=masters;local k=Arrive.kind(m,world,world:FindFirstChild("NinjaDuels"));m.Parent=nil;Arrive.coming[m]=nil;return k end
+	assert(kind("Rival_ken")=="street" and kind("Challenger")=="street" and kind("Leaf")==nil)
+	assert(Arrive.PATIENCE.street and Arrive.PATIENCE.street<=1.5,"a rival nobody ever sees")
+	masters.Parent=nil
 end)
 -- ---- himself, as the game opens
 test("the game's curtain waits for his clothes themselves, not for the three seconds of a picture",function()
