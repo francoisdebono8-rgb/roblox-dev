@@ -3,12 +3,12 @@
 ## En une page
 
 - **La bêta (DEC-073)** : sortie visée le 2 janvier. Huit combattants, les nouveaux écrans partout, chat au village, aucun produit Robux.
-- **La candidate (01/01, 23 h)** : `1e0ed742`, jeu `9c69c6983216`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. GO image (DESIGN, 31/12), **GO technique** (OUTILLEUR, 01/01, 23 h, vu en 3D). Elle peut partir telle quelle sur le GO de François.
-- **La suivante** : `8a7bb5f5`, jeu `6590b1e4018b`, 207 essais verts, place à publier et pré-vol sans rouge. Quatre défauts de plus du genre « ça apparaît puis ça change » (première minute, table du tournoi, K.-O.). Elle prend la place de la candidate quand le DEV l'a revue à l'écran : dix minutes de Studio. Boîte INBOX-DEV-PREMIERE-MINUTE-20270101.
+- **La candidate (02/01, 15 h 40)** : `1aecdfbb`, jeu `681af5315495`. 207 essais verts, isolation PASS, la place à publier a joué ses propres essais, pré-vol sans rouge. Vue par le DEV le 02/01 dans la place que les joueurs reçoivent. Elle peut partir telle quelle sur le GO de François.
+- **Elle remplace** `1e0ed742` (GO image DESIGN 31/12, GO technique OUTILLEUR 01/01) et `8a7bb5f5` : mêmes écrans, mêmes règles ; en moins, les écrits du village qui traversaient encore une page et ce qui apparaissait puis changeait à l'arrivée. Boîte INBOX-DEV-DERNIERE-REVUE-20270102.
 - **Vu dans Studio**, NATIVE_STUDIO : tout le parcours par le DEV (31/12 et 01/01) ; 28 écrans et sept lieux par le DESIGN (`docs/design/systeme/CONTROLE.md`, § 6 quater) ; la candidate par l'OUTILLEUR (`docs/reports/validation/2026-12-31/RAPPORT.md`).
-- **Reste avant un GO** : ces dix minutes, le verdict commun, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
+- **Reste avant la sortie** : une objection de l'OUTILLEUR ou du DESIGN s'il y en a, le GO de François. Aucune publication sans lui (DEC-056, DEC-071). Jeu public : v36 du 04/11.
 - **On attend François** : ce qui l'a gêné à son essai du 28/12. (« Enable Mesh / Image APIs » est allumé : lu sur la page du jeu le 01/01.)
-- **Ordre dans Studio, un seul à la fois** : DEV, dix minutes, puis 45 minutes au CM.
+- **Ordre dans Studio, un seul à la fois** : au CM, 45 minutes.
 - **À qui** : règles, combat, données au DEV ; carte, tenues, bâtiments à l'ANIMATEUR ; écrans et direction artistique au DESIGN. Les huit maîtres : on n'y touche pas (François, 26/12).
 - **Plan** : document du projet `claude/passe-commune-6-tout-ensemble-2026-12-26`. Consommation : DEC-072, METH-002.
 
